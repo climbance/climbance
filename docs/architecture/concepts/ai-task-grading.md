@@ -129,7 +129,12 @@ its bar.
   Every other address stays unreachable, as for a problem's run.
 - **The harness is a package of its own, importing no engine code.** The
   published grader is that package. A grader that imported the engine could
-  not be published apart from it.
+  not be published apart from it. The package is `packages/harness`,
+  imported as `climb_harness`, and depends on the standard library alone.
+- **The harness is handed the launch.** A launch takes the driver's standard
+  input and returns its standard output. The engine's launch goes through the
+  broker. The package's own launch runs the driver in a local subprocess, so
+  the published grader runs without the engine.
 - **An AI grading is admitted by the broker as any run is.** A grading runs
   for minutes where a problem's run takes seconds. A queue of its own is
   deferred until the first gradings' durations are measured.

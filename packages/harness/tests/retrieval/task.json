@@ -1,0 +1,35 @@
+{
+  "id": "retrieval-sample",
+  "interface": "retrieval",
+  "interface_params": {"k": 1},
+  "metric": {"name": "recall_at_k", "k": 1},
+  "bar": 0.8,
+  "floors": {"typical": 0.8, "identifier": 0.8},
+  "documents": [
+    {"id": "d01", "text": "Brew coffee with water just below boiling and a coarse grind."},
+    {"id": "d02", "text": "Tomato plants need full sun and deep watering twice a week."},
+    {"id": "d03", "text": "A bicycle chain lasts longer when cleaned and oiled monthly."},
+    {"id": "d04", "text": "Sourdough bread rises slowly because wild yeast ferments the dough."},
+    {"id": "d05", "text": "Penguins huddle together to survive the antarctic winter wind."},
+    {"id": "d06", "text": "Violin strings stretch, so tune the instrument before every concert."},
+    {"id": "e01", "text": "Error E4012 means the disk quota is exceeded."},
+    {"id": "e02", "text": "Error E4013 means the network is unreachable."},
+    {"id": "e03", "text": "Error E4021 means the session token expired."},
+    {"id": "e04", "text": "Error E5100 means the configuration file is malformed."}
+  ],
+  "cases": [
+    {"id": "v1", "input": "how hot should water be for coffee", "expected": ["d01"], "slice": "typical", "set": "visible"},
+    {"id": "v2", "input": "when to oil a bicycle chain", "expected": ["d03"], "slice": "typical", "set": "visible"},
+    {"id": "v3", "input": "what does error E4021 mean", "expected": ["e03"], "slice": "identifier", "set": "visible"},
+    {"id": "h01", "input": "grind size for brewing coffee", "expected": ["d01"], "slice": "typical", "set": "hidden"},
+    {"id": "h02", "input": "how often to water tomato plants", "expected": ["d02"], "slice": "typical", "set": "hidden"},
+    {"id": "h03", "input": "why sourdough rises slowly", "expected": ["d04"], "slice": "typical", "set": "hidden"},
+    {"id": "h04", "input": "how penguins survive winter", "expected": ["d05"], "slice": "typical", "set": "hidden"},
+    {"id": "h05", "input": "tune a violin before a concert", "expected": ["d06"], "slice": "typical", "set": "hidden"},
+    {"id": "h06", "input": "cleaning a bicycle chain", "expected": ["d03"], "slice": "typical", "set": "hidden"},
+    {"id": "h07", "input": "error E4012", "expected": ["e01"], "slice": "identifier", "set": "hidden"},
+    {"id": "h08", "input": "error E4013", "expected": ["e02"], "slice": "identifier", "set": "hidden"},
+    {"id": "h09", "input": "error E4021", "expected": ["e03"], "slice": "identifier", "set": "hidden"},
+    {"id": "h10", "input": "error E5100", "expected": ["e04"], "slice": "identifier", "set": "hidden"}
+  ]
+}

@@ -2,6 +2,12 @@ version = 1
 revision = 5
 requires-python = ">=3.15.2"
 
+[manifest]
+members = [
+    "climb",
+    "climb-harness",
+]
+
 [[package]]
 name = "alembic"
 version = "1.20.1"
@@ -182,6 +188,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "climb-harness" },
     { name = "hypothesis" },
     { name = "import-linter" },
     { name = "mypy" },
@@ -216,6 +223,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "climb-harness", editable = "packages/harness" },
     { name = "hypothesis", specifier = ">=6.167.1" },
     { name = "import-linter", specifier = ">=2.15" },
     { name = "mypy", specifier = ">=2.4.1" },
@@ -227,6 +235,11 @@ dev = [
     { name = "ruff", specifier = ">=0.17.5" },
     { name = "vulture", specifier = ">=2.16" },
 ]
+
+[[package]]
+name = "climb-harness"
+version = "0.1.0"
+source = { editable = "packages/harness" }
 
 [[package]]
 name = "colorama"
