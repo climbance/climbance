@@ -23,6 +23,9 @@ HASH_SEED = "0"
 # broker; `launch_locally` runs the driver in a subprocess
 type Launch = Callable[[bytes], bytes]
 
+# one case's answer, and the error it raised instead
+type Reply = tuple[tuple[str, ...], str | None]
+
 
 class LaunchFailed(Exception):
     pass
@@ -73,8 +76,8 @@ def mean(values: list[float]) -> float:
     return math.fsum(values) / len(values)
 
 
-def request(task: AITask, code: str, which: CaseSet, seed: int) -> bytes:
-    # no expected answer: a component that read one could return it
+def request(task: AITask, code: str, inputs: list[str], seed: int) -> bytes:
+    # inputs alone: a component that read an expected answer could return it
     header = {
         "interface": task.interface,
         "code": code,
@@ -82,17 +85,27 @@ def request(task: AITask, code: str, which: CaseSet, seed: int) -> bytes:
         "params": task.interface_params,
         "documents": list(task.documents),
     }
-    lines = [header, *({"input": case.input} for case in task.cases_in(which))]
+    lines = [header, *({"input": text} for text in inputs)]
     return "".join(json.dumps(line) + "\n" for line in lines).encode()
 
 
-def answers(stdout: bytes, count: int) -> list[tuple[tuple[str, ...], str | None]]:
+def answers(stdout: bytes, count: int) -> list[Reply]:
     lines = [json.loads(line) for line in stdout.decode().splitlines() if line]
     if lines and "fatal" in lines[0]:
         raise LaunchFailed(lines[0]["fatal"])
     if len(lines) != count:
         raise LaunchFailed(f"{len(lines)} answers to {count} cases")
     return [(tuple(line.get("answer", ())), line.get("error")) for line in lines]
+
+
+def run(
+    task: AITask, code: str, inputs: list[str], seed: int, launch: Launch
+) -> tuple[list[Reply], str | None]:
+    try:
+        return answers(launch(request(task, code, inputs, seed)), len(inputs)), None
+    except LaunchFailed as failed:
+        # every case scores as a wrong answer
+        return [((), None)] * len(inputs), str(failed)
 
 
 def grade(
@@ -104,14 +117,7 @@ def grade(
     launch: Launch = launch_locally,
 ) -> Grading:
     cases = task.cases_in(which)
-    try:
-        replies = answers(launch(request(task, code, which, seed)), len(cases))
-    except LaunchFailed as failed:
-        # every case scores as a wrong answer
-        replies = [((), None)] * len(cases)
-        error: str | None = str(failed)
-    else:
-        error = None
+    replies, error = run(task, code, [case.input for case in cases], seed, launch)
     score = metric(task.metric, **task.metric_params)
     results = [
         CaseResult(

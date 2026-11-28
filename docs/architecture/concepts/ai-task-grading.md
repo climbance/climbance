@@ -139,6 +139,26 @@ its bar.
   for minutes where a problem's run takes seconds. A queue of its own is
   deferred until the first gradings' durations are measured.
 
+## Grading an eval set
+
+The write-the-eval-set kind grades the cases a learner writes, not a
+component the learner writes. The task's reference component is the clean
+component, and the task stores the variants.
+
+- **An eval set is the learner's cases and a threshold.** Each case is an
+  input and its expected answer. The task's own metric scores each case. A
+  component passes the eval when its mean score reaches the threshold.
+- **The harness runs the eval once on the clean component and once on each
+  stored variant**, through the same launch and driver as a grading. The
+  expected answers stay outside the sandbox.
+- **A variant is caught when it fails the eval.** A variant that crashes
+  scores zero on every case, so any threshold above zero catches it.
+- **The score is the share of variants caught, and zero when the eval fails
+  the clean component.** An eval failing the clean component would fail any
+  component, so its catches show nothing.
+- **The grading keeps each variant's score.** The variants a learner is shown
+  after a grading, and when, are deferred to the sitting serving this kind.
+
 ## Worked through on retrieval
 
 A retrieval task asks for a retriever over a stated corpus of documents.
