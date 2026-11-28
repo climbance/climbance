@@ -62,3 +62,42 @@ capabilities. Limits on memory, processes and time hold it.
   a microVM service rather than a flag.
 - **The sandbox moves to a server of its own at the same point.** An escape
   then crosses a network before it reaches Postgres.
+
+## Model access in an AI task's run
+
+The model gateway answers every model call an AI task's run makes. The same
+request must get the same response bytes, as `../concepts/ai-task-grading.md`
+requires.
+
+- **The gateway answers from a pinned local model running on the server.** The
+  model is named by the hash of its weights and the runtime by its version.
+  Both are stored in the AI task's model configuration. The weights are in the
+  gateway's image, so the gateway reaches no network either.
+- **Recorded responses were rejected.** A recording answers only a request made
+  before. A learner's component chooses its own chunks, queries and prompts, so
+  most of its requests were never recorded. The gateway could only refuse such
+  a request, which fails a correct component.
+- **A hosted model behind a cache was rejected too.** The cache would send each
+  unseen request to a provider and replay the stored response afterwards. The
+  published grader could not reproduce a score without the engine's cache. A
+  provider retiring the model would leave every later request unanswerable by
+  the model the bar was set against.
+- **The response depends on the request alone.** The gateway does not batch
+  requests from several cases, and runs at a fixed thread count. Measured on
+  the author's laptop, `BAAI/bge-small-en-v1.5` under fastembed 0.4.2 gave the
+  same bytes for 400 texts at batch sizes 1 and 32, and at 1 and 4 threads.
+  The 400 texts took 8.6 s at one thread.
+- **The gateway counts tokens with the model's own tokenizer**, so the token
+  budget is applied exactly on every regrade.
+- **Identical bytes hold on one machine and one build.** Two CPU instruction
+  sets can round a sum differently. The stored scores are the server's. The
+  published grader reproduces them on the same image digest and the same CPU
+  family. Moving the gateway to another server is a change to the model
+  access, so every landed task's reference component is regraded.
+- **The first model access serves embedding and reranking**, the calls the
+  retrieval interface makes. Which embedder and reranker it pins is the first
+  retrieval task's choice. Until a generative model is served, a retrieval
+  component rewrites a query without a model.
+- **A generative model is deferred to the first task that needs one.** The
+  server's measured decoding speed decides whether that model also runs
+  locally.
