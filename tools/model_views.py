@@ -339,7 +339,8 @@ def journeys(model: dict) -> str:
         row += [cell(flows), cell(components)]
         block.append("| " + " | ".join(row) + " |")
     apart = model.get("journeys", {}).get("apart", [])
-    block += ["", "The screens and acts in no journey: " + (", ".join(apart) or "none") + ".", "", JOURNEYS_END]
+    unreached = ", ".join(apart) or "none"
+    block += ["", f"The screens and acts in no journey: {unreached}.", "", JOURNEYS_END]
     return "\n".join(block)
 
 
