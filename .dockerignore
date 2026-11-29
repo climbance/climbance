@@ -9,6 +9,7 @@ dist
 web/dist
 web/node_modules
 tests
+packages/harness/tests
 docs
 **/__pycache__
 .env

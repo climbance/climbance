@@ -23,6 +23,9 @@ COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
+# the harness, a workspace member: the broker reads its driver, and the API
+# grades through it
+COPY packages/harness packages/harness
 RUN uv sync --frozen --no-dev --no-install-project
 COPY README.md ./
 COPY src src
