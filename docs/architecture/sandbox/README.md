@@ -79,8 +79,9 @@ recorded.
 
 - **The gateway embeds and reranks with pinned local models on the server.**
   Each model is named by the hash of its weights, and the runtime by its
-  version. Both are stored in the AI task's model configuration. The weights
-  are in the gateway's image, so no download happens at run time.
+  version. The hashes and the version are stored in the AI task's model
+  configuration. The weights are in the gateway's image, so no download
+  happens at run time.
 - **The response depends on the request alone.** The gateway does not batch
   requests from several cases, and runs at a fixed thread count. Measured on
   the author's laptop, `BAAI/bge-small-en-v1.5` under fastembed 0.4.2 gave the
