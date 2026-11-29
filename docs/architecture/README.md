@@ -56,6 +56,7 @@ flowchart TB
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
         broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
         sandbox["Sandbox<br/>One container per run under gVisor, no network, read-only root; its entry process forks a child per case."]
+        models["Model server<br/>The pinned embedder and reranker on Python 3.14, the weights built into its image, answering the API's gateway alone."]
         database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
         cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, invitations, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     end
@@ -74,6 +75,7 @@ flowchart TB
     api -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     api -->|"reads and writes the store [SQLAlchemy Core]"| database
     api -->|"asks for one run: code, arguments, cap [HTTP, private network]"| broker
+    api -.->|"asks for each embedding and rerank an AI task's run calls [HTTP, private network]"| models
     broker -->|"starts one container per run, the run on standard input [docker run -i]"| sandbox
     broker -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
     cli -.->|"sends every model call served over an API [chat completions]"| model_router

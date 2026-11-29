@@ -116,6 +116,12 @@ recorded.
   climb_harness.local` serves the two models over HTTP, and the API's gateway
   reaches it through `RemoteModels`. The published grader imports the models
   directly, through the harness's `local` extra.
+- **On the server, the model process is the `models` service, from the image
+  `images/models` builds.** The image installs the runtime by hash, then
+  downloads the weights and checks them against the pins, so a moved
+  snapshot fails the build. The service joins one internal network with the
+  API alone, and reaches no hub. Compose names the image by digest, as the
+  broker names the AI task's image.
 - **The first pins are `BAAI/bge-small-en-v1.5` and
   `Xenova/ms-marco-MiniLM-L-6-v2` under fastembed 0.9.1.** A component that
   embeds, then reranks, scored the test retrieval task through the gateway,

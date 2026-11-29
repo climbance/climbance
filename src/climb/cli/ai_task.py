@@ -1,22 +1,27 @@
 import argparse
+import json
 import os
 import random
+import sys
 from pathlib import Path
 
 from climb_harness import AITask as HarnessTask
-from climb_harness import grade
+from climb_harness import grade, launch_locally
 from climb_harness.pins import EMBEDDER, RERANKER
 from climb_harness.serve import RemoteModels
 
 from climb.ai_tasks import AIDraftStore, AIOutcomeLog, AITaskStore, Fixed, Writing, new_draft
+from climb.ai_tasks.served import gradings
 from climb.calls import CallLog
 from climb.cli.flags import command
 from climb.cli.transport import routed_transport
+from climb.runner.ai import through_broker
+from climb.runner.remote import BROKER
 from climb.schema import AIWritingState
 from climb.storage import Database
 
-# the laptop's grading: the local models served by `python -m
-# climb_harness.local` on Python 3.14, and the driver in a local subprocess
+# the model server: `python -m climb_harness.local` on Python 3.14, on the
+# laptop or as the server's `models` service
 MODELS = "CLIMB_HARNESS_MODELS"
 DONE = {AIWritingState.LANDED, AIWritingState.REJECTED}
 
@@ -36,9 +41,27 @@ def ai_task_arguments(
         help="the directory holding the fixed reference.py and baseline.py",
     )
     generate.add_argument("--workers", type=int, default=4, help="calls in flight at once")
+    action.add_parser(
+        "grade",
+        help="grade both components on both sets: the request on standard input, JSON out",
+    )
+
+
+def served(parser: argparse.ArgumentParser) -> None:
+    url = os.environ.get(MODELS)
+    if not url:
+        parser.exit(2, f"ai-task grade: {MODELS} names no model server\n")
+    # the server's API names the broker; the laptop runs the driver locally
+    broker = os.environ.get(BROKER)
+    launch = through_broker(broker) if broker else launch_locally
+    request = json.load(sys.stdin)
+    json.dump({"gradings": gradings(request, launch, RemoteModels(url))}, sys.stdout)
+    sys.stdout.write("\n")
 
 
 def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
+    if args.action == "grade":
+        return served(parser)
     drafts = AIDraftStore(root)
     if args.drafts:
         for draft in drafts.all():

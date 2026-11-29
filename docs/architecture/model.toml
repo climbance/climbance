@@ -256,6 +256,13 @@ runs = [
 ]
 
 [[element]]
+id = "models"
+kind = "container"
+name = "Model server"
+role = "The pinned embedder and reranker on Python 3.14, the weights built into its image, answering the API's gateway alone."
+doc = "sandbox/README.md"
+
+[[element]]
 id = "database"
 kind = "container"
 name = "Postgres"
@@ -1634,6 +1641,13 @@ from = "api"
 to = "broker"
 label = "asks for one run: code, arguments, cap"
 access = "writes"
+technology = "HTTP, private network"
+
+[[relation]]
+from = "api"
+to = "models"
+label = "asks for each embedding and rerank an AI task's run calls"
+access = "reads"
 technology = "HTTP, private network"
 
 [[relation]]

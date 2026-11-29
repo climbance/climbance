@@ -12,7 +12,7 @@ from climb_harness.grade import (
     grade,
     launch_locally,
 )
-from climb_harness.task import AITask, Case, load_task
+from climb_harness.task import AITask, Case, load_task, task_from
 
 __all__ = [
     "AITask",
@@ -32,4 +32,5 @@ __all__ = [
     "grade_eval",
     "launch_locally",
     "load_task",
+    "task_from",
 ]

@@ -170,6 +170,12 @@ differently on the author's arm64 and the server's x86.
   command and nothing else, as the deploy key does in
   `../../concepts/deployment.md`. The SSH tunnel to Postgres opens no route to
   the broker, which only the API's network reaches.
+- **`climb ai-task grade` reads one JSON request on standard input and prints
+  one JSON reply.** The request holds the task as a `task.json` holds it, with
+  the cases of both sets, and the code of both components under `components`.
+  The reply lists each component's grading on each set, twice. Each grading
+  holds its score, its slice scores, the slices under their floors and its
+  error, and names no case, so the reply carries no expected answer back.
 - **A landing grading is admitted under the broker's lock**, as any AI run is.
   A learner's submission waiting behind it is refused past the broker's bound,
   so a sweep is run while no learner practises. A queue of its own is deferred

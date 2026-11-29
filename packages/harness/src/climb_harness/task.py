@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 type CaseSet = Literal["visible", "hidden"]
 
@@ -42,8 +42,13 @@ class AITask:
 
 
 def load_task(path: Path) -> AITask:
-    raw = json.loads(path.read_text())
-    metric = raw.pop("metric")
+    return task_from(json.loads(path.read_text()))
+
+
+def task_from(raw: dict[str, Any]) -> AITask:
+    # copied: the pops below leave the caller's dict whole
+    raw = dict(raw)
+    metric = dict(raw.pop("metric"))
     cases = tuple(
         Case(
             id=c["id"],
