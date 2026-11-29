@@ -42,7 +42,7 @@ export function NavMenu({ width }: { width: string }) {
   // a narrow fade: at 360px the fourth section starts barely inside the row
   const fade = useEdgeFade(sections, [], FADE)
 
-  // a phone's width holds three of the four, so the marked one is scrolled to
+  // below 390px the four do not fit, so the marked one is scrolled to
   useEffect(() => {
     const row = sections.current
     const marked = row?.querySelector('[aria-current="page"]')
@@ -83,7 +83,7 @@ export function NavMenu({ width }: { width: string }) {
           ref={sections}
           // the padding the margin takes back is room for a section's touch
           // area, which the scrolling row would otherwise clip
-          className="-my-2 flex min-w-0 items-center gap-0.5 overflow-x-auto py-2 [scrollbar-width:none] sm:gap-1"
+          className="-my-2 flex min-w-0 items-center gap-0 overflow-x-auto py-2 [scrollbar-width:none] sm:gap-1"
           style={fade}
         >
           {SECTIONS.map(({ label, to, owns }) => {
@@ -93,7 +93,7 @@ export function NavMenu({ width }: { width: string }) {
                 key={to}
                 variant={current ? 'secondary' : 'ghost'}
                 size="sm"
-                className="max-sm:px-1.5"
+                className="max-sm:px-1"
                 asChild
               >
                 <Link to={to} aria-current={current ? 'page' : undefined}>

@@ -17,10 +17,11 @@ signed-in devices and the error screen that replaces a page that threw.
   lessons and their certifications.
 - **The scheme switch and the account menu sit at the right of the
   navigation**, apart from the sections, since neither names a page.
-- **At phone width the wordmark reads as its flame dot alone, and the
-  sections scroll sideways.** Four sections need more width than a phone
-  holds beside the switch and the menu. The row scrolls to the marked
-  section, so the reader always sees where they are.
+- **At phone width the wordmark reads as its flame dot alone.** At 390px the
+  four sections fit beside the dot, the switch and the menu. Measured in
+  Chrome on 2026-11-30, the four links take 248px, and the room between the
+  dot and the switch is 260px. Below 390px the row scrolls sideways to the
+  marked section, so the reader always sees where they are.
 - **A section is marked while the user is on a page under it.** A technique and
   a picked problem are steps down from the board, so the board's own section
   stays marked on both.
