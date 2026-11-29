@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.climbance.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#2A2925",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

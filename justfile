@@ -301,6 +301,12 @@ native-apk: _prebuild
     cd native/android && ANDROID_HOME={{ android_home }} ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain -q
     @ls -lh {{ apk }}
 
+# The release bundle Play takes, for every architecture, signed with the same key as the APK.
+# Raise android.versionCode in native/app.json before each upload: Play refuses a code it holds.
+native-aab: _prebuild
+    cd native/android && ANDROID_HOME={{ android_home }} ./gradlew bundleRelease --console=plain -q
+    @ls -lh native/android/app/build/outputs/bundle/release/app-release.aab
+
 # Install the release APK on the phone over USB. Set ANDROID_SERIAL with several attached.
 native-install:
     {{ android_home }}/platform-tools/adb install -r {{ apk }}
