@@ -56,6 +56,9 @@ export const ASK_TICK_RECALLED = 'Tick the points you recalled';
 export const ASK_TRAPS = 'Common wrong answers';
 export const ASK_SAID_TRAP = 'I said this';
 export const ASK_SAID_ELSE = 'I also said something else wrong';
+// an answered option's mark, beside its tile
+export const OPTION_CORRECT = 'Correct';
+export const OPTION_PICKED = 'Your pick';
 export const askChoose = (n: number) => `Choose ${n}`;
 
 /** The answer's press: an exam moves on at once, and its last question finishes it. */

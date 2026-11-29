@@ -7,6 +7,7 @@ import { flawHead, flawMeasured, flawWitness } from './flaw';
 import { metricRankings } from './metric';
 import { traceHead, traceWitness } from './trace';
 import { traceStep } from './words/trace';
+import { OPTION_CORRECT, OPTION_PICKED } from './words/queue';
 import { FLAW_CALLED_CLEAN, flawTappedLine } from './words/flaw';
 import { isTable } from './table';
 import type { Course, DrillFields, Estimate, Grade, Question } from './types';
@@ -42,6 +43,20 @@ export function youLine(r: Result): string {
           .map((p) => LETTERS[p])
           .join('');
   return `You: ${you}${r.guess ? ' (guess)' : ''}`;
+}
+
+/** An answered option's mark: the correct one passed, a wrong pick wrong. */
+export type OptionMark = { tone: 'passed' | 'wrong'; label: string } | null;
+
+/** Each displayed option's mark once answered, so a wrong pick shows the correct option too. */
+export function optionMarks(r: Result): OptionMark[] {
+  return r.order.map((i, pos) =>
+    r.q.answer.includes(i)
+      ? { tone: 'passed', label: OPTION_CORRECT }
+      : r.picked.includes(pos)
+        ? { tone: 'wrong', label: OPTION_PICKED }
+        : null,
+  );
 }
 
 export interface VerdictView {

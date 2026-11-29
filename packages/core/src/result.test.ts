@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   detailSections,
   loadSnapshot,
+  optionMarks,
   parseQuestion,
   taughtBy,
   verdictView,
@@ -79,6 +80,25 @@ describe('the verdict', () => {
 
   it('gives an open question no verdict of its own, only the explanation', () => {
     expect(verdictView(result({ q: open })).head).toBeNull();
+  });
+});
+
+describe("an answered choice's tiles", () => {
+  it('marks a wrong pick and every correct option, by displayed position', () => {
+    // displayed A=c, B=a, C=b: the pick C is wrong, A and B are the key
+    expect(optionMarks(result({ correct: false, picked: [2] })).map((m) => m?.tone ?? null)).toEqual([
+      'passed',
+      'passed',
+      'wrong',
+    ]);
+  });
+
+  it('marks a correct pick as correct alone', () => {
+    expect(optionMarks(result({ picked: [0, 1] })).map((m) => m?.label ?? null)).toEqual([
+      'Correct',
+      'Correct',
+      null,
+    ]);
   });
 });
 

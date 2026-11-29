@@ -77,6 +77,8 @@ import {
   estimateShown,
   metricShown,
   offersChoices,
+  optionMarks,
+  type OptionMark,
   ESTIMATE_ANSWER,
   lessonStopKicker,
   lessonRead,
@@ -86,7 +88,17 @@ import { useStore, type ExamSession, type QueueSession } from '@/lib/store';
 import { Heading, PickPanel, PickRow } from '@/ui/rows';
 import { FlawCall, FlawStated } from '@/ui/flaw';
 import { TraceStated } from '@/ui/trace';
-import { BottomBar, CodeBlock, fromCopy, Loaded, optionTile, Press, ScreenHeader, styles } from '@/ui/common';
+import {
+  BottomBar,
+  CodeBlock,
+  fromCopy,
+  Loaded,
+  optionTile,
+  Press,
+  ScreenHeader,
+  styles,
+  verdictColor,
+} from '@/ui/common';
 import { KeyPad, PAD_HEIGHT } from '@/ui/keys';
 import { Diagram } from '@/ui/diagram';
 import { Inline, Markdown } from '@/ui/markdown';
@@ -572,8 +584,14 @@ function EstimateStated({ q }: { q: Question }) {
   );
 }
 
-function Choices(props: { q: Question; order: number[]; picked: number[]; onToggle?: (pos: number) => void }) {
-  const { q, order, picked, onToggle } = props;
+function Choices(props: {
+  q: Question;
+  order: number[];
+  picked: number[];
+  marks?: OptionMark[]; // once answered: the correct tiles, and a wrong pick
+  onToggle?: (pos: number) => void;
+}) {
+  const { q, order, picked, marks, onToggle } = props;
   const theme = useTheme();
   const multi = q.answer.length > 1;
   return (
@@ -585,18 +603,24 @@ function Choices(props: { q: Question; order: number[]; picked: number[]; onTogg
       ) : null}
       {order.map((i, pos) => {
         const on = picked.includes(pos);
+        const mark = marks?.[pos];
         return (
           <Pressable
             key={pos}
             onPress={onToggle ? () => onToggle(pos) : undefined}
             accessibilityRole={multi ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: on, disabled: !onToggle }}
-            style={[optionTile(on, theme), { flexDirection: 'row', gap: space[3] }]}
+            style={[optionTile(on, theme, mark?.tone), { flexDirection: 'row', gap: space[3] }]}
           >
             <Text variant="titleSmall">{LETTERS[pos]}</Text>
             <Text variant="bodyLarge" style={{ flex: 1 }}>
               <Inline text={q.choices[i]} variant="bodyLarge" />
             </Text>
+            {mark ? (
+              <Text variant="labelMedium" style={{ color: verdictColor(mark.tone, theme) }}>
+                {mark.label}
+              </Text>
+            ) : null}
           </Pressable>
         );
       })}
@@ -667,7 +691,13 @@ function Ask(props: {
         />
         {q.judge && !result ? <FlawCall on={asked.calledClean} onClean={() => dispatch({ type: 'clean' })} /> : null}
         {offersChoices(q) ? (
-          <Choices q={q} order={order} picked={picked} onToggle={result ? undefined : toggle} />
+          <Choices
+            q={q}
+            order={order}
+            picked={picked}
+            marks={result ? optionMarks(result) : undefined}
+            onToggle={result ? undefined : toggle}
+          />
         ) : null}
         {typedIn ? (
           <TextInput
@@ -767,7 +797,7 @@ function Reviewed({ r, bottom, last, onNext }: { r: Result; bottom: number; last
         <Head q={q} tag="" />
         <FlawStated q={q} tapped={r.drill?.tapped ?? null} answered />
         <TraceStated q={q} tapped={r.drill?.tapped ?? null} answered />
-        {offersChoices(q) ? <Choices q={q} order={r.order} picked={r.picked} /> : null}
+        {offersChoices(q) ? <Choices q={q} order={r.order} picked={r.picked} marks={optionMarks(r)} /> : null}
         <Text variant="titleSmall" style={{ color: theme.colors.tertiary }}>
           {youLine(r)}
         </Text>

@@ -48,9 +48,10 @@ import {
   PLACEMENT_NAME,
   PLACEMENT_NONE_LEFT,
   offersChoices,
+  optionMarks,
 } from '@climb/core'
 
-import { optionTile } from '@/components/optionTile'
+import { optionMarkText, optionTile } from '@/components/optionTile'
 import { FlawStated } from '@/knowledge/FlawStated'
 import { TraceStated } from '@/knowledge/TraceStated'
 import { Choice } from '@/components/Choice'
@@ -377,6 +378,7 @@ function Reviewed({
   onNext: () => void
 }) {
   const course = catalog.courses.find((c) => c.slug === r.q.course)
+  const marks = optionMarks(r)
   return (
     <div className="space-y-stack">
       <p className="text-meta text-muted-foreground">
@@ -387,16 +389,20 @@ function Reviewed({
       <TraceStated q={r.q} tapped={r.drill?.tapped ?? null} answered />
       {offersChoices(r.q) && (
         <ul className="space-y-2">
-          {r.order.map((i, pos) => (
-            <li
-              key={pos}
-              // read back, not offered: no hover
-              className={optionTile(r.picked.includes(pos), false)}
-            >
-              <span className="font-medium">{LETTERS[pos]}</span>
-              <span className="flex-1 whitespace-pre-wrap">{r.q.choices[i]}</span>
-            </li>
-          ))}
+          {r.order.map((i, pos) => {
+            const mark = marks[pos]
+            return (
+              <li
+                key={pos}
+                // read back, not offered: no hover
+                className={optionTile(r.picked.includes(pos), false, mark?.tone)}
+              >
+                <span className="font-medium">{LETTERS[pos]}</span>
+                <span className="flex-1 whitespace-pre-wrap">{r.q.choices[i]}</span>
+                {mark && <span className={optionMarkText(mark.tone)}>{mark.label}</span>}
+              </li>
+            )
+          })}
         </ul>
       )}
       <p className="text-meta">{youLine(r)}</p>

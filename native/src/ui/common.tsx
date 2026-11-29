@@ -337,13 +337,18 @@ export function Failed({ message, onRetry }: { message: string; onRetry: () => v
 
 // one option tile for a choice and a tick alike, as the web draws both: picked
 // reads bordered in the primary and tinted
-export function optionTile(on: boolean, theme: MD3Theme) {
+/** A verdict's colour, as the verdict's head reads it. */
+export const verdictColor = (tone: 'passed' | 'wrong', theme: MD3Theme) =>
+  tone === 'passed' ? palette(theme.dark).passed : theme.colors.error;
+
+// once answered, a marked tile's border reads in its verdict's colour
+export function optionTile(on: boolean, theme: MD3Theme, mark?: 'passed' | 'wrong') {
   return {
     minHeight: 48,
     padding: space[3],
     borderRadius: radius(theme).xl,
-    borderWidth: 1,
-    borderColor: on ? theme.colors.primary : theme.colors.outlineVariant,
+    borderWidth: mark ? 2 : 1,
+    borderColor: mark ? verdictColor(mark, theme) : on ? theme.colors.primary : theme.colors.outlineVariant,
     backgroundColor: on ? theme.colors.secondaryContainer : 'transparent',
   } as const;
 }

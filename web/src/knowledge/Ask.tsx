@@ -36,6 +36,8 @@ import {
   keyPointLabel,
   estimateShown,
   metricShown,
+  optionMarks,
+  type OptionMark,
   offersChoices,
   ESTIMATE_ANSWER,
 } from '@climb/core'
@@ -47,7 +49,7 @@ import { Inline } from '@/components/Inline'
 import { Markdown } from '@/components/Markdown'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PlainCode, PythonCode } from '@/components/PythonCode'
-import { optionTile } from '@/components/optionTile'
+import { optionMarkText, optionTile } from '@/components/optionTile'
 import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -145,7 +147,14 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
       )}
 
       {offersChoices(q) && (
-        <Choices q={q} order={order} picked={picked} disabled={!!result} onToggle={toggle} />
+        <Choices
+          q={q}
+          order={order}
+          picked={picked}
+          disabled={!!result}
+          marks={result ? optionMarks(result) : undefined}
+          onToggle={toggle}
+        />
       )}
 
       {(q.format === 'short' || q.format === 'estimate') && (
@@ -242,12 +251,14 @@ function Choices({
   order,
   picked,
   disabled,
+  marks,
   onToggle,
 }: {
   q: Question
   order: number[]
   picked: number[]
   disabled: boolean
+  marks?: OptionMark[] // once answered: the correct tiles, and a wrong pick
   onToggle?: (pos: number) => void
 }) {
   const multi = q.answer.length > 1
@@ -256,6 +267,7 @@ function Choices({
       {multi && <p className="text-meta text-muted-foreground">{askChoose(q.answer.length)}</p>}
       {order.map((i, pos) => {
         const on = picked.includes(pos)
+        const mark = marks?.[pos]
         return (
           <button
             key={pos}
@@ -264,13 +276,17 @@ function Choices({
             aria-checked={on}
             disabled={disabled}
             onClick={() => onToggle?.(pos)}
-            className={cn(optionTile(on), 'w-full items-baseline')}
+            className={cn(optionTile(on, !disabled, mark?.tone), 'w-full items-baseline')}
           >
             <span className="font-medium">{LETTERS[pos]}</span>
             <span className="flex-1 whitespace-pre-wrap">
               <Inline text={q.choices[i]} />
             </span>
-            <span className="text-meta text-muted-foreground">{pos + 1}</span>
+            {mark ? (
+              <span className={optionMarkText(mark.tone)}>{mark.label}</span>
+            ) : (
+              !disabled && <span className="text-meta text-muted-foreground">{pos + 1}</span>
+            )}
           </button>
         )
       })}
@@ -294,7 +310,9 @@ export function Answered({ q, course }: { q: Question; course: Course | undefine
       <MetricStated q={q} />
       <FlawStated q={q} tapped={r.drill?.tapped ?? null} answered />
       <TraceStated q={q} tapped={r.drill?.tapped ?? null} answered />
-      {offersChoices(q) && <Choices q={q} order={r.order} picked={r.picked} disabled />}
+      {offersChoices(q) && (
+        <Choices q={q} order={r.order} picked={r.picked} disabled marks={optionMarks(r)} />
+      )}
       <Verdict r={r} />
       <Details r={r} course={course} answered={{ title: BANK_ANSWER, rows: bankAnswer(q) }} />
     </div>
