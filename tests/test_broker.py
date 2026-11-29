@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from climb.broker import create_app
 from climb.broker.container import (
+    AI_IMAGE,
     CASE_SLACK_MS,
     IMAGE,
     OUTPUT_PER_CASE,
@@ -17,6 +18,8 @@ from climb.broker.container import (
     Execute,
     Finished,
     Stop,
+    ai_command,
+    command,
     docker,
 )
 from climb.runner import child
@@ -104,6 +107,19 @@ def test_a_starting_broker_clears_leftovers_and_pulls_its_image_before_its_first
 def test_the_submission_s_image_is_pinned_by_digest():
     """A tag moves under the run a stored verdict was measured by."""
     assert re.fullmatch(r"python:3\.15\.2-slim@sha256:[0-9a-f]{64}", IMAGE)
+
+
+def test_the_ai_task_image_is_pinned_by_digest():
+    """A tag moves under the run a stored grading was measured by."""
+    assert re.fullmatch(r"ghcr\.io/climbance/climbance/ai-task@sha256:[0-9a-f]{64}", AI_IMAGE)
+
+
+def test_an_ai_run_holds_a_submission_s_flags_on_its_own_image():
+    """The AI task image changes the libraries, never the confinement."""
+    ai = ai_command("run")
+    options = [*_options(command("run")), "--env", "PYTHONHASHSEED=0"]
+    assert ai[: ai.index(AI_IMAGE)] == options
+    assert ai[ai.index(AI_IMAGE) :][:3] == [AI_IMAGE, "python", "-c"]
 
 
 def test_the_ai_task_image_builds_on_the_submission_s_image():

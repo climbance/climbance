@@ -90,10 +90,18 @@ recorded.
 - **The gateway answers `embed` and `rerank` alone, each with strings, and
   refuses every other call.** The gateway also refuses a call over the token
   budget.
-- **An AI run starts from the submission's image until the AI task image is
-  built.** The submission's image carries no numeric library, so a component
-  runs on the standard library until then. The flags are the submission's,
-  with `PYTHONHASHSEED` set.
+- **An AI run starts from the AI task image, with the submission's flags and
+  `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
+  submission's base image, so both runs use one interpreter. The image adds
+  numpy, installed by hash, and no engine code.
+- **The broker names the AI task image by the digest its build printed.** The
+  `ai-task image` workflow builds the image for amd64 and arm64 and pushes it
+  to ghcr, where the package is public. A rebuild moves nothing until a commit
+  pins the new digest. The broker pulls the image when it starts, as it pulls
+  the submission's.
+- **A library the interface allows is added to `images/ai-task` when a task
+  needs it.** A vector index waits for the first retrieval task that uses
+  one.
 
 ### Embedding and reranking: local models
 

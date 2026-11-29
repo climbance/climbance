@@ -124,9 +124,9 @@ its bar.
   run forks, would rebuild the index per case. Caching across cases is
   allowed, since the cases share one dataset by design.
 - **The AI task image is its own image, named by digest.** It carries the
-  libraries the interface allows, such as a numeric library and a vector
-  index, and no engine code. The broker starts it with the same fixed flags
-  as the submission image.
+  libraries the interface allows, numpy first, and no engine code. The broker
+  starts it with the same fixed flags as the submission image.
+  `../sandbox/README.md` gives its build.
 - **The sandbox reaches the model gateway alone, over the run's standard
   streams.** The container keeps `--network none`, as for a problem's run.
   The gateway runs outside the sandbox and answers every model call from the

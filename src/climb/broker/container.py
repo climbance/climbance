@@ -19,6 +19,11 @@ from typing import IO, Literal
 # so each host resolves its own platform from it; the tag is only for a reader
 DIGEST = "sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928"
 IMAGE = f"python:3.15.2-slim@{DIGEST}"
+# an AI task's image: the same interpreter and the libraries an AI task's
+# interface allows, built from `images/ai-task` and pinned as the workflow
+# building it printed. The index's digest, as above
+AI_DIGEST = "sha256:d01ca140de01b30c40d5641755168427958c0282c8802f5c28649f497343f359"
+AI_IMAGE = f"ghcr.io/climbance/climbance/ai-task@{AI_DIGEST}"
 
 # read as a file rather than imported: importing it would load the runner's
 # package, and the process holding the socket loads no engine code
@@ -127,7 +132,7 @@ def container_name() -> str:
     return f"climb-run-{uuid.uuid4().hex}"
 
 
-def command(name: str, script: str = SCRIPT, *env: str) -> list[str]:
+def command(name: str, script: str = SCRIPT, image: str = IMAGE, *env: str) -> list[str]:
     # --pull never: the broker pulled the pinned image when it started, and a
     # run never waits on a registry. --name: the client dying leaves the
     # container running, so past the deadline the container is killed by name
@@ -144,7 +149,7 @@ def command(name: str, script: str = SCRIPT, *env: str) -> list[str]:
         LABEL,
         *FLAGS,
         *(flag for one in env for flag in ("--env", one)),
-        IMAGE,
+        image,
         "python",
         "-c",
         script,
@@ -152,10 +157,10 @@ def command(name: str, script: str = SCRIPT, *env: str) -> list[str]:
 
 
 def ai_command(name: str) -> list[str]:
-    """An AI task's run: a submission's container with the driver as its entry
-    process. The AI task image of its own is deferred: `sandbox/README.md`."""
+    """An AI task's run: a submission's flags, the AI task's image, and the
+    driver as its entry process."""
     # a hash-ordered set iterates alike in every grading
-    return command(name, DRIVER, "PYTHONHASHSEED=0")
+    return command(name, DRIVER, AI_IMAGE, "PYTHONHASHSEED=0")
 
 
 def docker(argv: list[str], stdin: bytes, limit: int, seconds: float) -> Finished:
@@ -217,7 +222,10 @@ def remove_leftovers(label: str = LABEL) -> None:
 
 def pull_image() -> None:
     # the host's daemon pulls, since the broker's own network leads nowhere
-    subprocess.run(["docker", "pull", IMAGE], capture_output=True, check=True, timeout=PULL_SECONDS)
+    for image in (IMAGE, AI_IMAGE):
+        subprocess.run(
+            ["docker", "pull", image], capture_output=True, check=True, timeout=PULL_SECONDS
+        )
 
 
 def _feed(pipe: IO[bytes], data: bytes) -> None:

@@ -260,7 +260,9 @@ def _gone(name: str) -> bool:
 # name lookup and the host's loopback
 AI_PROBES = """
 import socket
+
 import gateway
+import numpy
 
 found = {}
 
@@ -274,7 +276,7 @@ def attempt(how):
 
 
 def index(documents, seed):
-    found["gateway"] = str(len(gateway.embed([d["text"] for d in documents])))
+    found["gateway"] = str(numpy.asarray(gateway.embed([d["text"] for d in documents])).shape)
     found["address"] = attempt(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1))
     found["name"] = attempt(lambda: socket.getaddrinfo("example.com", 443))
     found["loopback"] = attempt(lambda: socket.create_connection(("127.0.0.1", 8001), timeout=1))
@@ -315,7 +317,7 @@ def test_an_ai_run_reaches_the_gateway_and_nothing_else(sandbox: TestClient):
     assert graded.cases is not None
     assert graded.cases[0].answer == (
         "address=refused",
-        f"gateway={len(task.documents)}",
+        f"gateway=({len(task.documents)}, 1)",
         "loopback=refused",
         "name=refused",
     )

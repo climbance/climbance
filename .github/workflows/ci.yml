@@ -60,7 +60,7 @@ jobs:
       # gVisor, for the tests that send a run through the broker's own
       # container. runsc runs only on Linux, so this runner is the one place
       # those tests run. A run starts with `--pull never`, so the submission's
-      # image is pulled here, by the pin the broker names
+      # image and the AI task's are pulled here, by the pins the broker names
       - name: Install gVisor
         run: |
           curl -fsSL https://gvisor.dev/archive.key \
@@ -77,6 +77,7 @@ jobs:
           # here rather than as a sandbox test that skipped
           docker info --format '{{json .Runtimes}}' | grep -q runsc
           docker pull "$(uv run python -c 'from climb.broker.container import IMAGE; print(IMAGE)')"
+          docker pull "$(uv run python -c 'from climb.broker.container import AI_IMAGE; print(AI_IMAGE)')"
       - run: just ci
       # a dependency declared and unused, or used and undeclared
       - run: uv run --with deptry deptry src
