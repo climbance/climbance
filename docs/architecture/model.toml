@@ -2680,6 +2680,7 @@ acts = [
     "Open a lesson ready to read, or a certification ready for its exam",
     "Mark a lesson read or unread",
     "Type a `short` reply",
+    "Type an estimate's number",
 ]
 components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "placement", "projections", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 

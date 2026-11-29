@@ -100,6 +100,7 @@ inventory is the list both clients build to. A page's own file under
 | Set the daily limit and the exam size | the settings page | Settings | same |
 | Set the exam size for one exam | the exam page | Exam | same |
 | Type a `short` reply | the browser's keyboard | the app's keyboard | by platform |
+| Type an estimate's number | the browser's keyboard | the app's keyboard | by platform |
 | Read the sync's state, and sync now | the settings page | Settings, and Home's footer | same |
 | Sign out, naming unsent records | the account menu and the settings page | the account menu and Settings | same |
 | Start a cold sitting, or return to the one running | the board's cold panel | the Practice tab's cold panel | same |
@@ -127,6 +128,11 @@ inventory is the list both clients build to. A page's own file under
 - **A `short` reply is typed on the app's keyboard on the phone.** The web is
   read at a physical keyboard, which holds every symbol on its keys. The
   phone's system keyboard hides them, and its suggestion strip completes words.
+- **An estimate's number is typed on the app's keyboard on the phone too.**
+  The phone's number pad lacks the `e` of an exponent and the `?` marking a
+  guess, both of which an estimate accepts. A `judge` line and a `trace` step
+  are tapped alike on both clients, since each fits one row of a phone's
+  screen, as `../content-repo/ai-drills.md` gives.
 - **The phone chooses its colour scheme in Settings, from System, Light and
   Dark.** System follows the phone's own setting, and is the default. The web
   holds a light and dark switch in its navigation, where a reader at a desk

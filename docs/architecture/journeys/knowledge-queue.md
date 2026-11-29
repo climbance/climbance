@@ -54,8 +54,13 @@ in `packages/core`, on the web and on the phone alike.
   question asks for the reply. An answered one reads its verdict and its
   explanation, and Next is the act.
 - **A `choice` question takes a digit or a press**, and a `short` question
-  takes a typed reply. A `?` after a reply marks the reply a guess, which the
-  schedule rates Hard when correct.
+  takes a typed reply. I'm guessing, or a `?` after a typed reply, marks the
+  reply a guess, which the schedule rates Hard when correct.
+- **The `ai-eng` module's queues also serve five drill forms.** Spot the flaw
+  in code or in a prompt is a `judge` item, taking Correct or a tap on a line.
+  A `trace` item takes a tap on a step, an `estimate` item a typed number, and
+  a `metric` item a press. `../web-app/pages/knowledge/queue/asking.md` names
+  what each form shows, and `../content-repo/ai-drills.md` gives each format.
 - **An open question reveals its key on a press**, and the user ticks the
   points recalled and the traps fallen into.
   `../content-repo/questions.md` gives the grade the ticks make.
@@ -153,18 +158,10 @@ in `packages/core`, on the web and on the phone alike.
 
 ## Where the web and the phone differ
 
-`../core-package/screens.md` marks two of this journey's acts `by platform`,
-and gives the reasons.
-
-- **The web orders the modules with up and down presses, and the phone with
-  a drag.** A drag needs a long press, which a pointer does not hold well.
-- **The phone types a `short` reply on a keyboard of the app's own.** The
-  phone's system keyboard hides the symbols a reply needs, and its suggestion
-  strip completes words.
-- **The phone pulls a list down to sync**, since a phone has no reload. The
-  web syncs when the page becomes visible.
-- **The phone starts a queue with no connection, and the web does not.** The
-  browser fetches the page's own files from the engine on each load.
+`../core-package/screens.md` marks three of this journey's acts `by platform`
+and gives each reason: ordering the modules, typing a `short` reply and typing
+an estimate. The phone also pulls a list down to sync and starts a queue
+offline, as the same file gives. The web syncs when the page becomes visible.
 
 ## What each step stores, and what reads it
 
@@ -183,8 +180,6 @@ gives.
 | An order press or drag | a module order, in `module_orders` | the home's rows on every device |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |
 
-The start sheet's choices are stored nowhere, as step 5 gives.
-
 ## Open questions
 
 - **Does a web reload count as a new queue run?** A run offers one baseline
@@ -198,3 +193,5 @@ The start sheet's choices are stored nowhere, as step 5 gives.
 - **Which later read uses a practice stint's count and score?** The stop's
   summary reads them. No doc names a page or a component reading a stopped
   next queue's stint later.
+- **Does a keyboard answer a drill on the web?** No key taps a `judge` line
+  or a `trace` step, while the queue's page says a keyboard answers the queue.

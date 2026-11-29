@@ -93,6 +93,11 @@ gives its rules.
 - **A change to a question, a lesson or a card is an edit in the content
   repository, then `climb seed`.** `seed` refreshes the content tables and
   retires each row a log record references, as `../cli/seed.md` gives.
+- **`climb module reverify <module>` asks the module's panel again for each
+  due claim and prompt artefact.** The command appends each check to the
+  concept files, and writes each prompt artefact's answers to its samples
+  file, in `content/`. `../cli/seed.md` gives the command. Each call it sends
+  is in the call log.
 - **The cards page names each core template no solution displays as a gap.**
   The gap names the template the next `climb generate` run needs.
 
@@ -143,6 +148,7 @@ them run. The phone offers no author screen and no entry to one.
 | `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md`; `diagnoser`, as labelled mutants |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |
+| `climb module reverify` | the checks in the concept files, the answers in `samples/<artefact>.toml`, and a call per answer in the call log | `climb module check`, which holds each stored answer to its key, as rule 36 in `docs/authoring/rules.md` gives; `climb seed`, which carries each prompt artefact's stored answers into the snapshot, where a queue replays them in `knowledge-queue.md`; the spend page, which reads each call as `uncited` |
 | `climb seed` | the content tables and the concepts | `snapshot`, for both clients, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
 | `climb generate`, `--resume` | drafts, site outcomes, and each landed problem with its cases and solutions | the problem listing, in `sitting.md`; the generation and problems pages |
 | `climb diagnose attempts` | a diagnosis per failed attempt | `pick`, in `failure-diagnosed.md` |
@@ -167,3 +173,7 @@ retirement requests and the run faults, and `account.md` writes the feedback.
   while its problem is served, so a retirement answers all of them. A request
   the author decides to reject keeps its problem served, and stays waiting
   with no command to clear it.
+- **Which part does the spend page name for `climb module reverify`'s
+  calls?** The page reads a call's part from the stored record citing it. A
+  reverify call is cited from a file in `content/` alone, so the page reads
+  the call as `uncited`, beside the failed calls.
