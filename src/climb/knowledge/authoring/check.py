@@ -9,6 +9,7 @@ from pathlib import Path
 
 from climb.knowledge.authoring.concept_rules import filed, records, shared, taught
 from climb.knowledge.authoring.course import Report, load
+from climb.knowledge.authoring.designs import designs
 from climb.knowledge.authoring.drills import drills
 from climb.knowledge.authoring.execution import Runs
 from climb.knowledge.authoring.judging import judged
@@ -100,6 +101,8 @@ def check(
                 one(course, report, pool, runs) for one in (drills, judged, traced, sampled)
             )
             if course.concepts:
+                # the core's analytic checks run before any witness
+                ran["design witness runs"] = designs(course, report, pool, runs)
                 ran["witness runs"] = witnesses(course, report, pool, runs, others)
         kept.write_text(json.dumps(runs.cache))
     for rule in STATIC + (BY_CONCEPT if course.concepts else (records, coverage)):

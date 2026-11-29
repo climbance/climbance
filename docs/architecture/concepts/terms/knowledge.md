@@ -30,6 +30,16 @@ without redefining them.
 - **Pretest**: how many of a lesson's questions a user may meet before reading
   the lesson.
 
+## Design witnesses
+
+- **Witness core**: the discrete-event simulator in the engine a trade-off
+  claim's designs are built with and run on. `../design-witness.md` gives it.
+- **Design witness**: a trade-off claim's code, which builds each design with
+  the witness core and prints the verdict of `decide`. `design_witness` on
+  the concept.
+- **Premise**: one named number a design witness is run on, such as the load
+  or a pool's worker count. The acceptance rule moves each one by 20%.
+
 ## Answers and their states
 
 - **Answer**: one reply to a question, by one user. Distinct from an attempt,

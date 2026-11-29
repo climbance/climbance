@@ -9,6 +9,7 @@ from datetime import date
 from typing import Any, cast
 
 from climb.knowledge.authoring.course import Course, Report, where
+from climb.knowledge.authoring.designs import premised
 from climb.knowledge.authoring.static import anchor
 from climb.knowledge.concepts import owner, sources
 
@@ -34,7 +35,9 @@ def records(course: Course, report: Report) -> None:
             report.error(27, at, f"missing {missing}")
         if "witness" in concept and "output" not in concept:
             report.error(27, at, "a witness with no output")
-        if "witness" not in concept and "quote" not in concept:
+        if "design_witness" in concept:
+            _traded(report, at, concept)
+        elif "witness" not in concept and "quote" not in concept:
             report.error(27, at, "neither a witness nor a quote")
         if "quote" in concept and not isinstance(concept.get("read_on"), date):
             report.error(27, at, "a quote with no read_on date")
@@ -44,6 +47,17 @@ def records(course: Course, report: Report) -> None:
             report.error(27, at, f"level {concept.get('level')!r}")
         _misconceptions(report, at, concept)
     _empty(course, report)
+
+
+def _traded(report: Report, at: str, concept: dict[str, Any]) -> None:
+    """Rule 37: a design witness runs on its premises alone, and shows its
+    output."""
+    if "witness" in concept:
+        report.error(37, at, "a design_witness beside a witness")
+    if "output" not in concept:
+        report.error(37, at, "a design_witness with no output")
+    if premised(concept) is None:
+        report.error(37, at, "premises are not an inline table of numbers")
 
 
 def _empty(course: Course, report: Report) -> None:

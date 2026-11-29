@@ -36,3 +36,8 @@ already made.
   gives the rule it follows. It also asks the panel for each due prompt
   artefact's answers, as `../content-repo/ai-drills.md` gives, and `--only`
   limits a run to the claims and artefacts it names.
+- **The module check runs each trade-off claim's design witness on the
+  witness core.** The core sits in this component's code, under
+  `src/climb/knowledge/authoring/design/`, since only authoring runs it.
+  `../concepts/design-witness.md` gives the core, and rule 37 of
+  `docs/authoring/rules.md` the check.

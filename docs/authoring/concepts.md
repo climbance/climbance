@@ -321,8 +321,11 @@ before a question rests on it, by the field the kind names.
   so the designs are ones a source describes, not invented for the run.
 - **Its `design_witness` builds each design from the premises**, with the
   engine's discrete-event witness core, and calls the core's `decide`. Its
-  `premises` are an inline table of names and numbers, bound by name when the
-  witness runs.
+  `premises` are an inline table of names and numbers. The check binds them
+  as the dict `premises` before the witness's first line, and each design
+  reads them from the namespace `decide` passes it. A number written into a
+  design instead of a premise is never moved, so a review refuses one.
+  `docs/architecture/concepts/design-witness.md` gives the core.
 - **`decide` runs each design on 20 seeds, after a warm-up it discards.** A
   design meets the constraint when the 95% confidence interval of its metric
   lies inside the bound, and fails it when the interval lies outside. An

@@ -63,15 +63,15 @@ class Runs:
         self.cache: dict[str, Any] = dict(kept or {})
         self.executed: list[str] = []
 
-    def run(self, code: str, python: str = sys.executable) -> Ran:
+    def run(self, code: str, python: str = sys.executable, timeout: int = TIMEOUT) -> Ran:
         """Code in a fresh isolated interpreter, in an empty directory."""
-        key = _key(identity(python), str(TIMEOUT), code)
+        key = _key(identity(python), str(timeout), code)
         if key not in self.cache:
-            self.cache[key] = list(self._execute(code, python))
+            self.cache[key] = list(self._execute(code, python, timeout))
         status, out, err = self.cache[key]
         return status, out, err
 
-    def _execute(self, code: str, python: str) -> Ran:
+    def _execute(self, code: str, python: str, timeout: int) -> Ran:
         self.executed.append(python)
         with tempfile.TemporaryDirectory() as cwd:
             Path(cwd, "main.py").write_text(code)
@@ -80,7 +80,7 @@ class Runs:
                     [python, "-I", "main.py"],
                     capture_output=True,
                     text=True,
-                    timeout=TIMEOUT,
+                    timeout=timeout,
                     cwd=cwd,
                     env={**os.environ, "PYTHONHASHSEED": "0"},
                 )

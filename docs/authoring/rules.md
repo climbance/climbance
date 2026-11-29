@@ -343,10 +343,10 @@ Rules for a System Design claim, which `concepts.md` `## Claims about a design`
 describes.
 
 37. **A trade-off claim's `design_witness` decides its key, from its
-    `premises`.** The check binds each premise by name, runs the witness and
-    compares its output exactly with `output`, as rule 26 compares a witness.
-    The last line must be `holds: <design>`, and the claim must name that
-    design. A concept with a `design_witness` holds `premises`, an inline
-    table of numbers, and no `witness`. A design using a component kind that
-    failed the core's analytic checks is refused. *script (the witness
-    core builds it)*
+    `premises`.** The check binds the premises as the dict `premises`, runs
+    the witness and compares its output exactly with `output`, as rule 26
+    compares a witness. The last line must be `holds: <design>`, and the
+    claim must name that design. A concept with a `design_witness` holds
+    `premises`, an inline table of numbers, and no `witness`. The core's
+    analytic checks run first, and a witness importing a component kind
+    that failed one is refused. *check*

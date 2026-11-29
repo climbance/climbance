@@ -1,0 +1,33 @@
+from climb.knowledge.authoring.design import (
+    Bound, Cache, Client, Edge, Exponential,
+    Fixed, Replicated, Server, Zipf, decide,
+)
+
+
+def load(sim, p, store):
+    keys = Zipf(p.keys, p.s)
+    return Client(sim, Edge(sim, store, latency=p.net),
+                  rate=p.rate, keys=keys, writes=p.writes,
+                  warmup=2000, requests=5000)
+
+
+def pool(sim, p, name):
+    service = Exponential(p.db_ms / 1000)
+    return Server(sim, service, p.workers, name=name)
+
+
+def cache_aside(sim, p):
+    cache = Cache(sim, pool(sim, p, "db"), ttl=p.ttl)
+    return load(sim, p, cache)
+
+
+def read_replica(sim, p):
+    lag = Fixed(p.lag)
+    store = Replicated(sim, pool(sim, p, "primary"),
+                       [pool(sim, p, "replica")], lag)
+    return load(sim, p, store)
+
+
+designs = {"cache-aside": cache_aside,
+           "read replica": read_replica}
+print(decide(designs, premises, Bound("p99", under=0.05)))

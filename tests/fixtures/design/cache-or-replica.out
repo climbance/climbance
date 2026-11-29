@@ -1,0 +1,10 @@
+cache-aside: meets p99 < 0.05, 0.0133 ± 0.000193
+  p50 0.002  p99 0.0133  p99.9 0.0222  throughput 1.5e+03
+  errors 0  timeouts 0  hit 0.879  busiest db 0.246
+  deepest db 7.85
+read replica: fails p99 < 0.05, 1.94 ± 0.0373
+  p50 1.22  p99 1.94  p99.9 1.96  throughput 1.5e+03
+  errors 0  timeouts 0  stale 0.374  busiest replica 1
+  deepest replica 1.96e+03
+each premise at 80% and 120%: cache-aside
+holds: cache-aside
