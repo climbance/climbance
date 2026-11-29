@@ -71,8 +71,9 @@ requires.
 
 - **The gateway answers from a pinned local model running on the server.** The
   model is named by the hash of its weights and the runtime by its version.
-  Both are stored in the AI task's model configuration. The weights are in the
-  gateway's image, so the gateway reaches no network either.
+  The hash and the version are stored in the AI task's model configuration.
+  The weights are in the gateway's image, so the gateway reaches no network
+  either.
 - **Recorded responses were rejected.** A recording answers only a request made
   before. A learner's component chooses its own chunks, queries and prompts, so
   most of its requests were never recorded. The gateway could only refuse such
