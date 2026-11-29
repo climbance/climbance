@@ -58,6 +58,8 @@ the coverage map for a module written by concept.
 | `read_on` | The date the quoted source was read, beside a `quote`. |
 | `model_witness` | Code that asks models and prints whether the claim's effect showed, for a claim that depends on a model. |
 | `checks` | Each run of the `model_witness`, as a `[[concept.checks]]` table `{ model, checked_on, holds, measured }`. |
+| `design_witness` | Code that builds a trade-off's designs with the witness core and calls `decide`, for a claim about designs under a load (`## Claims about a design`). |
+| `premises` | The names and numbers a `design_witness` is run on, as an inline table. |
 | `misconceptions` | Wrong beliefs about the claim, each `{ id, text }`. |
 | `taught_by` | The lesson section teaching the concept, as `<slug>#<anchor>`. |
 
@@ -292,6 +294,74 @@ Two kinds of claim about models carry no `model_witness`, and rest on their
   configuration. A claim whose latest check failed is not run again, since it
   is retired instead. A witness that raises or prints no verdict appends no
   check for that model, and the command exits non-zero.
+
+## Claims about a design
+
+A System Design claim is about components composed under a load, and no
+interpreter runs a production system. Each kind of claim is still proved
+before a question rests on it, by the field the kind names.
+
+| Kind | Example | Proved by |
+|---|---|---|
+| A pattern or a definition | a write-ahead log is written before the change it records | a `quote` |
+| A mechanism's count | adding a node to a ring of n moves about 1/n of the keys | a `witness` counting, as in `## Claims about cost` |
+| An estimate | 5,000 requests per second of 2 KB need 10 MB/s | a `witness` printing the arithmetic |
+| A trade-off under a load | at this load, a cache-aside keeps the p99 under the bound and a read replica does not | a `design_witness` with its `premises` |
+
+- **A mechanism's count is shown by exhaustion or at several sizes**, as a
+  cost is. A quorum claim runs every read and write set of a small cluster,
+  and prints the overlaps beside the claimed bound.
+- **An estimate's witness binds each number to a name and prints each step.**
+  The claim states the numbers it uses, so the question can restate them.
+- **A trade-off claim states its premises, its designs and its constraint.**
+  The premises are the numbers the designs are run on: the load, the read
+  share, the key popularity, each component's capacity and each fault. The
+  constraint is a bound on one metric, such as a p99 under 100 ms.
+- **A trade-off claim still names a `source` for each pattern it compares**,
+  so the designs are ones a source describes, not invented for the run.
+- **Its `design_witness` builds each design from the premises**, with the
+  engine's discrete-event witness core, and calls the core's `decide`. Its
+  `premises` are an inline table of names and numbers, bound by name when the
+  witness runs.
+- **`decide` runs each design on 20 seeds, after a warm-up it discards.** A
+  design meets the constraint when the 95% confidence interval of its metric
+  lies inside the bound, and fails it when the interval lies outside. An
+  interval across the bound is a design the run cannot judge.
+- **The key holds when exactly one design meets the constraint and every
+  other fails it.** An undecided design, or two designs meeting it, refuses
+  the claim. A key the noise of the run could reverse is never served.
+- **`decide` then moves each premise to 80% and to 120% of its value, one at
+  a time, and runs again.** A verdict that changes under one of those moves
+  refuses the claim, since the key then rests on a premise stated too close
+  to its turning point. The constraint's own bound is not moved.
+- **The witness prints each design's metrics and its verdict, and its last
+  line is `holds: <design>` or `refused: <reason>`.** Its output is recorded
+  in `output` and compared exactly by rule 26, so the metrics are printed to
+  three significant figures. The run is seeded, so the output repeats.
+- **Only a component kind that passes the core's analytic checks may appear
+  in a design.** The core checks a server against the M/M/1 mean wait, a pool
+  against Erlang C, a model server at a fixed batch size against its
+  throughput, and every run against Little's law.
+- **A trade-off claim is proved under its stated model, never verified.** The
+  claim says what the designs do under its premises, as an estimate says what
+  its arithmetic gives. No lesson, question or screen calls a design verified
+  by a run, and an open design a learner draws is never claimed as verified by
+  running it.
+- **A claim below the model is not a trade-off claim.** Garbage-collection
+  pauses, TCP's behaviour and a disk's cache are not in the core's components.
+  Such a claim carries a `quote`, or goes unwritten.
+- **A claim depending on a vendor's product is not written**, since its key
+  goes false on a release. A product may be named as an example of a
+  pattern, and the key never depends on the name.
+
+Two other ways of checking a trade-off were rejected.
+
+- **Holding trade-off claims back until a simulator runs a design.** The
+  module and its drills would then hold no trade-off, the larger part of the
+  subject.
+- **A key derived from quoted premises alone.** The key would then rest on a
+  source's wording, and no quote states the case the question asks. That is
+  the weakness of grading a design by a rubric.
 
 ## Lessons and questions
 
@@ -544,7 +614,7 @@ back to a concept in the pilot broke one of them.
 ## Mechanical checks
 
 The module check holds a module written by concept to rules 26 to 31 of
-`rules.md`: the witnesses, the concept records, the lessons' sections and
+`rules.md`, and a System Design claim to rule 37: the witnesses, the concept records, the lessons' sections and
 the prose a program can check. Rule 19 files each question by its concept.
 It warns of a concept no question tests, and of a misconception no wrong
 choice embodies. Rule 3 refuses a `short` question whose every accepted
