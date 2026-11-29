@@ -24,6 +24,13 @@ from tables import Stored, mismatches
 from test_schema_additive import RECORDS
 
 import climb
+from climb.ai_tasks.table import (
+    ai_drafts,
+    ai_gradings,
+    ai_site_outcomes,
+    ai_task_cases,
+    ai_tasks,
+)
 from climb.calls.table import calls
 from climb.cards.table import card_requirements, card_templates, cards, template_cases
 from climb.cases.table import test_cases
@@ -87,6 +94,11 @@ from climb.ratings.table import (
     difficulty_ratings,
 )
 from climb.schema import (
+    AIDraft,
+    AIGrading,
+    AISiteOutcome,
+    AITask,
+    AITaskCase,
     Answer,
     Attempt,
     AttemptClaim,
@@ -255,6 +267,17 @@ STORED: list[Stored] = [
     Stored(LimitRaise, limit_raises),
     Stored(ModuleOrder, module_orders),
     Stored(SettingChange, setting_changes),
+    Stored(AITask, ai_tasks),
+    Stored(AITaskCase, ai_task_cases),
+    Stored(AIGrading, ai_gradings),
+    Stored(AISiteOutcome, ai_site_outcomes, through_call=True, required=frozenset({"call_id"})),
+    # working state, held whole as one document a resume reads
+    Stored(
+        AIDraft,
+        ai_drafts,
+        structural=frozenset({"body"}),
+        elsewhere=frozenset(AIDraft.model_fields) - {"id", "state", "gate", "ai_task_id"},
+    ),
 ]
 
 
@@ -792,6 +815,9 @@ APPEND_ONLY = {
     "limit_raises",
     "module_orders",
     "setting_changes",
+    "ai_task_cases",
+    "ai_gradings",
+    "ai_site_outcomes",
 }
 
 

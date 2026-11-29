@@ -1,0 +1,309 @@
+{
+  "$defs": {
+    "AIDraftCase": {
+      "description": "One query as the AI draft holds it, with the verdicts the steps gave.",
+      "properties": {
+        "aim": {
+          "title": "Aim",
+          "type": "string"
+        },
+        "dropped": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dropped"
+        },
+        "fact": {
+          "minimum": 0,
+          "title": "Fact",
+          "type": "integer"
+        },
+        "input": {
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        },
+        "key_call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Call Id"
+        },
+        "named": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Named"
+        },
+        "query_call_id": {
+          "title": "Query Call Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact",
+        "aim",
+        "input",
+        "query_call_id"
+      ],
+      "title": "AIDraftCase",
+      "type": "object"
+    },
+    "AIGate": {
+      "enum": [
+        "no_value",
+        "too_few",
+        "not_separated"
+      ],
+      "title": "AIGate",
+      "type": "string"
+    },
+    "AIGrading": {
+      "description": "One harness run of one component on one set. A landing stores two per\ncomponent and set, which the gate requires to be identical.",
+      "properties": {
+        "ai_task_id": {
+          "title": "Ai Task Id",
+          "type": "string"
+        },
+        "component": {
+          "$ref": "#/$defs/Component"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "run": {
+          "minimum": 0,
+          "title": "Run",
+          "type": "integer"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "set": {
+          "$ref": "#/$defs/AISet"
+        },
+        "slice_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Slice Scores",
+          "type": "object"
+        },
+        "under_floor": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Under Floor",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "created_at",
+        "ai_task_id",
+        "component",
+        "set",
+        "run",
+        "score",
+        "slice_scores",
+        "under_floor",
+        "passed"
+      ],
+      "title": "AIGrading",
+      "type": "object"
+    },
+    "AISet": {
+      "enum": [
+        "visible",
+        "hidden"
+      ],
+      "title": "AISet",
+      "type": "string"
+    },
+    "AITaskKind": {
+      "enum": [
+        "retrieval"
+      ],
+      "title": "AITaskKind",
+      "type": "string"
+    },
+    "AIWritingState": {
+      "description": "How far an AI task has been written, in the order\n`cli/ai-task-generation/states.md` gives; `landed` is where `AITaskStatus`\nstarts.",
+      "enum": [
+        "drafted",
+        "cased",
+        "sliced",
+        "confirmed",
+        "graded",
+        "landed",
+        "rejected"
+      ],
+      "title": "AIWritingState",
+      "type": "string"
+    },
+    "Component": {
+      "enum": [
+        "reference",
+        "baseline"
+      ],
+      "title": "Component",
+      "type": "string"
+    },
+    "PlantedFact": {
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "text"
+      ],
+      "title": "PlantedFact",
+      "type": "object"
+    }
+  },
+  "description": "An AI task being written. Working state, revised as it moves, and\ncleared by nothing: a landed AI draft names its task.",
+  "properties": {
+    "ai_task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ai Task Id"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/AIDraftCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "corpus_call_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Corpus Call Ids",
+      "type": "array"
+    },
+    "documents": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/PlantedFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    },
+    "gate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AIGate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "gradings": {
+      "items": {
+        "$ref": "#/$defs/AIGrading"
+      },
+      "title": "Gradings",
+      "type": "array"
+    },
+    "held": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/AITaskKind",
+      "default": "retrieval"
+    },
+    "query_passes": {
+      "default": 0,
+      "title": "Query Passes",
+      "type": "integer"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "setting": {
+      "default": "",
+      "title": "Setting",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/AIWritingState"
+    }
+  },
+  "required": [
+    "id",
+    "state",
+    "seed"
+  ],
+  "title": "AIDraft",
+  "type": "object"
+}

@@ -1,0 +1,191 @@
+"""An AI task, its cases and gradings, and the AI draft it is written as:
+`cli/ai-task-generation/` and `concepts/ai-task-grading.md`."""
+
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, Field, model_validator
+
+from climb.schema.provenance import MachineProvenance
+
+
+class AISet(StrEnum):
+    VISIBLE = "visible"
+    HIDDEN = "hidden"
+
+
+class AITaskKind(StrEnum):
+    RETRIEVAL = "retrieval"
+
+
+class AITaskStatus(StrEnum):
+    CREATED = "created"
+    RETIRED = "retired"
+
+
+class AIWritingState(StrEnum):
+    """How far an AI task has been written, in the order
+    `cli/ai-task-generation/states.md` gives; `landed` is where `AITaskStatus`
+    starts."""
+
+    DRAFTED = "drafted"
+    CASED = "cased"
+    SLICED = "sliced"
+    CONFIRMED = "confirmed"
+    GRADED = "graded"
+    LANDED = "landed"
+    REJECTED = "rejected"  # terminal; `gate` says what reached it
+
+
+class AIGate(StrEnum):
+    NO_VALUE = "no_value"  # no planted fact sits inside its document
+    TOO_FEW = "too_few"  # a slice short of its count after the last query pass
+    NOT_SEPARATED = "not_separated"  # the two components' lead is under two half-widths
+
+
+class AICallSite(StrEnum):
+    CORPUS = "corpus"
+    QUERIES = "queries"
+    KEY = "key"
+
+
+class Component(StrEnum):
+    REFERENCE = "reference"
+    BASELINE = "baseline"
+
+
+class AITask(BaseModel):
+    id: str
+    created_at: datetime
+    status: AITaskStatus = AITaskStatus.CREATED
+    kind: AITaskKind
+    writing_id: str = Field(min_length=1)
+    setting: str = Field(min_length=1)
+    interface: str
+    metric: str
+    metric_params: dict[str, int]
+    interface_params: dict[str, int]
+    bar: float
+    floors: dict[str, float]
+    # each document's text by its id; read in id order, which every grading uses
+    documents: dict[str, str]
+    # the split's seed: the same cases and seed give the same split
+    seed: int
+    visible_share: float = Field(gt=0, lt=1)
+    # each fixed component as it was graded, so a later edit moves nothing
+    reference_code: str
+    baseline_code: str
+    # the local models' pins the gradings were measured under
+    models: dict[str, str]
+
+
+class AITaskCase(BaseModel):
+    id: str
+    ai_task_id: str
+    position: int = Field(ge=0)
+    input: str = Field(min_length=1)
+    expected: list[str] = Field(min_length=1)
+    slice: str
+    set: AISet
+
+
+class AIGrading(BaseModel):
+    """One harness run of one component on one set. A landing stores two per
+    component and set, which the gate requires to be identical."""
+
+    id: str
+    created_at: datetime
+    ai_task_id: str
+    component: Component
+    set: AISet
+    run: int = Field(ge=0)
+    score: float
+    slice_scores: dict[str, float]
+    under_floor: list[str]
+    passed: bool
+
+
+class PlantedFact(BaseModel):
+    document_id: str
+    text: str = Field(min_length=1)
+
+
+class AIDraftCase(BaseModel):
+    """One query as the AI draft holds it, with the verdicts the steps gave."""
+
+    fact: int = Field(ge=0)  # its position in the draft's facts
+    aim: str  # the slice the query site was asked for; the slice is code's
+    input: str = Field(min_length=1)
+    query_call_id: str
+    # the document the key site named; none before it read the case, and
+    # where it named none
+    named: str | None = None
+    key_call_id: str | None = None
+    dropped: str | None = None  # why the case left the set
+
+
+class AIDraft(BaseModel):
+    """An AI task being written. Working state, revised as it moves, and
+    cleared by nothing: a landed AI draft names its task."""
+
+    id: str  # the writing id
+    state: AIWritingState
+    gate: AIGate | None = None
+    kind: AITaskKind = AITaskKind.RETRIEVAL
+    seed: int
+    setting: str = ""
+    documents: list[dict[str, str]] = Field(default_factory=list[dict[str, str]])
+    facts: list[PlantedFact] = Field(default_factory=list[PlantedFact])
+    cases: list[AIDraftCase] = Field(default_factory=list[AIDraftCase])
+    query_passes: int = 0
+    corpus_call_ids: list[str] = Field(default_factory=list[str])
+    # the server's gradings once the grading step answered, read by the gate
+    gradings: list[AIGrading] = Field(default_factory=list[AIGrading])
+    held: str | None = None  # why a resume is needed, where the run stopped short
+    ai_task_id: str | None = None
+
+    @model_validator(mode="after")
+    def _states(self) -> AIDraft:
+        if (self.state is AIWritingState.REJECTED) != (self.gate is not None):
+            raise ValueError("a rejection names its gate, and only a rejection")
+        if (self.state is AIWritingState.LANDED) != (self.ai_task_id is not None):
+            raise ValueError("a landing names its task, and only a landing")
+        return self
+
+
+class AISiteOutcome(MachineProvenance):
+    """What one AI task site left on one writing. Kept apart from a problem's
+    `SiteOutcome`, whose counters are the mutation loop's and the search's."""
+
+    id: str
+    created_at: datetime
+    site: AICallSite
+    writing_id: str = Field(min_length=1)
+    ai_task_id: str | None = None  # only where the writing landed
+    gate: AIGate | None = None
+    detail: str = ""
+    calls: int = Field(default=1, ge=1)  # a site asked once per batch
+    dropped: int = 0  # cases this site's answer dropped
+
+    @model_validator(mode="after")
+    def _provenance_required(self) -> AISiteOutcome:
+        self.check_provenance(True)
+        return self
+
+
+__all__ = [
+    "AICallSite",
+    "AIDraft",
+    "AIDraftCase",
+    "AIGate",
+    "AIGrading",
+    "AISet",
+    "AISiteOutcome",
+    "AITask",
+    "AITaskCase",
+    "AITaskKind",
+    "AITaskStatus",
+    "AIWritingState",
+    "Component",
+    "PlantedFact",
+]

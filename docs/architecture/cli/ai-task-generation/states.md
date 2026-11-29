@@ -8,7 +8,7 @@ The machine follows a problem's, in `../generation/states.md`.
 ```mermaid
 flowchart TB
   D["drafted"] -->|"<b>queries</b>: a query per planted fact"| C["cased"]
-  C -->|"code decides each case's slice; a case in two is dropped"| S["sliced"]
+  C -->|"code decides each case's slice"| S["sliced"]
   S -->|"<b>key</b>: the key site names each key; a disagreement drops the case"| F["confirmed"]
   F -->|"the split, then the server grades both components twice"| G["graded"]
   G -->|"the gate sets the bar and the floors"| L(["landed"])
@@ -63,21 +63,32 @@ answered, and a second corpus call writes a different task.
   queries. One table carrying both would leave half its columns empty on
   every row.
 
-## What a problem's writing gives it
+## The site outcomes and the call log
 
-- **The site outcome is reused, with three sites added**: corpus, queries and
-  key. A target of a third kind, `target_task_kind`, names the task kind where
-  a problem's site outcome names a template or a technique. The landed AI task
-  is named where a problem's site outcome names a problem.
-- **A gate is filed under the site whose answer made it decidable.** A
-  dropped case is counted on the key site's record, and a case in two slices
-  on the query site's. The grading's gates are filed on the AI draft, since
-  no site answered them.
+- **Each AI site leaves an `AISiteOutcome` in `ai_site_outcomes`**, one per
+  site per writing, citing the site's last call and counting its calls. The
+  record is written once the AI draft lands or is rejected, and names the
+  landed task.
+- **The AI site outcome is a table of its own, beside `site_outcomes`.** A
+  problem's site outcome carries the mutation loop's and the search's
+  counters, which no AI site has. Its `CallSite` enum also names the problem
+  draft's call columns, the replay's `--only` flag and an author page's
+  response, so three AI sites added there would reach all three.
+- **A dropped case is counted on the key site's record**, since only a key
+  disagreement drops a case.
+  The draft's own gates, `no_value`, `too_few` and `not_separated`, sit on
+  the AI draft, since no site's answer decided them.
 - **The call log is reused unchanged.** Each call carries its provenance, as
   `../calls.md` gives.
+
+## The commands
+
 - **A resume is `ai-task generate --resume`**, over every held AI draft. It
-  starts at the first step whose configuration or prompt hash moved, as a
-  problem's resume does, and at the grading where the harness or the model
-  access moved.
+  takes the step after the state the AI draft reached, so a draft held at the
+  grading re-pays no call.
+- **Deferred: re-asking a site whose configuration or prompt hash moved.** A
+  problem's resume does it, and an AI draft stores each call's id, from which
+  the comparison can be read. The first held AI drafts show whether a moved
+  prompt is common enough to need it.
 - **The AI drafts are listed by `ai-task generate --drafts`**, each named by
-  its state, its gate and the step a resume would start at.
+  its state, its live cases and its gate or the reason it is held.

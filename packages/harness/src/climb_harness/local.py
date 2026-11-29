@@ -4,33 +4,17 @@ hash of its files. Needs the `local` extra, which has no wheels past 3.14.
 
 import hashlib
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
+from climb_harness.pins import EMBEDDER, RERANKER, Pin
 from climb_harness.serve import server
 
 # a fixed count: the bytes a response carries are measured at one
 # (`sandbox/README.md`)
 THREADS = 1
-
-
-@dataclass(frozen=True)
-class Pin:
-    name: str
-    # over every file of the model's snapshot, the tokenizer's among them
-    digest: str
-
-
-EMBEDDER = Pin(
-    "BAAI/bge-small-en-v1.5", "9002f600edcf32abe11727ca9e91ffcc7fafee6cb6604679d96663b052c53988"
-)
-RERANKER = Pin(
-    "Xenova/ms-marco-MiniLM-L-6-v2",
-    "296cf7c9b9222b9d2911be1e77b1855be1d4ff9f786e7fc651df02756de27c86",
-)
 
 
 class PinMoved(Exception):

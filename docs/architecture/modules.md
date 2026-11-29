@@ -50,6 +50,7 @@ flowchart LR
         climb_broker["broker"]
     end
     subgraph g2["Command line"]
+        climb_ai_tasks["ai_tasks"]
         climb_cli["cli"]
         climb_generation["generation"]
     end
@@ -96,6 +97,7 @@ flowchart LR
     subgraph g4["API, Sandbox and Command line"]
         climb_runner["runner"]
     end
+    climb_ai_tasks --> climb_calls
     climb_api --> climb_cold
     climb_api --> climb_diagnosing
     climb_api --> climb_difficulty
@@ -122,6 +124,7 @@ flowchart LR
     climb_cards --> climb_techniques
     climb_classifier --> climb_calls
     climb_classifier --> climb_techniques
+    climb_cli --> climb_ai_tasks
     climb_cli --> climb_diagnosing
     climb_cli --> climb_difficulty
     climb_cli --> climb_generation

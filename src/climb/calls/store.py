@@ -27,6 +27,11 @@ class CallLog:
             rows = conn.execute(select(calls).order_by(calls.c.appended)).mappings()
             return [Call.model_validate(dict(row)) for row in rows]
 
+    def get(self, id: str) -> Call | None:
+        with self.root.connect() as conn:
+            row = conn.execute(select(calls).where(calls.c.id == id)).mappings().first()
+            return None if row is None else Call.model_validate(dict(row))
+
     def made_by(self, user_id: str, since: datetime) -> int:
         with self.root.connect() as conn:
             return conn.execute(

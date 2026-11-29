@@ -60,15 +60,34 @@ this file works the flow through on retrieval.
   read the documents to answer.
 - **The setting is a field of the task.** The settings of earlier tasks are
   read from the store, so the corpus site writes a setting unlike each of them.
-- **Each document carries its planted facts as marked sentences.** The corpus
-  site returns each document's text and the offsets of each planted fact in it.
-  Code checks that each offset falls inside the document, and drops a fact
-  whose offset does not.
-- **The corpus site is asked for documents shaped for each slice**: a document
-  holding a unique code, and pairs of near-duplicates that differ in one fact.
-  The request aims the corpus. Code decides each case's slice afterwards, as
-  the generator's difficulty label is a reading and the stored difficulty is
-  measured.
+- **Each document carries its planted facts as sentences copied from its
+  text.** Code finds each fact in its document, and drops a fact the document
+  does not hold word for word.
+- **The corpus is written in several calls, each asked for one shape**: plain
+  documents of five facts, pairs of near-duplicates that differ in one fact,
+  and two confusable families. The first call invents the setting. The later
+  calls run concurrently, given that setting and the first call's titles.
+- **Code builds the two confusable families from parts the corpus site
+  writes.** The coded family is about 120 short notices, each a template the
+  site wrote filled with its own code and values. The split family is every
+  pair of two attributes' eight values, each document opening alike and
+  naming its two values in one fact.
+- **A family is built by code because the separation needs its size.** A
+  vector-only ranking separates documents a model writes one by one. On five
+  model-written corpora of up to 196 documents, the baseline came within 0.06
+  of the reference on the hidden set, under the two half-widths the gate
+  requires. With 6 split documents sharing each value, recall at 5 still finds
+  the key. Built by code, the first three tasks landed with the baseline 0.11
+  to 0.26 below the reference.
+- **Code places each split fact across the baseline's chunk boundary.** The
+  site writes an opening and four optional sentences of different lengths.
+  Code adds the optional sentences whose words put the first value before
+  word 50 and the second value at or after it.
+- **Each family carries facts on 40 members.** The other members stay in the
+  corpus as confusable documents no query asks about.
+- **The request aims the corpus.** Code decides each case's slice afterwards,
+  as the generator's difficulty label is a reading and the stored difficulty
+  is measured.
 
 ## The queries and the key
 
@@ -78,8 +97,16 @@ this file works the flow through on retrieval.
 - **The query site is shown the planted fact and its document, never the rest
   of the corpus.** A query written with the corpus in view would be phrased
   against the other documents, which the slices measure by code instead.
+- **Each query is aimed by the document's shape.** A coded document's fact is
+  asked for by its code, a near-duplicate's by the condition that sets it
+  apart, and a split fact by both of its values. The other plain facts
+  alternate between a plain query and a paraphrase.
+- **A paraphrase query is given the document's content words to avoid.** In
+  one run, 29 of 40 paraphrase queries asked without the list reused a word of
+  the document.
 - **The key site is blind to the key.** It reads the query and the candidate
-  documents, and names the one document that answers the query, or none.
+  documents, and names the one document that answers the query, or none. One
+  call reads five queries, each with its own candidates.
 - **The candidates are the ten documents a keyword ranking puts first, with the
   key added where the ranking left it out**, in an order shuffled by the AI
   draft's seed. The keyword ranking is code over the corpus, so a paraphrase
@@ -99,21 +126,23 @@ differently on the author's arm64 and the server's x86.
 
 - **`paraphrase`**: the query and its key share no content word. A content
   word is a lowercased word outside a fixed stopword list.
-- **`identifier`**: the query holds a token found in its key and in no other
-  document.
+- **`identifier`**: the query holds a token with a digit that is found in
+  its key and in no other document. A word found in one document alone names
+  a topic, so a plain query on a rare word would otherwise count.
 - **`distractor`**: another document's similarity to the key is above a fixed
   threshold. The similarity is Jaccard overlap over word trigrams.
 - **`split`**: the planted fact spans a chunk boundary of the baseline
   component's chunking. The baseline's chunk size is fixed per kind, so the
   boundary is known before any grading.
 - **`typical`**: a case in none of the four.
-- **A case in two slices is dropped.** A slice's floor then reads one
-  difficulty. A `paraphrase` query on a document with a near-duplicate would
-  otherwise count toward two floors.
-- **Each slice needs a least count of cases in the hidden set.** A slice short
-  of it after the drops is asked for again, as `states.md` gives. The count
-  follows from the confidence half-width `landing-gate.md` requires, and the
-  value is set with the hidden set's size.
+- **A case in several slices counts in the first of a fixed order**:
+  `identifier`, `split`, `distractor`, `paraphrase`, `typical`. A family's
+  members are near-duplicates by construction, so every coded and split case
+  is a `distractor` case too. Dropping a case in two slices dropped every
+  family case.
+- **Each slice needs at least 15 cases.** A short slice is asked for again,
+  as `states.md` gives. Each fact aimed at that slice whose cases missed it is
+  asked once more. The count is set again with the hidden set's size.
 
 ## The split
 

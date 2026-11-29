@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "AISet": {
+      "enum": [
+        "visible",
+        "hidden"
+      ],
+      "title": "AISet",
+      "type": "string"
+    },
+    "Component": {
+      "enum": [
+        "reference",
+        "baseline"
+      ],
+      "title": "Component",
+      "type": "string"
+    }
+  },
+  "description": "One harness run of one component on one set. A landing stores two per\ncomponent and set, which the gate requires to be identical.",
+  "properties": {
+    "ai_task_id": {
+      "title": "Ai Task Id",
+      "type": "string"
+    },
+    "component": {
+      "$ref": "#/$defs/Component"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "run": {
+      "minimum": 0,
+      "title": "Run",
+      "type": "integer"
+    },
+    "score": {
+      "title": "Score",
+      "type": "number"
+    },
+    "set": {
+      "$ref": "#/$defs/AISet"
+    },
+    "slice_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Slice Scores",
+      "type": "object"
+    },
+    "under_floor": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Under Floor",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "ai_task_id",
+    "component",
+    "set",
+    "run",
+    "score",
+    "slice_scores",
+    "under_floor",
+    "passed"
+  ],
+  "title": "AIGrading",
+  "type": "object"
+}

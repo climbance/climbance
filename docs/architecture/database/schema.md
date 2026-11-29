@@ -86,6 +86,13 @@ flowchart LR
         end
     end
     subgraph cli["Command line"]
+        subgraph ai_task_generation_tables["AI task generation"]
+            ai_drafts
+            ai_gradings
+            ai_site_outcomes
+            ai_task_cases
+            ai_tasks
+        end
         subgraph calls_tables["Calls"]
             calls
         end
@@ -136,6 +143,10 @@ flowchart LR
             topics
         end
     end
+    ai_drafts --> ai_tasks
+    ai_gradings --> ai_tasks
+    ai_site_outcomes --> ai_tasks
+    ai_task_cases --> ai_tasks
     answers --> questions
     attempt_claims --> attempts
     attempt_verification_case_results --> attempt_verifications
@@ -207,6 +218,11 @@ flowchart LR
 
 | Table | Owner | Foreign keys |
 |---|---|---|
+| `ai_drafts` | AI task generation | `ai_task_id` → `ai_tasks` |
+| `ai_gradings` | AI task generation | `ai_task_id` → `ai_tasks` |
+| `ai_site_outcomes` | AI task generation | `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
+| `ai_task_cases` | AI task generation | `ai_task_id` → `ai_tasks` |
+| `ai_tasks` | AI task generation |  |
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
 | `app_codes` | App tokens | `user_id` → `users` |
 | `app_tokens` | App tokens | `user_id` → `users` |

@@ -153,18 +153,19 @@ layers = [
 name = "nothing outside climb.api imports the API's code"
 type = "forbidden"
 source_modules = [
-    "climb.attempt_claims", "climb.board", "climb.broker", "climb.calls", "climb.caps",
-    "climb.cards", "climb.cases", "climb.classifier", "climb.cli", "climb.cold",
-    "climb.diagnoser", "climb.diagnosing", "climb.difficulty", "climb.drafts",
-    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.log", "climb.matches", "climb.measured",
-    "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.projected", "climb.ratings", "climb.recall",
-    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
-    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
-    "climb.statement", "climb.storage", "climb.techniques", "climb.template_schedule",
-    "climb.trials", "climb.verifications",
+    "climb.ai_tasks", "climb.attempt_claims", "climb.board", "climb.broker",
+    "climb.calls", "climb.caps", "climb.cards", "climb.cases", "climb.classifier",
+    "climb.cli", "climb.cold", "climb.diagnoser", "climb.diagnosing",
+    "climb.difficulty", "climb.drafts", "climb.feedback", "climb.generation",
+    "climb.glicko", "climb.graduation", "climb.ids", "climb.judgements",
+    "climb.judging", "climb.keylines", "climb.knowledge", "climb.ladder", "climb.log",
+    "climb.matches", "climb.measured", "climb.mint", "climb.mutant_diagnoses",
+    "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems",
+    "climb.projected", "climb.ratings", "climb.recall", "climb.retirement",
+    "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
+    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
+    "climb.storage", "climb.techniques", "climb.template_schedule", "climb.trials",
+    "climb.verifications",
 ]
 forbidden_modules = ["climb.api"]
 allow_indirect_imports = true
@@ -173,18 +174,19 @@ allow_indirect_imports = true
 name = "nothing outside climb.broker imports the Broker's code"
 type = "forbidden"
 source_modules = [
-    "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
-    "climb.cards", "climb.cases", "climb.classifier", "climb.cli", "climb.cold",
-    "climb.diagnoser", "climb.diagnosing", "climb.difficulty", "climb.drafts",
-    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.log", "climb.matches", "climb.measured",
-    "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.projected", "climb.ratings", "climb.recall",
-    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
-    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
-    "climb.statement", "climb.storage", "climb.techniques", "climb.template_schedule",
-    "climb.trials", "climb.verifications",
+    "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board", "climb.calls",
+    "climb.caps", "climb.cards", "climb.cases", "climb.classifier", "climb.cli",
+    "climb.cold", "climb.diagnoser", "climb.diagnosing", "climb.difficulty",
+    "climb.drafts", "climb.feedback", "climb.generation", "climb.glicko",
+    "climb.graduation", "climb.ids", "climb.judgements", "climb.judging",
+    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.log", "climb.matches",
+    "climb.measured", "climb.mint", "climb.mutant_diagnoses", "climb.mutation",
+    "climb.outcomes", "climb.pick", "climb.problems", "climb.projected",
+    "climb.ratings", "climb.recall", "climb.retirement", "climb.runner", "climb.runs",
+    "climb.schema", "climb.scorer", "climb.sitting", "climb.solution_claims",
+    "climb.solutions", "climb.standing", "climb.statement", "climb.storage",
+    "climb.techniques", "climb.template_schedule", "climb.trials",
+    "climb.verifications",
 ]
 forbidden_modules = ["climb.broker"]
 allow_indirect_imports = true
@@ -193,18 +195,19 @@ allow_indirect_imports = true
 name = "nothing outside climb.runner imports the Sandbox's code"
 type = "forbidden"
 source_modules = [
-    "climb.api", "climb.attempt_claims", "climb.board", "climb.broker", "climb.calls",
-    "climb.caps", "climb.cards", "climb.cases", "climb.classifier", "climb.cli",
-    "climb.cold", "climb.diagnoser", "climb.diagnosing", "climb.difficulty",
-    "climb.drafts", "climb.feedback", "climb.generation", "climb.glicko",
-    "climb.graduation", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.log", "climb.matches",
-    "climb.measured", "climb.mint", "climb.mutant_diagnoses", "climb.mutation",
-    "climb.outcomes", "climb.pick", "climb.problems", "climb.projected",
-    "climb.ratings", "climb.recall", "climb.retirement", "climb.runs", "climb.schema",
-    "climb.scorer", "climb.sitting", "climb.solution_claims", "climb.solutions",
-    "climb.standing", "climb.statement", "climb.storage", "climb.techniques",
-    "climb.template_schedule", "climb.trials", "climb.verifications",
+    "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board",
+    "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
+    "climb.classifier", "climb.cli", "climb.cold", "climb.diagnoser",
+    "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.feedback",
+    "climb.generation", "climb.glicko", "climb.graduation", "climb.ids",
+    "climb.judgements", "climb.judging", "climb.keylines", "climb.knowledge",
+    "climb.ladder", "climb.log", "climb.matches", "climb.measured", "climb.mint",
+    "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick",
+    "climb.problems", "climb.projected", "climb.ratings", "climb.recall",
+    "climb.retirement", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
+    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
+    "climb.storage", "climb.techniques", "climb.template_schedule", "climb.trials",
+    "climb.verifications",
 ]
 forbidden_modules = ["climb.runner.child"]
 allow_indirect_imports = true
@@ -213,18 +216,19 @@ allow_indirect_imports = true
 name = "nothing outside climb.cli imports the Command line's code"
 type = "forbidden"
 source_modules = [
-    "climb.api", "climb.attempt_claims", "climb.board", "climb.broker", "climb.calls",
-    "climb.caps", "climb.cards", "climb.cases", "climb.classifier", "climb.cold",
-    "climb.diagnoser", "climb.diagnosing", "climb.difficulty", "climb.drafts",
-    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.log", "climb.matches", "climb.measured",
-    "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.projected", "climb.ratings", "climb.recall",
-    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
-    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
-    "climb.statement", "climb.storage", "climb.techniques", "climb.template_schedule",
-    "climb.trials", "climb.verifications",
+    "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board",
+    "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
+    "climb.classifier", "climb.cold", "climb.diagnoser", "climb.diagnosing",
+    "climb.difficulty", "climb.drafts", "climb.feedback", "climb.generation",
+    "climb.glicko", "climb.graduation", "climb.ids", "climb.judgements",
+    "climb.judging", "climb.keylines", "climb.knowledge", "climb.ladder", "climb.log",
+    "climb.matches", "climb.measured", "climb.mint", "climb.mutant_diagnoses",
+    "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems",
+    "climb.projected", "climb.ratings", "climb.recall", "climb.retirement",
+    "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
+    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
+    "climb.storage", "climb.techniques", "climb.template_schedule", "climb.trials",
+    "climb.verifications",
 ]
 forbidden_modules = ["climb.cli"]
 allow_indirect_imports = true

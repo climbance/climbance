@@ -1,0 +1,58 @@
+{
+  "$defs": {
+    "AISet": {
+      "enum": [
+        "visible",
+        "hidden"
+      ],
+      "title": "AISet",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "ai_task_id": {
+      "title": "Ai Task Id",
+      "type": "string"
+    },
+    "expected": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Expected",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "input": {
+      "minLength": 1,
+      "title": "Input",
+      "type": "string"
+    },
+    "position": {
+      "minimum": 0,
+      "title": "Position",
+      "type": "integer"
+    },
+    "set": {
+      "$ref": "#/$defs/AISet"
+    },
+    "slice": {
+      "title": "Slice",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "ai_task_id",
+    "position",
+    "input",
+    "expected",
+    "slice",
+    "set"
+  ],
+  "title": "AITaskCase",
+  "type": "object"
+}

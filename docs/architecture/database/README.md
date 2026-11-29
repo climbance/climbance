@@ -29,6 +29,11 @@ class links to the file that specifies the record.
 | [Judgement items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Key-line items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Site outcomes](../cli/generation/site-outcomes.md) | product | global | append-only | the store |
+| [AI drafts](../cli/ai-task-generation/states.md) | product | global | revised in place | the store |
+| [AI tasks](../concepts/ai-task-grading.md) | product | global | created once; only its status moves | the store |
+| [AI task cases](../concepts/ai-task-grading.md) | product | global | append-only | the store |
+| [AI gradings](../cli/ai-task-generation/landing-gate.md) | product | global | append-only | the store |
+| [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
 | [Sittings](../api/sitting.md) | user | private | revised in place | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
 | [Recall attempts](../api/recall.md) | user | private | append-only | the store |

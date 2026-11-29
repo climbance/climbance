@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "AITaskKind": {
+      "enum": [
+        "retrieval"
+      ],
+      "title": "AITaskKind",
+      "type": "string"
+    },
+    "AITaskStatus": {
+      "enum": [
+        "created",
+        "retired"
+      ],
+      "title": "AITaskStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "bar": {
+      "title": "Bar",
+      "type": "number"
+    },
+    "baseline_code": {
+      "title": "Baseline Code",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "documents": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Documents",
+      "type": "object"
+    },
+    "floors": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Floors",
+      "type": "object"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "interface": {
+      "title": "Interface",
+      "type": "string"
+    },
+    "interface_params": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Interface Params",
+      "type": "object"
+    },
+    "kind": {
+      "$ref": "#/$defs/AITaskKind"
+    },
+    "metric": {
+      "title": "Metric",
+      "type": "string"
+    },
+    "metric_params": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Metric Params",
+      "type": "object"
+    },
+    "models": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Models",
+      "type": "object"
+    },
+    "reference_code": {
+      "title": "Reference Code",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "setting": {
+      "minLength": 1,
+      "title": "Setting",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/AITaskStatus",
+      "default": "created"
+    },
+    "visible_share": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "title": "Visible Share",
+      "type": "number"
+    },
+    "writing_id": {
+      "minLength": 1,
+      "title": "Writing Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "kind",
+    "writing_id",
+    "setting",
+    "interface",
+    "metric",
+    "metric_params",
+    "interface_params",
+    "bar",
+    "floors",
+    "documents",
+    "seed",
+    "visible_share",
+    "reference_code",
+    "baseline_code",
+    "models"
+  ],
+  "title": "AITask",
+  "type": "object"
+}

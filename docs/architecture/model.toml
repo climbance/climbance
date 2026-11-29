@@ -283,6 +283,7 @@ role = "`climb`, run by the author off the server: generation, the by-hand passe
 doc = "cli/README.md"
 src = [
     "src/climb/cli/__init__.py",
+    "src/climb/cli/commands.py",
     "src/climb/cli/__main__.py",
     "src/climb/cli/display.py",
     "src/climb/cli/flags.py",
@@ -294,7 +295,7 @@ src = [
 ]
 code = ["climb.cli"]
 runs = [
-    "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps", "climb.cards",
+    "climb.ai_tasks", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.generation", "climb.glicko",
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
@@ -780,6 +781,12 @@ container = "cli"
 name = "AI task generation"
 role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, and lands the task once the gate separates them."
 doc = "cli/ai-task-generation/README.md"
+src = [
+    "src/climb/ai_tasks/**",
+    "src/climb/cli/ai_task.py",
+    "src/climb/schema/ai_task.py",
+]
+tables = ["ai_drafts", "ai_gradings", "ai_site_outcomes", "ai_task_cases", "ai_tasks"]
 
 [[element]]
 id = "difficulty"
