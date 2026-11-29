@@ -95,12 +95,16 @@ def templates_by_slug(conn: Connection) -> dict[str, tuple[str, str]]:
     return {id: (card, slug) for id, card, slug in conn.execute(query)}
 
 
-def planned(source: Connection, target: Connection) -> Copy:
+KINDS = ("problems", "ai-tasks")
+
+
+def planned(source: Connection, target: Connection, kinds: Iterable[str] = KINDS) -> Copy:
     """What a copy writes: each problem the target lacks, its records, and the
     calls they name. Nothing is read from a problem the target already holds."""
     plan = Copy()
+    kinds = set(kinds)
     held = dict(tuple(row) for row in target.execute(select(problems.c.id, problems.c.status)))
-    local = read(source, problems)
+    local = read(source, problems) if "problems" in kinds else []
     plan.moved = [
         (row["id"], str(row["status"]), str(held[row["id"]]))
         for row in local
@@ -139,7 +143,8 @@ def planned(source: Connection, target: Connection) -> Copy:
         source, difficulty_corrections, difficulty_corrections.c.id.in_(corrected)
     )
     rows[trials] = read(source, trials, trials.c.problem_id.in_(ids))
-    ai_planned(source, target, rows)
+    if "ai-tasks" in kinds:
+        ai_planned(source, target, rows)
     named = {row["call_id"] for one in rows.values() for row in one if row.get("call_id")}
     rows[calls] = read(source, calls, calls.c.id.in_(named))
     plan.private = [row["id"] for row in rows[calls] if row["user_id"] is not None]
@@ -192,10 +197,12 @@ def absent(target: Connection, table: Table, rows: Iterable[Row]) -> list[Row]:
     return [row for row in rows if keyed(table, row) not in held]
 
 
-def copied(source: Database, target: Database, *, write: bool) -> Copy:
+def copied(
+    source: Database, target: Database, *, write: bool, kinds: Iterable[str] = KINDS
+) -> Copy:
     """One transaction on the target: everything planned lands, or nothing."""
     with source.connect() as reading, target.begin() as writing:
-        plan = planned(reading, writing)
+        plan = planned(reading, writing, kinds)
         if write and not plan.refused:
             for table in ORDER:
                 if plan.rows[table.name]:
@@ -210,7 +217,8 @@ def copy_corpus(args: argparse.Namespace, parser: argparse.ArgumentParser, root:
     if target.engine.url == root.engine.url:
         parser.exit(2, "copy-corpus: --to names the store DATABASE_URL already names\n")
     try:
-        plan = copied(root, target, write=not args.dry_run)
+        kinds = [args.only] if args.only else KINDS
+        plan = copied(root, target, write=not args.dry_run, kinds=kinds)
     finally:
         target.close()
     for id, ours, theirs in plan.moved:

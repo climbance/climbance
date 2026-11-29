@@ -306,9 +306,14 @@ def main() -> None:
     user_argument(movement_parser)
 
     copy_parser = command(
-        sub, "copy-corpus", "the problems another store lacks, with every record naming them"
+        sub,
+        "copy-corpus",
+        "the problems and AI tasks another store lacks, with every record naming them",
     )
     copy_parser.add_argument("--to", help="the store to copy into, by its URL")
+    copy_parser.add_argument(
+        "--only", choices=["problems", "ai-tasks"], help="copy one kind of record alone"
+    )
     copy_parser.add_argument(
         "--dry-run", action="store_true", help="count what would be copied, writing nothing"
     )

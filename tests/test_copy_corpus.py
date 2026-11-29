@@ -253,3 +253,15 @@ def test_an_ai_task_lands_with_its_cases_gradings_and_outcomes(database, other_d
     assert len(AIOutcomeLog(other_database).for_writing("aw1")) == 2
     assert copied(database, other_database, write=True).rows[ai_tasks.name] == []
     assert len(plan.rows[ai_tasks.name]) == 1
+
+
+def test_one_kind_is_copied_alone(database, other_database, local):
+    """`--only ai-tasks` leaves a problem the target lacks where it is."""
+    seeded(other_database, card())
+    landed(database, local)
+    ai_landed(database)
+
+    copied(database, other_database, write=True, kinds=["ai-tasks"])
+
+    assert count(other_database, problems) == 0
+    assert count(other_database, ai_tasks) == 1
