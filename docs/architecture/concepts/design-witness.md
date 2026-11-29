@@ -163,3 +163,6 @@ Measured on the author's machine in November 2026, Python 3.15.2.
   120% of the load. At 1,100 a second, 80% of the load leaves the replica
   under the bound too, and the check refuses the claim.
   `tests/test_module_check_designs.py` pins both.
+- **A run seldom overturns a key written from premises, and often refuses
+  one.** `design-witness-overturns.md` gives the measurement over fifty
+  items.
