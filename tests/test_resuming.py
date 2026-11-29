@@ -609,6 +609,15 @@ def test_a_draft_an_older_search_held_on_any_reason_re_enters_it(database):
     assert moved_at(stopped, CLAIMS, BENCH) is WritingState.SEARCHED
 
 
+def test_a_draft_an_older_search_raised_on_re_enters_it(database):
+    """Revision 3 raised on an answer over the ceiling, and the draft holds the
+    error rather than a reason."""
+    error = "ValueError('not enough values to unpack (expected 1, got 0)')"
+    stopped = at_ceiling(database, error, CEILING, search_revision=SEARCH_REVISION - 1)
+
+    assert moved_at(stopped, CLAIMS, BENCH) is WritingState.SEARCHED
+
+
 def test_a_failed_canonical_under_this_search_is_not_walked_again(database):
     """A crash at scale is not a bound a resume can move."""
     stopped = at_ceiling(database, "canonical_failed", CEILING, margin=MARGIN * 2)

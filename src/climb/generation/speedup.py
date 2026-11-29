@@ -35,7 +35,7 @@ SHRINKS = 3
 # is a number a reader bumps rather than a hash of the code: the search is
 # spread over four modules, and a hash of one would fire on a comment there and
 # miss a change elsewhere
-SEARCH_REVISION = 3
+SEARCH_REVISION = 4
 
 
 class Missing(StrEnum):
@@ -408,6 +408,9 @@ def _settled(
     if not settled.agreed:
         return measured(missing=Missing.DISAGREED, disagreement=settled.disagreements[0])
 
+    # `settle` drops a case over its own ceiling, the expected answer included
+    if not settled.cases:
+        return measured(missing=Missing.CASE_TOO_LARGE)
     # the returned value weighs on the case as the arguments do
     (case,) = settled.cases
     if weighs(case.args) + weighs(case.expected) > ceiling:

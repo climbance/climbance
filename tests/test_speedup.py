@@ -264,6 +264,20 @@ def test_a_returned_value_over_the_ceiling_is_not_a_case():
     assert unstorable().missing is Missing.CASE_TOO_LARGE
 
 
+def test_an_answer_over_the_settling_ceiling_is_too_large_and_no_error():
+    """`settle` drops a case over its own ceiling, which a search ceiling set
+    higher does not reach: revision 3 raised on the empty set."""
+    huge = solution("huge", lambda n: "x" * (CEILING + 1))
+    found = searched(
+        canonical=huge,
+        naive=solution("huge-slow", lambda n: "x" * (CEILING + 1), lambda n: n * 10),
+        reference=huge,
+        ceiling=CEILING * 2,
+    )
+
+    assert found.missing is Missing.CASE_TOO_LARGE
+
+
 def test_a_case_over_the_ceiling_is_told_from_a_walk_that_never_reached_one():
     """One proves the speedup and loses the case, the other looked nowhere. A
     run reading them as one answer cannot tell a defect from an unknown."""

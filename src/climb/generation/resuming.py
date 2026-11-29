@@ -162,9 +162,9 @@ def re_walks(
         and draft.separating_case is None
     ):
         return False
-    # a changed walk may answer any reason differently, as `canonical_failed`
-    # did for a repeated canonical over the cap
-    if draft.search_revision != revision and draft.unseparated in tuple(Missing):
+    # a changed walk may answer any reason or error differently, as
+    # `canonical_failed` did for a repeated canonical over the cap
+    if draft.search_revision != revision and draft.unseparated is not None:
         return True
     return draft.unseparated in BOUNDED and (draft.ceiling, draft.margin, draft.repeats_max) != (
         ceiling,
