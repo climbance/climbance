@@ -1,4 +1,4 @@
-import { pythonEditing } from '@climb/editor'
+import { narrowIndent, pythonEditing } from '@climb/editor'
 import { defaultKeymap, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
@@ -15,6 +15,11 @@ type Props = {
   readOnly?: boolean
 }
 
+// a phone's browser wraps a long line as the app does, where scrolling it
+// sideways would carry every other line out of view
+const PHONE = '(max-width: 40rem)'
+const fitted = (narrow: boolean) => (narrow ? narrowIndent() : [])
+
 const locked = (readOnly: boolean) => [
   EditorState.readOnly.of(readOnly),
   EditorView.editable.of(!readOnly),
@@ -23,6 +28,7 @@ const locked = (readOnly: boolean) => [
 // the shared Python setup, with the web's own keymap and look
 export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = false }: Props) {
   const lock = useRef(new Compartment())
+  const fit = useRef(new Compartment())
   const host = useRef<HTMLDivElement>(null)
   const live = useRef<EditorView | null>(null)
   useImperativeHandle(handle, () => ({
@@ -47,6 +53,7 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
         extensions: [
           ...pythonEditing(),
           lock.current.of(locked(readOnly)),
+          fit.current.of(fitted(matchMedia(PHONE).matches)),
           // ahead of the default keymap, where Mod-Enter inserts a blank line
           keymap.of([
             { key: 'Mod-Enter', run: () => (submitted.current(), true) },
@@ -91,7 +98,11 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
     })
     live.current = view
     view.focus()
+    const phone = matchMedia(PHONE)
+    const refit = () => view.dispatch({ effects: fit.current.reconfigure(fitted(phone.matches)) })
+    phone.addEventListener('change', refit)
     return () => {
+      phone.removeEventListener('change', refit)
       live.current = null
       view.destroy()
     }

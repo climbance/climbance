@@ -152,9 +152,9 @@ flowchart LR
     subgraph g3["Shared editor: Native app"]
         editor_keys["keys"]
         editor_names["names"]
-        editor_narrow["narrow"]
     end
     subgraph g4["Shared editor: Web app and Native app"]
+        editor_narrow["narrow"]
         editor_python["python"]
         editor_setup["setup"]
     end
