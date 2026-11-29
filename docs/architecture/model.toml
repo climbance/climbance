@@ -774,6 +774,14 @@ tables = [
 ]
 
 [[element]]
+id = "ai-task-generation"
+kind = "component"
+container = "cli"
+name = "AI task generation"
+role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, and lands the task once the gate separates them."
+doc = "cli/ai-task-generation/README.md"
+
+[[element]]
 id = "difficulty"
 kind = "component"
 container = "cli"
@@ -1978,6 +1986,24 @@ access = "writes"
 from = "generation"
 to = "database"
 label = "revises the drafts and lands each problem"
+access = "writes"
+
+[[relation]]
+from = "ai-task-generation"
+to = "calls"
+label = "sends each call site's prompt"
+access = "writes"
+
+[[relation]]
+from = "ai-task-generation"
+to = "database"
+label = "revises the AI drafts and lands each AI task"
+access = "writes"
+
+[[relation]]
+from = "ai-task-generation"
+to = "api"
+label = "has the server grade both components [SSH, forced command]"
 access = "writes"
 
 [[relation]]

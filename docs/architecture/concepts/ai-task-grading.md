@@ -7,9 +7,10 @@ harness ends and the sandbox begins. The last section works the design
 through on retrieval.
 
 `ai-activities/README.md` gives the desk task kinds this record serves. The
-flow that writes and lands an AI task is in `../flows/`, and the landing gate
-is defined there. The model the sandbox reaches is chosen in
-`../sandbox/README.md`. This file states what grading requires of both.
+flow that writes and lands an AI task is in `../cli/ai-task-generation/`, and
+its `landing-gate.md` defines the landing gate. The model the sandbox reaches
+is chosen in `../sandbox/README.md`. This file states what grading requires
+of both.
 
 ## The AI task record
 
@@ -54,7 +55,8 @@ as a problem's does.
   floor.** It is the approach a learner who has not learned the pattern
   writes. A task that the baseline passes measures nothing the pattern adds.
 - **The bar and the floors are set between the two components' scores.** The
-  margin each must keep from both scores is the landing gate's to set. A
+  margin each must keep from both scores is the landing gate's to set, in
+  `../cli/ai-task-generation/landing-gate.md`. A
   margin inside the hidden set's noise would let luck decide a pass.
 - **The reference component is not served before the learner's final
   grading.** It is shown after, beside the learner's slice scores, as the

@@ -76,3 +76,15 @@ uses them without redefining them.
 - **Model recording**: one hosted generation call of an AI attempt or of a
   task's landing, its request and its response stored by the model gateway. A
   regrade of the attempt replays it.
+
+## AI task generation
+
+- **AI draft**: an AI task being written, stored at every state so a failed
+  step can resume. Distinct from a draft, which is a problem being written.
+- **Setting**: the invented organisation, place or product an AI task's
+  corpus describes, stored on the task so a later task is set elsewhere.
+- **Planted fact**: a sentence the corpus site marks in one document, which a
+  query is written to ask about. That document is the query's key.
+- **Corpus site**, **query site** and **key site**: the three model calls
+  writing an AI task. The key site names the document answering a query,
+  blind to the key. `../../cli/ai-task-generation/README.md` gives each.

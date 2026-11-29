@@ -83,6 +83,7 @@ flowchart TB
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| api
     database -->|"is dumped on a schedule and copied off the server [pg_dump]"| offsite_dumps
     api -.->|"reads each failed sitting's measured diagnosis"| cli
+    cli -->|"has the server grade both components [SSH, forced command]"| api
 ```
 
 The Web app's components, and what each reads and writes.
@@ -333,6 +334,7 @@ flowchart TB
         classifier["Classifier<br/>Reads an attempt's code and claims the techniques it used, filling what no user claimed."]
         eval_set["Eval set<br/>Holds the hand-claimed attempts adjudicated against a frontier model, and scores each classifier configuration against them."]
         generation["Generation<br/>Writes each problem through its six call sites, and lands it with its cases and its solutions."]
+        ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, and lands the task once the gate separates them."]
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         diagnoser["Diagnoser<br/>Reads a failed attempt or a labelled mutant and names the cause, scored against the self-labels."]
@@ -352,6 +354,9 @@ flowchart TB
     exercise_items -->|"reads the templates and appends the items"| database
     generation -->|"sends each call site's prompt"| calls
     generation -->|"revises the drafts and lands each problem"| database
+    ai_task_generation -->|"sends each call site's prompt"| calls
+    ai_task_generation -->|"revises the AI drafts and lands each AI task"| database
+    ai_task_generation -->|"has the server grade both components [SSH, forced command]"| api
     difficulty -->|"asks the judge for each draw, and each panel member for a solution"| calls
     difficulty -->|"appends the draws, the corrections, the ratings and the trials"| database
     diagnoser -->|"asks why an attempt failed"| calls
@@ -410,7 +415,7 @@ and each component is a file named by its id.
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
-| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the diagnoser, the exercise items, the seed and the calls |
+| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the diagnoser, the exercise items, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, and gVisor |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, and the schema graph of every table's foreign keys and owner, generated from the declared tables |
