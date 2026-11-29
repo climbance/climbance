@@ -1,3 +1,4 @@
+from climb.log.ai_sittings import AISittingStore
 from climb.log.apps import app_revoked, app_user_of, exchanged, issued
 from climb.log.devices import DeviceKind, SignedInDevice, device_revoked, signed_in_devices
 from climb.log.feedback import FeedbackLog
@@ -20,6 +21,7 @@ from climb.log.users import ConnectedAccount, connected_accounts, email_of, name
 
 __all__ = [
     "LIFETIME",
+    "AISittingStore",
     "AttemptLog",
     "CardRunLog",
     "ConnectedAccount",

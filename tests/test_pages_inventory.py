@@ -19,6 +19,8 @@ WEB = {
     "techniques/:technique": "A technique's problems and cards",
     "problems/:problemId": "A picked problem's record and statement",
     "cold/:sittingId": "A cold sitting, running and ended",
+    "ai-tasks": "The AI tasks",
+    "ai-tasks/:taskId": "An AI task's sitting",
     "knowledge": "The knowledge home",
     "knowledge/queue": "A queue",
     "knowledge/modules/:module": "A module",

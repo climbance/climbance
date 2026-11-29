@@ -2056,10 +2056,747 @@
           }
         }
       }
+    },
+    "/api/ai-tasks": {
+      "get": {
+        "summary": "Ai Tasks",
+        "operationId": "ai_tasks_api_ai_tasks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AIListedTask"
+                  },
+                  "type": "array",
+                  "title": "Response Ai Tasks Api Ai Tasks Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai-tasks/{ai_task_id}/sittings": {
+      "post": {
+        "summary": "Ai Sitting Opened",
+        "operationId": "ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post",
+        "parameters": [
+          {
+            "name": "ai_task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ai Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISittingView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai-sittings/{sitting_id}": {
+      "get": {
+        "summary": "Ai Sitting",
+        "operationId": "ai_sitting_api_ai_sittings__sitting_id__get",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISittingView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai-sittings/{sitting_id}/attempts": {
+      "post": {
+        "summary": "Ai Attempted",
+        "description": "Stores the attempt and grades it after the response: a hidden grading\ntakes minutes, and the page reads the sitting until the grading lands.",
+        "operationId": "ai_attempted_api_ai_sittings__sitting_id__attempts_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AISubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIAttempt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai-sittings/{sitting_id}/end": {
+      "post": {
+        "summary": "Ai Sitting Ended",
+        "operationId": "ai_sitting_ended_api_ai_sittings__sitting_id__end_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISittingView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AIAttempt": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "ai_task_id": {
+            "type": "string",
+            "title": "Ai Task Id"
+          },
+          "ai_sitting_id": {
+            "type": "string",
+            "title": "Ai Sitting Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "set": {
+            "$ref": "#/components/schemas/AISet"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "ai_task_id",
+          "ai_sitting_id",
+          "created_at",
+          "set",
+          "code"
+        ],
+        "title": "AIAttempt"
+      },
+      "AIAttemptGrading": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "ai_attempt_id": {
+            "type": "string",
+            "title": "Ai Attempt Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "set": {
+            "$ref": "#/components/schemas/AISet"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "slice_scores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Slice Scores"
+          },
+          "under_floor": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Under Floor"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault"
+          },
+          "cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AICaseResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ai_attempt_id",
+          "created_at",
+          "set",
+          "score",
+          "slice_scores",
+          "under_floor",
+          "passed"
+        ],
+        "title": "AIAttemptGrading",
+        "description": "One harness run of one AI attempt on one set, as `AIGrading` is of one\nfixed component."
+      },
+      "AICaseResult": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "answer": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Answer"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "answer",
+          "score"
+        ],
+        "title": "AICaseResult",
+        "description": "One visible case's result. A hidden grading stores none."
+      },
+      "AIDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "AIDocument"
+      },
+      "AIGraded": {
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/AIAttempt"
+          },
+          "grading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIAttemptGrading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "running": {
+            "type": "boolean",
+            "title": "Running"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "grading",
+          "running"
+        ],
+        "title": "AIGraded"
+      },
+      "AIListedTask": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "setting": {
+            "type": "string",
+            "title": "Setting"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          },
+          "visible": {
+            "type": "integer",
+            "title": "Visible"
+          },
+          "hidden": {
+            "type": "integer",
+            "title": "Hidden"
+          },
+          "open_sitting_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Sitting Id"
+          },
+          "best_hidden": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Hidden"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "setting",
+          "documents",
+          "visible",
+          "hidden",
+          "open_sitting_id",
+          "best_hidden",
+          "passed"
+        ],
+        "title": "AIListedTask"
+      },
+      "AIReference": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "slice_scores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Slice Scores"
+          },
+          "under_floor": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Under Floor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "slice_scores",
+          "under_floor"
+        ],
+        "title": "AIReference"
+      },
+      "AIServedTask": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "setting": {
+            "type": "string",
+            "title": "Setting"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "metric_params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Metric Params"
+          },
+          "interface_params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Interface Params"
+          },
+          "bar": {
+            "type": "number",
+            "title": "Bar"
+          },
+          "floors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Floors"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/AIDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "visible": {
+            "items": {
+              "$ref": "#/components/schemas/AIVisibleCase"
+            },
+            "type": "array",
+            "title": "Visible"
+          },
+          "hidden_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Hidden Counts"
+          },
+          "starter": {
+            "type": "string",
+            "title": "Starter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "setting",
+          "metric",
+          "metric_params",
+          "interface_params",
+          "bar",
+          "floors",
+          "documents",
+          "visible",
+          "hidden_counts",
+          "starter"
+        ],
+        "title": "AIServedTask",
+        "description": "What a learner reads of an AI task. The hidden set is counted per slice\nand nothing else: no hidden input or expected answer leaves the engine."
+      },
+      "AISet": {
+        "type": "string",
+        "enum": [
+          "visible",
+          "hidden"
+        ],
+        "title": "AISet"
+      },
+      "AISitting": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "ai_task_id": {
+            "type": "string",
+            "title": "Ai Task Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "hidden_gradings": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Hidden Gradings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "ai_task_id",
+          "started_at",
+          "hidden_gradings"
+        ],
+        "title": "AISitting",
+        "description": "One learner on one AI task. Revised once, when it ends."
+      },
+      "AISittingView": {
+        "properties": {
+          "sitting": {
+            "$ref": "#/components/schemas/AISitting"
+          },
+          "task": {
+            "$ref": "#/components/schemas/AIServedTask"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AIGraded"
+            },
+            "type": "array",
+            "title": "Attempts"
+          },
+          "hidden_left": {
+            "type": "integer",
+            "title": "Hidden Left"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "sitting",
+          "task",
+          "attempts",
+          "hidden_left",
+          "reference"
+        ],
+        "title": "AISittingView"
+      },
+      "AISubmission": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 200000,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "set": {
+            "$ref": "#/components/schemas/AISet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "set"
+        ],
+        "title": "AISubmission"
+      },
+      "AIVisibleCase": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "input": {
+            "type": "string",
+            "title": "Input"
+          },
+          "expected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expected"
+          },
+          "slice": {
+            "type": "string",
+            "title": "Slice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "input",
+          "expected",
+          "slice"
+        ],
+        "title": "AIVisibleCase"
+      },
       "Act": {
         "type": "string",
         "enum": [
@@ -8487,6 +9224,30 @@
             },
             "type": "array",
             "title": "Run Faults"
+          },
+          "ai_sittings": {
+            "items": {
+              "$ref": "#/components/schemas/AISitting"
+            },
+            "type": "array",
+            "title": "Ai Sittings",
+            "default": []
+          },
+          "ai_attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AIAttempt"
+            },
+            "type": "array",
+            "title": "Ai Attempts",
+            "default": []
+          },
+          "ai_attempt_gradings": {
+            "items": {
+              "$ref": "#/components/schemas/AIAttemptGrading"
+            },
+            "type": "array",
+            "title": "Ai Attempt Gradings",
+            "default": []
           },
           "calls": {
             "items": {

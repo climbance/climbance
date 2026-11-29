@@ -1,0 +1,269 @@
+import {
+  AI_ATTEMPTS,
+  AI_DOCUMENTS,
+  AI_END,
+  AI_ENDED,
+  AI_GRADING,
+  AI_INTERFACE,
+  AI_REFERENCE,
+  AI_RUN_VISIBLE,
+  AI_SUBMIT_HIDDEN,
+  AI_TASKS_TITLE,
+  AI_VISIBLE,
+  aiTaskFacts,
+  endAISitting,
+  gradingRunning,
+  gradingVerdict,
+  hiddenLeftText,
+  latestHidden,
+  openAISitting,
+  readAISitting,
+  scoreText,
+  sliceRows,
+  submitAI,
+  type AIGraded,
+  type AISet,
+  type AISittingView,
+} from '@climb/core'
+import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router'
+
+import { api } from '@/api/client'
+import { CodeEditor } from '@/components/CodeEditor'
+import { ErrorLine } from '@/components/ErrorLine'
+import { Inline } from '@/components/Inline'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { SectionHeading } from '@/components/SectionHeading'
+import { Button } from '@/components/ui/button'
+import { useKnowledge } from '@/knowledge/context'
+import { draftOf, keepDraft } from '@/lib/draft'
+import { cn } from '@/lib/utils'
+
+// how often the page reads a sitting while a grading runs
+const POLL_MS = 4000
+
+// one learner's sitting on one AI task: `web-app/pages/practice/ai-task/`
+export function AITaskPage() {
+  const { taskId = '' } = useParams()
+  const { user } = useKnowledge()
+  const [view, setView] = useState<AISittingView | null>(null)
+  const [refused, setRefused] = useState<string | null>(null)
+  const code = useRef<string | null>(null)
+  // the draft key: a task holds one sitting open, so the task names the draft
+  const key = `ai:${taskId}`
+
+  useEffect(() => {
+    let live = true
+    void openAISitting(api, taskId).then((opened) => {
+      if (!live) return
+      if (opened.ok) setView(opened.value)
+      else setRefused(opened.refused)
+    })
+    return () => {
+      live = false
+    }
+  }, [taskId])
+
+  const sittingId = view?.sitting.id
+  const running = view ? gradingRunning(view) : false
+  useEffect(() => {
+    if (!sittingId || !running) return
+    const timer = setInterval(() => {
+      void readAISitting(api, sittingId).then((read) => {
+        if (read.ok) setView(read.value)
+      })
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [sittingId, running])
+
+  async function send(set: AISet) {
+    if (!view || code.current === null) return
+    setRefused(null)
+    const sent = await submitAI(api, view.sitting.id, code.current, set)
+    if (!sent.ok) return setRefused(sent.refused)
+    const read = await readAISitting(api, view.sitting.id)
+    if (read.ok) setView(read.value)
+  }
+
+  async function end() {
+    if (!view) return
+    const ended = await endAISitting(api, view.sitting.id)
+    if (ended.ok) setView(ended.value)
+    else setRefused(ended.refused)
+  }
+
+  const back = { to: '/ai-tasks', label: AI_TASKS_TITLE }
+  if (!view || !user)
+    return (
+      <section className="space-y-section">
+        <PageHeader back={back} title={AI_TASKS_TITLE} />
+        {refused && <ErrorLine>{refused}</ErrorLine>}
+      </section>
+    )
+
+  const over = view.sitting.ended_at != null
+  // a draft of this browser's first, then the last code submitted, then the starter
+  const last = view.attempts.at(-1)?.attempt.code
+  const initial = draftOf(user, key)?.code ?? last ?? view.task.starter
+  if (code.current === null) code.current = initial
+  const hidden = latestHidden(view)
+
+  return (
+    <section className="space-y-section">
+      <PageHeader back={back} title={view.task.setting} note={aiTaskFacts(view)} />
+      {refused && <ErrorLine>{refused}</ErrorLine>}
+      <div className="grid gap-section lg:grid-cols-2">
+        <div className="min-w-0 space-y-section">
+          <ul className="list-disc space-y-1 pl-5 text-meta">
+            {AI_INTERFACE.map((line) => (
+              <li key={line}>
+                <Inline text={line} />
+              </li>
+            ))}
+          </ul>
+          <SliceTable view={view} />
+          {view.reference && (
+            <Panel className="space-y-1 text-meta">
+              <div className="font-medium">{AI_REFERENCE}</div>
+              <div>
+                {scoreText(view.reference.score)} ·{' '}
+                {Object.entries(view.reference.slice_scores)
+                  .map(([slice, score]) => `${slice} ${scoreText(score)}`)
+                  .join(' · ')}
+              </div>
+            </Panel>
+          )}
+          <details>
+            <summary className="cursor-pointer text-meta font-medium">
+              {AI_VISIBLE} ({view.task.visible.length})
+            </summary>
+            <ul className="mt-stack space-y-1 text-meta">
+              {view.task.visible.map((one) => (
+                <li key={one.id}>
+                  <span className="text-muted-foreground">{one.slice}</span> · {one.input} →{' '}
+                  <span className="font-mono">{one.expected.join(', ')}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <details>
+            <summary className="cursor-pointer text-meta font-medium">
+              {AI_DOCUMENTS} ({view.task.documents.length})
+            </summary>
+            <ul className="mt-stack space-y-1 text-meta">
+              {view.task.documents.map((one) => (
+                <li key={one.id}>
+                  <span className="font-mono">{one.id}</span> {one.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+        <div className="min-w-0 space-y-stack">
+          <CodeEditor
+            initial={initial}
+            readOnly={over}
+            onChange={(typed) => {
+              code.current = typed
+              keepDraft(user, key, view.sitting.id, typed)
+            }}
+            onSubmit={() => void send('visible')}
+          />
+          {over ? (
+            <p className="text-meta text-muted-foreground">{AI_ENDED}</p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-stack">
+              <Button disabled={running} onClick={() => void send('visible')}>
+                {AI_RUN_VISIBLE}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={running || view.hidden_left === 0}
+                onClick={() => void send('hidden')}
+              >
+                {AI_SUBMIT_HIDDEN}
+              </Button>
+              <Button variant="ghost" disabled={running} onClick={() => void end()}>
+                {AI_END}
+              </Button>
+            </div>
+          )}
+          <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
+          {running && <p className="text-meta">{AI_GRADING}</p>}
+          {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}
+          {view.attempts.length > 0 && (
+            <section className="space-y-stack">
+              <SectionHeading title={AI_ATTEMPTS} count={view.attempts.length} />
+              {[...view.attempts].reverse().map((one) => (
+                <GradedRow key={one.attempt.id} one={one} view={view} />
+              ))}
+            </section>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function SliceTable({ view }: { view: AISittingView }) {
+  const rows = sliceRows(view, latestHidden(view))
+  return (
+    <table className="w-full text-meta">
+      <thead className="text-muted-foreground">
+        <tr className="text-left">
+          <th className="font-normal">Slice</th>
+          <th className="font-normal">Hidden cases</th>
+          <th className="font-normal">Floor</th>
+          <th className="font-normal">Your hidden score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.slice}>
+            <td>{row.slice}</td>
+            <td>{row.hidden}</td>
+            <td>{scoreText(row.floor)}</td>
+            <td className={cn(row.under && 'font-medium text-destructive')}>
+              {row.score == null ? '–' : scoreText(row.score)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function GradedRow({ one, view }: { one: AIGraded; view: AISittingView }) {
+  const grading = one.grading
+  if (!grading)
+    return (
+      <Panel className="text-meta text-muted-foreground">
+        {one.attempt.set} set · {one.running ? 'grading…' : 'not graded: the grading was lost'}
+      </Panel>
+    )
+  const cases = new Map(view.task.visible.map((c) => [c.id, c]))
+  const missed = (grading.cases ?? []).filter((c) => c.score < 1)
+  return (
+    <Panel className="space-y-1 text-meta">
+      <div>{gradingVerdict(grading)}</div>
+      {grading.error && <pre className="overflow-x-auto font-mono text-xs">{grading.error}</pre>}
+      {grading.fault && <div className="text-muted-foreground">{grading.fault}</div>}
+      {missed.length > 0 && (
+        <details>
+          <summary className="cursor-pointer">{missed.length} visible cases missed</summary>
+          <ul className="mt-1 space-y-1">
+            {missed.map((c) => (
+              <li key={c.case_id}>
+                {cases.get(c.case_id)?.input} · expected{' '}
+                <span className="font-mono">{cases.get(c.case_id)?.expected.join(', ')}</span> ·
+                returned <span className="font-mono">{c.answer.join(', ') || 'nothing'}</span>
+                {c.error && <span className="text-destructive"> · raised an error</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </Panel>
+  )
+}

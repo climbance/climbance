@@ -40,6 +40,8 @@ inventory is the list both clients build to. A page's own file under
 | A picked problem's record and statement | `/problems/:problem_id` | Problem | same |
 | A sitting | `/problems/:problem_id` | Problem, its Code tab | by platform |
 | A cold sitting, running and ended | `/cold/:sitting_id` | Cold | same |
+| The AI tasks | `/ai-tasks` | none | web only |
+| An AI task's sitting | `/ai-tasks/:task_id` | none | web only |
 | The cards | `/cards` | the Cards tab | same |
 | A card's trigger, brief and templates | `/cards/:slug` | Card | same |
 | A card's ladder and probes | `/cards/:slug` | Card | same |

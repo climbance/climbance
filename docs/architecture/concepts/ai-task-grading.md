@@ -80,9 +80,9 @@ as a problem's does.
 - **A `ModelRecording` stores one hosted generation call of an AI attempt**,
   or of a task's landing: the request, the response and the tokens. A regrade
   replays it, as `../sandbox/README.md` gives.
-- **An `AIGrading` stores one harness run of one AI attempt on one set**: the
-  score on the whole set, each slice's score, the tokens per case, the
-  ablation's result per declared stage, and the slices under their floors.
+- **An `AIAttemptGrading` stores one harness run of one AI attempt on one
+  set**: the score, each slice's score, the tokens per case, the ablation per
+  stage, and the slices under their floors. An `AIGrading` holds a landing's.
 - **A submission passes when the hidden score reaches the bar, every slice
   reaches its floor, and no case exceeds the token budget.** A case over the
   budget is scored as a wrong answer, and the case's tokens are recorded.
@@ -91,8 +91,8 @@ as a problem's does.
   hidden set by trial. The visible set reports each case's answer, expected
   answer and tokens.
 - **Each sitting allows a stated number of hidden gradings.** A readiness
-  sitting allows one, as `ai-activities/readiness-bar.md` gives. The number
-  for a practice sitting is deferred to the first retrieval sittings.
+  sitting allows one, as `ai-activities/readiness-bar.md` gives, and a
+  practice sitting the number in `../api/ai-sitting.md`.
 
 ## A regrade gives the same score
 

@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "AICaseResult": {
+      "description": "One visible case's result. A hidden grading stores none.",
+      "properties": {
+        "answer": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Answer",
+          "type": "array"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "answer",
+        "score"
+      ],
+      "title": "AICaseResult",
+      "type": "object"
+    },
+    "AISet": {
+      "enum": [
+        "visible",
+        "hidden"
+      ],
+      "title": "AISet",
+      "type": "string"
+    }
+  },
+  "description": "One harness run of one AI attempt on one set, as `AIGrading` is of one\nfixed component.",
+  "properties": {
+    "ai_attempt_id": {
+      "title": "Ai Attempt Id",
+      "type": "string"
+    },
+    "cases": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/AICaseResult"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cases"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "fault": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fault"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "score": {
+      "title": "Score",
+      "type": "number"
+    },
+    "set": {
+      "$ref": "#/$defs/AISet"
+    },
+    "slice_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Slice Scores",
+      "type": "object"
+    },
+    "under_floor": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Under Floor",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "ai_attempt_id",
+    "created_at",
+    "set",
+    "score",
+    "slice_scores",
+    "under_floor",
+    "passed"
+  ],
+  "title": "AIAttemptGrading",
+  "type": "object"
+}

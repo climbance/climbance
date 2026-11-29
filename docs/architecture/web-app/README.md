@@ -90,6 +90,8 @@ Author        the inbox, on the web alone
 | `/techniques/:technique` | picks a problem | Practice | [`practice/technique`](pages/practice/technique/README.md) |
 | `/problems/:problem_id` | reads the statement, solves, submits and claims, or reads a retired problem | Practice | [`problems/problem`](pages/problems/problem/README.md) |
 | `/cold/:sitting_id` | solves an unseen problem with nothing named, under a time limit | Practice | [`practice/cold`](pages/practice/cold/README.md) |
+| `/ai-tasks` | picks an AI task to sit at the desk | Practice | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-tasks/:task_id` | writes a retriever, runs the visible set and grades it on the hidden set | Practice | [`practice/ai-task`](pages/practice/ai-task/README.md) |
 | `/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Practice | [`cards/judging`](pages/cards/judging/README.md) |
 | `/fill` | picks the line a form's blank needs, one form at a time | Practice | [`cards/key-line`](pages/cards/key-line/README.md) |
 | `/cards` | reads where each card stands, and picks one | Cards | [`cards/cards`](pages/cards/cards/README.md) |

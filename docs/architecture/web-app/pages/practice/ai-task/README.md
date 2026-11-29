@@ -1,0 +1,50 @@
+# An AI task
+
+The pages at `/ai-tasks` and `/ai-tasks/:task_id`, under Practice, on the web
+alone. The listing names every landed AI task, and the task's page holds the
+learner's AI sitting on it. `../../../../api/ai-sitting.md` gives the rules
+both pages follow, and the reason for each.
+
+[`sitting.md`](sitting.md) draws the task's page at low fidelity.
+
+- **The board links the AI tasks beside the short exercises.** A desk task is
+  practice, as judging and filling are, so the row sits in the same panel.
+- **The pages are web only.** A desk task is code written at the desk, and the
+  phone has no keyboard for a retriever.
+- **`packages/core` computes what the task's page says**: the facts line, the
+  slice table, each grading's verdict and the hidden gradings left. A phone
+  screen added later reads them the same way.
+
+## The listing
+
+- **Each row names the task's setting, its documents, its hidden cases and the
+  best hidden score.** A row reads `passed` beside the score once a hidden
+  grading passed.
+
+## The task's page
+
+- **Opening the page opens the sitting, or reads the one open on the task.**
+  The path names the task rather than the sitting, since a task holds at most
+  one open sitting per learner.
+- **The left column holds the interface, the slice table, the visible cases
+  and the documents.** The interface lists what the component defines and how
+  `gateway` reaches the models. The visible cases and the documents are folded,
+  since a corpus of 254 documents would push the table out of view.
+- **The slice table names each slice, its hidden cases, its floor and the
+  latest hidden score.** A slice under its floor reads in the destructive
+  colour, so the slice that failed is the first thing read.
+- **The right column holds the editor and its three presses**: run the visible
+  set, grade on the hidden set, and end the sitting. Cmd+Enter runs the visible
+  set, since a visible run spends nothing.
+- **The editor opens on this browser's draft, then the last code submitted,
+  then the starter.** The draft is kept per task, as a problem's unsent code
+  is.
+- **While a grading runs, every press is disabled and the page reads the
+  sitting every 4 seconds.** A line says a hidden grading takes a few minutes.
+- **Each grading reads as one line, the latest first.** A visible grading
+  folds the cases it missed, each with its query, its expected document and
+  what the component returned. A hidden grading names the slices under their
+  floors and no case.
+- **An ended sitting shows the reference component's hidden scores** under the
+  slice table, and its editor is read-only. Opening the task again starts a new
+  sitting.

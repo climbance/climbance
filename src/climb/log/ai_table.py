@@ -1,0 +1,81 @@
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Table,
+    Text,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+
+from climb.schema import AISet
+from climb.storage import appended_column, enumerated, metadata, timestamp
+
+ai_sittings = Table(
+    "ai_sittings",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False),
+    Column("started_at", timestamp(), nullable=False),
+    Column("ended_at", timestamp()),
+    Column("hidden_gradings", Integer, nullable=False),
+    CheckConstraint("ended_at >= started_at", name="ends_after_it_starts"),
+    CheckConstraint("hidden_gradings >= 1", name="grades_once"),
+    # one open sitting per learner and task: opening the page again reaches it
+    Index(
+        "ai_sittings_one_open_idx",
+        "user_id",
+        "ai_task_id",
+        unique=True,
+        postgresql_where=text("ended_at IS NULL"),
+    ),
+)
+
+ai_attempts = Table(
+    "ai_attempts",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False),
+    Column("ai_sitting_id", Text, ForeignKey("ai_sittings.id"), nullable=False, index=True),
+    Column("created_at", timestamp(), nullable=False),
+    Column("set", enumerated(AISet), nullable=False),
+    Column("code", Text, nullable=False),
+    CheckConstraint("code <> ''", name="code_written"),
+)
+
+ai_attempt_gradings = Table(
+    "ai_attempt_gradings",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("ai_attempt_id", Text, ForeignKey("ai_attempts.id"), nullable=False, index=True),
+    Column("created_at", timestamp(), nullable=False),
+    Column("set", enumerated(AISet), nullable=False),
+    Column("score", Float, nullable=False),
+    Column("slice_scores", JSONB, nullable=False),
+    Column("under_floor", ARRAY(Text), nullable=False),
+    Column("passed", Boolean, nullable=False),
+    Column("error", Text),
+    Column("fault", Text),
+    CheckConstraint("fault IS NULL OR NOT passed", name="fault_passes_nothing"),
+)
+
+# a visible grading's cases, in the order the harness sent them. A hidden
+# grading has none: `api/ai-sitting.md`
+ai_attempt_case_results = Table(
+    "ai_attempt_case_results",
+    metadata,
+    Column("ai_attempt_grading_id", Text, ForeignKey("ai_attempt_gradings.id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("case_id", Text, nullable=False),
+    Column("answer", ARRAY(Text), nullable=False),
+    Column("score", Float, nullable=False),
+    Column("error", Text),
+)

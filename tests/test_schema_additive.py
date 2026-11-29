@@ -7,9 +7,12 @@ import pytest
 from pydantic import BaseModel
 
 from climb.schema import (
+    AIAttempt,
+    AIAttemptGrading,
     AIDraft,
     AIGrading,
     AISiteOutcome,
+    AISitting,
     AITask,
     AITaskCase,
     Answer,
@@ -115,6 +118,9 @@ RECORDS: list[type[BaseModel]] = [
     AIGrading,
     AIDraft,
     AISiteOutcome,
+    AISitting,
+    AIAttempt,
+    AIAttemptGrading,
 ]
 SNAPSHOTS = Path(__file__).parent / "schemas"
 

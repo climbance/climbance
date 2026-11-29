@@ -1,0 +1,214 @@
+"""A learner's sitting on an AI task: opening it, submitting to it, grading a
+submission through the harness, and what the page reads. `api/ai-sitting.md`."""
+
+from collections.abc import Callable, Sequence
+from datetime import datetime, timedelta
+
+from climb_harness import AITask as HarnessTask
+from climb_harness import Case, Grading, Launch, Models, grade
+
+from climb.ids import new_id
+from climb.log import AISittingStore
+from climb.schema import (
+    AIAttempt,
+    AIAttemptGrading,
+    AICaseResult,
+    AIGrading,
+    AISet,
+    AISitting,
+    AITask,
+    AITaskCase,
+    AITaskStatus,
+    Component,
+)
+from climb.sitting import Missing, Refused
+
+# hidden gradings a practice sitting allows, until the first sittings set it:
+# `api/ai-sitting.md`
+HIDDEN_GRADINGS = 3
+
+# a grading still unanswered this long after its submission was lost with the
+# process running it: the harness's cap on one grading, and a margin
+LOST_AFTER = timedelta(minutes=15)
+
+type Grader = Callable[[HarnessTask, str, AISet], Grading]
+
+
+def harness_task(task: AITask, cases: Sequence[AITaskCase]) -> HarnessTask:
+    return HarnessTask(
+        id=task.id,
+        interface=task.interface,
+        metric=task.metric,
+        metric_params=task.metric_params,
+        interface_params=task.interface_params,
+        bar=task.bar,
+        floors=task.floors,
+        # in id order, as the landing's grading read them
+        documents=tuple({"id": id, "text": task.documents[id]} for id in sorted(task.documents)),
+        cases=tuple(
+            Case(id=c.id, input=c.input, expected=tuple(c.expected), slice=c.slice, set=c.set.value)
+            for c in cases
+        ),
+    )
+
+
+def graders(launch: Launch, models: Models) -> Grader:
+    def graded(task: HarnessTask, code: str, which: AISet) -> Grading:
+        return grade(task, code, which.value, launch=launch, models=models)
+
+    return graded
+
+
+def opened(store: AISittingStore, task: AITask, *, user_id: str, now: datetime) -> AISitting:
+    """The learner's open sitting on the task, or a new one."""
+    running = store.running(user_id, task.id)
+    if running is not None:
+        return running
+    if task.status is not AITaskStatus.CREATED:
+        raise Refused("this AI task is retired")
+    one = AISitting(
+        id=new_id(),
+        user_id=user_id,
+        ai_task_id=task.id,
+        started_at=now,
+        hidden_gradings=HIDDEN_GRADINGS,
+    )
+    store.open(one)
+    return one
+
+
+def owned(store: AISittingStore, sitting_id: str, user_id: str) -> AISitting:
+    one = store.get(sitting_id)
+    # another user's sitting reads as absent, so its id says nothing
+    if one is None or one.user_id != user_id:
+        raise Missing(f"no AI sitting {sitting_id}")
+    return one
+
+
+def pending(
+    attempts: Sequence[AIAttempt], gradings: Sequence[AIAttemptGrading], now: datetime
+) -> list[AIAttempt]:
+    """The attempts still being graded: none answered, and not lost."""
+    answered = {g.ai_attempt_id for g in gradings}
+    return [a for a in attempts if a.id not in answered and now - a.created_at < LOST_AFTER]
+
+
+def hidden_used(
+    attempts: Sequence[AIAttempt], gradings: Sequence[AIAttemptGrading], now: datetime
+) -> int:
+    """The hidden gradings a sitting has spent: each answered without a fault,
+    and each still running. A fault or a lost grading costs nothing."""
+    faulted = {g.ai_attempt_id for g in gradings if g.fault is not None}
+    answered = {g.ai_attempt_id for g in gradings}
+    running = {a.id for a in pending(attempts, gradings, now)}
+    return sum(
+        1
+        for a in attempts
+        if a.set is AISet.HIDDEN and a.id not in faulted and (a.id in answered or a.id in running)
+    )
+
+
+def submitted(
+    store: AISittingStore,
+    sitting_id: str,
+    code: str,
+    which: AISet,
+    *,
+    user_id: str,
+    now: datetime,
+) -> AIAttempt:
+    one = owned(store, sitting_id, user_id)
+    if one.ended_at is not None:
+        raise Refused("this AI sitting has ended")
+    attempts = store.attempts(user_id, sitting_id)
+    gradings = store.gradings(user_id, sitting_id)
+    # one at a time: the broker admits one run, and a grading takes minutes
+    if pending(attempts, gradings, now):
+        raise Refused("a grading is still running")
+    if which is AISet.HIDDEN and hidden_used(attempts, gradings, now) >= one.hidden_gradings:
+        raise Refused(f"this sitting allows {one.hidden_gradings} hidden gradings")
+    attempt = AIAttempt(
+        id=new_id(),
+        user_id=user_id,
+        ai_task_id=one.ai_task_id,
+        ai_sitting_id=one.id,
+        created_at=now,
+        set=which,
+        code=code,
+    )
+    store.submit(attempt)
+    return attempt
+
+
+def graded(
+    store: AISittingStore,
+    task: HarnessTask,
+    attempt: AIAttempt,
+    grader: Grader,
+    now: Callable[[], datetime],
+) -> AIAttemptGrading:
+    """Grades the attempt on its set and stores the grading. The sitting ends
+    with its last hidden grading."""
+    try:
+        result = grader(task, attempt.code, attempt.set)
+    except Exception as failed:
+        grading = AIAttemptGrading(
+            id=new_id(),
+            ai_attempt_id=attempt.id,
+            created_at=now(),
+            set=attempt.set,
+            score=0.0,
+            slice_scores={},
+            under_floor=[],
+            passed=False,
+            fault=f"{type(failed).__name__}: {failed}"[:2000],
+        )
+        store.graded(grading)
+        return grading
+    cases = None
+    if result.cases is not None:
+        cases = [
+            AICaseResult(case_id=c.id, answer=list(c.answer), score=c.score, error=c.error)
+            for c in result.cases
+        ]
+    grading = AIAttemptGrading(
+        id=new_id(),
+        ai_attempt_id=attempt.id,
+        created_at=now(),
+        set=attempt.set,
+        score=result.score,
+        slice_scores=result.slice_scores,
+        under_floor=list(result.under_floor),
+        passed=result.passed,
+        error=result.error[:4000] if result.error else None,
+        cases=cases,
+    )
+    store.graded(grading)
+    if attempt.set is AISet.HIDDEN:
+        sitting = store.get(attempt.ai_sitting_id)
+        attempts = store.attempts(attempt.user_id, attempt.ai_sitting_id)
+        gradings = store.gradings(attempt.user_id, attempt.ai_sitting_id)
+        if (
+            sitting is not None
+            and hidden_used(attempts, gradings, now()) >= sitting.hidden_gradings
+        ):
+            store.end(sitting.id, now())
+    return grading
+
+
+def ended(store: AISittingStore, sitting_id: str, *, user_id: str, now: datetime) -> AISitting:
+    one = owned(store, sitting_id, user_id)
+    attempts = store.attempts(user_id, sitting_id)
+    if pending(attempts, store.gradings(user_id, sitting_id), now):
+        raise Refused("a grading is still running")
+    store.end(one.id, now)
+    ended_one = store.get(one.id)
+    assert ended_one is not None
+    return ended_one
+
+
+def reference_scores(gradings: Sequence[AIGrading]) -> AIGrading | None:
+    """The reference component's hidden grading at landing, shown once the
+    sitting ends."""
+    found = [g for g in gradings if g.component is Component.REFERENCE and g.set is AISet.HIDDEN]
+    return found[0] if found else None

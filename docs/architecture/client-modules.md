@@ -76,6 +76,7 @@ flowchart LR
         core_reminder["reminder"]
     end
     subgraph g1["Shared core: Web app"]
+        core_aisitting["aisitting"]
         core_author["author"]
         core_bank["bank"]
         core_contentbank["contentbank"]
@@ -160,6 +161,7 @@ flowchart LR
         editor_setup["setup"]
     end
     core_account --> core_sittingrun
+    core_aisitting --> core_sittingrun
     core_answer --> core_result
     core_ask --> core_answer
     core_author --> core_api

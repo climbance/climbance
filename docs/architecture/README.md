@@ -102,7 +102,7 @@ flowchart TB
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems, the guide and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
-        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; and a cold sitting's page."]
+        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
@@ -168,7 +168,7 @@ flowchart TB
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
         practice_screens["Practice screens<br/>Computes what the board, the cards, the listing and the guide say, each page's readings and sections, and the author pages' labels."]
-        core_sitting["Sitting controller<br/>Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label."]
+        core_sitting["Sitting controller<br/>Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label; and an AI sitting's requests and readings."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
@@ -248,6 +248,7 @@ flowchart TB
         recall["Recall<br/>Runs a template typed from memory against the template's cases, and stores the recall attempt."]
         short_exercises["Short exercises<br/>Serves the judgement and key-line items, and stores each judgement and fill."]
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read."]
+        ai_sitting["AI sitting<br/>Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author, read from the store, and refuses a user without the author role."]
@@ -258,6 +259,9 @@ flowchart TB
     web_app -->|"submits code for the problem"| submission
     submission -->|"mints the sitting where no clock started"| sitting
     submission -->|"runs the code against the problem's cases"| runner
+    web_app -->|"opens an AI task's sitting and submits a component"| ai_sitting
+    ai_sitting -->|"grades each AI attempt on its set"| runner
+    ai_sitting -->|"appends each AI attempt and its grading"| database
     runner -->|"asks for one run: code, arguments, cap"| broker
     runner -->|"records a run that answered nothing"| run_faults
     submission -.->|"counts recent runs against the caps"| run_faults

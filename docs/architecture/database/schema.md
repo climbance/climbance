@@ -24,6 +24,12 @@ components own, and on a name in `tables` that no table declares.
 ```mermaid
 flowchart LR
     subgraph api["API"]
+        subgraph ai_sitting_tables["AI sitting"]
+            ai_attempt_case_results
+            ai_attempt_gradings
+            ai_attempts
+            ai_sittings
+        end
         subgraph app_tokens_tables["App tokens"]
             app_codes
             app_tokens
@@ -143,9 +149,14 @@ flowchart LR
             topics
         end
     end
+    ai_attempt_case_results --> ai_attempt_gradings
+    ai_attempt_gradings --> ai_attempts
+    ai_attempts --> ai_sittings
+    ai_attempts --> ai_tasks
     ai_drafts --> ai_tasks
     ai_gradings --> ai_tasks
     ai_site_outcomes --> ai_tasks
+    ai_sittings --> ai_tasks
     ai_task_cases --> ai_tasks
     answers --> questions
     attempt_claims --> attempts
@@ -218,9 +229,13 @@ flowchart LR
 
 | Table | Owner | Foreign keys |
 |---|---|---|
+| `ai_attempt_case_results` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
+| `ai_attempt_gradings` | AI sitting | `ai_attempt_id` → `ai_attempts` |
+| `ai_attempts` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |
 | `ai_drafts` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_gradings` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_site_outcomes` | AI task generation | `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
+| `ai_sittings` | AI sitting | `ai_task_id` → `ai_tasks`, `user_id` → `users` |
 | `ai_task_cases` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_tasks` | AI task generation |  |
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |

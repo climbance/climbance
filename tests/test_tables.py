@@ -60,6 +60,12 @@ from climb.knowledge.table import (
     subtopics,
     topics,
 )
+from climb.log.ai_table import (
+    ai_attempt_case_results,
+    ai_attempt_gradings,
+    ai_attempts,
+    ai_sittings,
+)
 from climb.log.table import (
     attempt_claims,
     attempt_verification_case_results,
@@ -94,9 +100,13 @@ from climb.ratings.table import (
     difficulty_ratings,
 )
 from climb.schema import (
+    AIAttempt,
+    AIAttemptGrading,
+    AICaseResult,
     AIDraft,
     AIGrading,
     AISiteOutcome,
+    AISitting,
     AITask,
     AITaskCase,
     Answer,
@@ -270,6 +280,14 @@ STORED: list[Stored] = [
     Stored(AITask, ai_tasks),
     Stored(AITaskCase, ai_task_cases),
     Stored(AIGrading, ai_gradings),
+    Stored(AISitting, ai_sittings),
+    Stored(AIAttempt, ai_attempts),
+    Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases"})),
+    Stored(
+        AICaseResult,
+        ai_attempt_case_results,
+        structural=frozenset({"ai_attempt_grading_id", "position"}),
+    ),
     Stored(AISiteOutcome, ai_site_outcomes, through_call=True, required=frozenset({"call_id"})),
     # working state, held whole as one document a resume reads
     Stored(
@@ -818,6 +836,8 @@ APPEND_ONLY = {
     "ai_task_cases",
     "ai_gradings",
     "ai_site_outcomes",
+    "ai_attempts",
+    "ai_attempt_gradings",
 }
 
 
@@ -837,6 +857,7 @@ CASE_RESULTS = {
     "recall_attempt_case_results",
     "card_run_probes",
     "difficulty_rating_draws",
+    "ai_attempt_case_results",
 }
 
 

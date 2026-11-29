@@ -67,7 +67,8 @@ uses them without redefining them.
 - **Baseline component**: the component written with an AI task that fails
   its bar. Distinct from a baseline test.
 - **AI attempt**: a learner's submission to an AI task. An **AI grading** is
-  one harness run of an AI attempt on one set.
+  one harness run of an AI attempt or of a fixed component on one set. An
+  **AI sitting** is one learner's sitting on one AI task.
 - **Driver**: the entry process of an AI task's run, which feeds the
   component its dataset and each case's input.
 - **Model gateway**: the harness's end of an AI task's run. It answers each

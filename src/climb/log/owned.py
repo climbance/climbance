@@ -19,6 +19,13 @@ from climb.knowledge.table import (
     setting_changes,
     stints,
 )
+from climb.log.ai_sittings import AISittingStore
+from climb.log.ai_table import (
+    ai_attempt_case_results,
+    ai_attempt_gradings,
+    ai_attempts,
+    ai_sittings,
+)
 from climb.log.feedback import FeedbackLog
 from climb.log.fills import FillLog
 from climb.log.judgements import JudgementLog
@@ -56,6 +63,9 @@ from climb.log.table import (
     users,
 )
 from climb.schema import (
+    AIAttempt,
+    AIAttemptGrading,
+    AISitting,
     Answer,
     Attempt,
     AttemptClaim,
@@ -116,6 +126,10 @@ class UserLog(BaseModel):
     retirement_requests: list[RetirementRequest]
     feedback: list[Feedback]
     run_faults: list[RunFault]
+    # the AI sittings: `api/ai-sitting.md`
+    ai_sittings: list[AISitting] = []
+    ai_attempts: list[AIAttempt] = []
+    ai_attempt_gradings: list[AIAttemptGrading] = []
     calls: list[Call]
     # the knowledge log: `api/knowledge-log.md`
     answers: list[Answer]
@@ -131,6 +145,7 @@ class UserLog(BaseModel):
 
 def whole_log(root: Database, user_id: str) -> UserLog:
     log = AttemptLog(root)
+    ai = AISittingStore(root)
     claims = log.claims(user_id)
     diagnosed = log.diagnoses(user_id)
     named = {one.call_id for one in [*claims, *diagnosed] if one.call_id is not None}
@@ -157,6 +172,9 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "retirement_requests": RetirementRequestLog(root).for_user(user_id),
             "feedback": FeedbackLog(root).for_user(user_id),
             "run_faults": RunFaultLog(root).for_user(user_id),
+            "ai_sittings": ai.sittings(user_id),
+            "ai_attempts": ai.attempts(user_id),
+            "ai_attempt_gradings": ai.gradings(user_id),
             "calls": called,
             # rows, each validated into the record its field names
             **{name: _knowledge(root, table, user_id) for name, table in KNOWLEDGE.items()},
@@ -202,6 +220,10 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     held = select(sittings.c.id).where(sittings.c.user_id == user_id)
     started = select(card_runs.c.id).where(card_runs.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
+    submitted = select(ai_attempts.c.id).where(ai_attempts.c.user_id == user_id)
+    graded = select(ai_attempt_gradings.c.id).where(
+        ai_attempt_gradings.c.ai_attempt_id.in_(submitted)
+    )
     counted: dict[str, int] = {}
     # the one delete the append-only tables let through, and for this
     # transaction alone
@@ -248,6 +270,13 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (run_faults, run_faults.c.user_id == user_id),
         (card_run_probes, card_run_probes.c.card_run_id.in_(started)),
         (card_runs, card_runs.c.user_id == user_id),
+        (
+            ai_attempt_case_results,
+            ai_attempt_case_results.c.ai_attempt_grading_id.in_(graded),
+        ),
+        (ai_attempt_gradings, ai_attempt_gradings.c.ai_attempt_id.in_(submitted)),
+        (ai_attempts, ai_attempts.c.user_id == user_id),
+        (ai_sittings, ai_sittings.c.user_id == user_id),
         *((table, table.c.user_id == user_id) for table in KNOWLEDGE.values()),
     ):
         counted[table.name] = conn.execute(delete(table).where(where)).rowcount

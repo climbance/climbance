@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
 import {
+  AI_TASKS_NOTE,
+  AI_TASKS_TITLE,
   boardView,
   inProgress,
   BOARD_TITLE,
@@ -112,6 +114,7 @@ export function BoardPage() {
               <PickPanel>
                 <PickRow to="/judge" title={JUDGE_TITLE} note={JUDGE_NOTE} stats={[]} />
                 <PickRow to="/fill" title={FILL_TITLE} note={FILL_NOTE} stats={[]} />
+                <PickRow to="/ai-tasks" title={AI_TASKS_TITLE} note={AI_TASKS_NOTE} stats={[]} />
               </PickPanel>
 
               {/* a measurement, apart from the practice above it: `web-app/pages/practice/cold/` */}

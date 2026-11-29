@@ -35,6 +35,7 @@ The clients' TypeScript modules are drawn in `client-modules.md`.
 ```mermaid
 flowchart LR
     subgraph g0["API"]
+        climb_ai_sitting["ai_sitting"]
         climb_api["api"]
         climb_cold["cold"]
         climb_feedback["feedback"]
@@ -50,11 +51,11 @@ flowchart LR
         climb_broker["broker"]
     end
     subgraph g2["Command line"]
-        climb_ai_tasks["ai_tasks"]
         climb_cli["cli"]
         climb_generation["generation"]
     end
     subgraph g3["API and Command line"]
+        climb_ai_tasks["ai_tasks"]
         climb_attempt_claims["attempt_claims"]
         climb_board["board"]
         climb_calls["calls"]
@@ -97,7 +98,10 @@ flowchart LR
     subgraph g4["API, Sandbox and Command line"]
         climb_runner["runner"]
     end
+    climb_ai_sitting --> climb_sitting
     climb_ai_tasks --> climb_calls
+    climb_api --> climb_ai_sitting
+    climb_api --> climb_ai_tasks
     climb_api --> climb_cold
     climb_api --> climb_diagnosing
     climb_api --> climb_difficulty

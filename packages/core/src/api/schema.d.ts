@@ -981,10 +981,303 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/ai-tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ai Tasks */
+    get: operations['ai_tasks_api_ai_tasks_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/ai-tasks/{ai_task_id}/sittings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ai Sitting Opened */
+    post: operations['ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/ai-sittings/{sitting_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ai Sitting */
+    get: operations['ai_sitting_api_ai_sittings__sitting_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/ai-sittings/{sitting_id}/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ai Attempted
+     * @description Stores the attempt and grades it after the response: a hidden grading
+     *     takes minutes, and the page reads the sitting until the grading lands.
+     */
+    post: operations['ai_attempted_api_ai_sittings__sitting_id__attempts_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/ai-sittings/{sitting_id}/end': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ai Sitting Ended */
+    post: operations['ai_sitting_ended_api_ai_sittings__sitting_id__end_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AIAttempt */
+    AIAttempt: {
+      /** Id */
+      id: string;
+      /** User Id */
+      user_id: string;
+      /** Ai Task Id */
+      ai_task_id: string;
+      /** Ai Sitting Id */
+      ai_sitting_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      set: components['schemas']['AISet'];
+      /** Code */
+      code: string;
+    };
+    /**
+     * AIAttemptGrading
+     * @description One harness run of one AI attempt on one set, as `AIGrading` is of one
+     *     fixed component.
+     */
+    AIAttemptGrading: {
+      /** Id */
+      id: string;
+      /** Ai Attempt Id */
+      ai_attempt_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      set: components['schemas']['AISet'];
+      /** Score */
+      score: number;
+      /** Slice Scores */
+      slice_scores: {
+        [key: string]: number;
+      };
+      /** Under Floor */
+      under_floor: string[];
+      /** Passed */
+      passed: boolean;
+      /** Error */
+      error?: string | null;
+      /** Fault */
+      fault?: string | null;
+      /** Cases */
+      cases?: components['schemas']['AICaseResult'][] | null;
+    };
+    /**
+     * AICaseResult
+     * @description One visible case's result. A hidden grading stores none.
+     */
+    AICaseResult: {
+      /** Case Id */
+      case_id: string;
+      /** Answer */
+      answer: string[];
+      /** Score */
+      score: number;
+      /** Error */
+      error?: string | null;
+    };
+    /** AIDocument */
+    AIDocument: {
+      /** Id */
+      id: string;
+      /** Text */
+      text: string;
+    };
+    /** AIGraded */
+    AIGraded: {
+      attempt: components['schemas']['AIAttempt'];
+      grading: components['schemas']['AIAttemptGrading'] | null;
+      /** Running */
+      running: boolean;
+    };
+    /** AIListedTask */
+    AIListedTask: {
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Setting */
+      setting: string;
+      /** Documents */
+      documents: number;
+      /** Visible */
+      visible: number;
+      /** Hidden */
+      hidden: number;
+      /** Open Sitting Id */
+      open_sitting_id: string | null;
+      /** Best Hidden */
+      best_hidden: number | null;
+      /** Passed */
+      passed: boolean;
+    };
+    /** AIReference */
+    AIReference: {
+      /** Score */
+      score: number;
+      /** Slice Scores */
+      slice_scores: {
+        [key: string]: number;
+      };
+      /** Under Floor */
+      under_floor: string[];
+    };
+    /**
+     * AIServedTask
+     * @description What a learner reads of an AI task. The hidden set is counted per slice
+     *     and nothing else: no hidden input or expected answer leaves the engine.
+     */
+    AIServedTask: {
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Setting */
+      setting: string;
+      /** Metric */
+      metric: string;
+      /** Metric Params */
+      metric_params: {
+        [key: string]: number;
+      };
+      /** Interface Params */
+      interface_params: {
+        [key: string]: number;
+      };
+      /** Bar */
+      bar: number;
+      /** Floors */
+      floors: {
+        [key: string]: number;
+      };
+      /** Documents */
+      documents: components['schemas']['AIDocument'][];
+      /** Visible */
+      visible: components['schemas']['AIVisibleCase'][];
+      /** Hidden Counts */
+      hidden_counts: {
+        [key: string]: number;
+      };
+      /** Starter */
+      starter: string;
+    };
+    /**
+     * AISet
+     * @enum {string}
+     */
+    AISet: 'visible' | 'hidden';
+    /**
+     * AISitting
+     * @description One learner on one AI task. Revised once, when it ends.
+     */
+    AISitting: {
+      /** Id */
+      id: string;
+      /** User Id */
+      user_id: string;
+      /** Ai Task Id */
+      ai_task_id: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /** Ended At */
+      ended_at?: string | null;
+      /** Hidden Gradings */
+      hidden_gradings: number;
+    };
+    /** AISittingView */
+    AISittingView: {
+      sitting: components['schemas']['AISitting'];
+      task: components['schemas']['AIServedTask'];
+      /** Attempts */
+      attempts: components['schemas']['AIGraded'][];
+      /** Hidden Left */
+      hidden_left: number;
+      reference: components['schemas']['AIReference'] | null;
+    };
+    /** AISubmission */
+    AISubmission: {
+      /** Code */
+      code: string;
+      set: components['schemas']['AISet'];
+    };
+    /** AIVisibleCase */
+    AIVisibleCase: {
+      /** Id */
+      id: string;
+      /** Input */
+      input: string;
+      /** Expected */
+      expected: string[];
+      /** Slice */
+      slice: string;
+    };
     /**
      * Act
      * @enum {string}
@@ -3357,6 +3650,21 @@ export interface components {
       feedback: components['schemas']['Feedback'][];
       /** Run Faults */
       run_faults: components['schemas']['RunFault'][];
+      /**
+       * Ai Sittings
+       * @default []
+       */
+      ai_sittings: components['schemas']['AISitting'][];
+      /**
+       * Ai Attempts
+       * @default []
+       */
+      ai_attempts: components['schemas']['AIAttempt'][];
+      /**
+       * Ai Attempt Gradings
+       * @default []
+       */
+      ai_attempt_gradings: components['schemas']['AIAttemptGrading'][];
       /** Calls */
       calls: components['schemas']['Call'][];
       /** Answers */
@@ -5065,6 +5373,154 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AuthorCaseWhole'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ai_tasks_api_ai_tasks_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AIListedTask'][];
+        };
+      };
+    };
+  };
+  ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ai_task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AISittingView'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ai_sitting_api_ai_sittings__sitting_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AISittingView'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ai_attempted_api_ai_sittings__sitting_id__attempts_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AISubmission'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AIAttempt'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ai_sitting_ended_api_ai_sittings__sitting_id__end_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AISittingView'];
         };
       };
       /** @description Validation Error */

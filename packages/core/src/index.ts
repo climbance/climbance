@@ -74,6 +74,7 @@ export * from './placed';
 export * from './placement';
 export * from './privacy';
 export * from './terms';
+export * from './aisitting';
 export * from './deletion';
 export * from './filling';
 export * from './judging';

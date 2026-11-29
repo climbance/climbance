@@ -4,7 +4,9 @@ from pathlib import Path
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
+from climb.ai_sitting import Grader
 from climb.api.account import router as account
+from climb.api.ai_sittings import router as ai_sittings
 from climb.api.apps import router as apps
 from climb.api.author import router as author
 from climb.api.cold import router as cold
@@ -38,6 +40,7 @@ def create_app(
     dev_login: str | None = None,
     hosted_author: str | None = None,
     pages: Path | None = None,
+    ai_grader: Grader | None = None,
 ) -> FastAPI:
     # a deployed engine signs its users in through a provider, so a client
     # beside the dev login is a deployment the flag would open
@@ -49,6 +52,8 @@ def create_app(
     app.state.providers = []
     app.state.dev_user = dev_login
     app.state.hosted_author = hosted_author
+    # none where no model server is named: an AI task's submission is refused
+    app.state.ai_grader = ai_grader
     app.middleware("http")(_json_writes)
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(TooOften, _refused)
@@ -66,6 +71,7 @@ def create_app(
     app.include_router(apps, prefix=PREFIX)
     app.include_router(feedback, prefix=PREFIX)
     app.include_router(author, prefix=PREFIX)
+    app.include_router(ai_sittings, prefix=PREFIX)
     if sign_in is not None:
         install(app, sign_in, PREFIX)
     if dev_login is not None:

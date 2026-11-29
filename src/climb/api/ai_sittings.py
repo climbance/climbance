@@ -1,0 +1,248 @@
+"""An AI task's sitting at the desk: the tasks, opening a sitting, submitting
+to it and reading it back. `api/ai-sitting.md`."""
+
+from datetime import UTC, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from pydantic import BaseModel, Field
+
+from climb.ai_sitting import (
+    Grader,
+    ended,
+    graded,
+    harness_task,
+    hidden_used,
+    opened,
+    owned,
+    pending,
+    reference_scores,
+    submitted,
+)
+from climb.ai_tasks import AITaskStore
+from climb.api.context import Root, UserId
+from climb.log import AISittingStore
+from climb.schema import AIAttempt, AIAttemptGrading, AISet, AISitting, AITask, AITaskStatus
+from climb.storage import Database
+
+router = APIRouter()
+
+# characters, as a problem's submission is bounded; a retriever is longer
+# than a `solve`
+Code = Annotated[str, Field(min_length=1, max_length=200_000)]
+
+STARTER = '''import gateway
+
+
+def index(documents, seed):
+    """documents: a list of {"id", "text"}; called once, before any query."""
+
+
+def retrieve(query, k):
+    """Up to k document ids, best first."""
+    return []
+'''
+
+
+class AIDocument(BaseModel):
+    id: str
+    text: str
+
+
+class AIVisibleCase(BaseModel):
+    id: str
+    input: str
+    expected: list[str]
+    slice: str
+
+
+class AIServedTask(BaseModel):
+    """What a learner reads of an AI task. The hidden set is counted per slice
+    and nothing else: no hidden input or expected answer leaves the engine."""
+
+    id: str
+    kind: str
+    setting: str
+    metric: str
+    metric_params: dict[str, int]
+    interface_params: dict[str, int]
+    bar: float
+    floors: dict[str, float]
+    documents: list[AIDocument]
+    visible: list[AIVisibleCase]
+    hidden_counts: dict[str, int]
+    starter: str
+
+
+class AIListedTask(BaseModel):
+    id: str
+    kind: str
+    setting: str
+    documents: int
+    visible: int
+    hidden: int
+    # the user's open sitting, and the best hidden score any sitting reached
+    open_sitting_id: str | None
+    best_hidden: float | None
+    passed: bool
+
+
+class AIGraded(BaseModel):
+    attempt: AIAttempt
+    grading: AIAttemptGrading | None  # none while it runs, or where it was lost
+    running: bool
+
+
+class AIReference(BaseModel):
+    score: float
+    slice_scores: dict[str, float]
+    under_floor: list[str]
+
+
+class AISittingView(BaseModel):
+    sitting: AISitting
+    task: AIServedTask
+    attempts: list[AIGraded]
+    hidden_left: int
+    # the reference component's hidden scores, once the sitting has ended
+    reference: AIReference | None
+
+
+class AISubmission(BaseModel):
+    code: Code
+    set: AISet
+
+
+@router.get("/ai-tasks")
+def ai_tasks(root: Root, user_id: UserId) -> list[AIListedTask]:
+    store = AITaskStore(root)
+    sittings = AISittingStore(root)
+    attempts = {a.id: a for a in sittings.attempts(user_id)}
+    hidden = [
+        (attempts[g.ai_attempt_id].ai_task_id, g)
+        for g in sittings.gradings(user_id)
+        if g.set is AISet.HIDDEN and g.fault is None
+    ]
+    running = {s.ai_task_id: s.id for s in sittings.sittings(user_id) if s.ended_at is None}
+    listed: list[AIListedTask] = []
+    for task in store.tasks():
+        if task.status is not AITaskStatus.CREATED:
+            continue
+        cases = store.cases(task.id)
+        mine = [g for task_id, g in hidden if task_id == task.id]
+        listed.append(
+            AIListedTask(
+                id=task.id,
+                kind=task.kind.value,
+                setting=task.setting,
+                documents=len(task.documents),
+                visible=sum(1 for c in cases if c.set is AISet.VISIBLE),
+                hidden=sum(1 for c in cases if c.set is AISet.HIDDEN),
+                open_sitting_id=running.get(task.id),
+                best_hidden=max((g.score for g in mine), default=None),
+                passed=any(g.passed for g in mine),
+            )
+        )
+    return listed
+
+
+@router.post("/ai-tasks/{ai_task_id}/sittings")
+def ai_sitting_opened(root: Root, user_id: UserId, ai_task_id: str) -> AISittingView:
+    task = _task(root, ai_task_id)
+    one = opened(AISittingStore(root), task, user_id=user_id, now=datetime.now(UTC))
+    return _view(root, one, task, user_id)
+
+
+@router.get("/ai-sittings/{sitting_id}")
+def ai_sitting(root: Root, user_id: UserId, sitting_id: str) -> AISittingView:
+    one = owned(AISittingStore(root), sitting_id, user_id)
+    return _view(root, one, _task(root, one.ai_task_id), user_id)
+
+
+@router.post("/ai-sittings/{sitting_id}/attempts", status_code=202)
+def ai_attempted(
+    request: Request,
+    root: Root,
+    user_id: UserId,
+    sitting_id: str,
+    body: AISubmission,
+    background: BackgroundTasks,
+) -> AIAttempt:
+    """Stores the attempt and grades it after the response: a hidden grading
+    takes minutes, and the page reads the sitting until the grading lands."""
+    grader: Grader | None = request.app.state.ai_grader
+    if grader is None:
+        raise HTTPException(503, "this engine names no model server, so it grades no AI task")
+    store = AISittingStore(root)
+    attempt = submitted(
+        store, sitting_id, body.code, body.set, user_id=user_id, now=datetime.now(UTC)
+    )
+    task = AITaskStore(root)
+    harnessed = harness_task(_task(root, attempt.ai_task_id), task.cases(attempt.ai_task_id))
+    background.add_task(graded, store, harnessed, attempt, grader, lambda: datetime.now(UTC))
+    return attempt
+
+
+@router.post("/ai-sittings/{sitting_id}/end")
+def ai_sitting_ended(root: Root, user_id: UserId, sitting_id: str) -> AISittingView:
+    one = ended(AISittingStore(root), sitting_id, user_id=user_id, now=datetime.now(UTC))
+    return _view(root, one, _task(root, one.ai_task_id), user_id)
+
+
+def _task(root: Database, ai_task_id: str) -> AITask:
+    found = [t for t in AITaskStore(root).tasks() if t.id == ai_task_id]
+    if not found:
+        raise HTTPException(404, f"no AI task {ai_task_id}")
+    return found[0]
+
+
+def _served(root: Database, task: AITask) -> AIServedTask:
+    cases = AITaskStore(root).cases(task.id)
+    hidden: dict[str, int] = {}
+    for c in cases:
+        if c.set is AISet.HIDDEN:
+            hidden[c.slice] = hidden.get(c.slice, 0) + 1
+    return AIServedTask(
+        id=task.id,
+        kind=task.kind.value,
+        setting=task.setting,
+        metric=task.metric,
+        metric_params=task.metric_params,
+        interface_params=task.interface_params,
+        bar=task.bar,
+        floors=task.floors,
+        documents=[AIDocument(id=id, text=task.documents[id]) for id in sorted(task.documents)],
+        visible=[
+            AIVisibleCase(id=c.id, input=c.input, expected=c.expected, slice=c.slice)
+            for c in sorted(cases, key=lambda c: c.id)
+            if c.set is AISet.VISIBLE
+        ],
+        hidden_counts=dict(sorted(hidden.items())),
+        starter=STARTER,
+    )
+
+
+def _view(root: Database, one: AISitting, task: AITask, user_id: str) -> AISittingView:
+    store = AISittingStore(root)
+    now = datetime.now(UTC)
+    attempts = store.attempts(user_id, one.id)
+    gradings = store.gradings(user_id, one.id)
+    by_attempt = {g.ai_attempt_id: g for g in gradings}
+    running = {a.id for a in pending(attempts, gradings, now)}
+    reference = None
+    if one.ended_at is not None:
+        found = reference_scores(AITaskStore(root).gradings(task.id))
+        if found is not None:
+            reference = AIReference(
+                score=found.score, slice_scores=found.slice_scores, under_floor=found.under_floor
+            )
+    return AISittingView(
+        sitting=one,
+        task=_served(root, task),
+        attempts=[
+            AIGraded(attempt=a, grading=by_attempt.get(a.id), running=a.id in running)
+            for a in attempts
+        ],
+        hidden_left=max(0, one.hidden_gradings - hidden_used(attempts, gradings, now)),
+        reference=reference,
+    )

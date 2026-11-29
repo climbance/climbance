@@ -214,7 +214,7 @@ src = [
 ]
 code = ["climb.api", "climb.api.__main__"]
 runs = [
-    "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
+    "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
     "climb.cards", "climb.cases", "climb.classifier", "climb.cold", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts",
     "climb.feedback",
@@ -627,6 +627,27 @@ src = [
 ]
 tables = [
     "retirement_requests",
+]
+
+[[element]]
+id = "ai-sitting"
+kind = "component"
+container = "api"
+name = "AI sitting"
+role = "Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."
+doc = "api/ai-sitting.md"
+src = [
+    "src/climb/ai_sitting.py",
+    "src/climb/api/ai_sittings.py",
+    "src/climb/log/ai_sittings.py",
+    "src/climb/log/ai_table.py",
+    "src/climb/schema/ai_sitting.py",
+]
+tables = [
+    "ai_sittings",
+    "ai_attempts",
+    "ai_attempt_gradings",
+    "ai_attempt_case_results",
 ]
 
 [[element]]
@@ -1108,9 +1129,10 @@ id = "core-sitting"
 kind = "component"
 container = "core-package"
 name = "Sitting controller"
-role = "Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label."
+role = "Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label; and an AI sitting's requests and readings."
 doc = "flows/drill-loop.md"
 src = [
+    "packages/core/src/aisitting.*",
     "packages/core/src/sitting.*",
     "packages/core/src/sittingrun.*",
     "packages/core/src/cold.*",
@@ -1316,9 +1338,11 @@ id = "web-sitting"
 kind = "component"
 container = "web-app"
 name = "Web sitting"
-role = "A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; and a cold sitting's page."
+role = "A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
+    "web/src/pages/AITaskPage.tsx",
+    "web/src/pages/AITasksPage.tsx",
     "web/src/pages/ProblemPage.tsx",
     "web/src/components/SittingView.tsx",
     "web/src/pages/ColdPage.tsx",
@@ -1737,6 +1761,24 @@ access = "writes"
 from = "submission"
 to = "runner"
 label = "runs the code against the problem's cases"
+access = "writes"
+
+[[relation]]
+from = "web-app"
+to = "ai-sitting"
+label = "opens an AI task's sitting and submits a component"
+access = "writes"
+
+[[relation]]
+from = "ai-sitting"
+to = "runner"
+label = "grades each AI attempt on its set"
+access = "writes"
+
+[[relation]]
+from = "ai-sitting"
+to = "database"
+label = "appends each AI attempt and its grading"
 access = "writes"
 
 [[relation]]
@@ -2753,6 +2795,16 @@ acts = [
     "End a cold sitting before it is solved, confirmed",
 ]
 components = ["practice-screens", "core-sitting", "sitting", "submission", "runner", "attempt-log", "attempt-claims", "self-labels", "rating", "projection", "mastery"]
+
+[[journey]]
+id = "ai-task-sitting"
+name = "An AI task at the desk"
+doc = "journeys/ai-task-sitting.md"
+starts = "The board's AI tasks row"
+ends = "The hidden grading's slice scores read beside the reference component's"
+screens = ["The board", "The AI tasks", "An AI task's sitting"]
+acts = []
+components = ["core-sitting", "ai-sitting", "runner"]
 
 [[journey]]
 id = "exam-and-certification"

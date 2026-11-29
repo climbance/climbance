@@ -1,0 +1,54 @@
+{
+  "$defs": {
+    "AISet": {
+      "enum": [
+        "visible",
+        "hidden"
+      ],
+      "title": "AISet",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "ai_sitting_id": {
+      "title": "Ai Sitting Id",
+      "type": "string"
+    },
+    "ai_task_id": {
+      "title": "Ai Task Id",
+      "type": "string"
+    },
+    "code": {
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "set": {
+      "$ref": "#/$defs/AISet"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "ai_task_id",
+    "ai_sitting_id",
+    "created_at",
+    "set",
+    "code"
+  ],
+  "title": "AIAttempt",
+  "type": "object"
+}

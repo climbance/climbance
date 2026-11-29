@@ -22,6 +22,8 @@ import { LoginPage } from '@/pages/LoginPage'
 import { ModulePage } from '@/pages/ModulePage'
 import { SubtopicPage } from '@/pages/SubtopicPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { AITaskPage } from '@/pages/AITaskPage'
+import { AITasksPage } from '@/pages/AITasksPage'
 import { ColdPage } from '@/pages/ColdPage'
 import { ProblemPage } from '@/pages/ProblemPage'
 import { ProblemsPage } from '@/pages/ProblemsPage'
@@ -113,6 +115,8 @@ function App() {
                 pick came from: Phase 11 opens the same page from a ladder */}
               <Route path="problems/:problemId" element={<ProblemPage />} />
               <Route path="cold/:sittingId" element={<ColdPage />} />
+              <Route path="ai-tasks" element={<AITasksPage />} />
+              <Route path="ai-tasks/:taskId" element={<AITaskPage />} />
               <Route path="knowledge" element={<KnowledgePage />} />
               <Route path="knowledge/queue" element={<QueuePage />} />
               <Route path="knowledge/modules/:module" element={<ModulePage />} />
