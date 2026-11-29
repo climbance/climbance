@@ -1,6 +1,6 @@
 from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
 
-from climb.schema import CaseOutcome
+from climb.schema import CaseOutcome, CaseRule
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
 verifications = Table(
@@ -27,6 +27,7 @@ verification_case_results = Table(
     Column("elapsed_ms", Integer),
     Column("error", Text),
     Column("returned", Text),
+    Column("rule", enumerated(CaseRule)),
     # the result's own rules: a value the child returned was timed, and only a
     # crash names what raised
     CheckConstraint(
@@ -34,5 +35,8 @@ verification_case_results = Table(
     ),
     CheckConstraint("error IS NULL OR outcome = 'crashed'", name="only_a_crash_names_an_error"),
     CheckConstraint("returned IS NULL OR outcome = 'wrong'", name="only_a_wrong_case_returned"),
+    CheckConstraint(
+        "rule IS NULL OR outcome IN ('passed', 'wrong')", name="only_a_compared_case_ruled"
+    ),
     CheckConstraint("elapsed_ms >= 0", name="elapsed_counted"),
 )

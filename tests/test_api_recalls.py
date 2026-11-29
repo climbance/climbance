@@ -53,6 +53,14 @@ def test_a_wrong_reproduction_is_recorded_as_it_ran(client, database):
     assert not RecallLog(database).all(USER)[0].verified
 
 
+def test_a_recall_s_results_name_the_rule_and_keep_it(client, database):
+    """The stored rule outlives a re-seed rewriting the template's cases."""
+    client.post(recalls(client), json={"code": LOWER})
+
+    stored = RecallLog(database).all(USER)[0].results
+    assert [one.rule for one in stored] == ["equal", "equal"]
+
+
 def test_a_file_that_defines_no_solve_crashes_every_case(client):
     """A blank file is a recall that ran, and the cases answer it as they
     answer any other."""

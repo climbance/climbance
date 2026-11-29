@@ -40,6 +40,9 @@ without redefining them.
 - **Tolerance**: the two bounds a case may carry, absolute and relative,
   within which a returned number passes. A case with both at zero, the default,
   is decided by JSON equality. `../../api/runner.md` gives the rule.
+- **Deciding rule**: the comparison that decided one case's returned value,
+  named as `rule` on the case result: `equal`, `close`, `unordered` or
+  `unordered_close`.
 - **Cap**: the wall-clock limit on a case's `solve` calls, measured in the
   child process. Generation's cap sits well above the sitting's.
 - **Repeat count**: how many times a case calls `solve` on its arguments, the

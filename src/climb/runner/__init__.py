@@ -1,4 +1,4 @@
-from climb.runner.encoding import agrees, as_json, weighs
+from climb.runner.encoding import agrees, as_json, deciding_rule, weighs
 from climb.runner.execution import (
     STARTUP_MS,
     CaseRun,
@@ -21,6 +21,7 @@ __all__ = [
     "answered",
     "as_json",
     "decide",
+    "deciding_rule",
     "defines_solve",
     "judge",
     "outputs",

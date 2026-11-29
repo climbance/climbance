@@ -3,7 +3,7 @@ backend."""
 
 from collections.abc import Sequence
 
-from climb.runner.encoding import agrees, as_json
+from climb.runner.encoding import agrees, as_json, deciding_rule
 from climb.runner.execution import CaseRun, RunOutcome, run
 from climb.schema import RETURNED_KEPT, CaseOutcome, CaseResult, Json, TestCase, Tolerance
 
@@ -52,6 +52,7 @@ def result(case: TestCase, ran: CaseRun) -> CaseResult:
         returned=returned
         if returned is not None and len(returned.encode()) <= RETURNED_KEPT
         else None,
+        rule=deciding_rule(case.tolerance) if ran.returned else None,
     )
 
 

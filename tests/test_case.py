@@ -3,7 +3,7 @@ from helpers import PROVENANCE, PROVENANCE_FIELDS
 from pydantic import ValidationError
 
 from climb import mint
-from climb.schema import ExpectedSource, MachineProvenance, TestCase
+from climb.schema import CaseResult, ExpectedSource, MachineProvenance, TestCase
 
 
 def case(*args, provenance: MachineProvenance = PROVENANCE, **overrides) -> TestCase:
@@ -149,3 +149,8 @@ def test_a_case_is_decided_by_json_equality_unless_it_carries_a_tolerance():
 def test_a_tolerance_bound_is_finite_and_not_negative(bounds):
     with pytest.raises(ValidationError):
         case("p1", [1], 0.5, **bounds)
+
+
+def test_a_case_that_compared_nothing_names_no_rule():
+    with pytest.raises(ValidationError):
+        CaseResult(case_id="c1", outcome="timeout", rule="equal")

@@ -3,7 +3,7 @@ from helpers import PROVENANCE_FIELDS, stored_solution
 
 from climb.cases import CaseLog
 from climb.mint import verification
-from climb.schema import CaseOutcome, CaseResult, TestCase
+from climb.schema import CaseOutcome, CaseResult, CaseRule, TestCase
 from climb.verifications import VerificationLog
 
 
@@ -50,6 +50,16 @@ def test_a_run_reads_back_whole(database):
 
     assert read == [one]
     assert read[0].outcome is CaseOutcome.TIMEOUT
+
+
+def test_a_result_s_rule_reads_back(database):
+    store = VerificationLog(database)
+    one = run(
+        results=[CaseResult(case_id="c1", outcome="passed", elapsed_ms=1, rule=CaseRule.CLOSE)]
+    )
+    store.append(one)
+
+    assert store.verifications() == [one]
 
 
 def test_a_second_run_does_not_supersede_the_first(database):

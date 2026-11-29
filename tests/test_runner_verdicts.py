@@ -3,7 +3,7 @@ from helpers import PROVENANCE
 from climb.mint import case
 from climb.runner.execution import CaseRun, RunOutcome
 from climb.runner.verdicts import result
-from climb.schema import RETURNED_KEPT, CaseOutcome
+from climb.schema import RETURNED_KEPT, CaseOutcome, CaseRule
 
 EXPECTS_TWO = case("p1", [1], 2, provenance=PROVENANCE)
 
@@ -71,3 +71,15 @@ def test_a_tolerance_keeps_a_bool_apart_from_a_number():
 
 def test_a_tolerance_never_passes_nan():
     assert result(TENTH, returned(float("nan"))).outcome is CaseOutcome.WRONG
+
+
+def test_a_compared_case_names_the_rule_that_decided_it():
+    """A verdict stays readable after the rule a later case uses moves."""
+    assert result(EXPECTS_TWO, returned(3)).rule is CaseRule.EQUAL
+    assert result(TENTH, returned(0.1)).rule is CaseRule.CLOSE
+
+
+def test_a_case_that_returned_nothing_names_no_rule():
+    crashed = CaseRun(RunOutcome.CRASHED, value=None, elapsed_ms=None, error="boom")
+
+    assert result(EXPECTS_TWO, crashed).rule is None

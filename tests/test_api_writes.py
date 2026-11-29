@@ -63,7 +63,7 @@ def test_a_verdict_carries_no_expected_value(client, sitting_id):
     """The answers stay server-side, or a response is the case set."""
     (result, _) = submitted(client, sitting_id, TRIPLE).json()["verification"]["results"]
 
-    assert set(result) == {"case_id", "outcome", "elapsed_ms", "error", "returned"}
+    assert set(result) == {"case_id", "outcome", "elapsed_ms", "error", "returned", "rule"}
 
 
 def test_a_failing_submission_shows_the_first_failing_case_whole(client, sitting_id):

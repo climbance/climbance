@@ -4,7 +4,7 @@ tolerance a case may carry over it."""
 import json
 import math
 
-from climb.schema import Json, Tolerance
+from climb.schema import CaseRule, Json, Tolerance
 
 
 def as_json(value: Json) -> str:
@@ -20,6 +20,13 @@ def agrees(one: Json, other: Json, tolerance: Tolerance | None = None) -> bool:
     if tolerance is None:
         return as_json(one) == as_json(other)
     return _close(one, other, tolerance)
+
+
+def deciding_rule(tolerance: Tolerance | None, *, unordered: bool = False) -> CaseRule:
+    """The comparison `agrees` makes under these settings."""
+    if unordered:
+        return CaseRule.UNORDERED if tolerance is None else CaseRule.UNORDERED_CLOSE
+    return CaseRule.EQUAL if tolerance is None else CaseRule.CLOSE
 
 
 def _close(one: Json, other: Json, tolerance: Tolerance) -> bool:

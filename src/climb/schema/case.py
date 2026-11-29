@@ -79,6 +79,15 @@ class CaseOutcome(StrEnum):
     CRASHED = "crashed"  # raised rather than returning
 
 
+class CaseRule(StrEnum):
+    """Which comparison decided a returned value: `api/runner.md`."""
+
+    EQUAL = "equal"  # JSON equality
+    CLOSE = "close"  # within the case's tolerance
+    UNORDERED = "unordered"  # JSON equality after the top level is sorted
+    UNORDERED_CLOSE = "unordered_close"
+
+
 class CaseResult(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -89,6 +98,8 @@ class CaseResult(BaseModel):
     # the JSON a wrong case returned, so a verdict reads back whole. Absent past
     # `RETURNED_KEPT` and on runs before it was kept
     returned: str | None = None
+    # absent where no value was compared, and on runs before it was kept
+    rule: CaseRule | None = None
 
     @model_validator(mode="after")
     def _a_case_that_yielded_a_value_was_timed(self) -> CaseResult:
@@ -107,6 +118,12 @@ class CaseResult(BaseModel):
     def _only_a_wrong_case_keeps_its_return(self) -> CaseResult:
         if self.returned is not None and self.outcome is not CaseOutcome.WRONG:
             raise ValueError(f"a {self.outcome} case keeps no returned value")
+        return self
+
+    @model_validator(mode="after")
+    def _only_a_compared_case_names_its_rule(self) -> CaseResult:
+        if self.rule is not None and self.outcome not in (CaseOutcome.PASSED, CaseOutcome.WRONG):
+            raise ValueError(f"a {self.outcome} case compared nothing, so it names no rule")
         return self
 
 

@@ -56,6 +56,17 @@
           ],
           "default": null,
           "title": "Returned"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -64,6 +75,17 @@
       ],
       "title": "CaseResult",
       "type": "object"
+    },
+    "CaseRule": {
+      "description": "Which comparison decided a returned value: `api/runner.md`.",
+      "enum": [
+        "equal",
+        "close",
+        "unordered",
+        "unordered_close"
+      ],
+      "title": "CaseRule",
+      "type": "string"
     }
   },
   "description": "Private to the user, where a solution's run is product data:\n`api/attempt-log.md`.",

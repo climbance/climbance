@@ -1587,7 +1587,14 @@ export interface components {
       error?: string | null;
       /** Returned */
       returned?: string | null;
+      rule?: components['schemas']['CaseRule'] | null;
     };
+    /**
+     * CaseRule
+     * @description Which comparison decided a returned value: `api/runner.md`.
+     * @enum {string}
+     */
+    CaseRule: 'equal' | 'close' | 'unordered' | 'unordered_close';
     /**
      * Cause
      * @description The two-way verdict a diagnosis names: `cli/diagnoser.md`.

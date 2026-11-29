@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from climb import mint
 from climb.caps import capped
 from climb.log import RecallLog, RunFaultLog, latest_recalls
-from climb.runner import CaseRun, agrees, as_json, run, runner
+from climb.runner import CaseRun, agrees, as_json, deciding_rule, run, runner
 from climb.schema import (
     LADDER,
     Card,
@@ -86,6 +86,9 @@ def judged(template: Template, code: str) -> Execution:
                 outcome=outcome(one, case, unordered=template.unordered),
                 elapsed_ms=one.elapsed_ms,
                 error=one.error,
+                rule=deciding_rule(case.tolerance, unordered=template.unordered)
+                if one.returned
+                else None,
             )
             for position, (case, one) in enumerate(zip(template.cases, ran, strict=False))
         ],

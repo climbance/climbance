@@ -64,6 +64,12 @@ fixed here rather than by whatever executed it.
 - **The error is stored on the case result**, not only shown.
   `../cli/diagnoser.md` has a diagnosis read a compile error months after the
   attempt, when only the record is left.
+- **A case result names the rule that decided it**, as `rule`: `equal`,
+  `close`, `unordered` or `unordered_close`. A stored verdict is re-read
+  against the rule it was decided by, not the rule the runner applies later.
+  `close` is the tolerance, and `unordered` is a set answer's sort, which only
+  a recall applies. A case that returned no value was compared by no rule, and
+  names none. A result written before the field existed names none either.
 - **A wrong case stores the JSON it returned**, up to 64 KiB. A reopened
   sitting reads the failing case back from the record, and no rerun is spent
   on it. A larger return is not kept, since a 1 MiB case answered wrong on
