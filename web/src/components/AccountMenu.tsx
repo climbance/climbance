@@ -52,7 +52,7 @@ export function AccountMenu() {
                 </p>
                 {/* the engine's own id, which every private record of theirs
                 carries, and what the address is missing for where it is */}
-                <p className={cn('text-meta text-muted-foreground', me.data?.email && 'font-mono')}>
+                <p className={cn('text-meta break-all text-muted-foreground', me.data?.email && 'font-mono')}>
                   {meLine(me.data)}
                 </p>
               </div>
