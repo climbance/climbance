@@ -5,12 +5,9 @@ import { Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  JUDGE_CLEAN,
-  JUDGE_FLAWED,
   JUDGE_NEXT,
   JUDGE_NONE,
   JUDGE_SUBMIT,
-  JUDGE_TAP,
   JUDGE_TITLE,
   VERDICTS,
   type components,
@@ -25,6 +22,7 @@ import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { BottomBar, ErrorLine, Press, ScreenHeader, styles, tones } from '@/ui/common';
+import { FlawCall } from '@/ui/flaw';
 import { font, radius, space } from '@/ui/tokens';
 
 type JudgedItem = components['schemas']['JudgedItem'];
@@ -37,7 +35,7 @@ export default function JudgeScreen() {
   const st = useStore();
   const { card } = useLocalSearchParams<{ card?: string }>();
   const [item, setItem] = useState<JudgedItem | null | undefined>(undefined);
-  const [tapping, setTapping] = useState(false);
+  const [clean, setClean] = useState(false);
   const [tapped, setTapped] = useState<number | null>(null);
   const [decided, setDecided] = useState<JudgeDecided | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
@@ -65,7 +63,7 @@ export default function JudgeScreen() {
 
   // Next clears the answer in the press itself, and the effect fetches
   const another = () => {
-    setTapping(false);
+    setClean(false);
     setTapped(null);
     setDecided(null);
     setRefused(null);
@@ -99,8 +97,11 @@ export default function JudgeScreen() {
                 return (
                   <Pressable
                     key={number}
-                    disabled={!tapping || decided !== null}
-                    onPress={() => setTapped(number)}
+                    disabled={decided !== null}
+                    onPress={() => {
+                      setTapped(number);
+                      setClean(false);
+                    }}
                     accessibilityRole="button"
                     accessibilityLabel={`line ${number}: ${line}`}
                     style={{
@@ -119,6 +120,15 @@ export default function JudgeScreen() {
                 );
               })}
             </View>
+            {!decided ? (
+              <FlawCall
+                on={clean}
+                onClean={() => {
+                  setClean(true);
+                  setTapped(null);
+                }}
+              />
+            ) : null}
             {decided ? (
               <View style={{ gap: space[1] }}>
                 <Text
@@ -144,26 +154,13 @@ export default function JudgeScreen() {
         ) : null}
       </ScrollView>
       {item ? (
-        <BottomBar
-          bottom={insets.bottom}
-          row={!decided && !tapping}
-          above={tapping && !decided ? <Text style={muted}>{JUDGE_TAP}</Text> : null}
-        >
+        <BottomBar bottom={insets.bottom}>
           {decided ? (
             <Press onPress={another}>{JUDGE_NEXT}</Press>
-          ) : tapping ? (
-            <Press disabled={tapped === null} onPress={() => void send(tapped)}>
+          ) : (
+            <Press disabled={!clean && tapped === null} onPress={() => void send(clean ? null : tapped)}>
               {JUDGE_SUBMIT}
             </Press>
-          ) : (
-            <>
-              <Press style={{ flex: 1 }} onPress={() => void send(null)}>
-                {JUDGE_CLEAN}
-              </Press>
-              <Press style={{ flex: 1 }} mode="outlined" onPress={() => setTapping(true)}>
-                {JUDGE_FLAWED}
-              </Press>
-            </>
           )}
         </BottomBar>
       ) : null}

@@ -113,8 +113,8 @@ card states. Each component below is named by its id in `../model.toml`.
   `../web-app/pages/cards/judging/README.md` and
   `../web-app/pages/cards/key-line/README.md` give the pages.
 - **`core-exercises` serves the items one at a time and reads each answer
-  back.** Judging asks clean or flawed, then the wrong line. Filling asks for
-  the statement the blank holds.
+  back.** Judging takes Correct or a tap on the wrong line, as a `judge`
+  drill does. Filling asks for the statement the blank holds.
 - **`short-exercises` stores each judgement and each fill, and decides it
   right or wrong.** The result shows the separating case for a flawed line or
   a wrong choice.

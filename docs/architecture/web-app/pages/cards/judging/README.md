@@ -17,9 +17,12 @@ gives the exercise and `../../../../cli/exercise-items.md` the items.
   cards list, and beside one form it tells a new user nothing.
 - **Each line of the code is numbered, and the whole line is the tap
   target.** A tap on a wrapped line lands on the line it wraps from.
-- **The answer is two presses, Clean or Flawed.** Flawed then asks for the
-  wrong line, and a tap and Submit send it. The page sends nothing before the
-  user answers, so the item carries no answer the page could show early.
+- **The answer is Correct or a tap on the wrong line, then Submit.** A tap
+  calls the solution flawed and names the line in one press. The `ai-eng`
+  module's `judge` drill takes the same answer, as
+  `../../knowledge/queue/asking.md` gives, so a learner meets one interaction
+  for both. The page sends nothing before Submit, so the item carries no
+  answer the page could show early.
 - **The engine decides the answer, and the page shows the decision.** The
   result reads as right, located, spotted on the wrong line, missed, or a
   false alarm. The flawed line is marked, and the separating case shows its

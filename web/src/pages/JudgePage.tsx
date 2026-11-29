@@ -1,11 +1,8 @@
 import {
-  JUDGE_CLEAN,
-  JUDGE_FLAWED,
   JUDGE_NEXT,
   JUDGE_NONE,
   JUDGE_NOTE,
   JUDGE_SUBMIT,
-  JUDGE_TAP,
   JUDGE_TITLE,
   VERDICTS,
   judge,
@@ -25,19 +22,20 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
 import { WrappedText } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
+import { FlawCall } from '@/knowledge/FlawStated'
 import { cn } from '@/lib/utils'
 import { exerciseBack } from '@/lib/paths'
 
 type JudgedItem = components['schemas']['JudgedItem']
 type JudgeDecided = components['schemas']['JudgeDecided']
 
-// one item at a time: read, answer Correct or tap the wrong line, read the
-// decision and its separating case, then Next. `web-app/pages/cards/judging/`
+// one item at a time: read, call it Correct or tap the wrong line, Submit, read
+// the decision and its separating case, then Next. `web-app/pages/cards/judging/`
 export function JudgePage() {
   const [params] = useSearchParams()
   const card = params.get('card')
   const [item, setItem] = useState<JudgedItem | null | undefined>(undefined)
-  const [tapping, setTapping] = useState(false)
+  const [clean, setClean] = useState(false)
   const [tapped, setTapped] = useState<number | null>(null)
   const [decided, setDecided] = useState<JudgeDecided | null>(null)
   const [refused, setRefused] = useState<string | null>(null)
@@ -58,7 +56,7 @@ export function JudgePage() {
 
   // Next clears the answer in the press itself, and the effect fetches
   function another() {
-    setTapping(false)
+    setClean(false)
     setTapped(null)
     setDecided(null)
     setRefused(null)
@@ -94,11 +92,14 @@ export function JudgePage() {
                   <li key={number}>
                     <button
                       type="button"
-                      disabled={!tapping || decided !== null}
-                      onClick={() => setTapped(number)}
+                      disabled={decided !== null}
+                      onClick={() => {
+                        setTapped(number)
+                        setClean(false)
+                      }}
                       className={cn(
                         'flex w-full gap-3 px-3 py-1 text-left disabled:cursor-default',
-                        tapping && !decided && 'hover:bg-accent',
+                        !decided && 'hover:bg-accent',
                         tapped === number && 'bg-accent',
                         flawed && 'border-l-4 border-verdict-wrong',
                       )}
@@ -117,21 +118,24 @@ export function JudgePage() {
             </ol>
           </Panel>
 
-          {!decided && !tapping && (
-            <div className="flex flex-wrap gap-stack">
-              <Button onClick={() => void send(null)}>{JUDGE_CLEAN}</Button>
-              <Button variant="outline" onClick={() => setTapping(true)}>
-                {JUDGE_FLAWED}
-              </Button>
-            </div>
-          )}
-          {!decided && tapping && (
-            <div className="flex flex-wrap items-center gap-stack">
-              <p className="text-meta text-muted-foreground">{JUDGE_TAP}</p>
-              <Button disabled={tapped === null} onClick={() => void send(tapped)}>
-                {JUDGE_SUBMIT}
-              </Button>
-            </div>
+          {!decided && (
+            <>
+              <FlawCall
+                on={clean}
+                onClean={() => {
+                  setClean(true)
+                  setTapped(null)
+                }}
+              />
+              <div>
+                <Button
+                  disabled={!clean && tapped === null}
+                  onClick={() => void send(clean ? null : tapped)}
+                >
+                  {JUDGE_SUBMIT}
+                </Button>
+              </div>
+            </>
           )}
 
           {decided && (

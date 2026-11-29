@@ -2725,6 +2725,7 @@ acts = [
     "Mark a lesson read or unread",
     "Type a `short` reply",
     "Type an estimate's number",
+    "Call a solution correct, or tap its wrong line",
 ]
 components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "placement", "projections", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
@@ -2779,6 +2780,7 @@ acts = [
     "Open a subtopic naming a card's technique",
     "Open a card a lesson's subtopic pairs with",
     "Open a subtopic a template cites",
+    "Call a solution correct, or tap its wrong line",
 ]
 flows = ["starting-a-card-run", "solving-a-rung", "recalling-a-template"]
 components = ["practice-screens", "pick", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]

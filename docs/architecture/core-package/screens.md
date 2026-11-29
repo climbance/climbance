@@ -102,6 +102,7 @@ inventory is the list both clients build to. A page's own file under
 | Open a subtopic a template cites | the card page, in the template's panel | Card | same |
 | Set the daily limit and the exam size | the settings page | Settings | same |
 | Set the exam size for one exam | the exam page | Exam | same |
+| Call a solution correct, or tap its wrong line | the judging page and a queue's `judge` item | Judge and the quiz screen's `judge` item | same |
 | Type a `short` reply | the browser's keyboard | the app's keyboard | by platform |
 | Type an estimate's number | the browser's keyboard | the app's keyboard | by platform |
 | Read the sync's state, and sync now | the settings page | Settings, and Home's footer | same |

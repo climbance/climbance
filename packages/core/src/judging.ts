@@ -8,9 +8,6 @@ export type Verdict = Decided['verdict'];
 
 export const JUDGE_TITLE = 'Judge a solution';
 export const JUDGE_NOTE = 'Read the solution. Is it correct, or is one line wrong?';
-export const JUDGE_CLEAN = 'Correct';
-export const JUDGE_FLAWED = 'One line is wrong';
-export const JUDGE_TAP = 'Tap the line that is wrong.';
 export const JUDGE_SUBMIT = 'Submit';
 export const JUDGE_NEXT = 'Next';
 export const JUDGE_NONE = 'No solution is left to judge here.';
