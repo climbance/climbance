@@ -158,9 +158,10 @@ differently on the author's arm64 and the server's x86.
 - **The stored gradings are the server's.** The local models' floats can differ
   between the author's arm64 and the server's x86, as `../../sandbox/README.md`
   gives, so a score measured on the author's laptop may not be the score the
-  server reproduces. On the sample retrieval set, the server's eight gradings
-  matched the laptop's to the last digit. One set shows no rule for every
-  set, so the stored gradings stay the server's.
+  server reproduces. On the sample retrieval set and the first three
+  retrieval tasks, all 32 of the server's gradings matched the laptop's to the
+  last digit. Four sets show no rule for every set, so the stored gradings
+  stay the server's.
 - **The command runs off the server, and the grading runs on it.** Every step
   before the landing grading writes the local store, as a problem's generation
   does. The landing grading sends the two components and both sets to the
@@ -178,6 +179,12 @@ differently on the author's arm64 and the server's x86.
   The reply lists each component's grading on each set, twice. Each grading
   holds its score, its slice scores, the slices under their floors and its
   error, and names no case, so the reply carries no expected answer back.
+- **`CLIMB_GRADER` names the grader key's `ssh` options and destination.**
+  The command sends one request per AI draft and reads all eight gradings
+  from the reply. Without it, `CLIMB_HARNESS_MODELS` grades on the laptop.
+- **A deploy kills a grading in flight**, since it recreates the API's
+  container. `ssh` keepalives then fail the exchange, the AI draft stays
+  confirmed, and `--resume` grades it again.
 - **A landing grading is admitted under the broker's lock**, as any AI run is.
   A learner's submission waiting behind it is refused past the broker's bound,
   so a sweep is run while no learner practises. A queue of its own is deferred

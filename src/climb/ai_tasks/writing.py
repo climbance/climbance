@@ -10,6 +10,7 @@ from climb_harness import AITask as HarnessTask
 from climb_harness import Case, Grading
 
 from climb.ai_tasks import gate, sites
+from climb.ai_tasks.served import RUNS
 from climb.ai_tasks.slices import CHUNK, SLICES, candidates, fact_span, slice_of, split
 from climb.ai_tasks.store import AIDraftStore, AIOutcomeLog, AITaskStore
 from climb.calls import CallLog, Transport
@@ -49,7 +50,6 @@ KEYS_PER_CALL = 5
 VISIBLE_SHARE = 0.2
 METRIC = "recall_at_k"
 K = 5
-RUNS = 2
 
 type Grade = Callable[[HarnessTask, str, str], Grading]
 

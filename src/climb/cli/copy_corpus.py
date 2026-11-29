@@ -1,5 +1,5 @@
-"""`climb copy-corpus`: the problems the local store landed, copied into the
-deployed store with every product record naming them."""
+"""`climb copy-corpus`: the problems and the AI tasks the local store landed,
+copied into the deployed store with every product record naming them."""
 
 import argparse
 from collections.abc import Iterable
@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Connection, Table, insert, select
 
+from climb.ai_tasks.table import ai_gradings, ai_site_outcomes, ai_task_cases, ai_tasks
 from climb.calls.table import calls
 from climb.cards.table import card_templates, cards
 from climb.cases.table import test_cases
@@ -42,6 +43,10 @@ ORDER: tuple[Table, ...] = (
     difficulty_ratings,
     difficulty_rating_draws,
     trials,
+    ai_tasks,
+    ai_task_cases,
+    ai_gradings,
+    ai_site_outcomes,
 )
 
 # each store's seed mints its own template ids, so a template is the same one
@@ -134,12 +139,28 @@ def planned(source: Connection, target: Connection) -> Copy:
         source, difficulty_corrections, difficulty_corrections.c.id.in_(corrected)
     )
     rows[trials] = read(source, trials, trials.c.problem_id.in_(ids))
+    ai_planned(source, target, rows)
     named = {row["call_id"] for one in rows.values() for row in one if row.get("call_id")}
     rows[calls] = read(source, calls, calls.c.id.in_(named))
     plan.private = [row["id"] for row in rows[calls] if row["user_id"] is not None]
     remapped(source, target, rows, plan)
     plan.rows = {table.name: absent(target, table, rows.get(table, [])) for table in ORDER}
     return plan
+
+
+def ai_planned(source: Connection, target: Connection, rows: dict[Table, list[Row]]) -> None:
+    """Each AI task the target lacks, its cases, its gradings and the site
+    outcomes of the writing that landed it."""
+    held = {id for (id,) in target.execute(select(ai_tasks.c.id))}
+    new = [row for row in read(source, ai_tasks) if row["id"] not in held]
+    ids = {row["id"] for row in new}
+    rows[ai_tasks] = new
+    rows[ai_task_cases] = read(source, ai_task_cases, ai_task_cases.c.ai_task_id.in_(ids))
+    rows[ai_gradings] = read(source, ai_gradings, ai_gradings.c.ai_task_id.in_(ids))
+    writings = {row["writing_id"] for row in new}
+    rows[ai_site_outcomes] = read(
+        source, ai_site_outcomes, ai_site_outcomes.c.writing_id.in_(writings)
+    )
 
 
 def remapped(
@@ -203,4 +224,7 @@ def copy_corpus(args: argparse.Namespace, parser: argparse.ArgumentParser, root:
     for name, rows in plan.rows.items():
         print(f"{name:<{width}}  {len(rows)}")
     verb = "would copy" if args.dry_run else "copied"
-    print(f"{verb} {len(plan.rows[problems.name])} problem(s)")
+    print(
+        f"{verb} {len(plan.rows[problems.name])} problem(s)"
+        f" and {len(plan.rows[ai_tasks.name])} AI task(s)"
+    )

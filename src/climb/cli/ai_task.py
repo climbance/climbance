@@ -2,16 +2,18 @@ import argparse
 import json
 import os
 import random
+import shlex
 import sys
 from pathlib import Path
 
 from climb_harness import AITask as HarnessTask
-from climb_harness import grade, launch_locally
+from climb_harness import Grading, grade, launch_locally
 from climb_harness.pins import EMBEDDER, RERANKER
 from climb_harness.serve import RemoteModels
 
 from climb.ai_tasks import AIDraftStore, AIOutcomeLog, AITaskStore, Fixed, Writing, new_draft
-from climb.ai_tasks.served import gradings
+from climb.ai_tasks.served import ServerGrades, gradings, over_ssh
+from climb.ai_tasks.writing import Grade
 from climb.calls import CallLog
 from climb.cli.flags import command
 from climb.cli.transport import routed_transport
@@ -23,6 +25,9 @@ from climb.storage import Database
 # the model server: `python -m climb_harness.local` on Python 3.14, on the
 # laptop or as the server's `models` service
 MODELS = "CLIMB_HARNESS_MODELS"
+# the server's grading: `ssh`'s options and destination for the grader key, such
+# as `-i ~/.ssh/climb-grade grader@<host>`. Named, it wins over MODELS
+GRADER = "CLIMB_GRADER"
 DONE = {AIWritingState.LANDED, AIWritingState.REJECTED}
 
 
@@ -59,6 +64,18 @@ def served(parser: argparse.ArgumentParser) -> None:
     sys.stdout.write("\n")
 
 
+def landing_grade(grader: str | None, url: str | None, fixed: Fixed) -> Grade:
+    if grader:
+        return ServerGrades(fixed.reference, fixed.baseline, over_ssh(shlex.split(grader)))
+    assert url
+    models = RemoteModels(url)
+
+    def graded(task: HarnessTask, code: str, which: str) -> Grading:
+        return grade(task, code, "hidden" if which == "hidden" else "visible", models=models)
+
+    return graded
+
+
 def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
     if args.action == "grade":
         return served(parser)
@@ -69,9 +86,9 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
             reason = draft.gate or draft.held or ""
             print(f"{draft.id}  {draft.state:<9}  {counted:>3} cases  {reason}")
         return
-    url = os.environ.get(MODELS)
-    if not url:
-        parser.exit(2, f"ai-task: {MODELS} names no model server for the landing grading\n")
+    grader, url = os.environ.get(GRADER), os.environ.get(MODELS)
+    if not grader and not url:
+        parser.exit(2, f"ai-task: neither {GRADER} nor {MODELS} names the landing grading\n")
     components = Path(args.components)
     fixed = Fixed(
         reference=(components / "reference.py").read_text(),
@@ -89,11 +106,7 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
         queries=resolved["queries"],
         key=resolved["key"],
     )
-    models = RemoteModels(url)
-
-    def graded(task: HarnessTask, code: str, which: str):
-        return grade(task, code, "hidden" if which == "hidden" else "visible", models=models)
-
+    graded = landing_grade(grader, url, fixed)
     writing = Writing(
         transport=transport,
         log=CallLog(root),

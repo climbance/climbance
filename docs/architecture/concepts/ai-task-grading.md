@@ -147,9 +147,9 @@ its bar.
   The engine's launch goes through the broker. The package's own launch runs
   the driver in a local subprocess, so the published grader runs without the
   engine.
-- **An AI grading is admitted by the broker as any run is.** A grading runs
-  for minutes where a problem's run takes seconds. A queue of its own is
-  deferred until the first gradings' durations are measured.
+- **An AI grading is admitted by the broker as any run is.** A landing's eight
+  gradings of a 300-case retrieval task took 11 minutes on the server. A queue
+  of its own is deferred until learners' gradings wait behind one.
 
 ## Grading an eval set
 
@@ -194,7 +194,7 @@ A retrieval task asks for a retriever over a stated corpus of documents.
 - **The token budget** counts the embedding tokens of indexing and the
   embedding and reranking tokens per query. A reranker run on a hundred
   candidates per query exceeds it, so the budget makes reranking a choice.
-- **The hidden set's size is deferred.** A hidden set of 200 queries puts a
-  recall near 0.8 within about ±0.06 at 95%, and a slice of 40 within about
-  ±0.12. The first retrieval tasks' measured margins between the two
-  components show whether those widths are narrow enough.
+- **A hidden set of about 240 cases separates the two components.** On the
+  first three retrieval tasks the reference led by 0.11, 0.26 and 0.16, where
+  the gate requires 0.08 to 0.09. `split` separated on all three tasks and
+  `identifier` on two, at about 54 and 63 cases each, and no other slice did.
