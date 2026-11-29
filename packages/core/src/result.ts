@@ -3,7 +3,7 @@ import { headings } from './lessontext';
 import type { CardFields } from './records';
 import { answerKey, block } from './reply';
 import { mermaidSource } from './diagram';
-import { flawHead, flawWitness } from './flaw';
+import { flawHead, flawMeasured, flawWitness } from './flaw';
 import { metricRankings } from './metric';
 import { traceHead, traceWitness } from './trace';
 import { traceStep } from './words/trace';
@@ -50,6 +50,7 @@ export interface VerdictView {
   explain: string;
   note: string;
   misconceptions: string[]; // one line per wrong pick that embodies one, in displayed order
+  measured?: { label: string; items: string[] } | null; // a prompt drill's counts per model, drawn as a list
 }
 
 export function verdictView(r: Result): VerdictView {
@@ -64,7 +65,13 @@ export function verdictView(r: Result): VerdictView {
   }
   if (q.judge) {
     const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-    return { head: flawHead(r), explain: [flawWitness(q).join('\n'), explain].filter(Boolean).join('\n\n'), note, misconceptions: [] };
+    return {
+      head: flawHead(r),
+      explain: [flawWitness(q).join('\n'), explain].filter(Boolean).join('\n\n'),
+      note,
+      misconceptions: [],
+      measured: flawMeasured(q),
+    };
   }
   const key = q.format === 'short' ? q.accept[0] : answerKey(q, r.order);
   const note =

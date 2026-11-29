@@ -785,7 +785,7 @@ function Reviewed({ r, bottom, last, onNext }: { r: Result; bottom: number; last
 
 function Verdict({ r }: { r: Result }) {
   const theme = useTheme();
-  const { head, explain, note, misconceptions } = verdictView(r);
+  const { head, explain, note, misconceptions, measured } = verdictView(r);
   if (!head)
     return explain ? (
       <Text variant="bodyMedium">
@@ -807,6 +807,17 @@ function Verdict({ r }: { r: Result }) {
           <Inline text={line} variant="bodyMedium" />
         </Text>
       ))}
+      {measured ? (
+        <View style={{ gap: space[0.5] }}>
+          <Text variant="bodyMedium">{measured.label}</Text>
+          {measured.items.map((item) => (
+            <Text key={item} variant="bodyMedium" selectable>
+              {'•  '}
+              {item}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       {note ? (
         <Text variant="bodyMedium" style={{ color: theme.colors.tertiary }}>
           {note}

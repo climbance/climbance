@@ -188,15 +188,32 @@ def measured(by_side: dict[str, list[dict[str, Any]]], side: str) -> list[str]:
     lines: list[str] = []
     for model in dict.fromkeys(one["model"] for one in by_side[side]):
         mine = [one["passed"] for one in by_side[side] if one["model"] == model]
+        name = model_name(model)
         if side == CLEAN:
-            lines.append(f"{model}: {sum(mine)} of {len(mine)} answers passed the check")
+            lines.append(f"{name}: {sum(mine)} of {len(mine)} answers passed the check")
             continue
         clean = [one["passed"] for one in by_side[CLEAN] if one["model"] == model]
         lines.append(
-            f"{model}: {len(mine) - sum(mine)} of {len(mine)} answers failed the check,"
+            f"{name}: {len(mine) - sum(mine)} of {len(mine)} answers failed the check,"
             f" and {sum(clean)} of {len(clean)} to the correct lines passed"
         )
     return lines
+
+
+def model_name(model: str) -> str:
+    """A panel model as a learner reads it, without its endpoint:
+    `claude-sonnet-5-5@claude-code` as Claude Sonnet 5.5."""
+    words: list[str] = []
+    for word in model.split("@")[0].split("-"):
+        if words and word.isdigit() and words[-1][-1].isdigit():
+            words[-1] += f".{word}"
+        elif word == "gpt":
+            words.append("GPT")
+        else:
+            words.append(word if word[:1].isdigit() else word.capitalize())
+    name = " ".join(words)
+    # the vendor writes its version joined to the name: GPT-6.2
+    return name.replace("GPT ", "GPT-", 1)
 
 
 def changed(clean: list[str], variant: list[str]) -> tuple[tuple[int, int], list[str]] | str:

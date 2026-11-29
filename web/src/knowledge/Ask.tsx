@@ -386,7 +386,7 @@ function Tick(props: {
 }
 
 export function Verdict({ r }: { r: Result }) {
-  const { head, explain, note, misconceptions } = verdictView(r)
+  const { head, explain, note, misconceptions, measured } = verdictView(r)
   return (
     <div className="space-y-1">
       {head && (
@@ -406,6 +406,16 @@ export function Verdict({ r }: { r: Result }) {
           <Inline text={line} />
         </p>
       ))}
+      {measured && (
+        <div>
+          <p>{measured.label}</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {measured.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {note && <p className="text-meta text-muted-foreground">{note}</p>}
     </div>
   )

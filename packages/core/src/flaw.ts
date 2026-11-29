@@ -58,6 +58,11 @@ export function flawWitness(q: Question): string[] {
   if (!j) return [];
   const model = j.measured.length > 0;
   const clean = j.flaw ? [`${model ? FLAW_MODEL_CLEAN_GIVES : FLAW_CLEAN_GIVES}: \`${j.flaw.cleanOutput}\``] : [];
-  const measured = model ? [FLAW_MEASURED, ...j.measured.map((line) => `- ${line}`)] : [];
-  return [`${FLAW_INPUT}: \`${j.input}\``, ...clean, `${model ? FLAW_MODEL_GIVES : FLAW_GIVES}: \`${j.output}\``, ...measured];
+  return [`${FLAW_INPUT}: \`${j.input}\``, ...clean, `${model ? FLAW_MODEL_GIVES : FLAW_GIVES}: \`${j.output}\``];
+}
+
+/** A prompt's counts on each model, as a list under its label. Null on code, whose output is a run's. */
+export function flawMeasured(q: Question): { label: string; items: string[] } | null {
+  const lines = q.judge?.measured ?? [];
+  return lines.length ? { label: FLAW_MEASURED, items: lines } : null;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { answerResult, canSubmit } from './answer';
 import { loadSnapshot } from './courses';
-import { flawFixShown, flawLines, flawWitness } from './flaw';
+import { flawFixShown, flawLines, flawMeasured, flawWitness } from './flaw';
 import { makeAttempt } from './records';
 import { verdictView } from './result';
 import { ratingOf } from './schedule';
@@ -123,17 +123,22 @@ describe('a spot-the-flaw drill on a prompt', () => {
     ]),
   ).questions;
 
-  it('shows the answers as a model gave them, then the counts measured', () => {
+  it('shows the answers as a model gave them', () => {
     expect(flawWitness(prompt)).toEqual([
       'Input: `chunks("a b c".split(), 2, 1)`',
       'A model answered the correct lines: `2026-03-03`',
       'A model answered these lines: `3 March 2026`',
-      'Measured on each model:',
-      '- m@p: 5 of 5 answers failed the check',
     ]);
   });
 
-  it('keeps the code witness unchanged on a code artefact', () => {
-    expect(flawWitness(flawed)).not.toContain('Measured on each model:');
+  it('gives the counts measured as a list of their own, never as text lines', () => {
+    expect(flawMeasured(prompt)).toEqual({
+      label: 'Measured on each model:',
+      items: ['m@p: 5 of 5 answers failed the check'],
+    });
+  });
+
+  it('measures nothing on a code artefact', () => {
+    expect(flawMeasured(flawed)).toBeNull();
   });
 });
