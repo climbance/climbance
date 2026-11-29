@@ -257,7 +257,8 @@ describe('a baseline test in a queue run', () => {
   });
 
   it('serves a question the test asked after the rest of its group', () => {
-    const t = '2026-11-01T12:00:00+00:00';
+    // a day before now, so the delayed test never falls due
+    const t = new Date(Date.now() - 86_400_000).toISOString();
     const stint = { t, mode: 'baseline', score: 1, n: 2, course: 'c', topic: 't', level: 0 } as SessionRecord;
     const measured = ['a', 'b'].map((id) => ({ t, course: 'c', id, ok: id === 'a', measure: 'baseline' as const }));
     const src = { catalog, attempts: measured, sessions: [stint] };
