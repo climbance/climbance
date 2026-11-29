@@ -170,6 +170,7 @@ source = { editable = "." }
 dependencies = [
     { name = "alembic" },
     { name = "authlib" },
+    { name = "climb-harness" },
     { name = "fastapi" },
     { name = "fsrs" },
     { name = "httpx" },
@@ -189,7 +190,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "climb-harness" },
     { name = "hypothesis" },
     { name = "import-linter" },
     { name = "mypy" },
@@ -206,6 +206,7 @@ dev = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.19.2" },
     { name = "authlib", specifier = ">=1.8.0" },
+    { name = "climb-harness", editable = "packages/harness" },
     { name = "fastapi", specifier = ">=0.162.7" },
     { name = "fsrs", specifier = "==6.3.3" },
     { name = "httpx", specifier = ">=0.28.1" },
@@ -225,7 +226,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "climb-harness", editable = "packages/harness" },
     { name = "hypothesis", specifier = ">=6.167.1" },
     { name = "import-linter", specifier = ">=2.15" },
     { name = "mypy", specifier = ">=2.4.1" },

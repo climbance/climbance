@@ -9,6 +9,7 @@ authors = [{ name = "Maksim Lunochkin" }]
 dependencies = [
     "alembic>=1.19.2",
     "authlib>=1.8.0",
+    "climb-harness",
     "fastapi>=0.162.7",
     "fsrs==6.3.3",
     "httpx>=0.28.1",
@@ -31,7 +32,6 @@ climb = "climb.cli:main"
 
 [dependency-groups]
 dev = [
-    "climb-harness",
     "hypothesis>=6.167.1",
     "import-linter>=2.15",
     "mypy>=2.4.1",
@@ -44,7 +44,7 @@ dev = [
     "vulture>=2.16",
 ]
 
-# the metric harness is a package of its own, imported by no engine code
+# the metric harness is a package of its own, importing no engine code
 [tool.uv.workspace]
 members = ["packages/harness"]
 
