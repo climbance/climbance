@@ -7,6 +7,7 @@ import {
   levels,
   START_ALL,
   START_KIND,
+  kindLabel,
   START_LEVEL,
   START_NOTHING,
   START_ONLY_REVIEWS,
@@ -94,7 +95,7 @@ function StartSheet({ scope, onClose }: { scope: Scope; onClose: () => void }) {
               </Toggle>
               {c.kinds.map((k) => (
                 <Toggle key={k} on={kind === k} onPress={() => setKind(k)}>
-                  {k}
+                  {kindLabel(k)}
                 </Toggle>
               ))}
             </View>

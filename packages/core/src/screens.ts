@@ -3,6 +3,7 @@ import type { Focus } from './focus';
 import { NEW_STEP } from './queue';
 import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
+import { kindLabel } from './words/kinds';
 
 // what a screen says, for every platform: a platform changes the look alone
 
@@ -22,7 +23,7 @@ export function groupLabel(
 /** The line above a question: where it sits, its level, its kind and the queue's tag. */
 export function questionHead(c: Course | undefined, rules: Rules, q: Question, tag: string, early = false): string {
   const t = early ? (tag ? `${tag} · learning step, early` : 'learning step, early') : tag;
-  return `${groupLabel(c, rules, q)} · ${q.kind}${t ? ` · ${t}` : ''}`;
+  return `${groupLabel(c, rules, q)} · ${kindLabel(q.kind)}${t ? ` · ${t}` : ''}`;
 }
 
 export interface NextUpView {

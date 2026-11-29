@@ -6,6 +6,7 @@ import {
   levels,
   START_ALL,
   START_KIND,
+  kindLabel,
   START_LEVEL,
   START_NOTHING,
   START_ONLY_REVIEWS,
@@ -100,7 +101,7 @@ function Choices({ scope }: { scope: Scope }) {
               <ToggleGroupItem value={ALL}>{START_ALL}</ToggleGroupItem>
               {c.kinds.map((k) => (
                 <ToggleGroupItem key={k} value={k}>
-                  {k}
+                  {kindLabel(k)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>

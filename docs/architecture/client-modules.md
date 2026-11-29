@@ -244,6 +244,7 @@ flowchart LR
     core_schedule --> core_fsrs
     core_schedule --> core_placed
     core_screens --> core_queue
+    core_screens --> core_words
     core_select --> core_types
     core_sitting --> core_recall
     core_sitting --> core_words

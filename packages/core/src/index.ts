@@ -53,6 +53,7 @@ export * from './practice';
 export * from './pairing';
 export * from './words/home';
 export * from './words/module';
+export * from './words/kinds';
 export * from './words/queue';
 export * from './words/metric';
 export * from './words/flaw';

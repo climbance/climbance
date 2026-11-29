@@ -67,6 +67,13 @@ describe('question head', () => {
     expect(questionHead(c, DEFAULT_RULES, q, 'new')).toBe('Types › Ints · Foundation · concept · new');
   });
 
+  it('names a known kind as a learner reads it', () => {
+    /** The head line reads `Predict the output`, not the raw `output`. */
+    expect(questionHead(c, DEFAULT_RULES, { ...q, kind: 'output' }, '')).toBe(
+      'Types › Ints · Foundation · Predict the output',
+    );
+  });
+
   it('marks a question served before its learning step is due', () => {
     expect(questionHead(c, DEFAULT_RULES, q, 'weak', true)).toBe(
       'Types › Ints · Foundation · concept · weak · learning step, early',

@@ -1100,6 +1100,7 @@ src = [
     "packages/core/src/nextup.*",
     "packages/core/src/words/home.*",
     "packages/core/src/words/module.*",
+    "packages/core/src/words/kinds.*",
 ]
 
 [[element]]
