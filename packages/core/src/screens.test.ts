@@ -156,8 +156,11 @@ describe('a stopped queue', () => {
     });
   });
 
-  it('reads an empty queue as nothing more ready', () => {
-    expect(queueSummary({ answered: 0, correct: 0, introduced: 0, stopped: false }).title).toBe('Nothing more ready');
+  it('reads an empty queue as nothing more ready, with no accuracy over no answer', () => {
+    expect(queueSummary({ answered: 0, correct: 0, introduced: 0, stopped: false })).toEqual({
+      title: 'Nothing more ready',
+      line: null,
+    });
   });
 
   it('titles the filtered queue by its own name, not the board section', () => {

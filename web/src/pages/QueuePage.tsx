@@ -292,7 +292,7 @@ function Summary(props: {
       <p>
         <span className="text-title tabular-nums">{props.answered}</span> {QUEUE_ANSWERED}
       </p>
-      <p>{summary.line}</p>
+      {summary.line && <p>{summary.line}</p>}
       <p className="text-meta text-muted-foreground">{queueLeft(props.left)}</p>
       <div>
         <Button onClick={props.onDone}>{QUEUE_DONE}</Button>

@@ -21,5 +21,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 ```
 
 - Stop stores the stint, and the summary lists every answer of the queue.
+- A queue that ends with no answer shows no score line. A percentage over no
+  answer would read as every answer wrong.
 - An exam's summary names whether it passed, and a certification exam names
   the certification it was for.

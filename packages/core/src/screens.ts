@@ -126,11 +126,14 @@ export function queueTitle(mode: string): string {
   return QUEUE_TITLE[mode] ?? mode;
 }
 
-/** What a queue left once it stops: a stop the user pressed, or nothing more ready. */
-export function queueSummary(o: { answered: number; correct: number; introduced: number; stopped: boolean }) {
-  const accuracy = o.answered ? Math.round((100 * o.correct) / o.answered) : 0;
+/** What a queue left once it stops: a stop the user pressed, or nothing more ready. No line over no answer. */
+export function queueSummary(o: { answered: number; correct: number; introduced: number; stopped: boolean }): {
+  title: string;
+  line: string | null;
+} {
+  const accuracy = Math.round((100 * o.correct) / o.answered);
   return {
     title: o.stopped ? 'Stopped' : 'Nothing more ready',
-    line: `Accuracy ${accuracy}% · ${o.introduced} new introduced`,
+    line: o.answered ? `Accuracy ${accuracy}% · ${o.introduced} new introduced` : null,
   };
 }

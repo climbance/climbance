@@ -346,7 +346,7 @@ function QueueQuiz({ s }: { s: QueueSession }) {
             <Text variant="displayMedium">{`${rs.length}`}</Text>
             <Text variant="bodyMedium">{QUEUE_ANSWERED}</Text>
           </View>
-          <Text variant="bodyLarge">{summary.line}</Text>
+          {summary.line ? <Text variant="bodyLarge">{summary.line}</Text> : null}
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {queueLeft(left)}
           </Text>
