@@ -63,8 +63,10 @@ left to serve.
 ## Exams
 
 - **A level exam opens on the focus's module**, and on a certification
-  focus's level. Associate stands where no focus names a level. The focus
-  is a record of the log, so the phone and the web open the same exam.
+  focus's level. With no level named, the exam opens on the highest level
+  holding open questions, and on the lowest where none does. A fresh
+  user then opens on Foundation, with questions to sample. The focus is a
+  record of the log, so the phone and the web open the same exam.
 - **The exam size is a setting**, as `## Settings` gives.
 
 ## Settings

@@ -8,6 +8,7 @@ import {
   DEFAULT_RULES,
   examOpening,
   examOutcome,
+  openLevel,
   examTitle,
   levelExam,
   levelExamLabel,
@@ -149,12 +150,21 @@ describe("an exam's title", () => {
 });
 
 describe('the exam opening', () => {
-  it('opens on Associate across every module without a focus', () => {
-    expect(examOpening(null)).toEqual({ course: null, level: 1 });
+  it('names no level across every module without a focus', () => {
+    expect(examOpening(null)).toEqual({ course: null, level: null });
   });
 
   it("opens on the focus's module", () => {
-    expect(examOpening({ course: 'python', topic: 'core', sub: null })).toEqual({ course: 'python', level: 1 });
+    expect(examOpening({ course: 'python', topic: 'core', sub: null })).toEqual({ course: 'python', level: null });
+  });
+
+  it('opens a fresh user on Foundation, the one level holding open questions', () => {
+    expect(openLevel(b, [0, 1, 2, 3])).toBe(0);
+  });
+
+  it('opens on the lowest level where none holds open questions, or no board is read yet', () => {
+    expect(openLevel(b, [1, 2])).toBe(1);
+    expect(openLevel(null, [0, 1])).toBe(0);
   });
 
   it("takes a certification focus's level", () => {

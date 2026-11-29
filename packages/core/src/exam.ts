@@ -37,6 +37,12 @@ export function certExam(b: Board, c: Course, id: string, rng: Rng = Math.random
   };
 }
 
+/** The level an exam opens on where no focus names one: the highest holding open questions, else the lowest. */
+export function openLevel(b: Board | null, levels: number[]): number {
+  const open = b ? levels.filter((l) => examPool(b, l).length > 0) : [];
+  return open.at(-1) ?? levels[0] ?? 0;
+}
+
 /** The level exam's press: how many it would ask of how many the level holds. */
 export function levelExamLabel(rules: Rules, level: number, pool: number, n: number): string {
   return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No unlocked ${levelName(rules, level)} questions`;

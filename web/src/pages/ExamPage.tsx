@@ -17,6 +17,7 @@ import {
   levelExam,
   levelName,
   levels,
+  openLevel,
   questionHead,
   type Result,
   setting,
@@ -115,10 +116,12 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   // opens on the focus, which the phone and the web share
   const [opening] = useState(() => examOpening(focus))
   const [course, setCourse] = useState<string | null>(opening.course)
-  const [level, setLevel] = useState(opening.level)
+  // a level the user picked, else the one the board opens on as it loads
+  const [picked, setLevel] = useState<number | null>(opening.level)
   const stored = setting(linesOf<SettingRecord>(k.records, 'setting'), 'exam_size')
   const [size, setSize] = useState(String(stored))
   const b = useMemo(() => board(course), [board, course])
+  const level = picked ?? openLevel(b, levels(catalog.rules))
   const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size])
   const save = sizeToSave(size, stored)
 
@@ -167,7 +170,6 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <p className="text-meta text-muted-foreground">{catalog.rules.levels[level] ?? ''}</p>
         </Choice>
         <div className="flex items-center gap-stack">
           <Label htmlFor="exam-size">{EXAM_SIZE}</Label>

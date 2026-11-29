@@ -70,10 +70,10 @@ export function focusLabel(f: Focus | null, cat: Catalog | null): string {
   return [title, f.topic && topicTitle(c, f.topic), f.sub && subTitle(c, f.sub)].filter(Boolean).join(' › ');
 }
 
-/** Where a level exam opens: the focus's module, and a certification focus's level; Associate where none names one. */
-export function examOpening(f: Focus | null): { course: string | null; level: number } {
+/** Where a level exam opens: the focus's module, and a certification focus's level, null where none names one. */
+export function examOpening(f: Focus | null): { course: string | null; level: number | null } {
   const named = f?.cert ? LEVEL_SLUGS.indexOf(f.cert.slice(f.cert.lastIndexOf('-') + 1)) : -1;
-  return { course: f?.course ?? null, level: named >= 0 ? named : 1 };
+  return { course: f?.course ?? null, level: named >= 0 ? named : null };
 }
 
 /** Whether the focus is aimed at exactly this module, topic or subtopic, and not at a certification. */

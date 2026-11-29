@@ -64,8 +64,10 @@ alike.
   name the module, the level and the size.
   `../web-app/pages/knowledge/exam/level-exam.md` draws them.
 - **The choices open on the focus.** The module is the focus's module, and the
-  level is a certification focus's level. Associate stands where no focus
-  names a level. A focus aimed on the phone opens the same exam on the web.
+  level is a certification focus's level. With no level named, the highest
+  level holding open questions stands, as
+  `../core-package/knowledge/queues.md` gives. A focus aimed on the phone
+  opens the same exam on the web.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
   after typing stops. The settings page writes the same setting, which
   `account.md` follows. The size stands for every later exam.

@@ -12,7 +12,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | No feedback until the end.                                             |
 |                                                                        |
 | Module    [ any ]  ( Python )  ( System design )                       |
-| Level     ( Foundation )  [ Associate ]  ( Professional )  ( Expert )  |
+| Level     [ Foundation ]  ( Associate )  ( Professional )  ( Expert )  |
 | Questions [ 20 ]                                                       |
 |                                                                        |
 |                      [ Start ]                                         |
@@ -22,6 +22,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 - A level exam samples every open group at one level. A certification's exam
   starts from the certifications page instead.
 - The chips open on the focus's module, and on a certification focus's
-  level. Associate is picked where no focus names a level.
+  level. With no level named, the highest level holding open questions is
+  picked, as `../../../../core-package/knowledge/queues.md`
+  gives.
 - The size field writes the exam size, a setting of the log, shortly after
   typing stops. The settings page sets the same record.

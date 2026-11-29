@@ -17,6 +17,7 @@ import {
   levelExam,
   levelName,
   levels,
+  openLevel,
   EXAM_ALL,
   EXAM_LEVEL,
   EXAM_MODULE,
@@ -100,12 +101,14 @@ function Choices({ catalog }: { catalog: Catalog }) {
   // opens on the focus, which the phone and the web share: `core-package/knowledge/queues.md`
   const [opening] = useState(() => examOpening(st.focus));
   const [course, setCourse] = useState<string | null>(opening.course);
-  const [level, setLevel] = useState(opening.level);
+  // a level the user picked, else the one the board opens on as it loads
+  const [picked, setLevel] = useState<number | null>(opening.level);
   const [size, setSize] = useSavedSize();
   const { board } = st;
   const b = useMemo(() => board(course), [board, course]);
-  const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size]);
   const lv = levels(catalog.rules);
+  const level = picked ?? openLevel(b, lv);
+  const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size]);
 
   const start = () => {
     if (!b || !choice.count) return;
@@ -141,9 +144,6 @@ function Choices({ catalog }: { catalog: Catalog }) {
             </Toggle>
           ))}
         </Toggles>
-        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {catalog.rules.levels[level] ?? ''}
-        </Text>
         <TextInput mode="outlined" label={EXAM_SIZE} value={size} onChangeText={setSize} keyboardType="number-pad" />
       </ScrollView>
       <BottomBar bottom={insets.bottom}>
