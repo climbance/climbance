@@ -158,7 +158,9 @@ differently on the author's arm64 and the server's x86.
 - **The stored gradings are the server's.** The local models' floats can differ
   between the author's arm64 and the server's x86, as `../../sandbox/README.md`
   gives, so a score measured on the author's laptop may not be the score the
-  server reproduces.
+  server reproduces. On the sample retrieval set, the server's eight gradings
+  matched the laptop's to the last digit. One set shows no rule for every
+  set, so the stored gradings stay the server's.
 - **The command runs off the server, and the grading runs on it.** Every step
   before the landing grading writes the local store, as a problem's generation
   does. The landing grading sends the two components and both sets to the
