@@ -65,40 +65,90 @@ capabilities. Limits on memory, processes and time hold it.
 
 ## Model access in an AI task's run
 
-The model gateway answers every model call an AI task's run makes. The same
-request must get the same response bytes, as `../concepts/ai-task-grading.md`
-requires.
+The model gateway answers every model call an AI task's run makes. A regrade
+of the same AI attempt must get the same response bytes for the same request
+bytes, as `../concepts/ai-task-grading.md` requires. Embedding and reranking
+are answered by local models. Generation is answered by a hosted model and
+recorded.
 
-- **The gateway answers from a pinned local model running on the server.** The
-  model is named by the hash of its weights and the runtime by its version.
-  The hash and the version are stored in the AI task's model configuration.
-  The weights are in the gateway's image, so the gateway reaches no network
-  either.
-- **Recorded responses were rejected.** A recording answers only a request made
-  before. A learner's component chooses its own chunks, queries and prompts, so
-  most of its requests were never recorded. The gateway could only refuse such
-  a request, which fails a correct component.
-- **A hosted model behind a cache was rejected too.** The cache would send each
-  unseen request to a provider and replay the stored response afterwards. The
-  published grader could not reproduce a score without the engine's cache. A
-  provider retiring the model would leave every later request unanswerable by
-  the model the bar was set against.
+- **The gateway runs outside the sandbox, and the sandbox reaches it alone.**
+  The gateway applies the token budget before it answers a call, and refuses a
+  call over the budget.
+
+### Embedding and reranking: local models
+
+- **The gateway embeds and reranks with pinned local models on the server.**
+  Each model is named by the hash of its weights, and the runtime by its
+  version. Both are stored in the AI task's model configuration. The weights
+  are in the gateway's image, so no download happens at run time.
 - **The response depends on the request alone.** The gateway does not batch
   requests from several cases, and runs at a fixed thread count. Measured on
   the author's laptop, `BAAI/bge-small-en-v1.5` under fastembed 0.4.2 gave the
   same bytes for 400 texts at batch sizes 1 and 32, and at 1 and 4 threads.
   The 400 texts took 8.6 s at one thread.
-- **The gateway counts tokens with the model's own tokenizer**, so the token
-  budget is applied exactly on every regrade.
-- **Identical bytes hold on one machine and one build.** Two CPU instruction
-  sets can round a sum differently. The stored scores are the server's. The
-  published grader reproduces them on the same image digest and the same CPU
-  family. Moving the gateway to another server is a change to the model
-  access, so every landed task's reference component is regraded.
-- **The first model access serves embedding and reranking**, the calls the
-  retrieval interface makes. Which embedder and reranker it pins is the first
-  retrieval task's choice. Until a generative model is served, a retrieval
-  component rewrites a query without a model.
-- **A generative model is deferred to the first task that needs one.** The
-  server's measured decoding speed decides whether that model also runs
-  locally.
+- **A local embedding is recomputed and never stored.** A hosted embedder
+  would have to be recorded like generation. One grading embeds the whole
+  corpus, thousands of chunks at about 6 KB of vector each, so every AI
+  attempt would store tens of megabytes.
+- **A retrieval task with no generation call is reproduced exactly by the
+  published grader**, with no key and no provider. The grader needs the
+  gateway's image digest and the same CPU family. Two CPU instruction sets can
+  round a sum differently, so the stored scores are the server's. Moving the
+  gateway to another server is a change to the model access, so every landed
+  task's reference component is regraded.
+- **The gateway counts embedding and reranking tokens with the model's own
+  tokenizer**, so the budget is applied exactly on every regrade.
+- **The embedder and the reranker are the first retrieval task's choice.** The
+  model measured above was a candidate, not a choice.
+
+### Generation: a hosted model, recorded
+
+- **The gateway sends each generation call to one hosted model at temperature
+  zero, pinned to one endpoint through the model router.** The AI task's model
+  configuration names the model and the pin.
+- **The gateway stores each call's request bytes, response bytes and the
+  provider's token count, keyed to the AI attempt.** A `ModelRecording` stores
+  one call. The token budget reads the stored count.
+- **A regrade of the same AI attempt answers each request from the attempt's
+  recordings, byte for byte, and calls no model.** A request with no recording
+  is answered live and recorded. Such a request appears only if the run
+  differs, which the harness's fixed seed, case order and `PYTHONHASHSEED`
+  prevent.
+- **Landing records the reference component's and the baseline component's
+  calls, keyed to the task.** The landing check that two gradings give
+  identical scores compares the live grading with its replay.
+- **A provider's error or timeout fails the grading as a run fault, not as a
+  score.** A failed grading does not count against the sitting's hidden
+  gradings.
+- **A provider retiring the pinned model moves every task naming it to a new
+  pin.** Each such task's reference and baseline components are regraded, and
+  its bar and floors are set again. A task whose two components no longer
+  fall on either side of the bar is retired. Stored attempts keep their
+  scores, since their recordings still replay.
+- **An AI attempt's recordings are private log data.** The prompts in them are
+  built by the learner's code. They are exported with the user's log and
+  erased with it.
+- **The published grader calls the same hosted model with the learner's own
+  key.** Its scores are close to the engine's but not guaranteed identical,
+  since a hosted model at temperature zero is not strictly deterministic.
+
+### Rejected options
+
+- **A local generative model was rejected for the server it would run on.**
+  Greedy decoding on the author's laptop, CPU only, with llama-cpp-python
+  0.3.16, gave byte-identical output across runs and at 1, 2 and 4 threads.
+  Qwen2.5 1.5B Instruct decoded about 11 tokens a second at 2 threads, and
+  Qwen2.5 7B Instruct about 4.7. The 7B model's 4.7 GB of weights exceed the
+  server's 4 GB of memory.
+- **At those speeds one grading takes hours.** A grading of 200 hidden cases,
+  three calls each and 150 output tokens per call, decodes about 90,000
+  tokens: about 2.5 hours on the 1.5B model. A 1.5B model is also too weak at
+  tool use for a learner to practise the pattern rather than the model's
+  faults.
+- **A grading server of its own was rejected for its cost.** A CPU machine
+  large enough for a 7B model still takes hours per grading, and a GPU server
+  costs a fixed monthly price before any learner arrives.
+- **Recordings made in advance were rejected.** A recording made before
+  grading answers only requests made before. A learner's component chooses its
+  own chunks, queries and prompts, so most of its requests would have no
+  recording, and a correct component would fail.

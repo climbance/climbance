@@ -71,6 +71,9 @@ as a problem's does.
 - **An `AIAttempt` stores one submission**: its learner, its task, its
   sitting, its code and when it was submitted. It is private and
   append-only, as an attempt is.
+- **A `ModelRecording` stores one hosted generation call of an AI attempt**,
+  or of a task's landing: the request, the response and the tokens. A regrade
+  replays it, as `../sandbox/README.md` gives.
 - **An `AIGrading` stores one harness run of one AI attempt on one set**: the
   score on the whole set, each slice's score, the tokens per case, the
   ablation's result per declared stage, and the slices under their floors.
@@ -91,10 +94,11 @@ The same submission, graded twice on the same set, gets the same score to the
 last digit. A score that moves between two gradings cannot decide a pass at
 its bar.
 
-- **Every model call in grading gets the same response to the same request.**
+- **Every model call in a regrade gets the same response to the same request.**
   The model access must give identical response bytes for identical request
-  bytes. The sandbox's model access is chosen to meet that rule, and this
-  file only states it.
+  bytes within one AI attempt. `../sandbox/README.md` gives how: local models
+  for embedding and reranking, and a recording of each hosted generation
+  call.
 - **The harness fixes every other source of variation.** The cases are sent
   in a fixed order. The interface passes the component a seed, and the
   harness sets `PYTHONHASHSEED`. The run holds one CPU, as every sandbox run

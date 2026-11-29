@@ -72,3 +72,6 @@ uses them without redefining them.
   component its dataset and each case's input.
 - **Model gateway**: the one address the sandbox reaches in an AI task's run.
   It answers each model call and counts its tokens.
+- **Model recording**: one hosted generation call of an AI attempt or of a
+  task's landing, its request and its response stored by the model gateway. A
+  regrade of the attempt replays it.
