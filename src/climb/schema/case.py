@@ -1,6 +1,7 @@
 """What decides whether a solution to a generated problem is correct."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
@@ -24,7 +25,30 @@ class ExpectedSource(StrEnum):
     CANONICAL = "canonical"
 
 
-class TestCase(MachineProvenance):
+@dataclass(frozen=True)
+class Tolerance:
+    """How far a returned number may sit from the expected one and still
+    pass, as `math.isclose` reads its two bounds."""
+
+    absolute: float
+    relative: float
+
+
+class Tolerant(BaseModel):
+    """A case's two bounds, flat so a table stores them as columns. Both zero
+    is JSON equality, as `api/runner.md` gives."""
+
+    absolute_tolerance: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    relative_tolerance: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+
+    @property
+    def tolerance(self) -> Tolerance | None:
+        if not self.absolute_tolerance and not self.relative_tolerance:
+            return None
+        return Tolerance(self.absolute_tolerance, self.relative_tolerance)
+
+
+class TestCase(MachineProvenance, Tolerant):
     """One case of a generated problem's set. The provenance is the proposing
     call's rather than the problem's — `cli/generation/test-cases.md` gives
     why."""

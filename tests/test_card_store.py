@@ -57,6 +57,7 @@ def test_a_template_s_cases_round_trip_in_the_authored_order(database):
         TemplateCase(args=[[1, 2, 3], 2], expected=1),
         TemplateCase(args=[[], 7], expected=0),
         TemplateCase(args=[[1], 1], expected=None),
+        TemplateCase(args=[[1], 1], expected=0.5, absolute_tolerance=1e-9),
     ]
     held = template("lower-bound", card="basic").model_copy(update={"cases": cases})
     store.put(card("basic").model_copy(update={"templates": [held]}))

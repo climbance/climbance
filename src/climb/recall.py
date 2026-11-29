@@ -95,7 +95,7 @@ def judged(template: Template, code: str) -> Execution:
 def outcome(ran: CaseRun, case: TemplateCase, *, unordered: bool) -> CaseOutcome:
     if not ran.returned:
         return DECIDED[ran.outcome]
-    if agrees(settled(ran.value, unordered), settled(case.expected, unordered)):
+    if agrees(settled(ran.value, unordered), settled(case.expected, unordered), case.tolerance):
         return CaseOutcome.PASSED
     return CaseOutcome.WRONG
 

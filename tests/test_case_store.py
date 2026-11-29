@@ -32,6 +32,15 @@ def test_a_case_reads_back_whole(database):
     assert store.cases() == [one]
 
 
+def test_a_case_s_tolerance_reads_back(database):
+    """A later verdict is decided by the bounds the case was stored with."""
+    store = CaseLog(database)
+    one = case("p1", [3], 0.5, absolute_tolerance=1e-9, relative_tolerance=1e-6)
+    store.append(one)
+
+    assert store.cases() == [one]
+
+
 def test_an_added_case_lands_beside_the_set(database):
     """An edge case, or one sized to force a timeout, is appended rather than
     replacing what was written with the statement."""

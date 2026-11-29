@@ -137,3 +137,15 @@ def test_a_case_survives_the_store_round_trip():
     one = case("p1", [[2, 7], {"k": 1}, "s", 1.5, True, None], [0, 1])
 
     assert TestCase.model_validate_json(one.model_dump_json()) == one
+
+
+def test_a_case_is_decided_by_json_equality_unless_it_carries_a_tolerance():
+    assert case("p1", [1], 2).tolerance is None
+
+
+@pytest.mark.parametrize(
+    "bounds", [{"absolute_tolerance": -1e-9}, {"relative_tolerance": float("inf")}]
+)
+def test_a_tolerance_bound_is_finite_and_not_negative(bounds):
+    with pytest.raises(ValidationError):
+        case("p1", [1], 0.5, **bounds)

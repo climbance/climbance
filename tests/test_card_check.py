@@ -96,6 +96,19 @@ def test_a_set_answer_is_compared_in_any_order(tmp_path):
     assert "case" not in [check for check, _ in findings(tmp_path, mutate=False)]
 
 
+def test_a_real_answer_passes_within_its_case_s_tolerance(tmp_path):
+    """A form summing in another order differs in the last bit, and passes."""
+    form = "def solve(xs):\n    return sum(xs) / len(xs)\n"
+    cases = [
+        {"args": [[0.1, 0.2]], "expected": 0.15000000000000002, "absolute_tolerance": 1e-9},
+        {"args": [[0.1, 0.2]], "expected": 0.1500001},
+    ]
+    written(tmp_path, card(templates=[template(code=form, cases=cases)]))
+
+    failed = [message for check, message in findings(tmp_path, mutate=False) if check == "case"]
+    assert [message.split()[1] for message in failed] == ["1"]
+
+
 def test_a_mutant_no_case_kills_is_named_with_its_line(tmp_path):
     """One ascending case never takes the branch, so flipping its comparison
     survives: a case the template lacks."""

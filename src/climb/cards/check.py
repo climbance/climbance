@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 from climb.cards.graph import broken
 from climb.mutation import Mutant, mutants, pace
 from climb.runner import CaseRun, agrees, as_json, defines_solve, run
-from climb.schema import CardSeed, Json, Template, TemplateKind, TemplateSeed
+from climb.schema import CardSeed, Json, Template, TemplateCase, TemplateKind, TemplateSeed
 from climb.techniques import is_known
 
 # the sitting's cap: a recall is judged under it
@@ -108,7 +108,7 @@ def _template(template: TemplateSeed, *, mutate: bool) -> list[tuple[str, str]]:
     failed = [
         ("case", f"case {index} {_reading(one)}")
         for index, (case, one) in enumerate(zip(template.cases, ran, strict=True))
-        if not passes(one, case.expected, template)
+        if not passes(one, case, template)
     ]
     if failed or not mutate:
         return failed
@@ -129,8 +129,7 @@ def _survivors(template: TemplateSeed, *, cap_ms: int) -> list[Mutant]:
     for mutant in mutants(template.code):
         ran = run(mutant.code, args, cap_ms=cap_ms, stop_early=True)
         if len(ran) == len(args) and all(
-            passes(one, case.expected, template)
-            for case, one in zip(template.cases, ran, strict=True)
+            passes(one, case, template) for case, one in zip(template.cases, ran, strict=True)
         ):
             standing.append(mutant)
     return standing
@@ -152,9 +151,11 @@ def _ordinal(n: int) -> str:
     return f"{n}{ORDINALS.get(n, 'th')}"
 
 
-def passes(ran: CaseRun, expected: Json, template: TemplateSeed | Template) -> bool:
+def passes(ran: CaseRun, case: TemplateCase, template: TemplateSeed | Template) -> bool:
     """A case passed, a set answer compared in any order."""
-    return ran.returned and agrees(_settled(ran.value, template), _settled(expected, template))
+    return ran.returned and agrees(
+        _settled(ran.value, template), _settled(case.expected, template), case.tolerance
+    )
 
 
 def _settled(value: Json, template: TemplateSeed | Template) -> Json:

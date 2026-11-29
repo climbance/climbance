@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 from climb.runner.encoding import agrees, as_json
 from climb.runner.execution import CaseRun, RunOutcome, run
-from climb.schema import RETURNED_KEPT, CaseOutcome, CaseResult, Json, TestCase
+from climb.schema import RETURNED_KEPT, CaseOutcome, CaseResult, Json, TestCase, Tolerance
 
 DECIDED = {RunOutcome.TIMEOUT: CaseOutcome.TIMEOUT, RunOutcome.CRASHED: CaseOutcome.CRASHED}
 
@@ -42,7 +42,7 @@ def judge(
 
 
 def result(case: TestCase, ran: CaseRun) -> CaseResult:
-    outcome = decide(ran, case.expected)
+    outcome = decide(ran, case.expected, case.tolerance)
     returned = as_json(ran.value) if outcome is CaseOutcome.WRONG else None
     return CaseResult(
         case_id=case.id,
@@ -55,9 +55,9 @@ def result(case: TestCase, ran: CaseRun) -> CaseResult:
     )
 
 
-def decide(ran: CaseRun, expected: Json) -> CaseOutcome:
+def decide(ran: CaseRun, expected: Json, tolerance: Tolerance | None = None) -> CaseOutcome:
     # apart from `result` because generation decides the canonical before any
     # case has an id
     if not ran.returned:
         return DECIDED[ran.outcome]
-    return CaseOutcome.PASSED if agrees(ran.value, expected) else CaseOutcome.WRONG
+    return CaseOutcome.PASSED if agrees(ran.value, expected, tolerance) else CaseOutcome.WRONG

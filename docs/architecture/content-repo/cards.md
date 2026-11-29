@@ -152,6 +152,12 @@ A template's cases let the recall trainer run what the user typed.
   one answer, and two correct reproductions emit that answer in different
   orders. The sort reaches the top level alone, so two permutations of one
   multiset stay two answers.
+- **A template whose answer is a real number gives each case a tolerance**,
+  as `absolute_tolerance` or `relative_tolerance`. Two correct reproductions
+  summing in different orders differ in the last bits.
+  `../api/runner.md` gives the rule. An integer or a reduced
+  `[numerator, denominator]` needs none, and stays the better answer where
+  the form allows one.
 - **An answer that is neither unique nor a set carries no cases.** A
   topological order is one of many valid orders, and a sort compares multisets,
   so it would accept an invalid order as readily as a valid one. Such a form is

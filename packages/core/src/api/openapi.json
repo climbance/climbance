@@ -8218,6 +8218,18 @@
       },
       "TemplateCase": {
         "properties": {
+          "absolute_tolerance": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Absolute Tolerance",
+            "default": 0.0
+          },
+          "relative_tolerance": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Relative Tolerance",
+            "default": 0.0
+          },
           "args": {
             "items": {},
             "type": "array",

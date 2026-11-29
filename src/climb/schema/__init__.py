@@ -24,6 +24,7 @@ from climb.schema.case import (
     ExpectedSource,
     Json,
     TestCase,
+    Tolerance,
     severest,
 )
 from climb.schema.configuration import Configuration
@@ -184,6 +185,7 @@ __all__ = [
     "TemplateMatch",
     "TemplateSeed",
     "TestCase",
+    "Tolerance",
     "Topic",
     "Trial",
     "Verification",

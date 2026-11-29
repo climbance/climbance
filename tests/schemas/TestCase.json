@@ -12,6 +12,12 @@
   },
   "description": "One case of a generated problem's set. The provenance is the proposing\ncall's rather than the problem's \u2014 `cli/generation/test-cases.md` gives\nwhy.",
   "properties": {
+    "absolute_tolerance": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "Absolute Tolerance",
+      "type": "number"
+    },
     "args": {
       "items": {},
       "title": "Args",
@@ -115,6 +121,12 @@
       ],
       "default": null,
       "title": "Provider"
+    },
+    "relative_tolerance": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "Relative Tolerance",
+      "type": "number"
     },
     "repeats": {
       "default": 1,

@@ -1,8 +1,10 @@
-"""JSON equality with sorted keys, the rule `child.encode` shares."""
+"""JSON equality with sorted keys, the rule `child.encode` shares, and the
+tolerance a case may carry over it."""
 
 import json
+import math
 
-from climb.schema import Json
+from climb.schema import Json, Tolerance
 
 
 def as_json(value: Json) -> str:
@@ -14,5 +16,26 @@ def weighs(value: Json) -> int:
     return len(as_json(value).encode())
 
 
-def agrees(one: Json, other: Json) -> bool:
+def agrees(one: Json, other: Json, tolerance: Tolerance | None = None) -> bool:
+    if tolerance is None:
+        return as_json(one) == as_json(other)
+    return _close(one, other, tolerance)
+
+
+def _close(one: Json, other: Json, tolerance: Tolerance) -> bool:
+    # a bool is an int to Python, and `True` and `1` stay two answers
+    if _number(one) and _number(other):
+        return math.isclose(one, other, rel_tol=tolerance.relative, abs_tol=tolerance.absolute)  # type: ignore[arg-type]
+    if isinstance(one, list) and isinstance(other, list):
+        return len(one) == len(other) and all(
+            _close(a, b, tolerance) for a, b in zip(one, other, strict=True)
+        )
+    if isinstance(one, dict) and isinstance(other, dict):
+        return one.keys() == other.keys() and all(
+            _close(one[key], other[key], tolerance) for key in one
+        )
     return as_json(one) == as_json(other)
+
+
+def _number(value: Json) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)

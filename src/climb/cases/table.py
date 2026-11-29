@@ -2,7 +2,7 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from climb.schema import ExpectedSource
-from climb.storage import appended_column, call_column, enumerated, metadata
+from climb.storage import appended_column, call_column, enumerated, metadata, tolerance_columns
 
 test_cases = Table(
     "test_cases",
@@ -19,9 +19,13 @@ test_cases = Table(
     # absent on the separating case, which no round won
     Column("round", Integer),
     Column("repeats", Integer, nullable=False),
+    # both zero on a case decided by JSON equality, as `api/runner.md` gives
+    *tolerance_columns(),
     # a model proposed every case's arguments
     call_column(nullable=False),
     CheckConstraint("jsonb_typeof(args) = 'array'", name="args_positional"),
     CheckConstraint("round >= 0", name="round_counted"),
     CheckConstraint("repeats >= 1", name="called_at_least_once"),
+    CheckConstraint("absolute_tolerance >= 0", name="absolute_tolerance_bounded"),
+    CheckConstraint("relative_tolerance >= 0", name="relative_tolerance_bounded"),
 )

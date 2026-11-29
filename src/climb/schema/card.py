@@ -3,6 +3,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from climb.schema.case import Tolerant
 from climb.schema.problem import ProblemDifficulty
 
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]*$")]
@@ -68,7 +69,7 @@ def requirements_are_well_formed(
         raise ValueError(f"used_by names no template of this card: {', '.join(unknown)}")
 
 
-class TemplateCase(BaseModel):
+class TemplateCase(Tolerant):
     """One case a reproduced form is checked against. The arguments are
     positional, and `solve` is the function they call."""
 

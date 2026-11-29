@@ -173,7 +173,7 @@ def _flaw(
         return None
     ran = run(mutant.code, args, cap_ms=cap, stop_early=True)
     for case, one in zip(template.cases, ran, strict=False):
-        if passes(one, case.expected, template):
+        if passes(one, case, template):
             continue
         outcome = CaseOutcome(str(one.outcome)) if not one.returned else CaseOutcome.WRONG
         if outcome is CaseOutcome.TIMEOUT:

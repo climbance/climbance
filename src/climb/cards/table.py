@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from climb.schema import ProblemDifficulty, TemplateKind
-from climb.storage import enumerated, metadata
+from climb.storage import enumerated, metadata, tolerance_columns
 
 # a slug as `Slug` spells it
 SLUG = "'^[a-z0-9][a-z0-9-]*$'"
@@ -78,7 +78,10 @@ template_cases = Table(
     # as JSON `null`, a value, so the column stays NOT NULL
     Column("args", JSONB(none_as_null=False), nullable=False),
     Column("expected", JSONB(none_as_null=False), nullable=False),
+    *tolerance_columns(),  # as on `test_cases`
     CheckConstraint("jsonb_typeof(args) = 'array'", name="args_positional"),
+    CheckConstraint("absolute_tolerance >= 0", name="absolute_tolerance_bounded"),
+    CheckConstraint("relative_tolerance >= 0", name="relative_tolerance_bounded"),
 )
 
 

@@ -12,11 +12,26 @@ fixed here rather than by whatever executed it.
 - **A case is decided by JSON equality on the returned value**, encoded with
   sorted keys. A tuple and a list are one answer under that rule, and `True`
   and `1` are two.
-- **A statement asks for a value that compares exactly**: integers, strings,
-  booleans and lists of those. A floating-point answer is compared bit for bit,
-  and two correct solutions computing a ratio in different orders disagree in
-  the last bits. Such a draft is rejected as `disagreed` however sound the
-  statement is. A ratio is asked for as a reduced numerator and denominator.
+- **A case may carry a tolerance**, as `absolute_tolerance` and
+  `relative_tolerance`, both zero by default. Two correct solutions computing
+  a real number in different orders disagree in the last bits, and JSON
+  equality compares a float bit for bit. With either bound above zero, two
+  numbers pass when `math.isclose` holds under the two bounds. Lists and
+  objects are compared element by element, and every other value by JSON
+  equality.
+- **A tolerance keeps `True` and `1` two answers**, as JSON equality does. It
+  makes `8` and `8.0` one answer, which JSON equality does not. NaN fails
+  every case, since `math.isclose` holds for no NaN.
+- **The comparison runs in the runner's parent, never in the entry process.**
+  The entry process is sent arguments and no expected return, so the sandbox
+  never holds a case's answer.
+- **Generation writes no tolerance yet.** The generator, the reference and the
+  mutation loop compare by JSON equality alone. A generated statement
+  therefore asks for a value that compares exactly: integers, strings,
+  booleans and lists of those. A float there would have the draft rejected as
+  `disagreed` however sound the statement is. A ratio is asked for as a
+  reduced numerator and denominator. An authored template's case is the one
+  writer of a tolerance today.
 - **A problem admitting several correct returns does not land.** The
   alternative is a checker per problem, and every stored verdict would then
   depend on code the record does not name. The statement says how ties are

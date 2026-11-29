@@ -37,6 +37,9 @@ without redefining them.
 - **Verification**: executing a solution against a problem's cases. A
   `Verification` record stores one run, with a case outcome per case: passed,
   wrong, timed out or crashed.
+- **Tolerance**: the two bounds a case may carry, absolute and relative,
+  within which a returned number passes. A case with both at zero, the default,
+  is decided by JSON equality. `../../api/runner.md` gives the rule.
 - **Cap**: the wall-clock limit on a case's `solve` calls, measured in the
   child process. Generation's cap sits well above the sitting's.
 - **Repeat count**: how many times a case calls `solve` on its arguments, the

@@ -93,7 +93,7 @@ def slips(
             continue
         got = run(mutant.code, args, cap_ms=cap, stop_early=True)
         for case, one in zip(kept, got, strict=False):
-            outcome = decide(one, case.expected)
+            outcome = decide(one, case.expected, case.tolerance)
             if outcome is CaseOutcome.PASSED:
                 continue
             if outcome is not CaseOutcome.TIMEOUT:  # a slowdown is not read off the code

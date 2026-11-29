@@ -3245,6 +3245,16 @@ export interface components {
      *     positional, and `solve` is the function they call.
      */
     TemplateCase: {
+      /**
+       * Absolute Tolerance
+       * @default 0
+       */
+      absolute_tolerance: number;
+      /**
+       * Relative Tolerance
+       * @default 0
+       */
+      relative_tolerance: number;
       /** Args */
       args?: unknown[];
       /** Expected */

@@ -30,3 +30,44 @@ def test_a_return_past_the_bound_is_not_kept():
     wrong = result(EXPECTS_TWO, CaseRun(RunOutcome.RETURNED, value=big, elapsed_ms=1))
 
     assert (wrong.outcome, wrong.returned) == (CaseOutcome.WRONG, None)
+
+
+TENTH = case("p1", [1], 0.1, absolute_tolerance=1e-9, provenance=PROVENANCE)
+
+
+def returned(value) -> CaseRun:
+    return CaseRun(RunOutcome.RETURNED, value=value, elapsed_ms=1)
+
+
+def test_a_case_without_a_tolerance_compares_a_float_bit_for_bit():
+    """Two correct orders of summation differ in the last bit and fail."""
+    exact = case("p1", [1], 0.30000000000000004, provenance=PROVENANCE)
+
+    assert result(exact, returned(0.3)).outcome is CaseOutcome.WRONG
+
+
+def test_a_tolerance_passes_a_float_within_its_bound():
+    assert result(TENTH, returned(0.1 + 1e-12)).outcome is CaseOutcome.PASSED
+
+
+def test_a_tolerance_fails_a_float_past_its_bound():
+    assert result(TENTH, returned(0.1001)).outcome is CaseOutcome.WRONG
+
+
+def test_a_tolerance_reaches_into_lists_and_objects():
+    nested = case("p1", [1], [0.5, {"x": 2.0}], relative_tolerance=1e-9, provenance=PROVENANCE)
+
+    assert result(nested, returned([0.5 + 1e-15, {"x": 2}])).outcome is CaseOutcome.PASSED
+    assert result(nested, returned([0.5, {"y": 2.0}])).outcome is CaseOutcome.WRONG
+    assert result(nested, returned([0.5])).outcome is CaseOutcome.WRONG
+
+
+def test_a_tolerance_keeps_a_bool_apart_from_a_number():
+    """`True` and `1` stay two answers, as under JSON equality."""
+    one = case("p1", [1], 1, absolute_tolerance=0.5, provenance=PROVENANCE)
+
+    assert result(one, returned(True)).outcome is CaseOutcome.WRONG
+
+
+def test_a_tolerance_never_passes_nan():
+    assert result(TENTH, returned(float("nan"))).outcome is CaseOutcome.WRONG

@@ -343,6 +343,8 @@ def case(
     expected_from: ExpectedSource = ExpectedSource.REFERENCE,
     round: int | None = 0,
     repeats: int = 1,
+    absolute_tolerance: float = 0.0,
+    relative_tolerance: float = 0.0,
     provenance: MachineProvenance,
 ) -> TestCase:
     """One case of the set a generated problem carries, and the call that
@@ -363,6 +365,8 @@ def case(
         expected_from=expected_from,
         round=round,
         repeats=repeats,
+        absolute_tolerance=absolute_tolerance,
+        relative_tolerance=relative_tolerance,
         **provenance.model_dump(),
     )
 

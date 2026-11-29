@@ -4,7 +4,7 @@ from sqlalchemy import ColumnElement, Connection, Table, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.cards.table import card_requirements, card_templates, cards, template_cases
-from climb.schema import Card
+from climb.schema import Card, TemplateCase
 from climb.storage import Database
 
 
@@ -133,7 +133,7 @@ class CardStore:
             by_template = {one["id"]: one["cases"] for group in templates.values() for one in group}
             for case in authored:
                 by_template[case["template_id"]].append(
-                    {"args": case["args"], "expected": case["expected"]}
+                    {key: case[key] for key in TemplateCase.model_fields}
                 )
         return [
             Card.model_validate(

@@ -18,6 +18,7 @@ from sqlalchemy import (
     DateTime,
     Engine,
     Enum,
+    Float,
     ForeignKey,
     Identity,
     MetaData,
@@ -26,6 +27,7 @@ from sqlalchemy import (
     create_engine,
     insert,
     select,
+    text,
 )
 
 # every session in UTC, so a timestamp reads back in the zone it was written
@@ -162,6 +164,14 @@ def appended_column() -> Column[int]:
 def call_column(*, nullable: bool) -> Column[Any]:
     # the call holds the configuration: `concepts/machine-records.md`
     return Column("call_id", Text, ForeignKey("calls.id"), nullable=nullable)
+
+
+def tolerance_columns() -> list[Column[Any]]:
+    # a case's two bounds: `api/runner.md`
+    return [
+        Column(name, Float, nullable=False, server_default=text("0"))
+        for name in ("absolute_tolerance", "relative_tolerance")
+    ]
 
 
 # what a machine record reads from its call, rather than storing a copy:
