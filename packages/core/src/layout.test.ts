@@ -14,8 +14,8 @@ import {
 } from './index';
 
 /** Just enough TOML for course.toml subs and graph.toml (`needs` lists, `[[edge]]` tables). */
-function readPython(): { course: Course; raw: RawGraph } | null {
-  const base = resolve(__dirname, '../../../content/modules/py');
+function readModule(slug: string): { course: Course; raw: RawGraph } | null {
+  const base = resolve(__dirname, `../../../content/modules/${slug}`);
   if (!existsSync(`${base}/graph.toml`)) return null;
   const strip = (s: string) => s.replace(/#.*$/gm, '');
   const courseToml = strip(readFileSync(`${base}/course.toml`, 'utf8'));
@@ -41,7 +41,7 @@ function readPython(): { course: Course; raw: RawGraph } | null {
       to: /to = "([^"]+)"/.exec(b)![1],
       offset: Number(/offset = (\d+)/.exec(b)?.[1] ?? 0),
     }));
-  const course = { slug: 'python', topics } as unknown as Course;
+  const course = { slug, topics } as unknown as Course;
   return { course, raw: { format: 1, match_up_to: 1, needs, edge } };
 }
 
@@ -102,7 +102,7 @@ describe('graph layout', () => {
     expect([...lineage(l.edges, 'c')].sort()).toEqual(['a', 'c', 'e']);
   });
 
-  const py = readPython();
+  const py = readModule('py');
   it.skipIf(!py)('reduces crossings on the Python graph', () => {
     const { course, raw } = py!;
     const { graph, errors } = parseGraph(raw, new Set(course.topics.flatMap((t) => t.subs)));
@@ -159,7 +159,34 @@ describe('cluster layout', () => {
     }
   });
 
-  const python = readPython();
+  it('lays out two topics that each need a subtopic of the other', () => {
+    const crossed = {
+      slug: 'c',
+      topics: [
+        { slug: 'p', tier: 1, title: 'P', subs: ['p1', 'p2'] },
+        { slug: 'e', tier: 2, title: 'E', subs: ['e1', 'e2'] },
+        { slug: 'r', tier: 3, title: 'R', subs: ['r1'] },
+      ],
+    } as unknown as Course;
+    const needs = { p2: ['p1', 'e1'], e1: ['p1'], e2: ['e1', 'p2'], r1: ['e2'] };
+    const { graph } = parseGraph({ needs }, new Set(['p1', 'p2', 'e1', 'e2', 'r1']));
+    const l = layoutClusters(crossed, graph!, DIMS);
+    expect(l.nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y))).toBe(true);
+    expect(Number.isFinite(l.height)).toBe(true);
+    const x = new Map(l.clusters.map((c) => [c.topic, c.x]));
+    expect(x.get('p')!).toBeLessThan(x.get('e')!);
+    expect(x.get('e')!).toBeLessThan(x.get('r')!);
+  });
+
+  const aiEng = readModule('ai-eng');
+  it.skipIf(!aiEng)('lays out the seeded AI Engineering graph with no NaN coordinate', () => {
+    const { course, raw } = aiEng!;
+    const { graph } = parseGraph(raw, new Set(course.topics.flatMap((t) => t.subs)));
+    const l = layoutClusters(course, graph!, DIMS);
+    expect(l.nodes.filter((n) => !Number.isFinite(n.x) || !Number.isFinite(n.y))).toEqual([]);
+  });
+
+  const python = readModule('py');
   it.skipIf(!python)('lays out the Python graph without overlapping clusters', () => {
     const { course, raw } = python!;
     const { graph } = parseGraph(raw, new Set(course.topics.flatMap((t) => t.subs)));

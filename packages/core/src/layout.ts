@@ -235,12 +235,32 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
   }
 
   // Topic columns by longest prerequisite chain; edges reduced to the direct ones.
+  // Two topics can each need a subtopic of the other: inside such a cycle, the topic listed first stands left.
+  const listedAt = new Map(topics.map((t, i) => [t.slug, i]));
+  const reaches = (from: string, to: string): boolean => {
+    const stack = [from];
+    const seen = new Set<string>();
+    while (stack.length) {
+      const t = stack.pop()!;
+      if (t === to) return true;
+      if (seen.has(t)) continue;
+      seen.add(t);
+      stack.push(...needsTopic.get(t)!);
+    }
+    return false;
+  };
+  const columnNeeds = new Map(
+    topics.map((t) => [
+      t.slug,
+      [...needsTopic.get(t.slug)!].filter((u) => listedAt.get(u)! < listedAt.get(t.slug)! || !reaches(u, t.slug)),
+    ]),
+  );
   const tdepth = new Map<string, number>();
   const depthOf = (t: string, seen: Set<string> = new Set()): number => {
     if (tdepth.has(t)) return tdepth.get(t)!;
     if (seen.has(t)) return 0;
     seen.add(t);
-    const v = Math.max(-1, ...[...needsTopic.get(t)!].map((u) => depthOf(u, seen))) + 1;
+    const v = Math.max(-1, ...columnNeeds.get(t)!.map((u) => depthOf(u, seen))) + 1;
     tdepth.set(t, v);
     return v;
   };
@@ -317,8 +337,10 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
   }
 
   // Cluster columns, each centred vertically on the tallest.
-  const columns: string[][] = [];
-  for (const t of topics) (columns[tdepth.get(t.slug)!] ??= []).push(t.slug);
+  const sparse: string[][] = [];
+  for (const t of topics) (sparse[tdepth.get(t.slug)!] ??= []).push(t.slug);
+  // a depth no topic holds would leave a hole in the columns, and a hole makes every y NaN
+  const columns = sparse.filter(Boolean);
   const colH = columns.map((ts) => ts.reduce((a, t) => a + inner.get(t)!.h, 0) + d.gapY * (ts.length - 1));
   const height = Math.max(d.nodeH, ...colH) + d.gapY * 2;
   const nodes: PlacedNode[] = [];
