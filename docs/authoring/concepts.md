@@ -614,8 +614,9 @@ back to a concept in the pilot broke one of them.
 ## Mechanical checks
 
 The module check holds a module written by concept to rules 26 to 31 of
-`rules.md`, and a System Design claim to rule 37: the witnesses, the concept records, the lessons' sections and
-the prose a program can check. Rule 19 files each question by its concept.
+`rules.md`, and a System Design claim to rule 37: the witnesses, the concept
+records, the lessons' sections and the prose a program can check. Rule 19
+files each question by its concept.
 It warns of a concept no question tests, and of a misconception no wrong
 choice embodies. Rule 3 refuses a `short` question whose every accepted
 reply is `True`, `False`, yes or no. Rule 15 compares a question with the
