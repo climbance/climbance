@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
+from sqlalchemy import BigInteger, CheckConstraint, Column, ForeignKey, Integer, Table, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 
 from climb.schema import CallSite, Gate, ProblemDifficulty
@@ -26,10 +26,11 @@ site_outcomes = Table(
     Column("rounds", ARRAY(Integer), nullable=False),
     Column("proposed", Integer, nullable=False),
     Column("misdeclared", Integer, nullable=False),
-    Column("separating", Integer),
+    Column("separating", BigInteger),
     Column("repeats", Integer, nullable=False),
     Column("unseparated", Text),
-    Column("largest", Integer),
+    # a bound in the input generator's unit, which a digit DP puts near 10^18
+    Column("largest", BigInteger),
     Column("aimed_difficulty", enumerated(ProblemDifficulty)),
     # a site writes an outcome only where it made a call
     call_column(nullable=False),

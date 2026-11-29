@@ -161,3 +161,13 @@ def test_a_declared_string_answer_reads_back(database):
     store.put(draft)
 
     assert store.get("w1") == draft
+
+
+def test_a_bound_past_a_32_bit_integer_is_stored(database):
+    """A digit DP's statement admits numbers near 10^18, and the input
+    generator's size counts them."""
+    store = DraftStore(database)
+    draft = make_draft(input_generator="def solve(size, seed): ...", largest=10**18)
+    store.put(draft)
+
+    assert store.get("w1").largest == 10**18

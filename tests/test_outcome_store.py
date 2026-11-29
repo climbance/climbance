@@ -98,3 +98,12 @@ def test_a_record_on_another_problem_does_not_answer():
     assert not answered(
         stored, site=CallSite.BLIND, problem_id="p2", configuration=mine, prompt_hash="0123456789ab"
     )
+
+
+def test_a_bound_and_a_size_past_a_32_bit_integer_are_stored(database):
+    """The separating size is in the bound's unit, so it reaches as far."""
+    store = OutcomeLog(database)
+    one = left(CallSite.INPUTS, largest=10**18, separating=10**17)
+    store.append(one)
+
+    assert store.outcomes() == [one]

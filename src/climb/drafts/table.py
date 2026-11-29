@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
+from sqlalchemy import BigInteger, CheckConstraint, Column, ForeignKey, Integer, Table, Text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from climb.schema import ExpectedSource, Gate, ProblemDifficulty, WritingState
@@ -33,7 +33,8 @@ drafts = Table(
     Column("difficulty", enumerated(ProblemDifficulty), nullable=False),
     Column("reference", Text),
     Column("input_generator", Text),
-    Column("largest", Integer),
+    # a bound in the input generator's unit, which a digit DP puts near 10^18
+    Column("largest", BigInteger),
     Column("naive", Text),
     Column("unseparated", Text),
     Column("ceiling", Integer),
