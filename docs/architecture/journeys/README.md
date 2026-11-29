@@ -40,6 +40,6 @@ from those records.
 | [The account on the web and the phone](account.md) | The account menu | Signed out, or the account deleted | The settings; The signed-in devices; The error screen | Set the daily limit and the exam size; Restore an archived module; Read the sync's state, and sync now; Sign out, naming unsent records; Send feedback; Revoke a signed-in device; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme; Set the device name or the reminder hour | none | `core-account`; `sign-in`; `app-tokens`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
 | [The author's review](author-review.md) | The author area's inbox, at `/author` | Each waiting row answered by its command | The author pages | none | none | `author-reads`; `retirement-requests`; `feedback`; `run-faults`; `classifier`; `matcher`; `exercise-items`; `diagnoser`; `seed`; `generation`; `difficulty` |
 
-The screens and acts in no journey: The gallery.
+The screens and acts in no journey: The gallery, The deletion page.
 
 <!-- end of the generated journeys -->

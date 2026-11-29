@@ -2,7 +2,7 @@ import { Fragment, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useMatch } from 'react-router'
 
 import { LOADING } from '@climb/core'
-import { LOGIN, PRIVACY, TERMS } from '@/api/client'
+import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
@@ -62,6 +62,9 @@ const PrivacyPage = lazy(() =>
   import('@/pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default: m.TermsPage })))
+const DeletionPage = lazy(() =>
+  import('@/pages/DeletionPage').then((m) => ({ default: m.DeletionPage })),
+)
 // the ternary folds in a production build, so the gallery and every example it
 // renders leave the bundle
 const GalleryPage = import.meta.env.DEV
@@ -82,13 +85,15 @@ function App() {
   const signingIn = useMatch(LOGIN) !== null
   const readingPolicy = useMatch(PRIVACY) !== null
   const readingTerms = useMatch(TERMS) !== null
+  const readingDeletion = useMatch(DELETION) !== null
+  const open = signingIn || readingPolicy || readingTerms || readingDeletion
 
-  // the copy is kept for a session alone: the three pages open without one
-  const Session = signingIn || readingPolicy || readingTerms ? Fragment : KnowledgeProvider
+  // the copy is kept for a session alone: the four pages open without one
+  const Session = open ? Fragment : KnowledgeProvider
 
   return (
     <Session>
-      {!signingIn && !readingPolicy && !readingTerms && <NavMenu width={width} />}
+      {!open && <NavMenu width={width} />}
       <main className={cn('mx-auto p-gutter', width)}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>
@@ -133,6 +138,7 @@ function App() {
               <Route path={LOGIN} element={<LoginPage />} />
               <Route path={PRIVACY} element={<PrivacyPage />} />
               <Route path={TERMS} element={<TermsPage />} />
+              <Route path={DELETION} element={<DeletionPage />} />
               {GalleryPage && <Route path="gallery" element={<GalleryPage />} />}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

@@ -108,6 +108,7 @@ Author        the inbox, on the web alone
 | `/login` | signs in | none | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | none | [`privacy`](pages/privacy/README.md) |
 | `/terms` | reads the terms of use | none | [`terms`](pages/terms/README.md) |
+| `/delete-account` | reads how to delete the account, and what is kept | none | [`delete-account`](pages/delete-account/README.md) |
 | any other path | reads that no page is there | none | [`not-found`](pages/not-found/README.md) |
 | `/gallery` | reads the design system, in development alone | none | [`gallery`](pages/gallery/README.md) |
 | `/author` | reads the by-hand passes, the requests, the feedback and the run faults, with the author role alone | none | [`author/inbox`](pages/author/inbox/README.md) |

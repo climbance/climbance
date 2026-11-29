@@ -79,6 +79,7 @@ flowchart LR
         core_author["author"]
         core_bank["bank"]
         core_contentbank["contentbank"]
+        core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
     end
@@ -176,6 +177,7 @@ flowchart LR
     core_contentbank --> core_listing
     core_courses --> core_types
     core_delayed --> core_exam
+    core_deletion --> core_privacy
     core_engine --> core_api
     core_exam --> core_modes
     core_exam --> core_result

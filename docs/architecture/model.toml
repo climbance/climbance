@@ -1145,13 +1145,14 @@ id = "core-account"
 kind = "component"
 container = "core-package"
 name = "Account"
-role = "Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy and the terms of use."
+role = "Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."
 doc = "web-app/pages/settings/README.md"
 src = [
     "packages/core/src/account.*",
     "packages/core/src/feedback.*",
     "packages/core/src/privacy.*",
     "packages/core/src/terms.*",
+    "packages/core/src/deletion.*",
 ]
 
 [[element]]
@@ -1189,6 +1190,7 @@ src = [
     "web/src/pages/LoginPage.tsx",
     "web/src/pages/PrivacyPage.tsx",
     "web/src/pages/TermsPage.tsx",
+    "web/src/pages/DeletionPage.tsx",
     "web/src/pages/NotFoundPage.tsx",
     "web/src/lib/theme.ts",
     "web/src/lib/reported.ts",
@@ -2632,7 +2634,7 @@ steps = [
 # Journeys
 
 [journeys]
-apart = ["The gallery"]
+apart = ["The gallery", "The deletion page"]
 
 [[journey]]
 id = "first-run"

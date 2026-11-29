@@ -32,6 +32,7 @@ WEB = {
     "LOGIN": "The login",
     "PRIVACY": "The privacy policy",
     "TERMS": "The terms of use",
+    "DELETION": "The deletion page",
     "gallery": "The gallery",
     "author": "The author pages",
     "author/product": "The author pages",
