@@ -190,6 +190,9 @@ export function BottomBar({
         paddingBottom: bottom + 16,
         gap: space[2],
         backgroundColor: theme.colors.background,
+        // an edge, so a cut line of the scrolled screen does not read on into the bar
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.outlineVariant,
       }}
     >
       {above}
