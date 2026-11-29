@@ -3,12 +3,20 @@ import shutil
 import subprocess
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 
 import pytest
+from climb_harness import grade, load_task
 from fastapi.testclient import TestClient
+from starlette.testclient import WebSocketTestSession
 
 from climb.broker import create_app
 from climb.broker.container import IMAGE, Finished, docker, kill, remove_leftovers
+from climb.runner.ai import Socket, through_broker
+
+TASK = Path(__file__).parent.parent / "packages/harness/tests/retrieval/task.json"
 
 DOUBLE = "def solve(n):\n    return n * 2\n"
 
@@ -246,3 +254,68 @@ def _gone(name: str) -> bool:
             return True
         time.sleep(0.2)
     return False
+
+
+# reaches the gateway, then every other way out it can name: an address, a
+# name lookup and the host's loopback
+AI_PROBES = """
+import socket
+import gateway
+
+found = {}
+
+
+def attempt(how):
+    try:
+        how()
+    except OSError:
+        return "refused"
+    return "allowed"
+
+
+def index(documents, seed):
+    found["gateway"] = str(len(gateway.embed([d["text"] for d in documents])))
+    found["address"] = attempt(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1))
+    found["name"] = attempt(lambda: socket.getaddrinfo("example.com", 443))
+    found["loopback"] = attempt(lambda: socket.create_connection(("127.0.0.1", 8001), timeout=1))
+
+
+def retrieve(query, k):
+    return [f"{key}={value}" for key, value in sorted(found.items())]
+"""
+
+
+class Zeros:
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        return [[0.0] for _ in texts]
+
+    def rerank(self, query: str, documents: list[str]) -> list[float]:
+        return [0.0] * len(documents)
+
+
+class Session:
+    def __init__(self, session: WebSocketTestSession) -> None:
+        self.send, self.recv = session.send_text, session.receive_text
+
+
+def test_an_ai_run_reaches_the_gateway_and_nothing_else(sandbox: TestClient):
+    """The model's answer crosses the container's standard streams, and every
+    address the component names is refused."""
+
+    @contextmanager
+    def connect(url: str) -> Iterator[Socket]:
+        with sandbox.websocket_connect("/ai-run") as session:
+            yield Session(session)
+
+    task = load_task(TASK)
+    launch = through_broker("http://broker", connect)
+    graded = grade(task, AI_PROBES, "visible", launch=launch, models=Zeros())
+
+    assert graded.error is None, graded.error
+    assert graded.cases is not None
+    assert graded.cases[0].answer == (
+        "address=refused",
+        f"gateway={len(task.documents)}",
+        "loopback=refused",
+        "name=refused",
+    )

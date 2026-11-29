@@ -2,6 +2,7 @@
 command and the run on its standard input."""
 
 import contextlib
+import importlib.util
 import os
 import selectors
 import subprocess
@@ -22,6 +23,12 @@ IMAGE = f"python:3.15.2-slim@{DIGEST}"
 # read as a file rather than imported: importing it would load the runner's
 # package, and the process holding the socket loads no engine code
 SCRIPT = (Path(__file__).parent.parent / "runner" / "child.py").read_text()
+
+# an AI task's entry process, read as a file for the same reason. The harness
+# is a package of its own, so it is found without being loaded
+_HARNESS = importlib.util.find_spec("climb_harness")
+assert _HARNESS is not None and _HARNESS.submodule_search_locations is not None
+DRIVER = (Path(_HARNESS.submodule_search_locations[0]) / "driver.py").read_text()
 
 # every run's container carries it, so a starting broker finds the containers
 # a broker that died mid-run left
@@ -120,7 +127,7 @@ def container_name() -> str:
     return f"climb-run-{uuid.uuid4().hex}"
 
 
-def command(name: str) -> list[str]:
+def command(name: str, script: str = SCRIPT, *env: str) -> list[str]:
     # --pull never: the broker pulled the pinned image when it started, and a
     # run never waits on a registry. --name: the client dying leaves the
     # container running, so past the deadline the container is killed by name
@@ -136,11 +143,19 @@ def command(name: str) -> list[str]:
         "--label",
         LABEL,
         *FLAGS,
+        *(flag for one in env for flag in ("--env", one)),
         IMAGE,
         "python",
         "-c",
-        SCRIPT,
+        script,
     ]
+
+
+def ai_command(name: str) -> list[str]:
+    """An AI task's run: a submission's container with the driver as its entry
+    process. The AI task image of its own is deferred: `sandbox/README.md`."""
+    # a hash-ordered set iterates alike in every grading
+    return command(name, DRIVER, "PYTHONHASHSEED=0")
 
 
 def docker(argv: list[str], stdin: bytes, limit: int, seconds: float) -> Finished:

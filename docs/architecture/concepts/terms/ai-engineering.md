@@ -70,8 +70,9 @@ uses them without redefining them.
   one harness run of an AI attempt on one set.
 - **Driver**: the entry process of an AI task's run, which feeds the
   component its dataset and each case's input.
-- **Model gateway**: the one address the sandbox reaches in an AI task's run.
-  It answers each model call and counts its tokens.
+- **Model gateway**: the harness's end of an AI task's run. It answers each
+  model call the driver writes on its standard output, and is the only thing
+  the sandbox reaches.
 - **Model recording**: one hosted generation call of an AI attempt or of a
   task's landing, its request and its response stored by the model gateway. A
   regrade of the attempt replays it.

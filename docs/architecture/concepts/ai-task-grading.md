@@ -127,18 +127,20 @@ its bar.
   libraries the interface allows, such as a numeric library and a vector
   index, and no engine code. The broker starts it with the same fixed flags
   as the submission image.
-- **The sandbox reaches one address: the model gateway.** The gateway runs
-  outside the sandbox, answers every model call from the chosen model
-  access, counts each case's tokens and refuses a call over the budget.
-  Every other address stays unreachable, as for a problem's run.
+- **The sandbox reaches the model gateway alone, over the run's standard
+  streams.** The container keeps `--network none`, as for a problem's run.
+  The gateway runs outside the sandbox and answers every model call from the
+  chosen model access. `../sandbox/README.md` gives the channel.
 - **The harness is a package of its own, importing no engine code.** The
   published grader is that package. A grader that imported the engine could
   not be published apart from it. The package is `packages/harness`,
-  imported as `climb_harness`, and depends on the standard library alone.
-- **The harness is handed the launch.** A launch takes the driver's standard
-  input and returns its standard output. The engine's launch goes through the
-  broker. The package's own launch runs the driver in a local subprocess, so
-  the published grader runs without the engine.
+  imported as `climb_harness`, and depends on the standard library alone. Its
+  `local` extra adds the local models.
+- **The harness is handed the launch.** A launch takes the driver's header,
+  answers each model call the driver writes, and returns each case's line.
+  The engine's launch goes through the broker. The package's own launch runs
+  the driver in a local subprocess, so the published grader runs without the
+  engine.
 - **An AI grading is admitted by the broker as any run is.** A grading runs
   for minutes where a problem's run takes seconds. A queue of its own is
   deferred until the first gradings' durations are measured.

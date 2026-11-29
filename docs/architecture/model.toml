@@ -341,10 +341,11 @@ id = "runner"
 kind = "component"
 container = "api"
 name = "Runner"
-role = "Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome."
+role = "Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."
 doc = "api/runner.md"
 src = [
     "src/climb/runner/__init__.py",
+    "src/climb/runner/ai.py",
     "src/climb/runner/execution.py",
     "src/climb/runner/outputs.py",
     "src/climb/runner/remote.py",

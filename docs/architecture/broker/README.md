@@ -52,3 +52,18 @@ broker's source. No field of a request names an image, a mount or a capability.
   own.** Two runs sharing a core measure each other, and two runs on separate
   cores share memory bandwidth alone. A longer queue admits more submissions
   without changing what either one measures.
+
+## Relaying an AI task's run
+
+- **An AI task's run is one WebSocket, `/ai-run`, from the API to the
+  broker.** The first message is the driver's header. The broker writes each
+  later message to the container's standard input, and sends each line of its
+  standard output back. The last message names how the run ended.
+- **The broker answers no model call.** The API's gateway answers each call
+  line, so the process holding the socket holds no model and no provider key.
+- **An AI run is admitted under the same lock as a submission.** The two
+  share the server's cores, so a grading beside a submission would move the
+  submission's wall clock.
+- **An AI run is bounded by the harness's cap and the container's start**,
+  and by the bytes the driver writes. Past either bound the broker kills the
+  container by name, as for a submission.

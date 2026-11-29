@@ -2,7 +2,16 @@
 
 from climb_harness.evals import EvalCase, EvalGrading, EvalSet, grade_eval
 from climb_harness.gateway import Gateway, Models
-from climb_harness.grade import Answer, CaseResult, Grading, Launch, exchange, grade, launch_locally
+from climb_harness.grade import (
+    Answer,
+    CaseResult,
+    Grading,
+    Launch,
+    LaunchFailed,
+    exchange,
+    grade,
+    launch_locally,
+)
 from climb_harness.task import AITask, Case, load_task
 
 __all__ = [
@@ -16,6 +25,7 @@ __all__ = [
     "Gateway",
     "Grading",
     "Launch",
+    "LaunchFailed",
     "Models",
     "exchange",
     "grade",

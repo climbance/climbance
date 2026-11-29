@@ -225,7 +225,7 @@ flowchart TB
     subgraph api["API"]
         sitting["Sitting<br/>Times one session on one problem, minted at the first clock press or submission, and ended where next read."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result."]
-        runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome."]
+        runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."]
         run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
         attempt_log["Attempt log<br/>Appends each attempt and its attempt verification; private to the user."]
         attempt_claims["Attempt claims<br/>Stores which techniques an attempt's code used, the user's claim standing over the classifier's."]

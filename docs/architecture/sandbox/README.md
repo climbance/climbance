@@ -71,17 +71,47 @@ bytes, as `../concepts/ai-task-grading.md` requires. Embedding and reranking
 are answered by local models. Generation is answered by a hosted model and
 recorded.
 
-- **The gateway runs outside the sandbox, and the sandbox reaches it alone.**
-  The gateway applies the token budget before it answers a call, and refuses a
-  call over the budget.
+- **The gateway is reached over the run's standard streams, and the container
+  keeps `--network none`.** A component calls `gateway.embed` or
+  `gateway.rerank`. The driver writes each call as a line on standard output,
+  and reads the answer as a line on standard input. The harness answers the
+  line outside the container, so no address inside the sandbox leads out.
+- **An internal network holding only the gateway was rejected.** An AI run
+  would need flags of its own, and the gateway would need a token per run to
+  tell which attempt was calling. The published grader would also have to
+  start a server.
+- **The driver takes the run's streams from the component.** It keeps
+  duplicates of both, points the component's standard output at standard
+  error, and its standard input at `/dev/null`. A print of the component's
+  own would otherwise land among the calls.
+- **The broker relays an AI run's lines over one WebSocket**, as
+  `../broker/README.md` gives. The harness's own launch runs the driver in a
+  local subprocess and answers the same lines.
+- **The gateway answers `embed` and `rerank` alone, each with strings, and
+  refuses every other call.** The gateway also refuses a call over the token
+  budget.
+- **An AI run starts from the submission's image until the AI task image is
+  built.** The submission's image carries no numeric library, so a component
+  runs on the standard library until then. The flags are the submission's,
+  with `PYTHONHASHSEED` set.
 
 ### Embedding and reranking: local models
 
 - **The gateway embeds and reranks with pinned local models on the server.**
-  Each model is named by the hash of its weights, and the runtime by its
-  version. The hashes and the version are stored in the AI task's model
-  configuration. The weights are in the gateway's image, so no download
+  Each model is pinned by a hash over every file of its snapshot, the
+  tokenizer's among them, and the runtime by its version. A model whose files
+  hash otherwise refuses to load. The AI task's model configuration stores
+  the pins. The weights are in the model server's image, so no download
   happens at run time.
+- **The local models run in a process of their own, on Python 3.14.**
+  onnxruntime has no wheels for 3.15, which the engine runs on. `python -m
+  climb_harness.local` serves the two models over HTTP, and the API's gateway
+  reaches it through `RemoteModels`. The published grader imports the models
+  directly, through the harness's `local` extra.
+- **The first pins are `BAAI/bge-small-en-v1.5` and
+  `Xenova/ms-marco-MiniLM-L-6-v2` under fastembed 0.9.1.** A component that
+  embeds, then reranks, scored the test retrieval task through the gateway,
+  and its regrade was identical. The first retrieval task may pin others.
 - **The response depends on the request alone.** The gateway does not batch
   requests from several cases, and runs at a fixed thread count. Measured on
   the author's laptop, `BAAI/bge-small-en-v1.5` under fastembed 0.4.2 gave the
@@ -99,8 +129,6 @@ recorded.
   task's reference component is regraded.
 - **The gateway counts embedding and reranking tokens with the model's own
   tokenizer**, so the budget is applied exactly on every regrade.
-- **The embedder and the reranker are the first retrieval task's choice.** The
-  model measured above was a candidate, not a choice.
 
 ### Generation: a hosted model, recorded
 

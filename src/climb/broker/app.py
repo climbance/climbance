@@ -8,11 +8,14 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 from starlette.concurrency import run_in_threadpool
 
+from climb.broker.ai import Spawn
+from climb.broker.ai import router as ai_router
 from climb.broker.container import (
     Clear,
     Execute,
     Pull,
     Stop,
+    ai_command,
     command,
     container_name,
     deadline,
@@ -70,6 +73,7 @@ def create_app(
     clear: Clear = remove_leftovers,
     pull: Pull = pull_image,
     wait_seconds: float = WAIT_SECONDS,
+    spawn: Spawn = ai_command,
 ) -> FastAPI:
     @asynccontextmanager
     async def started(_: FastAPI) -> AsyncGenerator[None]:
@@ -87,7 +91,9 @@ def create_app(
     # them. The broker is one process, so one lock holds for every API worker
     app.state.admission = asyncio.Lock()
     app.state.wait_seconds = wait_seconds
+    app.state.spawn = spawn
     app.include_router(router)
+    app.include_router(ai_router)
     return app
 
 
