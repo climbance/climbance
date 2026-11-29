@@ -2,6 +2,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from climb_harness.gateway import Models
 from climb_harness.grade import Launch, launch_locally, mean, run
 from climb_harness.metrics import metric
 from climb_harness.task import AITask
@@ -39,9 +40,15 @@ class EvalGrading:
 
 
 def score_on(
-    task: AITask, eval_set: EvalSet, code: str, seed: int, launch: Launch
+    task: AITask,
+    eval_set: EvalSet,
+    code: str,
+    seed: int,
+    launch: Launch,
+    models: Models | None = None,
 ) -> tuple[float, str | None]:
-    replies, error = run(task, code, [case.input for case in eval_set.cases], seed, launch)
+    inputs = [case.input for case in eval_set.cases]
+    replies, error = run(task, code, inputs, seed, launch, models)
     score = metric(task.metric, **task.metric_params)
     return mean(
         [
@@ -59,14 +66,16 @@ def grade_eval(
     *,
     seed: int = 0,
     launch: Launch = launch_locally,
+    models: Models | None = None,
 ) -> EvalGrading:
     if not variants:
         raise ValueError("no variant to catch")
-    clean_score, error = score_on(task, eval_set, clean, seed, launch)
+    clean_score, error = score_on(task, eval_set, clean, seed, launch, models)
     clean_passed = error is None and clean_score >= eval_set.threshold
     # sorted: the variants run, and are reported, in one fixed order
     variant_scores = {
-        name: score_on(task, eval_set, variants[name], seed, launch)[0] for name in sorted(variants)
+        name: score_on(task, eval_set, variants[name], seed, launch, models)[0]
+        for name in sorted(variants)
     }
     # a variant that crashes scores zero on every case, and is caught
     caught = tuple(n for n, s in variant_scores.items() if s < eval_set.threshold)

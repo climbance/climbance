@@ -3,10 +3,13 @@ import math
 import os
 import subprocess
 import sys
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import IO, cast
 
+from climb_harness.gateway import Gateway, Models
 from climb_harness.metrics import metric
 from climb_harness.task import AITask, CaseSet
 
@@ -19,9 +22,13 @@ CAP_SECONDS = 600
 # a hash-ordered set iterates in the same order on every run
 HASH_SEED = "0"
 
-# standard input in, standard output out. The engine passes one through the
-# broker; `launch_locally` runs the driver in a subprocess
-type Launch = Callable[[bytes], bytes]
+# the gateway's reply to one call the component made
+type Answer = Callable[[object], dict[str, object]]
+
+# the header in, each case's line out, and each call answered on the way. The
+# engine passes one through the broker; `launch_locally` runs the driver in a
+# subprocess
+type Launch = Callable[[bytes, Answer], bytes]
 
 # one case's answer, and the error it raised instead
 type Reply = tuple[tuple[str, ...], str | None]
@@ -31,22 +38,80 @@ class LaunchFailed(Exception):
     pass
 
 
-def launch_locally(stdin: bytes) -> bytes:
+# the tail of the driver's standard error a failed launch reports
+STDERR_TAIL = 2000
+
+
+def exchange(line: bytes, answer: Answer) -> bytes | None:
+    """The reply to `line` where it is a call, and None where it is a case's."""
+    try:
+        sent = json.loads(line)
+    except ValueError:
+        return None
+    if not isinstance(sent, dict) or "call" not in sent:
+        return None
+    call = cast(dict[str, object], sent)["call"]
+    return (json.dumps(answer(call)) + "\n").encode()
+
+
+def launch_locally(stdin: bytes, answer: Answer) -> bytes:
     # -P keeps the driver's directory off the path; -I would drop PYTHONHASHSEED
     env = {"PYTHONHASHSEED": HASH_SEED, "PATH": os.environ.get("PATH", "")}
+    process = subprocess.Popen(
+        [sys.executable, "-P", "-s", str(DRIVER)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+    )
+    assert process.stdin is not None and process.stdout is not None and process.stderr is not None
+    expired = threading.Event()
+
+    def stop() -> None:
+        expired.set()
+        process.kill()
+
+    timer = threading.Timer(CAP_SECONDS, stop)
+    timer.start()
+    tail = bytearray()
+    drain = threading.Thread(target=_keep_tail, args=(process.stderr, tail), daemon=True)
+    drain.start()
+    out = bytearray()
     try:
-        done = subprocess.run(
-            [sys.executable, "-P", "-s", str(DRIVER)],
-            input=stdin,
-            capture_output=True,
-            env=env,
-            timeout=CAP_SECONDS,
-        )
-    except subprocess.TimeoutExpired as expired:
-        raise LaunchFailed(f"timed out after {CAP_SECONDS}s") from expired
-    if done.returncode != 0:
-        raise LaunchFailed(done.stderr.decode(errors="replace")[-2000:])
-    return done.stdout
+        _write(process.stdin, stdin)
+        for line in process.stdout:
+            reply = exchange(line, answer)
+            if reply is None:
+                out += line
+            else:
+                _write(process.stdin, reply)
+    finally:
+        process.stdin.close()
+        returncode = process.wait()
+        timer.cancel()
+        drain.join()
+        process.stdout.close()
+        process.stderr.close()
+    if expired.is_set():
+        raise LaunchFailed(f"timed out after {CAP_SECONDS}s")
+    if returncode != 0:
+        raise LaunchFailed(tail.decode(errors="replace"))
+    return bytes(out)
+
+
+def _write(pipe: IO[bytes], data: bytes) -> None:
+    # a driver that exited closed its end, and its exit code says why
+    try:
+        pipe.write(data)
+        pipe.flush()
+    except BrokenPipeError:
+        pass
+
+
+def _keep_tail(stream: IO[bytes], tail: bytearray) -> None:
+    while chunk := stream.read(1 << 16):
+        tail += chunk
+        del tail[:-STDERR_TAIL]
 
 
 @dataclass(frozen=True)
@@ -84,9 +149,9 @@ def request(task: AITask, code: str, inputs: list[str], seed: int) -> bytes:
         "seed": seed,
         "params": task.interface_params,
         "documents": list(task.documents),
+        "inputs": inputs,
     }
-    lines = [header, *({"input": text} for text in inputs)]
-    return "".join(json.dumps(line) + "\n" for line in lines).encode()
+    return (json.dumps(header) + "\n").encode()
 
 
 def answers(stdout: bytes, count: int) -> list[Reply]:
@@ -99,10 +164,12 @@ def answers(stdout: bytes, count: int) -> list[Reply]:
 
 
 def run(
-    task: AITask, code: str, inputs: list[str], seed: int, launch: Launch
+    task: AITask, code: str, inputs: list[str], seed: int, launch: Launch, models: Models | None
 ) -> tuple[list[Reply], str | None]:
+    gateway = Gateway(models)
     try:
-        return answers(launch(request(task, code, inputs, seed)), len(inputs)), None
+        stdout = launch(request(task, code, inputs, seed), gateway.answer)
+        return answers(stdout, len(inputs)), None
     except LaunchFailed as failed:
         # every case scores as a wrong answer
         return [((), None)] * len(inputs), str(failed)
@@ -115,9 +182,11 @@ def grade(
     *,
     seed: int = 0,
     launch: Launch = launch_locally,
+    models: Models | None = None,
 ) -> Grading:
     cases = task.cases_in(which)
-    replies, error = run(task, code, [case.input for case in cases], seed, launch)
+    inputs = [case.input for case in cases]
+    replies, error = run(task, code, inputs, seed, launch, models)
     score = metric(task.metric, **task.metric_params)
     results = [
         CaseResult(

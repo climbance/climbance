@@ -69,7 +69,11 @@ markers = [
 [tool.pyright]
 include = ["src", "packages/harness/src"]
 # tests are unannotated by design: pydantic coerces what strict rejects
-ignore = ["tests"]
+ignore = [
+    "tests",
+    # fastembed has no wheels for 3.15, so it is checked where it runs
+    "packages/harness/src/climb_harness/local.py",
+]
 pythonVersion = "3.15"
 typeCheckingMode = "strict"
 
@@ -283,6 +287,8 @@ ignore_names = [
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
     "pytest_*",
+    # http.server dispatches a request's method by name, and logs through a hook
+    "do_POST", "log_message",
     # textual reads the class attributes and dispatches hooks and actions by name
     "compose", "on_*", "action_*", "CSS", "BINDINGS", "theme", "can_focus",
     # ast.NodeTransformer dispatches by name

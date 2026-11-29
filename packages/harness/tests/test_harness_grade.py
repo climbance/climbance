@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from climb_harness import AITask, grade, launch_locally, load_task
+from climb_harness import AITask, Answer, grade, launch_locally, load_task
 
 HERE = Path(__file__).parent / "retrieval"
 
@@ -54,14 +54,13 @@ def test_no_expected_answer_enters_the_sandbox(task):
     """The driver is sent the documents and inputs, no expected answer."""
     sent: list[bytes] = []
 
-    def recording(stdin: bytes) -> bytes:
+    def recording(stdin: bytes, answer: Answer) -> bytes:
         sent.append(stdin)
-        return launch_locally(stdin)
+        return launch_locally(stdin, answer)
 
     grade(task, component("reference"), launch=recording)
-    lines = [json.loads(line) for line in sent[0].decode().splitlines()]
     assert "expected" not in sent[0].decode()
-    assert [line["input"] for line in lines[1:]] == [c.input for c in task.cases_in("hidden")]
+    assert json.loads(sent[0])["inputs"] == [c.input for c in task.cases_in("hidden")]
 
 
 @pytest.mark.parametrize("name", ["reference", "baseline", "hash_ordered"])

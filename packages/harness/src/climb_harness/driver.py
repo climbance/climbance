@@ -1,17 +1,62 @@
 """The entry process of an AI task's run, inside the sandbox.
 
 Imports nothing from the package, since the AI task image carries this file
-alone. Standard input holds one header line, then one line per case's input.
-Standard output holds one line per case: its answer, or the error it raised.
+alone. Standard input holds the header line, then the gateway's answers.
+Standard output holds the gateway's calls and one line per case: its answer,
+or the error it raised.
 """
 
 import json
+import os
 import sys
 import traceback
 from types import ModuleType
-from typing import Any
+from typing import IO, Any, cast
 
 COMPONENT = "<component>"
+
+
+class Refused(Exception):
+    pass
+
+
+class Channel:
+    """The run's own streams, taken from the component: a print of its own
+    would otherwise land among the gateway's calls."""
+
+    def __init__(self) -> None:
+        self.out: IO[str] = os.fdopen(os.dup(1), "w")
+        self.into: IO[str] = os.fdopen(os.dup(0), "r")
+        os.dup2(2, 1)
+        devnull = os.open(os.devnull, os.O_RDONLY)
+        os.dup2(devnull, 0)
+        os.close(devnull)
+
+    def send(self, line: dict[str, Any]) -> None:
+        self.out.write(json.dumps(line) + "\n")
+        self.out.flush()
+
+    def call(self, op: str, **args: object) -> object:
+        self.send({"call": {"op": op, **args}})
+        reply = json.loads(self.into.readline() or '{"refused": "the gateway closed"}')
+        if "refused" in reply:
+            raise Refused(reply["refused"])
+        return reply["result"]
+
+
+def gateway_module(channel: Channel) -> ModuleType:
+    """`import gateway` in a component: the one way out of the sandbox."""
+    module = ModuleType("gateway")
+
+    def embed(texts: list[str]) -> list[list[float]]:
+        return cast(list[list[float]], channel.call("embed", texts=[str(t) for t in texts]))
+
+    def rerank(query: str, documents: list[str]) -> list[float]:
+        scores = channel.call("rerank", query=str(query), documents=[str(d) for d in documents])
+        return cast(list[float], scores)
+
+    module.__dict__.update(embed=embed, rerank=rerank, Refused=Refused)
+    return module
 
 
 def load(code: str) -> ModuleType:
@@ -24,16 +69,16 @@ def failure() -> str:
     return traceback.format_exc(limit=-3)
 
 
-def retrieval(component: ModuleType, header: dict[str, Any], inputs: list[str]) -> None:
+def retrieval(component: ModuleType, header: dict[str, Any], channel: Channel) -> None:
     k = header["params"]["k"]
     component.index(header["documents"], header["seed"])
-    for query in inputs:
+    for query in header["inputs"]:
         try:
             answer = [str(item) for item in component.retrieve(query, k)]
             line: dict[str, Any] = {"answer": answer}
         except Exception:
             line = {"error": failure()}
-        print(json.dumps(line), flush=True)
+        channel.send(line)
 
 
 INTERFACES = {"retrieval": retrieval}
@@ -41,12 +86,13 @@ INTERFACES = {"retrieval": retrieval}
 
 def main() -> None:
     header = json.loads(sys.stdin.readline())
-    inputs = [json.loads(line)["input"] for line in sys.stdin]
+    channel = Channel()
+    sys.modules["gateway"] = gateway_module(channel)
     try:
         component = load(header["code"])
-        INTERFACES[header["interface"]](component, header, inputs)
+        INTERFACES[header["interface"]](component, header, channel)
     except Exception:
-        print(json.dumps({"fatal": failure()}), flush=True)
+        channel.send({"fatal": failure()})
 
 
 if __name__ == "__main__":
