@@ -200,6 +200,20 @@ summary {
   cursor: pointer;
 }
 
+/* on a touchscreen a press reaches 44px, the least a finger hits reliably,
+   while it is drawn at its own size: an invisible area grows around a
+   smaller one. A positioned press keeps its own position */
+@media (pointer: coarse) {
+  [data-slot='button']:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  [data-slot='button']::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 2.75rem) / 2));
+  }
+}
+
 /* the typography plugin ships a scale and a palette of its own, and the pages
    read one set of tokens. Prose is bound to them here, in the one place a
    value is defined, rather than per page. Unlayered, so it wins over the

@@ -26,6 +26,10 @@ gallery, `pages/gallery/README.md`, shows every token and component.
   the whole app. The base follows the site's rounder panels.
 - **A press is a pill**, as on the site. The pill is set once in
   `web/src/index.css`, so the copied button component stays as it ships.
+- **A press reaches 44px on a touchscreen, drawn at its own size.** A finger
+  misses a press under 44px, and the pages' presses are 24px to 36px tall. A
+  rule in `web/src/index.css` grows an invisible area around each press where
+  the pointer is coarse, so the pages read as they do on a desk.
 
 ## Colour
 

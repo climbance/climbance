@@ -81,7 +81,9 @@ export function NavMenu({ width }: { width: string }) {
         </Link>
         <div
           ref={sections}
-          className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:gap-1"
+          // the padding the margin takes back is room for a section's touch
+          // area, which the scrolling row would otherwise clip
+          className="-my-2 flex min-w-0 items-center gap-0.5 overflow-x-auto py-2 [scrollbar-width:none] sm:gap-1"
           style={fade}
         >
           {SECTIONS.map(({ label, to, owns }) => {
