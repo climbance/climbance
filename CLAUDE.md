@@ -1,6 +1,7 @@
 # Project conventions
 
-AI coaching layer for deliberate practice of algorithmic problem-solving.
+A platform where engineers learn AI engineering and the fundamentals beneath it,
+and keep what they learn.
 See `README.md` for what this is.
 
 ## Stack

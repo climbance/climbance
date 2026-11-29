@@ -1,20 +1,23 @@
 # Climbance
 
-Climbance is a platform for the deliberate practice of algorithmic problem
-solving. It is built for engineers who were once fluent and want their speed,
-their recognition of techniques and their missing knowledge back. It covers
-three kinds of practice as one system:
+Climbance is a platform where engineers learn AI engineering and the
+fundamentals beneath it, and keep what they learn. Its subjects are AI
+engineering, algorithms and data structures, and Python. Each subject is a
+module of the engine. Practice takes three forms over one learner model:
 
-- **Learn**: knowledge modules of short questions, reviewed on a spaced
-  schedule.
-- **Drill**: short exercises and templates recalled from memory, sized for a
-  phone.
-- **Solve**: timed sittings on problems, judged by running the code.
+- **Learn**: short questions in each module, reviewed on a spaced schedule.
+- **Drill**: short exercises sized for a phone. An algorithm drill recalls a
+  template from memory. An AI drill asks the learner to find the flaw in an
+  eval, a retrieval or an agent trace.
+- **Solve**: timed sittings on algorithm problems, judged by running the code.
+  AI desk tasks are in development: the engine runs the learner's component,
+  such as a retriever or an eval judge, on a hidden set and scores it.
 
-The engine writes every problem it serves. Each problem carries the test cases
-that decide it, and the engine runs each submission against those cases in a
-sandbox. The engine contacts no external problem platform, so every verdict is
-the engine's own.
+The engine writes every problem and every AI drill it serves. Each problem
+carries the test cases that decide it. Each AI drill carries a witness run, a
+stored run of code that proves the drill's answer. The engine runs each
+submission against the problem's cases in a sandbox. The engine contacts no
+external problem platform, so every verdict is the engine's own.
 
 The engine runs as a web app and a phone app over one learner model. Access is
 by invitation.
