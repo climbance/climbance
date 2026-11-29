@@ -56,11 +56,15 @@ as a problem's does.
   writes. A task that the baseline passes measures nothing the pattern adds.
 - **The bar and the floors are set between the two components' scores.** The
   margin each must keep from both scores is the landing gate's to set, in
-  `../cli/ai-task-generation/landing-gate.md`. A
-  margin inside the hidden set's noise would let luck decide a pass.
-- **The reference component is not served before the learner's final
-  grading.** It is shown after, beside the learner's slice scores, as the
-  separating case is shown after a judgement.
+  `../cli/ai-task-generation/landing-gate.md`. A margin inside the hidden
+  set's noise would let luck decide a pass.
+- **The reference component's code is never served while one reference
+  serves every task of its kind.** After the learner's final grading, the
+  reference's slice scores and its declared stages are shown beside the
+  learner's. A learner who read the code once could paste it into every later
+  task of the kind, readiness retests included.
+- **The fixed components are kept in the private content repository**, in
+  `content/ai-tasks/<kind>/`, since the engine's repository is public.
 
 ## Grading
 
