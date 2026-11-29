@@ -22,6 +22,7 @@ from climb.broker.container import (
 from climb.runner import child
 from climb.runner.remote import RUNNER
 
+ROOT = Path(__file__).parent.parent
 DOUBLE = "def solve(n):\n    return n * 2\n"
 RUN = {"code": DOUBLE, "args": [[1], [2]], "cap_ms": 3000}
 RETURNED = b'{"outcome": "returned", "value": "2", "elapsed_ms": 0}\n'
@@ -103,6 +104,14 @@ def test_a_starting_broker_clears_leftovers_and_pulls_its_image_before_its_first
 def test_the_submission_s_image_is_pinned_by_digest():
     """A tag moves under the run a stored verdict was measured by."""
     assert re.fullmatch(r"python:3\.15\.2-slim@sha256:[0-9a-f]{64}", IMAGE)
+
+
+def test_the_ai_task_image_builds_on_the_submission_s_image():
+    """An AI run and a submission run one interpreter, so a component's result
+    differs only by the libraries the AI task image adds."""
+    dockerfile = (ROOT / "images/ai-task/Dockerfile").read_text()
+    (base,) = re.findall(r"^FROM (\S+)$", dockerfile, re.MULTILINE)
+    assert base == IMAGE
 
 
 def test_each_run_s_container_carries_the_label_leftovers_are_found_by():

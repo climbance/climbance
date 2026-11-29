@@ -1,0 +1,2 @@
+# what an AI task's component may import beside the standard library
+numpy==2.5.5

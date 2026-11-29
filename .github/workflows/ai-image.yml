@@ -1,0 +1,35 @@
+# The AI task image, built when its files change. The broker names it by the
+# digest this job prints, so a build moves nothing until a commit pins it.
+name: ai-task image
+
+on:
+  push:
+    branches: [main]
+    paths: [images/ai-task/**]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      # arm64 beside amd64, so a laptop's docker resolves the same index
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: images/ai-task
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ github.repository }}/ai-task:${{ github.sha }}
+      - run: echo "ghcr.io/${{ github.repository }}/ai-task@${{ steps.image.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
