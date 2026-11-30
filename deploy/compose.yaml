@@ -102,7 +102,7 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    # about 220 MB resident on the author's laptop while grading
+    # 399 MiB on the server while grading (`docs/architecture/sandbox/README.md`)
     mem_limit: 1g
     networks: [api-models]
 

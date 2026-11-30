@@ -123,6 +123,11 @@ recorded.
   snapshot fails the build. The service joins one internal network with the
   API alone, and reaches no hub. Compose names the image by digest, as the
   broker names the AI task's image.
+- **The `models` service fits beside Postgres on the `cx23`.** Measured on
+  2026-11-30 while the server graded the sample retrieval task, the service
+  held 399 MiB under its 1 GiB limit, and Postgres 194 MiB. The host used
+  1.46 GB of its 3.8 GB, with 2.36 GB available. The service's one thread ran
+  at 100% of a core, and a full grading took about five minutes.
 - **The first pins are `BAAI/bge-small-en-v1.5` and
   `Xenova/ms-marco-MiniLM-L-6-v2` under fastembed 0.9.1.** A component that
   embeds, then reranks, scored the test retrieval task through the gateway,
