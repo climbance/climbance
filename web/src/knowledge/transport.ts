@@ -1,6 +1,7 @@
 import { api } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { DEVICE, type Transport } from '@/knowledge/copy'
+import { reported } from '@/lib/reported'
 
 // the engine's two knowledge endpoints, as the copy reads them
 export const engine: Transport = {
@@ -17,6 +18,7 @@ export const engine: Transport = {
       body: { device: DEVICE, records, since },
     })
     if (data === undefined) throw new Error(described(error))
-    return { user_id: data.user_id, records: data.records, cursor: data.cursor }
+    return { user_id: data.user_id, records: data.records, cursor: data.cursor, refused: data.refused }
   },
+  report: reported,
 }

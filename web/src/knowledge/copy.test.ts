@@ -25,6 +25,7 @@ function fakeEngine(user = USER) {
       const after = since.all ?? 0
       return { user_id: user, records: log.slice(after), cursor: { all: log.length } }
     },
+    report: () => {},
   }
   return { transport, log, sent, snapshots: () => snapshots }
 }

@@ -25,7 +25,26 @@ export interface Outgoing {
 export interface SyncTransport {
   // null where the snapshot the copy holds still stands
   snapshot(etag: string | null): Promise<{ text: string; etag: string } | null>;
-  sync(records: Line[], since: Cursor): Promise<{ user_id: string; records: Line[]; cursor: Cursor; stored?: number }>;
+  sync(
+    records: Line[],
+    since: Cursor,
+  ): Promise<{ user_id: string; records: Line[]; cursor: Cursor; stored?: number; refused?: Refusal[] }>;
+  // the client's error report to the author: `api/README.md`
+  report(error: Error): void;
+}
+
+/** A line the engine refused, by its `client_id` and the engine's reason. */
+export interface Refusal {
+  client_id: string;
+  reason: string;
+}
+
+/** A refused line, as the author's error report names it. */
+export class RefusedLine extends Error {
+  override name = 'RefusedLine';
+  constructor(kind: string, refusal: Refusal) {
+    super(`the engine refused the ${kind} line ${refusal.client_id}: ${refusal.reason}`);
+  }
 }
 
 /** What a sync reads from and writes to the copy a client keeps. */
@@ -65,6 +84,11 @@ export async function syncPass<O extends Outgoing>(store: SyncStore<O>, transpor
   // again changes nothing, so every record sent leaves the outbox
   const received = answer.records.map(syncedLine).filter((one): one is SyncedLine => one !== null);
   const merged = await store.commit(sending, received, answer.user_id, answer.cursor);
+  // the learner can do nothing about a refusal, and the author can
+  const kinds = new Map(sending.map((one) => [one.client_id, one.kind]));
+  for (const refusal of answer.refused ?? []) {
+    transport.report(new RefusedLine(kinds.get(refusal.client_id) ?? 'unknown', refusal));
+  }
   return { user: answer.user_id, contentChanged: content !== null, logChanged: merged > 0, stored: answer.stored ?? 0 };
 }
 

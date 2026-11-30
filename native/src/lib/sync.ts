@@ -11,6 +11,7 @@ import {
 import { writeCatalog } from './courses-cache';
 import * as DB from './db';
 import { engine } from './engine';
+import { reported } from './reported';
 import type { Settings } from './settings';
 
 export interface SyncResult {
@@ -91,6 +92,7 @@ function transport(s: Settings, token: string): SyncTransport {
       // a refusal threw already
       return data as Synced;
     },
+    report: (error) => void reported(s.origin, error, 'sync'),
   };
 }
 

@@ -1,6 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { newRecord, syncDelay, SyncLoop, syncPass, type Outgoing, type SyncStore, type SyncTransport } from './index';
+import {
+  newRecord,
+  syncDelay,
+  SyncLoop,
+  syncPass,
+  type Outgoing,
+  type Refusal,
+  type SyncStore,
+  type SyncTransport,
+} from './index';
 
 function memoryStore(held: string[] = [], user = 'u-4f9c2a') {
   const state = {
@@ -35,16 +44,23 @@ function memoryStore(held: string[] = [], user = 'u-4f9c2a') {
 
 const record = (client_id: string) => ({ kind: 'attempt', client_id, device: 'phone', t: '2026-11-10T09:00:00+00:00' });
 
-function transport(records: Record<string, unknown>[], user_id = 'u-4f9c2a', snapshot: string | null = null) {
+function transport(
+  records: Record<string, unknown>[],
+  user_id = 'u-4f9c2a',
+  snapshot: string | null = null,
+  refused: Refusal[] = [],
+) {
   const sent: Record<string, unknown>[][] = [];
+  const reports: Error[] = [];
   const one: SyncTransport = {
     snapshot: async () => (snapshot === null ? null : { text: snapshot, etag: '"e1"' }),
     sync: async (lines) => {
       sent.push(lines);
-      return { user_id, records, cursor: { attempts: 7 } };
+      return { user_id, records, cursor: { attempts: 7 }, refused };
     },
+    report: (error) => reports.push(error),
   };
-  return { one, sent };
+  return { one, sent, reports };
 }
 
 describe('one sync pass', () => {
@@ -64,6 +80,23 @@ describe('one sync pass', () => {
     const { store, state } = memoryStore();
     await syncPass(store, transport([], 'u-4f9c2a', '{"courses": []}').one);
     expect([state.snapshot, state.etag]).toEqual(['{"courses": []}', '"e1"']);
+  });
+
+  it('reports each refused line to the author, and the line leaves the outbox', async () => {
+    const { store, state } = memoryStore();
+    const { one, reports } = transport([], 'u-4f9c2a', null, [{ client_id: 'c1', reason: 'unknown question q9' }]);
+    await syncPass(store, one);
+    expect(state.sent).toEqual(['c1']);
+    expect(reports.map((e) => `${e.name}: ${e.message}`)).toEqual([
+      'RefusedLine: the engine refused the attempt line c1: unknown question q9',
+    ]);
+  });
+
+  it('reports nothing where the engine refused nothing', async () => {
+    const { store } = memoryStore();
+    const { one, reports } = transport([]);
+    await syncPass(store, one);
+    expect(reports).toEqual([]);
   });
 
   it('keeps nothing from a reply naming another user', async () => {
