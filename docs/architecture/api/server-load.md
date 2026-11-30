@@ -40,11 +40,25 @@ How much server work one board load may cost, and how it is measured.
   `/api/me` 1.25, `/api/rating` 1 and the snapshot 0.85. One process served 65
   to 70 loads a second with 4 to 8 users. At prod's factor of 3.2 that is about
   24 loads a second against the budget's 30.
-- **A user's log still costs the board more than the budget allows.** On
-  2026-11-30 a load for a log of 23 attempts, 34 sittings and 3 started cards
-  cost 32.4 ms of CPU. `/api/board` took 19.3 ms of it, 3.3 times a fresh
-  user's, and `/api/projection` 7.5. So the board's reads for a log are cut
-  next, before a second worker is added.
+- **On this machine a request that waits on Postgres often resumes on an
+  efficiency core.** The author's machine is an Apple Silicon Mac with
+  performance and efficiency cores. On 2026-11-30 one log's `/api/board` cost
+  8.8 to 37 ms of its own thread's CPU, median 27, request after request.
+  Forced onto the efficiency cores, a fresh user's board cost 12.6 to 23 ms
+  against 3.4 to 4.8. The log's board waits on Postgres 28 times against a
+  fresh board's 17. Prod's server has no efficiency cores, so a load's cost is
+  read from its best of 100 requests, on a performance core, and a mean
+  overstates a log's cost.
+- **After the cuts for a log, a fresh load cost 9.2 ms by best runs, and a load
+  for a log of 23 attempts, 34 sittings and 3 started cards 18.2 to 20.1 ms.**
+  That is 1.99 to 2.18 times a fresh load, measured through httpx's ASGI
+  transport on 2026-11-30. Before the cuts the log's load cost 20.5 to 21.7 ms
+  by best runs, and 32.4 ms by uvicorn's mean. The cuts were three. A ladder's
+  cut leaves out the problems a sitting skipped and reads them by id, so the
+  log's three ladders read 78 rows, from 228. A retired problem's head is read
+  from `retired_problems` in the same query. The projection recomputes only the
+  need sets a perturbed technique binds. The projection and the rating still
+  read the log `/api/board` just read, which the board could gather once.
 - **`tests/test_load_budget.py` fails when one board load costs more than 10 ms
   in-process.** It builds a synthetic corpus and content of prod's size in the
   test database, so its reading does not depend on any developer's copy. It

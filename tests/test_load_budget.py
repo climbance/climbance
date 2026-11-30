@@ -30,7 +30,7 @@ async def board_load(client: httpx.AsyncClient, etag: str) -> dict[str, float]:
 
 @pytest.mark.budget
 @pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="18 ms on 2026-11-30: cut-board-for-a-log"
+    strict=True, raises=AssertionError, reason="16 ms on 2026-11-30: run-api-with-two-workers"
 )
 async def test_one_board_load_costs_at_most_the_budget(database, tmp_path):
     """A fresh user's board load, every request it sends, on a corpus of
