@@ -10,6 +10,7 @@ from climb_harness import AITask as HarnessTask
 from climb_harness import Case, Grading
 
 from climb.ai_tasks import gate, sites
+from climb.ai_tasks.decision import Measuring, measured
 from climb.ai_tasks.served import RUNS
 from climb.ai_tasks.slices import CHUNK, SLICES, candidates, fact_span, slice_of, split
 from climb.ai_tasks.store import AIDraftStore, AIOutcomeLog, AITaskStore
@@ -79,6 +80,9 @@ class Writing:
     fixed: Fixed
     grade: Grade
     workers: int = 4
+    # measures the design decision once the task lands; `climb ai-task
+    # measure` fills a task it failed on
+    measuring: Measuring | None = None
     say: Callable[[str], None] = print
 
     def write(self, draft: AIDraft) -> AIDraft:
@@ -395,8 +399,11 @@ class Writing:
             _judged(g.model_copy(update={"id": new_id(), "ai_task_id": ai_task_id}), found)
             for g in draft.gradings
         ]
-        self.tasks.land(task, self.task_cases(draft, ai_task_id), gradings)
+        cases = self.task_cases(draft, ai_task_id)
+        self.tasks.land(task, cases, gradings)
         self.record(draft, ai_task_id)
+        if self.measuring is not None:
+            measured(self.tasks, self.measuring, task, cases, self.say)
         self.say(f"{draft.id}: landed as {ai_task_id}, bar {found.bar}, floors {found.floors}")
         return draft.model_copy(update={"state": State.LANDED, "ai_task_id": ai_task_id})
 

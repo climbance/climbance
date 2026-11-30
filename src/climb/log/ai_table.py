@@ -50,6 +50,25 @@ ai_attempts = Table(
     CheckConstraint("code <> ''", name="code_written"),
 )
 
+ai_decisions = Table(
+    "ai_decisions",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False),
+    Column("ai_sitting_id", Text, ForeignKey("ai_sittings.id"), nullable=False, index=True),
+    Column("created_at", timestamp(), nullable=False),
+    Column("stage", Text, nullable=False),
+    Column("keep", Boolean, nullable=False),
+    Column("kept_score", Float, nullable=False),
+    Column("removed_score", Float, nullable=False),
+    Column("kept_cost", Float, nullable=False),
+    Column("removed_cost", Float, nullable=False),
+    # one answer a sitting: the winner is shown when the sitting ends
+    Index("ai_decisions_one_per_sitting_idx", "ai_sitting_id", "stage", unique=True),
+)
+
 ai_attempt_gradings = Table(
     "ai_attempt_gradings",
     metadata,

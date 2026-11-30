@@ -31,6 +31,8 @@ this file works the flow through on retrieval.
 8. The gate sets the bar and the floors from those gradings, or rejects the
    AI draft. `landing-gate.md` gives the gate.
 9. The task lands with its cases, its two components and their gradings.
+10. The server measures the task's design decision on its reference, as
+    `../../concepts/ai-activities/design-decisions.md` gives.
 
 ## Every step
 

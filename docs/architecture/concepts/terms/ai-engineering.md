@@ -30,10 +30,20 @@ uses them without redefining them.
   by the engine and stored with the activity.
 - **Witness run**: the run proving an activity's key: the clean artefact and
   the faulty one on the same input, or each option measured on the same set.
-- **Ablation**: rerunning a submission with one of its declared stages
-  removed, to measure what the stage adds.
 - **Spine**: the activities the first sittings open with, one path through the
   patterns a new learner meets first.
+
+## Stages and design decisions
+
+- **Stage**: a function of a submission that its interface names with an
+  identity, such as `rerank`. A submission declares a stage by defining it.
+- **Ablation**: rerunning a submission with one of its declared stages
+  removed, to measure what the stage adds.
+- **Design decision**: a runnable design decision: the choice between a task's
+  reference with one stage kept and with it removed, the two **designs**.
+  `../ai-activities/design-decisions.md` gives it.
+- **Decision measure**: both designs graded on the hidden set, and the
+  **measured winner** read from them. An `AIDecisionMeasure` stores one.
 
 ## The readiness bar
 

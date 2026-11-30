@@ -12,6 +12,15 @@ from climb_harness.pins import EMBEDDER, RERANKER
 from climb_harness.serve import RemoteModels
 
 from climb.ai_tasks import AIDraftStore, AIOutcomeLog, AITaskStore, Fixed, Writing, new_draft
+from climb.ai_tasks.decision import (
+    DECISIONS,
+    Measuring,
+    Unmeasured,
+    answered,
+    local_measure,
+    measured,
+    server_measure,
+)
 from climb.ai_tasks.served import ServerGrades, gradings, over_ssh
 from climb.ai_tasks.writing import Grade
 from climb.calls import CallLog
@@ -19,7 +28,7 @@ from climb.cli.flags import command
 from climb.cli.transport import routed_transport
 from climb.runner.ai import through_broker
 from climb.runner.remote import BROKER
-from climb.schema import AIWritingState
+from climb.schema import AITaskStatus, AIWritingState
 from climb.storage import Database
 
 # the model server: `python -m climb_harness.local` on Python 3.14, on the
@@ -48,7 +57,12 @@ def ai_task_arguments(
     generate.add_argument("--workers", type=int, default=4, help="calls in flight at once")
     action.add_parser(
         "grade",
-        help="grade both components on both sets: the request on standard input, JSON out",
+        help="grade both components on both sets, or measure a design decision: "
+        "the request on standard input, JSON out",
+    )
+    action.add_parser(
+        "measure",
+        help="measure the design decision of each landed task that has no key yet",
     )
 
 
@@ -60,8 +74,33 @@ def served(parser: argparse.ArgumentParser) -> None:
     broker = os.environ.get(BROKER)
     launch = through_broker(broker) if broker else launch_locally
     request = json.load(sys.stdin)
-    json.dump({"gradings": gradings(request, launch, RemoteModels(url))}, sys.stdout)
+    models = RemoteModels(url)
+    if "measure" in request:
+        try:
+            reply: dict[str, object] = {"measure": answered(request, launch, models)}
+        except Unmeasured as refused:
+            reply = {"refused": str(refused)}
+    else:
+        reply = {"gradings": gradings(request, launch, models)}
+    json.dump(reply, sys.stdout)
     sys.stdout.write("\n")
+
+
+def measuring(grader: str | None, url: str | None) -> Measuring:
+    if grader:
+        return Measuring(server_measure(over_ssh(shlex.split(grader))))
+    assert url
+    return Measuring(local_measure(launch_locally, RemoteModels(url)))
+
+
+def measure_landed(root: Database, measure: Measuring) -> None:
+    """Each live task with no key for its design decision, measured in turn."""
+    store = AITaskStore(root)
+    keyed = {(m.ai_task_id, m.stage) for m in store.measures()}
+    for task in store.tasks():
+        stage = DECISIONS.get(task.interface)
+        if task.status is AITaskStatus.CREATED and stage and (task.id, stage) not in keyed:
+            measured(store, measure, task, store.cases(task.id), print)
 
 
 def landing_grade(grader: str | None, url: str | None, fixed: Fixed) -> Grade:
@@ -80,7 +119,7 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
     if args.action == "grade":
         return served(parser)
     drafts = AIDraftStore(root)
-    if args.drafts:
+    if args.action == "generate" and args.drafts:
         for draft in drafts.all():
             counted = sum(1 for c in draft.cases if c.dropped is None)
             reason = draft.gate or draft.held or ""
@@ -89,6 +128,8 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
     grader, url = os.environ.get(GRADER), os.environ.get(MODELS)
     if not grader and not url:
         parser.exit(2, f"ai-task: neither {GRADER} nor {MODELS} names the landing grading\n")
+    if args.action == "measure":
+        return measure_landed(root, measuring(grader, url))
     components = Path(args.components)
     fixed = Fixed(
         reference=(components / "reference.py").read_text(),
@@ -116,6 +157,7 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
         fixed=fixed,
         grade=graded,
         workers=args.workers,
+        measuring=measuring(grader, url),
     )
     if args.resume:
         for draft in drafts.all():

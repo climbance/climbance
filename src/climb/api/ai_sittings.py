@@ -9,9 +9,9 @@ from pydantic import BaseModel, Field
 
 from climb.ai_sitting import (
     Grader,
+    decided,
     ended,
     graded,
-    harness_task,
     hidden_used,
     opened,
     owned,
@@ -20,9 +20,20 @@ from climb.ai_sitting import (
     submitted,
 )
 from climb.ai_tasks import AITaskStore
+from climb.ai_tasks.decision import DECISIONS
+from climb.ai_tasks.served import harness_task
 from climb.api.context import Root, UserId
 from climb.log import AISittingStore
-from climb.schema import AIAttempt, AIAttemptGrading, AISet, AISitting, AITask, AITaskStatus
+from climb.schema import (
+    AIAttempt,
+    AIAttemptGrading,
+    AIDecision,
+    AIDecisionMeasure,
+    AISet,
+    AISitting,
+    AITask,
+    AITaskStatus,
+)
 from climb.storage import Database
 
 router = APIRouter()
@@ -99,6 +110,15 @@ class AIReference(BaseModel):
     under_floor: list[str]
 
 
+class AIDecisionView(BaseModel):
+    """The sitting's design decision: keep the stage or remove it."""
+
+    stage: str
+    answer: AIDecision | None
+    # the measured designs and the winner, once the sitting has ended
+    measure: AIDecisionMeasure | None
+
+
 class AISittingView(BaseModel):
     sitting: AISitting
     task: AIServedTask
@@ -106,6 +126,17 @@ class AISittingView(BaseModel):
     hidden_left: int
     # the reference component's hidden scores, once the sitting has ended
     reference: AIReference | None
+    # none where the task offers no design decision
+    decision: AIDecisionView | None = None
+
+
+class AIDecisionAnswer(BaseModel):
+    keep: bool
+    kept_score: float = Field(ge=0, le=1)
+    removed_score: float = Field(ge=0, le=1)
+    # model inputs per query
+    kept_cost: float = Field(gt=0)
+    removed_cost: float = Field(gt=0)
 
 
 class AISubmission(BaseModel):
@@ -174,13 +205,38 @@ def ai_attempted(
     if grader is None:
         raise HTTPException(503, "this engine names no model server, so it grades no AI task")
     store = AISittingStore(root)
+    one = owned(store, sitting_id, user_id)
     attempt = submitted(
-        store, sitting_id, body.code, body.set, user_id=user_id, now=datetime.now(UTC)
+        store,
+        sitting_id,
+        body.code,
+        body.set,
+        user_id=user_id,
+        now=datetime.now(UTC),
+        decides=_decides(root, _task(root, one.ai_task_id)),
     )
     task = AITaskStore(root)
     harnessed = harness_task(_task(root, attempt.ai_task_id), task.cases(attempt.ai_task_id))
     background.add_task(graded, store, harnessed, attempt, grader, lambda: datetime.now(UTC))
     return attempt
+
+
+@router.post("/ai-sittings/{sitting_id}/decision")
+def ai_decided(
+    root: Root, user_id: UserId, sitting_id: str, body: AIDecisionAnswer
+) -> AISittingView:
+    store = AISittingStore(root)
+    task = _task(root, owned(store, sitting_id, user_id).ai_task_id)
+    decided(
+        store,
+        sitting_id,
+        body.keep,
+        body.model_dump(exclude={"keep"}),
+        decides=_decides(root, task),
+        user_id=user_id,
+        now=datetime.now(UTC),
+    )
+    return _view(root, owned(store, sitting_id, user_id), task, user_id)
 
 
 @router.post("/ai-sittings/{sitting_id}/end")
@@ -194,6 +250,18 @@ def _task(root: Database, ai_task_id: str) -> AITask:
     if not found:
         raise HTTPException(404, f"no AI task {ai_task_id}")
     return found[0]
+
+
+def _measure(root: Database, task: AITask) -> AIDecisionMeasure | None:
+    """The task's key for its design decision, where landing measured one."""
+    stage = DECISIONS.get(task.interface)
+    found = [m for m in AITaskStore(root).measures(task.id) if m.stage == stage]
+    return found[-1] if found else None
+
+
+def _decides(root: Database, task: AITask) -> str | None:
+    found = _measure(root, task)
+    return found.stage if found else None
 
 
 def _served(root: Database, task: AITask) -> AIServedTask:
@@ -245,4 +313,19 @@ def _view(root: Database, one: AISitting, task: AITask, user_id: str) -> AISitti
         ],
         hidden_left=max(0, one.hidden_gradings - hidden_used(attempts, gradings, now)),
         reference=reference,
+        decision=_decision(store, one, _measure(root, task), user_id),
+    )
+
+
+def _decision(
+    store: AISittingStore, one: AISitting, measure: AIDecisionMeasure | None, user_id: str
+) -> AIDecisionView | None:
+    if measure is None:
+        return None
+    answers = store.decisions(user_id, one.id)
+    return AIDecisionView(
+        stage=measure.stage,
+        answer=answers[0] if answers else None,
+        # withheld while the sitting runs: it would say which stage pays
+        measure=measure if one.ended_at is not None else None,
     )

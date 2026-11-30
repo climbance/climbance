@@ -29,6 +29,7 @@ flowchart LR
             ai_attempt_case_results
             ai_attempt_gradings
             ai_attempts
+            ai_decisions
             ai_sittings
         end
         subgraph app_tokens_tables["App tokens"]
@@ -94,6 +95,7 @@ flowchart LR
     end
     subgraph cli["Command line"]
         subgraph ai_task_generation_tables["AI task generation"]
+            ai_decision_measures
             ai_drafts
             ai_gradings
             ai_site_outcomes
@@ -155,6 +157,9 @@ flowchart LR
     ai_attempt_gradings --> ai_attempts
     ai_attempts --> ai_sittings
     ai_attempts --> ai_tasks
+    ai_decision_measures --> ai_tasks
+    ai_decisions --> ai_sittings
+    ai_decisions --> ai_tasks
     ai_drafts --> ai_tasks
     ai_gradings --> ai_tasks
     ai_site_outcomes --> ai_tasks
@@ -235,6 +240,8 @@ flowchart LR
 | `ai_attempt_case_results` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
 | `ai_attempt_gradings` | AI sitting | `ai_attempt_id` → `ai_attempts` |
 | `ai_attempts` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |
+| `ai_decision_measures` | AI task generation | `ai_task_id` → `ai_tasks` |
+| `ai_decisions` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |
 | `ai_drafts` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_gradings` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_site_outcomes` | AI task generation | `ai_task_id` → `ai_tasks`, `call_id` → `calls` |

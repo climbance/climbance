@@ -18,6 +18,7 @@ from climb.ai_tasks import (
     sites,
     writing,
 )
+from climb.ai_tasks.decision import Measuring
 from climb.ai_tasks.slices import CHUNK, SLICES, slices_of, split
 from climb.calls import CallLog, Reply
 from climb.schema import AIGate, AIWritingState
@@ -170,6 +171,32 @@ def test_a_separated_draft_lands_with_its_cases_and_gradings(database):
     assert len(gradings) == 8
     assert all(g.passed for g in gradings if g.component == "reference")
     assert not any(g.passed for g in gradings if g.component == "baseline")
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("few")
+def test_a_landed_task_is_measured_for_its_design_decision(database):
+    """Landing grades the stored reference with `rerank` kept and removed."""
+    run = written(database, graded_as(SEPARATED))
+    asked: list[tuple[str, str]] = []
+
+    def measure(task, code: str, stage: str) -> dict[str, float]:
+        asked.append((code, stage))
+        return {
+            "kept_score": 0.95,
+            "removed_score": 0.9,
+            "kept_cost": 21.0,
+            "removed_cost": 1.0,
+            "score_low": -0.08,
+            "score_high": -0.02,
+        }
+
+    run.measuring = Measuring(measure)
+    draft = run.write(new_draft(7))
+
+    (found,) = run.tasks.measures(draft.ai_task_id)
+    assert asked == [("REF", "rerank")]
+    assert found.kept_wins
 
 
 @pytest.mark.integration

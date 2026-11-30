@@ -25,6 +25,7 @@ from climb.log.ai_table import (
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
+    ai_decisions,
     ai_sittings,
 )
 from climb.log.feedback import FeedbackLog
@@ -66,6 +67,7 @@ from climb.log.table import (
 from climb.schema import (
     AIAttempt,
     AIAttemptGrading,
+    AIDecision,
     AISitting,
     Answer,
     Attempt,
@@ -131,6 +133,7 @@ class UserLog(BaseModel):
     ai_sittings: list[AISitting] = []
     ai_attempts: list[AIAttempt] = []
     ai_attempt_gradings: list[AIAttemptGrading] = []
+    ai_decisions: list[AIDecision] = []
     calls: list[Call]
     # the knowledge log: `api/knowledge-log.md`
     answers: list[Answer]
@@ -176,6 +179,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "ai_sittings": ai.sittings(user_id),
             "ai_attempts": ai.attempts(user_id),
             "ai_attempt_gradings": ai.gradings(user_id),
+            "ai_decisions": ai.decisions(user_id),
             "calls": called,
             # rows, each validated into the record its field names
             **{name: _knowledge(root, table, user_id) for name, table in KNOWLEDGE.items()},
@@ -277,6 +281,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         ),
         (ai_attempt_ablations, ai_attempt_ablations.c.ai_attempt_grading_id.in_(graded)),
         (ai_attempt_gradings, ai_attempt_gradings.c.ai_attempt_id.in_(submitted)),
+        (ai_decisions, ai_decisions.c.user_id == user_id),
         (ai_attempts, ai_attempts.c.user_id == user_id),
         (ai_sittings, ai_sittings.c.user_id == user_id),
         *((table, table.c.user_id == user_id) for table in KNOWLEDGE.values()),

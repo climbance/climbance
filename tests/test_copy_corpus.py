@@ -17,6 +17,7 @@ from climb.outcomes import OutcomeLog
 from climb.problems.table import problems
 from climb.schema import (
     AICallSite,
+    AIDecisionMeasure,
     AIGrading,
     AISet,
     AISiteOutcome,
@@ -255,6 +256,31 @@ def test_an_ai_task_lands_with_its_cases_gradings_and_outcomes(database, other_d
     assert len(AIOutcomeLog(other_database).for_writing("aw1")) == 2
     assert copied(database, other_database, write=True).rows[ai_tasks.name] == []
     assert len(plan.rows[ai_tasks.name]) == 1
+
+
+def test_a_key_measured_after_its_task_was_copied_follows_it(database, other_database):
+    """`climb ai-task measure` may key a task the deployed store holds."""
+    id = ai_landed(database)
+    copied(database, other_database, write=True)
+    AITaskStore(database).measured(
+        AIDecisionMeasure(
+            id="m1",
+            created_at=datetime(2026, 1, 2, tzinfo=UTC),
+            ai_task_id=id,
+            stage="rerank",
+            kept_score=0.94,
+            removed_score=0.976,
+            kept_cost=21.0,
+            removed_cost=1.0,
+            score_low=-0.004,
+            score_high=0.076,
+            kept_wins=False,
+        )
+    )
+
+    copied(database, other_database, write=True)
+
+    assert [m.id for m in AITaskStore(other_database).measures(id)] == ["m1"]
 
 
 def test_one_kind_is_copied_alone(database, other_database, local):

@@ -25,6 +25,7 @@ from test_schema_additive import RECORDS
 
 import climb
 from climb.ai_tasks.table import (
+    ai_decision_measures,
     ai_drafts,
     ai_gradings,
     ai_site_outcomes,
@@ -65,6 +66,7 @@ from climb.log.ai_table import (
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
+    ai_decisions,
     ai_sittings,
 )
 from climb.log.table import (
@@ -105,6 +107,8 @@ from climb.schema import (
     AIAttempt,
     AIAttemptGrading,
     AICaseResult,
+    AIDecision,
+    AIDecisionMeasure,
     AIDraft,
     AIGrading,
     AISiteOutcome,
@@ -284,6 +288,8 @@ STORED: list[Stored] = [
     Stored(AIGrading, ai_gradings),
     Stored(AISitting, ai_sittings),
     Stored(AIAttempt, ai_attempts),
+    Stored(AIDecision, ai_decisions),
+    Stored(AIDecisionMeasure, ai_decision_measures),
     Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases", "ablations"})),
     Stored(
         AIAblation,
@@ -845,6 +851,8 @@ APPEND_ONLY = {
     "ai_site_outcomes",
     "ai_attempts",
     "ai_attempt_gradings",
+    "ai_decisions",
+    "ai_decision_measures",
 }
 
 

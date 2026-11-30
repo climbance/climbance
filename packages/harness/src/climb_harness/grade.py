@@ -134,6 +134,8 @@ class Ablation:
 
     stage: str
     score: float
+    # the mean model inputs per case, the stage removed
+    cost: float
     score_change: tuple[float, float]
     cost_change: tuple[float, float]
     error: str | None = None
@@ -154,6 +156,8 @@ class Grading:
     # each case's result on the visible set, and none on the hidden set
     cases: tuple[CaseResult, ...] | None
     error: str | None = None
+    # the mean model inputs per case
+    cost: float = 0.0
     ablations: tuple[Ablation, ...] = ()
 
     @property
@@ -248,9 +252,10 @@ def grade(
     launch: Launch = launch_locally,
     models: Models | None = None,
     ablate: bool = False,
+    stages: tuple[str, ...] | None = None,
 ) -> Grading:
     """Grades `code` on `which`. With `ablate`, grades it again once per
-    declared stage, that stage removed."""
+    declared stage, that stage removed, or per stage of `stages` it declares."""
     full, error = results(task, code, which, seed, launch, models)
     slice_scores = {
         name: mean([r.score for r in full if r.slice == name])
@@ -266,9 +271,11 @@ def grade(
         passed=error is None and total >= task.bar and not under,
         cases=tuple(full) if which == "visible" else None,
         error=error,
+        cost=mean([float(r.cost) for r in full]),
         ablations=tuple(
             ablation(task, code, which, stage, full, seed, launch, models)
             for stage in declared(task, code)
+            if stages is None or stage in stages
         )
         if ablate and error is None
         else (),
@@ -289,6 +296,7 @@ def ablation(
     return Ablation(
         stage=stage,
         score=mean([r.score for r in removed]),
+        cost=mean([float(r.cost) for r in removed]),
         score_change=paired_interval([r.score for r in removed], [r.score for r in full]),
         cost_change=paired_interval(
             [float(r.cost) for r in removed], [float(r.cost) for r in full]

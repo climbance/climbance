@@ -31,6 +31,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 
 import { api } from '@/api/client'
+import { AIDecisionPanel } from '@/components/AIDecisionPanel'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Inline } from '@/components/Inline'
@@ -110,6 +111,8 @@ export function AITaskPage() {
   const initial = draftOf(user, key)?.code ?? last ?? view.task.starter
   if (code.current === null) code.current = initial
   const hidden = latestHidden(view)
+  // the decision comes first: a hidden grading's ablation would answer it
+  const decisionOwed = view.decision != null && view.decision.answer == null
 
   return (
     <section className="space-y-section">
@@ -124,6 +127,9 @@ export function AITaskPage() {
               </li>
             ))}
           </ul>
+          {view.decision && (
+            <AIDecisionPanel view={view} decision={view.decision} onDecided={setView} onRefused={setRefused} />
+          )}
           <SliceTable view={view} />
           {view.reference && (
             <Panel className="space-y-1 text-meta">
@@ -181,7 +187,7 @@ export function AITaskPage() {
               </Button>
               <Button
                 variant="outline"
-                disabled={running || view.hidden_left === 0}
+                disabled={running || view.hidden_left === 0 || decisionOwed}
                 onClick={() => void send('hidden')}
               >
                 {AI_SUBMIT_HIDDEN}

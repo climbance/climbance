@@ -3,10 +3,12 @@ from climb.schema.ai_sitting import (
     AIAttempt,
     AIAttemptGrading,
     AICaseResult,
+    AIDecision,
     AISitting,
 )
 from climb.schema.ai_task import (
     AICallSite,
+    AIDecisionMeasure,
     AIDraft,
     AIDraftCase,
     AIGate,
@@ -118,6 +120,8 @@ __all__ = [
     "AIAttemptGrading",
     "AICallSite",
     "AICaseResult",
+    "AIDecision",
+    "AIDecisionMeasure",
     "AIDraft",
     "AIDraftCase",
     "AIGate",

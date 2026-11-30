@@ -67,6 +67,26 @@ ai_gradings = Table(
     Column("passed", Boolean, nullable=False),
 )
 
+# the reference with one stage kept and removed, on the hidden set: a design
+# decision's key, `concepts/ai-activities/design-decisions.md`
+ai_decision_measures = Table(
+    "ai_decision_measures",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False, index=True),
+    Column("stage", Text, nullable=False),
+    Column("kept_score", Float, nullable=False),
+    Column("removed_score", Float, nullable=False),
+    Column("kept_cost", Float, nullable=False),
+    Column("removed_cost", Float, nullable=False),
+    Column("score_low", Float, nullable=False),
+    Column("score_high", Float, nullable=False),
+    Column("kept_wins", Boolean, nullable=False),
+    CheckConstraint("score_low <= score_high", name="interval_ordered"),
+)
+
 # working state: the AI draft's outputs as one document, since no reader
 # queries inside it and a resume reads it whole
 ai_drafts = Table(

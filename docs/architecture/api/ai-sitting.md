@@ -29,6 +29,9 @@ page.
   `ai_attempt_ablations`: the stage, the score without it, the 95% interval on
   each change, and whether it earned its place. A visible grading runs no
   ablation. `../concepts/ai-activities/README.md` gives the rule.
+- **An `AIDecision` is the learner's answer to the task's design decision**:
+  the choice and each design's predicted score and cost.
+  `../concepts/ai-activities/design-decisions.md` gives it.
 - **The sitting, the attempts and their gradings are private log data.** They
   are exported and erased with the rest of the user's log, as
   `../concepts/log-records.md` gives.
@@ -69,6 +72,9 @@ page.
 - **A run the engine failed to answer is a fault, and spends nothing.** The
   broker or the model server being unreachable says nothing about the
   component. The grading is stored with its `fault`, so the page shows it.
+- **A task with a measured design decision refuses a hidden grading until
+  the decision is taken.** The decision is taken once, before the first
+  hidden grading, and its measured winner is shown when the sitting ends.
 - **The sitting ends at its last hidden grading, or when the learner ends it.**
   The reference component's scores are shown from then on, so a learner who
   passed on the first hidden grading need not spend the others.

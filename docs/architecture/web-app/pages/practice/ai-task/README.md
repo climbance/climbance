@@ -51,3 +51,8 @@ both pages follow, and the reason for each.
 - **An ended sitting shows the reference component's hidden scores** under the
   slice table, and its editor is read-only. Opening the task again starts a new
   sitting.
+- **A task with a design decision shows its panel above the slice table.**
+  The panel holds the choice and the four predictions, and the hidden press
+  stays disabled until the decision is taken. Once the sitting ends, the panel
+  names the measured winner and lists each design's score and cost beside the
+  prediction and its error.

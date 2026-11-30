@@ -1,8 +1,15 @@
 from sqlalchemy import insert, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 
-from climb.ai_tasks.table import ai_drafts, ai_gradings, ai_site_outcomes, ai_task_cases, ai_tasks
-from climb.schema import AIDraft, AIGrading, AISiteOutcome, AITask, AITaskCase
+from climb.ai_tasks.table import (
+    ai_decision_measures,
+    ai_drafts,
+    ai_gradings,
+    ai_site_outcomes,
+    ai_task_cases,
+    ai_tasks,
+)
+from climb.schema import AIDecisionMeasure, AIDraft, AIGrading, AISiteOutcome, AITask, AITaskCase
 from climb.storage import Database, Log
 
 
@@ -71,6 +78,18 @@ class AITaskStore:
         with self.root.connect() as conn:
             rows = conn.execute(query).mappings()
             return [AIGrading.model_validate(dict(row)) for row in rows]
+
+    def measured(self, measure: AIDecisionMeasure) -> None:
+        with self.root.begin() as conn:
+            conn.execute(insert(ai_decision_measures).values(measure.model_dump()))
+
+    def measures(self, ai_task_id: str | None = None) -> list[AIDecisionMeasure]:
+        query = select(ai_decision_measures).order_by(ai_decision_measures.c.appended)
+        if ai_task_id is not None:
+            query = query.where(ai_decision_measures.c.ai_task_id == ai_task_id)
+        with self.root.connect() as conn:
+            rows = conn.execute(query).mappings()
+            return [AIDecisionMeasure.model_validate(dict(row)) for row in rows]
 
 
 class AIOutcomeLog(Log[AISiteOutcome]):

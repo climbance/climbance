@@ -105,6 +105,27 @@ class AIGrading(BaseModel):
     passed: bool
 
 
+class AIDecisionMeasure(BaseModel):
+    """The reference graded on the hidden set with one stage kept and removed,
+    a design decision's key: `concepts/ai-activities/design-decisions.md`."""
+
+    id: str
+    created_at: datetime
+    ai_task_id: str
+    stage: str
+    kept_score: float
+    removed_score: float
+    # the mean model inputs per hidden case
+    kept_cost: float
+    removed_cost: float
+    # the 95% paired interval on each case's score, removed minus kept
+    score_low: float
+    score_high: float
+    # removing the stage dropped the score beyond the interval; stored as
+    # decided, so a later rule moves no key
+    kept_wins: bool
+
+
 class PlantedFact(BaseModel):
     document_id: str
     text: str = Field(min_length=1)
@@ -175,6 +196,7 @@ class AISiteOutcome(MachineProvenance):
 
 __all__ = [
     "AICallSite",
+    "AIDecisionMeasure",
     "AIDraft",
     "AIDraftCase",
     "AIGate",

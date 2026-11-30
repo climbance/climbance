@@ -3,13 +3,14 @@ laptop's end of it over SSH. `cli/ai-task-generation/README.md` gives both."""
 
 import json
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from climb_harness import AITask, Grading, Launch, Models, grade, task_from
+from climb_harness import AITask, Case, Grading, Launch, Models, grade, task_from
 
-from climb.schema import AISet, Component
+from climb.schema import AISet, AITaskCase, Component
+from climb.schema import AITask as StoredTask
 
 RUNS = 2
 
@@ -41,6 +42,24 @@ def gradings(request: Json, launch: Launch, models: Models) -> list[Json]:
                     }
                 )
     return found
+
+
+def harness_task(task: StoredTask, cases: Sequence[AITaskCase]) -> AITask:
+    return AITask(
+        id=task.id,
+        interface=task.interface,
+        metric=task.metric,
+        metric_params=task.metric_params,
+        interface_params=task.interface_params,
+        bar=task.bar,
+        floors=task.floors,
+        # in id order, as the landing's grading read them
+        documents=tuple({"id": id, "text": task.documents[id]} for id in sorted(task.documents)),
+        cases=tuple(
+            Case(id=c.id, input=c.input, expected=tuple(c.expected), slice=c.slice, set=c.set.value)
+            for c in cases
+        ),
+    )
 
 
 def task_json(task: AITask) -> Json:

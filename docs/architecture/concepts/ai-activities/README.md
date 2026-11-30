@@ -5,7 +5,8 @@ the practice beyond the questions: the AI drills on the phone and the desk
 tasks at the desk, per pattern. [`patterns.md`](patterns.md) lists every
 activity with its activity kind, its check and its pattern, and marks the
 spine. [`readiness-bar.md`](readiness-bar.md) gives the readiness bar the
-spine's desk tasks build to. This file gives each activity kind, the rule
+spine's desk tasks build to, and [`design-decisions.md`](design-decisions.md)
+the runnable design decisions. This file gives each activity kind, the rule
 every check follows, and how simplicity is graded.
 
 The record of a desk task, the hidden set and the harness's boundary with the
@@ -93,7 +94,8 @@ This file fixes what each activity kind asks and how its answer is checked.
   design's score and cost. The harness has measured every design on the
   hidden set at landing. The key is the measured winner under the stated
   constraint. The predictions are scored by their error against the
-  measurement.
+  measurement. [`design-decisions.md`](design-decisions.md) gives the first,
+  whether to rerank.
 - **A design review with planted flaws.** The learner reads a written design
   of a system and flags each flaw: the section and a flaw kind from a fixed
   list. Each planted flaw has a witness run: the system built from the design

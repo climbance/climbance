@@ -36,6 +36,24 @@ class AIAttempt(BaseModel):
     code: str = Field(min_length=1)
 
 
+class AIDecision(BaseModel):
+    """A learner's answer to a runnable design decision: keep the stage or
+    remove it, and a prediction of each design's score and cost."""
+
+    id: str
+    user_id: str
+    ai_task_id: str
+    ai_sitting_id: str
+    created_at: datetime
+    stage: str
+    keep: bool
+    kept_score: float = Field(ge=0, le=1)
+    removed_score: float = Field(ge=0, le=1)
+    # model inputs per query, as `AIDecisionMeasure` counts them
+    kept_cost: float = Field(gt=0)
+    removed_cost: float = Field(gt=0)
+
+
 class AICaseResult(BaseModel):
     """One visible case's result. A hidden grading stores none."""
 
@@ -92,4 +110,4 @@ class AIAttemptGrading(BaseModel):
         return self
 
 
-__all__ = ["AIAblation", "AIAttempt", "AIAttemptGrading", "AICaseResult", "AISitting"]
+__all__ = ["AIAblation", "AIAttempt", "AIAttemptGrading", "AICaseResult", "AIDecision", "AISitting"]

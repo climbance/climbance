@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ablationLine, gradingVerdict, stagesVerdict, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
+import { ablationLine, decisionVerdict, designRows, gradingVerdict, stagesVerdict, type AIDecisionView, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
 
 const grading = (over: Partial<AIAttemptGrading>): AIAttemptGrading => ({
   id: 'g1',
@@ -62,5 +62,53 @@ describe('an AI sitting', () => {
 
   it('says nothing of stages where none was removed', () => {
     expect(stagesVerdict(grading({}))).toBeNull();
+  });
+
+  const decision = (over: Partial<AIDecisionView>): AIDecisionView => ({
+    stage: 'rerank',
+    answer: {
+      id: 'd1',
+      user_id: 'u-4f9c2a',
+      ai_task_id: 't1',
+      ai_sitting_id: 's1',
+      created_at: '2026-11-29T00:00:00Z',
+      stage: 'rerank',
+      keep: true,
+      kept_score: 0.9,
+      removed_score: 0.8,
+      kept_cost: 42,
+      removed_cost: 1,
+    },
+    measure: {
+      id: 'm1',
+      created_at: '2026-11-29T00:00:00Z',
+      ai_task_id: 't1',
+      stage: 'rerank',
+      kept_score: 0.94,
+      removed_score: 0.976,
+      kept_cost: 21,
+      removed_cost: 1,
+      score_low: -0.004,
+      score_high: 0.076,
+      kept_wins: false,
+    },
+    ...over,
+  });
+
+  it('names the measured winner and the design the learner chose', () => {
+    expect(decisionVerdict(decision({}))).toBe(
+      'The measured winner: none. Removing rerank moved the score −0.004 to +0.076. You chose rerank.',
+    );
+  });
+
+  it('withholds the winner while the sitting runs', () => {
+    expect(decisionVerdict(decision({ measure: null }))).toBeNull();
+    expect(designRows(decision({ measure: null }))).toEqual([]);
+  });
+
+  it('scores each prediction against the measurement', () => {
+    const [kept, none] = designRows(decision({}));
+    expect([kept.design, kept.scoreError.toFixed(2), kept.costRatio, kept.won]).toEqual(['rerank', '-0.04', 2, false]);
+    expect([none.design, none.won]).toEqual(['none', true]);
   });
 });

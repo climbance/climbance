@@ -33,6 +33,7 @@ class links to the file that specifies the record.
 | [AI tasks](../concepts/ai-task-grading.md) | product | global | created once; only its status moves | the store |
 | [AI task cases](../concepts/ai-task-grading.md) | product | global | append-only | the store |
 | [AI gradings](../cli/ai-task-generation/landing-gate.md) | product | global | append-only | the store |
+| [AI decision measures](../concepts/ai-activities/README.md) | product | global | append-only | the store |
 | [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
 | [Sittings](../api/sitting.md) | user | private | revised in place | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
@@ -45,6 +46,7 @@ class links to the file that specifies the record.
 | [Run faults](../api/run-faults.md) | user | private | append-only | the store |
 | [AI sittings](../api/ai-sitting.md) | user | private | revised once, at its end | the store |
 | [AI attempts and their gradings](../api/ai-sitting.md) | user | private | append-only | the store |
+| [AI decisions](../api/ai-sitting.md) | user | private | append-only | the store |
 | [Attempts](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt verifications](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt claims](../api/attempt-claims.md) | user | private | append-only | the store |

@@ -650,6 +650,7 @@ tables = [
     "ai_attempt_gradings",
     "ai_attempt_case_results",
     "ai_attempt_ablations",
+    "ai_decisions",
 ]
 
 [[element]]
@@ -809,14 +810,21 @@ id = "ai-task-generation"
 kind = "component"
 container = "cli"
 name = "AI task generation"
-role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, and lands the task once the gate separates them."
+role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, and measures its design decision."
 doc = "cli/ai-task-generation/README.md"
 src = [
     "src/climb/ai_tasks/**",
     "src/climb/cli/ai_task.py",
     "src/climb/schema/ai_task.py",
 ]
-tables = ["ai_drafts", "ai_gradings", "ai_site_outcomes", "ai_task_cases", "ai_tasks"]
+tables = [
+    "ai_decision_measures",
+    "ai_drafts",
+    "ai_gradings",
+    "ai_site_outcomes",
+    "ai_task_cases",
+    "ai_tasks",
+]
 
 [[element]]
 id = "difficulty"
@@ -1344,6 +1352,7 @@ name = "Web sitting"
 role = "A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
+    "web/src/components/AIDecisionPanel.tsx",
     "web/src/pages/AITaskPage.tsx",
     "web/src/pages/AITasksPage.tsx",
     "web/src/pages/ProblemPage.tsx",

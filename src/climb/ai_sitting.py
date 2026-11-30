@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 
 from climb_harness import AITask as HarnessTask
-from climb_harness import Case, Grading, Launch, Models, grade
+from climb_harness import Grading, Launch, Models, grade
 from climb_harness.grade import CAP_SECONDS
 from climb_harness.stages import MAX_STAGES
 
@@ -16,11 +16,11 @@ from climb.schema import (
     AIAttempt,
     AIAttemptGrading,
     AICaseResult,
+    AIDecision,
     AIGrading,
     AISet,
     AISitting,
     AITask,
-    AITaskCase,
     AITaskStatus,
     Component,
 )
@@ -35,24 +35,6 @@ HIDDEN_GRADINGS = 3
 LOST_AFTER = timedelta(seconds=CAP_SECONDS * (1 + MAX_STAGES)) + timedelta(minutes=5)
 
 type Grader = Callable[[HarnessTask, str, AISet], Grading]
-
-
-def harness_task(task: AITask, cases: Sequence[AITaskCase]) -> HarnessTask:
-    return HarnessTask(
-        id=task.id,
-        interface=task.interface,
-        metric=task.metric,
-        metric_params=task.metric_params,
-        interface_params=task.interface_params,
-        bar=task.bar,
-        floors=task.floors,
-        # in id order, as the landing's grading read them
-        documents=tuple({"id": id, "text": task.documents[id]} for id in sorted(task.documents)),
-        cases=tuple(
-            Case(id=c.id, input=c.input, expected=tuple(c.expected), slice=c.slice, set=c.set.value)
-            for c in cases
-        ),
-    )
 
 
 def graders(launch: Launch, models: Models) -> Grader:
@@ -121,7 +103,10 @@ def submitted(
     *,
     user_id: str,
     now: datetime,
+    decides: str | None = None,
 ) -> AIAttempt:
+    """`decides` names the stage the sitting's design decision is about, and
+    is None where the task offers none."""
     one = owned(store, sitting_id, user_id)
     if one.ended_at is not None:
         raise Refused("this AI sitting has ended")
@@ -132,6 +117,9 @@ def submitted(
         raise Refused("a grading is still running")
     if which is AISet.HIDDEN and hidden_used(attempts, gradings, now) >= one.hidden_gradings:
         raise Refused(f"this sitting allows {one.hidden_gradings} hidden gradings")
+    # a hidden grading's ablation would show whether the stage pays
+    if which is AISet.HIDDEN and decides and not store.decisions(user_id, sitting_id):
+        raise Refused(f"decide whether to keep {decides} before the first hidden grading")
     attempt = AIAttempt(
         id=new_id(),
         user_id=user_id,
@@ -212,6 +200,42 @@ def graded(
         ):
             store.end(sitting.id, now())
     return grading
+
+
+def decided(
+    store: AISittingStore,
+    sitting_id: str,
+    keep: bool,
+    predicted: dict[str, float],
+    *,
+    decides: str | None,
+    user_id: str,
+    now: datetime,
+) -> AIDecision:
+    """Stores the learner's answer, taken once, before the first hidden
+    grading: the choice, and each design's predicted score and cost."""
+    one = owned(store, sitting_id, user_id)
+    if decides is None:
+        raise Refused("this AI task offers no design decision")
+    if one.ended_at is not None:
+        raise Refused("this AI sitting has ended")
+    if store.decisions(user_id, sitting_id):
+        raise Refused("this sitting's decision is taken")
+    attempts = store.attempts(user_id, sitting_id)
+    if hidden_used(attempts, store.gradings(user_id, sitting_id), now):
+        raise Refused("the decision is taken before the first hidden grading")
+    taken = AIDecision(
+        id=new_id(),
+        user_id=user_id,
+        ai_task_id=one.ai_task_id,
+        ai_sitting_id=one.id,
+        created_at=now,
+        stage=decides,
+        keep=keep,
+        **predicted,
+    )
+    store.decide(taken)
+    return taken
 
 
 def ended(store: AISittingStore, sitting_id: str, *, user_id: str, now: datetime) -> AISitting:

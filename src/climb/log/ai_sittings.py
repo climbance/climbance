@@ -7,10 +7,11 @@ from climb.log.ai_table import (
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
+    ai_decisions,
     ai_sittings,
 )
 from climb.log.users import known
-from climb.schema import AIAttempt, AIAttemptGrading, AISitting
+from climb.schema import AIAttempt, AIAttemptGrading, AIDecision, AISitting
 from climb.storage import Database
 
 
@@ -83,6 +84,21 @@ class AISittingStore:
                         for n, one in enumerate(grading.ablations)
                     ],
                 )
+
+    def decide(self, decision: AIDecision) -> None:
+        with self.root.begin() as conn:
+            conn.execute(insert(ai_decisions).values(decision.model_dump()))
+
+    def decisions(self, user_id: str, ai_sitting_id: str | None = None) -> list[AIDecision]:
+        query = (
+            select(ai_decisions)
+            .where(ai_decisions.c.user_id == user_id)
+            .order_by(ai_decisions.c.appended)
+        )
+        if ai_sitting_id is not None:
+            query = query.where(ai_decisions.c.ai_sitting_id == ai_sitting_id)
+        with self.root.connect() as conn:
+            return [AIDecision.model_validate(dict(row)) for row in conn.execute(query).mappings()]
 
     def attempts(self, user_id: str, ai_sitting_id: str | None = None) -> list[AIAttempt]:
         query = (

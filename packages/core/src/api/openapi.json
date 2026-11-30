@@ -2207,6 +2207,55 @@
         }
       }
     },
+    "/api/ai-sittings/{sitting_id}/decision": {
+      "post": {
+        "summary": "Ai Decided",
+        "operationId": "ai_decided_api_ai_sittings__sitting_id__decision_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIDecisionAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISittingView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai-sittings/{sitting_id}/end": {
       "post": {
         "summary": "Ai Sitting Ended",
@@ -2484,6 +2533,217 @@
         ],
         "title": "AICaseResult",
         "description": "One visible case's result. A hidden grading stores none."
+      },
+      "AIDecision": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "ai_task_id": {
+            "type": "string",
+            "title": "Ai Task Id"
+          },
+          "ai_sitting_id": {
+            "type": "string",
+            "title": "Ai Sitting Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "keep": {
+            "type": "boolean",
+            "title": "Keep"
+          },
+          "kept_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Kept Score"
+          },
+          "removed_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Removed Score"
+          },
+          "kept_cost": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Kept Cost"
+          },
+          "removed_cost": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Removed Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "ai_task_id",
+          "ai_sitting_id",
+          "created_at",
+          "stage",
+          "keep",
+          "kept_score",
+          "removed_score",
+          "kept_cost",
+          "removed_cost"
+        ],
+        "title": "AIDecision",
+        "description": "A learner's answer to a runnable design decision: keep the stage or\nremove it, and a prediction of each design's score and cost."
+      },
+      "AIDecisionAnswer": {
+        "properties": {
+          "keep": {
+            "type": "boolean",
+            "title": "Keep"
+          },
+          "kept_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Kept Score"
+          },
+          "removed_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Removed Score"
+          },
+          "kept_cost": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Kept Cost"
+          },
+          "removed_cost": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Removed Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keep",
+          "kept_score",
+          "removed_score",
+          "kept_cost",
+          "removed_cost"
+        ],
+        "title": "AIDecisionAnswer"
+      },
+      "AIDecisionMeasure": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ai_task_id": {
+            "type": "string",
+            "title": "Ai Task Id"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "kept_score": {
+            "type": "number",
+            "title": "Kept Score"
+          },
+          "removed_score": {
+            "type": "number",
+            "title": "Removed Score"
+          },
+          "kept_cost": {
+            "type": "number",
+            "title": "Kept Cost"
+          },
+          "removed_cost": {
+            "type": "number",
+            "title": "Removed Cost"
+          },
+          "score_low": {
+            "type": "number",
+            "title": "Score Low"
+          },
+          "score_high": {
+            "type": "number",
+            "title": "Score High"
+          },
+          "kept_wins": {
+            "type": "boolean",
+            "title": "Kept Wins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "ai_task_id",
+          "stage",
+          "kept_score",
+          "removed_score",
+          "kept_cost",
+          "removed_cost",
+          "score_low",
+          "score_high",
+          "kept_wins"
+        ],
+        "title": "AIDecisionMeasure",
+        "description": "The reference graded on the hidden set with one stage kept and removed,\na design decision's key: `concepts/ai-activities/design-decisions.md`."
+      },
+      "AIDecisionView": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIDecisionMeasure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "answer",
+          "measure"
+        ],
+        "title": "AIDecisionView",
+        "description": "The sitting's design decision: keep the stage or remove it."
       },
       "AIDocument": {
         "properties": {
@@ -2793,6 +3053,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AIReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIDecisionView"
               },
               {
                 "type": "null"
@@ -9323,6 +9593,14 @@
             },
             "type": "array",
             "title": "Ai Attempt Gradings",
+            "default": []
+          },
+          "ai_decisions": {
+            "items": {
+              "$ref": "#/components/schemas/AIDecision"
+            },
+            "type": "array",
+            "title": "Ai Decisions",
             "default": []
           },
           "calls": {

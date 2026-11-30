@@ -1053,6 +1053,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/ai-sittings/{sitting_id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ai Decided */
+    post: operations['ai_decided_api_ai_sittings__sitting_id__decision_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/ai-sittings/{sitting_id}/end': {
     parameters: {
       query?: never;
@@ -1167,6 +1184,93 @@ export interface components {
       score: number;
       /** Error */
       error?: string | null;
+    };
+    /**
+     * AIDecision
+     * @description A learner's answer to a runnable design decision: keep the stage or
+     *     remove it, and a prediction of each design's score and cost.
+     */
+    AIDecision: {
+      /** Id */
+      id: string;
+      /** User Id */
+      user_id: string;
+      /** Ai Task Id */
+      ai_task_id: string;
+      /** Ai Sitting Id */
+      ai_sitting_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Stage */
+      stage: string;
+      /** Keep */
+      keep: boolean;
+      /** Kept Score */
+      kept_score: number;
+      /** Removed Score */
+      removed_score: number;
+      /** Kept Cost */
+      kept_cost: number;
+      /** Removed Cost */
+      removed_cost: number;
+    };
+    /** AIDecisionAnswer */
+    AIDecisionAnswer: {
+      /** Keep */
+      keep: boolean;
+      /** Kept Score */
+      kept_score: number;
+      /** Removed Score */
+      removed_score: number;
+      /** Kept Cost */
+      kept_cost: number;
+      /** Removed Cost */
+      removed_cost: number;
+    };
+    /**
+     * AIDecisionMeasure
+     * @description The reference graded on the hidden set with one stage kept and removed,
+     *     a design decision's key: `concepts/ai-activities/design-decisions.md`.
+     */
+    AIDecisionMeasure: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Ai Task Id */
+      ai_task_id: string;
+      /** Stage */
+      stage: string;
+      /** Kept Score */
+      kept_score: number;
+      /** Removed Score */
+      removed_score: number;
+      /** Kept Cost */
+      kept_cost: number;
+      /** Removed Cost */
+      removed_cost: number;
+      /** Score Low */
+      score_low: number;
+      /** Score High */
+      score_high: number;
+      /** Kept Wins */
+      kept_wins: boolean;
+    };
+    /**
+     * AIDecisionView
+     * @description The sitting's design decision: keep the stage or remove it.
+     */
+    AIDecisionView: {
+      /** Stage */
+      stage: string;
+      answer: components['schemas']['AIDecision'] | null;
+      measure: components['schemas']['AIDecisionMeasure'] | null;
     };
     /** AIDocument */
     AIDocument: {
@@ -1288,6 +1392,7 @@ export interface components {
       /** Hidden Left */
       hidden_left: number;
       reference: components['schemas']['AIReference'] | null;
+      decision?: components['schemas']['AIDecisionView'] | null;
     };
     /** AISubmission */
     AISubmission: {
@@ -3696,6 +3801,11 @@ export interface components {
        * @default []
        */
       ai_attempt_gradings: components['schemas']['AIAttemptGrading'][];
+      /**
+       * Ai Decisions
+       * @default []
+       */
+      ai_decisions: components['schemas']['AIDecision'][];
       /** Calls */
       calls: components['schemas']['Call'][];
       /** Answers */
@@ -5521,6 +5631,41 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AIAttempt'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ai_decided_api_ai_sittings__sitting_id__decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AIDecisionAnswer'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AISittingView'];
         };
       };
       /** @description Validation Error */

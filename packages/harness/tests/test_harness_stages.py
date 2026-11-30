@@ -57,12 +57,17 @@ def test_each_case_reports_the_model_inputs_it_sent(task):
     graded = grade(task, component("staged"), "visible", models=Models())
     assert graded.cases is not None
     assert {c.cost for c in graded.cases} == {len(task.documents)}
+    assert graded.cost == len(task.documents)
 
 
 def test_a_cheaper_removal_does_not_earn_the_place():
     """A stage earns its place on cost only when removing it raises the cost."""
-    cheaper = Ablation(stage="rerank", score=1.0, score_change=(0.0, 0.0), cost_change=(-9, -8))
-    dearer = Ablation(stage="rewrite", score=1.0, score_change=(0.0, 0.0), cost_change=(1, 2))
+    cheaper = Ablation(
+        stage="rerank", score=1.0, cost=1, score_change=(0.0, 0.0), cost_change=(-9, -8)
+    )
+    dearer = Ablation(
+        stage="rewrite", score=1.0, cost=1, score_change=(0.0, 0.0), cost_change=(1, 2)
+    )
     assert (cheaper.earned, dearer.earned) == (False, True)
 
 

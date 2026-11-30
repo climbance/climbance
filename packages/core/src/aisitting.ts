@@ -11,6 +11,8 @@ export type AIGraded = components['schemas']['AIGraded'];
 export type AIAttemptGrading = components['schemas']['AIAttemptGrading'];
 export type AISet = components['schemas']['AISet'];
 export type AIAblation = components['schemas']['AIAblation'];
+export type AIDecisionView = components['schemas']['AIDecisionView'];
+export type AIDecisionAnswer = components['schemas']['AIDecisionAnswer'];
 
 export const AI_TASKS_TITLE = 'AI tasks';
 export const AI_TASKS_NOTE = 'Write a retriever at the desk, graded on a hidden set of queries.';
@@ -108,6 +110,82 @@ export function ablationLine(one: AIAblation): string {
   return `Without ${one.stage}: ${scoreText(one.score)}, score change ${interval(one.score_low, one.score_high, 2)}, model inputs per case ${interval(one.cost_low, one.cost_high, 1)}. It ${verdict}.`;
 }
 
+/** The decision's title and its prompt, naming the stage. */
+export const decisionTitle = (stage: string) => `Keep ${stage}, or not`;
+export const decisionPrompt = (stage: string) =>
+  `Before the first hidden grading, decide whether a retriever for this corpus should keep \`${stage}\`. Predict each design's score and its model inputs per query: texts embedded plus documents reranked. Both designs are the reference component, with \`${stage}\` and without it, measured on the hidden set. The measured winner is shown when the sitting ends.`;
+export const DECISION_RULE =
+  'The stage wins only when removing it drops the hidden score beyond the 95% paired interval. Otherwise the cheaper design wins.';
+
+/** The two designs as the page names them: the stage kept, and none. */
+export const designName = (stage: string, keep: boolean) => (keep ? stage : 'none');
+
+export const DECISION_TAKE = 'Take the decision';
+export const DECISION_WAITS = 'The measured winner is shown when the sitting ends.';
+export const DECISION_HEADERS = ['Design', 'Score', 'Yours', 'Error', 'Inputs per query', 'Yours', 'Ratio'];
+export const decisionChoice = (stage: string, keep: boolean) => (keep ? `Keep ${stage}` : `None: remove ${stage}`);
+export const decisionChosen = (stage: string, keep: boolean) => `You chose ${designName(stage, keep)}.`;
+
+/** The four predictions the decision asks for, in the order the form lists them. */
+export const DECISION_FIELDS = [
+  { name: 'kept_score', keep: true, what: 'score' },
+  { name: 'kept_cost', keep: true, what: 'model inputs per query' },
+  { name: 'removed_score', keep: false, what: 'score' },
+  { name: 'removed_cost', keep: false, what: 'model inputs per query' },
+] as const;
+export const decisionFieldLabel = (stage: string, keep: boolean, what: string) => `${designName(stage, keep)}: ${what}`;
+
+export interface DesignRow {
+  design: string;
+  measuredScore: number;
+  predictedScore: number;
+  /** predicted minus measured */
+  scoreError: number;
+  measuredCost: number;
+  predictedCost: number;
+  /** predicted over measured */
+  costRatio: number;
+  won: boolean;
+}
+
+/** Each design's measurement beside the learner's prediction, once both exist. */
+export function designRows(decision: AIDecisionView): DesignRow[] {
+  const { answer, measure } = decision;
+  if (!answer || !measure) return [];
+  const row = (keep: boolean): DesignRow => {
+    const measuredScore = keep ? measure.kept_score : measure.removed_score;
+    const predictedScore = keep ? answer.kept_score : answer.removed_score;
+    const measuredCost = keep ? measure.kept_cost : measure.removed_cost;
+    const predictedCost = keep ? answer.kept_cost : answer.removed_cost;
+    return {
+      design: designName(decision.stage, keep),
+      measuredScore,
+      predictedScore,
+      scoreError: predictedScore - measuredScore,
+      measuredCost,
+      predictedCost,
+      costRatio: predictedCost / measuredCost,
+      won: keep === measure.kept_wins,
+    };
+  };
+  return [row(true), row(false)];
+}
+
+/** The measured winner and whether the learner chose it, once the sitting ends. */
+export function decisionVerdict(decision: AIDecisionView): string | null {
+  const { answer, measure } = decision;
+  if (!measure) return null;
+  const winner = designName(decision.stage, measure.kept_wins);
+  const change = `Removing ${decision.stage} moved the score ${signed(measure.score_low, 3)} to ${signed(measure.score_high, 3)}.`;
+  if (!answer) return `The measured winner: ${winner}. ${change} You took no decision.`;
+  const chosen = answer.keep === measure.kept_wins ? 'You chose it.' : `You chose ${designName(decision.stage, answer.keep)}.`;
+  return `The measured winner: ${winner}. ${change} ${chosen}`;
+}
+
+/** A prediction's error as the table prints it. */
+export const scoreErrorText = (error: number) => signed(error, 2);
+export const costRatioText = (ratio: number) => `${ratio.toFixed(1)}×`;
+
 /** The latest grading on the hidden set, which the slice table reads. */
 export function latestHidden(view: AISittingView): AIAttemptGrading | null {
   const found = view.attempts
@@ -141,6 +219,14 @@ export const submitAI = (client: EngineClient, sittingId: string, code: string, 
     client.POST('/api/ai-sittings/{sitting_id}/attempts', {
       params: { path: { sitting_id: sittingId } },
       body: { code, set },
+    }),
+  );
+
+export const decideAI = (client: EngineClient, sittingId: string, answer: AIDecisionAnswer) =>
+  outcome(
+    client.POST('/api/ai-sittings/{sitting_id}/decision', {
+      params: { path: { sitting_id: sittingId } },
+      body: answer,
     }),
   );
 
