@@ -20,12 +20,14 @@ both pages follow, and the reason for each.
 - **Each row names the task's setting, its documents, its hidden cases and the
   best hidden score.** A row reads `passed` beside the score once a hidden
   grading passed.
+- **Each planted fault is a row of its own**, titled as a fix of the task's
+  setting, under the task's build row.
 
 ## The task's page
 
 - **Opening the page opens the sitting, or reads the one open on the task.**
   The path names the task rather than the sitting, since a task holds at most
-  one open sitting per learner.
+  one open sitting per learner. A fix's path adds `?fix=` and its variant.
 - **The left column holds the interface, the slice table, the visible cases
   and the documents.** The interface lists what the component defines and how
   `gateway` reaches the models. The visible cases and the documents are folded,
@@ -51,6 +53,10 @@ both pages follow, and the reason for each.
 - **An ended sitting shows the reference component's hidden scores** under the
   slice table, and its editor is read-only. Opening the task again starts a new
   sitting.
+- **A fix shows its panel above the slice table.** The panel says the editor
+  holds a working retriever with one planted fault. After a hidden grading,
+  it names the slice the fault failed, the variant's score there, its floor
+  and the fix's score.
 - **A task with a design decision shows its panel above the slice table.**
   The panel holds the choice and the four predictions, and the hidden press
   stays disabled until the decision is taken. Once the sitting ends, the panel

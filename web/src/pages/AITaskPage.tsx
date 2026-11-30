@@ -10,7 +10,10 @@ import {
   AI_SUBMIT_HIDDEN,
   AI_TASKS_TITLE,
   AI_VISIBLE,
+  FIX_PROMPT,
+  FIX_TITLE,
   aiTaskFacts,
+  faultText,
   endAISitting,
   gradingRunning,
   ablationLine,
@@ -28,7 +31,7 @@ import {
   type AISittingView,
 } from '@climb/core'
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
 import { AIDecisionPanel } from '@/components/AIDecisionPanel'
@@ -49,16 +52,18 @@ const POLL_MS = 4000
 // one learner's sitting on one AI task: `web-app/pages/practice/ai-task/`
 export function AITaskPage() {
   const { taskId = '' } = useParams()
+  // a fix names its planted fault; none opens a build
+  const fix = useSearchParams()[0].get('fix')
   const { user } = useKnowledge()
   const [view, setView] = useState<AISittingView | null>(null)
   const [refused, setRefused] = useState<string | null>(null)
   const code = useRef<string | null>(null)
-  // the draft key: a task holds one sitting open, so the task names the draft
-  const key = `ai:${taskId}`
+  // the draft key: a task holds one sitting open per build and per fix
+  const key = fix ? `ai:${taskId}:${fix}` : `ai:${taskId}`
 
   useEffect(() => {
     let live = true
-    void openAISitting(api, taskId).then((opened) => {
+    void openAISitting(api, taskId, fix).then((opened) => {
       if (!live) return
       if (opened.ok) setView(opened.value)
       else setRefused(opened.refused)
@@ -66,7 +71,7 @@ export function AITaskPage() {
     return () => {
       live = false
     }
-  }, [taskId])
+  }, [taskId, fix])
 
   const sittingId = view?.sitting.id
   const running = view ? gradingRunning(view) : false
@@ -127,6 +132,12 @@ export function AITaskPage() {
               </li>
             ))}
           </ul>
+          {view.fault && (
+            <Panel className="space-y-1 text-meta">
+              <div className="font-medium">{FIX_TITLE}</div>
+              <div>{faultText(view, hidden) ?? FIX_PROMPT}</div>
+            </Panel>
+          )}
           {view.decision && (
             <AIDecisionPanel view={view} decision={view.decision} onDecided={setView} onRefused={setRefused} />
           )}

@@ -1,4 +1,4 @@
-import { AI_TASKS_NONE, AI_TASKS_NOTE, AI_TASKS_TITLE, BACK_BOARD, scoreText } from '@climb/core'
+import { AI_TASKS_NONE, AI_TASKS_NOTE, AI_TASKS_TITLE, BACK_BOARD, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -17,9 +17,9 @@ export function AITasksPage() {
           <PickPanel>
             {tasks.map((task) => (
               <PickRow
-                key={task.id}
-                to={`/ai-tasks/${task.id}`}
-                title={task.setting}
+                key={`${task.id}:${task.variant_id ?? ''}`}
+                to={aiTaskPath(task)}
+                title={aiTaskTitle(task)}
                 stats={[
                   { label: 'documents', value: task.documents },
                   { label: 'hidden', value: task.hidden },

@@ -39,10 +39,14 @@ class AISittingStore:
         found = self.sittings(where=ai_sittings.c.id == id)
         return found[0] if found else None
 
-    def running(self, user_id: str, ai_task_id: str) -> AISitting | None:
+    def running(
+        self, user_id: str, ai_task_id: str, variant_id: str | None = None
+    ) -> AISitting | None:
         found = self.sittings(
             user_id,
-            where=(ai_sittings.c.ai_task_id == ai_task_id) & ai_sittings.c.ended_at.is_(None),
+            where=(ai_sittings.c.ai_task_id == ai_task_id)
+            & ai_sittings.c.ai_task_variant_id.is_not_distinct_from(variant_id)
+            & ai_sittings.c.ended_at.is_(None),
         )
         return found[0] if found else None
 

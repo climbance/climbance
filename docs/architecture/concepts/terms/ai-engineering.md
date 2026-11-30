@@ -28,6 +28,9 @@ uses them without redefining them.
   scores it.
 - **Variant**: a copy of a working component with one planted fault, written
   by the engine and stored with the activity.
+- **Working component**: the fixed component per kind that a fix task's
+  variants are planted in, written apart from the reference component.
+  `../ai-activities/planted-faults.md` gives it.
 - **Witness run**: the run proving an activity's key: the clean artefact and
   the faulty one on the same input, or each option measured on the same set.
 - **Spine**: the activities the first sittings open with, one path through the

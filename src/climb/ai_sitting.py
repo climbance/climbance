@@ -22,6 +22,7 @@ from climb.schema import (
     AISitting,
     AITask,
     AITaskStatus,
+    AITaskVariant,
     Component,
 )
 from climb.sitting import Missing, Refused
@@ -46,9 +47,18 @@ def graders(launch: Launch, models: Models) -> Grader:
     return graded
 
 
-def opened(store: AISittingStore, task: AITask, *, user_id: str, now: datetime) -> AISitting:
-    """The learner's open sitting on the task, or a new one."""
-    running = store.running(user_id, task.id)
+def opened(
+    store: AISittingStore,
+    task: AITask,
+    *,
+    user_id: str,
+    now: datetime,
+    variant: AITaskVariant | None = None,
+) -> AISitting:
+    """The learner's open sitting on the task, or on its planted fault, or a
+    new one."""
+    variant_id = variant.id if variant else None
+    running = store.running(user_id, task.id, variant_id)
     if running is not None:
         return running
     if task.status is not AITaskStatus.CREATED:
@@ -57,6 +67,7 @@ def opened(store: AISittingStore, task: AITask, *, user_id: str, now: datetime) 
         id=new_id(),
         user_id=user_id,
         ai_task_id=task.id,
+        ai_task_variant_id=variant_id,
         started_at=now,
         hidden_gradings=HIDDEN_GRADINGS,
     )

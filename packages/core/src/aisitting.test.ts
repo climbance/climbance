@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ablationLine, decisionVerdict, designRows, gradingVerdict, stagesVerdict, type AIDecisionView, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
+import { ablationLine, aiTaskPath, aiTaskTitle, decisionVerdict, faultText, type AIListedTask, designRows, gradingVerdict, stagesVerdict, type AIDecisionView, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
 
 const grading = (over: Partial<AIAttemptGrading>): AIAttemptGrading => ({
   id: 'g1',
@@ -110,5 +110,26 @@ describe('an AI sitting', () => {
     const [kept, none] = designRows(decision({}));
     expect([kept.design, kept.scoreError.toFixed(2), kept.costRatio, kept.won]).toEqual(['rerank', '-0.04', 2, false]);
     expect([none.design, none.won]).toEqual(['none', true]);
+  });
+});
+
+describe('a fix sitting', () => {
+  const fixing = (fault: AISittingView['fault']) => ({ ...view([]), fault }) as AISittingView;
+
+  it('withholds the fault until a hidden grading names it', () => {
+    expect(faultText(fixing({ slice: null, score: null, slice_score: null }), null)).toBeNull();
+  });
+
+  it('names the slice the fault failed, beside the fix\'s score on it', () => {
+    const named = fixing({ slice: 'split', score: 0.82, slice_score: 0.5 });
+    expect(faultText(named, grading({ slice_scores: { split: 0.95 } }))).toBe(
+      'The fault failed split: the planted retriever scored 0.50 there, against a floor of 0.82. Your fix scored 0.95 on split.',
+    );
+  });
+
+  it('lists a fix apart from the build of the same task', () => {
+    const listed = { id: 't1', variant_id: 'v 1', setting: 'Varrow Bay' } as AIListedTask;
+    expect([aiTaskTitle(listed), aiTaskPath(listed)]).toEqual(['Fix a planted fault: Varrow Bay', '/ai-tasks/t1?fix=v%201']);
+    expect(aiTaskPath({ ...listed, variant_id: null })).toBe('/ai-tasks/t1');
   });
 });

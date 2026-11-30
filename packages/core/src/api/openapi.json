@@ -2082,6 +2082,7 @@
     "/api/ai-tasks/{ai_task_id}/sittings": {
       "post": {
         "summary": "Ai Sitting Opened",
+        "description": "`variant` names the planted fault to fix; none opens a build.",
         "operationId": "ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post",
         "parameters": [
           {
@@ -2091,6 +2092,22 @@
             "schema": {
               "type": "string",
               "title": "Ai Task Id"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variant"
             }
           }
         ],
@@ -2763,6 +2780,51 @@
         ],
         "title": "AIDocument"
       },
+      "AIFault": {
+        "properties": {
+          "slice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "slice_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slice",
+          "score",
+          "slice_score"
+        ],
+        "title": "AIFault",
+        "description": "A fix sitting's planted fault. The slice it fails, and the variant's\nhidden scores, are named once a hidden grading answered."
+      },
       "AIGraded": {
         "properties": {
           "attempt": {
@@ -2796,6 +2858,17 @@
           "id": {
             "type": "string",
             "title": "Id"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
           },
           "kind": {
             "type": "string",
@@ -2856,7 +2929,8 @@
           "best_hidden",
           "passed"
         ],
-        "title": "AIListedTask"
+        "title": "AIListedTask",
+        "description": "A task to build, or its planted fault to fix where `variant_id` names\none."
       },
       "AIReference": {
         "properties": {
@@ -2996,6 +3070,17 @@
             "type": "string",
             "title": "Ai Task Id"
           },
+          "ai_task_variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Task Variant Id"
+          },
           "started_at": {
             "type": "string",
             "format": "date-time",
@@ -3063,6 +3148,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AIDecisionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIFault"
               },
               {
                 "type": "null"

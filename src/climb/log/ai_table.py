@@ -21,18 +21,22 @@ ai_sittings = Table(
     Column("id", Text, primary_key=True),
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
     Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False),
+    Column("ai_task_variant_id", Text, ForeignKey("ai_task_variants.id")),
     Column("started_at", timestamp(), nullable=False),
     Column("ended_at", timestamp()),
     Column("hidden_gradings", Integer, nullable=False),
     CheckConstraint("ended_at >= started_at", name="ends_after_it_starts"),
     CheckConstraint("hidden_gradings >= 1", name="grades_once"),
-    # one open sitting per learner and task: opening the page again reaches it
+    # one open sitting per learner, task and planted fault: opening the page
+    # again reaches it
     Index(
         "ai_sittings_one_open_idx",
         "user_id",
         "ai_task_id",
+        "ai_task_variant_id",
         unique=True,
         postgresql_where=text("ended_at IS NULL"),
+        postgresql_nulls_not_distinct=True,
     ),
 )
 

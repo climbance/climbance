@@ -7,9 +7,18 @@ from climb.ai_tasks.table import (
     ai_gradings,
     ai_site_outcomes,
     ai_task_cases,
+    ai_task_variants,
     ai_tasks,
 )
-from climb.schema import AIDecisionMeasure, AIDraft, AIGrading, AISiteOutcome, AITask, AITaskCase
+from climb.schema import (
+    AIDecisionMeasure,
+    AIDraft,
+    AIGrading,
+    AISiteOutcome,
+    AITask,
+    AITaskCase,
+    AITaskVariant,
+)
 from climb.storage import Database, Log
 
 
@@ -90,6 +99,18 @@ class AITaskStore:
         with self.root.connect() as conn:
             rows = conn.execute(query).mappings()
             return [AIDecisionMeasure.model_validate(dict(row)) for row in rows]
+
+    def planted(self, variant: AITaskVariant) -> None:
+        with self.root.begin() as conn:
+            conn.execute(insert(ai_task_variants).values(variant.model_dump()))
+
+    def variants(self, ai_task_id: str | None = None) -> list[AITaskVariant]:
+        query = select(ai_task_variants).order_by(ai_task_variants.c.appended)
+        if ai_task_id is not None:
+            query = query.where(ai_task_variants.c.ai_task_id == ai_task_id)
+        with self.root.connect() as conn:
+            rows = conn.execute(query).mappings()
+            return [AITaskVariant.model_validate(dict(row)) for row in rows]
 
 
 class AIOutcomeLog(Log[AISiteOutcome]):

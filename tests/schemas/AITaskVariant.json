@@ -1,0 +1,74 @@
+{
+  "description": "A working component and its copy with one planted fault, graded on the\nhidden set once the task landed: `concepts/ai-task-grading.md`.",
+  "properties": {
+    "ai_task_id": {
+      "title": "Ai Task Id",
+      "type": "string"
+    },
+    "clean_code": {
+      "minLength": 1,
+      "title": "Clean Code",
+      "type": "string"
+    },
+    "clean_score": {
+      "title": "Clean Score",
+      "type": "number"
+    },
+    "clean_slice_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Clean Slice Scores",
+      "type": "object"
+    },
+    "code": {
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "score": {
+      "title": "Score",
+      "type": "number"
+    },
+    "slice": {
+      "title": "Slice",
+      "type": "string"
+    },
+    "slice_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Slice Scores",
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "ai_task_id",
+    "name",
+    "slice",
+    "code",
+    "clean_code",
+    "score",
+    "slice_scores",
+    "clean_score",
+    "clean_slice_scores"
+  ],
+  "title": "AITaskVariant",
+  "type": "object"
+}

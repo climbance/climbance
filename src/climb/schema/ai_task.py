@@ -126,6 +126,25 @@ class AIDecisionMeasure(BaseModel):
     kept_wins: bool
 
 
+class AITaskVariant(BaseModel):
+    """A working component and its copy with one planted fault, graded on the
+    hidden set once the task landed: `concepts/ai-task-grading.md`."""
+
+    id: str
+    created_at: datetime
+    ai_task_id: str
+    name: str = Field(min_length=1)
+    # the slice the fault was planted to fail: the clean form clears its
+    # floor there and the variant does not
+    slice: str
+    code: str = Field(min_length=1)
+    clean_code: str = Field(min_length=1)
+    score: float
+    slice_scores: dict[str, float]
+    clean_score: float
+    clean_slice_scores: dict[str, float]
+
+
 class PlantedFact(BaseModel):
     document_id: str
     text: str = Field(min_length=1)
@@ -207,6 +226,7 @@ __all__ = [
     "AITaskCase",
     "AITaskKind",
     "AITaskStatus",
+    "AITaskVariant",
     "AIWritingState",
     "Component",
     "PlantedFact",

@@ -341,7 +341,7 @@ flowchart TB
         classifier["Classifier<br/>Reads an attempt's code and claims the techniques it used, filling what no user claimed."]
         eval_set["Eval set<br/>Holds the hand-claimed attempts adjudicated against a frontier model, and scores each classifier configuration against them."]
         generation["Generation<br/>Writes each problem through its six call sites, and lands it with its cases and its solutions."]
-        ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, and measures its design decision."]
+        ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."]
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         diagnoser["Diagnoser<br/>Reads a failed attempt or a labelled mutant and names the cause, scored against the self-labels."]

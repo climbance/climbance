@@ -812,7 +812,7 @@ id = "ai-task-generation"
 kind = "component"
 container = "cli"
 name = "AI task generation"
-role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, and measures its design decision."
+role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."
 doc = "cli/ai-task-generation/README.md"
 src = [
     "src/climb/ai_tasks/**",
@@ -825,6 +825,7 @@ tables = [
     "ai_gradings",
     "ai_site_outcomes",
     "ai_task_cases",
+    "ai_task_variants",
     "ai_tasks",
 ]
 

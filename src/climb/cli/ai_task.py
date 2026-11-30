@@ -21,6 +21,8 @@ from climb.ai_tasks.decision import (
     measured,
     server_measure,
 )
+from climb.ai_tasks.plant import Plant, Planted, local_plant, planted, server_plant
+from climb.ai_tasks.plant import answered as plant_answered
 from climb.ai_tasks.served import ServerGrades, gradings, over_ssh
 from climb.ai_tasks.writing import Grade
 from climb.calls import CallLog
@@ -64,6 +66,15 @@ def ai_task_arguments(
         "measure",
         help="measure the design decision of each landed task that has no key yet",
     )
+    plant = action.add_parser(
+        "plant",
+        help="grade the working component and each variant on every landed task lacking it",
+    )
+    plant.add_argument(
+        "--components",
+        default="content/ai-tasks/retrieval",
+        help="the directory holding working.py and variants/",
+    )
 
 
 def served(parser: argparse.ArgumentParser) -> None:
@@ -75,9 +86,11 @@ def served(parser: argparse.ArgumentParser) -> None:
     launch = through_broker(broker) if broker else launch_locally
     request = json.load(sys.stdin)
     models = RemoteModels(url)
-    if "measure" in request:
+    if "plant" in request:
+        reply: dict[str, object] = {"plant": plant_answered(request, launch, models)}
+    elif "measure" in request:
         try:
-            reply: dict[str, object] = {"measure": answered(request, launch, models)}
+            reply = {"measure": answered(request, launch, models)}
         except Unmeasured as refused:
             reply = {"refused": str(refused)}
     else:
@@ -101,6 +114,21 @@ def measure_landed(root: Database, measure: Measuring) -> None:
         stage = DECISIONS.get(task.interface)
         if task.status is AITaskStatus.CREATED and stage and (task.id, stage) not in keyed:
             measured(store, measure, task, store.cases(task.id), print)
+
+
+def planting(grader: str | None, url: str | None) -> Plant:
+    if grader:
+        return server_plant(over_ssh(shlex.split(grader)))
+    assert url
+    return local_plant(launch_locally, RemoteModels(url))
+
+
+def plant_landed(root: Database, plant: Plant, components: Path) -> None:
+    store = AITaskStore(root)
+    forms = Planted.read(components)
+    for task in store.tasks():
+        if task.status is AITaskStatus.CREATED:
+            planted(store, plant, task, forms, print)
 
 
 def landing_grade(grader: str | None, url: str | None, fixed: Fixed) -> Grade:
@@ -130,6 +158,8 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
         parser.exit(2, f"ai-task: neither {GRADER} nor {MODELS} names the landing grading\n")
     if args.action == "measure":
         return measure_landed(root, measuring(grader, url))
+    if args.action == "plant":
+        return plant_landed(root, planting(grader, url), Path(args.components))
     components = Path(args.components)
     fixed = Fixed(
         reference=(components / "reference.py").read_text(),

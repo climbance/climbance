@@ -13,6 +13,7 @@ export type AISet = components['schemas']['AISet'];
 export type AIAblation = components['schemas']['AIAblation'];
 export type AIDecisionView = components['schemas']['AIDecisionView'];
 export type AIDecisionAnswer = components['schemas']['AIDecisionAnswer'];
+export type AIFault = components['schemas']['AIFault'];
 
 export const AI_TASKS_TITLE = 'AI tasks';
 export const AI_TASKS_NOTE = 'Write a retriever at the desk, graded on a hidden set of queries.';
@@ -34,6 +35,28 @@ export const AI_INTERFACE = [
   'A stage is a function `retrieve` calls by name: `rewrite(query)` returns a query, and `rerank(query, candidates)` the candidates reordered. A hidden grading removes each stage you define and names any that does not earn its place.',
   'numpy is installed. The run has no network, and the cases reach your component in a fixed order.',
 ];
+
+/** A listed task's title: the setting, or the fix of its planted fault. */
+export const aiTaskTitle = (task: AIListedTask) =>
+  task.variant_id ? `Fix a planted fault: ${task.setting}` : task.setting;
+
+/** A listed task's page: a fix names its variant. */
+export const aiTaskPath = (task: AIListedTask) =>
+  task.variant_id ? `/ai-tasks/${task.id}?fix=${encodeURIComponent(task.variant_id)}` : `/ai-tasks/${task.id}`;
+
+export const FIX_TITLE = 'Fix the planted fault';
+export const FIX_PROMPT =
+  'The editor holds a working retriever with one planted fault, which fails the task. Find the fault and fix it. A hidden grading names the slice the fault failed.';
+
+/** What a fix sitting says of its fault once a hidden grading named it, or null before. */
+export function faultText(view: AISittingView, grading: AIAttemptGrading | null): string | null {
+  const fault = view.fault;
+  if (!fault?.slice || fault.slice_score == null) return null;
+  const floor = view.task.floors[fault.slice];
+  const planted = `The fault failed ${fault.slice}: the planted retriever scored ${scoreText(fault.slice_score)} there, against a floor of ${scoreText(floor ?? 0)}.`;
+  const yours = grading?.slice_scores[fault.slice];
+  return yours == null ? planted : `${planted} Your fix scored ${scoreText(yours)} on ${fault.slice}.`;
+}
 
 const METRICS: Record<string, (params: Record<string, number>) => string> = {
   recall_at_k: (params) => `recall at ${params.k}`,
@@ -208,8 +231,13 @@ async function outcome<T>(call: Promise<{ data?: T; error?: unknown }>): Promise
 
 export const listAITasks = (client: EngineClient) => outcome(client.GET('/api/ai-tasks'));
 
-export const openAISitting = (client: EngineClient, taskId: string) =>
-  outcome(client.POST('/api/ai-tasks/{ai_task_id}/sittings', { params: { path: { ai_task_id: taskId } } }));
+/** `variantId` opens the fix of that planted fault; none opens a build. */
+export const openAISitting = (client: EngineClient, taskId: string, variantId?: string | null) =>
+  outcome(
+    client.POST('/api/ai-tasks/{ai_task_id}/sittings', {
+      params: { path: { ai_task_id: taskId }, query: variantId ? { variant: variantId } : {} },
+    }),
+  );
 
 export const readAISitting = (client: EngineClient, sittingId: string) =>
   outcome(client.GET('/api/ai-sittings/{sitting_id}', { params: { path: { sitting_id: sittingId } } }));

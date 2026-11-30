@@ -1007,7 +1007,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Ai Sitting Opened */
+    /**
+     * Ai Sitting Opened
+     * @description `variant` names the planted fault to fix; none opens a build.
+     */
     post: operations['ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post'];
     delete?: never;
     options?: never;
@@ -1279,6 +1282,19 @@ export interface components {
       /** Text */
       text: string;
     };
+    /**
+     * AIFault
+     * @description A fix sitting's planted fault. The slice it fails, and the variant's
+     *     hidden scores, are named once a hidden grading answered.
+     */
+    AIFault: {
+      /** Slice */
+      slice: string | null;
+      /** Score */
+      score: number | null;
+      /** Slice Score */
+      slice_score: number | null;
+    };
     /** AIGraded */
     AIGraded: {
       attempt: components['schemas']['AIAttempt'];
@@ -1286,10 +1302,16 @@ export interface components {
       /** Running */
       running: boolean;
     };
-    /** AIListedTask */
+    /**
+     * AIListedTask
+     * @description A task to build, or its planted fault to fix where `variant_id` names
+     *     one.
+     */
     AIListedTask: {
       /** Id */
       id: string;
+      /** Variant Id */
+      variant_id?: string | null;
       /** Kind */
       kind: string;
       /** Setting */
@@ -1373,6 +1395,8 @@ export interface components {
       user_id: string;
       /** Ai Task Id */
       ai_task_id: string;
+      /** Ai Task Variant Id */
+      ai_task_variant_id?: string | null;
       /**
        * Started At
        * Format: date-time
@@ -1393,6 +1417,7 @@ export interface components {
       hidden_left: number;
       reference: components['schemas']['AIReference'] | null;
       decision?: components['schemas']['AIDecisionView'] | null;
+      fault?: components['schemas']['AIFault'] | null;
     };
     /** AISubmission */
     AISubmission: {
@@ -5551,7 +5576,9 @@ export interface operations {
   };
   ai_sitting_opened_api_ai_tasks__ai_task_id__sittings_post: {
     parameters: {
-      query?: never;
+      query?: {
+        variant?: string | null;
+      };
       header?: never;
       path: {
         ai_task_id: string;

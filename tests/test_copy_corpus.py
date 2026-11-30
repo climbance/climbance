@@ -24,6 +24,7 @@ from climb.schema import (
     AITask,
     AITaskCase,
     AITaskKind,
+    AITaskVariant,
     Call,
     CallSite,
     Component,
@@ -281,6 +282,31 @@ def test_a_key_measured_after_its_task_was_copied_follows_it(database, other_dat
     copied(database, other_database, write=True)
 
     assert [m.id for m in AITaskStore(other_database).measures(id)] == ["m1"]
+
+
+def test_a_fault_planted_after_its_task_was_copied_follows_it(database, other_database):
+    """`climb ai-task plant` plants on tasks the deployed store holds."""
+    id = ai_landed(database)
+    copied(database, other_database, write=True)
+    AITaskStore(database).planted(
+        AITaskVariant(
+            id="v1",
+            created_at=datetime(2026, 1, 2, tzinfo=UTC),
+            ai_task_id=id,
+            name="no_overlap",
+            slice="split",
+            code="def retrieve(q, k): ...",
+            clean_code="def retrieve(q, k): ...",
+            score=0.8,
+            slice_scores={"split": 0.5},
+            clean_score=0.9,
+            clean_slice_scores={"split": 1.0},
+        )
+    )
+
+    copied(database, other_database, write=True)
+
+    assert [v.id for v in AITaskStore(other_database).variants(id)] == ["v1"]
 
 
 def test_one_kind_is_copied_alone(database, other_database, local):

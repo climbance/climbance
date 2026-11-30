@@ -14,6 +14,8 @@ class AISitting(BaseModel):
     id: str
     user_id: str
     ai_task_id: str
+    # the planted fault the sitting asks to fix; none on a build
+    ai_task_variant_id: str | None = None
     started_at: datetime
     ended_at: datetime | None = None
     # stored, so a later change to the number moves no sitting already open

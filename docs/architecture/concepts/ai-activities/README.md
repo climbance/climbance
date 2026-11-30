@@ -5,8 +5,9 @@ the practice beyond the questions: the AI drills on the phone and the desk
 tasks at the desk, per pattern. [`patterns.md`](patterns.md) lists every
 activity with its activity kind, its check and its pattern, and marks the
 spine. [`readiness-bar.md`](readiness-bar.md) gives the readiness bar the
-spine's desk tasks build to, and [`design-decisions.md`](design-decisions.md)
-the runnable design decisions. This file gives each activity kind, the rule
+spine's desk tasks build to, [`design-decisions.md`](design-decisions.md)
+the runnable design decisions, and [`planted-faults.md`](planted-faults.md)
+the fix tasks. This file gives each activity kind, the rule
 every check follows, and how simplicity is graded.
 
 The record of a desk task, the hidden set and the harness's boundary with the
@@ -72,6 +73,7 @@ This file fixes what each activity kind asks and how its answer is checked.
 - **Fix a planted fault.** The learner receives a working system holding one
   variant's fault, scoring under the bar. The harness scores the fixed system.
   The fault is known, so the slice the fault fails is named after grading.
+  [`planted-faults.md`](planted-faults.md) gives the kind.
 - **Hit the bar under a budget.** A build or a fix with a cost budget in
   tokens per case. Every model call goes through the harness, which counts the
   tokens. A submission passes on the metric and the budget together.

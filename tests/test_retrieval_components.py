@@ -38,3 +38,11 @@ def test_the_baseline_fails_identifier_and_split(task):
     result = graded(task, "baseline")
     assert result.error is None and not result.passed
     assert {"identifier", "split"} <= set(result.under_floor)
+
+
+@needs_both
+def test_the_working_component_passes_and_its_variant_fails_split(task):
+    """A fix task's two forms differ in the fault alone, on `split` alone."""
+    clean, variant = graded(task, "working"), graded(task, "variants/no_overlap")
+    assert (clean.error, clean.under_floor, clean.passed) == (None, (), True)
+    assert variant.error is None and variant.under_floor == ("split",)

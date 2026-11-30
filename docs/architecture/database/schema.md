@@ -101,6 +101,7 @@ flowchart LR
             ai_gradings
             ai_site_outcomes
             ai_task_cases
+            ai_task_variants
             ai_tasks
         end
         subgraph calls_tables["Calls"]
@@ -164,8 +165,10 @@ flowchart LR
     ai_drafts --> ai_tasks
     ai_gradings --> ai_tasks
     ai_site_outcomes --> ai_tasks
+    ai_sittings --> ai_task_variants
     ai_sittings --> ai_tasks
     ai_task_cases --> ai_tasks
+    ai_task_variants --> ai_tasks
     answers --> questions
     attempt_claims --> attempts
     attempt_verification_case_results --> attempt_verifications
@@ -247,8 +250,9 @@ flowchart LR
 | `ai_drafts` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_gradings` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_site_outcomes` | AI task generation | `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
-| `ai_sittings` | AI sitting | `ai_task_id` → `ai_tasks`, `user_id` → `users` |
+| `ai_sittings` | AI sitting | `ai_task_id` → `ai_tasks`, `ai_task_variant_id` → `ai_task_variants`, `user_id` → `users` |
 | `ai_task_cases` | AI task generation | `ai_task_id` → `ai_tasks` |
+| `ai_task_variants` | AI task generation | `ai_task_id` → `ai_tasks` |
 | `ai_tasks` | AI task generation |  |
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
 | `app_codes` | App tokens | `user_id` → `users` |

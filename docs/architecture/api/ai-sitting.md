@@ -13,6 +13,9 @@ page.
 - **An `AISitting` is one learner on one AI task.** It holds the task, when it
   started, when it ended, and the number of hidden gradings it allows. The
   record is revised once, when the sitting ends.
+- **A fix's sitting names its variant.** A learner holds at most one open
+  sitting per task and variant, so a build and a fix of one task run apart.
+  `../concepts/ai-activities/planted-faults.md` gives the fix.
 - **The allowed number is stored on the sitting.** A later change to the
   number then moves no sitting already open.
 - **An `AIAttempt` is one submission**: its learner, its task, its sitting,
@@ -47,6 +50,8 @@ page.
 - **The hidden set is served as a count of cases per slice.** No response
   carries a hidden case's input or expected answer, and a hidden grading names
   no case.
+- **A fix's starter is its variant's code.** A build's starter is a stub of
+  the interface.
 - **The fixed components' code is never served.** The reference component's
   hidden scores from landing are shown once the sitting ends.
 

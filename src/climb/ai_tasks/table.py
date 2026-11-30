@@ -1,4 +1,14 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Float, ForeignKey, Integer, Table, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    Float,
+    ForeignKey,
+    Integer,
+    Table,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from climb.schema import (
@@ -85,6 +95,27 @@ ai_decision_measures = Table(
     Column("score_high", Float, nullable=False),
     Column("kept_wins", Boolean, nullable=False),
     CheckConstraint("score_low <= score_high", name="interval_ordered"),
+)
+
+# a working component and its planted fault, graded on the hidden set: the
+# fix kind's task, `concepts/ai-task-grading.md`
+ai_task_variants = Table(
+    "ai_task_variants",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), nullable=False, index=True),
+    Column("name", Text, nullable=False),
+    Column("slice", Text, nullable=False),
+    Column("code", Text, nullable=False),
+    Column("clean_code", Text, nullable=False),
+    Column("score", Float, nullable=False),
+    Column("slice_scores", JSONB, nullable=False),
+    Column("clean_score", Float, nullable=False),
+    Column("clean_slice_scores", JSONB, nullable=False),
+    CheckConstraint("name <> '' AND code <> '' AND clean_code <> ''", name="written"),
+    UniqueConstraint("ai_task_id", "name"),
 )
 
 # working state: the AI draft's outputs as one document, since no reader

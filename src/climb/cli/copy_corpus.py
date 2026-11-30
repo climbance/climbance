@@ -13,6 +13,7 @@ from climb.ai_tasks.table import (
     ai_gradings,
     ai_site_outcomes,
     ai_task_cases,
+    ai_task_variants,
     ai_tasks,
 )
 from climb.calls.table import calls
@@ -53,6 +54,7 @@ ORDER: tuple[Table, ...] = (
     ai_task_cases,
     ai_gradings,
     ai_decision_measures,
+    ai_task_variants,
     ai_site_outcomes,
 )
 
@@ -162,9 +164,9 @@ def planned(source: Connection, target: Connection, kinds: Iterable[str] = KINDS
 
 def ai_planned(source: Connection, target: Connection, rows: dict[Table, list[Row]]) -> None:
     """Each AI task the target lacks, its cases, its gradings and the site
-    outcomes of the writing that landed it. Each design decision's key is read
-    for the tasks the target already holds too, since a key may be measured
-    after its task was copied."""
+    outcomes of the writing that landed it. Each design decision's key and each
+    planted fault are read for the tasks the target already holds too, since
+    either may be written after its task was copied."""
     held = {id for (id,) in target.execute(select(ai_tasks.c.id))}
     new = [row for row in read(source, ai_tasks) if row["id"] not in held]
     ids = {row["id"] for row in new}
@@ -173,6 +175,9 @@ def ai_planned(source: Connection, target: Connection, rows: dict[Table, list[Ro
     rows[ai_gradings] = read(source, ai_gradings, ai_gradings.c.ai_task_id.in_(ids))
     rows[ai_decision_measures] = read(
         source, ai_decision_measures, ai_decision_measures.c.ai_task_id.in_(ids | held)
+    )
+    rows[ai_task_variants] = read(
+        source, ai_task_variants, ai_task_variants.c.ai_task_id.in_(ids | held)
     )
     writings = {row["writing_id"] for row in new}
     rows[ai_site_outcomes] = read(
