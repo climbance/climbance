@@ -1,7 +1,7 @@
 """model recordings, and the hosted model an AI task names
 
 Revision: b8687f6b5003
-Revises: d30f8ffcaee0
+Revises: 75bb2ec910f0
 """
 
 from collections.abc import Sequence
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "b8687f6b5003"
-down_revision: str | Sequence[str] | None = "d30f8ffcaee0"
+down_revision: str | Sequence[str] | None = "75bb2ec910f0"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

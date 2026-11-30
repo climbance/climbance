@@ -41,7 +41,9 @@ def measure(database, *, kept_wins: bool = False) -> None:
 def client(database):
     landed(database)
     browser = browsing(database, USER)
-    browser.app.state.ai_grader = lambda task, code, which: grade(task, code, which.value)
+    browser.app.state.ai_grader = lambda task, code, which, generator: grade(
+        task, code, which.value, generator=generator
+    )
     return browser
 
 
