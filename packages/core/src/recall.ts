@@ -104,7 +104,7 @@ export async function requestHint(
     });
     return data ? { ok: true, value: { hint: data.hint, text: data.text } } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
@@ -122,7 +122,7 @@ export async function runRecall(
     });
     return data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 

@@ -16,7 +16,7 @@ export async function sendFeedback(
     });
     return error === undefined ? { ok: true, value: null } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 

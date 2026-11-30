@@ -91,6 +91,14 @@ describe("the sitting's requests", () => {
     expect(sent.ok && sent.value.moved.elapsedSec).toBe(42);
   });
 
+  it("reports a thrown refusal by the engine's own sentence", async () => {
+    /** The phone's client throws an error carrying `detail`; the sitting shows that, not the raw body. */
+    const thrown = Object.assign(new Error('/sittings 503: {...}'), { detail: 'the sandbox failed on this run' });
+    const client = { POST: () => Promise.reject(thrown) } as unknown as EngineClient;
+    const sent = await submitToSitting(client, 'p1', 'web', 's1', { code: 'x', restored: false }, now);
+    expect(sent).toEqual({ ok: false, refused: 'the sandbox failed on this run' });
+  });
+
   it('reports a refusal in words rather than throwing', async () => {
     const { client } = fake({});
     const begun = await beginSitting(client, 'p1', 'web', now);

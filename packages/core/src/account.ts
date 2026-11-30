@@ -61,7 +61,7 @@ export async function revokeDevice(
     });
     return error === undefined ? { ok: true, value: null } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
@@ -73,7 +73,7 @@ export async function exportedRecord(client: EngineClient): Promise<Outcome<stri
       ? { ok: true, value: JSON.stringify(data, null, 2) }
       : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
@@ -87,6 +87,6 @@ export async function deleteAccount(client: EngineClient, confirm: string): Prom
     const { error } = await client.DELETE('/api/account', { body: { confirm: confirm.trim() } });
     return error === undefined ? { ok: true, value: null } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }

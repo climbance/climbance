@@ -57,7 +57,7 @@ export async function nextJudged(client: EngineClient, card: string | null): Pro
     if (response.status === 404 && error && described(error) === 'no item to judge') return { ok: true, value: null };
     return error === undefined && data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
@@ -70,6 +70,6 @@ export async function judge(client: EngineClient, itemId: string, line: number |
     });
     return error === undefined && data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }

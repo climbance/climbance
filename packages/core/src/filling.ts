@@ -39,7 +39,7 @@ export async function nextFilled(client: EngineClient, card: string | null): Pro
     if (response.status === 404 && error && described(error) === 'no item to fill') return { ok: true, value: null };
     return error === undefined && data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
@@ -52,6 +52,6 @@ export async function fill(client: EngineClient, itemId: string, choice: number)
     });
     return error === undefined && data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }

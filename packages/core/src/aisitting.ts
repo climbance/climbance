@@ -104,7 +104,7 @@ async function outcome<T>(call: Promise<{ data?: T; error?: unknown }>): Promise
     const { data, error } = await call;
     return error === undefined && data !== undefined ? { ok: true, value: data } : { ok: false, refused: described(error) };
   } catch (reason) {
-    return { ok: false, refused: String(reason) };
+    return { ok: false, refused: described(reason) };
   }
 }
 
