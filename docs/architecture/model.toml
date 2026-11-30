@@ -522,6 +522,9 @@ name = "Snapshot"
 role = "Serves the seeded content to both clients as one document, revalidated by its ETag."
 doc = "api/snapshot.md"
 src = ["src/climb/knowledge/snapshot.py"]
+tables = [
+    "corpus_version",
+]
 
 [[element]]
 id = "knowledge-sync"

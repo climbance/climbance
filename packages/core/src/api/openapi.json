@@ -1382,7 +1382,7 @@
     "/api/knowledge/snapshot": {
       "get": {
         "summary": "Content",
-        "description": "Every live module, at snapshot format 6: `api/snapshot.md`. The\napp syncs often and the content moves only at a seed, so an unchanged\nsnapshot answers 304.",
+        "description": "Every live module, at snapshot format 6: `api/snapshot.md`. The\napp syncs often and the content moves only at a seed, so an unchanged\nsnapshot answers 304, built again only once the corpus version moved.",
         "operationId": "content_api_knowledge_snapshot_get",
         "responses": {
           "200": {

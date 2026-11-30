@@ -1,9 +1,11 @@
 from fastapi.testclient import TestClient
-from helpers import browsing
+from helpers import browsing, seed_problem
+from sqlalchemy import event
 from test_seed_knowledge import CHOICE, TEACHING, authored, titled
 
 from climb.api.app import create_app
 from climb.knowledge import read_module, seed_module
+from climb.storage import version_of
 
 USER = "u-4f9c2a"
 
@@ -101,6 +103,52 @@ def test_a_seed_changes_the_snapshot_s_tag(database, tmp_path):
     seed_module(read_module(authored(tmp_path / "again", types=CHOICE)), root=database)
 
     assert client.get("/api/knowledge/snapshot").headers["etag"] != first
+
+
+def test_an_unchanged_snapshot_answers_304_without_reading_the_content(database, tmp_path):
+    """The 304 costs the session and the corpus version: the body cost about
+    170 ms on prod's content."""
+    seed_module(read_module(authored(tmp_path)), root=database)
+    client = browser_of(database)
+    tag = client.get("/api/knowledge/snapshot").headers["etag"]
+    sent: list[str] = []
+    listen = lambda _c, _r, statement, *_: sent.append(statement)  # noqa: E731
+    event.listen(database.engine, "after_cursor_execute", listen)
+    try:
+        again = client.get("/api/knowledge/snapshot", headers={"if-none-match": tag})
+    finally:
+        event.remove(database.engine, "after_cursor_execute", listen)
+
+    assert again.status_code == 304
+    assert [one for one in sent if "modules" in one] == []
+
+
+def test_a_seed_and_a_stored_problem_each_move_the_corpus_version(database, tmp_path):
+    """The version a request compares before it rebuilds a corpus read moves at
+    every write to the corpus or the content, `climb`'s off the server too."""
+    with database.engine.connect() as conn:
+        seen = [version_of(conn)]
+    seed_module(read_module(authored(tmp_path)), root=database)
+    with database.engine.connect() as conn:
+        seen.append(version_of(conn))
+    seed_problem(database, id="p1", techniques=["two-pointers"])
+    with database.engine.connect() as conn:
+        seen.append(version_of(conn))
+
+    assert seen == sorted(set(seen))
+
+
+def test_a_stored_problem_leaves_the_snapshot_s_tag(database, tmp_path):
+    """The tag is the body's hash, so a landing moving the corpus version alone
+    sends no client the unchanged snapshot again."""
+    seed_module(read_module(authored(tmp_path)), root=database)
+    client = browser_of(database)
+    tag = client.get("/api/knowledge/snapshot").headers["etag"]
+
+    seed_problem(database, id="p1", techniques=["two-pointers"])
+    again = client.get("/api/knowledge/snapshot", headers={"if-none-match": tag})
+
+    assert again.status_code == 304
 
 
 def browser_of(database):

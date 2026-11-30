@@ -329,10 +329,12 @@ def test_a_table_holds_exactly_its_record_s_fields(stored):
 
 # the tables no record is stored in whole: the user is an id the records
 # reference, an identity links an account to it, a session signs it in, an
-# invitation lets its email sign in at all, and a judge rating's draws are ids
+# invitation lets its email sign in at all, a judge rating's draws are ids, and
+# the corpus version is a counter the triggers keep
 WITHOUT_A_RECORD = {
     "app_codes",
     "app_tokens",
+    "corpus_version",
     "difficulty_rating_draws",
     "identities",
     "invitations",

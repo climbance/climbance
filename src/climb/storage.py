@@ -12,6 +12,7 @@ from typing import Any
 from pydantic import BaseModel
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     Column,
     ColumnElement,
     Connection,
@@ -22,6 +23,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     MetaData,
+    SmallInteger,
     Table,
     Text,
     create_engine,
@@ -216,6 +218,22 @@ def called(conn: Connection, records: list[BaseModel]) -> None:
             )
 
 
+# one row, bumped by a trigger on each table of the corpus and the content:
+# `api/snapshot.md`
+corpus_version = Table(
+    "corpus_version",
+    metadata,
+    Column("id", SmallInteger, primary_key=True),
+    Column("version", BigInteger, nullable=False),
+    CheckConstraint("id = 1", name="one_row"),
+)
+
+
+def version_of(conn: Connection) -> int:
+    # zero before the first write; the test fixture's reset deletes the row
+    return conn.execute(select(corpus_version.c.version)).scalar() or 0
+
+
 def _values(kind: type[StrEnum]) -> list[str]:
     return [member.value for member in kind]
 
@@ -234,7 +252,9 @@ __all__ = [
     "called",
     "configurations",
     "configured",
+    "corpus_version",
     "enumerated",
     "metadata",
     "timestamp",
+    "version_of",
 ]

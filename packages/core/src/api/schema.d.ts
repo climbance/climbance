@@ -638,7 +638,7 @@ export interface paths {
      * Content
      * @description Every live module, at snapshot format 6: `api/snapshot.md`. The
      *     app syncs often and the content moves only at a seed, so an unchanged
-     *     snapshot answers 304.
+     *     snapshot answers 304, built again only once the corpus version moved.
      */
     get: operations['content_api_knowledge_snapshot_get'];
     put?: never;

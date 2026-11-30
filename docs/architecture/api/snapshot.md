@@ -20,3 +20,18 @@ revalidates it.
   stability at which a question is retained. An installed app reads that key
   from every snapshot, so renaming it would break a build already on a
   phone.
+- **The snapshot's ETag is the SHA-256 of its body.** A tag naming the body
+  sends a client the snapshot again only when the content in it changed. A
+  landing moves the corpus version and leaves the modules unchanged, so it
+  leaves the tag unchanged.
+- **The `corpus_version` row says when the corpus or the content last
+  changed.** The row holds one number. A trigger on each table a served read
+  of the corpus or the content folds bumps the number once per statement. A
+  trigger sits in the database, so `climb` writing from off the server bumps
+  the number as the API does. The migration adding the row lists the tables.
+- **A request naming the tag of the current version gets a 304 after one
+  indexed read.** Each API process keeps the version it last built the body
+  at and that body's tag. A request reads the version first, and builds the
+  body only when the version or the tag differs. On 2026-11-30 the body cost
+  80 ms on a corpus of prod's size, and the 304 cost 2.5 ms in-process, of
+  which 1.4 ms is any route's floor and the rest the session check.

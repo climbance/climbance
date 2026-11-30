@@ -94,6 +94,9 @@ flowchart LR
             sitting_pauses
             sittings
         end
+        subgraph snapshot_tables["Snapshot"]
+            corpus_version
+        end
     end
     subgraph cli["Command line"]
         subgraph ai_task_generation_tables["AI task generation"]
@@ -272,6 +275,7 @@ flowchart LR
 | `cards` | Seed |  |
 | `certification_exams` | Knowledge log | `module_id` → `modules`, `topic_id` → `topics`, `user_id` → `users` |
 | `concepts` | Seed | `module_id` → `modules` |
+| `corpus_version` | Snapshot |  |
 | `diagnoses` | Diagnoser | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `diagrams` | Seed |  |
 | `difficulty_corrections` | Difficulty |  |
