@@ -2,7 +2,7 @@ import { narrowIndent, pythonEditing } from '@climb/editor'
 import { defaultKeymap, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
-import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
+import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 
 // replacing the document is one transaction, so the editor's undo takes it back
 export type EditorHandle = { replace: (code: string) => void }
@@ -40,9 +40,11 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
     },
   }))
   const changed = useRef(onChange)
-  changed.current = onChange
   const submitted = useRef(onSubmit)
-  submitted.current = onSubmit
+  useLayoutEffect(() => {
+    changed.current = onChange
+    submitted.current = onSubmit
+  })
 
   useEffect(() => {
     if (!host.current) return
