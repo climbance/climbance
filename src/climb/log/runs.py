@@ -43,6 +43,10 @@ class CardRunLog:
         found = self._read(card_runs.c.user_id == user_id, card_runs.c.card_id == card_id)
         return found[-1] if found else None
 
+    def opened(self, user_id: str) -> dict[str, CardRun]:
+        """`started` for every card at once, keyed by card id: one read."""
+        return {run.card_id: run for run in self.all(user_id)}
+
     def _probes(self, conn: Connection, run_id: str, probes: Sequence[Probe], first: int) -> None:
         if not probes:
             return

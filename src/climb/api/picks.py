@@ -65,7 +65,7 @@ class Gathered:
     cards: list[Card]
     problems: dict[str, Problem]
     attempts: list[Attempt]
-    runs: CardRunLog
+    runs: dict[str, CardRun]  # the open run per card id
     reviews: dict[str, list[Review]]
     execution: dict[str, tuple[int, float | None]]
     now: datetime
@@ -94,13 +94,13 @@ def _gathered(root: Root, user_id: str) -> Gathered:
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
     solutions, matches = SolutionLog(root).heads(), MatchLog(root).verdicts()
-    runs, recalls = CardRunLog(root), RecallLog(root).all(user_id)
+    runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
     corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
-        run = runs.started(user_id, card.id)
+        run = runs.get(card.id)
         since = run.started_at if run else None
         held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
     reached = {slug for slug, (run, found) in held.items() if met(run, found.rungs, attempts)}
@@ -217,6 +217,6 @@ def _pending(
             for a in found.attempts
         )
     else:
-        run = found.runs.started(last.user_id, card.id)
+        run = found.runs.get(card.id)
         met = run is not None and run.started_at > last.created_at
     return None if met else last

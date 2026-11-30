@@ -217,8 +217,8 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     # the heads: a ladder keys on a solution's role and a match's verdict
     solutions = SolutionLog(root).heads()
     matches = MatchLog(root).verdicts()
-    runs = CardRunLog(root)
-    recalls = RecallLog(root)
+    runs = CardRunLog(root).opened(user_id)
+    recalls = RecallLog(root).by_card(user_id)
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
     by_id = {problem.id: problem for problem in problems}
@@ -226,7 +226,7 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
-        run = runs.started(user_id, card.id)
+        run = runs.get(card.id)
         since = run.started_at if run else None
         held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
     reached = {slug for slug, (run, resolved) in held.items() if met(run, resolved.rungs, attempts)}
@@ -241,7 +241,7 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
                 *held[card.slug],
                 attempts,
                 by_id,
-                recalls.for_card(user_id, card.id),
+                recalls.get(card.id, []),
                 slipped,
             ),
             depth=deep[card.slug],
