@@ -514,7 +514,10 @@ def main() -> None:
     )
     p.add_argument("--relevel", action="store_true", help="re-level the written concepts")
     p.add_argument("--codex", action="store_true", help="run every role on Codex")
+    p.add_argument("--rounds", type=int, default=stages.MAX_ROUNDS, help="review rounds per stage")
     args = p.parse_args()
+    # a failed stage resumes with one round more, to review its last fix
+    stages.MAX_ROUNDS = args.rounds
     if args.codex:
         # a role's own flag still names its model
         for role, model in MODELS.items():

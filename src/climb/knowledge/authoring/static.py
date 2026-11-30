@@ -1,5 +1,5 @@
 """The rules read from the files alone, with no snippet run: 3, 6, 8, 10, 13,
-17, 18, 19 and 21, and the kinds the seed refuses too."""
+17, 18, 19, 21 and 38, and the kinds the seed refuses too."""
 
 import importlib.metadata
 import re
@@ -7,7 +7,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from climb.knowledge.authoring.course import Course, Report, fmt, where
+from climb.knowledge.authoring.course import Course, Question, Report, fmt, where
 
 LEAN = re.compile(r"\b(also|too|instead)\b", re.I)
 OPENER = re.compile(r"^(It|This|That|These|Those|Also|Both|Its|Their|They)\b")
@@ -19,6 +19,8 @@ BINARY = frozenset({"true", "false", "yes", "no"})
 # a choice's parts: a bracketed or quoted group whole, else a word
 PART = re.compile(r"\[[^\]]*\]|\([^)]*\)|'[^']*'|\"[^\"]*\"|[^\s,]+")
 FILLER = frozenset({"then", "at", "the", "a", "an", "of", "is", "and"})
+# a choice that is a figure: a number, then at most a unit of a few words
+FIGURE = re.compile(r"^[-\u2212]?[$\u20ac\u00a3]?\d[\d,.]*%?(\s+\S+){0,4}\.?$")
 VERDICT = re.compile(r"^(Right|Wrong|Correct|Incorrect)\b[:.,]", re.I)
 IGNORED_SECTIONS = {
     "go-deeper",
@@ -145,6 +147,30 @@ def kinds(course: Course, report: Report) -> None:
             report.error(1, where(q), f"kind {q['kind']!r} is none of {allowed}")
         if q["kind"] in coded and not q.get("code", "").strip():
             report.error(1, where(q), f"a {q['kind']} question carries no code")
+
+
+def question_shape(course: Course, report: Report) -> None:
+    """Rule 38: a module's `max_prompt_words`, and its `max_figure_share` of
+    each subtopic's questions whose every choice is a figure."""
+    words = course.settings.get("max_prompt_words")
+    share = course.settings.get("max_figure_share")
+    if words:
+        for q in course.questions:
+            if (n := len(q["prompt"].split())) > words:
+                report.error(38, where(q), f"prompt of {n} words, over {words}")
+    if share is None:
+        return
+    files: dict[str, list[Question]] = defaultdict(list)
+    for q in course.questions:
+        files[q["_file"]].append(q)
+    skipped = course.skip.get("figure-share", {})
+    for path, qs in files.items():
+        if path in skipped:
+            continue
+        figures = [q for q in qs if q.get("choices") and all(FIGURE.match(c) for c in q["choices"])]
+        if len(figures) > max(1, int(share * len(qs))):
+            ids = ", ".join(q["id"] for q in figures)
+            report.error(38, path, f"{len(figures)} of {len(qs)} questions ask a figure: {ids}")
 
 
 def open_questions(course: Course, report: Report) -> None:

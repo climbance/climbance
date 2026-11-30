@@ -77,7 +77,9 @@ stage's own.
    misconception's text is false in every case the claim's scope reaches, and
    that each witness uses only the baseline and earlier concepts. For each
    misconception, name an output the claim gives and the misconception does
-   not, from code using only the baseline and earlier concepts. Sort each
+   not, from code using only the baseline and earlier concepts, or the
+   direction or decision that separates them where the module's `CLAUDE.md`
+   allows it. Sort each
    finding as WRONG (false in a case at the claim's level), GAP (a clause or
    misconception missing, or a case of a higher level) or STYLE.
 3. **Fix**, then repeat 2 with a fresh reviewer until a review finds no
@@ -133,8 +135,9 @@ stage's own.
    whose key no interpreter proves, `principle` and `pattern`, since the
    check already proves an `output` or `debug` key by running it.
 3. **Review.** Brief: check every question against the rules the check does
-   not enforce, the question bullets of `concepts.md` and the writer's
-   checklist. The check runs every snippet and holds each `output` and
+   not enforce, the question bullets of `concepts.md`, the writer's
+   checklist and the module's own question rules, which win where they
+   conflict with a generic rule. The check runs every snippet and holds each `output` and
    `debug` key to what it prints, so run a snippet only to test a
    distractor's prediction. Spend the time on what only a reader judges:
    each question against its section (rule 15), each distractor against

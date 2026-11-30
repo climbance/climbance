@@ -32,6 +32,7 @@ from climb.knowledge.authoring.static import (
     library_versions,
     open_questions,
     positions,
+    question_shape,
     replies,
     reused_ids,
     verdicts,
@@ -47,6 +48,7 @@ CACHE = ".check-cache.json"
 STATIC = (
     choices,
     kinds,
+    question_shape,
     positions,
     library_versions,
     open_questions,

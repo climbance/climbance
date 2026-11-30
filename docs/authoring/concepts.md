@@ -574,6 +574,9 @@ back to a concept in the pilot broke one of them.
   from code using the baseline and the concepts ordered before it. In
   `core/functions`, two misconceptions needed a level 1 fact or `id()` to be
   told apart, and no lesson at their level could target them.
+  A module's `CLAUDE.md` may let a direction or a decision separate a
+  misconception instead: under the same premises, the claim and the
+  misconception predict a different effect or choose a different design.
 - **Every misconception's text is false wherever the claim's scope reaches.**
   A misconception that is true in one case teaches that case wrong. In
   `core/functions`, four wrong claims were misconceptions that a `:=`, a

@@ -350,3 +350,12 @@ describes.
     `premises`, an inline table of numbers, and no `witness`. The core's
     analytic checks run first, and a witness importing a component kind
     that failed one is refused. *check*
+
+38. **A module may bound a prompt's length and its figure questions.** Its
+    `course.toml` sets `max_prompt_words`, the most words a prompt holds,
+    and `max_figure_share`, the share of a subtopic's questions whose every
+    choice is a figure: a number with at most a short unit. A subtopic may
+    always hold one such question. A module setting neither is not checked,
+    and `[skip.figure-share]` in `check.toml` names a bank written before
+    the bound, with its reason.
+    *check*

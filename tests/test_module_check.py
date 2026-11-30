@@ -305,3 +305,41 @@ def test_a_subtopic_scope_names_its_own_files_alone(tmp_path):
     assert not named("[19] banks/t/other.toml b: wrong choice C names no misconception")
     assert not named("[19] coverage/t.toml other/c: no question at L0")
     assert not named("[0] seed: t/other:b: 2 why for 3 choices")
+
+
+def test_a_long_prompt_and_too_many_figure_questions_are_refused(tmp_path):
+    """Rule 38, set by the module: four figure questions of four exceed a
+    quarter, and a prompt runs past the word bound."""
+    shown = ["45 tokens per second.", "30 GB", "75%"]
+    figures = [question(f"f{i}", choices=shown) for i in range(3)]
+    long = question("long", prompt="word " * 61, choices=["336 GB", "0 GB", "168 GB"])
+    root = written(tmp_path, [*figures, long])
+    course = root / "course.toml"
+    course.write_text(course.read_text() + "max_prompt_words = 60\nmax_figure_share = 0.25\n")
+
+    errors = found(checked(root).errors, 38)
+
+    assert any("prompt of 61 words" in e for e in errors)
+    assert any("4 of 4 questions ask a figure" in e for e in errors)
+
+
+def test_one_figure_question_and_an_unset_module_pass(tmp_path):
+    """Rule 38 allows one figure question, and checks nothing unset."""
+    figure = question("f", choices=["45 tokens per second.", "3", "4"])
+    root = written(tmp_path, [figure, question("a")])
+    course = root / "course.toml"
+
+    assert found(checked(root).errors, 38) == []
+    course.write_text(course.read_text() + "max_figure_share = 0.25\n")
+    assert found(checked(root).errors, 38) == []
+
+
+def test_a_bank_skip_figure_share_names_is_not_counted(tmp_path):
+    """Rule 38 passes a bank written before the bound, named with its reason."""
+    figures = [question(f"f{i}", choices=["30 GB", "40 GB", "50 GB"]) for i in range(2)]
+    skip = '[skip.figure-share]\n"banks/t/sub.toml" = "written before"\n'
+    root = written(tmp_path, figures, check=skip)
+    course = root / "course.toml"
+    course.write_text(course.read_text() + "max_figure_share = 0.25\n")
+
+    assert found(checked(root).errors, 38) == []
