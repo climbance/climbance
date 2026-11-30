@@ -377,7 +377,9 @@ def _offered(card: Card, ranked: Iterable[ProblemRow]) -> list[ProblemHead]:
     technique's candidates are ordered."""
     wanted = set(card.selector.difficulty)
     return [
-        ProblemHead.model_validate(row.problem)
+        row.problem
+        if isinstance(row.problem, ProblemHead)
+        else ProblemHead.model_validate(row.problem)
         for row in ranked
         if card.selector.technique in row.problem.techniques
         and (not wanted or row.problem.difficulty in wanted)

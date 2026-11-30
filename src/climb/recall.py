@@ -116,7 +116,7 @@ def drawn(card: Card, recalled: Iterable[RecallAttempt]) -> Template | None:
     """The template the trainer asks for: never recalled first, then least
     recently recalled. `None` where no template of this card carries cases."""
     latest = latest_recalls(recalled)
-    offered = [one for one in card.templates if one.cases]
+    offered = [one for one in card.templates if one.recallable]
     if not offered:
         return None
     return min(offered, key=lambda one: _staleness(latest.get(one.id)))

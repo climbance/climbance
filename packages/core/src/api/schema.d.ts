@@ -2017,7 +2017,7 @@ export interface components {
       /** Gaps */
       gaps: number;
       /** Recall */
-      recall: components['schemas']['Recalled'][];
+      recall: components['schemas']['RecallMark'][];
       /** Last At */
       last_at: string | null;
     };
@@ -2717,7 +2717,11 @@ export interface components {
       /** Last Attempt At */
       last_attempt_at: string | null;
     };
-    /** ListedCard */
+    /**
+     * ListedCard
+     * @description A card as its row on the cards list reads: no brief and no form, which
+     *     its own page shows.
+     */
     ListedCard: {
       /** Id */
       id: string;
@@ -2731,13 +2735,8 @@ export interface components {
       title: string;
       /** Trigger */
       trigger: string;
-      /** Brief */
-      brief: string;
-      /** Templates */
-      templates: components['schemas']['Template'][];
-      selector: components['schemas']['Selector'];
       /** Requires */
-      requires?: components['schemas']['Requirement'][];
+      requires: string[];
       /** Family */
       family: string;
       status: components['schemas']['CardStatus'];
@@ -3208,6 +3207,20 @@ export interface components {
       /** Hints */
       hints?: components['schemas']['Hint'][];
     };
+    /**
+     * RecallMark
+     * @description One template's last recall, as the cards list marks it.
+     */
+    RecallMark: {
+      /** Title */
+      title: string;
+      reading: components['schemas']['RecallReading'];
+    };
+    /**
+     * RecallReading
+     * @enum {string}
+     */
+    RecallReading: 'read' | 'never' | 'failed' | 'hinted' | 'clean';
     /**
      * Recalled
      * @description One template's recall state: the last reproduction of it, and nothing
@@ -3779,6 +3792,11 @@ export interface components {
       unordered: boolean;
       /** Cases */
       cases?: components['schemas']['TemplateCase'][];
+      /**
+       * Recallable
+       * @default false
+       */
+      recallable: boolean;
       /** Harness */
       harness?: string[];
       /** Cites */

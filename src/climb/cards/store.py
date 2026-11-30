@@ -1,12 +1,12 @@
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, Table, delete, select, update
+from sqlalchemy import ColumnElement, Connection, RowMapping, Table, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.cards.table import card_requirements, card_templates, cards, template_cases
 from climb.schema import Card, TemplateCase
-from climb.storage import Database
+from climb.storage import Database, among
 
 
 class CardStore:
@@ -60,7 +60,7 @@ class CardStore:
                 conn,
                 card_templates,
                 [
-                    template.model_dump(exclude={"cases"})
+                    template.model_dump(exclude={"cases", "recallable"})
                     | {"card_id": one.id, "position": position}
                     for one in records
                     for position, template in enumerate(one.templates)
@@ -96,6 +96,11 @@ class CardStore:
     def all(self) -> list[Card]:
         return self._read()
 
+    def headed(self) -> list[Card]:
+        # each template's cases left out, `recallable` standing for them:
+        # decoding them was most of a whole read's cost
+        return self._read(cases=False)
+
     def holding(self, template_ids: Collection[str]) -> list[Card]:
         """The cards some of the templates are authored on."""
         held = select(card_templates.c.card_id).where(card_templates.c.id.in_(template_ids))
@@ -105,30 +110,36 @@ class CardStore:
         found = self._read(cards.c.slug == slug)
         return found[0] if found else None
 
-    def _read(self, *where: ColumnElement[bool]) -> list[Card]:
+    def _read(self, *where: ColumnElement[bool], cases: bool = True) -> list[Card]:
+        recallable = (
+            select(template_cases.c.template_id)
+            .where(template_cases.c.template_id == card_templates.c.id)
+            .exists()
+        )
         with self.root.connect() as conn:
             rows = conn.execute(select(cards).where(*where).order_by(cards.c.id)).mappings().all()
             ids = [row["id"] for row in rows]
             held = conn.execute(
-                select(card_templates)
-                .where(card_templates.c.card_id.in_(ids))
+                select(card_templates, recallable.label("recallable"))
+                .where(among(card_templates.c.card_id, ids))
                 .order_by(card_templates.c.position)
             ).mappings()
             templates: dict[str, list[dict[str, Any]]] = {id: [] for id in ids}
             for one in held:
                 templates[one["card_id"]].append(dict(one) | {"cases": []})
-            authored = conn.execute(
-                select(template_cases)
-                .where(
-                    template_cases.c.template_id.in_(
-                        [one["id"] for group in templates.values() for one in group]
-                    )
-                )
-                .order_by(template_cases.c.position)
-            ).mappings()
+            held_ids = [one["id"] for group in templates.values() for one in group]
+            authored: Iterable[RowMapping] = (
+                conn.execute(
+                    select(template_cases)
+                    .where(among(template_cases.c.template_id, held_ids))
+                    .order_by(template_cases.c.position)
+                ).mappings()
+                if cases
+                else []
+            )
             edges = conn.execute(
                 select(card_requirements)
-                .where(card_requirements.c.card_id.in_(ids))
+                .where(among(card_requirements.c.card_id, ids))
                 .order_by(card_requirements.c.position)
             ).mappings()
             requires: dict[str, list[dict[str, Any]]] = {id: [] for id in ids}

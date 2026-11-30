@@ -195,7 +195,8 @@ def test_the_cards_list_reads_where_each_card_stands(client, database):
     # required
     assert (status["required"], status["required_solved"], status["gaps"]) == (0, 0, 2)
     assert status["state"] == "acquiring"
-    assert [one["verified"] for one in status["recall"]] == [False, False]
+    # no form recalled yet, so the row carries no marks
+    assert status["recall"] == []
     assert status["last_at"] == (began + timedelta(minutes=5)).isoformat().replace("+00:00", "Z")
 
 

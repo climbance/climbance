@@ -43,7 +43,18 @@ template_problems = Table(
     Column("matched_at", DateTime(timezone=True), nullable=False),
 )
 
-VIEWS = (served_problems.name, template_problems.name)
+# one row per served problem and code, which a card's fill reads by code
+served_problem_codes = Table(
+    "served_problem_codes",
+    _views,
+    Column("code", Text, primary_key=True),
+    Column("problem_id", Text, primary_key=True),
+    Column("difficulty", Text),
+    Column("score", Double),
+)
+
+# in build order: `served_problem_codes` reads `served_problems`
+VIEWS = (served_problems.name, template_problems.name, served_problem_codes.name)
 # any constant no other lock takes
 LOCK = 0x636F72707573
 
@@ -72,8 +83,7 @@ def served_codes(root: Database) -> set[str]:
     each is a kind of."""
     refreshed(root)
     with root.connect() as conn:
-        query = select(func.unnest(served_problems.c.codes)).distinct()
-        return set(conn.execute(query).scalars())
+        return set(conn.execute(select(served_problem_codes.c.code).distinct()).scalars())
 
 
 def _stale(conn: Connection, version: int) -> list[str]:
@@ -81,4 +91,11 @@ def _stale(conn: Connection, version: int) -> list[str]:
     return [view for view in VIEWS if built.get(view) != version]
 
 
-__all__ = ["VIEWS", "refreshed", "served_codes", "served_problems", "template_problems"]
+__all__ = [
+    "VIEWS",
+    "refreshed",
+    "served_codes",
+    "served_problem_codes",
+    "served_problems",
+    "template_problems",
+]

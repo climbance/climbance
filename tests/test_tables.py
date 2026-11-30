@@ -229,7 +229,8 @@ STORED: list[Stored] = [
         Template,
         card_templates,
         structural=frozenset({"card_id", "position"}),
-        elsewhere=frozenset({"cases"}),
+        # `recallable` is read from `template_cases`
+        elsewhere=frozenset({"cases", "recallable"}),
     ),
     Stored(TemplateCase, template_cases, structural=frozenset({"template_id", "position"})),
     Stored(

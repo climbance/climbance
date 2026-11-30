@@ -3,6 +3,7 @@ studies it, a technique's candidates, one picked problem, and a sitting's
 statement."""
 
 from datetime import datetime
+from enum import StrEnum
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -56,6 +57,7 @@ from climb.schema import (
     Problem,
     ProblemDifficulty,
     RecallAttempt,
+    Template,
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
 from climb.solution_claims import load_problem, load_problems, named_problems
@@ -189,13 +191,40 @@ class CardStatus(BaseModel):
     required: int
     required_solved: int
     gaps: int
-    recall: list[Recalled]
+    # a mark per template, in the card's order, once one form was recalled:
+    # `web-app/pages/cards/cards/cards.md`
+    recall: list[RecallMark]
     # the latest of the run's start, a recall, and an attempt on a rung since
     # the run began
     last_at: datetime | None
 
 
-class ListedCard(Card):
+class RecallReading(StrEnum):
+    READ = "read"  # the template carries no case, so it is read and never recalled
+    NEVER = "never"
+    FAILED = "failed"
+    HINTED = "hinted"  # passed with hints
+    CLEAN = "clean"
+
+
+class RecallMark(BaseModel):
+    """One template's last recall, as the cards list marks it."""
+
+    title: str
+    reading: RecallReading
+
+
+class ListedCard(BaseModel):
+    """A card as its row on the cards list reads: no brief and no form, which
+    its own page shows."""
+
+    id: str
+    slug: str
+    technique: str
+    module: str
+    title: str
+    trigger: str
+    requires: list[str]  # the slugs of the cards it requires
     family: str  # the technique the cards list groups this card under
     status: CardStatus
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
@@ -209,7 +238,7 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     runs = CardRunLog(root).opened(user_id)
     recalls = RecallLog(root).by_card(user_id)
     sittings = SittingStore(root).all(user_id)
-    cards = CardStore(root).all()
+    cards = CardStore(root).headed()
     problems = logged_problems(root, attempts, sittings, runs.values())
     by_id = {problem.id: problem for problem in problems}
     slipped = user_slips(root, user_id, by_id, attempts, cards)
@@ -224,7 +253,13 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     titles = {card.slug: card.title for card in cards}
     listed = [
         ListedCard(
-            **card.model_dump(),
+            id=card.id,
+            slug=card.slug,
+            technique=card.technique,
+            module=card.module,
+            title=card.title,
+            trigger=card.trigger,
+            requires=sorted({one.card for one in card.requires}),
             family=family(card.technique),
             status=_status(
                 card,
@@ -305,9 +340,28 @@ def _status(
         required=sum(rung.required for rung in resolved.rungs),
         required_solved=sum(rung.required and rung.solved for rung in resolved.rungs),
         gaps=len(resolved.gaps),
-        recall=recall,
+        recall=_marks(card, recall),
         last_at=max(touched, default=None),
     )
+
+
+def _marks(card: Card, recalled: list[Recalled]) -> list[RecallMark]:
+    if not any(one.last_at for one in recalled):
+        return []
+    return [
+        RecallMark(title=template.title, reading=_reading(template, one))
+        for template, one in zip(card.templates, recalled, strict=True)
+    ]
+
+
+def _reading(template: Template, recalled: Recalled) -> RecallReading:
+    if not template.recallable:
+        return RecallReading.READ
+    if recalled.last_at is None:
+        return RecallReading.NEVER
+    if not recalled.verified:
+        return RecallReading.FAILED
+    return RecallReading.HINTED if recalled.hints else RecallReading.CLEAN
 
 
 def _probes(run: CardRun | None, problems: list[Problem], attempts: list[Attempt]) -> list[Probed]:

@@ -10,7 +10,12 @@ from sqlalchemy import event, insert, select, update
 
 from climb.ladder import Corpus
 from climb.matches import MatchLog
-from climb.problems.views import refreshed, served_problems, template_problems
+from climb.problems.views import (
+    refreshed,
+    served_problem_codes,
+    served_problems,
+    template_problems,
+)
 from climb.ratings import RatingLog, standing_ratings
 from climb.schema import ProblemDifficulty, band
 from climb.solution_claims import load_problems
@@ -173,6 +178,13 @@ def from_views(database) -> tuple[dict[str, dict], dict[tuple[str, str], Any]]:
             (row.template_id, row.problem_id): row.matched_at
             for row in conn.execute(select(template_problems))
         }
+        by_code = {tuple(row) for row in conn.execute(select(served_problem_codes))}
+    # the codes view is `served_problems` unnested, each row its problem's label
+    assert by_code == {
+        (code, id, row["difficulty"], row["score"])
+        for id, row in served.items()
+        for code in row["codes"]
+    }
     return served, placed
 
 

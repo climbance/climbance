@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -99,12 +99,31 @@ class Template(BaseModel):
     # what a recall is checked against; a template carrying none is read and
     # never recalled, as `content-repo/cards.md` gives it
     cases: list[TemplateCase] = Field(default_factory=list[TemplateCase])
+    # whether it carries cases. Follows them, except on a read that leaves the
+    # cases out: `CardStore.headed`
+    recallable: bool = False
     # the top-level definitions turning JSON into nodes and back, which a
     # judgement item neither shows nor mutates: `cli/exercise-items.md`
     harness: list[str] = Field(default_factory=list[str])
     # the subtopics of another module the form's code rests on, such as the
     # `py` subtopic teaching `heapq`. A citation gates nothing
     cites: list[Citation] = Field(default_factory=list[Citation])
+
+    @model_validator(mode="before")
+    @classmethod
+    def _recallable_follows_the_cases(cls, data: object) -> object:
+        if not isinstance(data, dict):
+            return data
+        fields = cast(dict[str, object], data)
+        if "recallable" in fields:
+            return fields
+        return fields | {"recallable": bool(fields.get("cases"))}
+
+    @model_validator(mode="after")
+    def _cases_make_it_recallable(self) -> Template:
+        if self.cases and not self.recallable:
+            raise ValueError("a template carrying cases is recallable")
+        return self
 
 
 class Card(BaseModel):

@@ -1,7 +1,10 @@
 import pytest
-from helpers import browsing
+from helpers import T0, browsing
 from matching import card, seeded, template
 from sqlalchemy import event
+
+from climb.api.reads import Recalled, RecallReading, _marks
+from climb.schema import Hint
 
 USER = "u-4f9c2a"
 LOWER = "def solve(xs, target):\n    return xs.index(target)\n"
@@ -54,5 +57,40 @@ def test_a_start_and_a_recall_reach_the_next_cards_read(database):
     listed = {one["slug"]: one["status"] for one in client.get("/api/cards").json()}
     assert listed["card-1"]["started_at"] is not None
     assert listed["card-0"]["started_at"] is None
-    assert [one["last_at"] is not None for one in listed["card-0"]["recall"]] == [True]
-    assert [one["last_at"] for one in listed["card-1"]["recall"]] == [None]
+    assert [one["reading"] for one in listed["card-0"]["recall"]] == ["clean"]
+    # no form of it recalled, so it carries no marks
+    assert listed["card-1"]["recall"] == []
+
+
+def test_a_rows_marks_read_each_template_once_one_was_recalled(database):
+    """The cards list sends marks, not templates: none before a first recall,
+    then one per template in the card's order, `read` where no case checks
+    it."""
+    slugs = ("read", "never", "failed", "hinted", "clean")
+    (held,) = seeded(
+        database,
+        card(
+            "c-a",
+            templates=[
+                template(slug, code=LOWER, cases=[] if slug == "read" else CASES) for slug in slugs
+            ],
+        ),
+    )
+
+    def recalled(at: int, last: bool, verified: bool = False, *hints: Hint) -> Recalled:
+        return Recalled(
+            template_id=held.templates[at].id,
+            last_at=T0 if last else None,
+            hints=list(hints),
+            verified=verified,
+        )
+
+    assert _marks(held, [recalled(at, False) for at in range(5)]) == []
+    rows = [
+        recalled(0, False),
+        recalled(1, False),
+        recalled(2, True),
+        recalled(3, True, True, Hint.NOTES),
+        recalled(4, True, True),
+    ]
+    assert [mark.reading for mark in _marks(held, rows)] == list(RecallReading)

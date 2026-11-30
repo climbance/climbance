@@ -92,3 +92,25 @@ def test_a_re_seed_rewrites_the_cases_it_was_given(database):
 
     read = store.by_slug("basic")
     assert read is not None and read.templates[0].cases == []
+
+
+def test_a_headed_read_is_the_whole_read_with_each_templates_cases_left_out(database):
+    """The cards list and the pick read each template's cases only as
+    `recallable`, so the headed read must name the same recallable forms."""
+    store = CardStore(database)
+    recalled = template("lower-bound", card="basic").model_copy(
+        update={"cases": [TemplateCase(args=[[1], 1], expected=0)], "recallable": True}
+    )
+    store.put(
+        card("basic").model_copy(update={"templates": [recalled, template("read", card="basic")]})
+    )
+
+    whole, headed = store.all(), store.headed()
+
+    assert [[one.recallable for one in card.templates] for card in headed] == [[True, False]]
+    assert headed == [
+        one.model_copy(
+            update={"templates": [t.model_copy(update={"cases": []}) for t in one.templates]}
+        )
+        for one in whole
+    ]

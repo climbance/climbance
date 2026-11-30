@@ -63,10 +63,8 @@ const card = (slug: string, extra: Partial<ListedCard> = {}, status: Partial<Lis
     technique: slug,
     title: slug,
     trigger: 'When **sorted**',
-    brief: '',
     family: slug,
-    templates: [template(`${slug}-a`)],
-    selector: {},
+    requires: [],
     depth: 0,
     met: false,
     waiting: [],
@@ -217,8 +215,7 @@ describe("a technique's cards", () => {
 });
 
 describe('the card graph', () => {
-  const needs = (slug: string, ...required: string[]) =>
-    card(slug, { requires: required.map((one) => ({ card: one, template: 'x', used_by: 'y' })) });
+  const needs = (slug: string, ...required: string[]) => card(slug, { requires: required });
 
   it('heads each depth, the roots first', () => {
     const cards = [card('b', { depth: 1 }), card('a'), card('c', { depth: 2 }), card('d', { depth: 1 })];
@@ -313,25 +310,8 @@ describe("a card's row", () => {
   });
 
   it('marks each template by its last recall', () => {
-    const recalled = card(
-      'a',
-      {
-        templates: [
-          template('read', { cases: [] }),
-          template('never'),
-          template('failed'),
-          template('hinted'),
-          template('clean'),
-        ],
-      },
-      {
-        recall: [
-          { template_id: 'failed', last_at: '2026-11-01T00:00:00Z', hints: [], verified: false },
-          { template_id: 'hinted', last_at: '2026-11-01T00:00:00Z', hints: ['notes'], verified: true },
-          { template_id: 'clean', last_at: '2026-11-01T00:00:00Z', hints: [], verified: true },
-        ],
-      },
-    );
+    const readings = ['read', 'never', 'failed', 'hinted', 'clean'] as const;
+    const recalled = card('a', {}, { recall: readings.map((reading) => ({ title: reading, reading })) });
     expect(cardRow(recalled, null, NOW).recall.map((one) => [one.mark, one.tone])).toEqual([
       ['-', null],
       ['·', null],
@@ -339,10 +319,6 @@ describe("a card's row", () => {
       ['◐', null],
       ['✓', 'passed'],
     ]);
-  });
-
-  it('reads no marks until one of its forms was recalled', () => {
-    expect(cardRow(card('a', { templates: [template('never')] }), null, NOW).recall).toEqual([]);
   });
 });
 
@@ -516,7 +492,7 @@ describe('the cards the board offers to start', () => {
     expect(next.more).toBe(1);
   });
 
-  it("leaves out the card the pick already names", () => {
+  it('leaves out the card the pick already names', () => {
     const next = nextCards([card('a'), card('b')], 'a');
     expect(next.cards.map((one) => one.slug)).toEqual(['b']);
   });

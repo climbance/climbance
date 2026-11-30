@@ -96,14 +96,16 @@ the user's own log. It never reads the whole corpus. On 2026-11-30 a read of
 the cards list folded 1,088 problems, 1,253 claims and 1,656 match verdicts to
 show 29 cards. That cost grows with every problem generation lands.
 
-- **Two corpus views in Postgres hold the folds every user's ladders share.**
-  `served_problems` holds one row per served problem: its id, its target
-  template or technique, its standing score, the generator's difficulty,
-  and the codes its canonicals' standing claims name, without their
-  parents. `template_problems` holds one row per
-  template and served problem whose canonical a standing verdict matches,
-  with the time a writer first matched it. Each fold depends on the corpus
-  alone, so one build serves every user until the corpus changes.
+- **Three corpus views in Postgres hold the folds every user's ladders
+  share.** `served_problems` holds one row per served problem: its id, its
+  target template or technique, its standing score, the generator's
+  difficulty, and the codes its canonicals' standing claims name, without
+  their parents. `template_problems` holds one row per template and served
+  problem whose canonical a standing verdict matches, with the time a writer
+  first matched it. `served_problem_codes` holds one row per served problem
+  and code, with the problem's score and difficulty, and is built from
+  `served_problems`. Each fold depends on the corpus alone, so one build
+  serves every user until the corpus changes.
 - **Each view is a materialized view, rebuilt from the log and never written
   directly.** Aggregates stay derived views, as `../concepts/invariants.md`
   requires, and dropping a view loses nothing.
@@ -116,9 +118,18 @@ show 29 cards. That cost grows with every problem generation lands.
   written row would cost a generation sweep one rebuild per landed problem,
   and `climb` writes from off the server.
 - **The vocabulary and the bands stay in code.** A card's query passes its
-  technique and every narrower code as one array, matched against the claimed
-  codes through a GIN index. A difficulty filter passes each band's score
-  range. A copy of either in a table would be a second source of truth.
+  technique and every narrower code as one array. A difficulty filter
+  computes each problem's label from `BANDS` in the query's text. A copy of
+  either in a table would be a second source of truth.
+- **A card's fill reads each code's problems by index.**
+  `served_problem_codes` is indexed by code and id, so a query reads each
+  code's first problems in id order and stops at the card's cut. On
+  2026-11-30 this took the fill's query from 6.8 ms to 2.2 ms, where
+  unnesting every served problem's codes per request had cost most of it.
+  Each ladder query sorts ids in the `"C"` collation, the order Python's
+  `sorted` gives and `ladder.py` relies on. The database's locale collation
+  orders some ids differently, and its sort cost the covering query half of
+  its 4.4 ms.
 - **A card's fill is cut in SQL, and ordered in `ladder.py`.** `every` ranks
   a problem the user never attempted by its id alone, ahead of every attempted
   one. So the query returns the card's problems the user never attempted, by
@@ -147,6 +158,14 @@ show 29 cards. That cost grows with every problem generation lands.
   corpus of prod's size that `tests/corpus_at_scale.py` builds, refreshing
   both views cost 64 ms locally. A read finding the version unmoved cost
   0.4 ms.
+
+- **The cards list sends each card's row and nothing more.** A row carries
+  no brief, no form and no case, since the card's own page shows those. Each
+  template is one recall mark, sent once one form of the card was recalled.
+  `CardStore.headed` reads the cards without their templates' cases, and
+  marks each template `recallable` by whether a case exists. On 2026-11-30
+  the list's answer fell from 349 KiB to 16 KiB, and decoding the cases had
+  cost each of `/api/cards` and `/api/pick` about 6 ms.
 
 ### Each route's reads
 

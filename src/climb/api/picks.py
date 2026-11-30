@@ -135,7 +135,7 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
     standing = latest_by_attempt(log.self_labels(user_id))
-    cards = CardStore(root).all()
+    cards = CardStore(root).headed()
     runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
     sittings = SittingStore(root).all(user_id)
     problems = logged_problems(root, attempts, sittings, runs.values())

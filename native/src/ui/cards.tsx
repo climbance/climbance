@@ -102,8 +102,9 @@ function Marks({ marks }: { marks: RecallMark[] }) {
       accessibilityLabel={`${RECALL_MARKS}: ${marks.map(recallMarkLabel).join('; ')}`}
     >
       {RECALL_MARKS}
-      {marks.map((one) => (
-        <Text key={one.templateId}>
+      {/* by position: the card's templates, in its order */}
+      {marks.map((one, at) => (
+        <Text key={at}>
           {' '}
           <Text style={{ fontFamily: font.mono, color: tone(one) }}>{one.mark}</Text>
         </Text>

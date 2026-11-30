@@ -107,6 +107,7 @@ const TEMPLATE: Template = {
   trigger: 'The first index whose value is **not less** than a target.',
   notes: 'The half-open interval is what keeps the two ends comparable.',
   optional: false,
+  recallable: false,
   speedup: true,
   kind: 'code',
   code:

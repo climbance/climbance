@@ -107,7 +107,7 @@ def _past_ladder(
     graduated."""
     first: datetime | None = None
     found = reviews(recalls, attempts, problems)
-    recallable = [one.id for one in card.templates if one.cases]
+    recallable = [one.id for one in card.templates if one.recallable]
     probe = _probe_solved(run, attempts, problems)
     pending = {template: _consolidated(run, rungs, attempts) for template in recallable}
     graduated = False

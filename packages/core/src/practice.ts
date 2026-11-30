@@ -262,11 +262,11 @@ export function cardEdges(cards: Pick<ListedCard, 'slug' | 'requires'>[]): CardE
   const seen = new Set<string>();
   const out: CardEdge[] = [];
   for (const card of cards) {
-    for (const one of card.requires ?? []) {
-      const key = `${one.card}>${card.slug}`;
-      if (listed.has(one.card) && !seen.has(key)) {
+    for (const one of card.requires) {
+      const key = `${one}>${card.slug}`;
+      if (listed.has(one) && !seen.has(key)) {
         seen.add(key);
-        out.push({ from: one.card, to: card.slug });
+        out.push({ from: one, to: card.slug });
       }
     }
   }
@@ -279,7 +279,7 @@ export function cardNeeds(
   cards: Pick<ListedCard, 'slug' | 'title' | 'met'>[],
 ): string | null {
   const bySlug = new Map(cards.map((one) => [one.slug, one]));
-  const required = [...new Set((card.requires ?? []).map((one) => one.card))];
+  const required = [...new Set(card.requires)];
   if (required.length === 0) return null;
   const named = required.map((slug) => {
     const one = bySlug.get(slug);
@@ -298,7 +298,6 @@ export function plain(markdown: string): string {
 }
 
 export interface RecallMark {
-  templateId: string;
   title: string;
   mark: '-' | '·' | '✗' | '◐' | '✓';
   reading: string;
@@ -309,23 +308,17 @@ export interface RecallMark {
 /** A recall mark in words, as its hover and its spoken label name it. */
 export const recallMarkLabel = (one: Pick<RecallMark, 'title' | 'reading'>) => `${one.title}: ${one.reading}`;
 
-function recallMark(cases: number, last: Recalled | undefined): Pick<RecallMark, 'mark' | 'reading' | 'tone'> {
-  if (cases === 0) return { mark: '-', reading: 'read, not recalled', tone: null };
-  if (!last?.last_at) return { mark: '·', reading: 'never recalled', tone: null };
-  if (!last.verified) return { mark: '✗', reading: 'failed', tone: 'wrong' };
-  return last.hints.length > 0
-    ? { mark: '◐', reading: 'passed with hints', tone: null }
-    : { mark: '✓', reading: 'recalled clean', tone: 'passed' };
-}
+const MARKS: Record<ListedCard['status']['recall'][number]['reading'], Omit<RecallMark, 'title'>> = {
+  read: { mark: '-', reading: 'read, not recalled', tone: null },
+  never: { mark: '·', reading: 'never recalled', tone: null },
+  failed: { mark: '✗', reading: 'failed', tone: 'wrong' },
+  hinted: { mark: '◐', reading: 'passed with hints', tone: null },
+  clean: { mark: '✓', reading: 'recalled clean', tone: 'passed' },
+};
 
 /** One mark per template, in the card's order: the last recall of each form. */
 export function recallMarks(card: ListedCard): RecallMark[] {
-  const recalled = new Map(card.status.recall.map((one) => [one.template_id, one]));
-  return card.templates.map((template) => ({
-    templateId: template.id,
-    title: template.title,
-    ...recallMark(template.cases?.length ?? 0, recalled.get(template.id)),
-  }));
+  return card.status.recall.map((one) => ({ title: one.title, ...MARKS[one.reading] }));
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString();
@@ -382,8 +375,8 @@ export function cardRow(card: ListedCard, heading: string | null, now: number): 
     next: cardNextLine(status.next, now),
     trigger: started || locked ? null : plain(card.trigger),
     progress: started ? { solved: status.solved, rungs: status.rungs } : null,
-    // marks read only once a form was recalled, as `cards/cards/cards.md` draws
-    recall: status.recall.some((one) => one.last_at) ? recallMarks(card) : [],
+    // the server sends marks only once a form was recalled: `cards/cards/cards.md`
+    recall: recallMarks(card),
   };
 }
 
@@ -515,7 +508,7 @@ export const probeState = (attempted: boolean) => (attempted ? 'attempted' : 'no
 
 // says what starting gives before the rule that solves count from it
 export const RUN_START_NOTE =
-  'Starting gives you this card\'s ladder to solve, and a few probes testing the form on problems it was not studied on. Solves count from the moment you start.';
+  "Starting gives you this card's ladder to solve, and a few probes testing the form on problems it was not studied on. Solves count from the moment you start.";
 export const runStartLabel = (starting: boolean, locked = false) =>
   locked ? 'Locked' : starting ? 'Starting…' : 'Start studying this card';
 

@@ -45,7 +45,8 @@ OFFERED = f"sp.codes && s.kinds AND (s.wanted IS NULL OR ({LABEL}) = ANY(s.wante
 # per template, its covering problems the user never attempted, in the order
 # a ladder sorts them, cut past the skipped ones; then every covering problem
 # the user attempted. One join and a window, where a query per template
-# scanned the view per template
+# scanned the view per template. Ids sort in the "C" collation, as Python
+# sorts them, which is also the cheaper sort
 COVERING = text(f"""
     WITH s AS (
         SELECT * FROM jsonb_to_recordset(CAST(:specs AS jsonb))
@@ -57,8 +58,11 @@ COVERING = text(f"""
             sp.*,
             s.n,
             row_number() OVER (
-                PARTITION BY tp.template_id
-                ORDER BY sp.target_template_id IS DISTINCT FROM s.template, NOT ({OFFERED}), sp.id
+                PARTITION BY tp.template_id COLLATE "C"
+                ORDER BY
+                    sp.target_template_id IS DISTINCT FROM s.template,
+                    NOT ({OFFERED}),
+                    sp.id COLLATE "C"
             ) AS place
         FROM s
         JOIN template_problems tp ON tp.template_id = s.template
@@ -80,32 +84,36 @@ COVERING = text(f"""
 
 # per spec, the problems the user never attempted among those carrying its
 # codes and labels, by id and cut at its `n`; then per template, the first
-# such problem written for it, which the pick offers on a due review. The
-# codes are joined by equality, so each side is hashed once
+# such problem written for it, which the pick offers on a due review. Each
+# code's first `n` are read by index, and the spec's are among them
 HEADS = text(f"""
     WITH s AS (
         SELECT * FROM jsonb_to_recordset(CAST(:specs AS jsonb))
             AS s(spec int, kinds text[], wanted text[], n int)
-    ), kind AS (
-        SELECT s.spec, k.code FROM s CROSS JOIN LATERAL unnest(s.kinds) AS k(code)
-    ), claimed AS (
-        SELECT sp.id, c.code
-        FROM served_problems sp CROSS JOIN LATERAL unnest(sp.codes) AS c(code)
-        WHERE NOT sp.id = ANY(CAST(:tried AS text[]))
-    ), matched AS (
-        SELECT DISTINCT kind.spec, claimed.id
-        FROM kind JOIN claimed ON claimed.code = kind.code
     ), cut AS (
-        SELECT sp.*, s.n, row_number() OVER (PARTITION BY s.spec ORDER BY sp.id) AS place
-        FROM matched m
-        JOIN s ON s.spec = m.spec
-        JOIN served_problems sp ON sp.id = m.id
-        WHERE s.wanted IS NULL OR ({LABEL}) = ANY(s.wanted)
+        SELECT DISTINCT f.id
+        FROM s
+        CROSS JOIN LATERAL (
+            SELECT one.id
+            FROM unnest(s.kinds) AS k(code)
+            CROSS JOIN LATERAL (
+                SELECT sp.problem_id AS id
+                FROM served_problem_codes sp
+                WHERE sp.code = k.code
+                    AND NOT sp.problem_id = ANY(CAST(:tried AS text[]))
+                    AND (s.wanted IS NULL OR ({LABEL}) = ANY(s.wanted))
+                ORDER BY sp.problem_id COLLATE "C"
+                LIMIT s.n
+            ) one
+            GROUP BY one.id
+            ORDER BY one.id COLLATE "C"
+            LIMIT s.n
+        ) f
     )
     SELECT {HEAD}
-    FROM cut sp
+    FROM cut
+    JOIN served_problems sp ON sp.id = cut.id
     JOIN problems p ON p.id = sp.id
-    WHERE sp.place <= sp.n
     UNION ALL
     SELECT {HEAD}
     FROM (
@@ -113,7 +121,7 @@ HEADS = text(f"""
         FROM served_problems sp
         WHERE sp.target_template_id = ANY(CAST(:written AS text[]))
             AND NOT sp.id = ANY(CAST(:tried AS text[]))
-        ORDER BY sp.target_template_id, sp.id
+        ORDER BY sp.target_template_id, sp.id COLLATE "C"
     ) sp
     JOIN problems p ON p.id = sp.id
 """)

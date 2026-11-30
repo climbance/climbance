@@ -92,9 +92,10 @@ function RecallMarks({ marks }: { marks: RecallMark[] }) {
   return (
     <p className="mt-1 flex items-center gap-1.5 text-meta text-muted-foreground">
       {RECALL_MARKS}
-      {marks.map((one) => (
+      {/* by position: the card's templates, in its order */}
+      {marks.map((one, at) => (
         <span
-          key={one.templateId}
+          key={at}
           title={recallMarkLabel(one)}
           className={cn(
             'font-mono',
