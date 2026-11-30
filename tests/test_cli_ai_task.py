@@ -7,7 +7,7 @@ from commands import connected, run_cli
 from climb.ai_tasks import AIDraftStore
 from climb.ai_tasks.served import ServerGrades
 from climb.cli import ai_task as AI_TASK
-from climb.schema import AIDraft, AIGate, AIWritingState
+from climb.schema import AIDraft, AIGate, AITaskKind, AIWritingState
 
 MADE: list[Recorded] = []
 
@@ -144,6 +144,43 @@ def test_a_resume_carries_only_the_unfinished_drafts(database, monkeypatch, reco
 
     (writing,) = recorded
     assert [one.id for one in writing.written] == ["a"]
+
+
+def test_an_extraction_task_is_refused_the_servers_grading(database, monkeypatch, recorded):
+    """The server cannot grade an extraction task yet."""
+    connected(database, monkeypatch)
+    monkeypatch.setenv(AI_TASK.GRADER, "-i key grader@host")
+
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli(monkeypatch, "ai-task", "generate", "--kind", "extraction")
+
+    assert exit_info.value.code == 2
+
+
+def test_an_extraction_resume_carries_only_its_unfinished_drafts(
+    database, monkeypatch, recorded, components
+):
+    """A retrieval draft is left to the retrieval resume."""
+    connected(database, monkeypatch)
+    monkeypatch.setattr(AI_TASK, "ExtractionWriting", Recorded)
+    store = AIDraftStore(database)
+    store.put(AIDraft(id="e", state=AIWritingState.SLICED, seed=1, kind=AITaskKind.EXTRACTION))
+    store.put(AIDraft(id="r", state=AIWritingState.SLICED, seed=1))
+
+    run_cli(
+        monkeypatch,
+        "ai-task",
+        "generate",
+        "--kind",
+        "extraction",
+        "--resume",
+        "--components",
+        components,
+        client=object(),
+    )
+
+    (writing,) = recorded
+    assert [one.id for one in writing.written] == ["e"]
 
 
 def test_a_model_server_grades_the_named_set(monkeypatch):
