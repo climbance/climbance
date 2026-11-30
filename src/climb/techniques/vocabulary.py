@@ -59,6 +59,12 @@ def with_ancestors(codes: Iterable[str]) -> set[str]:
     return found
 
 
+# sorted, and kept per set of codes: a request labels each problem it reads
+@cache
+def lineage(codes: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(sorted(with_ancestors(codes)))
+
+
 def family(code: str) -> str:
     """The ancestor a listing groups a code under: one with no parent, the
     first by name where there are several."""

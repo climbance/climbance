@@ -11,7 +11,16 @@ from pydantic import BaseModel
 
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung, card_state
-from climb.schema import Attempt, Card, CardRun, Cause, FailureMode, Problem, RecallAttempt
+from climb.schema import (
+    Attempt,
+    Card,
+    CardRun,
+    Cause,
+    FailureMode,
+    Problem,
+    ProblemHead,
+    RecallAttempt,
+)
 from climb.template_schedule import check, due, recall_rating, reviews, sitting_rating
 
 # a failure the solver held the form through: `api/card-states.md`
@@ -41,7 +50,7 @@ def reading(
     run: CardRun | None,
     rungs: Sequence[Rung],
     attempts: Sequence[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip] = frozenset(),
 ) -> tuple[CardState, Next | None]:
@@ -54,7 +63,7 @@ def checks(
     run: CardRun | None,
     rungs: Sequence[Rung],
     attempts: Sequence[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip] = frozenset(),
 ) -> list[Next]:
@@ -67,7 +76,7 @@ def _read(
     run: CardRun | None,
     rungs: Sequence[Rung],
     attempts: Sequence[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip],
 ) -> tuple[CardState, list[Next], Next | None]:
@@ -98,7 +107,7 @@ def _past_ladder(
     run: CardRun,
     rungs: Sequence[Rung],
     attempts: Sequence[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip],
 ) -> tuple[CardState, list[Next], Next | None, datetime | None]:
@@ -138,7 +147,7 @@ def _consolidated(run: CardRun, rungs: Iterable[Rung], attempts: Iterable[Attemp
 
 
 def _probe_solved(
-    run: CardRun, attempts: Iterable[Attempt], problems: Mapping[str, Problem]
+    run: CardRun, attempts: Iterable[Attempt], problems: Mapping[str, Problem | ProblemHead]
 ) -> datetime | None:
     probed = {one.problem_id for one in run.probes}
     return min(
@@ -207,30 +216,40 @@ def _next_recall(recallable: Iterable[str], found: Mapping[str, Sequence[Review]
     return Next(kind=NextKind.RECALL, template_id=template, opens=at)
 
 
+def failed_sittings(
+    attempts: Iterable[Attempt], problems: Mapping[str, Problem | ProblemHead]
+) -> list[tuple[str, list[Attempt]]]:
+    """Each sitting rated Again on a problem written for a template, with its
+    target template and its attempts in the order they were submitted."""
+    sittings: dict[str, list[Attempt]] = defaultdict(list)
+    for attempt in attempts:
+        if attempt.sitting_id is not None:
+            sittings[attempt.sitting_id].append(attempt)
+    found: list[tuple[str, list[Attempt]]] = []
+    for submitted in sittings.values():
+        submitted.sort(key=lambda one: one.finished_at)
+        problem = problems.get(submitted[0].problem_id)
+        if problem is None or problem.target_template_id is None:
+            continue
+        if sitting_rating(submitted) is Rating.Again:
+            found.append((problem.target_template_id, submitted))
+    return found
+
+
 def slips(
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     labels: Mapping[str, FailureMode],
     diagnosed: Mapping[str, Cause],
 ) -> frozenset[Slip]:
     """Each failed sitting on a template's problem whose failure held the form.
     By attempt id, `labels` holds each standing self-label and `diagnosed` each
     measured diagnosis."""
-    sittings: dict[str, list[Attempt]] = defaultdict(list)
-    for attempt in attempts:
-        if attempt.sitting_id is not None:
-            sittings[attempt.sitting_id].append(attempt)
     found: set[Slip] = set()
-    for submitted in sittings.values():
-        submitted.sort(key=lambda one: one.finished_at)
-        problem = problems.get(submitted[0].problem_id)
-        if problem is None or problem.target_template_id is None:
-            continue
-        if sitting_rating(submitted) is not Rating.Again:
-            continue
+    for template, submitted in failed_sittings(attempts, problems):
         ended = submitted[-1].id
         # the user's label stands over the machine's diagnosis
         held = labels[ended] in HELD if ended in labels else diagnosed.get(ended) is Cause.SLIP
         if held:
-            found.add((problem.target_template_id, submitted[0].finished_at))
+            found.add((template, submitted[0].finished_at))
     return frozenset(found)

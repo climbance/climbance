@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
@@ -13,7 +14,7 @@ from climb.log.table import (
 )
 from climb.log.users import known
 from climb.schema import Attempt, AttemptClaim, AttemptVerification, Diagnosis, SelfLabel
-from climb.storage import Database, Log
+from climb.storage import Database, Log, among
 
 
 class AttemptLog:
@@ -111,6 +112,12 @@ class AttemptLog:
 
     def diagnoses(self, user_id: str | None = None) -> list[Diagnosis]:
         return self._diagnoses.where(*theirs(diagnoses, user_id))
+
+    def diagnosed(self, attempt_ids: Collection[str]) -> list[Diagnosis]:
+        """The diagnoses of the attempts named; no query where none is."""
+        if not attempt_ids:
+            return []
+        return self._diagnoses.where(among(diagnoses.c.attempt_id, attempt_ids))
 
 
 def theirs(table: Table, user_id: str | None) -> list[ColumnElement[bool]]:

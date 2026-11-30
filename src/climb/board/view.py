@@ -8,7 +8,7 @@ from climb.attempt_claims import resolve_techniques
 from climb.board.candidates import NEVER
 from climb.board.execution import execution
 from climb.board.judged import JudgementRates
-from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, SelfLabel
+from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, ProblemHead, SelfLabel
 from climb.techniques import narrower
 
 
@@ -39,7 +39,7 @@ class TechniqueRow(BaseModel):
 
 def per_technique(
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
     labels: Mapping[str, SelfLabel],
 ) -> list[TechniqueRow]:
@@ -79,7 +79,7 @@ def per_technique(
 
 def ungrouped(
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
 ) -> list[Attempt]:
     """The attempts `per_technique` reaches no row for, shown beside the
@@ -92,7 +92,9 @@ def ungrouped(
     ]
 
 
-def excluded(attempts: Iterable[Attempt], problems: Mapping[str, Problem]) -> list[Attempt]:
+def excluded(
+    attempts: Iterable[Attempt], problems: Mapping[str, Problem | ProblemHead]
+) -> list[Attempt]:
     """The attempts a defective problem took off the board, still readable in
     the log."""
     return [attempt for attempt in attempts if problems[attempt.problem_id].defective]

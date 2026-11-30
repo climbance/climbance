@@ -9,7 +9,7 @@ from fsrs import Rating
 
 from climb.ids import settings_hash
 from climb.knowledge.schedule import FSRS, Review, fsrs_card, replay, scheduler
-from climb.schema import Attempt, Hint, Problem, RecallAttempt
+from climb.schema import Attempt, Hint, Problem, ProblemHead, RecallAttempt
 
 # the template settings, apart from the questions' though equal to them for now
 SETTINGS = FSRS
@@ -44,7 +44,7 @@ def sitting_rating(attempts: Sequence[Attempt]) -> Rating:
 def reviews(
     recalls: Iterable[RecallAttempt],
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
 ) -> dict[str, list[Review]]:
     """Each template's reviews, in time order. `api/template-schedule.md` gives
     which sittings count."""

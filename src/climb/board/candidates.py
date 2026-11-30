@@ -34,6 +34,27 @@ def every(
     return sorted(rows, key=_staleness)
 
 
+def stalest(
+    problems: Iterable[Problem | ProblemHead], attempts: Iterable[Attempt]
+) -> list[Problem | ProblemHead]:
+    """The served problems in the order `every` gives, without a row each: a
+    ladder sorts every problem it read and keeps none of the rows."""
+    history: dict[str, tuple[datetime, int, int]] = {}
+    for attempt in attempts:
+        last, solved, count = history.get(attempt.problem_id, (NEVER, 0, 0))
+        history[attempt.problem_id] = (
+            max(last, attempt.finished_at),
+            solved + attempt.solved_unaided,
+            count + 1,
+        )
+
+    def staleness(problem: Problem | ProblemHead) -> tuple[datetime, float, str]:
+        last, solved, count = history.get(problem.id, (NEVER, 0, 0))
+        return (last, solved / count if count else 0.0, problem.id)
+
+    return sorted((problem for problem in problems if problem.served), key=staleness)
+
+
 # membership is a served problem's own techniques, never the claims on its
 # attempts
 def candidates(

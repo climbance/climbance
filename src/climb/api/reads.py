@@ -64,7 +64,7 @@ from climb.schema import (
     Template,
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
-from climb.solution_claims import load_problem, load_problems
+from climb.solution_claims import load_problem, load_problems, named_problems
 from climb.storage import Database
 from climb.techniques import family, with_ancestors
 
@@ -308,7 +308,12 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
         rungs=resolved.rungs,
         gaps=resolved.gaps,
         recall=_recall(found, RecallLog(root).for_card(user_id, found.id)),
-        probes=_probes(run, problems, attempts),
+        # whole, since the page names what each probe offers
+        probes=_probes(
+            run,
+            named_problems(root, {one.problem_id for one in run.probes} if run else set()),
+            attempts,
+        ),
         waiting=[Waiting(slug=one.slug, title=one.title) for one in waiting],
     )
 

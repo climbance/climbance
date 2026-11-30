@@ -64,11 +64,11 @@ def test_a_corpus_folds_the_matches_and_ranks_the_problems_once(database, monkey
     solutions = [canonical("p-1"), canonical("p-2")]
     matches = [generator_match(first.id, "s-p-2"), generator_match(second.id, "s-p-1")]
     folds, ranks = [], []
-    standing, every = climb.matches.gaps.standing_matches, climb.ladder.every
+    standing, stalest = climb.matches.gaps.standing_matches, climb.ladder.stalest
     monkeypatch.setattr(
         climb.matches.gaps, "standing_matches", lambda m: folds.append(1) or standing(m)
     )
-    monkeypatch.setattr(climb.ladder, "every", lambda p, a: ranks.append(1) or every(p, a))
+    monkeypatch.setattr(climb.ladder, "stalest", lambda p, a: ranks.append(1) or stalest(p, a))
     corpus = Corpus(problems, solutions, matches)
 
     resolved = [corpus.ladder(held, []) for _ in range(3)]

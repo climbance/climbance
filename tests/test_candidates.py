@@ -2,7 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import GENERATED
 
-from climb.board import candidates
+from climb.board import candidates, every
+from climb.board.candidates import stalest
 from climb.schema import Attempt, Problem
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -160,3 +161,27 @@ def test_a_restored_solve_counts_as_no_solve():
     (row,) = candidates("greedy", [GREEDY], [restored])
 
     assert (row.attempt_count, row.solved_count) == (1, 0)
+
+
+def test_stalest_orders_the_served_problems_as_every_does():
+    """A ladder sorts without a row per problem, in the order the rows give."""
+    retired = make_problem("greedy-gone", ["greedy"], status="retired", retired_reason="copied")
+    problems = [
+        GREEDY,
+        TRIE,
+        retired,
+        make_problem("greedy-shaky", ["greedy"]),
+        make_problem("greedy-aaa", ["greedy"]),
+        make_problem("greedy-new", ["greedy"]),
+    ]
+    attempts = [
+        make_attempt("a1", "greedy-one", finished_at=T0 + timedelta(days=2)),
+        make_attempt("a2", "greedy-shaky", solved=True),
+        make_attempt("a3", "greedy-shaky", solved=False),
+        make_attempt("a4", "greedy-aaa"),
+        make_attempt("a5", "trie-one", finished_at=T0 + timedelta(days=1), solved=False),
+    ]
+
+    assert [one.id for one in stalest(problems, attempts)] == [
+        row.problem.id for row in every(problems, attempts)
+    ]

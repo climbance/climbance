@@ -18,11 +18,12 @@ from climb.schema import (
     SolutionHead,
     SolutionRole,
 )
+from climb.schema.rating import band
 from climb.solution_claims.standing import standing_solution_claims
 from climb.solution_claims.store import SolutionClaimLog
 from climb.solutions.store import SolutionLog
 from climb.storage import Database, among
-from climb.techniques import with_ancestors
+from climb.techniques import lineage, with_ancestors
 
 
 def derive(
@@ -113,10 +114,12 @@ def named_heads(
     )
     with root.connect() as conn:
         rows = conn.execute(query).mappings().all()
+    # the standing difficulty, as `named_problems` and a ladder's rows label it
     heads = [
         ProblemHead.model_validate(
             {name: row[name] for name in HEAD}
-            | {"techniques": sorted(with_ancestors(row["codes"] or []))}
+            | {"techniques": list(lineage(tuple(row["codes"] or ())))}
+            | ({"difficulty": band(row["score"])} if row["score"] is not None else {})
         )
         for row in rows
     ]
@@ -133,7 +136,14 @@ def named_heads(
     claims = SolutionClaimLog(root).heads([one.id for one in canonicals])
     derived = {one.id: one for one in with_techniques(retired, canonicals, claims)}
     scores |= standing_ratings(RatingLog(root).for_problems(named))
-    return [derived.get(one.id, one) for one in heads], scores
+    retired_ids = set(named)
+    heads = [derived.get(one.id, one) for one in heads]
+    return [
+        one.model_copy(update={"difficulty": band(scores[one.id].score)})
+        if one.id in retired_ids and one.id in scores
+        else one
+        for one in heads
+    ], scores
 
 
 def load_problems(

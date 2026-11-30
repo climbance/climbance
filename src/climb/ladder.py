@@ -13,8 +13,7 @@ from enum import StrEnum
 from pydantic import BaseModel
 
 from climb.board import candidates as technique_candidates
-from climb.board import every
-from climb.board.candidates import ProblemRow
+from climb.board.candidates import stalest
 from climb.log import CardRunLog
 from climb.matches import candidates, displayed
 from climb.mint import card_run
@@ -226,13 +225,14 @@ class Corpus:
         # writer stands now: a hand pass confirming a rung later does not move
         # when it joined
         self.placed = placed
-        self._ranked: dict[tuple[str, ...], list[ProblemRow]] = {}
+        self._ranked: dict[tuple[str, ...], list[Problem | ProblemHead]] = {}
 
-    def ranked(self, attempts: Sequence[Attempt]) -> list[ProblemRow]:
-        """`every` over these attempts, kept per set of attempts."""
+    def ranked(self, attempts: Sequence[Attempt]) -> list[Problem | ProblemHead]:
+        """The served problems in `every`'s order over these attempts, kept per
+        set of attempts."""
         key = tuple(attempt.id for attempt in attempts)
         if key not in self._ranked:
-            self._ranked[key] = every(self.problems, attempts)
+            self._ranked[key] = stalest(self.problems, attempts)
         return self._ranked[key]
 
     def ladder(
@@ -372,17 +372,15 @@ def _skipped(
     return {id for id, one in last.items() if over(one, now) and one.id not in submitted}
 
 
-def _offered(card: Card, ranked: Iterable[ProblemRow]) -> list[ProblemHead]:
+def _offered(card: Card, ranked: Iterable[Problem | ProblemHead]) -> list[ProblemHead]:
     """The selector's problems, least recently attempted first, as a
     technique's candidates are ordered."""
     wanted = set(card.selector.difficulty)
     return [
-        row.problem
-        if isinstance(row.problem, ProblemHead)
-        else ProblemHead.model_validate(row.problem)
-        for row in ranked
-        if card.selector.technique in row.problem.techniques
-        and (not wanted or row.problem.difficulty in wanted)
+        problem if isinstance(problem, ProblemHead) else ProblemHead.model_validate(problem)
+        for problem in ranked
+        if card.selector.technique in problem.techniques
+        and (not wanted or problem.difficulty in wanted)
     ]
 
 

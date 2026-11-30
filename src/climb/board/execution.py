@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from climb.attempt_claims import resolve_techniques
 from climb.ids import settings_hash
-from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, SelfLabel
+from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, ProblemHead, SelfLabel
 
 # the starting values `api/mastery.md` gives, each moved only on what the log
 # measures
@@ -46,7 +46,7 @@ def through_first_solve(sitting: Sequence[Attempt]) -> Sequence[Attempt]:
 
 def execution(
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
     labels: Mapping[str, SelfLabel],
 ) -> dict[str, tuple[int, float | None]]:

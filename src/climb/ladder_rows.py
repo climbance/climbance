@@ -21,7 +21,7 @@ from climb.problems.views import refreshed
 from climb.schema import Card, ProblemDifficulty, ProblemHead
 from climb.schema.rating import BANDS, band
 from climb.storage import Database
-from climb.techniques import narrower, with_ancestors
+from climb.techniques import lineage, narrower
 
 # the label a problem is served with: its standing score's band, else the
 # generator's. Built from `BANDS`, so the bands stay in code
@@ -134,7 +134,7 @@ class Wanted:
     # the problems the user's log names, read whole by the caller
     named: Iterable[ProblemHead]
     tried: set[str]  # the problems the user ever attempted
-    sat: int  # how many problems the user's sittings name, the most a run skipped
+    sat: int  # how many problems a sitting left unsubmitted, the most a run skipped
     probes: bool = False  # a start draws probes from the card's technique
     written: bool = False  # the pick offers a problem written for a due template
 
@@ -206,7 +206,7 @@ def _head(row: RowMapping) -> ProblemHead:
     return ProblemHead(
         id=row["id"],
         title=row["title"],
-        techniques=sorted(with_ancestors(row["codes"])),
+        techniques=list(lineage(tuple(row["codes"]))),
         difficulty=band(score) if score is not None else row["difficulty"],
         target_template_id=row["target_template_id"],
     )

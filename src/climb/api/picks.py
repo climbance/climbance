@@ -2,7 +2,7 @@
 prediction stored as the user takes it: `api/predictions.md`."""
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -16,7 +16,7 @@ from climb.board import execution as executed
 from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.diagnosing import measured_causes
-from climb.graduation import Slip, reading, slips
+from climb.graduation import Slip, failed_sittings, reading, slips
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
 from climb.ladder import Corpus, Ladder, met, unmet
@@ -30,12 +30,14 @@ from climb.log import (
     latest_by_attempt,
 )
 from climb.pick import CardReading, Pick, pick
+from climb.problems import ProblemStore
 from climb.schema import (
     Act,
     Attempt,
     AttemptClaim,
     Card,
     CardRun,
+    Cause,
     Prediction,
     Problem,
     ProblemHead,
@@ -44,7 +46,7 @@ from climb.schema import (
     SelfLabel,
     Sitting,
 )
-from climb.solution_claims import named_problems
+from climb.solution_claims import named_heads
 from climb.template_schedule import recall_probability, reviews
 
 router = APIRouter()
@@ -84,7 +86,7 @@ class Gathered:
     ladders: dict[str, Ladder]  # by slug, a started card's alone
     reached: set[str]  # the slugs of the cards met
     # the problems the user's log names, whole, and every head a ladder read
-    problems: dict[str, Problem]
+    problems: dict[str, ProblemHead]
     heads: dict[str, ProblemHead]
     attempts: list[Attempt]
     claims: dict[str, AttemptClaim]  # standing, by attempt id; read when picking
@@ -100,31 +102,44 @@ class Gathered:
 def user_slips(
     root: Root,
     user_id: str,
-    problems: dict[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     attempts: list[Attempt],
     cards: list[Card] | None = None,
     standing: dict[str, SelfLabel] | None = None,
 ) -> frozenset[Slip]:
     """The user's failed sittings that held the form, read from the standing
-    self-labels and the measured diagnoses."""
+    self-labels and the measured diagnoses. Only a failed sitting on a
+    template's problem can slip, so a log holding none reads no diagnosis."""
     log = AttemptLog(root)
+    failed = failed_sittings(attempts, problems)
+    if not failed:
+        return frozenset()
     if standing is None:
         standing = latest_by_attempt(log.self_labels(user_id))
     labels = {key: one.mode for key, one in standing.items()}
-    held = CardStore(root).all() if cards is None else cards
-    templates = {one.id: one for card in held for one in card.templates}
-    diagnosed = measured_causes(problems, templates, attempts, log.diagnoses(user_id))
+    ended = {submitted[-1].id for _, submitted in failed}
+    found = log.diagnosed(ended - labels.keys())
+    diagnosed: dict[str, Cause] = {}
+    if found:
+        held = CardStore(root).all() if cards is None else cards
+        templates = {one.id: one for card in held for one in card.templates}
+        # a diagnosis is trusted by the request it answered, built from the
+        # problem's statement, so the problems it names are read as stored
+        named = {one.attempt_id for one in found}
+        asked = {one.problem_id for one in attempts if one.id in named}
+        whole = {one.id: one for one in ProblemStore(root).named(asked)}
+        diagnosed = measured_causes(whole, templates, attempts, found)
     return slips(attempts, problems, labels, diagnosed)
 
 
 def logged_problems(
     root: Root, attempts: list[Attempt], sittings: list[Sitting], runs: Iterable[CardRun]
-) -> list[Problem]:
+) -> list[ProblemHead]:
     """The problems the user's attempts, sittings and runs' probes name, read
-    whole by id."""
+    as heads by id."""
     named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
     named |= {probe.problem_id for run in runs for probe in run.probes}
-    return named_problems(root, named)
+    return named_heads(root, named)[0]
 
 
 def ladders_corpus(
@@ -132,7 +147,7 @@ def ladders_corpus(
     cards: list[Card],
     attempts: list[Attempt],
     sittings: list[Sitting],
-    named: list[Problem],
+    named: Sequence[Problem | ProblemHead],
     **wanted: bool,
 ) -> Corpus:
     """The corpus the cards' ladders read, bounded by them: `ladder_rows.py`."""
@@ -142,10 +157,17 @@ def ladders_corpus(
         Wanted(
             named=[ProblemHead.model_validate(one) for one in named],
             tried={one.problem_id for one in attempts},
-            sat=len({one.problem_id for one in sittings}),
+            sat=len(_unsubmitted(sittings, attempts)),
             **wanted,
         ),
     )
+
+
+def _unsubmitted(sittings: Iterable[Sitting], attempts: Iterable[Attempt]) -> set[str]:
+    """The problems some sitting ended with no submission on: a run skipped
+    none other, so their count bounds the rows a ladder skips past."""
+    submitted = {one.sitting_id for one in attempts}
+    return {one.problem_id for one in sittings if one.id not in submitted}
 
 
 def started_ladders(
@@ -154,7 +176,7 @@ def started_ladders(
     runs: dict[str, CardRun],
     attempts: list[Attempt],
     sittings: list[Sitting],
-    named: list[Problem],
+    named: Sequence[Problem | ProblemHead],
     **wanted: bool,
 ) -> tuple[Corpus, dict[str, Ladder]]:
     """The ladder of each card the user started, by slug, and the corpus they
