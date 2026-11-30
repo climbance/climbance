@@ -1,6 +1,8 @@
 from authoring import LESSON, _bank, found, git, question, rebanked, written
 
 from climb.knowledge.authoring import check, in_sub, load, near
+from climb.knowledge.authoring.course import Report
+from climb.knowledge.authoring.static import concept_shape
 
 
 def checked(root, **flags):
@@ -343,3 +345,49 @@ def test_a_bank_skip_figure_share_names_is_not_counted(tmp_path):
     course.write_text(course.read_text() + "max_figure_share = 0.25\n")
 
     assert found(checked(root).errors, 38) == []
+
+
+def test_a_module_bounds_its_concepts_and_lessons(tmp_path):
+    """Rule 39, set by the module: a long claim, a misconception hedged with
+    "even when", and a code block in a lesson."""
+    root = written(
+        tmp_path,
+        [question("a")],
+        lessons={"les": (["sub@0"], LESSON + "\n```python\nprint(1)\n```\n")},
+    )
+    course = load(root)
+    course.settings |= {"max_claim_words": 5, "plain_misconceptions": True, "lesson_code": False}
+    course.concepts = {
+        "c": {
+            "_file": "concepts/t/sub.toml",
+            "id": "c",
+            "claim": "A claim that runs on for more than five words.",
+            "misconceptions": [
+                {"id": "plain", "text": "A bigger bucket sustains more traffic."},
+                {"id": "hedged", "text": "It holds even when the bucket is full."},
+            ],
+        }
+    }
+    report = Report()
+
+    concept_shape(course, report)
+
+    errors = found(report.errors, 39)
+    assert any("claim of 10 words, over 5" in e for e in errors)
+    assert any("misconception hedged hedges" in e for e in errors)
+    assert not any("misconception plain" in e for e in errors)
+    assert any("lessons/les.md" in e for e in errors)
+
+
+def test_an_unset_module_bounds_no_concept_or_lesson(tmp_path):
+    """Rule 39 checks nothing a module leaves unset."""
+    root = written(
+        tmp_path,
+        [question("a")],
+        lessons={"les": (["sub@0"], LESSON + "\n```python\nprint(1)\n```\n")},
+    )
+    report = Report()
+
+    concept_shape(load(root), report)
+
+    assert report.errors == []

@@ -313,10 +313,11 @@ before a question rests on it, by the field the kind names.
   and prints the overlaps beside the claimed bound.
 - **An estimate's witness binds each number to a name and prints each step.**
   The claim states the numbers it uses, so the question can restate them.
-- **A trade-off claim states its premises, its designs and its constraint.**
-  The premises are the numbers the designs are run on: the load, the read
-  share, the key popularity, each component's capacity and each fault. The
-  constraint is a bound on one metric, such as a p99 under 100 ms.
+- **A trade-off claim names the winner, the alternative and the requirement
+  the winner meets under the stated operating condition.** Its `premises`
+  record the exact inputs for that comparison, such as the read share, key
+  popularity and component capacities. The constraint bounds one metric,
+  such as p99 under 100 ms.
 - **A trade-off claim still names a `source` for each pattern it compares**,
   so the designs are ones a source describes, not invented for the run.
 - **Its `design_witness` builds each design from the premises**, with the
@@ -512,9 +513,8 @@ question per fix cost the author's time and changed little.
      and the scopes the author decided.
 2. **Lessons.** The sections are written from the approved concepts. A
    reviewer checks each section against its concepts: every claim taught,
-   and no sentence beyond them. Stage 2 ends as stage 1 does: an independent
-   review finds no false statement, and the other findings are fixed in
-   place. In the pilot, five reviews and three fresh generations of the same
+   and no sentence beyond them. Stage 2 follows the stopping rule below.
+   In the pilot, five reviews and three fresh generations of the same
    lessons settled at 13 to 15 findings each, mostly local.
 3. **Questions.** The questions are written from the approved concepts. A
    reviewer checks each against its concept and the section teaching it,
@@ -523,22 +523,14 @@ question per fix cost the author's time and changed little.
    stage 1. A finding about a concept reopens stage 1, and is decided as
    the digest rules above give.
 
-In every stage, the stopping rule waives a full review of the fixed layer,
-not rule 23: a second reader reviews the last fix pass on its diff. In stage
-3, the first fix pass rewrote 19 questions with no false statement and
-seven new defects, which only a review of its diff found.
-
-- **After the first full review that finds nothing wrong, each round is a
-  review of the last fix pass's diff.** A stage runs at most two full
-  reviews: after the second, each round reviews the diff even when the full
-  review found a wrong claim. The stage ends when a diff review finds
-  nothing wrong, and its defects and style findings are applied without a
-  further review. The module check still runs over that last fix pass. In
-  the first subtopic written in the background, the diff reviews after the
-  last wrong claim found one or two small defects each, at the cost of a
-  full round of review and fix every time. A fresh full review after each
-  fix pass found one wrong claim each time in prose the fix pass had just
-  written, and a review of the diff finds that prose too.
+- **A second reader reviews each substantive fix.** After the first full
+  review with no WRONG finding, or after two full reviews, review each fix
+  on its diff. A change to the meaning of a claim, misconception, lesson
+  example, scenario, premise, choice, key or explanation needs another
+  reader even if the finding was labelled STYLE. A review with no findings
+  closes the stage. A final pass limited to spelling or formatting may
+  close after the module check. In the pilot a fix rewrote 19 questions
+  and introduced seven defects that a reader found on the diff.
 - **A finding about an approved layer does not pause the stage.** The stage
   goes on without the change, and the author decides the finding at its
   end.
@@ -595,11 +587,11 @@ back to a concept in the pilot broke one of them.
 - **The concept's level follows `## Levels`.** A review reports a level the
   test does not give as a gap. Moved now, a concept moves one record. Moved
   after stage 3, it moves a lesson section and its questions too.
-- **Stage 1 ends when an independent review finds no wrong claim.** A review
+- **Stage 1 uses the stopping rule in `## Stages`.** A review
   sorts each finding as wrong, gap or style. A disputed scope goes to the
   author. The writer fixes the gaps a lesson will clearly need and leaves
   the rest, since a gap that matters returns in stage 2 as a lesson
-  finding. Style is applied without a further review. In the pilot, four
+  finding. In the pilot, four
   rounds of review brought wrong claims to one a round, while each fresh
   reviewer found about ten new gaps, so a rule waiting for no gaps never ends.
 - **A claim is precise through its scope, not exhaustive.** A case the

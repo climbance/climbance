@@ -49,9 +49,10 @@ spends its time on what only a reader can judge.
 
 Each stage ends on `concepts.md`'s stopping rule: a full review finds nothing
 WRONG, or two full reviews have run, the other findings are fixed in place,
-and each later round reviews the last fix pass on its diff (rule 23), until
-a diff review finds nothing WRONG, whose findings are fixed without a
-further review. Keep a copy of the layer
+and each later round reviews the last fix pass on its diff (rule 23).
+A review with no findings closes the stage. After a diff review, a fix
+limited to spelling or formatting may close after the module check.
+Every substantive edit goes to a second reader. Keep a copy of the layer
 before each fix pass, and the reports, in a scratchpad folder of the
 stage's own.
 
@@ -96,7 +97,8 @@ stage's own.
 2. **Review.** Brief: check each section against its concepts. Every claim is
    taught, no sentence goes beyond them, each example's output differs from
    what each targeted misconception predicts, and every construct is taught
-   or in the baseline. Run every block. A fix that rewrote an example has its
+   or in the baseline, and the module's own lesson rules hold, which win
+   where they conflict with a generic rule. Run every block. A fix that rewrote an example has its
    prose, shown output and counts checked against the new example (rule 22).
 3. **Fix**, and end on the stopping rule, as in stage 1.
 
@@ -176,14 +178,13 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
 - **The decide step answers the digest's questions.** After the digest,
   a fresh Opus session decides each question in `## For you`, as
   `concepts.md` `## Stages` gives, from `briefs/decide.md`. Diff reviews
-  then check its edits until one finds no WRONG, and the digest gains
+  then check its edits under the same stopping rule, and the digest gains
   `## Decided`. `--decide --only <sub> ...` runs the step over subtopics
   already written, commits what it changed and merges it again.
 - **A WRONG finding names the case that shows it.** The reviewer writes
   each case into `review-<n>-cases.py` through a helper the brief gives,
   and the run executes that script after the review. A WRONG finding whose
-  case is missing or does not hold is counted as a DEFECT, since only a
-  WRONG finding keeps a stage going. A finding no code can show says
+  case is missing or does not hold is counted as a DEFECT. A finding no code can show says
   `[no case]` and quotes its source.
 - **A small context.** A session starts in the subtopic's worktree, with
   no MCP server, no user settings and four tools: Bash, Read, Write and

@@ -243,11 +243,11 @@ class Job:
             return [line for line in out.splitlines() if not line.startswith("warning")][-40:]
         return []
 
-    def clean(self, stage: int, step: str) -> None:
-        """The check passes after a step, or one fix pass makes it pass."""
+    def clean(self, stage: int, step: str) -> bool:
+        """Run the module check and return whether it needed a repair pass."""
         errors = self.check()
         if not errors:
-            return
+            return False
         self.session(
             "fix-check",
             self.fixer(stage),
@@ -258,6 +258,7 @@ class Job:
         )
         if errors := self.check():
             raise Failed(f"stage {stage} {step}: check: {errors[-1]}")
+        return True
 
 
 def run(job: Job, last: int = 3) -> bool:
@@ -310,11 +311,10 @@ def run_stage(job: Job, n: int) -> None:
             break
         if not job.state().get(f"{key}-fix"):
             fix(job, n, r, report)
-        # a diff review with nothing wrong ends the stage after its fix
-        if not full and wrong == 0:
+        if not full and job.state().get(f"{key}-fix-final"):
             break
     else:
-        raise Failed(f"stage {n}: {MAX_ROUNDS} rounds and still a WRONG finding")
+        raise Failed(f"stage {n}: a fix still needs review after {MAX_ROUNDS} rounds")
     job.mark(f"s{n}-end")
     job.progress(f"stage {n} ends")
 
@@ -443,6 +443,8 @@ def fix(
     if not job.state().get(f"{key}-staged"):
         subprocess.run(["git", "add", "-A", "modules"], cwd=job.wt, check=True)
         job.mark(f"{key}-staged")
+    cosmetic = folder / f"fix-{r}-cosmetic.txt"
+    cosmetic.unlink(missing_ok=True)
     job.session(
         "fix",
         job.fixer(n),
@@ -450,10 +452,12 @@ def fix(
         given=decided(job.given("fix", n, [report, job.scratch / "decisions.md"]), tag),
         stage=n,
         report=report,
+        cosmetic=cosmetic,
     )
-    job.clean(n, f"fix {r}" if tag == f"s{n}" else f"{label} fix {r}")
+    repaired = job.clean(n, f"fix {r}" if tag == f"s{n}" else f"{label} fix {r}")
     diff = staged_diff(job)
     (folder / f"fix-{r}.diff").write_text(diff)
+    job.mark(f"{key}-fix-final", not diff or (cosmetic.is_file() and not repaired))
     job.mark(f"{key}-fix")
     job.progress(f"{label} fix {r}: {diff.count(chr(10))} diff lines, check 0 errors")
 
@@ -465,8 +469,14 @@ def decided(given: inputs.Given, tag: str) -> inputs.Given:
 
 
 def staged_diff(job: Job) -> str:
+    # Include files created by the fix in the diff against the staged snapshot.
+    subprocess.run(
+        ["git", "add", "--intent-to-add", "--ignore-removal", "--", "modules"],
+        cwd=job.wt,
+        check=True,
+    )
     return subprocess.run(
-        ["git", "diff", "--", "modules"], cwd=job.wt, capture_output=True, text=True
+        ["git", "diff", "--", "modules"], cwd=job.wt, capture_output=True, text=True, check=True
     ).stdout
 
 
@@ -504,8 +514,7 @@ def decide(job: Job) -> None:
 
 
 def diff_rounds(job: Job, folder: Path, tag: str, label: str) -> None:
-    """Review the edits in folder/fix-0.diff, and each fix after them, until a
-    review finds no WRONG."""
+    """Review the initial diff and each substantive fix after it."""
     for r in range(1, MAX_ROUNDS + 1):
         report = folder / f"review-{r}.md"
         counts = job.state().get(f"{tag}-r{r}-review")
@@ -515,10 +524,10 @@ def diff_rounds(job: Job, folder: Path, tag: str, label: str) -> None:
             break
         if not job.state().get(f"{tag}-r{r}-fix"):
             fix(job, 3, r, report, tag=tag, folder=folder, label=label)
-        if counts[0] == 0:
+        if job.state().get(f"{tag}-r{r}-fix-final"):
             break
     else:
-        raise Failed(f"{label}: {MAX_ROUNDS} rounds and still a WRONG finding")
+        raise Failed(f"{label}: a fix still needs review after {MAX_ROUNDS} rounds")
 
 
 def relevel(job: Job, moves: Path) -> None:

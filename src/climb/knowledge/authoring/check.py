@@ -26,6 +26,7 @@ from climb.knowledge.authoring.snippets import interpreters, snippets, versions
 from climb.knowledge.authoring.static import (
     centres,
     choices,
+    concept_shape,
     coverage,
     kinds,
     lesson_links,
@@ -49,6 +50,7 @@ STATIC = (
     choices,
     kinds,
     question_shape,
+    concept_shape,
     positions,
     library_versions,
     open_questions,

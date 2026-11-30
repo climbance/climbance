@@ -359,3 +359,11 @@ describes.
     and `[skip.figure-share]` in `check.toml` names a bank written before
     the bound, with its reason.
     *check*
+
+39. **A module may bound its concepts and lessons.** Its `course.toml` sets
+    `max_claim_words`, the most words a claim holds; `plain_misconceptions`,
+    which refuses a misconception hedged with "even when", "even if" or
+    "even though", since a question must carry the hedge as a premise; and
+    `lesson_code = false`, which refuses a `python` or `output` block in a
+    lesson. A module setting none of them is not checked.
+    *check*

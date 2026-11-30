@@ -42,7 +42,7 @@ the model a step runs on, to the stopping rule, or to what reaches the author.
 │     │  fix: Haiku in stages 1-2, Sonnet in stage 3,              │      │
 │     │     then the module check                                  │      │
 │     │     │                                                      │      │
-│     │     └── loop until a diff review finds no WRONG            │      │
+│     │     └── review every substantive fix on its diff           │      │
 │     └────────────────────────────────────────────────────────────┘      │
 │                                                                         │
 │  ┌───────────────┐     ┌───────────────────┐     ┌───────────────────┐  │
@@ -50,7 +50,7 @@ the model a step runs on, to the stopping rule, or to what reaches the author.
 │  │ (Sonnet)      │     │ fresh session;    │     │ (Opus, then a     │  │
 │  │ "For you":    │     │ answers each      │     │ Sonnet fix that   │  │
 │  │ up to 3       │     │ question; tries a │     │ also decides)     │  │
-│  │ questions     │     │ fix inside the    │     │ until no WRONG    │  │
+│  │ questions     │     │ fix inside the    │     │ same stop rule    │  │
 │  └───────────────┘     │ subtopic first    │     └─────────┬─────────┘  │
 │                        └───────────────────┘               │            │
 │        digest: "For you" = what is left, "Decided" = log   │            │
@@ -91,9 +91,10 @@ the model a step runs on, to the stopping rule, or to what reaches the author.
  run.py --release
 ```
 
-- Each stage runs at most two full reviews, then reviews of the last fix's
-  diff, until one finds no WRONG. That review's other findings are fixed with
-  no further review.
+- Each stage runs at most two full reviews. Later rounds review the last
+  fix's diff. A review with no findings closes the stage. Spelling and
+  formatting corrections may close after the check. Every substantive fix
+  goes to a second reader.
 - A session fetching a source not yet in the library writes it into the
   subtopic's worktree, under `library/<source>/<fetched_on>/`. The subtopic's
   commit holds it, so the source reaches `py-auto`, then `main`, with the

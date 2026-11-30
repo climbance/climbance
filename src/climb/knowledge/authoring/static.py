@@ -173,6 +173,31 @@ def question_shape(course: Course, report: Report) -> None:
             report.error(38, path, f"{len(figures)} of {len(qs)} questions ask a figure: {ids}")
 
 
+HEDGE = re.compile(r"\beven (when|if|though)\b", re.I)
+FENCE = re.compile(r"^```(python|output)\b", re.M)
+
+
+def concept_shape(course: Course, report: Report) -> None:
+    """Rule 39: a module's `max_claim_words`, its `plain_misconceptions`, and
+    `lesson_code = false`."""
+    words = course.settings.get("max_claim_words")
+    plain = course.settings.get("plain_misconceptions")
+    for c in course.concepts.values():
+        at = f"{c['_file']} {c['id']}"
+        if words and (n := len(c["claim"].split())) > words:
+            report.error(39, at, f"claim of {n} words, over {words}")
+        held: list[dict[str, str]] = c.get("misconceptions", []) if plain else []
+        for m in held:
+            if HEDGE.search(m["text"]):
+                report.error(39, at, f"misconception {m['id']} hedges with 'even'")
+    if course.settings.get("lesson_code") is False:
+        for slug, text in course.lessons.items():
+            if FENCE.search(text):
+                report.error(
+                    39, f"lessons/{slug}.md", "a code block in a module without lesson code"
+                )
+
+
 def open_questions(course: Course, report: Report) -> None:
     """Rule 13: an open question's key points."""
     for q in course.questions:
