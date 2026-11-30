@@ -97,6 +97,35 @@ jobs:
       # a dependency declared and unused, or used and undeclared
       - run: uv run --with deptry deptry src
 
+  # The board load timed against the server budget, apart from `check`: a
+  # timing beside the suite's other workers reads their load. Deploy does not
+  # wait on it. `docs/architecture/api/README.md` gives the budget
+  budget:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v4
+      - run: uv sync
+      - run: just budget
+
   # The image, then one command to the server. The server's key carries a
   # forced command, so the argument below is all this job decides: which image
   # to run. `docs/architecture/concepts/deployment.md` gives why the server pulls the

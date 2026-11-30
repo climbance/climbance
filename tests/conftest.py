@@ -18,12 +18,17 @@ SIGN_IN = (
 pytest_plugins = ["database"]
 
 
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     # a test is an integration test exactly when it takes a database, so the
     # mark follows the fixture rather than a list someone keeps
     for item in items:
         if {"database", "database_engine"} & set(getattr(item, "fixturenames", ())):
             item.add_marker(pytest.mark.integration)
+    # a timing beside the suite's other workers reads their load, not the page
+    if "budget" not in config.getoption("markexpr"):
+        timed = [item for item in items if item.get_closest_marker("budget")]
+        config.hook.pytest_deselected(items=timed)
+        items[:] = [item for item in items if item not in timed]
 
 
 @pytest.fixture(autouse=True)

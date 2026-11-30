@@ -23,6 +23,11 @@ test *args:
 test-unit *args:
     uv run pytest -m "not integration" {{ args }}
 
+# The board load timed against the server budget, alone on one worker:
+# `api/README.md` gives the budget.
+budget *args:
+    uv run pytest -m budget -n 0 {{ args }}
+
 # Lint.
 lint *args:
     uv run ruff check {{ args }}

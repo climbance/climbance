@@ -52,3 +52,39 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
 - **A call past the cap is refused with a 429 and the message "50 model calls
   a day is the cap".** The run caps in `submission.md` answer the same way,
   and each client shows the message as it shows a run cap's.
+
+## Server load budget
+
+- **One API process in prod serves 30 board loads a second.** So dozens of
+  users fit on the server before a second worker is added. On 2026-11-30 one
+  board load cost about 4 s of the one Python thread, so two users opening the
+  board at once waited on each other.
+- **The budget is 33 ms of server work per board load in prod.** A board load
+  is every request the board page sends: `/api/me`, `/api/board`,
+  `/api/cards`, `/api/pick`, `/api/rating`, `/api/projection`, the snapshot
+  answering 304, and one sync with an empty outbox.
+- **Prod's server does the same work 3.2 times slower than the author's
+  machine, so the budget is 10 ms there.** On 2026-11-30 each of the board's
+  requests was sent one at a time, in prod and locally, over corpora of nearly
+  equal size: 1,084 and 1,088 problems. Prod took 4.0 s and the author's
+  machine 1.24 s, after removing the 65 ms network round trip from each prod
+  request. The factor per request ran from 2.7 for the snapshot to 3.8 for
+  `/api/cards`.
+- **`tools/load_board.py` measures the budget against one running API
+  process.** Each simulated user is a fresh user sending a board load's
+  requests one after another. The tool prints each request's cost alone and
+  the board loads a second all users complete together.
+- **The first run, on 2026-11-30, measured 1,268 ms per board load and 1.07
+  board loads a second.** It ran 8 users for 30 s on the author's machine.
+  `/api/projection` took 30% of the load, `/api/cards` 20%, `/api/pick` 19%,
+  `/api/board` and the snapshot 13% each, and the rest 4%.
+- **`tests/test_load_budget.py` fails when one board load costs more than
+  10 ms in-process.** It builds a synthetic corpus and content of prod's size
+  in the test database, so its reading does not depend on any developer's
+  copy. The test is marked as an expected failure until the views derived from
+  the corpus are cached, and its first reading was 1,102 ms.
+- **The budget test runs alone, through `just budget` and a CI job of its
+  own.** Beside the suite's other workers it would time their load rather than
+  the board's. The CI runner's speed against the author's machine is not
+  measured yet. It is read from the job's first passing run, before the
+  budget gates a commit.
