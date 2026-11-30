@@ -112,3 +112,9 @@ class links to the file that specifies the record.
   component owning it, generated from the declared tables.** A test fails where
   the database the migrations build holds another table or foreign key. The
   graph then shows the migrated schema, and generating it needs no database.
+
+## Seam rules
+
+- **[`seams.md`](seams.md) states each hand-off between two features as a
+  rule over the stored rows, each rule a set that should be empty.** A broken
+  hand-off shows no error on any page, so only the store shows it.
