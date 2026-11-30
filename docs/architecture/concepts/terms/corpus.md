@@ -28,6 +28,9 @@ without redefining them.
   and what a problem's techniques are folded from.
 - **Defective**: a retirement reason: the statement asks for something its
   cases do not decide.
+- **Keep**: the author's decision to keep serving a problem that retirement
+  requests named, with a note saying why. A `ProblemKeep` record stores one.
+  It answers each request on the problem sent before it.
 - **Enumeration**: a pass over a landed problem proposing other approaches,
   each generated as a further canonical. Deferred, as
   `../../cli/generation/solutions.md` gives.

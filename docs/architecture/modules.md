@@ -44,7 +44,6 @@ flowchart LR
         climb_pick["pick"]
         climb_projected["projected"]
         climb_recall["recall"]
-        climb_retirement["retirement"]
         climb_template_schedule["template_schedule"]
     end
     subgraph g1["Broker"]
@@ -82,6 +81,7 @@ flowchart LR
         climb_outcomes["outcomes"]
         climb_problems["problems"]
         climb_ratings["ratings"]
+        climb_retirement["retirement"]
         climb_runs["runs"]
         climb_schema["schema"]
         climb_scorer["scorer"]
@@ -135,6 +135,7 @@ flowchart LR
     climb_cli --> climb_judgements
     climb_cli --> climb_keylines
     climb_cli --> climb_measured
+    climb_cli --> climb_retirement
     climb_cli --> climb_trials
     climb_cold --> climb_sitting
     climb_cold --> climb_solution_claims

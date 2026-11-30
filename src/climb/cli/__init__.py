@@ -204,7 +204,9 @@ def main() -> None:
     )
     configuration_arguments(generate_parser, sited, "--site")
 
-    problem_parser = command(sub, "problem", "retire a stored problem, or rate it by hand")
+    problem_parser = command(
+        sub, "problem", "retire a stored problem, keep it served, or rate it by hand"
+    )
     problem_parser.add_argument(
         "id", nargs="?", help="the problem --rate scores, by id or a prefix of one"
     )
@@ -219,6 +221,14 @@ def main() -> None:
         choices=list(RetirementReason),
         default=RetirementReason.DEFECTIVE,
         help="why --retire retires it: defective leaves mastery, copied stays in it",
+    )
+    problem_parser.add_argument(
+        "--keep",
+        metavar="ID",
+        help="keep one problem served, answering the retirement requests naming it",
+    )
+    problem_parser.add_argument(
+        "--note", help="why --keep keeps the problem, read beside the requests it answers"
     )
     problem_parser.add_argument(
         "--rate",

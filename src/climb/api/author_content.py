@@ -19,8 +19,9 @@ from climb.ladder import Ladder, ladder
 from climb.log import RetirementRequestLog
 from climb.matches import MatchLog, standing_matches
 from climb.outcomes import OutcomeLog
-from climb.problems import ProblemStore
+from climb.problems import KeepLog, ProblemStore
 from climb.ratings import RatingLog, standing_ratings
+from climb.retirement import kept
 from climb.schema import (
     CallSite,
     Card,
@@ -201,7 +202,11 @@ def author_problems(root: Database) -> AuthorProblems:
     stands = standing_ratings(ratings)
     generator = {one.id: one.difficulty for one in stored}
     cases = CaseLog(root).counts()
-    requests = Counter(one.problem_id for one in RetirementRequestLog(root).all())
+    asked = RetirementRequestLog(root).all()
+    requests = Counter(one.problem_id for one in asked)
+    keeps = KeepLog(root).all()
+    # a request a keep answered flags nothing, as on the inbox
+    unanswered = Counter(one.problem_id for one in asked if not kept(one, keeps))
     landed = SolutionLog(root).landed()
     rows = [
         AuthorProblemRow(
@@ -221,7 +226,7 @@ def author_problems(root: Database) -> AuthorProblems:
                 problem,
                 generator=generator.get(problem.id),
                 rating=stands.get(problem.id),
-                requests=requests[problem.id],
+                requests=unanswered[problem.id],
                 codes=codes(),
             ),
         )

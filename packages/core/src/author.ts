@@ -4,6 +4,7 @@ import { counted } from './screens';
 type Stop = components['schemas']['Stop'];
 type Retention = components['schemas']['Retention'];
 type WaitingPass = components['schemas']['WaitingPass'];
+type RequestRow = components['schemas']['RequestRow'];
 
 // the author area's pages, by the last segment of each path:
 // `web-app/pages/author/README.md`
@@ -124,6 +125,8 @@ export const COST = 'cost';
 export const CLEAR = 'clear';
 export const OPEN = 'open';
 export const NO_ANSWERED = 'No retirement request is answered.';
+// what answered a request: a retirement names the status, a keep the word
+export const answeredBy = (one: RequestRow) => (one.kept ? 'kept' : one.status);
 export const NO_FEEDBACK = 'No feedback is stored.';
 export const NO_FAULT = 'No run faulted in the period.';
 export const NO_CALL = 'No model call in the period.';

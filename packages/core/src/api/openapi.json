@@ -7993,6 +7993,10 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProblemStatus"
+          },
+          "kept": {
+            "type": "boolean",
+            "title": "Kept"
           }
         },
         "type": "object",
@@ -8002,7 +8006,8 @@
           "title",
           "reason",
           "note",
-          "status"
+          "status",
+          "kept"
         ],
         "title": "RequestRow"
       },

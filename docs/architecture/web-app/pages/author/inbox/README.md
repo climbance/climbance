@@ -32,7 +32,8 @@ and the navigation that opens every other author page from it.
   problems that carry an attention flag. The row links to the problems page
   filtered by `?flag=any`, and `../problems/README.md` gives the flags.
 - **The waiting retirement requests read as one row each**, newest first. A
-  request waits while its problem is still served. A row names the problem by
+  request waits while its problem is served and no keep came after it, as
+  `../../../../api/retirement-requests.md` gives. A row names the problem by
   the first eight characters of its id and by its title, then the retirement
   reason and the note. The row links to the problem's row on the problems
   page, where the author reads the problem before retiring it. A row names no
@@ -48,7 +49,8 @@ and the navigation that opens every other author page from it.
   read is a write this page does not make. The section counts the notes of
   the last 7 days.
 - **The answered retirement requests read below the waiting ones**, newest
-  first, each naming the status its problem holds now.
+  first, each naming the status its problem holds now, or `kept` where a keep
+  answered the request.
 - **The run faults read as a count per day and run kind for the last 30
   days**, then the latest faults with their detail. A fault is private to its
   user, so a row names no user. The detail is the runner's own message,

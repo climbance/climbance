@@ -114,7 +114,8 @@ export const cardHeadLine = (one: AuthorCardRow) =>
 export const formsLabel = (one: AuthorCardRow) => (one.optional ? `${one.core} + ${one.optional}` : `${one.core}`);
 /** The ladder's rungs against the selector's size, as `5/6`. */
 export const rungsLabel = (one: AuthorCardRow) => `${one.rungs}/${one.size}`;
-export const gapsLabel = (gaps: string[]) => (gaps.length ? `${counted(gaps.length, 'gap')}: ${gaps.join(', ')}` : 'no gap');
+export const gapsLabel = (gaps: string[]) =>
+  gaps.length ? `${counted(gaps.length, 'gap')}: ${gaps.join(', ')}` : 'no gap';
 
 export const CARD_COLUMNS: GridColumn<AuthorCardRow>[] = [
   { id: 'slug', header: 'Slug' },
@@ -219,8 +220,7 @@ export function problemQuery(f: ProblemFilter): string {
 
 // dated by the first solution's `created_at`, since a problem stores no time
 const landedHas = (one: AuthorProblemRow, landed: ProblemLanded | null, now: number) =>
-  landed === null ||
-  (one.landed_at != null && now - Date.parse(one.landed_at) <= LANDED_DAYS[landed] * DAY_MS);
+  landed === null || (one.landed_at != null && now - Date.parse(one.landed_at) <= LANDED_DAYS[landed] * DAY_MS);
 
 const flagHas = (one: AuthorProblemRow, flag: ProblemFlag | null) =>
   flag === null || (flag === 'any' ? one.flags.length > 0 : one.flags.includes(flag));
@@ -271,11 +271,7 @@ export interface ProblemBankView {
 }
 
 /** Each option counts what picking it would leave: the other filters applied, and this value. */
-export function problemBankView(
-  rows: AuthorProblemRow[],
-  f: ProblemFilter,
-  now: number = Date.now(),
-): ProblemBankView {
+export function problemBankView(rows: AuthorProblemRow[], f: ProblemFilter, now: number = Date.now()): ProblemBankView {
   const menu = (field: ProblemMenuField, values: string[], clears = true, search = false): ProblemMenu => {
     const option = (value: string | null): MenuOption => {
       const g = problemPicked(f, field, value);
@@ -318,7 +314,8 @@ export function problemBankView(
 
 /** Picking `served` clears the reason, which reads only under `retired`. */
 export function problemPicked(f: ProblemFilter, field: keyof ProblemFilter, value: string | null): ProblemFilter {
-  if (field === 'status') return { ...f, status: value as ProblemStatus, reason: value === 'retired' ? f.reason : null };
+  if (field === 'status')
+    return { ...f, status: value as ProblemStatus, reason: value === 'retired' ? f.reason : null };
   return { ...f, [field]: value };
 }
 
@@ -329,7 +326,6 @@ export const techniquesLabel = (one: AuthorProblemRow) => one.techniques.join(',
 // a retired row names its reason in place of the flags
 export const flagsLabel = (one: AuthorProblemRow) =>
   one.retired_reason ? `retired: ${one.retired_reason}` : one.flags.length ? `⚑ ${one.flags.join(' ')}` : '';
-
 
 export const problemStatus = (one: AuthorProblemRow) => (one.retired_reason ? 'retired' : 'served');
 
@@ -384,9 +380,7 @@ export function siteLabel(one: AuthorProblem['sites'][number]): string {
     one.gate ? `gate ${one.gate}${one.detail ? `: ${one.detail}` : ''}` : null,
     ...COUNTERS.map((name) => (one[name] ? `${name} ${one[name]}` : null)),
     one.rounds.length ? `rounds ${one.rounds.join(', ')}` : null,
-    one.separating != null
-      ? `separating at ${one.separating}${one.repeats > 1 ? ` × ${one.repeats}` : ''}`
-      : null,
+    one.separating != null ? `separating at ${one.separating}${one.repeats > 1 ? ` × ${one.repeats}` : ''}` : null,
     one.unseparated ? `unseparated: ${one.unseparated}` : null,
     one.largest != null ? `up to ${one.largest}` : null,
   ]
@@ -432,5 +426,10 @@ export function problemCommands(one: AuthorProblemRow): ProblemCommand[] {
       }));
   // the standing score, to be edited; unrated, the command ends where the score is typed
   const score = one.score != null ? `${Math.round(one.score)}` : '';
-  return [...retire, { label: 'rate by hand', command: `climb problem ${id} --rate ${score}` }];
+  // a served problem a request names may be kept; the command ends where the note is typed
+  const keep =
+    one.retired_reason || !one.requests
+      ? []
+      : [{ label: 'keep served', command: `climb problem --keep ${id} --note ` }];
+  return [...retire, ...keep, { label: 'rate by hand', command: `climb problem ${id} --rate ${score}` }];
 }

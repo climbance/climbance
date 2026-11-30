@@ -2,7 +2,6 @@
 `web-app/pages/author/inbox/README.md`."""
 
 from collections import Counter
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
@@ -21,13 +20,15 @@ from climb.keylines import KeyLineStore
 from climb.log import AttemptLog, FeedbackLog, RetirementRequestLog
 from climb.log.table import run_faults
 from climb.matches import MatchLog, unsettled
-from climb.problems import ProblemStore
+from climb.problems import KeepLog, ProblemStore
 from climb.ratings import CorrectionLog, RatingLog, standing_ratings
+from climb.retirement import kept, waits
 from climb.schema import (
     Card,
     Client,
     DifficultyRating,
     Problem,
+    ProblemKeep,
     ProblemStatus,
     RetirementReason,
     RetirementRequest,
@@ -68,6 +69,8 @@ class RequestRow(BaseModel):
     reason: RetirementReason
     note: str
     status: ProblemStatus
+    # the author kept the problem served after the request
+    kept: bool
 
 
 class FeedbackRow(BaseModel):
@@ -93,7 +96,7 @@ class InboxFigures(BaseModel):
     waiting: list[WaitingPass]
     # the served problems carrying an attention flag
     attention: int
-    # a request waits while its problem is still served
+    # a request waits while its problem is served and no keep came after it
     waiting_requests: list[RequestRow]
     answered_requests: list[RequestRow]
     feedback: list[FeedbackRow]
@@ -112,6 +115,10 @@ class _Corpus:
     ratings: list[DifficultyRating]
     cards: list[Card]
     requests: list[RetirementRequest]
+    keeps: list[ProblemKeep]
+
+    def waiting(self, by_id: dict[str, Problem]) -> list[RetirementRequest]:
+        return [one for one in self.requests if waits(one, by_id[one.problem_id], self.keeps)]
 
 
 def _corpus(root: Database) -> _Corpus:
@@ -123,6 +130,7 @@ def _corpus(root: Database) -> _Corpus:
         ratings=ratings,
         cards=CardStore(root).all(),
         requests=RetirementRequestLog(root).all(),
+        keeps=KeepLog(root).all(),
     )
 
 
@@ -130,7 +138,8 @@ def inbox_figures(root: Database, author_id: str, now: datetime) -> InboxFigures
     since = now - timedelta(days=PERIOD_DAYS)
     corpus = _corpus(root)
     by_id = {one.id: one for one in corpus.problems}
-    rows = _requests(corpus.requests, by_id)
+    rows = _requests(corpus, by_id)
+    waiting = {one.id for one in corpus.waiting(by_id)}
     feedback = list(reversed(FeedbackLog(root).all()))
     recent = now - timedelta(days=FEEDBACK_DAYS)
     fault_days, faults = _faults(root, since)
@@ -138,8 +147,8 @@ def inbox_figures(root: Database, author_id: str, now: datetime) -> InboxFigures
         period_days=PERIOD_DAYS,
         waiting=_waiting(root, author_id, corpus),
         attention=_attention(corpus),
-        waiting_requests=[one for one in rows if by_id[one.problem_id].served],
-        answered_requests=[one for one in rows if not by_id[one.problem_id].served],
+        waiting_requests=[row for one, row in rows if one.id in waiting],
+        answered_requests=[row for one, row in rows if one.id not in waiting],
         feedback=[
             FeedbackRow(created_at=one.created_at, client=one.client, page=one.page, note=one.note)
             for one in feedback
@@ -156,17 +165,15 @@ def waiting_rows(root: Database, author_id: str) -> int:
     corpus = _corpus(root)
     by_id = {one.id: one for one in corpus.problems}
     passes = sum(1 for one in _waiting(root, author_id, corpus) if one.count)
-    return (
-        passes
-        + bool(_attention(corpus))
-        + sum(1 for one in corpus.requests if by_id[one.problem_id].served)
-    )
+    return passes + bool(_attention(corpus)) + len(corpus.waiting(by_id))
 
 
 def _attention(corpus: _Corpus) -> int:
     generator = {one.id: one.difficulty for one in corpus.stored}
     stands = standing_ratings(corpus.ratings)
-    requests = Counter(one.problem_id for one in corpus.requests)
+    by_id = {one.id: one for one in corpus.problems}
+    # a kept problem's requests are answered, so they flag nothing
+    requests = Counter(one.problem_id for one in corpus.waiting(by_id))
     return sum(
         1
         for one in corpus.problems
@@ -181,18 +188,24 @@ def _attention(corpus: _Corpus) -> int:
     )
 
 
-def _requests(requests: Sequence[RetirementRequest], by_id: dict[str, Problem]) -> list[RequestRow]:
+def _requests(
+    corpus: _Corpus, by_id: dict[str, Problem]
+) -> list[tuple[RetirementRequest, RequestRow]]:
     # newest first
     return [
-        RequestRow(
-            created_at=one.created_at,
-            problem_id=one.problem_id,
-            title=by_id[one.problem_id].title,
-            reason=one.reason,
-            note=one.note,
-            status=by_id[one.problem_id].status,
+        (
+            one,
+            RequestRow(
+                created_at=one.created_at,
+                problem_id=one.problem_id,
+                title=by_id[one.problem_id].title,
+                reason=one.reason,
+                note=one.note,
+                status=by_id[one.problem_id].status,
+                kept=kept(one, corpus.keeps),
+            ),
         )
-        for one in sorted(requests, key=lambda one: one.created_at)
+        for one in sorted(corpus.requests, key=lambda one: one.created_at)
     ][::-1]
 
 

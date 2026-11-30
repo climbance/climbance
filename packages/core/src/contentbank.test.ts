@@ -112,7 +112,11 @@ describe('the problems page', () => {
   });
 
   it('offers the reason only under retired, and drops it on served', () => {
-    const retired = problemPicked(problemFilter(() => null), 'status', 'retired');
+    const retired = problemPicked(
+      problemFilter(() => null),
+      'status',
+      'retired',
+    );
     const defective = problemPicked(retired, 'reason', 'defective');
 
     expect(counts(problemBankView(rows, retired), 'reason')).toEqual([
@@ -130,7 +134,10 @@ describe('the problems page', () => {
   });
 
   it('keeps a zero option in the menu, as hard on a corpus with no hard problem', () => {
-    const view = problemBankView(rows, problemFilter(() => null));
+    const view = problemBankView(
+      rows,
+      problemFilter(() => null),
+    );
 
     expect(counts(view, 'difficulty')).toEqual([
       [null, 2],
@@ -141,7 +148,10 @@ describe('the problems page', () => {
   });
 
   it('offers every target template, and the one a link names though no row targets it', () => {
-    const view = problemBankView(rows, problemFilter((name) => (name === 'template' ? 'gone' : null)));
+    const view = problemBankView(
+      rows,
+      problemFilter((name) => (name === 'template' ? 'gone' : null)),
+    );
     const target = view.menus.find((one) => one.field === 'template');
 
     expect(target?.label).toBe('target: gone');
@@ -170,7 +180,11 @@ describe('the problems page', () => {
       row('old', { landed_at: '2026-09-01T12:00:00Z' }),
       row('undated', {}),
     ];
-    const view = problemBankView(dated, problemFilter((name) => (name === 'landed' ? '1d' : null)), now);
+    const view = problemBankView(
+      dated,
+      problemFilter((name) => (name === 'landed' ? '1d' : null)),
+      now,
+    );
 
     expect(view.rows.map((one) => one.problem_id)).toEqual(['new']);
     expect(counts(view, 'landed')).toEqual([
@@ -189,9 +203,11 @@ describe('the problems page', () => {
       row('c', { score: 1500, cases: 3 }),
     ];
     const by = (column: string) =>
-      gridSorted(scored, PROBLEM_COLUMNS, gridSort((name) => (name === 'sort' ? column : null), PROBLEM_COLUMNS)).map(
-        (one) => one.problem_id,
-      );
+      gridSorted(
+        scored,
+        PROBLEM_COLUMNS,
+        gridSort((name) => (name === 'sort' ? column : null), PROBLEM_COLUMNS),
+      ).map((one) => one.problem_id);
 
     expect(by('score')).toEqual(['c', 'a', 'b']);
     expect(by('cases')).toEqual(['b', 'a', 'c']);
@@ -200,7 +216,11 @@ describe('the problems page', () => {
 
   it('narrows to any flag, or to one, counting each option', () => {
     const flagged = [row('a', { flags: ['untagged', 'titled'] }), row('b', { flags: ['titled'] }), row('c', {})];
-    const by = (flag: string) => problemBankView(flagged, problemFilter((name) => (name === 'flag' ? flag : null)));
+    const by = (flag: string) =>
+      problemBankView(
+        flagged,
+        problemFilter((name) => (name === 'flag' ? flag : null)),
+      );
     const menu = by('any').menus.find((one) => one.field === 'flag');
 
     expect(by('any').rows.map((one) => one.problem_id)).toEqual(['a', 'b']);
@@ -237,6 +257,9 @@ describe('the problems page', () => {
       `climb problem --retire ${id} --reason copied`,
       `climb problem ${id} --rate 1109`,
     ]);
+    expect(problemCommands(row(id, { requests: 2, score: null })).map((one) => one.command)).toContain(
+      `climb problem --keep ${id} --note `,
+    );
     expect(problemCommands(row(id, { retired_reason: 'copied', score: null })).map((one) => one.command)).toEqual([
       `climb problem ${id} --rate `,
     ]);
@@ -245,9 +268,9 @@ describe('the problems page', () => {
 
 describe('the provenance of an opened problem', () => {
   it('reads an unset temperature as default', () => {
-    expect(
-      configurationLabel({ model: 'm', effort: 'high', temperature: null, prompt_hash: 'h', pin: 'p' }),
-    ).toBe('m, high @default, h @ p');
+    expect(configurationLabel({ model: 'm', effort: 'high', temperature: null, prompt_hash: 'h', pin: 'p' })).toBe(
+      'm, high @default, h @ p',
+    );
   });
 
   it('reads a site by its gate and the counters that are not zero', () => {

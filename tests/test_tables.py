@@ -96,7 +96,7 @@ from climb.log.table import (
 from climb.matches.table import template_matches
 from climb.mutant_diagnoses import mutant_diagnoses
 from climb.outcomes.table import site_outcomes
-from climb.problems.table import problems
+from climb.problems.table import problem_keeps, problems
 from climb.ratings.table import (
     difficulty_corrections,
     difficulty_draws,
@@ -153,6 +153,7 @@ from climb.schema import (
     Prediction,
     Probe,
     Problem,
+    ProblemKeep,
     Question,
     RecallAttempt,
     Requirement,
@@ -242,6 +243,7 @@ STORED: list[Stored] = [
     Stored(Fill, fills),
     Stored(Prediction, predictions),
     Stored(RetirementRequest, retirement_requests),
+    Stored(ProblemKeep, problem_keeps),
     Stored(Feedback, feedback),
     Stored(RunFault, run_faults),
     Stored(DifficultyRating, difficulty_ratings, elsewhere=frozenset({"draw_ids"})),
@@ -835,6 +837,7 @@ APPEND_ONLY = {
     "fills",
     "predictions",
     "retirement_requests",
+    "problem_keeps",
     "feedback",
     "run_faults",
     "answers",

@@ -3152,6 +3152,8 @@ export interface components {
       /** Note */
       note: string;
       status: components['schemas']['ProblemStatus'];
+      /** Kept */
+      kept: boolean;
     };
     /** RequiredBy */
     RequiredBy: {

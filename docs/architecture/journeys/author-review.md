@@ -60,17 +60,22 @@ gives its rules.
   Attention flags.
 - **Each waiting retirement request reads as one row, newest first.**
   `retirement-requests` stored the request in the `sitting` journey, as
-  `sitting.md` gives under step 6. A request waits while its problem is still
-  served, and the row names no user.
+  `sitting.md` gives under step 6. A request waits while its problem is
+  served and no keep came after it, and the row names no user.
 - **A request's row links to the problem's row on the problems page.** The
   dialog there shows the statement, the solutions, the cases, the difficulty
   and the site outcomes. The author reads the problem before deciding.
 - **The dialog's foot copies the commands acting on the problem**: retiring
-  it as `defective`, retiring it as `copied`, and rating it by hand. Each
+  it as `defective`, retiring it as `copied`, keeping it served, and rating
+  it by hand. Each
   command names the full id, so the command cannot match a second problem.
 - **`climb problem --retire` prints the problem and its requests, then asks
   to confirm.** A retired problem is no longer served, and the request moves
   to the answered rows. `../api/problems.md` gives what a retirement changes.
+- **`climb problem --keep` appends a keep, with the author's note.** The
+  problem stays served, and each request sent before the keep moves to the
+  answered rows as `kept`. A later request waits again.
+  `../api/retirement-requests.md` gives the keep.
 - **`climb problem --rate` stores a `user` difficulty rating.** A `user`
   rating stores no deviation, and is read as deviation zero.
 
@@ -81,7 +86,7 @@ gives its rules.
   journey, as `account.md` gives. A note has no read state, so no command
   answers a note.
 - **The answered retirement requests read below the waiting ones**, each
-  naming the status its problem holds now.
+  naming the status its problem holds now, or `kept`.
 - **The run faults read as a count per day and run kind for the last 30
   days**, then the latest faults with the runner's message. `run-faults`
   stored each fault in the `sitting` journey, and no fault names its user.
@@ -156,6 +161,7 @@ them run. The phone offers no author screen and no entry to one.
 | `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `rating` and `mastery`, for the standing score; a cold sitting, in `cold-sitting.md` |
 | `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md`; `diagnoser`, as labelled mutants |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
+| `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |
 | `climb module reverify` | the checks in the concept files, the answers in `samples/<artefact>.toml`, and a call per answer in the call log | `climb module check`, which holds each stored answer to its key, as rule 36 in `docs/authoring/rules.md` gives; `climb seed`, which carries each prompt artefact's stored answers into the snapshot, where a queue replays them in `knowledge-queue.md`; the spend page, which reads each call as `uncited` |
 | `climb seed` | the content tables and the concepts | `snapshot`, for both clients, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
@@ -164,10 +170,3 @@ them run. The phone offers no author screen and no entry to one.
 
 The learner journeys write the rows the inbox lists. `sitting.md` writes the
 retirement requests and the run faults, and `account.md` writes the feedback.
-
-## Open questions
-
-- **Does a retirement answer every request on its problem?** A request waits
-  while its problem is served, so a retirement answers all of them. A request
-  the author decides to reject keeps its problem served, and stays waiting
-  with no command to clear it.

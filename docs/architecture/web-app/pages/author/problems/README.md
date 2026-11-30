@@ -79,7 +79,8 @@ the author decides, and no flag retires a problem.
   band of the generator's `difficulty`. A `user` rating stores no deviation,
   and is read as deviation zero. The generator aimed at one label and the
   judge read another, so the statement or the label is wrong.
-- **`requested`**: a retirement request waits on the problem.
+- **`requested`**: a retirement request waits on the problem. A request a
+  keep answered flags nothing.
 
 ## The grid
 
@@ -146,10 +147,12 @@ one, then the foot.
 - **The dialog names the retirement requests the problem carries**, each with
   its reason and note, and links them to the inbox.
 - **The dialog's foot copies the commands acting on the problem**: retiring it
-  as `defective`, retiring it as `copied`, and rating it by hand, each as
+  as `defective`, retiring it as `copied`, keeping it served where a request
+  names it, and rating it by hand, each as
   `climb problem` takes it. The page writes nothing, as `../README.md` gives.
   Each command names the full id, so it cannot match a second problem. The
   rating command ends in the standing score, rounded, for the author to edit
   before running it, and an unrated problem's command ends where the score is
-  typed. A retired problem's foot offers the rating alone, since `climb
-  problem --retire` refuses a problem already retired.
+  typed. The keep command ends where the note is typed. A retired problem's
+  foot offers the rating alone, since `climb problem --retire` refuses a
+  problem already retired.

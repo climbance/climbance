@@ -7,7 +7,7 @@ from matching import card, seeded, template
 from climb.calls import CallLog
 from climb.generation import Corpus, write_problems
 from climb.outcomes import OutcomeLog
-from climb.problems import ProblemStore
+from climb.problems import KeepLog, ProblemStore
 from climb.schema import ProblemDifficulty, ProblemStatus, RetirementReason, band
 
 BUILDS = "def solve(size, seed):\n    return [list(range(size))]\n"
@@ -223,3 +223,32 @@ def test_retiring_shows_the_problem_s_requests_before_the_question(root, monkeyp
         shown(monkeypatch, "--retire", stored.id[:8])
 
     assert "defective: Its cases decide something else." in capsys.readouterr().out
+
+
+def test_a_keep_answers_the_requests_and_leaves_the_problem_served(root, monkeypatch, capsys):
+    """The keep names each request it answers, and the problem stays served."""
+    stored = landed(root, monkeypatch)
+    browsing(root, "u-4f9c2a").post(
+        f"/api/problems/{stored.id}/retirement-requests",
+        json={"reason": "defective", "note": "Its cases decide something else."},
+    ).raise_for_status()
+
+    shown(monkeypatch, "--keep", stored.id[:8], "--note", "The cases decide it.")
+
+    out = capsys.readouterr().out
+    assert "defective: Its cases decide something else." in out
+    assert "kept; 1 request(s) answered" in out
+    (kept,) = KeepLog(root).all()
+    assert (kept.problem_id, kept.note) == (stored.id, "The cases decide it.")
+    assert ProblemStore(root).get(stored.id).served
+
+
+def test_a_keep_needs_its_note(root, monkeypatch, capsys):
+    """A keep with no reason would answer the request with nothing to read."""
+    stored = landed(root, monkeypatch)
+
+    with pytest.raises(SystemExit) as exit_info:
+        shown(monkeypatch, "--keep", stored.id[:8], "--note", " ")
+
+    assert exit_info.value.code == 2
+    assert KeepLog(root).all() == []

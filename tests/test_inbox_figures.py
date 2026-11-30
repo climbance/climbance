@@ -6,9 +6,11 @@ from sqlalchemy import insert, text
 from climb.api.inbox_figures import Pass, inbox_figures, waiting_rows
 from climb.log import AttemptLog, FeedbackLog, RetirementRequestLog, named
 from climb.log.table import run_faults
+from climb.problems import KeepLog
 from climb.schema import (
     Client,
     Feedback,
+    ProblemKeep,
     ProblemStatus,
     RetirementReason,
     RetirementRequest,
@@ -117,6 +119,39 @@ def test_a_request_waits_while_its_problem_is_served(database):
     assert [(one.title, one.status) for one in read.answered_requests] == [
         ("Longest calm stretch", ProblemStatus.RETIRED)
     ]
+
+
+def test_a_keep_answers_the_requests_before_it(database):
+    """A request after the keep waits again; the kept one reads as answered."""
+    stored_problem(database, "p1", title="Pair sums under a cap")
+    named(database, LEARNER)
+    log = RetirementRequestLog(database)
+    for id, day in (("r1", 9), ("r2", 20)):
+        log.append(
+            RetirementRequest(
+                id=id,
+                created_at=datetime(2026, 11, day, tzinfo=UTC),
+                user_id=LEARNER,
+                problem_id="p1",
+                reason=RetirementReason.DEFECTIVE,
+                note="case 4 expects the wrong sum",
+            )
+        )
+    KeepLog(database).append(
+        ProblemKeep(
+            id="k1",
+            created_at=datetime(2026, 11, 15, tzinfo=UTC),
+            problem_id="p1",
+            note="case 4 is right: the cap is inclusive",
+        )
+    )
+
+    read = inbox_figures(database, AUTHOR, NOW)
+
+    assert [one.created_at.day for one in read.waiting_requests] == [20]
+    assert [(one.created_at.day, one.kept) for one in read.answered_requests] == [(9, True)]
+    passes = sum(1 for one in read.waiting if one.count)
+    assert waiting_rows(database, AUTHOR) == passes + bool(read.attention) + 1
 
 
 def test_attention_counts_the_flagged_served_problems(database):

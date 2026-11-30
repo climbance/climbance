@@ -17,7 +17,9 @@ from climb.cli.display import (
 from climb.generation import Corpus
 from climb.log import RetirementRequestLog
 from climb.outcomes import OutcomeLog
+from climb.problems import KeepLog
 from climb.ratings import RatingLog, standing_ratings, with_standing_difficulty
+from climb.retirement import waits
 from climb.schema import (
     Problem,
     RetirementRequest,
@@ -30,14 +32,16 @@ from climb.storage import Database
 
 
 def problem(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
-    if args.retire is None and args.rate is None:
-        parser.exit(2, "problem: --retire or --rate; /author/problems reads the corpus\n")
+    if args.retire is None and args.keep is None and args.rate is None:
+        parser.exit(2, "problem: --retire, --keep or --rate; /author/problems reads the corpus\n")
     corpus = Corpus.at(root)
     stored = corpus.problems.all()
     if not stored:
         parser.exit(0, "problem: no problem is stored\n")
     if args.retire is not None:
         return retired_by_hand(args, parser, stored, corpus, root)
+    if args.keep is not None:
+        return kept_by_hand(args, parser, stored, root)
     return rated_by_hand(args, parser, stored, root)
 
 
@@ -66,6 +70,34 @@ def retired_by_hand(
         parser.exit(0, "problem: nothing retired\n")
     left = corpus.problems.retire(one.id, args.reason)
     print(f"problem {left.id}: {standing(left)}")
+
+
+def kept_by_hand(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    stored: list[Problem],
+    root: Database,
+) -> None:
+    """A keep, appended without a prompt: it changes nothing a user is served,
+    and answers each request named so far. A later request waits again."""
+    if args.id:
+        parser.exit(2, "problem: --keep names the problem it keeps\n")
+    if not (args.note or "").strip():
+        parser.exit(2, "problem: --keep needs --note, saying why the problem stays\n")
+    one = one_of(stored, args.keep, parser, "problem")
+    if not one.served:
+        parser.exit(0, f"problem {one.id}: already {standing(one)}\n")
+    keeps = KeepLog(root)
+    before = keeps.all()
+    waiting = [
+        request
+        for request in RetirementRequestLog(root).for_problem(one.id)
+        if waits(request, one, before)
+    ]
+    keeps.append(mint.keep(one.id, args.note))
+    for request in waiting:
+        print(request_line(request))
+    print(f"problem {one.id}: kept; {len(waiting)} request(s) answered")
 
 
 def rated_by_hand(

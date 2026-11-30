@@ -70,6 +70,7 @@ flowchart LR
             recall_attempts
         end
         subgraph retirement_requests_tables["Retirement requests"]
+            problem_keeps
             retirement_requests
         end
         subgraph run_faults_tables["Run faults"]
@@ -206,6 +207,7 @@ flowchart LR
     predictions --> card_templates
     predictions --> cards
     predictions --> problems
+    problem_keeps --> problems
     problems --> card_templates
     questions --> modules
     questions --> subtopics
@@ -289,6 +291,7 @@ flowchart LR
 | `modules` | Seed |  |
 | `mutant_diagnoses` | Diagnoser | `call_id` → `calls`, `template_id` → `card_templates` |
 | `predictions` | Predictions | `card_id` → `cards`, `problem_id` → `problems`, `template_id` → `card_templates`, `user_id` → `users` |
+| `problem_keeps` | Retirement requests | `problem_id` → `problems` |
 | `problems` | Generation | `call_id` → `calls`, `target_template_id` → `card_templates` |
 | `questions` | Seed | `module_id` → `modules`, `subtopic_id` → `subtopics` |
 | `recall_attempt_case_results` | Recall | `recall_attempt_id` → `recall_attempts` |

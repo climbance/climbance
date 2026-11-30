@@ -1,12 +1,13 @@
 """A user's request that a problem be retired. The author reads it and retires
 the problem by hand: `api/problems.md`."""
 
+from collections.abc import Iterable
 from datetime import datetime
 
 from climb.ids import new_id
 from climb.log import RetirementRequestLog
 from climb.problems import ProblemStore
-from climb.schema import RetirementReason, RetirementRequest
+from climb.schema import Problem, ProblemKeep, RetirementReason, RetirementRequest
 from climb.sitting import Missing, Refused
 
 
@@ -35,3 +36,15 @@ def requested(
     )
     requests.append(one)
     return one
+
+
+def waits(request: RetirementRequest, problem: Problem, keeps: Iterable[ProblemKeep]) -> bool:
+    # a retirement answers every request, a keep each one sent before it
+    return problem.served and not kept(request, keeps)
+
+
+def kept(request: RetirementRequest, keeps: Iterable[ProblemKeep]) -> bool:
+    return any(
+        one.problem_id == request.problem_id and one.created_at >= request.created_at
+        for one in keeps
+    )

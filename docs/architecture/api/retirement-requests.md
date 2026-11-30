@@ -26,6 +26,21 @@ problem, a reason and the user's note.
 - **A user may send several requests on one problem.** Each one is append-only,
   and the page says a request was sent until the page is left.
 
+## The keep
+
+- **A request waits while its problem is served and no keep of the problem
+  came after it.** A retirement answers every request on the problem. A keep
+  answers every request sent before it, and a later request waits again.
+- **`climb problem --keep <id> --note <why>` appends a keep.** The author keeps
+  a problem whose requests the author judged wrong. Without a keep, a rejected
+  request would wait forever and the inbox would never read clear. The note is
+  required, so the answer can be read beside the request. The command prints
+  the requests it answers, and asks no confirmation, since a keep changes
+  nothing a user is served.
+- **A keep is product data, and names no user.** A `ProblemKeep` holds the
+  problem, the note and the time. It is the author's decision on the corpus,
+  so a user's export and erasure leave it.
+
 Deferred, since only use answers each:
 
 - A reply to the user once the author has read the request.

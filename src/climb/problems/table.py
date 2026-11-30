@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, Column, ForeignKey, Table, Text
 
 from climb.schema import ProblemDifficulty, ProblemStatus, RetirementReason
-from climb.storage import call_column, enumerated, metadata
+from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
 
 # `techniques` has no column: it is derived from the solution claims, and the
 # problem store refuses a record carrying it
@@ -26,4 +26,18 @@ problems = Table(
     CheckConstraint(
         "(status = 'retired') = (retired_reason IS NOT NULL)", name="retirement_names_its_reason"
     ),
+)
+
+
+# the author keeping a problem served after reading its retirement requests:
+# `api/retirement-requests.md`
+problem_keeps = Table(
+    "problem_keeps",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("problem_id", Text, ForeignKey("problems.id"), nullable=False, index=True),
+    Column("note", Text, nullable=False),
+    CheckConstraint("note ~ '\\S' AND length(note) <= 2000", name="note_written"),
 )

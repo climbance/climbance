@@ -95,6 +95,7 @@ from climb.schema.problem import (
     ProblemStatus,
     RetirementReason,
 )
+from climb.schema.problem_keep import ProblemKeep
 from climb.schema.provenance import MachineProvenance
 from climb.schema.rating import BANDS, DifficultyRating, RatingSource, band
 from climb.schema.recall import LADDER, Hint, RecallAttempt
@@ -201,6 +202,7 @@ __all__ = [
     "Probe",
     "Problem",
     "ProblemDifficulty",
+    "ProblemKeep",
     "ProblemStatus",
     "Question",
     "QuestionFormat",

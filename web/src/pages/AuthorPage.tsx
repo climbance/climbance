@@ -1,5 +1,6 @@
 import {
   ANSWERED_REQUESTS,
+  answeredBy,
   ATTENTION_LINK,
   CLEAR,
   COPY,
@@ -165,7 +166,7 @@ function Inbox({ read }: { read: InboxFigures }) {
             head={[DAY, '', '', '', '', '']}
             rows={read.answered_requests.map((one, i) => ({
               key: `${one.problem_id}-${i}`,
-              cells: [...requestCells(one), one.status],
+              cells: [...requestCells(one), answeredBy(one)],
             }))}
           />
         ) : (

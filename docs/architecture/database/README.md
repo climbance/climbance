@@ -42,6 +42,7 @@ class links to the file that specifies the record.
 | [Fills](../api/short-exercises.md) | user | private | append-only | the store |
 | [Predictions](../api/predictions.md) | user | private | append-only | the store |
 | [Retirement requests](../api/retirement-requests.md) | user | private | append-only | the store |
+| [Keeps](../api/retirement-requests.md) | product | global | append-only | the store |
 | [Feedback](../api/feedback.md) | user | private | append-only | the store |
 | [Run faults](../api/run-faults.md) | user | private | append-only | the store |
 | [AI sittings](../api/ai-sitting.md) | user | private | revised once, at its end | the store |

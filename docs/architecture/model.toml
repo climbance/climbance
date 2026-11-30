@@ -308,7 +308,7 @@ runs = [
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
     "climb.knowledge", "climb.log", "climb.matches", "climb.measured", "climb.mint",
     "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.problems",
-    "climb.ratings", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
+    "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.techniques", "climb.trials", "climb.verifications",
 ]
@@ -619,15 +619,17 @@ id = "retirement-requests"
 kind = "component"
 container = "api"
 name = "Retirement requests"
-role = "Stores a user's request that a problem be retired, for the author to read."
+role = "Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."
 doc = "api/retirement-requests.md"
 src = [
     "src/climb/retirement.py",
     "src/climb/log/retirement_requests.py",
     "src/climb/schema/retirement_request.py",
+    "src/climb/problems/keeps.py",
+    "src/climb/schema/problem_keep.py",
 ]
 tables = [
-    "retirement_requests",
+    "retirement_requests", "problem_keeps",
 ]
 
 [[element]]

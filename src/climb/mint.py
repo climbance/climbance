@@ -30,6 +30,7 @@ from climb.schema import (
     Probe,
     Problem,
     ProblemDifficulty,
+    ProblemKeep,
     RatingSource,
     RecallAttempt,
     SelfLabel,
@@ -126,6 +127,10 @@ def user_rating(problem_id: str, score: float) -> DifficultyRating:
         score=score,
         source=RatingSource.USER,
     )
+
+
+def keep(problem_id: str, note: str) -> ProblemKeep:
+    return ProblemKeep(id=new_id(), created_at=datetime.now(UTC), problem_id=problem_id, note=note)
 
 
 def machine_solution_claim(

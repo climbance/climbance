@@ -247,7 +247,7 @@ flowchart TB
         card_runs["Card runs<br/>Stores that a card was started, and the probes the start gave it."]
         recall["Recall<br/>Runs a template typed from memory against the template's cases, and stores the recall attempt."]
         short_exercises["Short exercises<br/>Serves the judgement and key-line items, and stores each judgement and fill."]
-        retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read."]
+        retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
         ai_sitting["AI sitting<br/>Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
