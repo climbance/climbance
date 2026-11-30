@@ -295,6 +295,8 @@ ignore_names = [
     "blank_end",
     # the board shows the guide's panel until the user has acted, and no module reads it
     "acted",
+    # the board draws the cards it shows from these, and no module reads them
+    "in_progress", "more",
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
     "pytest_*",

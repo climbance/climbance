@@ -27,6 +27,7 @@ from climb.board import (
     stalest_first,
     ungrouped,
 )
+from climb.board.candidates import NEVER
 from climb.board.judged import judgement_rates
 from climb.cards import CardStore
 from climb.cases import CaseLog
@@ -80,7 +81,10 @@ class Board(BaseModel):
     excluded: int
     # an engine act, before the device's: `web-app/pages/practice/board/`
     acted: bool
-    cards: list[ListedCard]
+    # the cards the board shows: `web-app/pages/practice/board/`
+    in_progress: list[ListedCard]
+    next: list[ListedCard]
+    more: int  # the unlocked cards not yet started past `next`
     pick: BoardPick | None
 
 
@@ -166,6 +170,8 @@ class Studied(BaseModel):
 @router.get("/board")
 def board(root: Root, user_id: UserId) -> Board:
     found = gathered(root, user_id, picking=True)
+    pick = board_pick(found)
+    opened = _opened(found, pick.card_slug if pick else None)
     attempts = found.attempts
     rows = per_technique(attempts, found.problems, found.claims, found.labels)
     judgements = JudgementLog(root).for_user(user_id)
@@ -181,8 +187,37 @@ def board(root: Root, user_id: UserId) -> Board:
         ],
         ungrouped=len(ungrouped(attempts, found.problems, found.claims)),
         excluded=len(excluded(attempts, found.problems)),
-        cards=_listed(found),
-        pick=board_pick(found),
+        in_progress=_in_progress(found),
+        next=_listed(found, opened[:NEXT_CARDS]),
+        more=max(0, len(opened) - NEXT_CARDS),
+        pick=pick,
+    )
+
+
+STUDYING = (CardState.ACQUIRING, CardState.CONSOLIDATING)
+NEXT_CARDS = 5
+
+
+def _in_progress(found: Gathered) -> list[ListedCard]:
+    """The cards acquiring or consolidating, the most recently active first."""
+    started = _listed(found, [one for one in found.readings if one.run])
+    return sorted(
+        (one for one in started if one.status.state in STUDYING),
+        key=lambda one: one.status.last_at or NEVER,
+        reverse=True,
+    )
+
+
+def _opened(found: Gathered, picked: str | None) -> list[CardReading]:
+    """The unlocked cards not yet started, by depth, without the pick's card,
+    which the pick's row already names."""
+    return sorted(
+        (
+            one
+            for one in found.readings
+            if not one.run and one.card.slug != picked and not unmet(one.card, found.reached)
+        ),
+        key=lambda one: (one.depth, one.card.slug),
     )
 
 
@@ -249,10 +284,11 @@ class ListedCard(BaseModel):
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
-    return _listed(gathered(root, user_id, picking=False))
+    found = gathered(root, user_id, picking=False)
+    return _listed(found, found.readings)
 
 
-def _listed(found: Gathered) -> list[ListedCard]:
+def _listed(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
     titles = {card.slug: card.title for card in found.cards}
     listed = [
         ListedCard(
@@ -275,7 +311,7 @@ def _listed(found: Gathered) -> list[ListedCard]:
                 Waiting(slug=slug, title=titles[slug]) for slug in unmet(one.card, found.reached)
             ],
         )
-        for one in found.readings
+        for one in readings
     ]
     # the card graph's order, by depth: `web-app/pages/cards/cards/`
     return sorted(listed, key=lambda one: (one.depth, one.slug))

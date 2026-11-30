@@ -4,7 +4,6 @@ import {
   AI_TASKS_NOTE,
   AI_TASKS_TITLE,
   boardView,
-  inProgress,
   BOARD_TITLE,
   BOARD_NOTE,
   OF,
@@ -16,7 +15,6 @@ import {
   JUDGE_NOTE,
   JUDGE_TITLE,
   boardMoreCards,
-  nextCards,
   BOARD_UNTOUCHED,
   BOARD_PRACTISED,
   MODULES_HEADING,
@@ -47,13 +45,10 @@ import { ModuleRow } from '@/knowledge/ModuleRow'
 import { counts } from '@/lib/format'
 
 export function BoardPage() {
-  // the rows, the cards list and the pick in one read: `api/README.md`. The
-  // cards in progress read as the cards list draws them, so one card reads one
-  // way on both pages
+  // the rows, the cards the board shows and the pick in one read:
+  // `api/README.md`. Each card reads as its row on the cards list does
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
   const pick = board.data?.pick ?? null
-  const studying = inProgress(board.data?.cards ?? [])
-  const next = nextCards(board.data?.cards ?? [], pick?.card_slug ?? null)
   const { catalog, board: learnerBoard, order, now, acted, ready } = useLearner()
   const all = useMemo(() => (catalog ? learnerBoard(null) : null), [catalog, learnerBoard])
   const modules = useMemo(() => (all ? orderedModuleRows(all, order, now) : []), [all, order, now])
@@ -102,10 +97,10 @@ export function BoardPage() {
               {pick && <BoardPick pick={pick} />}
 
               {/* the study the user declared, ahead of any staleness ranking */}
-              {studying.length > 0 && (
+              {board.in_progress.length > 0 && (
                 <section className="space-y-stack">
-                  <SectionHeading title={BOARD_STUDYING} count={studying.length} />
-                  <CardPanel technique={null} cards={studying} />
+                  <SectionHeading title={BOARD_STUDYING} count={board.in_progress.length} />
+                  <CardPanel technique={null} cards={board.in_progress} />
                 </section>
               )}
 
@@ -120,16 +115,16 @@ export function BoardPage() {
               <ColdPanel />
 
               {/* what the card graph opens next, the shallowest first */}
-              {next.cards.length > 0 && (
+              {board.next.length > 0 && (
                 <section className="space-y-stack">
-                  <SectionHeading title={BOARD_NEXT} count={next.cards.length + next.more} />
-                  <CardPanel technique={null} cards={next.cards} />
-                  {next.more > 0 && (
+                  <SectionHeading title={BOARD_NEXT} count={board.next.length + board.more} />
+                  <CardPanel technique={null} cards={board.next} />
+                  {board.more > 0 && (
                     <Link
                       to="/cards"
                       className="text-meta text-muted-foreground underline-offset-4 hover:underline"
                     >
-                      {boardMoreCards(next.more)}
+                      {boardMoreCards(board.more)}
                     </Link>
                   )}
                 </section>

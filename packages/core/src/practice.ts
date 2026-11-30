@@ -196,35 +196,6 @@ export function problemCards<C extends Pick<ListedCard, 'technique' | 'family'>>
   return cards.filter((card) => asked.includes(card.technique) || asked.includes(card.family));
 }
 
-// a graduated card is done, and a lapsed one is offered again: `web-app/pages/practice/board/`
-const STUDYING: ListedCard['status']['state'][] = ['acquiring', 'consolidating'];
-
-/** The cards acquiring or consolidating, the most recently active first. */
-export function inProgress(cards: ListedCard[]): ListedCard[] {
-  return cards
-    .filter((card) => STUDYING.includes(card.status.state))
-    .sort((a, b) => (b.status.last_at ?? '').localeCompare(a.status.last_at ?? ''));
-}
-
-// the board names a few, and the cards list holds the rest: `web-app/pages/practice/board/`
-export const NEXT_CARDS = 5;
-
-/**
- * The cards the board offers to start: unlocked and never started, the
- * shallowest first, the rest counted. `picked` is the pick's card, which the
- * Next row already names.
- */
-export function nextCards(
-  cards: ListedCard[],
-  picked: string | null = null,
-  most = NEXT_CARDS,
-): { cards: ListedCard[]; more: number } {
-  const open = cards
-    .filter((card) => !card.status.started_at && (card.waiting ?? []).length === 0 && card.slug !== picked)
-    .sort((a, b) => a.depth - b.depth || a.slug.localeCompare(b.slug));
-  return { cards: open.slice(0, most), more: Math.max(0, open.length - most) };
-}
-
 /**
  * A technique's cards as the cards list reads them, in its order: `taught` is
  * what the engine names as teaching the technique or a narrower one.

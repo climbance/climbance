@@ -11,7 +11,6 @@ import {
   cardRow,
   briefParts,
   cardSections,
-  inProgress,
   cardNote,
   cardProgress,
   rungAfter,
@@ -19,7 +18,6 @@ import {
   runStartLabel,
   ladderView,
   depthSections,
-  nextCards,
   problemCards,
   problemFacts,
   problemTried,
@@ -176,28 +174,6 @@ describe("a problem's facts", () => {
       NOW,
     );
     expect(facts).toMatchObject({ difficulty: 'no difficulty', techniques: 'bfs', cards: [], cardsLabel: null });
-  });
-});
-
-describe('the cards in progress', () => {
-  const at = '2026-11-01T00:00:00Z';
-
-  it('lists the acquiring and consolidating cards, the most recently active first', () => {
-    const cards = [
-      card('a', {}, { started_at: at, state: 'acquiring', last_at: '2026-11-02T00:00:00Z' }),
-      card('b'),
-      card('c', {}, { started_at: at, state: 'consolidating', last_at: '2026-11-05T00:00:00Z' }),
-    ];
-    expect(inProgress(cards).map((one) => one.slug)).toEqual(['c', 'a']);
-  });
-
-  it('counts a graduated and a lapsed card out, and lists them with the rest', () => {
-    const cards = [
-      card('done', {}, { started_at: at, state: 'graduated' }),
-      card('lost', {}, { started_at: at, state: 'lapsed' }),
-      card('new'),
-    ];
-    expect(inProgress(cards)).toEqual([]);
   });
 });
 
@@ -465,26 +441,6 @@ describe("a locked card's press", () => {
       /^Waits on Hashing, Two pointers and Prefix sum\./,
     );
     expect(runStartLabel(false, true)).toBe('Locked');
-  });
-});
-
-describe('the cards the board offers to start', () => {
-  it('offers unlocked cards never started, the shallowest first, and counts the rest', () => {
-    const cards = [
-      card('deep', { depth: 1 }),
-      card('started', {}, { started_at: '2026-11-01T00:00:00Z', state: 'acquiring' }),
-      card('locked', { depth: 1, waiting: [{ slug: 'x', title: 'X' }] }),
-      card('b'),
-      card('a'),
-    ];
-    const next = nextCards(cards, null, 2);
-    expect(next.cards.map((one) => one.slug)).toEqual(['a', 'b']);
-    expect(next.more).toBe(1);
-  });
-
-  it('leaves out the card the pick already names', () => {
-    const next = nextCards([card('a'), card('b')], 'a');
-    expect(next.cards.map((one) => one.slug)).toEqual(['b']);
   });
 });
 

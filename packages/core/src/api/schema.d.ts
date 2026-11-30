@@ -1850,8 +1850,12 @@ export interface components {
       excluded: number;
       /** Acted */
       acted: boolean;
-      /** Cards */
-      cards: components['schemas']['ListedCard'][];
+      /** In Progress */
+      in_progress: components['schemas']['ListedCard'][];
+      /** Next */
+      next: components['schemas']['ListedCard'][];
+      /** More */
+      more: number;
       pick: components['schemas']['BoardPick'] | null;
     };
     /**

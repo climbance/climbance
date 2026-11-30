@@ -4568,12 +4568,23 @@
             "type": "boolean",
             "title": "Acted"
           },
-          "cards": {
+          "in_progress": {
             "items": {
               "$ref": "#/components/schemas/ListedCard"
             },
             "type": "array",
-            "title": "Cards"
+            "title": "In Progress"
+          },
+          "next": {
+            "items": {
+              "$ref": "#/components/schemas/ListedCard"
+            },
+            "type": "array",
+            "title": "Next"
+          },
+          "more": {
+            "type": "integer",
+            "title": "More"
           },
           "pick": {
             "anyOf": [
@@ -4592,7 +4603,9 @@
           "ungrouped",
           "excluded",
           "acted",
-          "cards",
+          "in_progress",
+          "next",
+          "more",
           "pick"
         ],
         "title": "Board",

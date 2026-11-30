@@ -164,11 +164,9 @@ show 29 cards. That cost grows with every problem generation lands.
 - **The author pages and `climb` keep their reads of the whole corpus.** Each
   summarizes the corpus itself, and each runs seldom.
 - **The view's refresh is left to measure.** Which request pays a refresh is
-  deferred until the views run on prod's corpus. On 2026-11-30, on the
-  corpus of prod's size that `tests/corpus_at_scale.py` builds, refreshing
-  both views cost 64 ms locally. A read finding the version unmoved cost
-  0.4 ms.
-
+  deferred until the views run on prod's corpus. On 2026-11-30, on the corpus
+  of prod's size that `tests/corpus_at_scale.py` builds, refreshing both views
+  cost 64 ms locally, and a read finding the version unmoved 0.4 ms.
 - **Only a started card's ladder is built.** A card with no run is not
   started and not met, whatever its ladder holds, and its row on the cards
   list shows nothing of the ladder. So `/api/cards` and `/api/pick` read
@@ -185,11 +183,13 @@ show 29 cards. That cost grows with every problem generation lands.
 
 ### Each route's reads
 
-`/api/board` answers the cards list and the pick beside the technique rows.
-The three read the same cards, log and started ladders, which `gathered` in
-`picks.py` reads once. On 2026-11-30 this cut their CPU from 15 ms to 7 for a
-fresh user, and from 58 to 36 for a log of 23 attempts. `/api/cards` stays for
-the screens showing the cards list alone. A failed pick fails the request.
+`/api/board` answers the technique rows, the pick and the cards the board shows
+alone. The three read the same cards, log and started ladders, which `gathered`
+in `picks.py` reads once. On 2026-11-30 this cut their CPU from 15 ms to 7 for
+a fresh user, and from 58 to 36 for a log of 23 attempts. Sending the shown
+cards alone cut the answer from 33 KiB to 10 fresh, and from 34 KiB to 13 with
+the log. `/api/cards` stays whole for the screens showing every card. A failed
+pick fails the request.
 
 | Route | Corpus rows read | User rows read |
 |---|---|---|

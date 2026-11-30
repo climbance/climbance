@@ -10,7 +10,6 @@ import {
   GUIDE_PANEL_NOTE,
   GUIDE_PANEL_TITLE,
   boardView,
-  inProgress,
   techniqueKnowledge,
   techniqueStats,
   type Board as Learner,
@@ -25,7 +24,6 @@ import {
   JUDGE_NOTE,
   JUDGE_TITLE,
   boardMoreCards,
-  nextCards,
   BOARD_UNTOUCHED,
   BOARD_PRACTISED,
   BOARD_NOTE,
@@ -58,7 +56,6 @@ import { usePullSync } from '@/ui/pull';
 import { radius } from '@/ui/tokens';
 
 type Board = components['schemas']['Board'];
-type ListedCard = components['schemas']['ListedCard'];
 
 const open = (technique: string) => router.push({ pathname: '/technique', params: { technique } });
 
@@ -141,7 +138,7 @@ export default function PracticeScreen() {
           blank={BOARD_NONE}
           blankWhen={(x) => x.rows.length === 0}
         >
-          {(x) => <BoardBody board={x} cards={x.cards} learner={all} pick={x.pick ?? null} />}
+          {(x) => <BoardBody board={x} learner={all} pick={x.pick ?? null} />}
         </Loaded>
       </ScrollView>
       <ContinueNotice next={next} />
@@ -163,12 +160,10 @@ function openPick(target: PickTarget) {
 
 function BoardBody({
   board,
-  cards,
   learner,
   pick,
 }: {
   board: Board;
-  cards: ListedCard[];
   learner: Learner | null;
   pick: components['schemas']['BoardPick'] | null;
 }) {
@@ -185,8 +180,6 @@ function BoardBody({
       if (!next.delete(id)) next.add(id);
       return next;
     });
-  const studying = inProgress(cards);
-  const next = nextCards(cards, pick?.card_slug ?? null);
   const view = pick ? pickView(pick) : null;
   const { origin } = useStore().settings;
   return (
@@ -209,10 +202,10 @@ function BoardBody({
           </PickPanel>
         </>
       ) : null}
-      {studying.length > 0 ? (
+      {board.in_progress.length > 0 ? (
         <>
-          <Heading title={BOARD_STUDYING} count={studying.length} />
-          <CardPanel technique={null} cards={studying} />
+          <Heading title={BOARD_STUDYING} count={board.in_progress.length} />
+          <CardPanel technique={null} cards={board.in_progress} />
         </>
       ) : null}
       {/* the short exercises, across every card: `web-app/pages/cards/judging/` and `web-app/pages/cards/key-line/` */}
@@ -221,18 +214,18 @@ function BoardBody({
         <PickRow title={FILL_TITLE} note={FILL_NOTE} stats={[]} onPress={() => router.push('/fill')} />
       </Panel>
       <ColdPanel />
-      {next.cards.length > 0 ? (
+      {board.next.length > 0 ? (
         <>
-          <Heading title={BOARD_NEXT} count={next.cards.length + next.more} />
-          <CardPanel technique={null} cards={next.cards} />
-          {next.more > 0 ? (
+          <Heading title={BOARD_NEXT} count={board.next.length + board.more} />
+          <CardPanel technique={null} cards={board.next} />
+          {board.more > 0 ? (
             <Text
               variant="bodySmall"
               accessibilityRole="link"
               onPress={() => router.navigate('/cards')}
               style={{ color: theme.colors.onSurfaceVariant }}
             >
-              {boardMoreCards(next.more)}
+              {boardMoreCards(board.more)}
             </Text>
           ) : null}
         </>

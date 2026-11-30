@@ -1,10 +1,12 @@
+from datetime import UTC, datetime
+
 import pytest
 from helpers import browsing, seed_problem
 
 from climb.cards import CardStore
-from climb.log import AttemptLog
+from climb.log import AttemptLog, CardRunLog
 from climb.problems import ProblemStore
-from climb.schema import Attempt, Card, Requirement, RetirementReason, Selector, Template
+from climb.schema import Attempt, Card, CardRun, Requirement, RetirementReason, Selector, Template
 
 USER = "u-4f9c2a"
 
@@ -171,6 +173,43 @@ def test_a_listed_card_names_what_it_waits_on(client, database):
 
     assert (listed["hashing"]["met"], listed["hashing"]["waiting"]) == (False, [])
     assert listed["windows"]["waiting"] == [{"slug": "hashing", "title": "hashing"}]
+
+
+def test_the_board_sends_the_cards_in_progress_the_most_recent_first(client, database):
+    """`web-app/pages/practice/board/`: a started card is in progress, the
+    latest started first, and stays off the cards offered to start."""
+    store = CardStore(database)
+    store.put_all([a_card("hashing", "hashing"), a_card("heap", "heap"), a_card("stack", "stack")])
+    for slug, day in (("hashing", 1), ("heap", 5)):
+        CardRunLog(database).append(
+            CardRun(
+                id=f"r-{slug}",
+                user_id=USER,
+                card_id=f"minted-{slug}",
+                started_at=datetime(2026, 11, day, tzinfo=UTC),
+            )
+        )
+
+    board = client.get("/api/board").json()
+
+    assert [one["slug"] for one in board["in_progress"]] == ["heap", "hashing"]
+    assert [one["slug"] for one in board["next"]] == ["stack"]
+
+
+def test_the_board_offers_five_unlocked_cards_and_counts_the_rest(client, database):
+    """The shallowest first, with no locked card and without the pick's card,
+    which the pick's row already names."""
+    roots = [a_card(f"root-{n}", f"root-{n}") for n in range(7)]
+    locked = a_card("above", "sliding-window").model_copy(
+        update={"requires": [Requirement(card="root-0", template="core", used_by="core")]}
+    )
+    CardStore(database).put_all([*roots, locked])
+
+    board = client.get("/api/board").json()
+
+    assert board["pick"]["card_slug"] == "root-0"
+    assert [one["slug"] for one in board["next"]] == [f"root-{n}" for n in range(1, 6)]
+    assert board["more"] == 1
 
 
 def test_a_technique_s_cards_include_its_narrower_techniques(client, database):

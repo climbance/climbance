@@ -46,6 +46,10 @@ draw the page's screens at low fidelity.
   - The list leaves out the card the pick names. On a new account the pick
     offers the first card to start, and the board would otherwise name that
     card twice.
+- **The engine chooses the cards in progress and the next cards**, and
+  `/api/board` sends those alone with the count of the rest. The whole cards
+  list was 28 KiB of a 33 KiB answer on 2026-11-30, and the board shows a
+  handful of its cards.
 - **The board offers a cold sitting in a panel of its own**, below the short
   exercises. `../cold/README.md` gives the panel and the page it opens.
 
