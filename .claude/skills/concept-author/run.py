@@ -230,7 +230,9 @@ def schedule(args: argparse.Namespace, main_wt: Path, subs: list, needs: dict) -
     """Start each subtopic once those it needs are merged, `jobs` at once."""
     report = args.runs / f"report-L{args.level}.md"
     review = main_wt / "modules" / args.module / "review"
-    done = {p.stem.rsplit("-L", 1)[0].split("-", 1)[1] for p in review.glob(f"*-L{args.level}.md")}
+    # a digest is `<topic>-<sub>-L<n>.md`, and a topic's slug may hold a hyphen
+    digests = {p.stem for p in review.glob(f"*-L{args.level}.md")}
+    done = {s for t, s, _ in subs if f"{t}-{s}-L{args.level}" in digests}
     # the pilot wrote these at levels 0 and 1 by hand
     finished = done | ({"control-flow", "functions"} if args.level <= 1 else set())
     known = {s for _, s, _ in subs}
@@ -312,7 +314,9 @@ def merge_checked(main_wt: Path, branch: str, module: str) -> list[str]:
     if not re.search(r"^0 errors", out, re.M):
         git("merge", "--abort", cwd=main_wt)
         return [line for line in out.splitlines() if line.startswith("error")] or [out[-200:]]
-    git("commit", "-q", "--no-edit", cwd=main_wt)
+    # a branch merged before leaves nothing to commit
+    if git("diff", "--cached", "--name-only", cwd=main_wt):
+        git("commit", "-q", "--no-edit", cwd=main_wt)
     return []
 
 
