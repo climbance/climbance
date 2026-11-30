@@ -32,10 +32,11 @@ floor mean to a learner's submission.
 - **The half-width is the 95% Wilson half-width of a proportion**, at the
   number of cases scored and at the threshold being set. Recall at 5 over one
   relevant document is a proportion of cases, so the binomial interval applies.
-- **A metric whose case scores are not 0 or 1 takes the normal half-width**,
-  such as field F1. The half-width is 1.96 standard deviations of the case
-  scores over the square root of their number, the variance over n − 1. The
-  wider of the two components' half-widths is used.
+- **A metric whose case scores lie between 0 and 1 takes the same
+  half-width**, such as field F1. A score in that range with mean p has a
+  variance of at most p(1 − p), by the Bhatia–Davis inequality. The binomial
+  half-width therefore bounds the score's half-width from above, and the gate
+  errs toward rejecting.
 - **The whole hidden set and each slice have a half-width of their own.** A
   slice holds fewer cases, so its half-width is wider, and its floor needs the
   wider margin.

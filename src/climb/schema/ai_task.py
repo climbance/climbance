@@ -3,6 +3,7 @@
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -17,6 +18,7 @@ class AISet(StrEnum):
 
 class AITaskKind(StrEnum):
     RETRIEVAL = "retrieval"
+    EXTRACTION = "extraction"
 
 
 class AITaskStatus(StrEnum):
@@ -69,8 +71,11 @@ class AITask(BaseModel):
     interface_params: dict[str, int]
     bar: float
     floors: dict[str, float]
-    # each document's text by its id; read in id order, which every grading uses
+    # each document's text by its id, read in id order by every grading. Empty
+    # on an extraction task, whose documents are its cases' inputs
     documents: dict[str, str]
+    # the fields an extraction task's component fills; none on another kind
+    extraction_schema: list[dict[str, Any]] | None = None
     # the split's seed: the same cases and seed give the same split
     seed: int
     visible_share: float = Field(gt=0, lt=1)
@@ -178,6 +183,22 @@ class AIDraftCase(BaseModel):
     dropped: str | None = None  # why the case left the set
 
 
+class ExtractionDocument(BaseModel):
+    """One extraction document as the AI draft holds it: a case once kept."""
+
+    shape: str  # the slice the corpus site was asked for; the slice is code's
+    text: str = Field(min_length=1)
+    # each field's value as JSON, `null` where absent, in the schema's order
+    key: list[str]
+    # each stated field's text as the document writes it
+    spans: dict[str, str]
+    corpus_call_id: str
+    # the key site's reading, in the key's form; none before it read one
+    named: list[str] | None = None
+    key_call_id: str | None = None
+    dropped: str | None = None  # why the document left the set
+
+
 class AIDraft(BaseModel):
     """An AI task being written. Working state, revised as it moves, and
     cleared by nothing: a landed AI draft names its task."""
@@ -194,6 +215,10 @@ class AIDraft(BaseModel):
     facts: list[PlantedFact] = Field(default_factory=list[PlantedFact])
     cases: list[AIDraftCase] = Field(default_factory=list[AIDraftCase])
     query_passes: int = 0
+    # an extraction draft's schema and documents, in place of facts and cases
+    extraction_schema: list[dict[str, Any]] = Field(default_factory=list[dict[str, Any]])
+    document_kind: str = ""  # what an extraction draft's documents are, in a line
+    extraction: list[ExtractionDocument] = Field(default_factory=list[ExtractionDocument])
     corpus_call_ids: list[str] = Field(default_factory=list[str])
     # the server's gradings once the grading step answered, read by the gate
     gradings: list[AIGrading] = Field(default_factory=list[AIGrading])
@@ -245,5 +270,6 @@ __all__ = [
     "AITaskVariant",
     "AIWritingState",
     "Component",
+    "ExtractionDocument",
     "PlantedFact",
 ]

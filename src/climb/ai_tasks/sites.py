@@ -21,7 +21,7 @@ class SiteFailed(Exception):
     pass
 
 
-def _asked(
+def ask_site(
     transport: Transport,
     log: CallLog,
     configuration: Configuration,
@@ -37,7 +37,7 @@ def _asked(
     return text, call
 
 
-def _object(properties: dict[str, Any]) -> dict[str, Any]:
+def json_object(properties: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": properties,
@@ -46,7 +46,7 @@ def _object(properties: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _array(items: dict[str, Any]) -> dict[str, Any]:
+def json_array(items: dict[str, Any]) -> dict[str, Any]:
     return {"type": "array", "items": items}
 
 
@@ -130,8 +130,8 @@ def write_corpus(
         where += "\n".join(f"- {one}" for one in titles)
     if shape in FAMILIES:
         prompt, schema_of, parts_of, build = FAMILIES[shape]
-        schema = schema_of(STRING, _object, _array)
-        text, call = _asked(
+        schema = schema_of(STRING, json_object, json_array)
+        text, call = ask_site(
             transport, log, configuration, CORPUS_SYSTEM, f"{where}\n\nWrite {prompt}.", schema
         )
         parts = parts_of.model_validate_json(text)
@@ -142,9 +142,9 @@ def write_corpus(
         ]
         return Corpus(setting=parts.setting, documents=documents), call
     content = f"{where}\n\nWrite {count} {SHAPES[shape]}."
-    document = _object({"title": STRING, "text": STRING, "facts": _array(STRING)})
-    schema = _object({"setting": STRING, "documents": _array(document)})
-    text, call = _asked(transport, log, configuration, CORPUS_SYSTEM, content, schema)
+    document = json_object({"title": STRING, "text": STRING, "facts": json_array(STRING)})
+    schema = json_object({"setting": STRING, "documents": json_array(document)})
+    text, call = ask_site(transport, log, configuration, CORPUS_SYSTEM, content, schema)
     return Corpus.model_validate_json(text), call
 
 
@@ -185,8 +185,10 @@ def write_queries(
         # the rule the code reads the slice by, named so the query can keep it
         avoided = ", ".join(sorted(words(document)))
         content += f"\n\nA query using none of the document's words avoids all of these:\n{avoided}"
-    schema = _object({"queries": _array(_object({"fact": {"type": "integer"}, "query": STRING}))})
-    text, call = _asked(transport, log, configuration, QUERIES_SYSTEM, content, schema)
+    schema = json_object(
+        {"queries": json_array(json_object({"fact": {"type": "integer"}, "query": STRING}))}
+    )
+    text, call = ask_site(transport, log, configuration, QUERIES_SYSTEM, content, schema)
     asked = {n for n, _, _ in facts}
     answered = json.loads(text)["queries"]
     return {one["fact"]: one["query"] for one in answered if one["fact"] in asked}, call
@@ -209,7 +211,9 @@ def name_keys(
     for n, query, shown in queries:
         documents = "\n".join(f'<document id="{doc}">\n{text}\n</document>' for doc, text in shown)
         blocks.append(f'<query number="{n}">\n{query}\n</query>\n{documents}')
-    schema = _object({"keys": _array(_object({"query": {"type": "integer"}, "document": STRING}))})
-    text, call = _asked(transport, log, configuration, KEY_SYSTEM, "\n\n".join(blocks), schema)
+    schema = json_object(
+        {"keys": json_array(json_object({"query": {"type": "integer"}, "document": STRING}))}
+    )
+    text, call = ask_site(transport, log, configuration, KEY_SYSTEM, "\n\n".join(blocks), schema)
     named = {one["query"]: one["document"] for one in json.loads(text)["keys"]}
     return {n: (None if named.get(n, "none") == "none" else named[n]) for n, _, _ in queries}, call

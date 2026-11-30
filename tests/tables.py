@@ -113,7 +113,8 @@ def _typed(column: Column[Any], annotation: object) -> bool:
         return isinstance(kind, JSONB)
     if typing.get_origin(annotation) is list:
         (item,) = typing.get_args(annotation)
-        if item is Any:
+        if item is Any or typing.get_origin(item) is dict:
+            # a list of JSON objects, such as an extraction task's schema
             return isinstance(kind, JSONB)
         return isinstance(kind, ARRAY) and _typed(Column("item", kind.item_type), item)
     if isinstance(annotation, type) and issubclass(annotation, StrEnum):

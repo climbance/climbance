@@ -21,6 +21,7 @@ from climb.ai_tasks.decision import (
     measured,
     server_measure,
 )
+from climb.ai_tasks.extraction import GENERATION, ExtractionWriting, ReplayedGrades, hosted
 from climb.ai_tasks.plant import Plant, Planted, local_plant, planted, server_plant
 from climb.ai_tasks.plant import answered as plant_answered
 from climb.ai_tasks.served import ServerGrades, gradings, over_ssh
@@ -30,7 +31,7 @@ from climb.cli.flags import command
 from climb.cli.transport import routed_transport
 from climb.runner.ai import through_broker
 from climb.runner.remote import BROKER
-from climb.schema import AITaskStatus, AIWritingState
+from climb.schema import AITaskKind, AITaskStatus, AIWritingState
 from climb.storage import Database
 
 # the model server: `python -m climb_harness.local` on Python 3.14, on the
@@ -47,14 +48,17 @@ def ai_task_arguments(
 ) -> None:
     parser = command(sub, "ai-task", "write AI tasks and land them, graded by the harness")
     action = parser.add_subparsers(dest="action", required=True)
-    generate = action.add_parser("generate", help="write retrieval tasks, one at a time")
+    generate = action.add_parser("generate", help="write AI tasks, one at a time")
+    generate.add_argument(
+        "--kind", choices=[k.value for k in AITaskKind], default="retrieval", help="the task kind"
+    )
     generate.add_argument("--count", type=int, default=1, help="how many tasks to write")
     generate.add_argument("--resume", action="store_true", help="carry every held AI draft forward")
     generate.add_argument("--drafts", action="store_true", help="list the AI drafts by state")
     generate.add_argument(
         "--components",
-        default="content/ai-tasks/retrieval",
-        help="the directory holding the fixed reference.py and baseline.py",
+        help="the directory holding the fixed reference.py and baseline.py; "
+        "content/ai-tasks/<kind> by default",
     )
     generate.add_argument("--workers", type=int, default=4, help="calls in flight at once")
     generate.add_argument(
@@ -155,18 +159,20 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
     drafts = AIDraftStore(root)
     if args.action == "generate" and args.drafts:
         for draft in drafts.all():
-            counted = sum(1 for c in draft.cases if c.dropped is None)
+            counted = sum(1 for c in [*draft.cases, *draft.extraction] if c.dropped is None)
             reason = draft.gate or draft.held or ""
             print(f"{draft.id}  {draft.state:<9}  {counted:>3} cases  {reason}")
         return
     grader, url = os.environ.get(GRADER), os.environ.get(MODELS)
+    if args.action == "generate" and args.kind == AITaskKind.EXTRACTION:
+        return generate_extraction(args, parser, root, grader)
     if not grader and not url:
         parser.exit(2, f"ai-task: neither {GRADER} nor {MODELS} names the landing grading\n")
     if args.action == "measure":
         return measure_landed(root, measuring(grader, url))
     if args.action == "plant":
         return plant_landed(root, planting(grader, url), Path(args.components))
-    components = Path(args.components)
+    components = Path(args.components or "content/ai-tasks/retrieval")
     fixed = Fixed(
         reference=(components / "reference.py").read_text(),
         baseline=(components / "baseline.py").read_text(),
@@ -197,10 +203,61 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
     )
     if args.resume:
         for draft in drafts.all():
-            if draft.state not in DONE:
+            if draft.state not in DONE and draft.kind is AITaskKind.RETRIEVAL:
                 writing.write(draft)
         return
     # one at a time: each corpus call is shown the settings landed before it
     for _ in range(args.count):
         seed = random.SystemRandom().randrange(1 << 31)
         writing.write(new_draft(seed, args.token_budget, args.index_budget))
+
+
+def generate_extraction(
+    args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database, grader: str | None
+) -> None:
+    """Extraction lands through the laptop's grading, each second grading a
+    replay of the first's recorded `generate` calls."""
+    if grader:
+        parser.exit(
+            2, f"ai-task: an extraction task is not yet graded on the server; unset {GRADER}\n"
+        )
+    components = Path(args.components or "content/ai-tasks/extraction")
+    fixed = Fixed(
+        reference=(components / "reference.py").read_text(),
+        baseline=(components / "baseline.py").read_text(),
+        models={},
+        generation=GENERATION,
+    )
+    resolved, transport = routed_transport(
+        args,
+        parser,
+        {"corpus": fixed.corpus, "key": fixed.key, "generation": GENERATION},
+    )
+    fixed = Fixed(
+        fixed.reference,
+        fixed.baseline,
+        fixed.models,
+        corpus=resolved["corpus"],
+        key=resolved["key"],
+        generation=resolved["generation"],
+    )
+    log = CallLog(root)
+    drafts = AIDraftStore(root)
+    writing = ExtractionWriting(
+        transport=transport,
+        log=log,
+        drafts=drafts,
+        tasks=AITaskStore(root),
+        outcomes=AIOutcomeLog(root),
+        fixed=fixed,
+        grade=ReplayedGrades(hosted(transport, log, resolved["generation"])),
+        workers=args.workers,
+    )
+    if args.resume:
+        for draft in drafts.all():
+            if draft.state not in DONE and draft.kind is AITaskKind.EXTRACTION:
+                writing.write(draft)
+        return
+    for _ in range(args.count):
+        seed = random.SystemRandom().randrange(1 << 31)
+        writing.write(new_draft(seed, args.token_budget, None, AITaskKind.EXTRACTION))

@@ -22,6 +22,7 @@ from climb.schema.ai_task import (
     AITaskVariant,
     AIWritingState,
     Component,
+    ExtractionDocument,
     PlantedFact,
 )
 from climb.schema.attempt import (
@@ -173,6 +174,7 @@ __all__ = [
     "DraftCase",
     "Execution",
     "ExpectedSource",
+    "ExtractionDocument",
     "FailureMode",
     "Feedback",
     "Fill",

@@ -60,9 +60,10 @@ An extraction task has no design decision yet, so no step measures one.
   span is the text the document holds, such as `3 March 2026` for the key
   `2026-03-03`.
 - **Code drops a document whose span is not in its text word for word**, or
-  whose span does not parse to its key under the field's type. A `string`
-  field's key is its span, so a `string` value is always copied from the
-  document.
+  whose span the fixed parsers read as a value other than its key. A span the
+  parsers do not read whole, such as `a dozen`, stays, and the key site
+  confirms its key. A `string` field's key is its span, so a `string` value
+  is always copied from the document.
 - **Code drops a document stating no field.** Its field F1 is undefined.
 - **The request aims the documents, and code decides each slice.** A
   document asked for an absent field that states the field anyway counts
@@ -77,8 +78,10 @@ several counts in the first.
 - **`absent`**: some field's key is null.
 - **`distractor`**: the text holds a date or a number that is no field's
   key, where the schema has a stated field of that type. Code finds every
-  date and every number in the text with fixed parsers. A `string` field gets
-  no `distractor` reading, since no parser finds every string of a type.
+  date and every number in the text with fixed parsers, outside the spans of
+  `string` fields. A digit inside a name, as in `Unit 4 Builders`, is the
+  name's own. A `string` field gets no `distractor` reading, since no parser
+  finds every string of a type.
 - **`normalised`**: some stated field's span differs from its key.
 - **`typical`**: a case in none of the three.
 - **Each slice needs at least 15 cases**, as for retrieval. A short slice is
@@ -97,6 +100,7 @@ several counts in the first.
 - **A disagreement on an absent field drops the case too.** A key site
   finding a value the corpus site left out means the document states the
   field after all.
-- **Deferred: how many documents the key site drops, and on which shape.**
-  The first AI drafts measure it. A shape whose documents are mostly dropped
-  is asked for in fewer words or more precisely.
+- **The key site dropped 1 of 287 documents on the first three AI drafts**,
+  and code dropped none. Each draft's first pass filled every slice past its
+  count, so no shape was asked for again. A key site that agrees this often
+  checks little. A later kind with harder documents measures it again.

@@ -135,6 +135,14 @@ Code decides each case's slice from the document, the key and the schema, as
   the reference's stages changed no case's score there. The private
   repository's `content/ai-tasks/extraction/README.md` holds the
   measurement.
-- **Deferred: which slices separate the two components on generated tasks,
-  and whether `verify` and `repair` earn their place there.** The first
-  generated tasks measure it, and the measurement is written here.
+- **On the first three generated tasks, `normalised` alone separated the two
+  components on every task.** The reference scored 0.983, 0.998 and 1.0 on
+  the hidden set, and the baseline 0.594, 0.721 and 0.752. The baseline
+  scored 0 to 0.05 on `normalised`, and 0.91 to 0.99 on `absent`.
+  `distractor` separated on the first task alone.
+- **The `absent` slice did not separate, against its design.** A generated
+  document leaving a field out rarely invites a guess, so the baseline answers
+  it null unprompted. An `absent` document planting a lure, such as a value of
+  the field's type for another role, is the next thing to try.
+- **Deferred: whether `verify` and `repair` earn their place.** Landing does
+  not ablate, so the generated tasks have not measured it yet.

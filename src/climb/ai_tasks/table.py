@@ -38,6 +38,7 @@ ai_tasks = Table(
     Column("bar", Float, nullable=False),
     Column("floors", JSONB, nullable=False),
     Column("documents", JSONB, nullable=False),
+    Column("extraction_schema", JSONB),
     Column("seed", Integer, nullable=False),
     Column("visible_share", Float, nullable=False),
     Column("reference_code", Text, nullable=False),

@@ -68,6 +68,7 @@ def harness_task(task: StoredTask, cases: Sequence[AITaskCase]) -> AITask:
         index_budget=task.index_budget,
         # in id order, as the landing's grading read them
         documents=tuple({"id": id, "text": task.documents[id]} for id in sorted(task.documents)),
+        schema=tuple(task.extraction_schema or ()),
         cases=tuple(
             Case(id=c.id, input=c.input, expected=tuple(c.expected), slice=c.slice, set=c.set.value)
             for c in cases
@@ -87,6 +88,7 @@ def task_json(task: AITask) -> Json:
         "token_budget": task.token_budget,
         "index_budget": task.index_budget,
         "documents": list(task.documents),
+        "schema": list(task.schema),
         "cases": [
             {
                 "id": c.id,

@@ -68,6 +68,8 @@ class Fixed:
     corpus: sites.Configuration = sites.CORPUS_DEFAULT
     queries: sites.Configuration = sites.QUERIES_DEFAULT
     key: sites.Configuration = sites.KEY_DEFAULT
+    # the hosted model `generate` is answered by, on a kind that generates
+    generation: sites.Configuration | None = None
 
 
 @dataclass
@@ -95,7 +97,7 @@ class Writing:
             State.CONFIRMED: self.graded,
             State.GRADED: self.land,
         }
-        if not draft.documents:
+        if not self.begun(draft):
             draft = self.corpus(draft)
         else:
             draft = draft.model_copy(update={"held": None})
@@ -107,6 +109,9 @@ class Writing:
         if draft.state is State.REJECTED:
             self.record(draft, None)
         return draft
+
+    def begun(self, draft: AIDraft) -> bool:
+        return bool(draft.documents)
 
     def corpus(self, draft: AIDraft) -> AIDraft:
         earlier = [task.setting for task in self.tasks.tasks("retrieval")]
@@ -214,7 +219,7 @@ class Writing:
         cases = list(draft.cases)
         failed = 0
         with ThreadPoolExecutor(self.workers) as pool:
-            for answered in pool.map(_tried(one), by_doc):
+            for answered in pool.map(tried(one), by_doc):
                 if answered is None:
                     failed += 1
                     continue
@@ -266,7 +271,7 @@ class Writing:
         cases = list(draft.cases)
         failed = 0
         with ThreadPoolExecutor(self.workers) as pool:
-            for answered in pool.map(_tried(one), batches):
+            for answered in pool.map(tried(one), batches):
                 if answered is None:
                     failed += 1
                     continue
@@ -357,7 +362,11 @@ class Writing:
             (Component.BASELINE, self.fixed.baseline),
         ):
             for which in AISet:
-                runs = [self.grade(task, code, which.value) for _ in range(RUNS)]
+                try:
+                    runs = [self.grade(task, code, which.value) for _ in range(RUNS)]
+                except Exception as failed:
+                    # a provider's failure: a fault of the grading, not a score
+                    return draft.model_copy(update={"held": f"{component} failed: {failed}"[:300]})
                 if failed := next((r.error for r in runs if r.error), None):
                     return draft.model_copy(update={"held": f"{component} failed: {failed[:300]}"})
                 if any(_scores(r) != _scores(runs[0]) for r in runs):
@@ -380,7 +389,21 @@ class Writing:
         if found is None:
             return draft.model_copy(update={"state": State.REJECTED, "gate": AIGate.NOT_SEPARATED})
         ai_task_id = new_id()
-        task = AITask(
+        task = self.stored(draft, ai_task_id, found)
+        gradings = [
+            _judged(g.model_copy(update={"id": new_id(), "ai_task_id": ai_task_id}), found, draft)
+            for g in draft.gradings
+        ]
+        cases = self.task_cases(draft, ai_task_id)
+        self.tasks.land(task, cases, gradings)
+        self.record(draft, ai_task_id)
+        if self.measuring is not None:
+            measured(self.tasks, self.measuring, task, cases, self.say)
+        self.say(f"{draft.id}: landed as {ai_task_id}, bar {found.bar}, floors {found.floors}")
+        return draft.model_copy(update={"state": State.LANDED, "ai_task_id": ai_task_id})
+
+    def stored(self, draft: AIDraft, ai_task_id: str, found: gate.Thresholds) -> AITask:
+        return AITask(
             id=ai_task_id,
             created_at=datetime.now(UTC),
             kind=AITaskKind.RETRIEVAL,
@@ -401,17 +424,6 @@ class Writing:
             token_budget=draft.token_budget,
             index_budget=draft.index_budget,
         )
-        gradings = [
-            _judged(g.model_copy(update={"id": new_id(), "ai_task_id": ai_task_id}), found, draft)
-            for g in draft.gradings
-        ]
-        cases = self.task_cases(draft, ai_task_id)
-        self.tasks.land(task, cases, gradings)
-        self.record(draft, ai_task_id)
-        if self.measuring is not None:
-            measured(self.tasks, self.measuring, task, cases, self.say)
-        self.say(f"{draft.id}: landed as {ai_task_id}, bar {found.bar}, floors {found.floors}")
-        return draft.model_copy(update={"state": State.LANDED, "ai_task_id": ai_task_id})
 
     def record(self, draft: AIDraft, ai_task_id: str | None) -> None:
         """One outcome per site that answered, citing its last call. The
@@ -443,7 +455,7 @@ class Writing:
             )
 
 
-def _tried[T, R](one: Callable[[T], R]) -> Callable[[T], R | None]:
+def tried[T, R](one: Callable[[T], R]) -> Callable[[T], R | None]:
     def tried(item: T) -> R | None:
         try:
             return one(item)
@@ -493,11 +505,15 @@ def _by_id(draft: AIDraft) -> list[dict[str, str]]:
 
 
 def new_draft(
-    seed: int, token_budget: int | None = None, index_budget: int | None = None
+    seed: int,
+    token_budget: int | None = None,
+    index_budget: int | None = None,
+    kind: AITaskKind = AITaskKind.RETRIEVAL,
 ) -> AIDraft:
     return AIDraft(
         id=new_id(),
         state=State.DRAFTED,
+        kind=kind,
         seed=seed,
         token_budget=token_budget,
         index_budget=index_budget,
