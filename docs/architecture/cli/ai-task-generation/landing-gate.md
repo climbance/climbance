@@ -15,6 +15,13 @@ floor mean to a learner's submission.
   for score and token for token. A pair that differs holds the AI draft, as
   `states.md` gives. A pair that agrees shows the regrade rule of
   `../../concepts/ai-task-grading.md` holds on this dataset.
+- **A task naming a hosted model has each second grading replay the first's
+  recordings.** A hosted model at temperature zero is not strictly
+  deterministic, so two live gradings may differ while the harness holds. A
+  replay that differs from its live grading shows a fault in the harness.
+- **The server's reply carries the live gradings' recordings.** Landing stores
+  each one as a `ModelRecording` naming the task, so a later regrade of a fixed
+  component replays rather than calls.
 - **The gate reads the hidden set alone.** The visible set's gradings are
   stored for the learner to compare against, and decide nothing. A gate that
   read the visible set would land a task whose separation the hidden set never
@@ -25,6 +32,10 @@ floor mean to a learner's submission.
 - **The half-width is the 95% Wilson half-width of a proportion**, at the
   number of cases scored and at the threshold being set. Recall at 5 over one
   relevant document is a proportion of cases, so the binomial interval applies.
+- **A metric whose case scores are not 0 or 1 takes the normal half-width**,
+  such as field F1. The half-width is 1.96 standard deviations of the case
+  scores over the square root of their number, the variance over n − 1. The
+  wider of the two components' half-widths is used.
 - **The whole hidden set and each slice have a half-width of their own.** A
   slice holds fewer cases, so its half-width is wider, and its floor needs the
   wider margin.
@@ -80,4 +91,5 @@ floor mean to a learner's submission.
   clearing then leaves an AI draft the next run clears, rather than one it
   would land a second time.
 - **The model configuration the server graded under is stored on the task**:
-  the local models' pins and, where the kind generates, the hosted model's pin.
+  the local models' pins and, where the task names one, the hosted model's
+  pin.

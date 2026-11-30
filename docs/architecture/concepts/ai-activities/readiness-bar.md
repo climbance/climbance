@@ -15,7 +15,7 @@ different things, and this file names the first in full each time.
 
 | Spine step | Desk task | Passed when |
 |---|---|---|
-| 3 | Build an extractor to a schema-valid rate under a token budget | The task's bar on schema-valid rate and field F1, within the token budget |
+| 3 | Build an extractor to a schema-valid rate under a token budget | The task's bar on field F1, an answer outside the schema scoring no field, within the token budget |
 | 4 | Write the eval set that catches a classifier's broken variants | All but at most one of the stored variants failed, and the clean component passing |
 | 6 | Fix a planted fault in a chunker | The task's bar on recall at k, and the fault's slice passing |
 | 7 | Build a retriever to a recall bar | The task's bar on recall at k, within the budget, every declared stage earning its place |

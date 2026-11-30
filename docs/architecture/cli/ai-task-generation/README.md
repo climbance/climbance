@@ -4,13 +4,14 @@
 the split into the visible set and the hidden set. A task lands only once the
 fixed reference component clears its bar and the fixed baseline component
 fails it, both graded on the server. `../../concepts/ai-task-grading.md` gives
-the AI task record this command writes. The first task kind is retrieval, and
-this file works the flow through on retrieval.
+the AI task record this command writes. This file works the flow through on
+retrieval, the first task kind, and `extraction.md` on the second.
 
 | File | Holds |
 |---|---|
 | [`states.md`](states.md) | The states an AI draft is stored at, the gates that reject one, and resuming one |
 | [`landing-gate.md`](landing-gate.md) | Setting the bar and the floors, the margins, the two gradings, and landing |
+| [`extraction.md`](extraction.md) | Writing an extraction task: its schema, its documents and their keys, its slices and its two sites |
 
 ## Generating a retrieval task
 

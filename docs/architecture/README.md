@@ -422,6 +422,7 @@ and each component is a file named by its id.
 | [`concepts/techniques.md`](concepts/techniques.md) | The technique vocabulary and how a technique is claimed |
 | [`concepts/ai-activities/`](concepts/ai-activities/README.md) | The AI engineering module's drills and desk tasks per pattern, how each key is proven by a run, simplicity graded by ablation, the spine, and the readiness bar a learner holds |
 | [`concepts/ai-task-grading.md`](concepts/ai-task-grading.md) | The AI task record, how the harness grades a submission on the hidden set, why a regrade gives the same score, and the harness's boundary with the sandbox |
+| [`concepts/ai-task-kinds.md`](concepts/ai-task-kinds.md) | Each AI task kind's interface, metric, slices, fixed components and token budget: retrieval and extraction |
 | [`concepts/design-witness.md`](concepts/design-witness.md) | The discrete-event witness core a System Design trade-off claim is proved with: its kernel, its component kinds, what a run reports, Little's law on every run, the acceptance rule and the analytic checks |
 | [`concepts/design-witness-overturns.md`](concepts/design-witness-overturns.md) | How often the witness overturns, refuses or confirms a trade-off key written from premises alone: the method, over fifty items, and the shares |
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |

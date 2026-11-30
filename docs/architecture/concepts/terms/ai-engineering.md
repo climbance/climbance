@@ -100,5 +100,10 @@ uses them without redefining them.
 - **Planted fact**: a sentence the corpus site marks in one document, which a
   query is written to ask about. That document is the query's key.
 - **Corpus site**, **query site** and **key site**: the three model calls
-  writing an AI task. The key site names the document answering a query,
-  blind to the key. `../../cli/ai-task-generation/README.md` gives each.
+  writing a retrieval task. The key site names the document answering a
+  query, blind to the key. `../../cli/ai-task-generation/README.md` gives
+  each. An extraction task is written by the corpus site and the key site.
+- **Schema**: the fields an extraction task's component fills from each
+  document, each with a name, a type and a line describing it.
+- **Absent field**: a field of the schema a document does not state. Its key
+  is null, and a value answered on it is a false positive.

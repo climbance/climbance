@@ -72,11 +72,9 @@ gateway's channel and the local models that embed and rerank.
 
 ## Deferred
 
-- **Landing records the reference and baseline components' calls, keyed to
-  the task.** The table and the replay take a task's id, and the landing
-  check that two gradings give identical scores would compare the live
-  grading with its replay. The landing grading runs on the server over SSH,
-  and no task generates yet, so the first task that names a hosted model
-  wires it.
+- **Landing's recordings are designed and not yet wired.** The landing gate
+  compares each live grading with its replay, and stores the recordings
+  naming the task, as `../cli/ai-task-generation/landing-gate.md` gives. The
+  first extraction tasks wire it through the server's SSH grading.
 - **The hosted model itself.** The first task that generates names it, and
   the measurement behind the choice is written here.

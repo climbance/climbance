@@ -38,10 +38,16 @@ answered, and a second corpus call writes a different task.
   discrimination site is asked at most twice. This is the one edge that moves a
   state back. The cases already confirmed stay, so the second pass re-pays the
   query call and the key call for the new cases alone.
+- **An extraction AI draft passes the same states**, as `extraction.md`
+  gives. `drafted` holds the setting and the schema, and is held there while a
+  shape's corpus call fails. Code alone reaches `cased`, since no query site
+  runs. A short slice asks the corpus site's call for that slice's shape
+  again, at most twice, and its new documents re-enter at `cased`.
 - **`rejected` is terminal and names its gate.** `no_value` is a corpus with
-  no planted fact left inside its documents. `too_few` is a slice still short
-  after the second query pass. The grading's two gates are in
-  `landing-gate.md`.
+  no planted fact left inside its documents, or an extraction schema code
+  refused. `too_few` is a slice still short after the second pass, of the
+  query site or of an extraction shape's corpus call. The grading's two gates
+  are in `landing-gate.md`.
 - **Two gradings that differ hold the AI draft rather than reject it.** The
   dataset cannot make one submission score twice differently, so the fault is
   in the harness or the model access. A resume grades again once that fault is
@@ -51,7 +57,9 @@ answered, and a second corpus call writes a different task.
 
 - **An AI draft holds every output a call produced**: the setting, the
   documents with their planted facts, each query with its key, and each key
-  site's verdict. Its id is the writing id, as a problem's draft's is.
+  site's verdict. An extraction AI draft holds the schema, and each
+  document's key and spans, in place of the planted facts and the queries.
+  Its id is the writing id, as a problem's draft's is.
 - **The slices, the candidates and the split are not in the AI draft.** Code
   derives each of them from the stored outputs and the seed, so a resume
   derives them again without a call.

@@ -3,8 +3,8 @@
 An AI task is the record a desk task is served from: the AI engineering
 counterpart of a problem. This file gives the AI task record, how the harness
 grades a submission, why a regrade gives the same score, and where the
-harness ends and the sandbox begins. The last section works the design
-through on retrieval.
+harness ends and the sandbox begins. `ai-task-kinds.md` gives each task
+kind.
 
 `ai-activities/README.md` gives the desk task kinds this record serves. The
 flow that writes and lands an AI task is in `../cli/ai-task-generation/`, and
@@ -23,14 +23,16 @@ as a problem's does.
   signatures, and the declared stages with the identity of each. Ablation
   replaces a stage by its identity, as `ai-activities/README.md` gives.
 - **The dataset**: the material the component works over, such as a document
-  corpus, and the cases. Each case is an input, its expected answer and its
-  slice. An `AITaskCase` stores one, and is appended to and never revised.
+  corpus or an extraction task's schema, and the cases. Each case is an
+  input, its expected answer and its slice. An `AITaskCase` stores one, and
+  is appended to and never revised.
 - **Each case is in the visible set or the hidden set, fixed at landing.** The
   learner reads and runs the visible set. The hidden set grades the
   submission, and no API response carries a hidden case's input or expected
   answer.
 - **The metric**, named from the harness's fixed list with its parameters,
-  such as recall at k with k = 5. A metric is code in the harness. A task
+  such as recall at k with k = 5. It scores each case, and a set's score is
+  the mean of its cases' scores. A metric is code in the harness. A task
   cannot define a metric of its own, since a metric written with the task
   would be checked by nothing.
 - **The bar**: the score the metric must reach on the whole hidden set.
@@ -171,30 +173,7 @@ component, and the task stores the variants.
 - **The grading keeps each variant's score.** The variants a learner is shown
   after a grading, and when, are deferred to the sitting serving this kind.
 
-## Worked through on retrieval
+## The task kinds
 
-A retrieval task asks for a retriever over a stated corpus of documents.
-
-- **The interface is `index(documents, seed)` and `retrieve(query, k)`.**
-  `retrieve` returns up to k document ids, best first. A submission may
-  declare the stages `rewrite` and `rerank`. The identity of `rewrite` returns
-  the query unchanged, and the identity of `rerank` returns the candidates in
-  their order.
-- **The metric is recall at 5 over each query's relevant documents.** Mean
-  reciprocal rank is reported beside it and decides nothing.
-- **The slices are five.** `typical` holds the plain queries. A `paraphrase`
-  query shares no keyword with its document. An `identifier` query names an
-  exact code or name, which keyword search finds. A `distractor` case has a
-  near-duplicate document holding a different fact. A `split` case has its
-  answer spanning a chunk boundary.
-- **The baseline component** chunks without overlap and searches by vector
-  alone. It fails the `identifier` and `split` floors. **The reference
-  component** chunks with overlap, merges keyword and vector rankings, and
-  reranks. It clears every floor.
-- **The token budget** counts the embedding tokens of indexing and the
-  embedding and reranking tokens per query. A reranker run on a hundred
-  candidates per query exceeds it, so the budget makes reranking a choice.
-- **A hidden set of about 240 cases separates the two components.** On the
-  first three retrieval tasks the reference led by 0.11, 0.26 and 0.16, where
-  the gate requires 0.08 to 0.09. `split` separated on all three tasks and
-  `identifier` on two, at about 54 and 63 cases each, and no other slice did.
+`ai-task-kinds.md` gives each kind's interface, metric, slices, fixed
+components and token budget: retrieval, then extraction.
