@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from climb.problems.store import ProblemStore
 from climb.ratings import RatingLog, with_standing_difficulty
 from climb.schema import (
+    ClaimHead,
     DifficultyRating,
     Problem,
     Solution,
@@ -22,7 +23,7 @@ from climb.techniques import with_ancestors
 def derive(
     problems: Iterable[Problem],
     solutions: Iterable[Solution | SolutionHead],
-    claims: Iterable[SolutionClaim],
+    claims: Iterable[SolutionClaim | ClaimHead],
 ) -> dict[str, list[str]]:
     """The techniques each problem's canonicals were read as, keyed by problem.
 
@@ -46,7 +47,7 @@ def derive(
 def with_techniques(
     problems: Iterable[Problem],
     solutions: Iterable[Solution | SolutionHead],
-    claims: Iterable[SolutionClaim],
+    claims: Iterable[SolutionClaim | ClaimHead],
 ) -> list[Problem]:
     """Each problem carrying the view rather than what its record stores."""
     problems = list(problems)
@@ -82,5 +83,5 @@ def viewed(
     and the ratings for other figures too."""
     rated = with_standing_difficulty(stored, ratings)
     return with_techniques(
-        rated, SolutionLog(root).heads(SolutionRole.CANONICAL), SolutionClaimLog(root).claims()
+        rated, SolutionLog(root).heads(SolutionRole.CANONICAL), SolutionClaimLog(root).heads()
     )

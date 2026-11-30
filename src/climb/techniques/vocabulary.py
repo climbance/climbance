@@ -71,4 +71,14 @@ def family(code: str) -> str:
 
 def narrower(code: str) -> list[str]:
     """Every code that is a kind of `code`, at any depth, sorted."""
-    return sorted(one for one in codes() if one != code and code in with_ancestors([one]))
+    return list(_narrower().get(code, ()))
+
+
+@cache
+def _narrower() -> Mapping[str, tuple[str, ...]]:
+    # the vocabulary ships as code, so the tree is walked once per process
+    found: dict[str, set[str]] = {}
+    for one in codes():
+        for ancestor in with_ancestors([one]) - {one}:
+            found.setdefault(ancestor, set()).add(one)
+    return MappingProxyType({code: tuple(sorted(below)) for code, below in found.items()})

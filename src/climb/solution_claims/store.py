@@ -1,4 +1,6 @@
-from climb.schema import SolutionClaim
+from sqlalchemy import select
+
+from climb.schema import ClaimHead, SolutionClaim
 from climb.solution_claims.table import solution_claims
 from climb.storage import Database, Log
 
@@ -11,6 +13,17 @@ class SolutionClaimLog(Log[SolutionClaim]):
 
     def claims(self) -> list[SolutionClaim]:
         return self.all()
+
+    def heads(self) -> list[ClaimHead]:
+        """Every claim without its provenance, in the order appended, so a tie
+        on `created_at` stands as it does over the whole records."""
+        t = solution_claims
+        query = select(t.c.created_at, t.c.solution_id, t.c.techniques, t.c.source)
+        with self.root.connect() as conn:
+            return [
+                ClaimHead(created_at=at, solution_id=solution, techniques=codes, source=source)
+                for at, solution, codes, source in conn.execute(query.order_by(t.c.appended))
+            ]
 
     def for_solution(self, solution_id: str) -> list[SolutionClaim]:
         return self.where(solution_claims.c.solution_id == solution_id)

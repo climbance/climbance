@@ -222,7 +222,7 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
     by_id = {problem.id: problem for problem in problems}
-    slipped = user_slips(root, user_id, by_id, attempts)
+    slipped = user_slips(root, user_id, by_id, attempts, cards)
     corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:

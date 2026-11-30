@@ -107,7 +107,7 @@ from climb.schema.run_fault import RunFault, RunKind
 from climb.schema.seed import CardSeed, TemplateSeed
 from climb.schema.sitting import Pause, Sitting
 from climb.schema.solution import Solution, SolutionHead, SolutionRole
-from climb.schema.solution_claim import SolutionClaim
+from climb.schema.solution_claim import ClaimHead, SolutionClaim
 from climb.schema.technique import Kind, Technique
 from climb.schema.trial import Trial
 from climb.schema.verification import AttemptVerification, Execution, Verification
@@ -156,6 +156,7 @@ __all__ = [
     "Cause",
     "CertificationExam",
     "CertificationSettings",
+    "ClaimHead",
     "ClaimSource",
     "Client",
     "Component",

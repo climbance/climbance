@@ -20,9 +20,19 @@ class MatchLog(Log[TemplateMatch]):
         t = template_matches
         query = select(t.c.created_at, t.c.template_id, t.c.solution_id, t.c.matched, t.c.source)
         with self.root.connect() as conn:
+            # unvalidated: each column's type already holds the field's, and
+            # validating 5,000 heads cost a board read 20 ms
             return [
-                MatchHead.model_validate(dict(row))
-                for row in conn.execute(query.order_by(t.c.appended)).mappings()
+                MatchHead.model_construct(
+                    created_at=at,
+                    template_id=template,
+                    solution_id=solution,
+                    matched=matched,
+                    source=source,
+                )
+                for at, template, solution, matched, source in conn.execute(
+                    query.order_by(t.c.appended)
+                )
             ]
 
     def by_hand(self) -> list[TemplateMatch]:

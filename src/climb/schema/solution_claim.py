@@ -2,10 +2,20 @@
 
 from datetime import datetime
 
-from pydantic import Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from climb.schema.attempt import ClaimSource
 from climb.schema.provenance import MachineProvenance
+
+
+class ClaimHead(BaseModel):
+    """A solution claim without its provenance, for a reader that only asks
+    which claim stands."""
+
+    created_at: datetime
+    solution_id: str
+    techniques: list[str]
+    source: ClaimSource
 
 
 class SolutionClaim(MachineProvenance):

@@ -1,9 +1,11 @@
-from sqlalchemy import ColumnElement, select
+from typing import Any
+
+from sqlalchemy import ColumnElement, RowMapping, select
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
-from climb.storage import CONFIGURATION, Database, called, configurations, configured
+from climb.storage import CONFIGURATION, Database, called, metadata
 
 # what a stored problem may still move: `api/problems.md` gives the states
 STATUS = {"status", "retired_reason"}
@@ -60,12 +62,26 @@ class ProblemStore:
         return retired
 
     def _read(self, *where: ColumnElement[bool]) -> list[Problem]:
+        # the configuration joined in the one query, where an IN list of every
+        # call id cost as much as the problems themselves
+        calls = metadata.tables["calls"]
+        query = (
+            select(
+                problems,
+                calls.c.id.label("call_found"),
+                *(calls.c[name].label(f"call_{name}") for name in CONFIGURATION),
+            )
+            .outerjoin(calls, calls.c.id == problems.c.call_id)
+            .where(*where)
+            .order_by(problems.c.id)
+        )
         with self.root.connect() as conn:
-            rows = [
-                dict(row)
-                for row in conn.execute(
-                    select(problems).where(*where).order_by(problems.c.id)
-                ).mappings()
-            ]
-            known = configurations(conn, {row["call_id"] for row in rows})
-        return [Problem.model_validate(configured(row, known)) for row in rows]
+            rows = conn.execute(query).mappings().all()
+        return [Problem.model_validate(_configured(row)) for row in rows]
+
+
+def _configured(row: RowMapping) -> dict[str, Any]:
+    stored = {column.name: row[column.name] for column in problems.c}
+    if row["call_found"] is None:
+        return stored | dict.fromkeys(CONFIGURATION)
+    return stored | {name: row[f"call_{name}"] for name in CONFIGURATION}

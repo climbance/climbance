@@ -72,13 +72,18 @@ class Gathered:
 
 
 def user_slips(
-    root: Root, user_id: str, problems: dict[str, Problem], attempts: list[Attempt]
+    root: Root,
+    user_id: str,
+    problems: dict[str, Problem],
+    attempts: list[Attempt],
+    cards: list[Card] | None = None,
 ) -> frozenset[Slip]:
     """The user's failed sittings that held the form, read from the standing
     self-labels and the measured diagnoses."""
     log = AttemptLog(root)
     labels = {key: one.mode for key, one in latest_by_attempt(log.self_labels(user_id)).items()}
-    templates = {one.id: one for card in CardStore(root).all() for one in card.templates}
+    held = CardStore(root).all() if cards is None else cards
+    templates = {one.id: one for card in held for one in card.templates}
     diagnosed = measured_causes(problems, templates, attempts, log.diagnoses(user_id))
     return slips(attempts, problems, labels, diagnosed)
 
@@ -89,14 +94,14 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
     standing = latest_by_attempt(log.self_labels(user_id))
-    slipped = user_slips(root, user_id, by_id, attempts)
+    cards = CardStore(root).all()
+    slipped = user_slips(root, user_id, by_id, attempts, cards)
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
     solutions, matches = SolutionLog(root).heads(), MatchLog(root).verdicts()
     runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
     sittings = SittingStore(root).all(user_id)
-    cards = CardStore(root).all()
     corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
