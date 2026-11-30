@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Table, Text
+from sqlalchemy import BigInteger, CheckConstraint, Column, ForeignKey, Table, Text
 
 from climb.schema import ProblemDifficulty, ProblemStatus, RetirementReason
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -40,4 +40,14 @@ problem_keeps = Table(
     Column("problem_id", Text, ForeignKey("problems.id"), nullable=False, index=True),
     Column("note", Text, nullable=False),
     CheckConstraint("note ~ '\\S' AND length(note) <= 2000", name="note_written"),
+)
+
+
+# the corpus version each corpus view was last refreshed at: `api/README.md`,
+# Corpus reads
+corpus_view_builds = Table(
+    "corpus_view_builds",
+    metadata,
+    Column("view", Text, primary_key=True),
+    Column("version", BigInteger, nullable=False),
 )

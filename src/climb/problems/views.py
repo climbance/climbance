@@ -1,0 +1,75 @@
+"""The corpus views every user's ladders share, refreshed once the corpus
+version moved: `api/README.md`, Corpus reads."""
+
+from sqlalchemy import (
+    Column,
+    Connection,
+    DateTime,
+    Double,
+    MetaData,
+    Table,
+    Text,
+    func,
+    select,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, insert
+
+from climb.problems.table import corpus_view_builds
+from climb.storage import Database, version_of
+
+# apart from `metadata`: the migrations create these, and Alembic would
+# otherwise read them as tables
+_views = MetaData()
+
+served_problems = Table(
+    "served_problems",
+    _views,
+    Column("id", Text, primary_key=True),
+    Column("target_template_id", Text),
+    Column("target_technique", Text),
+    Column("difficulty", Text),
+    Column("score", Double),
+    # the canonicals' standing claims, without the codes each is a kind of
+    Column("codes", ARRAY(Text), nullable=False),
+)
+
+template_problems = Table(
+    "template_problems",
+    _views,
+    Column("template_id", Text, primary_key=True),
+    Column("problem_id", Text, primary_key=True),
+    # when a writer first matched the template on one of the problem's solutions
+    Column("matched_at", DateTime(timezone=True), nullable=False),
+)
+
+VIEWS = (served_problems.name, template_problems.name)
+# any constant no other lock takes
+LOCK = 0x636F72707573
+
+
+def refreshed(root: Database) -> None:
+    """Refreshes each view built before the corpus version moved. Under the
+    lock, so two requests seeing the same move refresh it once."""
+    with root.connect() as conn:
+        if not _stale(conn, version_of(conn)):
+            return
+    with root.begin() as conn:
+        conn.execute(select(func.pg_advisory_xact_lock(LOCK)))
+        # again under the lock: the request it waited on may have refreshed them
+        version = version_of(conn)
+        for view in _stale(conn, version):
+            # concurrently: a read meanwhile gets the last build
+            conn.execute(text(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"))
+            built = insert(corpus_view_builds).values(view=view, version=version)
+            conn.execute(
+                built.on_conflict_do_update(index_elements=["view"], set_={"version": version})
+            )
+
+
+def _stale(conn: Connection, version: int) -> list[str]:
+    built = {row.view: row.version for row in conn.execute(select(corpus_view_builds))}
+    return [view for view in VIEWS if built.get(view) != version]
+
+
+__all__ = ["VIEWS", "refreshed", "served_problems", "template_problems"]

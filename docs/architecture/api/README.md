@@ -98,8 +98,9 @@ show 29 cards. That cost grows with every problem generation lands.
 
 - **Two corpus views in Postgres hold the folds every user's ladders share.**
   `served_problems` holds one row per served problem: its id, its target
-  template, its standing score, the generator's difficulty, and the codes its
-  canonical's standing claim names. `template_problems` holds one row per
+  template or technique, its standing score, the generator's difficulty,
+  and the codes its canonicals' standing claims name, without their
+  parents. `template_problems` holds one row per
   template and served problem whose canonical a standing verdict matches,
   with the time a writer first matched it. Each fold depends on the corpus
   alone, so one build serves every user until the corpus changes.
@@ -108,10 +109,12 @@ show 29 cards. That cost grows with every problem generation lands.
   requires, and dropping a view loses nothing.
 - **A view is refreshed when `corpus_version` moved since its build.** A
   trigger on each table of the corpus and the content bumps the version, as
-  `snapshot.md` gives. A request reading a view compares the two versions
-  first, and refreshes the view concurrently under an advisory lock when they
-  differ. A refresh per written row would cost a generation sweep one rebuild
-  per landed problem, and `climb` writes from off the server.
+  `snapshot.md` gives. `corpus_view_builds` holds the version each view
+  was last refreshed at. A request reading a view compares the two versions
+  first, and refreshes the view concurrently under an advisory lock when
+  they differ. `src/climb/problems/views.py` does both. A refresh per
+  written row would cost a generation sweep one rebuild per landed problem,
+  and `climb` writes from off the server.
 - **The vocabulary and the bands stay in code.** A card's query passes its
   technique and every narrower code as one array, matched against the claimed
   codes through a GIN index. A difficulty filter passes each band's score
@@ -137,7 +140,9 @@ show 29 cards. That cost grows with every problem generation lands.
 - **The view's refresh and the covering rows are left to measure.** Which
   request pays a refresh, and whether a template's covering rows need a cut as
   matches per template grow, are deferred until the views run on prod's
-  corpus.
+  corpus. On 2026-11-30, on the corpus of prod's size that
+  `tests/corpus_at_scale.py` builds, refreshing both views cost 64 ms
+  locally. A read finding the version unmoved cost 0.4 ms.
 
 ### Each route's reads
 

@@ -66,6 +66,9 @@ flowchart LR
         subgraph predictions_tables["Predictions"]
             predictions
         end
+        subgraph problems_tables["Problems"]
+            corpus_view_builds
+        end
         subgraph recall_tables["Recall"]
             recall_attempt_case_results
             recall_attempts
@@ -276,6 +279,7 @@ flowchart LR
 | `certification_exams` | Knowledge log | `module_id` → `modules`, `topic_id` → `topics`, `user_id` → `users` |
 | `concepts` | Seed | `module_id` → `modules` |
 | `corpus_version` | Snapshot |  |
+| `corpus_view_builds` | Problems |  |
 | `diagnoses` | Diagnoser | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `diagrams` | Seed |  |
 | `difficulty_corrections` | Difficulty |  |

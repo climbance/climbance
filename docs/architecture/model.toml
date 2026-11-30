@@ -564,6 +564,10 @@ doc = "api/problems.md"
 src = [
     "src/climb/problems/__init__.py",
     "src/climb/problems/store.py",
+    "src/climb/problems/views.py",
+]
+tables = [
+    "corpus_view_builds",
 ]
 
 [[element]]
