@@ -89,7 +89,8 @@ def user_slips(
 
 
 def _gathered(root: Root, user_id: str) -> Gathered:
-    problems = load_problems(root)
+    solutions = SolutionLog(root).heads()
+    problems = load_problems(root, solutions)
     by_id = {one.id: one for one in problems}
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
@@ -99,7 +100,7 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
-    solutions, matches = SolutionLog(root).heads(), MatchLog(root).verdicts()
+    matches = MatchLog(root).matched_verdicts()
     runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
     sittings = SittingStore(root).all(user_id)
     corpus = Corpus(problems, solutions, matches)

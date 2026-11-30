@@ -212,11 +212,11 @@ class ListedCard(Card):
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
-    problems = load_problems(root)
-    attempts = AttemptLog(root).attempts(user_id)
     # the heads: a ladder keys on a solution's role and a match's verdict
     solutions = SolutionLog(root).heads()
-    matches = MatchLog(root).verdicts()
+    problems = load_problems(root, solutions)
+    attempts = AttemptLog(root).attempts(user_id)
+    matches = MatchLog(root).matched_verdicts()
     runs = CardRunLog(root).opened(user_id)
     recalls = RecallLog(root).by_card(user_id)
     sittings = SittingStore(root).all(user_id)
@@ -261,11 +261,11 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     found = _card(root, slug)
     runs = CardRunLog(root)
     run = runs.started(user_id, found.id)
-    problems = load_problems(root)
-    attempts = AttemptLog(root).attempts(user_id)
     # the heads: a ladder keys on a solution's role and a match's verdict
     solutions = SolutionLog(root).heads()
-    matches = MatchLog(root).verdicts()
+    problems = load_problems(root, solutions)
+    attempts = AttemptLog(root).attempts(user_id)
+    matches = MatchLog(root).matched_verdicts()
     corpus = Corpus(problems, solutions, matches)
     resolved = corpus.ladder(
         found,

@@ -60,3 +60,18 @@ def test_matches_are_read_in_append_order(database):
         log.append(make_match(solution_id=solution_id))
 
     assert [match.solution_id for match in log.matches()] == ["s1", "s2", "s3"]
+
+
+def test_a_ladder_reads_every_verdict_on_a_pair_some_record_matched(database):
+    """A later rejection still stands on its pair, so it is read beside the
+    match it overrides; a pair nothing matched is left out."""
+    log = MatchLog(database)
+    log.append(make_match(id="m1", solution_id="s1", matched=True))
+    log.append(
+        make_match(id="m2", solution_id="s1", matched=False, created_at=NOW + timedelta(hours=1))
+    )
+    log.append(make_match(id="m3", solution_id="s2", matched=False))
+
+    read = [(one.solution_id, one.matched) for one in log.matched_verdicts()]
+
+    assert read == [("s1", True), ("s1", False)]

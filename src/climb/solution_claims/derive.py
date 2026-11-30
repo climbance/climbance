@@ -71,17 +71,23 @@ def load_problem(root: Database, problem_id: str) -> Problem | None:
     return with_techniques(rated, solutions, claims)[0]
 
 
-def load_problems(root: Database) -> list[Problem]:
+def load_problems(
+    root: Database, solutions: Iterable[Solution | SolutionHead] | None = None
+) -> list[Problem]:
     """Every stored problem with its techniques and its standing difficulty."""
-    return viewed(root, ProblemStore(root).all(), RatingLog(root).ratings())
+    return viewed(root, ProblemStore(root).all(), RatingLog(root).ratings(), solutions)
 
 
 def viewed(
-    root: Database, stored: Iterable[Problem], ratings: Iterable[DifficultyRating]
+    root: Database,
+    stored: Iterable[Problem],
+    ratings: Iterable[DifficultyRating],
+    solutions: Iterable[Solution | SolutionHead] | None = None,
 ) -> list[Problem]:
     """Stored problems carrying the view, for a reader that holds the records
-    and the ratings for other figures too."""
+    and the ratings for other figures too. `solutions`, where the reader holds
+    the heads already, spares a second read of them."""
     rated = with_standing_difficulty(stored, ratings)
-    return with_techniques(
-        rated, SolutionLog(root).heads(SolutionRole.CANONICAL), SolutionClaimLog(root).heads()
-    )
+    if solutions is None:
+        solutions = SolutionLog(root).heads(SolutionRole.CANONICAL)
+    return with_techniques(rated, solutions, SolutionClaimLog(root).heads())
