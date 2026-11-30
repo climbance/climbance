@@ -130,7 +130,7 @@ Code decides each case's slice from the document, the key and the schema, as
 - **The token budget** counts each `generate` call's input and output tokens
   per case. A `repair` on every case, or a second sample per case, exceeds it,
   so the budget makes each extra call a choice.
-- **On the hand-made sample set the reference scored 0.98 and the baseline
+- **On the hand-made sample set the reference scored 1.0 and the baseline
   0.25**, on 60 hidden cases under the chosen model. Removing either of
   the reference's stages changed no case's score there. The private
   repository's `content/ai-tasks/extraction/README.md` holds the

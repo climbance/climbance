@@ -61,23 +61,28 @@ gateway's channel and the local models that embed and rerank.
 
 ## The model
 
-- **The hosted model is `google/gemma-4-31b-it`, pinned to `coreweave/fp4`,
-  at temperature 0 with no effort sent.** An extraction task names it in
-  `generation`. Three candidates were graded on the extraction sample set's
-  60 hidden cases: gemma, `deepseek/deepseek-v3.2` on `baidu/fp8`, and
-  `openai/gpt-oss-120b` at low effort on `coreweave/fp4`.
+- **The hosted model is `deepseek/deepseek-v4.1-flash-1017`, pinned to
+  `baidu/fp8`, at temperature 0 and effort `none`.** An extraction task names
+  it in `generation`. The dated snapshot is pinned, so the model cannot change
+  under the pin. Five candidates were graded on the extraction sample set's 60
+  hidden cases. The content repository's `ai-tasks/extraction/README.md`
+  holds each one's figures.
 - **Each candidate passed the reference and failed the baseline.** The
-  reference scored 0.981, 0.981 and 0.985 against a bar of 0.9. The
-  baseline scored 0.25 to 0.32 and fell under three floors of four.
-- **Gemma was chosen for stable scores at the lowest cost among the stable
-  ones.** Each reference grading ran live three times. Under gpt-oss-120b the
-  case scores moved between runs, and under gemma and deepseek they did not.
-  Gemma cost $0.030 for the whole measurement against deepseek's $0.032, and
-  answered in 2.4 s a call against 3.4 s.
+  reference scored 0.981 to 1.0 against a bar of 0.9. The baseline scored
+  0.25 to 0.32 and fell under three floors of four.
+- **DeepSeek v4.1 flash was chosen for stable scores, the best reference and
+  the fastest calls.** Each reference grading ran live three times, and its
+  case scores did not move. The scores moved under `openai/gpt-oss-120b` and
+  `google/gemma-4-26b-a4b-it`. Its reference scored 1.0 at 1.2 s a call,
+  against 2.4 s for `google/gemma-4-31b-it`. The whole measurement cost
+  $0.031 under it and $0.030 under that gemma, the cheapest stable model.
+- **Effort is `none` because the model's default reasoning spent a 1,024
+  token reply.** Every reply stopped at `length` with no text. A component's
+  `max_tokens` counts reasoning tokens, so a reasoning model would leave a
+  learner's call empty.
 - **No candidate answered a repeated request with the same bytes every
-  time.** Gemma differed on 14 of 60, deepseek on 37 and gpt-oss-120b on 32.
-  A regrade therefore replays its recordings, and never calls the model
-  again.
+  time.** The chosen model differed on 23 of 60. A regrade therefore replays
+  its recordings, and never calls the model again.
 - **A provider retiring the pinned model moves every task naming it to a new
   pin.** Each such task's reference and baseline components are regraded, and
   its bar and floors are set again. A task whose two components no longer
