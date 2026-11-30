@@ -40,6 +40,7 @@ from climb.schema import (
     Lesson,
     LessonMark,
     LimitRaise,
+    ModelRecording,
     Module,
     ModuleOrder,
     ModuleStatusChange,
@@ -125,6 +126,7 @@ RECORDS: list[type[BaseModel]] = [
     AISitting,
     AIAttempt,
     AIAttemptGrading,
+    ModelRecording,
 ]
 SNAPSHOTS = Path(__file__).parent / "schemas"
 

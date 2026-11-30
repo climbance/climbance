@@ -88,6 +88,7 @@ from climb.schema.knowledge import (
     Topic,
 )
 from climb.schema.match import MatchHead, MatchSource, TemplateMatch
+from climb.schema.model_recording import ModelRecording
 from climb.schema.outcome import CallSite, Gate, SiteOutcome
 from climb.schema.prediction import Act, Arm, Prediction, Rank
 from climb.schema.problem import (
@@ -192,6 +193,7 @@ __all__ = [
     "MatchHead",
     "MatchSource",
     "Measure",
+    "ModelRecording",
     "Module",
     "ModuleOrder",
     "ModuleStatus",

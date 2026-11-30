@@ -7,6 +7,7 @@ from climb.log.idle import idle_accounts_deleted, idle_users
 from climb.log.invitations import authored, invitations_held, invite, invited, withdraw
 from climb.log.judgements import JudgementLog
 from climb.log.latest import latest_by_attempt
+from climb.log.model_recordings import ModelRecordingLog
 from climb.log.owned import UserLog, account_deleted, erased, whole_log
 from climb.log.predictions import PredictionLog
 from climb.log.recalls import RecallLog, latest_recalls
@@ -30,6 +31,7 @@ __all__ = [
     "FeedbackLog",
     "FillLog",
     "JudgementLog",
+    "ModelRecordingLog",
     "PredictionLog",
     "Provider",
     "RecallLog",

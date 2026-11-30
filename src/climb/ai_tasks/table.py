@@ -43,8 +43,19 @@ ai_tasks = Table(
     Column("reference_code", Text, nullable=False),
     Column("baseline_code", Text, nullable=False),
     Column("models", JSONB, nullable=False),
+    # the hosted model answering `generate`, all of it or none
+    Column("generation_model", Text),
+    Column("generation_effort", Text),
+    Column("generation_pin", Text),
+    Column("generation_temperature", Float),
     CheckConstraint("setting <> '' AND writing_id <> ''", name="named"),
     CheckConstraint("visible_share > 0 AND visible_share < 1", name="share_between"),
+    CheckConstraint(
+        "(generation_model IS NULL) = (generation_effort IS NULL)"
+        " AND (generation_model IS NULL) = (generation_pin IS NULL)"
+        " AND (generation_model IS NOT NULL OR generation_temperature IS NULL)",
+        name="generation_whole",
+    ),
 )
 
 ai_task_cases = Table(

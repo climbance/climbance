@@ -117,7 +117,9 @@ def client(database):
     landed(database)
     browser = browsing(database, USER)
     # the harness's own launch, with no model: the components above call none
-    browser.app.state.ai_grader = lambda task, code, which: grade(task, code, which.value)
+    browser.app.state.ai_grader = lambda task, code, which, generator: grade(
+        task, code, which.value, generator=generator
+    )
     return browser
 
 
@@ -206,7 +208,7 @@ def test_a_component_that_crashes_is_graded_and_counts(client):
 def test_a_fault_spends_no_hidden_grading(client):
     """A run that answered nothing says nothing about the component."""
 
-    def down(task, code, which):
+    def down(task, code, which, generator):
         raise ConnectionError("the model server is down")
 
     client.app.state.ai_grader = down
@@ -244,7 +246,9 @@ def test_a_submission_waits_for_the_grading_before_it(client, database):
     client.app.state.ai_grader = None
     store = AISittingStore(database)
     submitted(store, sitting_id, KEYWORD, AISet.VISIBLE, user_id=USER, now=datetime.now(UTC))
-    client.app.state.ai_grader = lambda task, code, which: grade(task, code, which.value)
+    client.app.state.ai_grader = lambda task, code, which, generator: grade(
+        task, code, which.value, generator=generator
+    )
 
     assert attempted(client, sitting_id, KEYWORD, "visible").status_code == 409
 

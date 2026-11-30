@@ -14,6 +14,42 @@
       ],
       "title": "AITaskStatus",
       "type": "string"
+    },
+    "Configuration": {
+      "description": "Which model answered, and what a re-run has to name to ask the same way.\n\nNo field carries a default, so a partly-named configuration cannot inherit\nthe rest from whoever was written first.",
+      "properties": {
+        "effort": {
+          "title": "Effort",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "pin": {
+          "title": "Pin",
+          "type": "string"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature"
+        }
+      },
+      "required": [
+        "model",
+        "effort",
+        "pin"
+      ],
+      "title": "Configuration",
+      "type": "object"
     }
   },
   "properties": {
@@ -43,6 +79,17 @@
       },
       "title": "Floors",
       "type": "object"
+    },
+    "generation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Configuration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "id": {
       "title": "Id",

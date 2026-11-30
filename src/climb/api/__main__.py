@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from climb.ai_sitting import Grader, graders
 from climb.api.app import create_app
 from climb.api.signin import SignIn
+from climb.calls import BASE_URL, OpenRouter, Transport
 from climb.runner.ai import through_broker
 from climb.runner.remote import BROKER
 from climb.storage import Database
@@ -33,6 +34,7 @@ def app() -> FastAPI:
         hosted_author=os.environ.get("CLIMB_AUTHOR_ID") or None,
         pages=Path(pages) if (pages := os.environ.get("CLIMB_PAGES")) else None,
         ai_grader=_ai_grader(),
+        ai_transport=_ai_transport(),
     )
 
 
@@ -43,6 +45,16 @@ def _ai_grader() -> Grader | None:
         return None
     broker = os.environ.get(BROKER)
     return graders(through_broker(broker) if broker else launch_locally, RemoteModels(models))
+
+
+def _ai_transport() -> Transport | None:
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        return None
+    # imported on use, as `climb`'s commands import it
+    from openai import OpenAI  # noqa: PLC0415
+
+    return OpenRouter(OpenAI(api_key=key, base_url=BASE_URL))
 
 
 def main() -> None:

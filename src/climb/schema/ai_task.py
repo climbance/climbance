@@ -6,6 +6,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field, model_validator
 
+from climb.schema.configuration import Configuration
 from climb.schema.provenance import MachineProvenance
 
 
@@ -77,6 +78,8 @@ class AITask(BaseModel):
     baseline_code: str
     # the local models' pins the gradings were measured under
     models: dict[str, str]
+    # the hosted model answering `generate`; none refuses every such call
+    generation: Configuration | None = None
 
 
 class AITaskCase(BaseModel):

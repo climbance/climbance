@@ -27,10 +27,12 @@ from climb.log.ai_table import (
     ai_attempts,
     ai_decisions,
     ai_sittings,
+    model_recordings,
 )
 from climb.log.feedback import FeedbackLog
 from climb.log.fills import FillLog
 from climb.log.judgements import JudgementLog
+from climb.log.model_recordings import ModelRecordingLog
 from climb.log.predictions import PredictionLog
 from climb.log.recalls import RecallLog
 from climb.log.retirement_requests import RetirementRequestLog
@@ -83,6 +85,7 @@ from climb.schema import (
     Judgement,
     LessonMark,
     LimitRaise,
+    ModelRecording,
     ModuleOrder,
     ModuleStatusChange,
     Prediction,
@@ -134,6 +137,8 @@ class UserLog(BaseModel):
     ai_attempts: list[AIAttempt] = []
     ai_attempt_gradings: list[AIAttemptGrading] = []
     ai_decisions: list[AIDecision] = []
+    # each AI attempt's hosted generation calls: `sandbox/README.md`
+    model_recordings: list[ModelRecording] = []
     calls: list[Call]
     # the knowledge log: `api/knowledge-log.md`
     answers: list[Answer]
@@ -152,7 +157,8 @@ def whole_log(root: Database, user_id: str) -> UserLog:
     ai = AISittingStore(root)
     claims = log.claims(user_id)
     diagnosed = log.diagnoses(user_id)
-    named = {one.call_id for one in [*claims, *diagnosed] if one.call_id is not None}
+    recorded = [r for a in ai.attempts(user_id) for r in ModelRecordingLog(root).for_attempt(a.id)]
+    named = {one.call_id for one in [*claims, *diagnosed, *recorded] if one.call_id is not None}
     with root.connect() as conn:
         named |= set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
         rows = conn.execute(
@@ -180,6 +186,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "ai_attempts": ai.attempts(user_id),
             "ai_attempt_gradings": ai.gradings(user_id),
             "ai_decisions": ai.decisions(user_id),
+            "model_recordings": recorded,
             "calls": called,
             # rows, each validated into the record its field names
             **{name: _knowledge(root, table, user_id) for name, table in KNOWLEDGE.items()},
@@ -247,6 +254,13 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
             ).scalars()
         )
         | set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
+        | set(
+            conn.execute(
+                select(model_recordings.c.call_id).where(
+                    model_recordings.c.ai_attempt_id.in_(submitted)
+                )
+            ).scalars()
+        )
     )
     # children before the rows they name, since the foreign keys refuse the
     # other order
@@ -282,6 +296,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (ai_attempt_ablations, ai_attempt_ablations.c.ai_attempt_grading_id.in_(graded)),
         (ai_attempt_gradings, ai_attempt_gradings.c.ai_attempt_id.in_(submitted)),
         (ai_decisions, ai_decisions.c.user_id == user_id),
+        (model_recordings, model_recordings.c.ai_attempt_id.in_(submitted)),
         (ai_attempts, ai_attempts.c.user_id == user_id),
         (ai_sittings, ai_sittings.c.user_id == user_id),
         *((table, table.c.user_id == user_id) for table in KNOWLEDGE.values()),

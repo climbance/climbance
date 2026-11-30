@@ -79,7 +79,7 @@ as a problem's does.
   append-only, as an attempt is.
 - **A `ModelRecording` stores one hosted generation call of an AI attempt**,
   or of a task's landing: the request, the response and the tokens. A regrade
-  replays it, as `../sandbox/README.md` gives.
+  replays it, as `../sandbox/generation.md` gives.
 - **An `AIAttemptGrading` stores one harness run of one AI attempt on one
   set**: the score, each slice's score, the tokens per case, the slices under
   their floors, and each declared stage's ablation. `AIGrading` is a landing's.

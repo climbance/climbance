@@ -2761,6 +2761,46 @@ export interface components {
       /** Games */
       games: number;
     };
+    /**
+     * ModelRecording
+     * @description One hosted generation call of an AI attempt or of a task's landing, which
+     *     a regrade replays: `sandbox/README.md`. Its configuration is its call's.
+     */
+    ModelRecording: {
+      /** Model */
+      model?: string | null;
+      /** Effort */
+      effort?: string | null;
+      /** Prompt Hash */
+      prompt_hash?: string | null;
+      /** Call Id */
+      call_id?: string | null;
+      /** Pin */
+      pin?: string | null;
+      /** Provider */
+      provider?: string | null;
+      /** Temperature */
+      temperature?: number | null;
+      /** Cost */
+      cost?: number | null;
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Ai Attempt Id */
+      ai_attempt_id?: string | null;
+      /** Ai Task Id */
+      ai_task_id?: string | null;
+      /** Request */
+      request: string;
+      /** Response */
+      response: string;
+      /** Tokens */
+      tokens: number;
+    };
     /** ModuleOrder */
     ModuleOrder: {
       /** Id */
@@ -3833,6 +3873,11 @@ export interface components {
        * @default []
        */
       ai_decisions: components['schemas']['AIDecision'][];
+      /**
+       * Model Recordings
+       * @default []
+       */
+      model_recordings: components['schemas']['ModelRecording'][];
       /** Calls */
       calls: components['schemas']['Call'][];
       /** Answers */

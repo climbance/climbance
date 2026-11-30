@@ -23,6 +23,7 @@ from climb.api.rating import router as rating
 from climb.api.reads import router as reads
 from climb.api.signin import SignIn, install
 from climb.api.writes import router as writes
+from climb.calls import Transport
 from climb.caps import TooOften
 from climb.log import Faulted
 from climb.sitting import Missing, Refused
@@ -42,6 +43,7 @@ def create_app(
     hosted_author: str | None = None,
     pages: Path | None = None,
     ai_grader: Grader | None = None,
+    ai_transport: Transport | None = None,
 ) -> FastAPI:
     # a deployed engine signs its users in through a provider, so a client
     # beside the dev login is a deployment the flag would open
@@ -55,6 +57,8 @@ def create_app(
     app.state.hosted_author = hosted_author
     # none where no model server is named: an AI task's submission is refused
     app.state.ai_grader = ai_grader
+    # none where no router key is set: a task naming a hosted model is refused
+    app.state.ai_transport = ai_transport
     app.middleware("http")(_json_writes)
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(TooOften, _refused)

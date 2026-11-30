@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy import insert, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 
@@ -18,6 +20,7 @@ from climb.schema import (
     AITask,
     AITaskCase,
     AITaskVariant,
+    Configuration,
 )
 from climb.storage import Database, Log
 
@@ -52,13 +55,33 @@ class AIDraftStore:
             return [AIDraft.model_validate(body) for body in bodies]
 
 
+GENERATION = tuple(f"generation_{name}" for name in Configuration.model_fields)
+
+
+def _row(task: AITask) -> dict[str, Any]:
+    """The task's columns: its hosted model is one column per field."""
+    row = task.model_dump(exclude={"generation"})
+    named = (
+        task.generation.model_dump()
+        if task.generation
+        else dict.fromkeys(Configuration.model_fields)
+    )
+    return row | {f"generation_{name}": value for name, value in named.items()}
+
+
+def _task(row: dict[str, Any]) -> AITask:
+    named = {column.removeprefix("generation_"): row.pop(column) for column in GENERATION}
+    generation = Configuration.model_validate(named) if named["model"] is not None else None
+    return AITask.model_validate(row | {"generation": generation})
+
+
 class AITaskStore:
     def __init__(self, root: Database) -> None:
         self.root = root
 
     def land(self, task: AITask, cases: list[AITaskCase], gradings: list[AIGrading]) -> None:
         with self.root.begin() as conn:
-            conn.execute(insert(ai_tasks).values(task.model_dump()))
+            conn.execute(insert(ai_tasks).values(_row(task)))
             conn.execute(insert(ai_task_cases), [case.model_dump() for case in cases])
             conn.execute(insert(ai_gradings), [one.model_dump() for one in gradings])
 
@@ -67,7 +90,7 @@ class AITaskStore:
         if kind is not None:
             query = query.where(ai_tasks.c.kind == kind)
         with self.root.connect() as conn:
-            return [AITask.model_validate(dict(row)) for row in conn.execute(query).mappings()]
+            return [_task(dict(row)) for row in conn.execute(query).mappings()]
 
     def cases(self, ai_task_id: str) -> list[AITaskCase]:
         query = (

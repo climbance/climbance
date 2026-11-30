@@ -72,10 +72,11 @@ are answered by local models. Generation is answered by a hosted model and
 recorded.
 
 - **The gateway is reached over the run's standard streams, and the container
-  keeps `--network none`.** A component calls `gateway.embed` or
-  `gateway.rerank`. The driver writes each call as a line on standard output,
-  and reads the answer as a line on standard input. The harness answers the
-  line outside the container, so no address inside the sandbox leads out.
+  keeps `--network none`.** A component calls `gateway.embed`,
+  `gateway.rerank` or `gateway.generate`. The driver writes each call as a
+  line on standard output, and reads the answer as a line on standard input.
+  The harness answers the line outside the container, so no address inside
+  the sandbox leads out.
 - **An internal network holding only the gateway was rejected.** An AI run
   would need flags of its own, and the gateway would need a token per run to
   tell which attempt was calling. The published grader would also have to
@@ -87,9 +88,9 @@ recorded.
 - **The broker relays an AI run's lines over one WebSocket**, as
   `../broker/README.md` gives. The harness's own launch runs the driver in a
   local subprocess and answers the same lines.
-- **The gateway answers `embed` and `rerank` alone, each with strings, and
-  refuses every other call.** The gateway also refuses a call over the token
-  budget.
+- **The gateway answers `embed`, `rerank` and `generate`, and refuses every
+  other call.** The gateway also refuses a call over the
+  token budget.
 - **An AI run starts from the AI task image, with the submission's flags and
   `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
   submission's base image, so both runs use one interpreter. The image adds
@@ -146,34 +147,10 @@ recorded.
 
 ### Generation: a hosted model, recorded
 
-- **The gateway sends each generation call to one hosted model at temperature
-  zero, pinned to one endpoint through the model router.** The AI task's model
-  configuration names the model and the pin.
-- **The gateway stores each call's request bytes, response bytes and the
-  provider's token count, keyed to the AI attempt.** A `ModelRecording` stores
-  one call. The token budget reads the stored count.
-- **A regrade of the same AI attempt answers each request from the attempt's
-  recordings, byte for byte, and calls no model.** A request with no recording
-  is answered live and recorded. Such a request appears only if the run
-  differs, which the harness's fixed seed, case order and `PYTHONHASHSEED`
-  prevent.
-- **Landing records the reference component's and the baseline component's
-  calls, keyed to the task.** The landing check that two gradings give
-  identical scores compares the live grading with its replay.
-- **A provider's error or timeout fails the grading as a run fault, not as a
-  score.** A failed grading does not count against the sitting's hidden
-  gradings.
-- **A provider retiring the pinned model moves every task naming it to a new
-  pin.** Each such task's reference and baseline components are regraded, and
-  its bar and floors are set again. A task whose two components no longer
-  fall on either side of the bar is retired. Stored attempts keep their
-  scores, since their recordings still replay.
-- **An AI attempt's recordings are private log data.** The prompts in them are
-  built by the learner's code. They are exported with the user's log and
-  erased with it.
-- **The published grader calls the same hosted model with the learner's own
-  key.** Its scores are close to the engine's but not guaranteed identical,
-  since a hosted model at temperature zero is not strictly deterministic.
+- **The gateway answers `generate` from one hosted model at temperature zero,
+  pinned to one endpoint through the model router, and records each answer.**
+  A regrade of the same AI attempt replays the recordings and calls no model.
+  `generation.md` gives the call, the recording and the replay.
 
 ### Rejected options
 

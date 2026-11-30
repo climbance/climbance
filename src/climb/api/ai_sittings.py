@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from climb.ai_recordings import recorded
 from climb.ai_sitting import (
     Grader,
     decided,
@@ -23,6 +24,7 @@ from climb.ai_tasks import AITaskStore
 from climb.ai_tasks.decision import DECISIONS
 from climb.ai_tasks.served import harness_task
 from climb.api.context import Root, UserId
+from climb.calls import Transport
 from climb.log import AISittingStore
 from climb.schema import (
     AIAttempt,
@@ -38,6 +40,11 @@ from climb.schema import (
 from climb.storage import Database
 
 router = APIRouter()
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
 
 # characters, as a problem's submission is bounded; a retriever is longer
 # than a `solve`
@@ -234,6 +241,10 @@ def ai_attempted(
         raise HTTPException(503, "this engine names no model server, so it grades no AI task")
     store = AISittingStore(root)
     one = owned(store, sitting_id, user_id)
+    named = _task(root, one.ai_task_id)
+    transport: Transport | None = request.app.state.ai_transport
+    if named.generation is not None and transport is None:
+        raise HTTPException(503, "this engine reaches no hosted model, which this AI task names")
     attempt = submitted(
         store,
         sitting_id,
@@ -241,11 +252,13 @@ def ai_attempted(
         body.set,
         user_id=user_id,
         now=datetime.now(UTC),
-        decides=_decides(root, _task(root, one.ai_task_id), one),
+        decides=_decides(root, named, one),
     )
-    task = AITaskStore(root)
-    harnessed = harness_task(_task(root, attempt.ai_task_id), task.cases(attempt.ai_task_id))
-    background.add_task(graded, store, harnessed, attempt, grader, lambda: datetime.now(UTC))
+    harnessed = harness_task(named, AITaskStore(root).cases(named.id))
+    generator = None
+    if named.generation is not None and transport is not None:
+        generator = recorded(root, transport, named.generation, _now, ai_attempt_id=attempt.id)
+    background.add_task(graded, store, harnessed, attempt, grader, _now, generator)
     return attempt
 
 

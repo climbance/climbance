@@ -7057,6 +7057,153 @@
         ],
         "title": "Measured"
       },
+      "ModelRecording": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "prompt_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Hash"
+          },
+          "call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Id"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ai_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Attempt Id"
+          },
+          "ai_task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Task Id"
+          },
+          "request": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Request"
+          },
+          "response": {
+            "type": "string",
+            "title": "Response"
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "request",
+          "response",
+          "tokens"
+        ],
+        "title": "ModelRecording",
+        "description": "One hosted generation call of an AI attempt or of a task's landing, which\na regrade replays: `sandbox/README.md`. Its configuration is its call's."
+      },
       "ModuleOrder": {
         "properties": {
           "id": {
@@ -9701,6 +9848,14 @@
             },
             "type": "array",
             "title": "Ai Decisions",
+            "default": []
+          },
+          "model_recordings": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRecording"
+            },
+            "type": "array",
+            "title": "Model Recordings",
             "default": []
           },
           "calls": {

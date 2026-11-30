@@ -28,7 +28,7 @@ flowchart TB
     author -->|"authors cards and modules [git]"| content_repo
     engine -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     engine -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
-    engine -.->|"sends every model call served over an API [chat completions]; sends each request, pinned to one endpoint"| model_router
+    engine -.->|"sends every model call served over an API [chat completions]; sends each hosted generation call an AI task's run makes [chat completions]; sends each generation call no recording answers [chat completions]; sends each request, pinned to one endpoint"| model_router
     engine -.->|"sends generation's calls [claude -p, codex exec]; runs each call through a CLI, pinned to its version"| subscriptions
     engine -.->|"seeds cards and modules from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| engine
@@ -79,6 +79,7 @@ flowchart TB
     broker -->|"starts one container per run, the run on standard input [docker run -i]"| sandbox
     broker -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
     cli -.->|"sends every model call served over an API [chat completions]"| model_router
+    api -.->|"sends each hosted generation call an AI task's run makes [chat completions]"| model_router
     cli -.->|"sends generation's calls [claude -p, codex exec]"| subscriptions
     cli -->|"writes the corpus and the by-hand records [SSH tunnel]"| database
     cli -.->|"seeds cards and modules from content/"| content_repo
@@ -220,6 +221,7 @@ The API's components, and what each reads and writes.
 ```mermaid
 flowchart TB
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
+    model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
     native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
     broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
@@ -262,6 +264,7 @@ flowchart TB
     web_app -->|"opens an AI task's sitting and submits a component"| ai_sitting
     ai_sitting -->|"grades each AI attempt on its set"| runner
     ai_sitting -->|"appends each AI attempt and its grading"| database
+    ai_sitting -.->|"sends each generation call no recording answers [chat completions]"| model_router
     runner -->|"asks for one run: code, arguments, cap"| broker
     runner -->|"records a run that answered nothing"| run_faults
     submission -.->|"counts recent runs against the caps"| run_faults
@@ -426,7 +429,7 @@ and each component is a file named by its id.
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
 | [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the diagnoser, the exercise items, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
-| [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, and gVisor |
+| [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, and the schema graph of every table's foreign keys and owner, generated from the declared tables |
 | [`proxy/`](proxy/README.md) | Caddy, its certificates and why it serves no files |
 | [`content-repo/`](content-repo/README.md) | Cards, the card graph, how a card and a subtopic share a technique, modules, questions, lessons |

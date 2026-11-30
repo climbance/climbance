@@ -49,6 +49,7 @@ class links to the file that specifies the record.
 | [AI sittings](../api/ai-sitting.md) | user | private | revised once, at its end | the store |
 | [AI attempts and their gradings](../api/ai-sitting.md) | user | private | append-only | the store |
 | [AI decisions](../api/ai-sitting.md) | user | private | append-only | the store |
+| [Model recordings](../sandbox/generation.md) | user for an AI attempt's, product for a landing's | private with the attempt, or global | append-only | the store |
 | [Attempts](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt verifications](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt claims](../api/attempt-claims.md) | user | private | append-only | the store |

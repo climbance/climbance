@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 
 from climb_harness import AITask as HarnessTask
-from climb_harness import Grading, Launch, Models, grade
+from climb_harness import Generator, Grading, Launch, Models, grade
 from climb_harness.grade import CAP_SECONDS
 from climb_harness.stages import MAX_STAGES
 
@@ -35,14 +35,24 @@ HIDDEN_GRADINGS = 3
 # process running it: the harness's cap on each of its runs, and a margin
 LOST_AFTER = timedelta(seconds=CAP_SECONDS * (1 + MAX_STAGES)) + timedelta(minutes=5)
 
-type Grader = Callable[[HarnessTask, str, AISet], Grading]
+# the attempt's `generate` calls are answered by the generator, where its task
+# names a hosted model
+type Grader = Callable[[HarnessTask, str, AISet, Generator | None], Grading]
 
 
 def graders(launch: Launch, models: Models) -> Grader:
-    def graded(task: HarnessTask, code: str, which: AISet) -> Grading:
+    def graded(task: HarnessTask, code: str, which: AISet, generator: Generator | None) -> Grading:
         # hidden alone: a visible run is unlimited, and ablation reruns it
         hidden = which is AISet.HIDDEN
-        return grade(task, code, which.value, launch=launch, models=models, ablate=hidden)
+        return grade(
+            task,
+            code,
+            which.value,
+            launch=launch,
+            models=models,
+            ablate=hidden,
+            generator=generator,
+        )
 
     return graded
 
@@ -150,11 +160,12 @@ def graded(
     attempt: AIAttempt,
     grader: Grader,
     now: Callable[[], datetime],
+    generator: Generator | None = None,
 ) -> AIAttemptGrading:
     """Grades the attempt on its set and stores the grading. The sitting ends
     with its last hidden grading."""
     try:
-        result = grader(task, attempt.code, attempt.set)
+        result = grader(task, attempt.code, attempt.set, generator)
     except Exception as failed:
         grading = AIAttemptGrading(
             id=new_id(),

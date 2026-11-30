@@ -214,7 +214,7 @@ src = [
 ]
 code = ["climb.api", "climb.api.__main__"]
 runs = [
-    "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
+    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
     "climb.cards", "climb.cases", "climb.classifier", "climb.cold", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts",
     "climb.feedback",
@@ -640,11 +640,14 @@ name = "AI sitting"
 role = "Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."
 doc = "api/ai-sitting.md"
 src = [
+    "src/climb/ai_recordings.py",
     "src/climb/ai_sitting.py",
     "src/climb/api/ai_sittings.py",
     "src/climb/log/ai_sittings.py",
     "src/climb/log/ai_table.py",
+    "src/climb/log/model_recordings.py",
     "src/climb/schema/ai_sitting.py",
+    "src/climb/schema/model_recording.py",
 ]
 tables = [
     "ai_sittings",
@@ -653,6 +656,7 @@ tables = [
     "ai_attempt_case_results",
     "ai_attempt_ablations",
     "ai_decisions",
+    "model_recordings",
 ]
 
 [[element]]
@@ -1713,6 +1717,13 @@ access = "reads"
 technology = "chat completions"
 
 [[relation]]
+from = "api"
+to = "model-router"
+label = "sends each hosted generation call an AI task's run makes"
+access = "reads"
+technology = "chat completions"
+
+[[relation]]
 from = "cli"
 to = "subscriptions"
 label = "sends generation's calls"
@@ -1795,6 +1806,13 @@ from = "ai-sitting"
 to = "database"
 label = "appends each AI attempt and its grading"
 access = "writes"
+
+[[relation]]
+from = "ai-sitting"
+to = "model-router"
+label = "sends each generation call no recording answers"
+access = "reads"
+technology = "chat completions"
 
 [[relation]]
 from = "runner"

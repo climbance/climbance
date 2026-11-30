@@ -69,6 +69,7 @@ from climb.log.ai_table import (
     ai_attempts,
     ai_decisions,
     ai_sittings,
+    model_recordings,
 )
 from climb.log.table import (
     attempt_claims,
@@ -147,6 +148,7 @@ from climb.schema import (
     LessonMark,
     LimitRaise,
     MachineProvenance,
+    ModelRecording,
     Module,
     ModuleOrder,
     ModuleStatusChange,
@@ -295,6 +297,7 @@ STORED: list[Stored] = [
     Stored(AIDecision, ai_decisions),
     Stored(AIDecisionMeasure, ai_decision_measures),
     Stored(AITaskVariant, ai_task_variants),
+    Stored(ModelRecording, model_recordings, through_call=True, required=frozenset({"call_id"})),
     Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases", "ablations"})),
     Stored(
         AIAblation,
@@ -860,6 +863,7 @@ APPEND_ONLY = {
     "ai_decisions",
     "ai_decision_measures",
     "ai_task_variants",
+    "model_recordings",
 }
 
 

@@ -35,9 +35,12 @@ page.
 - **An `AIDecision` is the learner's answer to the task's design decision**:
   the choice and each design's predicted score and cost.
   `../concepts/ai-activities/design-decisions.md` gives it.
-- **The sitting, the attempts and their gradings are private log data.** They
-  are exported and erased with the rest of the user's log, as
-  `../concepts/log-records.md` gives.
+- **A `ModelRecording` is one hosted generation call an AI attempt's grading
+  made.** A regrade of the attempt replays it, as `../sandbox/generation.md`
+  gives.
+- **The sitting, the attempts, their gradings and their recordings are
+  private log data.** They are exported and erased with the rest of the
+  user's log, as `../concepts/log-records.md` gives.
 
 ## Serving the task
 

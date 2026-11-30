@@ -119,3 +119,21 @@ ai_attempt_ablations = Table(
     Column("earned", Boolean, nullable=False),
     Column("error", Text),
 )
+
+# a hosted generation call an AI attempt or a task's landing made, which a
+# regrade replays: `sandbox/README.md`. An attempt's is private log data
+model_recordings = Table(
+    "model_recordings",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("ai_attempt_id", Text, ForeignKey("ai_attempts.id"), index=True),
+    Column("ai_task_id", Text, ForeignKey("ai_tasks.id"), index=True),
+    Column("request", Text, nullable=False),
+    Column("response", Text, nullable=False),
+    Column("tokens", Integer, nullable=False),
+    Column("call_id", Text, ForeignKey("calls.id"), nullable=False),
+    CheckConstraint("(ai_attempt_id IS NULL) <> (ai_task_id IS NULL)", name="one_owner"),
+    CheckConstraint("request <> '' AND tokens >= 0", name="request_named"),
+)

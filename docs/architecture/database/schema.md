@@ -31,6 +31,7 @@ flowchart LR
             ai_attempts
             ai_decisions
             ai_sittings
+            model_recordings
         end
         subgraph app_tokens_tables["App tokens"]
             app_codes
@@ -205,6 +206,8 @@ flowchart LR
     key_line_items --> card_templates
     lesson_marks --> lessons
     lessons --> modules
+    model_recordings --> ai_attempts
+    model_recordings --> ai_tasks
     module_status_changes --> modules
     mutant_diagnoses --> card_templates
     predictions --> card_templates
@@ -290,6 +293,7 @@ flowchart LR
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |
 | `limit_raises` | Knowledge log | `user_id` → `users` |
+| `model_recordings` | AI sitting | `ai_attempt_id` → `ai_attempts`, `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
 | `module_orders` | Knowledge log | `user_id` → `users` |
 | `module_status_changes` | Knowledge log | `module_id` → `modules`, `user_id` → `users` |
 | `modules` | Seed |  |
