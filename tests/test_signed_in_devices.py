@@ -1,7 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from helpers import browsing
-from sqlalchemy import update
+from sqlalchemy import event, update
 from test_app_signin import CHALLENGE, VERIFIER
 
 from climb.api.context import SESSION_COOKIE
@@ -125,3 +126,27 @@ def test_a_session_records_its_last_use(database):
 
     (me,) = listed(client)
     assert datetime.fromisoformat(me["last_used_at"]) > datetime.now(UTC) - timedelta(minutes=1)
+
+
+def writes(database, client, **headers) -> int:
+    sent: list[str] = []
+    listen = lambda _c, _r, statement, *_: sent.append(statement)  # noqa: E731
+    event.listen(database.engine, "after_cursor_execute", listen)
+    try:
+        assert client.get("/api/me", headers=headers).status_code == 200
+    finally:
+        event.remove(database.engine, "after_cursor_execute", listen)
+    return sum(one.startswith("UPDATE") for one in sent)
+
+
+@pytest.mark.parametrize("kind", ["session", "app"])
+def test_requests_within_a_minute_write_the_last_use_once(database, kind):
+    """A write per request cost each about 1.6 ms, and the devices list reads
+    the last use to the minute."""
+    client = browsing(database, USER)
+    headers = bearer(app_for(database, USER)) if kind == "app" else {}
+    table = app_tokens if kind == "app" else sessions
+    with database.begin() as conn:
+        conn.execute(update(table).values(last_used_at=datetime.now(UTC) - timedelta(minutes=2)))
+
+    assert [writes(database, client, **headers) for _ in range(2)] == [1, 0]

@@ -6,9 +6,9 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import insert, update
+from sqlalchemy import insert, select, update
 
-from climb.log.sessions import hashed
+from climb.log.sessions import TOUCH, hashed
 from climb.log.table import app_codes, app_tokens
 from climb.storage import Database
 
@@ -66,20 +66,24 @@ def exchanged(root: Database, code: str, verifier: str, device: str) -> tuple[st
 
 
 def app_user_of(root: Database, token: str) -> str | None:
-    """The user an app token signs in as, extending the token by the use.
-    `None` where it was revoked or went unused past `IDLE`."""
+    """The user an app token signs in as, extending the token by the use once
+    a `TOUCH` has passed. `None` where it was revoked or went unused past
+    `IDLE`."""
     now = datetime.now(UTC)
-    with root.begin() as conn:
-        return conn.execute(
-            update(app_tokens)
-            .where(
-                app_tokens.c.id == hashed(token),
-                app_tokens.c.revoked_at.is_(None),
-                app_tokens.c.last_used_at > now - IDLE,
-            )
-            .values(last_used_at=now)
-            .returning(app_tokens.c.user_id)
-        ).scalar_one_or_none()
+    id = hashed(token)
+    live = select(app_tokens.c.user_id, app_tokens.c.last_used_at).where(
+        app_tokens.c.id == id,
+        app_tokens.c.revoked_at.is_(None),
+        app_tokens.c.last_used_at > now - IDLE,
+    )
+    with root.connect() as conn:
+        found = conn.execute(live).first()
+    if found is None:
+        return None
+    if found.last_used_at <= now - TOUCH:
+        with root.begin() as conn:
+            conn.execute(update(app_tokens).where(app_tokens.c.id == id).values(last_used_at=now))
+    return found.user_id
 
 
 def app_revoked(root: Database, token: str) -> None:

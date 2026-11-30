@@ -79,7 +79,10 @@ class Database:
         if self._held is not None:
             yield self._held
             return
-        with self.engine.connect() as conn:
+        # autocommit: a read alone sends no BEGIN and no ROLLBACK, two round
+        # trips of its three. Each statement reads its own snapshot either
+        # way, under READ COMMITTED
+        with self.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             yield conn
 
     @cached_property

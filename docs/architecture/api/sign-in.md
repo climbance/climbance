@@ -87,6 +87,9 @@ credential handling is the engine's own.
 - **A session records when it last signed a request in and the user agent it
   was opened by, as an app's token records its device.** Two browsers on one
   account then read apart in the list.
+- **The last use is written at most once a minute, for a session and an app's
+  token alike.** The list reads it to the minute, and most requests then read
+  the session and commit nothing.
 - **The account menu lists every signed-in device, each browser's session and
   each app's token, and revokes any one of them, on either client.** Signing
   out in the app revokes that app's token.

@@ -2,7 +2,7 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import insert, update
+from sqlalchemy import insert, select, update
 
 from climb.log.table import sessions
 from climb.storage import Database
@@ -10,6 +10,10 @@ from climb.storage import Database
 # how long a sign-in lasts before the user signs in again
 LIFETIME = timedelta(days=30)
 
+
+# the last use is written at most this often: a write per request cost each
+# request about 1.6 ms, and the devices list reads the last use to the minute
+TOUCH = timedelta(minutes=1)
 
 # a user agent is a label, so a long one is cut rather than stored whole
 AGENT_LENGTH = 300
@@ -45,20 +49,22 @@ def revoked(root: Database, token: str) -> None:
 
 
 def user_of(root: Database, token: str) -> str | None:
-    """The user a token signs in as, marking the session used. `None` where no
-    session carries the token, or its session expired or was revoked."""
+    """The user a token signs in as, marking the session used once a `TOUCH`
+    has passed. `None` where no session carries the token, or its session
+    expired or was revoked."""
     now = datetime.now(UTC)
-    with root.begin() as conn:
-        return conn.execute(
-            update(sessions)
-            .where(
-                sessions.c.id == hashed(token),
-                sessions.c.expires_at > now,
-                sessions.c.revoked_at.is_(None),
-            )
-            .values(last_used_at=now)
-            .returning(sessions.c.user_id)
-        ).scalar_one_or_none()
+    id = hashed(token)
+    live = select(sessions.c.user_id, sessions.c.last_used_at).where(
+        sessions.c.id == id, sessions.c.expires_at > now, sessions.c.revoked_at.is_(None)
+    )
+    with root.connect() as conn:
+        found = conn.execute(live).first()
+    if found is None:
+        return None
+    if found.last_used_at <= now - TOUCH:
+        with root.begin() as conn:
+            conn.execute(update(sessions).where(sessions.c.id == id).values(last_used_at=now))
+    return found.user_id
 
 
 def hashed(token: str) -> str:
