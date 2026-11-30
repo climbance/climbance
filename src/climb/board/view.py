@@ -2,7 +2,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from climb.attempt_claims import resolve_techniques
 from climb.board.candidates import NEVER
@@ -20,14 +20,14 @@ class TechniqueRow(BaseModel):
     solved_count: int
     last_attempt_at: datetime | None = None  # none on a technique nothing practised yet
     # Only the modes an attempt was labelled with; an unlabelled attempt
-    # counts toward the row and toward no mode.
-    self_labels: dict[FailureMode, int] = {}
+    # counts toward the row and toward no mode. `climb board` prints it, and
+    # no client reads it, so the API leaves it out
+    self_labels: dict[FailureMode, int] = Field(default={}, exclude=True)
     # the codes that are a kind of this one, whose questions count toward its
     # knowledge reading on the client: `api/mastery.md`
     narrower: list[str] = []
-    # the sittings execution counts, and its reading once enough of them stand;
-    # recognition has no evidence yet and reads unknown: `api/mastery.md`
-    sittings: int = 0
+    # execution's reading once enough sittings stand; recognition has no
+    # evidence yet and reads unknown: `api/mastery.md`
     execution: float | None = None
     # shown beside mastery and counted in none of its parts: `api/mastery.md`
     judged: JudgementRates | None = None
@@ -70,7 +70,6 @@ def per_technique(
             self_labels=Counter(
                 labels[attempt.id].mode for attempt in group if attempt.id in labels
             ),
-            sittings=read[technique][0],
             execution=read[technique][1],
         )
         for technique, group in sorted(grouped.items())

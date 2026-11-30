@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, insert
 
 from climb.problems.table import corpus_view_builds
-from climb.storage import Database, version_of
+from climb.storage import Database, corpus_version, version_of
 
 # apart from `metadata`: the migrations create these, and Alembic would
 # otherwise read them as tables
@@ -64,7 +64,7 @@ def refreshed(root: Database) -> None:
     """Refreshes each view built before the corpus version moved. Under the
     lock, so two requests seeing the same move refresh it once."""
     with root.connect() as conn:
-        if not _stale(conn, version_of(conn)):
+        if _fresh(conn):
             return
     with root.begin() as conn:
         conn.execute(select(func.pg_advisory_xact_lock(LOCK)))
@@ -85,6 +85,15 @@ def served_codes(root: Database) -> set[str]:
     refreshed(root)
     with root.connect() as conn:
         return set(conn.execute(select(served_problem_codes.c.code).distinct()).scalars())
+
+
+def _fresh(conn: Connection) -> bool:
+    # one query where `_stale` sends two: most reads find every view fresh
+    current = func.coalesce(select(corpus_version.c.version).scalar_subquery(), 0)
+    built = select(func.count()).where(
+        corpus_view_builds.c.view.in_(VIEWS), corpus_view_builds.c.version == current
+    )
+    return conn.execute(built).scalar() == len(VIEWS)
 
 
 def _stale(conn: Connection, version: int) -> list[str]:

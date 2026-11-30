@@ -111,9 +111,14 @@ def _games(
     at: datetime,
     stands: Mapping[str, DifficultyRating] | None = None,
 ) -> list[Played]:
-    # the scores as they stand now, not as they stood at the sitting
-    scores = stands if stands is not None else standing_ratings(RatingLog(root).ratings())
-    return played(SittingStore(root).all(user_id), AttemptLog(root).attempts(user_id), scores, at)
+    sittings = SittingStore(root).all(user_id)
+    cold = {one.problem_id for one in sittings if one.cold}
+    if not cold:
+        return []
+    # the scores as they stand now, not as they stood at the sitting, read
+    # for the problems a cold sitting named alone
+    scores = stands if stands is not None else standing_ratings(RatingLog(root).for_problems(cold))
+    return played(sittings, AttemptLog(root).attempts(user_id), scores, at)
 
 
 def technique_chance(

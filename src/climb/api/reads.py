@@ -234,7 +234,6 @@ class ListedCard(BaseModel):
     """A card as its row on the cards list reads: no brief and no form, which
     its own page shows."""
 
-    id: str
     slug: str
     technique: str
     module: str
@@ -257,7 +256,6 @@ def _listed(found: Gathered) -> list[ListedCard]:
     titles = {card.slug: card.title for card in found.cards}
     listed = [
         ListedCard(
-            id=one.card.id,
             slug=one.card.slug,
             technique=one.card.technique,
             module=one.card.module,

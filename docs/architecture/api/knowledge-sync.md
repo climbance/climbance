@@ -34,3 +34,8 @@ engine translates them at its edge, so the store keeps this project's names.
   cursor reads no content, and that is the common case on a page load. On
   2026-11-30 reading every slug cost 7.4 ms of the empty sync's 10 ms, and
   the empty sync now costs 4–5 ms against `/api/me`'s 2 ms.
+- **One query finds which tables hold a record past the cursor.** Only those
+  tables are read, so a sync finding nothing sends that query alone. A sync
+  carrying no line reads outside a transaction. On 2026-11-30 the probe took
+  the empty sync from 4 ms to 2.5 ms in `just budget`, where a query per table
+  sent nine.

@@ -120,9 +120,7 @@ describe('the board', () => {
     technique,
     attempt_count,
     solved_count: 0,
-    self_labels: {},
     narrower,
-    sittings: 0,
   });
 
   it('counts a technique practised once one of its solutions was judged', () => {

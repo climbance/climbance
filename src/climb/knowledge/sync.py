@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any, cast
 
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import Connection, Table, select
+from sqlalchemy import Connection, Table, exists, literal, select, union_all
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.ids import new_id
@@ -80,7 +80,8 @@ def sync(
     root: Database, user_id: str, device: str, sent: list[dict[str, Any]], since: dict[str, int]
 ) -> Synced:
     result = Synced(user_id=user_id)
-    with root.begin() as conn:
+    # a sync carrying nothing writes nothing, so it reads outside a transaction
+    with root.begin() if sent else root.connect() as conn:
         # every slug of the content, read only once a line is stored or read
         # back: most syncs carry neither, and the read was most of their cost
         held: list[_Names] = []
@@ -111,7 +112,11 @@ def sync(
                 result.known += 1
             else:
                 result.stored += 1
+        moved = _moved(conn, user_id, since)
         for kind, (table, _) in KINDS.items():
+            if table.name not in moved:
+                result.cursor[table.name] = since.get(table.name, 0)
+                continue
             rows = _since(conn, table, user_id, since.get(table.name, 0))
             result.records += [_line(kind, row, names()) for row in rows]
             appended = [row["appended"] for row in rows] or [since.get(table.name, 0)]
@@ -260,6 +265,18 @@ def _subtopic(names: _Names, module_id: str, slug: str | None) -> str | None:
     if (module_id, slug) not in names.subtopics:
         raise Unknown(f"unknown subtopic {slug}")
     return names.subtopics[(module_id, slug)]
+
+
+def _moved(conn: Connection, user_id: str, since: dict[str, int]) -> set[str]:
+    """The tables holding a record of the user's past the cursor, in one
+    query: most syncs find none, and a query per table cost most of them."""
+    probes = [
+        select(literal(table.name).label("name")).where(
+            exists().where(table.c.user_id == user_id, table.c.appended > since.get(table.name, 0))
+        )
+        for table, _ in KINDS.values()
+    ]
+    return set(conn.execute(union_all(*probes)).scalars())
 
 
 def _since(conn: Connection, table: Table, user_id: str, after: int) -> list[dict[str, Any]]:

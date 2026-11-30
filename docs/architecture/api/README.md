@@ -68,8 +68,7 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   requests was sent one at a time, in prod and locally, over corpora of nearly
   equal size: 1,084 and 1,088 problems. Prod took 4.0 s and the author's
   machine 1.24 s, after removing the 65 ms network round trip from each prod
-  request. The factor per request ran from 2.7 for the snapshot to 3.8 for
-  `/api/cards`.
+  request.
 - **`tools/load_board.py` measures the budget against one running API
   process.** Each simulated user is a fresh user sending a board load's
   requests one after another. The tool prints each request's cost alone and
@@ -87,12 +86,13 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   `/api/rating` took 6.3 ms, `/api/cards` 5.7, `/api/pick` 5.5, `/api/board`
   2.7, the sync 2.5, `/api/projection` 2, `/api/me` 1.3 and the snapshot 1. A
   request answered 404 took 0.4 ms, so the eight requests leave room for 10 ms.
-- **`tests/test_load_budget.py` fails when one board load costs more than
-  10 ms in-process.** It builds a synthetic corpus and content of prod's size
-  in the test database, so its reading does not depend on any developer's
-  copy. Its first reading was 1,102 ms, and 36 ms on 2026-11-30. The test
-  client adds about 0.8 ms of its own CPU to each request, so the reading
-  overstates the server's work. The test stays an expected failure.
+- **`tests/test_load_budget.py` fails when one board load costs more than 10 ms
+  in-process.** It builds a synthetic corpus and content of prod's size in the
+  test database, so its reading does not depend on any developer's copy. It
+  sends each request through httpx's ASGI transport: `TestClient` spent 2.1 ms
+  of CPU on a request answered 404, the transport 0.5. It read 1,102 ms at
+  first and 17 ms on 2026-11-30, once `/api/rating` read only cold sittings'
+  ratings (4.3 to 1.7 ms) and an empty sync sent one query (4 to 2.5 ms).
 - **The budget test runs alone, through `just budget` and a CI job of its
   own.** Beside the suite's other workers it would time their load rather than
   the board's. The CI runner's speed against the author's machine is not

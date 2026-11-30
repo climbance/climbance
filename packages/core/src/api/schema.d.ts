@@ -2720,8 +2720,6 @@ export interface components {
      *     its own page shows.
      */
     ListedCard: {
-      /** Id */
-      id: string;
       /** Slug */
       slug: string;
       /** Technique */
@@ -3749,22 +3747,10 @@ export interface components {
       /** Last Attempt At */
       last_attempt_at?: string | null;
       /**
-       * Self Labels
-       * @default {}
-       */
-      self_labels: {
-        [key: string]: number;
-      };
-      /**
        * Narrower
        * @default []
        */
       narrower: string[];
-      /**
-       * Sittings
-       * @default 0
-       */
-      sittings: number;
       /** Execution */
       execution?: number | null;
       judged?: components['schemas']['JudgementRates'] | null;

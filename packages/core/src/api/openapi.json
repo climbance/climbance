@@ -6957,10 +6957,6 @@
       },
       "ListedCard": {
         "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
           "slug": {
             "type": "string",
             "title": "Slug"
@@ -7013,7 +7009,6 @@
         },
         "type": "object",
         "required": [
-          "id",
           "slug",
           "technique",
           "module",
@@ -9593,17 +9588,6 @@
             ],
             "title": "Last Attempt At"
           },
-          "self_labels": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "propertyNames": {
-              "$ref": "#/components/schemas/FailureMode"
-            },
-            "type": "object",
-            "title": "Self Labels",
-            "default": {}
-          },
           "narrower": {
             "items": {
               "type": "string"
@@ -9611,11 +9595,6 @@
             "type": "array",
             "title": "Narrower",
             "default": []
-          },
-          "sittings": {
-            "type": "integer",
-            "title": "Sittings",
-            "default": 0
           },
           "execution": {
             "anyOf": [

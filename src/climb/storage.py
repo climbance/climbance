@@ -189,6 +189,8 @@ CONFIGURATION = ("model", "effort", "prompt_hash", "pin", "provider", "temperatu
 
 def configurations(conn: Connection, call_ids: set[str]) -> dict[str, dict[str, Any]]:
     """Each named call's configuration, as the records it wrote carry it."""
+    if not call_ids:
+        return {}
     calls = metadata.tables["calls"]
     rows = conn.execute(
         select(calls.c.id, *(calls.c[name] for name in CONFIGURATION)).where(
