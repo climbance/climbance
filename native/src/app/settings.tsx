@@ -138,7 +138,7 @@ export default function SettingsScreen() {
               <Text variant="bodyLarge">{named(me)}</Text>
               <Text
                 variant="bodySmall"
-                style={{ color: theme.colors.onSurfaceVariant, fontFamily: me?.email ? font.mono : undefined }}
+                style={[{ color: theme.colors.onSurfaceVariant }, me?.email ? { fontFamily: font.mono } : null]}
               >
                 {meLine(me)}
               </Text>

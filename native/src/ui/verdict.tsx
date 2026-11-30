@@ -69,7 +69,7 @@ export function SubmissionVerdict({ submitted }: { submitted: Submitted }) {
     <View style={{ gap: space[1.5] }}>
       <Text
         variant="titleSmall"
-        style={{ color: view.overall ? outcomeColor(view.overall, theme.dark, theme.colors.error) : undefined }}
+        style={view.overall ? { color: outcomeColor(view.overall, theme.dark, theme.colors.error) } : null}
       >
         {view.verdict}
       </Text>

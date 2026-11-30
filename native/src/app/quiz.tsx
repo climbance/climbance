@@ -529,11 +529,11 @@ function MetricStated({ q }: { q: Question }) {
         <Text
           key={j}
           variant="bodySmall"
-          style={{
-            flex: 1,
-            fontFamily: muted ? undefined : font.mono,
-            color: muted ? theme.colors.onSurfaceVariant : undefined,
-          }}
+          // an `undefined` key overrides the theme's, so each one is left out instead
+          style={[
+            { flex: 1 },
+            muted ? { color: theme.colors.onSurfaceVariant } : { color: theme.colors.onSurface, fontFamily: font.mono },
+          ]}
         >
           {value}
         </Text>
