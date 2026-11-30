@@ -106,7 +106,7 @@ export function ModuleGroups({
               {row.mapped ? (
                 // no level holds a question, so the row starts nothing and aims nothing
                 <View style={{ flex: 1, minHeight: 40, justifyContent: 'center' }}>
-                  <Text variant="bodyMedium" numberOfLines={1} style={{ color: theme.colors.onSurfaceDisabled }}>
+                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceDisabled }}>
                     {row.title}
                   </Text>
                   <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -122,11 +122,8 @@ export function ModuleGroups({
                     accessibilityLabel={row.start}
                     onPress={() => onStart({ course: c.slug, topic: t.slug, sub: row.sub, level: null })}
                   >
-                    <Text
-                      variant="bodyMedium"
-                      numberOfLines={1}
-                      style={aimed(t.slug, row.sub) ? { color: theme.colors.primary } : null}
-                    >
+                    {/* whole and wrapped: cut to the room the level columns leave, names could not be told apart */}
+                    <Text variant="bodyMedium" style={aimed(t.slug, row.sub) ? { color: theme.colors.primary } : null}>
                       {row.title}
                     </Text>
                   </Pressable>
