@@ -1,6 +1,13 @@
+import os
+
 import pytest
 
 from climb.cli.transport import CREDENTIALS
+
+# a commit hook's GIT_DIR, inherited by a test's `git init`, made the real
+# repository bare and put the test's commit on the branch
+for key in [key for key in os.environ if key.startswith("GIT_")]:
+    del os.environ[key]
 
 # what signing in reads, so a developer's own clients or dev login user reach no
 # route and no command

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from helpers import browsing
-from sqlalchemy import select
+from sqlalchemy import event, select
 from test_seed_knowledge import authored
 
 from climb.api.app import create_app
@@ -285,3 +285,21 @@ def test_a_focus_naming_unknown_content_is_refused(database, tmp_path, topic, su
     result = synced(database, tmp_path, [focus])
 
     assert result["refused"] == [{"client_id": "f1", "reason": reason}]
+
+
+def test_a_sync_carrying_nothing_reads_no_content(database, tmp_path):
+    """Every slug of the content was read on each sync, and an empty one is
+    the app's common case: the read was most of its cost."""
+    synced(database, tmp_path, [attempt("c1")])
+    client = browsing(database, USER)
+    cursor = client.post("/api/knowledge/sync", json={"device": "phone", "records": []}).json()
+    sent: list[str] = []
+    listen = lambda _c, _r, statement, *_: sent.append(statement)  # noqa: E731
+    event.listen(database.engine, "after_cursor_execute", listen)
+    try:
+        body = {"device": "phone", "records": [], "since": cursor["cursor"]}
+        assert client.post("/api/knowledge/sync", json=body).json()["records"] == []
+    finally:
+        event.remove(database.engine, "after_cursor_execute", listen)
+
+    assert [one for one in sent if "FROM questions" in one or "FROM modules" in one] == []

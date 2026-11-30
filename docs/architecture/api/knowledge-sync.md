@@ -28,3 +28,9 @@ engine translates them at its edge, so the store keeps this project's names.
   rest of the upload is stored, and the reply names each refused line.
 - **A sync returns the user's records since a cursor**, one append order per
   table. A client merges them into its copy by `client_id`.
+- **A sync reads the content's slugs only when a line needs them.** A line
+  stored or returned names its module, question or lesson by slug, which the
+  store keys by minted id. A sync carrying no line and finding none since its
+  cursor reads no content, and that is the common case on a page load. On
+  2026-11-30 reading every slug cost 7.4 ms of the empty sync's 10 ms, and
+  the empty sync now costs 4–5 ms against `/api/me`'s 2 ms.

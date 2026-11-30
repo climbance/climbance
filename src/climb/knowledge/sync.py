@@ -81,11 +81,19 @@ def sync(
 ) -> Synced:
     result = Synced(user_id=user_id)
     with root.begin() as conn:
-        names = _Names(conn)
+        # every slug of the content, read only once a line is stored or read
+        # back: most syncs carry neither, and the read was most of their cost
+        held: list[_Names] = []
+
+        def names() -> _Names:
+            if not held:
+                held.append(_Names(conn))
+            return held[0]
+
         for line in sent:
             client_id = str(line.get("client_id") or "")
             try:
-                table, values = _record(names, line)
+                table, values = _record(names(), line)
                 record = KINDS[line["kind"]][1](
                     id=new_id(), client_id=client_id, user_id=user_id, device=device,
                     at=line["t"], created_at=datetime.now(UTC), **values,
@@ -105,7 +113,7 @@ def sync(
                 result.stored += 1
         for kind, (table, _) in KINDS.items():
             rows = _since(conn, table, user_id, since.get(table.name, 0))
-            result.records += [_line(kind, row, names) for row in rows]
+            result.records += [_line(kind, row, names()) for row in rows]
             appended = [row["appended"] for row in rows] or [since.get(table.name, 0)]
             result.cursor[table.name] = max(appended)
     return result
