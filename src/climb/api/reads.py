@@ -47,7 +47,6 @@ from climb.log import (
 )
 from climb.matches import MatchLog
 from climb.problems import ProblemStore
-from climb.recall import drawn, reveal, signature
 from climb.schema import (
     Attempt,
     Card,
@@ -56,7 +55,6 @@ from climb.schema import (
     Problem,
     ProblemDifficulty,
     RecallAttempt,
-    Template,
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
 from climb.solution_claims import load_problem, load_problems
@@ -362,87 +360,6 @@ def _recall(card: Card, attempts: list[RecallAttempt]) -> list[Recalled]:
         for template in card.templates
         for one in [latest.get(template.id)]
     ]
-
-
-class Named(BaseModel):
-    """One template of the card, as the trainer lists it: what it is called,
-    whether it is optional, and whether a case can check a reproduction of
-    it."""
-
-    slug: str
-    title: str
-    optional: bool
-    recallable: bool
-
-
-class Prompted(BaseModel):
-    """What the trainer shows: the template it asks for, its trigger, the
-    signature its cases call and the card's templates to switch between. The
-    form is withheld, and typing it from memory is the recall being
-    measured."""
-
-    template_slug: str
-    title: str
-    trigger: str
-    signature: str
-    templates: list[Named]
-
-
-class Hinted(BaseModel):
-    hint: Hint
-    text: str
-
-
-# drawn rather than chosen: never recalled first, then least recently recalled
-@router.get("/cards/{slug}/recall")
-def prompt(root: Root, user_id: UserId, slug: str) -> Prompted:
-    card = _card(root, slug)
-    template = drawn(card, RecallLog(root).for_card(user_id, card.id))
-    if template is None:
-        raise HTTPException(status_code=404, detail=f"no template of {slug} carries a case")
-    return _prompted(card, template)
-
-
-# by slug, as the page's own path is: the trainer names the template it asks
-# for, and withholds the form alone
-@router.get("/cards/{slug}/recall/{template_slug}")
-def asked(root: Root, slug: str, template_slug: str) -> Prompted:
-    card = _card(root, slug)
-    return _prompted(card, _template(card, template_slug))
-
-
-# one hint per request, so the page holds nothing it has not been given
-@router.get("/cards/{slug}/recall/{template_slug}/hints/{hint}")
-def hinted(root: Root, slug: str, template_slug: str, hint: Hint) -> Hinted:
-    template = _template(_card(root, slug), template_slug)
-    return Hinted(hint=hint, text=reveal(template, hint))
-
-
-def _prompted(card: Card, template: Template) -> Prompted:
-    return Prompted(
-        template_slug=template.slug,
-        title=template.title,
-        trigger=template.trigger,
-        signature=signature(template),
-        # the card's own order, and no form among them: a user practising one
-        # form switches to another without reading the card again
-        templates=[
-            Named(
-                slug=one.slug,
-                title=one.title,
-                optional=one.optional,
-                recallable=bool(one.cases),
-            )
-            for one in card.templates
-        ],
-    )
-
-
-def _template(card: Card, template_slug: str) -> Template:
-    found = [one for one in card.templates if one.slug == template_slug]
-    if not found:
-        raise HTTPException(status_code=404, detail=f"no template {template_slug}")
-    return found[0]
 
 
 def _card(root: Database, slug: str) -> Card:

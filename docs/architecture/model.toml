@@ -587,6 +587,7 @@ role = "Runs a template typed from memory against the template's cases, and stor
 doc = "api/recall.md"
 src = [
     "src/climb/recall.py",
+    "src/climb/api/prompts.py",
     "src/climb/log/recalls.py",
     "src/climb/schema/recall.py",
 ]
@@ -2823,7 +2824,7 @@ screens = [
 ]
 acts = [
     "Aim the focus at a certification",
-    "Set the exam size for one exam",
+    "Set the exam size on the exam page",
     "Open a lesson ready to read, or a certification ready for its exam",
 ]
 components = ["certifications", "gating", "queues", "knowledge-schedule", "projections", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
@@ -2864,7 +2865,7 @@ id = "author-review"
 name = "The author's review"
 doc = "journeys/author-review.md"
 starts = "The author area's inbox, at `/author`"
-ends = "Each waiting row answered by its command"
+ends = "Each row under What waits answered by its command"
 screens = ["The author pages"]
 acts = []
-components = ["author-reads", "retirement-requests", "feedback", "run-faults", "classifier", "matcher", "exercise-items", "diagnoser", "seed", "generation", "difficulty"]
+components = ["author-reads", "retirement-requests", "feedback", "run-faults", "attempt-claims", "classifier", "matcher", "exercise-items", "diagnoser", "seed", "generation", "difficulty"]

@@ -37,24 +37,48 @@ def reading(
     problems: Mapping[str, Problem],
     recalls: Sequence[RecallAttempt],
 ) -> tuple[CardState, Next | None]:
+    state, checks, recall = _read(card, run, rungs, attempts, problems, recalls)
+    return state, checks[0] if checks else recall
+
+
+def checks(
+    card: Card,
+    run: CardRun | None,
+    rungs: Sequence[Rung],
+    attempts: Sequence[Attempt],
+    problems: Mapping[str, Problem],
+    recalls: Sequence[RecallAttempt],
+) -> list[Next]:
+    """Every spaced check the card waits for, the earliest first."""
+    return _read(card, run, rungs, attempts, problems, recalls)[1]
+
+
+def _read(
+    card: Card,
+    run: CardRun | None,
+    rungs: Sequence[Rung],
+    attempts: Sequence[Attempt],
+    problems: Mapping[str, Problem],
+    recalls: Sequence[RecallAttempt],
+) -> tuple[CardState, list[Next], Next | None]:
     state = card_state(run is not None, rungs)
     if run is None or state is CardState.NOT_STARTED:
-        return state, None
+        return state, [], None
     if state is CardState.CONSOLIDATING:
-        past, waits, _ = _past_ladder(card, run, rungs, attempts, problems, recalls)
-        return past, waits
+        past, waits, recall, _ = _past_ladder(card, run, rungs, attempts, problems, recalls)
+        return past, waits, recall
     # a graduated card no longer reads the ladder, so the rungs a later problem
     # added are left out: `api/card-states.md`
     unsolved = [rung for rung in rungs if rung.required and not rung.solved]
     held = [rung for rung in rungs if rung not in unsolved]
     if not any(rung.required for rung in held):
-        return state, None
-    past, waits, graduated = _past_ladder(card, run, held, attempts, problems, recalls)
+        return state, [], None
+    past, waits, recall, graduated = _past_ladder(card, run, held, attempts, problems, recalls)
     if graduated is None or any(
         rung.joined is None or rung.joined <= graduated for rung in unsolved
     ):
-        return state, None
-    return past, waits
+        return state, [], None
+    return past, waits, recall
 
 
 def _past_ladder(
@@ -64,9 +88,10 @@ def _past_ladder(
     attempts: Sequence[Attempt],
     problems: Mapping[str, Problem],
     recalls: Sequence[RecallAttempt],
-) -> tuple[CardState, Next | None, datetime | None]:
+) -> tuple[CardState, list[Next], Next | None, datetime | None]:
     """Consolidating, graduated or lapsed once every required rung is solved,
-    with when the card first graduated."""
+    with the checks waited for, the due recall and when the card first
+    graduated."""
     first: datetime | None = None
     found = reviews(recalls, attempts, problems)
     recallable = [one.id for one in card.templates if one.cases]
@@ -78,14 +103,14 @@ def _past_ladder(
         if any(at is None for at in passed.values()) or (not graduated and probe is None):
             waiting = [t for t, at in passed.items() if at is None]
             state = CardState.LAPSED if graduated else CardState.CONSOLIDATING
-            return state, _next_check(waiting, found), first
+            return state, _checks(waiting, found), None, first
         moments = [at for at in passed.values() if at is not None]
         moment: datetime = max(moments + ([probe] if probe else []))
         graduated = True
         first = first or moment
         lapsed = _lapses(recallable, found, after=moment)
         if not lapsed:
-            return CardState.GRADUATED, _next_recall(recallable, found), first
+            return CardState.GRADUATED, [], _next_recall(recallable, found), first
         pending = lapsed
 
 
@@ -148,12 +173,12 @@ def _lapses(
     return lapsed
 
 
-def _next_check(waiting: Iterable[str], found: Mapping[str, Sequence[Review]]) -> Next | None:
+def _checks(waiting: Iterable[str], found: Mapping[str, Sequence[Review]]) -> list[Next]:
     windows = [(t, w) for t in waiting if (w := check(found.get(t, []))) is not None]
-    if not windows:
-        return None
-    template, window = min(windows, key=lambda one: one[1].opens)
-    return Next(kind=NextKind.CHECK, template_id=template, opens=window.opens, owed=window.owed)
+    return [
+        Next(kind=NextKind.CHECK, template_id=t, opens=w.opens, owed=w.owed)
+        for t, w in sorted(windows, key=lambda one: one[1].opens)
+    ]
 
 
 def _next_recall(recallable: Iterable[str], found: Mapping[str, Sequence[Review]]) -> Next | None:

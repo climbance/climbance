@@ -122,7 +122,16 @@ function Trainer({ slug, prompt, drawn, bottom }: { slug: string; prompt: Prompt
     setRunning(false);
   }
 
-  if (ran) return <Ran ran={ran} slug={slug} templateSlug={prompt.template_slug} bottom={bottom} />;
+  if (ran)
+    return (
+      <Ran
+        ran={ran}
+        slug={slug}
+        templateSlug={prompt.template_slug}
+        checkOpens={prompt.check_opens ?? null}
+        bottom={bottom}
+      />
+    );
 
   return (
     <View style={{ flex: 1, paddingBottom: bottom + 8 }}>
@@ -251,17 +260,19 @@ function Ran({
   ran,
   slug,
   templateSlug,
+  checkOpens,
   bottom,
 }: {
   ran: RecallAttempt;
   slug: string;
   templateSlug: string;
+  checkOpens: string | null;
   bottom: number;
 }) {
   const theme = useTheme();
   const { origin } = useStore().settings;
   const [form, setForm] = useState<string | null>(null);
-  const view = recallView(ran);
+  const view = recallView(ran, checkOpens);
 
   async function reveal() {
     setForm(await revealForm(engine(origin, await getToken()), slug, templateSlug));
@@ -281,6 +292,11 @@ function Ran({
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {view.hints}
         </Text>
+        {view.early ? (
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {view.early}
+          </Text>
+        ) : null}
         <Heading title={RECALL_FORM} />
         {form === null ? (
           // the cover over the form, drawn as a card's template draws its own

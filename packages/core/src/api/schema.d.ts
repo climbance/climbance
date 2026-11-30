@@ -55,58 +55,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/cards/{slug}/recall': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Prompt */
-    get: operations['prompt_api_cards__slug__recall_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/cards/{slug}/recall/{template_slug}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Asked */
-    get: operations['asked_api_cards__slug__recall__template_slug__get'];
-    put?: never;
-    /** Recalled */
-    post: operations['recalled_api_cards__slug__recall__template_slug__post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/cards/{slug}/recall/{template_slug}/hints/{hint}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Hinted */
-    get: operations['hinted_api_cards__slug__recall__template_slug__hints__hint__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/techniques/{technique}/cards': {
     parameters: {
       query?: never;
@@ -218,6 +166,58 @@ export interface paths {
     };
     /** Carried */
     get: operations['carried_api_problems__problem_id__carry_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cards/{slug}/recall': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Prompt */
+    get: operations['prompt_api_cards__slug__recall_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cards/{slug}/recall/{template_slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Asked */
+    get: operations['asked_api_cards__slug__recall__template_slug__get'];
+    put?: never;
+    /** Recalled */
+    post: operations['recalled_api_cards__slug__recall__template_slug__post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cards/{slug}/recall/{template_slug}/hints/{hint}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Hinted */
+    get: operations['hinted_api_cards__slug__recall__template_slug__hints__hint__get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2715,7 +2715,8 @@ export interface components {
      * @description The command that clears what waits, as the author runs it.
      * @enum {string}
      */
-    Pass: 'claim --by-hand' | 'match --by-hand' | 'difficulty judge' | 'judge build' | 'fill build';
+    Pass:
+      'claim --by-hand' | 'match --by-hand' | 'difficulty judge' | 'judge build' | 'fill build' | 'diagnose attempts';
     /** Pause */
     Pause: {
       /**
@@ -2918,6 +2919,8 @@ export interface components {
       signature: string;
       /** Templates */
       templates: components['schemas']['Named'][];
+      /** Check Opens */
+      check_opens?: string | null;
     };
     /**
      * Provider
@@ -3819,138 +3822,6 @@ export interface operations {
       };
     };
   };
-  prompt_api_cards__slug__recall_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Prompted'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  asked_api_cards__slug__recall__template_slug__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: string;
-        template_slug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Prompted'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  recalled_api_cards__slug__recall__template_slug__post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: string;
-        template_slug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Reproduction'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RecallAttempt'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  hinted_api_cards__slug__recall__template_slug__hints__hint__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: string;
-        template_slug: string;
-        hint: components['schemas']['Hint'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Hinted'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
   cards_api_techniques__technique__cards_get: {
     parameters: {
       query?: never;
@@ -4146,6 +4017,138 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Carry'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  prompt_api_cards__slug__recall_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Prompted'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  asked_api_cards__slug__recall__template_slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        template_slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Prompted'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  recalled_api_cards__slug__recall__template_slug__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        template_slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Reproduction'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecallAttempt'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  hinted_api_cards__slug__recall__template_slug__hints__hint__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        template_slug: string;
+        hint: components['schemas']['Hint'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Hinted'];
         };
       };
       /** @description Validation Error */

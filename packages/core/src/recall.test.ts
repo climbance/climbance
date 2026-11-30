@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  earlyRecall,
+  earlyRecallLine,
   failures,
   nextHint,
   recallBlank,
@@ -18,6 +20,20 @@ const ran = (outcomes: Outcome[], hints: RecallAttempt['hints'] = []): RecallAtt
   ({ results: outcomes.map((outcome, i) => ({ case_id: `c${i}`, outcome })), hints }) as RecallAttempt;
 
 describe('the recall trainer', () => {
+  it('says an early recall moves the spaced check three days on', () => {
+    const opens = '2026-03-04T09:00:00Z';
+    const at = '2026-03-02T09:00:00Z';
+    const moved = new Date(Date.parse(at) + 3 * 86_400_000).toLocaleDateString();
+    expect(earlyRecallLine(opens, { created_at: at })).toBe(
+      earlyRecall(new Date(Date.parse(opens)).toLocaleDateString(), moved),
+    );
+  });
+
+  it('says nothing once the check has opened, or with no check waited for', () => {
+    expect(earlyRecallLine('2026-03-04T09:00:00Z', { created_at: '2026-03-05T09:00:00Z' })).toBeNull();
+    expect(earlyRecallLine(null, { created_at: '2026-03-05T09:00:00Z' })).toBeNull();
+  });
+
   it('offers the notes, then the form, then nothing', () => {
     expect([nextHint([]), nextHint(['notes']), nextHint(['notes', 'form'])]).toEqual(['notes', 'form', null]);
   });
@@ -33,6 +49,7 @@ describe('the recall trainer', () => {
       verdict: 'Recalled: 2 of 2 cases passed',
       failures: null,
       hints: 'Recalled cold, with no hint taken.',
+      early: null,
     });
   });
 

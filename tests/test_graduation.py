@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import make_problem
 
-from climb.graduation import NextKind, reading
+from climb.graduation import NextKind, checks, reading
 from climb.ladder import CardState, Rung
 from climb.schema import (
     Attempt,
@@ -107,6 +107,13 @@ def test_a_recall_before_the_check_opens_graduates_nothing():
     state, upcoming = reading(CARD, RUN, RUNGS, PROBED, PROBLEMS, [warm])
     assert state is CardState.CONSOLIDATING
     assert upcoming is not None and upcoming.opens > warm.created_at + 3 * DAY
+
+
+def test_checks_name_each_template_s_check_and_none_once_graduated():
+    """The recall page reads the asked template's check from this list."""
+    waiting = checks(CARD, RUN, RUNGS, LADDER, PROBLEMS, [])
+    assert [(one.template_id, one.opens - SOLVED) for one in waiting] == [("t1", 3 * DAY)]
+    assert checks(CARD, RUN, RUNGS, PROBED, PROBLEMS, [CHECKED]) == []
 
 
 def test_no_probe_solved_holds_the_card_consolidating():

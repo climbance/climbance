@@ -158,6 +158,13 @@ def test_a_template_is_asked_for_by_its_slug(client):
     assert LOWER not in str(asked)
 
 
+def test_a_card_not_started_waits_for_no_check(client):
+    """With no run there is no spaced check for an early recall to move."""
+    asked = client.get(f"{PROMPT}/longest-valid-window").json()
+
+    assert asked["check_opens"] is None
+
+
 def test_a_hint_is_given_one_at_a_time(client):
     """The page holds nothing it was not given, so each hint is its own
     request."""

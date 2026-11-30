@@ -49,9 +49,12 @@ export interface RecallView {
   failures: string | null;
   // a hinted pass is a pass with its hints, which the record keeps
   hints: string;
+  // said where the recall came before its template's spaced check opened
+  early: string | null;
 }
 
-export function recallView(ran: RecallAttempt): RecallView {
+/** `checkOpens` is the prompt's `check_opens`, read before the recall ran. */
+export function recallView(ran: RecallAttempt, checkOpens?: string | null): RecallView {
   const results = ran.results ?? [];
   const hints = ran.hints ?? [];
   const passed = results.filter((one) => one.outcome === 'passed').length;
@@ -65,9 +68,29 @@ export function recallView(ran: RecallAttempt): RecallView {
       hints.length === 0
         ? 'Recalled cold, with no hint taken.'
         : `Taken on the way: ${hints.map((one) => HINT_NAMES[one]).join(', ')}.`,
+    early: earlyRecallLine(checkOpens, ran),
   };
 }
 
+// the check never opens within three days of the last review: `api/template-schedule.md`
+const CHECK_FLOOR_MS = 3 * 86_400_000;
+
+/** Said on a recall's result that came before its template's spaced check
+ * opened, since the recall is a review and the check is read from the last one. */
+export function earlyRecallLine(
+  checkOpens: string | null | undefined,
+  ran: Pick<RecallAttempt, 'created_at'>,
+): string | null {
+  if (!checkOpens) return null;
+  const opens = Date.parse(checkOpens);
+  const at = Date.parse(ran.created_at);
+  return at < opens ? earlyRecall(day(opens), day(at + CHECK_FLOOR_MS)) : null;
+}
+
+const day = (ms: number) => new Date(ms).toLocaleDateString();
+
+export const earlyRecall = (opens: string, moved: string) =>
+  `A recall before ${opens} moves the spaced check to ${moved} or later.`;
 export const RECALL_TITLE = 'Recall a form';
 export const RECALL_THIS = 'Recall this form';
 // the trainer drew the form, so its title stays withheld and the trigger names it

@@ -131,6 +131,7 @@ export function RecallPage() {
               templateSlug={prompt.template_slug}
               trigger={prompt.trigger}
               signature={prompt.signature}
+              checkOpens={prompt.check_opens ?? null}
             />
           </>
         )}
@@ -202,9 +203,10 @@ type Props = {
   templateSlug: string
   trigger: string
   signature: string
+  checkOpens: string | null
 }
 
-function Trainer({ slug, templateSlug, trigger, signature }: Props) {
+function Trainer({ slug, templateSlug, trigger, signature, checkOpens }: Props) {
   const blank = recallBlank(signature)
   const code = useRef(blank)
   const [taken, setTaken] = useState<{ hint: Hint; text: string }[]>([])
@@ -236,7 +238,8 @@ function Trainer({ slug, templateSlug, trigger, signature }: Props) {
     setRunning(false)
   }
 
-  if (ran !== null) return <Ran ran={ran} slug={slug} templateSlug={templateSlug} />
+  if (ran !== null)
+    return <Ran ran={ran} slug={slug} templateSlug={templateSlug} checkOpens={checkOpens} />
 
   return (
     <div className="space-y-section">
@@ -298,10 +301,12 @@ function Ran({
   ran,
   slug,
   templateSlug,
+  checkOpens,
 }: {
   ran: RecallAttempt
   slug: string
   templateSlug: string
+  checkOpens: string | null
 }) {
   const [form, setForm] = useState<string | null>(null)
 
@@ -309,7 +314,7 @@ function Ran({
     setForm(await revealForm(api, slug, templateSlug))
   }
 
-  const view = recallView(ran)
+  const view = recallView(ran, checkOpens)
 
   return (
     <div className="space-y-section">
@@ -326,6 +331,7 @@ function Ran({
         <CaseStrip results={ran.results ?? []} />
         {/* a hinted pass is a pass with its hints, which the record keeps */}
         <p className="text-meta text-muted-foreground">{view.hints}</p>
+        {view.early && <p className="text-meta text-muted-foreground">{view.early}</p>}
       </Panel>
 
       {/* the form on a press: a user who failed to recall it learns which form

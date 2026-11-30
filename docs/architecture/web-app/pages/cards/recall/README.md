@@ -28,3 +28,10 @@ sends the browser to it.
   opens from a template's press on Card, and a drawn recall opens beside a run,
   as on the web. A menu switches between the card's templates, where the web's
   page holds the same menu.
+- **A recall before its template's spaced check opens says that it moved the
+  check.** The result reads `A recall before <date> moves the spaced check to
+  <date> or later.` The second date is the recall plus three days. A recall is
+  a review, and the check never opens within three days of the last review, as
+  `../../../../api/template-schedule.md` gives. The engine names the asked
+  template's check as `check_opens` on the prompt, and `packages/core` writes
+  the line for both clients.
