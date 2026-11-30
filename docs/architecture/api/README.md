@@ -88,3 +88,63 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   the board's. The CI runner's speed against the author's machine is not
   measured yet. It is read from the job's first passing run, before the
   budget gates a commit.
+
+## Corpus reads
+
+A request on the board page reads rows bounded by what the page shows and by
+the user's own log. It never reads the whole corpus. On 2026-11-30 a read of
+the cards list folded 1,088 problems, 1,253 claims and 1,656 match verdicts to
+show 29 cards. That cost grows with every problem generation lands.
+
+- **Two corpus views in Postgres hold the folds every user's ladders share.**
+  `served_problems` holds one row per served problem: its id, its target
+  template, its standing score, the generator's difficulty, and the codes its
+  canonical's standing claim names. `template_problems` holds one row per
+  template and served problem whose canonical a standing verdict matches,
+  with the time a writer first matched it. Each fold depends on the corpus
+  alone, so one build serves every user until the corpus changes.
+- **Each view is a materialized view, rebuilt from the log and never written
+  directly.** Aggregates stay derived views, as `../concepts/invariants.md`
+  requires, and dropping a view loses nothing.
+- **A view is refreshed when `corpus_version` moved since its build.** A
+  trigger on each table of the corpus and the content bumps the version, as
+  `snapshot.md` gives. A request reading a view compares the two versions
+  first, and refreshes the view concurrently under an advisory lock when they
+  differ. A refresh per written row would cost a generation sweep one rebuild
+  per landed problem, and `climb` writes from off the server.
+- **The vocabulary and the bands stay in code.** A card's query passes its
+  technique and every narrower code as one array, matched against the claimed
+  codes through a GIN index. A difficulty filter passes each band's score
+  range. A copy of either in a table would be a second source of truth.
+- **A card's fill is ordered and cut in SQL.** The query joins the user's
+  attempts finished before the card's run began, and orders by the staleness
+  key `every` uses: never attempted first, then the last attempt, the solved
+  share and the problem id. It returns `size` rows past the card's covering
+  and skipped problems, and the first easy problem past those. The covering
+  and skipped problems are read first, so the cut drops no rung the ladder
+  would hold.
+- **The ladder's rules stay in `ladder.py`** and run over the rows the
+  queries return: a template's covering order, the easy rung, the opening
+  rung, skipped problems last, requiredness and gaps. `tests/test_ladder.py`
+  pins them. SQL holds only the fill's order, since that order needs every
+  candidate of the technique.
+- **The user's side is read from the user's own log**, by `user_id`: attempts,
+  sittings, card runs, recalls, claims and labels. A problem the user's log
+  names is read by its id. No table stores a per-user aggregate, since
+  `attempts` and `sittings` already hold every fact one would copy.
+- **The author pages and `climb` keep their reads of the whole corpus.** Each
+  summarizes the corpus itself, and each runs seldom.
+- **The view's refresh and the covering rows are left to measure.** Which
+  request pays a refresh, and whether a template's covering rows need a cut as
+  matches per template grow, are deferred until the views run on prod's
+  corpus.
+
+### Each route's reads
+
+| Route | Corpus rows read | User rows read |
+|---|---|---|
+| `/api/board` | `served_problems` counted per code; the problems the log names | attempts, claims, labels, judgements |
+| `/api/cards` | each card's covering rows and cut fill | attempts, sittings, runs, recalls |
+| `/api/pick` | as `/api/cards`, and the problems written for a template due | as `/api/cards`, with claims and labels |
+| `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |
+| `/api/projection` | the problems the log names, with their standing ratings | attempts, sittings, claims, labels |
