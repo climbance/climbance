@@ -17,7 +17,7 @@ from climb.diagnosing import measured_causes
 from climb.graduation import Slip, reading, slips
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
-from climb.ladder import Ladder, ladder, met, unmet
+from climb.ladder import Corpus, Ladder, met, unmet
 from climb.log import (
     AttemptLog,
     CardRunLog,
@@ -93,18 +93,16 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
-    solutions, matches = SolutionLog(root).solutions(), MatchLog(root).matches()
+    solutions, matches = SolutionLog(root).heads(), MatchLog(root).verdicts()
     runs, recalls = CardRunLog(root), RecallLog(root).all(user_id)
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
+    corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
         run = runs.started(user_id, card.id)
         since = run.started_at if run else None
-        held[card.slug] = (
-            run,
-            ladder(card, problems, solutions, matches, attempts, since=since, sittings=sittings),
-        )
+        held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
     reached = {slug for slug, (run, found) in held.items() if met(run, found.rungs, attempts)}
     deep = depths(cards)
     readings: list[CardReading] = []

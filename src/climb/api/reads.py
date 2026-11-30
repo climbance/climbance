@@ -28,10 +28,10 @@ from climb.graduation import Next, Slip, reading
 from climb.judgements import ItemStore
 from climb.ladder import (
     CardState,
+    Corpus,
     Gap,
     Ladder,
     Rung,
-    ladder,
     locked_by,
     met,
     unmet,
@@ -214,22 +214,21 @@ class ListedCard(Card):
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     problems = load_problems(root)
     attempts = AttemptLog(root).attempts(user_id)
-    solutions = SolutionLog(root).solutions()
-    matches = MatchLog(root).matches()
+    # the heads: a ladder keys on a solution's role and a match's verdict
+    solutions = SolutionLog(root).heads()
+    matches = MatchLog(root).verdicts()
     runs = CardRunLog(root)
     recalls = RecallLog(root)
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
     by_id = {problem.id: problem for problem in problems}
     slipped = user_slips(root, user_id, by_id, attempts)
+    corpus = Corpus(problems, solutions, matches)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
         run = runs.started(user_id, card.id)
         since = run.started_at if run else None
-        held[card.slug] = (
-            run,
-            ladder(card, problems, solutions, matches, attempts, since=since, sittings=sittings),
-        )
+        held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
     reached = {slug for slug, (run, resolved) in held.items() if met(run, resolved.rungs, attempts)}
     deep = depths(cards)
     titles = {card.slug: card.title for card in cards}
@@ -264,13 +263,12 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     run = runs.started(user_id, found.id)
     problems = load_problems(root)
     attempts = AttemptLog(root).attempts(user_id)
-    solutions = SolutionLog(root).solutions()
-    matches = MatchLog(root).matches()
-    resolved = ladder(
+    # the heads: a ladder keys on a solution's role and a match's verdict
+    solutions = SolutionLog(root).heads()
+    matches = MatchLog(root).verdicts()
+    corpus = Corpus(problems, solutions, matches)
+    resolved = corpus.ladder(
         found,
-        problems,
-        solutions,
-        matches,
         attempts,
         since=run.started_at if run else None,
         sittings=SittingStore(root).all(user_id),
@@ -279,16 +277,7 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     waiting = (
         []
         if run
-        else locked_by(
-            found,
-            CardStore(root).all(),
-            runs,
-            problems,
-            solutions,
-            matches,
-            attempts,
-            user_id=user_id,
-        )
+        else locked_by(found, CardStore(root).all(), runs, corpus, attempts, user_id=user_id)
     )
     return Studied(
         card=found,

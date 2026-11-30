@@ -9,12 +9,14 @@ not allowed to hold.
 from collections.abc import Iterable, Sequence, Set
 from datetime import UTC, datetime
 from enum import StrEnum
+from functools import cached_property
 
 from pydantic import BaseModel
 
-from climb.board import candidates
+from climb.board import candidates, every
+from climb.board.candidates import ProblemRow
 from climb.log import CardRunLog
-from climb.matches import coverage
+from climb.matches import covering, displayed
 from climb.mint import card_run
 from climb.schema import (
     Attempt,
@@ -123,23 +125,20 @@ def locked_by(
     card: Card,
     cards: Iterable[Card],
     runs: CardRunLog,
-    problems: Iterable[Problem],
-    solutions: Iterable[Solution | SolutionHead],
-    matches: Iterable[TemplateMatch | MatchHead],
+    corpus: Corpus,
     attempts: Iterable[Attempt],
     *,
     user_id: str,
 ) -> list[Card]:
     """The required cards the user has not met, in the order `card` names."""
     by_slug = {one.slug: one for one in cards}
-    problems, solutions = list(problems), list(solutions)
-    matches, attempts = list(matches), list(attempts)
+    attempts = list(attempts)
     found: set[str] = set()
     for slug in dict.fromkeys(one.card for one in card.requires):
         required = by_slug[slug]  # the seed refused a requirement on no card
         run = runs.started(user_id, required.id)
         since = run.started_at if run else None
-        rungs = ladder(required, problems, solutions, matches, attempts, since=since).rungs
+        rungs = corpus.ladder(required, attempts, since=since).rungs
         if met(run, rungs, attempts):
             found.add(slug)
     return [by_slug[slug] for slug in unmet(card, found)]
@@ -161,98 +160,158 @@ def ladder(
     sittings: Iterable[Sitting] = (),
     now: datetime | None = None,
 ) -> Ladder:
-    """A rung per template the corpus covers, then the selector's fill.
+    """One card's ladder. A reader resolving several holds a `Corpus`."""
+    return Corpus(problems, solutions, matches).ladder(
+        card, attempts, since=since, sittings=sittings, now=now
+    )
 
-    The covering rungs come first, in the order the card authored its
-    templates, and the fill follows least recently attempted before the run
-    began. A retired
-    problem fills no rung, here and in `coverage`. `since` is when the card's
-    run began, and a rung is solved by an attempt finished after it: having
-    solved the problem once is not having studied the form.
-    """
-    problems = list(problems)
-    attempts = list(attempts)
-    solutions = list(solutions)
-    matches = list(matches)
-    done = _solved(attempts, since)
-    skipped = _skipped(sittings, attempts, since, now or datetime.now(UTC)) - done
-    answers = {solution.id: solution.problem_id for solution in solutions}
-    # ranked as at the start: `content-repo/cards.md`, a rung keeps its problem
-    ranking = attempts if since is None else [one for one in attempts if one.finished_at < since]
-    offered = _offered(card, problems, ranking)
-    rank = {problem.id: place for place, problem in enumerate(offered)}
-    by_id = {problem.id: problem for problem in problems if problem.served}
 
-    covering: dict[str, list[str]] = {}
-    gaps: list[Gap] = []
-    titles = {template.id: template.title for template in card.templates}
-    core = {template.id for template in card.templates if not template.optional}
-    for covered in coverage([card], problems, solutions, matches):
-        filling = sorted(
-            {answers[one] for one in covered.solution_ids if answers.get(one) in by_id},
-            # written for the template, then matched: `content-repo/cards.md`
-            key=lambda id: (
-                id in skipped,
-                by_id[id].target_template_id != covered.template_id,
-                rank.get(id, len(rank)),
-                id,
-            ),
+class Corpus:
+    """The corpus the ladders read, with what every card's ladder shares folded
+    once: a request resolving each card's ladder would otherwise refold every
+    match and rank every problem per card."""
+
+    def __init__(
+        self,
+        problems: Iterable[Problem],
+        solutions: Iterable[Solution | SolutionHead],
+        matches: Iterable[TemplateMatch | MatchHead],
+    ) -> None:
+        self.problems = list(problems)
+        self.solutions = list(solutions)
+        self.matches = list(matches)
+        self._ranked: dict[tuple[str, ...], list[ProblemRow]] = {}
+
+    @cached_property
+    def answers(self) -> dict[str, str]:
+        return {solution.id: solution.problem_id for solution in self.solutions}
+
+    @cached_property
+    def served(self) -> dict[str, Problem]:
+        return {problem.id: problem for problem in self.problems if problem.served}
+
+    @cached_property
+    def displayed(self) -> dict[str, list[str]]:
+        return displayed(self.problems, self.solutions, self.matches)
+
+    @cached_property
+    def placed(self) -> dict[tuple[str, str], datetime]:
+        """When each template first matched each problem, whichever writer
+        stands now: a hand pass confirming a rung later does not move when it
+        joined."""
+        placed: dict[tuple[str, str], datetime] = {}
+        for match in self.matches:
+            if match.matched and match.solution_id in self.answers:
+                key = (match.template_id, self.answers[match.solution_id])
+                placed[key] = min(placed.get(key, match.created_at), match.created_at)
+        return placed
+
+    def ranked(self, attempts: Sequence[Attempt]) -> list[ProblemRow]:
+        """`every` over these attempts, kept per set of attempts."""
+        key = tuple(attempt.id for attempt in attempts)
+        if key not in self._ranked:
+            self._ranked[key] = every(self.problems, attempts)
+        return self._ranked[key]
+
+    def ladder(
+        self,
+        card: Card,
+        attempts: Iterable[Attempt],
+        *,
+        since: datetime | None = None,
+        sittings: Iterable[Sitting] = (),
+        now: datetime | None = None,
+    ) -> Ladder:
+        """A rung per template the corpus covers, then the selector's fill.
+
+        The covering rungs come first, in the order the card authored its
+        templates, and the fill follows least recently attempted before the run
+        began. A retired problem fills no rung, here and in `coverage`. `since`
+        is when the card's run began, and a rung is solved by an attempt
+        finished after it: having solved the problem once is not having studied
+        the form.
+        """
+        attempts = list(attempts)
+        done = _solved(attempts, since)
+        skipped = _skipped(sittings, attempts, since, now or datetime.now(UTC)) - done
+        answers = self.answers
+        # ranked as at the start: `content-repo/cards.md`, a rung keeps its
+        # problem
+        ranking = (
+            attempts if since is None else [one for one in attempts if one.finished_at < since]
         )
-        if not filling:
-            if covered.gap:
-                gaps.append(
-                    Gap(
-                        template_id=covered.template_id,
-                        slug=covered.template_slug,
-                        title=titles[covered.template_id],
+        offered = _offered(card, self.ranked(ranking))
+        rank = {problem.id: place for place, problem in enumerate(offered)}
+        by_id = self.served
+
+        holding: dict[str, list[str]] = {}
+        gaps: list[Gap] = []
+        titles = {template.id: template.title for template in card.templates}
+        core = {template.id for template in card.templates if not template.optional}
+        for covered in covering([card], self.displayed):
+            filling = sorted(
+                {answers[one] for one in covered.solution_ids if answers.get(one) in by_id},
+                # written for the template, then matched:
+                # `content-repo/cards.md`
+                key=lambda id: (
+                    id in skipped,
+                    by_id[id].target_template_id != covered.template_id,
+                    rank.get(id, len(rank)),
+                    id,
+                ),
+            )
+            if not filling:
+                if covered.gap:
+                    gaps.append(
+                        Gap(
+                            template_id=covered.template_id,
+                            slug=covered.template_slug,
+                            title=titles[covered.template_id],
+                        )
                     )
-                )
-            continue
-        covering.setdefault(filling[0], []).append(covered.template_id)
+                continue
+            holding.setdefault(filling[0], []).append(covered.template_id)
 
-    # the first record saying so, whichever writer stands now: a hand pass
-    # confirming a rung later does not move when it joined
-    placed: dict[tuple[str, str], datetime] = {}
-    for match in matches:
-        if match.matched and match.solution_id in answers:
-            key = (match.template_id, answers[match.solution_id])
-            placed[key] = min(placed.get(key, match.created_at), match.created_at)
-    rungs = [
-        Rung(
-            problem=by_id[id],
-            templates=templates,
-            required=bool(core & set(templates)),
-            solved=id in done,
-            joined=min(
-                (placed[(one, id)] for one in templates if (one, id) in placed), default=None
-            ),
+        placed = self.placed
+        rungs = [
+            Rung(
+                problem=by_id[id],
+                templates=templates,
+                required=bool(core & set(templates)),
+                solved=id in done,
+                joined=min(
+                    (placed[(one, id)] for one in templates if (one, id) in placed), default=None
+                ),
+            )
+            for id, templates in holding.items()
+        ]
+        # out to `size`, and never past a core template the corpus does not
+        # cover
+        fill = [one for one in offered if one.id not in holding]
+        # a skipped problem gives way to the selector's next
+        fill = sorted(fill, key=lambda one: one.id in skipped)
+        room = max(0, card.selector.size - len(rungs))
+        # empty admits the whole range, easy included
+        admits = not card.selector.difficulty or ProblemDifficulty.EASY in card.selector.difficulty
+        if admits and not any(rung.problem.difficulty == ProblemDifficulty.EASY for rung in rungs):
+            # `content-repo/cards.md`: a ladder whose selector admits easy holds
+            # an easy rung, past `size` where the covering rungs already fill it
+            easy = [one for one in fill if one.difficulty == ProblemDifficulty.EASY]
+            fill = easy[:1] + [one for one in fill if one not in easy[:1]]
+            room = max(room, len(easy[:1]))
+        rungs += [
+            Rung(problem=one, templates=[], required=False, solved=one.id in done)
+            for one in fill[:room]
+        ]
+        rungs = [one.model_copy(update={"skipped": one.problem.id in skipped}) for one in rungs]
+        # `content-repo/cards.md`: the ladder opens on its first easy rung
+        easy = next(
+            (one for one in rungs if one.problem.difficulty == ProblemDifficulty.EASY), None
         )
-        for id, templates in covering.items()
-    ]
-    # out to `size`, and never past a core template the corpus does not cover
-    fill = [one for one in offered if one.id not in covering]
-    # a skipped problem gives way to the selector's next
-    fill = sorted(fill, key=lambda one: one.id in skipped)
-    room = max(0, card.selector.size - len(rungs))
-    # empty admits the whole range, easy included
-    admits = not card.selector.difficulty or ProblemDifficulty.EASY in card.selector.difficulty
-    if admits and not any(rung.problem.difficulty == ProblemDifficulty.EASY for rung in rungs):
-        # `content-repo/cards.md`: a ladder whose selector admits easy holds an
-        # easy rung, past `size` where the covering rungs already fill it
-        easy = [one for one in fill if one.difficulty == ProblemDifficulty.EASY]
-        fill = easy[:1] + [one for one in fill if one not in easy[:1]]
-        room = max(room, len(easy[:1]))
-    rungs += [
-        Rung(problem=one, templates=[], required=False, solved=one.id in done)
-        for one in fill[:room]
-    ]
-    rungs = [one.model_copy(update={"skipped": one.problem.id in skipped}) for one in rungs]
-    # `content-repo/cards.md`: the ladder opens on its first easy rung
-    easy = next((one for one in rungs if one.problem.difficulty == ProblemDifficulty.EASY), None)
-    rungs.sort(key=lambda one: one is not easy)
-    # served after the rungs not skipped, each part in the ladder's order
-    rungs.sort(key=lambda one: one.skipped)
-    return Ladder(card_slug=card.slug, rungs=rungs, gaps=gaps)
+        rungs.sort(key=lambda one: one is not easy)
+        # served after the rungs not skipped, each part in the ladder's order
+        rungs.sort(key=lambda one: one.skipped)
+        return Ladder(card_slug=card.slug, rungs=rungs, gaps=gaps)
 
 
 def next_rung(rungs: Sequence[Rung]) -> Rung | None:
@@ -296,14 +355,15 @@ def _skipped(
     return {id for id, one in last.items() if over(one, now) and one.id not in submitted}
 
 
-def _offered(card: Card, problems: Iterable[Problem], attempts: Iterable[Attempt]) -> list[Problem]:
+def _offered(card: Card, ranked: Iterable[ProblemRow]) -> list[Problem]:
     """The selector's problems, least recently attempted first, as a
     technique's candidates are ordered."""
     wanted = set(card.selector.difficulty)
     return [
         row.problem
-        for row in candidates(card.selector.technique, problems, attempts)
-        if not wanted or row.problem.difficulty in wanted
+        for row in ranked
+        if card.selector.technique in row.problem.techniques
+        and (not wanted or row.problem.difficulty in wanted)
     ]
 
 
@@ -328,13 +388,12 @@ def start(
     open_already = runs.started(user_id, card.id)
     if open_already is not None:
         return open_already
-    problems, solutions = list(problems), list(solutions)
-    matches, attempts = list(matches), list(attempts)
-    waiting = locked_by(card, cards, runs, problems, solutions, matches, attempts, user_id=user_id)
+    corpus, attempts = Corpus(problems, solutions, matches), list(attempts)
+    waiting = locked_by(card, cards, runs, corpus, attempts, user_id=user_id)
     if waiting:
         raise Locked(waiting)
-    resolved = ladder(card, problems, solutions, matches, attempts)
-    run = card_run(user_id, card.id, probes(card, resolved, problems, attempts))
+    resolved = corpus.ladder(card, attempts)
+    run = card_run(user_id, card.id, probes(card, resolved, corpus.problems, attempts))
     runs.append(run)
     return run
 

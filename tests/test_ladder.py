@@ -3,7 +3,9 @@ from datetime import datetime, timedelta
 from helpers import PROVENANCE, T0
 from matching import canonical, card, problem, seeded, template
 
-from climb.ladder import CardState, Rung, card_state, ladder, next_rung, probes
+import climb.ladder
+import climb.matches.gaps
+from climb.ladder import CardState, Corpus, Rung, card_state, ladder, next_rung, probes
 from climb.mint import generator_match, machine_match, user_match
 from climb.schema import Attempt, ProblemDifficulty, ProblemStatus, RetirementReason, Sitting
 
@@ -51,6 +53,28 @@ def test_a_rung_per_core_template_in_the_card_s_order(database):
 
     assert [one.problem.id for one in resolved.rungs[:2]] == ["p-2", "p-1"]
     assert [one.templates for one in resolved.rungs[:2]] == [[first.id], [second.id]]
+
+
+def test_a_corpus_folds_the_matches_and_ranks_the_problems_once(database, monkeypatch):
+    """A request resolving every card's ladder reads the corpus once, rather
+    than refolding each match and reranking each problem per card."""
+    held = a_card(database)
+    first, second = held.templates[0], held.templates[1]
+    problems = [problem("p-2", techniques=[TECHNIQUE]), problem("p-1", techniques=[TECHNIQUE])]
+    solutions = [canonical("p-1"), canonical("p-2")]
+    matches = [generator_match(first.id, "s-p-2"), generator_match(second.id, "s-p-1")]
+    folds, ranks = [], []
+    standing, every = climb.matches.gaps.standing_matches, climb.ladder.every
+    monkeypatch.setattr(
+        climb.matches.gaps, "standing_matches", lambda m: folds.append(1) or standing(m)
+    )
+    monkeypatch.setattr(climb.ladder, "every", lambda p, a: ranks.append(1) or every(p, a))
+    corpus = Corpus(problems, solutions, matches)
+
+    resolved = [corpus.ladder(held, []) for _ in range(3)]
+
+    assert (len(folds), len(ranks)) == (1, 1)
+    assert resolved[0] == resolved[2] == ladder(held, problems, solutions, matches, [])
 
 
 def test_one_problem_covering_two_templates_is_one_rung(database):

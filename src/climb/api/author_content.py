@@ -15,7 +15,7 @@ from climb.cards.graph import depths
 from climb.cases import CaseLog
 from climb.judgements import ItemStore
 from climb.keylines import KeyLineStore
-from climb.ladder import Ladder, ladder
+from climb.ladder import Corpus, Ladder
 from climb.log import RetirementRequestLog
 from climb.matches import MatchLog, standing_matches
 from climb.outcomes import OutcomeLog
@@ -101,7 +101,8 @@ def _ladders(root: Database, cards: Sequence[Card]) -> dict[str, Ladder]:
     solutions = SolutionLog(root).heads(SolutionRole.CANONICAL)
     # standing once: a ladder taking the standing verdicts finds them standing
     matches = list(standing_matches(MatchLog(root).verdicts()).values())
-    return {card.slug: ladder(card, problems, solutions, matches, []) for card in cards}
+    corpus = Corpus(problems, solutions, matches)
+    return {card.slug: corpus.ladder(card, []) for card in cards}
 
 
 def author_cards(root: Database) -> AuthorCards:

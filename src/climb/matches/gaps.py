@@ -49,9 +49,18 @@ def coverage(
     solutions: Iterable[Solution | SolutionHead],
     matches: Iterable[TemplateMatch | MatchHead],
 ) -> list[Coverage]:
-    """Every template a match can be keyed to, in the order its card authored
-    it, with what displays it. A retired problem's canonicals count for
-    nothing: they fill no rung, so a form only they display is still a gap."""
+    """Each card's templates, in authored order, with what displays each."""
+    return covering(cards, displayed(problems, solutions, matches))
+
+
+def displayed(
+    problems: Iterable[Problem],
+    solutions: Iterable[Solution | SolutionHead],
+    matches: Iterable[TemplateMatch | MatchHead],
+) -> dict[str, list[str]]:
+    """The served canonicals a standing verdict says display each template. A
+    retired problem's canonicals count for nothing: they fill no rung, so a
+    form only they display is still a gap."""
     served = {problem.id for problem in problems if problem.served}
     displaying = {
         solution.id
@@ -62,6 +71,11 @@ def coverage(
     for (template_id, solution_id), match in standing_matches(matches).items():
         if match.matched and solution_id in displaying:
             found.setdefault(template_id, []).append(solution_id)
+    return found
+
+
+def covering(cards: Iterable[Card], found: dict[str, list[str]]) -> list[Coverage]:
+    """`coverage` over what `displayed` folded, for a reader holding it."""
     return [
         Coverage(
             card_slug=card.slug,
