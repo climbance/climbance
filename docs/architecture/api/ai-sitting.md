@@ -25,6 +25,10 @@ page.
   separate tables.
 - **A visible grading stores each case's answer and score** in
   `ai_attempt_case_results`. A hidden grading stores none.
+- **A hidden grading stores the ablation of each declared stage** in
+  `ai_attempt_ablations`: the stage, the score without it, the 95% interval on
+  each change, and whether it earned its place. A visible grading runs no
+  ablation. `../concepts/ai-activities/README.md` gives the rule.
 - **The sitting, the attempts and their gradings are private log data.** They
   are exported and erased with the rest of the user's log, as
   `../concepts/log-records.md` gives.
@@ -55,10 +59,11 @@ page.
 - **A sitting grades one submission at a time.** The broker admits one run at
   a time, so a second submission from the same learner would only wait behind
   the first.
-- **A grading still unanswered 15 minutes after its submission is lost.** The
+- **A grading still unanswered 45 minutes after its submission is lost.** The
   process running it was restarted. A lost grading neither blocks the next
-  submission nor spends a hidden grading. Fifteen minutes is the harness's cap
-  on one grading with a margin.
+  submission nor spends a hidden grading. A hidden grading is one run and one
+  per removed stage, at most four runs. Forty-five minutes is the harness's
+  10-minute cap on each of the four, with a margin.
 - **The component's own failure is a score.** An exception in `index`, or a
   driver that never answers, scores every case wrong and spends the grading.
 - **A run the engine failed to answer is a fault, and spends nothing.** The
@@ -81,8 +86,8 @@ page.
 
 ## Deferred
 
-- The ablation of each declared stage, and the simplicity score. The harness
-  runs no ablation yet, so the sitting shows no stage beside the reference's.
+- The reference component's stages beside the learner's. Landing runs no
+  ablation yet, so an ended sitting shows the reference's scores alone.
 - The token budget. The harness counts no token yet, so no case is scored over
   it.
 - A queue for AI gradings apart from the problems' runs. A hidden grading holds

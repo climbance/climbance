@@ -81,8 +81,8 @@ as a problem's does.
   or of a task's landing: the request, the response and the tokens. A regrade
   replays it, as `../sandbox/README.md` gives.
 - **An `AIAttemptGrading` stores one harness run of one AI attempt on one
-  set**: the score, each slice's score, the tokens per case, the ablation per
-  stage, and the slices under their floors. An `AIGrading` holds a landing's.
+  set**: the score, each slice's score, the tokens per case, the slices under
+  their floors, and each declared stage's ablation. `AIGrading` is a landing's.
 - **A submission passes when the hidden score reaches the bar, every slice
   reaches its floor, and no case exceeds the token budget.** A case over the
   budget is scored as a wrong answer, and the case's tokens are recorded.
@@ -176,9 +176,9 @@ component, and the task stores the variants.
 A retrieval task asks for a retriever over a stated corpus of documents.
 
 - **The interface is `index(documents, seed)` and `retrieve(query, k)`.**
-  `retrieve` returns up to k document ids, best first. The declared stages
-  are rewriting the query, retrieving and reranking. Rewriting's identity
-  returns the query unchanged, and reranking's returns the candidates in
+  `retrieve` returns up to k document ids, best first. A submission may
+  declare the stages `rewrite` and `rerank`. The identity of `rewrite` returns
+  the query unchanged, and the identity of `rerank` returns the candidates in
   their order.
 - **The metric is recall at 5 over each query's relevant documents.** Mean
   reciprocal rank is reported beside it and decides nothing.

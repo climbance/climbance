@@ -103,23 +103,55 @@ This file fixes what each activity kind asks and how its answer is checked.
 
 ## Simplicity is graded
 
-- **A desk task's submission declares its stages.** The interface names the
-  stages a component may hold, such as rewriting the query, retrieving,
-  reranking and answering. The harness needs the stages named to remove one.
-- **The harness removes each declared stage in turn and grades again.** Each
-  removed stage is replaced by the identity the interface defines, such as
-  passing the candidates through unchanged.
+- **A desk task's interface names the stages a submission may declare, each
+  with its identity.** The identities are code in the harness, as the metrics
+  are. A retrieval submission may declare `rewrite`, whose identity returns the
+  query, and `rerank`, whose identity returns the candidates in their order.
+- **A submission declares a stage by defining the function at module level,
+  and calling it by that name.** The harness reads the module's top-level
+  definitions, and the driver replaces the function by its identity before the
+  first case. A stage inlined into `retrieve` cannot be removed, so it is never
+  graded.
+- **A stage with no identity is never removed.** Retrieval's `search` is one:
+  a retriever without its search returns nothing, so its removal measures
+  nothing.
+- **The harness removes each declared stage in turn and grades again, on a
+  hidden grading alone.** A visible grading runs without limit, so it is graded
+  once.
 - **A stage earns its place when removing it drops the score or raises the
-  cost beyond the noise.** The noise is the confidence interval of a paired
-  comparison on the hidden set, as the `comparing-systems` subtopic teaches.
+  cost beyond the noise.** The noise is the 95% interval on the paired
+  difference over the hidden set's cases, as the `comparing-systems` subtopic
+  teaches: the mean change plus or minus 1.96 paired standard errors. The
+  score's interval must lie wholly below 0, or the cost's wholly above 0.
+- **The cost is the model inputs a case sends, until tokens are counted.** The
+  driver counts each text embedded and each document reranked per case. A
+  reranker always adds inputs, so removing one never raises the cost, and a
+  reranker earns its place on the score alone.
 - **A stage that does not earn its place is named in the result, and the
   simplicity score counts those stages.** A pass on the metric stays a pass.
   The simplicity score is reported beside the metric, since a learner adding
   a reranker by habit has learned the habit, not the pattern.
-- **Ablation costs a full grading per stage.** The budget a task states covers
-  the learner's runs. The ablation runs are the engine's cost, and a task
-  declares at most as many stages as its hidden set's size makes affordable.
-  The count is deferred to the first retrieval task's measured cost.
+- **Each grading's verdict on a stage is stored with it.** A later change to
+  the rule then moves no stored verdict.
+- **An interface declares at most three removable stages.** Each removed stage
+  costs one more grading on the broker, which admits one run at a time. One
+  hidden grading of the reference on a landed task of about 240 cases took
+  about 2.5 minutes on the server. Three stages hold a hidden grading under
+  about 10 minutes, and the ablation runs are the engine's cost, not the
+  learner's budget.
+
+Measured on the retrieval sample in `content/ai-tasks/retrieval/`, 84 hidden
+cases, on the author's laptop. The reference took 45 seconds to grade, and 161
+seconds with its two ablations.
+
+| Reference, stage removed | Score | Score change, 95% | Inputs per case | Earned |
+|---|---|---|---|---|
+| none | 0.940 | | | |
+| `rewrite` | 0.940 | 0 to 0 | 0 | no |
+| `rerank` | 0.976 | −0.004 to +0.076 | −20 | no |
+
+The reference's `rewrite` is an identity, and its reranker did not separate on
+the sample.
 
 ## Deferred
 

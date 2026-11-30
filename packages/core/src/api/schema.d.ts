@@ -1074,6 +1074,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AIAblation
+     * @description One declared stage removed and the attempt graded again, on the hidden
+     *     set: `concepts/ai-activities/README.md`.
+     */
+    AIAblation: {
+      /** Stage */
+      stage: string;
+      /** Score */
+      score: number;
+      /** Score Low */
+      score_low: number;
+      /** Score High */
+      score_high: number;
+      /** Cost Low */
+      cost_low: number;
+      /** Cost High */
+      cost_high: number;
+      /** Earned */
+      earned: boolean;
+      /** Error */
+      error?: string | null;
+    };
     /** AIAttempt */
     AIAttempt: {
       /** Id */
@@ -1125,6 +1148,11 @@ export interface components {
       fault?: string | null;
       /** Cases */
       cases?: components['schemas']['AICaseResult'][] | null;
+      /**
+       * Ablations
+       * @default []
+       */
+      ablations: components['schemas']['AIAblation'][];
     };
     /**
      * AICaseResult

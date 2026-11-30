@@ -61,6 +61,7 @@ from climb.knowledge.table import (
     topics,
 )
 from climb.log.ai_table import (
+    ai_attempt_ablations,
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
@@ -100,6 +101,7 @@ from climb.ratings.table import (
     difficulty_ratings,
 )
 from climb.schema import (
+    AIAblation,
     AIAttempt,
     AIAttemptGrading,
     AICaseResult,
@@ -282,7 +284,12 @@ STORED: list[Stored] = [
     Stored(AIGrading, ai_gradings),
     Stored(AISitting, ai_sittings),
     Stored(AIAttempt, ai_attempts),
-    Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases"})),
+    Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases", "ablations"})),
+    Stored(
+        AIAblation,
+        ai_attempt_ablations,
+        structural=frozenset({"ai_attempt_grading_id", "position"}),
+    ),
     Stored(
         AICaseResult,
         ai_attempt_case_results,
@@ -858,6 +865,7 @@ CASE_RESULTS = {
     "card_run_probes",
     "difficulty_rating_draws",
     "ai_attempt_case_results",
+    "ai_attempt_ablations",
 }
 
 

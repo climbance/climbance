@@ -6,10 +6,13 @@ from datetime import datetime, timedelta
 
 from climb_harness import AITask as HarnessTask
 from climb_harness import Case, Grading, Launch, Models, grade
+from climb_harness.grade import CAP_SECONDS
+from climb_harness.stages import MAX_STAGES
 
 from climb.ids import new_id
 from climb.log import AISittingStore
 from climb.schema import (
+    AIAblation,
     AIAttempt,
     AIAttemptGrading,
     AICaseResult,
@@ -28,8 +31,8 @@ from climb.sitting import Missing, Refused
 HIDDEN_GRADINGS = 3
 
 # a grading still unanswered this long after its submission was lost with the
-# process running it: the harness's cap on one grading, and a margin
-LOST_AFTER = timedelta(minutes=15)
+# process running it: the harness's cap on each of its runs, and a margin
+LOST_AFTER = timedelta(seconds=CAP_SECONDS * (1 + MAX_STAGES)) + timedelta(minutes=5)
 
 type Grader = Callable[[HarnessTask, str, AISet], Grading]
 
@@ -54,7 +57,9 @@ def harness_task(task: AITask, cases: Sequence[AITaskCase]) -> HarnessTask:
 
 def graders(launch: Launch, models: Models) -> Grader:
     def graded(task: HarnessTask, code: str, which: AISet) -> Grading:
-        return grade(task, code, which.value, launch=launch, models=models)
+        # hidden alone: a visible run is unlimited, and ablation reruns it
+        hidden = which is AISet.HIDDEN
+        return grade(task, code, which.value, launch=launch, models=models, ablate=hidden)
 
     return graded
 
@@ -182,6 +187,19 @@ def graded(
         passed=result.passed,
         error=result.error[:4000] if result.error else None,
         cases=cases,
+        ablations=[
+            AIAblation(
+                stage=a.stage,
+                score=a.score,
+                score_low=a.score_change[0],
+                score_high=a.score_change[1],
+                cost_low=a.cost_change[0],
+                cost_high=a.cost_change[1],
+                earned=a.earned,
+                error=a.error[:4000] if a.error else None,
+            )
+            for a in result.ablations
+        ],
     )
     store.graded(grading)
     if attempt.set is AISet.HIDDEN:

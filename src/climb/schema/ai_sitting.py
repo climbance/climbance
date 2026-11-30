@@ -45,6 +45,22 @@ class AICaseResult(BaseModel):
     error: str | None = None
 
 
+class AIAblation(BaseModel):
+    """One declared stage removed and the attempt graded again, on the hidden
+    set: `concepts/ai-activities/README.md`."""
+
+    stage: str
+    score: float
+    # the 95% paired interval on each case's change from the full grading
+    score_low: float
+    score_high: float
+    cost_low: float
+    cost_high: float
+    # stored as decided at grading: a later rule moves no stored verdict
+    earned: bool
+    error: str | None = None
+
+
 class AIAttemptGrading(BaseModel):
     """One harness run of one AI attempt on one set, as `AIGrading` is of one
     fixed component."""
@@ -64,6 +80,8 @@ class AIAttemptGrading(BaseModel):
     # against no sitting
     fault: str | None = None
     cases: list[AICaseResult] | None = None
+    # in the order the stages were removed; none on a visible grading
+    ablations: list[AIAblation] = []
 
     @model_validator(mode="after")
     def _visible_cases(self) -> AIAttemptGrading:
@@ -74,4 +92,4 @@ class AIAttemptGrading(BaseModel):
         return self
 
 
-__all__ = ["AIAttempt", "AIAttemptGrading", "AICaseResult", "AISitting"]
+__all__ = ["AIAblation", "AIAttempt", "AIAttemptGrading", "AICaseResult", "AISitting"]

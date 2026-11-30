@@ -1,10 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from climb_harness import grade
+from climb_harness import grade, launch_locally
 from helpers import browsing
 
-from climb.ai_sitting import HIDDEN_GRADINGS, LOST_AFTER, hidden_used, submitted
+from climb.ai_sitting import HIDDEN_GRADINGS, LOST_AFTER, graders, hidden_used, submitted
 from climb.ai_sitting import opened as sitting_opened
 from climb.ai_tasks import AITaskStore
 from climb.log import AISittingStore, whole_log
@@ -26,6 +26,24 @@ def index(documents, seed):
 def retrieve(query, k):
     words = set(query.lower().split())
     return sorted(docs, key=lambda d: (-len(words & docs[d]), d))[:k]
+"""
+# KEYWORD with a stage doing nothing, and one the answers need
+STAGED = """
+docs = {}
+
+def index(documents, seed):
+    for d in documents:
+        docs[d["id"]] = set(d["text"].lower().split())
+
+def rewrite(query):
+    return query
+
+def rerank(query, candidates):
+    words = set(query.lower().split())
+    return sorted(candidates, key=lambda d: (-len(words & docs[d]), d))
+
+def retrieve(query, k):
+    return rerank(rewrite(query), sorted(docs))[:k]
 """
 NOTHING = "def index(documents, seed):\n    pass\n\ndef retrieve(query, k):\n    return []\n"
 CRASHES = "def index(documents, seed):\n    raise RuntimeError('no index')\n"
@@ -86,6 +104,14 @@ def landed(database) -> AITask:
     return task
 
 
+class NoModels:
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        raise AssertionError("the components here call no model")
+
+    def rerank(self, query: str, documents: list[str]) -> list[float]:
+        raise AssertionError("the components here call no model")
+
+
 @pytest.fixture
 def client(database):
     landed(database)
@@ -140,6 +166,30 @@ def test_a_hidden_grading_names_the_slices_under_their_floors_and_no_case(client
     assert graded["grading"]["under_floor"] == ["identifier", "typical"]
     assert graded["grading"]["cases"] is None
     assert view["hidden_left"] == HIDDEN_GRADINGS - 1
+
+
+def test_a_hidden_grading_names_each_stage_that_did_not_earn_its_place(client):
+    """`rewrite` changes no answer, and without `rerank` the score falls."""
+    client.app.state.ai_grader = graders(launch_locally, NoModels())
+    sitting_id = opened(client)["sitting"]["id"]
+
+    attempted(client, sitting_id, STAGED, "hidden")
+
+    (graded,) = client.get(f"/api/ai-sittings/{sitting_id}").json()["attempts"]
+    stages = {a["stage"]: a for a in graded["grading"]["ablations"]}
+    assert graded["grading"]["score"] == 1.0
+    assert {name: a["earned"] for name, a in stages.items()} == {"rewrite": False, "rerank": True}
+
+
+def test_a_visible_grading_runs_no_ablation(client):
+    """The visible set runs without limit, so it is graded once."""
+    client.app.state.ai_grader = graders(launch_locally, NoModels())
+    sitting_id = opened(client)["sitting"]["id"]
+
+    attempted(client, sitting_id, STAGED, "visible")
+
+    (graded,) = client.get(f"/api/ai-sittings/{sitting_id}").json()["attempts"]
+    assert graded["grading"]["ablations"] == []
 
 
 def test_a_component_that_crashes_is_graded_and_counts(client):

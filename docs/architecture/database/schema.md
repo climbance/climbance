@@ -25,6 +25,7 @@ components own, and on a name in `tables` that no table declares.
 flowchart LR
     subgraph api["API"]
         subgraph ai_sitting_tables["AI sitting"]
+            ai_attempt_ablations
             ai_attempt_case_results
             ai_attempt_gradings
             ai_attempts
@@ -149,6 +150,7 @@ flowchart LR
             topics
         end
     end
+    ai_attempt_ablations --> ai_attempt_gradings
     ai_attempt_case_results --> ai_attempt_gradings
     ai_attempt_gradings --> ai_attempts
     ai_attempts --> ai_sittings
@@ -229,6 +231,7 @@ flowchart LR
 
 | Table | Owner | Foreign keys |
 |---|---|---|
+| `ai_attempt_ablations` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
 | `ai_attempt_case_results` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
 | `ai_attempt_gradings` | AI sitting | `ai_attempt_id` → `ai_attempts` |
 | `ai_attempts` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |

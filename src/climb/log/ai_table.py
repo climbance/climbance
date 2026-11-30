@@ -79,3 +79,20 @@ ai_attempt_case_results = Table(
     Column("score", Float, nullable=False),
     Column("error", Text),
 )
+
+# a hidden grading's removed stages, in the order the harness removed them:
+# `concepts/ai-activities/README.md`
+ai_attempt_ablations = Table(
+    "ai_attempt_ablations",
+    metadata,
+    Column("ai_attempt_grading_id", Text, ForeignKey("ai_attempt_gradings.id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("stage", Text, nullable=False),
+    Column("score", Float, nullable=False),
+    Column("score_low", Float, nullable=False),
+    Column("score_high", Float, nullable=False),
+    Column("cost_low", Float, nullable=False),
+    Column("cost_high", Float, nullable=False),
+    Column("earned", Boolean, nullable=False),
+    Column("error", Text),
+)

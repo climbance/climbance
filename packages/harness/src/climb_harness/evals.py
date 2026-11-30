@@ -53,7 +53,7 @@ def score_on(
     return mean(
         [
             0.0 if case_error else score(answer, case.expected)
-            for case, (answer, case_error) in zip(eval_set.cases, replies, strict=True)
+            for case, (answer, case_error, _) in zip(eval_set.cases, replies, strict=True)
         ]
     ), error
 

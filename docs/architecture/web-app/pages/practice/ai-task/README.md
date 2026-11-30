@@ -45,6 +45,9 @@ both pages follow, and the reason for each.
   folds the cases it missed, each with its query, its expected document and
   what the component returned. A hidden grading names the slices under their
   floors and no case.
+- **A hidden grading names each declared stage that did not earn its place,**
+  in a line under its verdict. Its row lists each removed stage: the score
+  without it and the interval on each change.
 - **An ended sitting shows the reference component's hidden scores** under the
   slice table, and its editor is read-only. Opening the task again starts a new
   sitting.

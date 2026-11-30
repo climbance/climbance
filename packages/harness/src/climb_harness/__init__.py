@@ -3,6 +3,7 @@
 from climb_harness.evals import EvalCase, EvalGrading, EvalSet, grade_eval
 from climb_harness.gateway import Gateway, Models
 from climb_harness.grade import (
+    Ablation,
     Answer,
     CaseResult,
     Grading,
@@ -16,6 +17,7 @@ from climb_harness.task import AITask, Case, load_task, task_from
 
 __all__ = [
     "AITask",
+    "Ablation",
     "Answer",
     "Case",
     "CaseResult",

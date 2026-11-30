@@ -23,6 +23,7 @@ A wireframe of the task's page `README.md` specifies, drawn at low fidelity.
 | split       54      0.82   0.61 ! | 2 hidden gradings are left.        |
 | typical     63      0.87   0.95   | Hidden set: 0.84, not passed.      |
 |                                   |   Under the floor: split.          |
+|                                   | Did not earn its place: rerank.    |
 | > The visible cases (62)          | Your gradings (2)                  |
 | > The documents (254)             | | Hidden set: 0.84 ...           | |
 |                                   | | Visible set: 0.92 ...          | |

@@ -10,6 +10,7 @@ export type AISittingView = components['schemas']['AISittingView'];
 export type AIGraded = components['schemas']['AIGraded'];
 export type AIAttemptGrading = components['schemas']['AIAttemptGrading'];
 export type AISet = components['schemas']['AISet'];
+export type AIAblation = components['schemas']['AIAblation'];
 
 export const AI_TASKS_TITLE = 'AI tasks';
 export const AI_TASKS_NOTE = 'Write a retriever at the desk, graded on a hidden set of queries.';
@@ -28,6 +29,7 @@ export const AI_INTERFACE = [
   '`index` is called once with every document, each a dict with `id` and `text`.',
   '`retrieve` returns up to k document ids, best first.',
   '`import gateway` reaches the models: `gateway.embed(texts)` returns a vector per text, and `gateway.rerank(query, documents)` a score per document.',
+  'A stage is a function `retrieve` calls by name: `rewrite(query)` returns a query, and `rerank(query, candidates)` the candidates reordered. A hidden grading removes each stage you define and names any that does not earn its place.',
   'numpy is installed. The run has no network, and the cases reach your component in a fixed order.',
 ];
 
@@ -86,6 +88,24 @@ export function gradingVerdict(grading: AIAttemptGrading): string {
     ? ` Under the floor: ${grading.under_floor.join(', ')}.`
     : ' Every slice reached its floor.';
   return `${set}: ${scoreText(grading.score)}, ${grading.passed ? 'passed' : 'not passed'}.${under}`;
+}
+
+const signed = (value: number, digits: number) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(digits)}`;
+const interval = (low: number, high: number, digits: number) => `${signed(low, digits)} to ${signed(high, digits)}`;
+
+/** The stages a hidden grading's ablation named, or null where it removed none. */
+export function stagesVerdict(grading: AIAttemptGrading): string | null {
+  if (grading.ablations.length === 0) return null;
+  const unearned = grading.ablations.filter((one) => !one.earned).map((one) => one.stage);
+  return unearned.length
+    ? `Did not earn its place: ${unearned.join(', ')}.`
+    : 'Every declared stage earned its place.';
+}
+
+/** One removed stage: the score without it, and the 95% interval on each change. */
+export function ablationLine(one: AIAblation): string {
+  const verdict = one.earned ? 'earned its place' : 'did not earn its place';
+  return `Without ${one.stage}: ${scoreText(one.score)}, score change ${interval(one.score_low, one.score_high, 2)}, model inputs per case ${interval(one.cost_low, one.cost_high, 1)}. It ${verdict}.`;
 }
 
 /** The latest grading on the hidden set, which the slice table reads. */

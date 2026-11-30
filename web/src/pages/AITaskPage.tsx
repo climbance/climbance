@@ -13,6 +13,7 @@ import {
   aiTaskFacts,
   endAISitting,
   gradingRunning,
+  ablationLine,
   gradingVerdict,
   hiddenLeftText,
   latestHidden,
@@ -20,6 +21,7 @@ import {
   readAISitting,
   scoreText,
   sliceRows,
+  stagesVerdict,
   submitAI,
   type AIGraded,
   type AISet,
@@ -192,6 +194,7 @@ export function AITaskPage() {
           <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
           {running && <p className="text-meta">{AI_GRADING}</p>}
           {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}
+          {hidden && stagesVerdict(hidden) && <p className="text-meta">{stagesVerdict(hidden)}</p>}
           {view.attempts.length > 0 && (
             <section className="space-y-stack">
               <SectionHeading title={AI_ATTEMPTS} count={view.attempts.length} />
@@ -249,6 +252,15 @@ function GradedRow({ one, view }: { one: AIGraded; view: AISittingView }) {
       <div>{gradingVerdict(grading)}</div>
       {grading.error && <pre className="overflow-x-auto font-mono text-xs">{grading.error}</pre>}
       {grading.fault && <div className="text-muted-foreground">{grading.fault}</div>}
+      {grading.ablations.length > 0 && (
+        <ul className="space-y-1 text-muted-foreground">
+          {grading.ablations.map((one) => (
+            <li key={one.stage} className={cn(!one.earned && 'font-medium text-foreground')}>
+              {ablationLine(one)}
+            </li>
+          ))}
+        </ul>
+      )}
       {missed.length > 0 && (
         <details>
           <summary className="cursor-pointer">{missed.length} visible cases missed</summary>

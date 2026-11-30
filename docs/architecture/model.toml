@@ -649,6 +649,7 @@ tables = [
     "ai_attempts",
     "ai_attempt_gradings",
     "ai_attempt_case_results",
+    "ai_attempt_ablations",
 ]
 
 [[element]]

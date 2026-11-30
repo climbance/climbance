@@ -187,6 +187,7 @@ def test_erasing_counts_what_left_each_table(practised):
         "card_run_probes": 0,
         "card_runs": 0,
         "ai_attempt_case_results": 0,
+        "ai_attempt_ablations": 0,
         "ai_attempt_gradings": 0,
         "ai_attempts": 0,
         "ai_sittings": 0,

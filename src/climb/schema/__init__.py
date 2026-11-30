@@ -1,4 +1,10 @@
-from climb.schema.ai_sitting import AIAttempt, AIAttemptGrading, AICaseResult, AISitting
+from climb.schema.ai_sitting import (
+    AIAblation,
+    AIAttempt,
+    AIAttemptGrading,
+    AICaseResult,
+    AISitting,
+)
 from climb.schema.ai_task import (
     AICallSite,
     AIDraft,
@@ -107,6 +113,7 @@ __all__ = [
     "IMPLIED",
     "LADDER",
     "RETURNED_KEPT",
+    "AIAblation",
     "AIAttempt",
     "AIAttemptGrading",
     "AICallSite",

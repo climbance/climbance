@@ -11,6 +11,7 @@ from typing import IO, cast
 
 from climb_harness.gateway import Gateway, Models
 from climb_harness.metrics import metric
+from climb_harness.stages import declared, paired_interval
 from climb_harness.task import AITask, CaseSet
 
 DRIVER = Path(__file__).with_name("driver.py")
@@ -30,8 +31,8 @@ type Answer = Callable[[object], dict[str, object]]
 # subprocess
 type Launch = Callable[[bytes, Answer], bytes]
 
-# one case's answer, and the error it raised instead
-type Reply = tuple[tuple[str, ...], str | None]
+# one case's answer, the error it raised instead, and the model inputs it sent
+type Reply = tuple[tuple[str, ...], str | None, int]
 
 
 class LaunchFailed(Exception):
@@ -122,6 +123,25 @@ class CaseResult:
     expected: tuple[str, ...]
     score: float
     error: str | None
+    # the model inputs the case sent: texts embedded and documents reranked
+    cost: int = 0
+
+
+@dataclass(frozen=True)
+class Ablation:
+    """One declared stage removed: the grading again, and the 95% paired
+    interval on each case's change from the full grading."""
+
+    stage: str
+    score: float
+    score_change: tuple[float, float]
+    cost_change: tuple[float, float]
+    error: str | None = None
+
+    @property
+    def earned(self) -> bool:
+        # removing it dropped the score or raised the cost beyond the noise
+        return self.score_change[1] < 0 or self.cost_change[0] > 0
 
 
 @dataclass(frozen=True)
@@ -134,6 +154,12 @@ class Grading:
     # each case's result on the visible set, and none on the hidden set
     cases: tuple[CaseResult, ...] | None
     error: str | None = None
+    ablations: tuple[Ablation, ...] = ()
+
+    @property
+    def unearned(self) -> tuple[str, ...]:
+        """The declared stages that did not earn their place."""
+        return tuple(a.stage for a in self.ablations if not a.earned)
 
 
 def mean(values: list[float]) -> float:
@@ -141,7 +167,9 @@ def mean(values: list[float]) -> float:
     return math.fsum(values) / len(values)
 
 
-def request(task: AITask, code: str, inputs: list[str], seed: int) -> bytes:
+def request(
+    task: AITask, code: str, inputs: list[str], seed: int, ablate: str | None = None
+) -> bytes:
     # inputs alone: a component that read an expected answer could return it
     header = {
         "interface": task.interface,
@@ -150,6 +178,7 @@ def request(task: AITask, code: str, inputs: list[str], seed: int) -> bytes:
         "params": task.interface_params,
         "documents": list(task.documents),
         "inputs": inputs,
+        "ablate": ablate,
     }
     return (json.dumps(header) + "\n").encode()
 
@@ -160,19 +189,54 @@ def answers(stdout: bytes, count: int) -> list[Reply]:
         raise LaunchFailed(lines[0]["fatal"])
     if len(lines) != count:
         raise LaunchFailed(f"{len(lines)} answers to {count} cases")
-    return [(tuple(line.get("answer", ())), line.get("error")) for line in lines]
+    return [
+        (tuple(line.get("answer", ())), line.get("error"), int(line.get("cost", 0)))
+        for line in lines
+    ]
 
 
 def run(
-    task: AITask, code: str, inputs: list[str], seed: int, launch: Launch, models: Models | None
+    task: AITask,
+    code: str,
+    inputs: list[str],
+    seed: int,
+    launch: Launch,
+    models: Models | None,
+    ablate: str | None = None,
 ) -> tuple[list[Reply], str | None]:
     gateway = Gateway(models)
     try:
-        stdout = launch(request(task, code, inputs, seed), gateway.answer)
+        stdout = launch(request(task, code, inputs, seed, ablate), gateway.answer)
         return answers(stdout, len(inputs)), None
     except LaunchFailed as failed:
         # every case scores as a wrong answer
-        return [((), None)] * len(inputs), str(failed)
+        return [((), None, 0)] * len(inputs), str(failed)
+
+
+def results(
+    task: AITask,
+    code: str,
+    which: CaseSet,
+    seed: int,
+    launch: Launch,
+    models: Models | None,
+    ablate: str | None = None,
+) -> tuple[list[CaseResult], str | None]:
+    cases = task.cases_in(which)
+    replies, error = run(task, code, [c.input for c in cases], seed, launch, models, ablate)
+    score = metric(task.metric, **task.metric_params)
+    return [
+        CaseResult(
+            id=case.id,
+            slice=case.slice,
+            answer=answer,
+            expected=case.expected,
+            score=0.0 if case_error else score(answer, case.expected),
+            error=case_error,
+            cost=cost,
+        )
+        for case, (answer, case_error, cost) in zip(cases, replies, strict=True)
+    ], error
 
 
 def grade(
@@ -183,27 +247,16 @@ def grade(
     seed: int = 0,
     launch: Launch = launch_locally,
     models: Models | None = None,
+    ablate: bool = False,
 ) -> Grading:
-    cases = task.cases_in(which)
-    inputs = [case.input for case in cases]
-    replies, error = run(task, code, inputs, seed, launch, models)
-    score = metric(task.metric, **task.metric_params)
-    results = [
-        CaseResult(
-            id=case.id,
-            slice=case.slice,
-            answer=answer,
-            expected=case.expected,
-            score=0.0 if case_error else score(answer, case.expected),
-            error=case_error,
-        )
-        for case, (answer, case_error) in zip(cases, replies, strict=True)
-    ]
+    """Grades `code` on `which`. With `ablate`, grades it again once per
+    declared stage, that stage removed."""
+    full, error = results(task, code, which, seed, launch, models)
     slice_scores = {
-        name: mean([r.score for r in results if r.slice == name])
-        for name in sorted({r.slice for r in results})
+        name: mean([r.score for r in full if r.slice == name])
+        for name in sorted({r.slice for r in full})
     }
-    total = mean([r.score for r in results])
+    total = mean([r.score for r in full])
     under = tuple(name for name, value in slice_scores.items() if value < task.floors[name])
     return Grading(
         set=which,
@@ -211,6 +264,34 @@ def grade(
         slice_scores=slice_scores,
         under_floor=under,
         passed=error is None and total >= task.bar and not under,
-        cases=tuple(results) if which == "visible" else None,
+        cases=tuple(full) if which == "visible" else None,
+        error=error,
+        ablations=tuple(
+            ablation(task, code, which, stage, full, seed, launch, models)
+            for stage in declared(task, code)
+        )
+        if ablate and error is None
+        else (),
+    )
+
+
+def ablation(
+    task: AITask,
+    code: str,
+    which: CaseSet,
+    stage: str,
+    full: list[CaseResult],
+    seed: int,
+    launch: Launch,
+    models: Models | None,
+) -> Ablation:
+    removed, error = results(task, code, which, seed, launch, models, ablate=stage)
+    return Ablation(
+        stage=stage,
+        score=mean([r.score for r in removed]),
+        score_change=paired_interval([r.score for r in removed], [r.score for r in full]),
+        cost_change=paired_interval(
+            [float(r.cost) for r in removed], [float(r.cost) for r in full]
+        ),
         error=error,
     )

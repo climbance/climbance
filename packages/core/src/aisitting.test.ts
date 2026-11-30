@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { gradingVerdict, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
+import { ablationLine, gradingVerdict, stagesVerdict, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
 
 const grading = (over: Partial<AIAttemptGrading>): AIAttemptGrading => ({
   id: 'g1',
@@ -11,6 +11,7 @@ const grading = (over: Partial<AIAttemptGrading>): AIAttemptGrading => ({
   slice_scores: { split: 0.61, typical: 0.95 },
   under_floor: ['split'],
   passed: false,
+  ablations: [],
   ...over,
 });
 
@@ -44,5 +45,22 @@ describe('an AI sitting', () => {
   it('counts the hidden gradings left', () => {
     expect(hiddenLeftText(1)).toBe('1 hidden grading is left in this sitting.');
     expect(hiddenLeftText(0)).toBe('No hidden grading is left in this sitting.');
+  });
+
+  it('names each stage that did not earn its place', () => {
+    const ablated = grading({
+      ablations: [
+        { stage: 'rewrite', score: 0.84, score_low: 0, score_high: 0, cost_low: 0, cost_high: 0, earned: false },
+        { stage: 'rerank', score: 0.7, score_low: -0.2, score_high: -0.08, cost_low: -20, cost_high: -20, earned: true },
+      ],
+    });
+    expect(stagesVerdict(ablated)).toBe('Did not earn its place: rewrite.');
+    expect(ablationLine(ablated.ablations[1])).toBe(
+      'Without rerank: 0.70, score change −0.20 to −0.08, model inputs per case −20.0 to −20.0. It earned its place.',
+    );
+  });
+
+  it('says nothing of stages where none was removed', () => {
+    expect(stagesVerdict(grading({}))).toBeNull();
   });
 });

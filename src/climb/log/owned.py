@@ -21,6 +21,7 @@ from climb.knowledge.table import (
 )
 from climb.log.ai_sittings import AISittingStore
 from climb.log.ai_table import (
+    ai_attempt_ablations,
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
@@ -274,6 +275,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
             ai_attempt_case_results,
             ai_attempt_case_results.c.ai_attempt_grading_id.in_(graded),
         ),
+        (ai_attempt_ablations, ai_attempt_ablations.c.ai_attempt_grading_id.in_(graded)),
         (ai_attempt_gradings, ai_attempt_gradings.c.ai_attempt_id.in_(submitted)),
         (ai_attempts, ai_attempts.c.user_id == user_id),
         (ai_sittings, ai_sittings.c.user_id == user_id),

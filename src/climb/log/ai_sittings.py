@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import ColumnElement, insert, select, update
 
 from climb.log.ai_table import (
+    ai_attempt_ablations,
     ai_attempt_case_results,
     ai_attempt_gradings,
     ai_attempts,
@@ -63,7 +64,7 @@ class AISittingStore:
         with self.root.begin() as conn:
             conn.execute(
                 insert(ai_attempt_gradings).values(
-                    grading.model_dump(mode="json", exclude={"cases"})
+                    grading.model_dump(mode="json", exclude={"cases", "ablations"})
                 )
             )
             if grading.cases:
@@ -72,6 +73,14 @@ class AISittingStore:
                     [
                         one.model_dump() | {"ai_attempt_grading_id": grading.id, "position": n}
                         for n, one in enumerate(grading.cases)
+                    ],
+                )
+            if grading.ablations:
+                conn.execute(
+                    insert(ai_attempt_ablations),
+                    [
+                        one.model_dump() | {"ai_attempt_grading_id": grading.id, "position": n}
+                        for n, one in enumerate(grading.ablations)
                     ],
                 )
 
@@ -105,9 +114,21 @@ class AISittingStore:
             cases: dict[str, list[dict[str, object]]] = {}
             for one in results:
                 cases.setdefault(one["ai_attempt_grading_id"], []).append(dict(one))
+            removed = conn.execute(
+                select(ai_attempt_ablations)
+                .where(ai_attempt_ablations.c.ai_attempt_grading_id.in_([r["id"] for r in rows]))
+                .order_by(ai_attempt_ablations.c.position)
+            ).mappings()
+            ablations: dict[str, list[dict[str, object]]] = {}
+            for one in removed:
+                ablations.setdefault(one["ai_attempt_grading_id"], []).append(dict(one))
         return [
             AIAttemptGrading.model_validate(
-                row | {"cases": cases.get(row["id"]) if row["set"] == "visible" else None}
+                row
+                | {
+                    "cases": cases.get(row["id"]) if row["set"] == "visible" else None,
+                    "ablations": ablations.get(row["id"], []),
+                }
             )
             for row in rows
         ]

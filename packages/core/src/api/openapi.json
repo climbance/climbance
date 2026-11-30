@@ -2249,6 +2249,61 @@
   },
   "components": {
     "schemas": {
+      "AIAblation": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "score_low": {
+            "type": "number",
+            "title": "Score Low"
+          },
+          "score_high": {
+            "type": "number",
+            "title": "Score High"
+          },
+          "cost_low": {
+            "type": "number",
+            "title": "Cost Low"
+          },
+          "cost_high": {
+            "type": "number",
+            "title": "Cost High"
+          },
+          "earned": {
+            "type": "boolean",
+            "title": "Earned"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "score",
+          "score_low",
+          "score_high",
+          "cost_low",
+          "cost_high",
+          "earned"
+        ],
+        "title": "AIAblation",
+        "description": "One declared stage removed and the attempt graded again, on the hidden\nset: `concepts/ai-activities/README.md`."
+      },
       "AIAttempt": {
         "properties": {
           "id": {
@@ -2368,6 +2423,14 @@
               }
             ],
             "title": "Cases"
+          },
+          "ablations": {
+            "items": {
+              "$ref": "#/components/schemas/AIAblation"
+            },
+            "type": "array",
+            "title": "Ablations",
+            "default": []
           }
         },
         "type": "object",

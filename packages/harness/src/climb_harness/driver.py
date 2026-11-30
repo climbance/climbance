@@ -25,6 +25,8 @@ class Channel:
     would otherwise land among the gateway's calls."""
 
     def __init__(self) -> None:
+        # the current case's model inputs: texts embedded, documents reranked
+        self.cost = 0
         self.out: IO[str] = os.fdopen(os.dup(1), "w")
         self.into: IO[str] = os.fdopen(os.dup(0), "r")
         os.dup2(2, 1)
@@ -49,9 +51,11 @@ def gateway_module(channel: Channel) -> ModuleType:
     module = ModuleType("gateway")
 
     def embed(texts: list[str]) -> list[list[float]]:
+        channel.cost += len(texts)
         return cast(list[list[float]], channel.call("embed", texts=[str(t) for t in texts]))
 
     def rerank(query: str, documents: list[str]) -> list[float]:
+        channel.cost += len(documents)
         scores = channel.call("rerank", query=str(query), documents=[str(d) for d in documents])
         return cast(list[float], scores)
 
@@ -73,15 +77,31 @@ def retrieval(component: ModuleType, header: dict[str, Any], channel: Channel) -
     k = header["params"]["k"]
     component.index(header["documents"], header["seed"])
     for query in header["inputs"]:
+        channel.cost = 0
         try:
             answer = [str(item) for item in component.retrieve(query, k)]
             line: dict[str, Any] = {"answer": answer}
         except Exception:
             line = {"error": failure()}
-        channel.send(line)
+        channel.send({**line, "cost": channel.cost})
 
 
 INTERFACES = {"retrieval": retrieval}
+
+
+def unchanged_query(query: str) -> str:
+    return query
+
+
+def candidates_in_order(query: str, candidates: list[Any]) -> list[Any]:
+    return candidates
+
+
+# each removable stage's identity, per interface. Kept in step with
+# `stages.STAGES`, since this file imports nothing from the package
+IDENTITIES: dict[str, dict[str, Any]] = {
+    "retrieval": {"rewrite": unchanged_query, "rerank": candidates_in_order},
+}
 
 
 def main() -> None:
@@ -90,6 +110,9 @@ def main() -> None:
     sys.modules["gateway"] = gateway_module(channel)
     try:
         component = load(header["code"])
+        if stage := header.get("ablate"):
+            # retrieve looks the stage up by name per call, so this removes it
+            setattr(component, stage, IDENTITIES[header["interface"]][stage])
         INTERFACES[header["interface"]](component, header, channel)
     except Exception:
         channel.send({"fatal": failure()})
