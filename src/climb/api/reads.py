@@ -39,15 +39,16 @@ from climb.ladder import (
 from climb.log import (
     AttemptLog,
     CardRunLog,
-    FillLog,
     JudgementLog,
     RecallLog,
     SittingStore,
+    acted_beyond_attempts,
     latest_by_attempt,
     latest_recalls,
 )
 from climb.matches import MatchLog
 from climb.problems import ProblemStore
+from climb.problems.views import served_codes
 from climb.schema import (
     Attempt,
     Card,
@@ -58,7 +59,7 @@ from climb.schema import (
     RecallAttempt,
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
-from climb.solution_claims import load_problem, load_problems
+from climb.solution_claims import load_problem, load_problems, named_problems
 from climb.solutions import SolutionLog
 from climb.storage import Database
 from climb.techniques import family, with_ancestors
@@ -157,30 +158,24 @@ class Studied(BaseModel):
 def board(root: Root, user_id: UserId) -> Board:
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
-    problems = {problem.id: problem for problem in load_problems(root)}
+    named = named_problems(root, {attempt.problem_id for attempt in attempts})
+    problems = {problem.id: problem for problem in named}
     claims = standing_attempt_claims(log.claims(user_id))
     rows = per_technique(attempts, problems, claims, latest_by_attempt(log.self_labels(user_id)))
     judgements = JudgementLog(root).for_user(user_id)
-    rates = judgement_rates(judgements, ItemStore(root).all(), CardStore(root).all())
+    # the items the user answered and their cards, read by id
+    items = ItemStore(root).named({one.item_id for one in judgements}) if judgements else []
+    cards = CardStore(root).holding({one.template_id for one in items}) if items else []
+    rates = judgement_rates(judgements, items, cards)
     return Board(
-        acted=bool(attempts or judgements) or _acted(root, user_id),
+        acted=bool(attempts or judgements) or acted_beyond_attempts(root, user_id),
         rows=[
             row.model_copy(update={"judged": rates.get(row.technique)})
-            for row in stalest_first(rows, problems.values())
+            for row in stalest_first(rows, with_ancestors(served_codes(root)))
         ],
         ungrouped=len(ungrouped(attempts, problems, claims)),
         excluded=len(excluded(attempts, problems)),
     )
-
-
-def _acted(root: Database, user_id: str) -> bool:
-    reads = (
-        SittingStore(root).all,
-        RecallLog(root).all,
-        CardRunLog(root).all,
-        FillLog(root).for_user,
-    )
-    return any(read(user_id) for read in reads)
 
 
 class CardStatus(BaseModel):

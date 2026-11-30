@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from sqlalchemy import ColumnElement, insert, select, update
 
 from climb.judgements.table import judgement_items
@@ -19,6 +21,9 @@ class ItemStore:
 
     def all(self) -> list[JudgementItem]:
         return self._read()
+
+    def named(self, ids: Collection[str]) -> list[JudgementItem]:
+        return self._read(judgement_items.c.id.in_(ids))
 
     def served(self) -> list[JudgementItem]:
         return self._read(judgement_items.c.status == ItemStatus.SERVED)

@@ -148,7 +148,7 @@ show 29 cards. That cost grows with every problem generation lands.
 
 | Route | Corpus rows read | User rows read |
 |---|---|---|
-| `/api/board` | `served_problems` counted per code; the problems the log names | attempts, claims, labels, judgements |
+| `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards | attempts, claims, labels, judgements |
 | `/api/cards` | each card's covering rows and cut fill | attempts, sittings, runs, recalls |
 | `/api/pick` | as `/api/cards`, and the problems written for a template due | as `/api/cards`, with claims and labels |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |

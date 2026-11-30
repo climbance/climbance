@@ -1,10 +1,11 @@
+from collections.abc import Collection
 from datetime import datetime
 
 from sqlalchemy import func, select
 
 from climb.schema import Solution, SolutionHead, SolutionRole
 from climb.solutions.table import solutions
-from climb.storage import Database, Log
+from climb.storage import Database, Log, among
 
 
 class SolutionLog(Log[Solution]):
@@ -16,10 +17,14 @@ class SolutionLog(Log[Solution]):
     def solutions(self) -> list[Solution]:
         return self.all()
 
-    def heads(self, role: SolutionRole | None = None) -> list[SolutionHead]:
+    def heads(
+        self, role: SolutionRole | None = None, problem_ids: Collection[str] | None = None
+    ) -> list[SolutionHead]:
         query = select(solutions.c.id, solutions.c.problem_id, solutions.c.role)
         if role is not None:
             query = query.where(solutions.c.role == role)
+        if problem_ids is not None:
+            query = query.where(among(solutions.c.problem_id, problem_ids))
         with self.root.connect() as conn:
             return [
                 SolutionHead(id=id, problem_id=problem_id, role=role)

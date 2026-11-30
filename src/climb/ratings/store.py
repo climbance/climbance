@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Collection
 
 from sqlalchemy import ColumnElement, insert, select
 
@@ -9,7 +10,7 @@ from climb.ratings.table import (
     difficulty_ratings,
 )
 from climb.schema import DifficultyCorrection, DifficultyDraw, DifficultyRating
-from climb.storage import Database, Log
+from climb.storage import Database, Log, among
 
 
 class RatingLog(Log[DifficultyRating]):
@@ -40,7 +41,7 @@ class RatingLog(Log[DifficultyRating]):
             ]
             linked: dict[str, list[str]] = defaultdict(list)
             links = select(difficulty_rating_draws).where(
-                difficulty_rating_draws.c.rating_id.in_([row["id"] for row in rows])
+                among(difficulty_rating_draws.c.rating_id, [row["id"] for row in rows])
             )
             for link in conn.execute(
                 links.order_by(
@@ -57,6 +58,9 @@ class RatingLog(Log[DifficultyRating]):
 
     def for_problem(self, problem_id: str) -> list[DifficultyRating]:
         return self.where(difficulty_ratings.c.problem_id == problem_id)
+
+    def for_problems(self, problem_ids: Collection[str]) -> list[DifficultyRating]:
+        return self.where(among(difficulty_ratings.c.problem_id, problem_ids))
 
 
 class DrawLog(Log[DifficultyDraw]):

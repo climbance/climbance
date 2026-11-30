@@ -1,3 +1,4 @@
+from climb.log.acted import acted_beyond_attempts
 from climb.log.ai_sittings import AISittingStore
 from climb.log.apps import app_revoked, app_user_of, exchanged, issued
 from climb.log.devices import DeviceKind, SignedInDevice, device_revoked, signed_in_devices
@@ -42,6 +43,7 @@ __all__ = [
     "SittingStore",
     "UserLog",
     "account_deleted",
+    "acted_beyond_attempts",
     "app_revoked",
     "app_user_of",
     "authored",

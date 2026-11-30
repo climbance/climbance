@@ -16,7 +16,7 @@ from climb.log import AttemptLog, SittingStore, latest_by_attempt
 from climb.ratings import RatingLog, standing_ratings
 from climb.schema import Attempt, AttemptClaim, DifficultyRating, Problem, SelfLabel, Sitting
 from climb.sitting import lapsed
-from climb.solution_claims import load_problems
+from climb.solution_claims import load_problems, named_problems
 from climb.storage import Database
 from climb.techniques import with_ancestors
 
@@ -170,8 +170,10 @@ def technique_abilities(
     if not attempts and not sittings:
         # an empty log reaches no technique, so the corpus is left unread
         return {}, Rated(rating=START, deviation=START_DEVIATION)
-    stands = standing_ratings(RatingLog(root).ratings())
-    problems = {one.id: one for one in load_problems(root)}
+    # the problems the log names, read by id: `api/README.md`, Corpus reads
+    named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
+    stands = standing_ratings(RatingLog(root).for_problems(named))
+    problems = {one.id: one for one in named_problems(root, named)}
     read = _Read(
         stands=stands,
         problems=problems,

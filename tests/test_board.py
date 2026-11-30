@@ -4,7 +4,14 @@ import pytest
 from helpers import GENERATED
 
 from climb.attempt_claims import standing_attempt_claims
-from climb.board import TechniqueRow, excluded, per_technique, stalest_first, ungrouped
+from climb.board import (
+    TechniqueRow,
+    excluded,
+    per_technique,
+    served_techniques,
+    stalest_first,
+    ungrouped,
+)
 from climb.log import latest_by_attempt
 from climb.schema import (
     Attempt,
@@ -306,7 +313,9 @@ def test_a_technique_nobody_practised_leads_the_drill_board():
     pick."""
     rows = per_technique([make_attempt("a1")], index(GREEDY), {}, {})
 
-    board = stalest_first(rows, [GREEDY, make_problem("sorting-problem", ["sorting"])])
+    board = stalest_first(
+        rows, served_techniques([GREEDY, make_problem("sorting-problem", ["sorting"])])
+    )
 
     assert [(row.technique, row.attempt_count, row.last_attempt_at) for row in board] == [
         ("sorting", 0, None),
@@ -322,20 +331,22 @@ def test_the_least_recently_practised_row_comes_first():
     ]
     problems = index(GREEDY, make_problem("trie-problem", ["trie"]))
 
-    board = stalest_first(per_technique(attempts, problems, {}, {}), problems.values())
+    board = stalest_first(
+        per_technique(attempts, problems, {}, {}), served_techniques(problems.values())
+    )
 
     assert [row.technique for row in board] == ["trie", "greedy"]
 
 
 def test_a_technique_only_a_retired_problem_carries_is_not_offered():
     """Nothing could be served for it."""
-    assert stalest_first([], [BROKEN]) == []
+    assert stalest_first([], served_techniques([BROKEN])) == []
 
 
 def test_a_row_names_the_codes_narrower_than_its_technique():
     """A knapsack answer counts toward dynamic-programming on the client."""
     dp = make_problem("dp-problem", ["dynamic-programming"])
-    (built,) = stalest_first([], [dp])
+    (built,) = stalest_first([], served_techniques([dp]))
 
     assert "knapsack" in built.narrower
     assert "dynamic-programming" not in built.narrower

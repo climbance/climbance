@@ -98,22 +98,26 @@ def excluded(attempts: Iterable[Attempt], problems: Mapping[str, Problem]) -> li
     return [attempt for attempt in attempts if problems[attempt.problem_id].defective]
 
 
-def stalest_first(rows: Iterable[TechniqueRow], problems: Iterable[Problem]) -> list[TechniqueRow]:
+def served_techniques(problems: Iterable[Problem]) -> set[str]:
+    """The techniques some served problem carries."""
+    return {code for problem in problems if problem.served for code in problem.techniques}
+
+
+def stalest_first(rows: Iterable[TechniqueRow], served: Iterable[str]) -> list[TechniqueRow]:
     """The board the drill loop opens on: every row, and an empty one for each
     technique a served problem carries that no attempt reached. A technique
     never practised ranks stalest, and the code breaks a tie."""
     by_technique = {row.technique: row for row in rows}
-    for problem in problems:
-        for technique in problem.techniques if problem.served else []:
-            by_technique.setdefault(
-                technique,
-                TechniqueRow(
-                    technique=technique,
-                    narrower=narrower(technique),
-                    attempt_count=0,
-                    solved_count=0,
-                ),
-            )
+    for technique in served:
+        by_technique.setdefault(
+            technique,
+            TechniqueRow(
+                technique=technique,
+                narrower=narrower(technique),
+                attempt_count=0,
+                solved_count=0,
+            ),
+        )
     return sorted(
         by_technique.values(), key=lambda row: (row.last_attempt_at or NEVER, row.technique)
     )

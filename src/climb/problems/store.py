@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from typing import Any
 
 from sqlalchemy import ColumnElement, RowMapping, select
@@ -5,7 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
-from climb.storage import CONFIGURATION, Database, called, metadata
+from climb.storage import CONFIGURATION, Database, among, called, metadata
 
 # what a stored problem may still move: `api/problems.md` gives the states
 STATUS = {"status", "retired_reason"}
@@ -46,6 +47,9 @@ class ProblemStore:
 
     def all(self) -> list[Problem]:
         return self._read()
+
+    def named(self, ids: Collection[str]) -> list[Problem]:
+        return self._read(among(problems.c.id, ids))
 
     def retire(self, problem_id: str, reason: RetirementReason) -> Problem:
         stored = self.get(problem_id)

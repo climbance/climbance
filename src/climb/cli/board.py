@@ -3,7 +3,14 @@ import json
 from datetime import UTC, datetime
 
 from climb.attempt_claims import standing_attempt_claims
-from climb.board import TechniqueRow, excluded, per_technique, stalest_first, ungrouped
+from climb.board import (
+    TechniqueRow,
+    excluded,
+    per_technique,
+    served_techniques,
+    stalest_first,
+    ungrouped,
+)
 from climb.cli.display import age, table
 from climb.log import AttemptLog, latest_by_attempt
 from climb.solution_claims import load_problems
@@ -20,7 +27,7 @@ def board(args: argparse.Namespace, root: Database) -> None:
     labels = latest_by_attempt(log.self_labels(args.user))
     rows = per_technique(attempts, problems, claims, labels)
     if args.stale:
-        rows = stalest_first(rows, problems.values())
+        rows = stalest_first(rows, served_techniques(problems.values()))
     missed = len(ungrouped(attempts, problems, claims))
     dropped = len(excluded(attempts, problems))
 

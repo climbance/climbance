@@ -1,6 +1,13 @@
 from climb.board.candidates import candidates, every, problem_row
 from climb.board.movement import TechniqueMovement, movement
-from climb.board.view import TechniqueRow, excluded, per_technique, stalest_first, ungrouped
+from climb.board.view import (
+    TechniqueRow,
+    excluded,
+    per_technique,
+    served_techniques,
+    stalest_first,
+    ungrouped,
+)
 
 __all__ = [
     "TechniqueMovement",
@@ -11,6 +18,7 @@ __all__ = [
     "movement",
     "per_technique",
     "problem_row",
+    "served_techniques",
     "stalest_first",
     "ungrouped",
 ]

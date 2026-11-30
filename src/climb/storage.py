@@ -3,7 +3,7 @@ the conventions the Postgres tables are declared against, as
 `docs/architecture/database/README.md` gives them. The schema is the contract,
 and this is what sits underneath it."""
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from enum import StrEnum
 from functools import cache, cached_property
@@ -26,11 +26,14 @@ from sqlalchemy import (
     SmallInteger,
     Table,
     Text,
+    any_,
     create_engine,
     insert,
+    literal,
     select,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 
 # every session in UTC, so a timestamp reads back in the zone it was written
 # in rather than the server's
@@ -229,6 +232,12 @@ corpus_version = Table(
 )
 
 
+def among(column: ColumnElement[str], values: Iterable[str]) -> ColumnElement[bool]:
+    # one array parameter: an IN list binds a parameter per value, and on a
+    # hundred ids its rendering cost more than the query
+    return column == any_(literal(list(values), ARRAY(Text)))
+
+
 def version_of(conn: Connection) -> int:
     # zero before the first write; the test fixture's reset deletes the row
     return conn.execute(select(corpus_version.c.version)).scalar() or 0
@@ -247,6 +256,7 @@ __all__ = [
     "UTC",
     "Database",
     "Log",
+    "among",
     "appended_column",
     "call_column",
     "called",

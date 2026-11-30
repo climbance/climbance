@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from typing import Any
 
 from sqlalchemy import ColumnElement, Connection, Table, delete, select, update
@@ -94,6 +95,11 @@ class CardStore:
 
     def all(self) -> list[Card]:
         return self._read()
+
+    def holding(self, template_ids: Collection[str]) -> list[Card]:
+        """The cards some of the templates are authored on."""
+        held = select(card_templates.c.card_id).where(card_templates.c.id.in_(template_ids))
+        return self._read(cards.c.id.in_(held))
 
     def by_slug(self, slug: str) -> Card | None:
         found = self._read(cards.c.slug == slug)

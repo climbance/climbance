@@ -458,6 +458,7 @@ src = [
     "src/climb/board/view.py",
     "src/climb/cli/board.py",
     "src/climb/cli/chance_loss.py",
+    "src/climb/log/acted.py",
 ]
 
 [[element]]

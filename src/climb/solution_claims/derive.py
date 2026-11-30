@@ -1,6 +1,6 @@
 """What solving a problem can take. A view, never stored truth."""
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 
 from climb.problems.store import ProblemStore
 from climb.ratings import RatingLog, with_standing_difficulty
@@ -69,6 +69,19 @@ def load_problem(root: Database, problem_id: str) -> Problem | None:
     ]
     rated = with_standing_difficulty([problem], RatingLog(root).for_problem(problem_id))
     return with_techniques(rated, solutions, claims)[0]
+
+
+def named_problems(root: Database, ids: Collection[str]) -> list[Problem]:
+    """The stored problems named, each with its techniques and its standing
+    difficulty, read without the rest of the corpus."""
+    if not ids:
+        return []
+    canonicals = SolutionLog(root).heads(SolutionRole.CANONICAL, problem_ids=ids)
+    claims = SolutionClaimLog(root).heads([one.id for one in canonicals])
+    rated = with_standing_difficulty(
+        ProblemStore(root).named(ids), RatingLog(root).for_problems(ids)
+    )
+    return with_techniques(rated, canonicals, claims)
 
 
 def load_problems(

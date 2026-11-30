@@ -67,9 +67,18 @@ def refreshed(root: Database) -> None:
             )
 
 
+def served_codes(root: Database) -> set[str]:
+    """Every code a served problem's standing claims name, without the codes
+    each is a kind of."""
+    refreshed(root)
+    with root.connect() as conn:
+        query = select(func.unnest(served_problems.c.codes)).distinct()
+        return set(conn.execute(query).scalars())
+
+
 def _stale(conn: Connection, version: int) -> list[str]:
     built = {row.view: row.version for row in conn.execute(select(corpus_view_builds))}
     return [view for view in VIEWS if built.get(view) != version]
 
 
-__all__ = ["VIEWS", "refreshed", "served_problems", "template_problems"]
+__all__ = ["VIEWS", "refreshed", "served_codes", "served_problems", "template_problems"]
