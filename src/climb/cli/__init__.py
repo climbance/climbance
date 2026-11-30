@@ -18,6 +18,7 @@ from climb.cli.flags import (
     run_arguments,
     user_argument,
 )
+from climb.cli.seams import SHOWN
 from climb.cli.seed import BadLine
 from climb.diagnoser import DEFAULT as DIAGNOSER
 from climb.diagnoser import Tool
@@ -382,6 +383,13 @@ def main() -> None:
             model="a diagnosis configuration; repeatable",
         )
         run_arguments(one, record="diagnosis", per=" per model and endpoint")
+
+    seams_parser = command(
+        sub, "seams", "the rows breaking each hand-off between two features, read-only"
+    )
+    seams_parser.add_argument(
+        "--show", type=int, default=SHOWN, help="breaking rows printed per rule"
+    )
 
     spot_parser = command(sub, "spot", "a judge's verdicts sampled for marking by hand")
     spot_action = spot_parser.add_subparsers(dest="action", required=True)

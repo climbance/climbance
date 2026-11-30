@@ -915,6 +915,18 @@ tables = [
 ]
 
 [[element]]
+id = "seam-checks"
+kind = "component"
+container = "cli"
+name = "Seam checks"
+role = "Lists the stored rows breaking each hand-off between two features, read-only."
+doc = "cli/seam-checks.md"
+src = [
+    "src/climb/cli/seams.py",
+    "src/climb/cli/seam_rules.py",
+]
+
+[[element]]
 id = "matcher"
 kind = "component"
 container = "cli"
@@ -2264,6 +2276,12 @@ from = "seed"
 to = "calls"
 label = "asks each panel model for a claim's model witness"
 access = "writes"
+
+[[relation]]
+from = "seam-checks"
+to = "database"
+label = "reads the rows breaking each seam rule"
+access = "reads"
 
 [[relation]]
 from = "diagnoser"

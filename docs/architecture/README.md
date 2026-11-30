@@ -348,6 +348,7 @@ flowchart TB
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         diagnoser["Diagnoser<br/>Reads a failed attempt or a labelled mutant and names the cause, scored against the self-labels."]
+        seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
         matcher["Matcher<br/>Reads a canonical beside its statement and names the card templates it displays."]
         exercise_items["Exercise items<br/>Builds the judgement items and the key-line items from the seeded templates and their mutants."]
         calls["Calls<br/>Sends every model call through one transport, each pinned to one endpoint, and appends it to the call log."]
@@ -371,6 +372,7 @@ flowchart TB
     difficulty -->|"appends the draws, the corrections, the ratings and the trials"| database
     diagnoser -->|"asks why an attempt failed"| calls
     seed -->|"asks each panel model for a claim's model witness"| calls
+    seam_checks -.->|"reads the rows breaking each seam rule"| database
     diagnoser -->|"appends each diagnosis and mutant diagnosis"| database
     calls -.->|"sends each request, pinned to one endpoint"| model_router
     calls -.->|"runs each call through a CLI, pinned to its version"| subscriptions

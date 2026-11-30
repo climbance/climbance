@@ -25,6 +25,7 @@ from climb.cli.movement import moved
 from climb.cli.problem import problem
 from climb.cli.retime import retime
 from climb.cli.score import score
+from climb.cli.seams import seams
 from climb.cli.seed import seed
 from climb.cli.spot import spot
 from climb.cli.user_log import user_log
@@ -59,6 +60,7 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     "chance-loss": lambda _args, _parser, root: chance_loss_printed(root),
     "diagnose": diagnose,
     "spot": lambda args, parser, _root: spot(args, parser),
+    "seams": seams,
 }
 
 
