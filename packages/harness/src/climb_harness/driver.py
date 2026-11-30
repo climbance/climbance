@@ -59,7 +59,15 @@ def gateway_module(channel: Channel) -> ModuleType:
         scores = channel.call("rerank", query=str(query), documents=[str(d) for d in documents])
         return cast(list[float], scores)
 
-    module.__dict__.update(embed=embed, rerank=rerank, Refused=Refused)
+    def generate(prompt: str, system: str = "", max_tokens: int = 1024) -> str:
+        reply = cast(
+            dict[str, Any],
+            channel.call("generate", prompt=str(prompt), system=str(system), max_tokens=max_tokens),
+        )
+        channel.cost += int(reply["tokens"])
+        return str(reply["text"])
+
+    module.__dict__.update(embed=embed, rerank=rerank, generate=generate, Refused=Refused)
     return module
 
 

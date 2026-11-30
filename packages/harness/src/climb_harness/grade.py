@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, cast
 
-from climb_harness.gateway import Gateway, Models
+from climb_harness.gateway import Gateway, Generator, Models
 from climb_harness.metrics import metric
 from climb_harness.stages import declared, paired_interval
 from climb_harness.task import AITask, CaseSet
@@ -207,8 +207,9 @@ def run(
     launch: Launch,
     models: Models | None,
     ablate: str | None = None,
+    generator: Generator | None = None,
 ) -> tuple[list[Reply], str | None]:
-    gateway = Gateway(models)
+    gateway = Gateway(models, generator)
     try:
         stdout = launch(request(task, code, inputs, seed, ablate), gateway.answer)
         return answers(stdout, len(inputs)), None
@@ -225,9 +226,11 @@ def results(
     launch: Launch,
     models: Models | None,
     ablate: str | None = None,
+    generator: Generator | None = None,
 ) -> tuple[list[CaseResult], str | None]:
     cases = task.cases_in(which)
-    replies, error = run(task, code, [c.input for c in cases], seed, launch, models, ablate)
+    inputs = [c.input for c in cases]
+    replies, error = run(task, code, inputs, seed, launch, models, ablate, generator)
     score = metric(task.metric, **task.metric_params)
     return [
         CaseResult(
@@ -253,10 +256,11 @@ def grade(
     models: Models | None = None,
     ablate: bool = False,
     stages: tuple[str, ...] | None = None,
+    generator: Generator | None = None,
 ) -> Grading:
     """Grades `code` on `which`. With `ablate`, grades it again once per
     declared stage, that stage removed, or per stage of `stages` it declares."""
-    full, error = results(task, code, which, seed, launch, models)
+    full, error = results(task, code, which, seed, launch, models, generator=generator)
     slice_scores = {
         name: mean([r.score for r in full if r.slice == name])
         for name in sorted({r.slice for r in full})
@@ -273,7 +277,7 @@ def grade(
         error=error,
         cost=mean([float(r.cost) for r in full]),
         ablations=tuple(
-            ablation(task, code, which, stage, full, seed, launch, models)
+            ablation(task, code, which, stage, full, seed, launch, models, generator)
             for stage in declared(task, code)
             if stages is None or stage in stages
         )
@@ -291,8 +295,9 @@ def ablation(
     seed: int,
     launch: Launch,
     models: Models | None,
+    generator: Generator | None = None,
 ) -> Ablation:
-    removed, error = results(task, code, which, seed, launch, models, ablate=stage)
+    removed, error = results(task, code, which, seed, launch, models, stage, generator)
     return Ablation(
         stage=stage,
         score=mean([r.score for r in removed]),
