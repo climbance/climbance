@@ -6,6 +6,7 @@ import random
 import statistics
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from functools import cache
 from importlib import resources
@@ -57,16 +58,30 @@ def project(
     held: Mapping[str, Rated], start: Rated, problems: Sequence[ContestProblem]
 ) -> Projected:
     """The rating at the mean abilities, and its spread over draws of them."""
-    names = sorted({t for one in problems for need in one.needs for t in need})
-    rating = _performance(_held(held, start.rating, names, None), start.rating, problems)
+    shape = _Shape.of(problems)
+    if not held.keys() & set(shape.names):
+        return _unreached(held, start)
+    rating = shape.performance(_held(held, start.rating, shape.names, None), start.rating)
     draw = random.Random(SEED)
     spread: list[float] = []
     for _ in range(DRAWS):
         # every technique no sitting reached is the start, so shares its draw
         begun = draw.gauss(start.rating, start.deviation)
-        spread.append(_performance(_held(held, begun, names, draw), begun, problems))
-    reached = len(held.keys() & set(names))
+        spread.append(shape.performance(_held(held, begun, shape.names, draw), begun))
+    reached = len(held.keys() & set(shape.names))
     return Projected(rating=rating, deviation=statistics.pstdev(spread), techniques=reached)
+
+
+def _unreached(held: Mapping[str, Rated], start: Rated) -> Projected:
+    """Every need reads the start, so each draw projects the start it drew."""
+    draw = random.Random(SEED)
+    spread: list[float] = []
+    for _ in range(DRAWS):
+        spread.append(draw.gauss(start.rating, start.deviation))
+        # drawn as `project` draws them, so the seeded sequence stays the same
+        for one in held.values():
+            draw.gauss(one.rating, one.deviation)
+    return Projected(rating=start.rating, deviation=statistics.pstdev(spread), techniques=0)
 
 
 def _held(
@@ -78,30 +93,50 @@ def _held(
     return found
 
 
-def _performance(
-    ability: Mapping[str, float], start: float, problems: Sequence[ContestProblem]
-) -> float:
-    """The rating whose expected solves on the contest equal the user's."""
-    solves = sum(one.count * _solve(_weakest(ability, start, one), one.rating) for one in problems)
-    ratings = Counter[float]()
-    for one in problems:
-        ratings[one.rating] += one.count
-    low, high = LOW, HIGH
-    for _ in range(40):
-        mid = (low + high) / 2
-        if sum(count * _solve(mid, r) for r, count in ratings.items()) < solves:
-            low = mid
-        else:
-            high = mid
-    return (low + high) / 2
+@dataclass(frozen=True, slots=True)
+class _Shape:
+    """The contest grouped once per projection: its distinct need sets, and
+    each rating's power, the logistic read as 1 / (1 + power(r) / power(a))."""
+
+    names: tuple[str, ...]
+    needs: tuple[tuple[tuple[str, ...], ...], ...]
+    # per problem: its need set's index, its count and its rating's power
+    terms: tuple[tuple[int, int, float], ...]
+    ratings: tuple[tuple[float, int], ...]  # each rating's power, and its problems
+
+    @classmethod
+    def of(cls, problems: Sequence[ContestProblem]) -> _Shape:
+        needs = tuple(dict.fromkeys(one.needs for one in problems))
+        index = {one: n for n, one in enumerate(needs)}
+        counted = Counter[float]()
+        for one in problems:
+            counted[one.rating] += one.count
+        return cls(
+            names=tuple(sorted({t for need in needs for one in need for t in one})),
+            needs=needs,
+            terms=tuple((index[one.needs], one.count, _power(one.rating)) for one in problems),
+            ratings=tuple((_power(r), count) for r, count in counted.items()),
+        )
+
+    def performance(self, ability: Mapping[str, float], start: float) -> float:
+        """The rating whose expected solves on the contest equal the user's."""
+        # a problem's ability is its weakest need's, and a need's its strongest
+        # technique's; a problem with no need reads the start
+        weakest = [
+            1 / _power(min(max(ability[t] for t in need) for need in one) if one else start)
+            for one in self.needs
+        ]
+        solves = sum(count / (1 + power * weakest[k]) for k, count, power in self.terms)
+        low, high = LOW, HIGH
+        for _ in range(40):
+            mid = (low + high) / 2
+            at = 1 / _power(mid)
+            if sum(count / (1 + power * at) for power, count in self.ratings) < solves:
+                low = mid
+            else:
+                high = mid
+        return (low + high) / 2
 
 
-def _weakest(ability: Mapping[str, float], start: float, problem: ContestProblem) -> float:
-    # a problem with no technique the engine names reads the start
-    if not problem.needs:
-        return start
-    return min(max(ability[t] for t in need) for need in problem.needs)
-
-
-def _solve(ability: float, rating: float) -> float:
-    return 1 / (1 + 10 ** ((rating - ability) / 400))
+def _power(rating: float) -> float:
+    return 10 ** (rating / 400)

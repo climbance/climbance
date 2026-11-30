@@ -117,3 +117,45 @@ def test_the_techniques_count_those_the_contest_needs():
     found = project({"greedy": sure(1600), "knapsack-unused": sure(1600)}, SURE, CONTEST)
 
     assert found.techniques == 1
+
+
+# the answers the projection gave on the real contest before `_Shape` and the
+# shortcut for a log reaching no contest technique, on 2026-11-30
+FRESH = Rated(rating=1400.0, deviation=350.0)
+HELD = {
+    "greedy": Rated(rating=1650.0, deviation=110.0),
+    "sorting": Rated(rating=1500.0, deviation=90.0),
+    "dynamic-programming": Rated(rating=1200.0, deviation=200.0),
+    "math": Rated(rating=1350.0, deviation=150.0),
+}
+
+
+@pytest.mark.parametrize(
+    ("held", "start", "rating", "deviation"),
+    [
+        ({}, FRESH, 1400.000000000091, 358.39527642179996),
+        (
+            {"knapsack-unused": Rated(rating=1700.0, deviation=120.0)},
+            FRESH,
+            1400.0,
+            339.112053030928,
+        ),
+        (HELD, Rated(rating=1450.0, deviation=300.0), 1364.5337610009847, 89.42436847930009),
+    ],
+)
+def test_the_projection_answers_as_it_did_before_it_was_cut(held, start, rating, deviation):
+    """Grouping the contest and skipping the draws for an unreached log moved
+    the answer by under 1e-9: the bisection stops that far from the start."""
+    found = project(held, start, contest())
+
+    assert found.rating == pytest.approx(rating, abs=1e-9)
+    assert found.deviation == pytest.approx(deviation, abs=1e-9)
+
+
+def test_an_empty_log_reads_no_problem(database, monkeypatch):
+    """A fresh user's projection is the start's, so the corpus is not read."""
+    monkeypatch.setattr("climb.measured.load_problems", lambda root: pytest.fail("read"))
+
+    found = projected(database, USER)
+
+    assert (found.rating, found.techniques) == (START, 0)

@@ -165,9 +165,22 @@ def technique_abilities(
     """Each technique's ability and games under cold conditions, and the start
     a technique no sitting reached is held at."""
     at = at or datetime.now(UTC)
+    log = AttemptLog(root)
+    attempts, sittings = log.attempts(user_id), SittingStore(root).all(user_id)
+    if not attempts and not sittings:
+        # an empty log reaches no technique, so the corpus is left unread
+        return {}, Rated(rating=START, deviation=START_DEVIATION)
     stands = standing_ratings(RatingLog(root).ratings())
     problems = {one.id: one for one in load_problems(root)}
-    return _abilities(_read(root, user_id, stands, problems), at, GAP)
+    read = _Read(
+        stands=stands,
+        problems=problems,
+        attempts=attempts,
+        sittings=sittings,
+        claims=standing_attempt_claims(log.claims(user_id)),
+        labels=latest_by_attempt(log.self_labels(user_id)),
+    )
+    return _abilities(read, at, GAP)
 
 
 def _abilities(read: _Read, at: datetime, gap: float) -> tuple[dict[str, tuple[Rated, int]], Rated]:
