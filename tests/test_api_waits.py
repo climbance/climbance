@@ -1,10 +1,10 @@
 import asyncio
 import json
-import statistics
 import time
 
 import httpx
 import pytest
+from anyio.to_thread import current_default_thread_limiter
 from helpers import PROVENANCE, Inline, seed_problem
 
 from climb.api import create_app
@@ -93,26 +93,21 @@ async def test_a_submission_holds_no_connection_while_the_broker_runs_it(databas
 
 
 async def test_the_api_answers_while_forty_submissions_wait_on_the_broker(database, held):
-    """A waiting submission holds no thread, so `/api/me` answers in about its
-    idle time while forty wait, more than anyio's pool has threads."""
+    """A waiting submission holds none of anyio's threads, so `/api/me`
+    answers while forty wait, as many as anyio's pool has threads."""
     users = [signed(database, f"u-{n:06x}") for n in range(WAITING)]
     async with app_client(database) as client:
         sittings = [await sitting(client, session) for session in users]
-
-        async def me() -> float:
-            start = time.perf_counter()
-            assert (await client.get("/api/me", headers=users[0])).status_code == 200
-            return time.perf_counter() - start
-
-        idle = statistics.median([await me() for _ in range(20)])
         sent = [
             asyncio.create_task(submitted(client, session, one))
             for session, one in zip(users, sittings, strict=True)
         ]
         await until(lambda: held.holding == WAITING)
-        waiting = statistics.median([await me() for _ in range(20)])
+        borrowed = current_default_thread_limiter().borrowed_tokens
+        me = await asyncio.wait_for(client.get("/api/me", headers=users[0]), timeout=10)
         held.released.set()
         answers = await asyncio.gather(*sent)
 
-    assert waiting <= 2 * idle, f"idle {idle * 1000:.1f} ms, waiting {waiting * 1000:.1f} ms"
+    assert borrowed == 0
+    assert me.status_code == 200
     assert [one.status_code for one in answers] == [200] * WAITING
