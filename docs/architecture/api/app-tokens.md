@@ -40,6 +40,9 @@ a token for the app instead.
   needs no guard against forgery.
 - **The app keeps its token in the phone's secure storage, the Keystore on
   Android and the Keychain on iOS.**
+- **An app's row in the signed-in devices names the device name the app
+  signed in with.** A name changed later in Settings reaches the list at the
+  next sign-in, since no request renames a token.
 
 ## The dev build
 

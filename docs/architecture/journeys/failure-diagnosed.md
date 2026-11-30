@@ -36,6 +36,10 @@ them. Each component below is named by its id in `../model.toml`.
 - **A failed attempt has no diagnosis until the author runs that command.**
   No schedule runs the command, and the engine on the server writes no
   diagnosis. A failure the user saw minutes ago therefore has none.
+- **The author inbox's `diagnose attempts` row names the attempts due.** The
+  row counts every failed attempt with code that the command would read, as
+  `author-review.md` gives. Until the run, an unlabelled failure aims the pick
+  as a `form` diagnosis would.
 - **A diagnosis names a cause: `slip` or `form`.** `slip` is the fault a
   `syntax` label names, and `form` is the fault `gap` or `rust` names.
 - **A refusal or a reply cut short writes no diagnosis.** The call log keeps
@@ -60,6 +64,8 @@ them. Each component below is named by its id in `../model.toml`.
 - **`mastery` scores the sitting for execution.** An unsolved sitting scores
   0, or 0.25 where its last attempt is labelled `syntax`, as
   `../api/mastery.md` gives. The same score enters the technique's ability.
+  Execution reads no diagnosis, so an unlabelled sitting scores by its verdict
+  alone.
 - **`card-states` reads the failure through the card.** An unsolved rung
   leaves an acquiring card acquiring. A review rated Again on a graduated
   card's template lapses the card, as `../api/card-states.md` gives.
@@ -80,9 +86,11 @@ them. Each component below is named by its id in `../model.toml`.
 - **With no label, the diagnosis decides.** A `slip` diagnosis aims nothing.
   A `form` diagnosis aims the pick, and so does no diagnosis at all. A later
   `slip` diagnosis can therefore only remove an aim the pick already served.
-- **The aimed pick is the template's recall first**, once the relearning step
-  has passed. A problem written for the template follows once the recall
-  passes. `../api/pick.md` gives both under `## What a pick names`.
+- **The aimed pick is the template's recall first**, served as the lapsed
+  card's spaced check. The check opens at least three days after the failed
+  sitting. A problem written for the template follows once the recall passes
+  and the card graduates again. `../api/pick.md` gives both under `## What a
+  pick names`.
 - **The board row names the act**, such as `Recall: Lower bound` with a
   Recall press, as `../web-app/pages/practice/board/board.md` draws it. The
   lists below the pick keep their order, so a user may decline the pick.
@@ -129,18 +137,9 @@ clients.
 
 ## Open questions
 
-- **Which card states does the aim apply to?** `../api/pick.md` states the aim
-  for any failed sitting. Its offers are ordered by card state, and no doc
-  says how a failed rung on an acquiring card turns into a recall rather than
-  the same rung offered again.
-- **When is the aimed recall served on a lapsed card?** `../api/pick.md`
-  serves the recall once the relearning step has passed. A failed sitting on a
-  graduated card's template lapses the card, and `../api/card-states.md` opens
-  a lapsed card's check at least three days after the relearning step.
-- **Does a measured diagnosis enter mastery?** `../api/mastery.md` says
-  diagnoses count only after they are tested against the self-labels. The
-  pick reads a measured diagnosis, and no doc says whether the execution
-  score reads one where no label stands.
-- **How often does the author run `climb diagnose attempts`?** No doc gives a
-  cadence, and the author inbox names no undiagnosed attempts. Until the run,
-  an unlabelled failure aims the pick as a `form` diagnosis would.
+- **Which failure lapses a graduated card?** Any review rated Again lapses
+  the card today, and a lapsed card serves its spaced check as a recall
+  whatever the label or the diagnosis says. `../api/pick.md`'s aim then
+  applies only to an Again from before graduation. An acquiring card offers
+  the failed rung again, and a consolidating card reads its check from the
+  new review.

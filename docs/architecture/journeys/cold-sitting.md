@@ -43,6 +43,8 @@ gives the page. Each component below is named by its id in `../model.toml`.
   rests on both fields, as `../api/rating.md` gives under `## The records`.
 - **The problem is drawn at random** among the problems the user has no
   sitting and no attempt on, whose standing difficulty carries a score.
+- **With no such problem left, the serve is refused with 409.** The panel
+  names the refusal under the press, and the press stays enabled.
 - **The web opens `/cold/:sitting_id`, and the phone the Cold screen.** The
   path names the sitting, since `/problems/:problem_id` draws the record line
   a cold sitting withholds.
@@ -68,6 +70,11 @@ gives the page. Each component below is named by its id in `../model.toml`.
   that route answers the failing case whole.
 - **`runner` runs the code against the problem's cases, and `attempt-log`
   appends the attempt** with its attempt verification, as for any sitting.
+- **The run caps count a cold submission with the drill loop's.** The cold
+  route submits through the same `submit`, as `../api/submission.md` gives.
+- **A cold sitting on a problem written for a template reviews that
+  template.** `template-schedule` rates it as any sitting. An unsolved cold
+  sitting rates Again, and lapses a graduated card.
 - **A failing submission reads its verdict and the number of the first case
   it failed**, such as `Not solved: case 8, wrong answer`. The arguments and
   the case strip are left out, as a contest shows neither.
@@ -94,6 +101,9 @@ gives the page. Each component below is named by its id in `../model.toml`.
 - **The claim and the label are asked once the sitting ends, never at a
   solve.** The claim's candidates name techniques, which a running cold
   sitting withholds. `attempt-claims` and `self-labels` store the answers.
+- **The self-label is read as any sitting's**: by the execution score, the
+  board's label counts, the pick's aim and the diagnoser's scoring. The
+  rating's game reads solved or not solved alone.
 - **The code stays read-only**, and the verdict stays the number of the
   failed case. The way back names the board.
 
@@ -134,21 +144,5 @@ both.
 | Serving | the sitting, with `cold` and `time_limit_sec`, revised in place | `rating`, for each game; `mastery`, for the ability and the practice gap |
 | Each submission | an attempt and its attempt verification | `rating` and `mastery`, for whether a submission passed within the limit |
 | End, the limit or the idle bound | `ended_at` on the sitting | `rating`, which counts an ended sitting as a game |
-| The claim and the label | an attempt claim and a self-label | the board's counts; `mastery` reads neither for the cold game |
+| The claim and the label | an attempt claim and a self-label | the board's counts; the execution score; `pick`, for the aim; `climb diagnose score`; `mastery` reads neither for the cold game |
 | The retirement press on the ended screen | a retirement request | the author's inbox, in `author-review.md` |
-
-## Open questions
-
-- **How does the panel answer once no problem is left to serve cold?** A cold
-  sitting needs an unseen problem with a score. No doc gives the panel's
-  answer once every scored problem has a sitting or an attempt.
-- **Is a cold sitting a review of its problem's target template?**
-  `../api/template-schedule.md` counts a sitting served from a rung, a probe
-  or the board. A cold sitting on a problem written for a template would rate
-  Again when unsolved, and could lapse a graduated card.
-- **Do the run caps apply to the cold submission route?**
-  `../api/submission.md` gives the caps for the drill loop's route, and
-  `../api/rating.md` gives the cold route without naming them.
-- **Which reader uses a cold sitting's self-label?** The ended page asks for
-  one. The game reads solved or not solved alone, and no doc names another
-  reader of that label.

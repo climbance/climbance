@@ -60,14 +60,19 @@ below is named by its id in `../model.toml`.
 - **`knowledge-sync` stores each sync line the upload carries.** A line naming
   content the store does not hold is refused alone, and the reply names it.
   `../api/knowledge-sync.md` gives the lines.
+- **The phone sends each refused line to the author as a client error
+  report, and shows the user nothing.** `store.md` gives why under The
+  outbox.
 - **`knowledge-log` holds each stored line in one of nine append-only
   tables.** `../api/knowledge-log.md` gives the tables.
 - **Every upload returns the records written since the phone's cursor.** The
   phone merges them into its copy by `client_id`, so a record another device
-  wrote reaches the phone's schedule before its next pick.
-- **A token the engine revoked keeps the copy.** The app returns to the login
-  page, and the outbox waits for the same user's next sign-in.
-  `../api/app-tokens.md` gives the token's lifetime: 90 days unused.
+  wrote reaches the phone's schedule before its next pick. The schedule
+  replays each answer at the time it was given on its device.
+- **A token the engine revoked or let expire keeps the copy.** The app
+  returns to the login page, and the outbox waits for the same user's next
+  sign-in. `../api/app-tokens.md` gives the token's lifetime: 90 days unused,
+  so a phone offline for longer signs in again and then sends its outbox.
 
 ## 5. The web reads the same answers
 
@@ -100,22 +105,6 @@ below is named by its id in `../model.toml`.
 | A focus, status, raise or order offline | its record, in the outbox | the phone's `queues` at once; every other device after the sync |
 | The upload | each line, in `knowledge-log` | every device's next sync, which returns it |
 | The reply | the records since the cursor, merged into the copy | the phone's next pick |
-| A refused line | nothing, and the line leaves the outbox | the reply, which names it |
+| A refused line | nothing, and the line leaves the outbox | the author, through a client error report |
 
 `knowledge-queue.md` gives which component reads each kind of record.
-
-## Open questions
-
-- **Does an offline phone's token expire on a long trip?** The token expires
-  after 90 days unused, and each use extends it. An offline phone sends no
-  request, so no doc says whether the outbox survives a token that lapsed
-  before the phone reconnected.
-- **Does the user learn that a line was refused?** The reply names each
-  refused line, and the line leaves the outbox. No doc says whether the phone
-  shows the refusal, so an answer to content a seed removed is lost silently.
-- **In which order does the schedule replay answers given offline on two
-  devices?** The copy merges records by `client_id`. No doc says whether FSRS
-  replays them in the order given or in the order the engine stored them.
-- **Which parts of the board serve offline?** The board's page file says its
-  knowledge part serves from the copy. `screens.md` says the Practice tab
-  says there is no connection, and no doc lists which rows of the tab stay.

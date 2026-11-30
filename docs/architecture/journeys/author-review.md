@@ -3,8 +3,9 @@
 The author opens the author area, reads what waits for the author's hand, and
 answers each waiting row with a command in the terminal. This page follows the
 `author-review` journey in `../model.toml`. It starts at the author area's
-inbox, at `/author`. It ends once each waiting row on the inbox is answered by
-its command.
+inbox, at `/author`. It ends once each row under What waits on the inbox is
+answered by its command. The learners' reports below those rows wait for no
+command.
 
 `../web-app/pages/author/README.md` gives the rules every author page shares,
 and this page cites it rather than restating them. Each component below is
@@ -34,8 +35,8 @@ gives its rules.
   copies the command, and the author pastes it into the terminal.
   `../web-app/pages/author/inbox/README.md` gives each row's count.
 - **`claim --by-hand` counts the author's own attempts with no user claim.**
-  The pass appends an attempt claim with `source` `user`. Mastery and the
-  eval set read the author's claims.
+  `attempt-claims` appends an attempt claim with `source` `user`. Mastery and
+  the eval set read the author's claims.
 - **`match --by-hand` counts the canonicals with no user template match.**
   The pass appends a template match, and the ladder of each card is derived
   from the template matches.
@@ -46,6 +47,8 @@ gives its rules.
 - **`judge build` and `fill build` count the templates whose items are not at
   the template's current code.** Each build appends judgement items or
   key-line items, as `../cli/exercise-items.md` gives.
+- **`diagnose attempts` counts every user's failed attempts with no diagnosis
+  at the default configuration.** Section 7 follows the command.
 - **A row counting nothing reads `clear`**, and stays on the page. A row that
   vanished could equally mean a figure that failed to load.
 
@@ -82,6 +85,9 @@ gives its rules.
 - **The run faults read as a count per day and run kind for the last 30
   days**, then the latest faults with the runner's message. `run-faults`
   stored each fault in the `sitting` journey, and no fault names its user.
+- **No command answers a note or a run fault, and neither counts in the
+  navigation.** A fault is a sign that the sandbox or the runner failed, and
+  fixing it is a change to the code.
 
 ## 5. Reviewing the content
 
@@ -117,7 +123,8 @@ gives its rules.
   `difficulty judge` run rates the problem.
 - **The spend page reads each part's model call cost for the last 30 days**,
   by the record citing each call. `../web-app/pages/author/spend/README.md`
-  gives how a call is assigned to a part.
+  gives how a call is assigned to a part. A `climb module reverify` call reads
+  as `uncited`, since its answer is stored in a file in `content/`.
 
 ## 7. Diagnosing failed attempts
 
@@ -128,8 +135,10 @@ gives its rules.
 - **The pick reads a diagnosis where no self-label stands**, once the
   configuration that wrote the diagnosis is measured. `failure-diagnosed.md`
   follows a diagnosis into the next pick.
-- **No author page lists the failed attempts awaiting a diagnosis.** The
-  author runs the command without a row naming it.
+- **The inbox's `diagnose attempts` row counts the attempts the command would
+  read.** The count covers every user's failed attempts with code, at the
+  default configuration and prompt hash. The author runs the command once the
+  row counts something.
 
 ## The phone
 
@@ -158,22 +167,7 @@ retirement requests and the run faults, and `account.md` writes the feedback.
 
 ## Open questions
 
-- **Which component writes the by-hand passes' records?** The journey names
-  `diagnoser`, `seed` and `generation`, which answer no inbox row. The record
-  leaves out `classifier`, `matcher` and `exercise-items`, whose commands are
-  four of the five by-hand rows.
-- **Does any command answer a run fault?** The inbox lists the faults, and
-  no doc names a command or a decision a fault asks of the author. The
-  journey's end, each waiting row answered, reaches neither the faults nor
-  the feedback.
-- **Should the inbox count the failed attempts awaiting a diagnosis?** The
-  pick reads diagnoses, and `climb diagnose attempts` is run with no row
-  saying it is due. A by-hand pass of the same shape has a row.
 - **Does a retirement answer every request on its problem?** A request waits
   while its problem is served, so a retirement answers all of them. A request
   the author decides to reject keeps its problem served, and stays waiting
   with no command to clear it.
-- **Which part does the spend page name for `climb module reverify`'s
-  calls?** The page reads a call's part from the stored record citing it. A
-  reverify call is cited from a file in `content/` alone, so the page reads
-  the call as `uncited`, beside the failed calls.

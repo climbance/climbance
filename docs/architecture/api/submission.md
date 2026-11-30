@@ -21,6 +21,9 @@ drill loop around it.
 - **A run the sandbox answers no result for is stored as a run fault, and the
   caps count it.** A solution can end its own container, and the run held the
   broker as long as a judged one. `run-faults.md` gives the record.
+- **A cold submission counts against the same caps.** The cold route submits
+  through the drill loop's `submit`, and its attempts are the user's attempts.
+  A separate count would let a cold sitting run code past the bounds.
 - **A cap on the sandbox time a user takes in an hour is deferred until real
   use shows one user filling the broker's queue under the counted caps.** It
   would sum the case times each run already stores, a timed-out case counted at

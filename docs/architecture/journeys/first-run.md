@@ -43,8 +43,9 @@ component below is named by its id in `../model.toml`.
   where the provider verified it.
 - **A refused sign-in returns to the login page with a code**, and the page
   names the reason on a strip above the presses. Past either limit the strip
-  says today's places are taken. An account with no verified email is refused
-  too.
+  reads "Today's places are taken. Try again on a later day." The pace counts
+  the last 24 hours, so the strip names no calendar day. An account with no
+  verified email is refused too.
 - **A refused sign-in stores no user, no identity and no session.** The person
   may come back on a later day, since the engine keeps no waitlist and sends no
   email.
@@ -55,12 +56,14 @@ component below is named by its id in `../model.toml`.
   the phone. `../web-app/pages/practice/board/README.md` gives the board.
 - **The board opens with a panel linking the guide while the user's log holds
   no act.** The first act removes the panel on every client the act's record
-  reaches, and nothing stores a dismissal.
+  reaches, and nothing stores a dismissal. A placement answer and a baseline
+  test's answer each count as an act. A skipped test or placement stores only
+  a stint, which is not an act.
 - **The guide is `/start` on the web and the Guide screen on the phone.** The
   guide names each kind of practice, what it trains and where it is reached.
-  Its two starts are the board's pick for the algorithms and a module's first
-  lesson for the knowledge. `../web-app/pages/practice/guide/README.md` gives
-  the page.
+  Its two starts are the board's pick for the algorithms and the board's
+  Start for the knowledge. The queue Start runs offers each lesson before its
+  new questions. `../web-app/pages/practice/guide/README.md` gives the page.
 - **The account menu links the guide always**, so a user can reread the guide
   once the board's panel is gone.
 
@@ -89,6 +92,10 @@ component below is named by its id in `../model.toml`.
 - **The module's page opens the start sheet on a group, a subtopic, a topic or
   the module**, and the sheet starts a filtered queue.
   `../web-app/pages/knowledge/module/start-sheet.md` draws the sheet.
+- **A filtered queue offers no placement, no baseline test and no lesson.**
+  Its first answer on a topic forfeits that topic's baseline test, as
+  `../core-package/knowledge/baseline-tests.md` gives. The journey continues
+  from the board's press, which the guide names.
 
 ## 6. The placement
 
@@ -173,20 +180,3 @@ differences lie in how each client signs in and starts.
 
 `exam-and-certification.md` follows the answers into a certification, and
 `phone-offline.md` follows the outbox with no connection.
-
-## Open questions
-
-- **Does a filtered queue offer the baseline test?** The journey names the
-  start sheet, which starts a filtered queue. `baseline-tests.md` names only
-  the next and the focus queue as offering the test, so a new user starting
-  from the sheet may skip the test unasked.
-- **Which start does the guide name for the knowledge?** The guide's page file
-  names a module's first lesson. The guide's wireframe names Continue on the
-  board.
-- **Which words does a refused person read past a limit?** The login
-  wireframe says to come back tomorrow. The text in `packages/core` says to try
-  again on a later day, and the pace counts the last 24 hours rather than the
-  calendar day.
-- **Does a test answer remove the board's guide panel?** The board counts an
-  answer as an act. No doc says whether an answer the schedule ignores counts
-  as one.

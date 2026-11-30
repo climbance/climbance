@@ -73,7 +73,9 @@ rules.
   arguments, the expected value and the value returned or the exception
   raised.
 - **A sandbox that answers no result stores a run fault and no attempt.** The
-  user is answered 503, and the fault still counts against the caps.
+  user is answered 503, and the fault still counts against the caps. Each
+  client shows the refusal under the editor: the sandbox failed on this run,
+  and the run still counts. The editor keeps the code.
 - **A solve leaves the sitting running.** The user may submit a better form in
   the same sitting, and the verdict is read through the first solve.
 - **The End press ends the sitting**, and the ended sitting's code is
@@ -102,6 +104,9 @@ rules.
 - **`retirement-requests` stores the request, and the problem stays served.**
   The author reads it on the inbox and retires the problem by hand, in the
   `author-review` journey.
+- **The user learns of a retirement only from the problem's page**, which
+  says the problem is retired and serves nothing. A reply on a kept problem
+  is deferred, as `../api/retirement-requests.md` gives.
 
 ## Where the web and the phone differ
 
@@ -131,16 +136,3 @@ reasons.
 
 `failure-diagnosed.md` follows the stored attempt and label into the next
 pick, and `cold-sitting.md` follows a cold sitting into the rating.
-
-## Open questions
-
-- **Which message does the user see after a run fault?** The engine answers
-  503 and stores no attempt. No page file names the message either client
-  shows.
-- **Does a user ever learn what became of a retirement request?** The press
-  says the author reads it. No record or screen tells the user the problem
-  was retired or kept.
-- **Is a sitting on the phone left without a claim counted the same as a
-  skipped one?** The page file says its attempts count under the problem's own
-  techniques. Mastery then credits the fallback with no signal that the user
-  was never asked.

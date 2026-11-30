@@ -44,6 +44,8 @@ page's screens at low fidelity.
   sitting is not reopened, so a claim the sheet left unanswered is not asked
   again, where a reload of the web's page asks it again. The attempts it
   leaves count under the problem's own techniques, as a skipped claim's do.
+  No record tells an unasked attempt from a skipped one. The classifier's pass
+  claims both, so the fallback stands only until that pass.
 
 ## The sitting
 
@@ -71,6 +73,10 @@ page's screens at low fidelity.
   untimed sitting's draft names no sitting, so the editor opened on the
   signature. A draft of the sitting's own still comes first, since it holds
   what was typed after the submission.
+- **A run the sandbox did not answer reads as a refusal under the editor**:
+  the sandbox failed on this run, and the run still counts. The editor keeps
+  the code, and no verdict is shown. Each client reads the sentence from the
+  engine's reply.
 - **The phone's sitting holds the statement and the editor as two tabs**,
   under one bar holding the clock, its press and End. The editor stays
   mounted under the statement, so a switch keeps what was typed. The first

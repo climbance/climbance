@@ -12,9 +12,13 @@ user starts.
   sitting it names the claim, and says that the board counts the claim's
   answer. A new user meets the claim at the first solve, and no other text
   says what the claim is for.
-  It then names two starts: the board's pick for the algorithms, and a
-  module's first lesson for the knowledge. A user who is not the author
-  otherwise meets five kinds of practice with nothing saying how they differ.
+  It then names two starts: the board's pick for the algorithms, and the
+  board's Start for the knowledge. A user who is not the author otherwise
+  meets five kinds of practice with nothing saying how they differ.
+- **The guide names the knowledge's press as Start**, the label it reads
+  while the log holds no act. The same press reads Continue after the first
+  act, and the guide is written for a user who has not acted. The queue the
+  press starts offers each lesson before its new questions.
 - **The board links the guide while the user's log holds no act**, and the
   account menu links it always. `../board/README.md` and
   `../../shell/README.md` give each link.

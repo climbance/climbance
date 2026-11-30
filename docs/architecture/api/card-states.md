@@ -46,6 +46,9 @@ lapsed.
 - **A restored solve and a solve on a defective problem graduate nothing.** A
   restored solve retyped nothing, and a defective problem's verdict decides
   something other than the form.
+- **A run whose probe went unsolved graduates on a later solve of that
+  probe.** A start draws one probe. The pick no longer offers an attempted
+  probe, and the card's Probes section still opens it.
 - **A lapsed card graduates again on recalls alone.** Each template whose
   review was rated Again since the card last graduated needs a recall rated
   Good once its spaced check opened. The check is read from that template's

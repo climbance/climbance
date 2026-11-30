@@ -101,7 +101,7 @@ inventory is the list both clients build to. A page's own file under
 | Open a card a lesson's subtopic pairs with | the lesson page | Lesson | same |
 | Open a subtopic a template cites | the card page, in the template's panel | Card | same |
 | Set the daily limit and the exam size | the settings page | Settings | same |
-| Set the exam size for one exam | the exam page | Exam | same |
+| Set the exam size on the exam page | the exam page | Exam | same |
 | Call a solution correct, or tap its wrong line | the judging page and a queue's `judge` item | Judge and the quiz screen's `judge` item | same |
 | Type a `short` reply | the browser's keyboard | the app's keyboard | by platform |
 | Type an estimate's number | the browser's keyboard | the app's keyboard | by platform |
@@ -144,6 +144,9 @@ inventory is the list both clients build to. A page's own file under
   the browser, since the choice is about the screen rather than the account.
 - **The device name and the reminder hour are phone only.** Each one is
   about one phone.
+- **The error screen's Reload reloads the page on the web, and renders the
+  screens again on the phone.** The phone has no page to reload. Leaving the
+  page through the web's navigation also clears the error screen.
 - **The deletion page is web only.** The Play listing links the page, and a
   user on the phone deletes the account in Settings.
 - **The gallery is web only.** It is a tool for whoever styles the web.
@@ -153,8 +156,10 @@ inventory is the list both clients build to. A page's own file under
 ## What the phone reads from the engine
 
 - **The phone reads the board and the cards from the engine and keeps no
-  copy.** With no connection the Practice tab, the Cards tab and each screen
-  under them say so. The knowledge copy exists so a
+  copy.** With no connection the Practice tab keeps its knowledge part, read
+  from the copy: the guide panel, the focus or Continue, and the modules. The
+  rest of the Practice tab, the Cards tab and each screen under them say there
+  is no connection. The knowledge copy exists so a
   queue picks offline, and reading a card picks nothing.
 - **Pulling a list down on the phone syncs.** The knowledge log is sent and
   received at once, and a screen reading the engine reads it again. A phone

@@ -23,6 +23,19 @@ module's rules from `packages/core`, and syncs with the engine through the API.
   `ui/frozen.test.tsx` freezes a memoized screen, changes the store and thaws
   it.
 
+## The reminder
+
+- **The phone reminds the user of due reviews with one local notification,
+  scheduled on the phone.** The notification fires at the first reminder hour
+  at or after the earliest review, and names how many reviews are due then. No
+  server sends a push, so the reminder needs no connection.
+- **The phone reschedules the reminder after each sync, each finished session,
+  each module status change and each saved setting.** A new reminder hour then
+  applies at once. Signing out cancels the reminder, since the phone no longer
+  holds the log it counts.
+- **The phone asks for permission once, at the first reminder it schedules.**
+  A refused permission schedules nothing.
+
 ## Typing code
 
 - **A sitting and a recall are typed on both clients.** The phone types them

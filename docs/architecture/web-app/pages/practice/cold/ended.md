@@ -24,3 +24,6 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
   no time.
 - The claim and the label open over this screen as the drill loop's dialog
   does, of each attempt not yet asked.
+- A cold sitting's self-label is read as any sitting's: by the execution
+  score, the board's label counts, the pick's aim and the diagnoser's scoring.
+  The rating's game reads solved or not solved alone.

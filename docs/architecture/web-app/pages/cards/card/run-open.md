@@ -15,6 +15,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | |  2/5     1/5      1    [ Recall a form ] [ Next rung: |             |
 | |  rungs   forms    probes   Ship within days ]          |             |
 | +--------------------------------------------------------+             |
+| Judge Binary search                                                    |
+| Fill Binary search                                                     |
 |                                                                        |
 | ( When to reach for it )( The brief )( Ladder )( Recall )( Probes )    |
 |                                                                        |
@@ -46,3 +48,5 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 - Every one of the three is a fold rather than a stored verdict, so a corpus
   that moved under the card re-derives them.
 - The probes sit apart from the ladder, since a probe is never drawn from it.
+  An attempted probe stays linked, so a user who failed it can solve it later.
+- The judging and filling links stay below the panel once a run is open.

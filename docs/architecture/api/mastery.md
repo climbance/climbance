@@ -181,9 +181,9 @@ of mastery.
   technique, and neither writes a solution. The board shows the judgement
   rates beside mastery instead, as [`short-exercises.md`](short-exercises.md)
   gives.
-- **Diagnoses count only after they are tested** against the user's
-  self-labels. An untested diagnosis would put a guess where the user's own
-  answer belongs.
+- **Execution reads no diagnosis, even a measured one.** An unlabelled
+  sitting counts by its verdict alone. An untested diagnosis would put a guess
+  where the user's own answer belongs.
 
 Deferred, since only use answers each:
 
@@ -192,6 +192,7 @@ Deferred, since only use answers each:
   whether a technique's judgement rates predict its execution.
 - The scores and the evidence bound beyond their starting values.
 - Whether a solve labelled `speed` counts less than a full solve.
+- Whether a measured `slip` scores an unlabelled sitting as `syntax` does.
 - A gap per user, per technique, or per practice condition such as an
   untimed sitting, once the cold sittings are enough to fit each one.
 - Whether recognition drills narrow the gap for the techniques they test.

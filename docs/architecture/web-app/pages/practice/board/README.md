@@ -17,7 +17,10 @@ draw the page's screens at low fidelity.
 - **The board opens with a panel linking the guide while the user's log
   holds no act**, on both clients. An act is an attempt, a sitting, a recall
   attempt, a card run, a judgement, a fill, an answer or a lesson marked
-  read. The panel is derived from the log, and nothing stores a dismissal.
+  read. An answer counts whatever its measure, so a baseline test's or a
+  placement's answer is an act. A skipped test stores only a stint, which is
+  not an act. The panel is derived from the log, and nothing stores a
+  dismissal.
   The first act therefore removes the panel on every client the act's record
   reaches.
 

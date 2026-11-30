@@ -20,10 +20,11 @@ gives what each pick stores as the user takes it.
   form in use on a statement the user has not seen, where a recall reviews
   reproducing it. A template with no such problem is served as a recall.
 - **A failed sitting aims the pick at the form it missed.** The sitting's
-  Again lowers the target template's stability, so FSRS brings the template
-  due again soon. The pick then serves the template's recall once the
-  relearning step has passed, and a problem written for it after the recall
-  passes.
+  Again lowers the target template's stability. On a graduated card the
+  Again lapses the card, and the pick serves the template's spaced check as a
+  recall. The check opens at least three days after the sitting, as
+  `card-states.md` gives. A problem written for the template is served at its
+  next due review, once the card graduates again.
 - **A failed sitting labelled `syntax` or `speed` aims nothing.** Each label
   says the solver held the form. The Again still enters FSRS, since the
   rating reads the attempts alone, as `template-schedule.md` gives.

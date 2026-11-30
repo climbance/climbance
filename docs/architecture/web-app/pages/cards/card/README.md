@@ -21,3 +21,7 @@ at low fidelity.
   sat on either. Once a
   run is open the bar holds the next rung, and the run's progress and its
   recall read at the top of the card, as on the web.
+- **The card links `Judge <title>` and `Fill <title>` below its top panel,
+  before and during a run.** The judging link opens `/judge?card=<slug>` and
+  the filling link opens `/fill?card=<slug>`. Each exercise then serves this
+  card's forms alone. The phone's Card carries the same two presses.

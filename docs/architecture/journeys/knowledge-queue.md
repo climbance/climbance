@@ -61,6 +61,8 @@ in `packages/core`, on the web and on the phone alike.
   A `trace` item takes a tap on a step, an `estimate` item a typed number, and
   a `metric` item a press. `../web-app/pages/knowledge/queue/asking.md` names
   what each form shows, and `../content-repo/ai-drills.md` gives each format.
+  On the web a `judge` line and a `trace` step are each a button, which Tab
+  reaches and Space taps. Enter submits the drill, even on a focused line.
 - **An open question reveals its key on a press**, and the user ticks the
   points recalled and the traps fallen into.
   `../content-repo/questions.md` gives the grade the ticks make.
@@ -82,7 +84,9 @@ in `packages/core`, on the web and on the phone alike.
   `../core-package/knowledge/baseline-tests.md` gives. `first-run.md` follows
   the first baseline test.
 - **A raise inside the queue adds five new questions today.** The raise is
-  offered inside the next queue and the filtered queue, as on the home.
+  offered inside the next queue and the filtered queue, as on the home. The
+  daily limit caps the new questions of both queues. A filtered queue for weak
+  or due questions alone serves no new question.
 
 ## 3. The stop and the summary
 
@@ -90,10 +94,17 @@ in `packages/core`, on the web and on the phone alike.
   queue also ends when nothing is left to serve.
 - **Stopping stores a stint**: the queue's mode, the questions answered and
   the score. `client-store` sends the stint at once.
+- **A practice stint is read by the summary and the export alone.** The stint
+  names no module and no topic. The queues read only a test's or a
+  placement's stint, which names its topic.
 - **The summary lists every answer of the queue**, with Back to Knowledge and
   Continue again. `../web-app/pages/knowledge/queue/stopped.md` draws it.
 - **A closed tab or a killed app stores no stint**, and the answers already
   given stay in the log. A web reload starts a queue of the same mode again.
+- **A web reload starts a new queue run.** The run keeps the tests and the
+  lessons it offered in memory alone. A lesson passed with Later is then
+  offered again, and so is a baseline test neither taken nor skipped. A
+  skipped test stored its stint, so the reload does not offer it.
 
 ## 4. The focus and the modules
 
@@ -173,25 +184,9 @@ gives.
 |---|---|---|
 | Each answer | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; `queues`, for today's new questions; `projections`; `certifications`, for coverage and retention |
 | A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; `placement`, for the placed groups; the schedule ignores it |
-| The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again |
+| The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A focus press | a focus, in `focuses` | `queues`, for the next queue; `projections`, for the focus's dates; the exam's opening choices |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
 | An order press or drag | a module order, in `module_orders` | the home's rows on every device |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |
-
-## Open questions
-
-- **Does a web reload count as a new queue run?** A run offers one baseline
-  test and each lesson at most once. A reload starts a queue of the same mode
-  again, so a second test or the same lesson may be offered. No doc says
-  which.
-- **Does the daily limit cap a filtered queue's new questions?** The raise is
-  offered inside the filtered queue, which implies the limit applies there.
-  `queues.md` names the limit for new questions and does not name the
-  filtered queue.
-- **Which later read uses a practice stint's count and score?** The stop's
-  summary reads them. No doc names a page or a component reading a stopped
-  next queue's stint later.
-- **Does a keyboard answer a drill on the web?** No key taps a `judge` line
-  or a `trace` step, while the queue's page says a keyboard answers the queue.

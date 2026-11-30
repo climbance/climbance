@@ -21,7 +21,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 |                                                                        |
 | Where to start                                                         |
 | For the algorithms ...   the board's pick                              |
-| For the knowledge ...    Continue on the board                         |
+| For the knowledge ...    Start on the board                            |
 +------------------------------------------------------------------------+
 ```
 

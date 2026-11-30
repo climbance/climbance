@@ -24,6 +24,8 @@ left to serve.
 - **New questions are limited per day, and reviews never are.** The limit
   counts questions first answered today across every device, ten by default.
   The day starts at 04:00 local time, when almost every user is asleep.
+- **The limit caps the next queue and the filtered queue.** A filtered queue
+  for weak questions, or for weak and due ones, serves no new question.
 - **Each device reads the day in its own time zone.** Midnight UTC falls in a
   US evening, the hours a user practises in. Two devices in different time
   zones disagree on today's new questions and raises for a few hours, and

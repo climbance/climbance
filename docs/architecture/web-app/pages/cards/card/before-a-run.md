@@ -17,6 +17,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | | studied on. Solves count from the moment you start.     |            |
 | |                        [ Start studying this card ]     |            |
 | +--------------------------------------------------------+             |
+| Judge Binary search                                                    |
+| Fill Binary search                                                     |
 |                                                                        |
 | ( When to reach for it )( The brief )( Ladder )( Templates )           |
 |                                                                        |
@@ -47,6 +49,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
   a run is not the price of reading the card.
 - The press that starts the run sits in a panel at the top, beside the one line
   saying what the start measures from.
+- The two links below the panel open judging and filling on this card's forms
+  alone, before any run opens.
 - The ladder is listed before the start, since the user decides the start on
   the list of problems it names. No rung carries progress yet.
 - A rung names the templates it covers under the problem's title, so the user

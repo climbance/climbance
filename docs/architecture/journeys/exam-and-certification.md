@@ -69,8 +69,10 @@ alike.
   `../core-package/knowledge/queues.md` gives. A focus aimed on the phone
   opens the same exam on the web.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
-  after typing stops. The settings page writes the same setting, which
-  `account.md` follows. The size stands for every later exam.
+  after typing stops, at the press and on leaving the page. The settings page
+  writes the same setting, which `account.md` follows. The size stands for
+  every later level exam. A certification exam's size is its rule's, as
+  `../core-package/knowledge/certifications.md` gives.
 - **A paused module offers no level exam unless the user names it**, as
   `../core-package/knowledge/queues.md` gives under Module status.
 
@@ -100,12 +102,18 @@ alike.
 - **A passed certification exam earns the certification.** The exam's press
   read only once the other three conditions held. The cell then reads as
   earned.
+- **A certification exam passes at four fifths of its sample, with every
+  question answered**, by default. `certifications.md` gives the defaults and
+  where a module overrides them.
 - **A failed certification exam leaves the cell ready for its exam.** The
   user may take the exam again from the conditions.
 - **A level exam earns no certification.** A level exam's result is the
-  summary and its stint.
+  summary and its stint. The stint names no module and no topic, and no later
+  read uses it beyond the export.
 - **A certification lapses later when coverage or retention falls short.**
   `certifications` derives the lapse from the log on every read.
+- **A lapsed certification is earned again once coverage and retention hold
+  again.** Its passed exam still stands, so the user takes no new exam.
 
 ## Where the web and the phone differ
 
@@ -128,20 +136,7 @@ name at its edge.
 | Step | Stores | Read later by |
 |---|---|---|
 | The focus press | a focus, in `focuses` | the next queue; the exam's opening choices; the focus panel's date |
-| The size field | a setting change, `exam_size` | every later exam's sample; the settings page |
+| The size field | a setting change, `exam_size` | every later level exam's sample; the settings page |
 | Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `certifications`, for coverage and retention; the queues |
-| The exam's end | a stint of mode `exam`, at its level | the summary on the stop |
+| The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |
 | A certification exam's end | a certification exam, in `certification_exams` | `certifications`, for the exam condition; the certifications page and the home |
-
-## Open questions
-
-- **Which score passes an exam?** `certifications.md` says an exam is passed
-  and gives no share. The code's default is four fifths of the sample, with
-  every question answered.
-- **Does a lapsed certification need a new exam?** The doc says a lapse
-  returns the certification to needing a refresh. No doc says whether
-  restoring coverage and retention is enough, or whether a new exam is
-  needed.
-- **Does a level exam feed any later read?** A level exam stores a stint and
-  earns no certification. No doc names a later read of that stint beyond the
-  summary.

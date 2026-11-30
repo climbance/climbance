@@ -25,9 +25,13 @@ the platform itself cannot do the same.
 - **The engine names the user when it issues a token and in every sync
   reply.** A copy kept before the owner was recorded is then claimed by the
   account whose token wrote it, at that account's next sync.
-- **A token the engine revoked keeps the copy.** The app returns to the login
-  page, and the outbox waits for the same user's next sign-in. Another
-  account signing in reads only its own rows.
+- **A token the engine revoked or let expire keeps the copy.** The app
+  returns to the login page, and the outbox waits for the same user's next
+  sign-in. Another account signing in reads only its own rows.
+- **A deleted account's copy on another device stays until the app or the
+  browser's data is cleared.** That device's token or session is refused as
+  a revoked one is. The engine keeps no trace of a deleted user to answer
+  the device with.
 - **Signing out sends the outbox, then deletes the copy.** A copy left behind
   keeps a user's log readable on a shared device. An outbox that cannot be
   sent is named before sign-out discards it, so the user decides whether
@@ -53,8 +57,16 @@ the platform itself cannot do the same.
 - **Every upload returns the records written since the cursor.** An answer
   given on the phone reaches an open web page at the page's next sync.
 - **A record leaves the outbox once the engine stored it, knew it already
-  or refused it.** A refused line names content the store does not hold, so
-  sending the line again would be refused again.
+  or refused it.** The engine refuses a line that names content the store
+  does not hold, or a line its record's fields do not validate. Sending the
+  line again would be refused again.
+- **Each refused line is sent to the author as a client error report**,
+  naming its kind, its `client_id` and the engine's reason. The client shows
+  the user nothing, since the learner cannot correct a removed question or a
+  client's malformed line, and the author can.
+- **The schedule replays a merged record at its own `t`, the time it was
+  given on its device.** Answers given offline on two devices interleave by
+  `t`. The order the engine stored the records in moves only the cursor.
 
 ## Offline
 

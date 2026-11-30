@@ -17,7 +17,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | | start.                                                 |             |
 | +--------------------------------------------------------+             |
 |                                                                        |
-| [ Continue ]  0 reviews . 10 new left today                            |
+| [ Start ]  0 reviews . 10 new left today                               |
 |                                                                        |
 | Modules  2                                                             |
 | ...                                                                    |

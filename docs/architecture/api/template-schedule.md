@@ -43,9 +43,10 @@ check is owed, and when a graduated template is due again.
 - **A probe reviews its target alone**, as any sitting does. The canonical may
   display other templates of the card, and the user's solution may use none of
   them.
-- **A sitting counts wherever it was served**: from a rung, from a probe or
-  from the board. The review measures the form, and the route to the problem
-  does not change it.
+- **A sitting counts wherever it was served**: from a rung, a probe, the board
+  or a cold sitting. The review measures the form, and the route to the
+  problem does not change it. A cold sitting left unsolved rates Again, and
+  lapses a graduated card as any sitting does.
 - **A sitting counts whether or not a card run is open.** The ladder discards
   an attempt finished before the run began, since the run measures study. A
   review measures memory, and a form held before the run is still held.

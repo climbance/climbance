@@ -12,8 +12,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 |   Deliberate practice of algorithmic problem-solving.                  |
 |                                                                        |
 |   +-------------------------------------------+  the refusal, where    |
-|   | Today's places are taken. Come back       |  one returned          |
-|   | tomorrow.                                 |                        |
+|   | Today's places are taken. Try again on a  |  one returned          |
+|   | later day.                                |                        |
 |   +-------------------------------------------+                        |
 |                                                                        |
 |   +-------------------------------------------+                        |

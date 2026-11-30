@@ -43,7 +43,12 @@ rather than restating them. Each component below is named by its id in
   as `../core-package/knowledge/queues.md` gives under Module status.
 - **The phone's Settings also hold the device name and the reminder hour**,
   which are about one phone. The signed-in devices name an app by the device
-  name it signed in with.
+  name it signed in with, so a name changed here reaches the list at the next
+  sign-in.
+- **The reminder hour sets when the phone's one local notification of due
+  reviews fires.** The notification fires at the first reminder hour at or
+  after the earliest review. Saving a new hour reschedules it at once.
+  `../native-app/README.md` gives the reminder.
 
 ## 3. The colour scheme
 
@@ -119,6 +124,10 @@ rather than restating them. Each component below is named by its id in
   invitations of the identities' emails go with the user.
 - **The client signs out without sending the outbox**, since the outbox
   belongs to the deleted log.
+- **Another device keeps its copy of the deleted account until its data is
+  cleared.** Its token is refused as a revoked one is, and the engine keeps no
+  trace of the user to answer it with, as `../core-package/knowledge/store.md`
+  gives.
 - **Signing in again is a new sign-up under the pace**, and mints a new user,
   as `first-run.md` follows.
 - **The engine also deletes an account no session or token has used for 12
@@ -136,8 +145,9 @@ or `phone only`, and gives the reasons.
   three in the phone's Settings.** Section 3 gives the reason.
 - **The device name and the reminder hour are the phone's alone.** Each one
   is about one phone.
-- **The error screen is marked `by platform`.** A screen that threw is
-  replaced in place on both clients.
+- **The error screen's Reload reloads the page on the web, and renders the
+  screens again on the phone.** The phone has no page to reload. Leaving the
+  page through the web's navigation also clears the error screen.
 
 ## What each step stores, and what reads it
 
@@ -151,19 +161,3 @@ or `phone only`, and gives the reasons.
 | Revoke | the session or the app token, revoked | the next request from that device, answered 401 |
 | Sign out | the outbox sent; the session or the token, revoked | the engine's log, through `knowledge-sync`; the device's copy is deleted |
 | Delete the account | nothing; the log and the user are deleted | the next sign-in, which mints a new user |
-
-## Open questions
-
-- **Which reminder does the reminder hour set, and how does it arrive?** No
-  doc gives the reminder. `packages/core` computes the next review time and
-  the next reminder at the hour. No doc says how the phone notifies the user.
-- **Does a changed device name rename the app in the signed-in devices?** The
-  list names an app by the device name it signed in with. No doc says whether
-  a name set in Settings later reaches the token's row.
-- **Why is the error screen `by platform`?** `screens.md` marks the row and
-  gives no reason under Where the clients differ. The shell offers Reload on
-  both clients, though a phone has no reload.
-- **Which copy does a second phone keep after the account is deleted?** The
-  deletion removes every app token, and a revoked token keeps the copy for the
-  same user's next sign-in. A new sign-up mints a new user, so no doc says
-  whether that copy is ever discarded.

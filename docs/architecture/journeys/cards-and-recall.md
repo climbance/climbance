@@ -23,6 +23,9 @@ card states. Each component below is named by its id in `../model.toml`.
 - **A started card's row names the next spaced check or recall the card waits
   for**, read against now as opening, open or owed. The row tells the user
   when to come back.
+- **A started card's row names its card state, graduated and lapsed
+  included.** A graduated card's row names its earliest due recall, and a
+  lapsed card's row names its spaced check.
 - **A row carries one recall mark per template once any template was
   recalled.** The marks read recalled clean, passed with hints, failed, never
   recalled, or a template no case checks.
@@ -85,6 +88,9 @@ card states. Each component below is named by its id in `../model.toml`.
 - **A solved probe counts toward graduation, before or after the ladder is
   finished.** A consolidating card with no probe solved offers its next
   unattempted probe on the board, as `../api/pick.md` gives.
+- **A start draws one probe, and an attempted probe is no longer offered.**
+  The card's Probes section still opens it. A later solve of that probe
+  graduates the card, as `../api/card-states.md` gives under Graduating.
 
 ## 5. Recalling a template
 
@@ -105,11 +111,16 @@ card states. Each component below is named by its id in `../model.toml`.
 - **The result names the template, and the form is revealed on a press.**
   `template-schedule` rates the recall attempt as a review: a clean pass
   rates Good, a pass after the notes Hard, and any other outcome Again.
+- **A recall before its template's spaced check opens says so on the
+  result.** The check never opens within three days of the last review, so
+  the result names the date the check moves to at the earliest.
 
 ## 6. Judging a solution and filling a key line
 
 - **Judging opens at `/judge` and filling at `/fill`, from the board or from
-  a card.** A card's press adds `?card=` and serves that card's forms alone.
+  a card.** The card links `Judge <title>` and `Fill <title>` below its top
+  panel, before and during a run. Each link adds `?card=` and serves that
+  card's forms alone.
   `../web-app/pages/cards/judging/README.md` and
   `../web-app/pages/cards/key-line/README.md` give the pages.
 - **`core-exercises` serves the items one at a time and reads each answer
@@ -170,19 +181,3 @@ differences are in layout and input.
 | A fill | a fill | the next item's draw |
 
 `failure-diagnosed.md` follows a failed sitting into a recall the pick serves.
-
-## Open questions
-
-- **Does the cards list name graduated and lapsed yet?** The page file says
-  a started card's row names its next check or due recall. The wireframe says
-  graduated and lapsed appear only once the scheduler adds them.
-- **Does the user learn that an early recall delays the spaced check?** A
-  recall is a review, and the check never opens within three days of the last
-  review. No page file says the card tells a user recalling daily that
-  graduation moves away.
-- **How does a card graduate once its probes all went unsolved?**
-  Graduation needs a solved probe. `../flows/starting-a-card-run.md` defers
-  how many probes a start draws and when a run is given another.
-- **Which press on a card opens judging or filling?** The judging page says
-  a card's press adds `?card=`. The card page file and its wireframes name no
-  such press.

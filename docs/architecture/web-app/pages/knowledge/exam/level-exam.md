@@ -26,4 +26,5 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
   picked, as `../../../../core-package/knowledge/queues.md`
   gives.
 - The size field writes the exam size, a setting of the log, shortly after
-  typing stops. The settings page sets the same record.
+  typing stops, at the press and on leaving the page. A size already written
+  is not written again. The settings page sets the same record.

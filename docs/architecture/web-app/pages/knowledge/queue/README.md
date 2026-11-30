@@ -45,8 +45,9 @@ page's screens at low fidelity.
   wrong. `../../../../content-repo/questions.md` gives the grade the ticks
   make.
 - **A keyboard answers the queue.** A digit picks an option, and Enter submits
-  or moves to the next question. A reader at a keyboard answers faster than by
-  pointer.
+  or moves to the next question. A `judge` line and a `trace` step are each a
+  button: Tab reaches it and Space taps it. A reader at a keyboard answers
+  faster than by pointer.
 - **The phone types a `short` reply on a keyboard of the app's own, and the
   system keyboard never opens.** Two rows of symbols sit above the digits and
   the letters, so a reply needs no layer. A layer holds the rare symbols and

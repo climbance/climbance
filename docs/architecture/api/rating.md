@@ -33,6 +33,9 @@ turns the outcomes into the rating.
 - **The problem is drawn at random among the problems a cold sitting may
   serve.** Serving near the user's rating is deferred until a rating exists to
   serve near.
+- **With no problem left to serve cold, the serve is refused with 409.** The
+  panel names the refusal under the press, and the press stays enabled. A
+  problem landed later makes the press serve again.
 
 ## The page
 
