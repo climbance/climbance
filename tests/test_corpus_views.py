@@ -187,11 +187,10 @@ def test_the_views_fold_the_corpus_as_the_python_folds_do(database, seed):
     problems = load_problems(database, solutions)
     stands = standing_ratings(RatingLog(database).ratings())
     corpus = Corpus(problems, solutions, MatchLog(database).matched_verdicts())
-    answers = corpus.answers
     expected = {
-        (template_id, answers[solution_id])
-        for template_id, found in corpus.displayed.items()
-        for solution_id in found
+        (template_id, problem_id)
+        for template_id, found in corpus.covered.items()
+        for problem_id in found
     }
 
     assert set(served) == {one.id for one in problems if one.served}

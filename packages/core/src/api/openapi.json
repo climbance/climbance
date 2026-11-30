@@ -7951,6 +7951,68 @@
         ],
         "title": "ProblemDifficulty"
       },
+      "ProblemHead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "techniques": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Techniques",
+            "default": []
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDifficulty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Template Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProblemStatus",
+            "default": "created"
+          },
+          "retired_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ProblemHead",
+        "description": "A problem as a ladder and the pick read it, without its statement and\nprovenance: a request reads a head per candidate, and the rows a page\nshows alone whole. Validated from a `Problem` by its attributes."
+      },
       "ProblemStatus": {
         "type": "string",
         "enum": [
@@ -8572,7 +8634,7 @@
       "Rung": {
         "properties": {
           "problem": {
-            "$ref": "#/components/schemas/Problem"
+            "$ref": "#/components/schemas/ProblemHead"
           },
           "templates": {
             "items": {

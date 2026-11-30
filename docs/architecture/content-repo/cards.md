@@ -80,8 +80,9 @@ from the template matches and the card's selector, and stores none of it.
   another problem, because a substitution hides the gap and the missing problem
   is then never written.
 - **The ladder is derived on every read**, from the selector and the corpus as
-  they stand. The selector is the truth and the ladder a derived view, so
-  deriving the ladder again costs nothing. A started card is re-derived too.
+  they stand, through the corpus views `../api/README.md` gives under Corpus
+  reads. The selector is the truth and the ladder a derived view, so nothing
+  about a ladder is stored. A started card is re-derived too.
   Ladder progress is a fold over attempts rather than a mark on a rung, so a
   solved problem stays solved.
 - **A rung keeps its problem while the card's run is open.** The ladder ranks

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from climb.graduation import Next, NextKind
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung, next_rung
-from climb.schema import Act, Attempt, Card, CardRun, Problem, Rank
+from climb.schema import Act, Attempt, Card, CardRun, Problem, ProblemHead, Rank
 from climb.template_schedule import recall_probability
 
 CAP = 2  # cards in flight
@@ -47,7 +47,7 @@ def in_flight(reading: CardReading, now: datetime) -> bool:
 def pick(
     readings: Iterable[CardReading],
     reviews: Mapping[str, Sequence[Review]],
-    problems: Iterable[Problem],
+    problems: Iterable[Problem | ProblemHead],
     attempts: Iterable[Attempt],
     now: datetime,
 ) -> Pick | None:
@@ -58,7 +58,7 @@ def pick(
 def offers(
     readings: Iterable[CardReading],
     reviews: Mapping[str, Sequence[Review]],
-    problems: Iterable[Problem],
+    problems: Iterable[Problem | ProblemHead],
     attempts: Iterable[Attempt],
     now: datetime,
 ) -> list[Pick]:
@@ -129,7 +129,7 @@ def _solved(attempts: Iterable[Attempt]) -> set[str]:
 
 
 def _unsolved(
-    template: str, problems: Iterable[Problem], attempts: Iterable[Attempt]
+    template: str, problems: Iterable[Problem | ProblemHead], attempts: Iterable[Attempt]
 ) -> str | None:
     """A live problem written for the template that the user has not solved,
     one never attempted first."""
@@ -143,7 +143,7 @@ def _unsolved(
 
 
 def _probe(
-    reading: CardReading, problems: Iterable[Problem], attempts: Iterable[Attempt]
+    reading: CardReading, problems: Iterable[Problem | ProblemHead], attempts: Iterable[Attempt]
 ) -> str | None:
     """The run's next unattempted probe, while no probe of the run is solved."""
     if reading.run is None:

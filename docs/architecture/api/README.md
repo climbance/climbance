@@ -119,13 +119,18 @@ show 29 cards. That cost grows with every problem generation lands.
   technique and every narrower code as one array, matched against the claimed
   codes through a GIN index. A difficulty filter passes each band's score
   range. A copy of either in a table would be a second source of truth.
-- **A card's fill is ordered and cut in SQL.** The query joins the user's
-  attempts finished before the card's run began, and orders by the staleness
-  key `every` uses: never attempted first, then the last attempt, the solved
-  share and the problem id. It returns `size` rows past the card's covering
-  and skipped problems, and the first easy problem past those. The covering
-  and skipped problems are read first, so the cut drops no rung the ladder
-  would hold.
+- **A card's fill is cut in SQL, and ordered in `ladder.py`.** `every` ranks
+  a problem the user never attempted by its id alone, ahead of every attempted
+  one. So the query returns the card's problems the user never attempted, by
+  id, cut at `size` past a rung per template and every problem a sitting
+  named. A second cut returns as many again of the easy ones, plus one. The
+  problems the user's log names are read by id beside them, and `ladder.py`
+  sorts the union. `src/climb/ladder_rows.py` holds both queries, and
+  `tests/test_ladder_rows.py` pins that the ladders equal the whole corpus's.
+- **A template's covering rows are cut the same way.** A template's rung is
+  its first covering problem written for it, then offered by the selector,
+  then by id, past every problem the run skipped. So the query returns that
+  many plus one per template, and every covering problem the user attempted.
 - **The ladder's rules stay in `ladder.py`** and run over the rows the
   queries return: a template's covering order, the easy rung, the opening
   rung, skipped problems last, requiredness and gaps. `tests/test_ladder.py`
@@ -137,12 +142,11 @@ show 29 cards. That cost grows with every problem generation lands.
   `attempts` and `sittings` already hold every fact one would copy.
 - **The author pages and `climb` keep their reads of the whole corpus.** Each
   summarizes the corpus itself, and each runs seldom.
-- **The view's refresh and the covering rows are left to measure.** Which
-  request pays a refresh, and whether a template's covering rows need a cut as
-  matches per template grow, are deferred until the views run on prod's
-  corpus. On 2026-11-30, on the corpus of prod's size that
-  `tests/corpus_at_scale.py` builds, refreshing both views cost 64 ms
-  locally. A read finding the version unmoved cost 0.4 ms.
+- **The view's refresh is left to measure.** Which request pays a refresh is
+  deferred until the views run on prod's corpus. On 2026-11-30, on the
+  corpus of prod's size that `tests/corpus_at_scale.py` builds, refreshing
+  both views cost 64 ms locally. A read finding the version unmoved cost
+  0.4 ms.
 
 ### Each route's reads
 

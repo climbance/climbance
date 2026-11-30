@@ -42,6 +42,7 @@ flowchart LR
         climb_feedback["feedback"]
         climb_graduation["graduation"]
         climb_ladder["ladder"]
+        climb_ladder_rows["ladder_rows"]
         climb_pick["pick"]
         climb_projected["projected"]
         climb_recall["recall"]
@@ -112,6 +113,7 @@ flowchart LR
     climb_api --> climb_feedback
     climb_api --> climb_judgements
     climb_api --> climb_keylines
+    climb_api --> climb_ladder_rows
     climb_api --> climb_outcomes
     climb_api --> climb_pick
     climb_api --> climb_projected
@@ -165,6 +167,7 @@ flowchart LR
     climb_ladder --> climb_board
     climb_ladder --> climb_matches
     climb_ladder --> climb_sitting
+    climb_ladder_rows --> climb_ladder
     climb_log --> climb_calls
     climb_log --> climb_knowledge
     climb_log --> climb_runner

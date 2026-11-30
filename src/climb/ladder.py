@@ -9,14 +9,14 @@ not allowed to hold.
 from collections.abc import Iterable, Sequence, Set
 from datetime import UTC, datetime
 from enum import StrEnum
-from functools import cached_property
 
 from pydantic import BaseModel
 
-from climb.board import candidates, every
+from climb.board import candidates as technique_candidates
+from climb.board import every
 from climb.board.candidates import ProblemRow
 from climb.log import CardRunLog
-from climb.matches import covering, displayed
+from climb.matches import candidates, displayed
 from climb.mint import card_run
 from climb.schema import (
     Attempt,
@@ -25,6 +25,7 @@ from climb.schema import (
     MatchHead,
     Problem,
     ProblemDifficulty,
+    ProblemHead,
     Sitting,
     Solution,
     SolutionHead,
@@ -45,7 +46,7 @@ class Rung(BaseModel):
     beside a core one offers that form as the alternative approach.
     """
 
-    problem: Problem
+    problem: ProblemHead
     templates: list[str]  # template ids, in the order the card authored them
     required: bool
     # folded from the attempts made since the run began, never marked on the
@@ -144,6 +145,12 @@ def locked_by(
     return [by_slug[slug] for slug in unmet(card, found)]
 
 
+def required_by(card: Card, cards: Iterable[Card]) -> list[Card]:
+    """The cards `card` requires, whose ladders `locked_by` reads."""
+    named = {one.card for one in card.requires}
+    return [one for one in cards if one.slug in named]
+
+
 def unmet(card: Card, met: Set[str]) -> list[str]:
     """The required cards not yet met, by slug: locked while one is left."""
     return list(dict.fromkeys(one.card for one in card.requires if one.card not in met))
@@ -167,44 +174,59 @@ def ladder(
 
 
 class Corpus:
-    """The corpus the ladders read, with what every card's ladder shares folded
-    once: a request resolving each card's ladder would otherwise refold every
-    match and rank every problem per card."""
+    """The problems the ladders read, with what every card's ladder shares
+    folded once: the problems displaying each template, and when each was
+    placed. Built from the records in memory, or `bounded` from the corpus
+    views' rows a request read: `api/README.md`, Corpus reads."""
 
     def __init__(
         self,
-        problems: Iterable[Problem],
+        problems: Iterable[Problem | ProblemHead],
         solutions: Iterable[Solution | SolutionHead],
         matches: Iterable[TemplateMatch | MatchHead],
     ) -> None:
-        self.problems = list(problems)
-        self.solutions = list(solutions)
-        self.matches = list(matches)
-        self._ranked: dict[tuple[str, ...], list[ProblemRow]] = {}
-
-    @cached_property
-    def answers(self) -> dict[str, str]:
-        return {solution.id: solution.problem_id for solution in self.solutions}
-
-    @cached_property
-    def served(self) -> dict[str, Problem]:
-        return {problem.id: problem for problem in self.problems if problem.served}
-
-    @cached_property
-    def displayed(self) -> dict[str, list[str]]:
-        return displayed(self.problems, self.solutions, self.matches)
-
-    @cached_property
-    def placed(self) -> dict[tuple[str, str], datetime]:
-        """When each template first matched each problem, whichever writer
-        stands now: a hand pass confirming a rung later does not move when it
-        joined."""
+        problems, solutions, matches = list(problems), list(solutions), list(matches)
+        answers = {solution.id: solution.problem_id for solution in solutions}
+        covered = {
+            template: sorted({answers[one] for one in found})
+            for template, found in displayed(problems, solutions, matches).items()
+        }
         placed: dict[tuple[str, str], datetime] = {}
-        for match in self.matches:
-            if match.matched and match.solution_id in self.answers:
-                key = (match.template_id, self.answers[match.solution_id])
+        for match in matches:
+            if match.matched and match.solution_id in answers:
+                key = (match.template_id, answers[match.solution_id])
                 placed[key] = min(placed.get(key, match.created_at), match.created_at)
-        return placed
+        self._hold([ProblemHead.model_validate(one) for one in problems], covered, placed)
+
+    @classmethod
+    def bounded(
+        cls,
+        problems: Iterable[ProblemHead],
+        covered: dict[str, list[str]],
+        placed: dict[tuple[str, str], datetime],
+    ) -> Corpus:
+        """A corpus of the problems a request read. Every rule runs as over
+        the whole corpus, so long as the problems hold each card's covering
+        rows and the head of its fill: `ladder_rows.py` reads them."""
+        corpus = cls.__new__(cls)
+        corpus._hold(list(problems), covered, placed)
+        return corpus
+
+    def _hold(
+        self,
+        problems: list[ProblemHead],
+        covered: dict[str, list[str]],
+        placed: dict[tuple[str, str], datetime],
+    ) -> None:
+        self.problems = problems
+        self.served = {problem.id: problem for problem in problems if problem.served}
+        # the served problems a standing verdict says display each template
+        self.covered = covered
+        # when a writer first matched each template on each problem, whichever
+        # writer stands now: a hand pass confirming a rung later does not move
+        # when it joined
+        self.placed = placed
+        self._ranked: dict[tuple[str, ...], list[ProblemRow]] = {}
 
     def ranked(self, attempts: Sequence[Attempt]) -> list[ProblemRow]:
         """`every` over these attempts, kept per set of attempts."""
@@ -234,7 +256,6 @@ class Corpus:
         attempts = list(attempts)
         done = _solved(attempts, since)
         skipped = _skipped(sittings, attempts, since, now or datetime.now(UTC)) - done
-        answers = self.answers
         # ranked as at the start: `content-repo/cards.md`, a rung keeps its
         # problem
         ranking = (
@@ -248,29 +269,25 @@ class Corpus:
         gaps: list[Gap] = []
         titles = {template.id: template.title for template in card.templates}
         core = {template.id for template in card.templates if not template.optional}
-        for covered in covering([card], self.displayed):
+        for template in candidates(card):
             filling = sorted(
-                {answers[one] for one in covered.solution_ids if answers.get(one) in by_id},
+                {id for id in self.covered.get(template.id, ()) if id in by_id},
                 # written for the template, then matched:
                 # `content-repo/cards.md`
                 key=lambda id: (
                     id in skipped,
-                    by_id[id].target_template_id != covered.template_id,
+                    by_id[id].target_template_id != template.id,
                     rank.get(id, len(rank)),
                     id,
                 ),
             )
             if not filling:
-                if covered.gap:
+                if not template.optional:
                     gaps.append(
-                        Gap(
-                            template_id=covered.template_id,
-                            slug=covered.template_slug,
-                            title=titles[covered.template_id],
-                        )
+                        Gap(template_id=template.id, slug=template.slug, title=titles[template.id])
                     )
                 continue
-            holding.setdefault(filling[0], []).append(covered.template_id)
+            holding.setdefault(filling[0], []).append(template.id)
 
         placed = self.placed
         rungs = [
@@ -355,12 +372,12 @@ def _skipped(
     return {id for id, one in last.items() if over(one, now) and one.id not in submitted}
 
 
-def _offered(card: Card, ranked: Iterable[ProblemRow]) -> list[Problem]:
+def _offered(card: Card, ranked: Iterable[ProblemRow]) -> list[ProblemHead]:
     """The selector's problems, least recently attempted first, as a
     technique's candidates are ordered."""
     wanted = set(card.selector.difficulty)
     return [
-        row.problem
+        ProblemHead.model_validate(row.problem)
         for row in ranked
         if card.selector.technique in row.problem.techniques
         and (not wanted or row.problem.difficulty in wanted)
@@ -371,9 +388,7 @@ def start(
     runs: CardRunLog,
     card: Card,
     cards: Iterable[Card],
-    problems: Iterable[Problem],
-    solutions: Iterable[Solution | SolutionHead],
-    matches: Iterable[TemplateMatch | MatchHead],
+    corpus: Corpus,
     attempts: Iterable[Attempt],
     *,
     user_id: str,
@@ -388,7 +403,7 @@ def start(
     open_already = runs.started(user_id, card.id)
     if open_already is not None:
         return open_already
-    corpus, attempts = Corpus(problems, solutions, matches), list(attempts)
+    attempts = list(attempts)
     waiting = locked_by(card, cards, runs, corpus, attempts, user_id=user_id)
     if waiting:
         raise Locked(waiting)
@@ -401,7 +416,7 @@ def start(
 def probes(
     card: Card,
     resolved: Ladder,
-    problems: Iterable[Problem],
+    problems: Iterable[Problem | ProblemHead],
     attempts: Iterable[Attempt],
     count: int = PROBES,
 ) -> list[str]:
@@ -417,7 +432,7 @@ def probes(
     seen = {attempt.problem_id for attempt in attempts}
     offered = [
         row.problem.id
-        for row in candidates(card.selector.technique, problems, attempts)
+        for row in technique_candidates(card.selector.technique, problems, attempts)
         if row.problem.id not in taught
     ]
     return sorted(offered, key=lambda id: id in seen)[:count]

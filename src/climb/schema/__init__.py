@@ -94,6 +94,7 @@ from climb.schema.prediction import Act, Arm, Prediction, Rank
 from climb.schema.problem import (
     Problem,
     ProblemDifficulty,
+    ProblemHead,
     ProblemStatus,
     RetirementReason,
 )
@@ -207,6 +208,7 @@ __all__ = [
     "Probe",
     "Problem",
     "ProblemDifficulty",
+    "ProblemHead",
     "ProblemKeep",
     "ProblemStatus",
     "Question",

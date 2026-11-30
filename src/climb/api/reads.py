@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
-from climb.api.picks import user_slips
+from climb.api.picks import ladders_corpus, logged_problems, user_slips
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import (
     TechniqueRow,
@@ -28,12 +28,12 @@ from climb.graduation import Next, Slip, reading
 from climb.judgements import ItemStore
 from climb.ladder import (
     CardState,
-    Corpus,
     Gap,
     Ladder,
     Rung,
     locked_by,
     met,
+    required_by,
     unmet,
 )
 from climb.log import (
@@ -46,7 +46,6 @@ from climb.log import (
     latest_by_attempt,
     latest_recalls,
 )
-from climb.matches import MatchLog
 from climb.problems import ProblemStore
 from climb.problems.views import served_codes
 from climb.schema import (
@@ -60,7 +59,6 @@ from climb.schema import (
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
 from climb.solution_claims import load_problem, load_problems, named_problems
-from climb.solutions import SolutionLog
 from climb.storage import Database
 from climb.techniques import family, with_ancestors
 
@@ -207,18 +205,15 @@ class ListedCard(Card):
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
-    # the heads: a ladder keys on a solution's role and a match's verdict
-    solutions = SolutionLog(root).heads()
-    problems = load_problems(root, solutions)
     attempts = AttemptLog(root).attempts(user_id)
-    matches = MatchLog(root).matched_verdicts()
     runs = CardRunLog(root).opened(user_id)
     recalls = RecallLog(root).by_card(user_id)
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
+    problems = logged_problems(root, attempts, sittings, runs.values())
     by_id = {problem.id: problem for problem in problems}
     slipped = user_slips(root, user_id, by_id, attempts, cards)
-    corpus = Corpus(problems, solutions, matches)
+    corpus = ladders_corpus(root, cards, attempts, sittings, problems)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
         run = runs.get(card.id)
@@ -256,24 +251,18 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     found = _card(root, slug)
     runs = CardRunLog(root)
     run = runs.started(user_id, found.id)
-    # the heads: a ladder keys on a solution's role and a match's verdict
-    solutions = SolutionLog(root).heads()
-    problems = load_problems(root, solutions)
     attempts = AttemptLog(root).attempts(user_id)
-    matches = MatchLog(root).matched_verdicts()
-    corpus = Corpus(problems, solutions, matches)
+    sittings = SittingStore(root).all(user_id)
+    cards = CardStore(root).all()
+    # the card and the cards it requires, whose ladders the lock reads
+    read = [found, *required_by(found, cards)]
+    problems = logged_problems(root, attempts, sittings, [run] if run else [])
+    corpus = ladders_corpus(root, read, attempts, sittings, problems)
     resolved = corpus.ladder(
-        found,
-        attempts,
-        since=run.started_at if run else None,
-        sittings=SittingStore(root).all(user_id),
+        found, attempts, since=run.started_at if run else None, sittings=sittings
     )
     # a started card stays open, so only a card not yet started reads the lock
-    waiting = (
-        []
-        if run
-        else locked_by(found, CardStore(root).all(), runs, corpus, attempts, user_id=user_id)
-    )
+    waiting = [] if run else locked_by(found, cards, runs, corpus, attempts, user_id=user_id)
     return Studied(
         card=found,
         run=run,

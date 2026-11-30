@@ -1,6 +1,7 @@
 """The board's pick, gathered from the stores as the cards list is, and the
 prediction stored as the user takes it: `api/predictions.md`."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -18,6 +19,7 @@ from climb.graduation import Slip, reading, slips
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
 from climb.ladder import Corpus, Ladder, met, unmet
+from climb.ladder_rows import Wanted, bounded
 from climb.log import (
     AttemptLog,
     CardRunLog,
@@ -26,11 +28,19 @@ from climb.log import (
     SittingStore,
     latest_by_attempt,
 )
-from climb.matches import MatchLog
 from climb.pick import CardReading, Pick, pick
-from climb.schema import Act, Attempt, Card, CardRun, Prediction, Problem, Rank
-from climb.solution_claims import load_problems
-from climb.solutions import SolutionLog
+from climb.schema import (
+    Act,
+    Attempt,
+    Card,
+    CardRun,
+    Prediction,
+    Problem,
+    ProblemHead,
+    Rank,
+    Sitting,
+)
+from climb.solution_claims import named_problems
 from climb.template_schedule import recall_probability, reviews
 
 router = APIRouter()
@@ -63,7 +73,9 @@ class Taken(BaseModel):
 class Gathered:
     chosen: Pick | None
     cards: list[Card]
+    # the problems the user's log names, whole, and every head a ladder read
     problems: dict[str, Problem]
+    heads: dict[str, ProblemHead]
     attempts: list[Attempt]
     runs: dict[str, CardRun]  # the open run per card id
     reviews: dict[str, list[Review]]
@@ -88,22 +100,51 @@ def user_slips(
     return slips(attempts, problems, labels, diagnosed)
 
 
+def logged_problems(
+    root: Root, attempts: list[Attempt], sittings: list[Sitting], runs: Iterable[CardRun]
+) -> list[Problem]:
+    """The problems the user's attempts, sittings and runs' probes name, read
+    whole by id."""
+    named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
+    named |= {probe.problem_id for run in runs for probe in run.probes}
+    return named_problems(root, named)
+
+
+def ladders_corpus(
+    root: Root,
+    cards: list[Card],
+    attempts: list[Attempt],
+    sittings: list[Sitting],
+    named: list[Problem],
+    **wanted: bool,
+) -> Corpus:
+    """The corpus the cards' ladders read, bounded by them: `ladder_rows.py`."""
+    return bounded(
+        root,
+        cards,
+        Wanted(
+            named=[ProblemHead.model_validate(one) for one in named],
+            tried={one.problem_id for one in attempts},
+            sat=len({one.problem_id for one in sittings}),
+            **wanted,
+        ),
+    )
+
+
 def _gathered(root: Root, user_id: str) -> Gathered:
-    solutions = SolutionLog(root).heads()
-    problems = load_problems(root, solutions)
-    by_id = {one.id: one for one in problems}
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
     standing = latest_by_attempt(log.self_labels(user_id))
     cards = CardStore(root).all()
+    runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
+    sittings = SittingStore(root).all(user_id)
+    problems = logged_problems(root, attempts, sittings, runs.values())
+    by_id = {one.id: one for one in problems}
     slipped = user_slips(root, user_id, by_id, attempts, cards)
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
-    matches = MatchLog(root).matched_verdicts()
-    runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
-    sittings = SittingStore(root).all(user_id)
-    corpus = Corpus(problems, solutions, matches)
+    corpus = ladders_corpus(root, cards, attempts, sittings, problems, written=True)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
         run = runs.get(card.id)
@@ -130,8 +171,9 @@ def _gathered(root: Root, user_id: str) -> Gathered:
         )
     found_reviews = reviews(recalls, attempts, by_id)
     now = datetime.now(UTC)
-    chosen = pick(readings, found_reviews, problems, attempts, now)
-    return Gathered(chosen, cards, by_id, attempts, runs, found_reviews, read, now)
+    heads = {one.id: one for one in corpus.problems}
+    chosen = pick(readings, found_reviews, heads.values(), attempts, now)
+    return Gathered(chosen, cards, by_id, heads, attempts, runs, found_reviews, read, now)
 
 
 @router.get("/pick")
@@ -141,7 +183,7 @@ def board_pick(root: Root, user_id: UserId) -> BoardPick | None:
         return None
     card = next(one for one in found.cards if one.slug == found.chosen.card_slug)
     template = next((one for one in card.templates if one.id == found.chosen.template_id), None)
-    problem = found.problems.get(found.chosen.problem_id) if found.chosen.problem_id else None
+    problem = found.heads.get(found.chosen.problem_id) if found.chosen.problem_id else None
     return BoardPick(
         rank=found.chosen.rank,
         act=found.chosen.act,

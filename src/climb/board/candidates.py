@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel
 
-from climb.schema import Attempt, Problem
+from climb.schema import Attempt, Problem, ProblemHead
 
 # Sorts ahead of any real attempt, so never attempted ranks stalest.
 NEVER = datetime.min.replace(tzinfo=UTC)
@@ -13,7 +13,8 @@ NEVER = datetime.min.replace(tzinfo=UTC)
 class ProblemRow(BaseModel):
     """A problem offered for a drill, with the history behind the offer."""
 
-    problem: Problem
+    # a head where the reader read no statement: a ladder's rows
+    problem: Problem | ProblemHead
     attempt_count: int
     solved_count: int
     last_attempt_at: datetime | None = None
@@ -21,7 +22,9 @@ class ProblemRow(BaseModel):
 
 # problem id breaks a remaining tie, so two renders of one log offer the same
 # order
-def every(problems: Iterable[Problem], attempts: Iterable[Attempt]) -> list[ProblemRow]:
+def every(
+    problems: Iterable[Problem | ProblemHead], attempts: Iterable[Attempt]
+) -> list[ProblemRow]:
     """Every served problem, least recently attempted first."""
     by_problem: dict[str, list[Attempt]] = defaultdict(list)
     for attempt in attempts:
@@ -34,13 +37,13 @@ def every(problems: Iterable[Problem], attempts: Iterable[Attempt]) -> list[Prob
 # membership is a served problem's own techniques, never the claims on its
 # attempts
 def candidates(
-    technique: str, problems: Iterable[Problem], attempts: Iterable[Attempt]
+    technique: str, problems: Iterable[Problem | ProblemHead], attempts: Iterable[Attempt]
 ) -> list[ProblemRow]:
     """What could be drilled for a technique, in the order `every` gives."""
     return [row for row in every(problems, attempts) if technique in row.problem.techniques]
 
 
-def problem_row(problem: Problem, attempts: Iterable[Attempt]) -> ProblemRow:
+def problem_row(problem: Problem | ProblemHead, attempts: Iterable[Attempt]) -> ProblemRow:
     """One problem with the history behind it, as a candidates row carries."""
     attempts = list(attempts)
     return ProblemRow(

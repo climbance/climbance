@@ -10,11 +10,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from climb.api.context import Root, UserId
+from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
 from climb.cases import CaseLog
-from climb.ladder import Locked, start
+from climb.ladder import Locked, required_by, start
 from climb.log import AttemptLog, CardRunLog, RecallLog, RetirementRequestLog, SittingStore
-from climb.matches import MatchLog
 from climb.problems import ProblemStore
 from climb.recall import reproduce
 from climb.retirement import requested
@@ -49,7 +49,6 @@ from climb.sitting import (
     unclaimed,
 )
 from climb.solution_claims import load_problems
-from climb.solutions import SolutionLog
 from climb.storage import Database
 
 router = APIRouter()
@@ -115,17 +114,14 @@ def started(root: Root, user_id: UserId, slug: str) -> CardRun:
     card = store.by_slug(slug)
     if card is None:
         raise HTTPException(status_code=404, detail=f"no card {slug}")
+    cards = store.all()
+    attempts = AttemptLog(root).attempts(user_id)
+    sittings = SittingStore(root).all(user_id)
+    problems = logged_problems(root, attempts, sittings, [])
+    read = [card, *required_by(card, cards)]
+    corpus = ladders_corpus(root, read, attempts, sittings, problems, probes=True)
     try:
-        return start(
-            CardRunLog(root),
-            card,
-            store.all(),
-            load_problems(root),
-            SolutionLog(root).solutions(),
-            MatchLog(root).matches(),
-            AttemptLog(root).attempts(user_id),
-            user_id=user_id,
-        )
+        return start(CardRunLog(root), card, cards, corpus, attempts, user_id=user_id)
     except Locked as refused:
         # a conflict with the user's own progress, which a later solve resolves
         raise HTTPException(status_code=409, detail=str(refused)) from refused

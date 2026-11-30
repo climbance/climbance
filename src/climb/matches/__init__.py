@@ -1,4 +1,4 @@
-from climb.matches.gaps import core, coverage, covering, displayed, uncovered
+from climb.matches.gaps import core, coverage, displayed, uncovered
 from climb.matches.hand import hand_match
 from climb.matches.matcher import (
     DEFAULT,
@@ -26,7 +26,6 @@ __all__ = [
     "candidates",
     "core",
     "coverage",
-    "covering",
     "displayed",
     "hand_match",
     "latest_machine_matches",

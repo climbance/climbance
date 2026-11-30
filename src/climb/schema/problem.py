@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from pydantic import Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from climb.schema.authored import Text
 from climb.schema.provenance import MachineProvenance
@@ -78,3 +78,27 @@ class Problem(MachineProvenance):
         if not retired and self.retired_reason is not None:
             raise ValueError(f"a {self.status} problem carries no retired_reason")
         return self
+
+
+class ProblemHead(BaseModel):
+    """A problem as a ladder and the pick read it, without its statement and
+    provenance: a request reads a head per candidate, and the rows a page
+    shows alone whole. Validated from a `Problem` by its attributes."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    techniques: list[str] = []
+    difficulty: ProblemDifficulty | None = None
+    target_template_id: str | None = None
+    status: ProblemStatus = ProblemStatus.CREATED
+    retired_reason: RetirementReason | None = None
+
+    @property
+    def served(self) -> bool:
+        return self.status is not ProblemStatus.RETIRED
+
+    @property
+    def defective(self) -> bool:
+        return self.retired_reason is RetirementReason.DEFECTIVE

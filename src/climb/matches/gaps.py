@@ -11,6 +11,7 @@ from climb.schema import (
     Card,
     MatchHead,
     Problem,
+    ProblemHead,
     Solution,
     SolutionHead,
     SolutionRole,
@@ -54,7 +55,7 @@ def coverage(
 
 
 def displayed(
-    problems: Iterable[Problem],
+    problems: Iterable[Problem | ProblemHead],
     solutions: Iterable[Solution | SolutionHead],
     matches: Iterable[TemplateMatch | MatchHead],
 ) -> dict[str, list[str]]:

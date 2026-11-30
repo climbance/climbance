@@ -3072,6 +3072,29 @@ export interface components {
      */
     ProblemDifficulty: 'easy' | 'medium' | 'hard';
     /**
+     * ProblemHead
+     * @description A problem as a ladder and the pick read it, without its statement and
+     *     provenance: a request reads a head per candidate, and the rows a page
+     *     shows alone whole. Validated from a `Problem` by its attributes.
+     */
+    ProblemHead: {
+      /** Id */
+      id: string;
+      /** Title */
+      title: string;
+      /**
+       * Techniques
+       * @default []
+       */
+      techniques: string[];
+      difficulty?: components['schemas']['ProblemDifficulty'] | null;
+      /** Target Template Id */
+      target_template_id?: string | null;
+      /** @default created */
+      status: components['schemas']['ProblemStatus'];
+      retired_reason?: components['schemas']['RetirementReason'] | null;
+    };
+    /**
      * ProblemStatus
      * @enum {string}
      */
@@ -3347,7 +3370,7 @@ export interface components {
      *     beside a core one offers that form as the alternative approach.
      */
     Rung: {
-      problem: components['schemas']['Problem'];
+      problem: components['schemas']['ProblemHead'];
       /** Templates */
       templates: string[];
       /** Required */

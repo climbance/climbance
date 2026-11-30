@@ -220,7 +220,7 @@ runs = [
     "climb.feedback",
     "climb.glicko", "climb.measured", "climb.projected",
     "climb.graduation", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.log", "climb.matches",
+    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
     "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
@@ -441,6 +441,7 @@ doc = "api/card-states.md"
 src = [
     "src/climb/graduation.py",
     "src/climb/ladder.py",
+    "src/climb/ladder_rows.py",
 ]
 
 [[element]]
