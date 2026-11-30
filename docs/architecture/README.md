@@ -282,7 +282,8 @@ flowchart TB
     pick -.->|"reads each template's FSRS state"| template_schedule
     pick -.->|"reads each card's state and next check"| card_states
     pick -.->|"reads each technique's mastery"| mastery
-    pick -.->|"reads each failed sitting's measured diagnosis"| cli
+    card_states -.->|"reads each failed sitting's measured diagnosis"| cli
+    card_states -.->|"reads whether a failure held the form"| self_labels
     pick -->|"stores what the pick expected"| predictions
     attempt_log -->|"appends to the user's log"| database
     sitting -->|"revises the sitting in place"| database

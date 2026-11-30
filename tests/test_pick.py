@@ -7,7 +7,7 @@ from climb.graduation import Next, NextKind
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung
 from climb.pick import Act, CardReading, Rank, offers, pick
-from climb.schema import Attempt, Card, CardRun, Cause, FailureMode, Probe, Selector, Template
+from climb.schema import Attempt, Card, CardRun, Probe, Selector, Template
 
 NOW = datetime(2026, 3, 1, 9, tzinfo=UTC)
 DAY = timedelta(days=1)
@@ -63,8 +63,8 @@ FRESH = reading("fresh", CardState.NOT_STARTED)
 PROBLEMS = [RUNG, WRITTEN]
 
 
-def offered(readings, *, attempts=(), labels=None, reviews=None) -> list:
-    return offers(readings, reviews or {}, PROBLEMS, list(attempts), labels or {}, NOW)
+def offered(readings, *, attempts=(), reviews=None) -> list:
+    return offers(readings, reviews or {}, PROBLEMS, list(attempts), NOW)
 
 
 def test_each_rank_is_served_before_the_next():
@@ -80,13 +80,13 @@ def test_each_rank_is_served_before_the_next():
 
 def test_a_check_is_served_as_a_recall():
     """Graduation reads a recall, so a check is never a sitting."""
-    first = pick([OPEN], {}, PROBLEMS, [], {}, NOW)
+    first = pick([OPEN], {}, PROBLEMS, [], NOW)
     assert first is not None and (first.act, first.template_id) == (Act.RECALL, "t-open")
 
 
 def test_a_due_review_is_a_sitting_on_an_unsolved_problem_written_for_it():
     """A problem the user has not seen comes before a recall."""
-    first = pick([KEPT], {}, PROBLEMS, [], {}, NOW)
+    first = pick([KEPT], {}, PROBLEMS, [], NOW)
     assert first is not None and (first.act, first.problem_id) == (Act.SITTING, "written-1")
 
 
@@ -95,55 +95,8 @@ def test_a_due_review_with_no_unsolved_problem_is_a_recall():
     solved = Attempt(
         id="a1", user_id="u-4f9c2a", problem_id="written-1", finished_at=NOW - DAY, solved=True
     )
-    first = pick([KEPT], {}, PROBLEMS, [solved], {}, NOW)
+    first = pick([KEPT], {}, PROBLEMS, [solved], NOW)
     assert first is not None and (first.act, first.problem_id) == (Act.RECALL, None)
-
-
-def failed_sitting() -> tuple[Attempt, dict[str, list[Review]]]:
-    attempt = Attempt(
-        id="a1",
-        user_id="u-4f9c2a",
-        problem_id="written-1",
-        sitting_id="s1",
-        finished_at=NOW - DAY,
-        solved=False,
-    )
-    return attempt, {
-        "t-kept": [Review(NOW - 30 * DAY, Rating.Good), Review(attempt.finished_at, Rating.Again)]
-    }
-
-
-def test_a_failed_sitting_aims_a_recall_at_the_form_it_missed():
-    """The next act on that template is its recall, before another problem."""
-    attempt, found = failed_sitting()
-    first = pick([KEPT], found, PROBLEMS, [attempt], {}, NOW)
-    assert first is not None and first.act is Act.RECALL
-
-
-def test_a_failure_labelled_syntax_aims_nothing():
-    """The solver held the form, so the review stays a sitting."""
-    attempt, found = failed_sitting()
-    labels = {attempt.id: FailureMode.SYNTAX}
-    first = pick([KEPT], found, PROBLEMS, [attempt], labels, NOW)
-    assert first is not None and first.act is Act.SITTING
-
-
-def test_a_form_and_a_slip_diagnosis_of_one_failure_pick_apart():
-    """A measured `slip` keeps the review a sitting; `form` aims the recall."""
-    attempt, found = failed_sitting()
-    acts = [
-        pick([KEPT], found, PROBLEMS, [attempt], {}, NOW, {attempt.id: cause})
-        for cause in (Cause.FORM, Cause.SLIP)
-    ]
-    assert [one.act if one else None for one in acts] == [Act.RECALL, Act.SITTING]
-
-
-def test_a_self_label_stands_over_the_diagnosis():
-    """The user's `gap` aims the recall though the machine said `slip`."""
-    attempt, found = failed_sitting()
-    labels, diagnosed = {attempt.id: FailureMode.GAP}, {attempt.id: Cause.SLIP}
-    first = pick([KEPT], found, PROBLEMS, [attempt], labels, NOW, diagnosed)
-    assert first is not None and first.act is Act.RECALL
 
 
 def test_two_cards_in_flight_hold_back_a_new_card():
@@ -196,12 +149,12 @@ def test_a_consolidating_card_offers_its_probe_until_one_is_solved():
     probing = reading(
         "probing", CardState.CONSOLIDATING, run=run, next=check("probing", NOW + DAY, NOW + 3 * DAY)
     )
-    found = offers([probing], {}, [probe], [], {}, NOW)
+    found = offers([probing], {}, [probe], [], NOW)
     assert [(one.rank, one.problem_id) for one in found] == [(Rank.RUNG, "probe-1")]
     solved = Attempt(
         id="a1", user_id="u-4f9c2a", problem_id="probe-1", finished_at=NOW - DAY, solved=True
     )
-    assert offers([probing], {}, [probe], [solved], {}, NOW) == []
+    assert offers([probing], {}, [probe], [solved], NOW) == []
 
 
 def test_a_tie_breaks_on_the_lowest_recall_probability():

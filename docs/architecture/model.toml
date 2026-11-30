@@ -1905,9 +1905,15 @@ label = "reads each technique's mastery"
 access = "reads"
 
 [[relation]]
-from = "pick"
+from = "card-states"
 to = "diagnoser"
 label = "reads each failed sitting's measured diagnosis"
+access = "reads"
+
+[[relation]]
+from = "card-states"
+to = "self-labels"
+label = "reads whether a failure held the form"
 access = "reads"
 
 [[relation]]

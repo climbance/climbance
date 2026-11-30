@@ -14,7 +14,7 @@ from climb.board import execution as executed
 from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.diagnosing import measured_causes
-from climb.graduation import reading
+from climb.graduation import Slip, reading, slips
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
 from climb.ladder import Ladder, ladder, met, unmet
@@ -71,13 +71,25 @@ class Gathered:
     now: datetime
 
 
+def user_slips(
+    root: Root, user_id: str, problems: dict[str, Problem], attempts: list[Attempt]
+) -> frozenset[Slip]:
+    """The user's failed sittings that held the form, read from the standing
+    self-labels and the measured diagnoses."""
+    log = AttemptLog(root)
+    labels = {key: one.mode for key, one in latest_by_attempt(log.self_labels(user_id)).items()}
+    templates = {one.id: one for card in CardStore(root).all() for one in card.templates}
+    diagnosed = measured_causes(problems, templates, attempts, log.diagnoses(user_id))
+    return slips(attempts, problems, labels, diagnosed)
+
+
 def _gathered(root: Root, user_id: str) -> Gathered:
     problems = load_problems(root)
     by_id = {one.id: one for one in problems}
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
     standing = latest_by_attempt(log.self_labels(user_id))
-    labels = {key: one.mode for key, one in standing.items()}
+    slipped = user_slips(root, user_id, by_id, attempts)
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
@@ -99,7 +111,7 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     for card in cards:
         run, found = held[card.slug]
         own = [one for one in recalls if one.card_id == card.id]
-        state, upcoming = reading(card, run, found.rungs, attempts, by_id, own)
+        state, upcoming = reading(card, run, found.rungs, attempts, by_id, own, slipped)
         readings.append(
             CardReading(
                 card=card,
@@ -114,9 +126,7 @@ def _gathered(root: Root, user_id: str) -> Gathered:
         )
     found_reviews = reviews(recalls, attempts, by_id)
     now = datetime.now(UTC)
-    templates = {one.id: one for card in cards for one in card.templates}
-    diagnosed = measured_causes(by_id, templates, attempts, log.diagnoses(user_id))
-    chosen = pick(readings, found_reviews, problems, attempts, labels, now, diagnosed)
+    chosen = pick(readings, found_reviews, problems, attempts, now)
     return Gathered(chosen, cards, by_id, attempts, runs, found_reviews, read, now)
 
 

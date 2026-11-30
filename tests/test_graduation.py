@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import make_problem
 
-from climb.graduation import NextKind, checks, reading
+from climb.graduation import NextKind, checks, reading, slips
 from climb.ladder import CardState, Rung
 from climb.schema import (
     Attempt,
@@ -10,6 +10,8 @@ from climb.schema import (
     CardRun,
     CaseOutcome,
     CaseResult,
+    Cause,
+    FailureMode,
     Probe,
     RecallAttempt,
     Selector,
@@ -131,6 +133,38 @@ def test_a_failed_review_after_graduation_lapses_the_card():
     assert state is CardState.LAPSED
     assert upcoming is not None and upcoming.kind is NextKind.CHECK
     assert upcoming.opens >= failed.created_at + 3 * DAY
+
+
+FAILED = solve("p1", SOLVED + 10 * DAY, solved=False)
+
+
+def after_failure(labels=None, diagnosed=None) -> CardState:
+    attempts = [*PROBED, FAILED]
+    held = slips(attempts, PROBLEMS, labels or {}, diagnosed or {})
+    return reading(CARD, RUN, RUNGS, attempts, PROBLEMS, [CHECKED], held)[0]
+
+
+def test_a_failed_sitting_with_no_label_lapses_the_card():
+    """With nothing saying the form was held, the failure reads as a miss."""
+    assert after_failure() is CardState.LAPSED
+
+
+def test_a_failure_labelled_syntax_or_speed_keeps_the_card_graduated():
+    """The solver held the form, so the card is still done."""
+    for mode in (FailureMode.SYNTAX, FailureMode.SPEED):
+        assert after_failure({FAILED.id: mode}) is CardState.GRADUATED
+
+
+def test_a_measured_slip_keeps_the_card_and_a_form_diagnosis_lapses_it():
+    """With no label, the measured diagnosis decides."""
+    states = [after_failure(diagnosed={FAILED.id: cause}) for cause in (Cause.SLIP, Cause.FORM)]
+    assert states == [CardState.GRADUATED, CardState.LAPSED]
+
+
+def test_a_self_label_stands_over_the_diagnosis():
+    """The user's `gap` lapses the card though the machine said `slip`."""
+    state = after_failure({FAILED.id: FailureMode.GAP}, {FAILED.id: Cause.SLIP})
+    assert state is CardState.LAPSED
 
 
 def test_a_lapsed_card_graduates_again_on_a_spaced_recall():

@@ -31,8 +31,18 @@ lapsed.
   [`template-schedule.md`](template-schedule.md) gives the check. A card is
   done once it graduates.
 - **Lapsed: a graduated card one of whose templates has had a review rated
-  Again since graduation.** A form can be lost after the card graduated, and
-  a card left graduated on a lost form is never offered again.
+  Again since graduation, by a failure that missed the form.** A form can be
+  lost after the card graduated, and a card left graduated on a lost form is
+  never offered again.
+- **A failed sitting that held the form leaves the card graduated.** The
+  sitting's last attempt is labelled `syntax` or `speed`, or carries no label
+  and a measured diagnosis of `slip`. A self-label stands over a diagnosis. A
+  slip is not a lost form, so a recall would ask for what the solver holds.
+  The Again still enters FSRS, as `template-schedule.md` gives.
+- **A failed recall, a `gap` or `rust` label, and an unlabelled undiagnosed
+  failure each lapse the card.** With no evidence, the failure reads as a
+  missed form. A label or a diagnosis given later can move the card from
+  lapsed back to graduated, since the state is derived on every read.
 
 ## Graduating
 

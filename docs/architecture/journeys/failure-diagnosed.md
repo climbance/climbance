@@ -24,7 +24,7 @@ them. Each component below is named by its id in `../model.toml`.
 - **A skipped label stores nothing.** A label cannot be given later, as
   `../api/self-labels.md` gives, so a skipped label leaves the attempt to the
   diagnoser.
-- **The pick reads the label on the sitting's last attempt.** A sitting may
+- **`card-states` reads the label on the sitting's last attempt.** A sitting may
   hold several failed attempts, and the last one ended the sitting.
 
 ## 2. The diagnosis, off the server
@@ -38,8 +38,8 @@ them. Each component below is named by its id in `../model.toml`.
   diagnosis. A failure the user saw minutes ago therefore has none.
 - **The author inbox's `diagnose attempts` row names the attempts due.** The
   row counts every failed attempt with code that the command would read, as
-  `author-review.md` gives. Until the run, an unlabelled failure aims the pick
-  as a `form` diagnosis would.
+  `author-review.md` gives. Until the run, an unlabelled failure lapses a
+  graduated card as a `form` diagnosis would.
 - **A diagnosis names a cause: `slip` or `form`.** `slip` is the fault a
   `syntax` label names, and `form` is the fault `gap` or `rust` names.
 - **A refusal or a reply cut short writes no diagnosis.** The call log keeps
@@ -67,8 +67,9 @@ them. Each component below is named by its id in `../model.toml`.
   Execution reads no diagnosis, so an unlabelled sitting scores by its verdict
   alone.
 - **`card-states` reads the failure through the card.** An unsolved rung
-  leaves an acquiring card acquiring. A review rated Again on a graduated
-  card's template lapses the card, as `../api/card-states.md` gives.
+  leaves an acquiring card acquiring. On a graduated card, a failure that
+  missed the form lapses the card, as `../api/card-states.md` gives. A
+  failure that held the form leaves the card graduated.
 - **Step 3 stores nothing.** The template's state, the execution reading and
   the card state are each derived from the log on every read.
 
@@ -80,12 +81,14 @@ them. Each component below is named by its id in `../model.toml`.
 - **`pick` reads the three folds**: the template's FSRS state from
   `template-schedule`, the card's state from `card-states`, and the
   technique's mastery from `mastery`.
-- **A `gap` or `rust` label aims the pick at the target template.** A
-  `syntax` or `speed` label aims nothing, since each label says the solver
-  held the form.
-- **With no label, the diagnosis decides.** A `slip` diagnosis aims nothing.
-  A `form` diagnosis aims the pick, and so does no diagnosis at all. A later
-  `slip` diagnosis can therefore only remove an aim the pick already served.
+- **The pick aims at the form through the card's lapse.** A `gap` or `rust`
+  label lapses the card, and so the pick aims at the target template. A
+  `syntax` or `speed` label leaves the card graduated and aims nothing, since
+  each label says the solver held the form.
+- **With no label, the diagnosis decides.** A `slip` diagnosis leaves the
+  card graduated. A `form` diagnosis lapses the card, and so does no
+  diagnosis at all. A later `slip` diagnosis returns the card to graduated,
+  and can only remove an aim the pick already served.
 - **The aimed pick is the template's recall first**, served as the lapsed
   card's spaced check. The check opens at least three days after the failed
   sitting. A problem written for the template follows once the recall passes
@@ -127,19 +130,10 @@ clients.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| The label | a self-label on each asked attempt | `pick`, for the aim; `mastery`, for the execution score; `diagnoser`, scored against it |
-| `climb diagnose attempts` | a diagnosis per failed attempt, with its provenance | `pick`, where no label stands and the configuration is measured; `climb diagnose score` |
+| The label | a self-label on each asked attempt | `card-states`, for the lapse and so the aim; `mastery`, for the execution score; `diagnoser`, scored against it |
+| `climb diagnose attempts` | a diagnosis per failed attempt, with its provenance | `card-states`, where no label stands and the configuration is measured; `climb diagnose score` |
 | Each diagnosis call | a call in the call log | the author's spend page |
 | Opening the pick's act | a prediction | a later calibration against the act's outcome |
 | The recall | a recall attempt | `template-schedule`, as the template's next review; `card-states`, for a check |
 
 `cards-and-recall.md` follows the recall into a card's graduation.
-
-## Open questions
-
-- **Which failure lapses a graduated card?** Any review rated Again lapses
-  the card today, and a lapsed card serves its spaced check as a recall
-  whatever the label or the diagnosis says. `../api/pick.md`'s aim then
-  applies only to an Again from before graduation. An acquiring card offers
-  the failed rung again, and a consolidating card reads its check from the
-  new review.

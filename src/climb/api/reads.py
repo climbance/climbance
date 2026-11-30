@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
+from climb.api.picks import user_slips
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import (
     TechniqueRow,
@@ -23,7 +24,7 @@ from climb.board.judged import judgement_rates
 from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.cases import CaseLog
-from climb.graduation import Next, reading
+from climb.graduation import Next, Slip, reading
 from climb.judgements import ItemStore
 from climb.ladder import (
     CardState,
@@ -220,6 +221,7 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     sittings = SittingStore(root).all(user_id)
     cards = CardStore(root).all()
     by_id = {problem.id: problem for problem in problems}
+    slipped = user_slips(root, user_id, by_id, attempts)
     held: dict[str, tuple[CardRun | None, Ladder]] = {}
     for card in cards:
         run = runs.started(user_id, card.id)
@@ -236,7 +238,12 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
             **card.model_dump(),
             family=family(card.technique),
             status=_status(
-                card, *held[card.slug], attempts, by_id, recalls.for_card(user_id, card.id)
+                card,
+                *held[card.slug],
+                attempts,
+                by_id,
+                recalls.for_card(user_id, card.id),
+                slipped,
             ),
             depth=deep[card.slug],
             met=card.slug in reached,
@@ -301,8 +308,9 @@ def _status(
     attempts: list[Attempt],
     problems: dict[str, Problem],
     recalls: list[RecallAttempt],
+    slipped: frozenset[Slip],
 ) -> CardStatus:
-    state, upcoming = reading(card, run, resolved.rungs, attempts, problems, recalls)
+    state, upcoming = reading(card, run, resolved.rungs, attempts, problems, recalls, slipped)
     since = run.started_at if run else None
     recall = _recall(card, recalls)
     taught = {rung.problem.id for rung in resolved.rungs}

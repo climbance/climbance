@@ -104,7 +104,7 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Graduated**: the card state once the graduation rule held, until a lapse.
   A graduated card is done.
 - **Lapsed**: the card state of a graduated card one of whose templates has
-  since had a review rated Again.
+  since had a review rated Again by a failure that missed the form.
 
 ## Recall and short exercises
 

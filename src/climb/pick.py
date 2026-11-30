@@ -4,18 +4,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from fsrs import Rating
 from pydantic import BaseModel
 
 from climb.graduation import Next, NextKind
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung, next_rung
-from climb.schema import Act, Attempt, Card, CardRun, Cause, FailureMode, Problem, Rank
+from climb.schema import Act, Attempt, Card, CardRun, Problem, Rank
 from climb.template_schedule import recall_probability
 
 CAP = 2  # cards in flight
-# each says the solver held the form, so the failure aims nothing
-HELD = {FailureMode.SYNTAX, FailureMode.SPEED}
 
 
 class Pick(BaseModel):
@@ -52,11 +49,9 @@ def pick(
     reviews: Mapping[str, Sequence[Review]],
     problems: Iterable[Problem],
     attempts: Iterable[Attempt],
-    labels: Mapping[str, FailureMode],
     now: datetime,
-    diagnosed: Mapping[str, Cause] | None = None,
 ) -> Pick | None:
-    found = offers(readings, reviews, problems, attempts, labels, now, diagnosed)
+    found = offers(readings, reviews, problems, attempts, now)
     return found[0] if found else None
 
 
@@ -65,13 +60,9 @@ def offers(
     reviews: Mapping[str, Sequence[Review]],
     problems: Iterable[Problem],
     attempts: Iterable[Attempt],
-    labels: Mapping[str, FailureMode],
     now: datetime,
-    diagnosed: Mapping[str, Cause] | None = None,
 ) -> list[Pick]:
-    """Every offer, first served first. By attempt id, `labels` holds each
-    standing self-label and `diagnosed` each measured diagnosis."""
-    diagnosed = diagnosed or {}
+    """Every offer, first served first."""
     readings, problems, attempts = list(readings), list(problems), list(attempts)
     offered: list[tuple[tuple[int, float, int, float, str], Pick]] = []
 
@@ -110,10 +101,8 @@ def offers(
             offer(rank, reading, Act.RECALL, template_id=upcoming.template_id)
         elif state is CardState.GRADUATED and upcoming is not None and now >= upcoming.opens:
             template = upcoming.template_id
-            aimed = _missed(
-                template, reviews.get(template, []), problems, attempts, labels, diagnosed
-            )
-            problem = None if aimed else _unsolved(template, problems, attempts)
+            # a failure that missed the form lapsed the card: `api/pick.md`
+            problem = _unsolved(template, problems, attempts)
             act = Act.SITTING if problem else Act.RECALL
             offer(Rank.DUE_REVIEW, reading, act, template_id=template, problem_id=problem)
         elif state is CardState.ACQUIRING:
@@ -133,42 +122,6 @@ def offers(
 
 def _check_open(upcoming: Next | None, now: datetime) -> bool:
     return upcoming is not None and upcoming.kind is NextKind.CHECK and now >= upcoming.opens
-
-
-def _missed(
-    template: str,
-    found: Sequence[Review],
-    problems: Iterable[Problem],
-    attempts: Iterable[Attempt],
-    labels: Mapping[str, FailureMode],
-    diagnosed: Mapping[str, Cause],
-) -> bool:
-    """Whether the template's last review is a failed sitting that missed the
-    form, which aims a recall before the next problem."""
-    if not found or found[-1].rating != Rating.Again:
-        return False
-    written = {one.id for one in problems if one.target_template_id == template}
-    # a sitting's review sits at its first submission; a failed recall has none
-    first = next(
-        (
-            one
-            for one in attempts
-            if one.problem_id in written
-            and one.sitting_id is not None
-            and one.finished_at == found[-1].at
-        ),
-        None,
-    )
-    if first is None:
-        return False
-    ended = max(
-        (one for one in attempts if one.sitting_id == first.sitting_id),
-        key=lambda one: one.finished_at,
-    )
-    # the user's label stands over the machine's diagnosis
-    if ended.id in labels:
-        return labels[ended.id] not in HELD
-    return diagnosed.get(ended.id) is not Cause.SLIP
 
 
 def _solved(attempts: Iterable[Attempt]) -> set[str]:
