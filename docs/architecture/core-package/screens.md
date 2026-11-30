@@ -135,8 +135,9 @@ inventory is the list both clients build to. A page's own file under
 - **An estimate's number is typed on the app's keyboard on the phone too.**
   The phone's number pad lacks the `e` of an exponent and the `?` marking a
   guess, both of which an estimate accepts. A `judge` line and a `trace` step
-  are tapped alike on both clients, since each fits one row of a phone's
-  screen, as `../content-repo/ai-drills.md` gives.
+  are tapped alike on both clients. A line wider than the phone's screen
+  wraps, and a tap on any of its rows taps the whole line, as
+  `../content-repo/ai-drills.md` gives.
 - **The phone chooses its colour scheme in Settings, from System, Light and
   Dark.** System follows the phone's own setting, and is the default. The web
   holds a light and dark switch in its navigation, where a reader at a desk

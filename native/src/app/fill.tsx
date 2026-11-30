@@ -22,7 +22,7 @@ import {
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
-import { BottomBar, ErrorLine, optionTile, Press, ScreenHeader, styles, tones } from '@/ui/common';
+import { BottomBar, CodeRows, ErrorLine, optionTile, Press, ScreenHeader, styles, tones } from '@/ui/common';
 import { font, radius, space } from '@/ui/tokens';
 
 type FilledItem = components['schemas']['FilledItem'];
@@ -72,10 +72,7 @@ export default function FillScreen() {
   const verdictColor = decided?.right ? tones(theme.dark).done : theme.colors.error;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader
-        title={item ? item.template_title : FILL_TITLE}
-        note={[item ? item.card_title : null]}
-      />
+      <ScreenHeader title={item ? item.template_title : FILL_TITLE} note={[item ? item.card_title : null]} />
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 160 }]}>
         {refused ? <ErrorLine>{refused}</ErrorLine> : null}
         {item === null ? <Text style={muted}>{FILL_NONE}</Text> : null}
@@ -107,7 +104,11 @@ export default function FillScreen() {
                     }}
                   >
                     <Text style={[{ fontFamily: font.mono, width: 22, textAlign: 'right' }, muted]}>{number}</Text>
-                    <Text style={{ fontFamily: font.mono, flex: 1 }}>{filledLine(item, index, decided) || ' '}</Text>
+                    <CodeRows
+                      text={filledLine(item, index, decided)}
+                      mono={{ fontFamily: font.mono, color: theme.colors.onSurface }}
+                      style={{ flex: 1 }}
+                    />
                   </View>
                 );
               })}

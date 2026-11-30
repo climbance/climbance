@@ -26,8 +26,9 @@ record, how its key is proven, and how its answer is stored.
   A drill whose key stopped holding is retired as a concept is, under
   `[retired.<id>]` in `check.toml`.
 - **A `judge` item's lines and a `trace` item's calls fit 60 characters**,
-  the width the modules hold code to. A tap has to land on one line of a
-  phone's screen, and a wider line wraps more than once there. A trace's
+  the width the modules hold code to. A tapped line on a 390-point phone
+  holds 37, measured on the Android app, so a wider line wraps under its own
+  indent behind `↪`, and a tap on any of its rows taps the line. A trace's
   message and an estimate's texts are prose, which a client wraps.
 
 ## The formats

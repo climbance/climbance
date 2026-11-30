@@ -21,7 +21,7 @@ import {
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
-import { BottomBar, ErrorLine, Press, ScreenHeader, styles, tones } from '@/ui/common';
+import { BottomBar, CodeRows, ErrorLine, Press, ScreenHeader, styles, tones } from '@/ui/common';
 import { FlawCall } from '@/ui/flaw';
 import { font, radius, space } from '@/ui/tokens';
 
@@ -73,10 +73,7 @@ export default function JudgeScreen() {
   const muted = { color: theme.colors.onSurfaceVariant };
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader
-        title={item ? item.template_title : JUDGE_TITLE}
-        note={[item ? item.card_title : null]}
-      />
+      <ScreenHeader title={item ? item.template_title : JUDGE_TITLE} note={[item ? item.card_title : null]} />
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 160 }]}>
         {refused ? <ErrorLine>{refused}</ErrorLine> : null}
         {item === null ? <Text style={muted}>{JUDGE_NONE}</Text> : null}
@@ -115,7 +112,12 @@ export default function JudgeScreen() {
                     }}
                   >
                     <Text style={[{ fontFamily: font.mono, width: 22, textAlign: 'right' }, muted]}>{number}</Text>
-                    <Text style={{ fontFamily: font.mono, flex: 1 }}>{line || ' '}</Text>
+                    <CodeRows
+                      text={line}
+                      mono={{ fontFamily: font.mono, color: theme.colors.onSurface }}
+                      style={{ flex: 1 }}
+                      selectable={false}
+                    />
                   </Pressable>
                 );
               })}

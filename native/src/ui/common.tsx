@@ -57,16 +57,36 @@ export function CodeBlock({
 const PROBE = 'M'.repeat(40);
 
 function WrappedCode(props: { text: string; mono: StyleProp<TextStyle>; shape: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[props.shape, styles.codeInner]}>
+      <CodeRows text={props.text} mono={props.mono} />
+    </View>
+  );
+}
+
+/** Code in rows, a long line continuing under its own indent behind a mark. */
+export function CodeRows({
+  text,
+  mono,
+  style,
+  selectable = true,
+}: {
+  text: string;
+  mono: StyleProp<TextStyle>;
+  style?: StyleProp<ViewStyle>;
+  // off on a line that is a tap target, where a selection would take the press
+  selectable?: boolean;
+}) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const [char, setChar] = useState(0);
   // the rows are cut in core, so the phone and the web break a line alike
   const cols = width && char ? Math.floor(width / char) : Infinity;
-  const rows = useMemo(() => codeRows(props.text, cols), [props.text, cols]);
+  const rows = useMemo(() => codeRows(text, cols), [text, cols]);
   return (
-    <View style={[props.shape, styles.codeInner]}>
+    <View style={style}>
       <Text
-        style={[props.mono, { position: 'absolute', opacity: 0 }]}
+        style={[mono, { position: 'absolute', opacity: 0 }]}
         onTextLayout={(e) => {
           // the probe wraps in a narrow block, so its first line holds fewer
           const first = e.nativeEvent.lines[0];
@@ -78,9 +98,9 @@ function WrappedCode(props: { text: string; mono: StyleProp<TextStyle>; shape: S
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {rows.map((row, i) => (
           <View key={i} style={{ flexDirection: 'row' }}>
-            {row.indent ? <Text style={props.mono}>{row.indent}</Text> : null}
-            {row.cont ? <Text style={[props.mono, { color: theme.colors.outline }]}>{WRAP_MARK}</Text> : null}
-            <Text selectable style={[props.mono, { flex: 1 }]}>
+            {row.indent ? <Text style={mono}>{row.indent}</Text> : null}
+            {row.cont ? <Text style={[mono, { color: theme.colors.outline }]}>{WRAP_MARK}</Text> : null}
+            <Text selectable={selectable} style={[mono, { flex: 1 }]}>
               {row.text || ' '}
             </Text>
           </View>

@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
 import { FLAW_CLEAN, FLAW_TAP, flawFixShown, flawLines, type Question } from '@climb/core';
-import { Press } from '@/ui/common';
+import { CodeRows, Press } from '@/ui/common';
 import { font, radius, space } from '@/ui/tokens';
 
 /**
@@ -23,6 +23,7 @@ export function FlawStated({
   const theme = useTheme();
   if (!q.judge) return null;
   const muted = { color: theme.colors.onSurfaceVariant };
+  const mono = { fontFamily: font.mono, color: theme.colors.onSurface };
   const fix = answered ? flawFixShown(q) : null;
   return (
     <View style={{ gap: space[2] }}>
@@ -47,14 +48,14 @@ export function FlawStated({
             }}
           >
             <Text style={[{ fontFamily: font.mono, width: 22, textAlign: 'right' }, muted]}>{line.n}</Text>
-            <Text style={{ fontFamily: font.mono, flex: 1 }}>{line.text || ' '}</Text>
+            <CodeRows text={line.text} mono={mono} style={{ flex: 1 }} selectable={false} />
           </Pressable>
         ))}
       </View>
       {fix ? (
         <View style={{ gap: space[1] }}>
           <Text style={muted}>{fix.label}</Text>
-          <Text style={{ fontFamily: font.mono }}>{fix.code}</Text>
+          <CodeRows text={fix.code} mono={mono} />
         </View>
       ) : null}
     </View>
