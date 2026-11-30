@@ -1,0 +1,174 @@
+{
+  "id": "extraction-sample",
+  "interface": "extraction",
+  "metric": {
+    "name": "field_f1"
+  },
+  "bar": 0.9,
+  "floors": {
+    "typical": 0.9,
+    "absent": 0.9,
+    "normalised": 0.9
+  },
+  "schema": [
+    {
+      "name": "vendor",
+      "type": "string",
+      "description": "The company the invoice is from."
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "description": "The amount owed."
+    },
+    {
+      "name": "due",
+      "type": "date",
+      "description": "The date the amount is due."
+    },
+    {
+      "name": "currency",
+      "type": "choice",
+      "values": [
+        "EUR",
+        "USD",
+        "GBP"
+      ],
+      "description": "The currency of the total."
+    }
+  ],
+  "cases": [
+    {
+      "id": "v1",
+      "input": "Invoice from Fenwick Seeds for 64 EUR, due 2026-02-11.",
+      "expected": [
+        "\"Fenwick Seeds\"",
+        "64",
+        "\"2026-02-11\"",
+        "\"EUR\""
+      ],
+      "slice": "typical",
+      "set": "visible"
+    },
+    {
+      "id": "v2",
+      "input": "Invoice from Corran Mills for 300 USD.",
+      "expected": [
+        "\"Corran Mills\"",
+        "300",
+        "null",
+        "\"USD\""
+      ],
+      "slice": "absent",
+      "set": "visible"
+    },
+    {
+      "id": "v3",
+      "input": "Invoice from Delph Works for 45 GBP, due 3 March 2026.",
+      "expected": [
+        "\"Delph Works\"",
+        "45",
+        "\"2026-03-03\"",
+        "\"GBP\""
+      ],
+      "slice": "normalised",
+      "set": "visible"
+    },
+    {
+      "id": "h01",
+      "input": "Invoice from Larkspur Mills for 1240.50 EUR, due 2026-03-14.",
+      "expected": [
+        "\"Larkspur Mills\"",
+        "1240.5",
+        "\"2026-03-14\"",
+        "\"EUR\""
+      ],
+      "slice": "typical",
+      "set": "hidden"
+    },
+    {
+      "id": "h02",
+      "input": "Invoice from Orrin Glassworks for 88 GBP, due 2026-05-02.",
+      "expected": [
+        "\"Orrin Glassworks\"",
+        "88",
+        "\"2026-05-02\"",
+        "\"GBP\""
+      ],
+      "slice": "typical",
+      "set": "hidden"
+    },
+    {
+      "id": "h03",
+      "input": "Invoice from Tamsin Freight for 3,100 USD, due 2026-07-30.",
+      "expected": [
+        "\"Tamsin Freight\"",
+        "3100",
+        "\"2026-07-30\"",
+        "\"USD\""
+      ],
+      "slice": "typical",
+      "set": "hidden"
+    },
+    {
+      "id": "h04",
+      "input": "Invoice from Brackley Paper for 410 EUR.",
+      "expected": [
+        "\"Brackley Paper\"",
+        "410",
+        "null",
+        "\"EUR\""
+      ],
+      "slice": "absent",
+      "set": "hidden"
+    },
+    {
+      "id": "h05",
+      "input": "A note for 75 USD, due 2026-04-01.",
+      "expected": [
+        "null",
+        "75",
+        "\"2026-04-01\"",
+        "\"USD\""
+      ],
+      "slice": "absent",
+      "set": "hidden"
+    },
+    {
+      "id": "h06",
+      "input": "Invoice from Quill and Ash for 560.",
+      "expected": [
+        "\"Quill and Ash\"",
+        "560",
+        "null",
+        "null"
+      ],
+      "slice": "absent",
+      "set": "hidden"
+    },
+    {
+      "id": "h07",
+      "input": "Invoice from Hollin Dairy for 920 GBP, due 9 June 2026.",
+      "expected": [
+        "\"Hollin Dairy\"",
+        "920",
+        "\"2026-06-09\"",
+        "\"GBP\""
+      ],
+      "slice": "normalised",
+      "set": "hidden"
+    },
+    {
+      "id": "h08",
+      "input": "Invoice from Mereford Tools for 1,500.00 USD, due 21 August 2026.",
+      "expected": [
+        "\"Mereford Tools\"",
+        "1500",
+        "\"2026-08-21\"",
+        "\"USD\""
+      ],
+      "slice": "normalised",
+      "set": "hidden"
+    }
+  ]
+}

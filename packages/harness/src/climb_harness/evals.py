@@ -3,8 +3,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from climb_harness.gateway import Models
-from climb_harness.grade import Launch, launch_locally, mean, run
-from climb_harness.metrics import metric
+from climb_harness.grade import Launch, case_metric, launch_locally, mean, read_reply, run
 from climb_harness.task import AITask
 
 
@@ -49,11 +48,12 @@ def score_on(
 ) -> tuple[float, str | None]:
     inputs = [case.input for case in eval_set.cases]
     replies, error = run(task, code, inputs, seed, launch, models)
-    score = metric(task.metric, **task.metric_params)
+    score = case_metric(task)
+    read = [read_reply(task, raw, raised) for raw, raised, _ in replies]
     return mean(
         [
             0.0 if case_error else score(answer, case.expected)
-            for case, (answer, case_error, _) in zip(eval_set.cases, replies, strict=True)
+            for case, (answer, case_error) in zip(eval_set.cases, read, strict=True)
         ]
     ), error
 

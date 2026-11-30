@@ -8,7 +8,10 @@ from climb_harness.task import AITask
 
 # the stages ablation can remove, per interface, in the order they are removed.
 # Each identity is in `driver.IDENTITIES`
-STAGES: dict[str, tuple[str, ...]] = {"retrieval": ("rewrite", "rerank")}
+STAGES: dict[str, tuple[str, ...]] = {
+    "retrieval": ("rewrite", "rerank"),
+    "extraction": ("verify", "repair"),
+}
 
 # a hidden grading reruns once per stage: set from the first retrieval
 # task's grading time, `concepts/ai-activities/README.md`

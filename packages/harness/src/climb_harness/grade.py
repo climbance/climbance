@@ -5,12 +5,13 @@ import subprocess
 import sys
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import IO, cast
 
+from climb_harness.extraction import Outcome, outcomes, precision_recall, read_answer
 from climb_harness.gateway import Gateway, Generator, Models
-from climb_harness.metrics import metric
+from climb_harness.metrics import Metric, metric
 from climb_harness.stages import declared, paired_interval
 from climb_harness.task import AITask, CaseSet
 
@@ -31,8 +32,13 @@ type Answer = Callable[[object], dict[str, object]]
 # subprocess
 type Launch = Callable[[bytes, Answer], bytes]
 
-# one case's answer, the error it raised instead, and the model inputs it sent
-type Reply = tuple[tuple[str, ...], str | None, int]
+# one case's answer as the driver sent it, the error it raised instead, and
+# the model inputs it sent
+type Reply = tuple[object, str | None, int]
+
+# the kinds whose gateway answers `generate` alone, so the token budget counts
+# one unit
+GENERATE_ONLY = frozenset({"extraction"})
 
 
 class LaunchFailed(Exception):
@@ -123,8 +129,19 @@ class CaseResult:
     expected: tuple[str, ...]
     score: float
     error: str | None
-    # the model inputs the case sent: texts embedded and documents reranked
+    # the model inputs the case sent: texts embedded, documents reranked and
+    # generation's tokens
     cost: int = 0
+    # each schema field's outcome, on an extraction case
+    outcomes: tuple[Outcome, ...] = ()
+
+    @property
+    def precision(self) -> float | None:
+        return precision_recall(self.outcomes)[0]
+
+    @property
+    def recall(self) -> float | None:
+        return precision_recall(self.outcomes)[1]
 
 
 @dataclass(frozen=True)
@@ -159,6 +176,14 @@ class Grading:
     # the mean model inputs per case
     cost: float = 0.0
     ablations: tuple[Ablation, ...] = ()
+    # an extraction grading's, over every field of the set: reported, deciding
+    # nothing
+    precision: float | None = None
+    recall: float | None = None
+    # the share of cases answered inside the schema
+    schema_valid: float | None = None
+    # each field's precision and recall, on the visible set alone
+    field_scores: dict[str, tuple[float | None, float | None]] | None = None
 
     @property
     def unearned(self) -> tuple[str, ...]:
@@ -181,6 +206,7 @@ def request(
         "seed": seed,
         "params": task.interface_params,
         "documents": list(task.documents),
+        "schema": list(task.schema),
         "inputs": inputs,
         "ablate": ablate,
     }
@@ -193,10 +219,7 @@ def answers(stdout: bytes, count: int) -> list[Reply]:
         raise LaunchFailed(lines[0]["fatal"])
     if len(lines) != count:
         raise LaunchFailed(f"{len(lines)} answers to {count} cases")
-    return [
-        (tuple(line.get("answer", ())), line.get("error"), int(line.get("cost", 0)))
-        for line in lines
-    ]
+    return [(line.get("answer", ()), line.get("error"), int(line.get("cost", 0))) for line in lines]
 
 
 def run(
@@ -209,13 +232,30 @@ def run(
     ablate: str | None = None,
     generator: Generator | None = None,
 ) -> tuple[list[Reply], str | None]:
-    gateway = Gateway(models, generator)
+    gateway = Gateway(None if task.interface in GENERATE_ONLY else models, generator)
     try:
         stdout = launch(request(task, code, inputs, seed, ablate), gateway.answer)
         return answers(stdout, len(inputs)), None
     except LaunchFailed as failed:
         # every case scores as a wrong answer
         return [((), None, 0)] * len(inputs), str(failed)
+
+
+def case_metric(task: AITask) -> Metric:
+    if task.interface == "extraction":
+        return metric(task.metric, **task.metric_params, schema=task.schema)
+    return metric(task.metric, **task.metric_params)
+
+
+def read_reply(task: AITask, raw: object, raised: str | None) -> tuple[tuple[str, ...], str | None]:
+    """The case's answer as the metric reads it, and its error: an
+    extraction answer outside the schema is one."""
+    if raised is not None:
+        return (), raised
+    if task.interface != "extraction":
+        return tuple(str(item) for item in cast(list[object], raw or [])), None
+    answer, outside = read_answer(task.schema, raw)
+    return answer, outside and f"outside the schema: {outside}"
 
 
 def results(
@@ -231,19 +271,24 @@ def results(
     cases = task.cases_in(which)
     inputs = [c.input for c in cases]
     replies, error = run(task, code, inputs, seed, launch, models, ablate, generator)
-    score = metric(task.metric, **task.metric_params)
-    return [
-        CaseResult(
-            id=case.id,
-            slice=case.slice,
-            answer=answer,
-            expected=case.expected,
-            score=0.0 if case_error else score(answer, case.expected),
-            error=case_error,
-            cost=cost,
+    score = case_metric(task)
+    extracting = task.interface == "extraction"
+    graded: list[CaseResult] = []
+    for case, (raw, raised, cost) in zip(cases, replies, strict=True):
+        answer, case_error = read_reply(task, raw, raised)
+        graded.append(
+            CaseResult(
+                id=case.id,
+                slice=case.slice,
+                answer=answer,
+                expected=case.expected,
+                score=0.0 if case_error else score(answer, case.expected),
+                error=case_error,
+                cost=cost,
+                outcomes=outcomes(task.schema, answer, case.expected) if extracting else (),
+            )
         )
-        for case, (answer, case_error, cost) in zip(cases, replies, strict=True)
-    ], error
+    return graded, error
 
 
 def grade(
@@ -267,7 +312,7 @@ def grade(
     }
     total = mean([r.score for r in full])
     under = tuple(name for name, value in slice_scores.items() if value < task.floors[name])
-    return Grading(
+    graded = Grading(
         set=which,
         score=total,
         slice_scores=slice_scores,
@@ -283,6 +328,23 @@ def grade(
         )
         if ablate and error is None
         else (),
+    )
+    return with_fields(task, graded, full) if task.interface == "extraction" else graded
+
+
+def with_fields(task: AITask, graded: Grading, full: list[CaseResult]) -> Grading:
+    every: list[Outcome] = [outcome for r in full for outcome in r.outcomes]
+    precision, recall = precision_recall(every)
+    by_field = {
+        field["name"]: precision_recall([r.outcomes[position] for r in full])
+        for position, field in enumerate(task.schema)
+    }
+    return replace(
+        graded,
+        precision=precision,
+        recall=recall,
+        schema_valid=mean([0.0 if r.error else 1.0 for r in full]),
+        field_scores=by_field if graded.set == "visible" else None,
     )
 
 

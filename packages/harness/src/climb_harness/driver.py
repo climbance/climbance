@@ -94,7 +94,20 @@ def retrieval(component: ModuleType, header: dict[str, Any], channel: Channel) -
         channel.send({**line, "cost": channel.cost})
 
 
-INTERFACES = {"retrieval": retrieval}
+def extraction(component: ModuleType, header: dict[str, Any], channel: Channel) -> None:
+    component.prepare(header["schema"], header["seed"])
+    for document in header["inputs"]:
+        channel.cost = 0
+        try:
+            answer = component.extract(document)
+            # serialised here: a value JSON cannot carry fails its own case
+            line: dict[str, Any] = {"answer": json.loads(json.dumps(answer))}
+        except Exception:
+            line = {"error": failure()}
+        channel.send({**line, "cost": channel.cost})
+
+
+INTERFACES = {"retrieval": retrieval, "extraction": extraction}
 
 
 def unchanged_query(query: str) -> str:
@@ -105,10 +118,19 @@ def candidates_in_order(query: str, candidates: list[Any]) -> list[Any]:
     return candidates
 
 
+def fields_unchanged(document: str, fields: dict[str, Any]) -> dict[str, Any]:
+    return fields
+
+
+def reply_unchanged(document: str, reply: str, error: str) -> str:
+    return reply
+
+
 # each removable stage's identity, per interface. Kept in step with
 # `stages.STAGES`, since this file imports nothing from the package
 IDENTITIES: dict[str, dict[str, Any]] = {
     "retrieval": {"rewrite": unchanged_query, "rerank": candidates_in_order},
+    "extraction": {"verify": fields_unchanged, "repair": reply_unchanged},
 }
 
 
@@ -119,7 +141,7 @@ def main() -> None:
     try:
         component = load(header["code"])
         if stage := header.get("ablate"):
-            # retrieve looks the stage up by name per call, so this removes it
+            # the component looks a stage up by name per call: this removes it
             setattr(component, stage, IDENTITIES[header["interface"]][stage])
         INTERFACES[header["interface"]](component, header, channel)
     except Exception:
