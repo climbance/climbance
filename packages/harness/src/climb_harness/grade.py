@@ -314,9 +314,7 @@ def results(
                 slice=case.slice,
                 answer=answer,
                 expected=case.expected,
-                score=0.0
-                if case_error or spent or unindexed
-                else score(answer, case.expected),
+                score=0.0 if case_error or spent or unindexed else score(answer, case.expected),
                 error=case_error,
                 cost=cost,
                 outcomes=outcomes(task.schema, answer, case.expected) if extracting else (),
@@ -355,11 +353,7 @@ def grade(
         score=total,
         slice_scores=slice_scores,
         under_floor=under,
-        passed=error is None
-        and total >= task.bar
-        and not under
-        and not spent
-        and not unindexed,
+        passed=error is None and total >= task.bar and not under and not spent and not unindexed,
         cases=tuple(full) if which == "visible" else None,
         error=error,
         cost=mean([float(r.cost) for r in full]),
