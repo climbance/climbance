@@ -81,8 +81,9 @@ fmt:
 # frontend's own type check and lint.
 check: lint typecheck dead web-check test
 
-# What CI runs: `check`, with the whole suite gated on coverage.
-ci: lint typecheck dead web-check coverage
+# What CI runs: `check`, with the whole suite gated on coverage. The XML is
+# what CI's diff coverage reads.
+ci: lint typecheck dead web-check (coverage "--cov-report=term-missing:skip-covered" "--cov-report=xml")
 
 # Enable the pre-commit and commit-msg hooks. Once per clone.
 hooks:

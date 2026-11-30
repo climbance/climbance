@@ -259,9 +259,10 @@ DEP002 = ["alembic", "itsdangerous", "psycopg"]
 source = ["climb"]
 
 [tool.coverage.report]
-# what a module landing untested drops the total by. The uncovered lines are the
-# child's signal path and the CLI's exits
-fail_under = 95
+# a floor under the total. CI gates the lines a push changed at 90% apart from
+# it, so the commit at fault fails. The uncovered lines are the child's signal
+# path and the CLI's exits
+fail_under = 94
 # pytest-cov rounds the total to this before comparing: at 0, 94.5% passed
 precision = 2
 skip_covered = true

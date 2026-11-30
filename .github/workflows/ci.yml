@@ -41,6 +41,9 @@ jobs:
       TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the diff coverage compares with the push's or the pull request's base
+          fetch-depth: 0
       # by commit, as its readme asks; the major tags stop at v7
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -79,6 +82,18 @@ jobs:
           docker pull "$(uv run python -c 'from climb.broker.container import IMAGE; print(IMAGE)')"
           docker pull "$(uv run python -c 'from climb.broker.container import AI_IMAGE; print(AI_IMAGE)')"
       - run: just ci
+      # the lines this push changed, gated apart from the total: a total moves
+      # with every commit, so a shortfall there names no commit
+      - name: Diff coverage
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          # a manual run, or a branch's first push, has no base to compare with
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "no base commit; diff coverage skipped"
+            exit 0
+          fi
+          uv run --with diff-cover diff-cover coverage.xml --compare-branch="$BASE" --fail-under=90
       # a dependency declared and unused, or used and undeclared
       - run: uv run --with deptry deptry src
 
@@ -134,4 +149,9 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "$USER@$HOST" "$IMAGE"
+          # once more after a pause: the server's pull of a just-pushed image
+          # has failed on a registry fetch. Deploying one digest twice is safe
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "$USER@$HOST" "$IMAGE" || {
+            sleep 30
+            ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "$USER@$HOST" "$IMAGE"
+          }
