@@ -85,6 +85,8 @@ export interface LessonRow {
   minutes: number; // 0 where the snapshot holds no text yet
   teaches: string;
   status: string;
+  // a locked lesson's unmet needs, under the title: a long list beside it squeezed the title
+  needs: string | null;
 }
 
 /** Whether the user's latest mark on a lesson says it is read. */
@@ -132,7 +134,7 @@ export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
     state === 'done'
       ? 'Read'
       : state === 'locked'
-        ? `Needs ${b.unmetNeeds(c, x).map(need).join(', ')}`
+        ? 'Locked'
         : b.lessonReady(c, x)
           ? 'Ready to read'
           : `Pretest ${Math.min(b.tried(c, x), x.pretest)}/${x.pretest}`;
@@ -141,7 +143,13 @@ export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
     minutes: lessonMinutes(c, x),
     teaches: `Teaches ${subTitle(c, sub)} · ${levelName(b.rules, level)}${more}`,
     status,
+    needs: state === 'locked' ? `Needs ${b.unmetNeeds(c, x).map(need).join(', ')}` : null,
   };
+}
+
+/** The line under a lesson's title: what it teaches where the page names no subtopic, then what it needs. */
+export function lessonRowNote(row: LessonRow, teaches: boolean): string | undefined {
+  return [teaches ? row.teaches : null, row.needs].filter(Boolean).join(' · ') || undefined;
 }
 
 /** What a lesson page offers after its text: the lessons that need it, and others on the same subtopics. */

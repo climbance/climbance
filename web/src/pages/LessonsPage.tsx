@@ -5,6 +5,7 @@ import {
   lessonRow,
   LESSONS_NONE,
   LESSONS_TITLE,
+  lessonRowNote,
   lessonStats,
   modulesInOrder,
   BACK_KNOWLEDGE,
@@ -66,7 +67,7 @@ export function LessonsPage() {
                                 key={x.slug}
                                 to={lessonPath(g.c.slug, x.slug)}
                                 title={x.title}
-                                note={row.teaches}
+                                note={lessonRowNote(row, true)}
                                 stats={lessonStats(row.status, row.minutes)}
                                 dim={row.state === 'locked'}
                               />

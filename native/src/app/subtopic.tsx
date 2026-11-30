@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   lessonRow,
+  lessonRowNote,
   lessonStats,
   OF,
   SUBTOPIC_CARDS,
@@ -72,6 +73,7 @@ export default function SubtopicScreen() {
                         <PickRow
                           key={x.slug}
                           title={x.title}
+                          note={lessonRowNote(row, false)}
                           stats={lessonStats(row.status, row.minutes)}
                           dim={row.state === 'locked'}
                           onPress={() => router.push({ pathname: '/lesson', params: { course: c.slug, slug: x.slug } })}

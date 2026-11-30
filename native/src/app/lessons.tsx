@@ -12,6 +12,7 @@ import {
   lessonRow,
   LESSONS_NONE,
   LESSONS_TITLE,
+  lessonRowNote,
   lessonStats,
   modulesInOrder,
   OF,
@@ -128,7 +129,7 @@ const LessonRow = memo(function LessonRow({ x, c, b }: { x: Lesson; c: Course; b
     <PickRow
       title={x.title}
       stats={lessonStats(row.status, row.minutes)}
-      note={row.teaches}
+      note={lessonRowNote(row, true)}
       dim={row.state === 'locked'}
       onPress={() => router.push({ pathname: '/lesson', params: { course: c.slug, slug: x.slug } })}
     />

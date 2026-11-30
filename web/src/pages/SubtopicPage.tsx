@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 
 import {
   lessonRow,
+  lessonRowNote,
   lessonStats,
   OF,
   SUBTOPIC_CARDS,
@@ -78,6 +79,7 @@ export function SubtopicPage() {
                           key={x.slug}
                           to={lessonPath(c.slug, x.slug)}
                           title={x.title}
+                          note={lessonRowNote(row, false)}
                           stats={lessonStats(row.status, row.minutes)}
                           dim={row.state === 'locked'}
                         />

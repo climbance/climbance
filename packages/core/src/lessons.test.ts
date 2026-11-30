@@ -94,7 +94,10 @@ describe('the lessons', () => {
       status: 'Ready to read',
     });
     // the lesson waits for the lesson it needs, and for the group its own group needs done
-    expect(lessonRow(b, c, c.graph!.lesson('second')!).status).toBe('Needs first, Ints · Foundation');
+    expect(lessonRow(b, c, c.graph!.lesson('second')!)).toMatchObject({
+      status: 'Locked',
+      needs: 'Needs first, Ints · Foundation',
+    });
   });
 
   it('reads a lesson read once its mark says so', () => {
