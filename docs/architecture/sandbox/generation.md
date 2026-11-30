@@ -25,8 +25,8 @@ gateway's channel and the local models that embed and rerank.
   not count it.** The cap is 50 calls a day, and one grading of a task that
   generates makes more. The token budget bounds a grading's calls instead.
 - **The provider's token count, input and output together, is added to the
-  case's cost.** The cost already counts each text embedded and each document
-  reranked, and the token budget, once applied, reads it.
+  case's cost and to its tokens.** The cost counts each text embedded and
+  each document reranked as one input. The token budget reads the tokens.
 - **The gateway passes a provider's error or timeout up, and the grading
   stores a fault, not a score.** A fault spends none of the sitting's hidden
   gradings, as `../api/ai-sitting.md` gives. A reply with no text, such as a

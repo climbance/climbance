@@ -118,6 +118,10 @@ class FakeSites:
         return Reply(text=json.dumps({"keys": keys}), stop_reason="x")
 
 
+# each component's most tokens on one query, and on its indexing pass
+SPENT = {"reference": (420, 9000), "baseline": (20, 9000)}
+
+
 def graded_as(scores: dict[str, tuple[float, dict[str, float]]], drifting: bool = False):
     seen: list[int] = []
 
@@ -126,7 +130,20 @@ def graded_as(scores: dict[str, tuple[float, dict[str, float]]], drifting: bool 
         name = "reference" if code == "REF" else "baseline"
         score, slices = scores[name]
         drift = 0.01 * len(seen) if drifting else 0.0
-        return Grading(which, score + drift, dict(slices), (), False, None)
+        most, indexed = SPENT[name]
+        over = int(task.token_budget is not None and most > task.token_budget)
+        return Grading(
+            which,
+            score + drift,
+            dict(slices),
+            (),
+            False,
+            None,
+            tokens=most / 2,
+            most_tokens=most,
+            index_tokens=indexed,
+            over_budget=over,
+        )
 
     return grade
 
@@ -217,6 +234,32 @@ def test_components_scoring_alike_reject_the_draft(database):
     alike = {"reference": SEPARATED["reference"], "baseline": SEPARATED["reference"]}
     draft = written(database, graded_as(alike)).write(new_draft(7))
     assert (draft.state, draft.gate) == (AIWritingState.REJECTED, AIGate.NOT_SEPARATED)
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("few")
+@pytest.mark.parametrize("budgets", [(419, None), (None, 8999)])
+def test_a_reference_over_a_budget_rejects_the_draft(database, budgets):
+    """A budget the reference cannot meet cannot be met by the interface."""
+    draft = written(database, graded_as(SEPARATED)).write(new_draft(7, *budgets))
+    assert (draft.state, draft.gate) == (AIWritingState.REJECTED, AIGate.OVER_BUDGET)
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("few")
+def test_a_task_lands_with_its_budgets_and_each_grading_s_tokens(database):
+    """The author's budgets reach the task, and the reference meets them."""
+    run = written(database, graded_as(SEPARATED))
+    draft = run.write(new_draft(7, 420, 9000))
+    (task,) = run.tasks.tasks()
+    assert draft.state is AIWritingState.LANDED
+    assert (task.token_budget, task.index_budget) == (420, 9000)
+    gradings = run.tasks.gradings(task.id)
+    assert {(g.component, g.most_tokens, g.index_tokens) for g in gradings} == {
+        ("reference", 420, 9000),
+        ("baseline", 20, 9000),
+    }
+    assert all(g.passed for g in gradings if g.component == "reference")
 
 
 @pytest.mark.integration

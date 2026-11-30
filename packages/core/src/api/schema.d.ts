@@ -1168,6 +1168,14 @@ export interface components {
       fault?: string | null;
       /** Cases */
       cases?: components['schemas']['AICaseResult'][] | null;
+      /** Tokens */
+      tokens?: number | null;
+      /** Most Tokens */
+      most_tokens?: number | null;
+      /** Index Tokens */
+      index_tokens?: number | null;
+      /** Over Budget */
+      over_budget?: number | null;
       /**
        * Ablations
        * @default []
@@ -1187,6 +1195,13 @@ export interface components {
       score: number;
       /** Error */
       error?: string | null;
+      /** Tokens */
+      tokens?: number | null;
+      /**
+       * Over Budget
+       * @default false
+       */
+      over_budget: boolean;
     };
     /**
      * AIDecision
@@ -1368,6 +1383,10 @@ export interface components {
       floors: {
         [key: string]: number;
       };
+      /** Token Budget */
+      token_budget?: number | null;
+      /** Index Budget */
+      index_budget?: number | null;
       /** Documents */
       documents: components['schemas']['AIDocument'][];
       /** Visible */

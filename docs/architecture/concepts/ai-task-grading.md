@@ -40,8 +40,8 @@ as a problem's does.
   testing one difficulty, such as a query sharing no keyword with its
   document. `typical` holds the cases testing none. Each slice has a floor:
   the score the metric must reach on that slice's cases alone.
-- **The token budget**: the most tokens a submission may spend per case, and
-  per indexing pass where the interface has one.
+- **The token budget**: the most tokens a submission may spend per case and
+  per indexing pass, as [`ai-task-budget.md`](ai-task-budget.md) gives.
 - **The reference component and the baseline component**, each with its
   grading on both sets. Each kind that plants a fault also stores its
   variants, as `terms/ai-engineering.md` defines them.

@@ -26,8 +26,9 @@ A retrieval task asks for a retriever over a stated corpus of documents.
   component** chunks with overlap, merges keyword and vector rankings, and
   reranks. It clears every floor.
 - **The token budget** counts the embedding tokens of indexing and the
-  embedding and reranking tokens per query. A reranker run on a hundred
-  candidates per query exceeds it, so the budget makes reranking a choice.
+  embedding and reranking tokens per query. The reference spends about 1,500
+  per query and the baseline 17, as `ai-task-budget.md` measures, so a
+  budget between the two makes reranking a choice.
 - **A hidden set of about 240 cases separates the two components.** On the
   first three retrieval tasks the reference led by 0.11, 0.26 and 0.16, where
   the gate requires 0.08 to 0.09. `split` separated on all three tasks and

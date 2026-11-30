@@ -63,6 +63,8 @@ class AICaseResult(BaseModel):
     answer: list[str]
     score: float
     error: str | None = None
+    tokens: int | None = None
+    over_budget: bool = False
 
 
 class AIAblation(BaseModel):
@@ -100,6 +102,11 @@ class AIAttemptGrading(BaseModel):
     # against no sitting
     fault: str | None = None
     cases: list[AICaseResult] | None = None
+    # as on `AIGrading`
+    tokens: float | None = None
+    most_tokens: int | None = None
+    index_tokens: int | None = None
+    over_budget: int | None = None
     # in the order the stages were removed; none on a visible grading
     ablations: list[AIAblation] = []
 

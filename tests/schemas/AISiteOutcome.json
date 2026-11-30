@@ -13,7 +13,8 @@
       "enum": [
         "no_value",
         "too_few",
-        "not_separated"
+        "not_separated",
+        "over_budget"
       ],
       "title": "AIGate",
       "type": "string"

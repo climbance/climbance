@@ -62,7 +62,7 @@ CASES = [
 ]
 
 
-def landed(database) -> AITask:
+def landed(database, token_budget: int | None = None) -> AITask:
     task = AITask(
         id="t-ai-1",
         created_at=NOW,
@@ -81,6 +81,7 @@ def landed(database) -> AITask:
         reference_code=KEYWORD,
         baseline_code=NOTHING,
         models={},
+        token_budget=token_budget,
     )
     cases = [
         AITaskCase(
@@ -110,6 +111,12 @@ class NoModels:
 
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         raise AssertionError("the components here call no model")
+
+    def embed_tokens(self, texts: list[str]) -> int:
+        return sum(len(t.split()) for t in texts)
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        return sum(len(query.split()) + len(d.split()) for d in documents)
 
 
 @pytest.fixture

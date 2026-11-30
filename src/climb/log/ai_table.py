@@ -87,6 +87,10 @@ ai_attempt_gradings = Table(
     Column("passed", Boolean, nullable=False),
     Column("error", Text),
     Column("fault", Text),
+    Column("tokens", Float),
+    Column("most_tokens", Integer),
+    Column("index_tokens", Integer),
+    Column("over_budget", Integer),
     CheckConstraint("fault IS NULL OR NOT passed", name="fault_passes_nothing"),
 )
 
@@ -101,6 +105,8 @@ ai_attempt_case_results = Table(
     Column("answer", ARRAY(Text), nullable=False),
     Column("score", Float, nullable=False),
     Column("error", Text),
+    Column("tokens", Integer),
+    Column("over_budget", Boolean, nullable=False, server_default=text("false")),
 )
 
 # a hidden grading's removed stages, in the order the harness removed them:

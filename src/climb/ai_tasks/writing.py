@@ -332,6 +332,8 @@ class Writing:
             interface_params={"k": K},
             bar=0.0,
             floors=dict.fromkeys(SLICES, 0.0),
+            token_budget=draft.token_budget,
+            index_budget=draft.index_budget,
             # in id order, as a regrade from the stored task reads them
             documents=tuple({"id": d["id"], "text": d["text"]} for d in _by_id(draft)),
             cases=tuple(
@@ -369,6 +371,8 @@ class Writing:
     def land(self, draft: AIDraft) -> AIDraft:
         hidden = {g.component: g for g in draft.gradings if g.set is AISet.HIDDEN and g.run == 0}
         ref, base = hidden[Component.REFERENCE], hidden[Component.BASELINE]
+        if any(_over(draft, g) for g in draft.gradings if g.component is Component.REFERENCE):
+            return draft.model_copy(update={"state": State.REJECTED, "gate": AIGate.OVER_BUDGET})
         counts = Counter(c.slice for c in self.task_cases(draft, draft.id) if c.set is AISet.HIDDEN)
         found = gate.thresholds(
             (ref.score, ref.slice_scores), (base.score, base.slice_scores), dict(counts)
@@ -394,9 +398,11 @@ class Writing:
             reference_code=self.fixed.reference,
             baseline_code=self.fixed.baseline,
             models=self.fixed.models,
+            token_budget=draft.token_budget,
+            index_budget=draft.index_budget,
         )
         gradings = [
-            _judged(g.model_copy(update={"id": new_id(), "ai_task_id": ai_task_id}), found)
+            _judged(g.model_copy(update={"id": new_id(), "ai_task_id": ai_task_id}), found, draft)
             for g in draft.gradings
         ]
         cases = self.task_cases(draft, ai_task_id)
@@ -463,19 +469,36 @@ def _grading(writing: str, component: Component, which: AISet, run: int, g: Grad
         slice_scores=g.slice_scores,
         under_floor=[],
         passed=False,
+        tokens=g.tokens,
+        most_tokens=g.most_tokens,
+        index_tokens=g.index_tokens,
+        over_budget=g.over_budget,
     )
 
 
-def _judged(grading: AIGrading, found: gate.Thresholds) -> AIGrading:
+def _over(draft: AIDraft, grading: AIGrading) -> bool:
+    """The grading spent over either of the draft's budgets."""
+    index = draft.index_budget is not None and (grading.index_tokens or 0) > draft.index_budget
+    return bool(grading.over_budget) or index
+
+
+def _judged(grading: AIGrading, found: gate.Thresholds, draft: AIDraft) -> AIGrading:
     under = [name for name, score in grading.slice_scores.items() if score < found.floors[name]]
-    return grading.model_copy(
-        update={"under_floor": under, "passed": grading.score >= found.bar and not under}
-    )
+    passed = grading.score >= found.bar and not under and not _over(draft, grading)
+    return grading.model_copy(update={"under_floor": under, "passed": passed})
 
 
 def _by_id(draft: AIDraft) -> list[dict[str, str]]:
     return sorted(draft.documents, key=lambda d: d["id"])
 
 
-def new_draft(seed: int) -> AIDraft:
-    return AIDraft(id=new_id(), state=State.DRAFTED, seed=seed)
+def new_draft(
+    seed: int, token_budget: int | None = None, index_budget: int | None = None
+) -> AIDraft:
+    return AIDraft(
+        id=new_id(),
+        state=State.DRAFTED,
+        seed=seed,
+        token_budget=token_budget,
+        index_budget=index_budget,
+    )

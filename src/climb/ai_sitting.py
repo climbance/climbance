@@ -183,7 +183,14 @@ def graded(
     cases = None
     if result.cases is not None:
         cases = [
-            AICaseResult(case_id=c.id, answer=list(c.answer), score=c.score, error=c.error)
+            AICaseResult(
+                case_id=c.id,
+                answer=list(c.answer),
+                score=c.score,
+                error=c.error,
+                tokens=c.tokens,
+                over_budget=c.over_budget,
+            )
             for c in result.cases
         ]
     grading = AIAttemptGrading(
@@ -197,6 +204,10 @@ def graded(
         passed=result.passed,
         error=result.error[:4000] if result.error else None,
         cases=cases,
+        tokens=result.tokens,
+        most_tokens=result.most_tokens,
+        index_tokens=result.index_tokens,
+        over_budget=result.over_budget,
         ablations=[
             AIAblation(
                 stage=a.stage,

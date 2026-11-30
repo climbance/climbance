@@ -15,8 +15,10 @@ retrieval, the first task kind, and `extraction.md` on the second.
 
 ## Generating a retrieval task
 
-1. The setting: the author names the task kind and the token budget, and the
-   corpus site is shown the settings of every earlier task of that kind.
+1. The setting: the author names the task kind and the token budgets, as
+   `--token-budget` and `--index-budget`, and the corpus site is shown the
+   settings of every earlier task of that kind. The AI draft stores both
+   budgets, and a resume keeps them.
 2. The corpus, from the corpus site: the documents of an invented setting, each
    carrying planted facts.
 3. The queries, from the query site: one query per planted fact, its key being

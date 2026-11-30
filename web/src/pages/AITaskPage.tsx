@@ -5,6 +5,8 @@ import {
   AI_ENDED,
   AI_GRADING,
   AI_INTERFACE,
+  budgetText,
+  tokensText,
   AI_REFERENCE,
   AI_RUN_VISIBLE,
   AI_SUBMIT_HIDDEN,
@@ -132,6 +134,9 @@ export function AITaskPage() {
               </li>
             ))}
           </ul>
+          {budgetText(view.task) && (
+            <p className="text-meta font-medium">{budgetText(view.task)}</p>
+          )}
           {view.fault && (
             <Panel className="space-y-1 text-meta">
               <div className="font-medium">{FIX_TITLE}</div>
@@ -139,7 +144,12 @@ export function AITaskPage() {
             </Panel>
           )}
           {view.decision && (
-            <AIDecisionPanel view={view} decision={view.decision} onDecided={setView} onRefused={setRefused} />
+            <AIDecisionPanel
+              view={view}
+              decision={view.decision}
+              onDecided={setView}
+              onRefused={setRefused}
+            />
           )}
           <SliceTable view={view} />
           {view.reference && (
@@ -211,6 +221,9 @@ export function AITaskPage() {
           <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
           {running && <p className="text-meta">{AI_GRADING}</p>}
           {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}
+          {hidden && tokensText(view.task, hidden) && (
+            <p className="text-meta">{tokensText(view.task, hidden)}</p>
+          )}
           {hidden && stagesVerdict(hidden) && <p className="text-meta">{stagesVerdict(hidden)}</p>}
           {view.attempts.length > 0 && (
             <section className="space-y-stack">
@@ -267,6 +280,9 @@ function GradedRow({ one, view }: { one: AIGraded; view: AISittingView }) {
   return (
     <Panel className="space-y-1 text-meta">
       <div>{gradingVerdict(grading)}</div>
+      {tokensText(view.task, grading) && (
+        <div className="text-muted-foreground">{tokensText(view.task, grading)}</div>
+      )}
       {grading.error && <pre className="overflow-x-auto font-mono text-xs">{grading.error}</pre>}
       {grading.fault && <div className="text-muted-foreground">{grading.fault}</div>}
       {grading.ablations.length > 0 && (
@@ -288,6 +304,12 @@ function GradedRow({ one, view }: { one: AIGraded; view: AISittingView }) {
                 <span className="font-mono">{cases.get(c.case_id)?.expected.join(', ')}</span> ·
                 returned <span className="font-mono">{c.answer.join(', ') || 'nothing'}</span>
                 {c.error && <span className="text-destructive"> · raised an error</span>}
+                {c.over_budget && (
+                  <span className="text-destructive">
+                    {' '}
+                    · over the token budget at {c.tokens} tokens
+                  </span>
+                )}
               </li>
             ))}
           </ul>

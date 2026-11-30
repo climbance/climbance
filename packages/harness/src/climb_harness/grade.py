@@ -32,9 +32,9 @@ type Answer = Callable[[object], dict[str, object]]
 # subprocess
 type Launch = Callable[[bytes, Answer], bytes]
 
-# one case's answer as the driver sent it, the error it raised instead, and
-# the model inputs it sent
-type Reply = tuple[object, str | None, int]
+# one case's answer as the driver sent it, the error it raised instead, the
+# model inputs it sent and the tokens they spent
+type Reply = tuple[object, str | None, int, int]
 
 # the kinds whose gateway answers `generate` alone, so the token budget counts
 # one unit
@@ -134,6 +134,9 @@ class CaseResult:
     cost: int = 0
     # each schema field's outcome, on an extraction case
     outcomes: tuple[Outcome, ...] = ()
+    tokens: int = 0
+    # over the task's token budget, so scored as a wrong answer
+    over_budget: bool = False
 
     @property
     def precision(self) -> float | None:
@@ -184,6 +187,13 @@ class Grading:
     schema_valid: float | None = None
     # each field's precision and recall, on the visible set alone
     field_scores: dict[str, tuple[float | None, float | None]] | None = None
+    # the mean and the most tokens per case, and the indexing pass's
+    tokens: float = 0.0
+    most_tokens: int = 0
+    index_tokens: int = 0
+    # how many cases went over the token budget
+    over_budget: int = 0
+    index_over_budget: bool = False
 
     @property
     def unearned(self) -> tuple[str, ...]:
@@ -213,13 +223,25 @@ def request(
     return (json.dumps(header) + "\n").encode()
 
 
-def answers(stdout: bytes, count: int) -> list[Reply]:
+def answers(stdout: bytes, count: int) -> tuple[list[Reply], int]:
+    """Each case's reply, and the indexing pass's tokens."""
     lines = [json.loads(line) for line in stdout.decode().splitlines() if line]
-    if lines and "fatal" in lines[0]:
-        raise LaunchFailed(lines[0]["fatal"])
+    fatal = next((line["fatal"] for line in lines if "fatal" in line), None)
+    if fatal is not None:
+        raise LaunchFailed(fatal)
+    indexed = sum(int(line["indexed"]) for line in lines if "indexed" in line)
+    lines = [line for line in lines if "indexed" not in line]
     if len(lines) != count:
         raise LaunchFailed(f"{len(lines)} answers to {count} cases")
-    return [(line.get("answer", ()), line.get("error"), int(line.get("cost", 0))) for line in lines]
+    return [
+        (
+            line.get("answer", ()),
+            line.get("error"),
+            int(line.get("cost", 0)),
+            int(line.get("tokens", 0)),
+        )
+        for line in lines
+    ], indexed
 
 
 def run(
@@ -231,14 +253,19 @@ def run(
     models: Models | None,
     ablate: str | None = None,
     generator: Generator | None = None,
-) -> tuple[list[Reply], str | None]:
+) -> tuple[list[Reply], int, str | None]:
     gateway = Gateway(None if task.interface in GENERATE_ONLY else models, generator)
     try:
         stdout = launch(request(task, code, inputs, seed, ablate), gateway.answer)
-        return answers(stdout, len(inputs)), None
+        replies, indexed = answers(stdout, len(inputs))
+        return replies, indexed, None
     except LaunchFailed as failed:
         # every case scores as a wrong answer
-        return [((), None, 0)] * len(inputs), str(failed)
+        return [((), None, 0, 0)] * len(inputs), 0, str(failed)
+
+
+def over(budget: int | None, tokens: int) -> bool:
+    return budget is not None and tokens > budget
 
 
 def case_metric(task: AITask) -> Metric:
@@ -267,28 +294,37 @@ def results(
     models: Models | None,
     ablate: str | None = None,
     generator: Generator | None = None,
-) -> tuple[list[CaseResult], str | None]:
+) -> tuple[list[CaseResult], int, str | None]:
+    """Each case's result, and the indexing pass's tokens. A case over the
+    token budget scores as a wrong answer, and every case does when the
+    indexing pass went over its budget."""
     cases = task.cases_in(which)
     inputs = [c.input for c in cases]
-    replies, error = run(task, code, inputs, seed, launch, models, ablate, generator)
+    replies, indexed, error = run(task, code, inputs, seed, launch, models, ablate, generator)
     score = case_metric(task)
     extracting = task.interface == "extraction"
+    unindexed = over(task.index_budget, indexed)
     graded: list[CaseResult] = []
-    for case, (raw, raised, cost) in zip(cases, replies, strict=True):
+    for case, (raw, raised, cost, tokens) in zip(cases, replies, strict=True):
         answer, case_error = read_reply(task, raw, raised)
+        spent = over(task.token_budget, tokens)
         graded.append(
             CaseResult(
                 id=case.id,
                 slice=case.slice,
                 answer=answer,
                 expected=case.expected,
-                score=0.0 if case_error else score(answer, case.expected),
+                score=0.0
+                if case_error or spent or unindexed
+                else score(answer, case.expected),
                 error=case_error,
                 cost=cost,
                 outcomes=outcomes(task.schema, answer, case.expected) if extracting else (),
+                tokens=tokens,
+                over_budget=spent,
             )
         )
-    return graded, error
+    return graded, indexed, error
 
 
 def grade(
@@ -305,22 +341,33 @@ def grade(
 ) -> Grading:
     """Grades `code` on `which`. With `ablate`, grades it again once per
     declared stage, that stage removed, or per stage of `stages` it declares."""
-    full, error = results(task, code, which, seed, launch, models, generator=generator)
+    full, indexed, error = results(task, code, which, seed, launch, models, generator=generator)
     slice_scores = {
         name: mean([r.score for r in full if r.slice == name])
         for name in sorted({r.slice for r in full})
     }
     total = mean([r.score for r in full])
     under = tuple(name for name, value in slice_scores.items() if value < task.floors[name])
+    spent = sum(r.over_budget for r in full)
+    unindexed = over(task.index_budget, indexed)
     graded = Grading(
         set=which,
         score=total,
         slice_scores=slice_scores,
         under_floor=under,
-        passed=error is None and total >= task.bar and not under,
+        passed=error is None
+        and total >= task.bar
+        and not under
+        and not spent
+        and not unindexed,
         cases=tuple(full) if which == "visible" else None,
         error=error,
         cost=mean([float(r.cost) for r in full]),
+        tokens=mean([float(r.tokens) for r in full]),
+        most_tokens=max(r.tokens for r in full),
+        index_tokens=indexed,
+        over_budget=spent,
+        index_over_budget=unindexed,
         ablations=tuple(
             ablation(task, code, which, stage, full, seed, launch, models, generator)
             for stage in declared(task, code)
@@ -359,7 +406,7 @@ def ablation(
     models: Models | None,
     generator: Generator | None = None,
 ) -> Ablation:
-    removed, error = results(task, code, which, seed, launch, models, stage, generator)
+    removed, _, error = results(task, code, which, seed, launch, models, stage, generator)
     return Ablation(
         stage=stage,
         score=mean([r.score for r in removed]),

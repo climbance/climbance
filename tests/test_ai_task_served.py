@@ -24,6 +24,12 @@ class NoModels:
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         raise AssertionError("no component here reranks")
 
+    def embed_tokens(self, texts: list[str]) -> int:
+        return sum(len(t.split()) for t in texts)
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        return sum(len(query.split()) + len(d.split()) for d in documents)
+
 
 def test_each_component_is_graded_twice_on_each_set():
     """Two runs per component and set; only the reference passes hidden."""
@@ -69,4 +75,12 @@ def test_server_grades_asks_once_per_task_and_reads_each_run():
 def test_a_task_crosses_as_the_json_it_was_read_from():
     """`task_json` inverts `task_from`, so the server grades the same task."""
     task = task_from(cast(dict[str, Any], request()["task"]))
+    assert task_from(task_json(task)) == task
+
+
+def test_a_task_s_budgets_cross_to_the_server():
+    """A task graded on the server without its budgets would pass over them."""
+    raw = {**cast(dict[str, Any], request()["task"]), "token_budget": 40, "index_budget": 900}
+    task = task_from(raw)
+    assert (task.token_budget, task.index_budget) == (40, 900)
     assert task_from(task_json(task)) == task

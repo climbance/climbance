@@ -34,6 +34,7 @@ export const AI_INTERFACE = [
   '`import gateway` reaches the models: `gateway.embed(texts)` returns a vector per text, and `gateway.rerank(query, documents)` a score per document.',
   'A stage is a function `retrieve` calls by name: `rewrite(query)` returns a query, and `rerank(query, candidates)` the candidates reordered. A hidden grading removes each stage you define and names any that does not earn its place.',
   'numpy is installed. The run has no network, and the cases reach your component in a fixed order.',
+  'Each query counts the tokens its model calls read, by each model\'s own tokenizer, and `index` counts its own. A query over the task\'s token budget scores as a wrong answer, and an index over its budget fails every query.',
 ];
 
 /** A listed task's title: the setting, or the fix of its planted fault. */
@@ -102,6 +103,35 @@ export function sliceRows(view: AISittingView, grading: AIAttemptGrading | null)
       under: grading?.under_floor.includes(slice) ?? false,
       hidden: view.task.hidden_counts[slice] ?? 0,
     }));
+}
+
+const count = (value: number) => Math.round(value).toLocaleString('en-US');
+
+export type AIServedTask = AISittingView['task'];
+
+/** The task's token budgets, or null where it has none. */
+export function budgetText(task: AIServedTask): string | null {
+  const parts = [
+    task.token_budget != null ? `${count(task.token_budget)} tokens per query` : null,
+    task.index_budget != null ? `${count(task.index_budget)} tokens for the index` : null,
+  ].filter((one): one is string => one != null);
+  return parts.length ? `The token budget: ${parts.join(', and ')}.` : null;
+}
+
+/** What a grading's model calls spent, against the task's budgets; null where it counted none. */
+export function tokensText(task: AIServedTask, grading: AIAttemptGrading): string | null {
+  if (grading.tokens == null || grading.most_tokens == null) return null;
+  const query = task.token_budget != null ? `, against a budget of ${count(task.token_budget)}` : '';
+  const spent = `Tokens: ${count(grading.tokens)} per query on average, ${count(grading.most_tokens)} at most${query}.`;
+  const indexBudget = task.index_budget != null ? `, against a budget of ${count(task.index_budget)}` : '';
+  const indexed = grading.index_tokens != null ? ` The index read ${count(grading.index_tokens)}${indexBudget}.` : '';
+  const indexOver = task.index_budget != null && (grading.index_tokens ?? 0) > task.index_budget;
+  const over = indexOver
+    ? ' The index went over its budget, so every query scored as a wrong answer.'
+    : grading.over_budget
+      ? ` ${grading.over_budget} ${grading.over_budget === 1 ? 'query' : 'queries'} went over the budget, each scored as a wrong answer, and the grading does not pass.`
+      : '';
+  return spent + indexed + over;
 }
 
 /** One grading's verdict, as its first line reads. */

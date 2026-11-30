@@ -95,6 +95,19 @@
       "title": "Id",
       "type": "string"
     },
+    "index_budget": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Index Budget"
+    },
     "interface": {
       "title": "Interface",
       "type": "string"
@@ -143,6 +156,19 @@
     "status": {
       "$ref": "#/$defs/AITaskStatus",
       "default": "created"
+    },
+    "token_budget": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Token Budget"
     },
     "visible_share": {
       "exclusiveMaximum": 1,

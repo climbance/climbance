@@ -50,6 +50,12 @@ both pages follow, and the reason for each.
 - **A hidden grading names each declared stage that did not earn its place,**
   in a line under its verdict. Its row lists each removed stage: the score
   without it and the interval on each change.
+- **Each grading reads its tokens in a line under its verdict**: the mean
+  and the most per query, and the index's, each against the task's budget.
+  The line counts the queries over the budget, since a grading clearing the
+  bar with one query over does not pass. A task with a budget states it
+  under the interface. A visible query over the budget is folded with the
+  missed cases, with its tokens.
 - **An ended sitting shows the reference component's hidden scores** under the
   slice table, and its editor is read-only. Opening the task again starts a new
   sitting.

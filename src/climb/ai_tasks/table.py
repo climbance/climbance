@@ -48,6 +48,8 @@ ai_tasks = Table(
     Column("generation_effort", Text),
     Column("generation_pin", Text),
     Column("generation_temperature", Float),
+    Column("token_budget", Integer),
+    Column("index_budget", Integer),
     CheckConstraint("setting <> '' AND writing_id <> ''", name="named"),
     CheckConstraint("visible_share > 0 AND visible_share < 1", name="share_between"),
     CheckConstraint(
@@ -55,6 +57,10 @@ ai_tasks = Table(
         " AND (generation_model IS NULL) = (generation_pin IS NULL)"
         " AND (generation_model IS NOT NULL OR generation_temperature IS NULL)",
         name="generation_whole",
+    ),
+    CheckConstraint(
+        "(token_budget IS NULL OR token_budget > 0) AND (index_budget IS NULL OR index_budget > 0)",
+        name="budgets_positive",
     ),
 )
 
@@ -86,6 +92,10 @@ ai_gradings = Table(
     Column("slice_scores", JSONB, nullable=False),
     Column("under_floor", ARRAY(Text), nullable=False),
     Column("passed", Boolean, nullable=False),
+    Column("tokens", Float),
+    Column("most_tokens", Integer),
+    Column("index_tokens", Integer),
+    Column("over_budget", Integer),
 )
 
 # the reference with one stage kept and removed, on the hidden set: a design

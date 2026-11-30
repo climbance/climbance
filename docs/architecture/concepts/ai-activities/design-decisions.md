@@ -16,8 +16,9 @@ first decision, whether to rerank, as it is measured, served and scored.
   interval on each case's score, removed minus kept. The record is product
   data, append-only, and one per task and stage.
 - **The cost is the mean model inputs per hidden case**: texts embedded plus
-  documents reranked, as the ablation counts them. The unit becomes tokens
-  when the token budget lands.
+  documents reranked, as the ablation counts them. The unit stays model
+  inputs after the token budget: the learner's predictions were made in it,
+  and the grading counts tokens beside it.
 - **The key is the measured winner.** The kept design wins only when the
   score's interval lies wholly below 0, so removing the stage drops the score
   beyond the noise. Otherwise the removed design wins, since it is cheaper.
@@ -59,8 +60,7 @@ reference scored 0.940 at 21 inputs per query, and 0.976 at 1 input without
 - The error a prediction must stay within to count as right, per quantity.
   The first answered decisions set it, as they set the estimate drill's
   factor.
-- The stated budget per query the designs are chosen under. It waits for the
-  token budget, since every landed reference fits the cost the harness counts
-  now.
+- The stated budget per query the designs are chosen under. It waits for a
+  task landed with a token budget, since the three landed tasks name none.
 - The readiness sitting of spine step 8, which fails on a wrong winner. It
   waits for the readiness sitting itself.

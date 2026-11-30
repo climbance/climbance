@@ -87,6 +87,9 @@ class AIServedTask(BaseModel):
     interface_params: dict[str, int]
     bar: float
     floors: dict[str, float]
+    # none is no budget
+    token_budget: int | None = None
+    index_budget: int | None = None
     documents: list[AIDocument]
     visible: list[AIVisibleCase]
     hidden_counts: dict[str, int]
@@ -330,6 +333,8 @@ def _served(root: Database, task: AITask, variant: AITaskVariant | None) -> AISe
         interface_params=task.interface_params,
         bar=task.bar,
         floors=task.floors,
+        token_budget=task.token_budget,
+        index_budget=task.index_budget,
         documents=[AIDocument(id=id, text=task.documents[id]) for id in sorted(task.documents)],
         visible=[
             AIVisibleCase(id=c.id, input=c.input, expected=c.expected, slice=c.slice)

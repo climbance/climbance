@@ -25,6 +25,12 @@ class NoModels:
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         return [0.0] * len(documents)
 
+    def embed_tokens(self, texts: list[str]) -> int:
+        return sum(len(t.split()) for t in texts)
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        return sum(len(query.split()) + len(d.split()) for d in documents)
+
 
 def test_a_stage_whose_removal_drops_the_score_wins():
     """Without `rerank` the staged component answers in id order, and scores

@@ -54,6 +54,12 @@ def test_each_case_reports_the_model_inputs_it_sent(task):
         def rerank(self, query: str, documents: list[str]) -> list[float]:
             return [0.0 for _ in documents]
 
+        def embed_tokens(self, texts: list[str]) -> int:
+            return sum(len(t.split()) for t in texts)
+
+        def rerank_tokens(self, query: str, documents: list[str]) -> int:
+            return sum(len(query.split()) + len(d.split()) for d in documents)
+
     graded = grade(task, component("staged"), "visible", models=Models())
     assert graded.cases is not None
     assert {c.cost for c in graded.cases} == {len(task.documents)}

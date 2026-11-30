@@ -35,6 +35,42 @@
       "title": "Id",
       "type": "string"
     },
+    "index_tokens": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Index Tokens"
+    },
+    "most_tokens": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Most Tokens"
+    },
+    "over_budget": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Over Budget"
+    },
     "passed": {
       "title": "Passed",
       "type": "boolean"
@@ -57,6 +93,18 @@
       },
       "title": "Slice Scores",
       "type": "object"
+    },
+    "tokens": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tokens"
     },
     "under_floor": {
       "items": {

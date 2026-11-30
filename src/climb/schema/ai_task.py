@@ -42,6 +42,7 @@ class AIGate(StrEnum):
     NO_VALUE = "no_value"  # no planted fact sits inside its document
     TOO_FEW = "too_few"  # a slice short of its count after the last query pass
     NOT_SEPARATED = "not_separated"  # the two components' lead is under two half-widths
+    OVER_BUDGET = "over_budget"  # the reference spent over a token budget
 
 
 class AICallSite(StrEnum):
@@ -80,6 +81,10 @@ class AITask(BaseModel):
     models: dict[str, str]
     # the hosted model answering `generate`; none refuses every such call
     generation: Configuration | None = None
+    # the most tokens a case, and the indexing pass, may spend; none is no
+    # budget: `concepts/ai-task-grading.md`
+    token_budget: int | None = Field(default=None, gt=0)
+    index_budget: int | None = Field(default=None, gt=0)
 
 
 class AITaskCase(BaseModel):
@@ -106,6 +111,12 @@ class AIGrading(BaseModel):
     slice_scores: dict[str, float]
     under_floor: list[str]
     passed: bool
+    # the mean and the most tokens per case, the indexing pass's, and the cases
+    # over the token budget; none on a grading from before tokens were counted
+    tokens: float | None = None
+    most_tokens: int | None = None
+    index_tokens: int | None = None
+    over_budget: int | None = None
 
 
 class AIDecisionMeasure(BaseModel):
@@ -176,6 +187,8 @@ class AIDraft(BaseModel):
     gate: AIGate | None = None
     kind: AITaskKind = AITaskKind.RETRIEVAL
     seed: int
+    token_budget: int | None = Field(default=None, gt=0)
+    index_budget: int | None = Field(default=None, gt=0)
     setting: str = ""
     documents: list[dict[str, str]] = Field(default_factory=list[dict[str, str]])
     facts: list[PlantedFact] = Field(default_factory=list[PlantedFact])

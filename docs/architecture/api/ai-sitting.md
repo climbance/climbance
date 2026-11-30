@@ -102,8 +102,6 @@ page.
 
 - The reference component's stages beside the learner's. Landing runs no
   ablation yet, so an ended sitting shows the reference's scores alone.
-- The token budget. The harness counts no token yet, so no case is scored over
-  it.
 - A queue for AI gradings apart from the problems' runs. A hidden grading holds
   the broker for minutes, and the first sittings measure how often that delays
   a problem's run.

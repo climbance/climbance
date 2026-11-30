@@ -23,6 +23,10 @@ def server(models: Models, port: int, host: str = "127.0.0.1") -> ThreadingHTTPS
                 result: object = models.embed(body["texts"])
             elif self.path == "/rerank":
                 result = models.rerank(body["query"], body["documents"])
+            elif self.path == "/embed_tokens":
+                result = models.embed_tokens(body["texts"])
+            elif self.path == "/rerank_tokens":
+                result = models.rerank_tokens(body["query"], body["documents"])
             else:
                 return self.send_error(404)
             data = json.dumps({"result": result}).encode()
@@ -57,3 +61,10 @@ class RemoteModels:
 
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         return cast(list[float], self._post("/rerank", {"query": query, "documents": documents}))
+
+    def embed_tokens(self, texts: list[str]) -> int:
+        return cast(int, self._post("/embed_tokens", {"texts": texts}))
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        body: dict[str, object] = {"query": query, "documents": documents}
+        return cast(int, self._post("/rerank_tokens", body))

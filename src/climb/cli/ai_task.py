@@ -57,6 +57,12 @@ def ai_task_arguments(
         help="the directory holding the fixed reference.py and baseline.py",
     )
     generate.add_argument("--workers", type=int, default=4, help="calls in flight at once")
+    generate.add_argument(
+        "--token-budget", type=int, help="the most tokens a case may spend; none is no budget"
+    )
+    generate.add_argument(
+        "--index-budget", type=int, help="the most tokens the indexing pass may spend"
+    )
     action.add_parser(
         "grade",
         help="grade both components on both sets, or measure a design decision: "
@@ -196,4 +202,5 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
         return
     # one at a time: each corpus call is shown the settings landed before it
     for _ in range(args.count):
-        writing.write(new_draft(random.SystemRandom().randrange(1 << 31)))
+        seed = random.SystemRandom().randrange(1 << 31)
+        writing.write(new_draft(seed, args.token_budget, args.index_budget))

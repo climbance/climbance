@@ -49,6 +49,12 @@ class Words:
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         return [float(len(self.words(query) & self.words(d))) for d in documents]
 
+    def embed_tokens(self, texts: list[str]) -> int:
+        return sum(len(t.split()) for t in texts)
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        return sum(len(query.split()) + len(d.split()) for d in documents)
+
 
 @pytest.fixture(scope="module")
 def task() -> AITask:

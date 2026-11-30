@@ -2490,6 +2490,50 @@
             ],
             "title": "Cases"
           },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "most_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Most Tokens"
+          },
+          "index_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Tokens"
+          },
+          "over_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Over Budget"
+          },
           "ablations": {
             "items": {
               "$ref": "#/components/schemas/AIAblation"
@@ -2540,6 +2584,22 @@
               }
             ],
             "title": "Error"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget",
+            "default": false
           }
         },
         "type": "object",
@@ -3003,6 +3063,28 @@
             },
             "type": "object",
             "title": "Floors"
+          },
+          "token_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Budget"
+          },
+          "index_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Budget"
           },
           "documents": {
             "items": {

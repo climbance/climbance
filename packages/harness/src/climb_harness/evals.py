@@ -47,9 +47,10 @@ def score_on(
     models: Models | None = None,
 ) -> tuple[float, str | None]:
     inputs = [case.input for case in eval_set.cases]
-    replies, error = run(task, code, inputs, seed, launch, models)
+    # the eval set's own cases: the task's budget governs its grading alone
+    replies, _, error = run(task, code, inputs, seed, launch, models)
     score = case_metric(task)
-    read = [read_reply(task, raw, raised) for raw, raised, _ in replies]
+    read = [read_reply(task, raw, raised) for raw, raised, _, _ in replies]
     return mean(
         [
             0.0 if case_error else score(answer, case.expected)

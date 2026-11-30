@@ -32,6 +32,10 @@ class AITask:
     # the fields an extraction component fills; a case's key is one JSON
     # value per field, in this order
     schema: tuple[Field, ...] = ()
+    # the most tokens one case may spend, and the indexing pass; none is no
+    # limit
+    token_budget: int | None = None
+    index_budget: int | None = None
 
     def __post_init__(self) -> None:
         unfloored = {case.slice for case in self.cases} - set(self.floors)

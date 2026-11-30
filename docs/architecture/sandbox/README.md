@@ -89,8 +89,8 @@ recorded.
   `../broker/README.md` gives. The harness's own launch runs the driver in a
   local subprocess and answers the same lines.
 - **The gateway answers `embed`, `rerank` and `generate`, and refuses every
-  other call.** The gateway also refuses a call over the
-  token budget.
+  other call.** Each reply carries the tokens the call spent, as
+  `../concepts/ai-task-grading.md` counts them.
 - **An AI run starts from the AI task image, with the submission's flags and
   `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
   submission's base image, so both runs use one interpreter. The image adds
@@ -149,6 +149,16 @@ recorded.
   task's reference component is regraded.
 - **The gateway counts embedding and reranking tokens with the model's own
   tokenizer**, so the budget is applied exactly on every regrade.
+- **The model server answers `/embed_tokens` and `/rerank_tokens` beside
+  `/embed` and `/rerank`.** Each count is the tokenizer's attention mask, the
+  tokens the model read once it truncated the text. A model server from
+  before the count answers neither path, so the API and the model server are
+  deployed together.
+- **The gateway refuses no call over the token budget yet.** A case over the
+  budget scores as a wrong answer once it answers. The run's 600-second cap
+  and `GENERATE_TOKENS` bound a runaway, and no landed task names a
+  generation model. The refusal is taken up with the first task naming a
+  hosted model, since each of that task's calls is paid.
 
 ### Generation: a hosted model, recorded
 

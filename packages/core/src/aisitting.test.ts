@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ablationLine, aiTaskPath, aiTaskTitle, decisionVerdict, faultText, type AIListedTask, designRows, gradingVerdict, stagesVerdict, type AIDecisionView, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
+import { ablationLine, aiTaskPath, aiTaskTitle, budgetText, tokensText, decisionVerdict, faultText, type AIListedTask, designRows, gradingVerdict, stagesVerdict, type AIDecisionView, hiddenLeftText, latestHidden, sliceRows, type AIAttemptGrading, type AISittingView } from './index';
 
 const grading = (over: Partial<AIAttemptGrading>): AIAttemptGrading => ({
   id: 'g1',
@@ -25,6 +25,33 @@ const view = (gradings: AIAttemptGrading[]): AISittingView =>
   }) as unknown as AISittingView;
 
 describe('an AI sitting', () => {
+  const budgeted = { token_budget: 400, index_budget: 60000 } as AISittingView['task'];
+  const spent = { tokens: 312.4, most_tokens: 410, index_tokens: 52000 };
+
+  it('states the task\'s budgets, and none where it has none', () => {
+    expect(budgetText(budgeted)).toBe('The token budget: 400 tokens per query, and 60,000 tokens for the index.');
+    expect(budgetText({} as AISittingView['task'])).toBeNull();
+  });
+
+  it('reads the queries over the budget as failing the grading', () => {
+    expect(tokensText(budgeted, grading({ ...spent, over_budget: 3 }))).toBe(
+      'Tokens: 312 per query on average, 410 at most, against a budget of 400. The index read 52,000, against a budget of 60,000. 3 queries went over the budget, each scored as a wrong answer, and the grading does not pass.',
+    );
+  });
+
+  it('reads an index over its budget as failing every query', () => {
+    expect(tokensText(budgeted, grading({ ...spent, index_tokens: 61000, over_budget: 0 }))).toMatch(
+      /index went over its budget, so every query scored as a wrong answer\.$/,
+    );
+  });
+
+  it('counts the tokens of a task without a budget, and nothing of a grading from before', () => {
+    expect(tokensText({} as AISittingView['task'], grading({ ...spent, over_budget: 0 }))).toBe(
+      'Tokens: 312 per query on average, 410 at most. The index read 52,000.',
+    );
+    expect(tokensText(budgeted, grading({}))).toBeNull();
+  });
+
   it('names the slice under its floor', () => {
     expect(gradingVerdict(grading({}))).toBe('Hidden set: 0.84, not passed. Under the floor: split.');
   });

@@ -63,9 +63,10 @@ floor mean to a learner's submission.
   margins hold, the reference clears the bar and every floor, and the baseline
   fails the bar and at least one floor, by construction.
 - **`over_budget`**: some case's tokens under the reference exceed the token
-  budget. The budget is the author's setting for the task, and a reference
-  over it shows the budget cannot be met by a component written to the
-  interface.
+  budget, or the reference's indexing pass exceeds the index budget, on
+  either set. The budget is the author's setting for the task, and a
+  reference over it shows the budget cannot be met by a component written to
+  the interface. The gate is read before `not_separated`.
 - **A rejected AI draft is terminal.** Each gate says the dataset or the
   budget is wrong for the fixed components, and the fixed components do not
   change between two runs of the gate.

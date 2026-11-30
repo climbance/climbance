@@ -50,6 +50,15 @@ class LocalModels:
     def rerank(self, query: str, documents: list[str]) -> list[float]:
         return [float(s) for s in self.reranker.rerank(query, documents, batch_size=1)]
 
+    # the attention mask: a batch pads each text to the longest, and the
+    # tokenizer truncates as the model does
+    def embed_tokens(self, texts: list[str]) -> int:
+        return sum(sum(e.attention_mask) for e in self.embedder.model.tokenize(texts))
+
+    def rerank_tokens(self, query: str, documents: list[str]) -> int:
+        pairs = [(query, d) for d in documents]
+        return sum(sum(e.attention_mask) for e in self.reranker.model.tokenize(pairs))
+
 
 def main() -> None:
     cache_dir, port, *host = sys.argv[1:]

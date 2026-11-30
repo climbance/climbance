@@ -39,9 +39,20 @@ def gradings(request: Json, launch: Launch, models: Models) -> list[Json]:
                         "under_floor": list(result.under_floor),
                         "passed": result.passed,
                         "error": result.error,
+                        **tokens_of(result),
                     }
                 )
     return found
+
+
+def tokens_of(result: Grading) -> Json:
+    return {
+        "tokens": result.tokens,
+        "most_tokens": result.most_tokens,
+        "index_tokens": result.index_tokens,
+        "over_budget": result.over_budget,
+        "index_over_budget": result.index_over_budget,
+    }
 
 
 def harness_task(task: StoredTask, cases: Sequence[AITaskCase]) -> AITask:
@@ -53,6 +64,8 @@ def harness_task(task: StoredTask, cases: Sequence[AITaskCase]) -> AITask:
         interface_params=task.interface_params,
         bar=task.bar,
         floors=task.floors,
+        token_budget=task.token_budget,
+        index_budget=task.index_budget,
         # in id order, as the landing's grading read them
         documents=tuple({"id": id, "text": task.documents[id]} for id in sorted(task.documents)),
         cases=tuple(
@@ -71,6 +84,8 @@ def task_json(task: AITask) -> Json:
         "metric": {"name": task.metric, **task.metric_params},
         "bar": task.bar,
         "floors": task.floors,
+        "token_budget": task.token_budget,
+        "index_budget": task.index_budget,
         "documents": list(task.documents),
         "cases": [
             {
@@ -150,4 +165,9 @@ class ServerGrades:
             passed=found["passed"],
             cases=None,
             error=found["error"],
+            tokens=found["tokens"],
+            most_tokens=found["most_tokens"],
+            index_tokens=found["index_tokens"],
+            over_budget=found["over_budget"],
+            index_over_budget=found["index_over_budget"],
         )

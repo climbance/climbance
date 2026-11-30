@@ -2,8 +2,8 @@
 
 Imports nothing from the package, since the AI task image carries this file
 alone. Standard input holds the header line, then the gateway's answers.
-Standard output holds the gateway's calls and one line per case: its answer,
-or the error it raised.
+Standard output holds the gateway's calls, the indexing pass's tokens, and one
+line per case: its answer, or the error it raised.
 """
 
 import json
@@ -27,6 +27,8 @@ class Channel:
     def __init__(self) -> None:
         # the current case's model inputs: texts embedded, documents reranked
         self.cost = 0
+        # the tokens the gateway counted on the current case's calls
+        self.tokens = 0
         self.out: IO[str] = os.fdopen(os.dup(1), "w")
         self.into: IO[str] = os.fdopen(os.dup(0), "r")
         os.dup2(2, 1)
@@ -43,6 +45,7 @@ class Channel:
         reply = json.loads(self.into.readline() or '{"refused": "the gateway closed"}')
         if "refused" in reply:
             raise Refused(reply["refused"])
+        self.tokens += int(reply.get("tokens", 0))
         return reply["result"]
 
 
@@ -84,27 +87,28 @@ def failure() -> str:
 def retrieval(component: ModuleType, header: dict[str, Any], channel: Channel) -> None:
     k = header["params"]["k"]
     component.index(header["documents"], header["seed"])
+    channel.send({"indexed": channel.tokens})
     for query in header["inputs"]:
-        channel.cost = 0
+        channel.cost = channel.tokens = 0
         try:
             answer = [str(item) for item in component.retrieve(query, k)]
             line: dict[str, Any] = {"answer": answer}
         except Exception:
             line = {"error": failure()}
-        channel.send({**line, "cost": channel.cost})
+        channel.send({**line, "cost": channel.cost, "tokens": channel.tokens})
 
 
 def extraction(component: ModuleType, header: dict[str, Any], channel: Channel) -> None:
     component.prepare(header["schema"], header["seed"])
     for document in header["inputs"]:
-        channel.cost = 0
+        channel.cost = channel.tokens = 0
         try:
             answer = component.extract(document)
             # serialised here: a value JSON cannot carry fails its own case
             line: dict[str, Any] = {"answer": json.loads(json.dumps(answer))}
         except Exception:
             line = {"error": failure()}
-        channel.send({**line, "cost": channel.cost})
+        channel.send({**line, "cost": channel.cost, "tokens": channel.tokens})
 
 
 INTERFACES = {"retrieval": retrieval, "extraction": extraction}
