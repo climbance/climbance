@@ -2006,16 +2006,7 @@ export interface components {
       started_at: string | null;
       state: components['schemas']['CardState'];
       next: components['schemas']['Next'] | null;
-      /** Rungs */
-      rungs: number;
-      /** Solved */
-      solved: number;
-      /** Required */
-      required: number;
-      /** Required Solved */
-      required_solved: number;
-      /** Gaps */
-      gaps: number;
+      ladder: components['schemas']['Progress'] | null;
       /** Recall */
       recall: components['schemas']['RecallMark'][];
       /** Last At */
@@ -3130,6 +3121,22 @@ export interface components {
       retention: components['schemas']['Retention'][];
       /** Days */
       days: components['schemas']['ProductDay'][];
+    };
+    /**
+     * Progress
+     * @description A started card's ladder, counted as its row reads it.
+     */
+    Progress: {
+      /** Rungs */
+      rungs: number;
+      /** Solved */
+      solved: number;
+      /** Required */
+      required: number;
+      /** Required Solved */
+      required_solved: number;
+      /** Gaps */
+      gaps: number;
     };
     /** Projected */
     Projected: {

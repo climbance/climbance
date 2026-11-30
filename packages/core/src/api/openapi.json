@@ -5112,25 +5112,15 @@
               }
             ]
           },
-          "rungs": {
-            "type": "integer",
-            "title": "Rungs"
-          },
-          "solved": {
-            "type": "integer",
-            "title": "Solved"
-          },
-          "required": {
-            "type": "integer",
-            "title": "Required"
-          },
-          "required_solved": {
-            "type": "integer",
-            "title": "Required Solved"
-          },
-          "gaps": {
-            "type": "integer",
-            "title": "Gaps"
+          "ladder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "recall": {
             "items": {
@@ -5157,11 +5147,7 @@
           "started_at",
           "state",
           "next",
-          "rungs",
-          "solved",
-          "required",
-          "required_solved",
-          "gaps",
+          "ladder",
           "recall",
           "last_at"
         ],
@@ -8083,6 +8069,40 @@
           "days"
         ],
         "title": "ProductFigures"
+      },
+      "Progress": {
+        "properties": {
+          "rungs": {
+            "type": "integer",
+            "title": "Rungs"
+          },
+          "solved": {
+            "type": "integer",
+            "title": "Solved"
+          },
+          "required": {
+            "type": "integer",
+            "title": "Required"
+          },
+          "required_solved": {
+            "type": "integer",
+            "title": "Required Solved"
+          },
+          "gaps": {
+            "type": "integer",
+            "title": "Gaps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rungs",
+          "solved",
+          "required",
+          "required_solved",
+          "gaps"
+        ],
+        "title": "Progress",
+        "description": "A started card's ladder, counted as its row reads it."
       },
       "Projected": {
         "properties": {

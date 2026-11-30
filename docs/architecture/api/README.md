@@ -136,12 +136,12 @@ show 29 cards. That cost grows with every problem generation lands.
   id, cut at `size` past a rung per template and every problem a sitting
   named. A second cut returns as many again of the easy ones, plus one. The
   problems the user's log names are read by id beside them, and `ladder.py`
-  sorts the union. `src/climb/ladder_rows.py` holds both queries, and
+  sorts the union. A template's covering rows are cut the same way. Its rung
+  is its first covering problem written for it, then offered by the
+  selector, then by id, past every problem the run skipped. So the covering
+  query returns that many plus one per template, and every covering problem
+  the user attempted. `src/climb/ladder_rows.py` holds both queries, and
   `tests/test_ladder_rows.py` pins that the ladders equal the whole corpus's.
-- **A template's covering rows are cut the same way.** A template's rung is
-  its first covering problem written for it, then offered by the selector,
-  then by id, past every problem the run skipped. So the query returns that
-  many plus one per template, and every covering problem the user attempted.
 - **The ladder's rules stay in `ladder.py`** and run over the rows the
   queries return: a template's covering order, the easy rung, the opening
   rung, skipped problems last, requiredness and gaps. `tests/test_ladder.py`
@@ -159,6 +159,12 @@ show 29 cards. That cost grows with every problem generation lands.
   both views cost 64 ms locally. A read finding the version unmoved cost
   0.4 ms.
 
+- **Only a started card's ladder is built.** A card with no run is not
+  started and not met, whatever its ladder holds, and its row on the cards
+  list shows nothing of the ladder. So `/api/cards` and `/api/pick` read
+  ladder rows for the started cards alone, and a user who started none reads
+  none. On 2026-11-30 this took each route from 21–24 ms to 8 ms for a fresh
+  user, under load. The status of a card not started carries no `ladder`.
 - **The cards list sends each card's row and nothing more.** A row carries
   no brief, no form and no case, since the card's own page shows those. Each
   template is one recall mark, sent once one form of the card was recalled.
@@ -172,7 +178,7 @@ show 29 cards. That cost grows with every problem generation lands.
 | Route | Corpus rows read | User rows read |
 |---|---|---|
 | `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards | attempts, claims, labels, judgements |
-| `/api/cards` | each card's covering rows and cut fill | attempts, sittings, runs, recalls |
+| `/api/cards` | each started card's covering rows and cut fill | attempts, sittings, runs, recalls |
 | `/api/pick` | as `/api/cards`, and the problems written for a template due | as `/api/cards`, with claims and labels |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |
 | `/api/projection` | the problems the log names, with their standing ratings | attempts, sittings, claims, labels |

@@ -131,6 +131,26 @@ def ladders_corpus(
     )
 
 
+def started_ladders(
+    root: Root,
+    cards: list[Card],
+    runs: dict[str, CardRun],
+    attempts: list[Attempt],
+    sittings: list[Sitting],
+    named: list[Problem],
+    **wanted: bool,
+) -> tuple[Corpus, dict[str, Ladder]]:
+    """The ladder of each card the user started, by slug, and the corpus they
+    read. A card with no run is not started and not met whatever its ladder
+    holds, so none is built for it."""
+    started = [card for card in cards if card.id in runs]
+    corpus = ladders_corpus(root, started, attempts, sittings, named, **wanted)
+    return corpus, {
+        card.slug: corpus.ladder(card, attempts, since=runs[card.id].started_at, sittings=sittings)
+        for card in started
+    }
+
+
 def _gathered(root: Root, user_id: str) -> Gathered:
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
@@ -144,26 +164,26 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     read = executed.execution(
         attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
     )
-    corpus = ladders_corpus(root, cards, attempts, sittings, problems, written=True)
-    held: dict[str, tuple[CardRun | None, Ladder]] = {}
-    for card in cards:
-        run = runs.get(card.id)
-        since = run.started_at if run else None
-        held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
-    reached = {slug for slug, (run, found) in held.items() if met(run, found.rungs, attempts)}
+    corpus, held = started_ladders(root, cards, runs, attempts, sittings, problems, written=True)
+    reached = {
+        card.slug
+        for card in cards
+        if card.slug in held and met(runs[card.id], held[card.slug].rungs, attempts)
+    }
     deep = depths(cards)
     readings: list[CardReading] = []
     for card in cards:
-        run, found = held[card.slug]
+        run = runs.get(card.id)
+        rungs = held[card.slug].rungs if card.slug in held else []
         own = [one for one in recalls if one.card_id == card.id]
-        state, upcoming = reading(card, run, found.rungs, attempts, by_id, own, slipped)
+        state, upcoming = reading(card, run, rungs, attempts, by_id, own, slipped)
         readings.append(
             CardReading(
                 card=card,
                 depth=deep[card.slug],
                 locked=run is None and bool(unmet(card, reached)),
                 run=run,
-                rungs=found.rungs,
+                rungs=rungs,
                 state=state,
                 next=upcoming,
                 execution=read.get(card.technique, (0, None))[1],

@@ -21,15 +21,19 @@ def cards(count: int) -> list[dict]:
     ]
 
 
-def queries(database, client, path: str) -> int:
-    sent = []
-    listen = lambda *_: sent.append(1)  # noqa: E731
+def statements(database, client, path: str) -> list[str]:
+    sent: list[str] = []
+    listen = lambda _c, _r, statement, *_: sent.append(statement)  # noqa: E731
     event.listen(database.engine, "after_cursor_execute", listen)
     try:
         assert client.get(path).status_code == 200
     finally:
         event.remove(database.engine, "after_cursor_execute", listen)
-    return len(sent)
+    return sent
+
+
+def queries(database, client, path: str) -> int:
+    return len(statements(database, client, path))
 
 
 @pytest.mark.parametrize("path", ["/api/cards", "/api/pick"])
@@ -43,6 +47,22 @@ def test_a_read_sends_as_many_queries_for_three_cards_as_for_one(database, path)
     seeded(database, *cards(3))
 
     assert queries(database, client, path) == one
+
+
+@pytest.mark.parametrize("path", ["/api/cards", "/api/pick"])
+def test_only_a_started_cards_ladder_is_read(database, path):
+    """A card with no run is not started and not met whatever its ladder
+    holds, so a user who started none reads no ladder rows."""
+    seeded(database, *cards(2))
+    client = browsing(database, USER)
+
+    def ladder_reads() -> int:
+        sent = statements(database, client, path)
+        return sum("served_problems" in one for one in sent)
+
+    assert ladder_reads() == 0
+    assert client.post("/api/cards/card-1/runs").status_code == 200
+    assert ladder_reads() > 0
 
 
 def test_a_start_and_a_recall_reach_the_next_cards_read(database):

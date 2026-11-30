@@ -141,6 +141,8 @@ class Wanted:
 
 def bounded(root: Database, cards: list[Card], wanted: Wanted) -> Corpus:
     """A corpus holding each card's covering rows and the head of its fill."""
+    if not cards:
+        return Corpus.bounded(wanted.named, {}, {})
     refreshed(root)
     templates = [one.id for card in cards for one in card.templates]
     tried = sorted(wanted.tried)

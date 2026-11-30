@@ -111,11 +111,9 @@ class CardStore:
         return found[0] if found else None
 
     def _read(self, *where: ColumnElement[bool], cases: bool = True) -> list[Card]:
-        recallable = (
-            select(template_cases.c.template_id)
-            .where(template_cases.c.template_id == card_templates.c.id)
-            .exists()
-        )
+        # one hashed set of the templates holding a case, where an EXISTS
+        # per template probed the cases once each
+        recallable = card_templates.c.id.in_(select(template_cases.c.template_id))
         with self.root.connect() as conn:
             rows = conn.execute(select(cards).where(*where).order_by(cards.c.id)).mappings().all()
             ids = [row["id"] for row in rows]

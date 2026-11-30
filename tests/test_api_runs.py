@@ -190,10 +190,11 @@ def test_the_cards_list_reads_where_each_card_stands(client, database):
     status = listed["windows-wide"]["status"]
 
     assert status["started_at"] == started["started_at"]
-    assert (status["rungs"], status["solved"]) == (3, 1)
+    ladder = status["ladder"]
+    assert (ladder["rungs"], ladder["solved"]) == (3, 1)
     # no canonical displays either template, so both are gaps and no rung is
     # required
-    assert (status["required"], status["required_solved"], status["gaps"]) == (0, 0, 2)
+    assert (ladder["required"], ladder["required_solved"], ladder["gaps"]) == (0, 0, 2)
     assert status["state"] == "acquiring"
     # no form recalled yet, so the row carries no marks
     assert status["recall"] == []
@@ -204,7 +205,8 @@ def test_an_unstarted_card_reads_no_progress(client):
     (listed,) = client.get("/api/cards").json()
 
     assert listed["status"]["started_at"] is None
-    assert listed["status"]["solved"] == 0
+    # an unstarted card's ladder is never built
+    assert listed["status"]["ladder"] is None
     assert listed["status"]["state"] == "not_started"
 
 

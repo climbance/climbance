@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
-from climb.api.picks import ladders_corpus, logged_problems, user_slips
+from climb.api.picks import ladders_corpus, logged_problems, started_ladders, user_slips
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import (
     TechniqueRow,
@@ -178,6 +178,16 @@ def board(root: Root, user_id: UserId) -> Board:
     )
 
 
+class Progress(BaseModel):
+    """A started card's ladder, counted as its row reads it."""
+
+    rungs: int
+    solved: int  # since the run began, as the card's page counts a rung
+    required: int
+    required_solved: int
+    gaps: int
+
+
 class CardStatus(BaseModel):
     """Where the user stands on a card, as the cards list reads it. Folded on
     every read, as the card's own page folds it."""
@@ -186,11 +196,9 @@ class CardStatus(BaseModel):
     state: CardState
     # the spaced check a template waits for, or a graduated card's due recall
     next: Next | None
-    rungs: int
-    solved: int  # since the run began, as the card's page counts a rung
-    required: int
-    required_solved: int
-    gaps: int
+    # absent until the card is started: an unstarted card's ladder is never
+    # built, since its row shows nothing of it
+    ladder: Progress | None
     # a mark per template, in the card's order, once one form was recalled:
     # `web-app/pages/cards/cards/cards.md`
     recall: list[RecallMark]
@@ -242,13 +250,12 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     problems = logged_problems(root, attempts, sittings, runs.values())
     by_id = {problem.id: problem for problem in problems}
     slipped = user_slips(root, user_id, by_id, attempts, cards)
-    corpus = ladders_corpus(root, cards, attempts, sittings, problems)
-    held: dict[str, tuple[CardRun | None, Ladder]] = {}
-    for card in cards:
-        run = runs.get(card.id)
-        since = run.started_at if run else None
-        held[card.slug] = (run, corpus.ladder(card, attempts, since=since, sittings=sittings))
-    reached = {slug for slug, (run, resolved) in held.items() if met(run, resolved.rungs, attempts)}
+    _, held = started_ladders(root, cards, runs, attempts, sittings, problems)
+    reached = {
+        card.slug
+        for card in cards
+        if card.slug in held and met(runs[card.id], held[card.slug].rungs, attempts)
+    }
     deep = depths(cards)
     titles = {card.slug: card.title for card in cards}
     listed = [
@@ -263,7 +270,8 @@ def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
             family=family(card.technique),
             status=_status(
                 card,
-                *held[card.slug],
+                runs.get(card.id),
+                held.get(card.slug),
                 attempts,
                 by_id,
                 recalls.get(card.id, []),
@@ -312,16 +320,17 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
 def _status(
     card: Card,
     run: CardRun | None,
-    resolved: Ladder,
+    resolved: Ladder | None,
     attempts: list[Attempt],
     problems: dict[str, Problem],
     recalls: list[RecallAttempt],
     slipped: frozenset[Slip],
 ) -> CardStatus:
-    state, upcoming = reading(card, run, resolved.rungs, attempts, problems, recalls, slipped)
+    rungs = resolved.rungs if resolved else []
+    state, upcoming = reading(card, run, rungs, attempts, problems, recalls, slipped)
     since = run.started_at if run else None
     recall = _recall(card, recalls)
-    taught = {rung.problem.id for rung in resolved.rungs}
+    taught = {rung.problem.id for rung in rungs}
     touched = [
         *([since] if since else []),
         *(one.last_at for one in recall if one.last_at),
@@ -335,11 +344,15 @@ def _status(
         started_at=since,
         state=state,
         next=upcoming,
-        rungs=len(resolved.rungs),
-        solved=sum(rung.solved for rung in resolved.rungs),
-        required=sum(rung.required for rung in resolved.rungs),
-        required_solved=sum(rung.required and rung.solved for rung in resolved.rungs),
-        gaps=len(resolved.gaps),
+        ladder=Progress(
+            rungs=len(rungs),
+            solved=sum(rung.solved for rung in rungs),
+            required=sum(rung.required for rung in rungs),
+            required_solved=sum(rung.required and rung.solved for rung in rungs),
+            gaps=len(resolved.gaps),
+        )
+        if resolved
+        else None,
         recall=_marks(card, recall),
         last_at=max(touched, default=None),
     )

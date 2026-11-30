@@ -46,6 +46,7 @@ import {
 type TechniqueRow = components['schemas']['TechniqueRow'];
 type BoardReading = components['schemas']['Board'];
 type ListedCard = components['schemas']['ListedCard'];
+type Progress = components['schemas']['Progress'];
 type BoardPick = components['schemas']['BoardPick'];
 type Recalled = components['schemas']['Recalled'];
 type Picked = components['schemas']['Picked'];
@@ -324,11 +325,11 @@ export function recallMarks(card: ListedCard): RecallMark[] {
 const day = (iso: string) => new Date(iso).toLocaleDateString();
 
 /** A started card's line: its card state, when it began, the ladder, and the forms no rung covers. */
-export function cardStateLine(status: ListedCard['status']): string {
+export function cardStateLine(status: ListedCard['status'], ladder: Progress): string {
   const started = status.started_at ? day(status.started_at) : '';
   const gaps =
-    status.gaps === 0 ? '' : ` · ${status.gaps === 1 ? '1 form uncovered' : `${status.gaps} forms uncovered`}`;
-  return `${status.state} · started ${started} · ladder ${status.solved}/${status.rungs}, required ${status.required_solved}/${status.required}${gaps}`;
+    ladder.gaps === 0 ? '' : ` · ${ladder.gaps === 1 ? '1 form uncovered' : `${ladder.gaps} forms uncovered`}`;
+  return `${status.state} · started ${started} · ladder ${ladder.solved}/${ladder.rungs}, required ${ladder.required_solved}/${ladder.required}${gaps}`;
 }
 
 /** The spaced check a card waits for, or a graduated card's next due recall. */
@@ -364,6 +365,8 @@ export interface CardRowView {
 export function cardRow(card: ListedCard, heading: string | null, now: number): CardRowView {
   const { status } = card;
   const started = Boolean(status.started_at);
+  // the server builds a ladder only for a started card
+  const ladder = status.ladder;
   const waiting = card.waiting ?? [];
   const locked = waiting.length > 0;
   return {
@@ -371,10 +374,10 @@ export function cardRow(card: ListedCard, heading: string | null, now: number): 
     technique: card.technique === heading ? null : card.technique,
     aside: locked ? CARD_LOCKED : card.met ? CARD_MET : started ? lastAt(status.last_at, now) : CARD_NOT_STARTED,
     waits: locked ? cardWaits(waiting.map((one) => one.title)) : null,
-    state: started ? cardStateLine(status) : null,
+    state: ladder ? cardStateLine(status, ladder) : null,
     next: cardNextLine(status.next, now),
     trigger: started || locked ? null : plain(card.trigger),
-    progress: started ? { solved: status.solved, rungs: status.rungs } : null,
+    progress: ladder ? { solved: ladder.solved, rungs: ladder.rungs } : null,
     // the server sends marks only once a form was recalled: `cards/cards/cards.md`
     recall: recallMarks(card),
   };
