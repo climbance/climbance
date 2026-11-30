@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
+from commands import connected, run_cli
 from helpers import PROVENANCE
 from matching import card, seeded
 from sqlalchemy import func, select
@@ -10,6 +11,7 @@ from climb.ai_tasks.table import ai_tasks
 from climb.calls import CallLog
 from climb.cli.copy_corpus import copied
 from climb.generation import Corpus, land
+from climb.log import Provider, invite, signed_in
 from climb.mint import site_outcome
 from climb.outcomes import OutcomeLog
 from climb.problems.table import problems
@@ -265,3 +267,89 @@ def test_one_kind_is_copied_alone(database, other_database, local):
 
     assert count(other_database, problems) == 0
     assert count(other_database, ai_tasks) == 1
+
+
+def url(root) -> str:
+    return root.engine.url.render_as_string(hide_password=False)
+
+
+def test_the_command_counts_a_dry_run_and_writes_nothing(
+    database, other_database, local, monkeypatch, capsys
+):
+    """The author reads the counts before the run that writes."""
+    seeded(other_database, card())
+    landed(database, local)
+    ai_landed(database)
+    connected(database, monkeypatch)
+
+    run_cli(monkeypatch, "copy-corpus", "--to", url(other_database), "--dry-run")
+
+    assert "would copy 1 problem(s) and 1 AI task(s)" in capsys.readouterr().out
+    assert count(other_database, problems) == 0
+
+
+def test_the_command_copies_one_kind(database, other_database, local, monkeypatch, capsys):
+    """`--only` reaches `copied` from the command line."""
+    landed(database, local)
+    ai_landed(database)
+    connected(database, monkeypatch)
+
+    run_cli(monkeypatch, "copy-corpus", "--to", url(other_database), "--only", "ai-tasks")
+
+    assert "copied 0 problem(s) and 1 AI task(s)" in capsys.readouterr().out
+    assert count(other_database, ai_tasks) == 1
+
+
+def test_the_command_reports_a_moved_status(database, other_database, local, monkeypatch, capsys):
+    """A status the target holds differently is printed, and left."""
+    seeded(other_database, card())
+    problem = landed(database, local)
+    copied(database, other_database, write=True)
+    Corpus.at(database).problems.retire(problem.id, RetirementReason.DEFECTIVE)
+    connected(database, monkeypatch)
+
+    run_cli(monkeypatch, "copy-corpus", "--to", url(other_database))
+
+    assert f"moved  {problem.id}  retired here, created there" in capsys.readouterr().out
+
+
+def test_the_command_refuses_an_unseeded_target(
+    database, other_database, local, monkeypatch, capsys
+):
+    """A card the target lacks exits non-zero, naming the card."""
+    landed(database, local)
+    connected(database, monkeypatch)
+
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli(monkeypatch, "copy-corpus", "--to", url(other_database))
+
+    assert exit_info.value.code == 1
+    assert f"unseeded there: sliding-window/{local.slug}" in capsys.readouterr().out
+
+
+def test_the_command_refuses_a_call_naming_a_user(database, other_database, monkeypatch):
+    """A call carrying a user id is private, so the copy stops whole."""
+    invite(database, "solver@example.com")
+    user = signed_in(database, Provider.GOOGLE, "google-7", "solver@example.com")
+    CallLog(database).append(CALL.model_copy(update={"user_id": user}))
+    (seeded_card,) = seeded(database, card())
+    seeded(other_database, card())
+    landed(database, seeded_card.templates[0])
+    connected(database, monkeypatch)
+
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli(monkeypatch, "copy-corpus", "--to", url(other_database))
+
+    assert exit_info.value.code == 1
+
+
+@pytest.mark.parametrize("to", [None, "same"])
+def test_the_command_needs_another_store(database, monkeypatch, to):
+    """No `--to`, or the store DATABASE_URL names, is refused."""
+    connected(database, monkeypatch)
+    argv = ["copy-corpus"] + (["--to", url(database)] if to else [])
+
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli(monkeypatch, *argv)
+
+    assert exit_info.value.code == 2

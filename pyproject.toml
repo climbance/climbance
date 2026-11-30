@@ -262,6 +262,8 @@ source = ["climb"]
 # what a module landing untested drops the total by. The uncovered lines are the
 # child's signal path and the CLI's exits
 fail_under = 95
+# pytest-cov rounds the total to this before comparing: at 0, 94.5% passed
+precision = 2
 skip_covered = true
 show_missing = true
 
