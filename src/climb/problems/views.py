@@ -36,6 +36,16 @@ served_problems = Table(
     Column("codes", ARRAY(Text), nullable=False),
 )
 
+# `served_problems`' fold over the retired problems, which a log may still name
+retired_problems = Table(
+    "retired_problems",
+    _views,
+    Column("id", Text, primary_key=True),
+    Column("score", Double),
+    Column("deviation", Double),
+    Column("codes", ARRAY(Text), nullable=False),
+)
+
 template_problems = Table(
     "template_problems",
     _views,
@@ -68,7 +78,12 @@ LABEL = (
 )
 
 # in build order: `served_problem_codes` reads `served_problems`
-VIEWS = (served_problems.name, template_problems.name, served_problem_codes.name)
+VIEWS = (
+    served_problems.name,
+    retired_problems.name,
+    template_problems.name,
+    served_problem_codes.name,
+)
 # any constant no other lock takes
 LOCK = 0x636F72707573
 
@@ -117,6 +132,7 @@ def _stale(conn: Connection, version: int) -> list[str]:
 __all__ = [
     "VIEWS",
     "refreshed",
+    "retired_problems",
     "served_codes",
     "served_problem_codes",
     "served_problems",

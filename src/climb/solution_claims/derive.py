@@ -2,12 +2,12 @@
 
 from collections.abc import Collection, Iterable
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from climb.problems.store import HEAD, ProblemStore
 from climb.problems.table import problems
-from climb.problems.views import refreshed, served_problems
-from climb.ratings import RatingLog, Scored, Standing, standing_ratings, with_standing_difficulty
+from climb.problems.views import refreshed, retired_problems, served_problems
+from climb.ratings import RatingLog, Scored, Standing, with_standing_difficulty
 from climb.schema import (
     ClaimHead,
     DifficultyRating,
@@ -95,21 +95,22 @@ def named_heads(
 ) -> tuple[list[ProblemHead], dict[str, Scored]]:
     """The stored problems named, each with its techniques, read without
     their statement and provenance, and each one's standing score where it
-    has one. A served problem's come from `served_problems` in the same
-    query, and only a retired one's are read from its canonicals and
-    ratings, since the view holds no row for it."""
+    has one. A served problem's come from `served_problems`, and a retired
+    one's from `retired_problems`, in the same query."""
     if not ids:
         return [], {}
     refreshed(root)
     columns = [problems.c[name] for name in HEAD]
+    served, retired = served_problems, retired_problems
     query = (
         select(
             *columns,
-            served_problems.c.codes,
-            served_problems.c.score,
-            served_problems.c.deviation,
+            func.coalesce(served.c.codes, retired.c.codes).label("codes"),
+            func.coalesce(served.c.score, retired.c.score).label("score"),
+            func.coalesce(served.c.deviation, retired.c.deviation).label("deviation"),
         )
-        .outerjoin(served_problems, served_problems.c.id == problems.c.id)
+        .outerjoin(served, served.c.id == problems.c.id)
+        .outerjoin(retired, retired.c.id == problems.c.id)
         .where(among(problems.c.id, ids))
     )
     with root.connect() as conn:
@@ -128,22 +129,7 @@ def named_heads(
         for row in rows
         if row["score"] is not None
     }
-    retired = [one for one, row in zip(heads, rows, strict=True) if row["codes"] is None]
-    if not retired:
-        return heads, scores
-    named = [one.id for one in retired]
-    canonicals = SolutionLog(root).heads(SolutionRole.CANONICAL, problem_ids=named)
-    claims = SolutionClaimLog(root).heads([one.id for one in canonicals])
-    derived = {one.id: one for one in with_techniques(retired, canonicals, claims)}
-    scores |= standing_ratings(RatingLog(root).for_problems(named))
-    retired_ids = set(named)
-    heads = [derived.get(one.id, one) for one in heads]
-    return [
-        one.model_copy(update={"difficulty": band(scores[one.id].score)})
-        if one.id in retired_ids and one.id in scores
-        else one
-        for one in heads
-    ], scores
+    return heads, scores
 
 
 def load_problems(

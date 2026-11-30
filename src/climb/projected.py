@@ -70,12 +70,14 @@ def project(
         # every need reads the start, so the projection moves with it alone
         return Projected(rating=start.rating, deviation=start.deviation, techniques=0)
     mean = _held(held, start.rating, shape.names)
-    rating = shape.performance(mean, start.rating)
-    moves = [
-        shape.performance(mean | {t: held[t].rating + held[t].deviation}, start.rating)
-        - shape.performance(mean | {t: held[t].rating - held[t].deviation}, start.rating)
-        for t in sorted(reached)
-    ]
+    solves = shape.solves(mean, start.rating)
+    rating = shape.rating_for(sum(solves))
+
+    def moved(t: str, sign: int) -> float:
+        ability = mean | {t: held[t].rating + sign * held[t].deviation}
+        return shape.rating_for(shape.moved(solves, ability, start.rating, t))
+
+    moves = [moved(t, 1) - moved(t, -1) for t in sorted(reached)]
     # every technique no sitting reached is the start, so moves with it
     up, down = start.rating + start.deviation, start.rating - start.deviation
     moves.append(
@@ -100,33 +102,58 @@ class _Shape:
 
     names: tuple[str, ...]
     needs: tuple[tuple[tuple[str, ...], ...], ...]
-    # per problem: its need set's index, its count and its rating's power
-    terms: tuple[tuple[int, int, float], ...]
+    # per need set, each of its problems' count and rating's power
+    terms: tuple[tuple[tuple[int, float], ...], ...]
+    # per technique, the need sets naming it: a move of its ability changes
+    # those sets' solves alone
+    holding: Mapping[str, tuple[int, ...]]
     ratings: tuple[tuple[float, int], ...]  # each rating's power, and its problems
 
     @classmethod
     def of(cls, problems: Sequence[ContestProblem]) -> _Shape:
         needs = tuple(dict.fromkeys(one.needs for one in problems))
         index = {one: n for n, one in enumerate(needs)}
+        terms: list[list[tuple[int, float]]] = [[] for _ in needs]
         counted = Counter[float]()
         for one in problems:
+            terms[index[one.needs]].append((one.count, _power(one.rating)))
             counted[one.rating] += one.count
+        holding: dict[str, list[int]] = {}
+        for k, need in enumerate(needs):
+            for t in {t for one in need for t in one}:
+                holding.setdefault(t, []).append(k)
         return cls(
-            names=tuple(sorted({t for need in needs for one in need for t in one})),
+            names=tuple(sorted(holding)),
             needs=needs,
-            terms=tuple((index[one.needs], one.count, _power(one.rating)) for one in problems),
+            terms=tuple(tuple(one) for one in terms),
+            holding={t: tuple(ks) for t, ks in holding.items()},
             ratings=tuple((_power(r), count) for r, count in counted.items()),
         )
 
-    def performance(self, ability: Mapping[str, float], start: float) -> float:
-        """The rating whose expected solves on the contest equal the user's."""
+    def solves(self, ability: Mapping[str, float], start: float) -> list[float]:
+        """The expected solves of each need set's problems."""
+        return [self._solved(k, ability, start) for k in range(len(self.needs))]
+
+    def moved(
+        self, solves: Sequence[float], ability: Mapping[str, float], start: float, t: str
+    ) -> float:
+        """The expected solves once `t`'s ability reads as `ability` gives,
+        every other technique's as `solves` was read."""
+        held = self.holding.get(t, ())
+        return sum(solves) + sum(self._solved(k, ability, start) - solves[k] for k in held)
+
+    def _solved(self, k: int, ability: Mapping[str, float], start: float) -> float:
         # a problem's ability is its weakest need's, and a need's its strongest
         # technique's; a problem with no need reads the start
-        weakest = [
-            1 / _power(min(max(ability[t] for t in need) for need in one) if one else start)
-            for one in self.needs
-        ]
-        solves = sum(count / (1 + power * weakest[k]) for k, count, power in self.terms)
+        need = self.needs[k]
+        weakest = 1 / _power(min(max(ability[t] for t in one) for one in need) if need else start)
+        return sum(count / (1 + power * weakest) for count, power in self.terms[k])
+
+    def performance(self, ability: Mapping[str, float], start: float) -> float:
+        return self.rating_for(sum(self.solves(ability, start)))
+
+    def rating_for(self, solves: float) -> float:
+        """The rating whose expected solves on the contest equal `solves`."""
         # Newton's method on the rating, kept inside a bracket of the root so a
         # step past it halves the bracket instead
         low, high = LOW, HIGH

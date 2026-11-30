@@ -12,6 +12,7 @@ from climb.ladder import Corpus
 from climb.matches import MatchLog
 from climb.problems.views import (
     refreshed,
+    retired_problems,
     served_problem_codes,
     served_problems,
     template_problems,
@@ -170,10 +171,15 @@ def a_corpus(database, rng: Random) -> None:
                     )
 
 
-def from_views(database) -> tuple[dict[str, dict], dict[tuple[str, str], Any]]:
+def from_views(
+    database,
+) -> tuple[dict[str, dict], dict[str, dict], dict[tuple[str, str], Any]]:
     refreshed(database)
     with database.connect() as conn:
         served = {row["id"]: dict(row) for row in conn.execute(select(served_problems)).mappings()}
+        retired = {
+            row["id"]: dict(row) for row in conn.execute(select(retired_problems)).mappings()
+        }
         placed = {
             (row.template_id, row.problem_id): row.matched_at
             for row in conn.execute(select(template_problems))
@@ -185,7 +191,7 @@ def from_views(database) -> tuple[dict[str, dict], dict[tuple[str, str], Any]]:
         for id, row in served.items()
         for code in row["codes"]
     }
-    return served, placed
+    return served, retired, placed
 
 
 @pytest.mark.parametrize("seed", range(3))
@@ -193,7 +199,7 @@ def test_the_views_fold_the_corpus_as_the_python_folds_do(database, seed):
     """Each view is the fold `load_problems`, `standing_ratings` and
     `standing_matches` make, on a corpus where every writer ties."""
     a_corpus(database, Random(seed))
-    served, placed = from_views(database)
+    served, retired, placed = from_views(database)
 
     solutions = SolutionLog(database).heads()
     problems = load_problems(database, solutions)
@@ -206,6 +212,14 @@ def test_the_views_fold_the_corpus_as_the_python_folds_do(database, seed):
     }
 
     assert set(served) == {one.id for one in problems if one.served}
+    assert set(retired) == {one.id for one in problems if not one.served}
+    for one in problems:
+        if one.served:
+            continue
+        row = retired[one.id]
+        assert sorted(with_ancestors(row["codes"])) == one.techniques
+        assert row["score"] == (stands[one.id].score if one.id in stands else None)
+        assert row["deviation"] == (stands[one.id].deviation if one.id in stands else None)
     for one in problems:
         if not one.served:
             continue
@@ -232,30 +246,30 @@ def test_a_landing_a_retirement_a_claim_and_a_rating_each_reach_the_next_read(da
         rows(conn, "problems", problem("p1"))
         rows(conn, "solutions", solution("p1-c0", "p1"))
         rows(conn, "template_matches", match("m1", form, "p1-c0", "generator", T0, True))
-    served, placed = from_views(database)
+    served, _, placed = from_views(database)
     assert (set(served), set(placed)) == ({"p1"}, {(form, "p1")})
 
     with database.begin() as conn:
         rows(conn, "solution_claims", claim("sc1", "p1-c0", "user", T0, [CODES[1]]))
-    served, _ = from_views(database)
+    served, _, _ = from_views(database)
     assert served["p1"]["codes"] == [CODES[1]]
 
     with database.begin() as conn:
         rows(conn, "difficulty_ratings", rating("dr1", "p1", "user", T0, 2000.0))
-    served, _ = from_views(database)
+    served, _, _ = from_views(database)
     assert served["p1"]["score"] == 2000.0
 
     with database.begin() as conn:
         rows(conn, "problems", problem("p2"))
-    served, _ = from_views(database)
+    served, _, _ = from_views(database)
     assert set(served) == {"p1", "p2"}
 
     problems = metadata.tables["problems"]
     with database.begin() as conn:
         retire = update(problems).where(problems.c.id == "p1")
         conn.execute(retire.values(status="retired", retired_reason="defective"))
-    served, placed = from_views(database)
-    assert (set(served), placed) == ({"p2"}, {})
+    served, retired, placed = from_views(database)
+    assert (set(served), set(retired), placed) == ({"p2"}, {"p1"}, {})
 
 
 def test_a_read_with_the_version_unmoved_refreshes_nothing(database):
