@@ -1,6 +1,7 @@
 import {
   clearFilters,
   listingHeading,
+  listingQuery,
   listingView,
   NO_FILTER,
   PROBLEMS_NONE,
@@ -23,10 +24,9 @@ import { PickPanel } from '@/components/PickRow'
 import { ProblemRow } from '@/components/ProblemRow'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-// every served problem at once, where the board reaches them one technique at
-// a time. Core reads the filters, the counts and the page: `listingView`
+// every served problem, one page at a time, where the board reaches them one
+// technique at a time. The engine filters, counts and pages: `api/problems.md`
 export function ProblemsPage() {
-  const listed = useLoaded((signal) => api.GET('/api/problems', { signal }), 'problems')
   // the filters and the page in the URL, so a filtered listing is a link the user can keep
   const [search, setSearch] = useSearchParams()
   const filter: ListingFilter = {
@@ -34,6 +34,12 @@ export function ProblemsPage() {
     difficulties: search.getAll('difficulty'),
     page: Math.max(1, Number(search.get('page') ?? 1) || 1),
   }
+  // a new filter keeps the last page shown until its own arrives
+  const listed = useLoaded(
+    (signal) => api.GET('/api/problems', { signal, params: { query: listingQuery(filter) } }),
+    'problems',
+    search.toString(),
+  )
 
   function go(next: ListingFilter) {
     const params = new URLSearchParams()
@@ -46,7 +52,12 @@ export function ProblemsPage() {
   return (
     <section className="space-y-section">
       <PageHeader title={PROBLEMS_TITLE} note={PROBLEMS_NOTE} />
-      <Loaded of={OF.problems} state={listed} blank={PROBLEMS_NONE}>
+      <Loaded
+        of={OF.problems}
+        state={listed}
+        blank={PROBLEMS_NONE}
+        blankWhen={(one) => one.shown === 0 && !listingView(one, filter).filtered}
+      >
         {(listed) => {
           const view = listingView(listed, filter)
           return (

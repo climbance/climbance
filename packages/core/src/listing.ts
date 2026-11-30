@@ -1,12 +1,10 @@
 import type { components } from './api/schema';
 
-// the problem listing, for every platform: `web-app/pages/problems/listing/`. The whole
-// listing is read, since the tags count every problem the corpus carries, and
-// a page is a slice of what the two filters left
+// the problem listing, for every platform: `web-app/pages/problems/listing/`. The
+// engine filters, counts and pages it, `api/problems.md`, and the page adds
+// what the filter alone says
 
-type Listed = components['schemas']['Listed'];
-
-export const PER_PAGE = 20;
+type Listing = components['schemas']['Listing'];
 
 // the three a problem carries, in the order a solver reads them rather than
 // the order they count in
@@ -18,65 +16,24 @@ export interface ListingFilter {
   page: number;
 }
 
-export interface Chip {
-  name: string;
-  count: number;
-  on: boolean;
-}
-
-export interface ListingView {
-  difficulties: Chip[];
-  tags: Chip[];
-  shown: number;
+export interface ListingView extends Listing {
   filtered: boolean;
-  page: number;
-  pages: number;
-  rows: Listed[];
   // the one tag the listing is filtered to: a pick from it drills that technique
   drilled: string | null;
 }
 
-// a problem shows where it carries any tag picked and sits at any difficulty
-// asked for: a second pick in one filter widens, and the two filters narrow
-const carries = (one: Listed, picked: string[]) =>
-  picked.length === 0 || picked.some((technique) => one.techniques.includes(technique));
-const asked = (one: Listed, difficulties: string[]) =>
-  difficulties.length === 0 || (one.difficulty !== null && difficulties.includes(one.difficulty));
-
-function held(listed: Listed[]): Map<string, number> {
-  const counted = new Map<string, number>();
-  for (const one of listed)
-    for (const technique of one.techniques) counted.set(technique, (counted.get(technique) ?? 0) + 1);
-  return counted;
-}
-
-/**
- * The listing under `filter`. Each chip counts what pressing it would leave,
- * and the tags keep the whole listing's order so no chip moves as a count does.
- */
-export function listingView(listed: Listed[], filter: ListingFilter): ListingView {
-  const byDifficulty = listed.filter((one) => asked(one, filter.difficulties));
-  const byTag = listed.filter((one) => carries(one, filter.techniques));
-  const shown = byDifficulty.filter((one) => carries(one, filter.techniques));
-  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
-  const page = Math.min(Math.max(1, filter.page), pages);
-  const counted = held(byDifficulty);
+/** The engine's page of the listing under `filter`. */
+export function listingView(listing: Listing, filter: ListingFilter): ListingView {
   return {
-    difficulties: DIFFICULTIES.map((name) => ({
-      name,
-      count: byTag.filter((one) => one.difficulty === name).length,
-      on: filter.difficulties.includes(name),
-    })),
-    tags: [...held(listed)]
-      .sort(([one, a], [other, b]) => b - a || one.localeCompare(other))
-      .map(([name]) => ({ name, count: counted.get(name) ?? 0, on: filter.techniques.includes(name) })),
-    shown: shown.length,
+    ...listing,
     filtered: filter.techniques.length > 0 || filter.difficulties.length > 0,
-    page,
-    pages,
-    rows: shown.slice((page - 1) * PER_PAGE, page * PER_PAGE),
     drilled: filter.techniques.length === 1 ? filter.techniques[0] : null,
   };
+}
+
+/** What the engine is asked for under `filter`. */
+export function listingQuery(filter: ListingFilter): { technique: string[]; difficulty: string[]; page: number } {
+  return { technique: filter.techniques, difficulty: filter.difficulties, page: filter.page };
 }
 
 /** A chip pressed: on where it was off, off where it was on. A filter returns the listing to its first page. */

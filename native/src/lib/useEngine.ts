@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { GetData, GetParams, GetPath } from '@climb/core';
+import type { GetData, GetParams, GetPath, GetQuery } from '@climb/core';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
@@ -17,7 +17,12 @@ export interface Read<T> {
  */
 export function useEngine<P extends GetPath>(
   path: P | null,
-  ...params: [GetParams<P>] extends [never] ? [] : [GetParams<P>]
+  // a route's path parameters, or else its query
+  ...params: [GetParams<P>] extends [never]
+    ? [GetQuery<P>] extends [never]
+      ? []
+      : [GetQuery<P>]
+    : [GetParams<P>]
 ): Read<GetData<P>> {
   const { origin } = useStore().settings;
   const [data, setData] = useState<GetData<P> | null>(null);
@@ -32,7 +37,8 @@ export function useEngine<P extends GetPath>(
     void (async () => {
       try {
         const client = engine(origin, await getToken());
-        const init = { params: { path: JSON.parse(named) as unknown } };
+        const given = JSON.parse(named) as unknown;
+        const init = { params: path.includes('{') ? { path: given } : { query: given } };
         const { data: body } = await client.GET(path, init as never);
         if (live) {
           setData(body as GetData<P>);

@@ -17,23 +17,11 @@ from typing import Any
 from sqlalchemy import RowMapping, text
 
 from climb.ladder import PROBES, Corpus
-from climb.problems.views import refreshed
+from climb.problems.views import LABEL, refreshed
 from climb.schema import Card, ProblemDifficulty, ProblemHead
-from climb.schema.rating import BANDS, band
+from climb.schema.rating import band
 from climb.storage import Database
 from climb.techniques import lineage, narrower
-
-# the label a problem is served with: its standing score's band, else the
-# generator's. Built from `BANDS`, so the bands stay in code
-LABEL = (
-    "CASE WHEN sp.score IS NULL THEN sp.difficulty::text "
-    + " ".join(
-        f"WHEN sp.score >= {low} THEN '{label.value}'"
-        for low, label in reversed(BANDS)
-        if low != float("-inf")
-    )
-    + f" ELSE '{BANDS[0][1].value}' END"
-)
 
 HEAD = (
     "sp.id, p.title, sp.target_template_id, sp.difficulty::text AS difficulty, sp.score, sp.codes"

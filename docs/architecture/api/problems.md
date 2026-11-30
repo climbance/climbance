@@ -27,3 +27,23 @@ and retiring one hold to.
   directions, at read time.** The failure was the problem's fault, and
   excluding only the failures would raise a solve rate because a problem was
   broken. The attempts stay readable, and the board stops counting them.
+
+## The listing
+
+- **`/api/problems` answers one page of twenty rows, each filter's chip counts
+  and the page count.** The request names the techniques, the difficulties and
+  the page. On 2026-11-30 the whole listing of 1,033 problems was 227 KB and
+  cost about 30 ms of CPU, and both clients showed twenty rows of it.
+- **The rows and the counts are read in SQL over the corpus views.**
+  `served_problems` gives each problem's label, and `served_problem_codes` its
+  codes. A problem carries each code above its own as well, from pairs the
+  vocabulary passes in the query, as `lineage` gives on a row.
+  `src/climb/problems/listing.py` holds the queries.
+- **The page keeps the order `every` gives.** A problem never attempted sorts
+  by id, ahead of every attempted one. So the query cuts the page from the
+  problems never attempted, by id, and the attempted ones passing the filters
+  are read by id and sorted after them.
+- **Each chip counts what pressing it would leave.** A difficulty's count holds
+  the technique filter, and a technique's count holds the difficulty filter.
+  The techniques keep the order of their counts over every served problem, so
+  no chip moves as a count does.

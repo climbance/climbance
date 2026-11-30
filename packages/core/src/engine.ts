@@ -52,6 +52,9 @@ export type GetData<P extends GetPath> =
 
 export type GetParams<P extends GetPath> = Get<P> extends { parameters: { path: infer Q } } ? Q : never;
 
+export type GetQuery<P extends GetPath> =
+  Get<P> extends { parameters: { query?: infer Q } } ? NonNullable<Q> : never;
+
 export const unanswered = (status: number) => `the engine answered ${status} with no reason; try again`;
 
 export function described(error: unknown): string {

@@ -170,28 +170,6 @@
         }
       }
     },
-    "/api/problems": {
-      "get": {
-        "summary": "Every Problem",
-        "operationId": "every_problem_api_problems_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/Listed"
-                  },
-                  "type": "array",
-                  "title": "Response Every Problem Api Problems Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/problems/{problem_id}": {
       "get": {
         "summary": "Picked",
@@ -347,6 +325,72 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Carry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems": {
+      "get": {
+        "summary": "Listing",
+        "operationId": "listing_api_problems_get",
+        "parameters": [
+          {
+            "name": "technique",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Technique"
+            }
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Difficulty"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "title": "Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
                 }
               }
             }
@@ -5422,6 +5466,30 @@
         ],
         "title": "CertificationExam"
       },
+      "Chip": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "on"
+        ],
+        "title": "Chip",
+        "description": "One filter's press, counting what pressing it would leave:\n`web-app/pages/problems/listing/`."
+      },
       "Claim": {
         "properties": {
           "techniques": {
@@ -6966,7 +7034,7 @@
           "last_attempt_at"
         ],
         "title": "Listed",
-        "description": "One problem on the listing of every served problem. It carries the\nproblem's techniques, which the page filters by, and no statement."
+        "description": "One problem on the listing. It carries the problem's techniques, which\nthe page filters by, and no statement."
       },
       "ListedCard": {
         "properties": {
@@ -7036,6 +7104,53 @@
         ],
         "title": "ListedCard",
         "description": "A card as its row on the cards list reads: no brief and no form, which\nits own page shows."
+      },
+      "Listing": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Listed"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "difficulties": {
+            "items": {
+              "$ref": "#/components/schemas/Chip"
+            },
+            "type": "array",
+            "title": "Difficulties"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/Chip"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "shown": {
+            "type": "integer",
+            "title": "Shown"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "difficulties",
+          "tags",
+          "shown",
+          "page",
+          "pages"
+        ],
+        "title": "Listing"
       },
       "Me": {
         "properties": {

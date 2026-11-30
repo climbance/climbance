@@ -13,7 +13,7 @@ type State<T> = { key: string; data?: T; error?: string }
 export function useLoaded<T>(
   load: (signal: AbortSignal) => Promise<Answer<T>>,
   key: string,
-  version = 0,
+  version: number | string = 0,
 ) {
   const [state, setState] = useState<State<T>>({ key })
   // bumped by `retry`, which asks again for the same key

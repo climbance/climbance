@@ -180,6 +180,7 @@ flowchart LR
     climb_mint --> climb_techniques
     climb_mutation --> climb_runner
     climb_pick --> climb_graduation
+    climb_problems --> climb_techniques
     climb_projected --> climb_measured
     climb_recall --> climb_sitting
     climb_retirement --> climb_sitting

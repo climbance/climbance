@@ -89,23 +89,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/problems': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Every Problem */
-    get: operations['every_problem_api_problems_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/problems/{problem_id}': {
     parameters: {
       query?: never;
@@ -166,6 +149,23 @@ export interface paths {
     };
     /** Carried */
     get: operations['carried_api_problems__problem_id__carry_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listing */
+    get: operations['listing_api_problems_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2105,6 +2105,19 @@ export interface components {
       /** Passed */
       passed: boolean;
     };
+    /**
+     * Chip
+     * @description One filter's press, counting what pressing it would leave:
+     *     `web-app/pages/problems/listing/`.
+     */
+    Chip: {
+      /** Name */
+      name: string;
+      /** Count */
+      count: number;
+      /** On */
+      on: boolean;
+    };
     /** Claim */
     Claim: {
       /**
@@ -2700,8 +2713,8 @@ export interface components {
     };
     /**
      * Listed
-     * @description One problem on the listing of every served problem. It carries the
-     *     problem's techniques, which the page filters by, and no statement.
+     * @description One problem on the listing. It carries the problem's techniques, which
+     *     the page filters by, and no statement.
      */
     Listed: {
       /** Problem Id */
@@ -2745,6 +2758,21 @@ export interface components {
       met: boolean;
       /** Waiting */
       waiting: components['schemas']['Waiting'][];
+    };
+    /** Listing */
+    Listing: {
+      /** Rows */
+      rows: components['schemas']['Listed'][];
+      /** Difficulties */
+      difficulties: components['schemas']['Chip'][];
+      /** Tags */
+      tags: components['schemas']['Chip'][];
+      /** Shown */
+      shown: number;
+      /** Page */
+      page: number;
+      /** Pages */
+      pages: number;
     };
     /**
      * Me
@@ -4157,26 +4185,6 @@ export interface operations {
       };
     };
   };
-  every_problem_api_problems_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Listed'][];
-        };
-      };
-    };
-  };
   picked_api_problems__problem_id__get: {
     parameters: {
       query?: never;
@@ -4290,6 +4298,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Carry'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  listing_api_problems_get: {
+    parameters: {
+      query?: {
+        technique?: string[];
+        difficulty?: string[];
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Listing'];
         };
       };
       /** @description Validation Error */

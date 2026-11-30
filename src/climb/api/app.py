@@ -15,6 +15,7 @@ from climb.api.feedback import router as feedback
 from climb.api.filling import router as filling
 from climb.api.judging import router as judging
 from climb.api.knowledge import router as knowledge
+from climb.api.listing import router as listing
 from climb.api.pages import Pages
 from climb.api.picks import router as picks
 from climb.api.projection import router as projection
@@ -64,6 +65,7 @@ def create_app(
     app.add_exception_handler(TooOften, _refused)
     app.add_exception_handler(Faulted, _refused)
     app.include_router(reads, prefix=PREFIX)
+    app.include_router(listing, prefix=PREFIX)
     app.include_router(prompts, prefix=PREFIX)
     app.include_router(writes, prefix=PREFIX)
     app.include_router(cold, prefix=PREFIX)

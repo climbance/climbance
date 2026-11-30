@@ -6,6 +6,7 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import {
   clearFilters,
   listingHeading,
+  listingQuery,
   listingView,
   NO_FILTER,
   PAGE_NEXT,
@@ -30,14 +31,16 @@ import { usePullSync } from '@/ui/pull';
 import { space } from '@/ui/tokens';
 
 /**
- * Every served problem, filtered by technique and difficulty, as the web's
- * listing: `web-app/pages/problems/listing/`. A row opens the Problem screen.
+ * Every served problem, filtered by technique and difficulty and paged by the
+ * engine, as the web's listing: `web-app/pages/problems/listing/`. A row opens
+ * the Problem screen.
  */
 export default function ProblemsScreen() {
   const theme = useTheme();
-  const listed = useEngine('/api/problems');
-  const pull = usePullSync(listed.reload);
   const [filter, setFilter] = useState<ListingFilter>(NO_FILTER);
+  // a new filter keeps the last page shown until its own arrives
+  const listed = useEngine('/api/problems', listingQuery(filter));
+  const pull = usePullSync(listed.reload);
   const [now] = useState(() => Date.now());
   const muted = { color: theme.colors.onSurfaceVariant };
 
@@ -48,7 +51,12 @@ export default function ProblemsScreen() {
         <Text variant="bodyMedium" style={muted}>
           {PROBLEMS_NOTE}
         </Text>
-        <Loaded of={OF.problems} state={listed} blank={PROBLEMS_NONE}>
+        <Loaded
+          of={OF.problems}
+          state={listed}
+          blank={PROBLEMS_NONE}
+          blankWhen={(one) => one.shown === 0 && !listingView(one, filter).filtered}
+        >
           {(data) => {
             const view = listingView(data, filter);
             return (

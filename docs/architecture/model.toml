@@ -564,7 +564,9 @@ name = "Problems"
 role = "Reads a problem from the corpus: its statement, its templates and its test cases."
 doc = "api/problems.md"
 src = [
+    "src/climb/api/listing.py",
     "src/climb/problems/__init__.py",
+    "src/climb/problems/listing.py",
     "src/climb/problems/store.py",
     "src/climb/problems/views.py",
 ]

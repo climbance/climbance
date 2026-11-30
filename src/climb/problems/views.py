@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, insert
 
 from climb.problems.table import corpus_view_builds
+from climb.schema.rating import BANDS
 from climb.storage import Database, corpus_version, version_of
 
 # apart from `metadata`: the migrations create these, and Alembic would
@@ -52,6 +53,18 @@ served_problem_codes = Table(
     Column("problem_id", Text, primary_key=True),
     Column("difficulty", Text),
     Column("score", Double),
+)
+
+# the label a problem is served with: its standing score's band, else the
+# generator's. Built from `BANDS`, so the bands stay in code
+LABEL = (
+    "CASE WHEN sp.score IS NULL THEN sp.difficulty::text "
+    + " ".join(
+        f"WHEN sp.score >= {low} THEN '{label.value}'"
+        for low, label in reversed(BANDS)
+        if low != float("-inf")
+    )
+    + f" ELSE '{BANDS[0][1].value}' END"
 )
 
 # in build order: `served_problem_codes` reads `served_problems`

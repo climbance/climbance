@@ -39,9 +39,10 @@ every problem the corpus serves, filtered and read in pages.
   past several screens, and a reader picking one compares a handful at a time.
 - **Picking either filter returns the listing to its first page.** The page the
   reader was on may hold nothing once the list is narrowed.
-- **The whole listing is fetched, and a page is a slice of it.** The tags count
-  every problem the corpus carries, so a page of rows cannot produce them. The
-  API pages the rows instead once the corpus outgrows one request.
+- **The engine answers one page of rows, with each filter's counts beside it.**
+  The page sends its filters and its page, and `../../../../api/problems.md`
+  gives how the engine reads them. A new answer replaces the page shown once it
+  arrives, so a press does not blank the listing.
 - **The listing names no retired problem, and the problem's own URL still
   answers.** A retired problem was never a fair test, so a reader picking one
   to sit is picking a problem the engine refuses to serve. The user's attempts
