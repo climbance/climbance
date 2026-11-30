@@ -36,7 +36,7 @@ def queries(database, client, path: str) -> int:
     return len(statements(database, client, path))
 
 
-@pytest.mark.parametrize("path", ["/api/cards", "/api/pick"])
+@pytest.mark.parametrize("path", ["/api/cards", "/api/board"])
 def test_a_read_sends_as_many_queries_for_three_cards_as_for_one(database, path):
     """The user's runs and recalls are read once per request: a query per card
     cost each route 58 of its 140 on 29 cards."""
@@ -49,7 +49,7 @@ def test_a_read_sends_as_many_queries_for_three_cards_as_for_one(database, path)
     assert queries(database, client, path) == one
 
 
-@pytest.mark.parametrize("path", ["/api/cards", "/api/pick"])
+@pytest.mark.parametrize("path", ["/api/cards", "/api/board"])
 def test_only_a_started_cards_ladder_is_read(database, path):
     """A card with no run is not started and not met whatever its ladder
     holds, so a user who started none reads no ladder rows."""
@@ -58,7 +58,8 @@ def test_only_a_started_cards_ladder_is_read(database, path):
 
     def ladder_reads() -> int:
         sent = statements(database, client, path)
-        return sum("served_problems" in one for one in sent)
+        # the ladders' queries alone read their specs as a recordset
+        return sum("jsonb_to_recordset" in one for one in sent)
 
     assert ladder_reads() == 0
     assert client.post("/api/cards/card-1/runs").status_code == 200

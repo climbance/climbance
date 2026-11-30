@@ -10,7 +10,7 @@ USER = "u-4f9c2a"
 
 def test_no_card_gives_no_pick(database):
     """With nothing to study, the board keeps its lists and serves no pick."""
-    assert browsing(database, USER).get("/api/pick").json() is None
+    assert browsing(database, USER).get("/api/board").json()["pick"] is None
 
 
 def test_the_pick_starts_the_shallowest_unlocked_card(database):
@@ -21,7 +21,7 @@ def test_the_pick_starts_the_shallowest_unlocked_card(database):
     )
     CardStore(database).put_all([root, above])
 
-    picked = browsing(database, USER).get("/api/pick").json()
+    picked = browsing(database, USER).get("/api/board").json()["pick"]
 
     assert (picked["rank"], picked["act"], picked["card_slug"]) == (5, "start", "basic")
     assert picked["card_title"] == "basic" and picked["problem_id"] is None

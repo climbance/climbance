@@ -9,8 +9,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
-from climb.api.picks import ladders_corpus, logged_problems, started_ladders, user_slips
-from climb.attempt_claims import standing_attempt_claims
+from climb.api.picks import (
+    BoardPick,
+    Gathered,
+    board_pick,
+    gathered,
+    ladders_corpus,
+    logged_problems,
+)
 from climb.board import (
     TechniqueRow,
     candidates,
@@ -23,9 +29,8 @@ from climb.board import (
 )
 from climb.board.judged import judgement_rates
 from climb.cards import CardStore
-from climb.cards.graph import depths
 from climb.cases import CaseLog
-from climb.graduation import Next, Slip, reading
+from climb.graduation import Next
 from climb.judgements import ItemStore
 from climb.ladder import (
     CardState,
@@ -33,7 +38,6 @@ from climb.ladder import (
     Ladder,
     Rung,
     locked_by,
-    met,
     required_by,
     unmet,
 )
@@ -44,9 +48,9 @@ from climb.log import (
     RecallLog,
     SittingStore,
     acted_beyond_attempts,
-    latest_by_attempt,
     latest_recalls,
 )
+from climb.pick import CardReading
 from climb.problems import ProblemStore
 from climb.problems.views import served_codes
 from climb.schema import (
@@ -60,7 +64,7 @@ from climb.schema import (
     Template,
 )
 from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
-from climb.solution_claims import load_problem, load_problems, named_problems
+from climb.solution_claims import load_problem, load_problems
 from climb.storage import Database
 from climb.techniques import family, with_ancestors
 
@@ -68,11 +72,16 @@ router = APIRouter()
 
 
 class Board(BaseModel):
+    """The board page's one read: the technique rows, the cards list and the
+    pick, gathered once, `api/README.md`."""
+
     rows: list[TechniqueRow]
     ungrouped: int
     excluded: int
     # an engine act, before the device's: `web-app/pages/practice/board/`
     acted: bool
+    cards: list[ListedCard]
+    pick: BoardPick | None
 
 
 class Candidate(BaseModel):
@@ -156,12 +165,9 @@ class Studied(BaseModel):
 
 @router.get("/board")
 def board(root: Root, user_id: UserId) -> Board:
-    log = AttemptLog(root)
-    attempts = log.attempts(user_id)
-    named = named_problems(root, {attempt.problem_id for attempt in attempts})
-    problems = {problem.id: problem for problem in named}
-    claims = standing_attempt_claims(log.claims(user_id))
-    rows = per_technique(attempts, problems, claims, latest_by_attempt(log.self_labels(user_id)))
+    found = gathered(root, user_id, picking=True)
+    attempts = found.attempts
+    rows = per_technique(attempts, found.problems, found.claims, found.labels)
     judgements = JudgementLog(root).for_user(user_id)
     # the items the user answered and their cards, read by id
     items = ItemStore(root).named({one.item_id for one in judgements}) if judgements else []
@@ -173,8 +179,10 @@ def board(root: Root, user_id: UserId) -> Board:
             row.model_copy(update={"judged": rates.get(row.technique)})
             for row in stalest_first(rows, with_ancestors(served_codes(root)))
         ],
-        ungrouped=len(ungrouped(attempts, problems, claims)),
-        excluded=len(excluded(attempts, problems)),
+        ungrouped=len(ungrouped(attempts, found.problems, found.claims)),
+        excluded=len(excluded(attempts, found.problems)),
+        cards=_listed(found),
+        pick=board_pick(found),
     )
 
 
@@ -242,46 +250,34 @@ class ListedCard(BaseModel):
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
-    attempts = AttemptLog(root).attempts(user_id)
-    runs = CardRunLog(root).opened(user_id)
-    recalls = RecallLog(root).by_card(user_id)
-    sittings = SittingStore(root).all(user_id)
-    cards = CardStore(root).headed()
-    problems = logged_problems(root, attempts, sittings, runs.values())
-    by_id = {problem.id: problem for problem in problems}
-    slipped = user_slips(root, user_id, by_id, attempts, cards)
-    _, held = started_ladders(root, cards, runs, attempts, sittings, problems)
-    reached = {
-        card.slug
-        for card in cards
-        if card.slug in held and met(runs[card.id], held[card.slug].rungs, attempts)
-    }
-    deep = depths(cards)
-    titles = {card.slug: card.title for card in cards}
+    return _listed(gathered(root, user_id, picking=False))
+
+
+def _listed(found: Gathered) -> list[ListedCard]:
+    titles = {card.slug: card.title for card in found.cards}
     listed = [
         ListedCard(
-            id=card.id,
-            slug=card.slug,
-            technique=card.technique,
-            module=card.module,
-            title=card.title,
-            trigger=card.trigger,
-            requires=sorted({one.card for one in card.requires}),
-            family=family(card.technique),
+            id=one.card.id,
+            slug=one.card.slug,
+            technique=one.card.technique,
+            module=one.card.module,
+            title=one.card.title,
+            trigger=one.card.trigger,
+            requires=sorted({edge.card for edge in one.card.requires}),
+            family=family(one.card.technique),
             status=_status(
-                card,
-                runs.get(card.id),
-                held.get(card.slug),
-                attempts,
-                by_id,
-                recalls.get(card.id, []),
-                slipped,
+                one,
+                found.ladders.get(one.card.slug),
+                found.attempts,
+                found.recalls.get(one.card.id, []),
             ),
-            depth=deep[card.slug],
-            met=card.slug in reached,
-            waiting=[Waiting(slug=one, title=titles[one]) for one in unmet(card, reached)],
+            depth=one.depth,
+            met=one.card.slug in found.reached,
+            waiting=[
+                Waiting(slug=slug, title=titles[slug]) for slug in unmet(one.card, found.reached)
+            ],
         )
-        for card in cards
+        for one in found.readings
     ]
     # the card graph's order, by depth: `web-app/pages/cards/cards/`
     return sorted(listed, key=lambda one: (one.depth, one.slug))
@@ -318,16 +314,12 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
 
 
 def _status(
-    card: Card,
-    run: CardRun | None,
+    read: CardReading,
     resolved: Ladder | None,
     attempts: list[Attempt],
-    problems: dict[str, Problem],
     recalls: list[RecallAttempt],
-    slipped: frozenset[Slip],
 ) -> CardStatus:
-    rungs = resolved.rungs if resolved else []
-    state, upcoming = reading(card, run, rungs, attempts, problems, recalls, slipped)
+    card, run, rungs = read.card, read.run, read.rungs
     since = run.started_at if run else None
     recall = _recall(card, recalls)
     taught = {rung.problem.id for rung in rungs}
@@ -342,8 +334,8 @@ def _status(
     ]
     return CardStatus(
         started_at=since,
-        state=state,
-        next=upcoming,
+        state=read.state,
+        next=read.next,
         ladder=Progress(
             rungs=len(rungs),
             solved=sum(rung.solved for rung in rungs),

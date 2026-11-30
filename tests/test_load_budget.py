@@ -6,7 +6,7 @@ from helpers import browsing
 
 # `api/README.md`: 33 ms of prod's server work per board load, over 3.2
 BUDGET = 0.010
-GETS = ("/api/me", "/api/board", "/api/cards", "/api/pick", "/api/rating", "/api/projection")
+GETS = ("/api/me", "/api/board", "/api/rating", "/api/projection")
 SNAPSHOT = "/api/knowledge/snapshot"
 SYNC = "/api/knowledge/sync"
 

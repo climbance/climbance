@@ -741,8 +741,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Board Pick */
-    get: operations['board_pick_api_pick_get'];
+    get?: never;
     put?: never;
     /**
      * Taken
@@ -1837,7 +1836,11 @@ export interface components {
       /** Device */
       device?: string | null;
     };
-    /** Board */
+    /**
+     * Board
+     * @description The board page's one read: the technique rows, the cards list and the
+     *     pick, gathered once, `api/README.md`.
+     */
     Board: {
       /** Rows */
       rows: components['schemas']['TechniqueRow'][];
@@ -1847,6 +1850,9 @@ export interface components {
       excluded: number;
       /** Acted */
       acted: boolean;
+      /** Cards */
+      cards: components['schemas']['ListedCard'][];
+      pick: components['schemas']['BoardPick'] | null;
     };
     /**
      * BoardPick
@@ -5279,26 +5285,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  board_pick_api_pick_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BoardPick'] | null;
         };
       };
     };

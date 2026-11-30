@@ -49,13 +49,6 @@ class RecallLog:
             recall_attempts.c.user_id == user_id, recall_attempts.c.card_id == card_id
         )
 
-    def by_card(self, user_id: str) -> dict[str, list[RecallAttempt]]:
-        """`for_card` for every card at once: one read."""
-        grouped: dict[str, list[RecallAttempt]] = {}
-        for one in self.all(user_id):
-            grouped.setdefault(one.card_id, []).append(one)
-        return grouped
-
     def _read(self, *where: ColumnElement[bool]) -> list[RecallAttempt]:
         with self.root.connect() as conn:
             rows = (

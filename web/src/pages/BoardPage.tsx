@@ -47,14 +47,13 @@ import { ModuleRow } from '@/knowledge/ModuleRow'
 import { counts } from '@/lib/format'
 
 export function BoardPage() {
+  // the rows, the cards list and the pick in one read: `api/README.md`. The
+  // cards in progress read as the cards list draws them, so one card reads one
+  // way on both pages
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
-  // the cards in progress read as the cards list draws them, so one card reads
-  // one way on both pages
-  const cards = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
-  // the pick only adds to the board, so a failed one reads as none
-  const pick = useLoaded((signal) => api.GET('/api/pick', { signal }), 'pick')
-  const studying = inProgress(cards.data ?? [])
-  const next = nextCards(cards.data ?? [], pick.data?.card_slug ?? null)
+  const pick = board.data?.pick ?? null
+  const studying = inProgress(board.data?.cards ?? [])
+  const next = nextCards(board.data?.cards ?? [], pick?.card_slug ?? null)
   const { catalog, board: learnerBoard, order, now, acted, ready } = useLearner()
   const all = useMemo(() => (catalog ? learnerBoard(null) : null), [catalog, learnerBoard])
   const modules = useMemo(() => (all ? orderedModuleRows(all, order, now) : []), [all, order, now])
@@ -100,7 +99,7 @@ export function BoardPage() {
           return (
             <div className="space-y-section">
               {/* the schedule's one act, above every list: `api/pick.md` */}
-              {pick.data && <BoardPick pick={pick.data} />}
+              {pick && <BoardPick pick={pick} />}
 
               {/* the study the user declared, ahead of any staleness ranking */}
               {studying.length > 0 && (

@@ -1,6 +1,7 @@
 """The board's pick, gathered from the stores as the cards list is, and the
 prediction stored as the user takes it: `api/predictions.md`."""
 
+from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -32,12 +33,15 @@ from climb.pick import CardReading, Pick, pick
 from climb.schema import (
     Act,
     Attempt,
+    AttemptClaim,
     Card,
     CardRun,
     Prediction,
     Problem,
     ProblemHead,
     Rank,
+    RecallAttempt,
+    SelfLabel,
     Sitting,
 )
 from climb.solution_claims import named_problems
@@ -71,13 +75,23 @@ class Taken(BaseModel):
 
 @dataclass(frozen=True, slots=True)
 class Gathered:
+    """The cards, the user's log and the started cards' ladders, read once for
+    the cards list and the pick."""
+
     chosen: Pick | None
     cards: list[Card]
+    readings: list[CardReading]  # in the cards' order
+    ladders: dict[str, Ladder]  # by slug, a started card's alone
+    reached: set[str]  # the slugs of the cards met
     # the problems the user's log names, whole, and every head a ladder read
     problems: dict[str, Problem]
     heads: dict[str, ProblemHead]
     attempts: list[Attempt]
+    claims: dict[str, AttemptClaim]  # standing, by attempt id; read when picking
+    labels: dict[str, SelfLabel]  # standing, by attempt id
     runs: dict[str, CardRun]  # the open run per card id
+    recalls: dict[str, list[RecallAttempt]]  # by card id
+    slipped: frozenset[Slip]
     reviews: dict[str, list[Review]]
     execution: dict[str, tuple[int, float | None]]
     now: datetime
@@ -89,11 +103,14 @@ def user_slips(
     problems: dict[str, Problem],
     attempts: list[Attempt],
     cards: list[Card] | None = None,
+    standing: dict[str, SelfLabel] | None = None,
 ) -> frozenset[Slip]:
     """The user's failed sittings that held the form, read from the standing
     self-labels and the measured diagnoses."""
     log = AttemptLog(root)
-    labels = {key: one.mode for key, one in latest_by_attempt(log.self_labels(user_id)).items()}
+    if standing is None:
+        standing = latest_by_attempt(log.self_labels(user_id))
+    labels = {key: one.mode for key, one in standing.items()}
     held = CardStore(root).all() if cards is None else cards
     templates = {one.id: one for card in held for one in card.templates}
     diagnosed = measured_causes(problems, templates, attempts, log.diagnoses(user_id))
@@ -151,20 +168,25 @@ def started_ladders(
     }
 
 
-def _gathered(root: Root, user_id: str) -> Gathered:
+def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
+    """Everything the cards list reads, and the pick where `picking`: the
+    board reads both from one gathering, `api/README.md`."""
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
-    standing = latest_by_attempt(log.self_labels(user_id))
+    labels = latest_by_attempt(log.self_labels(user_id))
+    claims = standing_attempt_claims(log.claims(user_id)) if picking else {}
     cards = CardStore(root).headed()
-    runs, recalls = CardRunLog(root).opened(user_id), RecallLog(root).all(user_id)
+    runs = CardRunLog(root).opened(user_id)
+    every = RecallLog(root).all(user_id)
+    recalls: dict[str, list[RecallAttempt]] = defaultdict(list)
+    for one in every:
+        recalls[one.card_id].append(one)
     sittings = SittingStore(root).all(user_id)
     problems = logged_problems(root, attempts, sittings, runs.values())
     by_id = {one.id: one for one in problems}
-    slipped = user_slips(root, user_id, by_id, attempts, cards)
-    read = executed.execution(
-        attempts, by_id, standing_attempt_claims(log.claims(user_id)), standing
-    )
-    corpus, held = started_ladders(root, cards, runs, attempts, sittings, problems, written=True)
+    slipped = user_slips(root, user_id, by_id, attempts, cards, labels)
+    read = executed.execution(attempts, by_id, claims, labels) if picking else {}
+    corpus, held = started_ladders(root, cards, runs, attempts, sittings, problems, written=picking)
     reached = {
         card.slug
         for card in cards
@@ -175,8 +197,7 @@ def _gathered(root: Root, user_id: str) -> Gathered:
     for card in cards:
         run = runs.get(card.id)
         rungs = held[card.slug].rungs if card.slug in held else []
-        own = [one for one in recalls if one.card_id == card.id]
-        state, upcoming = reading(card, run, rungs, attempts, by_id, own, slipped)
+        state, upcoming = reading(card, run, rungs, attempts, by_id, recalls[card.id], slipped)
         readings.append(
             CardReading(
                 card=card,
@@ -189,16 +210,32 @@ def _gathered(root: Root, user_id: str) -> Gathered:
                 execution=read.get(card.technique, (0, None))[1],
             )
         )
-    found_reviews = reviews(recalls, attempts, by_id)
+    found_reviews = reviews(every, attempts, by_id) if picking else {}
     now = datetime.now(UTC)
     heads = {one.id: one for one in corpus.problems}
-    chosen = pick(readings, found_reviews, heads.values(), attempts, now)
-    return Gathered(chosen, cards, by_id, heads, attempts, runs, found_reviews, read, now)
+    chosen = pick(readings, found_reviews, heads.values(), attempts, now) if picking else None
+    return Gathered(
+        chosen=chosen,
+        cards=cards,
+        readings=readings,
+        ladders=held,
+        reached=reached,
+        problems=by_id,
+        heads=heads,
+        attempts=attempts,
+        claims=claims,
+        labels=labels,
+        runs=runs,
+        recalls=recalls,
+        slipped=slipped,
+        reviews=found_reviews,
+        execution=read,
+        now=now,
+    )
 
 
-@router.get("/pick")
-def board_pick(root: Root, user_id: UserId) -> BoardPick | None:
-    found = _gathered(root, user_id)
+def board_pick(found: Gathered) -> BoardPick | None:
+    """The gathered pick, named as the board shows it."""
     if found.chosen is None:
         return None
     card = next(one for one in found.cards if one.slug == found.chosen.card_slug)
@@ -222,7 +259,7 @@ def board_pick(root: Root, user_id: UserId) -> BoardPick | None:
 def taken(root: Root, user_id: UserId, body: Taken) -> Prediction:
     """Stores what the pick predicts as the user takes it, once per pick: a
     second take before any outcome returns the first prediction."""
-    found = _gathered(root, user_id)
+    found = gathered(root, user_id, picking=True)
     chosen = found.chosen
     card = next((one for one in found.cards if chosen and one.slug == chosen.card_slug), None)
     template = (

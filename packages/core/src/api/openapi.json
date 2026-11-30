@@ -1625,30 +1625,6 @@
       }
     },
     "/api/pick": {
-      "get": {
-        "summary": "Board Pick",
-        "operationId": "board_pick_api_pick_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/BoardPick"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Response Board Pick Api Pick Get"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "summary": "Taken",
         "description": "Stores what the pick predicts as the user takes it, once per pick: a\nsecond take before any outcome returns the first prediction.",
@@ -4591,6 +4567,23 @@
           "acted": {
             "type": "boolean",
             "title": "Acted"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ListedCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "pick": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4598,9 +4591,12 @@
           "rows",
           "ungrouped",
           "excluded",
-          "acted"
+          "acted",
+          "cards",
+          "pick"
         ],
-        "title": "Board"
+        "title": "Board",
+        "description": "The board page's one read: the technique rows, the cards list and the\npick, gathered once, `api/README.md`."
       },
       "BoardPick": {
         "properties": {

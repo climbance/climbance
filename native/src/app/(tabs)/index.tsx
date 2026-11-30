@@ -78,14 +78,9 @@ export default function PracticeScreen() {
     if (st.ready && !st.hasToken) router.replace('/login');
   }, [st.ready, st.hasToken]);
 
+  // the rows, the cards list and the pick in one read, as on the web: `api/README.md`
   const board = useEngine('/api/board');
-  const cards = useEngine('/api/cards');
-  // the pick only adds to the board, so a failed one reads as none, as on the web
-  const pick = useEngine('/api/pick');
-  const pull = usePullSync(board.reload, cards.reload, pick.reload);
-  // the cards in progress only add to the board, so a failed list reads as none, as on the web
-  const error = board.error;
-  const cardsIn = cards.data !== null || cards.error !== null;
+  const pull = usePullSync(board.reload);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -139,17 +134,14 @@ export default function PracticeScreen() {
         <Loaded
           of={OF.board}
           state={{
-            data: board.data && cardsIn ? { board: board.data, cards: cards.data ?? [] } : null,
-            error,
-            reload: () => {
-              board.reload();
-              cards.reload();
-            },
+            data: board.data,
+            error: board.error,
+            reload: board.reload,
           }}
           blank={BOARD_NONE}
-          blankWhen={(x) => x.board.rows.length === 0}
+          blankWhen={(x) => x.rows.length === 0}
         >
-          {(x) => <BoardBody board={x.board} cards={x.cards} learner={all} pick={pick.data ?? null} />}
+          {(x) => <BoardBody board={x} cards={x.cards} learner={all} pick={x.pick ?? null} />}
         </Loaded>
       </ScrollView>
       <ContinueNotice next={next} />

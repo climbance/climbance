@@ -23,7 +23,7 @@ from climb.log import named, opened
 from climb.storage import Database
 
 # the requests `web/src/pages/BoardPage.tsx` and the layout around it send
-GETS = ("/api/me", "/api/board", "/api/cards", "/api/pick", "/api/rating", "/api/projection")
+GETS = ("/api/me", "/api/board", "/api/rating", "/api/projection")
 SNAPSHOT = "/api/knowledge/snapshot"
 SYNC = "/api/knowledge/sync"
 

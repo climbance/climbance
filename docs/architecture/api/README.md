@@ -61,8 +61,8 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   board at once waited on each other.
 - **The budget is 33 ms of server work per board load in prod.** A board load
   is every request the board page sends: `/api/me`, `/api/board`,
-  `/api/cards`, `/api/pick`, `/api/rating`, `/api/projection`, the snapshot
-  answering 304, and one sync with an empty outbox.
+  `/api/rating`, `/api/projection`, the snapshot answering 304, and one sync
+  with an empty outbox.
 - **Prod's server does the same work 3.2 times slower than the author's
   machine, so the budget is 10 ms there.** On 2026-11-30 each of the board's
   requests was sent one at a time, in prod and locally, over corpora of nearly
@@ -185,10 +185,16 @@ show 29 cards. That cost grows with every problem generation lands.
 
 ### Each route's reads
 
+`/api/board` answers the cards list and the pick beside the technique rows.
+The three read the same cards, log and started ladders, which `gathered` in
+`picks.py` reads once. On 2026-11-30 this cut their CPU from 15 ms to 7 for a
+fresh user, and from 58 to 36 for a log of 23 attempts. `/api/cards` stays for
+the screens showing the cards list alone. A failed pick fails the request.
+
 | Route | Corpus rows read | User rows read |
 |---|---|---|
-| `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards | attempts, claims, labels, judgements |
+| `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards; as `/api/cards`, and the problems written for a template due | attempts, claims, labels, judgements, and as `/api/cards` |
 | `/api/cards` | each started card's covering rows and cut fill | attempts, sittings, runs, recalls |
-| `/api/pick` | as `/api/cards`, and the problems written for a template due | as `/api/cards`, with claims and labels |
+| `POST /api/pick` | as `/api/board`'s pick | as `/api/board`'s pick |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |
 | `/api/projection` | the problems the log names, with their standing ratings | attempts, sittings, claims, labels |
