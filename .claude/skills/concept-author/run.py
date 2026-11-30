@@ -36,6 +36,9 @@ RENAMED = {"functions-scope": "functions"}
 MODELS = {
     "writer": "opus",
     "reviewer": "opus",
+    # a diff review checks one fix, and the decide step answers the digest
+    "reviewer_diff": "opus",
+    "decider": "opus",
     "fixer": "haiku",
     "fixer3": "sonnet",
     "solver": "opus",
@@ -488,7 +491,7 @@ def main() -> None:
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--hours", type=float, default=1, help="the limit on one step")
     for role, model in MODELS.items():
-        p.add_argument(f"--{role}", default=model)
+        p.add_argument(f"--{role.replace('_', '-')}", dest=role, default=model)
     p.add_argument("--branch", default="py-auto")
     p.add_argument("--runs", type=Path, default=ENGINE.parent / "py-runs")
     p.add_argument("--only", nargs="*", default=[])

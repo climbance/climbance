@@ -194,8 +194,10 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
   fix but the last. Sonnet fixes stage 3, since a stage 3 fix writes whole
   questions anew: in `classes`, the diff review after Haiku's fix found six
   DEFECTs, all on questions the fix rewrote. The flags `--writer`,
-  `--reviewer`, `--fixer`, `--fixer3`, `--solver`, `--form` and `--digest`
-  change a role's model. `scratch/<sub>-L<n>/tokens.tsv` holds
+  `--reviewer`, `--reviewer-diff`, `--decider`, `--fixer`, `--fixer3`,
+  `--solver`, `--form` and `--digest` change a role's model. `--reviewer`
+  runs the full reviews, `--reviewer-diff` the reviews of one fix's diff,
+  and `--decider` the decide step. `scratch/<sub>-L<n>/tokens.tsv` holds
   each step's tokens and cost.
 - **Codex for a role.** `--writer codex` runs that role's steps as `codex
   exec` sessions on `gpt-6.2-sol`, and `codex:<model>` names another model.

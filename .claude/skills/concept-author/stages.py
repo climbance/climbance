@@ -358,7 +358,7 @@ def review(
     cases.unlink(missing_ok=True)
     job.session(
         "review",
-        job.models["reviewer"],
+        job.models["reviewer"] if full else job.models["reviewer_diff"],
         step,
         given=given,
         stage=n,
@@ -488,7 +488,7 @@ def decide(job: Job) -> None:
         shown = [digest, job.scratch / "decisions.md"]
         job.session(
             "decide",
-            job.models["reviewer"],
+            job.models["decider"],
             "decide",
             given=job.given("decide", 3, shown),
             digest=digest,
