@@ -17,6 +17,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from starlette.concurrency import run_in_threadpool
+
 from climb.runner import child, remote
 
 # slack on the parent's own timer, beyond the cap the child enforces. It covers
@@ -79,20 +81,9 @@ def run(
     """One run per argument tuple. `repeats` says how many times `solve` is
     called on each, one entry per tuple, and the cap covers the sum. Absent is
     one call each, which is every case but a separating one."""
-    # the whole set in one call: a per-case boundary is a round trip per case
-    # once the executor is remote
-    if cap_ms <= 0:
-        raise ValueError("a cap of nothing decides nothing about the solution")
-
-    cases = [list(one) for one in args]
-    counts = list(repeats) if repeats is not None else [1] * len(cases)
-    if len(counts) != len(cases):
-        raise ValueError("a repeat count per argument tuple, or none at all")
-    why = unrunnable(code)
-    if why is not None:
-        # every case, whatever `stop_early` says: nothing ran, so there is
-        # nothing to stop at
-        return [CaseRun(RunOutcome.CRASHED, error=why) for _ in cases]
+    cases, counts, refused = _checked(code, args, cap_ms, repeats)
+    if refused is not None:
+        return refused
 
     if base := os.environ.get(remote.BROKER):
         return _brokered(base, code, cases, cap_ms, counts, stop_early)
@@ -107,6 +98,52 @@ def run(
             if stop_early and not result.returned:
                 break
     return results
+
+
+async def run_async(
+    code: str,
+    args: Sequence[Sequence[Any]],
+    *,
+    cap_ms: int,
+    repeats: Sequence[int] | None = None,
+    stop_early: bool = False,
+) -> list[CaseRun]:
+    """`run`, awaiting the broker so the wait holds no thread: `api/README.md`,
+    Routes that wait. The local subprocess, with no broker named, takes one."""
+    base = os.environ.get(remote.BROKER)
+    if not base:
+        return await run_in_threadpool(
+            run, code, args, cap_ms=cap_ms, repeats=repeats, stop_early=stop_early
+        )
+    cases, counts, refused = _checked(code, args, cap_ms, repeats)
+    if refused is not None:
+        return refused
+    body = remote.request(code, cases, cap_ms, counts, stop_early)
+    try:
+        answered = await remote.brokered_async(base, body)
+    except remote.RemoteFault as fault:
+        raise RunnerError(str(fault)) from fault
+    return [_reads(one) for one in answered]
+
+
+def _checked(
+    code: str, args: Sequence[Sequence[Any]], cap_ms: int, repeats: Sequence[int] | None
+) -> tuple[list[list[Any]], list[int], list[CaseRun] | None]:
+    """The cases and their repeat counts, and every case crashed where the code
+    cannot reach `solve`."""
+    # the whole set in one call: a per-case boundary is a round trip per case
+    # once the executor is remote
+    if cap_ms <= 0:
+        raise ValueError("a cap of nothing decides nothing about the solution")
+    cases = [list(one) for one in args]
+    counts = list(repeats) if repeats is not None else [1] * len(cases)
+    if len(counts) != len(cases):
+        raise ValueError("a repeat count per argument tuple, or none at all")
+    why = unrunnable(code)
+    # every case, whatever `stop_early` says: nothing ran, so there is nothing
+    # to stop at
+    refused = [CaseRun(RunOutcome.CRASHED, error=why) for _ in cases] if why else None
+    return cases, counts, refused
 
 
 def defines_solve(code: str) -> bool:

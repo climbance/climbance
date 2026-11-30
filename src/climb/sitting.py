@@ -2,7 +2,6 @@
 and mints. `api/sitting.md` gives what the record holds and why a pause is an
 interval."""
 
-import json
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -14,16 +13,13 @@ from climb.caps import capped
 from climb.cases import CaseLog
 from climb.log import AttemptLog, RunFaultLog, SittingStore
 from climb.problems import ProblemStore
-from climb.runner import CaseRun, judge, runner
 from climb.schema import (
     Attempt,
     AttemptClaim,
     AttemptVerification,
     CaseOutcome,
-    CaseResult,
     ClaimSource,
     Confidence,
-    Execution,
     FailureMode,
     Pause,
     Problem,
@@ -228,18 +224,24 @@ def get(
     )
 
 
-def submit(
+class Admitted(BaseModel):
+    """A submission past the sitting's checks and the caps, before its run."""
+
+    sitting: Sitting
+    cases: list[TestCase]
+    at: datetime
+
+
+def admit(
     sittings: SittingStore,
     cases: CaseLog,
     log: AttemptLog,
     sitting_id: str,
-    code: str,
     *,
     user_id: str,
-    restored: bool = False,
     cold: bool = False,
     now: datetime | None = None,
-) -> Submitted:
+) -> Admitted:
     # taken before the run: judging takes seconds the solver did not spend
     at = now or _clock()
     # a paused clock stops the timing, not the practice: the attempt carries
@@ -264,58 +266,7 @@ def submit(
         "submissions",
     )
     one = _stored(sittings, one, at)
-    problem_cases = cases.for_problem(one.problem_id)
-    runs = faults.counted(
-        user_id, RunKind.SUBMISSION, at, lambda: judge(code, problem_cases, cap_ms=DRILL_CAP_MS)
-    )
-    judged = Execution(cap_ms=DRILL_CAP_MS, runner=runner(), results=[result for result, _ in runs])
-    attempt = mint.attempt(one, code, solved=judged.verified, finished_at=at, restored=restored)
-    verification = mint.attempt_verification(attempt.id, judged)
-    log.append_attempt(attempt)
-    log.append_verification(verification)
-    # a solve leaves the sitting running for a better form: `api/sitting.md`
-    return Submitted(
-        attempt=attempt,
-        sitting=one,
-        verification=verification,
-        failure=_first_failure(problem_cases, runs),
-    )
-
-
-def last_submitted(log: AttemptLog, cases: CaseLog, sitting: Sitting) -> Submitted | None:
-    """The sitting's last submission as the page showed it when it was made."""
-    mine = [one for one in log.attempts(sitting.user_id) if one.sitting_id == sitting.id]
-    if not mine:
-        return None
-    attempt = max(mine, key=lambda one: one.finished_at)
-    runs = log.verifications(sitting.user_id, attempt_id=attempt.id)
-    if not runs:
-        return None
-    return Submitted(
-        attempt=attempt,
-        sitting=sitting,
-        verification=runs[-1],
-        failure=_kept_failure(cases.for_problem(sitting.problem_id), runs[-1].results),
-    )
-
-
-def _kept_failure(cases: list[TestCase], results: list[CaseResult]) -> Failure | None:
-    by_id = {one.id: one for one in cases}
-    for result in results:
-        if result.outcome is CaseOutcome.PASSED:
-            continue
-        case = by_id[result.case_id]
-        kept = result.returned is not None
-        return Failure(
-            case_id=case.id,
-            outcome=result.outcome,
-            args=case.args,
-            expected=case.expected,
-            returned=json.loads(result.returned) if result.returned is not None else None,
-            returned_kept=kept or result.outcome is not CaseOutcome.WRONG,
-            error=result.error,
-        )
-    return None
+    return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
 
 
 def carry(attempts: Sequence[Attempt], *, run_started_at: datetime | None) -> Carry:
@@ -507,20 +458,6 @@ def _ended(store: SittingStore, one: Sitting, at: datetime) -> Sitting:
     return _stored(
         store, one, pauses=_closed(one.pauses, at) if one.paused else one.pauses, ended_at=at
     )
-
-
-def _first_failure(cases: list[TestCase], runs: list[tuple[CaseResult, CaseRun]]) -> Failure | None:
-    for one, (result, ran) in zip(cases, runs, strict=True):
-        if result.outcome is not CaseOutcome.PASSED:
-            return Failure(
-                case_id=one.id,
-                outcome=result.outcome,
-                args=one.args,
-                expected=one.expected,
-                returned=ran.value if ran.returned else None,
-                error=result.error,
-            )
-    return None
 
 
 def _closed(pauses: list[Pause], at: datetime) -> list[Pause]:

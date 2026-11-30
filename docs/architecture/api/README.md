@@ -88,10 +88,13 @@ anyio's thread pool.
   landing, with up to four runs per hidden grading. The broker admits one run
   at a time, so a queue of gradings on one thread waits no longer than gradings
   on many threads would.
-- **The grader stays synchronous.** The forced command the author's `climb ai-
-  task` reaches over SSH grades through the same code, and the grader's model
-  calls go through `climb.calls`, which the command line shares. An async
-  grader would be a second copy of both.
+- **The grader stays synchronous.** The forced command `climb ai-task` reaches
+  over SSH grades through the same code, and its model calls go through
+  `climb.calls`, which the command line shares.
+- **A transaction a caller holds open is per thread and per task.** The routes
+  share one `Database`. On 2026-11-30, with one held connection per instance,
+  forty submissions at once wrote one attempt's verification into another
+  request's transaction.
 - **A later route picks its side by its wait.** A route waiting seconds on the
   broker, a model or another process is `async def`, and a route waiting
   milliseconds on Postgres stays a sync `def`.

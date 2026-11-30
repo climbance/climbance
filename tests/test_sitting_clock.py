@@ -8,7 +8,8 @@ from climb.log import AttemptLog, SittingStore
 from climb.mint import case
 from climb.problems import ProblemStore
 from climb.schema import Sitting
-from climb.sitting import Missing, Refused, begin, end, pause, resume, start_clock, submit
+from climb.sitting import Missing, Refused, begin, end, pause, resume, start_clock
+from climb.submission import submit
 
 
 @pytest.fixture(autouse=True)

@@ -6,10 +6,11 @@ from climb.runner.execution import (
     RunOutcome,
     defines_solve,
     run,
+    run_async,
     runner,
 )
 from climb.runner.outputs import NoValue, answered, outputs
-from climb.runner.verdicts import decide, judge, verify
+from climb.runner.verdicts import decide, judge, judge_async, verify
 
 __all__ = [
     "STARTUP_MS",
@@ -24,8 +25,10 @@ __all__ = [
     "deciding_rule",
     "defines_solve",
     "judge",
+    "judge_async",
     "outputs",
     "run",
+    "run_async",
     "runner",
     "verify",
     "weighs",

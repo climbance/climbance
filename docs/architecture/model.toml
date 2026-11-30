@@ -224,8 +224,8 @@ runs = [
     "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
-    "climb.statement", "climb.storage", "climb.techniques", "climb.template_schedule", "climb.trials",
-    "climb.verifications",
+    "climb.statement", "climb.storage", "climb.submission", "climb.techniques",
+    "climb.template_schedule", "climb.trials", "climb.verifications",
 ]
 
 [[element]]
@@ -342,7 +342,7 @@ container = "api"
 name = "Submission"
 role = "Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result."
 doc = "api/submission.md"
-src = ["src/climb/caps.py"]
+src = ["src/climb/caps.py", "src/climb/submission.py"]
 
 [[element]]
 id = "runner"

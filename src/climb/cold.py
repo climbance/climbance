@@ -13,9 +13,10 @@ from climb.log import AttemptLog, SittingStore
 from climb.problems import ProblemStore
 from climb.ratings import RatingLog, standing_ratings
 from climb.schema import Attempt, CaseOutcome, Problem, ProblemDifficulty, Sitting
-from climb.sitting import Refused, Submitted, get, lapsed, last_submitted, submit
+from climb.sitting import Refused, Submitted, get, lapsed
 from climb.solution_claims import load_problem
 from climb.storage import Database
+from climb.submission import last_submitted, submit, submit_async
 
 # `api/rating.md` gives why an hour
 COLD_LIMIT_SEC = 3_600
@@ -138,6 +139,14 @@ def submit_cold(
             now=now,
         )
     )
+
+
+async def submit_cold_async(
+    root: Database, sitting_id: str, code: str, *, user_id: str
+) -> ColdSubmitted:
+    """`submit_cold`, awaiting the run: `api/README.md`, Routes that wait."""
+    stores = SittingStore(root), CaseLog(root), AttemptLog(root)
+    return _numbered(await submit_async(*stores, sitting_id, code, user_id=user_id, cold=True))
 
 
 def _numbered(submitted: Submitted) -> ColdSubmitted:

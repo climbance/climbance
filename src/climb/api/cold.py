@@ -5,7 +5,7 @@ from fastapi import APIRouter
 
 from climb.api.context import Root, UserId
 from climb.api.writes import Begin, Submission
-from climb.cold import ColdSeated, ColdSubmitted, read, serve_cold, submit_cold
+from climb.cold import ColdSeated, ColdSubmitted, read, serve_cold, submit_cold_async
 
 router = APIRouter(prefix="/cold-sittings")
 
@@ -20,6 +20,9 @@ def seated(root: Root, user_id: UserId, sitting_id: str) -> ColdSeated:
     return read(root, sitting_id, user_id=user_id)
 
 
+# async: the run waits seconds on the broker, `api/README.md`, Routes that wait
 @router.post("/{sitting_id}/submissions")
-def submitted(root: Root, user_id: UserId, sitting_id: str, body: Submission) -> ColdSubmitted:
-    return submit_cold(root, sitting_id, body.code, user_id=user_id)
+async def submitted(
+    root: Root, user_id: UserId, sitting_id: str, body: Submission
+) -> ColdSubmitted:
+    return await submit_cold_async(root, sitting_id, body.code, user_id=user_id)

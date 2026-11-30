@@ -1,3 +1,5 @@
+import threading
+
 from database import emptied
 from sqlalchemy import func, insert, inspect, select, text
 
@@ -73,3 +75,21 @@ def test_emptying_removes_every_row_and_restarts_the_append_order(database):
         assert conn.execute(select(func.count()).select_from(calls)).scalar_one() == 0
         conn.execute(insert(calls), [call_row("c3")])
         assert conn.execute(select(calls.c.appended)).scalar_one() == 1
+
+
+def test_a_transaction_held_on_one_thread_is_not_joined_from_another(database):
+    """The API's requests share one `Database` across threads, so a held
+    transaction is per thread: another request's write joining it would
+    commit or roll back with a request it has nothing to do with."""
+    other: list[object] = []
+    with database.transaction(), database.begin() as held:
+        thread = threading.Thread(target=lambda: other.append(_joined(database)))
+        thread.start()
+        thread.join()
+
+    assert other and other[0] is not held
+
+
+def _joined(database):
+    with database.begin() as conn:
+        return conn

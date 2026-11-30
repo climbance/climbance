@@ -23,8 +23,9 @@ CASE_SLACK_MS = 3000
 STARTUP_MS = 10_000
 WAIT_SECONDS = 30
 
-# the transport a test answers on, standing in for a broker and its container
-TRANSPORT: httpx.BaseTransport | None = None
+# the transport a test answers on, standing in for a broker and its container.
+# A mock answers both the sync and the async client
+TRANSPORT: httpx.MockTransport | None = None
 
 
 class RemoteFault(RuntimeError):
@@ -56,6 +57,22 @@ def brokered(base: str, body: dict[str, Any]) -> list[dict[str, Any]]:
             answer = client.post("/run", json=body)
     except httpx.HTTPError as error:
         raise RemoteFault(f"the broker at {base} answered nothing: {error}") from error
+    return _cases(answer)
+
+
+async def brokered_async(base: str, body: dict[str, Any]) -> list[dict[str, Any]]:
+    """`brokered`, awaited: a request waiting on the broker holds no thread,
+    `api/README.md`, Routes that wait."""
+    waited = _timeout(len(body["args"]), body["cap_ms"])
+    try:
+        async with httpx.AsyncClient(base_url=base, transport=TRANSPORT, timeout=waited) as client:
+            answer = await client.post("/run", json=body)
+    except httpx.HTTPError as error:
+        raise RemoteFault(f"the broker at {base} answered nothing: {error}") from error
+    return _cases(answer)
+
+
+def _cases(answer: httpx.Response) -> list[dict[str, Any]]:
     if not answer.is_success:
         raise RemoteFault(f"the broker answered {answer.status_code}: {answer.text[:500]}")
     return answer.json()["cases"]

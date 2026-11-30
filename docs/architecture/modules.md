@@ -46,6 +46,7 @@ flowchart LR
         climb_pick["pick"]
         climb_projected["projected"]
         climb_recall["recall"]
+        climb_submission["submission"]
         climb_template_schedule["template_schedule"]
     end
     subgraph g1["Broker"]
@@ -142,8 +143,8 @@ flowchart LR
     climb_cli --> climb_measured
     climb_cli --> climb_retirement
     climb_cli --> climb_trials
-    climb_cold --> climb_sitting
     climb_cold --> climb_solution_claims
+    climb_cold --> climb_submission
     climb_diagnoser --> climb_calls
     climb_diagnosing --> climb_diagnoser
     climb_diagnosing --> climb_judging
@@ -195,6 +196,7 @@ flowchart LR
     climb_solution_claims --> climb_ratings
     climb_solution_claims --> climb_runs
     climb_solution_claims --> climb_solutions
+    climb_submission --> climb_sitting
     climb_template_schedule --> climb_knowledge
 ```
 

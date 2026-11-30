@@ -1,5 +1,7 @@
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime
+
+from starlette.concurrency import run_in_threadpool
 
 from climb.ids import new_id
 from climb.log.table import run_faults
@@ -32,13 +34,20 @@ class RunFaultLog(Log[RunFault]):
         try:
             return run()
         except RunnerError as error:
-            self.append(
-                RunFault(
-                    id=new_id(),
-                    created_at=at,
-                    user_id=user_id,
-                    kind=kind,
-                    detail=str(error)[:2000],
-                )
-            )
-            raise Faulted("the sandbox failed on this run, and the run still counts") from error
+            raise self._faulted(user_id, kind, at, error) from error
+
+    async def counted_async[T](
+        self, user_id: str, kind: RunKind, at: datetime, run: Awaitable[T]
+    ) -> T:
+        """`counted`, awaiting the run and storing a fault on a thread."""
+        try:
+            return await run
+        except RunnerError as error:
+            raise await run_in_threadpool(self._faulted, user_id, kind, at, error) from error
+
+    def _faulted(self, user_id: str, kind: RunKind, at: datetime, error: RunnerError) -> Faulted:
+        fault = RunFault(
+            id=new_id(), created_at=at, user_id=user_id, kind=kind, detail=str(error)[:2000]
+        )
+        self.append(fault)
+        return Faulted("the sandbox failed on this run, and the run still counts")

@@ -8,7 +8,8 @@ from climb.log import AttemptLog, SittingStore
 from climb.mint import case
 from climb.problems import ProblemStore
 from climb.schema import Sitting
-from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, serve, submit
+from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, serve
+from climb.submission import submit
 
 STARTED = datetime(2026, 9, 10, 10, tzinfo=UTC)
 SOON = STARTED + timedelta(minutes=5)

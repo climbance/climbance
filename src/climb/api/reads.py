@@ -63,9 +63,10 @@ from climb.schema import (
     RecallAttempt,
     Template,
 )
-from climb.sitting import Carry, Seated, Served, carry, get, last_submitted, serve
+from climb.sitting import Carry, Seated, Served, carry, get, serve
 from climb.solution_claims import load_problem, load_problems, named_problems
 from climb.storage import Database
+from climb.submission import last_submitted
 from climb.techniques import family, with_ancestors
 
 router = APIRouter()

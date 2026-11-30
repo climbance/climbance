@@ -11,7 +11,8 @@ from climb.log import AttemptLog, SittingStore
 from climb.mint import case, sitting, user_rating
 from climb.ratings import RatingLog
 from climb.schema import CaseOutcome, Sitting
-from climb.sitting import Refused, end, pause, submit
+from climb.sitting import Refused, end, pause
+from climb.submission import submit
 
 SERVED = datetime(2026, 11, 23, 10, tzinfo=UTC)
 SOON = SERVED + timedelta(minutes=5)

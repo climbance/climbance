@@ -3,12 +3,13 @@ script, and the two records a verdict needs to exist."""
 
 import json
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 
+from climb.ai_sitting import GradingQueue
 from climb.api import create_app
 from climb.api.context import SESSION_COOKIE
 from climb.calls import CallLog, Reply
@@ -354,13 +355,20 @@ def stored_attempt(root, id: str = "a1", problem_id: str = "p1", user_id: str = 
     return one
 
 
+class Inline(GradingQueue):
+    """Grades as it is handed the grading, so a test reads it at once."""
+
+    def submit(self, job: Callable[[], object]) -> None:
+        job()
+
+
 def browsing(database, user_id: str, **options) -> TestClient:
     """The app, from a browser signed in as the user: a session opened for it,
     its token in the cookie a sign-in sets."""
     named(database, user_id)
     # as the pages send every request: the API refuses a write that is not JSON
     headers = {"content-type": "application/json"}
-    client = TestClient(create_app(database), headers=headers, **options)
+    client = TestClient(create_app(database, grading=Inline()), headers=headers, **options)
     client.cookies.set(SESSION_COOKIE, opened(database, user_id))
     return client
 

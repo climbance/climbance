@@ -1,8 +1,11 @@
 """A learner's sitting on an AI task: opening it, submitting to it, grading a
 submission through the harness, and what the page reads. `api/ai-sitting.md`."""
 
+import logging
 from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
+from queue import Queue
+from threading import Lock, Thread
 
 from climb_harness import AITask as HarnessTask
 from climb_harness import Generator, Grading, Launch, Models, grade
@@ -26,6 +29,8 @@ from climb.schema import (
     Component,
 )
 from climb.sitting import Missing, Refused
+
+LOGGER = logging.getLogger(__name__)
 
 # hidden gradings a practice sitting allows, until the first sittings set it:
 # `api/ai-sitting.md`
@@ -152,6 +157,48 @@ def submitted(
     )
     store.submit(attempt)
     return attempt
+
+
+class GradingQueue:
+    """Runs each grading in turn on one thread of its own, outside the server's
+    pool: `api/README.md`, Routes that wait. A daemon, so a restart does not
+    wait on a grading, and the grading reads as lost."""
+
+    def __init__(self) -> None:
+        self._jobs: Queue[Callable[[], object]] = Queue()
+        self._started = Lock()
+        self._thread: Thread | None = None
+
+    def submit(self, job: Callable[[], object]) -> None:
+        with self._started:
+            if self._thread is None:
+                self._thread = Thread(target=self._work, name="grading", daemon=True)
+                self._thread.start()
+        self._jobs.put(job)
+
+    def _work(self) -> None:
+        while True:
+            job = self._jobs.get()
+            try:
+                job()
+            except Exception:
+                # one grading's store failing leaves the queue running
+                LOGGER.exception("a grading failed outside the harness")
+
+
+def graded_in_turn(
+    store: AISittingStore,
+    task: HarnessTask,
+    attempt: AIAttempt,
+    grader: Grader,
+    now: Callable[[], datetime],
+    generator: Generator | None = None,
+) -> AIAttemptGrading | None:
+    """`graded`, unless the attempt waited in the queue past `LOST_AFTER`: the
+    sitting already reads it as lost and took the next submission."""
+    if now() - attempt.created_at >= LOST_AFTER:
+        return None
+    return graded(store, task, attempt, grader, now, generator)
 
 
 def graded(

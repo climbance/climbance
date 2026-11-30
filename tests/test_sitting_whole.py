@@ -16,9 +16,9 @@ from climb.sitting import (
     pause,
     resume,
     start_clock,
-    submit,
     unclaimed,
 )
+from climb.submission import submit
 
 USER = "u-4f9c2a"
 DOUBLE = "def solve(n):\n    return n * 2\n"

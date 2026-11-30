@@ -4,7 +4,7 @@ backend."""
 from collections.abc import Sequence
 
 from climb.runner.encoding import agrees, as_json, deciding_rule
-from climb.runner.execution import CaseRun, RunOutcome, run
+from climb.runner.execution import CaseRun, RunOutcome, run, run_async
 from climb.schema import RETURNED_KEPT, CaseOutcome, CaseResult, Json, TestCase, Tolerance
 
 DECIDED = {RunOutcome.TIMEOUT: CaseOutcome.TIMEOUT, RunOutcome.CRASHED: CaseOutcome.CRASHED}
@@ -38,6 +38,15 @@ def judge(
         repeats=[case.repeats for case in cases],
         stop_early=stop_early,
     )
+    return [(result(case, one), one) for case, one in zip(cases, ran, strict=False)]
+
+
+async def judge_async(
+    code: str, cases: Sequence[TestCase], *, cap_ms: int
+) -> list[tuple[CaseResult, CaseRun]]:
+    """`judge`, awaiting the run: `api/README.md`, Routes that wait."""
+    repeats = [case.repeats for case in cases]
+    ran = await run_async(code, [case.args for case in cases], cap_ms=cap_ms, repeats=repeats)
     return [(result(case, one), one) for case, one in zip(cases, ran, strict=False)]
 
 

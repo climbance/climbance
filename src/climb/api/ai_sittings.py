@@ -2,17 +2,19 @@
 to it and reading it back. `api/ai-sitting.md`."""
 
 from datetime import UTC, datetime
+from functools import partial
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from climb.ai_recordings import recorded
 from climb.ai_sitting import (
     Grader,
+    GradingQueue,
     decided,
     ended,
-    graded,
+    graded_in_turn,
     hidden_used,
     opened,
     owned,
@@ -235,7 +237,6 @@ def ai_attempted(
     user_id: UserId,
     sitting_id: str,
     body: AISubmission,
-    background: BackgroundTasks,
 ) -> AIAttempt:
     """Stores the attempt and grades it after the response: a hidden grading
     takes minutes, and the page reads the sitting until the grading lands."""
@@ -261,7 +262,9 @@ def ai_attempted(
     generator = None
     if named.generation is not None and transport is not None:
         generator = recorded(root, transport, named.generation, _now, ai_attempt_id=attempt.id)
-    background.add_task(graded, store, harnessed, attempt, grader, _now, generator)
+    # on the grading thread: `api/README.md`, Routes that wait
+    queue: GradingQueue = request.app.state.grading
+    queue.submit(partial(graded_in_turn, store, harnessed, attempt, grader, _now, generator))
     return attempt
 
 

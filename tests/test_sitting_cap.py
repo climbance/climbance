@@ -9,7 +9,7 @@ from climb.log import AttemptLog, Faulted, RunFaultLog, SittingStore
 from climb.mint import case
 from climb.runner import RunnerError
 from climb.schema import RunKind, Sitting
-from climb.sitting import submit
+from climb.submission import submit
 
 STARTED = datetime(2026, 9, 10, 8, tzinfo=UTC)
 TEN = datetime(2026, 9, 10, 10, tzinfo=UTC)
@@ -117,7 +117,7 @@ def test_a_faulted_submission_is_stored_and_counted(database, monkeypatch):
     """A solution can end its own sandbox, so a run answering no result still
     holds the broker, and a fault loop meets the cap as any burst does."""
     stores = Stores(database)
-    monkeypatch.setattr("climb.sitting.judge", broken)
+    monkeypatch.setattr("climb.submission.judge", broken)
     for _ in range(RUNS_PER_MINUTE):
         with pytest.raises(Faulted):
             stores.submit()

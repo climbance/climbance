@@ -8,10 +8,12 @@ import ast
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
+from starlette.concurrency import run_in_threadpool
+
 from climb import mint
 from climb.caps import capped
 from climb.log import RecallLog, RunFaultLog, latest_recalls
-from climb.runner import CaseRun, agrees, as_json, deciding_rule, run, runner
+from climb.runner import CaseRun, agrees, as_json, deciding_rule, run_async, runner
 from climb.schema import (
     LADDER,
     Card,
@@ -30,7 +32,7 @@ from climb.sitting import DRILL_CAP_MS, Missing, Refused
 DECIDED = {"timeout": CaseOutcome.TIMEOUT, "crashed": CaseOutcome.CRASHED}
 
 
-def reproduce(
+async def reproduce(
     log: RecallLog,
     card_id: str,
     template: Template,
@@ -38,9 +40,29 @@ def reproduce(
     hints: Sequence[Hint],
     *,
     user_id: str,
-    now: datetime | None = None,
 ) -> RecallAttempt:
-    """One reproduction: run what was typed, and record how it went."""
+    """One reproduction: run what was typed, and record how it went. The run is
+    awaited: `api/README.md`, Routes that wait."""
+    at = await run_in_threadpool(admit, log, template, hints, user_id=user_id)
+    args = [case.args for case in template.cases]
+    ran = run_async(code, args, cap_ms=DRILL_CAP_MS)
+    execution = _execution(
+        template, await RunFaultLog(log.root).counted_async(user_id, RunKind.RECALL, at, ran)
+    )
+    return await run_in_threadpool(
+        _recorded, log, user_id, card_id, template, code, hints, execution
+    )
+
+
+def admit(
+    log: RecallLog,
+    template: Template,
+    hints: Sequence[Hint],
+    *,
+    user_id: str,
+    now: datetime | None = None,
+) -> datetime:
+    """The moment a recall past its checks and the caps is taken at."""
     at = now or datetime.now(UTC)
     if not template.cases:
         raise Missing(f"template {template.slug} carries no case to check a recall against")
@@ -59,22 +81,26 @@ def reproduce(
         at,
         "recalls",
     )
-    execution = faults.counted(user_id, RunKind.RECALL, at, lambda: judged(template, code))
+    return at
+
+
+def _recorded(
+    log: RecallLog,
+    user_id: str,
+    card_id: str,
+    template: Template,
+    code: str,
+    hints: Sequence[Hint],
+    execution: Execution,
+) -> RecallAttempt:
     record = mint.recall_attempt(
-        user_id,
-        card_id,
-        template.id,
-        code=code,
-        hints=hints,
-        execution=execution,
+        user_id, card_id, template.id, code=code, hints=hints, execution=execution
     )
     log.append(record)
     return record
 
 
-def judged(template: Template, code: str) -> Execution:
-    """What the template's cases made of the file, case by case."""
-    ran = run(code, [case.args for case in template.cases], cap_ms=DRILL_CAP_MS)
+def _execution(template: Template, ran: list[CaseRun]) -> Execution:
     return Execution(
         cap_ms=DRILL_CAP_MS,
         runner=runner(),

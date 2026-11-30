@@ -1,12 +1,22 @@
+import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from climb_harness import grade, launch_locally
 from helpers import browsing
 
-from climb.ai_sitting import HIDDEN_GRADINGS, LOST_AFTER, graders, hidden_used, submitted
+from climb.ai_sitting import (
+    HIDDEN_GRADINGS,
+    LOST_AFTER,
+    GradingQueue,
+    graded_in_turn,
+    graders,
+    hidden_used,
+    submitted,
+)
 from climb.ai_sitting import opened as sitting_opened
 from climb.ai_tasks import AITaskStore
+from climb.ai_tasks.served import harness_task
 from climb.log import AISittingStore, whole_log
 from climb.log.owned import erased
 from climb.schema import AIGrading, AISet, AITask, AITaskCase, Component
@@ -271,6 +281,35 @@ def test_a_grading_lost_with_its_process_stops_blocking(database):
     submitted(store, one.id, KEYWORD, AISet.HIDDEN, user_id=USER, now=later)
     attempts = store.attempts(USER, one.id)
     assert hidden_used(attempts, store.gradings(USER, one.id), later) == 1
+
+
+def test_a_grading_queued_past_the_lost_bound_is_not_graded(database):
+    """The sitting already read it as lost and took the next submission, so a
+    late grading would spend a hidden grading the page said was free."""
+    task = landed(database)
+    store = AISittingStore(database)
+    one = sitting_opened(store, task, user_id=USER, now=NOW)
+    attempt = submitted(store, one.id, KEYWORD, AISet.HIDDEN, user_id=USER, now=NOW)
+    harnessed = harness_task(task, AITaskStore(database).cases(task.id))
+
+    def never(*_):
+        raise AssertionError("a lost attempt was graded")
+
+    late = graded_in_turn(store, harnessed, attempt, never, lambda: NOW + LOST_AFTER)
+
+    assert late is None and store.gradings(USER, one.id) == []
+
+
+def test_the_gradings_run_in_turn_on_a_thread_of_their_own():
+    """`api/README.md`, Routes that wait: a grading holds no thread of the
+    server's pool, and the broker admits one run at a time anyway."""
+    queue, ran, done = GradingQueue(), [], threading.Event()
+    for n in range(3):
+        queue.submit(lambda n=n: ran.append((n, threading.current_thread().name)))
+    queue.submit(done.set)
+
+    assert done.wait(5)
+    assert ran == [(0, "grading"), (1, "grading"), (2, "grading")]
 
 
 def test_another_user_s_sitting_reads_as_absent(client, database):

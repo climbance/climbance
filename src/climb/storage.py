@@ -5,6 +5,7 @@ and this is what sits underneath it."""
 
 from collections.abc import Generator, Iterable
 from contextlib import contextmanager
+from contextvars import ContextVar
 from enum import StrEnum
 from functools import cache, cached_property
 from typing import Any
@@ -48,27 +49,28 @@ class Database:
         self._url = url
         self._engine = engine
         # the connection of the transaction a caller holds open, which every
-        # store's statement joins
-        self._held: Connection | None = None
+        # store's statement joins. Per context, since the API's requests share
+        # one instance across threads and tasks
+        self._held: ContextVar[Connection | None] = ContextVar("held", default=None)
 
     @contextmanager
     def transaction(self) -> Generator[None]:
         """Every store's writes inside commit together or not at all, as a
         landing's problem, cases, solutions and match do."""
-        if self._held is not None:
+        if self._held.get() is not None:
             yield
             return
         with self.engine.begin() as conn:
-            self._held = conn
+            token = self._held.set(conn)
             try:
                 yield
             finally:
-                self._held = None
+                self._held.reset(token)
 
     @contextmanager
     def begin(self) -> Generator[Connection]:
-        if self._held is not None:
-            yield self._held
+        if (held := self._held.get()) is not None:
+            yield held
             return
         with self.engine.begin() as conn:
             yield conn
@@ -76,8 +78,8 @@ class Database:
     @contextmanager
     def connect(self) -> Generator[Connection]:
         # inside a transaction a read sees what that transaction wrote
-        if self._held is not None:
-            yield self._held
+        if (held := self._held.get()) is not None:
+            yield held
             return
         # autocommit: a read alone sends no BEGIN and no ROLLBACK, two round
         # trips of its three. Each statement reads its own snapshot either

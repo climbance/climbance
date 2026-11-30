@@ -234,10 +234,10 @@ def test_a_faulted_recall_answers_503_and_counts(client, database, monkeypatch):
     """The sandbox's fault is not the request's, and the run held the broker
     all the same, so the next recall past the cap is refused."""
 
-    def broken(*_args, **_kwargs):
+    async def broken(*_args, **_kwargs):
         raise RunnerError("the run's container exited 137 after 0 of 2 cases")
 
-    monkeypatch.setattr("climb.recall.judged", broken)
+    monkeypatch.setattr("climb.recall.run_async", broken)
     for _ in range(RUNS_PER_MINUTE):
         assert client.post(recalls(client), json={"code": LOWER}).status_code == 503
     monkeypatch.undo()

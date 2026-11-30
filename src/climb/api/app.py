@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from climb.ai_sitting import Grader
+from climb.ai_sitting import Grader, GradingQueue
 from climb.api.account import router as account
 from climb.api.ai_sittings import router as ai_sittings
 from climb.api.apps import router as apps
@@ -45,6 +45,7 @@ def create_app(
     pages: Path | None = None,
     ai_grader: Grader | None = None,
     ai_transport: Transport | None = None,
+    grading: GradingQueue | None = None,
 ) -> FastAPI:
     # a deployed engine signs its users in through a provider, so a client
     # beside the dev login is a deployment the flag would open
@@ -60,6 +61,8 @@ def create_app(
     app.state.ai_grader = ai_grader
     # none where no router key is set: a task naming a hosted model is refused
     app.state.ai_transport = ai_transport
+    # one thread grading in turn: `api/README.md`, Routes that wait
+    app.state.grading = grading or GradingQueue()
     app.middleware("http")(_json_writes)
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(TooOften, _refused)

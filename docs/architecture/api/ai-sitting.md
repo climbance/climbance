@@ -75,6 +75,11 @@ page.
   submission nor spends a hidden grading. A hidden grading is one run and one
   per removed stage, at most four runs. Forty-five minutes is the harness's
   10-minute cap on each of the four, with a margin.
+- **A grading still queued past the 45 minutes is dropped unrun.** The API
+  grades one submission at a time on a thread of its own, as `README.md` gives
+  under Routes that wait. The sitting already reads a grading that old as lost
+  and takes the next submission, so grading it late would spend a hidden
+  grading the page showed as free.
 - **The component's own failure is a score.** An exception in `index`, or a
   driver that never answers, scores every case wrong and spends the grading.
 - **A run the engine failed to answer is a fault, and spends nothing.** The

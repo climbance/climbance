@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from climb.api.context import Root, UserId
@@ -45,11 +46,11 @@ from climb.sitting import (
     pause,
     resume,
     start_clock,
-    submit,
     unclaimed,
 )
 from climb.solution_claims import load_problems
 from climb.storage import Database
+from climb.submission import submit_async
 
 router = APIRouter()
 
@@ -129,12 +130,13 @@ def started(root: Root, user_id: UserId, slug: str) -> CardRun:
 
 # by the template's authored slug, as the page's own path is: the trainer names
 # the template it asks for and withholds the form alone
+# async: the run waits seconds on the broker, `api/README.md`, Routes that wait
 @router.post("/cards/{slug}/recall/{template_slug}")
-def recalled(
+async def recalled(
     root: Root, user_id: UserId, slug: str, template_slug: str, body: Reproduction
 ) -> RecallAttempt:
-    card = _card(root, slug)
-    return reproduce(
+    card = await run_in_threadpool(_card, root, slug)
+    return await reproduce(
         RecallLog(root),
         card.id,
         _template(card, template_slug),
@@ -194,8 +196,8 @@ def retirement_requested(
 
 
 @router.post("/sittings/{sitting_id}/submissions")
-def submission(root: Root, user_id: UserId, sitting_id: str, body: Submission) -> Submitted:
-    return submit(
+async def submission(root: Root, user_id: UserId, sitting_id: str, body: Submission) -> Submitted:
+    return await submit_async(
         SittingStore(root),
         CaseLog(root),
         AttemptLog(root),
