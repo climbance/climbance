@@ -78,11 +78,21 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   board loads a second.** It ran 8 users for 30 s on the author's machine.
   `/api/projection` took 30% of the load, `/api/cards` 20%, `/api/pick` 19%,
   `/api/board` and the snapshot 13% each, and the rest 4%.
+- **The second run, on 2026-11-30, after the reads were bounded by the
+  corpus views, measured 42 ms per board load and 35 loads a second.** With 4
+  to 32 users the rate stayed at 34 to 40 a second, so one process is bound by
+  CPU, about 44 ms of it per load. A user with 23 attempts and 3 started cards
+  took 137 ms and 18 loads a second, `/api/pick` and `/api/cards` 58% of it.
+- **A fresh user's load costs about 27 ms of CPU in a uvicorn process.**
+  `/api/rating` took 6.3 ms, `/api/cards` 5.7, `/api/pick` 5.5, `/api/board`
+  2.7, the sync 2.5, `/api/projection` 2, `/api/me` 1.3 and the snapshot 1. A
+  request answered 404 took 0.4 ms, so the eight requests leave room for 10 ms.
 - **`tests/test_load_budget.py` fails when one board load costs more than
   10 ms in-process.** It builds a synthetic corpus and content of prod's size
   in the test database, so its reading does not depend on any developer's
-  copy. The test is marked as an expected failure until the views derived from
-  the corpus are cached, and its first reading was 1,102 ms.
+  copy. Its first reading was 1,102 ms, and 36 ms on 2026-11-30. The test
+  client adds about 0.8 ms of its own CPU to each request, so the reading
+  overstates the server's work. The test stays an expected failure.
 - **The budget test runs alone, through `just budget` and a CI job of its
   own.** Beside the suite's other workers it would time their load rather than
   the board's. The CI runner's speed against the author's machine is not
