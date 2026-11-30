@@ -104,7 +104,7 @@ def test_a_prompt_serves_its_first_answers_and_the_counts(tmp_path):
         ("jdg-label-no-other", "billing", "other"),
     ]
     assert items[1]["measured"] == [
-        "a/one@p1: 1 of 2 answers failed the check, and 1 of 1 to the correct lines passed"
+        "A/one: 1 of 2 answers failed the check, and 1 of 1 to the correct lines passed"
     ]
     assert refusals(source) == []
 
