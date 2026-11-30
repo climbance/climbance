@@ -137,6 +137,10 @@ precedence over this file.
 - **The prerequisites live in `graph.toml`**: direct prerequisites alone,
   with levels matched up to `match_up_to`. An `[[edge]]` carries an `offset`
   where a prerequisite needs more depth.
+- **A module's topic map gives each relation exactly one subtopic.** Other
+  subtopics use it as a premise. The writing then orders subtopics by their
+  needs within a topic alone, and a need in another topic orders only what
+  the learner opens.
 - **The graph is content.** An edit to the graph is followed by `just
   seed-module <slug>`, whose checker refuses a cycle and an unknown subtopic.
   The unlocks are recomputed from the answers, so an edit never loses

@@ -201,6 +201,7 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
   each step's tokens and cost.
 - **Codex for a role.** `--writer codex` runs that role's steps as `codex
   exec` sessions on `gpt-6.2-sol`, and `codex:<model>` names another model.
+  `--codex` runs every role on Codex; a role's own flag still overrides it.
   A Codex session writes inside the subtopic's worktree, the engine, the
   runs folder and uv's cache, with the network on to fetch sources. Its
   environment drops API keys, so the ChatGPT subscription answers. A second
@@ -234,8 +235,10 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
   locally, then in prod through the deployment repo's tunnel. It rewrites
   `modules/py/STATUS.md` from `climb module status py`, commits it, and
   pushes `main` to the content repository's remote.
-- **Order.** A subtopic starts once every subtopic it `needs` is merged, at
-  most `--jobs` at a time. One that fails, or a step running past
+- **Order.** A subtopic starts once every subtopic it `needs` in its own
+  topic is merged, at most `--jobs` at a time. A need in another topic does
+  not hold it back, since the topic map gives each relation one owner
+  (`docs/authoring/modules.md`). One that fails, or a step running past
   `--hours`, stops the subtopics needing it, which the report marks as
   skipped.
 - **Watching and stopping.** `run.py --level <n> --status` prints a line

@@ -227,7 +227,12 @@ def setup(args: argparse.Namespace) -> tuple[Path, list[tuple[str, str, str]], d
 
 
 def schedule(args: argparse.Namespace, main_wt: Path, subs: list, needs: dict) -> None:
-    """Start each subtopic once those it needs are merged, `jobs` at once."""
+    """Start each subtopic once those it needs in its own topic are merged,
+    `jobs` at once."""
+    # the topic map gives each relation one owner, so a need in another topic
+    # orders the learner's graph, not the writing
+    topic = {s: t for t, s, _ in subs}
+    needs = {s: [n for n in ns if topic.get(n) == topic.get(s)] for s, ns in needs.items()}
     report = args.runs / f"report-L{args.level}.md"
     review = main_wt / "modules" / args.module / "review"
     # a digest is `<topic>-<sub>-L<n>.md`, and a topic's slug may hold a hyphen
@@ -508,7 +513,13 @@ def main() -> None:
         "--release", action="store_true", help="merge the run's branch into main and seed it"
     )
     p.add_argument("--relevel", action="store_true", help="re-level the written concepts")
+    p.add_argument("--codex", action="store_true", help="run every role on Codex")
     args = p.parse_args()
+    if args.codex:
+        # a role's own flag still names its model
+        for role, model in MODELS.items():
+            if getattr(args, role) == model:
+                setattr(args, role, "codex")
     args.runs = args.runs.resolve()  # git runs in the content repo, not the cwd
     (args.runs / "logs").mkdir(parents=True, exist_ok=True)
     if args.status:
