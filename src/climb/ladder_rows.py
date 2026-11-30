@@ -122,7 +122,9 @@ class Wanted:
     # the problems the user's log names, read whole by the caller
     named: Iterable[ProblemHead]
     tried: set[str]  # the problems the user ever attempted
-    sat: int  # how many problems a sitting left unsubmitted, the most a run skipped
+    # the problems a sitting left unsubmitted, the most a run skipped: kept out
+    # of each cut and read whole, as an attempted problem is
+    skipped: set[str]
     probes: bool = False  # a start draws probes from the card's technique
     written: bool = False  # the pick offers a problem written for a due template
 
@@ -133,15 +135,13 @@ def bounded(root: Database, cards: list[Card], wanted: Wanted) -> Corpus:
         return Corpus.bounded(wanted.named, {}, {})
     refreshed(root)
     templates = [one.id for card in cards for one in card.templates]
-    tried = sorted(wanted.tried)
+    tried = sorted(wanted.tried | wanted.skipped)
     heads: dict[str, ProblemHead] = {}
     covered: dict[str, list[str]] = {}
     placed: dict[tuple[str, str], datetime] = {}
-    # past every problem a run skipped, to the first a rung can hold
+    # the first a rung can hold: the problems a run skipped are read whole
     covering = [
-        {**_selector(card), "template": one.id, "n": wanted.sat + 1}
-        for card in cards
-        for one in card.templates
+        {**_selector(card), "template": one.id, "n": 1} for card in cards for one in card.templates
     ]
     fill = [
         {**spec, "spec": n}
@@ -174,11 +174,11 @@ def _selector(card: Card) -> dict[str, Any]:
 
 
 def _specs(card: Card, wanted: Wanted) -> list[dict[str, Any]]:
-    """The fill's head: past a rung per template, every skipped problem and
-    `size` more, and as far again on the easy problems, so the easy rung is
-    the one the whole corpus would give."""
+    """The fill's head: past a rung per template, `size` more, and as far
+    again on the easy problems, so the easy rung is the one the whole corpus
+    would give. The skipped problems are read whole, outside the cut."""
     kinds, labels = _selector(card).values()
-    past = len(card.templates) + wanted.sat
+    past = len(card.templates)
     specs = [{"kinds": kinds, "wanted": labels, "n": max(card.selector.size, 1) + past}]
     if labels is None or ProblemDifficulty.EASY.value in labels:
         specs.append({"kinds": kinds, "wanted": [ProblemDifficulty.EASY.value], "n": past + 1})

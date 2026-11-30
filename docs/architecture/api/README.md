@@ -142,16 +142,16 @@ show 29 cards. That cost grows with every problem generation lands.
   its 4.4 ms.
 - **A card's fill is cut in SQL, and ordered in `ladder.py`.** `every` ranks a
   problem the user never attempted by its id alone, ahead of every attempted
-  one. So the query returns the card's problems the user never attempted, by
-  id, cut at `size` past a rung per template and every problem a sitting left
-  unsubmitted. A second cut returns as many again of the easy ones, plus one.
-  The problems the user's log names are read by id beside them, and `ladder.py`
-  sorts the union. A template's covering rows are cut the same way. Its rung is
-  its first covering problem written for it, then offered by the selector, then
-  by id, past every problem the run skipped. So the covering query returns that
-  many plus one per template, and every covering problem the user attempted.
-  `ladder_rows.py` holds both queries, and `tests/test_ladder_rows.py` pins
-  that the ladders equal the whole corpus's.
+  one. So the query returns the card's problems the user never attempted and no
+  sitting left unsubmitted, by id, cut at `size` past a rung per template. A
+  second cut returns as many again of the easy ones, plus one. The problems the
+  user's log names, the skipped ones among them, are read by id beside them,
+  and `ladder.py` sorts the union. A template's covering rows are cut the same
+  way. Its rung is its first covering problem written for it, then offered by
+  the selector, then by id, past every problem the run skipped. So the covering
+  query returns one per template, and every covering problem the user attempted
+  or skipped. `ladder_rows.py` holds both queries, and
+  `tests/test_ladder_rows.py` pins that the ladders equal the whole corpus's.
 - **The ladder's rules stay in `ladder.py`** and run over the rows the
   queries return: a template's covering order, the easy rung, the opening
   rung, skipped problems last, requiredness and gaps. `tests/test_ladder.py`

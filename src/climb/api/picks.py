@@ -157,7 +157,7 @@ def ladders_corpus(
         Wanted(
             named=[ProblemHead.model_validate(one) for one in named],
             tried={one.problem_id for one in attempts},
-            sat=len(_unsubmitted(sittings, attempts)),
+            skipped=_unsubmitted(sittings, attempts),
             **wanted,
         ),
     )

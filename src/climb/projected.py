@@ -70,12 +70,13 @@ def project(
         # every need reads the start, so the projection moves with it alone
         return Projected(rating=start.rating, deviation=start.deviation, techniques=0)
     mean = _held(held, start.rating, shape.names)
-    solves = shape.solves(mean, start.rating)
+    strengths = shape.strengths(mean, start.rating)
+    solves = shape.solves(strengths)
     rating = shape.rating_for(sum(solves))
 
     def moved(t: str, sign: int) -> float:
         ability = mean | {t: held[t].rating + sign * held[t].deviation}
-        return shape.rating_for(shape.moved(solves, ability, start.rating, t))
+        return shape.rating_for(shape.moved(strengths, solves, ability, start.rating, t))
 
     moves = [moved(t, 1) - moved(t, -1) for t in sorted(reached)]
     # every technique no sitting reached is the start, so moves with it
@@ -130,27 +131,43 @@ class _Shape:
             ratings=tuple((_power(r), count) for r, count in counted.items()),
         )
 
-    def solves(self, ability: Mapping[str, float], start: float) -> list[float]:
+    def strengths(self, ability: Mapping[str, float], start: float) -> list[float]:
+        # a set's ability is its weakest need's, and a need's its strongest
+        # technique's; a set of no need reads the start
+        return [self._strength(k, ability, start) for k in range(len(self.needs))]
+
+    def solves(self, strengths: Sequence[float]) -> list[float]:
         """The expected solves of each need set's problems."""
-        return [self._solved(k, ability, start) for k in range(len(self.needs))]
+        return [self._solved(k, one) for k, one in enumerate(strengths)]
 
     def moved(
-        self, solves: Sequence[float], ability: Mapping[str, float], start: float, t: str
+        self,
+        strengths: Sequence[float],
+        solves: Sequence[float],
+        ability: Mapping[str, float],
+        start: float,
+        t: str,
     ) -> float:
         """The expected solves once `t`'s ability reads as `ability` gives,
-        every other technique's as `solves` was read."""
-        held = self.holding.get(t, ())
-        return sum(solves) + sum(self._solved(k, ability, start) - solves[k] for k in held)
+        every other technique's as `strengths` and `solves` were read. A set
+        whose ability `t` does not bind keeps its solves."""
+        total = sum(solves)
+        for k in self.holding.get(t, ()):
+            strength = self._strength(k, ability, start)
+            if strength != strengths[k]:
+                total += self._solved(k, strength) - solves[k]
+        return total
 
-    def _solved(self, k: int, ability: Mapping[str, float], start: float) -> float:
-        # a problem's ability is its weakest need's, and a need's its strongest
-        # technique's; a problem with no need reads the start
+    def _strength(self, k: int, ability: Mapping[str, float], start: float) -> float:
         need = self.needs[k]
-        weakest = 1 / _power(min(max(ability[t] for t in one) for one in need) if need else start)
+        return min(max(ability[t] for t in one) for one in need) if need else start
+
+    def _solved(self, k: int, strength: float) -> float:
+        weakest = 1 / _power(strength)
         return sum(count / (1 + power * weakest) for count, power in self.terms[k])
 
     def performance(self, ability: Mapping[str, float], start: float) -> float:
-        return self.rating_for(sum(self.solves(ability, start)))
+        return self.rating_for(sum(self.solves(self.strengths(ability, start))))
 
     def rating_for(self, solves: float) -> float:
         """The rating whose expected solves on the contest equal `solves`."""
