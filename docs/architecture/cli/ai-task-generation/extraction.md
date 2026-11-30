@@ -75,10 +75,10 @@ fixed order: `absent`, `distractor`, `normalised`, `typical`. A case in
 several counts in the first.
 
 - **`absent`**: some field's key is null.
-- **`distractor`**: the text holds a value of a stated `date` or `number`
-  field's type other than its key. Code finds every date and every number in
-  the text with fixed parsers. A `string` field gets no `distractor` reading,
-  since no parser finds every string of a type.
+- **`distractor`**: the text holds a date or a number that is no field's
+  key, where the schema has a stated field of that type. Code finds every
+  date and every number in the text with fixed parsers. A `string` field gets
+  no `distractor` reading, since no parser finds every string of a type.
 - **`normalised`**: some stated field's span differs from its key.
 - **`typical`**: a case in none of the three.
 - **Each slice needs at least 15 cases**, as for retrieval. A short slice is

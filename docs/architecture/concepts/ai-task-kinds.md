@@ -108,8 +108,9 @@ Code decides each case's slice from the document, the key and the schema, as
 `../cli/ai-task-generation/extraction.md` gives.
 
 - **`absent`**: the document leaves a field of the schema out.
-- **`distractor`**: the document states a second value of a stated `date` or
-  `number` field's type, one that is not the key.
+- **`distractor`**: the document states a date or a number that is no
+  field's key, beside a stated field of that type. A second number field's
+  own value is not a distractor.
 - **`normalised`**: a stated value is written in the document in a form
   other than its key's, such as `3 March 2026` for `2026-03-03`.
 - **`typical`**: a case in none of the three.
@@ -118,7 +119,9 @@ Code decides each case's slice from the document, the key and the schema, as
 
 - **The baseline component** pastes the document after a line listing the
   field names, asks for JSON, and parses the reply. It states no format and no
-  rule for an absent field. It is expected to fail the `absent` floor.
+  rule for an absent field. On the sample set it failed the `absent`,
+  `distractor` and `normalised` floors, mostly by answering outside the
+  schema: a deposit as `GBP 150`, an absent field as `not yet paid`.
 - **The reference component** delimits the document, states each field's type
   and format, asks for `null` where the document does not state a field, and
   asks for a quote beside each value. Its `verify` drops a value whose quote is
@@ -127,6 +130,11 @@ Code decides each case's slice from the document, the key and the schema, as
 - **The token budget** counts each `generate` call's input and output tokens
   per case. A `repair` on every case, or a second sample per case, exceeds it,
   so the budget makes each extra call a choice.
-- **Deferred: which slices separate the two components, and by how much.**
-  The first tasks graded under the chosen hosted model measure it, and the
-  measurement is written here.
+- **On the hand-made sample set the reference scored 0.98 and the baseline
+  0.25**, on 60 hidden cases under the chosen model. Removing either of
+  the reference's stages changed no case's score there. The private
+  repository's `content/ai-tasks/extraction/README.md` holds the
+  measurement.
+- **Deferred: which slices separate the two components on generated tasks,
+  and whether `verify` and `repair` earn their place there.** The first
+  generated tasks measure it, and the measurement is written here.
