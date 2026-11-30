@@ -60,6 +60,41 @@ def sample(
     return kept
 
 
+def undiagnosed(
+    log: AttemptLog,
+    tasks: Tasks,
+    *,
+    user_id: str | None = None,
+    configuration: Configuration = DEFAULT,
+) -> list[Attempt]:
+    """The failed attempts `diagnose_attempts` would ask about now."""
+    done = _read(log, tasks, user_id, configuration)
+    return [one for one in _failed(log, tasks, user_id) if not done(one)]
+
+
+def _failed(log: AttemptLog, tasks: Tasks, user_id: str | None) -> list[Attempt]:
+    return [
+        one
+        for one in log.attempts(user_id)
+        if not one.solved and one.code and one.problem_id in tasks.problems
+    ]
+
+
+def _read(
+    log: AttemptLog, tasks: Tasks, user_id: str | None, configuration: Configuration
+) -> Callable[[Attempt], bool]:
+    """Whether an attempt was already read at this configuration and prompt."""
+    read: dict[str, list[Diagnosis]] = {}
+    for one in log.diagnoses(user_id):
+        read.setdefault(one.attempt_id, []).append(one)
+
+    def done(attempt: Attempt) -> bool:
+        asked = request_hash(tasks.attempt(attempt), attempt.code or "")
+        return any(one.at_configuration(configuration, asked) for one in read.get(attempt.id, []))
+
+    return done
+
+
 def diagnose_attempts(
     transport: Transport,
     log: AttemptLog,
@@ -74,19 +109,8 @@ def diagnose_attempts(
 ) -> Result:
     """Every failed attempt with code, but those already read at this
     configuration and prompt."""
-    failed = [
-        one
-        for one in log.attempts(user_id)
-        if not one.solved and one.code and one.problem_id in tasks.problems
-    ]
-    read = log.diagnoses(user_id)
-
-    def done(attempt: Attempt) -> bool:
-        asked = request_hash(tasks.attempt(attempt), attempt.code or "")
-        return any(
-            one.attempt_id == attempt.id and one.at_configuration(configuration, asked)
-            for one in read
-        )
+    failed = _failed(log, tasks, user_id)
+    done = _read(log, tasks, user_id, configuration)
 
     def store(attempt: Attempt, reading: Reading, call: Call) -> None:
         log.append_diagnosis(

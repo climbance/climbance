@@ -13,6 +13,7 @@ from sqlalchemy import Date, cast, func, select
 from climb.api.attention import attention_flags
 from climb.attempt_claims import claimable, standing_attempt_claims
 from climb.cards import CardStore
+from climb.diagnosing import Tasks, undiagnosed
 from climb.difficulty import standing_correction
 from climb.judgements import ItemStore
 from climb.judging import stale, stale_key_lines
@@ -51,6 +52,7 @@ class Pass(StrEnum):
     DIFFICULTY = "difficulty judge"
     JUDGE = "judge build"
     FILL = "fill build"
+    DIAGNOSE = "diagnose attempts"
 
 
 class WaitingPass(BaseModel):
@@ -223,7 +225,16 @@ def _waiting(root: Database, author_id: str, corpus: _Corpus) -> list[WaitingPas
             command=Pass.FILL,
             count=len(stale_key_lines(corpus.cards, KeyLineStore(root).served())),
         ),
+        # every user's, at the default configuration, as the command reads them
+        WaitingPass(command=Pass.DIAGNOSE, count=len(undiagnosed(log, _tasks(corpus)))),
     ]
+
+
+def _tasks(corpus: _Corpus) -> Tasks:
+    return Tasks(
+        problems={one.id: one for one in corpus.stored},
+        templates={one.id: one for card in corpus.cards for one in card.templates},
+    )
 
 
 def _faults(root: Database, since: datetime) -> tuple[list[FaultDay], list[FaultRow]]:

@@ -16,6 +16,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 |                           standing correction                          |
 | judge build             clear                                          |
 | fill build              clear                                          |
+| diagnose attempts       4 failed attempts carry no diagnosis        ⧉  |
 | Needs attention         9 served problems carry a flag            open |
 |                                                                        |
 | Retirement requests, waiting                                           |

@@ -6,7 +6,7 @@ from matching import card, seeded, template
 
 from climb.calls import CallLog
 from climb.diagnoser import DEFAULT, Tool
-from climb.diagnosing import Tasks, diagnose_attempts, diagnose_mutants, sample
+from climb.diagnosing import Tasks, diagnose_attempts, diagnose_mutants, sample, undiagnosed
 from climb.judging.labelled import LabelledMutant
 from climb.log import AttemptLog
 from climb.mutant_diagnoses import MutantDiagnosisLog
@@ -78,6 +78,16 @@ def test_an_attempt_read_at_this_configuration_and_prompt_is_skipped(database):
     again = diagnose_attempts(replying(), log, CallLog(database), tasks)
 
     assert (again.diagnosed, again.skipped) == (0, 1)
+
+
+def test_undiagnosed_names_what_the_next_run_would_ask_about(database):
+    """The inbox counts what the run would pay for; a read attempt drops out."""
+    log, tasks = setup(database)
+    assert [one.id for one in undiagnosed(log, tasks)] == ["a1"]
+
+    diagnose_attempts(replying(), log, CallLog(database), tasks)
+
+    assert undiagnosed(log, tasks) == []
 
 
 def mutant(template_id: str, operator: Operator, line: int = 1) -> LabelledMutant:
