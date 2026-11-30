@@ -163,8 +163,8 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
 
 - **One session a step.** `stages.py` holds the order of the steps and the
   stopping rule, and runs each step (write, review, fix, the solver's two
-  passes, the digest) as a `claude -p` session of its own, given the
-  step's brief from `briefs/`. A session that orchestrated every step
+  passes, the digest) as a `claude -p` or `codex exec` session of its
+  own, given the step's brief from `briefs/`. A session that orchestrated every step
   itself spent four fifths of the run's tokens, rereading a context that
   grew to 115k on every turn. A review's first line is `COUNTS WRONG=<n>
   DEFECT=<n> STYLE=<n>`, which the run reads to pick the next step. The run
@@ -197,6 +197,13 @@ nohup uv run python .claude/skills/concept-author/run.py --level 0 \
   `--reviewer`, `--fixer`, `--fixer3`, `--solver`, `--form` and `--digest`
   change a role's model. `scratch/<sub>-L<n>/tokens.tsv` holds
   each step's tokens and cost.
+- **Codex for a role.** `--writer codex` runs that role's steps as `codex
+  exec` sessions on `gpt-6.2-sol`, and `codex:<model>` names another model.
+  A Codex session writes inside the subtopic's worktree, the engine, the
+  runs folder and uv's cache, with the network on to fetch sources. Its
+  environment drops API keys, so the ChatGPT subscription answers. A second
+  model family solving or reviewing also catches a fault the writer's family
+  shares. The commit body names each role's CLI, its version and its model.
 - **Where the work goes.** The content repository gets a branch, `py-auto`,
   and a worktree of it in `../py-runs/wt/integration`. A run first merges
   the content repository's `main` into `py-auto`, so each subtopic starts

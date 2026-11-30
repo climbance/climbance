@@ -30,8 +30,9 @@ ENGINE = Path(__file__).resolve().parents[3]
 CONTENT = ENGINE / "content"
 # the subtopic py already wrote under another slug than python's
 RENAMED = {"functions-scope": "functions"}
-# the model of each role. A stage 3 fix rewrites whole questions, and Haiku's
-# left the next diff review its own faults to find.
+# the model of each role, `codex` or `codex:<model>` for Codex. A stage 3 fix
+# rewrites whole questions, and Haiku's left the next diff review its own
+# faults to find.
 MODELS = {
     "writer": "opus",
     "reviewer": "opus",
@@ -69,8 +70,9 @@ def retire(wt: Path, branch: str, into: str) -> str:
 
 
 def models(chosen: dict[str, str]) -> str:
-    """Each role's model, for the commit body: `machine-records.md`."""
-    return "Models: " + ", ".join(f"{role} {model}" for role, model in chosen.items())
+    """Each role's CLI, its version and its model, for the commit body:
+    `machine-records.md`."""
+    return "Models: " + ", ".join(f"{role} {pin}" for role, pin in stages.pinned(chosen).items())
 
 
 def plan(source: str) -> tuple[list[tuple[str, str, str]], dict[str, list[str]], dict[str, str]]:
@@ -330,7 +332,9 @@ def status(args: argparse.Namespace) -> None:
     for line in report.read_text().splitlines() if report.exists() else []:
         sub, _, verdict = line.split(" ", 3)[-1].partition(": ")
         states[sub] = verdict.split(":")[0]
-    sessions = subprocess.run(["pgrep", "-f", "claude -p"], capture_output=True, text=True)
+    sessions = subprocess.run(
+        ["pgrep", "-f", "claude -p|codex exec"], capture_output=True, text=True
+    )
     now = time.time()
     for topic, sub, _ in subs:
         name = f"{sub}-L{args.level}"

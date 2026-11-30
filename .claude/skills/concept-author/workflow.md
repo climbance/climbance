@@ -1,7 +1,8 @@
 # The background run
 
 How `run.py` takes one subtopic from queued to live in prod. Each box is one
-headless `claude -p` session, except the steps marked as code. `SKILL.md`
+headless session, except the steps marked as code. A box runs `claude -p` on
+the model it names, or `codex exec` where its role's flag says `codex`. `SKILL.md`
 `## Running in the background` gives the details, and
 `docs/authoring/concepts.md` `## Stages` gives the rules the run follows.
 

@@ -16,6 +16,8 @@ from pathlib import Path
 import inputs
 import shadow
 
+from climb.calls.subscription import CLAUDE, CODEX, inherited, version
+
 BRIEFS = Path(__file__).parent / "briefs"
 MAX_FULL = 2
 MAX_ROUNDS = 6
@@ -23,7 +25,13 @@ COUNTS = re.compile(r"^COUNTS WRONG=(\d+) DEFECT=(\d+) STYLE=(\d+)")
 # a finding line opening on its severity, as a bullet or a numbered item
 FINDING_WRONG = re.compile(r"^\s*(?:[-*]|\d+\.)\s+\**WRONG\b")
 CASE_NAMED = re.compile(r"\[case ([\w.-]+)\]")
+# Codex ends a turn on its plan's limit with this error, no code
+CODEX_LIMIT = re.compile(r'"type":"(?:error|turn\.failed)".*usage limit', re.I)
+CODEX_LOST = re.compile(r"stream disconnected|error sending request|connection", re.I)
 CASE_HOLDS = re.compile(r"^CASE ([\w.-]+) HOLDS\b", re.M)
+# `--writer codex` names this model; `codex:<model>` names another
+CODEX_MODEL = "gpt-6.2-sol"
+CODEX_EFFORT = "high"
 LAYERS = {
     1: "the concept file concepts/{topic}/{sub}.toml, the lesson files graph.toml names "
     "for this subtopic as headings alone, and the subtopic's entries in course.toml "
@@ -121,36 +129,16 @@ class Job:
         if isinstance(given, inputs.Given):
             system, given = given
         text += given
+        name, chosen = backend(model)
         while True:
             start = log.stat().st_size if log.exists() else 0
             with log.open("a") as out:
                 out.write(f"\n### {time.strftime('%F %T')} {step} ({model})\n")
                 out.flush()
-                subprocess.run(
-                    ["claude", "-p", text, "--model", model, "--permission-mode", "auto"]
-                    # no MCP server and no user settings: 9k tokens to start,
-                    # against 46k in the engine
-                    + ["--strict-mcp-config", "--setting-sources", "project,local"]
-                    + ["--add-dir", str(self.engine)]
-                    # the four tools a step uses; the rest cost 12k a turn
-                    + ["--tools", "Bash", "Read", "Write", "Edit"]
-                    + (["--effort", effort] if effort else [])
-                    # cwd and git status leave the system prompt, to share it
-                    + ["--exclude-dynamic-system-prompt-sections"]
-                    + (["--append-system-prompt", system] if system else [])
-                    + ["--output-format", "stream-json", "--verbose"],
-                    cwd=self.wt,
-                    stdin=subprocess.DEVNULL,
-                    # a step lasts minutes: a 1h cache write costs 2x, 5m 1.25x
-                    env=os.environ
-                    | {
-                        "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0",
-                        "CLAUDE_CODE_PROMPT_CACHE_TTL": "5m",
-                    },
-                    stdout=out,
-                    stderr=subprocess.STDOUT,
-                    timeout=self.hours * 3600,
-                )
+                if name == CODEX:
+                    self.codex(text, system, chosen, effort, out)
+                else:
+                    self.claude(text, system, chosen, effort, out)
             with log.open() as f:
                 f.seek(start)
                 events = f.read()
@@ -164,11 +152,68 @@ class Job:
             wait_until(time.time() + wait)
         self.tokens(step, model, events)
 
+    def claude(self, text: str, system: str, model: str, effort: str | None, out) -> None:
+        subprocess.run(
+            ["claude", "-p", text, "--model", model, "--permission-mode", "auto"]
+            # no MCP server and no user settings: 9k tokens to start,
+            # against 46k in the engine
+            + ["--strict-mcp-config", "--setting-sources", "project,local"]
+            + ["--add-dir", str(self.engine)]
+            # the four tools a step uses; the rest cost 12k a turn
+            + ["--tools", "Bash", "Read", "Write", "Edit"]
+            + (["--effort", effort] if effort else [])
+            # cwd and git status leave the system prompt, to share it
+            + ["--exclude-dynamic-system-prompt-sections"]
+            + (["--append-system-prompt", system] if system else [])
+            + ["--output-format", "stream-json", "--verbose"],
+            cwd=self.wt,
+            stdin=subprocess.DEVNULL,
+            # a step lasts minutes: a 1h cache write costs 2x, 5m 1.25x
+            env=os.environ
+            | {
+                "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0",
+                "CLAUDE_CODE_PROMPT_CACHE_TTL": "5m",
+            },
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            timeout=self.hours * 3600,
+        )
+
+    def codex(self, text: str, system: str, model: str, effort: str | None, out) -> None:
+        # the runs folder holds the scratch and the shared questions; uv
+        # writes its cache, and a source is fetched over the network
+        writable = [self.engine, self.scratch.parent.parent, Path.home() / ".cache" / "uv"]
+        subprocess.run(
+            ["codex", "exec", "--ephemeral", "--ignore-user-config", "--json"]
+            + ["--sandbox", "workspace-write"]
+            + ["-c", "sandbox_workspace_write.network_access=true"]
+            + [arg for path in writable for arg in ("--add-dir", str(path))]
+            + ["-m", model, "-c", f"model_reasoning_effort={effort or CODEX_EFFORT}"]
+            + ["-C", str(self.wt), "-"],
+            # the system text leads the prompt: a replaced instructions file
+            # would drop Codex's own rules for its tools
+            input=(f"{system}\n\n" if system else "") + text,
+            text=True,
+            cwd=self.wt,
+            # an API key would bill per token, past the subscription
+            env=inherited(),
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            timeout=self.hours * 3600,
+        )
+
     def tokens(self, step: str, model: str, events: str) -> None:
         for line in events.splitlines():
             try:
                 r = json.loads(line)
             except ValueError:
+                continue
+            if isinstance(r, dict) and r.get("type") == "turn.completed":
+                u = r.get("usage", {})
+                cached = u.get("cached_input_tokens", 0)
+                row = [step, model, u.get("input_tokens", 0) - cached, cached, 0]
+                with (self.scratch / "tokens.tsv").open("a") as f:
+                    f.write("\t".join(map(str, [*row, u.get("output_tokens", 0), "0.00"])) + "\n")
                 continue
             if not isinstance(r, dict) or r.get("type") != "result":
                 continue
@@ -527,12 +572,34 @@ def solve(job: Job, out: Path) -> None:
     job.progress("stage 3 solver: findings.md written")
 
 
+def backend(model: str) -> tuple[str, str]:
+    """The CLI a role's model runs on, and the model it is asked for."""
+    if model == "codex" or model.startswith("codex:"):
+        return CODEX, model.partition(":")[2] or CODEX_MODEL
+    return CLAUDE, model
+
+
+def pinned(models: dict[str, str]) -> dict[str, str]:
+    """Each role's CLI at its installed version, and its model."""
+    found: dict[str, str] = {}
+    out = {}
+    for role, model in models.items():
+        name, chosen = backend(model)
+        found.setdefault(name, version(name))
+        out[role] = f"{found[name]} {chosen}"
+    return out
+
+
 def unreachable(events: str) -> bool:
     """The session ended on a lost connection, which a later try can pass."""
     results = [
         line for line in events.splitlines() if line.startswith('{"') and '"type":"result"' in line
     ]
-    return bool(results) and '"api_error":"connection_failed"' in results[-1]
+    if results:
+        return '"api_error":"connection_failed"' in results[-1]
+    # Codex: a failed turn on a lost stream, not on the model or the prompt
+    failed = [line for line in events.splitlines() if '"type":"turn.failed"' in line]
+    return bool(failed) and bool(CODEX_LOST.search(failed[-1]))
 
 
 def wait_until(at: float) -> None:
@@ -543,12 +610,12 @@ def wait_until(at: float) -> None:
 
 def limit_reset(events: str) -> float | None:
     """Seconds until the usage limit resets, if the session ended on it."""
-    if '"api_error":"usage_limit_reached"' not in events:
+    if '"api_error":"usage_limit_reached"' not in events and not CODEX_LIMIT.search(events):
         return None
-    m = re.search(r"resets (\d{1,2})(?::(\d\d))?\s*(am|pm)", events)
+    m = re.search(r"(?:resets|try again at) (\d{1,2})(?::(\d\d))?\s*(am|pm)", events, re.I)
     if not m:
         return 15 * 60
-    hour = int(m[1]) % 12 + (12 if m[3] == "pm" else 0)
+    hour = int(m[1]) % 12 + (12 if m[3].lower() == "pm" else 0)
     now = datetime.datetime.now()
     at = now.replace(hour=hour, minute=int(m[2] or 0), second=0, microsecond=0)
     if at <= now:
