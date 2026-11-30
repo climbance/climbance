@@ -38,7 +38,7 @@ schedule brings each question back before you would forget it.
 card with no requirements. Read the card, then solve the problems on its
 ladder. The board brings each form back as a recall once it is due.
 
-**For the knowledge**, press Continue on the board. The queue offers each
+**For the knowledge**, press Start on the board. The queue offers each
 lesson before its new questions, and may ask two of a lesson's questions
 before you read it.
 

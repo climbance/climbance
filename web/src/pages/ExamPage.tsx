@@ -125,16 +125,25 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   const level = picked ?? openLevel(b, levels(catalog.rules))
   const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size])
   const save = sizeToSave(size, stored)
+  // the size last written, so a pause, a press and a leave store one record between them
+  const written = useRef<number | null>(null)
+  const write = (n: number | null) => {
+    if (n === null || n === written.current) return
+    written.current = n
+    void k.add('setting', newRecord.setting('exam_size', n))
+  }
+  const latest = useRef({ save, write })
+  useEffect(() => {
+    latest.current = { save, write }
+  })
 
-  // the size is a setting, saved shortly after typing stops, as the phone saves it
+  // the size is a setting, saved shortly after typing stops and on leaving, as the phone saves it
   useEffect(() => {
     if (save === null) return
-    const t = setTimeout(
-      () => void k.add('setting', newRecord.setting('exam_size', save)),
-      SIZE_SAVE_MS,
-    )
+    const t = setTimeout(() => latest.current.write(save), SIZE_SAVE_MS)
     return () => clearTimeout(t)
-  }, [save, k])
+  }, [save])
+  useEffect(() => () => latest.current.write(latest.current.save), [])
 
   return (
     <section className="space-y-section">
@@ -188,7 +197,7 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
           onClick={() => {
             if (!b) return
             // a size typed just before the press is saved with the start, not lost to the timer
-            if (save !== null) void k.add('setting', newRecord.setting('exam_size', save))
+            write(save)
             onStart(levelExam(b, level, choice.n))
           }}
         >

@@ -269,7 +269,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await saveSettings(s);
     setSettings(s);
     settingsRef.current = s;
-  }, []);
+    await remind(catalogRef.current, await DB.allAttempts());
+  }, [remind]);
 
   const signedIn = useCallback(
     async (token: string, user: string) => {
