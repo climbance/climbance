@@ -3,7 +3,7 @@
 
 Each simulated user is a fresh user with a session opened in DATABASE_URL,
 sending the board page's requests one after another, as a warm browser does.
-`api/README.md` gives the budget the result is read against.
+`api/server-load.md` gives the budget the result is read against.
 """
 
 import argparse

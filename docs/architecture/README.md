@@ -428,7 +428,7 @@ and each component is a file named by its id.
 | [`concepts/design-witness-overturns.md`](concepts/design-witness-overturns.md) | How often the witness overturns, refuses or confirms a trade-off key written from premises alone: the method, over fifty items, and the shares |
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
-| [`api/`](api/README.md) | One origin, JSON writes, client error reports, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
+| [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
 | [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the diagnoser, the exercise items, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |

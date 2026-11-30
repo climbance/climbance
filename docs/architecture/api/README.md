@@ -53,51 +53,48 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   a day is the cap".** The run caps in `submission.md` answer the same way,
   and each client shows the message as it shows a run cap's.
 
-## Server load budget
+## Routes that wait
 
-- **One API process in prod serves 30 board loads a second.** So dozens of
-  users fit on the server before a second worker is added. On 2026-11-30 one
-  board load cost about 4 s of the one Python thread, so two users opening the
-  board at once waited on each other.
-- **The budget is 33 ms of server work per board load in prod.** A board load
-  is every request the board page sends: `/api/me`, `/api/board`,
-  `/api/rating`, `/api/projection`, the snapshot answering 304, and one sync
-  with an empty outbox.
-- **Prod's server does the same work 3.2 times slower than the author's
-  machine, so the budget is 10 ms there.** On 2026-11-30 each of the board's
-  requests was sent one at a time, in prod and locally, over corpora of nearly
-  equal size: 1,084 and 1,088 problems. Prod took 4.0 s and the author's
-  machine 1.24 s, after removing the 65 ms network round trip from each prod
-  request.
-- **`tools/load_board.py` measures the budget against one running API
-  process.** Each simulated user is a fresh user sending a board load's
-  requests one after another. The tool prints each request's cost alone and
-  the board loads a second all users complete together.
-- **The first run, on 2026-11-30, measured 1,268 ms per board load and 1.07
-  board loads a second.** It ran 8 users for 30 s on the author's machine.
-  `/api/projection` took 30% of the load, `/api/cards` 20%, `/api/pick` 19%,
-  `/api/board` and the snapshot 13% each, and the rest 4%.
-- **The second run, on 2026-11-30, after the reads were bounded by the
-  corpus views, measured 42 ms per board load and 35 loads a second.** With 4
-  to 32 users the rate stayed at 34 to 40 a second, so one process is bound by
-  CPU, about 44 ms of it per load. A user with 23 attempts and 3 started cards
-  took 137 ms and 18 loads a second, `/api/pick` and `/api/cards` 58% of it.
-- **A fresh user's load costs about 27 ms of CPU in a uvicorn process.**
-  `/api/rating` took 6.3 ms, `/api/cards` 5.7, `/api/pick` 5.5, `/api/board`
-  2.7, the sync 2.5, `/api/projection` 2, `/api/me` 1.3 and the snapshot 1. A
-  request answered 404 took 0.4 ms, so the eight requests leave room for 10 ms.
-- **`tests/test_load_budget.py` fails when one board load costs more than 10 ms
-  in-process.** It builds a synthetic corpus and content of prod's size in the
-  test database, so its reading does not depend on any developer's copy. It
-  sends each request through httpx's ASGI transport: `TestClient` spent 2.1 ms
-  of CPU on a request answered 404, the transport 0.5. It read 1,102 ms at
-  first and 17 ms on 2026-11-30, once `/api/rating` read only cold sittings'
-  ratings (4.3 to 1.7 ms) and an empty sync sent one query (4 to 2.5 ms).
-- **The budget test runs alone, through `just budget` and a CI job of its
-  own.** Beside the suite's other workers it would time their load rather than
-  the board's. The CI runner's speed against the author's machine is not
-  measured yet. It is read from the job's first passing run, before the
-  budget gates a commit.
+A route waiting seconds on the broker or a model holds no thread and no
+database connection while it waits. Every other route is a sync `def`, run on
+anyio's thread pool.
+
+- **A sync route holds one of anyio's 40 threads for the whole request, its
+  wait included.** A board read waits 1 to 5 ms on Postgres beside its CPU, so
+  one process reaches its CPU ceiling with about 5 requests in flight. `async
+  def` would not raise that ceiling, since the board's reads are bound by CPU.
+  `server-load.md` gives the budget of server work per board load.
+- **The submission, the cold submission and the recall are `async def` routes,
+  and wait for the broker through an async httpx client.** On 2026-11-30 a
+  submission of 40 cases cost about 12 ms of CPU in-process. A run holds the
+  broker up to about 20 s, and the broker queues a run up to 30 s before
+  refusing it. That wait is 100 to 4,000 times the CPU, so a few users
+  submitting would hold all 40 threads, and the board's reads would queue while
+  the CPU sat idle. A pool of a few hundred threads covers a ratio of a few
+  hundred to 1, and an awaited request covers any ratio.
+- **An async route runs its reads and writes through `run_in_threadpool`, on
+  the stores as they are.** The checks, the caps and the sitting's write come
+  before the run, and minting and appending the attempt come after it. The
+  stores stay synchronous, since `climb` shares them and the board's reads gain
+  nothing from async.
+- **A route that waits holds no database connection across its wait.** It takes
+  a connection for its reads before the wait, and another for its writes after.
+  SQLAlchemy's pool holds 15 connections and Postgres about 100, so a
+  connection held across the wait would cap the waiting requests at 15. A test
+  pins the rule on the submission route, counting the connections checked out
+  while a stub broker waits.
+- **An AI grading runs on a grading thread of its own, outside anyio's pool.**
+  A grading runs after the response, and one run took 20 s to 2.5 minutes at
+  landing, with up to four runs per hidden grading. The broker admits one run
+  at a time, so a queue of gradings on one thread waits no longer than gradings
+  on many threads would.
+- **The grader stays synchronous.** The forced command the author's `climb ai-
+  task` reaches over SSH grades through the same code, and the grader's model
+  calls go through `climb.calls`, which the command line shares. An async
+  grader would be a second copy of both.
+- **A later route picks its side by its wait.** A route waiting seconds on the
+  broker, a model or another process is `async def`, and a route waiting
+  milliseconds on Postgres stays a sync `def`.
 
 ## Corpus reads
 
