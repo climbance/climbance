@@ -13,10 +13,18 @@ from climb.attempt_claims import standing_attempt_claims
 from climb.board.ability import GAP, Chance, Sat, abilities, practised, weakest
 from climb.glicko import START, START_DEVIATION, Game, Rated, expected
 from climb.log import AttemptLog, SittingStore, latest_by_attempt
-from climb.ratings import RatingLog, standing_ratings
-from climb.schema import Attempt, AttemptClaim, DifficultyRating, Problem, SelfLabel, Sitting
+from climb.ratings import RatingLog, Scored, standing_ratings
+from climb.schema import (
+    Attempt,
+    AttemptClaim,
+    DifficultyRating,
+    Problem,
+    ProblemHead,
+    SelfLabel,
+    Sitting,
+)
 from climb.sitting import lapsed
-from climb.solution_claims import load_problems, named_problems
+from climb.solution_claims import load_problems, named_heads
 from climb.storage import Database
 from climb.techniques import with_ancestors
 
@@ -47,7 +55,7 @@ class Played(BaseModel):
 def played(
     sittings: Iterable[Sitting],
     attempts: Iterable[Attempt],
-    scores: Mapping[str, DifficultyRating],
+    scores: Mapping[str, Scored],
     at: datetime,
 ) -> list[Played]:
     """The games of every cold sitting begun before `at` and ended by then. A
@@ -127,8 +135,8 @@ def technique_chance(
 
 @dataclass(frozen=True)
 class _Read:
-    stands: Mapping[str, DifficultyRating]
-    problems: Mapping[str, Problem]
+    stands: Mapping[str, Scored]
+    problems: Mapping[str, Problem | ProblemHead]
     attempts: list[Attempt]
     sittings: list[Sitting]
     claims: Mapping[str, AttemptClaim]
@@ -172,8 +180,8 @@ def technique_abilities(
         return {}, Rated(rating=START, deviation=START_DEVIATION)
     # the problems the log names, read by id: `api/README.md`, Corpus reads
     named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
-    stands = standing_ratings(RatingLog(root).for_problems(named))
-    problems = {one.id: one for one in named_problems(root, named)}
+    heads, stands = named_heads(root, named)
+    problems = {one.id: one for one in heads}
     read = _Read(
         stands=stands,
         problems=problems,

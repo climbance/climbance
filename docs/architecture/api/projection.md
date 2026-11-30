@@ -53,18 +53,30 @@ projection is read over, the expected solves, and the conversion to a rating.
 - **The rating is read at each ability's mean.** The mean abilities give the
   chances, so each ability's deviation enters the projected rating's
   deviation alone.
-- **The deviation is the projection's spread over 400 draws of the
-  abilities.** Each draw takes every practised technique's ability from a
-  normal curve at its rating and deviation. The deviation is the standard
-  deviation of the 400 projected ratings.
-- **Every technique no sitting reached shares one draw of the start.** The
-  start is one prior, the measured rating, so its error moves every
-  unpractised technique together. Independent draws narrowed a new user's
-  deviation from 350 to 143, an assurance no sitting gave.
-- **The draws are seeded**, so one log reads one deviation on every read.
-- **The practised abilities are drawn independently.** Each starts at the
+- **The deviation is each uncertain ability's move of the rating,
+  combined in quadrature.** Each practised technique's ability is set one
+  deviation above its rating and one below, the others held at their
+  means. Half the rating's difference between the two is that ability's
+  share. The deviation is the square root of the sum of the shares' squares.
+  This is the spread of the rating where the rating moves in proportion to
+  each ability, read in 11 evaluations of the contest for 4 techniques.
+- **Every technique no sitting reached moves with the start, as one
+  ability.** The start is one prior, the measured rating, so its error moves
+  every unpractised technique together, and every problem with no need.
+  Moving each apart narrowed a new user's deviation from 350 to 143, an
+  assurance no sitting gave.
+- **The secant replaced 400 draws of the abilities on 2026-11-30.** The
+  draws cost 72 ms of each read, and the deviation they gave varied by
+  several percent with the seed. The secant reads within 1% of 25,600 draws
+  where the rating is nearly straight in each ability. It reads up to 9%
+  wider where the weakest need switches technique within a deviation, since
+  it moves one ability at a time. The board rounds the deviation, and the
+  model's own simplifications are larger than that gap.
+  `tests/test_projected.py` checks the secant against drawn spreads, so a
+  change bending the projection further fails there.
+- **The practised abilities move independently.** Each starts at the
   measured rating, so their errors are correlated, and the deviation is
-  narrower than the true one. A joint draw waits on users' sittings to fit
+  narrower than the true one. A joint spread waits on users' sittings to fit
   the correlation.
 
 ## The interface

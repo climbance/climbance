@@ -1,8 +1,10 @@
 from datetime import UTC, datetime, timedelta
+from random import Random
 
 import pytest
 from helpers import browsing, seed_problem
 from test_chance_to_solve import T0, cold_solve, rated
+from test_corpus_views import a_corpus
 
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import excluded, per_technique, served_techniques, stalest_first, ungrouped
@@ -13,7 +15,7 @@ from climb.problems import ProblemStore
 from climb.projected import contest, project
 from climb.ratings import RatingLog, standing_ratings
 from climb.schema import Attempt, FailureMode, RetirementReason, SelfLabel
-from climb.solution_claims import load_problems
+from climb.solution_claims import load_problems, named_heads, named_problems
 
 USER = "u-4f9c2a"
 
@@ -87,3 +89,24 @@ def test_the_board_and_the_projection_read_as_from_the_whole_corpus(database):
     assert board["excluded"] == 1 and len(rows) > 4
     assert projection == pytest.approx(whole_corpus_projection(database), abs=1e-6)
     assert projection["techniques"] > 0
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_the_named_heads_carry_what_the_whole_problems_do(database, seed):
+    """The replay reads a served problem's codes and standing score from
+    `served_problems`, and reads only a retired one's apart, where the view
+    holds no row."""
+    a_corpus(database, Random(seed))
+    ids = [one.id for one in load_problems(database)]
+    ProblemStore(database).retire(ids[1], RetirementReason.COPIED)
+
+    def read(found) -> dict:
+        return {one.id: (one.techniques, one.defective, one.served) for one in found}
+
+    heads, scores = named_heads(database, ids)
+    stands = standing_ratings(RatingLog(database).for_problems(ids))
+
+    assert read(heads) == read(named_problems(database, ids))
+    assert {id: (one.score, one.deviation) for id, one in scores.items()} == {
+        id: (one.score, one.deviation) for id, one in stands.items()
+    }

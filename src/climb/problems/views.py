@@ -30,6 +30,7 @@ served_problems = Table(
     Column("target_technique", Text),
     Column("difficulty", Text),
     Column("score", Double),
+    Column("deviation", Double),  # the standing rating's, beside its score
     # the canonicals' standing claims, without the codes each is a kind of
     Column("codes", ARRAY(Text), nullable=False),
 )

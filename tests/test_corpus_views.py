@@ -212,6 +212,7 @@ def test_the_views_fold_the_corpus_as_the_python_folds_do(database, seed):
         row = served[one.id]
         assert sorted(with_ancestors(row["codes"])) == one.techniques
         assert row["score"] == (stands[one.id].score if one.id in stands else None)
+        assert row["deviation"] == (stands[one.id].deviation if one.id in stands else None)
         label = band(row["score"]) if row["score"] is not None else row["difficulty"]
         assert ProblemDifficulty(label) == one.difficulty
         assert (row["target_template_id"], row["target_technique"]) == (

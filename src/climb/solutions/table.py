@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Table, Text
+from sqlalchemy import CheckConstraint, Column, ForeignKey, Index, Table, Text
 
 from climb.schema import SolutionRole
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -15,4 +15,6 @@ solutions = Table(
     # a model wrote every solution, so every one names its call
     call_column(nullable=False),
     CheckConstraint("code <> ''", name="code_written"),
+    # a request reads the canonicals of the problems a user's log names
+    Index("solutions_problem_id_idx", "problem_id"),
 )

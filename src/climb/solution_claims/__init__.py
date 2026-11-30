@@ -2,6 +2,7 @@ from climb.solution_claims.derive import (
     derive,
     load_problem,
     load_problems,
+    named_heads,
     named_problems,
     with_techniques,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "derive",
     "load_problem",
     "load_problems",
+    "named_heads",
     "named_problems",
     "outstanding",
     "read",

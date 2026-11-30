@@ -98,14 +98,14 @@ show 29 cards. That cost grows with every problem generation lands.
 
 - **Three corpus views in Postgres hold the folds every user's ladders
   share.** `served_problems` holds one row per served problem: its id, its
-  target template or technique, its standing score, the generator's
-  difficulty, and the codes its canonicals' standing claims name, without
-  their parents. `template_problems` holds one row per template and served
-  problem whose canonical a standing verdict matches, with the time a writer
-  first matched it. `served_problem_codes` holds one row per served problem
-  and code, with the problem's score and difficulty, and is built from
-  `served_problems`. Each fold depends on the corpus alone, so one build
-  serves every user until the corpus changes.
+  target template or technique, its standing score and deviation, the
+  generator's difficulty, and the codes its canonicals' standing claims
+  name, without their parents. `template_problems` holds one row per
+  template and served problem whose canonical a standing verdict matches,
+  with the time a writer first matched it. `served_problem_codes` holds one
+  row per served problem and code, with the problem's score and difficulty,
+  and is built from `served_problems`. Each fold depends on the corpus
+  alone, so one build serves every user until the corpus changes.
 - **Each view is a materialized view, rebuilt from the log and never written
   directly.** Aggregates stay derived views, as `../concepts/invariants.md`
   requires, and dropping a view loses nothing.

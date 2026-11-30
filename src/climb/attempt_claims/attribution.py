@@ -1,7 +1,7 @@
 from collections.abc import Iterable, Mapping
 from operator import attrgetter
 
-from climb.schema import Attempt, AttemptClaim, ClaimSource, Problem
+from climb.schema import Attempt, AttemptClaim, ClaimSource, Problem, ProblemHead
 from climb.standing import standing
 from climb.techniques import with_ancestors
 
@@ -16,7 +16,7 @@ def standing_attempt_claims(claims: Iterable[AttemptClaim]) -> dict[str, Attempt
 
 
 def resolve_techniques(
-    attempt: Attempt, problem: Problem, claims: Mapping[str, AttemptClaim]
+    attempt: Attempt, problem: Problem | ProblemHead, claims: Mapping[str, AttemptClaim]
 ) -> list[str]:
     """The claim's techniques if it names any, otherwise the problem's, each
     with every code it is a kind of."""

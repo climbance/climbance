@@ -1,3 +1,5 @@
+import random
+import statistics
 from datetime import timedelta
 
 import pytest
@@ -5,7 +7,7 @@ from helpers import browsing
 from test_chance_to_solve import T0, cold_solve, rated
 
 from climb.glicko import START, START_DEVIATION, Rated
-from climb.projected import ContestProblem, contest, project, projected
+from climb.projected import ContestProblem, _Shape, contest, project, projected
 
 USER = "u-4f9c2a"
 SURE = Rated(rating=1500.0, deviation=0.0)
@@ -119,8 +121,8 @@ def test_the_techniques_count_those_the_contest_needs():
     assert found.techniques == 1
 
 
-# the answers the projection gave on the real contest before `_Shape` and the
-# shortcut for a log reaching no contest technique, on 2026-11-30
+# the projection on the real contest, as agreed on 2026-11-30: the rating's
+# root found by Newton's method, and the deviation by the secant
 FRESH = Rated(rating=1400.0, deviation=350.0)
 HELD = {
     "greedy": Rated(rating=1650.0, deviation=110.0),
@@ -133,23 +135,65 @@ HELD = {
 @pytest.mark.parametrize(
     ("held", "start", "rating", "deviation"),
     [
-        ({}, FRESH, 1400.000000000091, 358.39527642179996),
-        (
-            {"knapsack-unused": Rated(rating=1700.0, deviation=120.0)},
-            FRESH,
-            1400.0,
-            339.112053030928,
-        ),
-        (HELD, Rated(rating=1450.0, deviation=300.0), 1364.5337610009847, 89.42436847930009),
+        ({}, FRESH, 1400.000000000091, 350.0),
+        ({"knapsack-unused": Rated(rating=1700.0, deviation=120.0)}, FRESH, 1400.0, 350.0),
+        (HELD, Rated(rating=1450.0, deviation=300.0), 1364.5337609993617, 91.77266620240019),
     ],
 )
-def test_the_projection_answers_as_it_did_before_it_was_cut(held, start, rating, deviation):
-    """Grouping the contest and skipping the draws for an unreached log moved
-    the answer by under 1e-9: the bisection stops that far from the start."""
+def test_the_projection_answers_as_pinned(held, start, rating, deviation):
+    """The rating moved by 1.6e-9 from the bisection's, which stopped that far
+    from the root. The deviations are the secant's, in place of 400 seeded
+    draws."""
     found = project(held, start, contest())
 
     assert found.rating == pytest.approx(rating, abs=1e-9)
     assert found.deviation == pytest.approx(deviation, abs=1e-9)
+
+
+def drawn(held: dict[str, Rated], start: Rated, draws: int) -> float:
+    """The projection's spread over draws of the abilities: the reference the
+    secant is checked against, too slow to serve."""
+    draw = random.Random(0)
+    spread = []
+    for _ in range(draws):
+        # every technique no sitting reached shares the start's draw
+        begun = draw.gauss(start.rating, start.deviation)
+        ability = {t: begun for t in SHAPE.names}
+        ability |= {t: draw.gauss(one.rating, one.deviation) for t, one in held.items()}
+        spread.append(SHAPE.performance(ability, begun))
+    return statistics.pstdev(spread)
+
+
+SHAPE = _Shape.of(contest())
+SURE_START = Rated(rating=1400.0, deviation=120.0)
+
+
+@pytest.mark.parametrize(
+    ("held", "start"),
+    [
+        (HELD, FRESH),
+        (HELD, SURE_START),
+        ({"greedy": Rated(rating=2100.0, deviation=80.0)}, FRESH),
+        # math the weakest need of many problems, and far below the rest
+        (
+            {
+                "greedy": Rated(rating=1900.0, deviation=60.0),
+                "math": Rated(rating=1000.0, deviation=250.0),
+                "dynamic-programming": Rated(rating=1700.0, deviation=100.0),
+                "sorting": Rated(rating=1300.0, deviation=50.0),
+            },
+            SURE_START,
+        ),
+    ],
+)
+def test_the_secant_stays_near_the_drawn_spread(held, start):
+    """The secant reads each ability's move alone, so a kink or a pair of
+    abilities moving together escapes it: on 2026-11-30 it read 0-9% wider
+    than 25,600 draws. A model change bending the projection further fails
+    here."""
+    assert project(held, start, contest()).deviation == pytest.approx(
+        drawn(held, start, 1000), rel=0.12
+    )
 
 
 def test_an_empty_log_reads_no_problem(database, monkeypatch):

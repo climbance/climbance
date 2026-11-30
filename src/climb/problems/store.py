@@ -10,6 +10,8 @@ from climb.storage import CONFIGURATION, Database, among, called, metadata
 
 # what a stored problem may still move: `api/problems.md` gives the states
 STATUS = {"status", "retired_reason"}
+# a head's stored columns; its techniques are a view
+HEAD = ("id", "title", "difficulty", "target_template_id", "status", "retired_reason")
 
 
 class ProblemStore:

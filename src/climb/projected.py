@@ -2,8 +2,7 @@
 over a representative contest: `api/projection.md`."""
 
 import json
-import random
-import statistics
+import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -17,10 +16,11 @@ from climb.glicko import Rated
 from climb.measured import technique_abilities
 from climb.storage import Database
 
-DRAWS = 400
-# fixed, so one log reads one deviation on every read
-SEED = 0
 LOW, HIGH = -1000.0, 6000.0
+MOST_STEPS = 100
+TOLERANCE = 1e-9
+# d/dr of 10 ** (-r / 400), over the power it multiplies
+SLOPE = math.log(10) / 400
 
 
 class ContestProblem(BaseModel):
@@ -49,6 +49,11 @@ def contest() -> tuple[ContestProblem, ...]:
     return tuple(ContestProblem.model_validate(one) for one in raw["problems"])
 
 
+@cache
+def _contest_shape() -> _Shape:
+    return _Shape.of(contest())
+
+
 def projected(root: Database, user_id: str, at: datetime | None = None) -> Projected:
     held, start = technique_abilities(root, user_id, at)
     return project({key: rated for key, (rated, _) in held.items()}, start, contest())
@@ -57,39 +62,34 @@ def projected(root: Database, user_id: str, at: datetime | None = None) -> Proje
 def project(
     held: Mapping[str, Rated], start: Rated, problems: Sequence[ContestProblem]
 ) -> Projected:
-    """The rating at the mean abilities, and its spread over draws of them."""
-    shape = _Shape.of(problems)
-    if not held.keys() & set(shape.names):
-        return _unreached(held, start)
-    rating = shape.performance(_held(held, start.rating, shape.names, None), start.rating)
-    draw = random.Random(SEED)
-    spread: list[float] = []
-    for _ in range(DRAWS):
-        # every technique no sitting reached is the start, so shares its draw
-        begun = draw.gauss(start.rating, start.deviation)
-        spread.append(shape.performance(_held(held, begun, shape.names, draw), begun))
-    reached = len(held.keys() & set(shape.names))
-    return Projected(rating=rating, deviation=statistics.pstdev(spread), techniques=reached)
+    """The rating at the mean abilities, and its deviation: each uncertain
+    ability's move of the rating over one deviation, in quadrature."""
+    shape = _contest_shape() if problems is contest() else _Shape.of(problems)
+    reached = held.keys() & set(shape.names)
+    if not reached:
+        # every need reads the start, so the projection moves with it alone
+        return Projected(rating=start.rating, deviation=start.deviation, techniques=0)
+    mean = _held(held, start.rating, shape.names)
+    rating = shape.performance(mean, start.rating)
+    moves = [
+        shape.performance(mean | {t: held[t].rating + held[t].deviation}, start.rating)
+        - shape.performance(mean | {t: held[t].rating - held[t].deviation}, start.rating)
+        for t in sorted(reached)
+    ]
+    # every technique no sitting reached is the start, so moves with it
+    up, down = start.rating + start.deviation, start.rating - start.deviation
+    moves.append(
+        shape.performance(_held(held, up, shape.names), up)
+        - shape.performance(_held(held, down, shape.names), down)
+    )
+    deviation = math.sqrt(sum((one / 2) ** 2 for one in moves))
+    return Projected(rating=rating, deviation=deviation, techniques=len(reached))
 
 
-def _unreached(held: Mapping[str, Rated], start: Rated) -> Projected:
-    """Every need reads the start, so each draw projects the start it drew."""
-    draw = random.Random(SEED)
-    spread: list[float] = []
-    for _ in range(DRAWS):
-        spread.append(draw.gauss(start.rating, start.deviation))
-        # drawn as `project` draws them, so the seeded sequence stays the same
-        for one in held.values():
-            draw.gauss(one.rating, one.deviation)
-    return Projected(rating=start.rating, deviation=statistics.pstdev(spread), techniques=0)
-
-
-def _held(
-    held: Mapping[str, Rated], start: float, names: Sequence[str], draw: random.Random | None
-) -> dict[str, float]:
+def _held(held: Mapping[str, Rated], start: float, names: Sequence[str]) -> dict[str, float]:
     found = {t: start for t in names}
     for t, one in held.items():
-        found[t] = draw.gauss(one.rating, one.deviation) if draw else one.rating
+        found[t] = one.rating
     return found
 
 
@@ -127,15 +127,27 @@ class _Shape:
             for one in self.needs
         ]
         solves = sum(count / (1 + power * weakest[k]) for k, count, power in self.terms)
+        # Newton's method on the rating, kept inside a bracket of the root so a
+        # step past it halves the bracket instead
         low, high = LOW, HIGH
-        for _ in range(40):
-            mid = (low + high) / 2
-            at = 1 / _power(mid)
-            if sum(count / (1 + power * at) for power, count in self.ratings) < solves:
-                low = mid
+        rating = (low + high) / 2
+        for _ in range(MOST_STEPS):
+            at = 1 / _power(rating)
+            expected, slope = 0.0, 0.0
+            for power, count in self.ratings:
+                term = 1 + power * at
+                expected += count / term
+                slope += count * power * at / (term * term)
+            if expected < solves:
+                low = rating
             else:
-                high = mid
-        return (low + high) / 2
+                high = rating
+            step = rating - (expected - solves) / (slope * SLOPE) if slope else rating
+            following = step if low < step < high else (low + high) / 2
+            if abs(following - rating) < TOLERANCE:
+                return following
+            rating = following
+        return rating
 
 
 def _power(rating: float) -> float:

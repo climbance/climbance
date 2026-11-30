@@ -11,7 +11,7 @@ from climb import glicko
 from climb.attempt_claims import resolve_techniques
 from climb.board.execution import score, sittings, through_first_solve
 from climb.glicko import Game, Rated, expected
-from climb.schema import Attempt, AttemptClaim, Problem, SelfLabel
+from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel
 
 # points a practice sitting is easier than a cold one; a starting guess the
 # cold sittings' log-loss moves
@@ -41,7 +41,7 @@ class Chance(BaseModel):
 
 def practised(
     attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem],
+    problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
     labels: Mapping[str, SelfLabel],
     cold: Collection[str],

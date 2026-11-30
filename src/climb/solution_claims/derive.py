@@ -2,12 +2,17 @@
 
 from collections.abc import Collection, Iterable
 
-from climb.problems.store import ProblemStore
-from climb.ratings import RatingLog, with_standing_difficulty
+from sqlalchemy import select
+
+from climb.problems.store import HEAD, ProblemStore
+from climb.problems.table import problems
+from climb.problems.views import refreshed, served_problems
+from climb.ratings import RatingLog, Scored, Standing, standing_ratings, with_standing_difficulty
 from climb.schema import (
     ClaimHead,
     DifficultyRating,
     Problem,
+    ProblemHead,
     Solution,
     SolutionClaim,
     SolutionHead,
@@ -16,12 +21,12 @@ from climb.schema import (
 from climb.solution_claims.standing import standing_solution_claims
 from climb.solution_claims.store import SolutionClaimLog
 from climb.solutions.store import SolutionLog
-from climb.storage import Database
+from climb.storage import Database, among
 from climb.techniques import with_ancestors
 
 
 def derive(
-    problems: Iterable[Problem],
+    problems: Iterable[Problem | ProblemHead],
     solutions: Iterable[Solution | SolutionHead],
     claims: Iterable[SolutionClaim | ClaimHead],
 ) -> dict[str, list[str]]:
@@ -44,11 +49,11 @@ def derive(
     return {problem_id: sorted(codes) for problem_id, codes in derived.items()}
 
 
-def with_techniques(
-    problems: Iterable[Problem],
+def with_techniques[P: (Problem, ProblemHead)](
+    problems: Iterable[P],
     solutions: Iterable[Solution | SolutionHead],
     claims: Iterable[SolutionClaim | ClaimHead],
-) -> list[Problem]:
+) -> list[P]:
     """Each problem carrying the view rather than what its record stores."""
     problems = list(problems)
     derived = derive(problems, solutions, claims)
@@ -82,6 +87,53 @@ def named_problems(root: Database, ids: Collection[str]) -> list[Problem]:
         ProblemStore(root).named(ids), RatingLog(root).for_problems(ids)
     )
     return with_techniques(rated, canonicals, claims)
+
+
+def named_heads(
+    root: Database, ids: Collection[str]
+) -> tuple[list[ProblemHead], dict[str, Scored]]:
+    """The stored problems named, each with its techniques, read without
+    their statement and provenance, and each one's standing score where it
+    has one. A served problem's come from `served_problems` in the same
+    query, and only a retired one's are read from its canonicals and
+    ratings, since the view holds no row for it."""
+    if not ids:
+        return [], {}
+    refreshed(root)
+    columns = [problems.c[name] for name in HEAD]
+    query = (
+        select(
+            *columns,
+            served_problems.c.codes,
+            served_problems.c.score,
+            served_problems.c.deviation,
+        )
+        .outerjoin(served_problems, served_problems.c.id == problems.c.id)
+        .where(among(problems.c.id, ids))
+    )
+    with root.connect() as conn:
+        rows = conn.execute(query).mappings().all()
+    heads = [
+        ProblemHead.model_validate(
+            {name: row[name] for name in HEAD}
+            | {"techniques": sorted(with_ancestors(row["codes"] or []))}
+        )
+        for row in rows
+    ]
+    scores: dict[str, Scored] = {
+        row["id"]: Standing(score=row["score"], deviation=row["deviation"])
+        for row in rows
+        if row["score"] is not None
+    }
+    retired = [one for one, row in zip(heads, rows, strict=True) if row["codes"] is None]
+    if not retired:
+        return heads, scores
+    named = [one.id for one in retired]
+    canonicals = SolutionLog(root).heads(SolutionRole.CANONICAL, problem_ids=named)
+    claims = SolutionClaimLog(root).heads([one.id for one in canonicals])
+    derived = {one.id: one for one in with_techniques(retired, canonicals, claims)}
+    scores |= standing_ratings(RatingLog(root).for_problems(named))
+    return [derived.get(one.id, one) for one in heads], scores
 
 
 def load_problems(
