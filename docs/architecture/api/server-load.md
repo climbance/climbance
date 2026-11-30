@@ -29,17 +29,30 @@ How much server work one board load may cost, and how it is measured.
   to 32 users the rate stayed at 34 to 40 a second, so one process is bound by
   CPU, about 44 ms of it per load. A user with 23 attempts and 3 started cards
   took 137 ms and 18 loads a second, `/api/pick` and `/api/cards` 58% of it.
-- **A fresh user's load costs about 27 ms of CPU in a uvicorn process.**
-  `/api/rating` took 6.3 ms, `/api/cards` 5.7, `/api/pick` 5.5, `/api/board`
-  2.7, the sync 2.5, `/api/projection` 2, `/api/me` 1.3 and the snapshot 1. A
-  request answered 404 took 0.4 ms, so the eight requests leave room for 10 ms.
+- **After the second run, a fresh user's load cost about 27 ms of CPU in a
+  uvicorn process.** `/api/rating` took 6.3 ms, `/api/cards` 5.7, `/api/pick`
+  5.5, `/api/board` 2.7, the sync 2.5, `/api/projection` 2, `/api/me` 1.3 and
+  the snapshot 1. A request answered 404 took 0.4 ms, so the eight requests of
+  that load left room for 10 ms.
+- **The third run, on 2026-11-30, after the cuts, measured 12.8 ms of CPU per
+  fresh load, still over the 10 ms budget.** The board load is now six
+  requests. `/api/board` took 5.9 ms, `/api/projection` 2.2, the sync 1.7,
+  `/api/me` 1.25, `/api/rating` 1 and the snapshot 0.85. One process served 65
+  to 70 loads a second with 4 to 8 users. At prod's factor of 3.2 that is about
+  24 loads a second against the budget's 30.
+- **A user's log still costs the board more than the budget allows.** On
+  2026-11-30 a load for a log of 23 attempts, 34 sittings and 3 started cards
+  cost 32.4 ms of CPU. `/api/board` took 19.3 ms of it, 3.3 times a fresh
+  user's, and `/api/projection` 7.5. So the board's reads for a log are cut
+  next, before a second worker is added.
 - **`tests/test_load_budget.py` fails when one board load costs more than 10 ms
   in-process.** It builds a synthetic corpus and content of prod's size in the
   test database, so its reading does not depend on any developer's copy. It
   sends each request through httpx's ASGI transport: `TestClient` spent 2.1 ms
   of CPU on a request answered 404, the transport 0.5. It read 1,102 ms at
-  first and 17 ms on 2026-11-30, once `/api/rating` read only cold sittings'
-  ratings (4.3 to 1.7 ms) and an empty sync sent one query (4 to 2.5 ms).
+  first and 17 to 18 ms on 2026-11-30, once `/api/rating` read only cold
+  sittings' ratings (4.3 to 1.7 ms) and an empty sync sent one query (4 to 2.5
+  ms).
 - **The budget test runs alone, through `just budget` and a CI job of its
   own.** Beside the suite's other workers it would time their load rather than
   the board's. The CI runner's speed against the author's machine is not
