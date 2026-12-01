@@ -33,7 +33,8 @@ def configurations(
     built = tuple(
         Configuration(
             model=model,
-            effort=effort or default.effort,
+            # Other model rows keep the effort used by stored comparisons.
+            effort=effort or (default.effort if model == default.model else "medium"),
             pin=provider or default.pin,
             # Unlike the provider, part of what identifies a claim: a model
             # named without one runs at the built-in temperature.

@@ -8,7 +8,7 @@ from hashlib import sha256
 from climb.calls import CallLog, Transport, ask, prompt_hash
 from climb.schema import Call, Cause, Configuration
 
-# the classifier's deployment, until `score-diagnosis-per-mode` measures one
+# The pinned configuration measured in `cli/diagnoser.md`.
 MODEL = "google/gemma-4-31b-it"
 EFFORT = "medium"
 PIN = "coreweave/fp4"

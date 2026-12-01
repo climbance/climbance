@@ -4,6 +4,12 @@ Why an attempt failed, inferred rather than reported. Keyed to an attempt and
 carrying provenance as any machine record does, so every attempt can be
 re-diagnosed and compared.
 
+The default is `google/gemma-4-31b-it` on `coreweave/fp4` with medium
+effort and temperature 0. In the 2026-12-01 comparison, Gemma identified
+90% of 125 form mutants. DeepSeek V4.1 Flash identified 70% of 127.
+Each model identified 57% of the slip mutants it answered. The real-attempt
+comparison had one scored label, so the default rests on the mutant results.
+
 ## The cause
 
 - **A diagnosis is the machine counterpart of a self-label, never its

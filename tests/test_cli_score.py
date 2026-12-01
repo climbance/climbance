@@ -185,7 +185,7 @@ def test_the_shares_are_over_what_both_read(hand_claimed, monkeypatch, capsys):
     assert re.search(r"2:\s+sorting", out)
     # And the summary is where those numbers are spelled out.
     assert re.search(rf"1\s+{re.escape(MODEL)}\s+{EFFORT}\s+{TEMPERATURE}", out)
-    assert re.search(rf"2\s+a-cheap-model\s+{EFFORT}\s+{TEMPERATURE}", out)
+    assert re.search(rf"2\s+a-cheap-model\s+medium\s+{TEMPERATURE}", out)
 
 
 def test_a_classifier_that_fails_every_call_aborts(hand_claimed, monkeypatch, capsys):
@@ -346,8 +346,8 @@ def test_two_temperatures_of_one_model_are_two_columns(hand_claimed, monkeypatch
     rows = [line for line in capsys.readouterr().out.splitlines() if "a-model" in line]
     assert len(rows) == 2
     # Same model and same effort, so only the temperature separates them.
-    assert rows[0].split()[:4] == ["1", "a-model", EFFORT, "0.0"]
-    assert rows[1].split()[:4] == ["2", "a-model", EFFORT, "1.0"]
+    assert rows[0].split()[:4] == ["1", "a-model", "medium", "0.0"]
+    assert rows[1].split()[:4] == ["2", "a-model", "medium", "1.0"]
 
 
 def test_one_model_at_one_temperature_twice_is_still_refused(hand_claimed, monkeypatch, capsys):
@@ -431,7 +431,7 @@ def test_the_summary_is_ranked_by_the_exact_share(hand_claimed, monkeypatch, cap
 
     out = capsys.readouterr().out
     assert re.search(rf"1\s+{re.escape(MODEL)}\s+{EFFORT}\s+{TEMPERATURE}", out)
-    assert re.search(rf"2\s+a-cheap-model\s+{EFFORT}\s+{TEMPERATURE}", out)
+    assert re.search(rf"2\s+a-cheap-model\s+medium\s+{TEMPERATURE}", out)
 
 
 def test_a_split_follows_the_ranking_rather_than_the_command_line(

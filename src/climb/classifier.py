@@ -7,14 +7,10 @@ from climb.calls import CallLog, Transport, chosen, offer, prompt_hash
 from climb.schema import Call, Configuration
 from climb.techniques import criterion
 
-# Twenty configurations over the same 80 hand-claimed attempts spread 70% to
-# 95%, and the leaders miss different attempts. This one is within a single
-# attempt of the best at a twentieth of the price, and the slowest of them.
-MODEL = "google/gemma-4-31b-it"
-EFFORT = "medium"
-# Named to the quantization: unpinned, the router picks a build per request.
-PIN = "coreweave/fp4"
-# greedy, as every reader is
+# The pinned configuration measured in `cli/classifier.md`.
+MODEL = "deepseek/deepseek-v4.1-flash-1017"
+EFFORT = "none"
+PIN = "baidu/fp8"
 TEMPERATURE: float | None = 0.0
 SYSTEM = """You name which techniques a solution used.
 

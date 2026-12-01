@@ -5,6 +5,22 @@ the techniques it used. It writes the solution claims, and the machine attempt
 claims where no user claimed. `../api/attempt-claims.md` gives the attempt
 claim record and which claim stands.
 
+## Default model
+
+Attempt and solution classification default to
+`deepseek/deepseek-v4.1-flash-1017` on `baidu/fp8` with effort `none` and
+temperature 0. On 2026-12-01 DeepSeek and the previous default,
+`google/gemma-4-31b-it` on `coreweave/fp4`, each matched 16 of 18
+hand-labelled synthetic technique sets. Median call latency was 1.40 s
+for DeepSeek and 6.09 s for Gemma. Total call cost was $0.00312 and $0.00427
+respectively.
+
+Each synthetic example offered two or three candidates. The models both
+missed the exact set on the one eligible hand-claimed attempt scored. The
+measurements support the switch on latency and cost for the synthetic panel.
+Accuracy on a larger set of learner attempts and whole-vocabulary claims
+remains unmeasured for DeepSeek.
+
 ## Solution claims
 
 A solution claim names which techniques a solution used. It is
