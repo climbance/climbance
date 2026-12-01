@@ -3,7 +3,8 @@
 A design for writing a module from its concepts, piloted on a second Python
 module beside the first. `modules.md` gives how a module is authored today,
 and this file gives what changes for a module written by concept. On any
-difference, this file wins for such a module.
+difference, this file wins for such a module. `revising.md` gives how a
+module's own rules are revised when a written level goes wrong.
 
 ## Why
 
