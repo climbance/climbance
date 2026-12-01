@@ -3,14 +3,14 @@ from dataclasses import dataclass, field
 
 import pytest
 from climb_harness import AITask as HarnessTask
-from climb_harness import Grading, launch_locally
+from climb_harness import Grading
+from commands import connected, run_cli
 
 from climb.ai_tasks import AIDraftStore, AIOutcomeLog, AITaskStore, Fixed, new_draft
 from climb.ai_tasks import extraction as module
 from climb.ai_tasks import extraction_sites as xsites
 from climb.ai_tasks.extraction import GENERATION, ExtractionWriting
 from climb.ai_tasks.extraction_slices import SLICES, dates_in, numbers_in, problem, slice_of
-from climb.ai_tasks.served import ServerGrades, hosted_gradings
 from climb.calls import CallLog, Reply
 from climb.log.model_recordings import ModelRecordingLog
 from climb.schema import AIGate, AITaskKind, AIWritingState
@@ -211,14 +211,15 @@ def test_code_drops_a_document_its_spans_do_not_support(spans, reason):
 
 @pytest.mark.integration
 @pytest.mark.usefixtures("few")
-def test_hosted_landing_replays_and_stores_the_calls(database, monkeypatch):
+def test_hosted_landing_replays_and_stores_the_calls(database, monkeypatch, tmp_path):
     """Landing calls each case once per component and saves the answers."""
     monkeypatch.setattr(module, "PLAN", tuple((shape, 2) for shape in SLICES for _ in range(4)))
     sites = FakeSites()
-    log = CallLog(database)
     sent = []
 
     def model(**kwargs):
+        if kwargs["system"] not in {"reference", "baseline"}:
+            return sites(**kwargs)
         sent.append(kwargs)
         if kwargs["system"] == "baseline":
             answer = {}
@@ -228,9 +229,6 @@ def test_hosted_landing_replays_and_stores_the_calls(database, monkeypatch):
                 answer["total"] = int(answer["total"])
         return Reply(text=json.dumps(answer), stop_reason="stop", input_tokens=len(sent))
 
-    def exchange(body):
-        return json.dumps(hosted_gradings(json.loads(body), launch_locally, None, model)).encode()
-
     code = (
         "import gateway, json\n"
         "def prepare(schema, seed): pass\n"
@@ -238,24 +236,33 @@ def test_hosted_landing_replays_and_stores_the_calls(database, monkeypatch):
         "    return json.loads(gateway.generate(document, system={system!r}))\n"
     )
 
-    def save_calls(calls):
-        for one in calls:
-            log.append(one.call)
-
-    grades = ServerGrades(
-        code.format(system="reference"),
-        code.format(system="baseline"),
-        exchange,
-        generation=GENERATION,
-        save_calls=save_calls,
+    for component in ("reference", "baseline"):
+        (tmp_path / f"{component}.py").write_text(code.format(system=component))
+    connected(database, monkeypatch)
+    monkeypatch.delenv("CLIMB_GRADER", raising=False)
+    drafts = AIDraftStore(database)
+    drafts.put(extraction_draft())
+    run_cli(
+        monkeypatch,
+        "ai-task",
+        "generate",
+        "--kind",
+        "extraction",
+        "--components",
+        str(tmp_path),
+        "--workers",
+        "1",
+        "--resume",
+        client=model,
     )
-    run = written(database, sites, grades)
-    run.fixed = Fixed(grades.reference, grades.baseline, {}, generation=GENERATION)
-    draft = run.write(extraction_draft())
+    (draft,) = drafts.all()
     assert draft.state is AIWritingState.LANDED, draft.held or draft.gate
-    (task,) = run.tasks.tasks()
+    tasks = AITaskStore(database)
+    (task,) = tasks.tasks()
     recordings = ModelRecordingLog(database).for_task(task.id)
-    assert len(recordings) == len(sent) == 2 * len(run.tasks.cases(task.id))
+    assert len(recordings) == len(sent) == 2 * len(tasks.cases(task.id))
+    calls = {call.id: call for call in CallLog(database).all()}
+    assert all(calls[one.call_id].response == one.response for one in recordings)
     assert [one.tokens for one in recordings] == list(range(1, len(sent) + 1))
     assert {one.model for one in recordings} == {GENERATION.model}
     assert {json.loads(one.request)["system"] for one in recordings} == {"reference", "baseline"}
