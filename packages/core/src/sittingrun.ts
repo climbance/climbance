@@ -61,11 +61,12 @@ export function beginSitting(
   problemId: string,
   device: string,
   now: () => number,
+  assistance?: 'assisted',
 ): Promise<Outcome<Moved>> {
   return attempt(async () => {
     const { data, error } = await client.POST('/api/problems/{problem_id}/sittings', {
       params: { path: { problem_id: problemId } },
-      body: { device },
+      body: { device, assistance },
     });
     return data
       ? { ok: true, value: reading(data.sitting, data.elapsed_sec, now()) }

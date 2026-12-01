@@ -214,7 +214,7 @@ src = [
 ]
 code = ["climb.api", "climb.api.__main__"]
 runs = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
+    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
     "climb.cards", "climb.cases", "climb.classifier", "climb.cold", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts",
     "climb.feedback",
@@ -330,9 +330,13 @@ src = [
     "src/climb/api/cold.py",
     "src/climb/log/sittings.py",
     "src/climb/schema/sitting.py",
+    "src/climb/schema/assistant.py",
+    "src/climb/assistant.py",
+    "src/climb/api/assistant.py",
+    "src/climb/log/assistant/**",
 ]
 tables = [
-    "sitting_pauses", "sittings",
+    "sitting_pauses", "sittings", "assistant_turns", "assisted_runs",
 ]
 
 [[element]]
@@ -1387,6 +1391,8 @@ src = [
     "web/src/pages/AITasksPage.tsx",
     "web/src/pages/ProblemPage.tsx",
     "web/src/components/SittingView.tsx",
+    "web/src/components/AssistantPanel.tsx",
+    "web/src/components/AssistedRun.tsx",
     "web/src/pages/ColdPage.tsx",
     "web/src/components/ColdSittingView.tsx",
     "web/src/components/ElapsedClock.tsx",

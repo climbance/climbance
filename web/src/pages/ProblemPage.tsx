@@ -63,7 +63,7 @@ export function ProblemPage() {
     return (
       <SittingView
         // the next rung's press opens another problem on this route
-        key={problemId}
+        key={`${problemId}:${search.get('assisted') ?? ''}`}
         problemId={problemId}
         drilled={card.data?.card.technique ?? technique}
         card={slug}

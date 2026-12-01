@@ -5,6 +5,7 @@ import {
   CLOCK_STARTED_ITSELF,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
+  beginSitting,
   claimAsk,
   clockState,
   editorOpening,
@@ -35,6 +36,8 @@ import { ChevronLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
+import { AssistantPanel } from '@/components/AssistantPanel'
+import { AssistedRun } from '@/components/AssistedRun'
 import { api, type Submitted } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -152,12 +155,14 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const solvedNow = (submitted ?? loaded.data?.last ?? null)?.attempt.solved === true
   // a solve leaves the sitting running: `api/sitting.md`
   const settled = ended || solvedNow
-  const ask = claimAsk(ended, solvedNow, submissions)
+  const assisted = current?.assistance === 'assisted'
+  const draftKey = assisted ? `assisted:${problemId}` : problemId
+  const ask = assisted ? null : claimAsk(ended, solvedNow, submissions)
   const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null)
   useEffect(() => {
-    if (!settled || card === null) return
+    if (!settled || card === null || assisted) return
     void nextRungAfter(api, card, problemId).then(setAfter)
-  }, [settled, card, problemId])
+  }, [settled, card, problemId, assisted])
 
   // the address names the sitting once one exists, replacing itself so the
   // way back leaves the problem rather than returning to it
@@ -257,7 +262,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   // a reload during the sitting restores what was typed in it, and a new
   // sitting opens on the work in progress `flows/drill-loop.md` carries
   const opened = editorOpening(
-    draftOf(user, problemId),
+    draftOf(user, draftKey),
     sittingId,
     carried.data ?? null,
     served.signature ?? null,
@@ -274,6 +279,27 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (solve === null) return
     restored.current = true
     editor.current?.replace(solve)
+  }
+
+  async function startAssisted() {
+    setMoving(true)
+    setRefused(null)
+    const out = await beginSitting(api, problemId, DEVICE, now, 'assisted')
+    setMoving(false)
+    if (!out.ok) {
+      setRefused(out.refused)
+      return
+    }
+    const id = out.value.sitting.id
+    setSearch(
+      (was) => {
+        const next = new URLSearchParams(was)
+        next.set('sitting', id)
+        next.set('assisted', id)
+        return next
+      },
+      { replace: true },
+    )
   }
 
   async function submit() {
@@ -405,14 +431,35 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           not the practice */}
       {/* explicit columns: an implicit one grows to the editor's longest line,
           and a narrow window then scrolls sideways */}
-      <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
-        <section className="space-y-stack">
+      <div
+        className={
+          assisted
+            ? 'grid grid-cols-1 gap-gutter lg:grid-cols-2 xl:grid-cols-3'
+            : 'grid grid-cols-1 gap-gutter lg:grid-cols-2'
+        }
+      >
+        <section
+          className={
+            assisted ? 'min-w-0 space-y-stack lg:col-span-2 xl:col-span-1' : 'min-w-0 space-y-stack'
+          }
+        >
           <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions} />
           <Markdown>{served.statement}</Markdown>
           <ReportProblem problemId={problemId} />
+          {!assisted && (sittingId === null || ended) && (
+            <Button variant="outline" onClick={startAssisted} disabled={moving || running}>
+              Start assisted sitting
+            </Button>
+          )}
         </section>
         {/* the verdict sits under the editor: one page is the whole sitting */}
-        <section className="flex flex-col gap-stack lg:sticky lg:top-6 lg:h-[calc(100vh-10rem)]">
+        <section
+          className={
+            assisted
+              ? 'flex min-w-0 flex-col gap-stack'
+              : 'flex min-w-0 flex-col gap-stack lg:sticky lg:top-6 lg:h-[calc(100vh-10rem)]'
+          }
+        >
           {/* a floor for the editor: past it the verdict scrolls rather than
               covering the submit press */}
           <div className="min-h-96 flex-1 lg:min-h-48">
@@ -422,7 +469,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               initial={initial}
               onChange={(typed) => {
                 code.current = typed
-                keepDraft(user, problemId, sittingId, typed, restored.current ?? keptRestored)
+                keepDraft(user, draftKey, sittingId, typed, restored.current ?? keptRestored)
               }}
               onSubmit={submit}
               handle={editor}
@@ -448,12 +495,23 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           </div>
           {/* the verdict sits under the editor: a failing case is read beside
               the code that failed it */}
+          {assisted && sittingId !== null && !ended && (
+            <AssistedRun sittingId={sittingId} code={() => code.current ?? initial} />
+          )}
           {verdict && (
             <Panel className="max-h-[45%] overflow-auto">
               <Verdict submitted={verdict} />
             </Panel>
           )}
         </section>
+        {assisted && sittingId !== null && (
+          <AssistantPanel
+            key={sittingId}
+            sittingId={sittingId}
+            ended={ended}
+            files={() => ({ 'solve.py': code.current ?? initial })}
+          />
+        )}
       </div>
       {/* the claim asked at each solve and at the end; closing it leaves the
           attempts to the problem's own techniques, and a reload asks again */}

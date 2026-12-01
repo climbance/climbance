@@ -37,6 +37,7 @@ flowchart LR
     subgraph g0["API"]
         climb_ai_sitting["ai_sitting"]
         climb_api["api"]
+        climb_assistant["assistant"]
         climb_cold["cold"]
         climb_feedback["feedback"]
         climb_graduation["graduation"]
@@ -106,6 +107,7 @@ flowchart LR
     climb_ai_tasks --> climb_ai_recordings
     climb_api --> climb_ai_sitting
     climb_api --> climb_ai_tasks
+    climb_api --> climb_assistant
     climb_api --> climb_cold
     climb_api --> climb_diagnosing
     climb_api --> climb_difficulty
@@ -121,6 +123,7 @@ flowchart LR
     climb_api --> climb_retirement
     climb_api --> climb_trials
     climb_api --> climb_verifications
+    climb_assistant --> climb_sitting
     climb_attempt_claims --> climb_classifier
     climb_attempt_claims --> climb_log
     climb_attempt_claims --> climb_mint

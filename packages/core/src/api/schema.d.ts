@@ -1089,6 +1089,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/sittings/{sitting_id}/assistant': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Conversation */
+    get: operations['conversation_api_sittings__sitting_id__assistant_get'];
+    put?: never;
+    /** Ask Assistant */
+    post: operations['ask_assistant_api_sittings__sitting_id__assistant_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/sittings/{sitting_id}/runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Custom Run */
+    post: operations['custom_run_api_sittings__sitting_id__runs_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1524,6 +1559,29 @@ export interface components {
       /** Modes */
       modes: components['schemas']['FailureMode'][];
     };
+    /**
+     * Assistance
+     * @enum {string}
+     */
+    Assistance: 'fix' | 'instruction' | 'assisted' | 'seeded';
+    /** AssistantTurn */
+    AssistantTurn: {
+      /** Call Id */
+      call_id: string;
+      /** Sitting Id */
+      sitting_id: string;
+      /** Message */
+      message: string;
+      /** Reply */
+      reply: string | null;
+      /** Tokens */
+      tokens: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
     /** Attempt */
     Attempt: {
       /** Id */
@@ -1551,6 +1609,7 @@ export interface components {
       code?: string | null;
       /** Restored */
       restored?: boolean | null;
+      assistance?: components['schemas']['Assistance'] | null;
     };
     /**
      * AttemptClaim
@@ -1835,6 +1894,8 @@ export interface components {
     Begin: {
       /** Device */
       device?: string | null;
+      /** Assistance */
+      assistance?: 'assisted' | null;
     };
     /**
      * Board
@@ -2222,6 +2283,13 @@ export interface components {
       /** Gap */
       gap: boolean;
     };
+    /** CustomRun */
+    CustomRun: {
+      /** Code */
+      code: string;
+      /** Args */
+      args: components['schemas']['JsonValue'][];
+    };
     /** Deleting */
     Deleting: {
       /** Confirm */
@@ -2562,6 +2630,7 @@ export interface components {
       /** Faults */
       faults: components['schemas']['FaultRow'][];
     };
+    JsonValue: unknown;
     /** JudgeAnswer */
     JudgeAnswer: {
       /** Called Clean */
@@ -2805,6 +2874,15 @@ export interface components {
       deviation: number;
       /** Games */
       games: number;
+    };
+    /** Message */
+    Message: {
+      /** Message */
+      message: string;
+      /** Files */
+      files: {
+        [key: string]: string;
+      };
     };
     /**
      * ModelRecording
@@ -3418,6 +3496,18 @@ export interface components {
      */
     RunKind: 'submission' | 'recall';
     /**
+     * RunOutcome
+     * @enum {string}
+     */
+    RunOutcome: 'returned' | 'timeout' | 'crashed';
+    /** RunReading */
+    RunReading: {
+      outcome: components['schemas']['RunOutcome'];
+      value?: components['schemas']['JsonValue'];
+      /** Error */
+      error?: string | null;
+    };
+    /**
      * Rung
      * @description One problem on a ladder, with the templates its canonicals display.
      *
@@ -3596,6 +3686,7 @@ export interface components {
       device?: string | null;
       /** Pauses */
       pauses?: components['schemas']['Pause'][];
+      assistance?: components['schemas']['Assistance'] | null;
       /**
        * Cold
        * @default false
@@ -3918,6 +4009,11 @@ export interface components {
       user_id: string;
       /** Sittings */
       sittings: components['schemas']['Sitting'][];
+      /**
+       * Assistant Turns
+       * @default []
+       */
+      assistant_turns: components['schemas']['AssistantTurn'][];
       /** Attempts */
       attempts: components['schemas']['Attempt'][];
       /** Verifications */
@@ -5855,6 +5951,107 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AISittingView'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  conversation_api_sittings__sitting_id__assistant_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AssistantTurn'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ask_assistant_api_sittings__sitting_id__assistant_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Message'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AssistantTurn'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  custom_run_api_sittings__sitting_id__runs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CustomRun'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RunReading'];
         };
       };
       /** @description Validation Error */

@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from climb.schema.provenance import MachineProvenance
 from climb.schema.record import AttemptRecord
+from climb.schema.sitting import Assistance
 
 
 class FailureMode(StrEnum):
@@ -31,12 +32,13 @@ class Attempt(BaseModel):
     # whether the sitting restored an earlier solve before this submission.
     # Absent on an attempt written before the field, which restored nothing
     restored: bool | None = None
+    assistance: Assistance | None = None
 
     # what mastery counts as a solve: `api/mastery.md`. The verdict in `solved`
     # stands
     @property
     def solved_unaided(self) -> bool:
-        return self.solved and not self.restored
+        return self.solved and not self.restored and self.assistance is None
 
 
 class SelfLabel(AttemptRecord):

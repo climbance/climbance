@@ -12,6 +12,7 @@ from climb import mint
 from climb.caps import capped
 from climb.cases import CaseLog
 from climb.log import AttemptLog, RunFaultLog, SittingStore
+from climb.log.assistant import runs_since
 from climb.problems import ProblemStore
 from climb.schema import (
     Attempt,
@@ -28,6 +29,7 @@ from climb.schema import (
     Sitting,
     TestCase,
 )
+from climb.schema.sitting import Assistance
 from climb.statement import signed
 
 # the cap a sitting judges a submission under. The speedup search picks the
@@ -160,6 +162,7 @@ def begin(
     *,
     user_id: str,
     device: str | None = None,
+    assistance: Assistance | None = None,
     now: datetime | None = None,
 ) -> Sitting:
     """The sitting a clock press or a submission runs in: the one running on
@@ -169,7 +172,10 @@ def begin(
     one = _live(sittings, user_id, problem_id, at)
     if one is None:
         one = mint.sitting(user_id, problem_id, at, device)
+        one = Sitting.model_validate(one.model_dump() | {"assistance": assistance})
         sittings.put(one)
+    elif assistance is not None and one.assistance != assistance:
+        raise Refused("End the current sitting before starting an assisted sitting.")
     return one
 
 
@@ -255,25 +261,31 @@ def admit(
         _ended(sittings, one, ended)
         why = "reached its time limit" if ended == one.limit_at else "was left idle"
         raise Refused(f"sitting {sitting_id} {why} and has ended")
-    # before the run: a submission past the cap starts no container
+    submissions_capped(log, user_id, at)
+    one = _stored(sittings, one, at)
+    return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
+
+
+def submissions_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
     faults = RunFaultLog(log.root)
     capped(
         lambda since: (
             len(log.attempts(user_id, since=since))
             + len(faults.for_user(user_id, kind=RunKind.SUBMISSION, since=since))
+            + runs_since(log.root, user_id, since)
         ),
         at,
         "submissions",
     )
-    one = _stored(sittings, one, at)
-    return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
 
 
 def carry(attempts: Sequence[Attempt], *, run_started_at: datetime | None) -> Carry:
     """The code a new sitting on a problem may open on. `attempts` are one
     user's on one problem; `run_started_at` is the start of the card run the
     problem was opened from, none where it was opened elsewhere."""
-    ordered = sorted(attempts, key=lambda one: one.finished_at)
+    ordered = sorted(
+        (one for one in attempts if one.assistance is None), key=lambda one: one.finished_at
+    )
     solves = [one for one in ordered if one.solved]
     last = ordered[-1] if ordered else None
     carried = (

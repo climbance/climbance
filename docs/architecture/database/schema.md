@@ -94,6 +94,8 @@ flowchart LR
             users
         end
         subgraph sitting_tables["Sitting"]
+            assistant_turns
+            assisted_runs
             sitting_pauses
             sittings
         end
@@ -177,6 +179,8 @@ flowchart LR
     ai_task_cases --> ai_tasks
     ai_task_variants --> ai_tasks
     answers --> questions
+    assistant_turns --> sittings
+    assisted_runs --> sittings
     attempt_claims --> attempts
     attempt_verification_case_results --> attempt_verifications
     attempt_verification_case_results --> test_cases
@@ -266,6 +270,8 @@ flowchart LR
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
 | `app_codes` | App tokens | `user_id` → `users` |
 | `app_tokens` | App tokens | `user_id` → `users` |
+| `assistant_turns` | Sitting | `call_id` → `calls`, `sitting_id` → `sittings` |
+| `assisted_runs` | Sitting | `sitting_id` → `sittings` |
 | `attempt_claims` | Attempt claims | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `attempt_verification_case_results` | Attempt log | `attempt_verification_id` → `attempt_verifications`, `case_id` → `test_cases` |
 | `attempt_verifications` | Attempt log | `attempt_id` → `attempts` |

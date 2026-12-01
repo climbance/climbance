@@ -112,3 +112,12 @@ page's screens at low fidelity.
 - **A retired page says so and serves nothing.** The serving call refuses a
   retired problem, so no statement is shown and no clock starts. The page
   reads as the record of what the user did on that problem.
+
+## An assisted sitting
+
+- **Start assisted sitting opens the assistant beside the editor.** The
+  choice is available before a sitting starts or after it ends. An open
+  ordinary sitting can be ended from its clock bar.
+- **The panel reads the sitting's exchanges on reload.** Sending a message
+  includes the current editor contents. Each answer stays visible while the
+  learner edits, runs custom arguments or submits to the problem's cases.

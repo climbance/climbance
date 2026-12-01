@@ -233,6 +233,7 @@ def attempt(
         solved=solved,
         code=code,
         restored=restored,
+        assistance=sitting.assistance,
     )
 
 

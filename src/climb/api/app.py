@@ -8,6 +8,7 @@ from climb.ai_sitting import Grader, GradingQueue
 from climb.api.account import router as account
 from climb.api.ai_sittings import router as ai_sittings
 from climb.api.apps import router as apps
+from climb.api.assistant import router as assistant
 from climb.api.author import router as author
 from climb.api.cold import router as cold
 from climb.api.devlogin import router as dev_login_router
@@ -83,6 +84,7 @@ def create_app(
     app.include_router(feedback, prefix=PREFIX)
     app.include_router(author, prefix=PREFIX)
     app.include_router(ai_sittings, prefix=PREFIX)
+    app.include_router(assistant, prefix=PREFIX)
     if sign_in is not None:
         install(app, sign_in, PREFIX)
     if dev_login is not None:

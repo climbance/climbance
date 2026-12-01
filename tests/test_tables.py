@@ -71,6 +71,7 @@ from climb.log.ai_table import (
     ai_sittings,
     model_recordings,
 )
+from climb.log.assistant.table import assistant_turns
 from climb.log.table import (
     attempt_claims,
     attempt_verification_case_results,
@@ -180,6 +181,7 @@ from climb.schema import (
     Trial,
     Verification,
 )
+from climb.schema.assistant import AssistantTurn
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -257,6 +259,7 @@ STORED: list[Stored] = [
     Stored(Trial, trials, through_call=True, required=frozenset({"call_id"})),
     Stored(TemplateMatch, template_matches, through_call=True),
     Stored(SiteOutcome, site_outcomes, through_call=True, required=frozenset({"call_id"})),
+    Stored(AssistantTurn, assistant_turns),
     Stored(Sitting, sittings, elsewhere=frozenset({"pauses"})),
     Stored(CardRun, card_runs, elsewhere=frozenset({"probes"})),
     Stored(Probe, card_run_probes, structural=frozenset({"card_run_id", "position"})),
@@ -334,6 +337,7 @@ def test_a_table_holds_exactly_its_record_s_fields(stored):
 # corpus version is a counter the triggers keep, and a view's build is the
 # counter's value at the view's last refresh
 WITHOUT_A_RECORD = {
+    "assisted_runs",
     "app_codes",
     "app_tokens",
     "corpus_version",
@@ -825,6 +829,8 @@ def test_every_record_keyed_to_an_attempt_references_it():
 
 # the append-only data classes of `database/README.md`
 APPEND_ONLY = {
+    "assisted_runs",
+    "assistant_turns",
     "calls",
     "test_cases",
     "solutions",

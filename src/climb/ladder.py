@@ -375,7 +375,7 @@ def _skipped(
     submitted = {attempt.sitting_id for attempt in attempts}
     last: dict[str, Sitting] = {}
     for one in sorted(sittings, key=lambda one: one.started_at):
-        if one.started_at >= since:
+        if one.assistance is None and one.started_at >= since:
             last[one.problem_id] = one
     return {id for id, one in last.items() if over(one, now) and one.id not in submitted}
 

@@ -138,5 +138,5 @@ subscription charges nothing per call, so a problem is regenerated for free.
 - **An effort of `default` sends no effort flag.** The CLI then answers at its
   own default, as a claim about a model as it answers by default needs.
 - **Only `climb` reaches these backends.** The server holds no subscription
-  login, and the API makes no model call, so a user's request never runs on
+  login, so a user's request never runs on
   the author's account.

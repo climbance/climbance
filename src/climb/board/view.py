@@ -70,7 +70,7 @@ def per_technique(
             self_labels=Counter(
                 labels[attempt.id].mode for attempt in group if attempt.id in labels
             ),
-            execution=read[technique][1],
+            execution=read.get(technique, (0, None))[1],
         )
         for technique, group in sorted(grouped.items())
     ]

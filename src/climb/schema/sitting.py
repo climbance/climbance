@@ -5,6 +5,7 @@ why the pauses are intervals rather than a total.
 """
 
 from datetime import datetime, timedelta
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -20,6 +21,13 @@ class Pause(BaseModel):
         if self.until is not None and self.until < self.at:
             raise ValueError("a pause ends no earlier than it starts")
         return self
+
+
+class Assistance(StrEnum):
+    FIX = "fix"
+    INSTRUCTION = "instruction"
+    ASSISTED = "assisted"
+    SEEDED = "seeded"
 
 
 class Sitting(BaseModel):
@@ -39,6 +47,7 @@ class Sitting(BaseModel):
     # Absent on a sitting stored before the field
     device: str | None = Field(default=None, min_length=1)
     pauses: list[Pause] = Field(default_factory=list[Pause])
+    assistance: Assistance | None = None
     # served with nothing named, under a limit and with no pause:
     # `api/rating.md`. False on a sitting stored before the field
     cold: bool = False
@@ -72,6 +81,8 @@ class Sitting(BaseModel):
             if self.time_limit_sec is not None:
                 raise ValueError("a time limit is on a cold sitting alone")
             return self
+        if self.assistance is not None:
+            raise ValueError("a cold sitting has no assistance")
         if self.time_limit_sec is None:
             raise ValueError("a cold sitting carries its time limit")
         if self.clock_started_at != self.started_at:

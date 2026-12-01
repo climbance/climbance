@@ -37,6 +37,7 @@ class links to the file that specifies the record.
 | [AI task variants](../concepts/ai-activities/planted-faults.md) | product | global | append-only | the store |
 | [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
 | [Sittings](../api/sitting.md) | user | private | revised in place | the store |
+| [Assistant turns and custom run counts](../api/sitting.md#the-live-assistant) | user | private | append-only | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
 | [Recall attempts](../api/recall.md) | user | private | append-only | the store |
 | [Judgements](../api/short-exercises.md) | user | private | append-only | the store |

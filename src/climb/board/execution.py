@@ -34,7 +34,8 @@ def sittings(attempts: Iterable[Attempt]) -> list[list[Attempt]]:
     sitting of the engine's minted is a sitting of its own."""
     grouped: dict[str, list[Attempt]] = defaultdict(list)
     for one in attempts:
-        grouped[one.sitting_id or f"attempt:{one.id}"].append(one)
+        if one.assistance is None:
+            grouped[one.sitting_id or f"attempt:{one.id}"].append(one)
     return [sorted(group, key=lambda one: one.finished_at) for group in grouped.values()]
 
 

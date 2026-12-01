@@ -2331,6 +2331,145 @@
           }
         }
       }
+    },
+    "/api/sittings/{sitting_id}/assistant": {
+      "get": {
+        "summary": "Conversation",
+        "operationId": "conversation_api_sittings__sitting_id__assistant_get",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssistantTurn"
+                  },
+                  "title": "Response Conversation Api Sittings  Sitting Id  Assistant Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Ask Assistant",
+        "operationId": "ask_assistant_api_sittings__sitting_id__assistant_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantTurn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sittings/{sitting_id}/runs": {
+      "post": {
+        "summary": "Custom Run",
+        "operationId": "custom_run_api_sittings__sitting_id__runs_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomRun"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunReading"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3508,6 +3647,62 @@
         "title": "Asked",
         "description": "One attempt the loop still asks about, and the modes its verdict leaves\nopen. No mode is offered where the record already answers why."
       },
+      "Assistance": {
+        "type": "string",
+        "enum": [
+          "fix",
+          "instruction",
+          "assisted",
+          "seeded"
+        ],
+        "title": "Assistance"
+      },
+      "AssistantTurn": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "sitting_id": {
+            "type": "string",
+            "title": "Sitting Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "tokens": {
+            "type": "integer",
+            "title": "Tokens"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "sitting_id",
+          "message",
+          "reply",
+          "tokens",
+          "created_at"
+        ],
+        "title": "AssistantTurn"
+      },
       "Attempt": {
         "properties": {
           "id": {
@@ -3597,6 +3792,16 @@
               }
             ],
             "title": "Restored"
+          },
+          "assistance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Assistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4586,6 +4791,18 @@
               }
             ],
             "title": "Device"
+          },
+          "assistance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "assisted"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistance"
           }
         },
         "type": "object",
@@ -5762,6 +5979,28 @@
         ],
         "title": "CorpusRow"
       },
+      "CustomRun": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 65536,
+            "title": "Code"
+          },
+          "args": {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "array",
+            "title": "Args"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "args"
+        ],
+        "title": "CustomRun"
+      },
       "Deleting": {
         "properties": {
           "confirm": {
@@ -6649,6 +6888,7 @@
         ],
         "title": "InboxFigures"
       },
+      "JsonValue": {},
       "JudgeAnswer": {
         "properties": {
           "called_clean": {
@@ -7223,6 +7463,30 @@
           "games"
         ],
         "title": "Measured"
+      },
+      "Message": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "files"
+        ],
+        "title": "Message"
       },
       "ModelRecording": {
         "properties": {
@@ -8779,6 +9043,41 @@
         ],
         "title": "RunKind"
       },
+      "RunOutcome": {
+        "type": "string",
+        "enum": [
+          "returned",
+          "timeout",
+          "crashed"
+        ],
+        "title": "RunOutcome"
+      },
+      "RunReading": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/RunOutcome"
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "RunReading"
+      },
       "Rung": {
         "properties": {
           "problem": {
@@ -9238,6 +9537,16 @@
             },
             "type": "array",
             "title": "Pauses"
+          },
+          "assistance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Assistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "cold": {
             "type": "boolean",
@@ -10007,6 +10316,14 @@
             },
             "type": "array",
             "title": "Sittings"
+          },
+          "assistant_turns": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantTurn"
+            },
+            "type": "array",
+            "title": "Assistant Turns",
+            "default": []
           },
           "attempts": {
             "items": {

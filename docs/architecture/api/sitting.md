@@ -107,3 +107,21 @@ ended, and every pause between.
   hour with the page open is practising, and the loop keeps that sitting
   touched. `../flows/drill-loop.md` gives the loop's own steps, a hidden page
   among them.
+
+## The live assistant
+
+- **Starting an assisted sitting sets `assistance` when the engine mints it.**
+  A learner ends an ordinary sitting before starting one with an assistant.
+  The assistance is fixed so every submission can carry it for mastery.
+- **The authenticated assistant route sends the statement, signature, editor
+  files and previous exchanges through the call log.** Each successful reply
+  can be read again by the sitting's owner. The account export includes the
+  turns and the calls, and erasure removes both.
+- **The engine admits one assistant call per user at a time.** The token
+  check adds the prompt's UTF-8 byte length, a reserve for chat framing and
+  the reply cap to the sitting's accumulated usage. A call with missing usage
+  counts the corresponding reserve.
+- **A custom run takes a JSON array of arguments and returns the outcome of
+  running `solve` once.** The engine saves a count before calling the runner
+  so the run shares the submission caps. The problem's stored cases judge
+  submissions through the ordinary route.

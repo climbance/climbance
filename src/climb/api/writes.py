@@ -4,11 +4,12 @@ run."""
 
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
+from sqlalchemy import text
 
 from climb.api.context import Root, UserId
 from climb.api.picks import ladders_corpus, logged_problems
@@ -34,6 +35,7 @@ from climb.schema import (
     Template,
 )
 from climb.schema.authored import Text
+from climb.schema.sitting import Assistance
 from climb.sitting import (
     Asked,
     Submitted,
@@ -68,6 +70,7 @@ class Submission(BaseModel):
 class Begin(BaseModel):
     # the device pressing, as a knowledge record names it: `api/sitting.md`
     device: str | None = Field(default=None, min_length=1)
+    assistance: Literal["assisted"] | None = None
 
 
 class Reproduction(BaseModel):
@@ -163,12 +166,27 @@ def _template(card: Card, template_slug: str) -> Template:
 # the first clock press or submission on a problem: the running sitting, or a
 # new one
 @router.post("/problems/{problem_id}/sittings")
-def begun(root: Root, user_id: UserId, problem_id: str, body: Begin | None = None) -> Timed:
-    at = datetime.now(UTC)
-    device = body.device if body else None
-    one = begin(
-        ProblemStore(root), SittingStore(root), problem_id, user_id=user_id, device=device, now=at
-    )
+def begun(
+    root: Root, user_id: UserId, problem_id: str, request: Request, body: Begin | None = None
+) -> Timed:
+    assisted = body is not None and body.assistance == "assisted"
+    if assisted and request.app.state.ai_transport is None:
+        raise HTTPException(503, "The assistant is unavailable.")
+    with root.transaction(), root.begin() as conn:
+        conn.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:owner), hashtext(:problem))"),
+            {"owner": user_id, "problem": problem_id},
+        )
+        at = datetime.now(UTC)
+        one = begin(
+            ProblemStore(root),
+            SittingStore(root),
+            problem_id,
+            user_id=user_id,
+            device=body.device if body else None,
+            assistance=Assistance.ASSISTED if assisted else None,
+            now=at,
+        )
     return Timed(sitting=one, elapsed_sec=one.elapsed(at))
 
 

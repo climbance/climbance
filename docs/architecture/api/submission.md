@@ -31,3 +31,6 @@ drill loop around it.
 - **A run's code is refused past 65,536 characters, before any container
   starts.** A solution is a few kilobytes, and the code reaches the broker and
   the container whole.
+- **A custom run in an assisted sitting counts against the submission caps.**
+  The engine records admission before asking the runner, including when the
+  runner fails. A custom run returns its outcome without minting an attempt.

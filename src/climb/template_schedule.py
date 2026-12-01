@@ -53,7 +53,7 @@ def reviews(
         out[recall.template_id].append(Review(recall.created_at, recall_rating(recall)))
     sittings: dict[str, list[Attempt]] = defaultdict(list)
     for attempt in attempts:
-        if attempt.sitting_id is not None:
+        if attempt.sitting_id is not None and attempt.assistance is None:
             sittings[attempt.sitting_id].append(attempt)
     for submitted in sittings.values():
         submitted.sort(key=lambda a: a.finished_at)

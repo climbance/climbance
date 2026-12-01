@@ -29,6 +29,7 @@ from climb.schema import (
     RetirementReason,
     RunKind,
 )
+from climb.schema.sitting import Assistance
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
 
 # the engine's own user, whose id a private record's `user_id` references. The
@@ -150,6 +151,7 @@ attempts = Table(
     Column("solved", Boolean, nullable=False),
     Column("code", Text),
     Column("restored", Boolean),
+    Column("assistance", enumerated(Assistance)),
     CheckConstraint("time_to_solve_sec >= 0", name="time_counted"),
 )
 
@@ -165,9 +167,11 @@ sittings = Table(
     # when the loop last acted on it: a sitting idle past the bound ends here
     Column("last_active_at", timestamp()),
     Column("device", Text),
+    Column("assistance", enumerated(Assistance)),
     Column("cold", Boolean, nullable=False, server_default=text("false")),
     Column("time_limit_sec", Integer),
     CheckConstraint("ended_at >= started_at", name="ends_after_it_starts"),
+    CheckConstraint("NOT cold OR assistance IS NULL", name="cold_unassisted"),
     CheckConstraint("cold = (time_limit_sec IS NOT NULL)", name="limit_on_cold"),
     CheckConstraint("time_limit_sec > 0", name="limit_positive"),
     CheckConstraint("device <> ''", name="device_named"),

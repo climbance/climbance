@@ -29,6 +29,8 @@ from climb.log.ai_table import (
     ai_sittings,
     model_recordings,
 )
+from climb.log.assistant import turns
+from climb.log.assistant.table import assistant_turns, assisted_runs
 from climb.log.feedback import FeedbackLog
 from climb.log.fills import FillLog
 from climb.log.judgements import JudgementLog
@@ -97,6 +99,7 @@ from climb.schema import (
     Sitting,
     Stint,
 )
+from climb.schema.assistant import AssistantTurn
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -119,6 +122,7 @@ class UserLog(BaseModel):
 
     user_id: str
     sittings: list[Sitting]
+    assistant_turns: list[AssistantTurn] = []
     attempts: list[Attempt]
     verifications: list[AttemptVerification]
     claims: list[AttemptClaim]
@@ -155,6 +159,7 @@ class UserLog(BaseModel):
 def whole_log(root: Database, user_id: str) -> UserLog:
     log = AttemptLog(root)
     ai = AISittingStore(root)
+    held = SittingStore(root).all(user_id)
     claims = log.claims(user_id)
     diagnosed = log.diagnoses(user_id)
     recorded = [r for a in ai.attempts(user_id) for r in ModelRecordingLog(root).for_attempt(a.id)]
@@ -168,7 +173,8 @@ def whole_log(root: Database, user_id: str) -> UserLog:
     return UserLog.model_validate(
         {
             "user_id": user_id,
-            "sittings": SittingStore(root).all(user_id),
+            "sittings": held,
+            "assistant_turns": turns(root, *(one.id for one in held)),
             "attempts": log.attempts(user_id),
             "verifications": log.verifications(user_id),
             "claims": claims,
@@ -274,6 +280,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (self_labels, self_labels.c.attempt_id.in_(theirs)),
         (diagnoses, diagnoses.c.attempt_id.in_(theirs)),
         (attempts, attempts.c.user_id == user_id),
+        (assistant_turns, assistant_turns.c.sitting_id.in_(held)),
+        (assisted_runs, assisted_runs.c.sitting_id.in_(held)),
         (sitting_pauses, sitting_pauses.c.sitting_id.in_(held)),
         (sittings, sittings.c.user_id == user_id),
         (
