@@ -131,8 +131,6 @@ opened item reads in.
 - **`climb problem --retire` and `--rate` stay, since both write.** `--retire`
   prints the problem whole before it asks to confirm, so the author reads what
   the write would change in the terminal that runs it.
-- **`climb board` stays until another page covers it.** The Practice section
-  is the board.
 - **A page names the command that acts on what it shows, and a press copies
   it.** The inbox copies each by-hand pass's command, and the problems page
   copies the commands retiring a problem and rating it by hand. The author

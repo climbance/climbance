@@ -4,7 +4,6 @@ import argparse
 from collections.abc import Callable
 
 from climb.cli.ai_task import ai_task
-from climb.cli.board import board
 from climb.cli.card import card
 from climb.cli.chance_loss import chance_loss_printed
 from climb.cli.claim import claim
@@ -33,7 +32,6 @@ from climb.storage import Database
 # every command takes the parser, whether or not it exits through it
 COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Database], None]] = {
     "seed": seed,
-    "board": lambda args, _parser, root: board(args, root),
     # one command per record; the subject names the code, `--by-hand` the writer
     "claim": lambda args, parser, root: (
         claim_solutions if args.subject == "solutions" else claim if args.by_hand else classify

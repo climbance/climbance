@@ -1,20 +1,11 @@
 import argparse
 import sys
 from collections.abc import Sequence
-from datetime import datetime
 from typing import Protocol
 
 from climb.calls import Retry
 from climb.runs import ABORT_AFTER
 from climb.schema import Attempt, MachineProvenance, SettledCase, SiteOutcome, TestCase
-
-
-def age(when: datetime | None, now: datetime) -> str:
-    if when is None:
-        return "never"
-    # Clamped: a submission stamped later today is not negatively old.
-    days = max((now - when).days, 0)
-    return f"{when:%Y-%m-%d} ({days}d)"
 
 
 def verdict(attempt: Attempt) -> str:

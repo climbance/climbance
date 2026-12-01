@@ -8,18 +8,14 @@ from climb.board import (
     TechniqueRow,
     excluded,
     per_technique,
-    served_techniques,
     stalest_first,
     ungrouped,
 )
-from climb.log import latest_by_attempt
 from climb.schema import (
     Attempt,
     AttemptClaim,
     ClaimSource,
-    FailureMode,
     Problem,
-    SelfLabel,
 )
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -62,12 +58,6 @@ def make_claim(techniques: list[str], *, attempt_id: str = "a1") -> AttemptClaim
         techniques=techniques,
         source=ClaimSource.USER,
     )
-
-
-def make_label(
-    mode: FailureMode, *, attempt_id: str = "a1", created_at: datetime = T0
-) -> SelfLabel:
-    return SelfLabel(id=f"l-{attempt_id}", created_at=created_at, attempt_id=attempt_id, mode=mode)
 
 
 def index(*problems: Problem) -> dict[str, Problem]:
@@ -123,45 +113,6 @@ def test_recency_is_the_latest_attempt():
     (row,) = per_technique(attempts, index(GREEDY), {}, {})
 
     assert row.last_attempt_at == T0 + timedelta(days=2)
-
-
-def test_self_labels_are_counted_per_mode():
-    attempts = [make_attempt("a1"), make_attempt("a2"), make_attempt("a3")]
-    labels = latest_by_attempt(
-        [
-            make_label(FailureMode.RUST, attempt_id="a1"),
-            make_label(FailureMode.RUST, attempt_id="a2"),
-            make_label(FailureMode.GAP, attempt_id="a3"),
-        ]
-    )
-
-    (row,) = per_technique(attempts, index(GREEDY), {}, labels)
-
-    assert row.self_labels == {FailureMode.RUST: 2, FailureMode.GAP: 1}
-
-
-def test_an_unlabelled_attempt_counts_toward_the_row_and_no_mode():
-    attempts = [make_attempt("a1"), make_attempt("a2")]
-    labels = latest_by_attempt([make_label(FailureMode.GAP, attempt_id="a1")])
-
-    (row,) = per_technique(attempts, index(GREEDY), {}, labels)
-
-    assert row.attempt_count == 2
-    assert row.self_labels == {FailureMode.GAP: 1}
-
-
-def test_a_relabelled_attempt_counts_once_under_its_latest_mode():
-    """The first verdict stays in the log and must not reach the row."""
-    labels = latest_by_attempt(
-        [
-            make_label(FailureMode.GAP),
-            make_label(FailureMode.RUST, created_at=T0 + timedelta(days=1)),
-        ]
-    )
-
-    (row,) = per_technique([make_attempt("a1")], index(GREEDY), {}, labels)
-
-    assert row.self_labels == {FailureMode.RUST: 1}
 
 
 def test_an_attempt_counts_once_in_every_technique_it_names():
@@ -313,9 +264,7 @@ def test_a_technique_nobody_practised_leads_the_drill_board():
     pick."""
     rows = per_technique([make_attempt("a1")], index(GREEDY), {}, {})
 
-    board = stalest_first(
-        rows, served_techniques([GREEDY, make_problem("sorting-problem", ["sorting"])])
-    )
+    board = stalest_first(rows, {"greedy", "sorting"})
 
     assert [(row.technique, row.attempt_count, row.last_attempt_at) for row in board] == [
         ("sorting", 0, None),
@@ -331,22 +280,14 @@ def test_the_least_recently_practised_row_comes_first():
     ]
     problems = index(GREEDY, make_problem("trie-problem", ["trie"]))
 
-    board = stalest_first(
-        per_technique(attempts, problems, {}, {}), served_techniques(problems.values())
-    )
+    board = stalest_first(per_technique(attempts, problems, {}, {}), {"greedy", "trie"})
 
     assert [row.technique for row in board] == ["trie", "greedy"]
 
 
-def test_a_technique_only_a_retired_problem_carries_is_not_offered():
-    """Nothing could be served for it."""
-    assert stalest_first([], served_techniques([BROKEN])) == []
-
-
 def test_a_row_names_the_codes_narrower_than_its_technique():
     """A knapsack answer counts toward dynamic-programming on the client."""
-    dp = make_problem("dp-problem", ["dynamic-programming"])
-    (built,) = stalest_first([], served_techniques([dp]))
+    (built,) = stalest_first([], {"dynamic-programming"})
 
     assert "knapsack" in built.narrower
     assert "dynamic-programming" not in built.narrower

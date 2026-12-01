@@ -7,7 +7,7 @@ from test_chance_to_solve import T0, cold_solve, rated
 from test_corpus_views import a_corpus
 
 from climb.attempt_claims import standing_attempt_claims
-from climb.board import excluded, per_technique, served_techniques, stalest_first, ungrouped
+from climb.board import excluded, per_technique, stalest_first, ungrouped
 from climb.log import AttemptLog, SittingStore, latest_by_attempt
 from climb.measured import GAP, _abilities, _Read
 from climb.mint import user_claim
@@ -48,10 +48,12 @@ def whole_corpus_board(database) -> dict:
     problems = {one.id: one for one in load_problems(database)}
     claims = standing_attempt_claims(log.claims(USER))
     rows = per_technique(attempts, problems, claims, latest_by_attempt(log.self_labels(USER)))
+    served = {
+        code for problem in problems.values() if problem.served for code in problem.techniques
+    }
     return {
         "rows": [
-            row.model_dump(mode="json", exclude={"judged"})
-            for row in stalest_first(rows, served_techniques(problems.values()))
+            row.model_dump(mode="json", exclude={"judged"}) for row in stalest_first(rows, served)
         ],
         "ungrouped": len(ungrouped(attempts, problems, claims)),
         "excluded": len(excluded(attempts, problems)),

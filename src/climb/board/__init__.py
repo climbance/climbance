@@ -4,7 +4,6 @@ from climb.board.view import (
     TechniqueRow,
     excluded,
     per_technique,
-    served_techniques,
     stalest_first,
     ungrouped,
 )
@@ -18,7 +17,6 @@ __all__ = [
     "movement",
     "per_technique",
     "problem_row",
-    "served_techniques",
     "stalest_first",
     "ungrouped",
 ]

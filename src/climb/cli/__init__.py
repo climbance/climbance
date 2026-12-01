@@ -51,13 +51,6 @@ def main() -> None:
         help="cards: a JSON file or a directory of them; knowledge: a module's directory",
     )
 
-    board_parser = command(sub, "board", "per-technique progress, derived from the log")
-    board_parser.add_argument("--json", action="store_true", help="emit rows instead of a table")
-    board_parser.add_argument(
-        "--stale", action="store_true", help="order by recency, least recently practised first"
-    )
-    user_argument(board_parser)
-
     claim_parser = command(sub, "claim", "name the techniques a piece of code used")
     subject = claim_parser.add_subparsers(dest="subject", required=True)
     attempts_parser = subject.add_parser(

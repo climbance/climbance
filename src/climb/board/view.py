@@ -1,14 +1,14 @@
-from collections import Counter, defaultdict
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from climb.attempt_claims import resolve_techniques
 from climb.board.candidates import NEVER
 from climb.board.execution import execution
 from climb.board.judged import JudgementRates
-from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, ProblemHead, SelfLabel
+from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel
 from climb.techniques import narrower
 
 
@@ -19,10 +19,6 @@ class TechniqueRow(BaseModel):
     attempt_count: int
     solved_count: int
     last_attempt_at: datetime | None = None  # none on a technique nothing practised yet
-    # Only the modes an attempt was labelled with; an unlabelled attempt
-    # counts toward the row and toward no mode. `climb board` prints it, and
-    # no client reads it, so the API leaves it out
-    self_labels: dict[FailureMode, int] = Field(default={}, exclude=True)
     # the codes that are a kind of this one, whose questions count toward its
     # knowledge reading on the client: `api/mastery.md`
     narrower: list[str] = []
@@ -67,9 +63,6 @@ def per_technique(
             attempt_count=len(group),
             solved_count=sum(attempt.solved_unaided for attempt in group),
             last_attempt_at=max(attempt.finished_at for attempt in group),
-            self_labels=Counter(
-                labels[attempt.id].mode for attempt in group if attempt.id in labels
-            ),
             execution=read.get(technique, (0, None))[1],
         )
         for technique, group in sorted(grouped.items())
@@ -97,11 +90,6 @@ def excluded(
     """The attempts a defective problem took off the board, still readable in
     the log."""
     return [attempt for attempt in attempts if problems[attempt.problem_id].defective]
-
-
-def served_techniques(problems: Iterable[Problem]) -> set[str]:
-    """The techniques some served problem carries."""
-    return {code for problem in problems if problem.served for code in problem.techniques}
 
 
 def stalest_first(rows: Iterable[TechniqueRow], served: Iterable[str]) -> list[TechniqueRow]:

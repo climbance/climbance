@@ -166,10 +166,6 @@ prod *args:
 copy-corpus *args:
     uv run climb copy-corpus --to "${PROD_DATABASE_URL:?PROD_DATABASE_URL is not set in .env}" {{ args }}
 
-# Per-technique progress.
-board *args:
-    uv run climb board {{ args }}
-
 # --- attribution ---
 
 # Claim stored attempts with the classifier.
