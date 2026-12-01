@@ -17,6 +17,7 @@ export const MODULE_RESUME = 'Resume';
 export const MODULE_ARCHIVE = 'Archive';
 export const MODULE_GROUPS_TAB = 'Groups';
 export const MODULE_MAP_TAB = 'Map';
+export const MODULE_OPTIONAL_TOPICS = 'Optional topics';
 // a subtopic the topic map lists, no level of which holds a question yet
 export const NOT_YET_OPEN = 'Not yet open';
 

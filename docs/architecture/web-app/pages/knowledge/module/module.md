@@ -51,5 +51,6 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 - A core subtopic's name opens the start sheet at every level. A
   Focus press on the subtopic's row aims the focus at it, and the Focus press
   beside a topic's heading aims at the topic.
-- The Optional topics section starts collapsed. An expanded optional topic
-  offers Focus on its heading and its written subtopics.
+- The Optional topics section starts collapsed after the core. Each optional
+  topic shows its own progress by level and offers Start and Focus. A
+  learner can also start or focus a written subtopic.

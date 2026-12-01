@@ -23,6 +23,7 @@ import {
   MODULE_GROUPS_TAB,
   MODULE_MAP_TAB,
   MODULE_MISSING,
+  MODULE_OPTIONAL_TOPICS,
   MODULE_PAUSE,
   MODULE_RESUME,
   MODULE_START,
@@ -86,6 +87,7 @@ export function ModulePage() {
   const { catalog, focus, board, now, certExams } = useLearner()
   const [tab, setTab] = useState<'groups' | 'map'>(params.get('tab') === 'map' ? 'map' : 'groups')
   const [archiving, setArchiving] = useState(false)
+  const [optionalOpenFor, setOptionalOpenFor] = useState<string | null>(null)
   const [starting, setStarting] = useState<Scope | null>(null)
 
   const page = useMemo(() => {
@@ -96,7 +98,7 @@ export function ModulePage() {
     return c ? { b, c } : null
   }, [catalog, board, module])
   const sections = useSections(
-    page ? page.c.topics.map((t) => ({ id: t.slug, label: t.title })) : [],
+    page ? page.c.topics.filter((t) => !t.optional).map((t) => ({ id: t.slug, label: t.title })) : [],
   )
 
   function aim(f: Focus) {
@@ -139,6 +141,139 @@ export function ModulePage() {
           if (!page) return null
           const { b, c } = page
           const grid = moduleGrid(b, c)
+          const optionalOpen = optionalOpenFor === module
+          const renderTopic = (t: (typeof grid.topics)[number], optional = false) => (
+            <PageSection
+              key={t.slug}
+              id={t.slug}
+              title={t.title}
+              count={t.count}
+              sub={optional}
+              body="bare"
+              closed={sections.closed(t.slug)}
+              onToggle={sections.toggle}
+              aside={
+                // a topic of mapped subtopics has nothing to start or aim at
+                t.mapped ? undefined : (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        setStarting({
+                          course: module,
+                          topic: t.slug,
+                          sub: null,
+                          level: null,
+                        })
+                      }
+                    >
+                      <Play />
+                      {MODULE_START}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={aimed(t.slug, null)}
+                      onClick={() => aim({ course: module, topic: t.slug, sub: null })}
+                    >
+                      <Crosshair />
+                      {aimed(t.slug, null) ? MODULE_FOCUSED : MODULE_FOCUS}
+                    </Button>
+                    {t.placeable && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void navigate(placementPath(module, t.slug))}
+                      >
+                        <Gauge />
+                        {PLACEMENT_PRESS}
+                      </Button>
+                    )}
+                  </>
+                )
+              }
+            >
+              {optional && !t.mapped && (
+                <p className="text-meta tabular-nums">{levelCountsLine(b, c, t.slug)}</p>
+              )}
+              <GridTable
+                first={SUBTOPIC_COLUMN}
+                levels={grid.levels.map((l) => ({ key: l.level, head: l.name }))}
+              >
+                {t.rows.map((row) => (
+                  <tr key={row.sub}>
+                    <td className={GRID_FIRST}>
+                      {row.mapped ? (
+                        // no level holds a question, so the row starts nothing and aims nothing
+                        <div className="flex flex-col text-muted-foreground">
+                          <span>{row.title}</span>
+                          <span className="text-meta">{row.note}</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          {/* the name starts the subtopic at every level; the press beside it aims the focus */}
+                          <button
+                            type="button"
+                            aria-label={row.start}
+                            className={cn(
+                              'flex-1 text-left hover:underline',
+                              aimed(t.slug, row.sub) && 'font-medium text-brand-deep',
+                            )}
+                            onClick={() =>
+                              setStarting({
+                                course: module,
+                                topic: t.slug,
+                                sub: row.sub,
+                                level: null,
+                              })
+                            }
+                          >
+                            {row.title}
+                          </button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={row.focus}
+                            aria-pressed={aimed(t.slug, row.sub)}
+                            onClick={() =>
+                              aim({ course: module, topic: t.slug, sub: row.sub })
+                            }
+                          >
+                            <Crosshair
+                              className={cn(aimed(t.slug, row.sub) && 'text-brand-deep')}
+                            />
+                          </Button>
+                        </div>
+                      )}
+                    </td>
+                    {row.cells.map(({ level, cell, label }) => (
+                      <td key={level} className={GRID_CELL}>
+                        {/* a locked cell starts too: locks do not apply to the filtered queue */}
+                        <button
+                          type="button"
+                          disabled={cell.state === 'empty' || cell.state === 'mapped'}
+                          className={cn(GRID_PRESS, CELL_TONE[cell.state])}
+                          title={cell.line}
+                          aria-label={label}
+                          onClick={() =>
+                            setStarting({
+                              course: module,
+                              topic: t.slug,
+                              sub: row.sub,
+                              level,
+                            })
+                          }
+                        >
+                          {cell.count}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </GridTable>
+            </PageSection>
+          )
           return (
             <section className="space-y-section">
               <div className="flex flex-wrap items-center gap-stack">
@@ -217,135 +352,20 @@ export function ModulePage() {
                   onJump={sections.jump}
                 />
               )}
-              {tab === 'groups' &&
-                grid.topics.map((t) => (
-                  <PageSection
-                    key={t.slug}
-                    id={t.slug}
-                    title={t.title}
-                    count={t.count}
-                    body="bare"
-                    closed={sections.closed(t.slug)}
-                    onToggle={sections.toggle}
-                    aside={
-                      // a topic of mapped subtopics has nothing to start or aim at
-                      t.mapped ? undefined : (
-                        <>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setStarting({
-                                course: module,
-                                topic: t.slug,
-                                sub: null,
-                                level: null,
-                              })
-                            }
-                          >
-                            <Play />
-                            {MODULE_START}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={aimed(t.slug, null)}
-                            onClick={() => aim({ course: module, topic: t.slug, sub: null })}
-                          >
-                            <Crosshair />
-                            {aimed(t.slug, null) ? MODULE_FOCUSED : MODULE_FOCUS}
-                          </Button>
-                          {t.placeable && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => void navigate(placementPath(module, t.slug))}
-                            >
-                              <Gauge />
-                              {PLACEMENT_PRESS}
-                            </Button>
-                          )}
-                        </>
-                      )
-                    }
-                  >
-                    <GridTable
-                      first={SUBTOPIC_COLUMN}
-                      levels={grid.levels.map((l) => ({ key: l.level, head: l.name }))}
-                    >
-                      {t.rows.map((row) => (
-                        <tr key={row.sub}>
-                          <td className={GRID_FIRST}>
-                            {row.mapped ? (
-                              // no level holds a question, so the row starts nothing and aims nothing
-                              <div className="flex flex-col text-muted-foreground">
-                                <span>{row.title}</span>
-                                <span className="text-meta">{row.note}</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-1">
-                                {/* the name starts the subtopic at every level; the press beside it aims the focus */}
-                                <button
-                                  type="button"
-                                  aria-label={row.start}
-                                  className={cn(
-                                    'flex-1 text-left hover:underline',
-                                    aimed(t.slug, row.sub) && 'font-medium text-brand-deep',
-                                  )}
-                                  onClick={() =>
-                                    setStarting({
-                                      course: module,
-                                      topic: t.slug,
-                                      sub: row.sub,
-                                      level: null,
-                                    })
-                                  }
-                                >
-                                  {row.title}
-                                </button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  aria-label={row.focus}
-                                  aria-pressed={aimed(t.slug, row.sub)}
-                                  onClick={() =>
-                                    aim({ course: module, topic: t.slug, sub: row.sub })
-                                  }
-                                >
-                                  <Crosshair
-                                    className={cn(aimed(t.slug, row.sub) && 'text-brand-deep')}
-                                  />
-                                </Button>
-                              </div>
-                            )}
-                          </td>
-                          {row.cells.map(({ level, cell, label }) => (
-                            <td key={level} className={GRID_CELL}>
-                              {/* a locked cell starts too: locks do not apply to the filtered queue */}
-                              <button
-                                type="button"
-                                disabled={cell.state === 'empty' || cell.state === 'mapped'}
-                                className={cn(GRID_PRESS, CELL_TONE[cell.state])}
-                                title={cell.line}
-                                aria-label={label}
-                                onClick={() =>
-                                  setStarting({
-                                    course: module,
-                                    topic: t.slug,
-                                    sub: row.sub,
-                                    level,
-                                  })
-                                }
-                              >
-                                {cell.count}
-                              </button>
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </GridTable>
-                  </PageSection>
-                ))}
+              {tab === 'groups' && grid.topics.map((t) => renderTopic(t))}
+              {tab === 'groups' && grid.optionalTopics.length > 0 && (
+                <PageSection
+                  id="optional-topics-section"
+                  title={MODULE_OPTIONAL_TOPICS}
+                  body="bare"
+                  closed={!optionalOpen}
+                  onToggle={() => setOptionalOpenFor(optionalOpen ? null : module)}
+                >
+                  <div className="space-y-section">
+                    {grid.optionalTopics.map((t) => renderTopic(t, true))}
+                  </div>
+                </PageSection>
+              )}
 
               <StartSheet scope={starting} onClose={() => setStarting(null)} />
 

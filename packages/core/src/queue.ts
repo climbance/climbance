@@ -326,7 +326,7 @@ export function drillQueue(b: Board, f: DrillScope, limit: number): Queue {
     .filter(
       (q) =>
         q.course === f.course &&
-        b.isCore(q) &&
+        (f.topic === q.topic || (f.topic == null && f.sub === q.sub) || b.isCore(q)) &&
         (f.topic == null || q.topic === f.topic) &&
         (f.sub == null || q.sub === f.sub) &&
         (f.level == null || q.level === f.level) &&

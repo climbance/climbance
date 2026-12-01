@@ -114,11 +114,17 @@ export interface GridTopic {
 }
 
 /** A module's groups, as both clients draw them: a table of subtopics by level per topic. */
-export function moduleGrid(b: Board, c: Course): { levels: { level: number; name: string }[]; topics: GridTopic[] } {
+export function moduleGrid(b: Board, c: Course): {
+  levels: { level: number; name: string }[];
+  topics: GridTopic[];
+  optionalTopics: GridTopic[];
+} {
   const lv = levels(b.rules);
-  return {
-    levels: lv.map((level) => ({ level, name: levelName(b.rules, level, true) })),
-    topics: c.topics.map((t) => ({
+  const topics: GridTopic[] = [];
+  const optionalTopics: GridTopic[] = [];
+  for (const t of c.topics) {
+    const section = t.optional ? optionalTopics : topics;
+    section.push({
       slug: t.slug,
       title: t.title,
       count: t.subs.length,
@@ -141,7 +147,12 @@ export function moduleGrid(b: Board, c: Course): { levels: { level: number; name
           }),
         };
       }),
-    })),
+    });
+  }
+  return {
+    levels: lv.map((level) => ({ level, name: levelName(b.rules, level, true) })),
+    topics,
+    optionalTopics,
   };
 }
 

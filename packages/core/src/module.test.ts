@@ -115,6 +115,24 @@ describe("a module's grid", () => {
     expect(t.rows[0]).toMatchObject({ start: 'Start Ints', focus: 'Focus on Ints' });
     expect(t.rows[0].cells[0].label).toBe('Start Ints, Foundation: 0/2 · open');
   });
+
+  it('lists optional topics separately and starts only the named scope', () => {
+    /** Both clients can offer the optional topic's own progress and Start without broadening module Start. */
+    const c = catalog.courses[0];
+    const extra = { slug: 'extra', title: 'Extra', optional: true, subs: ['s3'], subTitles: {}, subTechniques: {} };
+    const withExtra = { ...c, topics: [extra, ...c.topics] };
+    const q = { ...catalog.questions[0], id: 'extra', topic: extra.slug, sub: 's3' };
+    const b = Board.build({ ...catalog, courses: [withExtra], questions: [...catalog.questions, q] }, []);
+    const grid = moduleGrid(b, withExtra);
+    expect(grid.topics.map((t) => t.slug)).toEqual(['t']);
+    expect(grid.optionalTopics.map((t) => t.slug)).toEqual(['extra']);
+    expect(grid.optionalTopics[0].placeable).toBe(false);
+    expect(grid.optionalTopics[0].rows[0].cells[0].cell.count).toBe('0/1');
+    expect(levelCountsLine(b, withExtra, 'extra')).toBe('Foundation 0/1');
+    expect(startPreview(b, { course: c.slug }, 10, NOW).queue.scope).toEqual(catalog.questions);
+    expect(startPreview(b, { course: c.slug, topic: 'extra' }, 10, NOW).queue.pick(b, NOW)).toEqual(q);
+    expect(startPreview(b, { course: c.slug, sub: 's3' }, 10, NOW).queue.pick(b, NOW)).toEqual(q);
+  });
 });
 
 describe('a mapped subtopic', () => {

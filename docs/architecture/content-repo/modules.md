@@ -41,8 +41,8 @@ and system design. A user answers its questions from memory.
   certification coverage and Continue at module scope.** New topics can
   deepen the module without growing the core a learner is expected to finish.
 - **The module page puts optional topics in a collapsed section after the
-  core.** A client serves an optional topic only when the learner aims the
-  focus at the topic or one of its subtopics.
+  core.** Start opens a filtered queue for the selected topic or subtopic.
+  Focus aims Continue at the selection.
 - **Optional topics use the same gating rules as core topics.** The module
   check requires every need of an optional topic's subtopics to name a core
   subtopic, as specified in [the authoring rules](../../authoring/rules.md).

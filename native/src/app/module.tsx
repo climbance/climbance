@@ -90,7 +90,7 @@ export default function ModuleScreen() {
   const archive = useArchive(() => router.dismissTo('/knowledge'));
   const now = Date.now();
   const sum = useMemo(() => (b ? summary(b, now) : null), [b, now]);
-  const sections = useSections((c?.topics ?? []).map((t) => ({ id: t.slug, label: t.title })));
+  const sections = useSections((c?.topics ?? []).filter((t) => !t.optional).map((t) => ({ id: t.slug, label: t.title })));
 
   if (!c || !b || !sum) {
     return (
@@ -164,7 +164,7 @@ export default function ModuleScreen() {
             // room under the last topic for the bar over it
             contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 96 }]}
           >
-            <ModuleGroups c={c} b={b} of={sections} onStart={starter.open} />
+            <ModuleGroups key={c.slug} c={c} b={b} of={sections} onStart={starter.open} />
           </ScrollView>
           {/* the module's act, a queue over all of it; the map's nodes start their own */}
           <BottomBar bottom={insets.bottom}>

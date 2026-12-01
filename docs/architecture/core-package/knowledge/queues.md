@@ -48,10 +48,12 @@ left to serve.
   optional topic or subtopic brings that scope into the next queue.
 - **The review queue serves weak and due core questions**, at every level,
   locked or not. It serves no new question.
-- **The filtered queue serves chosen core questions from one module**: by topic,
+- **The filtered queue serves chosen questions from one module**: by topic,
   subtopic, level, kind, weak alone, or weak and due alone. Locks do not
   apply. After the servable ones, it serves learning and retained questions
   it has not yet asked.
+- **A filtered queue includes an optional topic only when its scope names
+  that topic or one of its subtopics.**
 - **Stopping a queue stores a stint**: the queue's mode, how many questions
   were answered, and the score.
 - **A filtered queue starts from a press on the module's groups.** The press

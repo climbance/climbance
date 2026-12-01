@@ -223,6 +223,7 @@ export function PageSection(props: {
   id: string;
   title: string;
   count?: number;
+  sub?: boolean;
   aside?: ReactNode;
   children: ReactNode;
 }) {
@@ -232,6 +233,7 @@ export function PageSection(props: {
       <Heading
         title={props.title}
         count={props.count}
+        sub={props.sub}
         aside={props.aside}
         closed={closed}
         onToggle={() => props.of.toggle(props.id)}
