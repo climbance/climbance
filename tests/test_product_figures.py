@@ -5,7 +5,7 @@ from sqlalchemy import insert, text
 
 from climb.api.product_figures import product_figures
 from climb.knowledge.table import answers
-from climb.log import Provider, Role, invite, named, signed_in
+from climb.log import named
 from climb.log.table import attempts, fills, sittings
 
 NOW = datetime(2026, 11, 23, 12, tzinfo=UTC)
@@ -57,9 +57,9 @@ def acted(database, user_id: str, at: datetime, kind: str = "sitting", n: int = 
 
 def test_an_empty_store_reads_thirty_days_of_zeros(database):
     """A day with no act still reads a row, so a gap reads as a gap."""
-    read = product_figures(database, NOW, dev_user=None)
+    read = product_figures(database, NOW, author_users=())
 
-    assert (read.invited, read.signed_in, read.active) == (0, 0, 0)
+    assert (read.signed_in, read.active) == (0, 0)
     assert len(read.days) == 30
     assert read.days[0].day == date(2026, 11, 23) and read.days[-1].day == date(2026, 10, 25)
     assert all(one.learners == one.sittings == one.answers == 0 for one in read.days)
@@ -74,7 +74,7 @@ def test_each_day_counts_its_acts_and_learners(database):
     acted(database, OTHER, NOW - timedelta(hours=2), "answer", n=5)
     acted(database, OTHER, NOW - timedelta(days=1), "fill")
 
-    read = product_figures(database, NOW, dev_user=None)
+    read = product_figures(database, NOW, author_users=())
 
     today, yesterday = read.days[0], read.days[1]
     assert (today.learners, today.sittings, today.attempts, today.answers) == (2, 1, 3, 5)
@@ -87,7 +87,7 @@ def test_a_day_is_a_utc_day(database):
     named(database, LEARNER)
     acted(database, LEARNER, datetime(2026, 11, 22, 23, 30, tzinfo=UTC))
 
-    read = product_figures(database, NOW, dev_user=None)
+    read = product_figures(database, NOW, author_users=())
 
     assert read.days[1].day == date(2026, 11, 22) and read.days[1].sittings == 1
 
@@ -97,7 +97,7 @@ def test_an_answer_counts_on_the_day_the_client_gave_it(database):
     named(database, LEARNER)
     acted(database, LEARNER, NOW - timedelta(days=3), "answer")
 
-    read = product_figures(database, NOW, dev_user=None)
+    read = product_figures(database, NOW, author_users=())
 
     assert read.days[3].answers == 1 and read.days[0].answers == 0
 
@@ -114,7 +114,7 @@ def test_retention_counts_only_users_old_enough(database):
     acted(database, OTHER, NOW - timedelta(days=20))
     acted(database, "u-c0e912", NOW - timedelta(days=3))
 
-    read = product_figures(database, NOW, dev_user=None)
+    read = product_figures(database, NOW, author_users=())
 
     at_7, at_30 = read.retention
     assert (at_7.after_days, at_7.counted, at_7.retained) == (7, 2, 1)
@@ -123,18 +123,19 @@ def test_retention_counts_only_users_old_enough(database):
 
 def test_the_author_is_left_out_of_every_figure(database):
     """The author's log, the eval set's, would read as the busiest learner."""
-    invite(database, "author@example.com", Role.AUTHOR)
-    invite(database, "learner@example.com", Role.LEARNER)
-    author = signed_in(database, Provider.GOOGLE, "google-7", "author@example.com")
-    learner = signed_in(database, Provider.GOOGLE, "google-8", "learner@example.com")
-    named(database, "local")
-    for user_id in (author, "local", learner):
-        acted(database, user_id, NOW - timedelta(hours=1))
+    client = authoring(database, "local")
+    client.app.state.dev_user = "local"
+    client.app.state.hosted_author = OTHER
+    now = datetime.now(UTC)
+    for user_id in (OTHER, "local", LEARNER):
+        named(database, user_id)
+        acted(database, user_id, now)
 
-    read = product_figures(database, NOW, dev_user="local")
+    read = client.get("/api/author/product").json()
 
-    assert (read.invited, read.signed_in, read.active) == (1, 1, 1)
-    assert read.days[0].learners == 1 and read.days[0].sittings == 1
+    assert (read["signed_in"], read["active"]) == (1, 1)
+    assert sum(day["learners"] for day in read["days"]) == 1
+    assert sum(day["sittings"] for day in read["days"]) == 1
 
 
 def test_the_route_returns_no_user_id(database):

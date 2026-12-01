@@ -5,7 +5,7 @@ from sqlalchemy import Connection, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.ids import new_id
-from climb.log.table import Provider, identities, invitations, users
+from climb.log.table import Provider, identities, users
 from climb.storage import Database
 
 # the sign-up limits, raised by a commit: `api/sign-in.md`
@@ -81,7 +81,7 @@ def signed_in(root: Database, provider: Provider, provider_user_id: str, email: 
             .limit(1)
         ).scalar_one_or_none()
         if user_id is None:
-            if not _admitted(conn, email):
+            if not _admitted(conn):
                 return None
             user_id = new_id()
             # a first sign-in of the same account racing this one fails on the
@@ -99,11 +99,7 @@ def signed_in(root: Database, provider: Provider, provider_user_id: str, email: 
     return user_id
 
 
-def _admitted(conn: Connection, email: str) -> bool:
-    """Whether a new user may be minted for the email: invited, or under both
-    limits."""
-    if conn.execute(select(invitations.c.email).where(invitations.c.email == email)).first():
-        return True
+def _admitted(conn: Connection) -> bool:
     # serialises the count and the insert, so two sign-ups racing at the
     # limit cannot both pass it
     conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('climb.sign-up'))"))

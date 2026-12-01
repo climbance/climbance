@@ -127,8 +127,8 @@ rather than restating them. Each component below is named by its id in
   it.** The name is the verified email, or the user id where no provider
   linked one.
 - **`sign-in` erases the log, then deletes the user in the same transaction.**
-  The identities, the sessions, the app codes, the app tokens and the
-  invitations of the identities' emails go with the user.
+  The identities, the sessions, the app codes and the app tokens go with the
+  user.
 - **The client signs out without sending the outbox**, since the outbox
   belongs to the deleted log.
 - **Another device keeps its copy of the deleted account until its data is
@@ -138,8 +138,7 @@ rather than restating them. Each component below is named by its id in
 - **Signing in again is a new sign-up under the pace**, and mints a new user,
   as `first-run.md` follows.
 - **The engine also deletes an account no session or token has used for 12
-  months.** `climb log prune` runs the deletion daily, and an account holding
-  an invitation is never deleted this way.
+  months.** `climb log prune` runs the deletion daily.
 
 ## Where the web and the phone differ
 

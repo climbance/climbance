@@ -52,7 +52,7 @@ def me(request: Request, root: Root, user_id: UserId) -> Me:
     return Me(
         user_id=user_id,
         email=email_of(root, user_id),
-        author=author(request, root, user_id),
+        author=author(request, user_id),
         accounts=connected_accounts(root, user_id),
     )
 

@@ -48,7 +48,7 @@ Author        the inbox, on the web alone
   guide, the settings, the signed-in devices and the sign-out, since none of
   the four is a place to practise.
 - **The author area sits apart from the sections too, on the web alone.** The
-  account menu opens it for a user with the author role, as
+  account menu opens it for a user with author access, as
   `pages/author/README.md` gives.
 - **A section's root is the only page the navigation reaches.** Every other
   page is a step down with one way back. A shortcut from the navigation to a
@@ -113,7 +113,7 @@ Author        the inbox, on the web alone
 | `/delete-account` | reads how to delete the account, and what is kept | none | [`delete-account`](pages/delete-account/README.md) |
 | any other path | reads that no page is there | none | [`not-found`](pages/not-found/README.md) |
 | `/gallery` | reads the design system, in development alone | none | [`gallery`](pages/gallery/README.md) |
-| `/author` | reads the by-hand passes, the requests, the feedback and the run faults, with the author role alone | none | [`author/inbox`](pages/author/inbox/README.md) |
+| `/author` | reads the by-hand passes, the requests, the feedback and the run faults | none | [`author/inbox`](pages/author/inbox/README.md) |
 | `/author/questions` | reads one module's questions at once, each as answered | none | [`author/questions`](pages/author/questions/README.md) |
 | `/author/lessons` | reads one module's lessons, each whole | none | [`author/lessons`](pages/author/lessons/README.md) |
 | `/author/cards` | reads every card, its templates revealed | none | [`author/cards`](pages/author/cards/README.md) |

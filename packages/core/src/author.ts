@@ -37,8 +37,8 @@ export const SITTINGS = 'sittings';
 export const ATTEMPTS = 'attempts';
 export const ANSWERS = 'answers';
 
-export function usersLine(invited: number, signedIn: number, active: number, days: number): string {
-  return `${invited} invited · ${signedIn} signed in · ${active} active in the last ${days} days`;
+export function usersLine(signedIn: number, active: number, days: number): string {
+  return `${signedIn} signed in · ${active} active in the last ${days} days`;
 }
 
 export const retentionLabel = (days: number) => `Retention at ${days} days`;

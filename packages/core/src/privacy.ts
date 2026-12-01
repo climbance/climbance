@@ -22,8 +22,6 @@ You sign in through Google or GitHub, and Climbance never sees a password.
 - Climbance opens a limited number of new accounts each day, and a limited
   number in all. A first sign-in past either limit is refused before anything
   about it is stored, and you can try again on a later day.
-- An email on the list of invited emails is let in past both limits. That list
-  holds the email and nothing else about you.
 
 ## Your session
 
@@ -128,8 +126,7 @@ server for 30 days.
 - Your record, your email and your sign-in are kept until you delete your
   account, since the record is what shows your progress.
 - An account that has not been used for 12 months, in any browser or on any
-  phone, is deleted as if you had deleted it yourself. An account whose email
-  is on the list of invited emails is kept.
+  phone, is deleted as if you had deleted it yourself.
 - Deleting the account removes them from the database at once. The backups
   hold a copy for up to 30 days more, and the copy is deleted with them.
 - A session ends after 30 days, and a phone's token after 90 days unused. An
@@ -144,9 +141,8 @@ server for 30 days.
 
 The settings, in the browser and on the phone, export your whole record as a
 JSON file, and delete your account. Deleting the account erases your record,
-your sign-in, your signed-in devices, and any invitation of your email, at
-once and for good. Signing in again is then a new sign-up, and starts a new
-account with an empty record.
+your sign-in, and your signed-in devices at once. Signing in again starts a
+new account with an empty record.
 
 You can also write to the address above to ask for any of these:
 

@@ -1,7 +1,7 @@
 # Command line
 
 `climb`, run by the author off the server. It holds generation, the by-hand
-passes, seeding, invitations, difficulty ratings and the corpus copy.
+passes, seeding, difficulty ratings and the corpus copy.
 
 ## Generation is a command
 

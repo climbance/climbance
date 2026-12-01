@@ -31,7 +31,7 @@ a token for the app instead.
   revoked, and that is accepted.** The engine holds a user's practice records,
   and no money and no credential.
 - **Scoping a token to some endpoints is deferred until the engine holds data
-  worth scoping it for, such as a payment or access beyond invitations.** A
+  worth scoping it for, such as payment data.** A
   scope is then one field on the token, checked where the token is read.
 - **An app token expires after 90 days unused, and each use extends it.** The
   app works offline for days, and a fixed lifetime would sign it out on a trip.

@@ -9,7 +9,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 +------------------------------------------------------------------------+
 | Product                                                                |
 |                                                                        |
-| 12 invited . 9 signed in . 5 active in the last 7 days                 |
+| 9 signed in . 5 active in the last 7 days                              |
 |                                                                        |
 | Retention at 7 days     4 of 7    57%                                  |
 | Retention at 30 days    2 of 5    40%                                  |

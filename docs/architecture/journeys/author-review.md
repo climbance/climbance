@@ -19,13 +19,13 @@ gives its rules.
 | [Practise and solve](workflows.md#practise-and-solve) | Judge a solution or fill a key line (item supply and activity)<br>Report a problem and decide whether to keep it |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session<br>Send feedback and surface client or runner faults |
 | [Author and publish content](workflows.md#author-and-publish-content) | Review outstanding work and content<br>Read product, generation, and spend figures<br>Check and review authored modules<br>Publish or retire a knowledge module<br>Publish cards<br>Generate and land algorithm problems<br>Attribute techniques to attempts and solutions<br>Match solutions to card templates<br>Build short exercise items<br>Rate and retime algorithm problems |
-| [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers and measure their influence<br>Evaluate or run diagnosis<br>Dispatch and record model calls<br>Manage invitations |
+| [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers and measure their influence<br>Evaluate or run diagnosis<br>Dispatch and record model calls |
 
 ## 1. Opening the author area
 
-- **The author role on the invitation gates every author page.** Off
-  loopback, a route also needs the user `CLIMB_AUTHOR_ID` names.
-  `../web-app/pages/author/README.md` gives the checks under Who sees them.
+- **The hosted author pages require the signed-in user `CLIMB_AUTHOR_ID`
+  names.** `../web-app/pages/author/README.md` gives the checks under Who
+  sees them.
 - **The author reads prod's figures from a local engine, through `just
   app-prod`.** The local engine reads prod's Postgres over the database
   tunnel, and the dev login signs in as `PROD_AUTHOR_ID`. The hosted pages

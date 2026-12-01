@@ -67,24 +67,6 @@ identities = Table(
 )
 
 
-class Role(StrEnum):
-    """What an invitation lets its user reach: `api/sign-in.md`."""
-
-    LEARNER = "learner"
-    AUTHOR = "author"
-
-
-# an email allowed to sign in, whichever provider verified it. Sign-in is by
-# invitation alone: `api/sign-in.md`
-invitations = Table(
-    "invitations",
-    metadata,
-    Column("email", Text, primary_key=True),
-    Column("created_at", timestamp(), nullable=False),
-    Column("role", enumerated(Role), nullable=False, server_default=Role.LEARNER.value),
-    CheckConstraint("email = lower(email) AND email <> ''", name="email_lowercased"),
-)
-
 # a signed-in browser. Keyed by the hash of the token its cookie carries, so a
 # copy of the table signs nobody in
 sessions = Table(

@@ -58,7 +58,12 @@ def area(root: Root, user_id: Annotated[str, Depends(author_id)]) -> AuthorArea:
 
 @router.get("/product")
 def product(request: Request, root: Root) -> ProductFigures:
-    return product_figures(root, now=datetime.now(UTC), dev_user=request.app.state.dev_user)
+    author_users = tuple(
+        user_id
+        for user_id in (request.app.state.hosted_author, request.app.state.dev_user)
+        if user_id is not None
+    )
+    return product_figures(root, now=datetime.now(UTC), author_users=author_users)
 
 
 @router.get("/generation")

@@ -89,7 +89,6 @@ flowchart LR
         end
         subgraph sign_in_tables["Sign-in"]
             identities
-            invitations
             sessions
             users
         end
@@ -305,7 +304,6 @@ flowchart LR
 | `fills` | Short exercises | `item_id` → `key_line_items`, `user_id` → `users` |
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
-| `invitations` | Sign-in |  |
 | `judgement_items` | Exercise items | `template_id` → `card_templates` |
 | `judgements` | Short exercises | `item_id` → `judgement_items`, `user_id` → `users` |
 | `key_line_choices` | Exercise items | `item_id` → `key_line_items` |

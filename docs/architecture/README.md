@@ -16,7 +16,7 @@ The engine's context: who uses it and what it reaches outside itself.
 flowchart TB
     engine["Climbance<br/>Serves generated problems, judges each submission against the problem's own cases, and schedules what to practise next."]
     learner["Learner<br/>Solves problems, recalls templates and answers questions, on the web or the phone."]
-    author["Author<br/>Generates and reviews the corpus, authors the content, invites users and deploys the engine."]
+    author["Author<br/>Generates and reviews the corpus, authors the content and deploys the engine."]
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     subscriptions["Claude and ChatGPT subscriptions<br/>Answer generation's call sites through the claude -p and codex exec CLIs, on the author's own plans."]
@@ -24,7 +24,7 @@ flowchart TB
     image_registry["Image registry<br/>Holds the engine's image, built on each push to main and pulled by digest."]
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
     learner -->|"practises in a browser [a web browser]; practises on a phone [Android, iOS]"| engine
-    author -->|"generates, reviews, seeds and invites [a terminal]"| engine
+    author -->|"generates, reviews and seeds [a terminal]"| engine
     author -->|"authors cards and modules [git]"| content_repo
     engine -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     engine -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
@@ -40,7 +40,7 @@ The engine's containers: what runs on its own, and what each talks to.
 ```mermaid
 flowchart TB
     learner["Learner<br/>Solves problems, recalls templates and answers questions, on the web or the phone."]
-    author["Author<br/>Generates and reviews the corpus, authors the content, invites users and deploys the engine."]
+    author["Author<br/>Generates and reviews the corpus, authors the content and deploys the engine."]
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     subscriptions["Claude and ChatGPT subscriptions<br/>Answer generation's call sites through the claude -p and codex exec CLIs, on the author's own plans."]
@@ -58,11 +58,11 @@ flowchart TB
         sandbox["Sandbox<br/>One container per run under gVisor, no network, read-only root; its entry process forks a child per case."]
         models["Model server<br/>The pinned embedder and reranker on Python 3.14, the weights built into its image, answering the API's gateway alone."]
         database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
-        cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, invitations, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
+        cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     end
     learner -->|"practises in a browser [a web browser]"| web_app
     learner -->|"practises on a phone [Android, iOS]"| native_app
-    author -->|"generates, reviews, seeds and invites [a terminal]"| cli
+    author -->|"generates, reviews and seeds [a terminal]"| cli
     author -->|"authors cards and modules [git]"| content_repo
     web_app -.->|"imports the rules and screens [npm workspace]"| core_package
     native_app -.->|"imports the rules and screens [npm workspace]"| core_package
@@ -98,7 +98,7 @@ flowchart TB
     api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
     subgraph web_app["Web app"]
         web_shell["Web shell<br/>The navigation, the account menu, the signed-in devices, the error screen, the settings and the pages under no section."]
-        web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages, for a user with the author role."]
+        web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from, shown in the gallery."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems, the guide and the problem listing."]
@@ -226,7 +226,7 @@ flowchart TB
     native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
     broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
-    cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, invitations, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
+    cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     subgraph api["API"]
         sitting["Sitting<br/>Times one session on one problem, minted at the first clock press or submission, and ended where next read."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result."]
@@ -253,7 +253,7 @@ flowchart TB
         ai_sitting["AI sitting<br/>Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
-        author_reads["Author reads<br/>Answers the author pages' figures under /api/author, read from the store, and refuses a user without the author role."]
+        author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
         app_tokens["App tokens<br/>Ends the native app's provider flow in a one-time code, and exchanges it for the app's token."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
@@ -324,7 +324,7 @@ flowchart TB
     web_app -->|"signs in and out"| sign_in
     native_app -->|"signs in, exchanging a one-time code for a token"| app_tokens
     app_tokens -->|"passes the same provider callback"| sign_in
-    sign_in -->|"stores the identities, the invitations and the sessions"| database
+    sign_in -->|"stores the users, identities and sessions"| database
     app_tokens -->|"stores each one-time code and app token"| database
     rating -.->|"reads each cold sitting and its time limit"| sitting
     rating -.->|"reads whether a submission passed within the limit"| attempt_log

@@ -5,7 +5,7 @@ from test_seed_knowledge import authored, with_concepts
 
 from climb.api import create_app
 from climb.knowledge import read_module, seed_module
-from climb.log import Provider, Role, invite, signed_in, withdraw
+from climb.log import Provider, signed_in
 from climb.storage import Database
 
 USER = "u-4f9c2a"
@@ -43,8 +43,6 @@ def test_no_author_route_answers_without_a_session(database, method, path):
 
 
 def hosted(database, *, pinned: bool) -> TestClient:
-    """A browser on another machine, signed in as a user holding the role."""
-    invite(database, "author@example.com", Role.AUTHOR)
     user_id = signed_in(database, Provider.GOOGLE, "google-7", "author@example.com")
     client = browsing(database, user_id, base_url="http://203.0.113.7")
     client.app.state.hosted_author = user_id if pinned else None
@@ -53,7 +51,7 @@ def hosted(database, *, pinned: bool) -> TestClient:
 
 @pytest.mark.parametrize(("method", "path"), every_call())
 def test_the_hosted_engine_answers_the_pinned_author(database, method, path):
-    """Off loopback, the role held by the user `CLIMB_AUTHOR_ID` names."""
+    """Every route accepts the signed-in user named by `CLIMB_AUTHOR_ID`."""
     author = hosted(database, pinned=True)
 
     assert author.request(method, path).status_code != 403
@@ -61,22 +59,21 @@ def test_the_hosted_engine_answers_the_pinned_author(database, method, path):
 
 
 @pytest.mark.parametrize(("method", "path"), every_call())
-def test_the_role_alone_opens_no_route_off_loopback(database, method, path):
-    """An author invitation on an email nobody pinned exposes nothing hosted."""
+def test_no_author_route_opens_off_loopback_without_the_pin(database, method, path):
     author = hosted(database, pinned=False)
 
     assert author.request(method, path).status_code == 403
     assert not author.get("/api/me").json()["author"]
 
 
-def test_the_pin_alone_opens_no_route_off_loopback(database):
-    """The pinned user is refused once its invitation is withdrawn."""
-    author = hosted(database, pinned=True)
+def test_a_different_signed_in_user_cannot_use_the_hosted_author_area(database):
+    client = hosted(database, pinned=False)
+    client.app.state.hosted_author = signed_in(
+        database, Provider.GOOGLE, "google-8", "other@example.com"
+    )
 
-    withdraw(database, "author@example.com")
-
-    assert author.get("/api/author").status_code == 403
-    assert not author.get("/api/me").json()["author"]
+    assert client.get("/api/author").status_code == 403
+    assert not client.get("/api/me").json()["author"]
 
 
 def test_the_dev_user_is_no_author_off_loopback(database):
@@ -87,28 +84,16 @@ def test_the_dev_user_is_no_author_off_loopback(database):
     assert client.get("/api/author").status_code == 403
 
 
-def test_an_author_invitation_opens_the_author_area(database):
-    invite(database, "author@example.com", Role.AUTHOR)
+def test_the_pinned_user_can_open_the_author_area_on_loopback(database):
     user_id = signed_in(database, Provider.GOOGLE, "google-7", "author@example.com")
     author = authoring(database, user_id)
+    author.app.state.hosted_author = user_id
 
     assert author.get("/api/author").status_code == 200
     assert author.get("/api/me").json()["author"]
 
 
-def test_a_withdrawn_invitation_closes_the_author_area_at_once(database):
-    """The role is read from the invitation at each request."""
-    invite(database, "author@example.com", Role.AUTHOR)
-    user_id = signed_in(database, Provider.GOOGLE, "google-7", "author@example.com")
-    author = authoring(database, user_id)
-
-    withdraw(database, "author@example.com")
-
-    assert author.get("/api/author").status_code == 403
-
-
 def test_the_dev_login_is_the_author(database):
-    """The local engine shows its own pages with no invitation to set."""
     client = authoring(database, "local")
     client.app.state.dev_user = "local"
 

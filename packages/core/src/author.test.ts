@@ -50,8 +50,8 @@ describe('retentionCells', () => {
 });
 
 describe('usersLine', () => {
-  it('names the three counts as the wireframe draws them', () => {
-    expect(usersLine(12, 9, 5, 7)).toBe('12 invited · 9 signed in · 5 active in the last 7 days');
+  it('names signed-in and active learners', () => {
+    expect(usersLine(9, 5, 7)).toBe('9 signed in · 5 active in the last 7 days');
   });
 });
 

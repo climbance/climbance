@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import func, insert, select
 from sqlalchemy.exc import IntegrityError
 
-from climb.log import Provider, invite, signed_in
+from climb.log import Provider, signed_in
 from climb.log.table import identities, users
 from climb.log.users import CEILING, PACE
 
@@ -119,12 +119,6 @@ def minted(database, count: int, *, hours_ago: int = 0) -> None:
         )
 
 
-def test_an_email_no_invitation_holds_signs_up(database):
-    """Sign-up is open: `api/sign-in.md`."""
-    assert signed_in(database, Provider.GOOGLE, "108234", EMAIL) is not None
-    assert counted(database, users) == 1
-
-
 def test_a_sign_up_past_the_day_s_pace_is_refused_and_stores_nothing(database):
     minted(database, PACE)
 
@@ -143,14 +137,6 @@ def test_a_sign_up_past_the_ceiling_is_refused(database):
     minted(database, CEILING, hours_ago=48)
 
     assert signed_in(database, Provider.GOOGLE, "108234", EMAIL) is None
-
-
-def test_an_invitation_signs_up_past_both_limits(database):
-    minted(database, CEILING, hours_ago=48)
-    minted(database, PACE)
-    invite(database, "Solver@example.com")
-
-    assert signed_in(database, Provider.GOOGLE, "108234", EMAIL) is not None
 
 
 def test_the_limits_leave_existing_users_signing_in(database):

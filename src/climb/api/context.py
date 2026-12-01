@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 
-from climb.log import app_user_of, authored, user_of
+from climb.log import app_user_of, user_of
 from climb.storage import Database
 
 # the cookie a signed-in browser carries its session's token in
@@ -48,18 +48,13 @@ def on_loopback(request: Request) -> bool:
     return server is not None and server[0] in LOOPBACK
 
 
-def author(request: Request, root: Database, user_id: str) -> bool:
-    # off loopback the user must also be the one `CLIMB_AUTHOR_ID` pins, which
-    # no invitation can grant. The dev login answers on loopback alone, and
-    # refuses to start beside a provider, so its user is the local engine's
-    # author
-    if on_loopback(request):
-        return user_id == request.app.state.dev_user or authored(root, user_id)
-    pinned = request.app.state.hosted_author
-    return pinned is not None and user_id == pinned and authored(root, user_id)
+def author(request: Request, user_id: str) -> bool:
+    return user_id == request.app.state.hosted_author or (
+        user_id == request.app.state.dev_user and on_loopback(request)
+    )
 
 
-def author_id(request: Request, root: Root, user_id: UserId) -> str:
-    if not author(request, root, user_id):
-        raise HTTPException(403, "the author pages need the author role")
+def author_id(request: Request, user_id: UserId) -> str:
+    if not author(request, user_id):
+        raise HTTPException(403, "author access is required")
     return user_id

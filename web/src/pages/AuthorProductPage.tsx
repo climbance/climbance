@@ -42,7 +42,7 @@ function Product({ read }: { read: ProductFigures }) {
   return (
     <>
       <div className="space-y-1">
-        <p>{usersLine(read.invited, read.signed_in, read.active, read.active_days)}</p>
+        <p>{usersLine(read.signed_in, read.active, read.active_days)}</p>
         {read.retention.map((one) => {
           const [share, percent] = retentionCells(one)
           return (

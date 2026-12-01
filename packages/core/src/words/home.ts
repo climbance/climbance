@@ -52,7 +52,7 @@ export const YOUR_ACCOUNT = 'Your account';
 export const SETTINGS = 'Settings';
 export const SIGNED_IN_DEVICES = 'Signed-in devices';
 export const SIGN_OUT = 'Sign out';
-// shown to a user with the author role alone: `web-app/pages/author/README.md`
+// shown to a user with author access: `web-app/pages/author/README.md`
 export const AUTHOR_LINK = 'Author pages';
 // the address the provider verified, and the engine's own id where no provider linked one
 export const named = (me: { email: string | null; user_id: string } | undefined) =>
@@ -122,7 +122,7 @@ export const recordSaved = (where: string) => `Saved to ${where}.`;
 export const DELETE_ACCOUNT = 'Delete the account';
 export const DELETE_ACCOUNT_TITLE = 'Delete the account and its record?';
 export const deleteAccountWarning = (name: string) =>
-  `Your whole record, your sign-in and your invitation are deleted, and this cannot be undone. Signing in again starts a new account. Type ${name} to confirm.`;
+  `Your whole record and your sign-in are deleted, and this cannot be undone. Signing in again starts a new account. Type ${name} to confirm.`;
 export const KEEP_ACCOUNT = 'Keep the account';
 
 // the signed-in devices
@@ -131,7 +131,7 @@ export const thisDevice = (here: ThisDevice) => `this ${here}`;
 export const REVOKE = 'Revoke';
 
 // the login
-export const LOGIN_INTRO = 'Deliberate practice of algorithmic problem-solving. Access is by invitation.';
+export const LOGIN_INTRO = 'Deliberate practice of algorithmic problem-solving.';
 export const continueWith = (provider: keyof typeof PROVIDER_NAMES) => `Continue with ${PROVIDER_NAMES[provider]}`;
 export const devLoginAs = (user: string) => `Dev login as ${user}`;
 export const SIGN_IN_LOADING = 'Reading the sign-in…';

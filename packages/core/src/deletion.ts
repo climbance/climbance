@@ -40,8 +40,7 @@ Deleting the account removes all of these from the database at once:
   signed in;
 - your sessions and your signed-in phones and browsers;
 - your whole practice record: sittings, submitted code, answers, cards,
-  recalls, retirement requests, feedback notes and failed runs;
-- any invitation of your email address.
+  recalls, retirement requests, feedback notes and failed runs.
 
 ## What is kept, and for how long
 

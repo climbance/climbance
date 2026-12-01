@@ -59,7 +59,6 @@ class links to the file that specifies the record.
 | [Identities](../api/sign-in.md) | user | private | revised in place: the email at each sign-in | the store |
 | [Sessions and app tokens](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
 | [App codes](../api/app-tokens.md) | user | private | revised in place: redeemed once | the store |
-| [Invitations](../api/sign-in.md) | product | private | added and deleted by the author | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
 | [Diagnoses](../cli/diagnoser.md) | user | private | append-only | the store |
 | [Answers, stints, module statuses, focuses, lesson marks, certification exams, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |

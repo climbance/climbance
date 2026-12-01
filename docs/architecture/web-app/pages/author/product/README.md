@@ -10,14 +10,11 @@ who reaches it, and why the page counts across users and lists none.
   attempt, an answer, a recall attempt, a judgement or a fill. Each figure on
   the page counts acts or the users behind them. A sign-in and a settings
   change are not acts, since neither is practice.
-- **A user with the author role is left out of every figure.** The author's
-  own log is the eval set's, and it would otherwise count as the most active
-  learner. The dev login's user and the author's own invitation are left out
-  too, for the same reason.
-- **The users read as three counts**: invitations held, users who signed in
-  at least once, and active learners. A user who signed in is a row of
-  `users`, which the first sign-in mints. An active learner is a user with an
-  act in the last 7 days.
+- **The configured author and the dev login's user are left out of every
+  figure.** The author's practice log supplies the eval set.
+- **The page counts users who have signed in and active learners.** The
+  first sign-in creates a `users` row. An active learner is a user with an act
+  in the last 7 days.
 - **An act is dated by when the learner acted.** An answer carries the
   client's `at`, and a phone may sync it days later, so the answer counts on
   the day `at` names rather than the day it reached the engine.

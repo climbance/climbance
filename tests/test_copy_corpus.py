@@ -11,7 +11,7 @@ from climb.ai_tasks.table import ai_tasks
 from climb.calls import CallLog
 from climb.cli.copy_corpus import copied
 from climb.generation import Corpus, land
-from climb.log import Provider, invite, signed_in
+from climb.log import Provider, signed_in
 from climb.log.model_recordings import ModelRecordingLog
 from climb.mint import site_outcome
 from climb.outcomes import OutcomeLog
@@ -395,7 +395,6 @@ def test_the_command_refuses_an_unseeded_target(
 
 def test_the_command_refuses_a_call_naming_a_user(database, other_database, monkeypatch):
     """A call carrying a user id is private, so the copy stops whole."""
-    invite(database, "solver@example.com")
     user = signed_in(database, Provider.GOOGLE, "google-7", "solver@example.com")
     CallLog(database).append(CALL.model_copy(update={"user_id": user}))
     (seeded_card,) = seeded(database, card())

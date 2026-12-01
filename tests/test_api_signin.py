@@ -12,7 +12,7 @@ from sqlalchemy import insert, select
 from climb.api import create_app
 from climb.api.context import SESSION_COOKIE
 from climb.api.signin import Client, SignIn
-from climb.log import LIFETIME, Provider, hashed, invite
+from climb.log import LIFETIME, Provider, hashed
 from climb.log.table import identities, sessions, users
 from climb.log.users import PACE
 from climb.storage import Database
@@ -158,7 +158,6 @@ def google_returns(monkeypatch, client, **claims):
 
 
 def test_google_signs_in_the_account_behind_a_verified_email(database, monkeypatch):
-    invite(database, "solver@example.com")
     client = browser(database)
     nonce = redirected(client, Provider.GOOGLE)
     google_returns(monkeypatch, client, nonce=nonce["nonce"])
@@ -171,7 +170,6 @@ def test_google_signs_in_the_account_behind_a_verified_email(database, monkeypat
 
 
 def signed_in_through_google(database, monkeypatch, origin=ORIGIN):
-    invite(database, "solver@example.com")
     client = browser(database, origin=origin)
     sent = redirected(client, Provider.GOOGLE)
     google_returns(monkeypatch, client, nonce=sent["nonce"])
@@ -238,7 +236,7 @@ def test_an_unverified_google_email_signs_nobody_in(database, monkeypatch):
     assert opened_sessions(database) == []
 
 
-def test_an_email_no_invitation_holds_signs_up_and_reaches_the_board(database, monkeypatch):
+def test_a_new_user_signs_up_and_reaches_the_board(database, monkeypatch):
     client = browser(database)
     sent = redirected(client, Provider.GOOGLE)
     google_returns(monkeypatch, client, nonce=sent["nonce"])
@@ -288,7 +286,6 @@ def github_returns(monkeypatch, client, emails: list[dict]) -> list[dict]:
 
 
 def test_github_signs_in_the_account_behind_its_verified_primary_email(database, monkeypatch):
-    invite(database, "solver@example.com")
     client = browser(database)
     started = redirected(client, Provider.GITHUB)
     sent = github_returns(

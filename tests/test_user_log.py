@@ -19,8 +19,6 @@ from climb.log import (
     SittingStore,
     account_deleted,
     erased,
-    invite,
-    invited,
     signed_in,
     whole_log,
 )
@@ -312,26 +310,19 @@ def test_the_export_carries_the_card_runs_and_the_recalls(practised):
 
 @pytest.fixture
 def signed_up(database):
-    """A user an invited email signed in as, and another user beside it."""
-    invite(database, "solver@example.com")
-    invite(database, "other@example.com")
     user_id = signed_in(database, Provider.GOOGLE, "google-7", "solver@example.com")
     signed_in(database, Provider.GITHUB, "github-9", "other@example.com")
     return database, user_id
 
 
 def test_deleting_an_account_leaves_no_trace_of_its_email(signed_up):
-    """The user, its identities and the invitation its email was let in by go,
-    so the email is stored nowhere once the user asked to be deleted."""
     database, user_id = signed_up
     browsing(database, user_id)
 
     counted = account_deleted(database, user_id)
 
-    assert counted["users"] == counted["identities"] == counted["invitations"] == 1
+    assert counted["users"] == counted["identities"] == 1
     assert counted["sessions"] == 1
-    assert not invited(database, "solver@example.com")
-    assert invited(database, "other@example.com")
     with database.connect() as conn:
         assert user_id not in set(conn.execute(select(users.c.id)).scalars())
         assert conn.execute(select(identities.c.email)).scalars().all() == ["other@example.com"]

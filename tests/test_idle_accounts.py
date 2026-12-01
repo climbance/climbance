@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from commands import connected, run_cli
 from sqlalchemy import select, update
 
-from climb.log import Provider, idle_accounts_deleted, idle_users, invite, opened, signed_in
+from climb.log import Provider, idle_accounts_deleted, idle_users, opened, signed_in
 from climb.log.table import app_tokens, sessions, users
 
 NOW = datetime(2027, 12, 1, tzinfo=UTC)
@@ -32,17 +32,13 @@ def kept(database) -> set[str]:
         return set(conn.execute(select(users.c.id)).scalars())
 
 
-def test_an_account_idle_a_year_goes_and_a_recent_or_invited_one_stays(database):
-    """Twelve months idle deletes the account; eleven months, or an invitation
-    on its email at thirteen, keeps it."""
-    invite(database, "invited@example.com")
+def test_an_account_idle_a_year_goes_and_a_recent_one_stays(database):
     gone = idle_since(database, "gone@example.com", 12)
     recent = idle_since(database, "recent@example.com", 11)
-    invited = idle_since(database, "invited@example.com", 13)
 
     assert idle_accounts_deleted(database, NOW) == [gone]
 
-    assert kept(database) == {recent, invited}
+    assert kept(database) == {recent}
 
 
 def test_an_app_token_in_use_keeps_an_account_whose_browser_is_idle(database):

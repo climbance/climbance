@@ -17,11 +17,8 @@ from sqlalchemy import (
 
 from climb.knowledge.table import answers
 from climb.log.table import (
-    Role,
     attempts,
     fills,
-    identities,
-    invitations,
     judgements,
     recall_attempts,
     sittings,
@@ -52,7 +49,6 @@ class Retention(BaseModel):
 class ProductFigures(BaseModel):
     period_days: int
     active_days: int
-    invited: int
     signed_in: int
     active: int
     retention: list[Retention]
@@ -60,7 +56,7 @@ class ProductFigures(BaseModel):
     days: list[ProductDay]
 
 
-def _acts(dev_user: str | None):
+def _acts(author_users: tuple[str, ...]):
     # an answer's `at` is when the client says it was given, not when it synced
     every = union_all(
         select(
@@ -72,21 +68,11 @@ def _acts(dev_user: str | None):
         select(judgements.c.user_id, judgements.c.created_at, literal("judgement")),
         select(fills.c.user_id, fills.c.created_at, literal("fill")),
     ).subquery("every")
-    return select(every).where(_learner(every.c.user_id, dev_user)).cte("acts")
+    return select(every).where(every.c.user_id.not_in(author_users)).cte("acts")
 
 
-def _learner(user_id: ColumnElement[str], dev_user: str | None) -> ColumnElement[bool]:
-    authors = (
-        select(identities.c.user_id)
-        .join(invitations, invitations.c.email == identities.c.email)
-        .where(invitations.c.role == Role.AUTHOR)
-    )
-    kept = user_id.not_in(authors)
-    return and_(kept, user_id != dev_user) if dev_user is not None else kept
-
-
-def product_figures(root: Database, now: datetime, dev_user: str | None) -> ProductFigures:
-    acts = _acts(dev_user)
+def product_figures(root: Database, now: datetime, author_users: tuple[str, ...]) -> ProductFigures:
+    acts = _acts(author_users)
     today = now.date()
     since = datetime.combine(
         today - timedelta(days=PERIOD_DAYS - 1), datetime.min.time(), now.tzinfo
@@ -111,11 +97,8 @@ def product_figures(root: Database, now: datetime, dev_user: str | None) -> Prod
         )
 
     with root.connect() as conn:
-        invited = conn.execute(
-            select(func.count()).where(invitations.c.role == Role.LEARNER)
-        ).scalar_one()
         signed_in = conn.execute(
-            select(func.count()).where(_learner(users.c.id, dev_user))
+            select(func.count()).where(users.c.id.not_in(author_users))
         ).scalar_one()
         active = conn.execute(
             select(func.count(acts.c.user_id.distinct())).where(
@@ -139,7 +122,6 @@ def product_figures(root: Database, now: datetime, dev_user: str | None) -> Prod
     return ProductFigures(
         period_days=PERIOD_DAYS,
         active_days=ACTIVE_DAYS,
-        invited=invited,
         signed_in=signed_in,
         active=active,
         retention=[

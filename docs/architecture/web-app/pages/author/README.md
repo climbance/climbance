@@ -52,36 +52,18 @@ opened item reads in.
 
 ## Who sees them
 
-- **An author role on the invitation gates every author page.** The
-  `invitations` row of an email carries a `role`, `learner` by default or
-  `author`. A request reaches an author page only when one of the signed-in
-  user's identities has an email whose invitation reads `author`.
-- **`climb invite add --author <email>` sets the role, and `climb invite add
-  <email>` without the flag sets it back to `learner`.** The invitation is the
-  record the engine already keys by email, and the author is invited like any
-  user. Withdrawing the invitation removes the role at the next request,
-  because the role is read from the invitation at each request rather than
-  copied onto the user.
-- **The dev login is an author.** The dev login answers on loopback alone, as
-  `../../../api/sign-in.md` gives, so the local engine shows its own store's
-  pages with no invitation to set. Off loopback the dev login's user is no
-  author.
-- **Every author route answers 403 to a user without the role**, under
+- **`CLIMB_AUTHOR_ID` pins author access to one signed-in user.** The server
+  reads the variable at startup. Unset, the hosted engine serves no author
+  page.
+- **The dev login also grants author access on loopback.** `just app-prod`
+  uses it to open the author pages against the deployed store.
+- **Every author route answers 403 to a signed-in user without access**, under
   `/api/author/`. The web app hides the account menu's Author entry from that
   user, and a learner typing an `/author` path reads the not-found page. The
   route's answer is the guard, and the hidden entry only keeps the menu
   accurate.
-- **Off loopback, an author route also needs the user `CLIMB_AUTHOR_ID`
-  names.** The variable is set on the hosted engine alone. Open sign-up lets a
-  stranger hold a session, and an author invitation set on a mistyped or lost
-  email would otherwise open the pages to that address's holder. The pinned
-  id is read from the server's environment, which no sign-in and no
-  invitation writes. Unset, the hosted engine serves no author page.
-- **A request that arrived at a loopback address needs the role alone.** The
-  dev login answers there and is an author, and `just app-prod` signs in
-  through it. One check guards every `/api/author/` route and `/api/me`'s
-  author flag, and a test walks each route off loopback: answered with the
-  role held and the id pinned, refused with either missing.
+- **One check guards every `/api/author/` route and sets `/api/me`'s author
+  flag.** Tests exercise every route with and without the pin.
 - **Inside the hosted `api` container, every request arrives off loopback.**
   Caddy's request arrives at the container's own address over the compose
   network, and so does one through the host's published port. The hosted
@@ -135,7 +117,7 @@ opened item reads in.
 ## What stays a command
 
 - **Every command that writes stays a command**: `generate`, `seed`, `claim`,
-  `match`, `difficulty`, `diagnose`, `judge`, `fill`, `invite` and `log erase`.
+  `match`, `difficulty`, `diagnose`, `judge`, `fill` and `log erase`.
   A page earns one of these actions only after the author has used the page
   that shows what the action would change.
 - **A command that makes model calls to measure stays a command**: `score`.

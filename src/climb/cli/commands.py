@@ -16,7 +16,6 @@ from climb.cli.difficulty import difficulty
 from climb.cli.fill import fill
 from climb.cli.generate import generate
 from climb.cli.hand_match import hand_match
-from climb.cli.invite import invitation
 from climb.cli.judge import judge
 from climb.cli.library import library
 from climb.cli.match import match
@@ -55,7 +54,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
         retired(args, root) if args.action == "retire" else module(args, parser, root)
     ),
     "library": lambda args, parser, _root: library(args, parser),
-    "invite": invitation,
     "copy-corpus": copy_corpus,
     "chance-loss": lambda _args, _parser, root: chance_loss_printed(root),
     "diagnose": diagnose,

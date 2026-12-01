@@ -8,7 +8,7 @@ from sqlalchemy import insert, select, update
 from test_api_signin import browser, google_returns
 
 from climb.api.apps import APP_REDIRECTS
-from climb.log import Provider, hashed, invite
+from climb.log import Provider, hashed
 from climb.log.table import app_codes, app_tokens, users
 from climb.log.users import PACE
 
@@ -26,10 +26,8 @@ def started(client, challenge=CHALLENGE) -> dict[str, str]:
     return {key: value for key, (value,) in query.items()}
 
 
-def returned(database, monkeypatch, *, invited=True):
+def returned(database, monkeypatch):
     """The app's round trip through Google, up to the redirect back to it."""
-    if invited:
-        invite(database, "solver@example.com")
     client = browser(database)
     sent = started(client)
     google_returns(monkeypatch, client, nonce=sent["nonce"])
@@ -122,8 +120,8 @@ def test_the_code_is_stored_as_its_hash(database, monkeypatch):
         assert conn.execute(select(app_codes.c.id)).scalar_one() == hashed(code_in(response))
 
 
-def test_an_email_no_invitation_holds_signs_up_in_the_app(database, monkeypatch):
-    client, response = returned(database, monkeypatch, invited=False)
+def test_a_new_user_signs_up_in_the_app(database, monkeypatch):
+    client, response = returned(database, monkeypatch)
     token = exchanged(client, code_in(response)).json()["token"]
 
     board = client.get("/api/board", headers={"authorization": f"Bearer {token}"})
@@ -136,7 +134,7 @@ def test_a_sign_up_past_the_limits_returns_to_the_app_refused(database, monkeypa
         conn.execute(
             insert(users), [{"id": f"u-{n}", "created_at": datetime.now(UTC)} for n in range(PACE)]
         )
-    _, response = returned(database, monkeypatch, invited=False)
+    _, response = returned(database, monkeypatch)
 
     location = urlsplit(response.headers["location"])
     assert parse_qs(location.query) == {"refused": ["full"]}
@@ -193,7 +191,6 @@ def test_each_use_extends_the_token(database, monkeypatch):
 
 
 def test_a_provider_returns_the_dev_app_to_its_own_scheme(database, monkeypatch):
-    invite(database, "solver@example.com")
     client = browser(database)
     response = client.get(f"/api/auth/{Provider.GOOGLE}?client=app-dev&code_challenge={CHALLENGE}")
     sent = {k: v for k, (v,) in parse_qs(urlsplit(response.headers["location"]).query).items()}

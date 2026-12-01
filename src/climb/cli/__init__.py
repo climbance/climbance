@@ -329,16 +329,6 @@ def main() -> None:
         "--dry-run", action="store_true", help="count what would be copied, writing nothing"
     )
 
-    invite_parser = command(sub, "invite", "the emails allowed to sign in")
-    invite_action = invite_parser.add_subparsers(dest="action", required=True)
-    invite_add = invite_action.add_parser("add", help="let the email sign in, or set its role")
-    invite_add.add_argument("email")
-    invite_add.add_argument(
-        "--author", action="store_true", help="let it reach the author pages; a learner otherwise"
-    )
-    invite_action.add_parser("remove", help="stop the email signing in").add_argument("email")
-    invite_action.add_parser("list", help="every email invited")
-
     command(sub, "chance-loss", "the chance to solve scored by log-loss on the cold sittings")
 
     diagnose_parser = command(sub, "diagnose", "where a failed solution's fault lies")
@@ -503,7 +493,7 @@ def main() -> None:
         "delete", help="erase the log and delete the account, as the account menu does"
     )
     delete_parser.add_argument("--user", required=True, help="whose account to delete")
-    action.add_parser("prune", help="delete every uninvited account no sign-in used for a year")
+    action.add_parser("prune", help="delete accounts unused for a year")
 
     args = parser.parse_args()
     # read at call time, not at import: a test names its own database

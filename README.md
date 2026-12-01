@@ -19,8 +19,8 @@ stored run of code that proves the drill's answer. The engine runs each
 submission against the problem's cases in a sandbox. The engine contacts no
 external problem platform, so every verdict is the engine's own.
 
-The engine runs as a web app and a phone app over one learner model. Access is
-by invitation.
+The engine runs as a web app and a phone app over one learner model. Sign-up
+is open, with limits on new accounts.
 
 ## The method
 
@@ -202,7 +202,7 @@ model is trained or fine-tuned anywhere in the engine.
 | Broker | Holds the container runtime's socket and admits one run at a time |
 | Sandbox | One container per run under gVisor, with no network and a read-only root |
 | Postgres | The one store: the corpus, the content, every user's log and the call log |
-| Command line | `climb`, run off the server: generation, the hand passes, seeding and invitations |
+| Command line | `climb`, run off the server: generation, the hand passes and seeding |
 
 Sign-in goes through Google or GitHub, and the engine stores no password.
 [`docs/architecture/`](docs/architecture/README.md) holds the design: each

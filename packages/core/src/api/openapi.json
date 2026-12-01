@@ -8546,10 +8546,6 @@
             "type": "integer",
             "title": "Active Days"
           },
-          "invited": {
-            "type": "integer",
-            "title": "Invited"
-          },
           "signed_in": {
             "type": "integer",
             "title": "Signed In"
@@ -8577,7 +8573,6 @@
         "required": [
           "period_days",
           "active_days",
-          "invited",
           "signed_in",
           "active",
           "retention",

@@ -76,7 +76,7 @@ bullet = "The engine is a learning platform, not a competitive one."
 id = "author"
 kind = "person"
 name = "Author"
-role = "Generates and reviews the corpus, authors the content, invites users and deploys the engine."
+role = "Generates and reviews the corpus, authors the content and deploys the engine."
 doc = "cli/README.md"
 section = "Generation is a command"
 
@@ -286,7 +286,7 @@ src = [
 id = "cli"
 kind = "container"
 name = "Command line"
-role = "`climb`, run by the author off the server: generation, the by-hand passes, seeding, invitations, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."
+role = "`climb`, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."
 doc = "cli/README.md"
 src = [
     "src/climb/cli/__init__.py",
@@ -707,14 +707,12 @@ src = [
     "src/climb/api/devlogin.py",
     "src/climb/log/devices.py",
     "src/climb/log/idle.py",
-    "src/climb/log/invitations.py",
     "src/climb/log/owned.py",
     "src/climb/log/sessions.py",
     "src/climb/log/users.py",
-    "src/climb/cli/invite.py",
 ]
 tables = [
-    "identities", "invitations", "sessions", "users",
+    "identities", "sessions", "users",
 ]
 
 [[element]]
@@ -722,7 +720,7 @@ id = "author-reads"
 kind = "component"
 container = "api"
 name = "Author reads"
-role = "Answers the author pages' figures under /api/author, read from the store, and refuses a user without the author role."
+role = "Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."
 doc = "web-app/pages/author/README.md"
 section = "Who sees them"
 src = [
@@ -1272,7 +1270,7 @@ id = "web-author"
 kind = "component"
 container = "web-app"
 name = "Web author pages"
-role = "The author area: the inbox, the content browser, and the product, generation and spend pages, for a user with the author role."
+role = "The author area: the inbox, the content browser, and the product, generation and spend pages."
 doc = "web-app/pages/author/README.md"
 src = [
     "web/src/pages/AuthorPage.tsx",
@@ -1632,7 +1630,7 @@ technology = "Android, iOS"
 [[relation]]
 from = "author"
 to = "cli"
-label = "generates, reviews, seeds and invites"
+label = "generates, reviews and seeds"
 access = "writes"
 technology = "a terminal"
 
@@ -2337,7 +2335,7 @@ access = "writes"
 [[relation]]
 from = "sign-in"
 to = "database"
-label = "stores the identities, the invitations and the sessions"
+label = "stores the users, identities and sessions"
 access = "writes"
 
 [[relation]]

@@ -40,14 +40,11 @@ credential handling is the engine's own.
   how many strangers can reach the sandbox before its hardening is proven.
 - **The limits gate only the minting of a user.** An existing user signs in
   past them, and so does a new identity joining an existing user by its
-  email. Every user counts toward both limits, an invited one included.
+  email. Every user counts toward both limits.
 - **Past either limit, the callback stores no user, identity or session, and
   the login page says today's places are taken.** A person refused comes back
   on a later day. A waitlist was rejected: letting a listed person in later
   needs an email to tell them, and the engine sends no email.
-- **An email the `invitations` table holds is admitted past both limits.** An
-  invitation is added, withdrawn and listed by `climb invite`. Withdrawing one
-  no longer stops a sign-in, since an email with no invitation signs up too.
 - **The author blocks an abusive account by deleting it with `climb log
   delete --user`.** The command runs the deletion the account menu runs, and
   asks for the user id typed back, as `climb log erase` does. A
@@ -58,15 +55,12 @@ credential handling is the engine's own.
   `../sandbox/README.md` gives. The dev login is never limited, since it
   answers on loopback alone.
 
-## The author role
+## Author access
 
-- **An invitation carries a `role`, `learner` by default or `author`.** The
-  author pages are open to a user one of whose identities' emails holds an
-  `author` invitation. The role is read from the invitation at each request,
-  so a withdrawn invitation removes it at once. Off loopback the user must
-  also be the one `CLIMB_AUTHOR_ID` names.
-  `../web-app/pages/author/README.md` gives the pages, how the role is set,
-  and the hosted guard.
+- **`CLIMB_AUTHOR_ID` names the signed-in user who can read the hosted
+  author pages.** The hosted engine disables author access when the variable
+  is unset. A local engine also grants author access to its dev login on
+  loopback. `../web-app/pages/author/README.md` describes the guard.
 - **An author signs in as any user does, and keeps one log.** The author is
   also a learner, and the eval set and the by-hand passes read the author's
   own log. A separate account for authoring would split that log from the
@@ -124,15 +118,14 @@ credential handling is the engine's own.
 
 - **Deleting the account erases the log, then deletes the user in the same
   transaction.** The user's identities, sessions, app codes and app tokens go
-  with it, and so do the invitations of the identities' emails. The user asked
-  to leave, so no email of theirs stays stored. Signing in again is a new
-  sign-up under the pace, and mints a new user.
+  with it. Signing in again is a new sign-up under the limits and mints a new
+  user.
 - **The engine deletes an account no session or app token has signed a
   request in for 12 months, as the user's own deletion does.** Open sign-up
   leaves accounts nobody returns to, each holding an email and a log. Short
   of that period the record is kept, since the board and the schedule read
-  it. An account holding an invitation is never deleted this way. The privacy
-  policy states this period, the backups' 30 days and the logs' 14 days.
+  it. The privacy policy states this period, the backups' 30 days and the
+  logs' 14 days.
 - **`climb log prune` runs this deletion, once a day, from a timer on the
   server beside the dumps.** The latest use of any session or app token
   counts, and a user no sign-in row names counts from its minting. The command

@@ -60,7 +60,6 @@ from climb.log.table import (
     feedback,
     fills,
     identities,
-    invitations,
     judgements,
     predictions,
     recall_attempt_case_results,
@@ -227,13 +226,10 @@ def erased(root: Database, user_id: str) -> dict[str, int]:
 
 
 def account_deleted(root: Database, user_id: str) -> dict[str, int]:
-    """Erases the user's log, then deletes the user, every sign-in and the
-    invitations its emails were let in by, in one transaction."""
+    """Erases the user's log, sign-ins and account in one transaction."""
     with root.begin() as conn:
         counted = _erase(conn, user_id)
-        emails = select(identities.c.email).where(identities.c.user_id == user_id)
         for table, where in (
-            (invitations, invitations.c.email.in_(emails)),
             (app_codes, app_codes.c.user_id == user_id),
             (app_tokens, app_tokens.c.user_id == user_id),
             (sessions, sessions.c.user_id == user_id),

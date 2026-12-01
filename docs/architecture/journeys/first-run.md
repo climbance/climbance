@@ -18,7 +18,6 @@ component below is named by its id in `../model.toml`.
 |---|---|
 | [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session |
-| [Evaluate and operate](workflows.md#evaluate-and-operate) | Manage invitations |
 
 ## 1. The login page
 
@@ -40,12 +39,9 @@ component below is named by its id in `../model.toml`.
 
 ## 2. Signing up
 
-- **Anyone may sign up, and no invitation is needed.** The callback mints a
-  user for a verified email no account holds, under a pace of 20 new users a
-  day and a ceiling of 200 users. `../api/sign-in.md` gives both limits under
-  Sign-up.
-- **An email the `invitations` table holds is admitted past both limits.**
-  The author adds an invitation with `climb invite`.
+- **Anyone may sign up.** The callback mints a user for a verified email no
+  account holds, under a pace of 20 new users a day and a ceiling of 200
+  users. `../api/sign-in.md` gives both limits under Sign-up.
 - **An email another account already holds joins that account's user**, so
   one person reaches one log through Google or GitHub. The email counts only
   where the provider verified it.

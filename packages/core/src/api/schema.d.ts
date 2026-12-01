@@ -3269,8 +3269,6 @@ export interface components {
       period_days: number;
       /** Active Days */
       active_days: number;
-      /** Invited */
-      invited: number;
       /** Signed In */
       signed_in: number;
       /** Active */
