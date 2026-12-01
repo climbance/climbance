@@ -4,16 +4,23 @@ Words this project gives its own meaning for the knowledge modules, their
 questions and their queues. Every file in `docs/architecture/` uses them
 without redefining them.
 
-## Modules and questions
+## Modules and topics
 
 - **Module**: one subject of declarative knowledge, such as Python or system
   design. A module holds topics, and a topic holds subtopics.
-- **Level**: how deep a question goes, one of four: 0 Foundation, 1 Associate,
-  2 Professional and 3 Expert. A problem's difficulty is a different field.
-- **Group**: one subtopic at one level, the unit gating and coverage count.
+- **Core topic**: a topic the learner is expected to finish. A topic is core
+  by default.
+- **Optional topic**: a topic the learner chooses by aiming the focus at the
+  topic or one of its subtopics. The author marks it with `optional = true`.
 - **Mapped**: a subtopic the module's course lists while no level of it holds
   a question. It reads Not yet open, offers no press, and counts toward
   nothing.
+
+## Questions and lessons
+
+- **Level**: how deep a question goes, one of four: 0 Foundation, 1 Associate,
+  2 Professional and 3 Expert. A problem's difficulty is a different field.
+- **Group**: one subtopic at one level, the unit gating and coverage count.
 - **Question**: one fact asked about, in one of three formats: `choice`,
   `short` or `open`.
 - **Open question**: a question the user answers in their own head, then

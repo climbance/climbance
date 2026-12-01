@@ -27,14 +27,16 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | +--------------------------------------------------------+             |
 | | ...                                                    |             |
 | +--------------------------------------------------------+             |
+|                                                                        |
+| > Optional topics                                                      |
 +------------------------------------------------------------------------+
 ```
 
 - The line under the title counts the topics and the reviews due, and names
   the module's status. The status press reads Pause on an active module, and
   Resume and Archive on a paused one.
-- The counts per level are the phone's Stats line: the passed questions of
-  each level over the questions the level holds.
+- The counts per level are the phone's Stats line. Each level shows passed
+  core questions over all core questions at that level.
 - Each topic is a section with its heading and a panel of its subtopics. A
   cell is one group, and `-` is a group holding no questions.
 - Place beside a topic's heading starts the topic's placement. A topic whose
@@ -42,10 +44,12 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 - A mapped subtopic, Descriptors here, reads Not yet open under its name, and
   each of its cells reads `·`. Its name and its cells are not pressable, and
   its row has no Focus press.
-- A press on a cell opens the start sheet on that group: the subtopic at
+- A press on a core cell opens the start sheet on that group: the subtopic at
   the cell's level. A locked cell opens it too, since locks do not apply to
   the filtered queue. Start beside the module or a topic opens the sheet on
   that scope at every level.
-- A subtopic's name opens the start sheet on the subtopic at every level. A
+- A core subtopic's name opens the start sheet at every level. A
   Focus press on the subtopic's row aims the focus at it, and the Focus press
   beside a topic's heading aims at the topic.
+- The Optional topics section starts collapsed. An expanded optional topic
+  offers Focus on its heading and its written subtopics.

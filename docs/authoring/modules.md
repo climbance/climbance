@@ -138,14 +138,15 @@ precedence over this file.
   with levels matched up to `match_up_to`. An `[[edge]]` carries an `offset`
   where a prerequisite needs more depth.
 - **A module's topic map gives each relation exactly one subtopic.** Other
-  subtopics use it as a premise. The writing then orders subtopics by their
-  needs within a topic alone, and a need in another topic orders only what
-  the learner opens.
+  subtopics use it as a premise. Clients use the needs graph to list and
+  serve topics, breaking ties by topic order in `course.toml`.
 - **The graph is content.** An edit to the graph is followed by `just
   seed-module <slug>`, whose checker refuses a cycle and an unknown subtopic.
   The unlocks are recomputed from the answers, so an edit never loses
-  progress, and adding an edge only holds back new questions. A tier groups
-  the display alone.
+  progress, and adding an edge only holds back new questions.
+- **A topic marked `optional = true` in `course.toml` may need only core
+  subtopics.** A topic with no `optional` field is core. The module check
+  enforces the rule in [the content rules](rules.md).
 - **The certifications live in `certs.toml`**, holding only the defaults and
   the exceptions. The defaults are the exam size, the pass share, the
   retention and the coverage. The exceptions are `[scope.<topic>]`,

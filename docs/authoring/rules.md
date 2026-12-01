@@ -252,8 +252,8 @@ The rules come from three review passes over the Python module in November
 
 ## Concepts
 
-Rules for a module written by concept, which `concepts.md` beside this file
-describes. A module with no concept files is checked by rules 1 to 25 alone.
+Rules 26 to 31 apply to modules written by concept, as `concepts.md`
+describes.
 
 26. **A concept's witness prints its recorded output on every supported
     build.** The claim rests on that output, and a lesson and a question quote
@@ -367,3 +367,11 @@ describes.
     `lesson_code = false`, which refuses a `python` or `output` block in a
     lesson. A module setting none of them is not checked.
     *check*
+
+## Topic prerequisites
+
+40. **Every need of an optional topic's subtopics names a core subtopic.**
+    The module check refuses any edge in `graph.toml` from a subtopic in
+    an optional topic to a prerequisite subtopic in an optional topic.
+    Core prerequisites allow a learner to choose an optional topic without
+    first taking another optional topic. *check*

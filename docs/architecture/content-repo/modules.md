@@ -5,9 +5,8 @@ and system design. A user answers its questions from memory.
 
 ## The tree
 
-- **A module holds topics, and a topic holds subtopics.** A topic carries a
-  tier, which orders the listing and gates nothing. A subtopic belongs to one
-  topic, and its questions are listed in the order it names them.
+- **A module holds topics, and a topic holds subtopics.** A subtopic belongs
+  to one topic, and its questions are listed in the order it names them.
 - **A subtopic may carry a title**, given by its topic, and a client shows the
   title in place of the slug. A subtopic with no title shows its slug, so a
   module authored without titles still reads.
@@ -28,6 +27,23 @@ and system design. A user answers its questions from memory.
   engine-minted id**, and the seed matches each by its authored slug. A log
   record then references a minted id, as `../concepts/invariants.md` requires
   of every append-only record.
+
+## Core and optional topics
+
+- **A topic sets `optional = true` in `course.toml` to be optional.** A topic
+  with no `optional` field is core. The `optional` field replaces `tier`.
+- **Clients list and serve topics in needs graph order.** A prerequisite
+  topic comes before the topic that needs it. Ties follow the topic order
+  in `course.toml`.
+- **Only core topics count toward module progress, the frontier,
+  certification coverage and Continue at module scope.** New topics can
+  deepen the module without growing the core a learner is expected to finish.
+- **The module page puts optional topics in a collapsed section after the
+  core.** A client serves an optional topic only when the learner aims the
+  focus at the topic or one of its subtopics.
+- **Optional topics use the same gating rules as core topics.** The module
+  check requires every need of an optional topic's subtopics to name a core
+  subtopic, as specified in [the authoring rules](../../authoring/rules.md).
 
 ## Techniques
 

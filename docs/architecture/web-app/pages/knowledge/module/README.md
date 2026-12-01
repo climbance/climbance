@@ -10,7 +10,7 @@ screens at low fidelity.
 - **A module's page reads each topic as a panel of subtopics by level.** Each
   group reads as covered, placed, open, locked, holding no questions or not
   yet open. `../../../../core-package/knowledge/placement.md` gives placed.
-- **A topic's heading carries a Place press** while its placement has a
+- **A core topic's heading carries a Place press** while its placement has a
   question left to ask. The press starts the topic's placement on the exam's
   screen.
 - **The page shows every subtopic of the module's topic map, the mapped ones
@@ -29,16 +29,34 @@ screens at low fidelity.
   alone.
 - **The module's page aims the focus and sets the module's status.** The focus
   is aimed at the module, a topic or a subtopic, by a press of its own. A
-  subtopic's row carries a Focus press, since its name opens the sheet.
+  written subtopic's row carries a Focus press of its own.
   Starting a queue from the sheet moves no focus, so one drill does not
   retarget Continue. The status is active, paused or archived. A status
   press asks before it archives, since an archived module leaves the home.
 
+## Core and optional topics
+
+- **The page lists core topics first, followed by a collapsed Optional
+  topics section.** Each section uses the needs graph order for listing
+  and serving topics, with ties broken by `course.toml` order. The
+  [module format](../../../../content-repo/modules.md) sets
+  `optional = true` on optional topics and defaults to core.
+- **Module progress, the frontier, certification coverage and Continue at
+  module scope count only core topics.** The progress counts per level use
+  the questions in core topics.
+- **Focus is the only way to serve an optional topic.** The learner expands
+  Optional topics and presses Focus on the topic or one of its subtopics.
+  Optional topics have no Start or Place press. Their subtopic names and
+  group cells open no start sheet.
+- **The same gates apply when focus serves an optional topic.** The module
+  check requires each need of its subtopics to name a core subtopic.
+
 ## The start sheet
 
-- **The start sheet opens on four scopes, on both clients**: a group's cell,
-  a subtopic's name, Start beside a topic, and Start beside the module. The
-  press names the scope, and a group also names its level. The sheet adds
+- **The start sheet has four scopes on both clients.** Press a core group's
+  cell, a core subtopic's name, Start beside a core topic, or Start beside
+  the module. The press names the scope, and a group also names its level.
+  The sheet adds
   the kind and the due flag, and Start counts what the choices leave.
 - **Each scope is the natural drill at its depth.** The sheet narrows a scope
   and never widens one, so a scope no press opens is a drill nobody can
