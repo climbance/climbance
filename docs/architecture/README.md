@@ -421,6 +421,7 @@ and each component is a file named by its id.
 | [`concepts/deployment.md`](concepts/deployment.md) | The one server: its storage, the dumps, the journal, the deploy, the secrets and the tunnel |
 | [`concepts/machine-records.md`](concepts/machine-records.md) | What a model-written record carries, and content a session writes |
 | [`concepts/log-records.md`](concepts/log-records.md) | What every log record carries, one user's log, export and erasure |
+| [`concepts/working-with-ai.md`](concepts/working-with-ai.md) | Checking and steering a model's work on every track: the catalogue of exercises, their records, the mastery rule and the assistant in a sitting |
 | [`concepts/techniques.md`](concepts/techniques.md) | The technique vocabulary and how a technique is claimed |
 | [`concepts/ai-activities/`](concepts/ai-activities/README.md) | The AI engineering module's drills and desk tasks per pattern, how each key is proven by a run, simplicity graded by ablation, the spine, and the readiness bar a learner holds |
 | [`concepts/ai-task-grading.md`](concepts/ai-task-grading.md) | The AI task record, how the harness grades a submission on the hidden set, why a regrade gives the same score, and the harness's boundary with the sandbox |

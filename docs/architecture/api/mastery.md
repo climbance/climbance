@@ -67,8 +67,9 @@ of mastery.
 - **Execution reads unknown until a technique holds three sittings.** A mean
   over one or two sittings swings on a single solve, and a board showing it
   would rank techniques on noise.
-- **Every sitting weighs the same, however old.** How old evidence fades is
-  deferred, so the first reading counts the whole log.
+- **Every sitting weighs the same, however old**, until fading is settled.
+- **A sitting with an assistance counts toward no execution and no ability**,
+  and a model-work item toward no recognition: `../concepts/working-with-ai.md`.
 - **A solve labelled `speed` counts as a full solve**, until the timed
   sittings say how slow a solve has to be to count less.
 
@@ -179,8 +180,7 @@ of mastery.
 - **Short exercises do not count toward mastery either.** A judgement item and
   a key line each come from a named template, so neither tests spotting the
   technique, and neither writes a solution. The board shows the judgement
-  rates beside mastery instead, as [`short-exercises.md`](short-exercises.md)
-  gives.
+  rates beside mastery, as [`short-exercises.md`](short-exercises.md) gives.
 - **Execution reads no diagnosis, even a measured one.** An unlabelled
   sitting counts by its verdict alone. An untested diagnosis would put a guess
   where the user's own answer belongs.

@@ -153,3 +153,30 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   describes the approach in words and runs no code.
 - **Framing judge**: the model call grading a recognition drill's description
   against the problem's canonicals.
+
+## Working with AI
+
+- **Model-work item**: a model's code, claim or design, clean or carrying one
+  proved flaw, answered by a tap or a choice. `../working-with-ai.md` gives
+  the catalogue.
+- **Growth claim**: a model-work item showing a problem's canonical, its
+  naive solution and a claim about which fails first and at what size. The
+  separating case decides it.
+- **Output claim**: a model-work item stating what a Python snippet prints.
+  Running the snippet refutes a wrong one.
+- **Assistance**: how a model took part in a sitting: `fix`, `instruction`,
+  `assisted` or `seeded`. A sitting with no model in it has none.
+- **Fix sitting**: a sitting whose starter is a model's work with one proved
+  flaw, which the user fixes. The bug exercise is one on algorithms.
+- **Instruction exercise**: a sitting in which a model writes `solve` from the
+  user's instruction alone, and the problem's cases judge the model's code.
+- **Assisted sitting**: a sitting with a live assistant beside the editor.
+- **Seeded sitting**: an assisted sitting in which one suggestion is a stored
+  flaw, worded as the assistant's own.
+- **Turn**: one message from the user and the assistant's reply. An
+  `AssistantTurn` stores one.
+- **Suggestion**: one code block of an assistant's reply.
+- **Fate**: what became of a suggestion: `rejected`, `accepted`, `run` or
+  `changed`. Derived from its events and the next submission, never stored.
+- **Catch**: a seeded flaw absent from the first submission after the user
+  inserted it.
