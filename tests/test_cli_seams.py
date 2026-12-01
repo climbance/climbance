@@ -556,6 +556,16 @@ def test_every_rule_is_broken_by_a_row_here():
 def test_a_world_keeping_every_hand_off_breaks_no_rule(root):
     """One of everything, each hand-off kept, reads clean."""
     world(root)
+    put(
+        root,
+        "card_templates",
+        card_id="c1",
+        slug="framing-procedure",
+        position=2,
+        kind="procedure",
+        code="Name the invariant.",
+        optional=False,
+    )
     assert broken(root) == {}
 
 

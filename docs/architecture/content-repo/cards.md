@@ -44,8 +44,10 @@ technique, and a card and a mastery estimate share no data.
 The ladder is the problems a card has the user solve. The engine derives it
 from the template matches and the card's selector, and stores none of it.
 
-- **The ladder covers every core template.** Its rungs come from the
-  template matches, at least one per template, and the selector fills the rest
+- **The ladder covers every core code template.** A procedure teaches framing
+  steps that a solution cannot show the learner followed. The ladder assigns
+  procedures no rung and reports no gap for them. Covering rungs come from
+  template matches, and the selector fills the rest
   out to `size`. A match is a fact about a solution, so a rung is filled by the
   problem that solution answers. Drawn from the selector alone the ladder would
   exercise the technique and leave some forms untouched, since a technique says
@@ -71,11 +73,11 @@ from the template matches and the card's selector, and stores none of it.
   medium. Binary search opened on a required medium rung, and its easy rungs
   came last, so a new user met the hardest problems first.
 - **Requiredness is derived from the templates a rung covers**, never stored.
-  A rung covering a core template is required. A rung covering only the
+  A rung covering a core code template is required. A rung covering only the
   optional template is optional. A rung covering both is required, and the
   optional template is offered on that rung as the alternative approach.
-- **A core template no solution displays is a reported gap**, not a quietly
-  shorter ladder. The gap is the input to the next generation run: it names the
+- **The ladder reports a gap for each core code template no solution displays.**
+  The gap is the input to the next generation run: it names the
   template the next problem must be written for. The ladder never substitutes
   another problem, because a substitution hides the gap and the missing problem
   is then never written.

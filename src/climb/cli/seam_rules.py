@@ -253,7 +253,7 @@ CARDS = [
         "core-template-without-rung",
         _sql(f"""
             SELECT c.slug, t.slug FROM card_templates t JOIN cards c ON c.id = t.card_id
-            WHERE NOT t.optional AND NOT EXISTS (
+            WHERE t.kind = 'code' AND NOT t.optional AND NOT EXISTS (
                 SELECT 1 FROM ({_MATCH}) m
                 JOIN solutions so ON so.id = m.solution_id
                 JOIN problems p ON p.id = so.problem_id

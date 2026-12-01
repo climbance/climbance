@@ -64,7 +64,7 @@ and `climb judge build` and `climb fill build`, in
 |---|---|---|
 | `card-without-subtopic` | A card whose technique no live subtopic of its primary module names | the card's page, which links no subtopic; mastery's knowledge part, which reads no question |
 | `technique-without-questions` | A card whose technique's live subtopics hold no live question | mastery's knowledge part, which no queue's answer can move |
-| `core-template-without-rung` | A core template no live problem's solution has a template match for | the ladder, which then asks no rung of that form, so the card consolidates without it |
+| `core-template-without-rung` | A core code template no live problem's solution has a template match for | the ladder, which then asks no rung of that form, so the card consolidates without it |
 | `probe-retired` | A card run's probe on a retired problem | `pick`, which serves a probe the problem page refuses; `card-states`, for a probe that cannot be solved |
 | `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds; the diagnoser's labelled mutants |
 
