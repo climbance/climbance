@@ -67,8 +67,10 @@ def _course(conn: Connection, module: dict[str, Any]) -> dict[str, Any]:
     for row in tree:
         topic = listed.setdefault(
             row["slug"],
-            {"slug": row["slug"], "tier": row["tier"], "title": row["title"], "subs": []},
+            {"slug": row["slug"], "title": row["title"], "subs": []},
         )
+        if row["optional"]:
+            topic["optional"] = True
         topic["subs"].append(row["sub"])
         if row["sub_title"] is not None:
             # absent without a title, so an untitled module stays at format 6

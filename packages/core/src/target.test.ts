@@ -37,7 +37,7 @@ const snapshot = loadSnapshot({
         title: 'A',
         pass_ratio: 1,
         kinds: ['concept'],
-        topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s'] }],
+        topic: [{ slug: 't', optional: false, title: 'T', subs: ['s'] }],
       },
       questions: ids.map(mk),
     },

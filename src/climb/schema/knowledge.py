@@ -119,7 +119,7 @@ class Module(Seeded):
 class Topic(Seeded):
     module_id: str
     title: str = Field(min_length=1)
-    tier: int
+    optional: bool = False
     position: int
 
 

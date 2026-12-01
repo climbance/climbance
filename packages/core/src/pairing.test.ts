@@ -18,7 +18,7 @@ const module = (slug: string, title: string, subs: string[], techniques: Record<
     title,
     pass_ratio: 1,
     kinds: ['concept'],
-    topic: [{ slug: 't', tier: 1, title: 'T', subs, sub_titles: { [subs[0]]: 'First' }, sub_techniques: techniques }],
+    topic: [{ slug: 't', optional: false, title: 'T', subs, sub_titles: { [subs[0]]: 'First' }, sub_techniques: techniques }],
   },
   questions: [],
 });
@@ -81,7 +81,7 @@ describe("a subtopic's page", () => {
           topic: [
             {
               slug: 't',
-              tier: 1,
+              optional: false,
               title: 'T',
               subs: ['search', 'heaps'],
               sub_titles: { search: 'Binary search' },

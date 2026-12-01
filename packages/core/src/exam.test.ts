@@ -39,8 +39,8 @@ const catalog = loadSnapshot({
         pass_ratio: 1,
         kinds: ['concept'],
         topic: [
-          { slug: 't', tier: 1, title: 'Types', subs: ['t1'] },
-          { slug: 'u', tier: 1, title: 'Units', subs: ['u1'] },
+          { slug: 't', optional: false, title: 'Types', subs: ['t1'] },
+          { slug: 'u', optional: false, title: 'Units', subs: ['u1'] },
         ],
       },
       questions: [mk('a', 't', 0), mk('b', 't', 0), mk('c', 'u', 0), mk('d', 'u', 0, 'card')],

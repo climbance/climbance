@@ -7,7 +7,6 @@ kinds = ["principle"]
 
 [[topic]]
 slug = "core"
-tier = 1
 subs = ["flow"]
 """
 GRAPH = """[lesson.flow-loops]

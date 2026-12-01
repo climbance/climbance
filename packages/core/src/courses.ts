@@ -151,7 +151,7 @@ export interface Catalog {
   lessonsDone?: Set<string>; // "course:lesson", from lesson records (learner state)
   certExams?: CertRecord[]; // certificate exam results, by time
   courses: Course[]; // sorted by (order, slug)
-  questions: Question[]; // curriculum file order: course, topic (by tier), sub
+  questions: Question[]; // curriculum order: course, topic, subtopic
   diagrams: Record<string, Drawing>; // each Mermaid source's drawing
 }
 
@@ -161,31 +161,29 @@ export function loadSnapshot(snap: Snapshot): Catalog {
   const entries = snap.courses
     .map((c) => {
       const d = c.definition;
-      // Array.prototype.sort is stable, so equal tiers keep their listed order.
-      const topics = [...d.topic]
-        .sort((a, b) => a.tier - b.tier)
-        .map((t) => ({
-          slug: t.slug,
-          tier: t.tier,
-          title: t.title,
-          subs: [...t.subs],
-          subTitles: { ...t.sub_titles },
-          subTechniques: { ...t.sub_techniques },
-        }));
+      const topics = d.topic.map((t) => ({
+        slug: t.slug,
+        optional: t.optional ?? false,
+        title: t.title,
+        subs: [...t.subs],
+        subTitles: { ...t.sub_titles },
+        subTechniques: { ...t.sub_techniques },
+      }));
+      const graph = courseGraph(c.graph, topics);
       const course: Course = {
         slug: c.slug,
         title: d.title,
         order: d.order ?? 100,
         paused: false,
         archived: false,
-        ...courseGraph(c.graph, topics),
+        ...graph,
         lessonBodies: c.lesson_bodies ?? {},
         certs: null,
         certsErrors: [],
         passRatio: d.pass_ratio,
         kinds: [...d.kinds],
         codeLang: d.code_lang ?? '',
-        topics,
+        topics: curriculumTopics(topics, graph.graph),
       };
       if (c.certs) {
         // Never throw on bad content: certificates are dropped with their errors kept.
@@ -204,7 +202,6 @@ export function loadSnapshot(snap: Snapshot): Catalog {
     );
   const questions: Question[] = [];
   for (const { course, raws } of entries) {
-    // Mirror the CLI, which reads banks topic by topic, sub by sub.
     for (const t of course.topics) {
       for (const s of t.subs) {
         for (const raw of raws) {
@@ -224,7 +221,7 @@ export function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Curriculum order: tier, topic, level, subtopic. */
+/** Curriculum order: topic, level, subtopic. */
 export function courseGroups(c: Course, rules: Rules): Group[] {
   const out: Group[] = [];
   for (const t of c.topics)
@@ -261,6 +258,41 @@ function courseGraph(raw: RawGraph | undefined, topics: Topic[]): { graph: Graph
   } catch (e) {
     return { graph: null, graphErrors: [String(e)] };
   }
+}
+
+function curriculumTopics(topics: Topic[], graph: Graph | null): Topic[] {
+  if (!graph?.edges.length) return topics;
+
+  const bySub = new Map(topics.flatMap((topic) => topic.subs.map((sub) => [sub, topic] as const)));
+  const direct = new Map(topics.map((topic) => [topic, new Set<Topic>()]));
+  for (const [from, to] of graph.edges) {
+    const topic = bySub.get(from);
+    const need = bySub.get(to);
+    if (topic && need && topic !== need) direct.get(topic)?.add(need);
+  }
+
+  const reachable = new Map(topics.map((topic) => {
+    const seen = new Set([topic]);
+    for (const current of seen) {
+      for (const need of direct.get(current) ?? []) seen.add(need);
+    }
+    return [topic, seen] as const;
+  }));
+
+  // Different subtopics can create a cycle between topics. Keep external needs.
+  const needs = new Map(topics.map((topic) => [
+    topic,
+    [...(reachable.get(topic) ?? [])].filter((need) => !reachable.get(need)?.has(topic)),
+  ]));
+  const remaining = new Set(topics);
+  const ordered: Topic[] = [];
+  while (remaining.size) {
+    const ready = [...remaining].find((topic) => needs.get(topic)?.every((need) => !remaining.has(need)));
+    if (!ready) return topics;
+    ordered.push(ready);
+    remaining.delete(ready);
+  }
+  return ordered;
 }
 
 export function topicOf(c: Course, sub: string): string | null {

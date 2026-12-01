@@ -125,21 +125,17 @@ def _settings(source: ModuleSource) -> list[str]:
     topics = source.course.get("topic", [])
     subs = {sub for topic in topics for sub in topic.get("subs", [])}
     found: list[str] = []
-    graph: GraphSettings | None = None
-    authored = {k: v for k, v in (source.graph or {}).items() if k not in ("lesson", "exercise")}
-    try:
-        graph = GraphSettings.model_validate(authored)
-    except ValidationError as error:
-        found += [f"graph: {_message(one)}" for one in error.errors()]
-    if graph is not None:
-        for needs, to, offset in graph.edges():
-            found += [f"unknown subtopic {one!r}" for one in (needs, to) if one not in subs]
-            if needs == to:
-                found.append(f"{needs} needs itself")
-            if min(max(LEVELS), graph.match_up_to) + offset > max(LEVELS):
-                found.append(f"{needs} -> {to}: offset {offset} needs a level above {max(LEVELS)}")
-        if closed := cycle(graph.edges()):
-            found.append(f"cycle: {' -> '.join(closed)}")
+    optional_subs: set[str] = set()
+    for topic in topics:
+        name = f"topic {topic['slug']}"
+        if "tier" in topic:
+            found.append(f"{name}: tier was replaced by optional")
+        optional = topic.get("optional", False)
+        if not isinstance(optional, bool):
+            found.append(f"{name}: optional must be a boolean")
+        elif optional:
+            optional_subs.update(topic.get("subs", []))
+    found += _graph_refusals(source.graph or {}, subs, optional_subs)
     if source.certifications is None:
         return found
     try:
@@ -156,6 +152,27 @@ def _settings(source: ModuleSource) -> list[str]:
                 for one in (edge.needs, edge.to)
                 if one not in ids
             ]
+    return found
+
+
+def _graph_refusals(raw: dict[str, Any], subs: set[str], optional_subs: set[str]) -> list[str]:
+    authored = {k: v for k, v in raw.items() if k not in ("lesson", "exercise")}
+    try:
+        graph = GraphSettings.model_validate(authored)
+    except ValidationError as error:
+        return [f"graph: {_message(one)}" for one in error.errors()]
+    found: list[str] = []
+    edges = graph.edges()
+    for needs, to, offset in edges:
+        found += [f"unknown subtopic {one!r}" for one in (needs, to) if one not in subs]
+        if needs in optional_subs and to in optional_subs:
+            found.append(f"{needs} -> {to}: an optional subtopic may only need core subtopics")
+        if needs == to:
+            found.append(f"{needs} needs itself")
+        if min(max(LEVELS), graph.match_up_to) + offset > max(LEVELS):
+            found.append(f"{needs} -> {to}: offset {offset} needs a level above {max(LEVELS)}")
+    if closed := cycle(edges):
+        found.append(f"cycle: {' -> '.join(closed)}")
     return found
 
 

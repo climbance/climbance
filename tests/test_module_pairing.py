@@ -107,7 +107,7 @@ def test_the_module_check_reads_the_cards_beside_the_modules(tmp_path):
     `content/cards` from `content/modules/<slug>`."""
     root = written(tmp_path, [question("a")])
     with (root / "course.toml").open("a") as course:
-        course.write('[[topic]]\nslug = "t"\ntier = 1\ntitle = "T"\nsubs = ["sub"]\n')
+        course.write('[[topic]]\nslug = "t"\ntitle = "T"\nsubs = ["sub"]\n')
         course.write('sub_techniques = { sub = ["stack"] }\n')
     cards(
         tmp_path,
@@ -138,7 +138,7 @@ def test_the_module_check_warns_on_an_unnamed_card_and_refuses_nothing(tmp_path)
     still to write."""
     root = written(tmp_path, [question("a")])
     with (root / "course.toml").open("a") as course:
-        course.write('[[topic]]\nslug = "t"\ntier = 1\ntitle = "T"\nsubs = ["sub"]\n')
+        course.write('[[topic]]\nslug = "t"\ntitle = "T"\nsubs = ["sub"]\n')
         course.write('sub_techniques = { sub = ["stack"] }\n')
     cards(tmp_path, card("stack", "stack", module="m"), card("heap", "heap", module="m"))
 

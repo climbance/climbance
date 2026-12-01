@@ -8,6 +8,11 @@
       "title": "Module Id",
       "type": "string"
     },
+    "optional": {
+      "default": false,
+      "title": "Optional",
+      "type": "boolean"
+    },
     "position": {
       "title": "Position",
       "type": "integer"
@@ -30,10 +35,6 @@
       "title": "Slug",
       "type": "string"
     },
-    "tier": {
-      "title": "Tier",
-      "type": "integer"
-    },
     "title": {
       "minLength": 1,
       "title": "Title",
@@ -45,7 +46,6 @@
     "slug",
     "module_id",
     "title",
-    "tier",
     "position"
   ],
   "title": "Topic",

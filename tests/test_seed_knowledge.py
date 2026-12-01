@@ -18,7 +18,6 @@ code_lang = "python"
 
 [[topic]]
 slug = "core"
-tier = 1
 title = "Core"
 subs = ["types", "flow"]
 """
@@ -74,6 +73,15 @@ teaches = ["types@0"]
 """
 
 
+OPTIONAL_TOPIC = """\
+[[topic]]
+slug = "extra"
+optional = true
+title = "Extra"
+subs = ["more"]
+"""
+
+
 def authored(
     tmp_path: Path,
     *,
@@ -81,11 +89,12 @@ def authored(
     flow: str = SHORT,
     graph: str = GRAPH,
     certs: str | None = None,
+    course: str = COURSE,
 ) -> Path:
     base = tmp_path / "python"
     (base / "banks" / "core").mkdir(parents=True)
     (base / "lessons").mkdir()
-    (base / "course.toml").write_text(COURSE)
+    (base / "course.toml").write_text(course)
     (base / "graph.toml").write_text(graph)
     if certs is not None:
         (base / "certs.toml").write_text(certs)
@@ -266,6 +275,15 @@ def _top(line: str) -> str:
             "cycle: types -> flow -> types",
         ),
         ({"graph": _top("match_up_to = 7")}, "graph: match_up_to"),
+        ({"course": COURSE + "tier = 1\n"}, "topic core: tier was replaced by optional"),
+        ({"course": COURSE + 'optional = "yes"\n'}, "optional must be a boolean"),
+        (
+            {
+                "course": COURSE + "optional = true\n" + OPTIONAL_TOPIC,
+                "graph": _top('needs = { more = ["types"] }'),
+            },
+            "more -> types: an optional subtopic may only need core subtopics",
+        ),
         ({"certs": "format = 1\n[scope.nowhere]\nlapse = false\n"}, "unknown scope 'nowhere'"),
         ({"certs": "format = 1\n[defaults]\nexam = { size = 0 }\n"}, "certs: defaults.exam.size"),
         (
@@ -411,7 +429,7 @@ def test_a_topic_gone_from_the_files_retires_its_subtopics(database, tmp_path):
     and the queues with nothing above it."""
     first = authored(tmp_path)
     (first / "course.toml").write_text(
-        COURSE + '\n[[topic]]\nslug = "extra"\ntier = 2\ntitle = "Extra"\nsubs = ["more"]\n'
+        COURSE + '\n[[topic]]\nslug = "extra"\ntitle = "Extra"\nsubs = ["more"]\n'
     )
     seed_module(read_module(first), root=database)
 

@@ -118,7 +118,7 @@ def _topics(
     its slug."""
     held = {row["slug"]: row for row in _rows(conn, topics, topics.c.module_id == module_id)}
     stored = {row["id"]: row for row in held.values()}
-    listed = sorted(source.course.get("topic", []), key=lambda one: one["tier"])
+    listed = source.course.get("topic", [])
     rows: list[dict[str, Any]] = []
     for position, topic in enumerate(listed):
         found = held.pop(topic["slug"], None)
@@ -129,7 +129,7 @@ def _topics(
                 "slug": topic["slug"],
                 "retired_at": None,
                 "title": topic["title"],
-                "tier": topic["tier"],
+                "optional": topic.get("optional", False),
                 "position": position,
             }
         )

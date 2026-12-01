@@ -23,8 +23,8 @@ const catalog = loadSnapshot({
         pass_ratio: 1,
         kinds: ['output'],
         topic: [
-          { slug: 't', tier: 1, title: 'T', subs: ['s', 'r'] },
-          { slug: 'u', tier: 2, title: 'U', subs: ['v'] },
+          { slug: 't', optional: false, title: 'T', subs: ['s', 'r'] },
+          { slug: 'u', optional: false, title: 'U', subs: ['v'] },
         ],
       },
       questions: [q('s0', 's', 0), q('s1', 's', 1), q('r0', 'r', 0), q('v0', 'v', 0)],

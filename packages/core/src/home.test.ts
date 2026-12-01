@@ -34,7 +34,7 @@ const module = (slug: string) => ({
     title: slug.toUpperCase(),
     pass_ratio: 1,
     kinds: ['concept'],
-    topic: [{ slug: 't', tier: 1, title: 'Types', subs: ['s1', 's2'], sub_titles: { s1: 'Ints' } }],
+    topic: [{ slug: 't', optional: false, title: 'Types', subs: ['s1', 's2'], sub_titles: { s1: 'Ints' } }],
   },
   questions: [mk(`${slug}1`, 's1'), mk(`${slug}2`, 's1'), mk(`${slug}3`, 's2')],
 });

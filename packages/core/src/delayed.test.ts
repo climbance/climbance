@@ -27,7 +27,7 @@ const catalog = loadSnapshot({
   courses: [
     {
       slug: 'c',
-      definition: { title: 'C', pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s'] }] },
+      definition: { title: 'C', pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', optional: false, title: 'T', subs: ['s'] }] },
       questions: [mk('a'), mk('b'), mk('x')],
     },
   ],

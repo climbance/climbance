@@ -39,7 +39,7 @@ const snap: Snapshot = {
         title: 'AI Engineering',
         pass_ratio: 0.8,
         kinds: ['trace'],
-        topic: [{ slug: 'agents', tier: 1, title: 'Agents', subs: ['agent-failures'] }],
+        topic: [{ slug: 'agents', optional: false, title: 'Agents', subs: ['agent-failures'] }],
       },
       questions: [],
       drills: [TRACE],

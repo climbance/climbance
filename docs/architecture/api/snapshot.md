@@ -10,8 +10,11 @@ revalidates it.
   rules in one JSON document, and the loader in `packages/core` reads it. A
   field added since format 6 is left out where empty: the drawings
   `../content-repo/modules.md` `## Diagrams` gives, and a topic's `sub_titles`
-  and `sub_techniques`, and a module's `drills`. A module carrying none of
-  them then reads as format 6 alone.
+  and `sub_techniques`, and a module's `drills`.
+- **The snapshot lists topics in authored order and marks optional topics
+  with `optional = true`.** Clients read a missing `optional` field as core,
+  including in snapshots cached before the field was added. The field
+  replaces `tier`. Clients derive the curriculum order from the needs graph.
 - **A module's drill items travel under `drills`, apart from `questions`.**
   An installed app reads every entry of `questions` as a format it knows, so
   a drill there would reach a build that cannot draw it.

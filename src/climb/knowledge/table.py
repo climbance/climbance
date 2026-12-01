@@ -51,7 +51,7 @@ topics = Table(
     Column("slug", Text, nullable=False),
     Column("retired_at", timestamp()),
     Column("title", Text, nullable=False),
-    Column("tier", Integer, nullable=False),
+    Column("optional", Boolean, server_default=text("false"), nullable=False),
     Column("position", Integer, nullable=False),
     UniqueConstraint("module_id", "slug"),
     CheckConstraint(f"slug ~ {SLUG}", name="slug_spelled"),

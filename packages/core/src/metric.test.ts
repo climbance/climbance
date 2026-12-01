@@ -38,7 +38,7 @@ const snap = (raw: RawQuestion): Snapshot => ({
         title: 'AI Engineering',
         pass_ratio: 0.8,
         kinds: ['metric'],
-        topic: [{ slug: 'extraction', tier: 1, title: 'Extraction', subs: ['extraction-evals'] }],
+        topic: [{ slug: 'extraction', optional: false, title: 'Extraction', subs: ['extraction-evals'] }],
       },
       questions: [],
       drills: [raw],

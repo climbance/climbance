@@ -24,8 +24,8 @@ const catalog = loadSnapshot({
         pass_ratio: 1,
         kinds: ['output', 'principle'],
         topic: [
-          { slug: 't', tier: 1, title: 'T', subs: ['s', 'r'] },
-          { slug: 'u', tier: 2, title: 'U', subs: ['v'] },
+          { slug: 't', optional: false, title: 'T', subs: ['s', 'r'] },
+          { slug: 'u', optional: false, title: 'U', subs: ['v'] },
         ],
       },
       questions: [
@@ -37,7 +37,7 @@ const catalog = loadSnapshot({
     },
     {
       slug: 'py',
-      definition: { title: 'Py', pass_ratio: 1, kinds: ['output'], topic: [{ slug: 'p', tier: 1, title: 'P', subs: ['q'] }] },
+      definition: { title: 'Py', pass_ratio: 1, kinds: ['output'], topic: [{ slug: 'p', optional: false, title: 'P', subs: ['q'] }] },
       questions: [mk('py-one', { topic: 'p', sub: 'q' })],
     },
   ],
@@ -88,7 +88,7 @@ describe('bankAnswer', () => {
       courses: [
         {
           slug: 'algo',
-          definition: { title: 'Algo', pass_ratio: 1, kinds: ['output'], topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s'] }] },
+          definition: { title: 'Algo', pass_ratio: 1, kinds: ['output'], topic: [{ slug: 't', optional: false, title: 'T', subs: ['s'] }] },
           questions: [
             mk('q', {
               concept: 'lower-bound',

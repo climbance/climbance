@@ -13,7 +13,7 @@ const catalog = loadSnapshot({
         title: 'Python',
         pass_ratio: 1,
         kinds: ['concept', 'output'],
-        topic: [{ slug: 'core', tier: 1, title: 'Core', subs: ['names', 'types'] }],
+        topic: [{ slug: 'core', optional: false, title: 'Core', subs: ['names', 'types'] }],
       },
       questions: [],
     },

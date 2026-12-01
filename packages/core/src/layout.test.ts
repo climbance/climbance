@@ -19,9 +19,9 @@ function readModule(slug: string): { course: Course; raw: RawGraph } | null {
   if (!existsSync(`${base}/graph.toml`)) return null;
   const strip = (s: string) => s.replace(/#.*$/gm, '');
   const courseToml = strip(readFileSync(`${base}/course.toml`, 'utf8'));
-  const topics = [...courseToml.matchAll(/slug = "([^"]+)"[\s\S]*?subs = \[([\s\S]*?)\]/g)].map((m, i) => ({
+  const topics = [...courseToml.matchAll(/slug = "([^"]+)"[\s\S]*?subs = \[([\s\S]*?)\]/g)].map((m) => ({
     slug: m[1],
-    tier: i,
+    optional: false,
     title: m[1],
     subs: [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1]),
   }));
@@ -47,7 +47,7 @@ function readModule(slug: string): { course: Course; raw: RawGraph } | null {
 
 const tiny = {
   slug: 'c',
-  topics: [{ slug: 't', tier: 1, title: 'T', subs: ['d', 'a', 'c', 'b', 'e'] }],
+  topics: [{ slug: 't', optional: false, title: 'T', subs: ['d', 'a', 'c', 'b', 'e'] }],
 } as unknown as Course;
 const tinyGraph = parseGraph(
   { needs: { c: ['a'], d: ['b', 'a'], e: ['c', 'd'] } },
@@ -124,8 +124,8 @@ describe('cluster layout', () => {
   const two = {
     slug: 'c',
     topics: [
-      { slug: 'base', tier: 1, title: 'Base', subs: ['a', 'b'] },
-      { slug: 'top', tier: 2, title: 'Top', subs: ['x', 'y'] },
+      { slug: 'base', optional: false, title: 'Base', subs: ['a', 'b'] },
+      { slug: 'top', optional: false, title: 'Top', subs: ['x', 'y'] },
     ],
   } as unknown as Course;
   const g = parseGraph({ needs: { b: ['a'], x: ['a'], y: ['x', 'b'] } }, new Set(['a', 'b', 'x', 'y'])).graph!;
@@ -163,9 +163,9 @@ describe('cluster layout', () => {
     const crossed = {
       slug: 'c',
       topics: [
-        { slug: 'p', tier: 1, title: 'P', subs: ['p1', 'p2'] },
-        { slug: 'e', tier: 2, title: 'E', subs: ['e1', 'e2'] },
-        { slug: 'r', tier: 3, title: 'R', subs: ['r1'] },
+        { slug: 'p', optional: false, title: 'P', subs: ['p1', 'p2'] },
+        { slug: 'e', optional: false, title: 'E', subs: ['e1', 'e2'] },
+        { slug: 'r', optional: false, title: 'R', subs: ['r1'] },
       ],
     } as unknown as Course;
     const needs = { p2: ['p1', 'e1'], e1: ['p1'], e2: ['e1', 'p2'], r1: ['e2'] };

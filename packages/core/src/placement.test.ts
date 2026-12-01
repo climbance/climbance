@@ -33,7 +33,7 @@ const catalog = loadSnapshot({
         title: 'C',
         pass_ratio: 0.8,
         kinds: ['k'],
-        topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s', 'u'] }],
+        topic: [{ slug: 't', optional: false, title: 'T', subs: ['s', 'u'] }],
       },
       questions: [
         ...four('s', 0),

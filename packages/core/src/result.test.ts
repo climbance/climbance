@@ -171,7 +171,7 @@ describe('the lessons a question links to', () => {
           title: 'C',
           pass_ratio: 1,
           kinds: ['concept'],
-          topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s1'] }],
+          topic: [{ slug: 't', optional: false, title: 'T', subs: ['s1'] }],
         },
         questions: [],
         graph: { format: 2, lesson: { names: lesson } },

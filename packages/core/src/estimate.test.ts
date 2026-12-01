@@ -33,7 +33,7 @@ const SNAP: Snapshot = {
         title: 'AI Engineering',
         pass_ratio: 0.8,
         kinds: ['estimate'],
-        topic: [{ slug: 'prompting', tier: 1, title: 'Prompting', subs: ['tokens-context'] }],
+        topic: [{ slug: 'prompting', optional: false, title: 'Prompting', subs: ['tokens-context'] }],
       },
       questions: [],
       drills: [DRILL],

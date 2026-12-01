@@ -76,9 +76,7 @@ def _one_question(conn) -> None:
         )
     )  # fmt: skip
     conn.execute(
-        insert(topics).values(
-            id="t1", module_id="m1", slug="core", title="Core", tier=1, position=0
-        )
+        insert(topics).values(id="t1", module_id="m1", slug="core", title="Core", position=0)
     )
     conn.execute(insert(subtopics).values(id="s1", topic_id="t1", slug="types", position=0))
     conn.execute(

@@ -12,7 +12,7 @@ const cat = loadSnapshot({
         pass_ratio: 1,
         kinds: ['k'],
         topic: [
-          { slug: 't', tier: 1, title: 'T', subs: ['types', 'flow'], sub_titles: { types: 'Mutability and identity' } },
+          { slug: 't', optional: false, title: 'T', subs: ['types', 'flow'], sub_titles: { types: 'Mutability and identity' } },
         ],
       },
       questions: [],

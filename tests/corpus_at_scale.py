@@ -255,8 +255,8 @@ def _module(base: Path) -> Path:
     ]
     graph = ["format = 2"]
     (base / "lessons").mkdir(parents=True)
-    for t, topic in enumerate(topics):
-        course += ["", "[[topic]]", f'slug = "{topic}"', f"tier = {t + 1}", f'title = "{topic}"']
+    for topic in topics:
+        course += ["", "[[topic]]", f'slug = "{topic}"', f'title = "{topic}"']
         course.append(f"subs = {json.dumps(subs[topic])}")
         (base / "banks" / topic).mkdir(parents=True)
         for sub in subs[topic]:

@@ -1,10 +1,20 @@
 from fastapi.testclient import TestClient
 from helpers import browsing, seed_problem
 from sqlalchemy import event
-from test_seed_knowledge import CHOICE, TEACHING, authored, titled
+from test_seed_knowledge import (
+    CHOICE,
+    COURSE,
+    GRAPH,
+    OPTIONAL_TOPIC,
+    TEACHING,
+    authored,
+    rows,
+    titled,
+)
 
 from climb.api.app import create_app
 from climb.knowledge import read_module, seed_module
+from climb.knowledge.table import topics
 from climb.storage import version_of
 
 USER = "u-4f9c2a"
@@ -36,12 +46,28 @@ def test_a_module_reads_as_a_snapshot_course(database, tmp_path):
 
     assert course["slug"] == "python"
     assert course["definition"]["topic"] == [
-        {"slug": "core", "tier": 1, "title": "Core", "subs": ["types", "flow"]}
+        {"slug": "core", "title": "Core", "subs": ["types", "flow"]}
     ]
     assert [(q["id"], q["topic"], q["sub"]) for q in course["questions"]] == [
         ("types-1", "core", "types"),
         ("types-2", "core", "types"),
         ("flow-1", "core", "flow"),
+    ]
+
+
+def test_an_optional_topic_seeds_and_reaches_the_snapshot(database, tmp_path):
+    """The snapshot marks an optional topic in its authored position."""
+    course = COURSE.replace("[[topic]]", OPTIONAL_TOPIC + "\n[[topic]]")
+    graph = GRAPH.replace("format = 2\n", 'format = 2\nneeds = { more = ["types"] }\n')
+    (served,) = snapshot(database, tmp_path, course=course, graph=graph)["courses"]
+
+    stored = sorted(
+        (row["position"], row["slug"], row["optional"]) for row in rows(database, topics)
+    )
+    assert stored == [(0, "extra", True), (1, "core", False)]
+    assert served["definition"]["topic"] == [
+        {"slug": "extra", "title": "Extra", "subs": ["more"], "optional": True},
+        {"slug": "core", "title": "Core", "subs": ["types", "flow"]},
     ]
 
 

@@ -470,7 +470,7 @@ describe("a technique's knowledge reading", () => {
               topic: [
                 {
                   slug: 't',
-                  tier: 1,
+                  optional: false,
                   title: 'T',
                   subs: ['dp', 'knap', 'none'],
                   sub_techniques: { dp: ['dynamic-programming'], knap: ['knapsack'] },

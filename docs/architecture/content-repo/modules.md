@@ -34,7 +34,9 @@ and system design. A user answers its questions from memory.
   with no `optional` field is core. The `optional` field replaces `tier`.
 - **Clients list and serve topics in needs graph order.** A prerequisite
   topic comes before the topic that needs it. Ties follow the topic order
-  in `course.toml`.
+  in `course.toml`. Different subtopics can create a cycle between topics.
+  Topics in a cycle follow `course.toml` order and keep their prerequisites
+  outside the cycle.
 - **Only core topics count toward module progress, the frontier,
   certification coverage and Continue at module scope.** New topics can
   deepen the module without growing the core a learner is expected to finish.

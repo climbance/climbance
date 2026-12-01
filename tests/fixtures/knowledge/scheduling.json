@@ -1310,7 +1310,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "m"
@@ -1480,7 +1479,6 @@
          "subs": [
           "m"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -1766,7 +1764,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "m"
@@ -1943,7 +1940,6 @@
          "subs": [
           "m"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -2232,7 +2228,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "m"
@@ -2415,7 +2410,6 @@
          "subs": [
           "m"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -2703,7 +2697,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "m"
@@ -2894,7 +2887,6 @@
          "subs": [
           "m"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -3183,13 +3175,11 @@
       "topic": [
        {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": []
        },
        {
         "slug": "t2",
-        "tier": 2,
         "title": "T2",
         "subs": []
        }
@@ -3210,7 +3200,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -3331,13 +3320,11 @@
         {
          "slug": "t1",
          "subs": [],
-         "tier": 1,
          "title": "T1"
         },
         {
          "slug": "t2",
          "subs": [],
-         "tier": 2,
          "title": "T2"
         }
        ]
@@ -3361,7 +3348,6 @@
           "s",
           "u"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -3625,7 +3611,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -3848,7 +3833,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -4245,7 +4229,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -4481,7 +4464,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -4879,7 +4861,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -5123,7 +5104,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -5521,7 +5501,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -5771,7 +5750,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -6168,7 +6146,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -6418,7 +6395,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -6816,7 +6792,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -7078,7 +7053,6 @@
           "g",
           "h"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -7463,7 +7437,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -7774,7 +7747,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -8368,7 +8340,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -8704,7 +8675,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -9277,7 +9247,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -9613,7 +9582,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -10191,7 +10159,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -10490,7 +10457,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -11068,7 +11034,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -11370,7 +11335,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -11949,7 +11913,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -12240,7 +12203,6 @@
           "o",
           "e"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -12808,7 +12770,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "c",
@@ -12968,7 +12929,6 @@
           "c",
           "d"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -13253,7 +13213,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -13414,7 +13373,6 @@
           "a",
           "b"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -13703,7 +13661,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -13863,7 +13820,6 @@
           "a",
           "b"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -14147,16 +14103,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -14165,10 +14112,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -14500,7 +14453,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -14675,7 +14627,6 @@
           "s",
           "u"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -14787,20 +14738,11 @@
        "title": "Alpha",
        "topic": [
         {
-         "slug": "later",
-         "subs": [
-          "z"
-         ],
-         "tier": 2,
-         "title": "Later"
-        },
-        {
          "slug": "base",
          "subs": [
           "a",
           "b"
          ],
-         "tier": 1,
          "title": "Base"
         },
         {
@@ -14808,8 +14750,14 @@
          "subs": [
           "c"
          ],
-         "tier": 1,
          "title": "Base 2"
+        },
+        {
+         "slug": "later",
+         "subs": [
+          "z"
+         ],
+         "title": "Later"
         }
        ]
       },
@@ -15455,16 +15403,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -15473,10 +15412,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -15808,7 +15753,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -15933,7 +15877,6 @@
           "s",
           "u"
          ],
-         "tier": 1,
          "title": "T"
         }
        ]
@@ -16045,20 +15988,11 @@
        "title": "Alpha",
        "topic": [
         {
-         "slug": "later",
-         "subs": [
-          "z"
-         ],
-         "tier": 2,
-         "title": "Later"
-        },
-        {
          "slug": "base",
          "subs": [
           "a",
           "b"
          ],
-         "tier": 1,
          "title": "Base"
         },
         {
@@ -16066,8 +16000,14 @@
          "subs": [
           "c"
          ],
-         "tier": 1,
          "title": "Base 2"
+        },
+        {
+         "slug": "later",
+         "subs": [
+          "z"
+         ],
+         "title": "Later"
         }
        ]
       },
@@ -16726,7 +16666,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -16898,7 +16837,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -17130,7 +17068,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "c"
@@ -17255,7 +17192,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -17489,7 +17425,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -17606,7 +17541,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "c"
@@ -17688,7 +17622,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -17758,7 +17691,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -17885,7 +17817,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -17955,7 +17886,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -18090,7 +18020,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -18160,7 +18089,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -18287,7 +18215,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -18357,7 +18284,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -18487,7 +18413,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1",
@@ -18496,7 +18421,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1",
@@ -18706,7 +18630,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1",
@@ -18715,7 +18638,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1",
@@ -18923,7 +18845,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1",
@@ -18932,7 +18853,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1",
@@ -19133,7 +19053,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -19202,20 +19121,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -19397,7 +19314,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -19466,20 +19382,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -19647,7 +19561,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -19716,20 +19629,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -19920,7 +19831,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -19989,20 +19899,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -20183,7 +20091,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -20252,20 +20159,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -20440,7 +20345,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -20509,20 +20413,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -20701,7 +20603,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -20770,20 +20671,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -20967,7 +20866,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1",
@@ -20976,7 +20874,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1",
@@ -21181,7 +21078,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -21359,7 +21255,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -21428,20 +21323,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -21667,7 +21560,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -21736,20 +21628,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -21974,7 +21864,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -22043,20 +21932,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -22290,7 +22177,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -22359,20 +22245,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -22595,7 +22479,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -22664,20 +22547,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -22896,7 +22777,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -22965,20 +22845,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -23200,7 +23078,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -23269,20 +23146,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -23503,7 +23378,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -23572,20 +23446,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -23811,7 +23683,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -23880,20 +23751,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -24220,7 +24089,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -24494,7 +24362,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -24759,7 +24626,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -24962,7 +24828,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -25150,7 +25015,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -25219,20 +25083,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -25453,7 +25315,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "x"
@@ -25522,20 +25383,18 @@
       ],
       "topic": [
        {
-        "slug": "t2",
-        "tier": 2,
-        "title": "T2",
-        "subs": [
-         "c"
-        ]
-       },
-       {
         "slug": "t1",
-        "tier": 1,
         "title": "T1",
         "subs": [
          "a",
          "b"
+        ]
+       },
+       {
+        "slug": "t2",
+        "title": "T2",
+        "subs": [
+         "c"
         ]
        }
       ]
@@ -26262,7 +26121,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -26493,7 +26351,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -26815,7 +26672,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -27123,7 +26979,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -27440,7 +27295,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -27740,7 +27594,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -28041,7 +27894,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -28347,7 +28199,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -28649,7 +28500,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -28952,7 +28802,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -29259,7 +29108,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29267,7 +29115,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29371,7 +29218,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29379,7 +29225,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29455,7 +29300,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29463,7 +29307,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29590,7 +29433,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29598,7 +29440,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29606,7 +29447,6 @@
        },
        {
         "slug": "c",
-        "tier": 1,
         "title": "C",
         "subs": [
          "c1"
@@ -29765,7 +29605,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29773,7 +29612,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29912,7 +29750,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -29920,7 +29757,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -29995,7 +29831,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -30003,7 +29838,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -30268,7 +30102,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -30276,7 +30109,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -30474,7 +30306,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -30482,7 +30313,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -30705,7 +30535,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -30713,7 +30542,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -30946,7 +30774,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -30954,7 +30781,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -31187,7 +31013,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -31195,7 +31020,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -31434,7 +31258,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -31442,7 +31265,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -31682,7 +31504,6 @@
       "topic": [
        {
         "slug": "a",
-        "tier": 1,
         "title": "A",
         "subs": [
          "a1"
@@ -31690,7 +31511,6 @@
        },
        {
         "slug": "b",
-        "tier": 1,
         "title": "B",
         "subs": [
          "b1"
@@ -32024,7 +31844,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -32094,7 +31913,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -32210,7 +32028,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -32280,7 +32097,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -32385,7 +32201,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -32455,7 +32270,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -32571,7 +32385,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -32641,7 +32454,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -32762,7 +32574,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -32832,7 +32643,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -32938,7 +32748,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -33008,7 +32817,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -33133,7 +32941,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g",
@@ -33377,7 +33184,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "p",
@@ -33699,7 +33505,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a",
@@ -33866,7 +33671,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -34014,16 +33818,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -34032,10 +33827,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -34367,7 +34168,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -34495,16 +34295,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -34513,10 +34304,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -34848,7 +34645,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -34978,16 +34774,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -34996,10 +34783,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -35331,7 +35124,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -35461,16 +35253,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -35479,10 +35262,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -35814,7 +35603,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -35944,16 +35732,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -35962,10 +35741,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -36297,7 +36082,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -36426,7 +36210,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -36496,7 +36279,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -36621,7 +36403,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -36691,7 +36472,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -36823,7 +36603,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -36977,7 +36756,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -37130,16 +36908,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -37148,10 +36917,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -37483,7 +37258,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -37624,16 +37398,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -37642,10 +37407,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -37977,7 +37748,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -38113,16 +37883,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -38131,10 +37892,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -38466,7 +38233,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -38599,16 +38365,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -38617,10 +38374,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -38952,7 +38715,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -39085,16 +38847,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -39103,10 +38856,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -39438,7 +39197,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -39570,16 +39328,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -39588,10 +39337,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -39923,7 +39678,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -40055,16 +39809,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -40073,10 +39818,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -40408,7 +40159,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -40543,16 +40293,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -40561,10 +40302,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -40896,7 +40643,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -41031,7 +40777,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -41101,7 +40846,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -41237,16 +40981,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -41255,10 +40990,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -41590,7 +41331,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -41725,16 +41465,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -41743,10 +41474,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -42078,7 +41815,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -42210,16 +41946,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -42228,10 +41955,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -42563,7 +42296,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -42692,16 +42424,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -42710,10 +42433,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -43045,7 +42774,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -43178,16 +42906,7 @@
       ],
       "topic": [
        {
-        "slug": "later",
-        "tier": 2,
-        "title": "Later",
-        "subs": [
-         "z"
-        ]
-       },
-       {
         "slug": "base",
-        "tier": 1,
         "title": "Base",
         "subs": [
          "a",
@@ -43196,10 +42915,16 @@
        },
        {
         "slug": "base2",
-        "tier": 1,
         "title": "Base 2",
         "subs": [
          "c"
+        ]
+       },
+       {
+        "slug": "later",
+        "title": "Later",
+        "subs": [
+         "z"
         ]
        }
       ]
@@ -43531,7 +43256,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "s",
@@ -43657,7 +43381,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -43727,7 +43450,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"
@@ -43855,7 +43577,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "a"
@@ -43925,7 +43646,6 @@
       "topic": [
        {
         "slug": "t",
-        "tier": 1,
         "title": "T",
         "subs": [
          "g"

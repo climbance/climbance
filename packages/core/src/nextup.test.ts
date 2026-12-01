@@ -23,7 +23,7 @@ const course = (extra: object = {}) =>
           title: 'C',
           pass_ratio: 1,
           kinds: ['k'],
-          topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s1', 's2'] }],
+          topic: [{ slug: 't', optional: false, title: 'T', subs: ['s1', 's2'] }],
         },
         questions: [mk('a', 's1'), mk('b', 's2')],
         ...extra,

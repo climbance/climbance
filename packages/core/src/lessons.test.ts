@@ -43,7 +43,7 @@ const catalog = loadSnapshot({
         title: 'M',
         pass_ratio: 1,
         kinds: ['concept'],
-        topic: [{ slug: 't', tier: 1, title: 'T', subs: ['a', 'b'], sub_titles: { a: 'Ints' } }],
+        topic: [{ slug: 't', optional: false, title: 'T', subs: ['a', 'b'], sub_titles: { a: 'Ints' } }],
       },
       questions: [mk('q1', 'a', 0), mk('q2', 'b', 0)],
       graph: {
@@ -155,7 +155,7 @@ describe('the graph order', () => {
             title: 'M',
             pass_ratio: 1,
             kinds: ['concept'],
-            topic: [{ slug: 't', tier: 1, title: 'T', subs: ['a'] }],
+            topic: [{ slug: 't', optional: false, title: 'T', subs: ['a'] }],
           },
           questions: [mk('q1', 'a', 0)],
           graph: {
@@ -180,7 +180,7 @@ describe("a lesson's pretest", () => {
           title: 'M',
           pass_ratio: 1,
           kinds: ['concept'],
-          topic: [{ slug: 't', tier: 1, title: 'T', subs: ['a'] }],
+          topic: [{ slug: 't', optional: false, title: 'T', subs: ['a'] }],
         },
         questions: [mk('q1', 'a', 0), mk('q2', 'a', 0), mk('q3', 'a', 0)],
         graph: { format: 2, needs: {}, lesson: { first: lesson('first', ['a@0'], [], 2) } },

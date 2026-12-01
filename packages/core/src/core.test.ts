@@ -30,6 +30,50 @@ import {
   pyJson,
 } from './index';
 
+describe('curriculum order', () => {
+  it('lists and serves prerequisites first, using authored order among ready topics', () => {
+    const topic = ['advanced', 'unrelated', 'basics', 'other'].map((slug) => ({
+      slug, title: slug, subs: [slug], ...(slug === 'advanced' ? { optional: true } : {}),
+    }));
+    const catalog = loadSnapshot({
+      format: 6,
+      courses: [{
+        slug: 'c',
+        definition: { title: 'C', pass_ratio: 1, kinds: ['k'], topic },
+        graph: { needs: { advanced: ['basics'] } },
+        questions: topic.map(({ slug }) => ({ id: slug, topic: slug, sub: slug, kind: 'k', prompt: slug })),
+      }],
+    });
+    const order = ['unrelated', 'basics', 'advanced', 'other'];
+
+    expect(catalog.courses[0].topics.map(({ slug }) => slug)).toEqual(order);
+    expect(catalog.questions.map(({ id }) => id)).toEqual(order);
+    expect(catalog.courses[0].topics.map(({ optional }) => optional)).toEqual([false, false, true, false]);
+  });
+
+  it('keeps authored order within a topic cycle and honors external prerequisites', () => {
+    const catalog = loadSnapshot({
+      format: 6,
+      courses: [{
+        slug: 'c',
+        definition: {
+          title: 'C', pass_ratio: 1, kinds: ['k'],
+          topic: [
+            { slug: 'after', title: 'After', subs: ['after'] },
+            { slug: 'second', title: 'Second', subs: ['second'] },
+            { slug: 'first', title: 'First', subs: ['first-intro', 'first-advanced'] },
+            { slug: 'before', title: 'Before', subs: ['before'] },
+          ],
+        },
+        graph: { needs: { after: ['second'], second: ['first-intro'], 'first-advanced': ['second', 'before'] } },
+        questions: [],
+      }],
+    });
+
+    expect(catalog.courses[0].topics.map(({ slug }) => slug)).toEqual(['before', 'second', 'first', 'after']);
+  });
+});
+
 describe('records', () => {
   it('formats timestamps and lines like Python', () => {
     expect(isoNow(Date.UTC(2026, 0, 5, 9, 0, 0, 750))).toBe('2026-01-05T09:00:00+00:00');
@@ -94,8 +138,8 @@ describe('modes', () => {
           pass_ratio: 1,
           kinds: ['k'],
           topic: [
-            { slug: 't', tier: 1, title: 'T', subs: ['s'] },
-            { slug: 'u', tier: 1, title: 'U', subs: ['s'] },
+            { slug: 't', optional: false, title: 'T', subs: ['s'] },
+            { slug: 'u', optional: false, title: 'U', subs: ['s'] },
           ],
         },
         questions: [mk('a', 't'), mk('b', 't'), mk('c', 't'), mk('d', 'u'), mk('e', 'u', 1, 'card')],

@@ -40,7 +40,7 @@ const catalog = loadSnapshot({
   courses: [
     {
       slug: 'c',
-      definition: { title: 'C', pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s'] }] },
+      definition: { title: 'C', pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', optional: false, title: 'T', subs: ['s'] }] },
       questions: [mk('a'), mk('b'), mk('s', 'short'), mk('o', 'card')],
     },
   ],
@@ -361,7 +361,7 @@ describe('an exam run', () => {
 describe('the baseline tests of two modules', () => {
   const course = (slug: string) => ({
     slug,
-    definition: { title: slug, pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', tier: 1, title: 'T', subs: ['s'] }] },
+    definition: { title: slug, pass_ratio: 1, kinds: ['k'], topic: [{ slug: 't', optional: false, title: 'T', subs: ['s'] }] },
     questions: [mk('a'), mk('b')],
   });
   const two = loadSnapshot({ format: 6, courses: [course('c'), course('d')] } as never);

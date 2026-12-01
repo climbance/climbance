@@ -8,7 +8,7 @@ export type Grade = 'k' | 'p' | 'n';
 
 export interface TopicDef {
   slug: string;
-  tier: number;
+  optional?: boolean;
   title: string;
   subs: string[];
   sub_titles?: Record<string, string>; // a subtopic's title, where the module gives one
@@ -130,7 +130,7 @@ export interface Snapshot {
 
 export interface Topic {
   slug: string;
-  tier: number;
+  optional: boolean;
   title: string;
   subs: string[];
   subTitles: Record<string, string>;
