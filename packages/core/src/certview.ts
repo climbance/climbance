@@ -106,7 +106,9 @@ export function readyCert(
   for (const c of bySavedOrder(b.courses, (x) => x.slug, order)) {
     if (!c.certs) continue;
     for (const [id, s] of certStates(b, c, exams)) {
-      if (s.state === 'ready') return { c, id, line: `Ready for exam: ${c.certs.get(id)?.title ?? id}` };
+      const cert = c.certs.get(id)!;
+      if (s.state === 'ready' && b.isCore({ course: c.slug, topic: cert.scope }))
+        return { c, id, line: `Ready for exam: ${cert.title}` };
     }
   }
   return null;

@@ -43,11 +43,12 @@ left to serve.
 
 ## The three queues
 
-- **The next queue serves the reviews, then the frontier's new questions.**
-  Over every active module, the modules take turns.
-- **The review queue serves the weak and due questions alone**, at every level,
+- **The next queue serves core reviews, then the frontier's new questions.**
+  Over every active module, the modules take turns. A focus aimed at an
+  optional topic or subtopic brings that scope into the next queue.
+- **The review queue serves weak and due core questions**, at every level,
   locked or not. It serves no new question.
-- **The filtered queue serves chosen questions from one module**: by topic,
+- **The filtered queue serves chosen core questions from one module**: by topic,
   subtopic, level, kind, weak alone, or weak and due alone. Locks do not
   apply. After the servable ones, it serves learning and retained questions
   it has not yet asked.
@@ -91,9 +92,10 @@ certification.
 
 - **The latest focus record stands**, across every device. A record naming no
   module clears the focus.
-- **A relaxed focus serves every servable review first**, then the focus's new
-  questions. A strict focus serves the focus's own reviews alone, and counts
-  the rest as waiting outside it.
+- **A relaxed focus serves the focus's reviews and the core's reviews
+  first**, then the focus's new questions. A strict focus serves the
+  focus's own reviews alone, and counts the remaining core reviews as
+  waiting outside it.
 - **A focus degrades with the content.** An unknown module means no focus, an
   unknown topic keeps the module, and an unknown subtopic keeps the topic.
   A client degrades a stored focus as it reads it, once the content moved. A

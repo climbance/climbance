@@ -13,7 +13,7 @@ export interface Summary {
 
 export function summary(b: Board, now: number): Summary {
   const s: Summary = { questions: 0, passed: 0, retained: 0, due: 0, weak: 0, soon: 0 };
-  for (const q of b.questions()) {
+  for (const q of b.coreQuestions()) {
     const a = b.attempts(q);
     const st = b.status(q, now);
     s.questions++;

@@ -1,7 +1,7 @@
 /** Certifications (`docs/architecture/core-package/knowledge/certifications.md`). Mirrors the CLI; same error wording. */
 import type { Graph } from './graph';
 import type { Board } from './schedule';
-import type { Course, Question } from './types';
+import type { Course, Question, Topic } from './types';
 
 export const LEVEL_SLUGS = ['foundation', 'associate', 'professional', 'expert'];
 const LEVEL_NAMES = ['Foundation', 'Associate', 'Professional', 'Expert'];
@@ -189,6 +189,8 @@ export function parseCerts(raw: RawCerts, c: Pick<Course, 'slug' | 'title' | 'to
   }
   const ids = certs.map((x) => x.id);
   const certified = new Set(certs.filter((x) => x.certified).map((x) => x.id));
+  const optional = new Set(certs.filter((x) => c.topics.some((t) => t.slug === x.scope && t.optional)).map((x) => x.id));
+  const allowed = (from: string, to: string) => optional.has(from) || !optional.has(to);
   const match = c.graph?.matchUpTo ?? 1;
   const topicOf = (sub: string) => c.topics.find((t) => t.subs.includes(sub))?.slug;
   const topicNeeds = new Map(c.topics.map((t) => [t.slug, new Set<string>()]));
@@ -212,7 +214,7 @@ export function parseCerts(raw: RawCerts, c: Pick<Course, 'slug' | 'title' | 'to
     }
   }
   // Uncertified levels are not part of the DAG: their edges go, nothing needs them.
-  edges = edges.filter(([f, t]) => certified.has(f) && certified.has(t));
+  edges = edges.filter(([f, t]) => certified.has(f) && certified.has(t) && allowed(f, t));
   const derivedCycle = dagCycle(ids, edges);
   if (derivedCycle)
     return { certs: null, errors: [...errors, `derived certificate cycle: ${derivedCycle.join(' -> ')}`] };
@@ -228,7 +230,7 @@ export function parseCerts(raw: RawCerts, c: Pick<Course, 'slug' | 'title' | 'to
       const uncertified = [f, t].filter((x) => !certified.has(x as string));
       if (bad.length) errors.push(...bad.map((x) => `${key}: unknown certificate ${repr(x)}`));
       else if (uncertified.length) errors.push(...uncertified.map((x) => `${key}: ${x} is not certified`));
-      else if (add && !edges.some(([a, b]) => a === f && b === t)) edges.push([f!, t!]);
+      else if (add && allowed(f!, t!) && !edges.some(([a, b]) => a === f && b === t)) edges.push([f!, t!]);
       else if (!add) edges = edges.filter(([a, b]) => !(a === f && b === t));
     }
   }
@@ -266,14 +268,19 @@ export interface CertStatus {
 
 const MAX_LEVEL = LEVEL_SLUGS.length - 1;
 
+function certTopics(c: Pick<Course, 'topics'>, scope: string): Topic[] {
+  return c.topics.filter((t) => scope === COURSE_SCOPE ? !t.optional : t.slug === scope);
+}
+
 /** A certificate's groups ("sub@level"), closed under the ladder and the prerequisite graph (spec). */
 export function certScope(c: Pick<Course, 'topics' | 'graph'>, x: Cert): Set<string> {
-  const todo: [string, number][] = c.topics
-    .filter((t) => x.scope === COURSE_SCOPE || t.slug === x.scope)
+  const todo: [string, number][] = certTopics(c, x.scope)
     .flatMap((t) => t.subs.flatMap((s) => Array.from({ length: x.level + 1 }, (_, lv) => [s, lv] as [string, number])));
+  const excluded = new Set(c.topics.filter((t) => t.optional && t.slug !== x.scope).flatMap((t) => t.subs));
   const out = new Set<string>();
   while (todo.length) {
     const [s, lv] = todo.pop()!;
+    if (excluded.has(s)) continue;
     const key = `${s}@${lv}`;
     if (out.has(key)) continue;
     out.add(key);
@@ -287,8 +294,7 @@ export function certScope(c: Pick<Course, 'topics' | 'graph'>, x: Cert): Set<str
 }
 
 export function certQuestions(b: Board, c: Course, x: Cert): Question[] {
-  return c.topics
-    .filter((t) => x.scope === COURSE_SCOPE || t.slug === x.scope)
+  return certTopics(c, x.scope)
     .flatMap((t) => t.subs.flatMap((sub) => b.groupQuestions({ course: c.slug, topic: t.slug, sub, level: x.level })));
 }
 
@@ -306,7 +312,7 @@ export function certStates(b: Board, c: Course, exams: CertRecord[]): Map<string
     const qs = certQuestions(b, c, x);
     const ratio = x.rule.coverageRatio ?? c.passRatio;
     const short: CertStatus['short'] = [];
-    for (const t of c.topics.filter((t) => x.scope === COURSE_SCOPE || t.slug === x.scope)) {
+    for (const t of certTopics(c, x.scope)) {
       for (const sub of t.subs) {
         const g = { course: c.slug, topic: t.slug, sub, level: x.level };
         const total = b.groupQuestions(g).length;

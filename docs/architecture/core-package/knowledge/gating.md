@@ -22,9 +22,10 @@ reviewed whatever gates it.
 - **The graph is content, and an unlock is never stored.** Each unlock is
   derived from the answers and the current graph, so editing the graph needs
   no migration and loses no progress.
-- **The frontier is the open groups that are not done**, ordered by the
-  length of the prerequisite chain below each subtopic, then by listing
-  order.
+- **The frontier is the open core groups that are not done**, ordered by
+  the length of the prerequisite chain below each subtopic, then by listing
+  order. A focus aimed at an optional topic also reads the frontier of
+  that topic.
 - **A new question comes from the first frontier group with an unseen
   question no lesson holds.** A group stays on the frontier until enough of it
   is passed, so the first group can hold no new question at all.

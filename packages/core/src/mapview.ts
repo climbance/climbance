@@ -31,7 +31,7 @@ export function mapOpening(
 
 // the focus's subtopic, the first group with new work inside its topic, or the module's first
 function openingSub(b: Board, c: Course, nodes: readonly PlacedNode[], focus: Focus | null): string | undefined {
-  const frontier = b.frontier(c);
+  const frontier = b.frontier(c, focus?.course === c.slug && !focus.cert ? focus.topic : null);
   if (focus?.course === c.slug && !focus.cert) {
     if (focus.sub) return focus.sub;
     if (focus.topic)

@@ -167,7 +167,7 @@ export function lessonsAround(c: Course, slug: string): { next: Lesson[]; relate
 export function readyLesson(b: Board, order: string[]): { c: Course; lesson: Lesson; line: string } | null {
   for (const c of bySavedOrder(b.courses, (x) => x.slug, order)) {
     for (const x of b.lessons(c)) {
-      if (!b.lessonReady(c, x)) continue;
+      if (!b.lessonReady(c, x, (q) => b.isCore(q))) continue;
       const minutes = lessonMinutes(c, x);
       return { c, lesson: x, line: `Ready to read: ${x.title}${minutes ? ` · ${aboutMinutes(minutes)}` : ''}` };
     }

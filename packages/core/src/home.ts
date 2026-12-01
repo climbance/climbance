@@ -137,15 +137,15 @@ export interface ModuleRow {
   c: Course;
   view: NextUpView;
   total: number;
-  toReview: number; // weak and due, anywhere in the module
-  passed: number; // questions passed at least once: the module's progress
+  toReview: number; // weak and due questions in the core
+  passed: number; // core questions passed at least once
 }
 
 /** A module row's note: the group next up, and what it is waiting for. */
 export const moduleRowNote = (row: ModuleRow) => [row.view.title, row.view.detail].filter(Boolean).join(' · ');
 
 export function moduleRows(b: Board, now: number): ModuleRow[] {
-  const all = b.questions();
+  const all = b.coreQuestions();
   return b.courses.map((c) => {
     const qs = all.filter((q) => q.course === c.slug);
     return {
@@ -194,7 +194,7 @@ export function focusView(b: Board, focus: Focus, queue: Queue, exams: CertRecor
   const parts = (Object.keys(PART_LABEL) as FocusPart[]).map((k) => ({ k, v: n[k], label: PART_LABEL[k] }));
   const shown = parts.filter((p) => p.v).map((p) => `${p.v} ${p.label}`);
   const c = b.course(focus.course);
-  const group = c ? b.frontier(c).find((g) => b.groupQuestions(g).some((q) => inScope.has(q))) : undefined;
+  const group = c ? b.frontier(c, focus.topic).find((g) => b.groupQuestions(g).some((q) => inScope.has(q))) : undefined;
   const cert = focus.cert && c ? certStates(b, c, exams).get(focus.cert) : undefined;
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   return {

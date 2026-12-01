@@ -222,9 +222,9 @@ export function cmp(a: string, b: string): number {
 }
 
 /** Curriculum order: topic, level, subtopic. */
-export function courseGroups(c: Course, rules: Rules): Group[] {
+export function courseGroups(c: Course, rules: Rules, topics: Topic[] = c.topics): Group[] {
   const out: Group[] = [];
-  for (const t of c.topics)
+  for (const t of topics)
     for (const level of levels(rules))
       for (const sub of t.subs) out.push({ course: c.slug, topic: t.slug, sub, level });
   return out;

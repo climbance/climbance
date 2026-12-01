@@ -190,11 +190,16 @@ export class Queue {
     if (this.kind !== 'mix' && this.kind !== 'focus') return null;
     // the lesson leads into new questions, and none follows once today's are spent
     if (!this.newLeft(b, now)) return null;
-    const subs = new Set(this.scope.map((q) => q.sub));
+    const subs = new Set(this.scope.map((q) => `${q.course}:${q.sub}`));
+    const scope = new Set(this.scope.map(qkey));
     for (const c of b.courses) {
       for (const x of b.lessons(c)) {
         const key = `${c.slug}:${x.slug}`;
-        if (!this.offered.has(key) && x.teaches.some(([s]) => subs.has(s)) && b.lessonReady(c, x)) {
+        if (
+          !this.offered.has(key) &&
+          x.teaches.some(([s]) => subs.has(`${c.slug}:${s}`)) &&
+          b.lessonReady(c, x, (q) => scope.has(qkey(q)))
+        ) {
           return { kind: 'lesson', course: c, lesson: x };
         }
       }
@@ -259,7 +264,7 @@ export class Queue {
   }
 }
 
-/** `next`: reviews from every group of the served courses, new ones from their frontiers. */
+/** `next`: core reviews from served courses, new questions from their frontiers. */
 export function nextQueue(b: Board, limit: number): Queue {
   return new Queue('mix', b.servedGroups().flat(), null, limit);
 }
@@ -268,7 +273,8 @@ export function nextQueue(b: Board, limit: number): Queue {
 export function focusScope(b: Board, f: Focus): Question[] {
   const c = b.courses.find((x) => x.slug === f.course);
   return c
-    ? courseGroups(c, b.rules).flatMap((g) => (b.byGroup.get(groupKey(g)) ?? []).filter((q) => inFocus(q, f)))
+    ? courseGroups(c, b.rules, c.topics.filter((t) => !t.optional || t.slug === f.topic))
+        .flatMap((g) => b.groupQuestions(g).filter((q) => inFocus(q, f)))
     : [];
 }
 
@@ -281,7 +287,7 @@ export function focusQueue(b: Board, f: Focus, limit: number): Queue {
   const mine = focusScope(b, f);
   if (f.strict) return new Queue('focus', mine, null, limit, mine);
   const keys = new Set(mine.map(qkey));
-  // Reviews come from every group, locked or not; only new questions follow the ladder.
+  // Relaxed reviews can also draw on the core of every served course.
   const all = b
     .servedGroups()
     .flat()
@@ -320,6 +326,7 @@ export function drillQueue(b: Board, f: DrillScope, limit: number): Queue {
     .filter(
       (q) =>
         q.course === f.course &&
+        b.isCore(q) &&
         (f.topic == null || q.topic === f.topic) &&
         (f.sub == null || q.sub === f.sub) &&
         (f.level == null || q.level === f.level) &&

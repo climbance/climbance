@@ -164,7 +164,10 @@ export class QueueRun {
   private delayedFirst(src: QueueSource, now: number): DelayedItem | null {
     if (this.shown > 0 || !src.catalog) return null;
     if (this.queue.kind !== 'mix' && this.queue.kind !== 'focus') return null;
-    const item = delayedDue(src.catalog, src.sessions ?? [], now);
+    const item = delayedDue(src.catalog, src.sessions ?? [], now, (c, topic) =>
+      !c.topics.find((t) => t.slug === topic)?.optional ||
+      !!this.queue.newScope?.some((q) => q.course === c.slug && q.topic === topic),
+    );
     if (!item) return null;
     const plan = delayedPlan(src.catalog, item, src.attempts);
     if (!plan.questions.length) return null;

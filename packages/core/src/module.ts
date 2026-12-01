@@ -63,7 +63,7 @@ export interface LevelCount {
 
 /** The passed questions of each level over the questions it holds, across a module or one topic. */
 export function levelCounts(b: Board, c: Course, topic: string | null = null): LevelCount[] {
-  const topics = c.topics.filter((t) => !topic || t.slug === topic);
+  const topics = c.topics.filter((t) => topic === null ? !t.optional : t.slug === topic);
   return levels(b.rules).map((level) => {
     const gs = topics.flatMap((t) => t.subs.map((sub) => ({ course: c.slug, topic: t.slug, sub, level })));
     return {
@@ -165,5 +165,5 @@ export function startPreview(b: Board, scope: DrillScope, limit: number, now: nu
 
 /** The module's questions due for review now. */
 export function dueCount(b: Board, now: number): number {
-  return b.questions().filter((q) => b.toReview(q, now)).length;
+  return b.coreQuestions().filter((q) => b.toReview(q, now)).length;
 }

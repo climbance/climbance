@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Board,
+  QueueRun,
+  certId,
+  certQuestions,
+  certScope,
+  certStates,
   continueCounts,
   continueLabel,
   continueOffered,
   continuePlan,
   focusView,
   learnerCatalog,
+  levelCounts,
   loadSnapshot,
   moduleRows,
   continueAct,
@@ -46,6 +52,135 @@ const boardOf =
   (cat: Catalog, attempts: AttemptRecord[] = []) =>
   (only: string | null, include?: string | null) =>
     Board.build(cat, attempts, only, include ?? null);
+
+function withOptional({ core = true, lesson = false, needs = {} } = {}): Catalog {
+  const m = module('a');
+  return loadSnapshot({
+    format: 6,
+    courses: [
+      {
+        ...m,
+        definition: {
+          ...m.definition,
+          topic: [...m.definition.topic, { slug: 'extra', title: 'Extra', subs: ['s3', 's4'], optional: true }],
+        },
+        questions: [
+          ...(core ? m.questions : []),
+          { ...mk('extra1', 's3'), topic: 'extra' },
+          { ...mk('extra2', 's4'), topic: 'extra' },
+        ],
+        graph: {
+          format: 2,
+          needs,
+          lesson: lesson
+            ? { extra: { title: 'Extra', file: 'lessons/extra.md', teaches: ['s3@0'], needs: [], pretest: 0 } }
+            : {},
+        },
+        lesson_bodies: lesson ? { extra: '# Extra' } : {},
+        certs: { defaults: { require_exam: false, retention: { share: 0 } } },
+      },
+    ],
+  });
+}
+
+describe('optional topics', () => {
+  const scope = { course: 'a', topic: null, sub: null };
+
+  it('keeps module progress and the frontier unchanged while counting an optional topic in its own scope', () => {
+    /** An optional pass and an optional review leave the core totals and frontier alone. */
+    const attempts = [
+      { t: T, course: 'a', id: 'a1', ok: true },
+      { t: T, course: 'a', id: 'extra1', ok: true },
+      { t: T, course: 'a', id: 'extra2', ok: false },
+    ];
+    const base = Board.build(snapshot, attempts, 'a');
+    const b = Board.build(withOptional(), attempts, 'a');
+    const [c] = b.courses;
+    const [{ total, passed, toReview, view }] = moduleRows(b, NOW);
+    const [{ total: baseTotal, passed: basePassed, toReview: baseReview, view: baseView }] = moduleRows(base, NOW);
+    expect({ total, passed, toReview, view }).toEqual({
+      total: baseTotal,
+      passed: basePassed,
+      toReview: baseReview,
+      view: baseView,
+    });
+    expect(b.frontier(c)).toEqual(base.frontier(base.courses[0]));
+    expect(levelCounts(b, c)).toEqual(levelCounts(base, base.courses[0]));
+    expect(levelCounts(b, c, 'extra')[0]).toMatchObject({ passed: 1, total: 2 });
+  });
+
+  it('keeps optional questions, exams and prerequisites out of the module certification', () => {
+    /** An untouched optional topic leaves the completed core certification earned. */
+    const b = Board.build(withOptional(), ['a1', 'a2', 'a3'].map((id) => ({ t: T, course: 'a', id, ok: true })));
+    const [c] = b.courses;
+    const all = c.certs!.get(certId('a', 'all', 0))!;
+    const extra = c.certs!.get(certId('a', 'extra', 0))!;
+    const states = certStates(b, c, []);
+    expect(states.get(all.id)).toMatchObject({ state: 'earned', questions: 3, coverage: 1, short: [], pool: 3 });
+    expect(states.get(extra.id)).toMatchObject({ questions: 2, coverage: 0 });
+    expect(certScope(c, all)).toEqual(new Set(['s1@0', 's2@0']));
+    expect(certQuestions(b, c, all).map((q) => q.id)).toEqual(['a1', 'a2', 'a3']);
+  });
+
+  it.each([
+    { history: 'no optional answers', attempts: [] },
+    { history: 'an optional miss', attempts: [{ t: T, course: 'a', id: 'extra2', ok: false }] },
+  ])(
+    'keeps optional questions and lessons out of broad Continue with $history',
+    ({ attempts }) => {
+      /** Global, module-selected and module-focused Continue all use the core. */
+      const board = boardOf(withOptional({ core: false, lesson: true }), attempts);
+      const scopes = [[null, null], [scope, null], [{ ...scope, strict: true }, null], [null, 'a']] as const;
+      for (const [focus, course] of scopes) {
+        const { b, queue } = continuePlan(board, focus, course, 10)!;
+        expect(queue.pick(b, NOW)).toBeNull();
+        expect(b.nextUp(b.courses[0])).toBeNull();
+        expect(knowledgeHome(b, [], [], NOW).toRead).toBeNull();
+      }
+    },
+  );
+
+  it('serves optional questions and lessons in a focus aimed at their scope', () => {
+    /** Topic focus admits the optional lesson, and subtopic focus admits its own review. */
+    const board = boardOf(withOptional({ core: false, lesson: true }), [{ t: T, course: 'a', id: 'extra2', ok: false }]);
+    const focus = { ...scope, topic: 'extra' };
+    const { b, queue } = continuePlan(board, focus, null, 10)!;
+    expect(focusView(b, focus, queue, [], NOW)).toMatchObject({ total: 2, due: 1, next: 's4 · Foundation · 0/1' });
+    expect(queue.pick(b, NOW)).toMatchObject({ id: 'extra2' });
+    const sub = continuePlan(board, { ...focus, sub: 's3', strict: true }, null, 10)!;
+    expect(sub.queue.pick(sub.b, NOW)).toMatchObject({ kind: 'lesson', lesson: { slug: 'extra' } });
+    const fresh = continuePlan(boardOf(withOptional({ core: false })), { ...focus, sub: 's4' }, null, 10)!;
+    expect(fresh.queue.pick(fresh.b, NOW)).toMatchObject({ id: 'extra2' });
+  });
+
+  it('requires core prerequisites before serving a new question in an optional focus', () => {
+    /** Focusing an optional subtopic leaves its needs graph in effect. */
+    const catalog = withOptional({ needs: { s4: ['s2'] } });
+    const focus = { ...scope, topic: 'extra', sub: 's4', strict: true };
+    const locked = continuePlan(boardOf(catalog), focus, null, 10)!;
+    expect(locked.queue.pick(locked.b, NOW)).toBeNull();
+
+    const attempts = [{ t: T, course: 'a', id: 'a3', ok: true }];
+    const open = continuePlan(boardOf(catalog, attempts), focus, null, 10)!;
+    expect(open.queue.pick(open.b, NOW)).toMatchObject({ id: 'extra2' });
+  });
+
+  it('skips a due optional delayed test until Continue is aimed at its topic', () => {
+    /** A stored baseline attempt does not bring its optional topic into the module's queue. */
+    const catalog = withOptional({ core: false });
+    const t = new Date(0).toISOString();
+    const attempts = [{ t, course: 'a', id: 'extra2', ok: true, measure: 'baseline' as const }];
+    const sessions = [{ t, mode: 'baseline', course: 'a', topic: 'extra', level: 0, score: 1, n: 1 }];
+    const board = boardOf(catalog, attempts);
+    const src = { catalog, attempts, sessions };
+    const broad = continuePlan(board, null, 'a', 10)!;
+    expect(new QueueRun(broad.queue, 'next', broad.course, broad.include, src).current).toBeNull();
+    const aimed = continuePlan(board, { ...scope, topic: 'extra' }, null, 10)!;
+    expect(new QueueRun(aimed.queue, 'next', aimed.course, aimed.include, src).current).toMatchObject({
+      delayed: { topic: 'extra' },
+    });
+  });
+});
 
 describe("the learner's catalog", () => {
   it('hides an archived module, and lists it for restoring', () => {

@@ -19,7 +19,12 @@ export interface DelayedItem {
 }
 
 /** The oldest baseline test taken four weeks ago or more whose topic has no delayed test yet. */
-export function delayedDue(catalog: Catalog, sessions: readonly SessionRecord[], now: number): DelayedItem | null {
+export function delayedDue(
+  catalog: Catalog,
+  sessions: readonly SessionRecord[],
+  now: number,
+  inScope: (course: Course, topic: string) => boolean = () => true,
+): DelayedItem | null {
   const delayed = new Set(
     sessions.filter((s) => s.mode === 'delayed' && s.course && s.topic).map((s) => topicKey(s.course!, s.topic!)),
   );
@@ -31,7 +36,8 @@ export function delayedDue(catalog: Catalog, sessions: readonly SessionRecord[],
     .sort((a, b) => parseTime(a.t) - parseTime(b.t));
   for (const s of due) {
     const course = catalog.courses.find((c) => c.slug === s.course);
-    if (course) return { kind: 'delayed', course, topic: s.topic!, level: s.level!, since: s.t };
+    if (course && inScope(course, s.topic!))
+      return { kind: 'delayed', course, topic: s.topic!, level: s.level!, since: s.t };
   }
   return null;
 }

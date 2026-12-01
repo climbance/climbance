@@ -142,10 +142,14 @@ export class Board {
     return this.explicit ? this.courses : this.courses.filter((c) => !c.paused || c.slug === this.include);
   }
 
-  /** Groups of served courses, in board order. */
+  isCore(g: Pick<Group, 'course' | 'topic'>): boolean {
+    return !this.course(g.course)?.topics.find((t) => t.slug === g.topic)?.optional;
+  }
+
+  /** Core groups of served courses, in board order. */
   servedGroups(): Question[][] {
     const slugs = new Set(this.served.map((c) => c.slug));
-    return [...this.byGroup.values()].filter((qs) => slugs.has(qs[0].course));
+    return [...this.byGroup.values()].filter((qs) => slugs.has(qs[0].course) && this.isCore(qs[0]));
   }
 
   get rules(): Rules {
@@ -181,6 +185,10 @@ export class Board {
 
   questions(): Question[] {
     return [...this.byGroup.values()].flat();
+  }
+
+  coreQuestions(): Question[] {
+    return [...this.byGroup.values()].filter((qs) => this.isCore(qs[0])).flat();
   }
 
   groupQuestions(g: Group): Question[] {
@@ -246,8 +254,9 @@ export class Board {
   }
 
   /** Unlocked groups with new work, shallow prerequisites first, then listing order. */
-  frontier(c: Course): Group[] {
-    const open = courseGroups(c, this.rules).filter(
+  frontier(c: Course, topic: string | null = null): Group[] {
+    const topics = c.topics.filter((t) => !t.optional || t.slug === topic);
+    const open = courseGroups(c, this.rules, topics).filter(
       (g) => this.groupQuestions(g).length > 0 && this.unlocked(g) && !this.done(g) && !this.groupGate(g),
     );
     const depth = (g: Group) => c.graph?.depth(g.sub) ?? 0;
@@ -272,7 +281,7 @@ export class Board {
   nextUp(c: Course): { group: Group; lesson: null } | { group: Group; lesson: Lesson } | null {
     const group = this.nextNew(c);
     if (group) return { group, lesson: null };
-    for (const g of courseGroups(c, this.rules)) {
+    for (const g of courseGroups(c, this.rules, c.topics.filter((t) => !t.optional))) {
       if (!this.groupQuestions(g).length || !this.unlocked(g) || this.done(g)) continue;
       const lesson = this.groupGate(g);
       if (lesson) return { group: g, lesson };
@@ -371,10 +380,10 @@ export class Board {
   }
 
   /** Due to be read: some unseen question in an open group is held by this lesson alone. */
-  lessonReady(c: Course, x: Lesson): boolean {
+  lessonReady(c: Course, x: Lesson, inScope: (q: Question) => boolean = () => true): boolean {
     if (this.lessonDone(c, x) || !this.lessonUnlocked(c, x) || !this.pretestSpent(c, x)) return false;
     return this.members(c, x).some((q) => {
-      if (this.attempts(q).length || !this.unlocked(q) || this.done(q)) return false;
+      if (!inScope(q) || this.attempts(q).length || !this.unlocked(q) || this.done(q)) return false;
       const h = this.holders(q);
       return h.length === 1 && h[0].slug === x.slug;
     });

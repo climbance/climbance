@@ -24,6 +24,7 @@ export function placementNext(
 ): Question | null {
   const asked = withRun(b, results);
   const c = b.course(course);
+  if (!b.isCore({ course, topic })) return null;
   for (const sub of c?.topics.find((t) => t.slug === topic)?.subs ?? []) {
     const left = openStep(b, course, topic, sub, asked);
     if (left?.length) return shuffle(left, rng)[0];
