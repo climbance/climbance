@@ -27,7 +27,8 @@ lapsed.
   ladder's sittings.
 - **Graduated: the graduation rule held, and the card has not lapsed since.**
   The rule reads the solved ladder, a recall rated Good of every template that
-  carries cases once its spaced check opened, and a probe solved.
+  carries cases once its spaced check opened, and a probe solved subject to
+  the retirement rule in [`card-runs.md`](card-runs.md).
   [`template-schedule.md`](template-schedule.md) gives the check. A card is
   done once it graduates.
 - **Lapsed: a graduated card one of whose templates has had a review rated
@@ -58,7 +59,7 @@ lapsed.
   something other than the form.
 - **A run whose probe went unsolved graduates on a later solve of that
   probe.** A start draws one probe. The pick no longer offers an attempted
-  probe, and the card's Probes section still opens it.
+  probe. The card's Probes section opens a probe while the problem is served.
 - **A lapsed card graduates again on recalls alone.** Each template whose
   review was rated Again since the card last graduated needs a recall rated
   Good once its spaced check opened. The check is read from that template's
@@ -107,9 +108,9 @@ A card is locked for a user until every card it requires is met by that
 user. `../content-repo/card-graph.md` gives the card graph the rule reads.
 
 - **A required card is met when its ladder was solved, or a probe of its run
-  was solved since the run began.** The ladder shows the form was reached with
-  the card in view. A solved probe shows a user who already held the form, who
-  then skips the ladder rather than repeating study the user does not need.
+  was solved since the run began on a nondefective problem.** The ladder shows
+  the form was reached with the card in view. A solved probe shows a user who
+  already held the form and can skip the ladder.
 - **A met card stays met through graduation and a lapse.** A lapse offers the
   lapsed card again and locks nothing above the lapsed card, since the forms
   above the lapsed card were studied and stay studied.

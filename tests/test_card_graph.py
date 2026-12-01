@@ -74,28 +74,29 @@ def test_depth_is_the_longest_chain_below_a_card():
 
 
 def test_a_card_never_started_is_not_met():
-    assert not met(None, [rung("p-1", solved=True)], [])
+    assert not met(None, [rung("p-1", solved=True)], [], {})
 
 
 def test_a_solved_ladder_meets_the_card():
     """The form was reached with the card in view."""
-    assert met(run(), [rung("p-1", solved=True), rung("p-2", solved=False, required=False)], [])
+    assert met(run(), [rung("p-1", solved=True), rung("p-2", solved=False, required=False)], [], {})
 
 
 def test_an_unsolved_required_rung_leaves_the_card_unmet():
-    assert not met(run(), [rung("p-1", solved=False)], [])
+    assert not met(run(), [rung("p-1", solved=False)], [], {})
 
 
 def test_a_probe_solved_since_the_run_began_meets_the_card():
     """A user who held the form skips the ladder at the cost of one problem."""
-    assert met(run("p-9"), [rung("p-1", solved=False)], [solve("p-9")])
+    probe = problem("p-9", techniques=[TECHNIQUE])
+    assert met(run("p-9"), [rung("p-1", solved=False)], [solve("p-9")], {probe.id: probe})
 
 
 def test_a_probe_solved_before_the_run_began_meets_nothing():
     """The run measures from its start, the probe as the ladder."""
     early = solve("p-9", at=T0 - timedelta(hours=1))
 
-    assert not met(run("p-9"), [rung("p-1", solved=False)], [early])
+    assert not met(run("p-9"), [rung("p-1", solved=False)], [early], {})
 
 
 def test_a_root_card_is_never_locked():

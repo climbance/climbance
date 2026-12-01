@@ -126,6 +126,15 @@ def test_no_probe_solved_holds_the_card_consolidating():
     )
 
 
+def test_a_retired_probe_leaves_graduation_to_the_ladder_and_check():
+    """An unavailable probe cannot hold a run in consolidation."""
+    probe = make_problem("p9", status="retired", retired_reason="copied")
+    problems = PROBLEMS | {probe.id: probe}
+
+    assert reading(CARD, RUN, RUNGS, LADDER, problems, [])[0] is CardState.CONSOLIDATING
+    assert reading(CARD, RUN, RUNGS, LADDER, problems, [CHECKED])[0] is CardState.GRADUATED
+
+
 def test_a_failed_review_after_graduation_lapses_the_card():
     """The failed recall reopens a check, read from the failure."""
     failed = recall(SOLVED + 10 * DAY, passed=False)

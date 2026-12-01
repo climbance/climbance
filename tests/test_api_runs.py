@@ -6,7 +6,8 @@ from matching import card, seeded, template
 
 from climb.log import AttemptLog, CardRunLog, RecallLog
 from climb.mint import recall_attempt
-from climb.schema import Attempt, CaseOutcome, CaseResult, Execution, Hint
+from climb.problems import ProblemStore
+from climb.schema import Attempt, CaseOutcome, CaseResult, Execution, Hint, RetirementReason
 
 
 def solved_attempt(problem_id: str, *, at: datetime, id: str) -> Attempt:
@@ -111,6 +112,18 @@ def test_the_card_reads_its_run_the_ladder_and_the_probes(client):
     assert [(one["problem"]["title"], one["attempted"]) for one in studied["probes"]] == [
         ("p-3", False)
     ]
+
+
+def test_retirement_hides_a_probe_from_the_card(client, database):
+    """The card keeps the assignment in the run and only opens served probes."""
+    started = client.post("/api/cards/sliding-window/runs").json()
+    probe = started["probes"][0]["problem_id"]
+    ProblemStore(database).retire(probe, RetirementReason.COPIED)
+
+    studied = client.get("/api/cards/sliding-window").json()
+
+    assert studied["run"]["probes"] == started["probes"]
+    assert studied["probes"] == []
 
 
 def test_the_ladder_s_progress_counts_the_run(client, database):
@@ -277,7 +290,8 @@ def test_a_locked_card_reads_the_cards_it_waits_on(client, database):
     assert studied["waiting"] == [{"slug": "sliding-window", "title": "sliding-window"}]
 
 
-def test_a_probe_solved_unlocks_the_cards_above(client, database):
+@pytest.mark.parametrize("reason", [None, RetirementReason.COPIED, RetirementReason.DEFECTIVE])
+def test_a_valid_probe_solve_unlocks_the_cards_above(client, database, reason):
     """A user who holds the form meets the required card at the cost of one
     problem, and the card above it then starts."""
     deque_card(database)
@@ -287,9 +301,12 @@ def test_a_probe_solved_unlocks_the_cards_above(client, database):
     AttemptLog(database).append_attempt(
         solved_attempt(probe, at=began + timedelta(minutes=5), id="a-probe")
     )
+    if reason is not None:
+        ProblemStore(database).retire(probe, reason)
 
-    assert client.get("/api/cards/deque-window").json()["waiting"] == []
-    assert client.post("/api/cards/deque-window/runs").status_code == 200
+    blocked = reason is RetirementReason.DEFECTIVE
+    assert bool(client.get("/api/cards/deque-window").json()["waiting"]) == blocked
+    assert client.post("/api/cards/deque-window/runs").status_code == (409 if blocked else 200)
 
 
 def test_a_root_card_waits_on_nothing(client):

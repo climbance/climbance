@@ -118,16 +118,21 @@ def _past_ladder(
     found = reviews(recalls, attempts, problems)
     recallable = [one.id for one in card.templates if one.recallable]
     probe = _probe_solved(run, attempts, problems)
-    pending = {template: _consolidated(run, rungs, attempts) for template in recallable}
+    consolidated = _consolidated(run, rungs, attempts)
+    probe_waived = bool(run.probes) and all(
+        not problems[one.problem_id].served for one in run.probes
+    )
+    pending = dict.fromkeys(recallable, consolidated)
     graduated = False
     while True:
         passed = {t: _passed_check(t, at, recalls, found.get(t, [])) for t, at in pending.items()}
-        if any(at is None for at in passed.values()) or (not graduated and probe is None):
+        needs_probe = not graduated and probe is None and not probe_waived
+        if any(at is None for at in passed.values()) or needs_probe:
             waiting = [t for t, at in passed.items() if at is None]
             state = CardState.LAPSED if graduated else CardState.CONSOLIDATING
             return state, _checks(waiting, found), None, first
         moments = [at for at in passed.values() if at is not None]
-        moment: datetime = max(moments + ([probe] if probe else []))
+        moment = max(moments + ([probe] if probe else []), default=consolidated)
         graduated = True
         first = first or moment
         lapsed = _lapses(recallable, found, slips, after=moment)

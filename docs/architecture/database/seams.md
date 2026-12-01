@@ -6,8 +6,9 @@ hand-off in the table closing each page, under the heading `What each step
 stores, and what reads it`. A broken seam shows no error on any page. The
 reading feature serves a stale or wrong answer instead.
 
-Each rule below names a set of rows that should be empty. A row in the set is
-one place where the reading feature misreads what the writing feature stored.
+Each rule below names a set of rows that should be empty unless the rule
+documents retained history. A breaking row is one place where the reading
+feature misreads what the writing feature stored.
 The rules read the store alone and write nothing, so they can run on prod.
 
 - **Each rule has an id**, the first column of its table. `climb seams`
@@ -65,7 +66,7 @@ and `climb judge build` and `climb fill build`, in
 | `card-without-subtopic` | A card whose technique no live subtopic of its primary module names | the card's page, which links no subtopic; mastery's knowledge part, which reads no question |
 | `technique-without-questions` | A card whose technique's live subtopics hold no live question | mastery's knowledge part, which no queue's answer can move |
 | `core-template-without-rung` | A core code template no live problem's solution has a template match for | the ladder, which then asks no rung of that form, so the card consolidates without it |
-| `probe-retired` | A card run's probe on a retired problem | `pick`, which serves a probe the problem page refuses; `card-states`, for a probe that cannot be solved |
+| `probe-retired` | A card run's historical probe assignment on a retired problem | `pick` skips the problem and `card-states` applies the retirement rule in [`card-runs.md`](../api/card-runs.md). The count retains these assignments. |
 | `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds; the diagnoser's labelled mutants |
 
 ## The corpus

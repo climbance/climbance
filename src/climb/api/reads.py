@@ -399,7 +399,7 @@ def _probes(run: CardRun | None, problems: list[Problem], attempts: list[Attempt
     # the problem rather than its id, since the page names what it offers
     if run is None:
         return []
-    by_id = {problem.id: problem for problem in problems}
+    by_id = {problem.id: problem for problem in problems if problem.served}
     tried = {attempt.problem_id for attempt in attempts}
     return [
         Probed(

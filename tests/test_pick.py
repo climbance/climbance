@@ -151,6 +151,8 @@ def test_a_consolidating_card_offers_its_probe_until_one_is_solved():
     )
     found = offers([probing], {}, [probe], [], NOW)
     assert [(one.rank, one.problem_id) for one in found] == [(Rank.RUNG, "probe-1")]
+    retired = make_problem("probe-1", status="retired", retired_reason="copied")
+    assert offers([probing], {}, [retired], [], NOW) == []
     solved = Attempt(
         id="a1", user_id="u-4f9c2a", problem_id="probe-1", finished_at=NOW - DAY, solved=True
     )

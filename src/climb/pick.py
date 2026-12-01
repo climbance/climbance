@@ -149,9 +149,9 @@ def _probe(
     if reading.run is None:
         return None
     since = [one for one in attempts if one.finished_at >= reading.run.started_at]
-    live = {one.id for one in problems if not one.defective}
-    probed = [one.problem_id for one in reading.run.probes if one.problem_id in live]
-    if set(probed) & _solved(since):
+    by_id = {one.id: one for one in problems}
+    probed = [one.problem_id for one in reading.run.probes if one.problem_id in by_id]
+    if any(not by_id[one].defective for one in set(probed) & _solved(since)):
         return None
     tried = {one.problem_id for one in since}
-    return next((one for one in probed if one not in tried), None)
+    return next((one for one in probed if by_id[one].served and one not in tried), None)

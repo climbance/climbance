@@ -212,7 +212,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     reached = {
         card.slug
         for card in cards
-        if card.slug in held and met(runs[card.id], held[card.slug].rungs, attempts)
+        if card.slug in held and met(runs[card.id], held[card.slug].rungs, attempts, by_id)
     }
     deep = depths(cards)
     readings: list[CardReading] = []

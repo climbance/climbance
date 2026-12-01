@@ -6,7 +6,7 @@ Starting a card is here too, since the start draws the probes the ladder is
 not allowed to hold.
 """
 
-from collections.abc import Iterable, Sequence, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from datetime import UTC, datetime
 from enum import StrEnum
 
@@ -103,14 +103,21 @@ def card_state(started: bool, rungs: Iterable[Rung]) -> CardState:
     return CardState.ACQUIRING
 
 
-def met(run: CardRun | None, rungs: Iterable[Rung], attempts: Iterable[Attempt]) -> bool:
+def met(
+    run: CardRun | None,
+    rungs: Iterable[Rung],
+    attempts: Iterable[Attempt],
+    problems: Mapping[str, Problem | ProblemHead],
+) -> bool:
     """Whether a required card is met: `api/card-states.md`."""
     if run is None:
         return False
     if card_state(True, rungs) is not CardState.ACQUIRING:
         return True
     done = _solved(attempts, run.started_at)
-    return any(one.problem_id in done for one in run.probes)
+    return any(
+        one.problem_id in done and not problems[one.problem_id].defective for one in run.probes
+    )
 
 
 class Locked(Exception):
@@ -132,6 +139,7 @@ def locked_by(
 ) -> list[Card]:
     """The required cards the user has not met, in the order `card` names."""
     by_slug = {one.slug: one for one in cards}
+    problems = {one.id: one for one in corpus.problems}
     attempts = list(attempts)
     found: set[str] = set()
     for slug in dict.fromkeys(one.card for one in card.requires):
@@ -139,7 +147,7 @@ def locked_by(
         run = runs.started(user_id, required.id)
         since = run.started_at if run else None
         rungs = corpus.ladder(required, attempts, since=since).rungs
-        if met(run, rungs, attempts):
+        if met(run, rungs, attempts, problems):
             found.add(slug)
     return [by_slug[slug] for slug in unmet(card, found)]
 

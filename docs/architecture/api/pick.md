@@ -81,9 +81,8 @@ user's cards hold.
   offered first while unsolved, and the card state still ignores it. The
   ladder follows the card's template order. `../flows/solving-a-rung.md`
   gives both.
-- **A consolidating card with no probe solved offers its next unattempted
-  probe**, ranked with the rungs. Graduation needs a solved probe, and a
-  probe needs no wait.
+- **A consolidating card with no valid probe solve offers its next unattempted
+  served probe**, ranked with the rungs. A probe needs no wait.
 - **A consolidating card waiting for its check offers nothing else.** Its
   rungs are solved, and its check has not opened.
 - **A new card is the shallowest unlocked card not started**, as the board
