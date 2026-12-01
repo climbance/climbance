@@ -35,6 +35,24 @@ without redefining them.
   each generated as a further canonical. Deferred, as
   `../../cli/generation/solutions.md` gives.
 
+## Mutants
+
+- **Mutant**: code with one semantic change to a canonical solution or a
+  template's form. The mutation loop derives candidates as
+  `../../cli/generation/mutation-loop.md` gives.
+- **Served mutant**: a mutant whose code and separating case are stored
+  before serving. A judgement item stores the shown code. A key-line item
+  yields the shown code by filling its blank with the stored wrong choice.
+  Each item carries the template ID and form digest. The diagnoser uses the
+  template ID, form digest and shown code to identify a mutant across items.
+- **A problem's served mutant is named by its canonical solution ID and the
+  full SHA-256 digest of its stored runnable code, encoded as UTF-8.** The
+  canonical solution ID identifies the source and its problem. Store the
+  code and the case that proves the flaw under that name. Fix sittings and
+  seeded suggestions resolve that name from storage, even after retirement.
+  A change to the mutation operators can change which code appears at a
+  given position in the enumeration.
+
 ## Verification
 
 - **Verification**: executing a solution against a problem's cases. A
