@@ -304,11 +304,6 @@ def main() -> None:
     run_arguments(score_parser, record="claim", per=" per model and endpoint")
     user_argument(score_parser)
 
-    movement_parser = command(
-        sub, "movement", "how far the classifier's claims move the board off the fallback"
-    )
-    user_argument(movement_parser)
-
     copy_parser = command(
         sub,
         "copy-corpus",

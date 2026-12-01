@@ -121,9 +121,9 @@ opened item reads in.
   A page earns one of these actions only after the author has used the page
   that shows what the action would change.
 - **A command that makes model calls to measure stays a command**: `score`.
-  A page shows only what such a run stored. `movement` and `score --stored`
-  stay commands too, because each reads one user's log, the author's own, for
-  the eval set, and the product page reads no single user.
+  A page shows only what such a run stored. `score --stored` also stays a
+  command because it reads the author's log for the eval set, while the
+  product page shows activity across users.
 - **A command reading authored files rather than the store stays a
   command**: `module status`, `card`, `library` and `spot`. The hosted engine
   holds no copy of `content/` and no spot sheet, so a page there could not

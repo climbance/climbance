@@ -253,10 +253,6 @@ score-stored *args:
         --model z-ai/glm-5.2                         --provider gmicloud/fp8 \
         {{ args }}
 
-# How far the classifier's claims move the board off the fallback.
-movement *args:
-    uv run climb movement {{ args }}
-
 # --- matching ---
 
 # Which of a card's templates a problem exercises, by hand.

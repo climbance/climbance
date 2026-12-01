@@ -108,7 +108,7 @@ Operational workflows support the deployed service and installed clients.
 
 | Workflow | Entry point and outcome | Journeys and other consumers |
 |---|---|---|
-| Score classifiers and measure their influence | `climb score` and `climb movement` compare claims against the eval set or measure how the claims change the board. [Eval set](../cli/eval-set.md), [CLI dispatch](../../../src/climb/cli/commands.py) | Evaluation, [Author review](author-review.md) |
+| Score classifiers | `climb score` compares classifier claims against the hand-labelled eval set. [Eval set](../cli/eval-set.md) | Evaluation, [Author review](author-review.md) |
 | Evaluate or run diagnosis | `climb diagnose` scores diagnosis or applies it to stored attempts. [Diagnoser](../cli/diagnoser.md) | Evaluation, [Author review](author-review.md), [Failure and next pick](failure-diagnosed.md) |
 | Audit generated solutions and verdicts | `climb generate --replay` revisits generation call sites. `climb spot draw` and `read` sample and score verdicts for review. [Generation replay](../cli/generation/replay.md), [CLI dispatch](../../../src/climb/cli/commands.py) | Evaluation, Corpus production |
 | Dispatch and record model calls | Generation, evaluation, and assistance send calls through configured transports and keep call records for review. [Model calls](../cli/calls.md), [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving, Module authoring (reverification), Corpus production, Evaluation, [Author review](author-review.md) |

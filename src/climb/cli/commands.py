@@ -19,7 +19,6 @@ from climb.cli.judge import judge
 from climb.cli.library import library
 from climb.cli.match import match
 from climb.cli.module import module, retired
-from climb.cli.movement import moved
 from climb.cli.problem import problem
 from climb.cli.retime import retime
 from climb.cli.score import score
@@ -43,7 +42,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     "generate": generate,
     "match": lambda args, parser, root: (hand_match if args.by_hand else match)(args, parser, root),
     "score": score,
-    "movement": moved,
     "log": user_log,
     "card": lambda args, parser, _root: card(args, parser),
     "judge": lambda args, _parser, root: judge(args, root),
