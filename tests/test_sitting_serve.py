@@ -231,7 +231,8 @@ def test_the_elapsed_time_is_read_on_the_engine_s_clock(stores):
     problems, sittings = stores
     sittings.put(
         a_sitting(
-            pauses=[{"at": BEGAN + timedelta(minutes=10), "until": BEGAN + timedelta(minutes=40)}]
+            last_active_at=BEGAN + timedelta(minutes=40),
+            pauses=[{"at": BEGAN + timedelta(minutes=10), "until": BEGAN + timedelta(minutes=40)}],
         )
     )
 

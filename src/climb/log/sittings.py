@@ -1,4 +1,6 @@
-from sqlalchemy import ColumnElement, delete, insert, select
+from datetime import datetime
+
+from sqlalchemy import ColumnElement, delete, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 
 from climb.log.table import sitting_pauses, sittings
@@ -33,28 +35,39 @@ class SittingStore:
                     ],
                 )
 
-    def get(self, id: str) -> Sitting | None:
-        found = self._read(sittings.c.id == id)
+    def touch(self, record: Sitting, at: datetime) -> Sitting:
+        """Update activity under the caller's sitting row lock."""
+        last_active_at = max(record.last_active_at or record.started_at, at)
+        with self.root.begin() as conn:
+            conn.execute(
+                update(sittings)
+                .where(sittings.c.id == record.id)
+                .values(last_active_at=last_active_at)
+            )
+        return record.model_copy(update={"last_active_at": last_active_at})
+
+    def get(self, id: str, *, lock: bool = False) -> Sitting | None:
+        found = self._read(sittings.c.id == id, lock=lock)
         return found[0] if found else None
 
     def all(self, user_id: str | None = None) -> list[Sitting]:
         return self._read() if user_id is None else self._read(sittings.c.user_id == user_id)
 
-    def running(self, user_id: str, problem_id: str) -> Sitting | None:
+    def running(self, user_id: str, problem_id: str, *, lock: bool = False) -> Sitting | None:
         found = self._read(
             sittings.c.user_id == user_id,
             sittings.c.problem_id == problem_id,
             sittings.c.ended_at.is_(None),
+            lock=lock,
         )
         return found[0] if found else None
 
-    def _read(self, *where: ColumnElement[bool]) -> list[Sitting]:
+    def _read(self, *where: ColumnElement[bool], lock: bool = False) -> list[Sitting]:
+        query = select(sittings).where(*where).order_by(sittings.c.id)
+        if lock:
+            query = query.with_for_update()
         with self.root.connect() as conn:
-            rows = (
-                conn.execute(select(sittings).where(*where).order_by(sittings.c.id))
-                .mappings()
-                .all()
-            )
+            rows = conn.execute(query).mappings().all()
             held = conn.execute(
                 select(sitting_pauses)
                 .where(sitting_pauses.c.sitting_id.in_([row["id"] for row in rows]))

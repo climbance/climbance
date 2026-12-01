@@ -2,7 +2,6 @@ import {
   CLAIM_NOTE,
   CLAIM_TITLE,
   CLOCK_PAUSED,
-  CLOCK_STARTED_ITSELF,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
   beginSitting,
@@ -19,12 +18,12 @@ import {
   type ProblemFrom,
   sittingRefused,
   submitLabel,
-  visibilityMove,
   OF,
   SUBMIT_HINT,
   type ClockMove,
   type Moved,
   moveSitting,
+  PracticeClock,
   nextRung,
   nextRungAfter,
   sittingControls,
@@ -33,7 +32,7 @@ import {
   touchSitting,
 } from '@climb/core'
 import { ChevronLeft } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
@@ -71,7 +70,6 @@ import {
 } from '@/components/ui/dialog'
 import { Panel } from '@/components/Panel'
 import { Verdict } from '@/components/Verdict'
-import { autoStarts, pressed } from '@/lib/clock'
 import { DEVICE } from '@/knowledge/copy'
 import { draftOf, keepDraft } from '@/lib/draft'
 import { fromPath } from '@/lib/paths'
@@ -145,14 +143,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   // with the engine's elapsed time and when the page received it
   const [moved, setMoved] = useState<Moved | null>(null)
   const [moving, setMoving] = useState(false)
-  // true where hiding the page paused the sitting, so a pause the user pressed
-  // is not resumed on return
-  const byHiding = useRef(false)
+  const [actions] = useState(() => new PracticeClock())
+  const accept = useCallback((reading: Moved) => {
+    actions.accept(reading)
+    setMoved(reading)
+  }, [actions])
 
   const current = moved?.sitting ?? loaded.data?.sitting ?? null
   const sittingId = current?.id ?? null
   const clockNow = clockState(current)
-  const { paused, ended, unstarted } = clockNow
+  const { paused, ended } = clockNow
   const controls = sittingControls(clockNow, sittingId)
   const solvedNow = (submitted ?? loaded.data?.last ?? null)?.attempt.solved === true
   // a solve leaves the sitting running: `api/sitting.md`
@@ -180,67 +180,51 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     )
   }, [sittingId, search, setSearch])
 
-  // the engine ends a sitting nothing has touched, and a solver thinking is
-  // practising, so a visible page reads the sitting again and that read
-  // touches it. A hidden page touches nothing, and the bound then ends the
-  // sitting where the page was left. An ended sitting is touched no more
+  const refresh = useCallback(async (id: string) => {
+    const read = await touchSitting(api, id, now)
+    if (read.ok) accept(read.value)
+  }, [accept])
+
   useEffect(() => {
     if (sittingId === null || !controls.touch) return
     const tick = setInterval(() => {
-      if (document.hidden) return
-      void touchSitting(api, sittingId, now).then((read) => read.ok && setMoved(read.value))
+      void actions.run(async () => {
+        if (!document.hidden && !actions.latest?.sitting.ended_at) await refresh(sittingId)
+      })
     }, TOUCH_MS)
     return () => clearInterval(tick)
-  }, [sittingId, controls.touch])
+  }, [actions, sittingId, controls.touch, refresh])
 
-  // a move the page took by itself says nothing to the user, so it reports no
-  // refusal: the next reading of the sitting carries whatever happened. The
-  // first clock press mints the sitting it runs in
-  async function move(to: ClockMove, { quiet = false } = {}) {
+  const applyMove = useCallback(async (to: ClockMove, id: string | null, quiet: boolean) => {
     setMoving(true)
     if (!quiet) setRefused(null)
-    const out = await moveSitting(api, problemId, DEVICE, sittingId, to, now)
-    if (out.minted) setMoved(out.minted)
-    if (out.ok) setMoved(out.value)
-    else if (!quiet) setRefused(out.refused)
-    setMoving(false)
-  }
-
-  // the user's own press on the clock, which alone sets the clock preference
-  function press(to: 'start' | 'pause' | 'resume') {
-    setByItself(false)
-    pressed(to)
-    void move(to)
-  }
-
-  // the preference starts a clock the user has not, once per page
-  const autoStarted = useRef(false)
-  // shown until the user's own press: `CLOCK_STARTED_ITSELF`
-  const [byItself, setByItself] = useState(false)
-  const statementIn = loaded.data !== undefined
-  useEffect(() => {
-    if (!statementIn || !unstarted || ended || autoStarted.current || !autoStarts()) return
-    autoStarted.current = true
-    setByItself(true)
-    void move('start', { quiet: true })
-    // `move` is a new closure on every render, and it reads `sittingId` alone
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statementIn, unstarted, ended])
-
-  // the clock counts the time on the problem, and a hidden page is time away
-  // from it. A sitting the user paused is left alone: returning resumes what
-  // hiding paused and nothing else
-  useEffect(() => {
-    function hid() {
-      const next = visibilityMove(clockNow, document.hidden, byHiding.current)
-      byHiding.current = next.pausedByHiding
-      if (next.move) void move(next.move, { quiet: true })
+    try {
+      const out = await moveSitting(api, problemId, DEVICE, id, to, now)
+      if (out.minted) accept(out.minted)
+      if (out.ok) {
+        accept(out.value)
+        return out.value
+      }
+      if (!quiet) setRefused(out.refused)
+      const target = out.minted?.sitting.id ?? id
+      if (target !== null) await refresh(target)
+      return null
+    } finally {
+      setMoving(false)
     }
-    document.addEventListener('visibilitychange', hid)
-    return () => document.removeEventListener('visibilitychange', hid)
-    // `move` is a new closure on every render, and it reads `sittingId` alone
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, paused, ended, unstarted, sittingId])
+  }, [accept, problemId, refresh])
+
+  function move(to: ClockMove) {
+    return actions.run(() => applyMove(to, actions.latest?.sitting.id ?? sittingId, false))
+  }
+
+  useEffect(() => {
+    function onVisibility() {
+      void actions.visibility(document.hidden, current, (to, id) => applyMove(to, id, true))
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [actions, applyMove, current])
 
   // the three readings; the page starts once the statement has loaded
   if (loaded.data === undefined)
@@ -328,20 +312,17 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (running || inserting || ended) return
     setRunning(true)
     setRefused(null)
-    const sent = await submitToSitting(
-      api,
-      problemId,
-      DEVICE,
-      sittingId,
-      { code: code.current ?? initial, restored: restored.current ?? keptRestored },
-      now,
-    )
-    if (sent.minted) setMoved(sent.minted)
-    if (sent.ok) {
-      setSubmitted(sent.value.submitted)
-      setSubmissions((one) => one + 1)
-      setMoved(sent.value.moved)
-    } else setRefused(sent.refused)
+    const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
+    await actions.run(async () => {
+      const id = actions.latest?.sitting.id ?? sittingId
+      const sent = await submitToSitting(api, problemId, DEVICE, id, body, now)
+      if (sent.minted) accept(sent.minted)
+      if (sent.ok) {
+        setSubmitted(sent.value.submitted)
+        setSubmissions((one) => one + 1)
+        accept(sent.value.moved)
+      } else setRefused(sent.refused)
+    })
     setRunning(false)
   }
 
@@ -413,7 +394,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => controls.clock && press(controls.clock.to)}
+                    onClick={() => controls.clock && void move(controls.clock.to)}
                     disabled={moving || inserting}
                   >
                     {controls.clock.label}
@@ -448,9 +429,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         </div>
       </div>
       {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
-      {byItself && !ended && (
-        <p className="text-meta text-muted-foreground">{CLOCK_STARTED_ITSELF}</p>
-      )}
       {/* a paused clock leaves the page as it was: a pause stops the timing,
           not the practice */}
       {/* explicit columns: an implicit one grows to the editor's longest line,

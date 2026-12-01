@@ -48,14 +48,14 @@ rules.
 
 ## 3. The clock and the editor
 
-- **The clock starts on the user's press, or at once where the clock
-  preference is on.** The first press mints the sitting through `sitting`,
+- **The practice clock starts when the user presses Start.** The press mints
+  a sitting through `sitting` if needed,
   and the web adds `?sitting=` to the address. `core-sitting` in the shared
   core sends the requests that mint the sitting and move its clock, on both
   clients.
-- **A hidden page or a backgrounded app pauses a running clock**, and
-  returning resumes only that pause. Each pause is stored on the sitting as an
-  interval, and the elapsed time excludes every pause.
+- **A hidden page or a backgrounded app pauses a running clock.** On return,
+  the client resumes after the server confirms the automatic pause. The
+  server stores each pause as an interval and excludes it from elapsed time.
 - **The editor proposes no standard-library name.** The phone's own keyboard
   offers the names the file already declares. `../flows/drill-loop.md` gives
   both rules under The editor.

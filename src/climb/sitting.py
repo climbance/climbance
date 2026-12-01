@@ -2,7 +2,8 @@
 and mints. `api/sitting.md` gives what the record holds and why a pause is an
 interval."""
 
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -151,7 +152,7 @@ def serve(
         statement=prose,
         signature=signature,
         sitting=one,
-        elapsed_sec=one.elapsed(at) if one else None,
+        elapsed_sec=one.elapsed(max(at, _active(one))) if one else None,
     )
 
 
@@ -191,14 +192,11 @@ def _servable(problems: ProblemStore, problem_id: str) -> Problem:
 def _live(sittings: SittingStore, user_id: str, problem_id: str, at: datetime) -> Sitting | None:
     # a refresh or a second tab reaches the clock already running, rather than
     # starting a second one on the same problem
-    one = sittings.running(user_id, problem_id)
-    if one is None:
-        return None
-    if (ended := lapsed(one, at)) is not None:
-        # the clock stopped where the user left; the next press mints another
-        _ended(sittings, one, ended)
-        return None
-    return _stored(sittings, one, at)
+    with sittings.root.transaction():
+        one = sittings.running(user_id, problem_id, lock=True)
+        if one is None or _expire(sittings, one, at).ended_at is not None:
+            return None
+        return sittings.touch(one, at)
 
 
 def get(
@@ -211,15 +209,16 @@ def get(
 ) -> Seated:
     """One of the user's sittings, ended or not, with its problem's statement.
     A reload of the page naming the sitting starts no clock."""
-    one = _owned(sittings, sitting_id, user_id)
+    with sittings.root.transaction():
+        one = _owned(sittings, sitting_id, user_id)
+        at = max(now or _clock(), _active(one))
+        one = _expire(sittings, one, at)
+        if one.ended_at is None:
+            one = sittings.touch(one, at)
     # the problem as stored, retired or not: the sitting was served before
     problem = problems.get(one.problem_id)
     if problem is None:
         raise ValueError(f"sitting {sitting_id} names no stored problem {one.problem_id}")
-    at = now or _clock()
-    if one.ended_at is None:
-        ended = lapsed(one, at)
-        one = _ended(sittings, one, ended) if ended else _stored(sittings, one, at)
     prose, signature = signed(problem.statement)
     return Seated(
         title=problem.title,
@@ -249,20 +248,11 @@ def admit(
     now: datetime | None = None,
 ) -> Admitted:
     # taken before the run: judging takes seconds the solver did not spend
-    at = now or _clock()
     # a paused clock stops the timing, not the practice: the attempt carries
     # the time the clock ran, which excludes the open pause
-    one = _running(sittings, sitting_id, user_id)
-    if one.cold != cold:
-        # a cold sitting's failure is answered by number: `climb.cold`
-        raise Refused(f"sitting {sitting_id} is {'' if one.cold else 'not '}cold")
-    if (ended := lapsed(one, at)) is not None:
-        # past the limit, or a clock counting the hours the user was away
-        _ended(sittings, one, ended)
-        why = "reached its time limit" if ended == one.limit_at else "was left idle"
-        raise Refused(f"sitting {sitting_id} {why} and has ended")
-    submissions_capped(log, user_id, at)
-    one = _stored(sittings, one, at)
+    with _changing(sittings, sitting_id, user_id, now, cold=cold) as (one, at):
+        submissions_capped(log, user_id, at)
+        one = sittings.touch(one, at)
     return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
 
 
@@ -386,65 +376,73 @@ def unclaimed(log: AttemptLog, sitting_id: str, *, user_id: str) -> list[Asked]:
 def start_clock(
     store: SittingStore, sitting_id: str, *, user_id: str, now: datetime | None = None
 ) -> Sitting:
-    """The clock's first run, on the user's press or the clock preference.
-    A clock that ran and stopped is resumed instead, so its pauses stay
-    counted."""
-    one = _running(store, sitting_id, user_id)
-    if one.clock_started_at is not None:
-        raise Refused(f"sitting {sitting_id}'s clock has already started")
-    at = now or _clock()
-    return _stored(store, one, at, clock_started_at=at)
+    """Start an untimed sitting's clock on the user's press."""
+    with _changing(store, sitting_id, user_id, now) as (one, at):
+        if one.clock_started_at is not None:
+            raise Refused(f"sitting {sitting_id}'s clock has already started")
+        return _stored(store, one, clock_started_at=at, last_active_at=at)
 
 
 def pause(
     store: SittingStore, sitting_id: str, *, user_id: str, now: datetime | None = None
 ) -> Sitting:
-    one = _running(store, sitting_id, user_id)
-    if one.clock_started_at is None:
-        raise Refused(f"sitting {sitting_id}'s clock has not started")
-    if one.cold:
-        raise Refused(f"sitting {sitting_id} is cold, and a cold clock does not stop")
-    if one.paused:
-        raise Refused(f"sitting {sitting_id} is already paused")
-    at = now or _clock()
-    return _stored(store, one, at, pauses=[*one.pauses, Pause(at=at)])
+    with _changing(store, sitting_id, user_id, now) as (one, at):
+        if one.clock_started_at is None:
+            raise Refused(f"sitting {sitting_id}'s clock has not started")
+        if one.cold:
+            raise Refused(f"sitting {sitting_id} is cold, and a cold clock does not stop")
+        if one.paused:
+            raise Refused(f"sitting {sitting_id} is already paused")
+        return _stored(store, one, pauses=[*one.pauses, Pause(at=at)], last_active_at=at)
 
 
 def resume(
     store: SittingStore, sitting_id: str, *, user_id: str, now: datetime | None = None
 ) -> Sitting:
-    one = _running(store, sitting_id, user_id)
-    if not one.paused:
-        raise Refused(f"sitting {sitting_id} is not paused")
-    at = now or _clock()
-    return _stored(store, one, at, pauses=_closed(one.pauses, at))
+    with _changing(store, sitting_id, user_id, now) as (one, at):
+        if not one.paused:
+            raise Refused(f"sitting {sitting_id} is not paused")
+        return _stored(store, one, pauses=_closed(one.pauses, at), last_active_at=at)
 
 
 def end(
     store: SittingStore, sitting_id: str, *, user_id: str, now: datetime | None = None
 ) -> Sitting:
-    one = _running(store, sitting_id, user_id)
-    at = now or _clock()
-    # a pause the user never resumed covers the time away, and closing it here
-    # is what leaves the sitting ended with none open
-    return _stored(
-        store, one, pauses=_closed(one.pauses, at) if one.paused else one.pauses, ended_at=at
-    )
+    with _changing(store, sitting_id, user_id, now) as (one, at):
+        return _ended(store, one, at)
 
 
 def _owned(store: SittingStore, sitting_id: str, user_id: str) -> Sitting:
-    one = store.get(sitting_id)
+    one = store.get(sitting_id, lock=True)
     # another user's sitting reads as missing, so an id reveals nothing
     if one is None or one.user_id != user_id:
         raise Missing(f"no sitting {sitting_id}")
     return one
 
 
-def _running(store: SittingStore, sitting_id: str, user_id: str) -> Sitting:
-    one = _owned(store, sitting_id, user_id)
-    if one.ended_at is not None:
-        raise Refused(f"sitting {sitting_id} has ended")
-    return one
+@contextmanager
+def _changing(
+    store: SittingStore,
+    sitting_id: str,
+    user_id: str,
+    now: datetime | None,
+    *,
+    cold: bool | None = None,
+) -> Generator[tuple[Sitting, datetime]]:
+    with store.root.transaction():
+        one = _owned(store, sitting_id, user_id)
+        if one.ended_at is not None:
+            raise Refused(f"sitting {sitting_id} has ended")
+        if cold is not None and one.cold != cold:
+            raise Refused(f"sitting {sitting_id} is {'' if one.cold else 'not '}cold")
+        at = max(now or _clock(), _active(one))
+        one = _expire(store, one, at)
+        if one.ended_at is None:
+            yield one, at
+            return
+    # Commit the expiry before refusing the action.
+    why = "reached its time limit" if one.ended_at == one.limit_at else "was left idle"
+    raise Refused(f"sitting {sitting_id} {why} and has ended")
 
 
 def _active(one: Sitting) -> datetime:
@@ -472,17 +470,19 @@ def _ended(store: SittingStore, one: Sitting, at: datetime) -> Sitting:
     )
 
 
+def _expire(store: SittingStore, one: Sitting, at: datetime) -> Sitting:
+    if one.ended_at is None and (ended := lapsed(one, at)) is not None:
+        return _ended(store, one, ended)
+    return one
+
+
 def _closed(pauses: list[Pause], at: datetime) -> list[Pause]:
     return [*pauses[:-1], Pause(at=pauses[-1].at, until=at)]
 
 
-def _stored(
-    store: SittingStore, one: Sitting, touched: datetime | None = None, **changes: object
-) -> Sitting:
+def _stored(store: SittingStore, one: Sitting, **changes: object) -> Sitting:
     # revalidated rather than copied: `model_copy` would write a record the
     # interval rules never read
-    if touched is not None:
-        changes["last_active_at"] = touched
     revised = Sitting.model_validate(one.model_dump() | changes)
     store.put(revised)
     return revised

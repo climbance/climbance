@@ -1,11 +1,4 @@
-import {
-  CLOCK_PREFERENCE_KEY,
-  clockStartsItself,
-  type Draft,
-  draftKey,
-  isDraft,
-  preferenceAfter,
-} from '@climb/core';
+import { type Draft, draftKey, isDraft } from '@climb/core';
 
 import { getMeta, setMeta } from './db';
 
@@ -30,13 +23,4 @@ export async function draftOf(problemId: string): Promise<Draft | null> {
 export async function keepDraft(problemId: string, sittingId: string | null, code: string, restored = false) {
   const draft: Draft = { code, at: new Date().toISOString(), sitting: sittingId, restored };
   await setMeta(await draftMeta(problemId), JSON.stringify(draft));
-}
-
-export async function autoStarts(): Promise<boolean> {
-  return clockStartsItself(await getMeta(CLOCK_PREFERENCE_KEY));
-}
-
-/** Set by the user's own press alone: a pause the app took going to the background says nothing. */
-export async function pressed(to: 'start' | 'pause' | 'resume') {
-  await setMeta(CLOCK_PREFERENCE_KEY, preferenceAfter(to));
 }

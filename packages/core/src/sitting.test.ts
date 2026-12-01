@@ -14,13 +14,11 @@ import {
   endNote,
   RETURNED_NOT_KEPT,
   opening,
-  preferenceAfter,
   problemFrom,
   shownSeconds,
   sittingBack,
   submissionView,
   VALUE_SHOWN,
-  visibilityMove,
   type components,
   type Draft,
 } from './index';
@@ -61,23 +59,6 @@ describe('the sitting clock', () => {
     expect(shownSeconds(null, 1000, 3500, true)).toBe(0);
     expect(duration(3725)).toBe('1:02:05');
     expect(duration(65.9)).toBe('1:05');
-  });
-
-  it('sets the preference on the press alone: start and resume on, pause off', () => {
-    expect([preferenceAfter('start'), preferenceAfter('resume'), preferenceAfter('pause')]).toEqual([
-      'on',
-      'on',
-      'off',
-    ]);
-  });
-
-  it('pauses on hiding, and resumes on return only the pause hiding took', () => {
-    const running = clockState(sitting());
-    expect(visibilityMove(running, true, false)).toEqual({ move: 'pause', pausedByHiding: true });
-    const paused = clockState(sitting({ pauses: [{ at: '2026-11-11T10:05:00Z', until: null }] }));
-    expect(visibilityMove(paused, false, true)).toEqual({ move: 'resume', pausedByHiding: false });
-    expect(visibilityMove(paused, false, false).move).toBeNull();
-    expect(visibilityMove(clockState(null), true, false).move).toBeNull();
   });
 });
 

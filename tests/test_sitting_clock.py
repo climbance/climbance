@@ -19,9 +19,9 @@ def referenced(database):
 
 
 STARTED = datetime(2026, 9, 10, 8, tzinfo=UTC)
-NINE = datetime(2026, 9, 10, 9, tzinfo=UTC)
-TEN = datetime(2026, 9, 10, 10, tzinfo=UTC)
-ELEVEN = datetime(2026, 9, 10, 11, tzinfo=UTC)
+FIRST = STARTED + timedelta(minutes=20)
+SECOND = STARTED + timedelta(minutes=40)
+THIRD = STARTED + timedelta(minutes=60)
 
 
 def a_store(database, **overrides) -> SittingStore:
@@ -46,21 +46,21 @@ def test_a_pause_stops_the_clock(database):
     counts until a resume."""
     store = a_store(database)
 
-    one = pause(store, "s1", user_id="u-4f9c2a", now=NINE)
+    one = pause(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
-    assert one.paused and one.pauses[-1].at == NINE
-    assert one.elapsed(ELEVEN) == 3600.0
+    assert one.paused and one.pauses[-1].at == FIRST
+    assert one.elapsed(THIRD) == 20 * 60
 
 
 def test_a_resume_closes_the_interval(database):
     """The hours away leave the elapsed time, and the sitting runs again."""
     store = a_store(database)
-    pause(store, "s1", user_id="u-4f9c2a", now=NINE)
+    pause(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
-    one = resume(store, "s1", user_id="u-4f9c2a", now=TEN)
+    one = resume(store, "s1", user_id="u-4f9c2a", now=SECOND)
 
     assert not one.paused
-    assert one.elapsed(ELEVEN) == 2 * 3600.0
+    assert one.elapsed(THIRD) == 40 * 60
 
 
 def test_the_store_holds_what_the_call_returned(database):
@@ -68,59 +68,59 @@ def test_the_store_holds_what_the_call_returned(database):
     sitting id reads the same clock back."""
     store = a_store(database)
 
-    assert pause(store, "s1", user_id="u-4f9c2a", now=NINE) == store.get("s1")
+    assert pause(store, "s1", user_id="u-4f9c2a", now=FIRST) == store.get("s1")
 
 
 def test_ending_closes_a_pause_nobody_resumed(database):
     """A sitting ends with no pause open, and the pause the user never came
     back from covers the time away."""
     store = a_store(database)
-    pause(store, "s1", user_id="u-4f9c2a", now=NINE)
+    pause(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
-    one = end(store, "s1", user_id="u-4f9c2a", now=ELEVEN)
+    one = end(store, "s1", user_id="u-4f9c2a", now=THIRD)
 
-    assert one.ended_at == ELEVEN and not one.paused
-    assert one.elapsed(ELEVEN) == 3600.0
+    assert one.ended_at == THIRD and not one.paused
+    assert one.elapsed(THIRD) == 20 * 60
 
 
 def test_ending_a_running_sitting_leaves_its_pauses(database):
     store = a_store(database)
 
-    one = end(store, "s1", user_id="u-4f9c2a", now=TEN)
+    one = end(store, "s1", user_id="u-4f9c2a", now=SECOND)
 
-    assert one.pauses == [] and one.elapsed(ELEVEN) == 2 * 3600.0
+    assert one.pauses == [] and one.elapsed(THIRD) == 40 * 60
 
 
 def test_pausing_twice_is_refused(database):
     """A second open interval would make the elapsed time depend on which one
     a reader took."""
     store = a_store(database)
-    pause(store, "s1", user_id="u-4f9c2a", now=NINE)
+    pause(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
     with pytest.raises(Refused, match="already paused"):
-        pause(store, "s1", user_id="u-4f9c2a", now=TEN)
+        pause(store, "s1", user_id="u-4f9c2a", now=SECOND)
 
 
 def test_resuming_a_running_sitting_is_refused(database):
     """Nothing is stopped, so a resume would close an interval that does not
     exist."""
     with pytest.raises(Refused, match="not paused"):
-        resume(a_store(database), "s1", user_id="u-4f9c2a", now=NINE)
+        resume(a_store(database), "s1", user_id="u-4f9c2a", now=FIRST)
 
 
 @pytest.mark.parametrize("call", [pause, resume, end])
 def test_an_ended_sitting_takes_no_more_calls(database, call):
     """Its elapsed time is settled, and a later interval would move it."""
-    store = a_store(database, ended_at=TEN)
+    store = a_store(database, ended_at=SECOND)
 
     with pytest.raises(Refused, match="has ended"):
-        call(store, "s1", user_id="u-4f9c2a", now=ELEVEN)
+        call(store, "s1", user_id="u-4f9c2a", now=THIRD)
 
 
 @pytest.mark.parametrize("call", [pause, resume, end])
 def test_an_unknown_sitting_is_refused(database, call):
     with pytest.raises(Missing, match="no sitting"):
-        call(SittingStore(database), "nope", user_id="u-4f9c2a", now=NINE)
+        call(SittingStore(database), "nope", user_id="u-4f9c2a", now=FIRST)
 
 
 def test_the_engine_s_clock_is_the_default(database):
@@ -139,12 +139,12 @@ def test_another_user_s_sitting_reads_as_missing(database, call):
     """Holding a sitting id grants nothing, and the refusal does not say the
     sitting exists."""
     with pytest.raises(Missing, match="no sitting"):
-        call(a_store(database), "s1", user_id="u-b71e03", now=NINE)
+        call(a_store(database), "s1", user_id="u-b71e03", now=FIRST)
 
 
 def test_a_begun_sitting_runs_no_clock(database):
     """A sitting a submission mints stays untimed, and the clock waits for the
-    user's press or the preference."""
+    user's press."""
     one = begin(ProblemStore(database), SittingStore(database), "p1", user_id="u-4f9c2a")
 
     assert one.clock_started_at is None and one.elapsed(one.started_at) is None
@@ -154,10 +154,10 @@ def test_a_start_runs_the_clock_from_the_press(database):
     """Reading done before the press is not counted."""
     store = a_store(database, clock_started_at=None)
 
-    one = start_clock(store, "s1", user_id="u-4f9c2a", now=NINE)
+    one = start_clock(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
-    assert one.clock_started_at == NINE
-    assert one.elapsed(TEN) == 3600.0
+    assert one.clock_started_at == FIRST
+    assert one.elapsed(SECOND) == 20 * 60
 
 
 def test_starting_a_started_clock_is_refused(database):
@@ -165,14 +165,14 @@ def test_starting_a_started_clock_is_refused(database):
     store = a_store(database)
 
     with pytest.raises(Refused, match="already started"):
-        start_clock(store, "s1", user_id="u-4f9c2a", now=NINE)
+        start_clock(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
 
 def test_a_clock_that_has_not_started_cannot_pause(database):
     store = a_store(database, clock_started_at=None)
 
     with pytest.raises(Refused, match="has not started"):
-        pause(store, "s1", user_id="u-4f9c2a", now=NINE)
+        pause(store, "s1", user_id="u-4f9c2a", now=FIRST)
 
 
 def test_an_untimed_sitting_still_takes_a_submission(database):

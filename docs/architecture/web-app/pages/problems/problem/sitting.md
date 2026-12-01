@@ -42,12 +42,8 @@ problem's path reads as its record, as `README.md` gives.
 - A bar across the top carries the clock, its press and the end, and it stays
   at the top of the window while the statement scrolls. The clock is never
   scrolled out of sight.
-- The clock reads `0:00` beside `[ Start ]` until the user starts it, or until
-  the clock preference starts it on opening. Once running, the press reads
-  `[ Pause ]`, and once paused, `[ Resume ]`.
-- A clock the preference started carries a line under the bar saying so, and
-  that pausing it turns the preference off. The line goes at the user's first
-  press. The preference was set by a press the user may not remember.
+- The clock reads `0:00` beside `[ Start ]` until the user starts it.
+  Once running, the press reads `[ Pause ]`, and once paused, `[ Resume ]`.
 - A sitting a submission minted with no clock reads `untimed` in the clock's
   place, since `0:00` reads as a time the sitting took.
 - The bar carries the problem's title, the page's only one, at the heading

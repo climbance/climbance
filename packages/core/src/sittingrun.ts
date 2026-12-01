@@ -1,6 +1,6 @@
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
-import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, type ClockMove, type ClockState } from './sitting';
+import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, clockState, type ClockMove, type ClockState } from './sitting';
 
 // a sitting's controller, for every platform: the requests that mint it, move
 // its clock, submit to it and read it back, and what the clock's presses
@@ -15,6 +15,49 @@ export interface Moved {
   sitting: Sitting;
   elapsedSec: number | null;
   at: number;
+}
+
+/** Orders clock requests and keeps the latest reading available between renders. */
+export class PracticeClock {
+  private reading: Moved | null = null;
+  private pending = Promise.resolve();
+  private autoPause: { id: string; at: string } | null = null;
+
+  get latest(): Moved | null {
+    return this.reading;
+  }
+
+  accept(reading: Moved): void {
+    this.reading = reading;
+  }
+
+  run<T>(action: () => Promise<T>): Promise<T> {
+    const done = this.pending.then(action);
+    this.pending = done.then(() => {}, () => {});
+    return done;
+  }
+
+  visibility(
+    hidden: boolean,
+    initial: Sitting | null,
+    move: (to: 'pause' | 'resume', id: string) => Promise<Moved | null>,
+  ): Promise<void> {
+    return this.run(async () => {
+      const sitting = this.latest?.sitting ?? initial;
+      if (!sitting) return;
+      const state = clockState(sitting);
+      if (hidden && state.running) {
+        const paused = await move('pause', sitting.id);
+        const at = paused?.sitting.pauses?.at(-1)?.at;
+        this.autoPause = at ? { id: sitting.id, at } : null;
+      } else if (!hidden) {
+        const ownPause =
+          this.autoPause?.id === sitting.id && this.autoPause.at === sitting.pauses?.at(-1)?.at;
+        this.autoPause = null;
+        if (ownPause && state.paused && !state.ended) await move('resume', sitting.id);
+      }
+    });
+  }
 }
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; refused: string };
@@ -110,7 +153,7 @@ export function moveSitting(
   });
 }
 
-/** A submission, minting the sitting where none runs. A solve ends the sitting, which the reading carries. */
+/** A submission, minting the sitting where none runs. */
 export function submitToSitting(
   client: EngineClient,
   problemId: string,

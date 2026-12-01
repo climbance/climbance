@@ -23,9 +23,6 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Time limit**: the longest a cold sitting runs, from serving. Stored as
   `time_limit_sec` on the sitting. Distinct from the cap, which limits a
   case's `solve` calls.
-- **Clock preference**: whether a sitting's clock starts by itself when the
-  statement is served. The user's last press on a clock sets it, and the
-  browser keeps it.
 - **Drill loop**: the practice flow: pick a technique and a problem, read the
   card, solve, then answer the claim and the label.
 - **Run fault**: a user's run the sandbox answered no result for, stored so

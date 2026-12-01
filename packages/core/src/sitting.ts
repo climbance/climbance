@@ -3,8 +3,7 @@ import { failures, OUTCOME_LABELS, SEVEREST } from './recall';
 import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
 
 // a sitting, for every platform: `flows/drill-loop.md`, and `api/sitting.md`.
-// Each platform keeps the draft and the clock preference in its own storage,
-// and times its own ticks; what they mean is decided here
+// Each platform keeps the draft in its own storage and times its own ticks.
 
 type Sitting = components['schemas']['Sitting'];
 type Carry = components['schemas']['Carry'];
@@ -47,28 +46,7 @@ export function duration(seconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-// the clock preference: whether the next clock starts by itself. The user's
-// own press alone sets it, so a pause a hidden page took says nothing
 export type ClockMove = 'start' | 'pause' | 'resume' | 'end';
-export const CLOCK_PREFERENCE_KEY = 'climb:clock';
-export const preferenceAfter = (pressed: 'start' | 'pause' | 'resume') => (pressed === 'pause' ? 'off' : 'on');
-export const clockStartsItself = (stored: string | null) => stored === 'on';
-
-/**
- * What the page hiding or returning does to the clock. Hiding pauses a
- * running clock, and returning resumes only the pause hiding took, never one
- * the user pressed.
- */
-export function visibilityMove(
-  state: ClockState,
-  hidden: boolean,
-  pausedByHiding: boolean,
-): { move: 'pause' | 'resume' | null; pausedByHiding: boolean } {
-  if (state.ended || state.unstarted) return { move: null, pausedByHiding };
-  if (hidden && !state.paused) return { move: 'pause', pausedByHiding: true };
-  if (!hidden && pausedByHiding) return { move: 'resume', pausedByHiding: false };
-  return { move: null, pausedByHiding };
-}
 
 // the code a user typed on a problem and not yet submitted, kept per problem
 // so the next sitting on it can find it. `at` is when it was typed, since a
@@ -261,9 +239,6 @@ export function claimAsk(ended: boolean, lastSolved: boolean, submissions: numbe
 export const CLOCK_RUNNING = 'The clock is running';
 export const CLOCK_PAUSED = 'paused';
 export const CLOCK_UNTIMED = 'untimed';
-// the preference is set by a press the user may not remember, so the clock says why it runs
-export const CLOCK_STARTED_ITSELF =
-  'The clock started by itself, since your last clock press started one. Pausing it stops the next clock from starting by itself.';
 export const SITTING_ENDED = 'This sitting has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';

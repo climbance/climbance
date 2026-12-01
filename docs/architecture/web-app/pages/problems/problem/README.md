@@ -82,9 +82,8 @@ page's screens at low fidelity.
   mounted under the statement, so a switch keeps what was typed. The first
   clock press or submission mints the sitting, named by the phone's device
   name, and an ended sitting's press returns to the page the problem came
-  from. The phone keeps a problem's unsent code and the clock preference in
-  its own copy, as the browser keeps them, and signing out deletes the code
-  with the rest of the copy. The app going to the background pauses a
+  from. The phone keeps a problem's unsent code locally, and signing out
+  deletes it with the rest of the copy. The app going to the background pauses a
   running clock, and returning resumes only that pause, as a hidden page
   does on the web.
   At a solve and once the sitting ends, a sheet from the bottom asks the

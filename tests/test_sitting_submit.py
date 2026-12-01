@@ -172,7 +172,7 @@ def test_the_elapsed_time_runs_from_the_start_to_the_submission(database):
 def test_a_second_submission_is_a_second_attempt_on_a_cumulative_clock(database):
     """A sitting mints an attempt per submission, and each carries the whole
     time since the statement was served."""
-    stores = Stores(database)
+    stores = Stores(database, last_active_at=NINE)
 
     first = stores.submit(TRIPLE, now=NINE)
     second = stores.submit(DOUBLE, now=NINE_THIRTY)

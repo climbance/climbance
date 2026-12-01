@@ -140,14 +140,10 @@ Author        the inbox, on the web alone
 
 ## What the browser keeps
 
-- **A problem's unsent code, the clock preference and the chosen colour scheme
-  are the state the browser keeps.** The code is stored under the problem's id
-  with the moment it was typed, so a reload restores what the user typed, and
-  the next sitting on the problem can carry it as `../flows/drill-loop.md`
-  gives. The clock preference and the scheme are about how the user practises at
-  this machine, and a store holding them would carry them between machines
-  nobody asked it to join. Every other reading is fetched from the API at each
-  load.
+- **The browser keeps a problem's unsent code and the chosen colour scheme.**
+  The code is stored under the problem's id with the moment it was typed, so a
+  reload restores what the user typed, and the next sitting can carry it as
+  `../flows/drill-loop.md` gives. Other readings are fetched from the API.
 - **The unsent code is keyed to the signed-in user, and signing out deletes
   it.** A browser can be shared between two accounts. The code a user has not
   submitted is that user's own, and the next account to sign in must not open

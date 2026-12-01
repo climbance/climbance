@@ -8,7 +8,7 @@ from climb.log import AttemptLog, SittingStore
 from climb.mint import case
 from climb.problems import ProblemStore
 from climb.schema import Sitting
-from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, serve
+from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, serve, start_clock
 from climb.submission import submit
 
 STARTED = datetime(2026, 9, 10, 10, tzinfo=UTC)
@@ -129,6 +129,35 @@ def test_a_pause_and_a_resume_each_touch_the_sitting(database):
 
     assert paused.last_active_at == SOON
     assert resumed.last_active_at == SOON + timedelta(minutes=1)
+
+
+def test_reading_a_live_sitting_touches_it_without_rewriting_pauses(database, monkeypatch):
+    stores = Stores(database)
+    paused = pause(stores.sittings, "s1", user_id=USER, now=SOON)
+    at = SOON + timedelta(minutes=10)
+
+    def refuse_replacement(_record):
+        pytest.fail("heartbeat replaced the sitting")
+
+    monkeypatch.setattr(stores.sittings, "put", refuse_replacement)
+    read = get(stores.problems, stores.sittings, "s1", user_id=USER, now=at)
+
+    assert read.sitting == stores.sittings.get("s1")
+    assert read.sitting.last_active_at == at
+    assert read.sitting.pauses == paused.pauses
+
+
+@pytest.mark.parametrize("action", [start_clock, pause, resume, end])
+def test_a_clock_action_cannot_revive_an_idle_sitting(database, action):
+    stores = Stores(database, clock_started_at=None if action is start_clock else STARTED)
+    if action is resume:
+        pause(stores.sittings, "s1", user_id=USER, now=STARTED)
+
+    with pytest.raises(Refused, match="idle"):
+        action(stores.sittings, "s1", user_id=USER, now=LATER)
+
+    left = stores.sittings.get("s1")
+    assert left is not None and left.ended_at == STARTED and not left.paused
 
 
 def test_ending_a_sitting_leaves_its_last_activity_alone(database):

@@ -4,6 +4,7 @@ import {
   beginSitting,
   clockState,
   moveSitting,
+  PracticeClock,
   sittingControls,
   submitToSitting,
   touchSitting,
@@ -29,6 +30,58 @@ function fake(answers: Record<string, unknown>) {
 }
 
 const now = () => 7;
+
+describe('practice clock visibility', () => {
+  const started = '2026-11-11T10:00:00Z';
+  const running = sitting({ clock_started_at: started });
+  const paused = sitting({
+    clock_started_at: started,
+    pauses: [{ at: '2026-11-11T10:05:00Z', until: null }],
+  });
+
+  it('finishes the automatic pause before resuming on a quick return', async () => {
+    const clock = new PracticeClock();
+    let finishPause!: () => void;
+    const pausePending = new Promise<void>((resolve) => { finishPause = resolve; });
+    const calls: string[] = [];
+    const move = async (to: 'pause' | 'resume') => {
+      calls.push(to);
+      if (to === 'pause') await pausePending;
+      const reading = { sitting: to === 'pause' ? paused : running, elapsedSec: 300, at: now() };
+      clock.accept(reading);
+      return reading;
+    };
+    const leaving = clock.visibility(true, running, move);
+    const returning = clock.visibility(false, running, move);
+
+    await Promise.resolve();
+    expect(calls).toEqual(['pause']);
+    finishPause();
+    await Promise.all([leaving, returning]);
+    expect(calls).toEqual(['pause', 'resume']);
+  });
+
+  it('leaves an untimed or manually paused sitting alone', async () => {
+    const clock = new PracticeClock();
+    const move = async () => { throw new Error('unexpected move'); };
+    await clock.visibility(true, sitting(), move);
+    await clock.visibility(true, paused, move);
+    await clock.visibility(false, paused, move);
+  });
+
+  it('does not resume a pause the server refused', async () => {
+    const clock = new PracticeClock();
+    const calls: string[] = [];
+    const move = async (to: 'pause' | 'resume') => {
+      calls.push(to);
+      clock.accept({ sitting: paused, elapsedSec: 300, at: now() });
+      return null;
+    };
+    await clock.visibility(true, running, move);
+    await clock.visibility(false, paused, move);
+    expect(calls).toEqual(['pause']);
+  });
+});
 
 describe("the sitting's controls", () => {
   it('offers one clock press by state, and End only on a sitting that exists', () => {

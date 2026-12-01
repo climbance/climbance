@@ -54,10 +54,8 @@ ended, and every pause between.
 ## The clock
 
 - **A sitting records when its clock started**, as `clock_started_at`. The clock
-  begins on the user's press, or as the statement is served where the clock
-  preference `../flows/drill-loop.md` gives is on. A sitting the first
-  submission minted carries no clock start. Reading done before the press is not
-  counted.
+  begins when the user presses Start. A sitting the first submission minted
+  carries no clock start. Reading done before the press is not counted.
 - **A sitting whose clock never started is untimed.** `clock_started_at` stays
   absent, and the sitting's attempts carry no `time_to_solve_sec`. Untimed
   practice is legitimate, and a time reconstructed afterwards would be a guess.
@@ -88,17 +86,15 @@ ended, and every pause between.
   again reached the old clock, which reports the hours away as time to solve.
   An open pause is closed at the same moment, so an ended sitting holds no open
   pause.
-- **The ending happens where the sitting is next read**, and nothing runs in
-  the background. An abandoned sitting therefore stays running in the store
-  until the loop serves or reads it. The elapsed time it reports is the
-  same whenever that happens, since the end is `last_active_at` rather than
-  the moment of reading.
+- **The ending happens on the next read or action.** An abandoned sitting
+  stays open in the store until a request reaches it. The end is
+  `last_active_at`, so the elapsed time is the same whenever that happens.
 - **Serving the problem again shows no sitting** once the idle one is ended.
   The next press or submission mints a new sitting, so the clock the solver
   sees starts at zero.
-- **A submission to a sitting idle past the bound ends it and is refused.**
-  The elapsed time that attempt would carry counts the hours the user was
-  away, and no attempt is worth more than the time it reports.
+- **A clock press or submission past the idle bound ends the sitting and is
+  refused.** The engine closes it at its last activity before applying the
+  action.
 - **Pressing End does not touch `last_active_at`.** A sitting the user ended
   therefore carries an `ended_at` later than its last activity, and one the
   bound ended carries the two equal. No field states which happened, and the

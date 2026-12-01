@@ -187,7 +187,9 @@ def begun(
             assistance=Assistance.ASSISTED if assisted else None,
             now=at,
         )
-    return Timed(sitting=one, elapsed_sec=one.elapsed(at))
+    return Timed(
+        sitting=one, elapsed_sec=one.elapsed(max(at, one.last_active_at or one.started_at))
+    )
 
 
 class Retiring(BaseModel):
@@ -286,4 +288,6 @@ def _timed(move: Callable[..., Sitting], root: Database, sitting_id: str, user_i
     # between the two
     at = datetime.now(UTC)
     one = move(SittingStore(root), sitting_id, user_id=user_id, now=at)
-    return Timed(sitting=one, elapsed_sec=one.elapsed(at))
+    return Timed(
+        sitting=one, elapsed_sec=one.elapsed(max(at, one.last_active_at or one.started_at))
+    )

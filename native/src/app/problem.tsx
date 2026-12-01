@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CLOCK_PAUSED,
-  CLOCK_STARTED_ITSELF,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
   claimAsk,
@@ -23,7 +22,6 @@ import {
   type ProblemFrom,
   sittingRefused,
   type Draft,
-  visibilityMove,
   submitLabel,
   type components,
   OF,
@@ -34,6 +32,8 @@ import {
   PROBLEM_RETIRED,
   type ClockMove,
   moveSitting,
+  type Moved,
+  PracticeClock,
   nextRung,
   nextRungAfter,
   sittingControls,
@@ -44,7 +44,7 @@ import {
 } from '@climb/core';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
-import { autoStarts, draftOf, keepDraft, pressed } from '@/lib/sitting';
+import { draftOf, keepDraft } from '@/lib/sitting';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
 import { ErrorLine, Loaded, styles, ScreenHeader } from '@/ui/common';
@@ -59,11 +59,9 @@ import { ClaimSheet } from '@/ui/claim';
 import { Badge } from '@/ui/rows';
 import { ElapsedClock, SubmissionVerdict } from '@/ui/verdict';
 
-type Sitting = components['schemas']['Sitting'];
 type Served = components['schemas']['Served'];
 type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
-type Moved = { sitting: Sitting | null; elapsedSec: number | null; at: number };
 
 /**
  * A problem's record and its statement, and the sitting on it: the statement
@@ -151,6 +149,7 @@ export default function ProblemScreen() {
         </ScrollView>
       ) : (
         <SittingOn
+          key={problem}
           problemId={problem}
           card={card ?? null}
           from={problemFrom(
@@ -197,10 +196,12 @@ function SittingOn({
   useEffect(() => {
     void draftOf(problemId).then(setKept);
   }, [problemId]);
-  // true where the app going to the background paused the sitting, so a pause
-  // the user pressed is not resumed on return
-  const byBackground = useRef(false);
   const [moved, setMoved] = useState<Moved | null>(null);
+  const [actions] = useState(() => new PracticeClock());
+  const accept = useCallback((reading: Moved) => {
+    actions.accept(reading);
+    setMoved(reading);
+  }, [actions]);
   const [moving, setMoving] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
@@ -222,8 +223,10 @@ function SittingOn({
   // each reading of the statement is a reading of the sitting, stamped on arrival
   const statement: Served | null = served.data;
   useEffect(() => {
-    if (statement) setMoved({ sitting: statement.sitting, elapsedSec: statement.elapsed_sec, at: performance.now() });
-  }, [statement]);
+    if (statement?.sitting && !actions.latest) {
+      accept({ sitting: statement.sitting, elapsedSec: statement.elapsed_sec, at: now() });
+    }
+  }, [accept, actions, statement]);
 
   // what a new sitting may open on, bounded by the card's run where the
   // problem came from a card. A carry that failed opens on the signature
@@ -260,69 +263,51 @@ function SittingOn({
     void (async () => setAfter(await nextRungAfter(engine(origin, await getToken()), card, problemId)))();
   }, [settled, card, problemId, origin]);
 
-  // the preference starts a clock the user has not, once per screen
-  const autoStarted = useRef(false);
-  // shown until the user's own press: `CLOCK_STARTED_ITSELF`
-  const [byItself, setByItself] = useState(false);
-  const statementIn = statement !== null;
-  useEffect(() => {
-    if (!statementIn || !clock.unstarted || clock.ended || autoStarted.current) return;
-    autoStarted.current = true;
-    void autoStarts().then((on) => {
-      if (!on) return;
-      setByItself(true);
-      void move('start', { quiet: true });
-    });
-    // `move` is a new closure on every render, and it reads `sittingId` alone
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statementIn, clock.unstarted, clock.ended]);
+  const client = useCallback(async () => engine(origin, await getToken()), [origin]);
+  const refresh = useCallback(async (id: string) => {
+    const read = await touchSitting(await client(), id, now);
+    if (read.ok) accept(read.value);
+  }, [accept, client]);
 
-  // the clock counts the time on the problem, and an app in the background
-  // is time away from it. Returning resumes only what the background paused
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => {
-      const next = visibilityMove(clock, state !== 'active', byBackground.current);
-      byBackground.current = next.pausedByHiding;
-      if (next.move) void move(next.move, { quiet: true });
-    });
-    return () => sub.remove();
-    // `move` is a new closure on every render, and it reads `sittingId` alone
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clock.unstarted, clock.paused, clock.ended, sittingId]);
-
-  // a reading touches the sitting, so a solver thinking keeps it running; an
-  // app in the background touches nothing, and an ended sitting is touched no more
   useEffect(() => {
     if (sittingId === null || !controls.touch) return;
     const tick = setInterval(() => {
-      if (AppState.currentState !== 'active') return;
-      void (async () => {
-        const read = await touchSitting(engine(origin, await getToken()), sittingId, now);
-        if (read.ok) setMoved(read.value);
-      })();
+      void actions.run(async () => {
+        if (AppState.currentState === 'active' && !actions.latest?.sitting.ended_at) await refresh(sittingId);
+      });
     }, TOUCH_MS);
     return () => clearInterval(tick);
-  }, [origin, sittingId, controls.touch]);
+  }, [actions, sittingId, controls.touch, refresh]);
 
-  // a move the app took by itself says nothing to the user, so it reports no
-  // refusal: the next reading of the sitting carries whatever happened. The
-  // first clock press mints the sitting it runs in, named by the device
-  async function move(to: ClockMove, { quiet = false } = {}) {
+  const applyMove = useCallback(async (to: ClockMove, id: string | null, quiet: boolean) => {
     setMoving(true);
     if (!quiet) setRefused(null);
-    const out = await moveSitting(engine(origin, await getToken()), problemId, device, sittingId, to, now);
-    if (out.minted) setMoved(out.minted);
-    if (out.ok) setMoved(out.value);
-    else if (!quiet) setRefused(out.refused);
-    setMoving(false);
+    try {
+      const out = await moveSitting(await client(), problemId, device, id, to, now);
+      if (out.minted) accept(out.minted);
+      if (out.ok) {
+        accept(out.value);
+        return out.value;
+      }
+      if (!quiet) setRefused(out.refused);
+      const target = out.minted?.sitting.id ?? id;
+      if (target !== null) await refresh(target);
+      return null;
+    } finally {
+      setMoving(false);
+    }
+  }, [accept, client, device, problemId, refresh]);
+
+  function move(to: ClockMove) {
+    return actions.run(() => applyMove(to, actions.latest?.sitting.id ?? sittingId, false));
   }
 
-  // the user's own press, which alone sets the clock preference
-  function press(to: 'start' | 'pause' | 'resume') {
-    setByItself(false);
-    void pressed(to);
-    void move(to);
-  }
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      void actions.visibility(state !== 'active', current, (to, id) => applyMove(to, id, true));
+    });
+    return () => sub.remove();
+  }, [actions, applyMove, current]);
 
   if (served.error || !statement || carry === undefined || kept === undefined)
     return (
@@ -348,21 +333,18 @@ function SittingOn({
     if (running) return;
     setRunning(true);
     setRefused(null);
-    const sent = await submitToSitting(
-      engine(origin, await getToken()),
-      problemId,
-      device,
-      sittingId,
-      { code: code.current ?? opened.code, restored: restored.current ?? opened.restored },
-      now,
-    );
-    if (sent.minted) setMoved(sent.minted);
-    if (sent.ok) {
-      setSubmitted(sent.value.submitted);
-      setSubmissions((one) => one + 1);
-      onSubmitted();
-      setMoved(sent.value.moved);
-    } else setRefused(sent.refused);
+    const body = { code: code.current ?? opened.code, restored: restored.current ?? opened.restored };
+    await actions.run(async () => {
+      const id = actions.latest?.sitting.id ?? sittingId;
+      const sent = await submitToSitting(await client(), problemId, device, id, body, now);
+      if (sent.minted) accept(sent.minted);
+      if (sent.ok) {
+        setSubmitted(sent.value.submitted);
+        setSubmissions((one) => one + 1);
+        onSubmitted();
+        accept(sent.value.moved);
+      } else setRefused(sent.refused);
+    });
     setRunning(false);
   }
 
@@ -418,7 +400,7 @@ function SittingOn({
                 mode="outlined"
                 compact
                 disabled={moving}
-                onPress={() => controls.clock && press(controls.clock.to)}
+                onPress={() => controls.clock && void move(controls.clock.to)}
               >
                 {controls.clock.label}
               </Button>
@@ -449,11 +431,6 @@ function SittingOn({
         <View style={{ paddingHorizontal: space[3] }}>
           <ErrorLine>{sittingRefused(refused)}</ErrorLine>
         </View>
-      ) : null}
-      {byItself && !clock.ended ? (
-        <Text variant="bodySmall" style={{ paddingHorizontal: space[3], color: theme.colors.onSurfaceVariant }}>
-          {CLOCK_STARTED_ITSELF}
-        </Text>
       ) : null}
       <SegmentedButtons
         value={tab}

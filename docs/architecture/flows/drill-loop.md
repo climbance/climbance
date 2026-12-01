@@ -63,8 +63,7 @@ sequenceDiagram
 2. Candidates for the technique, least recently attempted first, lowest solve
    rate breaking a tie. The user picks one.
 3. Opening the problem serves its statement and mints nothing. The clock
-   starts on the user's press, or at once where the clock preference is on,
-   and the clock's start mints the sitting.
+   starts when the user presses Start, which mints the sitting if needed.
 4. The submission runs against the problem's own test cases, and the attempt is
    minted carrying the result. A submission where no clock started mints the
    sitting first.
@@ -102,11 +101,6 @@ sequenceDiagram
 - **The clock is shown, and the user starts it.** The clock does not run until
   the user presses start. A sitting whose clock never ran is untimed, and that
   is a legitimate way to practise.
-- **The clock preference decides whether the next clock starts by itself.**
-  The user's last press sets it: starting or resuming a clock turns it on, and
-  pausing one turns it off. It is off until the user first starts a clock. The
-  automatic pause on a hidden page sets nothing, or one tab switch would stop
-  every later clock unnoticed.
 - **The clock measures from its own start.** Reading done before the press is
   not counted, and the attempt carries the time the clock ran.
 - **An attempt nobody timed stays untimed**, rather than carrying a duration

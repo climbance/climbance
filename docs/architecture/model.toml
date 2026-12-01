@@ -1387,7 +1387,6 @@ src = [
     "web/src/components/Verdict.tsx",
     "web/src/components/ReportProblem.tsx",
     "web/src/components/YourRecord.tsx",
-    "web/src/lib/clock.ts",
     "web/src/lib/draft.ts",
 ]
 
