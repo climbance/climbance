@@ -5,11 +5,10 @@ import json
 from collections import Counter
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from climb_harness import AITask as HarnessTask
-from climb_harness import Case, Generated, Generator, Grading, Recorded, Recording, grade
+from climb_harness import Case
 from climb_harness.extraction import check_schema, outcomes
 
 from climb.ai_tasks import extraction_sites as xsites
@@ -17,7 +16,6 @@ from climb.ai_tasks import gate
 from climb.ai_tasks.extraction_slices import SLICES, keyed, problem, slice_of
 from climb.ai_tasks.slices import split
 from climb.ai_tasks.writing import LEAST, QUERY_PASSES, VISIBLE_SHARE, Writing, tried
-from climb.calls import CallLog, Transport, ask
 from climb.ids import new_id
 from climb.schema import (
     AICallSite,
@@ -319,50 +317,3 @@ class ExtractionWriting(Writing):
                     **MachineProvenance.of(call).model_dump(),
                 )
             )
-
-
-def hosted(transport: Transport, log: CallLog, configuration: Configuration) -> Generator:
-    """Each `generate` call answered by the hosted model, through the log."""
-
-    def live(request: str) -> Generated:
-        fields = json.loads(request)
-        call, text = ask(
-            transport,
-            log,
-            system=fields["system"],
-            content=fields["prompt"],
-            configuration=configuration,
-            max_tokens=fields["max_tokens"],
-        )
-        if text is None:
-            raise RuntimeError(call.error or "the provider answered nothing")
-        return Generated(text, (call.input_tokens or 0) + (call.output_tokens or 0))
-
-    return live
-
-
-def _refused(request: str) -> Generated:
-    raise RuntimeError("a replay asked for a call its recordings do not hold")
-
-
-@dataclass
-class ReplayedGrades:
-    """The writing's `Grade` for a kind that generates: a component's first
-    grading on a set is live and recorded, and its second replays the first's
-    recordings, as `landing-gate.md` gives."""
-
-    live: Generator
-    recordings: dict[tuple[str, str, str], list[Recording]] = field(
-        default_factory=dict[tuple[str, str, str], list[Recording]]
-    )
-
-    def __call__(self, task: HarnessTask, code: str, which: str) -> Grading:
-        graded_set = "hidden" if which == "hidden" else "visible"
-        key = (task.id, code, graded_set)
-        if key in self.recordings:
-            replay = Recorded(_refused, self.recordings.pop(key), lambda _: None)
-            return grade(task, code, graded_set, generator=replay)
-        kept: list[Recording] = []
-        result = grade(task, code, graded_set, generator=Recorded(self.live, [], kept.append))
-        self.recordings[key] = kept
-        return result

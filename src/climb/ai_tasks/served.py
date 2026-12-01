@@ -5,12 +5,16 @@ import json
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
-from climb_harness import AITask, Case, Grading, Launch, Models, grade, task_from
+from climb_harness import AITask, Case, Generator, Grading, Launch, Models, grade, task_from
 
-from climb.schema import AISet, AITaskCase, Component
+from climb.ai_tasks.landing_generation import live_generation, replayed
+from climb.calls import Transport
+from climb.schema import AISet, AITaskCase, Component, Configuration
 from climb.schema import AITask as StoredTask
+from climb.schema.ai_task import LandingCall
 
 RUNS = 2
 
@@ -19,7 +23,9 @@ type Json = dict[str, Any]
 type Exchange = Callable[[bytes], bytes]
 
 
-def gradings(request: Json, launch: Launch, models: Models) -> list[Json]:
+def gradings(
+    request: Json, launch: Launch, models: Models | None, live: Generator | None = None
+) -> list[Json]:
     """Each component on each set, `RUNS` times, from a request holding the
     task's `task.json` and the code of both components."""
     task = task_from(request["task"])
@@ -27,8 +33,8 @@ def gradings(request: Json, launch: Launch, models: Models) -> list[Json]:
     for component in Component:
         code = request["components"][component.value]
         for which in AISet:
-            for run in range(RUNS):
-                result = grade(task, code, which.value, launch=launch, models=models)
+            run_one = partial(grade, task, code, which.value, launch=launch, models=models)
+            for run, result in enumerate(replayed(run_one, live)):
                 found.append(
                     {
                         "component": component.value,
@@ -43,6 +49,19 @@ def gradings(request: Json, launch: Launch, models: Models) -> list[Json]:
                     }
                 )
     return found
+
+
+def hosted_gradings(
+    request: Json, launch: Launch, models: Models | None, transport: Transport
+) -> Json:
+    configuration = Configuration.model_validate(request["generation"])
+    calls: list[LandingCall] = []
+    live = live_generation(transport, configuration, calls)
+    try:
+        reply: Json = {"gradings": gradings(request, launch, models, live)}
+    except Exception as failed:
+        reply = {"error": f"{type(failed).__name__}: {failed}"[:2000]}
+    return reply | {"calls": [one.model_dump(mode="json") for one in calls]}
 
 
 def tokens_of(result: Grading) -> Json:
@@ -139,6 +158,9 @@ class ServerGrades:
     reference: str
     baseline: str
     exchange: Exchange
+    generation: Configuration | None = None
+    save_calls: Callable[[list[LandingCall]], None] | None = None
+    calls: dict[str, list[LandingCall]] = field(default_factory=dict[str, list[LandingCall]])
     replies: dict[str, list[Json]] = field(default_factory=dict[str, list[Json]])
     asked: dict[tuple[str, str, str], int] = field(default_factory=dict[tuple[str, str, str], int])
 
@@ -148,7 +170,16 @@ class ServerGrades:
                 "task": task_json(task),
                 "components": {"reference": self.reference, "baseline": self.baseline},
             }
+            if self.generation is not None:
+                request["generation"] = self.generation.model_dump(mode="json")
             reply = json.loads(self.exchange(json.dumps(request).encode()))
+            if self.generation is not None:
+                calls = [LandingCall.model_validate(one) for one in reply["calls"]]
+                if self.save_calls is not None:
+                    self.save_calls(calls)
+                self.calls[task.id] = [one for one in calls if one.call.response is not None]
+            if error := reply.get("error"):
+                raise RuntimeError(error)
             self.replies[task.id] = reply["gradings"]
         component = "reference" if code == self.reference else "baseline"
         key = (task.id, component, which)

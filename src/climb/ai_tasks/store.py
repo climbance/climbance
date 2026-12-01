@@ -12,6 +12,8 @@ from climb.ai_tasks.table import (
     ai_task_variants,
     ai_tasks,
 )
+from climb.ids import new_id
+from climb.log.model_recordings import ModelRecordingLog
 from climb.schema import (
     AIDecisionMeasure,
     AIDraft,
@@ -21,7 +23,10 @@ from climb.schema import (
     AITaskCase,
     AITaskVariant,
     Configuration,
+    MachineProvenance,
+    ModelRecording,
 )
+from climb.schema.ai_task import LandingCall
 from climb.storage import Database, Log
 
 
@@ -79,11 +84,34 @@ class AITaskStore:
     def __init__(self, root: Database) -> None:
         self.root = root
 
-    def land(self, task: AITask, cases: list[AITaskCase], gradings: list[AIGrading]) -> None:
-        with self.root.begin() as conn:
-            conn.execute(insert(ai_tasks).values(_row(task)))
-            conn.execute(insert(ai_task_cases), [case.model_dump() for case in cases])
-            conn.execute(insert(ai_gradings), [one.model_dump() for one in gradings])
+    def land(
+        self,
+        task: AITask,
+        cases: list[AITaskCase],
+        gradings: list[AIGrading],
+        recordings: list[LandingCall] | None = None,
+    ) -> None:
+        with self.root.transaction():
+            with self.root.begin() as conn:
+                conn.execute(insert(ai_tasks).values(_row(task)))
+                conn.execute(insert(ai_task_cases), [case.model_dump() for case in cases])
+                conn.execute(insert(ai_gradings), [one.model_dump() for one in gradings])
+            log = ModelRecordingLog(self.root)
+            for one in recordings or ():
+                call = one.call
+                if call.response is None:
+                    raise ValueError("a landing recording requires a model response")
+                log.append(
+                    ModelRecording(
+                        **MachineProvenance.of(call).model_dump(),
+                        id=new_id(),
+                        created_at=call.created_at,
+                        ai_task_id=task.id,
+                        request=one.request,
+                        response=call.response,
+                        tokens=(call.input_tokens or 0) + (call.output_tokens or 0),
+                    )
+                )
 
     def tasks(self, kind: str | None = None) -> list[AITask]:
         query = select(ai_tasks).order_by(ai_tasks.c.created_at, ai_tasks.c.id)

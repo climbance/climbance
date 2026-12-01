@@ -3,14 +3,16 @@ from dataclasses import dataclass, field
 
 import pytest
 from climb_harness import AITask as HarnessTask
-from climb_harness import Case, Generated, Grading
+from climb_harness import Grading, launch_locally
 
 from climb.ai_tasks import AIDraftStore, AIOutcomeLog, AITaskStore, Fixed, new_draft
 from climb.ai_tasks import extraction as module
 from climb.ai_tasks import extraction_sites as xsites
-from climb.ai_tasks.extraction import GENERATION, ExtractionWriting, ReplayedGrades
+from climb.ai_tasks.extraction import GENERATION, ExtractionWriting
 from climb.ai_tasks.extraction_slices import SLICES, dates_in, numbers_in, problem, slice_of
+from climb.ai_tasks.served import ServerGrades, hosted_gradings
 from climb.calls import CallLog, Reply
+from climb.log.model_recordings import ModelRecordingLog
 from climb.schema import AIGate, AITaskKind, AIWritingState
 
 FIELDS = [
@@ -207,40 +209,53 @@ def test_code_drops_a_document_its_spans_do_not_support(spans, reason):
     assert (problem(SCHEMA, text, values, spans) or "").startswith(reason)
 
 
-def test_a_second_grading_replays_the_first_and_calls_no_model():
-    """A landing compares a live grading with its replay."""
-    task = HarnessTask(
-        id="t",
-        interface="extraction",
-        metric="field_f1",
-        bar=0.0,
-        floors={"typical": 0.0},
-        documents=(),
-        schema=tuple(SCHEMA),
-        cases=(
-            Case(
-                "c",
-                "Order from Ada.",
-                tuple(json.dumps(v) for v in ["Ada", 1, None, None]),
-                "typical",
-                "hidden",
-            ),
-        ),
-    )
+@pytest.mark.integration
+@pytest.mark.usefixtures("few")
+def test_hosted_landing_replays_and_stores_the_calls(database, monkeypatch):
+    """Landing calls each case once per component and saves the answers."""
+    monkeypatch.setattr(module, "PLAN", tuple((shape, 2) for shape in SLICES for _ in range(4)))
+    sites = FakeSites()
+    log = CallLog(database)
+    sent = []
+
+    def model(**kwargs):
+        sent.append(kwargs)
+        if kwargs["system"] == "baseline":
+            answer = {}
+        else:
+            answer = dict(sites.written[kwargs["content"]])
+            if answer["total"] is not None:
+                answer["total"] = int(answer["total"])
+        return Reply(text=json.dumps(answer), stop_reason="stop", input_tokens=len(sent))
+
+    def exchange(body):
+        return json.dumps(hosted_gradings(json.loads(body), launch_locally, None, model)).encode()
+
     code = (
         "import gateway, json\n"
         "def prepare(schema, seed): pass\n"
         "def extract(document):\n"
-        "    return json.loads(gateway.generate(document))\n"
+        "    return json.loads(gateway.generate(document, system={system!r}))\n"
     )
-    asked: list[str] = []
 
-    def live(request: str) -> Generated:
-        asked.append(request)
-        answer = {"customer": "Ada", "total": len(asked), "due": None, "depot": None}
-        return Generated(json.dumps(answer), 5)
+    def save_calls(calls):
+        for one in calls:
+            log.append(one.call)
 
-    grades = ReplayedGrades(live)
-    first, second = grades(task, code, "hidden"), grades(task, code, "hidden")
-    assert len(asked) == 1
-    assert first.score == second.score == 1.0
+    grades = ServerGrades(
+        code.format(system="reference"),
+        code.format(system="baseline"),
+        exchange,
+        generation=GENERATION,
+        save_calls=save_calls,
+    )
+    run = written(database, sites, grades)
+    run.fixed = Fixed(grades.reference, grades.baseline, {}, generation=GENERATION)
+    draft = run.write(extraction_draft())
+    assert draft.state is AIWritingState.LANDED, draft.held or draft.gate
+    (task,) = run.tasks.tasks()
+    recordings = ModelRecordingLog(database).for_task(task.id)
+    assert len(recordings) == len(sent) == 2 * len(run.tasks.cases(task.id))
+    assert [one.tokens for one in recordings] == list(range(1, len(sent) + 1))
+    assert {one.model for one in recordings} == {GENERATION.model}
+    assert {json.loads(one.request)["system"] for one in recordings} == {"reference", "baseline"}

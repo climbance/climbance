@@ -180,13 +180,13 @@ differently on the author's arm64 and the server's x86.
   the broker, which only the API's network reaches.
 - **`climb ai-task grade` reads one JSON request on standard input and prints
   one JSON reply.** The request holds the task as a `task.json` holds it, with
-  the cases of both sets, and the code of both components under `components`.
-  The reply lists each component's grading on each set, twice. Each grading
-  holds its score, its slice scores, the slices under their floors and its
-  error, and names no case, so the reply carries no expected answer back.
+  both sets of cases and both components under `components`. The reply
+  lists two gradings per component and set. A hosted task also sends
+  `generation`, and its reply includes the live calls with their requests.
 - **`CLIMB_GRADER` names the grader key's `ssh` options and destination.**
   The command sends one request per AI draft and reads all eight gradings
-  from the reply. Without it, `CLIMB_HARNESS_MODELS` grades on the laptop.
+  from the reply. Without it, retrieval grades on the laptop with
+  `CLIMB_HARNESS_MODELS`, and extraction calls the router from the laptop.
 - **A deploy kills a grading in flight**, since it recreates the API's
   container. `ssh` keepalives then fail the exchange, the AI draft stays
   confirmed, and `--resume` grades it again.
@@ -195,6 +195,6 @@ differently on the author's arm64 and the server's x86.
   so a sweep is run while no learner practises. A queue of its own is deferred
   with the AI gradings', in `../../concepts/ai-task-grading.md`.
 - **A landed task reaches the deployed store by the corpus copy.** `climb
-  copy-corpus` carries the task with its cases, its components, its gradings
-  and the site outcomes that landed it, as it carries a problem in
+  copy-corpus` carries the task with its cases, components, gradings, landing
+  recordings and site outcomes, as it carries a problem in
   `../README.md`.

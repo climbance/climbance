@@ -8,6 +8,7 @@ from datetime import datetime
 from climb_harness import Generated, Recorded, Recording
 
 from climb.calls import CallLog, Transport, ask
+from climb.calls.ask import CallSink
 from climb.ids import new_id
 from climb.log import ModelRecordingLog
 from climb.schema import Call, Configuration, MachineProvenance, ModelRecording
@@ -16,6 +17,23 @@ from climb.storage import Database
 
 class GenerationFailed(Exception):
     """The provider answered no text: a fault of the grading, not a score."""
+
+
+def generate(
+    transport: Transport, log: CallSink, configuration: Configuration, request: str
+) -> tuple[Call, Generated]:
+    fields = json.loads(request)
+    call, text = ask(
+        transport,
+        log,
+        system=fields["system"],
+        content=fields["prompt"],
+        configuration=configuration,
+        max_tokens=fields["max_tokens"],
+    )
+    if text is None:
+        raise GenerationFailed(call.error or "the provider answered nothing")
+    return call, Generated(text=text, tokens=(call.input_tokens or 0) + (call.output_tokens or 0))
 
 
 def recorded(
@@ -37,19 +55,9 @@ def recorded(
     made: list[Call] = []
 
     def live(request: str) -> Generated:
-        fields = json.loads(request)
-        call, text = ask(
-            transport,
-            calls,
-            system=fields["system"],
-            content=fields["prompt"],
-            configuration=configuration,
-            max_tokens=fields["max_tokens"],
-        )
-        if text is None:
-            raise GenerationFailed(call.error or "the provider answered nothing")
+        call, generated = generate(transport, calls, configuration, request)
         made.append(call)
-        return Generated(text=text, tokens=(call.input_tokens or 0) + (call.output_tokens or 0))
+        return generated
 
     def record(one: Recording) -> None:
         log.append(

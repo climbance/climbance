@@ -92,10 +92,9 @@ gateway's channel and the local models that embed and rerank.
   key.** Its scores are close to the engine's but not guaranteed identical,
   since a hosted model at temperature zero is not strictly deterministic.
 
-## Deferred
+## Landing
 
-- **Landing's recordings are designed and not yet wired.** The landing gate
-  compares each live grading with its replay, and stores the recordings
-  naming the task, as `../cli/ai-task-generation/landing-gate.md` gives. The
-  first extraction tasks wire it through the server's SSH grading.
+- **The server compares each fixed component's live grading with its replay.**
+  The author's store saves the recordings under the landed task's id, as
+  `../cli/ai-task-generation/landing-gate.md` gives.
 

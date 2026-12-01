@@ -21,17 +21,19 @@ from climb.ai_tasks.decision import (
     measured,
     server_measure,
 )
-from climb.ai_tasks.extraction import GENERATION, ExtractionWriting, ReplayedGrades, hosted
+from climb.ai_tasks.extraction import GENERATION, ExtractionWriting
 from climb.ai_tasks.plant import Plant, Planted, local_plant, planted, server_plant
 from climb.ai_tasks.plant import answered as plant_answered
-from climb.ai_tasks.served import ServerGrades, gradings, over_ssh
+from climb.ai_tasks.served import ServerGrades, gradings, hosted_gradings, over_ssh
 from climb.ai_tasks.writing import Grade
 from climb.calls import CallLog
 from climb.cli.flags import command
 from climb.cli.transport import routed_transport
+from climb.cli.transport import transport as router_transport
 from climb.runner.ai import through_broker
 from climb.runner.remote import BROKER
 from climb.schema import AITaskKind, AITaskStatus, AIWritingState
+from climb.schema.ai_task import LandingCall
 from climb.storage import Database
 
 # the model server: `python -m climb_harness.local` on Python 3.14, on the
@@ -103,6 +105,9 @@ def served(parser: argparse.ArgumentParser) -> None:
             reply = {"measure": answered(request, launch, models)}
         except Unmeasured as refused:
             reply = {"refused": str(refused)}
+    elif "generation" in request:
+        args = argparse.Namespace(command="ai-task grade")
+        reply = hosted_gradings(request, launch, models, router_transport(args, parser))
     else:
         reply = {"gradings": gradings(request, launch, models)}
     json.dump(reply, sys.stdout)
@@ -215,12 +220,6 @@ def ai_task(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Dat
 def generate_extraction(
     args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database, grader: str | None
 ) -> None:
-    """Extraction lands through the laptop's grading, each second grading a
-    replay of the first's recorded `generate` calls."""
-    if grader:
-        parser.exit(
-            2, f"ai-task: an extraction task is not yet graded on the server; unset {GRADER}\n"
-        )
     components = Path(args.components or "content/ai-tasks/extraction")
     fixed = Fixed(
         reference=(components / "reference.py").read_text(),
@@ -228,20 +227,36 @@ def generate_extraction(
         models={},
         generation=GENERATION,
     )
-    resolved, transport = routed_transport(
-        args,
-        parser,
-        {"corpus": fixed.corpus, "key": fixed.key, "generation": GENERATION},
-    )
+    configurations = {"corpus": fixed.corpus, "key": fixed.key}
+    if not grader:
+        configurations["generation"] = GENERATION
+    resolved, transport = routed_transport(args, parser, configurations)
     fixed = Fixed(
         fixed.reference,
         fixed.baseline,
         fixed.models,
         corpus=resolved["corpus"],
         key=resolved["key"],
-        generation=resolved["generation"],
+        generation=GENERATION,
     )
     log = CallLog(root)
+
+    def local_exchange(body: bytes) -> bytes:
+        reply = hosted_gradings(json.loads(body), launch_locally, None, transport)
+        return json.dumps(reply).encode()
+
+    def save_calls(calls: list[LandingCall]) -> None:
+        with root.transaction():
+            for one in calls:
+                log.append(one.call)
+
+    grade = ServerGrades(
+        fixed.reference,
+        fixed.baseline,
+        over_ssh(shlex.split(grader)) if grader else local_exchange,
+        generation=fixed.generation,
+        save_calls=save_calls,
+    )
     drafts = AIDraftStore(root)
     writing = ExtractionWriting(
         transport=transport,
@@ -250,7 +265,7 @@ def generate_extraction(
         tasks=AITaskStore(root),
         outcomes=AIOutcomeLog(root),
         fixed=fixed,
-        grade=ReplayedGrades(hosted(transport, log, resolved["generation"])),
+        grade=grade,
         workers=args.workers,
     )
     if args.resume:

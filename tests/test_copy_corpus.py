@@ -12,6 +12,7 @@ from climb.calls import CallLog
 from climb.cli.copy_corpus import copied
 from climb.generation import Corpus, land
 from climb.log import Provider, invite, signed_in
+from climb.log.model_recordings import ModelRecordingLog
 from climb.mint import site_outcome
 from climb.outcomes import OutcomeLog
 from climb.problems.table import problems
@@ -31,6 +32,7 @@ from climb.schema import (
     Draft,
     ExpectedSource,
     MachineProvenance,
+    ModelRecording,
     RetirementReason,
     SettledCase,
     WritingState,
@@ -247,6 +249,17 @@ def ai_landed(root, writing: str = "aw1") -> str:
 def test_an_ai_task_lands_with_its_cases_gradings_and_outcomes(database, other_database):
     """The deployed store serves a task only with the cases it was graded on."""
     id = ai_landed(database)
+    CallLog(database).append(CALL)
+    recording = ModelRecording(
+        **MachineProvenance.of(CALL).model_dump(),
+        id="landing-recording",
+        ai_task_id=id,
+        created_at=CALL.created_at,
+        request='{"prompt":"a prompt"}',
+        response="{}",
+        tokens=1,
+    )
+    ModelRecordingLog(database).append(recording)
 
     plan = copied(database, other_database, write=True)
 
@@ -254,6 +267,7 @@ def test_an_ai_task_lands_with_its_cases_gradings_and_outcomes(database, other_d
     assert [one.id for one in there.tasks()] == [id]
     assert [one.id for one in there.cases(id)] == ["case-aw1"]
     assert [one.score for one in there.gradings(id)] == [1.0]
+    assert ModelRecordingLog(other_database).for_task(id) == [recording]
     assert len(AIOutcomeLog(other_database).for_writing("aw1")) == 2
     assert copied(database, other_database, write=True).rows[ai_tasks.name] == []
     assert len(plan.rows[ai_tasks.name]) == 1

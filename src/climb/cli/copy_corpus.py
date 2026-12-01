@@ -19,6 +19,7 @@ from climb.ai_tasks.table import (
 from climb.calls.table import calls
 from climb.cards.table import card_templates, cards
 from climb.cases.table import test_cases
+from climb.log.ai_table import model_recordings
 from climb.matches.table import template_matches
 from climb.outcomes.table import site_outcomes
 from climb.problems.table import problems
@@ -56,6 +57,7 @@ ORDER: tuple[Table, ...] = (
     ai_decision_measures,
     ai_task_variants,
     ai_site_outcomes,
+    model_recordings,
 )
 
 # each store's seed mints its own template ids, so a template is the same one
@@ -173,6 +175,7 @@ def ai_planned(source: Connection, target: Connection, rows: dict[Table, list[Ro
     rows[ai_tasks] = new
     rows[ai_task_cases] = read(source, ai_task_cases, ai_task_cases.c.ai_task_id.in_(ids))
     rows[ai_gradings] = read(source, ai_gradings, ai_gradings.c.ai_task_id.in_(ids))
+    rows[model_recordings] = read(source, model_recordings, model_recordings.c.ai_task_id.in_(ids))
     rows[ai_decision_measures] = read(
         source, ai_decision_measures, ai_decision_measures.c.ai_task_id.in_(ids | held)
     )

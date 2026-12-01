@@ -64,7 +64,8 @@ answered, and a second corpus call writes a different task.
   derives each of them from the stored outputs and the seed, so a resume
   derives them again without a call.
 - **The AI draft holds the server's gradings once the grading step answered.**
-  The gate reads them, and a gate rejection is readable on the AI draft
+  A draft that names a hosted model also holds the live calls until landing.
+  The gate reads the gradings, and a gate rejection is readable on the AI draft
   afterwards.
 - **The AI draft is its own table, `ai_drafts`, beside `drafts`.** A problem's
   draft holds a statement and solutions, and an AI draft holds a corpus and

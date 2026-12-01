@@ -11,7 +11,7 @@ from climb_harness import Case, Grading
 
 from climb.ai_tasks import gate, sites
 from climb.ai_tasks.decision import Measuring, measured
-from climb.ai_tasks.served import RUNS
+from climb.ai_tasks.served import RUNS, ServerGrades, tokens_of
 from climb.ai_tasks.slices import CHUNK, SLICES, candidates, fact_span, slice_of, split
 from climb.ai_tasks.store import AIDraftStore, AIOutcomeLog, AITaskStore
 from climb.calls import CallLog, Transport
@@ -101,6 +101,13 @@ class Writing:
             draft = self.corpus(draft)
         else:
             draft = draft.model_copy(update={"held": None})
+        if (
+            draft.state is State.GRADED
+            and draft.landing_calls is None
+            and isinstance(self.grade, ServerGrades)
+            and self.grade.generation is not None
+        ):
+            draft = draft.model_copy(update={"state": State.CONFIRMED})
         self.drafts.put(draft)
         while draft.state in steps and draft.held is None:
             draft = steps[draft.state](draft)
@@ -375,7 +382,10 @@ class Writing:
                 self.say(
                     f"{draft.id}: {component} {which} {runs[0].score:.3f} {runs[0].slice_scores}"
                 )
-        return draft.model_copy(update={"gradings": gradings, "state": State.GRADED})
+        calls = self.grade.calls.pop(task.id, []) if isinstance(self.grade, ServerGrades) else []
+        return draft.model_copy(
+            update={"gradings": gradings, "landing_calls": calls, "state": State.GRADED}
+        )
 
     def land(self, draft: AIDraft) -> AIDraft:
         hidden = {g.component: g for g in draft.gradings if g.set is AISet.HIDDEN and g.run == 0}
@@ -395,12 +405,17 @@ class Writing:
             for g in draft.gradings
         ]
         cases = self.task_cases(draft, ai_task_id)
-        self.tasks.land(task, cases, gradings)
-        self.record(draft, ai_task_id)
+        landed = draft.model_copy(
+            update={"state": State.LANDED, "ai_task_id": ai_task_id, "landing_calls": None}
+        )
+        with self.tasks.root.transaction():
+            self.tasks.land(task, cases, gradings, draft.landing_calls)
+            self.record(draft, ai_task_id)
+            self.drafts.put(landed)
         if self.measuring is not None:
             measured(self.tasks, self.measuring, task, cases, self.say)
         self.say(f"{draft.id}: landed as {ai_task_id}, bar {found.bar}, floors {found.floors}")
-        return draft.model_copy(update={"state": State.LANDED, "ai_task_id": ai_task_id})
+        return landed
 
     def stored(self, draft: AIDraft, ai_task_id: str, found: gate.Thresholds) -> AITask:
         return AITask(
@@ -465,8 +480,8 @@ def tried[T, R](one: Callable[[T], R]) -> Callable[[T], R | None]:
     return tried
 
 
-def _scores(grading: Grading) -> tuple[float, dict[str, float]]:
-    return grading.score, grading.slice_scores
+def _scores(grading: Grading) -> tuple[object, ...]:
+    return grading.score, grading.slice_scores, tokens_of(grading)
 
 
 def _grading(writing: str, component: Component, which: AISet, run: int, g: Grading) -> AIGrading:

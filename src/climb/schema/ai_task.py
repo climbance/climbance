@@ -7,6 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
+from climb.schema.call import Call
 from climb.schema.configuration import Configuration
 from climb.schema.provenance import MachineProvenance
 
@@ -199,6 +200,11 @@ class ExtractionDocument(BaseModel):
     dropped: str | None = None  # why the document left the set
 
 
+class LandingCall(BaseModel):
+    call: Call
+    request: str = Field(min_length=1)
+
+
 class AIDraft(BaseModel):
     """An AI task being written. Working state, revised as it moves, and
     cleared by nothing: a landed AI draft names its task."""
@@ -222,6 +228,7 @@ class AIDraft(BaseModel):
     corpus_call_ids: list[str] = Field(default_factory=list[str])
     # the server's gradings once the grading step answered, read by the gate
     gradings: list[AIGrading] = Field(default_factory=list[AIGrading])
+    landing_calls: list[LandingCall] | None = None
     held: str | None = None  # why a resume is needed, where the run stopped short
     ai_task_id: str | None = None
 

@@ -3,9 +3,8 @@
 from datetime import UTC, datetime
 from hashlib import sha256
 from time import monotonic
-from typing import Any
+from typing import Any, Protocol
 
-from climb.calls.store import CallLog
 from climb.calls.transport import MAX_TOKENS, Reply, Transport, traced
 from climb.caps import calls_capped
 from climb.ids import new_id
@@ -32,9 +31,15 @@ def recorded(**fields: object) -> Call:
     return Call.model_validate({"id": new_id(), "created_at": datetime.now(UTC), **fields})
 
 
+class CallSink(Protocol):
+    def append(self, record: Call) -> None: ...
+
+    def made_by(self, user_id: str, since: datetime) -> int: ...
+
+
 def ask(
     transport: Transport,
-    log: CallLog,
+    log: CallSink,
     *,
     system: str,
     content: str,

@@ -146,15 +146,32 @@ def test_a_resume_carries_only_the_unfinished_drafts(database, monkeypatch, reco
     assert [one.id for one in writing.written] == ["a"]
 
 
-def test_an_extraction_task_is_refused_the_servers_grading(database, monkeypatch, recorded):
-    """The server cannot grade an extraction task yet."""
+def test_an_extraction_task_uses_ssh_for_landing(database, monkeypatch, recorded, components):
+    """The author's command sends the pinned configuration to the server."""
     connected(database, monkeypatch)
     monkeypatch.setenv(AI_TASK.GRADER, "-i key grader@host")
+    monkeypatch.setattr(AI_TASK, "ExtractionWriting", Recorded)
+    destinations = []
 
-    with pytest.raises(SystemExit) as exit_info:
-        run_cli(monkeypatch, "ai-task", "generate", "--kind", "extraction")
+    def over_ssh(destination):
+        destinations.append(destination)
+        return lambda _body: b""
 
-    assert exit_info.value.code == 2
+    monkeypatch.setattr(AI_TASK, "over_ssh", over_ssh)
+    run_cli(
+        monkeypatch,
+        "ai-task",
+        "generate",
+        "--kind",
+        "extraction",
+        "--components",
+        components,
+        client=object(),
+    )
+
+    (writing,) = recorded
+    assert destinations == [["-i", "key", "grader@host"]]
+    assert writing.kwargs["grade"].generation == AI_TASK.GENERATION
 
 
 def test_an_extraction_resume_carries_only_its_unfinished_drafts(

@@ -302,7 +302,7 @@ src = [
 ]
 code = ["climb.cli"]
 runs = [
-    "climb.ai_tasks", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps", "climb.cards",
+    "climb.ai_recordings", "climb.ai_tasks", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.generation", "climb.glicko",
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
