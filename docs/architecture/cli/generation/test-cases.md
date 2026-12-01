@@ -42,11 +42,9 @@ The test cases decide whether a solution to a generated problem is correct.
 
 ## Where a case came from
 
-- **Expected outputs come from the reference, never from the canonical.** A
-  case the canonical produced passes by construction, and `verified` then
-  means only that the solution agrees with itself. A reference that computed
-  no case therefore rejects the draft. The generator's declared values are
-  neither a source nor a gate, as `README.md` gives.
+- **The reference supplies expected outputs for correctness cases.** A
+  reference that computes no case rejects the draft. The generator's declared
+  values are compared for measurement, as `README.md` gives.
 - **A case records where its expected output came from.** Beyond the largest
   input the reference finishes at generation time, only the canonical can
   compute an expected output, and such a case is evidence about the cap rather
@@ -75,9 +73,17 @@ The test cases decide whether a solution to a generated problem is correct.
 - **No survivor count blocks landing.** The survivors left after the rounds
   are counted on the discrimination site's outcome, and the problem lands
   with them. A bar refusing a problem on that count does not exist.
-- **The cases define the problem, and the statement can disagree with them.**
-  A finite set of arguments and returns describes some function. The statement
-  is prose, so a mistake lands in the statement rather than in the cases.
+- **Generation must check every retained case against the statement's input
+  constraints before storing it.** The check covers initial cases, fuzz cases,
+  mutation winners and the separating case. The input check is derived from
+  the statement independently of the solutions. A rejected or unchecked input
+  stays out of the stored set. If a required case fails, the draft waits for a
+  valid replacement.
+- **The input check is a generation requirement still to implement.**
+  Problem `2406eec5` stored case `49427435` with rank 5 across three
+  values. The canonical returned a value, and the reference indexed past the
+  end of the pooled list. The stated rank bound would have rejected the input
+  before the canonical's return became its expected value.
 - **A case set a deterministic canonical passes is already consistent.** Two
   cases with the same arguments and different returns fit no function, so no
   canonical can pass both. No separate check for consistency runs.
