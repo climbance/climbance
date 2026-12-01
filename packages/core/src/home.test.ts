@@ -11,6 +11,7 @@ import {
   continueLabel,
   continueOffered,
   continuePlan,
+  delayedPlan,
   focusView,
   learnerCatalog,
   levelCounts,
@@ -21,6 +22,7 @@ import {
   queueStart,
   type AttemptRecord,
   type Catalog,
+  type SessionRecord,
 } from './index';
 
 const mk = (id: string, sub: string) => ({
@@ -207,26 +209,70 @@ describe('what Continue opens', () => {
 
   it('counts the new questions the day allows', () => {
     const plan = continuePlan(boardOf(catalog), null, null, 2)!;
-    expect(continueCounts(plan, null, NOW)).toMatchObject({ reviews: 0, newLeft: 2, empty: false, blocked: false });
+    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ reviews: 0, newLeft: 2, empty: false, blocked: false });
   });
 
   it("says the day's limit alone empties it", () => {
     const plan = continuePlan(boardOf(catalog), null, null, 0)!;
-    expect(continueCounts(plan, null, NOW)).toMatchObject({ newLeft: 0, empty: true, blocked: true });
+    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ newLeft: 0, empty: true, blocked: true });
   });
 
-  it('counts the reviews a strict focus leaves out', () => {
-    const wrong = [{ t: T, course: 'b', id: 'b1', ok: false }];
+  it('counts all reviews offered by the separate review action', () => {
+    const wrong = [
+      { t: T, course: 'a', id: 'a1', ok: false },
+      { t: T, course: 'b', id: 'b1', ok: false },
+    ];
     const strict = { ...focus, strict: true };
     const plan = continuePlan(boardOf(catalog, wrong), strict, null, 10)!;
-    expect(continueCounts(plan, strict, NOW).outside).toBe(1);
+    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ reviews: 1, reviewAll: 2 });
   });
 
   it('counts none outside a relaxed focus, which serves every review already', () => {
     const wrong = [{ t: T, course: 'b', id: 'b1', ok: false }];
     const plan = continuePlan(boardOf(catalog, wrong), focus, null, 10)!;
-    expect(continueCounts(plan, focus, NOW).outside).toBe(0);
+    expect(continueCounts(plan, plan.b, NOW).reviewAll).toBe(0);
   });
+  it('can start with a due delayed test even when the new-question limit is zero', () => {
+    const t = new Date(Date.now() - 29 * 86_400_000).toISOString();
+    const attempts = [{ t, course: 'b', id: 'b1', ok: true, measure: 'baseline' as const }];
+    const sessions: SessionRecord[] = [{ t, mode: 'baseline', course: 'b', topic: 't', level: 0, score: 1, n: 1 }];
+    const plan = continuePlan(boardOf(catalog, attempts), null, null, 0)!;
+    const src = { catalog, attempts, sessions };
+
+    expect(continueCounts(plan, plan.b, Date.now(), sessions)).toMatchObject({ empty: false, blocked: false });
+    const run = new QueueRun(plan.queue, 'next', plan.course, plan.include, src);
+    expect(run.current).toMatchObject({ delayed: { topic: 't' } });
+    expect(run.reading(src, Date.now()).raise).toBe(false);
+    run.next(src);
+    expect(run.reading(src, Date.now()).raise).toBe(true);
+  });
+
+  it('offers a whole delayed test separately if its sample crosses a strict focus', () => {
+    const t = new Date(Date.now() - 29 * 86_400_000).toISOString();
+    const attempts = ['a1', 'a3'].map((id) => ({ t, course: 'a', id, ok: true, measure: 'baseline' as const }));
+    const sessions: SessionRecord[] = [{ t, mode: 'baseline', course: 'a', topic: 't', level: 0, score: 2, n: 2 }];
+    const strict = { ...focus, sub: 's1', strict: true };
+    const plan = continuePlan(boardOf(catalog, attempts), strict, null, 0)!;
+    const src = { catalog, attempts, sessions };
+    const counts = continueCounts(plan, plan.b, Date.now(), sessions);
+
+    expect(counts).toMatchObject({ empty: true, blocked: true });
+    expect(delayedPlan(counts.delayedOutside!).questions.map((q) => q.id).sort()).toEqual(['a1', 'a3']);
+    expect(new QueueRun(plan.queue, 'next', plan.course, plan.include, src).current).toBeNull();
+  });
+
+  it('keeps the raise out of Home and the queue when the only unseen question is locked', () => {
+    const locked = withOptional({ needs: { s4: ['s2'] } });
+    const strict = { ...focus, topic: 'extra', sub: 's4', strict: true };
+    const plan = continuePlan(boardOf(locked), strict, null, 0)!;
+    const src = { catalog: locked, attempts: [] };
+
+    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ empty: true, blocked: false });
+    const run = new QueueRun(plan.queue, 'next', plan.course, plan.include, src);
+    expect(run.current).toBeNull();
+    expect(run.reading(src, NOW).raise).toBe(false);
+  });
+
 });
 
 describe("a queue's start by its mode", () => {
@@ -281,6 +327,7 @@ describe('the knowledge home', () => {
 
   it("raises the day's limit before it opens the queue, and clears a focus in place", () => {
     expect(continueAct('raise')).toEqual({ raise: true, clearFocus: false, open: 'queue' });
+    expect(continueAct('review')).toEqual({ raise: false, clearFocus: false, open: 'review' });
     expect(continueAct('clear-focus')).toEqual({ raise: false, clearFocus: true, open: null });
   });
 });
@@ -289,7 +336,7 @@ describe('when Continue is offered', () => {
   it('waits for the counts, and offers an empty plan so the press can say why', () => {
     expect(continueOffered(null)).toBe(false);
     expect(continueOffered(undefined)).toBe(false);
-    const counts = { reviews: 0, learning: 0, newLeft: 0, outside: 0, empty: true, blocked: false };
+    const counts = { reviews: 0, learning: 0, newLeft: 0, reviewAll: 0, delayedOutside: null, empty: true, blocked: false };
     expect(continueOffered(counts)).toBe(true);
   });
 });

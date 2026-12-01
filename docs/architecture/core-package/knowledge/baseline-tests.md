@@ -51,9 +51,11 @@ A lesson's pretest is a different thing, as
   read question by question. A user remembering a baseline question counts
   toward what the product taught.
 - **The delayed test is offered from four weeks after the baseline test.** It
-  is a stop at the start of the next queue, like a lesson offered there, and
-  stays offered until it is taken. Four weeks is the delay the strategy's
-  claim names.
+  can open the next queue at any daily limit. It stays offered until it is
+  taken. Four weeks is the delay the strategy's claim names.
+- **Strict focus includes a delayed test when its full sample fits.** An
+  eligible test outside the focus opens separately from Home. The separate
+  test keeps the focus and asks the same baseline questions together.
 - **Later passes the delayed test's stop for the run alone.** The test stores
   nothing until it is taken, so the next run offers it again. A skip would
   lose the topic's gain for good, so the delayed test has none.

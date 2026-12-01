@@ -34,6 +34,8 @@ left to serve.
 - **The user can raise today's limit, five at a time**, from Home or inside the
   next and filtered queues. The raise ends when the day does, and the daily
   setting stands again the next day.
+- **An empty Home or queue offers a raise when it would make work ready.**
+  Home and the queue use the same eligibility check, including prerequisites.
 - **The daily limit is a setting, and today's raise is a record of its
   own.** `## Settings` gives how a setting is stored. A limit kept per device
   would have the phone and the web offer different counts of new questions
@@ -96,8 +98,8 @@ certification.
   module clears the focus.
 - **A relaxed focus serves the focus's reviews and the core's reviews
   first**, then the focus's new questions. A strict focus serves the
-  focus's own reviews alone, and counts the remaining core reviews as
-  waiting outside it.
+  focus's own reviews alone. If other reviews are due, **Review all due**
+  opens the ordinary review queue and keeps the focus for Continue.
 - **A focus degrades with the content.** An unknown module means no focus, an
   unknown topic keeps the module, and an unknown subtopic keeps the topic.
   A client degrades a stored focus as it reads it, once the content moved. A

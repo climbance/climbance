@@ -29,8 +29,8 @@ The home asks for Continue, names the focus, and lists the modules.
 - **The home names the focus above Continue, with three presses**: clear the
   focus, switch it between strict and relaxed, and raise today's limit.
   Clearing asks first, since aiming a focus again takes several presses on a
-  module's page, as archiving a module asks first. A strict focus names the
-  reviews waiting outside it, and a press serves them as a review queue.
+  module's page, as archiving a module asks first. A strict focus with reviews
+  due elsewhere offers Review all due and keeps the focus set.
 - **The home's focus opens what the focus covers.** A focus on a module, a
   topic or a subtopic opens the module's map, centred on the subtopic or the
   topic the focus names. The map draws the focus in the flame, so the reader

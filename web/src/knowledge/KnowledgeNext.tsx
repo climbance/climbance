@@ -14,7 +14,6 @@ import {
   continuePlan,
   DUE_NOW,
   emptyContinue,
-  type EmptyContinue,
   EXAM_LINK,
   type Focus,
   focusOpens,
@@ -30,7 +29,9 @@ import {
   RAISE_TODAY,
   STRICT,
   strictLabel,
-  waitingOutside,
+  reviewAllLabel,
+  DELAYED_OUTSIDE,
+  type SessionRecord,
   continueAct,
   type EmptyAction,
 } from '@climb/core'
@@ -49,7 +50,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
-import { useKnowledge } from '@/knowledge/context'
+import { linesOf, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { CERTIFICATIONS, EXAM, KNOWLEDGE, modulePath } from '@/knowledge/paths'
 
@@ -77,35 +78,40 @@ export function KnowledgeNext({ controls }: { controls: boolean }) {
   const k = useKnowledge()
   const { catalog, focus, board, newLimit, certExams, now, acted } = useLearner()
   const navigate = useNavigate()
-  const [empty, setEmpty] = useState<EmptyContinue | null>(null)
+  const [empty, setEmpty] = useState(false)
+  const sessions = useMemo(() => linesOf<SessionRecord>(k.records, 'session'), [k.records])
 
   const next = useMemo(() => {
-    if (!catalog || !board(null)) return undefined
+    const all = board(null)
+    if (!catalog || !all) return undefined
     const plan = continuePlan(board, focus, null, newLimit)
     return {
-      counts: plan && continueCounts(plan, focus, now),
+      counts: plan && continueCounts(plan, all, now, sessions),
       panel: focus && plan ? focusView(plan.b, focus, plan.queue, certExams, now) : null,
     }
-  }, [catalog, board, focus, newLimit, certExams, now])
+  }, [catalog, board, focus, newLimit, certExams, now, sessions])
   if (!next) return null
   const { counts, panel } = next
+  const notice = empty && counts?.empty ? emptyContinue({ ...counts, newLimit, focus }) : null
+  const reviewAll = notice?.action?.kind === 'review' ? 0 : (counts?.reviewAll ?? 0)
 
   function setFocus(f: Focus | null) {
     void k.add('focus', newRecord.focus(f))
   }
 
   // Continue starts the next queue, or says why nothing is ready and offers the one act that changes that
-  function start(c: { empty: boolean; blocked: boolean }) {
+  function start(c: { empty: boolean }) {
     if (!c.empty) return navigate('/knowledge/queue?mode=next')
-    setEmpty(emptyContinue({ blocked: c.blocked, newLimit, focus }))
+    setEmpty(true)
   }
 
   async function act(kind: EmptyAction) {
-    setEmpty(null)
+    setEmpty(false)
     const step = continueAct(kind)
     if (step.raise) await k.add('raise', newRecord.raise())
     if (step.clearFocus) setFocus(null)
     if (step.open === 'queue') navigate('/knowledge/queue?mode=next')
+    else if (step.open === 'review') navigate('/knowledge/queue?mode=review')
     else if (step.open === 'certs') navigate(CERTIFICATIONS)
   }
 
@@ -227,34 +233,38 @@ export function KnowledgeNext({ controls }: { controls: boolean }) {
           </Button>
         )}
       </div>
-      {counts && (!inFocus || counts.outside > 0) && (
+      {counts && (!inFocus || reviewAll > 0) && (
         <p className="text-meta text-muted-foreground">
           {!inFocus && continueLine(counts, !!focus?.strict)}
-          {counts.outside > 0 && (
+          {reviewAll > 0 && (
             <>
               {!inFocus && ' · '}
-              {/* a press serves the reviews a strict focus leaves out */}
               <Link
                 to="/knowledge/queue?mode=review"
                 className="relative z-10 font-medium underline-offset-4 hover:underline"
               >
-                {waitingOutside(counts.outside)}
+                {reviewAllLabel(reviewAll)}
               </Link>
             </>
           )}
         </p>
       )}
-      {empty && (
+      {counts?.delayedOutside && (
+        <Link to="/knowledge/queue?delayed=outside" className="relative z-10 text-meta underline">
+          {DELAYED_OUTSIDE}
+        </Link>
+      )}
+      {notice && (
         <div className="flex flex-wrap items-center gap-stack text-meta" role="status">
-          <span>{empty.notice}</span>
-          {empty.action && (
+          <span>{notice.notice}</span>
+          {notice.action && (
             <Button
               variant="outline"
               size="sm"
               className="relative z-10"
-              onClick={() => void act(empty.action!.kind)}
+              onClick={() => void act(notice.action!.kind)}
             >
-              {empty.action.label}
+              {notice.action.label}
             </Button>
           )}
         </div>

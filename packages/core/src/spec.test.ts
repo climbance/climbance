@@ -27,7 +27,8 @@ import {
   selectExam,
   nextQueue,
   focusQueue,
-  outsideFocus,
+  continueCounts,
+  continuePlan,
   reviewQueue,
   drillQueue,
   dayStart,
@@ -356,13 +357,15 @@ describe('a lesson past the new-question limit', () => {
   });
 });
 
-describe('waiting outside a strict focus', () => {
+describe('reviewing all due from a strict focus', () => {
   for (const c of data.outside) {
     it(c.name, () => {
       const cat = withStatuses(loadSnapshot({ format: 3, courses: c.courses } as Snapshot), c.statuses ?? []);
       const f = currentFocus(c.focus, cat)!;
-      const b = Board.build(cat, c.records, null, f.course);
-      expect({ outside: outsideFocus(b, f, parseTime(c.now)) }).toEqual(c.expected);
+      const board = (only: string | null, include?: string | null) => Board.build(cat, c.records, only, include);
+      const plan = continuePlan(board, f, null, 10)!;
+      const counts = continueCounts(plan, board(null), parseTime(c.now));
+      expect(counts.reviewAll).toBe(counts.reviews + c.expected.outside);
     });
   }
 });

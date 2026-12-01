@@ -9,7 +9,6 @@ import {
   groupLabel,
   loadSnapshot,
   nextUpView,
-  offersRaise,
   questionHead,
   queueLine,
   queueSummary,
@@ -121,37 +120,33 @@ describe('count lines', () => {
   });
 });
 
-describe('the raise', () => {
-  it('is offered only where the limit holds unseen questions back', () => {
-    expect(offersRaise('next', 0, true)).toBe(true);
-    expect(offersRaise('next', 1, true)).toBe(false);
-    expect(offersRaise('next', 0, false)).toBe(false);
-    expect(offersRaise('review', 0, true)).toBe(false);
-  });
-});
-
 describe('empty Continue', () => {
   const focus = { course: 'c', topic: null, sub: null };
 
   it('offers the raise where the day limit emptied the queue, focus or not', () => {
-    expect(emptyContinue({ blocked: true, newLimit: 10, focus })).toEqual({
+    expect(emptyContinue({ blocked: true, newLimit: 10, reviewAll: 0, focus })).toEqual({
       notice: "Today's 10 new questions are done, and more are unlocked.",
       action: { kind: 'raise', label: '+5 new today' },
     });
   });
 
+  it('offers all due reviews without clearing the focus when outside work is ready', () => {
+    expect(emptyContinue({ blocked: true, newLimit: 10, focus: { ...focus, strict: true }, reviewAll: 2 }).action)
+      .toEqual({ kind: 'review', label: 'Review all due (2)' });
+  });
+
   it('sends a certificate focus to the certificates', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, focus: { ...focus, cert: 'all@0' } }).action?.kind).toBe(
+    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus: { ...focus, cert: 'all@0' } }).action?.kind).toBe(
       'certs',
     );
   });
 
   it('offers to clear any other focus', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, focus }).action?.kind).toBe('clear-focus');
+    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus }).action?.kind).toBe('clear-focus');
   });
 
   it('offers nothing without a focus', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, focus: null }).action).toBeNull();
+    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus: null }).action).toBeNull();
   });
 });
 

@@ -5,6 +5,9 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import {
   baselineStop,
   delayedStop,
+  delayedOffer,
+  delayedPlan,
+  continuePlan,
   DELAYED_LATER,
   type ExamPlan,
   type SessionRecord,
@@ -72,6 +75,7 @@ export function QueuePage() {
         </Loaded>
       </section>
     )
+  if (params.get('delayed') === 'outside') return <OutsideDelayed learner={learner} />
   const scope = mode === 'drill' ? filteredScope(params, learner.catalog) : null
   // a module the user no longer reads leaves nothing to filter
   if (mode === 'drill' && !scope) return <Navigate to={HOME} replace />
@@ -87,6 +91,20 @@ export function QueuePage() {
 }
 
 type Learner = ReturnType<typeof useLearner>
+
+function OutsideDelayed({ learner }: { learner: Learner }) {
+  const k = useKnowledge()
+  const navigate = useNavigate()
+  const [plan] = useState(() => {
+    const next = continuePlan(learner.board, learner.focus, null, learner.newLimit)
+    const offer = next && delayedOffer(
+      next.b, next.queue, linesOf<SessionRecord>(k.records, 'session'), learner.now, true,
+    )
+    return offer ? delayedPlan(offer) : null
+  })
+  if (!plan || !learner.catalog) return <Navigate to={HOME} replace />
+  return <ExamRunning plan={plan} catalog={learner.catalog} back={() => navigate(HOME, { replace: true })} />
+}
 
 type RunningProps = {
   mode: QueueMode

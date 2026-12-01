@@ -177,6 +177,7 @@ flowchart LR
     core_contentbank --> core_listing
     core_courses --> core_types
     core_delayed --> core_exam
+    core_delayed --> core_queue
     core_deletion --> core_privacy
     core_engine --> core_api
     core_exam --> core_modes
@@ -188,6 +189,7 @@ flowchart LR
     core_focus --> core_types
     core_fsrs --> core_types
     core_home --> core_certview
+    core_home --> core_delayed
     core_home --> core_lessons
     core_judging --> core_sittingrun
     core_layout --> core_types

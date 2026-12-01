@@ -79,6 +79,7 @@ export class Queue {
   limit: number;
   readonly newScope: Question[] | null; // unseen, in order; null: frontiers round-robin
   readonly offsetMinutes?: number;
+  readonly strict: boolean;
 
   constructor(
     kind: QueueKind,
@@ -87,6 +88,7 @@ export class Queue {
     limit = NEW_PER_DAY,
     newScope: Question[] | null = null,
     offsetMinutes?: number,
+    strict = false,
   ) {
     this.kind = kind;
     this.scope = scope;
@@ -94,6 +96,7 @@ export class Queue {
     this.limit = limit;
     this.newScope = newScope;
     this.offsetMinutes = offsetMinutes;
+    this.strict = strict;
   }
 
   /** Lets this queue serve `n` more new questions today, as a raise does. */
@@ -252,15 +255,28 @@ export class Queue {
 
   /** Whether today's limit alone empties the queue: five more would let a new question in. */
   blockedByLimit(b: Board, now: number): boolean {
-    if (this.newLeft(b, now) || !this.isEmpty(b, now)) return false;
-    const probe = new Queue(this.kind, this.scope, this.want, this.limit + NEW_STEP, this.newScope, this.offsetMinutes);
-    return !probe.isEmpty(b, now);
+    return this.newLeft(b, now) === 0 && this.availability(b, now).blocked;
   }
 
-  /** Whether a fresh queue over this scope would serve anything now. */
+  /** Whether this queue has anything left to serve now. */
   isEmpty(b: Board, now: number): boolean {
-    const probe = new Queue(this.kind, this.scope, this.want, this.limit, this.newScope, this.offsetMinutes);
-    return probe.pick(b, now, () => 0) === null;
+    return this.probe(b, now, this.limit) === null;
+  }
+
+  availability(b: Board, now: number): { empty: boolean; blocked: boolean } {
+    const empty = this.isEmpty(b, now);
+    const blocked = empty && this.newLeft(b, now) === 0 && this.probe(b, now, this.limit + NEW_STEP) !== null;
+    return { empty, blocked };
+  }
+
+  private probe(b: Board, now: number, limit: number): Question | LessonItem | null {
+    const probe = new Queue(this.kind, this.scope, this.want, limit, this.newScope, this.offsetMinutes, this.strict);
+    probe.asked = new Set(this.asked);
+    probe.offered = new Set(this.offered);
+    probe.withheld = new Set(this.withheld);
+    probe.lastWasLesson = this.lastWasLesson;
+    probe.lastCourse = this.lastCourse;
+    return probe.pick(b, now, () => 0);
   }
 }
 
@@ -285,7 +301,7 @@ export function focusScope(b: Board, f: Focus): Question[] {
  */
 export function focusQueue(b: Board, f: Focus, limit: number): Queue {
   const mine = focusScope(b, f);
-  if (f.strict) return new Queue('focus', mine, null, limit, mine);
+  if (f.strict) return new Queue('focus', mine, null, limit, mine, undefined, true);
   const keys = new Set(mine.map(qkey));
   // Relaxed reviews can also draw on the core of every served course.
   const all = b
@@ -293,14 +309,6 @@ export function focusQueue(b: Board, f: Focus, limit: number): Queue {
     .flat()
     .filter((q) => !keys.has(qkey(q)));
   return new Queue('focus', [...mine, ...all], null, limit, mine);
-}
-
-/** Ready reviews outside a strict focus, which a plain review queue would serve. */
-export function outsideFocus(b: Board, f: Focus, now: number): number {
-  return b
-    .servedGroups()
-    .flat()
-    .filter((q) => !inFocus(q, f) && b.toReview(q, now)).length;
 }
 
 export function reviewQueue(b: Board, want: Status[]): Queue {

@@ -31,8 +31,9 @@ in `packages/core`, on the web and on the phone alike.
   presses clear the focus, switch it between strict and relaxed, and raise
   today's limit by five. Clearing asks first. `queues` gives a strict focus
   and the raise, in `../core-package/knowledge/queues.md`.
-- **A strict focus names the reviews waiting outside it.** A press on that
-  count serves those reviews as a review queue.
+- **A strict focus offers Review all due when reviews are due elsewhere.**
+  The count is for the whole review queue. When the focus has no work ready,
+  Continue offers that action without clearing the focus.
 - **The home names a lesson ready to read and a certification ready for its
   exam**, each as a link above the focus. `exam-and-certification.md` follows
   the certification's link.
@@ -84,10 +85,10 @@ in `packages/core`, on the web and on the phone alike.
   `baseline-tests` samples the test, as
   `../core-package/knowledge/baseline-tests.md` gives. `first-run.md` follows
   the first baseline test.
-- **A raise inside the queue adds five new questions today.** The raise is
-  offered inside the next queue and the filtered queue, as on the home. The
-  daily limit caps the new questions of both queues. A filtered queue for weak
-  or due questions alone serves no new question.
+- **A raise inside the queue adds five new questions today.** The next and
+  filtered queues offer it when they run out of work and a raise would make
+  more available. A filtered queue for weak or due questions serves no new
+  questions.
 
 ## 3. The stop and the summary
 

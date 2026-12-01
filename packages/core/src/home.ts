@@ -1,12 +1,12 @@
 import { certStates, STATE_LABEL, type CertRecord } from './certs';
 import { visibleCatalog, withCertExams, withLessons, withStatuses, type Catalog } from './courses';
+import { delayedOffer, type DelayedOffer } from './delayed';
 import type { Focus } from './focus';
 import {
   drillQueue,
   focusQueue,
   focusScope,
   nextQueue,
-  outsideFocus,
   reviewQueue,
   type DrillScope,
   type Queue,
@@ -16,7 +16,7 @@ import { readyCert } from './certview';
 import { readyLesson } from './lessons';
 import { bySavedOrder } from './order';
 import { counted, groupLabel, nextUpView, type EmptyAction, type NextUpView, type QueueCounts } from './screens';
-import type { Course, LessonRecord, Status, StatusRecord } from './types';
+import type { Course, LessonRecord, SessionRecord, Status, StatusRecord } from './types';
 
 export interface LearnerRecords {
   statuses: StatusRecord[];
@@ -85,7 +85,8 @@ export function queueStart(
 }
 
 export interface ContinueCounts extends QueueCounts {
-  outside: number; // reviews a strict focus leaves out, which a press serves
+  reviewAll: number; // all due reviews when strict focus leaves some out
+  delayedOutside: DelayedOffer | null;
   empty: boolean;
   blocked: boolean; // the day's limit alone empties the queue
 }
@@ -94,14 +95,24 @@ export interface ContinueCounts extends QueueCounts {
 // nothing, and an empty plan is pressed to learn why nothing is ready
 export const continueOffered = (counts: ContinueCounts | null | undefined): counts is ContinueCounts => !!counts;
 
-export function continueCounts(p: ContinuePlan, focus: Focus | null, now: number): ContinueCounts {
+export function continueCounts(
+  p: ContinuePlan, all: Board, now: number, sessions: readonly SessionRecord[] = [],
+): ContinueCounts {
+  const { b, queue } = p;
+  const delayed = delayedOffer(b, queue, sessions, now);
+  let reviewAll = 0;
+  if (queue.strict) {
+    const reviews = reviewQueue(all, REVIEW_WANT).reviews(all, now);
+    const inFocus = new Set(queue.scope);
+    if (reviews.some((q) => !inFocus.has(q))) reviewAll = reviews.length;
+  }
   return {
-    reviews: p.queue.reviews(p.b, now).length,
-    learning: p.queue.stepping(p.b, now).count,
-    newLeft: p.queue.newLeft(p.b, now),
-    outside: focus?.strict ? outsideFocus(p.b, focus, now) : 0,
-    empty: p.queue.isEmpty(p.b, now),
-    blocked: p.queue.blockedByLimit(p.b, now),
+    reviews: queue.reviews(b, now).length,
+    learning: queue.stepping(b, now).count,
+    newLeft: queue.newLeft(b, now),
+    reviewAll,
+    delayedOutside: delayedOffer(b, queue, sessions, now, true),
+    ...(delayed ? { empty: false, blocked: false } : queue.availability(b, now)),
   };
 }
 
@@ -123,11 +134,12 @@ export function knowledgeHome(b: Board, order: string[], certExams: CertRecord[]
 export interface ContinueAct {
   raise: boolean; // store a raise of today's limit
   clearFocus: boolean;
-  open: 'queue' | 'certs' | null;
+  open: 'queue' | 'review' | 'certs' | null;
 }
 
 export function continueAct(kind: EmptyAction): ContinueAct {
   if (kind === 'raise') return { raise: true, clearFocus: false, open: 'queue' };
+  if (kind === 'review') return { raise: false, clearFocus: false, open: 'review' };
   if (kind === 'certs') return { raise: false, clearFocus: false, open: 'certs' };
   return { raise: false, clearFocus: true, open: null };
 }

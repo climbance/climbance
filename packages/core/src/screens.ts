@@ -88,12 +88,7 @@ export function queueLine(n: QueueCounts): string {
   return `${n.reviews} due · ${learningPart(n.learning)}${n.newLeft} new left today`;
 }
 
-/** A running queue offers today's raise where only the day's limit holds unseen questions back. */
-export function offersRaise(mode: string, newLeft: number, unseenLeft: boolean): boolean {
-  return mode !== 'review' && newLeft === 0 && unseenLeft;
-}
-
-export type EmptyAction = 'raise' | 'certs' | 'clear-focus';
+export type EmptyAction = 'raise' | 'certs' | 'clear-focus' | 'review';
 
 export interface EmptyContinue {
   notice: string;
@@ -101,7 +96,13 @@ export interface EmptyContinue {
 }
 
 /** Why Continue has nothing to serve, and the one act that would change that. */
-export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Focus | null }): EmptyContinue {
+export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Focus | null; reviewAll: number }): EmptyContinue {
+  if (o.reviewAll > 0) {
+    return {
+      notice: 'Nothing ready in the focus. Reviews are due elsewhere.',
+      action: { kind: 'review', label: reviewAllLabel(o.reviewAll) },
+    };
+  }
   if (o.blocked) {
     // the day's limit, not the content, emptied the queue
     return {
@@ -119,6 +120,8 @@ export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Fo
     return { notice: 'Nothing weak, due or new in the focus.', action: { kind: 'clear-focus', label: 'Clear focus' } };
   return { notice: 'Nothing due and nothing new unlocked. Open a module to start a queue there.', action: null };
 }
+
+export const reviewAllLabel = (n: number) => `Review all due (${n})`;
 
 const QUEUE_TITLE: Record<string, string> = { next: 'Continue', review: 'Review', drill: 'Filtered' };
 

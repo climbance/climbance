@@ -20,7 +20,7 @@ export const EXAM_LINK = 'Exam';
 export const PAUSED = 'paused';
 export const MODULES_HEADING = 'Modules';
 
-export const waitingOutside = (n: number) => `${n} waiting outside`;
+export const DELAYED_OUTSIDE = 'Take delayed test outside focus';
 
 /** A module row's counts: what it owes now, then how much it holds. */
 export const moduleStats = (due: number, total: number): Stat[] => [

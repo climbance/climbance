@@ -20,7 +20,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 | +--------------------------------------------------------+             |
 |                                                                        |
 |             [ Continue ]                                               |
-|    12 reviews . 7 new left today . 2 waiting outside                   |
+|    12 reviews . 7 new left today . Review all due (14)                 |
 |                                                                        |
 |   ( Exam )                                                             |
 |                                                                        |
@@ -41,8 +41,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 - Continue is the page's act, an ink pill. Exam is an outlined press below
   it, at a lower weight. A filtered queue starts from a module's page.
 - The line under Continue counts the reviews due and the new questions left
-  today. "waiting outside" reads only under a strict focus, and a press on it
-  serves those reviews.
+  today. Review all due appears when a strict focus leaves reviews out.
 - The ready lesson and the ready certification read only where one exists.
   With neither and no focus, the panel above Continue is absent.
 - `^` and `v` move a module row up or down. The first row's `^` and the last

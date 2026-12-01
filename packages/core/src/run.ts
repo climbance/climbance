@@ -1,6 +1,6 @@
 import { baselineBefore, baselinePlan, baselineTopics, skipBaseline, type BaselineItem } from './baseline';
 import type { CertRecord } from './certs';
-import { delayedDue, delayedPlan, type DelayedItem } from './delayed';
+import { delayedOffer, delayedPlan, type DelayedItem } from './delayed';
 import { topicKey, type Catalog } from './courses';
 import { examOutcome, examTitle, type ExamOutcome, type ExamPlan } from './exam';
 import { isLessonItem, NEW_STEP, type LessonItem, type Queue } from './queue';
@@ -8,7 +8,7 @@ import { placementBefore, placementPlan, skipPlacement, type PlacementItem } fro
 import { isoNow, makeAttempt } from './records';
 import type { Result } from './result';
 import { Board } from './schedule';
-import { offersRaise, queueLine, type QueueCounts } from './screens';
+import { queueLine, type QueueCounts } from './screens';
 import { newRecord } from './sync';
 import { BASELINE_NAME, DELAYED_NAME, PLACEMENT_NAME } from './words/queue';
 import type { AttemptRecord, Course, Question, RaiseRecord, SessionRecord, Status } from './types';
@@ -79,9 +79,13 @@ export class QueueRun {
   }
 
   private pick(src: QueueSource, now = Date.now()): QueueItem | null {
-    const delayed = this.delayedFirst(src, now);
-    if (delayed) return { delayed };
     const b = this.board(src);
+    const delayed = this.shown === 0 && b ? delayedOffer(b, this.queue, src.sessions ?? [], now) : null;
+    if (delayed) {
+      this.testPlan = delayedPlan(delayed);
+      this.shown++;
+      return { delayed: delayed.item };
+    }
     const picked = b ? this.queue.pick(b, now) : null;
     this.shown++;
     if (!picked || !b) return null;
@@ -159,23 +163,6 @@ export class QueueRun {
 
   private testPlan: ExamPlan | null = null;
 
-  // a stop at the start of the run, offered again each run until taken:
-  // `core-package/knowledge/baseline-tests.md`
-  private delayedFirst(src: QueueSource, now: number): DelayedItem | null {
-    if (this.shown > 0 || !src.catalog) return null;
-    if (this.queue.kind !== 'mix' && this.queue.kind !== 'focus') return null;
-    const item = delayedDue(src.catalog, src.sessions ?? [], now, (c, topic) =>
-      !c.topics.find((t) => t.slug === topic)?.optional ||
-      !!this.queue.newScope?.some((q) => q.course === c.slug && q.topic === topic),
-    );
-    if (!item) return null;
-    const plan = delayedPlan(src.catalog, item, src.attempts);
-    if (!plan.questions.length) return null;
-    this.testPlan = plan;
-    this.shown++;
-    return item;
-  }
-
   /** The current stop's delayed test. */
   get delayedPlan(): ExamPlan | null {
     return this.current && 'delayed' in this.current ? this.testPlan : null;
@@ -238,11 +225,10 @@ export class QueueRun {
           newLeft: this.queue.newLeft(b, now),
         }
       : { reviews: 0, learning: 0, newLeft: 0 };
-    const unseenLeft = !!b && this.queue.scope.some((q) => !b.attempts(q).length);
     return {
       counts,
       left: queueLine(counts),
-      raise: offersRaise(this.mode, counts.newLeft, unseenLeft),
+      raise: !!b && this.current === null && this.queue.blockedByLimit(b, now),
       summary: {
         answered: this.results.length,
         correct: this.score,
