@@ -1071,18 +1071,6 @@ src = [
 ]
 
 [[element]]
-id = "projections"
-kind = "component"
-container = "core-package"
-name = "Projections"
-role = "Counts the reviews of the next fourteen learning days, and dates when the focus is reached."
-doc = "core-package/knowledge/projections.md"
-src = [
-    "packages/core/src/forecast.*",
-    "packages/core/src/target.*",
-]
-
-[[element]]
 id = "client-store"
 kind = "component"
 container = "core-package"
@@ -1428,7 +1416,6 @@ src = [
     "web/src/knowledge/LessonText.tsx",
     "web/src/knowledge/ModuleMap.tsx",
     "web/src/knowledge/ModuleRow.tsx",
-    "web/src/knowledge/ReviewForecast.tsx",
     "web/src/knowledge/StartSheet.tsx",
     "web/src/knowledge/filtered.*",
     "web/src/knowledge/paths.ts",
@@ -1585,7 +1572,6 @@ src = [
     "native/src/ui/certs.tsx",
     "native/src/ui/continue.tsx",
     "native/src/ui/focuscard.tsx",
-    "native/src/ui/forecast.tsx",
     "native/src/ui/groups.tsx",
     "native/src/ui/mapcanvas.tsx",
     "native/src/ui/modules.tsx",
@@ -2392,18 +2378,6 @@ label = "runs a placement"
 access = "reads"
 
 [[relation]]
-from = "projections"
-to = "queues"
-label = "reads what the next queue serves"
-access = "reads"
-
-[[relation]]
-from = "projections"
-to = "knowledge-schedule"
-label = "replays each question forward"
-access = "reads"
-
-[[relation]]
 from = "client-store"
 to = "queues"
 label = "reads the focus, the settings and the order records"
@@ -2467,12 +2441,6 @@ access = "reads"
 from = "web-knowledge"
 to = "answering"
 label = "runs a queue or an exam"
-access = "reads"
-
-[[relation]]
-from = "web-knowledge"
-to = "projections"
-label = "draws the review forecast"
 access = "reads"
 
 [[relation]]
@@ -2557,12 +2525,6 @@ access = "reads"
 from = "native-knowledge"
 to = "answering"
 label = "runs a queue or an exam"
-access = "reads"
-
-[[relation]]
-from = "native-knowledge"
-to = "projections"
-label = "draws the review forecast"
 access = "reads"
 
 [[relation]]
@@ -2799,7 +2761,7 @@ acts = [
     "Type an estimate's number",
     "Call a solution correct, or tap its wrong line",
 ]
-components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "placement", "projections", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
+components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "placement", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
 id = "sitting"
@@ -2897,7 +2859,7 @@ acts = [
     "Set the exam size on the exam page",
     "Open a lesson ready to read, or a certification ready for its exam",
 ]
-components = ["certifications", "gating", "queues", "knowledge-schedule", "projections", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
+components = ["certifications", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
 id = "phone-offline"

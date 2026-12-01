@@ -17,7 +17,7 @@ alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Grade a study answer and update review state<br>Take a level or certification exam<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Grade a study answer and update review state<br>Take a level or certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The ways in
 
@@ -57,9 +57,6 @@ alike.
   queue then serves the certification's scope and every prerequisite group,
   unmet prerequisites first. `../core-package/knowledge/queues.md` gives the
   focus.
-- **The focus panel then dates when the certification is earned.** The date
-  waits for coverage and for retention, as
-  `../core-package/knowledge/projections.md` gives.
 - **The exam's press reads only once the other three conditions hold.** The
   press starts the certification's exam, and the web names the certification
   with `?cert=` on the exam's page.
@@ -141,7 +138,7 @@ name at its edge.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| The focus press | a focus, in `focuses` | the next queue; the exam's opening choices; the focus panel's date |
+| The focus press | a focus, in `focuses` | the next queue and the exam's opening choices |
 | The size field | a setting change, `exam_size` | every later level exam's sample; the settings page |
 | Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `certifications`, for coverage and retention; the queues |
 | The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |

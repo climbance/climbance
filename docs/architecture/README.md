@@ -109,7 +109,7 @@ flowchart TB
     end
     web_author -.->|"reads each author page's figures"| api
     web_author -.->|"draws the author pages' labels"| core_package
-    web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam; draws the review forecast"| core_package
+    web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
     web_knowledge -.->|"reads the copy and starts a sync"| web_knowledge_store
     web_knowledge_store -.->|"runs the sync over the browser's copy"| core_package
     web_practice -.->|"draws the board, the guide and the listing"| core_package
@@ -138,7 +138,7 @@ flowchart TB
         native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
         native_knowledge_store["Phone knowledge store<br/>Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."]
     end
-    native_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam; draws the review forecast"| core_package
+    native_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
     native_knowledge -.->|"reads the copy and starts a sync"| native_knowledge_store
     native_knowledge_store -.->|"runs the sync over the phone's copy"| core_package
     native_practice -.->|"draws the board, the guide and the listing"| core_package
@@ -164,7 +164,6 @@ flowchart TB
         certifications["Certifications<br/>Decides each certification's state, and samples a level exam or a certification's."]
         baseline_tests["Baseline tests<br/>Samples a topic's baseline test, and asks its questions again as the delayed test."]
         placement["Placement<br/>Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."]
-        projections["Projections<br/>Counts the reviews of the next fourteen learning days, and dates when the focus is reached."]
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
@@ -184,8 +183,6 @@ flowchart TB
     placement -.->|"samples the questions as an exam does"| certifications
     gating -.->|"reads which groups are placed"| placement
     answering -.->|"runs a placement"| placement
-    projections -.->|"reads what the next queue serves"| queues
-    projections -.->|"replays each question forward"| knowledge_schedule
     client_store -.->|"reads the focus, the settings and the order records"| queues
     answering -.->|"draws the next question"| queues
     answering -.->|"runs a baseline or a delayed test"| baseline_tests
@@ -197,7 +194,6 @@ flowchart TB
     practice_screens -.->|"reads the account the navigation names"| core_account
     web_app -.->|"draws what each knowledge screen says"| knowledge_screens
     web_app -.->|"runs a queue or an exam"| answering
-    web_app -.->|"draws the review forecast"| projections
     web_app -.->|"runs the sync over the browser's copy"| client_store
     web_app -.->|"runs a recall"| core_recall
     web_app -.->|"runs a judging or a key-line exercise"| core_exercises
@@ -206,7 +202,6 @@ flowchart TB
     web_app -.->|"reads how code wraps, and the shape of each table and diagram"| drawing
     native_app -.->|"draws what each knowledge screen says"| knowledge_screens
     native_app -.->|"runs a queue or an exam"| answering
-    native_app -.->|"draws the review forecast"| projections
     native_app -.->|"runs the sync over the phone's copy"| client_store
     native_app -.->|"draws the board, the guide and the listing; draws the cards and their ladders; reads a screen's readings and its sections"| practice_screens
     native_app -.->|"runs a recall"| core_recall

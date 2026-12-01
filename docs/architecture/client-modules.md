@@ -104,7 +104,6 @@ flowchart LR
         core_filling["filling"]
         core_flaw["flaw"]
         core_focus["focus"]
-        core_forecast["forecast"]
         core_fsrs["fsrs"]
         core_graph["graph"]
         core_guide["guide"]
@@ -145,7 +144,6 @@ flowchart LR
         core_synced["synced"]
         core_syncstate["syncstate"]
         core_table["table"]
-        core_target["target"]
         core_terms["terms"]
         core_trace["trace"]
         core_types["types"]
@@ -188,8 +186,6 @@ flowchart LR
     core_filling --> core_sittingrun
     core_flaw --> core_result
     core_focus --> core_types
-    core_forecast --> core_queue
-    core_forecast --> core_words
     core_fsrs --> core_types
     core_home --> core_certview
     core_home --> core_lessons
@@ -255,7 +251,6 @@ flowchart LR
     core_sync --> core_queue
     core_sync --> core_records
     core_sync --> core_synced
-    core_target --> core_forecast
     core_terms --> core_privacy
     core_trace --> core_result
     core_types --> core_certs

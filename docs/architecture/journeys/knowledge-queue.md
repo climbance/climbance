@@ -15,7 +15,7 @@ in `packages/core`, on the web and on the phone alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a level or certification exam (ready exam offer)<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a level or certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The knowledge home
 
@@ -33,9 +33,6 @@ in `packages/core`, on the web and on the phone alike.
   and the raise, in `../core-package/knowledge/queues.md`.
 - **A strict focus names the reviews waiting outside it.** A press on that
   count serves those reviews as a review queue.
-- **The focus panel dates when the focus is reached**, at the daily limit and
-  at the user's own pace. `projections` computes both dates, as
-  `../core-package/knowledge/projections.md` gives.
 - **The home names a lesson ready to read and a certification ready for its
   exam**, each as a link above the focus. `exam-and-certification.md` follows
   the certification's link.
@@ -45,8 +42,6 @@ in `packages/core`, on the web and on the phone alike.
 - **The modules list in the user's order.** The web moves a row with up and
   down presses, and the phone drags it. The order changes no queue, as
   `../core-package/knowledge/queues.md` gives under Module order.
-- **The reviews ahead close the home**: one column per learning day, for
-  fourteen days. `projections` counts them, every review assumed to pass.
 
 ## 2. Answering the queue
 

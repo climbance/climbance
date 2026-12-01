@@ -89,12 +89,8 @@ without redefining them.
 - **Certification**: one scope, a topic or a whole module, at one level. Earned
   on coverage, retention, an exam and its prerequisites.
 
-## Projections and sync
+## Sync
 
-- **Projection**: a reading of the user's knowledge log forward, derived on
-  every read and never stored.
-- **Review forecast**: the projection counting the reviews each of the next
-  fourteen learning days will hold, every review assumed to pass.
 - **Snapshot**: the whole content of every live module as one JSON document,
   at snapshot format 6, which both clients load.
 - **Sync line**: one knowledge record as a client writes it and the sync

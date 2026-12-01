@@ -6,8 +6,6 @@ export * from './reply';
 export * from './records';
 export * from './reminder';
 export * from './stats';
-export * from './forecast';
-export * from './target';
 export * from './modes';
 export * from './focus';
 export * from './fsrs';

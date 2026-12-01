@@ -14,7 +14,7 @@ below is named by its id in `../model.toml`.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session (sign in again)<br>List and revoke sessions |
 
 ## 1. Opening the app with no connection

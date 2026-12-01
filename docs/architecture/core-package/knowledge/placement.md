@@ -71,10 +71,9 @@ answers every Foundation question before reaching the level they need.
   subtopic.
 - **Every rule reading a group as done reads a placed group as done.** In
   `gating.md` these are the level order, the prerequisite graph, the frontier
-  and next up. A lesson's needs in `../../content-repo/lessons.md` and the
-  date the focus is reached in `projections.md` read it too. The next queue
-  then serves no new question from a placed group. The filtered queue still
-  serves a placed group's questions.
+  and next up. A lesson's needs in `../../content-repo/lessons.md` read it
+  too. The next queue then serves no new question from a placed group. The
+  filtered queue still serves a placed group's questions.
 - **A placed group reads placed on the module's page**, until its passed
   share reaches the pass ratio and it reads covered.
 - **A placed group is not covered.** A certification's coverage is the passed
