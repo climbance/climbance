@@ -69,6 +69,17 @@ and `climb judge build` and `climb fill build`, in
 | `probe-retired` | A card run's historical probe assignment on a retired problem | `pick` skips the problem and `card-states` applies the retirement rule in [`card-runs.md`](../api/card-runs.md). The count retains these assignments. |
 | `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds; the diagnoser's labelled mutants |
 
+The released `algo` module covers 13 subtopics. Its knowledge coverage
+omits `backtracking`, `bellman-ford`, `binary-search-tree`, `bitmask-dp`,
+`digit-dp`, `dijkstra`, `dp-knapsack-01`, `greedy`, `interval-dp`,
+`monotonic-stack`, `sequence-dp`, `topological-sort`, `tree-dp` and
+`union-find`.
+
+The cards still serve practice. Their pages have no subtopic link, and
+mastery has no question answers to read for their techniques. The rules
+`card-without-subtopic` and `technique-without-questions` report these 14
+cards so later releases can measure the remaining coverage gap.
+
 ## The corpus
 
 Written by `climb generate`, the difficulty judge and `climb problem`, in
