@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from climb.knowledge.authoring.course import Course, Question, Report, fmt, where
+from climb.schema.authored import LEVELS
 
 LEAN = re.compile(r"\b(also|too|instead)\b", re.I)
 OPENER = re.compile(r"^(It|This|That|These|Those|Also|Both|Its|Their|They)\b")
@@ -171,6 +172,27 @@ def question_shape(course: Course, report: Report) -> None:
         if len(figures) > max(1, int(share * len(qs))):
             ids = ", ".join(q["id"] for q in figures)
             report.error(38, path, f"{len(figures)} of {len(qs)} questions ask a figure: {ids}")
+
+
+def core_budget(course: Course, report: Report) -> None:
+    budget = course.settings.get("core_budget")
+    if budget is None:
+        return
+    if type(budget) is not int or budget < 0:
+        report.error(41, "course.toml", "core_budget must be a non-negative integer")
+        return
+    core = {
+        str(Path("banks", topic["slug"], f"{sub}.toml"))
+        for topic in course.settings.get("topic", [])
+        if topic.get("optional") is not True
+        for sub in topic.get("subs", [])
+    }
+    counts = Counter(q.get("level") for q in course.questions if q["_file"] in core)
+    for level in LEVELS:
+        if counts[level] > budget:
+            report.error(
+                41, "course.toml", f"L{level} has {counts[level]} core questions, over {budget}"
+            )
 
 
 HEDGE = re.compile(r"\beven (when|if|though)\b", re.I)

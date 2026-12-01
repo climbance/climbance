@@ -379,6 +379,27 @@ def test_a_module_bounds_its_concepts_and_lessons(tmp_path):
     assert any("lessons/les.md" in e for e in errors)
 
 
+def test_a_module_bounds_core_questions_at_each_level(tmp_path):
+    """Rule 41 refuses an over-budget level and excludes optional questions."""
+    root = written(tmp_path, [question("a"), question("b"), question("c", level=1)])
+    course = root / "course.toml"
+    settings = course.read_text()
+    topics = (
+        '\n[[topic]]\nslug = "t"\ntitle = "Core"\nsubs = ["sub"]\n'
+        '\n[[topic]]\nslug = "extra"\ntitle = "Extra"\noptional = true\nsubs = ["more"]\n'
+    )
+    more = root / "banks" / "extra"
+    more.mkdir()
+    (more / "more.toml").write_text(_bank([question("x"), question("y")]))
+
+    course.write_text(settings + topics)
+    assert found(checked(root).errors, 41) == []
+    course.write_text(settings + "core_budget = 2\n" + topics)
+    assert found(checked(root).errors, 41) == []
+    course.write_text(settings + "core_budget = 1\n" + topics)
+    assert found(checked(root).errors, 41) == ["[41] course.toml: L0 has 2 core questions, over 1"]
+
+
 def test_an_unset_module_bounds_no_concept_or_lesson(tmp_path):
     """Rule 39 checks nothing a module leaves unset."""
     root = written(

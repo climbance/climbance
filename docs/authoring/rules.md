@@ -368,10 +368,16 @@ describes.
     lesson. A module setting none of them is not checked.
     *check*
 
-## Topic prerequisites
+## Topics
 
 40. **Every need of an optional topic's subtopics names a core subtopic.**
     The module check refuses any edge in `graph.toml` from a subtopic in
     an optional topic to a prerequisite subtopic in an optional topic.
     Core prerequisites allow a learner to choose an optional topic without
     first taking another optional topic. *check*
+
+41. **A module may set `core_budget` in `course.toml`.** The budget is the
+    maximum number of questions in core topics at each level, expressed as
+    a non-negative integer. The module check counts each level separately
+    and excludes optional topics. A module without the setting has no
+    question limit under this rule. *check*
