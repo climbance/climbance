@@ -532,6 +532,11 @@ question per fix cost the author's time and changed little.
   closes the stage. A final pass limited to spelling or formatting may
   close after the module check. In the pilot a fix rewrote 19 questions
   and introduced seven defects that a reader found on the diff.
+- **After four rounds, a diff review with no WRONG finding closes the
+  stage** once its findings are fixed, and the module check runs over that
+  fix. A fresh reader of each fix rarely finds nothing at all: in the
+  System Design pilot, a subtopic's findings fell from five to one over
+  six rounds, the last ones on wording, and the stage never closed.
 - **A finding about an approved layer does not pause the stage.** The stage
   goes on without the change, and the author decides the finding at its
   end.

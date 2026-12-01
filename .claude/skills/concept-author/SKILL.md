@@ -52,7 +52,9 @@ WRONG, or two full reviews have run, the other findings are fixed in place,
 and each later round reviews the last fix pass on its diff (rule 23).
 A review with no findings closes the stage. After a diff review, a fix
 limited to spelling or formatting may close after the module check.
-Every substantive edit goes to a second reader. Keep a copy of the layer
+Every substantive edit goes to a second reader, until round four: after
+it, a diff review with no WRONG closes the stage once its fix passes the
+check. Keep a copy of the layer
 before each fix pass, and the reports, in a scratchpad folder of the
 stage's own.
 

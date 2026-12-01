@@ -94,7 +94,8 @@ the model a step runs on, to the stopping rule, or to what reaches the author.
 - Each stage runs at most two full reviews. Later rounds review the last
   fix's diff. A review with no findings closes the stage. Spelling and
   formatting corrections may close after the check. Every substantive fix
-  goes to a second reader.
+  goes to a second reader until round four; after it, a diff review with no
+  WRONG closes the stage once its fix passes the check.
 - A session fetching a source not yet in the library writes it into the
   subtopic's worktree, under `library/<source>/<fetched_on>/`. The subtopic's
   commit holds it, so the source reaches `py-auto`, then `main`, with the

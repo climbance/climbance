@@ -21,6 +21,9 @@ from climb.calls.subscription import CLAUDE, CODEX, inherited, version
 BRIEFS = Path(__file__).parent / "briefs"
 MAX_FULL = 2
 MAX_ROUNDS = 6
+# after these rounds a diff review with no WRONG closes the stage after its fix,
+# since a fresh reviewer of each fix rarely finds nothing at all
+STRICT_ROUNDS = 4
 COUNTS = re.compile(r"^COUNTS WRONG=(\d+) DEFECT=(\d+) STYLE=(\d+)")
 # a finding line opening on its severity, as a bullet or a numbered item
 FINDING_WRONG = re.compile(r"^\s*(?:[-*]|\d+\.)\s+\**WRONG\b")
@@ -311,7 +314,7 @@ def run_stage(job: Job, n: int) -> None:
             break
         if not job.state().get(f"{key}-fix"):
             fix(job, n, r, report)
-        if not full and job.state().get(f"{key}-fix-final"):
+        if not full and (job.state().get(f"{key}-fix-final") or (r > STRICT_ROUNDS and wrong == 0)):
             break
     else:
         raise Failed(f"stage {n}: a fix still needs review after {MAX_ROUNDS} rounds")
@@ -524,7 +527,7 @@ def diff_rounds(job: Job, folder: Path, tag: str, label: str) -> None:
             break
         if not job.state().get(f"{tag}-r{r}-fix"):
             fix(job, 3, r, report, tag=tag, folder=folder, label=label)
-        if job.state().get(f"{tag}-r{r}-fix-final"):
+        if job.state().get(f"{tag}-r{r}-fix-final") or (r > STRICT_ROUNDS and counts[0] == 0):
             break
     else:
         raise Failed(f"{label}: a fix still needs review after {MAX_ROUNDS} rounds")
