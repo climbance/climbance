@@ -10,6 +10,13 @@ and the label. This page starts where `sitting.md` ends. `../api/pick.md`
 gives the rules of the aim, and this page cites it rather than restating
 them. Each component below is named by its id in `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Diagnose a failure and select the next rep<br>Start and advance a card run<br>Recall a template<br>Execute untrusted learner code |
+| [Evaluate and operate](workflows.md#evaluate-and-operate) | Evaluate or run diagnosis |
+
 ## 1. The label on the unsolved sitting
 
 - **The sitting ends unsolved at the End press or at the idle bound**, as

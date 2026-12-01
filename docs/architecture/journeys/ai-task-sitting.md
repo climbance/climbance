@@ -10,6 +10,13 @@ read beside the reference component's.
 each. `../web-app/pages/practice/ai-task/README.md` gives the pages. Each
 component below is named by its id in `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Practise and solve](workflows.md#practise-and-solve) | Open and grade an AI task<br>Execute untrusted learner code |
+| [Author and publish content](workflows.md#author-and-publish-content) | Generate and qualify AI tasks |
+
 ## 1. The way in
 
 - **The board's AI tasks row opens `/ai-tasks`**, which lists every landed AI

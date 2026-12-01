@@ -12,6 +12,14 @@ answered.
 knowledge module. This page cites them rather than restating them. Each
 component below is named by its id in `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
+| [Account and support](workflows.md#account-and-support) | Admit a user and establish a session |
+| [Evaluate and operate](workflows.md#evaluate-and-operate) | Manage invitations |
+
 ## 1. The login page
 
 - **The web's login is `/login`, and the phone's is the Login screen.** The

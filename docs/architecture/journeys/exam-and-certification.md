@@ -13,6 +13,12 @@ Each component below is named by its id in `../model.toml`. Every rule in this
 journey runs on the device, in `packages/core`, on the web and on the phone
 alike.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Grade a study answer and update review state<br>Take a level or certification exam<br>Derive knowledge progress and forecast<br>Persist and reconcile study records |
+
 ## 1. The ways in
 
 - **The knowledge home names a certification ready for its exam**, as a link

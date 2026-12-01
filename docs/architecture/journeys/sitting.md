@@ -11,6 +11,14 @@ rather than restating them. Each component below is named by its id in
 `../model.toml`, and its file under `../api/` or `../core-package/` gives its
 rules.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Learn and review](workflows.md#learn-and-review) | Save and apply custom module order (board) |
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Diagnose a failure and select the next rep<br>Report a problem and decide whether to keep it<br>Execute untrusted learner code |
+| [Account and support](workflows.md#account-and-support) | Send feedback and surface client or runner faults |
+
 ## 1. Choosing a problem
 
 - **The web offers a problem from three pages, and the phone from the same

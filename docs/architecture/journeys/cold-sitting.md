@@ -12,6 +12,14 @@ cold sitting departs from it. `../api/rating.md` gives every rule of a cold
 sitting and the reason for each. `../web-app/pages/practice/cold/README.md`
 gives the page. Each component below is named by its id in `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Practise and solve](workflows.md#practise-and-solve) | Open a statement and recover editor work<br>Run a cold sitting<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Measure and project a contest rating<br>Execute untrusted learner code |
+| [Account and support](workflows.md#account-and-support) | Send feedback and surface client or runner faults |
+| [Author and publish content](workflows.md#author-and-publish-content) | Rate and retime algorithm problems |
+
 ## 1. The cold panel
 
 - **The board holds the cold panel below the short exercises**, at `/` on

@@ -12,6 +12,15 @@ and this page cites it rather than restating them. Each component below is
 named by its id in `../model.toml`, and its file under `../api/` or `../cli/`
 gives its rules.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Practise and solve](workflows.md#practise-and-solve) | Judge a solution or fill a key line (item supply and activity)<br>Report a problem and decide whether to keep it |
+| [Account and support](workflows.md#account-and-support) | Admit a user and establish a session<br>Send feedback and surface client or runner faults |
+| [Author and publish content](workflows.md#author-and-publish-content) | Review outstanding work and content<br>Read product, generation, and spend figures<br>Check and review authored modules<br>Publish or retire a knowledge module<br>Publish cards<br>Generate and land algorithm problems<br>Attribute techniques to attempts and solutions<br>Match solutions to card templates<br>Build short exercise items<br>Rate and retime algorithm problems |
+| [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers and measure their influence<br>Evaluate or run diagnosis<br>Dispatch and record model calls<br>Manage invitations |
+
 ## 1. Opening the author area
 
 - **The author role on the invitation gates every author page.** Off

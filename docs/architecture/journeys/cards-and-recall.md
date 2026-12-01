@@ -11,6 +11,14 @@ graduated.
 cites them rather than restating them. `../api/card-states.md` gives the five
 card states. Each component below is named by its id in `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Read and mark a lesson |
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Diagnose a failure and select the next rep<br>Start and advance a card run<br>Recall a template<br>Judge a solution or fill a key line<br>Execute untrusted learner code |
+| [Author and publish content](workflows.md#author-and-publish-content) | Publish cards<br>Match solutions to card templates<br>Build short exercise items |
+
 ## 1. The cards list
 
 - **The cards list reads the card graph by depth.** The root cards come

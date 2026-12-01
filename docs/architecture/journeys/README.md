@@ -5,6 +5,10 @@ the user starts to a state where the path ends. Each journey is a
 `[[journey]]` record in `../model.toml`, and the table below is generated
 from those records.
 
+The [workflow map](workflows.md) shows which journeys use each operation and
+includes the authoring and operational entry points. Each journey page
+lists its workflows near the top.
+
 - **A journey names the screens and the acts it crosses**, by their rows in
   `../core-package/screens.md`. Each of those rows names what both clients
   offer, so a journey runs on the web and on the phone alike.

@@ -10,6 +10,13 @@ starts at the account menu. It ends signed out, or with the account deleted.
 rather than restating them. Each component below is named by its id in
 `../model.toml`.
 
+## Workflows
+
+| Workflow area | Workflows this journey uses |
+|---|---|
+| [Learn and review](workflows.md#learn-and-review) | Change study scope or availability<br>Set study limits<br>Persist and reconcile study records |
+| [Account and support](workflows.md#account-and-support) | Admit a user and establish a session<br>List and revoke sessions<br>Set client preferences<br>Send feedback and surface client or runner faults<br>Export a user's record<br>Erase records or delete an account |
+
 ## 1. The account menu
 
 - **The account menu sits at the right of the navigation on both clients.**
