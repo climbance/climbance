@@ -71,7 +71,7 @@ from climb.log.ai_table import (
     ai_sittings,
     model_recordings,
 )
-from climb.log.assistant.table import assistant_turns
+from climb.log.assistant.table import assistant_suggestions, assistant_turns, suggestion_events
 from climb.log.table import (
     attempt_claims,
     attempt_verification_case_results,
@@ -181,7 +181,7 @@ from climb.schema import (
     Trial,
     Verification,
 )
-from climb.schema.assistant import AssistantTurn
+from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -260,6 +260,8 @@ STORED: list[Stored] = [
     Stored(TemplateMatch, template_matches, through_call=True),
     Stored(SiteOutcome, site_outcomes, through_call=True, required=frozenset({"call_id"})),
     Stored(AssistantTurn, assistant_turns),
+    Stored(Suggestion, assistant_suggestions),
+    Stored(SuggestionEvent, suggestion_events),
     Stored(Sitting, sittings, elsewhere=frozenset({"pauses"})),
     Stored(CardRun, card_runs, elsewhere=frozenset({"probes"})),
     Stored(Probe, card_run_probes, structural=frozenset({"card_run_id", "position"})),
@@ -831,6 +833,8 @@ def test_every_record_keyed_to_an_attempt_references_it():
 APPEND_ONLY = {
     "assisted_runs",
     "assistant_turns",
+    "assistant_suggestions",
+    "suggestion_events",
     "calls",
     "test_cases",
     "solutions",

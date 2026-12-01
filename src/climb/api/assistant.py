@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -9,14 +9,24 @@ from sqlalchemy import text
 from climb.api.context import Root, UserId
 from climb.assistant import answer
 from climb.log import AttemptLog, Faulted, SittingStore
-from climb.log.assistant import reserve_run, turns
+from climb.log.assistant import (
+    events_for,
+    insert_suggestion,
+    record_run_events,
+    reserve_run,
+    suggestion_in,
+    suggestions_for,
+    turns,
+)
+from climb.log.assistant.table import assistant_turns
 from climb.problems import ProblemStore
 from climb.runner import RunnerError, RunOutcome, run_async
-from climb.schema.assistant import AssistantTurn
+from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent, SuggestionFate
 from climb.schema.sitting import Assistance, Sitting
 from climb.sitting import DRILL_CAP_MS, Missing, Refused, over, submissions_capped
 from climb.statement import signed
 from climb.storage import Database
+from climb.suggestion_fate import fate
 
 router = APIRouter()
 
@@ -37,6 +47,14 @@ class RunReading(BaseModel):
     outcome: RunOutcome
     value: JsonValue = None
     error: str | None = None
+
+
+class InsertSuggestion(BaseModel):
+    path: Literal["solve.py"]
+
+
+class SuggestionReading(Suggestion):
+    fate: SuggestionFate | None = None
 
 
 def _owned(root: Database, sitting_id: str, user_id: str) -> Sitting:
@@ -96,13 +114,58 @@ def ask_assistant(
     return turn
 
 
-def _admit_run(root: Database, sitting_id: str, user_id: str) -> None:
-    with root.transaction(), root.begin() as conn:
+@router.get("/sittings/{sitting_id}/suggestions")
+def suggestions(root: Root, user_id: UserId, sitting_id: str) -> list[SuggestionReading]:
+    sitting = _owned(root, sitting_id, user_id)
+    held = suggestions_for(root, *(one.call_id for one in turns(root, sitting_id)))
+    if not over(sitting, datetime.now(UTC)):
+        return [SuggestionReading(**one.model_dump()) for one in held]
+    attempts = AttemptLog(root).attempts(user_id, sitting_id=sitting_id)
+    submitted = [
+        (one.finished_at, {"solve.py": one.code or ""})
+        for one in sorted(attempts, key=lambda one: one.finished_at)
+    ]
+    by_suggestion: dict[str, list[SuggestionEvent]] = {}
+    for event in events_for(root, *(one.id for one in held)):
+        by_suggestion.setdefault(event.suggestion_id, []).append(event)
+    return [
+        SuggestionReading(
+            **one.model_dump(), fate=fate(one, by_suggestion.get(one.id, []), submitted)
+        )
+        for one in held
+    ]
+
+
+def _lock_events(root: Database, user_id: str) -> None:
+    with root.begin() as conn:
         conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:owner), 2)"), {"owner": user_id})
+
+
+@router.post("/sittings/{sitting_id}/suggestions/{suggestion_id}/insert")
+def inserting(
+    root: Root, user_id: UserId, sitting_id: str, suggestion_id: str, body: InsertSuggestion
+) -> Suggestion:
+    with root.transaction():
+        _lock_events(root, user_id)
+        at = datetime.now(UTC)
+        _active(root, sitting_id, user_id, at)
+        one = suggestion_in(root, suggestion_id, assistant_turns.c.sitting_id == sitting_id)
+        if one is None:
+            raise Missing(f"no suggestion {suggestion_id}")
+        if not one.code:
+            raise Refused("This suggestion has no code to insert.")
+        insert_suggestion(root, one, body.path, at)
+    return one
+
+
+def _admit_run(root: Database, sitting_id: str, user_id: str) -> None:
+    with root.transaction():
+        _lock_events(root, user_id)
         at = datetime.now(UTC)
         _active(root, sitting_id, user_id, at)
         submissions_capped(AttemptLog(root), user_id, at)
         reserve_run(root, sitting_id, at)
+        record_run_events(root, assistant_turns.c.sitting_id == sitting_id, at)
 
 
 @router.post("/sittings/{sitting_id}/runs")

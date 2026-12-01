@@ -94,10 +94,12 @@ flowchart LR
             users
         end
         subgraph sitting_tables["Sitting"]
+            assistant_suggestions
             assistant_turns
             assisted_runs
             sitting_pauses
             sittings
+            suggestion_events
         end
         subgraph snapshot_tables["Snapshot"]
             corpus_version
@@ -179,6 +181,8 @@ flowchart LR
     ai_task_cases --> ai_tasks
     ai_task_variants --> ai_tasks
     answers --> questions
+    assistant_suggestions --> assistant_turns
+    assistant_turns --> ai_sittings
     assistant_turns --> sittings
     assisted_runs --> sittings
     attempt_claims --> attempts
@@ -241,6 +245,7 @@ flowchart LR
     stints --> modules
     stints --> topics
     subtopics --> topics
+    suggestion_events --> assistant_suggestions
     template_cases --> card_templates
     template_matches --> card_templates
     template_matches --> solutions
@@ -270,7 +275,8 @@ flowchart LR
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
 | `app_codes` | App tokens | `user_id` → `users` |
 | `app_tokens` | App tokens | `user_id` → `users` |
-| `assistant_turns` | Sitting | `call_id` → `calls`, `sitting_id` → `sittings` |
+| `assistant_suggestions` | Sitting | `call_id` → `assistant_turns` |
+| `assistant_turns` | Sitting | `ai_sitting_id` → `ai_sittings`, `call_id` → `calls`, `sitting_id` → `sittings` |
 | `assisted_runs` | Sitting | `sitting_id` → `sittings` |
 | `attempt_claims` | Attempt claims | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `attempt_verification_case_results` | Attempt log | `attempt_verification_id` → `attempt_verifications`, `case_id` → `test_cases` |
@@ -330,6 +336,7 @@ flowchart LR
 | `solutions` | Generation | `call_id` → `calls`, `problem_id` → `problems` |
 | `stints` | Knowledge log | `module_id` → `modules`, `topic_id` → `topics`, `user_id` → `users` |
 | `subtopics` | Seed | `topic_id` → `topics` |
+| `suggestion_events` | Sitting | `suggestion_id` → `assistant_suggestions` |
 | `template_cases` | Seed | `template_id` → `card_templates` |
 | `template_matches` | Matcher | `call_id` → `calls`, `solution_id` → `solutions`, `template_id` → `card_templates` |
 | `test_cases` | Generation | `call_id` → `calls`, `problem_id` → `problems` |

@@ -5,7 +5,7 @@ import { EditorView, keymap } from '@codemirror/view'
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 
 // replacing the document is one transaction, so the editor's undo takes it back
-export type EditorHandle = { replace: (code: string) => void }
+export type EditorHandle = { replace: (code: string) => void; insert: (code: string) => void }
 
 type Props = {
   initial: string
@@ -36,6 +36,22 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
       const view = live.current
       if (!view) return
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } })
+      view.focus()
+    },
+    insert(code) {
+      const view = live.current
+      if (!view) return
+      const { doc, selection } = view.state
+      const range = selection.main
+      const from = range.empty ? doc.lineAt(range.from).from : range.from
+      const to = range.empty ? from : range.to
+      const before = from > 0 && doc.sliceString(from - 1, from) !== '\n' ? '\n' : ''
+      const after = to < doc.length && doc.sliceString(to, to + 1) !== '\n' ? '\n' : ''
+      view.dispatch({
+        changes: { from, to, insert: before + code + after },
+        selection: { anchor: from + before.length, head: from + before.length + code.length },
+        scrollIntoView: true,
+      })
       view.focus()
     },
   }))

@@ -121,3 +121,6 @@ page's screens at low fidelity.
 - **The panel reads the sitting's exchanges on reload.** Sending a message
   includes the current editor contents. Each answer stays visible while the
   learner edits, runs custom arguments or submits to the problem's cases.
+- **Insert into editor puts the suggestion on the current line or replaces
+  the selection.** The finished sitting shows each suggestion's fate beside
+  its code block. The case verdict stays below the editor.

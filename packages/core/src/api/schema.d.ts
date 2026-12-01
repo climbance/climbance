@@ -1107,6 +1107,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/sittings/{sitting_id}/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Suggestions */
+    get: operations['suggestions_api_sittings__sitting_id__suggestions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/sittings/{sitting_id}/suggestions/{suggestion_id}/insert': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Inserting */
+    post: operations['inserting_api_sittings__sitting_id__suggestions__suggestion_id__insert_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/sittings/{sitting_id}/runs': {
     parameters: {
       query?: never;
@@ -1569,7 +1603,9 @@ export interface components {
       /** Call Id */
       call_id: string;
       /** Sitting Id */
-      sitting_id: string;
+      sitting_id?: string | null;
+      /** Ai Sitting Id */
+      ai_sitting_id?: string | null;
       /** Message */
       message: string;
       /** Reply */
@@ -2629,6 +2665,14 @@ export interface components {
       fault_days: components['schemas']['FaultDay'][];
       /** Faults */
       faults: components['schemas']['FaultRow'][];
+    };
+    /** InsertSuggestion */
+    InsertSuggestion: {
+      /**
+       * Path
+       * @constant
+       */
+      path: 'solve.py';
     };
     JsonValue: unknown;
     /** JudgeAnswer */
@@ -3810,6 +3854,58 @@ export interface components {
       verification: components['schemas']['AttemptVerification'];
       failure: components['schemas']['Failure'] | null;
     };
+    /** Suggestion */
+    Suggestion: {
+      /** Id */
+      id: string;
+      /** Call Id */
+      call_id: string;
+      /** Source Line */
+      source_line: number;
+      /** Code */
+      code: string;
+      /** Flaw */
+      flaw?: string | null;
+    };
+    /**
+     * SuggestionAction
+     * @enum {string}
+     */
+    SuggestionAction: 'inserted' | 'run';
+    /** SuggestionEvent */
+    SuggestionEvent: {
+      /** Id */
+      id: string;
+      /** Suggestion Id */
+      suggestion_id: string;
+      action: components['schemas']['SuggestionAction'];
+      /** Path */
+      path?: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * SuggestionFate
+     * @enum {string}
+     */
+    SuggestionFate: 'rejected' | 'accepted' | 'run' | 'changed';
+    /** SuggestionReading */
+    SuggestionReading: {
+      /** Id */
+      id: string;
+      /** Call Id */
+      call_id: string;
+      /** Source Line */
+      source_line: number;
+      /** Code */
+      code: string;
+      /** Flaw */
+      flaw?: string | null;
+      fate?: components['schemas']['SuggestionFate'] | null;
+    };
     /** Synced */
     Synced: {
       /** User Id */
@@ -4014,6 +4110,16 @@ export interface components {
        * @default []
        */
       assistant_turns: components['schemas']['AssistantTurn'][];
+      /**
+       * Assistant Suggestions
+       * @default []
+       */
+      assistant_suggestions: components['schemas']['Suggestion'][];
+      /**
+       * Suggestion Events
+       * @default []
+       */
+      suggestion_events: components['schemas']['SuggestionEvent'][];
       /** Attempts */
       attempts: components['schemas']['Attempt'][];
       /** Verifications */
@@ -6017,6 +6123,73 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AssistantTurn'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  suggestions_api_sittings__sitting_id__suggestions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SuggestionReading'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  inserting_api_sittings__sitting_id__suggestions__suggestion_id__insert_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+        suggestion_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InsertSuggestion'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Suggestion'];
         };
       };
       /** @description Validation Error */

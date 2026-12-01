@@ -7,7 +7,15 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function AssistedRun({ sittingId, code }: { sittingId: string; code: () => string }) {
+export function AssistedRun({
+  sittingId,
+  code,
+  disabled,
+}: {
+  sittingId: string
+  code: () => string
+  disabled: boolean
+}) {
   const [args, setArgs] = useState('')
   const [running, setRunning] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
@@ -15,7 +23,7 @@ export function AssistedRun({ sittingId, code }: { sittingId: string; code: () =
 
   async function run(event: FormEvent) {
     event.preventDefault()
-    if (running) return
+    if (running || disabled) return
     setRefused(null)
     setResult(null)
     let parsed: unknown
@@ -56,7 +64,7 @@ export function AssistedRun({ sittingId, code }: { sittingId: string; code: () =
           onChange={(event) => setArgs(event.target.value)}
           placeholder="[]"
         />
-        <Button type="submit" variant="outline" disabled={running || !args.trim()}>
+        <Button type="submit" variant="outline" disabled={running || disabled || !args.trim()}>
           {running ? 'Running…' : 'Run'}
         </Button>
       </div>

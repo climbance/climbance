@@ -1,5 +1,6 @@
 import json
 
+from climb.assistant_reply import suggestions_in
 from climb.calls.ask import ask
 from climb.calls.store import CallLog
 from climb.calls.transport import Transport
@@ -78,5 +79,5 @@ def answer(
         + (call.output_tokens if call.output_tokens is not None else MAX_REPLY),
         created_at=call.created_at,
     )
-    append_turn(root, turn)
+    append_turn(root, turn, suggestions_in(turn.call_id, turn.reply))
     return turn
