@@ -39,6 +39,7 @@ import { Link, useSearchParams } from 'react-router'
 import { AssistantPanel } from '@/components/AssistantPanel'
 import { AssistedRun } from '@/components/AssistedRun'
 import { api, type Submitted } from '@/api/client'
+import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
 import { BackLink } from '@/components/BackLink'
@@ -136,6 +137,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   // set by the restore press, and kept with the draft so a reload keeps it
   const restored = useRef<boolean | null>(null)
   const [running, setRunning] = useState(false)
+  const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
   const [submissions, setSubmissions] = useState(0)
   const [refused, setRefused] = useState<string | null>(null)
@@ -302,10 +304,28 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     )
   }
 
+  async function insertSuggestion(suggestion: { id: string }) {
+    if (inserting || running || moving || ended || sittingId === null || !editor.current) return
+    setInserting(true)
+    try {
+      const { data, error } = await api.POST(
+        '/api/sittings/{sitting_id}/suggestions/{suggestion_id}/insert',
+        {
+          params: { path: { sitting_id: sittingId, suggestion_id: suggestion.id } },
+          body: { path: 'solve.py' },
+        },
+      )
+      if (!data) throw new Error(described(error))
+      editor.current?.insert(data.code)
+    } finally {
+      setInserting(false)
+    }
+  }
+
   async function submit() {
     // the shortcut reaches here with the press disabled: an ended sitting
     // takes no submission, as on the phone
-    if (running || ended) return
+    if (running || inserting || ended) return
     setRunning(true)
     setRefused(null)
     const sent = await submitToSitting(
@@ -394,14 +414,18 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                     variant="outline"
                     size="sm"
                     onClick={() => controls.clock && press(controls.clock.to)}
-                    disabled={moving}
+                    disabled={moving || inserting}
                   >
                     {controls.clock.label}
                   </Button>
                 )}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={moving || !controls.end}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={moving || inserting || running || !controls.end}
+                    >
                       {SITTING_END}
                     </Button>
                   </AlertDialogTrigger>
@@ -475,11 +499,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               handle={editor}
               // a solve ends the sitting, and its code is read back, not
               // carried into a new sitting: `flows/drill-loop.md`
-              readOnly={ended}
+              readOnly={ended || inserting}
             />
           </div>
           <div className="flex flex-wrap items-center gap-stack">
-            <Button onClick={submit} disabled={running || ended}>
+            <Button onClick={submit} disabled={running || inserting || ended}>
               {submitLabel(running)}
             </Button>
             {/* a keyboard's shortcut, so a narrow window leaves it out and the
@@ -496,7 +520,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           {/* the verdict sits under the editor: a failing case is read beside
               the code that failed it */}
           {assisted && sittingId !== null && !ended && (
-            <AssistedRun sittingId={sittingId} code={() => code.current ?? initial} />
+            <AssistedRun
+              sittingId={sittingId}
+              code={() => code.current ?? initial}
+              disabled={inserting}
+            />
           )}
           {verdict && (
             <Panel className="max-h-[45%] overflow-auto">
@@ -510,6 +538,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             sittingId={sittingId}
             ended={ended}
             files={() => ({ 'solve.py': code.current ?? initial })}
+            onInsert={insertSuggestion}
+            disabled={inserting || running || moving}
           />
         )}
       </div>

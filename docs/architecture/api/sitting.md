@@ -125,3 +125,10 @@ ended, and every pause between.
   running `solve` once.** The engine saves a count before calling the runner
   so the run shares the submission caps. The problem's stored cases judge
   submissions through the ordinary route.
+- **An insert records the suggestion and its editor file.** Each admitted
+  custom run records an event for each suggestion previously inserted in that
+  sitting. Account export and erasure include these private records.
+- **The result derives fate from the first insert and the next submission.**
+  The inserted code must still occur as a contiguous block of lines in its
+  file to count as unchanged. Changed code takes precedence over a run.
+  Without a submission, the recorded insert and runs decide the fate.

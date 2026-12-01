@@ -5,7 +5,7 @@ user's record is touched."""
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import Connection, Table, delete, select, text
+from sqlalchemy import Connection, Table, delete, or_, select, text
 
 from climb.calls.table import calls
 from climb.knowledge.table import (
@@ -29,8 +29,13 @@ from climb.log.ai_table import (
     ai_sittings,
     model_recordings,
 )
-from climb.log.assistant import turns
-from climb.log.assistant.table import assistant_turns, assisted_runs
+from climb.log.assistant import events_for, suggestions_for, turns
+from climb.log.assistant.table import (
+    assistant_suggestions,
+    assistant_turns,
+    assisted_runs,
+    suggestion_events,
+)
 from climb.log.feedback import FeedbackLog
 from climb.log.fills import FillLog
 from climb.log.judgements import JudgementLog
@@ -99,7 +104,7 @@ from climb.schema import (
     Sitting,
     Stint,
 )
-from climb.schema.assistant import AssistantTurn
+from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -123,6 +128,8 @@ class UserLog(BaseModel):
     user_id: str
     sittings: list[Sitting]
     assistant_turns: list[AssistantTurn] = []
+    assistant_suggestions: list[Suggestion] = []
+    suggestion_events: list[SuggestionEvent] = []
     attempts: list[Attempt]
     verifications: list[AttemptVerification]
     claims: list[AttemptClaim]
@@ -160,10 +167,16 @@ def whole_log(root: Database, user_id: str) -> UserLog:
     log = AttemptLog(root)
     ai = AISittingStore(root)
     held = SittingStore(root).all(user_id)
+    ai_held = ai.sittings(user_id)
+    exchanges = turns(
+        root, *(one.id for one in held), ai_sitting_ids=tuple(one.id for one in ai_held)
+    )
+    suggestions = suggestions_for(root, *(one.call_id for one in exchanges))
     claims = log.claims(user_id)
     diagnosed = log.diagnoses(user_id)
     recorded = [r for a in ai.attempts(user_id) for r in ModelRecordingLog(root).for_attempt(a.id)]
     named = {one.call_id for one in [*claims, *diagnosed, *recorded] if one.call_id is not None}
+    named.update(one.call_id for one in exchanges)
     with root.connect() as conn:
         named |= set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
         rows = conn.execute(
@@ -174,7 +187,9 @@ def whole_log(root: Database, user_id: str) -> UserLog:
         {
             "user_id": user_id,
             "sittings": held,
-            "assistant_turns": turns(root, *(one.id for one in held)),
+            "assistant_turns": exchanges,
+            "assistant_suggestions": suggestions,
+            "suggestion_events": events_for(root, *(one.id for one in suggestions)),
             "attempts": log.attempts(user_id),
             "verifications": log.verifications(user_id),
             "claims": claims,
@@ -188,7 +203,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "retirement_requests": RetirementRequestLog(root).for_user(user_id),
             "feedback": FeedbackLog(root).for_user(user_id),
             "run_faults": RunFaultLog(root).for_user(user_id),
-            "ai_sittings": ai.sittings(user_id),
+            "ai_sittings": ai_held,
             "ai_attempts": ai.attempts(user_id),
             "ai_attempt_gradings": ai.gradings(user_id),
             "ai_decisions": ai.decisions(user_id),
@@ -236,6 +251,14 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     theirs = select(attempts.c.id).where(attempts.c.user_id == user_id)
     runs = select(attempt_verifications.c.id).where(attempt_verifications.c.attempt_id.in_(theirs))
     held = select(sittings.c.id).where(sittings.c.user_id == user_id)
+    ai_held = select(ai_sittings.c.id).where(ai_sittings.c.user_id == user_id)
+    turn_owner = or_(
+        assistant_turns.c.sitting_id.in_(held), assistant_turns.c.ai_sitting_id.in_(ai_held)
+    )
+    exchanges = select(assistant_turns.c.call_id).where(turn_owner)
+    suggestions = select(assistant_suggestions.c.id).where(
+        assistant_suggestions.c.call_id.in_(exchanges)
+    )
     started = select(card_runs.c.id).where(card_runs.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
     submitted = select(ai_attempts.c.id).where(ai_attempts.c.user_id == user_id)
@@ -268,6 +291,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
             ).scalars()
         )
     )
+    named.update(conn.execute(exchanges).scalars())
     # children before the rows they name, since the foreign keys refuse the
     # other order
     for table, where in (
@@ -280,7 +304,9 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (self_labels, self_labels.c.attempt_id.in_(theirs)),
         (diagnoses, diagnoses.c.attempt_id.in_(theirs)),
         (attempts, attempts.c.user_id == user_id),
-        (assistant_turns, assistant_turns.c.sitting_id.in_(held)),
+        (suggestion_events, suggestion_events.c.suggestion_id.in_(suggestions)),
+        (assistant_suggestions, assistant_suggestions.c.call_id.in_(exchanges)),
+        (assistant_turns, turn_owner),
         (assisted_runs, assisted_runs.c.sitting_id.in_(held)),
         (sitting_pauses, sitting_pauses.c.sitting_id.in_(held)),
         (sittings, sittings.c.user_id == user_id),

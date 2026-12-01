@@ -1,18 +1,21 @@
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
+from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text, UniqueConstraint
 
-from climb.storage import appended_column, metadata, timestamp
+from climb.schema.assistant import SuggestionAction
+from climb.storage import appended_column, enumerated, metadata, timestamp
 
 assistant_turns = Table(
     "assistant_turns",
     metadata,
     Column("call_id", Text, ForeignKey("calls.id"), primary_key=True),
     appended_column(),
-    Column("sitting_id", Text, ForeignKey("sittings.id"), nullable=False, index=True),
+    Column("sitting_id", Text, ForeignKey("sittings.id"), index=True),
+    Column("ai_sitting_id", Text, ForeignKey("ai_sittings.id"), index=True),
     Column("message", Text, nullable=False),
     Column("reply", Text),
     Column("tokens", Integer, nullable=False),
     Column("created_at", timestamp(), nullable=False),
     CheckConstraint("tokens >= 0", name="tokens_counted"),
+    CheckConstraint("(sitting_id IS NULL) <> (ai_sitting_id IS NULL)", name="one_owner"),
 )
 
 assisted_runs = Table(
@@ -21,4 +24,31 @@ assisted_runs = Table(
     appended_column(),
     Column("sitting_id", Text, ForeignKey("sittings.id"), nullable=False, index=True),
     Column("created_at", timestamp(), nullable=False),
+)
+
+assistant_suggestions = Table(
+    "assistant_suggestions",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("call_id", Text, ForeignKey("assistant_turns.call_id"), nullable=False),
+    Column("source_line", Integer, nullable=False),
+    Column("code", Text, nullable=False),
+    Column("flaw", Text),
+    UniqueConstraint("call_id", "source_line"),
+    CheckConstraint("source_line > 0", name="source_line_positive"),
+)
+
+suggestion_events = Table(
+    "suggestion_events",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column(
+        "suggestion_id", Text, ForeignKey("assistant_suggestions.id"), nullable=False, index=True
+    ),
+    Column("action", enumerated(SuggestionAction), nullable=False),
+    Column("path", Text),
+    Column("created_at", timestamp(), nullable=False),
+    CheckConstraint("(action = 'inserted') = (path IS NOT NULL)", name="insert_names_file"),
 )

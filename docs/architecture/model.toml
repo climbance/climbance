@@ -214,7 +214,7 @@ src = [
 ]
 code = ["climb.api", "climb.api.__main__"]
 runs = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
+    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
     "climb.cards", "climb.cases", "climb.classifier", "climb.cold", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts",
     "climb.feedback",
@@ -224,7 +224,7 @@ runs = [
     "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
-    "climb.statement", "climb.storage", "climb.submission", "climb.techniques",
+    "climb.statement", "climb.storage", "climb.submission", "climb.suggestion_fate", "climb.techniques",
     "climb.template_schedule", "climb.trials", "climb.verifications",
 ]
 
@@ -332,11 +332,14 @@ src = [
     "src/climb/schema/sitting.py",
     "src/climb/schema/assistant.py",
     "src/climb/assistant.py",
+    "src/climb/assistant_reply.py",
+    "src/climb/suggestion_fate.py",
     "src/climb/api/assistant.py",
     "src/climb/log/assistant/**",
 ]
 tables = [
     "sitting_pauses", "sittings", "assistant_turns", "assisted_runs",
+    "assistant_suggestions", "suggestion_events",
 ]
 
 [[element]]

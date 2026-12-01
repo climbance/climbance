@@ -76,3 +76,76 @@ def test_assistant_runs_beside_case_judging(database):
     assert any(call["id"] == turn["call_id"] and call["user_id"] == USER for call in log["calls"])
     ok(client.post(f"{route}/end"))
     assert client.post(f"{route}/assistant", json=body).status_code == 409
+
+
+def test_result_derives_every_suggestion_fate(database):
+    """The next submission after insertion fixes the fate."""
+    seed_problem(database, id="double", techniques=["greedy"])
+    CaseLog(database).append(case("double", [3], 6, provenance=PROVENANCE))
+    client = browsing(database, USER)
+    reply = (
+        "Consider these blocks.\n\n"
+        "```python\n# unused\n```\n\n"
+        "```python\n# check the scale\n```\n\n"
+        "```python\n# original comment\n```\n\n"
+        f"```python\n{CODE}```"
+    )
+    client.app.state.ai_transport = lambda **_: Reply(text=reply)
+    sitting = ok(client.post("/api/problems/double/sittings", json={"assistance": "assisted"}))[
+        "sitting"
+    ]
+    route = f"/api/sittings/{sitting['id']}"
+    body = {"message": "Any ideas?", "files": {"solve.py": ""}}
+    turn = ok(client.post(f"{route}/assistant", json=body))
+    suggestions = ok(client.get(f"{route}/suggestions"))
+    assert len(suggestions) == 4
+    assert all(one["call_id"] == turn["call_id"] and one["fate"] is None for one in suggestions)
+    rejected, ran, changed, accepted = suggestions
+
+    def record_insert(one):
+        return client.post(f"{route}/suggestions/{one['id']}/insert", json={"path": "solve.py"})
+
+    other = browsing(database, "other")
+    insert_url = f"{route}/suggestions/{ran['id']}/insert"
+    assert other.post(insert_url, json={"path": "solve.py"}).status_code == 404
+    assert other.get(f"{route}/suggestions").status_code == 404
+    ok(client.post(f"{route}/submissions", json={"code": CODE}))
+    ok(record_insert(ran))
+    ok(record_insert(changed))
+    ok(client.post(f"{route}/runs", json={"code": CODE, "args": [8]}))
+    ok(record_insert(accepted))
+    # A later insertion and run are also retained.
+    attached = "# check the scale\n# revised comment\n" + CODE
+    ok(client.post(f"{route}/submissions", json={"code": attached}))
+    ok(record_insert(accepted))
+    ok(client.post(f"{route}/runs", json={"code": CODE, "args": [8]}))
+    ok(client.post(f"{route}/submissions", json={"code": CODE}))
+    ok(client.post(f"{route}/end"))
+
+    by_id = {one["id"]: one["fate"] for one in ok(client.get(f"{route}/suggestions"))}
+    assert by_id == {
+        rejected["id"]: "rejected",
+        ran["id"]: "run",
+        changed["id"]: "changed",
+        accepted["id"]: "accepted",
+    }
+    assert record_insert(ran).status_code == 409
+    log = ok(client.get("/api/account/export"))
+    assert log["assistant_turns"] == [turn]
+    assert {one["id"] for one in log["assistant_suggestions"]} == set(by_id)
+    assert [one["action"] for one in log["suggestion_events"]] == [
+        "inserted",
+        "inserted",
+        "run",
+        "run",
+        "inserted",
+        "inserted",
+        "run",
+        "run",
+        "run",
+    ]
+    assert client.request("DELETE", "/api/account", json={"confirm": USER}).status_code == 204
+    recreated = browsing(database, USER)
+    exported = ok(recreated.get("/api/account/export"))
+    for key in ("assistant_turns", "assistant_suggestions", "suggestion_events", "calls"):
+        assert exported[key] == []

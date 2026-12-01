@@ -1,25 +1,47 @@
 import { type FormEvent, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
+import type { components } from '@climb/core'
+
 import { api } from '@/api/client'
 import { described, useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
+type Suggestion = components['schemas']['SuggestionReading']
+
+const FATE_LABELS = {
+  accepted: 'Accepted',
+  run: 'Run',
+  changed: 'Changed',
+  rejected: 'Rejected',
+}
+
 type Props = {
   sittingId: string
   ended: boolean
   files: () => Record<string, string>
+  onInsert: (suggestion: Suggestion) => Promise<void>
+  disabled: boolean
 }
 
-export function AssistantPanel({ sittingId, ended, files }: Props) {
+export function AssistantPanel({ sittingId, ended, files, onInsert, disabled }: Props) {
   const params = { path: { sitting_id: sittingId } }
   const [revision, setRevision] = useState(0)
   const history = useLoaded(
-    (signal) => api.GET('/api/sittings/{sitting_id}/assistant', { params, signal }),
+    async (signal) => {
+      const [turns, suggestions] = await Promise.all([
+        api.GET('/api/sittings/{sitting_id}/assistant', { params, signal }),
+        api.GET('/api/sittings/{sitting_id}/suggestions', { params, signal }),
+      ])
+      if (turns.data && suggestions.data) {
+        return { data: { turns: turns.data, suggestions: suggestions.data } }
+      }
+      return { error: turns.error ?? suggestions.error }
+    },
     sittingId,
-    revision,
+    `${revision}:${ended}`,
   )
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
@@ -45,13 +67,24 @@ export function AssistantPanel({ sittingId, ended, files }: Props) {
     }
   }
 
+  async function insert(suggestion: Suggestion) {
+    setRefused(null)
+    try {
+      await onInsert(suggestion)
+    } catch (error) {
+      setRefused(described(error))
+    }
+  }
+
   return (
     <aside aria-label="Assistant" className="min-w-0 space-y-stack rounded-lg border p-4">
-      <h2 className="font-semibold">Assistant</h2>
-      <p className="text-meta text-muted-foreground">
-        The assistant sees your editor files when you send a message. Check its replies before using
-        them.
-      </p>
+      <h2 className="font-semibold">{ended ? 'Assistant transcript' : 'Assistant'}</h2>
+      {!ended && (
+        <p className="text-meta text-muted-foreground">
+          The assistant sees your editor files when you send a message. Check its replies before
+          using them.
+        </p>
+      )}
       {history.error && (
         <div className="flex items-center gap-2">
           <ErrorLine>{history.error}</ErrorLine>
@@ -61,16 +94,52 @@ export function AssistantPanel({ sittingId, ended, files }: Props) {
         </div>
       )}
       <div aria-live="polite" className="max-h-[48vh] space-y-stack overflow-auto">
-        {history.data?.map((turn) => (
-          <article key={turn.call_id} className="space-y-2 break-words">
-            <p className="whitespace-pre-wrap rounded-md bg-muted p-2">{turn.message}</p>
-            <div className="prose max-w-none">
-              <ReactMarkdown disallowedElements={['img', 'a']} unwrapDisallowed>
-                {turn.reply ?? 'The assistant did not answer.'}
-              </ReactMarkdown>
-            </div>
-          </article>
-        ))}
+        {history.data?.turns.map((turn) => {
+          const suggestions = history.data?.suggestions.filter(
+            (one) => one.call_id === turn.call_id,
+          )
+          return (
+            <article key={turn.call_id} className="space-y-2 break-words">
+              <p className="whitespace-pre-wrap rounded-md bg-muted p-2">{turn.message}</p>
+              <div className="prose max-w-none">
+                <ReactMarkdown
+                  disallowedElements={['img', 'a']}
+                  unwrapDisallowed
+                  components={{
+                    pre({ node, children }) {
+                      const suggestion = suggestions?.find(
+                        (one) => one.source_line === node?.position?.start.line,
+                      )
+                      return (
+                        <>
+                          <pre>{children}</pre>
+                          {suggestion?.fate && (
+                            <p className="not-prose text-meta">
+                              Suggestion: {FATE_LABELS[suggestion.fate]}
+                            </p>
+                          )}
+                          {!ended && suggestion?.code && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="not-prose"
+                              disabled={disabled}
+                              onClick={() => void insert(suggestion)}
+                            >
+                              Insert into editor
+                            </Button>
+                          )}
+                        </>
+                      )
+                    },
+                  }}
+                >
+                  {turn.reply ?? 'The assistant did not answer.'}
+                </ReactMarkdown>
+              </div>
+            </article>
+          )
+        })}
       </div>
       {!ended && (
         <form onSubmit={send} className="space-y-2">

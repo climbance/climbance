@@ -134,6 +134,9 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
     emptied = whole_log(practised, AUTHOR)
     assert emptied.model_dump(exclude={"user_id"}) == {
         "sittings": [],
+        "assistant_turns": [],
+        "assistant_suggestions": [],
+        "suggestion_events": [],
         "attempts": [],
         "verifications": [],
         "claims": [],
@@ -175,6 +178,10 @@ def test_erasing_counts_what_left_each_table(practised):
         "self_labels": 1,
         "diagnoses": 1,
         "attempts": 1,
+        "suggestion_events": 0,
+        "assistant_suggestions": 0,
+        "assistant_turns": 0,
+        "assisted_runs": 0,
         "sitting_pauses": 1,
         "sittings": 1,
         # the card runs and the recalls of a user who studied no card

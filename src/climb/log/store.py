@@ -60,7 +60,11 @@ class AttemptLog:
         self._diagnoses.append(diagnosis)
 
     def attempts(
-        self, user_id: str | None = None, *, since: datetime | None = None
+        self,
+        user_id: str | None = None,
+        *,
+        since: datetime | None = None,
+        sitting_id: str | None = None,
     ) -> list[Attempt]:
         """`since` reads the attempts finished at or after it, so a rate is
         counted in the query rather than over the user's whole log."""
@@ -69,6 +73,8 @@ class AttemptLog:
             conditions.append(attempts.c.user_id == user_id)
         if since is not None:
             conditions.append(attempts.c.finished_at >= since)
+        if sitting_id is not None:
+            conditions.append(attempts.c.sitting_id == sitting_id)
         return self._attempts.where(*conditions)
 
     def verifications(

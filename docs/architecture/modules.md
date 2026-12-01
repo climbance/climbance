@@ -38,6 +38,7 @@ flowchart LR
         climb_ai_sitting["ai_sitting"]
         climb_api["api"]
         climb_assistant["assistant"]
+        climb_assistant_reply["assistant_reply"]
         climb_cold["cold"]
         climb_feedback["feedback"]
         climb_graduation["graduation"]
@@ -47,6 +48,7 @@ flowchart LR
         climb_projected["projected"]
         climb_recall["recall"]
         climb_submission["submission"]
+        climb_suggestion_fate["suggestion_fate"]
         climb_template_schedule["template_schedule"]
     end
     subgraph g1["Broker"]
@@ -121,8 +123,10 @@ flowchart LR
     climb_api --> climb_projected
     climb_api --> climb_recall
     climb_api --> climb_retirement
+    climb_api --> climb_suggestion_fate
     climb_api --> climb_trials
     climb_api --> climb_verifications
+    climb_assistant --> climb_assistant_reply
     climb_assistant --> climb_sitting
     climb_attempt_claims --> climb_classifier
     climb_attempt_claims --> climb_log

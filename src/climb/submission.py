@@ -83,7 +83,7 @@ def record(
 
 def last_submitted(log: AttemptLog, cases: CaseLog, sitting: Sitting) -> Submitted | None:
     """The sitting's last submission as the page showed it when it was made."""
-    mine = [one for one in log.attempts(sitting.user_id) if one.sitting_id == sitting.id]
+    mine = log.attempts(sitting.user_id, sitting_id=sitting.id)
     if not mine:
         return None
     attempt = max(mine, key=lambda one: one.finished_at)
