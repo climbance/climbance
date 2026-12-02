@@ -107,7 +107,6 @@ flowchart LR
         core_foundations["foundations"]
         core_fsrs["fsrs"]
         core_graph["graph"]
-        core_guide["guide"]
         core_home["home"]
         core_judging["judging"]
         core_layout["layout"]

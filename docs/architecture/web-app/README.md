@@ -39,7 +39,6 @@ page or journey that owns it.
 | `/` | opens AI Engineering Overview | AI Engineering | [Shell](pages/shell/README.md) |
 | `/algorithms` | sees the next practice action and resumes work in progress | Algorithms | [`practice/board`](pages/practice/board/README.md) |
 | `/algorithms/techniques` | browses untouched and practised techniques | Algorithms | [`practice/board`](pages/practice/board/README.md) |
-| `/start` | reads what each kind of practice trains | none | [`practice/guide`](pages/practice/guide/README.md) |
 | `/algorithms/problems` | picks a problem across every technique | Algorithms | [`problems/listing`](pages/problems/listing/README.md) |
 | `/algorithms/techniques/:technique` | picks a problem | Algorithms | [`practice/technique`](pages/practice/technique/README.md) |
 | `/algorithms/problems/:problem_id` | reads the statement, solves, submits and claims, or reads a retired problem | Algorithms | [`problems/problem`](pages/problems/problem/README.md) |
@@ -80,6 +79,8 @@ page or journey that owns it.
 | `/author/spend` | reads what each part's model calls cost | none | [`author/spend`](pages/author/spend/README.md) |
 
 ## Paths
+
+Existing `/start` links redirect to AI Engineering Overview.
 
 - **A page's path names the record the page serves**, so a reload reaches the
   same page. `../api/README.md` gives how the server answers a path naming no

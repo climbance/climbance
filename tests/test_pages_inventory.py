@@ -33,7 +33,6 @@ WEB = {
     "knowledge/:module/:sub": "A subtopic",
     "knowledge/certifications": "The certifications",
     "knowledge/exam": "A level exam's choices",
-    "start": "The guide",
     "settings": "The settings",
     "LOGIN": "The login",
     "PRIVACY": "The privacy policy",
@@ -50,11 +49,12 @@ WEB = {
     "author/problems": "The author pages",
 }
 # routes that serve no row: the page answering a path nothing else does, and
-# a redirect
+# redirects
 WEB_UNLISTED = {
     "",
     "*",
     "author/workflow",
+    "start",
     "knowledge/modules/:module",
     "knowledge/modules/:module/:sub",
 }
@@ -81,7 +81,6 @@ PHONE = {
     "lesson.tsx": "A lesson",
     "subtopic.tsx": "A subtopic",
     "certs.tsx": "The certifications",
-    "guide.tsx": "The guide",
     "settings.tsx": "The settings",
     "devices.tsx": "The signed-in devices",
     "login.tsx": "The login",

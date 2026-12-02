@@ -1,8 +1,7 @@
 # First run and the baseline test
 
-A new user signs in for the first time, reads the guide, opens the knowledge
-home, is offered a placement, takes a topic's baseline test, and reads the
-first lesson. This page
+A new user signs in, opens Knowledge, is offered a placement, takes a
+topic's baseline test, and reads the first lesson. This page
 follows the `first-run` journey in `../model.toml`. It starts at the login
 page. It ends once the first lesson is read and its first questions are
 answered.
@@ -54,13 +53,12 @@ component below is named by its id in `../model.toml`.
   may come back on a later day, since the engine keeps no waitlist and sends no
   email.
 
-## 3. The app home and the guide
+## 3. The app entrance
 
 - **A signed-in learner lands on AI Engineering Overview.** Tasks, Drills
   and AI Engineering Foundations open from that page.
-- **The account menu links the guide.** The guide explains the practice
-  choices. Its Algorithms link opens Overview and its Knowledge link
-  opens the Knowledge home.
+- **The main navigation opens Algorithms or Knowledge.** This journey
+  continues from Start on the Knowledge home.
 
 ## 4. The content reaches the device
 
@@ -87,8 +85,7 @@ component below is named by its id in `../model.toml`.
   [Start sheet](../web-app/pages/knowledge/module/README.md#the-start-sheet)
 - **A filtered queue offers no placement, no baseline test and no lesson.**
   Its first answer on a topic forfeits that topic's baseline test, as
-  `../core-package/knowledge/baseline-tests.md` gives. The journey continues
-  from the board's press, which the guide names.
+  `../core-package/knowledge/baseline-tests.md` gives.
 
 ## 6. The placement
 

@@ -26,8 +26,7 @@ A lesson's pretest is a different thing, as
   The user scoped the filtered queue to what to answer, and an offer would
   interrupt that scope. Its first answer on a topic forfeits that topic's
   baseline test, and its first answer in a module forfeits the module's
-  placement. The guide sends a new user to the board's press, whose queue
-  offers both.
+  placement. The next queue on the Knowledge home can offer both.
 - **One test per topic, rather than per subtopic or per module.** A test per
   subtopic would interrupt every lesson, and a test per module would ask
   about topics the user may never open.

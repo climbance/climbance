@@ -23,8 +23,8 @@ rather than restating them. Each component below is named by its id in
   The menu names who the session signs in as: the address the provider
   verified, with the engine's own id under it. A user the dev login reached is
   named by the id alone.
-- **The menu links the settings, the signed-in devices, the sign-out and the
-  guide.** `../web-app/pages/shell/README.md` gives the menu.
+- **The menu links Settings and signed-in devices and offers sign-out.**
+  [Account menu](../web-app/pages/shell/README.md#the-account-menu)
 - **`core-account` in the shared core names what the menu and the settings
   offer**, so both clients name the same acts.
 

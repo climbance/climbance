@@ -376,14 +376,14 @@ def test_another_user_s_sitting_is_not_found(client, database):
 
 
 def test_the_board_says_the_user_has_not_acted_on_an_empty_log(client, database):
-    """The board's panel linking the guide shows on this alone."""
+    """An empty log keeps the first-problem action available."""
     attempted(database, "a1", user_id="u-b71e03")
 
     assert client.get("/api/board").json()["acted"] is False
 
 
 def test_a_sitting_with_no_submission_is_an_act(client):
-    """A started clock is the user's first step, and the guide's panel goes."""
+    """Opening a sitting counts as activity before any submission."""
     client.post("/api/problems/p-sorting/sittings")
 
     assert client.get("/api/board").json()["acted"] is True

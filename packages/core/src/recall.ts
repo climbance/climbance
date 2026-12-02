@@ -94,10 +94,10 @@ export const earlyRecall = (opens: string, moved: string) =>
 export const RECALL_TITLE = 'Recall a form';
 export const RECALL_THIS = 'Recall this form';
 // the trainer drew the form, so its title stays withheld and the trigger names it
-export const recallNote = (drawn: boolean) =>
-  drawn
-    ? 'The trigger names the form. Type it from memory, and reach for a hint where memory fails.'
-    : 'The form is withheld. Type it from memory, and reach for a hint where memory fails.';
+export function recallNote(drawn: boolean): string {
+  const prompt = drawn ? 'Use the trigger to recall the form.' : 'Type the form from memory.';
+  return `${prompt} Hints reveal the notes, then the full form. A clean recall requires passing without hints.`;
+}
 export const RECALL_TRIGGER = 'When to reach for it';
 export const RECALLING = 'Recalling';
 export const RECALL_OPTIONAL = 'optional';

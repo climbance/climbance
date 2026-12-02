@@ -5,7 +5,6 @@ import { Appbar, Divider, Menu, Text, useTheme } from 'react-native-paper';
 
 import {
   type components,
-  GUIDE_LINK,
   meLine,
   named,
   SETTINGS,
@@ -71,14 +70,6 @@ export function AccountMenu() {
           </Text>
         </View>
         <Divider />
-        <Menu.Item
-          leadingIcon="book-open-outline"
-          title={GUIDE_LINK}
-          onPress={() => {
-            setOpen(false);
-            router.push('/guide');
-          }}
-        />
         <Menu.Item
           leadingIcon="cog-outline"
           title={SETTINGS}

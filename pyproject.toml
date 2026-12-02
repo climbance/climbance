@@ -300,7 +300,7 @@ ignore_names = [
     "card_title", "template_title", "example", "asks",
     # the fill page reads where the blank ends, and no module does
     "blank_end",
-    # the board shows the guide's panel until the user has acted, and no module reads it
+    # the clients choose the first-problem action until the user has acted
     "acted",
     # the board draws the cards it shows from these, and no module reads them
     "in_progress", "more",

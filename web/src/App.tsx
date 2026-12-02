@@ -1,7 +1,7 @@
 import { Fragment, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
-import { LOADING, knowledgeModuleSegment } from '@climb/core'
+import { AI_ENGINEERING_MENU, LOADING, knowledgeModuleSegment } from '@climb/core'
 import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { AIEngineeringMenu, AlgorithmsMenu, KnowledgeMenu, NavMenu } from '@/components/NavMenu'
@@ -15,7 +15,6 @@ import { AuthorSpendPage } from '@/pages/AuthorSpendPage'
 import { BoardPage, TechniquesPage } from '@/pages/BoardPage'
 import { CardsPage } from '@/pages/CardsPage'
 import { FillPage } from '@/pages/FillPage'
-import { GuidePage } from '@/pages/GuidePage'
 import { JudgePage } from '@/pages/JudgePage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -121,7 +120,7 @@ function App() {
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
               <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
               <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
-              <Route index element={<Navigate to="/ai-engineering" replace />} />
+              <Route index element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
               <Route path="ai-engineering" element={<AIEngineeringMenu />}>
                 <Route index element={<AIEngineeringPage />} />
                 <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
@@ -141,7 +140,7 @@ function App() {
               <Route path="knowledge/lessons/:module/:lesson" element={<LessonPage />} />
               <Route path="knowledge/certifications" element={<CertificationsPage />} />
               <Route path="knowledge/exam" element={<ExamPage />} />
-              <Route path="start" element={<GuidePage />} />
+              <Route path="start" element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
               <Route path="settings" element={<SettingsPage />} />
               {/* one layout, so the navigation's column stays mounted between author pages */}
               <Route element={<AuthorLayout />}>

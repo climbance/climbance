@@ -67,7 +67,7 @@ export type Session = QueueSession | ExamSession;
 
 interface Store {
   ready: boolean;
-  acted: boolean; // an answer or a lesson mark on the device: `web-app/pages/practice/board/`
+  acted: boolean; // an answer or lesson mark changes Knowledge Start to Continue
   catalog: Catalog | null; // archived courses removed
   archived: Course[];
   attempts: AttemptRecord[];

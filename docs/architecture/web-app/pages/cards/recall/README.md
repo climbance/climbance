@@ -38,6 +38,7 @@ sends the browser to it.
 ## Before and after a recall
 
 The trainer shows the signature and keeps the form hidden. Hints reveal
-the notes first and the form second. The control names the next hint, and
-each revealed hint stays visible. After Run, the result shows the case
+the notes first and the form second. The trainer explains that a clean
+recall requires passing without hints. The control names the next hint,
+and each revealed hint stays visible. After Run, the result shows the case
 outcomes and the hints taken, so a pass with hints is visible as such.

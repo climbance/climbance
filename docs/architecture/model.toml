@@ -1139,12 +1139,11 @@ id = "practice-screens"
 kind = "component"
 container = "core-package"
 name = "Practice screens"
-role = "Computes what the board, the cards, the listing and the guide say, each page's readings and sections, and the author pages' labels."
+role = "Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "packages/core/src/practice.*",
     "packages/core/src/listing.*",
-    "packages/core/src/guide.*",
     "packages/core/src/reading.*",
     "packages/core/src/sections.*",
     "packages/core/src/retirement.*",
@@ -1332,14 +1331,13 @@ id = "web-practice"
 kind = "component"
 container = "web-app"
 name = "Web practice pages"
-role = "The board, a technique's problems, the guide and the problem listing."
+role = "The board, a technique's problems and the problem listing."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "web/src/pages/BoardPage.tsx",
     "web/src/components/CodingWorkspace.tsx",
     "web/src/components/ColdPanel.tsx",
     "web/src/pages/TechniquePage.tsx",
-    "web/src/pages/GuidePage.tsx",
     "web/src/pages/ProblemsPage.tsx",
     "web/src/components/PickRow.tsx",
     "web/src/components/ProblemRow.tsx",
@@ -1512,7 +1510,7 @@ id = "native-practice"
 kind = "component"
 container = "native-app"
 name = "Phone practice screens"
-role = "Algorithms Overview, Techniques and Problems, the AI Engineering tab and the guide."
+role = "Algorithms Overview, Techniques and Problems, and the AI Engineering tab."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "native/src/app/(tabs)/algorithms/index.tsx",
@@ -1523,7 +1521,6 @@ src = [
     "native/src/ui/cold-panel.tsx",
     "native/src/app/(tabs)/algorithms/problems.tsx",
     "native/src/app/(tabs)/algorithms/techniques/*.tsx",
-    "native/src/app/guide.tsx",
 ]
 
 [[element]]
@@ -2466,7 +2463,7 @@ access = "reads"
 [[relation]]
 from = "web-practice"
 to = "practice-screens"
-label = "draws the board, the guide and the listing"
+label = "draws the board and the listing"
 access = "reads"
 
 [[relation]]
@@ -2550,7 +2547,7 @@ access = "reads"
 [[relation]]
 from = "native-practice"
 to = "practice-screens"
-label = "draws the board, the guide and the listing"
+label = "draws the board and the listing"
 access = "reads"
 
 [[relation]]
@@ -2731,7 +2728,6 @@ screens = [
     "The privacy policy",
     "The terms of use",
     "The landing page",
-    "The guide",
     "AI Engineering Overview",
     "AI Engineering drills",
     "The knowledge home",

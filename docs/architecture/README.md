@@ -101,7 +101,7 @@ flowchart TB
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from, shown in the gallery."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
-        web_practice["Web practice pages<br/>The board, a technique's problems, the guide and the problem listing."]
+        web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."]
@@ -112,7 +112,7 @@ flowchart TB
     web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
     web_knowledge -.->|"reads the copy and starts a sync"| web_knowledge_store
     web_knowledge_store -.->|"runs the sync over the browser's copy"| core_package
-    web_practice -.->|"draws the board, the guide and the listing"| core_package
+    web_practice -.->|"draws the board and the listing"| core_package
     web_cards -.->|"draws the cards and their ladders; runs a recall; runs a judging or a key-line exercise"| core_package
     web_cards -.->|"types a recall in the sitting's editor"| web_sitting
     web_sitting -.->|"runs the sitting's clock and submissions"| core_package
@@ -132,7 +132,7 @@ flowchart TB
         native_shell["Phone shell<br/>The account menu, the sign-in, the signed-in devices, the error screen, the settings and the reminder."]
         native_design_system["Phone design system<br/>The tokens and the shared shapes every phone screen is built from: rows, sheets, sections, tables, prose and diagrams."]
         native_editor["Phone editor<br/>The CodeMirror page in its WebView, and the app's own keyboard typing into it."]
-        native_practice["Phone practice screens<br/>Algorithms Overview, Techniques and Problems, the AI Engineering tab and the guide."]
+        native_practice["Phone practice screens<br/>Algorithms Overview, Techniques and Problems, and the AI Engineering tab."]
         native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
         native_sitting["Phone sitting<br/>A picked problem's screen: the statement and the Code tab, the clock, the claim and the retirement request; and a cold sitting's screen."]
         native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
@@ -141,7 +141,7 @@ flowchart TB
     native_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
     native_knowledge -.->|"reads the copy and starts a sync"| native_knowledge_store
     native_knowledge_store -.->|"runs the sync over the phone's copy"| core_package
-    native_practice -.->|"draws the board, the guide and the listing"| core_package
+    native_practice -.->|"draws the board and the listing"| core_package
     native_cards -.->|"draws the cards and their ladders; runs a recall; runs a judging or a key-line exercise"| core_package
     native_cards -.->|"types a recall"| native_editor
     native_sitting -.->|"runs the sitting's clock and submissions"| core_package
@@ -167,14 +167,14 @@ flowchart TB
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
-        practice_screens["Practice screens<br/>Computes what the board, the cards, the listing and the guide say, each page's readings and sections, and the author pages' labels."]
+        practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label; and an AI sitting's requests and readings."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
         drawing["Code and diagrams<br/>Wraps code to a width, and shapes the tables and the diagrams authored prose holds."]
     end
-    web_app -.->|"draws the author pages' labels; draws the board, the guide and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
+    web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
     queues -.->|"reads each question's state"| knowledge_schedule
     queues -.->|"reads the open groups"| gating
     certifications -.->|"reads which questions are retained"| knowledge_schedule
@@ -203,7 +203,7 @@ flowchart TB
     native_app -.->|"draws what each knowledge screen says"| knowledge_screens
     native_app -.->|"runs a queue or an exam"| answering
     native_app -.->|"runs the sync over the phone's copy"| client_store
-    native_app -.->|"draws the board, the guide and the listing; draws the cards and their ladders; reads a screen's readings and its sections"| practice_screens
+    native_app -.->|"draws the board and the listing; draws the cards and their ladders; reads a screen's readings and its sections"| practice_screens
     native_app -.->|"runs a recall"| core_recall
     native_app -.->|"runs a judging or a key-line exercise"| core_exercises
     native_app -.->|"runs the sitting's clock and submissions"| core_sitting

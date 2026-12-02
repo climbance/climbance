@@ -48,9 +48,6 @@ read found.
   provider verified names the user, with the engine's own id under it. A user
   no provider linked is named by that id instead, since the dev login mints
   no identity to carry an address.
-- **The account menu links the guide**, on both clients, so a user can
-  reread it once the board's panel is gone. `../practice/guide/README.md`
-  gives the guide.
 
 ## The signed-in devices
 

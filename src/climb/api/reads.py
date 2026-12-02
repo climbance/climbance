@@ -79,7 +79,7 @@ class Board(BaseModel):
     rows: list[TechniqueRow]
     ungrouped: int
     excluded: int
-    # an engine act, before the device's: `web-app/pages/practice/board/`
+    # whether Overview should offer a returning learner the next pick
     acted: bool
     # the cards the board shows: `web-app/pages/practice/board/`
     in_progress: list[ListedCard]
