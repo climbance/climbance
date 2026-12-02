@@ -1,10 +1,12 @@
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
+import { FILL_TITLE, JUDGE_TITLE, MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
+import type { Studied } from '@/api/client'
+import * as loaded from '@/api/useLoaded'
 import { AIEngineeringMenu, AlgorithmsMenu, NavMenu } from '@/components/NavMenu'
 import { KnowledgeContext } from '@/knowledge/context'
 import { KnowledgePage } from '@/pages/KnowledgePage'
@@ -87,6 +89,41 @@ it.each(['/problems/p1?sitting=s1', '/techniques', '/cards', '/cold/s1', '/judge
     expect(markup).toContain(`>${NOT_FOUND}</h1>`)
   },
 )
+
+it.each([
+  { label: 'Judge Binary Search', title: JUDGE_TITLE },
+  { label: 'Fill Binary Search', title: FILL_TITLE },
+])('follows $label from a card and offers a link back', async ({ label, title }) => {
+  const slug = 'binary-search'
+  const cardPath = `/algorithms/cards/${slug}`
+  const studied: Studied = {
+    card: {
+      id: slug, slug, technique: slug, module: 'algo', title: 'Binary Search',
+      trigger: '', brief: '', templates: [], selector: { technique: slug, size: 0 },
+    },
+    run: null, rungs: [], gaps: [], recall: [], probes: [], waiting: [],
+  }
+  const cardLoad = vi.spyOn(loaded, 'useLoaded').mockReturnValue({
+    key: `card:${slug}`, data: studied, retry: vi.fn(),
+  })
+
+  let card: string
+  try {
+    const stream = await renderToReadableStream(
+      <MemoryRouter initialEntries={[cardPath]}><App /></MemoryRouter>,
+    )
+    await stream.allReady
+    card = await new Response(stream).text()
+  } finally {
+    cardLoad.mockRestore()
+  }
+
+  const href = card.match(new RegExp(`<a\\b[^>]* href="([^"]+)"[^>]*>${label}</a>`))?.[1]
+  expect(href).toBeDefined()
+  const drill = renderToStaticMarkup(<MemoryRouter initialEntries={[href!]}><App /></MemoryRouter>)
+  expect(drill).toContain(`>${title}</h1>`)
+  expect(drill).toContain(`href="${cardPath}"`)
+})
 
 it.each([
   { path: '/ai-engineering', text: 'AI Engineering' },

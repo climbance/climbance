@@ -104,14 +104,14 @@ export function CardPage() {
               )}
 
               <Link
-                to={`/judge?card=${encodeURIComponent(slug)}`}
+                to={`/algorithms/drills/judge?card=${encodeURIComponent(slug)}`}
                 // a block, so the page's spacing reaches it
                 className="block w-fit text-meta underline-offset-4 hover:underline"
               >
                 {judgeFrom(studied.card.title)}
               </Link>
               <Link
-                to={`/fill?card=${encodeURIComponent(slug)}`}
+                to={`/algorithms/drills/fill?card=${encodeURIComponent(slug)}`}
                 className="block w-fit text-meta underline-offset-4 hover:underline"
               >
                 {fillFrom(studied.card.title)}
