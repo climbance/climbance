@@ -69,11 +69,10 @@ left to serve.
 
 ## Exams
 
-- **A level exam opens on the focus's module**, or the first active module
-  in the published order. When every module is paused, the user chooses one.
-  A certification focus also selects its level. Otherwise the exam opens on
-  the selected module's highest level with unlocked questions, or its lowest
-  level if none are unlocked.
+- **A Foundations practice exam opens on the focus's module**, or the first
+  active module in the published order. The learner can choose any released
+  module, including a paused one.
+- **The practice exam uses Foundations (L0)**, the only released level.
 - **The exam size is a setting**, as `## Settings` gives.
 
 ## Settings

@@ -1,11 +1,11 @@
 # A level exam and a certification
 
-A user takes a Foundations exam in one knowledge module, or a
+A user takes a Foundations practice exam in one knowledge module, or a
 certification's exam once its other conditions hold, and reads the result.
 This page follows the `exam-and-certification` journey in `../model.toml`. It
 starts at the knowledge home naming a certification ready for its exam, or at
-the home's Exam press. It ends at a certification earned, or at its conditions
-read as not yet met.
+the home's Exam press. It ends with a practice exam score, a certification
+earned, or its conditions read as not yet met.
 
 `../core-package/knowledge/certifications.md` gives the rules of a
 certification and an exam, and this page cites it rather than restating them.
@@ -17,14 +17,14 @@ alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Grade a study answer and update review state<br>Take a single-module level exam<br>Take a certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Grade a study answer and update review state<br>Take a Foundations practice exam<br>Take a certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The ways in
 
 - **The knowledge home names a certification ready for its exam**, as a link
   above the focus. The link opens the certification's conditions.
   `knowledge-queue.md` gives the rest of the home.
-- **The home's Exam press opens a level exam's choices**, at a lower weight
+- **The home's Exam press opens the practice exam's choices**, at a lower weight
   than Continue. The web's page is `/knowledge/exam`, and the phone's is the
   Exam screen.
 - **The home's header links the certifications page.** The web's page is
@@ -61,10 +61,10 @@ alike.
   press starts the certification's exam, and the web names the certification
   with `?cert=` on the exam's page.
 
-## 3. A Foundations exam's choices
+## 3. The practice exam's choices
 
-- **A Foundations exam samples released groups in one module.** The choices
-  name the module and the size.
+- **A Foundations practice exam samples released groups in one module.**
+  The choices name the module and the size.
   [Exam choices](../web-app/pages/knowledge/exam/README.md)
 - **The choices open on the focus's module or the first active module.**
   The
@@ -72,9 +72,9 @@ alike.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
   after typing stops, at the press and on leaving the page. The settings page
   writes the same setting, which `account.md` follows. The size stands for
-  every later level exam. A certification exam's size is its rule's, as
+  every later practice exam. A certification exam's size is its rule's, as
   `../core-package/knowledge/certifications.md` gives.
-- **A paused module offers no level exam unless the user names it**, as
+- **A paused module can be chosen for a practice exam**, as
   `../core-package/knowledge/queues.md` gives under Module status.
 
 ## 4. Running the exam
@@ -109,9 +109,8 @@ alike.
   where a module overrides them.
 - **A failed certification exam leaves the cell ready for its exam.** The
   user may take the exam again from the conditions.
-- **A level exam earns no certification.** A level exam's result is the
-  summary and its stint. The stint names no module and no topic, and no later
-  read uses it beyond the export.
+- **A practice exam shows a score and saves a stint.** The stint names no
+  module and no topic, and no later read uses it beyond the export.
 - **A certification lapses later when coverage or retention falls short.**
   `certifications` derives the lapse from the log on every read.
 - **A lapsed certification is earned again once coverage and retention hold
@@ -138,7 +137,7 @@ name at its edge.
 | Step | Stores | Read later by |
 |---|---|---|
 | The focus press | a focus, in `focuses` | the next queue and the exam's opening choices |
-| The size field | a setting change, `exam_size` | every later level exam's sample; the settings page |
+| The size field | a setting change, `exam_size` | every later practice exam's sample; the settings page |
 | Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `certifications`, for coverage and retention; the queues |
 | The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |
 | A certification exam's end | a certification exam, in `certification_exams` | `certifications`, for the exam condition; the certifications page and the home |
