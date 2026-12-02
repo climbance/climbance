@@ -4,8 +4,6 @@ The page at `/author/product`, in the author area: how many learners use the
 product, how much they practise, and how many come back. `../README.md` gives
 who reaches it, and why the page counts across users and lists none.
 
-[`product.md`](product.md) draws the page at low fidelity.
-
 - **An act is one record a learner's practice writes**: a sitting, an
   attempt, an answer, a recall attempt, a judgement or a fill. Each figure on
   the page counts acts or the users behind them. A sign-in and a settings

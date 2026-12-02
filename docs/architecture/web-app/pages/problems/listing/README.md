@@ -3,7 +3,8 @@
 The page at `/algorithms/problems`, and Algorithms → Problems on the phone:
 every problem the corpus serves, filtered and read in pages.
 
-[`listing.md`](listing.md) draws the page at low fidelity.
+The Cold problem panel above the filters starts the timed challenge.
+[Cold sitting](../../practice/cold/README.md#the-way-in)
 
 ## Filters
 

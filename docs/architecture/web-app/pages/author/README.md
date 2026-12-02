@@ -20,8 +20,6 @@ author area of their own, on the web alone.
 
 ## The navigation
 
-[`navigation.md`](navigation.md) draws the navigation at low fidelity.
-
 - **The author area's navigation is a column left of every author page, in
   three named groups.** The inbox stands first and alone. The content
   browser's four pages follow under `Content`, then the product, the

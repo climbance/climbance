@@ -1,13 +1,18 @@
 # An AI task
 
-AI Engineering opens at `/ai-engineering`. The submenu links to
-`/ai-engineering/tasks` and `/ai-engineering/drills`. The task sitting
-opens on web at `/ai-engineering/tasks/:task_id`. The phone lists the
-tasks and opens the selected sitting in the browser.
+The task sitting opens on web at `/ai-engineering/tasks/:task_id` from
+the Tasks listing. The phone lists the tasks and opens the selected
+sitting in the browser. The sitting's back link returns to Tasks.
+[Shell](../../shell/README.md#coding-workspaces)
 
-[Overview](overview.md), [Tasks](tasks.md), [Drills](drills.md), and
-[the task sitting](sitting.md) draw the screens at low fidelity.
 `../../../../api/ai-sitting.md` gives the sitting rules.
+
+## Overview and Drills
+
+Overview links to Tasks, Drills and AI Engineering Foundations in
+Knowledge. Choosing a drill kind opens a queue of released AI Engineering
+Foundations items filtered to that kind.
+[Queue](../../knowledge/queue/README.md)
 
 ## The listing
 
@@ -22,15 +27,14 @@ tasks and opens the selected sitting in the browser.
 - **Opening the page opens the sitting, or reads the one open on the task.**
   The path names the task rather than the sitting, since a task holds at most
   one open sitting per learner. A fix's path adds `?fix=` and its variant.
-- **The workspace header holds the Tasks back link and a short title.** The
-  brief, interface, slice table, visible cases and documents sit on the left.
-  The interface lists what the component defines and how
+- **The brief includes the task interface, slice table, visible cases and
+  documents.** The interface lists what the component defines and how
   `gateway` reaches the models. The visible cases and the documents are folded,
   since a corpus of 254 documents would push the table out of view.
 - **The slice table names each slice, its hidden cases, its floor and the
   latest hidden score.** A slice under its floor reads in the destructive
   colour, so the slice that failed is the first thing read.
-- **The right column holds the editor and its three presses**: run the visible
+- **The task offers three actions**: run the visible
   set, grade on the hidden set, and end the sitting. Cmd+Enter runs the visible
   set, since a visible run spends nothing.
 - **The editor opens on this browser's draft, then the last code submitted,
@@ -51,9 +55,10 @@ tasks and opens the selected sitting in the browser.
   bar with one query over does not pass. A task with a budget states it
   under the interface. A visible query over the budget is folded with the
   missed cases, with its tokens.
-- **An ended sitting shows the reference component's hidden scores** under the
-  slice table, and its editor is read-only. Opening the task again starts a new
-  sitting.
+- **Ending the sitting reveals the reference component's hidden score.**
+  The aggregate and per-slice scores appear below the slice table. The
+  editor becomes read-only and the actions give way to an ended message.
+  Opening the task again starts a new sitting.
 - **A fix shows its panel above the slice table.** The panel says the editor
   holds a working retriever with one planted fault. After a hidden grading,
   it names the slice the fault failed, the variant's score there, its floor

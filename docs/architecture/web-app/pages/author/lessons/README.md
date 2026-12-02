@@ -5,8 +5,6 @@ each opened as a learner reads it. `../README.md` gives who reaches it, and
 `../browser.md` gives the grid and the dialog this page shares with the other
 browser pages.
 
-[`lessons.md`](lessons.md) draws the page at low fidelity.
-
 - **The lessons are read from the snapshot**, as the questions page reads its
   questions. The lessons page then draws each lesson with the component the
   learner's lesson page uses, from the same record. An opened lesson makes no

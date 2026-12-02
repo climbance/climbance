@@ -230,7 +230,7 @@ class CardStatus(BaseModel):
     # built, since its row shows nothing of it
     ladder: Progress | None
     # a mark per template, in the card's order, once one form was recalled:
-    # `web-app/pages/cards/cards/cards.md`
+    # `web-app/pages/cards/cards/README.md`
     recall: list[RecallMark]
     # the latest of the run's start, a recall, and an attempt on a rung since
     # the run began

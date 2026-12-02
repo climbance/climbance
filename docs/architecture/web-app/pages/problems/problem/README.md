@@ -1,14 +1,9 @@
 # A picked problem
 
 The page at `/algorithms/problems/:problem_id` and the phone's Problem
-screen: a
-problem's record and statement, the sitting on it, the claim and the label
-asked after a solve, and the request to retire it. The page sits under
-Practice, as `../../shell/README.md` gives.
-
-[`claim-and-label.md`](claim-and-label.md), [`paused.md`](paused.md),
-[`phone-width.md`](phone-width.md) and [`sitting.md`](sitting.md) draw the
-page's screens at low fidelity.
+screen show the problem and its sitting. They also handle the claim,
+failure label and retirement request.
+[Shared workspace](../../shell/README.md#coding-workspaces)
 
 ## The page and its path
 
@@ -50,6 +45,19 @@ page's screens at low fidelity.
   claims both, so the fallback stands only until that pass.
 
 ## The sitting
+
+- **Pausing freezes the elapsed clock.** The statement stays visible and
+  the editor and Submit stay usable. Resume restarts timing and End closes
+  the sitting.
+- **The clock shows `0:00` until Start.** If the first submission begins
+  the sitting before the clock starts, the clock reads `untimed`. The
+  editor starts with the signature on a first visit. The shortcut hint
+  hides at narrow widths, and Restore my last solve stays beside Submit
+  when a prior solve is available.
+- **The verdict appears under the editor.** The case strip shows a
+  result for each case in order. The first failing case shows the full
+  input, expected value and returned value.
+  [Submission verdicts](../../../../flows/drill-loop.md)
 
 - **The sitting names its way back as a press, running or ended.** Leaving a
   sitting's page costs nothing: the clock is the user's to run, and the
@@ -101,6 +109,12 @@ page's screens at low fidelity.
   attempt not yet asked. A solve leaves the sitting running, as
   `../../../../api/sitting.md` gives, and asking only at the end would ask
   about the solving attempt after the next form was typed over it.
+- The dialog preselects the technique used to pick the problem when one
+  is known. One Save records the claim with its confidence and any label
+  chosen. The attempt's verdict determines which labels are available.
+  When every case crashes the dialog asks for the claim alone. Dismissing
+  the dialog leaves the attempt unlabelled under the problem's techniques.
+  [Failure labels](../../../../api/self-labels.md)
 
 ## Retirement
 

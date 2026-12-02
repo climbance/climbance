@@ -61,11 +61,11 @@ alike.
   press starts the certification's exam, and the web names the certification
   with `?cert=` on the exam's page.
 
-## 3. A level exam's choices
+## 3. A Foundations exam's choices
 
 - **A Foundations exam samples released groups in one module.** The choices
   name the module and the size.
-  `../web-app/pages/knowledge/exam/level-exam.md` draws them.
+  [Exam choices](../web-app/pages/knowledge/exam/README.md)
 - **The choices open on the focus's module or the first active module.**
   The
   [exam rules](../core-package/knowledge/queues.md#exams) give the defaults.
@@ -84,7 +84,8 @@ alike.
   sampled, since its grade is the user's own report.
 - **`answering` runs the exam one question at a time, with no feedback until
   the end.** The bar names the question count, and the page reads no verdict
-  per question. `../web-app/pages/knowledge/queue/asking.md` draws the page.
+  per question.
+  [Answering](../web-app/pages/knowledge/queue/README.md#answering)
 - **The exam stores its answers together at its end.** An exam stopped before
   its last question is stored as not passed.
 - **An exam in a closed tab or a killed app leaves no record.** A web reload
@@ -99,7 +100,7 @@ alike.
 
 - **The summary names whether the exam passed**, and lists every answer. A
   certification's exam also names the certification it was for.
-  `../web-app/pages/knowledge/queue/stopped.md` draws the summary.
+  [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
 - **A passed certification exam earns the certification.** The exam's press
   read only once the other three conditions held. The cell then reads as
   earned.

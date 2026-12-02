@@ -6,9 +6,6 @@ The page holds one cold sitting, from serving to its end.
 `../../../../api/rating.md` gives the rules this page follows, and the reason
 for each.
 
-[`running.md`](running.md) and [`ended.md`](ended.md) draw the page's screens
-at low fidelity.
-
 - **`packages/core` computes what both clients' cold screens say**: the time
   left, the verdict line and the outcome. The web and the phone then read one
   cold sitting the same way.
@@ -46,9 +43,9 @@ at low fidelity.
   `/api/cold-sittings` read a cold sitting by its id.
   `/algorithms/problems/:problem_id`
   draws the problem's record line, which names what a cold sitting withholds.
-- **A reload reads the sitting the path names, running or ended.** The phone
-  has no path, and its Practice tab's press reopens the running sitting the
-  same way.
+- **A reload reads the sitting the path names, running or ended.** On
+  the phone, the Cold problem panel in Algorithms → Problems reopens
+  the running sitting.
 
 ## The running sitting
 

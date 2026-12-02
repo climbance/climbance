@@ -4,10 +4,6 @@ The page at `/knowledge/queue` and the phone's quiz screen: one question at a
 time, from the next queue, the review queue or a filtered queue.
 `../../../../core-package/knowledge/queues.md` gives the queues.
 
-[`answered.md`](answered.md), [`asking.md`](asking.md),
-[`open-question.md`](open-question.md) and [`stopped.md`](stopped.md) draw the
-page's screens at low fidelity.
-
 ## The path and a reload
 
 - **The queue's path is `/knowledge/queue`, and `?mode=` names the queue**:
@@ -31,8 +27,10 @@ page's screens at low fidelity.
 ## Answering
 
 - **The queue serves one question at a time, and the page asks for one act at
-  a time.** An unanswered question asks for the answer. An answered one reads
-  its verdict and the explanation, and Next is the act.
+  a time.** The header shows the queue mode, answer count and Stop. The
+  question names its group and state. An answered question shows the verdict
+  and explanation, marks the correct option after a wrong choice, and offers
+  Next.
 - **A wrong choice the user picked names the misconception it embodies**, in
   the verdict, on both clients. The misconception is the belief that leads to
   the choice, so the user can check it against their own reasoning without
@@ -52,9 +50,13 @@ page's screens at low fidelity.
   system keyboard never opens.** Two rows of symbols sit above the digits and
   the letters, so a reply needs no layer. A layer holds the rare symbols and
   `True`, `False` and `None`, behind a key that names it.
+## Stopping and summary
+
 - **Stop ends the queue and stores its stint**, and the page reads a summary
   of the answers given. Leaving the queue through the navigation stops it the
   same way. A closed tab stores no stint, and the answers given stay.
+  The summary omits the score when there are zero answers. An exam shows
+  its verdict in the summary, with the certification name when applicable.
 
 ## Lessons inside the queue
 
@@ -73,3 +75,37 @@ page's screens at low fidelity.
   over the queue, and the phone opens it as a screen above the queue. A
   lesson an answer's detail links to opens the same way, so a reader never
   loses a running queue to a link.
+
+## AI Engineering drill forms
+
+The drills use the queue at `/ai-engineering/drills/study`. The item
+format determines the answer control and what the verdict shows.
+[Drill formats](../../../../content-repo/ai-drills.md)
+
+- **Spot the flaw in code**, a `judge` item, shows the artefact's numbered
+  lines. Correct calls the lines clean, and a tap picks the first wrong line.
+  Once answered, the flawed span is marked, its clean lines read under it,
+  and the verdict reads the witness: the input, what the clean lines gave and
+  what the flawed ones gave.
+- **Spot the flaw in a prompt** is a `judge` item whose lines are a prompt,
+  answered as on code. Once answered, the witness reads the stored model
+  answers with each model's counts.
+  [Model-dependent key][model-dependent-key]
+- **Read a trace**, a `trace` item, shows the run's numbered steps: each a
+  message, or a call with its result under it. A tap picks the first wrong
+  step. Once answered, step `k` is marked, the corrected run reads from `k` on,
+  and the verdict names each run's end state.
+- **Estimate**, an `estimate` item, shows the texts sent and received and each
+  stated value, then a field taking a number in the item's unit. Once
+  answered, the verdict reads the key within its factor, then the working.
+- **Pick the metric**, a `metric` item, shows the goal in its prompt, a table
+  of the cases with each system's output, and the candidates as options. A
+  digit or a press picks one, as on a `choice` question. Once answered, the
+  verdict reads each candidate's two scores and the system it put first, then
+  the goal's ranking.
+- A choose-the-fix item uses the usual multiple-choice interaction.
+- I'm guessing appears on every form except open questions. A typed reply
+  ending in `?` also counts as a guess.
+
+[model-dependent-key]:
+  ../../../../content-repo/ai-drills.md#a-model-dependent-key

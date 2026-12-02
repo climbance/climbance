@@ -35,7 +35,8 @@ gives its rules.
   each page shows the store as it stands.
 - **A column left of every page names the inbox, then `Content`, then
   `Figures`.** The inbox's entry counts the rows under What waits that count
-  something. `../web-app/pages/author/navigation.md` draws the column.
+  something.
+  [Author navigation](../web-app/pages/author/README.md#the-navigation)
 
 ## 2. The by-hand passes
 

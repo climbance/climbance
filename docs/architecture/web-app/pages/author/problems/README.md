@@ -6,8 +6,6 @@ corpus, served or retired, each opened with its solutions and its cases.
 the dialog this page shares with the other browser pages.
 `../../../../cli/generation/problem.md` gives the problem.
 
-[`problems.md`](problems.md) draws the page at low fidelity.
-
 The author comes to this page to review problems: the batch the last
 generation run landed, the problems an attention flag names, and the
 problems a learner asked to retire. The layout serves that review. The rows
@@ -107,8 +105,8 @@ the author decides, and no flag retires a problem.
   statement reads on the left. The solutions, the cases, the difficulty and
   the site outcomes read on the right, each column scrolling on its own. The
   author checks the canonical against the statement, so the two read side by
-  side. A narrower window stacks the columns, as `../../../README.md` gives
-  for two parts of one page.
+  side. A narrower window stacks the statement above the solutions and
+  cases.
 
 ## The opened problem
 

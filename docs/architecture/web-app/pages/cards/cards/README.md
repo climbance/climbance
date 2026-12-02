@@ -4,8 +4,6 @@ The page at `/algorithms/cards`, and Algorithms → Cards on the phone: where
 each
 card stands, read by its depth in the card graph.
 
-[`cards.md`](cards.md) draws the page at low fidelity.
-
 - **The cards list reads the card graph by depth.** The roots come first, and
   each depth is a section under its own heading. A row names its card's
   technique, its card state, and the required cards a locked card waits on. A
@@ -22,3 +20,8 @@ card stands, read by its depth in the card graph.
 - **The web below 640px draws no edges either.** The edges' gutter would take
   a third of a row there. Each row names the required cards it waits on, as
   the phone's row does.
+
+Within a depth, rows sort by card slug. Locked rows still open the card
+so the learner can read it. Template recall marks appear after the first
+attempted recall. They distinguish a clean recall, a pass with hints, a
+failed attempt, a form never recalled and a form without cases.

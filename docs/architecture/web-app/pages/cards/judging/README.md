@@ -1,6 +1,7 @@
 # Judging a solution
 
-The page at `/judge` and the phone's Judge screen: the first short exercise,
+The page at `/algorithms/drills/judge` and the phone's Judge screen: the first
+short exercise,
 served at a phone's width on both clients. `../../../../api/short-exercises.md`
 gives the exercise and `../../../../cli/exercise-items.md` the items.
 
@@ -20,7 +21,8 @@ gives the exercise and `../../../../cli/exercise-items.md` the items.
 - **The answer is Correct or a tap on the wrong line, then Submit.** A tap
   calls the solution flawed and names the line in one press. The `ai-eng`
   module's `judge` drill takes the same answer, as
-  `../../knowledge/queue/asking.md` gives, so a learner meets one interaction
+  `../../knowledge/queue/README.md` describes, so a learner meets one
+  interaction
   for both. The page sends nothing before Submit, so the item carries no
   answer the page could show early.
 - **The engine decides the answer, and the page shows the decision.** The

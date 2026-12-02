@@ -4,8 +4,6 @@ The page at `/author`, the author area's home: what waits for the author's
 hand, and what learners reported or hit. `../README.md` gives who reaches it,
 and the navigation that opens every other author page from it.
 
-[`inbox.md`](inbox.md) draws the page at low fidelity.
-
 ## What waits
 
 - **The page opens on what waits, one row per kind of work.** Each row counts

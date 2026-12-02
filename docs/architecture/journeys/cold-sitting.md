@@ -60,7 +60,8 @@ gives the page. Each component below is named by its id in `../model.toml`.
 - **The page shows the statement and the editor alone.** The bar reads
   `Cold problem` in the title's place, and no record line or
   `Report this problem` press sits above or under the statement.
-  `../web-app/pages/practice/cold/running.md` draws the screen.
+  [Running
+  sitting](../web-app/pages/practice/cold/README.md#the-running-sitting)
 - **The clock counts down from 60 minutes and has no press.** A hidden page
   or a backgrounded app leaves the clock running, since a cold sitting does
   not pause.
@@ -100,7 +101,8 @@ gives the page. Each component below is named by its id in `../model.toml`.
   at its limit. The client and the engine then agree on the end.
 - **The ended screen reveals what the running one withheld**: the title, and
   the record line with the difficulty, its score, the techniques and the
-  cards. `../web-app/pages/practice/cold/ended.md` draws the screen.
+  cards.
+  [Ended sitting](../web-app/pages/practice/cold/README.md#the-ended-sitting)
 - **The bar reads the outcome**: solved, with the time from serving, or not
   solved. The outcome is not stored, and is read on every read from the
   attempts, the clock's start and the limit.

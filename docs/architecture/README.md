@@ -435,5 +435,5 @@ and each component is a file named by its id.
 | [`content-repo/`](content-repo/README.md) | Cards, the card graph, how a card and a subtopic share a technique, modules, questions, lessons |
 | [`core-package/`](core-package/README.md) | The three layers both clients share, the fixtures, every screen of both clients, and the knowledge module's rules |
 | [`shared-editor/`](shared-editor/README.md) | The CodeMirror setup for editing Python that both clients import |
-| [`web-app/`](web-app/README.md) | The structure of the pages, a folder per page with a wireframe per screen, a page's areas, the design system |
+| [`web-app/`](web-app/README.md) | App routes, the shared shell and layout, page behavior, and the design system |
 | [`native-app/`](native-app/README.md) | The phone client: offline practice, typing code, the editor's measurements |

@@ -17,9 +17,8 @@ act, the rows and panels, and the sections of a long page.
   uses it, the knowledge pages and the engine pages alike. A part copied
   into one page drifts from the rest, and the two families of pages read as
   two apps.
-- **A page has four readings: loading, failed, empty and the content.** One
-  component renders the first three, so a page that failed reads the same
-  whichever request failed.
+- A shared component renders the page's loading, failed and empty states.
+  [Read states](pages/shell/README.md#loading-errors-and-empty-results)
 - **One page asks for one act.** The board asks what to practise next, a card in
   progress or a technique. The candidates ask for a problem, and the sitting
   asks for a submission. The clock's press sits in the bar as a control, not as
@@ -37,16 +36,12 @@ act, the rows and panels, and the sections of a long page.
 
 - **The body reads in one column of at most 56rem.** A line of prose wider than
   that is hard to track back to the next line's start.
-- **The sitting is the exception, and reads in two columns.** The statement and
-  the editor sit side by side, and a reading column is too narrow to hold both.
+- Coding workspaces use the layout described in the shell.
+  [Coding workspaces](pages/shell/README.md#coding-workspaces)
 - **The author area adds its navigation's column beside the reading
   column.** Each author page's body keeps the 56rem column, as
   `pages/author/README.md` gives, and its problems page opens a problem in a
   dialog as wide as the window.
-- **Every page but the sitting reads at phone width.** A sitting on the web
-  wants a wide window, and a narrow one stacks the statement above the editor
-  rather than shrinking both. The phone's sitting holds the two as tabs
-  instead, as `pages/problems/problem/README.md` gives.
 
 ## Rows and panels
 

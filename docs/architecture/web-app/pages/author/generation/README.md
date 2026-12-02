@@ -4,8 +4,6 @@ The page at `/author/generation`, in the author area: how problem generation
 goes, read from the drafts, the site outcomes, the problems and the template
 matches. `../README.md` gives who reaches it.
 
-[`generation.md`](generation.md) draws the page at low fidelity.
-
 - **The drafts read as a count per writing state.** The store keeps a draft
   until it lands, so the counts name what is held and what was rejected. A
   held state's row names its oldest draft's age, since a held draft waits for

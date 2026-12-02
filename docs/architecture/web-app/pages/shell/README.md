@@ -3,30 +3,43 @@
 The parts every signed-in page sits in: the navigation, the account menu, the
 signed-in devices and the error screen that replaces a page that threw.
 
-[`frame.md`](frame.md) draws the navigation and the header at low fidelity, and
-[`readings.md`](readings.md) draws a page loading, failed and empty.
+## Navigation
 
-## The navigation
+- The main bar uses the same centered reading width on signed-in web pages,
+  including wide coding workspaces. The wordmark opens AI Engineering
+  Overview. The scheme switch and account menu sit at the right.
+- The main links are AI Engineering, Algorithms and Knowledge, in that
+  order. A section stays selected on its detail and activity pages.
+- Submenus sit above the title on AI Engineering Overview, Tasks and
+  Drills, and on Algorithms Overview, Techniques, Problems and Cards.
+  Knowledge shows its submenu on Home, module and subtopic pages. It lists
+  released modules in the shared order.
+  [Knowledge home](../knowledge/home/README.md)
+- A workspace or drill can keep the main section selected and use a back
+  link in place of a submenu. The link names the source when a page has
+  several entry points, as when a problem opens from a card or a listing.
+- At phone width the wordmark shows its dot, and the main links scroll
+  sideways when space runs out. The native app uses bottom tabs.
 
-- **The main navigation names AI Engineering, Algorithms and Knowledge in
-  that order.** Algorithms opens Overview and links to Techniques,
-  Problems and Cards. AI Engineering opens its Overview and links to
-  Tasks and Drills. The Knowledge submenu lists the released modules.
-- **The scheme switch and the account menu sit at the right of the
-  navigation**, apart from the sections, since neither names a page.
-- **At phone width the wordmark reads as its flame dot alone.** The
-  navigation scrolls sideways when its links run out of room.
-- **The web marks Algorithms on its submenu and on practice pages.**
-  A picked problem's back link still names the page where the pick began.
+## Coding workspaces
 
-## Browsing and coding
+Problem and AI task sittings share a wide workspace and a compact sticky
+header. The header groups the back link with the title and wraps controls
+as space narrows. On wide screens the brief goes on the left and the
+editor and its actions on the right. Assisted problems can use a third
+column for the assistant.
 
-- **The main navigation keeps the same alignment on every web page.** A
-  section's browsing pages add its submenu above the page title.
-- **Problem and AI task sittings use a wide workspace.** The compact
-  header keeps the back link and short title together. The brief goes on
-  the left and the editor and actions go on the right. The columns stack
-  at narrow widths.
+At narrow widths the brief stacks above the editor and its actions. The
+action row wraps and long code scrolls within the editor. Sitting-specific
+controls and results are described on their pages.
+[Problem sitting](../problems/problem/README.md) ·
+[AI task](../practice/ai-task/README.md)
+
+## Loading, errors and empty results
+
+A pending read shows a loading state. A failed read identifies what could
+not load and offers Retry. An empty result explains what the completed
+read found.
 
 ## The account menu
 

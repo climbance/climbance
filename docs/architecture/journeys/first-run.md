@@ -84,7 +84,7 @@ component below is named by its id in `../model.toml`.
   `../core-package/knowledge/gating.md` gives the prerequisite rules.
 - **The module's page opens the start sheet for a subtopic, topic or module.**
   The sheet starts a filtered Foundations queue.
-  `../web-app/pages/knowledge/module/start-sheet.md` draws the sheet.
+  [Start sheet](../web-app/pages/knowledge/module/README.md#the-start-sheet)
 - **A filtered queue offers no placement, no baseline test and no lesson.**
   Its first answer on a topic forfeits that topic's baseline test, as
   `../core-package/knowledge/baseline-tests.md` gives. The journey continues

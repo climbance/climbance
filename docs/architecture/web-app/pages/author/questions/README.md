@@ -5,8 +5,6 @@ once, each drawn as a learner reads it once answered. `../README.md` gives who
 reaches it, and `../browser.md` gives the grid and the dialog this page shares
 with the lessons, the cards and the problems pages.
 
-[`questions.md`](questions.md) draws the page at low fidelity.
-
 ## Where it reads from
 
 - **The questions are read from the snapshot**, the document the web app

@@ -3,8 +3,6 @@
 The page at `/author/spend`, in the author area: what each part's model calls
 cost. `../README.md` gives who reaches it.
 
-[`spend.md`](spend.md) draws the page at low fidelity.
-
 - **The spend reads by the part whose record cites the call**, for the last
   30 days. A call record names no domain, as `../../../../cli/calls.md` gives,
   so the part is read from the record citing its `call_id`: generation by

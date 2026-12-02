@@ -1,6 +1,7 @@
 # Filling a key line
 
-The page at `/fill` and the phone's Fill screen: the second short exercise,
+The page at `/algorithms/drills/fill` and the phone's Fill screen: the second
+short exercise,
 served at a phone's width on both clients. `../../../../api/short-exercises.md`
 gives the exercise and `../../../../cli/exercise-items.md` the items.
 

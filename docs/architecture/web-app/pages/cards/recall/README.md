@@ -6,9 +6,6 @@ template reproduced from memory. `/algorithms/cards/:slug/recall` draws the
 template and
 sends the browser to it.
 
-[`attempt-run.md`](attempt-run.md), [`before-a-hint.md`](before-a-hint.md) and
-[`hints-taken.md`](hints-taken.md) draw the page's screens at low fidelity.
-
 - **The recall's path names the template by its authored slug**, and the drawn
   path sends the browser to it. A reload then asks for the same form, and a
   user who means to practise one form reaches it by name.
@@ -37,3 +34,10 @@ sends the browser to it.
   `../../../../api/template-schedule.md` gives. The engine names the asked
   template's check as `check_opens` on the prompt, and `packages/core` writes
   the line for both clients.
+
+## Before and after a recall
+
+The trainer shows the signature and keeps the form hidden. Hints reveal
+the notes first and the form second. The control names the next hint, and
+each revealed hint stays visible. After Run, the result shows the case
+outcomes and the hints taken, so a pass with hints is visible as such.

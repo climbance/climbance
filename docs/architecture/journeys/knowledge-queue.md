@@ -61,10 +61,10 @@ in `packages/core`, on the web and on the phone alike.
 - **The `ai-eng` module's queues also serve five drill forms.** Spot the flaw
   in code or in a prompt is a `judge` item, taking Correct or a tap on a line.
   A `trace` item takes a tap on a step, an `estimate` item a typed number, and
-  a `metric` item a press. `../web-app/pages/knowledge/queue/asking.md` names
-  what each form shows, and `../content-repo/ai-drills.md` gives each format.
+  a `metric` item a press.
   On the web a `judge` line and a `trace` step are each a button, which Tab
   reaches and Space taps. Enter submits the drill, even on a focused line.
+  [Drill forms][drill-forms] · [Drill formats](../content-repo/ai-drills.md)
 - **An open question reveals its key on a press**, and the user ticks the
   points recalled and the traps fallen into.
   `../content-repo/questions.md` gives the grade the ticks make.
@@ -100,7 +100,8 @@ in `packages/core`, on the web and on the phone alike.
   names no module and no topic. The queues read only a test's or a
   placement's stint, which names its topic.
 - **The summary lists every answer of the queue**, with Back to Knowledge and
-  Continue again. `../web-app/pages/knowledge/queue/stopped.md` draws it.
+  Continue again.
+  [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
 - **A closed tab or a killed app stores no stint**, and the answers already
   given stay in the log. A web reload starts a queue of the same mode again.
 - **A web reload starts a new queue run.** The run keeps the tests and the
@@ -133,7 +134,7 @@ in `packages/core`, on the web and on the phone alike.
 
 - **A filtered queue starts from the start sheet on a module's page.** The
   press opening the sheet names the subtopic, topic or module.
-  `../web-app/pages/knowledge/module/start-sheet.md` draws the sheet.
+  [Start sheet](../web-app/pages/knowledge/module/README.md#the-start-sheet)
 - **The sheet narrows Foundations by question kind and review status.** Start
   shows how many questions match. The phone also opens the sheet from the map.
 - **A filtered queue can start anywhere in Foundations.** The next queue takes
@@ -187,3 +188,6 @@ gives.
 | A focus press | a focus, in `focuses` | `queues`, for the next queue; `projections`, for the focus's dates; the exam's opening choices |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |
+
+[drill-forms]:
+  ../web-app/pages/knowledge/queue/README.md#ai-engineering-drill-forms

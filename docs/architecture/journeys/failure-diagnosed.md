@@ -102,8 +102,8 @@ them. Each component below is named by its id in `../model.toml`.
   and the card graduates again. `../api/pick.md` gives both under `## What a
   pick names`.
 - **The board row names the act**, such as `Recall: Lower bound` with a
-  Recall press, as `../web-app/pages/practice/board/board.md` draws it. The
-  lists below the pick keep their order, so a user may decline the pick.
+  Recall action. The learner can choose a different activity.
+  [Algorithms Overview](../web-app/pages/practice/board/README.md)
 - **`predictions` stores what the pick expected once the user opens its
   act.** The record holds FSRS's recall probability and the execution
   reading, as `../api/predictions.md` gives. A pick the board served and the

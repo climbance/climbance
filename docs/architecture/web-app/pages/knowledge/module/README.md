@@ -2,10 +2,7 @@
 
 The page at `/knowledge/:module` and the phone's Module screen: a
 module's groups and its map, the start sheet, the focus and the module's
-status. `../../../README.md` `## The structure` gives what the page holds.
-
-[`module.md`](module.md) and [`start-sheet.md`](start-sheet.md) draw the page's
-screens at low fidelity.
+status.
 
 - **A module's page lists the released subtopics with Foundations progress.**
   The map shows the same subtopics and can include their released lessons.
@@ -44,9 +41,6 @@ screens at low fidelity.
 - **Each scope is the natural drill at its depth.** The sheet narrows a scope
   and never widens one, so a scope no press opens is a drill nobody can
   start.
-- **The start sheet replaces a screen of choices.** A screen of its own drew
-  the module's groups a second time, beside the module's page that draws them
-  already.
-- **The press that opens the sheet reads Start.** Practice names the board's
-  section on the web, and one word naming two places would send a reader to
-  the wrong one.
+- **The sheet opens with its defaults each time.** Starting a filtered
+  queue leaves Focus as it was. The Focus controls on the module page
+  change what Continue selects.

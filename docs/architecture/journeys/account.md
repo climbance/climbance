@@ -33,7 +33,7 @@ rather than restating them. Each component below is named by its id in
 - **The web's settings are `/settings`, and the phone's are the Settings
   screen.** The two read in one order: the account, the study settings, the
   sync, the archived modules, feedback, then the record.
-  `../web-app/pages/settings/settings.md` draws the page.
+  [Settings](../web-app/pages/settings/README.md)
 - **The account names every Google or GitHub account connected to the user,
   oldest first.** A connected account's address is shown only where it
   differs from the name above it.

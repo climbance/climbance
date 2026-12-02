@@ -197,8 +197,7 @@ sequenceDiagram
   the claim has just framed.
 - **One press stores the claim and the label.** The two answer one attempt, so
   a press each would have the solver confirm the same attempt twice.
-  `../web-app/pages/problems/problem/claim-and-label.md` draws the overlay the
-  two are asked in.
+  [Claim dialog][claim-dialog]
 - **A skipped label stops nothing.** The loop moves to the next attempt of the
   sitting, and the attempt stays unlabelled. `../api/self-labels.md` gives
   what a skip leaves.
@@ -209,3 +208,6 @@ sequenceDiagram
   author acts on it, as `../api/retirement-requests.md` gives. A self-label
   written before the retirement stays, and the board's read-time exclusion
   keeps that attempt out of mastery.
+
+[claim-dialog]:
+  ../web-app/pages/problems/problem/README.md#the-claim-and-the-label

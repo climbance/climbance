@@ -3,8 +3,6 @@
 The page at `/settings` and the phone's Settings screen, under no section.
 The account menu opens it, as `../shell/README.md` gives.
 
-[`settings.md`](settings.md) draws the page at low fidelity.
-
 - **The settings are a page of their own, `/settings`, as on the phone.** The
   page reads as the phone's Settings screen does: the account first, then
   the Study settings, the daily limit on new questions and the exam size.
@@ -16,3 +14,8 @@ The account menu opens it, as `../shell/README.md` gives.
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the
   phone's screen alone.
+
+Save becomes available when the daily limit and exam size are both valid
+and at least one value has changed. Connected accounts are listed oldest
+first. An address is displayed separately when it differs from the
+address that names the signed-in user.

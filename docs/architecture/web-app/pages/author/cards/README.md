@@ -5,8 +5,6 @@ opened with its templates revealed. `../README.md` gives who reaches it, and
 `../browser.md` gives the grid and the dialog this page shares with the other
 browser pages. `../../../../content-repo/cards.md` gives the card.
 
-[`cards.md`](cards.md) draws the page at low fidelity.
-
 - **The rows are read from `/api/author/cards`, and an opened card from
   `/api/author/cards/:slug`**, over the seeded card tables and the corpus of
   the engine serving the page. A row carries the counts the grid shows, and

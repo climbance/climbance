@@ -1,10 +1,6 @@
 # Algorithms Overview and Techniques
 
-Algorithms opens at `/algorithms`. The app menu also links to Techniques,
-Problems and Cards. Web and mobile use the same menu order.
-
-[Overview](board.md), [the new learner view](before-the-first-act.md),
-and [Techniques](techniques.md) show the screens at low fidelity.
+Algorithms Overview opens at `/algorithms`.
 
 - **Practise next** opens one action from the existing picker for returning
   learners. A new learner sees the first problem in the listing and a

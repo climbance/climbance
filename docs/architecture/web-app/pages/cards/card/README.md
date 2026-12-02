@@ -7,10 +7,6 @@ run. `../../../../content-repo/cards.md` gives the card, and
 `../../../../flows/starting-a-card-run.md` and
 `../../../../flows/solving-a-rung.md` the flows a card starts.
 
-[`before-a-run.md`](before-a-run.md), [`card.md`](card.md),
-[`run-open.md`](run-open.md) and [`rung.md`](rung.md) draw the page's screens
-at low fidelity.
-
 - **The phone's card reads its ladder and its probes as the web's does.** A
   rung and a probe each open the phone's Problem screen, named by the card,
   and the sitting it opens returns to that card.
@@ -23,6 +19,19 @@ at low fidelity.
   run is open the bar holds the next rung, and the run's progress and its
   recall read at the top of the card, as on the web.
 - **The card links `Judge <title>` and `Fill <title>` below its top panel,
-  before and during a run.** The judging link opens `/judge?card=<slug>` and
-  the filling link opens `/fill?card=<slug>`. Each exercise then serves this
+  before and during a run.** The judging link opens
+  `/algorithms/drills/judge?card=<slug>` and
+  the filling link opens `/algorithms/drills/fill?card=<slug>` . Each exercise
+  then serves this
   card's forms alone. The phone's Card carries the same two presses.
+
+## Reading and continuing a card
+
+- The trigger, brief and ladder are available before a run starts.
+  Templates show their trigger and the form's line count until Reveal
+  opens the form and notes. Each rung names the templates it covers, and
+  the card calls out core templates with no matching problem.
+- A run adds ladder, recall and probe progress. The next rung is the first
+  unsolved required rung, or the first unsolved rung if all required rungs
+  are solved. After every rung is solved, the action is hidden. Probes are
+  listed apart from the ladder and an attempted probe remains linked.
