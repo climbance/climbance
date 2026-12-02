@@ -1,10 +1,10 @@
 import { Fragment, lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, useMatch } from 'react-router'
+import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
-import { LOADING } from '@climb/core'
+import { LOADING, knowledgeModuleSegment } from '@climb/core'
 import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
-import { NavMenu } from '@/components/NavMenu'
+import { AIEngineeringMenu, AlgorithmsMenu, KnowledgeMenu, NavMenu } from '@/components/NavMenu'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
 import { cn } from '@/lib/utils'
 import { AuthorLayout } from '@/components/AuthorLayout'
@@ -12,7 +12,7 @@ import { AuthorGenerationPage } from '@/pages/AuthorGenerationPage'
 import { AuthorPage } from '@/pages/AuthorPage'
 import { AuthorProductPage } from '@/pages/AuthorProductPage'
 import { AuthorSpendPage } from '@/pages/AuthorSpendPage'
-import { BoardPage } from '@/pages/BoardPage'
+import { BoardPage, TechniquesPage } from '@/pages/BoardPage'
 import { CardsPage } from '@/pages/CardsPage'
 import { FillPage } from '@/pages/FillPage'
 import { GuidePage } from '@/pages/GuidePage'
@@ -23,7 +23,7 @@ import { ModulePage } from '@/pages/ModulePage'
 import { SubtopicPage } from '@/pages/SubtopicPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { AITaskPage } from '@/pages/AITaskPage'
-import { AITasksPage } from '@/pages/AITasksPage'
+import { AIEngineeringPage, AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
 import { ColdPage } from '@/pages/ColdPage'
 import { ProblemPage } from '@/pages/ProblemPage'
 import { ProblemsPage } from '@/pages/ProblemsPage'
@@ -73,11 +73,19 @@ const GalleryPage = import.meta.env.DEV
   ? lazy(() => import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })))
   : null
 
+function LegacyKnowledgeRoute() {
+  const { search, hash } = useLocation()
+  const { module = '', sub } = useParams()
+  const path = `/knowledge/${encodeURIComponent(knowledgeModuleSegment(module))}`
+  const to = sub ? `${path}/${encodeURIComponent(sub)}` : path
+  return <Navigate replace to={{ pathname: to, search, hash }} />
+}
+
 function App() {
   // the statement and the editor sit side by side, which a reading column is
   // too narrow for. The problem's page holds them
-  const sitting = useMatch('/problems/:problemId') !== null
-  const cold = useMatch('/cold/:sittingId') !== null
+  const sitting = useMatch('/algorithms/problems/:problemId') !== null
+  const cold = useMatch('/algorithms/cold/:sittingId') !== null
   const wide = sitting || cold
   // the author pages hold the navigation's column beside the reading column
   const author = useMatch({ path: '/author', end: false }) !== null
@@ -100,27 +108,36 @@ function App() {
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>
             <Routes>
-              {/* the board is where every sitting starts: the user picks the
-                technique, never a problem id */}
-              <Route index element={<BoardPage />} />
-              <Route path="problems" element={<ProblemsPage />} />
-              <Route path="judge" element={<JudgePage />} />
-              <Route path="fill" element={<FillPage />} />
-              <Route path="cards" element={<CardsPage />} />
-              <Route path="cards/:slug" element={<CardPage />} />
-              <Route path="cards/:slug/recall" element={<DrawnRecallPage />} />
-              <Route path="cards/:slug/recall/:template" element={<RecallPage />} />
-              <Route path="techniques/:technique" element={<TechniquePage />} />
-              {/* the path names the problem, and `?technique=` names where the
-                pick came from: Phase 11 opens the same page from a ladder */}
-              <Route path="problems/:problemId" element={<ProblemPage />} />
-              <Route path="cold/:sittingId" element={<ColdPage />} />
-              <Route path="ai-tasks" element={<AITasksPage />} />
-              <Route path="ai-tasks/:taskId" element={<AITaskPage />} />
-              <Route path="knowledge" element={<KnowledgePage />} />
+              <Route path="algorithms" element={<AlgorithmsMenu />}>
+                <Route index element={<BoardPage />} />
+                <Route path="/algorithms/techniques" element={<TechniquesPage />} />
+                <Route path="/algorithms/problems" element={<ProblemsPage />} />
+                <Route path="/algorithms/cards" element={<CardsPage />} />
+              </Route>
+              <Route path="algorithms/drills/judge" element={<JudgePage />} />
+              <Route path="algorithms/drills/fill" element={<FillPage />} />
+              <Route path="algorithms/cards/:slug" element={<CardPage />} />
+              <Route path="algorithms/cards/:slug/recall" element={<DrawnRecallPage />} />
+              <Route path="algorithms/cards/:slug/recall/:template" element={<RecallPage />} />
+              <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
+              <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
+              <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
+              <Route index element={<Navigate to="/ai-engineering" replace />} />
+              <Route path="ai-engineering" element={<AIEngineeringMenu />}>
+                <Route index element={<AIEngineeringPage />} />
+                <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
+                <Route path="/ai-engineering/drills" element={<AIDrillsPage />} />
+              </Route>
+              <Route path="ai-engineering/drills/study" element={<QueuePage back="/ai-engineering/drills" />} />
+              <Route path="ai-engineering/tasks/:taskId" element={<AITaskPage />} />
+              <Route element={<KnowledgeMenu />}>
+                <Route path="knowledge" element={<KnowledgePage />} />
+                <Route path="knowledge/:module" element={<ModulePage />} />
+                <Route path="knowledge/:module/:sub" element={<SubtopicPage />} />
+              </Route>
+              <Route path="knowledge/modules/:module" element={<LegacyKnowledgeRoute />} />
+              <Route path="knowledge/modules/:module/:sub" element={<LegacyKnowledgeRoute />} />
               <Route path="knowledge/queue" element={<QueuePage />} />
-              <Route path="knowledge/modules/:module" element={<ModulePage />} />
-              <Route path="knowledge/modules/:module/:sub" element={<SubtopicPage />} />
               <Route path="knowledge/lessons" element={<LessonsPage />} />
               <Route path="knowledge/lessons/:module/:lesson" element={<LessonPage />} />
               <Route path="knowledge/certifications" element={<CertificationsPage />} />

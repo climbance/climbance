@@ -36,7 +36,7 @@ export function ColdPanel() {
     setRefused(null)
     const served = await serveCold(api, DEVICE, () => performance.now())
     setServing(false)
-    if (served.ok) void navigate(`/cold/${encodeURIComponent(served.value.seated.sitting.id)}`)
+    if (served.ok) void navigate(`/algorithms/cold/${encodeURIComponent(served.value.seated.sitting.id)}`)
     else setRefused(served.refused)
   }
 

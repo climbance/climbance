@@ -3,12 +3,11 @@ import { ScrollView, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { depthSections, type components, CARDS_TITLE, OF, CARDS_NONE, CARDS_NOTE } from '@climb/core';
+import { depthSections, type components, OF, CARDS_NONE, CARDS_NOTE } from '@climb/core';
 import { useEngine } from '@/lib/useEngine';
-import { AccountMenu } from '@/ui/account';
 import { CardPanel } from '@/ui/cards';
 import { Heading } from '@/ui/rows';
-import { Loaded, styles, ScreenHeader } from '@/ui/common';
+import { Loaded, styles } from '@/ui/common';
 import { usePullSync } from '@/ui/pull';
 
 type ListedCard = components['schemas']['ListedCard'];
@@ -22,7 +21,6 @@ export default function CardsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={CARDS_TITLE} back={null} aside={<AccountMenu />} />
       <ScrollView refreshControl={pull} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           {CARDS_NOTE}

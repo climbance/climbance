@@ -66,13 +66,13 @@ export function DrawnRecallPage() {
     const card = encodeURIComponent(slug)
     // `drawn` keeps the title withheld: the trainer chose the form, and
     // naming it would answer half the question before a line is typed
-    navigate(`/cards/${card}/recall/${encodeURIComponent(drew)}?drawn=1`, { replace: true })
+    navigate(`/algorithms/cards/${card}/recall/${encodeURIComponent(drew)}?drawn=1`, { replace: true })
   }, [drew, navigate, slug])
 
   return (
     <article className="space-y-section">
       <PageHeader
-        back={{ to: `/cards/${encodeURIComponent(slug)}`, label: OF.card }}
+        back={{ to: `/algorithms/cards/${encodeURIComponent(slug)}`, label: OF.card }}
         title={RECALL_TITLE}
       />
       <Loaded of={OF.recall} state={prompt}>
@@ -100,7 +100,7 @@ export function RecallPage() {
   return (
     <article className="space-y-section">
       <PageHeader
-        back={{ to: `/cards/${encodeURIComponent(slug)}`, label: OF.card }}
+        back={{ to: `/algorithms/cards/${encodeURIComponent(slug)}`, label: OF.card }}
         title={
           drawn ? (
             RECALL_TITLE
@@ -175,7 +175,7 @@ function Templates({
             one.enabled ? (
               <DropdownMenuItem key={one.slug} asChild>
                 <Link
-                  to={`/cards/${encodeURIComponent(slug)}/recall/${encodeURIComponent(one.slug)}`}
+                  to={`/algorithms/cards/${encodeURIComponent(slug)}/recall/${encodeURIComponent(one.slug)}`}
                   aria-current={one.current ? 'true' : undefined}
                 >
                   <Check className={cn(!one.current && 'invisible')} />
@@ -347,10 +347,10 @@ function Ran({
 
       <div className="flex flex-wrap items-center gap-stack">
         <Button asChild>
-          <Link to={`/cards/${encodeURIComponent(slug)}/recall`}>{RECALL_ANOTHER}</Link>
+          <Link to={`/algorithms/cards/${encodeURIComponent(slug)}/recall`}>{RECALL_ANOTHER}</Link>
         </Button>
         <Button variant="outline" asChild>
-          <Link to={`/cards/${encodeURIComponent(slug)}`}>{BACK_TO_CARD}</Link>
+          <Link to={`/algorithms/cards/${encodeURIComponent(slug)}`}>{BACK_TO_CARD}</Link>
         </Button>
       </div>
     </div>

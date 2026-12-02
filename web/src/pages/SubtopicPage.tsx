@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 
 import {
+  knowledgeModuleSlug,
   lessonRow,
   lessonStats,
   OF,
@@ -25,7 +26,8 @@ import { lessonPath, modulePath } from '@/knowledge/paths'
 // a subtopic's Foundations progress, its lessons and its cards: `web-app/pages/knowledge/subtopic/`. Its
 // presses stay on the module's page, so none drifts apart
 export function SubtopicPage() {
-  const { module = '', sub = '' } = useParams()
+  const { module: segment = '', sub = '' } = useParams()
+  const module = knowledgeModuleSlug(segment)
   const k = useKnowledge()
   const { catalog, board } = useLearner()
   // the cards add to the page, so a failed list reads as none
@@ -82,7 +84,7 @@ export function SubtopicPage() {
                     {cards.map((card) => (
                       <Link
                         key={card.slug}
-                        to={`/cards/${encodeURIComponent(card.slug)}`}
+                        to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
                         className="font-medium underline-offset-4 hover:underline"
                       >
                         {card.title}

@@ -1,32 +1,28 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { SECTION_PRACTICE, SECTION_PROBLEMS, SECTION_CARDS, SECTION_KNOWLEDGE } from '@climb/core';
+import { ALGORITHMS_MENU, SECTION_AI_ENGINEERING, SECTION_ALGORITHMS, SECTION_KNOWLEDGE } from '@climb/core';
 import { Frozen } from '@/ui/frozen';
 
-// the sections the phone holds, as bottom tabs: `web-app/README.md`, The structure. A
-// tab shows once the phone holds a page under its section, and a bar of one
-// tab names nothing, so it shows from the second section on
 const SECTIONS = [
-  { name: 'index', title: SECTION_PRACTICE, icon: 'target' },
-  { name: 'problems', title: SECTION_PROBLEMS, icon: 'format-list-bulleted' },
-  { name: 'cards', title: SECTION_CARDS, icon: 'cards-outline' },
+  { name: 'ai-engineering', title: SECTION_AI_ENGINEERING, icon: 'target' },
+  { name: 'algorithms', title: SECTION_ALGORITHMS, icon: 'format-list-bulleted' },
   { name: 'knowledge', title: SECTION_KNOWLEDGE, icon: 'brain' },
 ] as const;
 
-// Practice opens first, as the board does on the web, and back from another tab
-// returns there. It holds the redirect to the login, and its knowledge part
-// serves offline from the device's copy: `web-app/pages/practice/board/`
-export const unstable_settings = { anchor: 'index' };
+export const unstable_settings = { anchor: 'ai-engineering' };
 
 export default function TabsLayout() {
+  const pathname = usePathname();
+  const inPractice = pathname.startsWith('/algorithms/') && !ALGORITHMS_MENU.some(({ href }) => href === pathname);
   return (
     <Tabs
       backBehavior="initialRoute"
       screenLayout={({ children }) => <Frozen>{children}</Frozen>}
       screenOptions={{
         headerShown: false,
-        tabBarStyle: SECTIONS.length > 1 ? undefined : { display: 'none' },
+        tabBarStyle: inPractice ? { display: 'none' } : undefined,
       }}
     >
       {SECTIONS.map((s) => (
@@ -39,6 +35,7 @@ export default function TabsLayout() {
           }}
         />
       ))}
+      <Tabs.Screen name="index" options={{ href: null }} />
     </Tabs>
   );
 }

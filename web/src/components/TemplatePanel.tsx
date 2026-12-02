@@ -80,7 +80,7 @@ export function TemplatePanel({
             {view.recallable ? (
               <Button variant="outline" size="sm" asChild>
                 <Link
-                  to={`/cards/${encodeURIComponent(card)}/recall/${encodeURIComponent(template.slug)}`}
+                  to={`/algorithms/cards/${encodeURIComponent(card)}/recall/${encodeURIComponent(template.slug)}`}
                 >
                   {RECALL_THIS}
                 </Link>

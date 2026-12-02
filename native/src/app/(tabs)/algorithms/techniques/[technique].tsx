@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   techniqueCards,
+  techniqueLesson,
   techniqueStats,
   techniquesLine,
   OF,
@@ -13,6 +14,7 @@ import {
   TECHNIQUE_PROBLEMS,
   TECHNIQUE_NONE,
 } from '@climb/core';
+import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
 import { CardPanel } from '@/ui/cards';
 import { Blank, Loaded, styles, ScreenHeader } from '@/ui/common';
@@ -27,6 +29,8 @@ export default function TechniqueScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { technique = '' } = useLocalSearchParams<{ technique: string }>();
+  const { catalog } = useStore();
+  const lesson = techniqueLesson(catalog?.courses ?? [], technique);
   const problems = useEngine('/api/techniques/{technique}/candidates', { technique });
   // the technique's cards, read as the cards list reads them
   const taught = useEngine('/api/techniques/{technique}/cards', { technique });
@@ -43,6 +47,10 @@ export default function TechniqueScreen() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader title={technique} />
       <ScrollView refreshControl={pull} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
+        {lesson && (
+          <PickPanel><PickRow title={lesson.title} stats={[]}
+            onPress={() => router.push({ pathname: '/lesson', params: { course: 'algo', slug: lesson.slug } })} /></PickPanel>
+        )}
         <Loaded
           of={OF.technique}
           state={{
@@ -80,7 +88,7 @@ export default function TechniqueScreen() {
                         note={techniquesLine(row.techniques)}
                         mono
                         onPress={() =>
-                          router.push({ pathname: '/problem', params: { problem: row.problem_id, technique } })
+                          router.push({ pathname: '/algorithms/problems/[problem]', params: { problem: row.problem_id, technique } })
                         }
                       />
                     ))}

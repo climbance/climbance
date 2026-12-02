@@ -2,13 +2,13 @@ import { type Catalog, type DrillScope } from '@climb/core'
 
 // a filtered queue's choices, carried in its URL: `web-app/pages/knowledge/queue/`
 
-export function filteredQuery(scope: DrillScope): string {
+export function filteredQuery(scope: DrillScope, path = '/knowledge/queue'): string {
   const q = new URLSearchParams({ mode: 'filtered', module: scope.course })
   if (scope.topic) q.set('topic', scope.topic)
   if (scope.sub) q.set('sub', scope.sub)
   if (scope.kind) q.set('kind', scope.kind)
   if (scope.due) q.set('due', '1')
-  return `/knowledge/queue?${q}`
+  return `${path}?${q}`
 }
 
 /**

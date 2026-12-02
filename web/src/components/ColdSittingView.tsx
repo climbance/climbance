@@ -1,5 +1,5 @@
 import {
-  BACK_BOARD,
+  ALGORITHMS_MENU,
   CLAIM_NOTE,
   CLAIM_TITLE,
   COLD_END_TITLE,
@@ -162,7 +162,7 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
     <div className="space-y-stack">
       <div className="sticky top-0 z-10 -mx-gutter border-b bg-background px-gutter">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-          <BackLink to="/" label={BACK_BOARD} />
+          <BackLink to={ALGORITHMS_MENU[2].href} label={ALGORITHMS_MENU[2].label} />
           <h1 className="min-w-0 truncate text-heading font-semibold">
             {revealed?.title ?? COLD_TITLE}
           </h1>
@@ -211,7 +211,7 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
                     <span key={card.slug}>
                       {index > 0 && ', '}
                       <Link
-                        to={`/cards/${encodeURIComponent(card.slug)}`}
+                        to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
                         className="font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {card.title}

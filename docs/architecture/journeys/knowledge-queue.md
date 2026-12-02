@@ -15,7 +15,7 @@ in `packages/core`, on the web and on the phone alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a single-module level exam or a certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a single-module level exam or a certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The knowledge home
 
@@ -40,9 +40,9 @@ in `packages/core`, on the web and on the phone alike.
 - **The modules list below Continue, one row per module not archived.** A row
   names the group next up, which `gating` reads from the frontier. The row
   also names the reviews due, and opens the module's page.
-- **The modules list in the user's order.** The web moves a row with up and
-  down presses, and the phone drags it. The order changes no queue, as
-  `../core-package/knowledge/queues.md` gives under Module order.
+- **Knowledge lists released modules in the same order on web and mobile.**
+  AI Engineering comes first, followed by System Design, Algorithms and
+  Python. The list order also breaks ties between ready lessons or exams.
 
 ## 2. Answering the queue
 
@@ -167,9 +167,9 @@ in `packages/core`, on the web and on the phone alike.
 
 ## Where the web and the phone differ
 
-`../core-package/screens.md` marks three of this journey's acts `by platform`
-and gives each reason: ordering the modules, typing a `short` reply and typing
-an estimate. The phone also pulls a list down to sync and starts a queue
+`../core-package/screens.md` marks two of this journey's acts `by platform`
+and gives each reason: typing a `short` reply and typing an estimate.
+The phone also pulls a list down to sync and starts a queue
 offline, as the same file gives. The web syncs when the page becomes visible.
 
 ## What each step stores, and what reads it
@@ -186,5 +186,4 @@ gives.
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A focus press | a focus, in `focuses` | `queues`, for the next queue; `projections`, for the focus's dates; the exam's opening choices |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
-| An order press or drag | a module order, in `module_orders` | the home's rows on every device |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |

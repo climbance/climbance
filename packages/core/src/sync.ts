@@ -1,6 +1,5 @@
 import type { CertRecord } from './certs';
 import { focusLine, type Focus, type FocusRecord } from './focus';
-import type { OrderRecord } from './order';
 import { NEW_STEP } from './queue';
 import { isoNow } from './records';
 import type { SettingName, SettingRecord } from './settings';
@@ -186,5 +185,4 @@ export const newRecord = {
   session: (mode: SessionRecord['mode'], score: number, n: number): SessionRecord => ({ t: isoNow(), mode, score, n }),
   raise: (): RaiseRecord => ({ t: isoNow(), n: NEW_STEP }),
   setting: (name: SettingName, n: number): SettingRecord => ({ t: isoNow(), name, n }),
-  order: (courses: string[]): OrderRecord => ({ t: isoNow(), courses }),
 };

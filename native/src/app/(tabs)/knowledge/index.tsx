@@ -1,13 +1,12 @@
+import { knowledgeModuleSegment } from '@climb/core';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
-import { Button, IconButton, TouchableRipple, useTheme } from 'react-native-paper';
-import ReorderableList, { useReorderableDrag, type ReorderableListReorderEvent } from 'react-native-reorderable-list';
+import { FlatList, Pressable, View } from 'react-native';
+import { Button, TouchableRipple, useTheme } from 'react-native-paper';
 
 import {
   focusOpens,
   CERTIFICATIONS_LINK,
-  type ModuleRow as ModuleRowView,
   focusLabel,
   LESSONS_LINK,
   MODULES_HEADING,
@@ -15,9 +14,7 @@ import {
   NO_MODULES,
   KNOWLEDGE_NOTE,
   SYNC_NOW,
-  reorderLabel,
   FOUNDATIONS,
-  moved,
   knowledgeHome,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
@@ -39,21 +36,11 @@ export default function Home() {
 
   const { board } = st;
   const b = useMemo(() => board(null), [board]);
-  const { now, courseOrder: order } = st;
+  const { now } = st;
   const certExams = st.catalog?.certExams;
-  const home = useMemo(() => (b ? knowledgeHome(b, order, certExams ?? [], now) : null), [b, order, certExams, now]);
+  const home = useMemo(() => (b ? knowledgeHome(b, certExams ?? [], now) : null), [b, certExams, now]);
   const rows = home?.rows ?? [];
   const { toRead = null, toTake: certToTake = null } = home ?? {};
-  const onReorder = ({ from, to }: ReorderableListReorderEvent) => {
-    void st.setCourseOrder(
-      moved(
-        rows.map((r) => r.c.slug),
-        from,
-        to,
-      ),
-    );
-  };
-
   // a snapshot holding no module reads as empty, as on the web; the banner
   // above names a failed sync
   const body =
@@ -104,7 +91,7 @@ export default function Home() {
             onPress={() => {
               const to = focusOpens(focused);
               if ('cert' in to) router.push({ pathname: '/certs', params: { open: to.cert } });
-              else router.push({ pathname: '/module', params: { course: to.module, tab: 'map' } });
+              else router.push({ pathname: '/knowledge/[module]', params: { module: knowledgeModuleSegment(to.module), tab: 'map' } });
             }}
             accessibilityRole="link"
             borderless
@@ -130,12 +117,11 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={FOUNDATIONS} back={null} aside={<AccountMenu />} note={[KNOWLEDGE_NOTE]} />
-      <ReorderableList
+      <ScreenHeader statusBarHeight={0} title={FOUNDATIONS} back={null} aside={<AccountMenu />} note={[KNOWLEDGE_NOTE]} />
+      <FlatList
         refreshControl={pull}
         data={rows}
         keyExtractor={(r) => r.c.slug}
-        onReorder={onReorder}
         ListHeaderComponent={header}
         ListFooterComponent={
           <Pressable onPress={() => st.requestSync(0)} accessibilityLabel={SYNC_NOW} style={{ marginTop: space[3] }}>
@@ -146,7 +132,7 @@ export default function Home() {
         contentContainerStyle={{ padding: space[4], paddingBottom: 160 }}
         renderItem={({ item, index }) => (
           <PanelItem first={index === 0} last={index === rows.length - 1}>
-            <DraggedModule row={item} />
+            <ModuleRow row={item} />
           </PanelItem>
         )}
       />
@@ -154,17 +140,5 @@ export default function Home() {
       <ContinueBar next={next} exam />
       <ContinueNotice next={next} />
     </View>
-  );
-}
-
-/** A module's row, which a long press or the handle drags to reorder. */
-function DraggedModule({ row }: { row: ModuleRowView }) {
-  const drag = useReorderableDrag();
-  return (
-    <ModuleRow
-      row={row}
-      onLongPress={drag}
-      aside={<IconButton icon="drag" onPressIn={drag} accessibilityLabel={reorderLabel(row.c.title)} />}
-    />
   );
 }

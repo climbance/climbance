@@ -16,6 +16,7 @@ import {
   FOUNDATIONS,
   FOUNDATIONS_LEVEL,
   examModule,
+  byKnowledgeOrder,
   levelExam,
   EXAM_MODULE,
   EXAM_NOTE,
@@ -94,7 +95,7 @@ function Choices({ catalog }: { catalog: Catalog }) {
   const st = useStore();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const courses = catalog.courses;
+  const courses = byKnowledgeOrder(catalog.courses, (c) => c.slug);
   // opens on the focus, which the phone and the web share: `core-package/knowledge/queues.md`
   const [selected, setCourse] = useState(() => st.focus?.course ?? null);
   const course = examModule(catalog, selected);

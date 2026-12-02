@@ -1023,7 +1023,7 @@ id = "queues"
 kind = "component"
 container = "core-package"
 name = "Queues"
-role = "Picks each queue's next question under the daily limit, the focus, the settings and the module order."
+role = "Picks each queue's next question under the daily limit, the focus and the settings."
 doc = "core-package/knowledge/queues.md"
 src = [
     "packages/core/src/queue.*",
@@ -1415,6 +1415,7 @@ src = [
     "web/src/knowledge/LessonText.tsx",
     "web/src/knowledge/ModuleMap.tsx",
     "web/src/knowledge/ModuleRow.tsx",
+    "web/src/knowledge/module-order.test.tsx",
     "web/src/knowledge/StartSheet.tsx",
     "web/src/knowledge/filtered.*",
     "web/src/knowledge/filtered-foundations.test.tsx",
@@ -1510,12 +1511,17 @@ id = "native-practice"
 kind = "component"
 container = "native-app"
 name = "Phone practice screens"
-role = "The Practice tab, a technique's problems, the guide and the Problems tab."
+role = "Algorithms Overview, Techniques and Problems, the AI Engineering tab and the guide."
 doc = "web-app/pages/practice/board/README.md"
 src = [
+    "native/src/app/(tabs)/algorithms/index.tsx",
+    "native/src/app/(tabs)/algorithms/_layout.tsx",
+    "native/src/app/(tabs)/algorithms/techniques.tsx",
+    "native/src/app/(tabs)/ai-engineering/*.tsx",
     "native/src/app/(tabs)/index.tsx",
-    "native/src/app/(tabs)/problems.tsx",
-    "native/src/app/technique.tsx",
+    "native/src/ui/cold-panel.tsx",
+    "native/src/app/(tabs)/algorithms/problems.tsx",
+    "native/src/app/(tabs)/algorithms/techniques/*.tsx",
     "native/src/app/guide.tsx",
 ]
 
@@ -1527,11 +1533,11 @@ name = "Phone card screens"
 role = "The Cards tab, a card, a recall, and the judging and key-line exercises."
 doc = "web-app/pages/cards/card/README.md"
 src = [
-    "native/src/app/(tabs)/cards.tsx",
-    "native/src/app/card.tsx",
-    "native/src/app/recall.tsx",
-    "native/src/app/judge.tsx",
-    "native/src/app/fill.tsx",
+    "native/src/app/(tabs)/algorithms/cards.tsx",
+    "native/src/app/(tabs)/algorithms/cards/*.tsx",
+    "native/src/app/(tabs)/algorithms/cards/*/recall.tsx",
+    "native/src/app/(tabs)/algorithms/drills/judge.tsx",
+    "native/src/app/(tabs)/algorithms/drills/fill.tsx",
     "native/src/ui/cards.tsx",
 ]
 
@@ -1543,8 +1549,8 @@ name = "Phone sitting"
 role = "A picked problem's screen: the statement and the Code tab, the clock, the claim and the retirement request; and a cold sitting's screen."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
-    "native/src/app/problem.tsx",
-    "native/src/app/cold.tsx",
+    "native/src/app/(tabs)/algorithms/problems/*.tsx",
+    "native/src/app/(tabs)/algorithms/cold/*.tsx",
     "native/src/ui/claim.tsx",
     "native/src/ui/pause.tsx",
     "native/src/ui/report.tsx",
@@ -1559,7 +1565,7 @@ name = "Phone knowledge screens"
 role = "The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."
 doc = "web-app/pages/knowledge/home/README.md"
 src = [
-    "native/src/app/(tabs)/knowledge.tsx",
+    "native/src/app/(tabs)/knowledge/*.tsx",
     "native/src/app/module.tsx",
     "native/src/app/subtopic.tsx",
     "native/src/app/quiz.tsx",
@@ -1575,6 +1581,7 @@ src = [
     "native/src/ui/groups.tsx",
     "native/src/ui/mapcanvas.tsx",
     "native/src/ui/modules.tsx",
+    "native/src/ui/knowledge-order.test.tsx",
     "native/src/ui/start.tsx",
     "native/src/lib/useSavedSize.ts",
 ]
@@ -2380,7 +2387,7 @@ access = "reads"
 [[relation]]
 from = "client-store"
 to = "queues"
-label = "reads the focus, the settings and the order records"
+label = "reads the focus and the settings"
 access = "reads"
 
 [[relation]]
@@ -2724,6 +2731,8 @@ screens = [
     "The terms of use",
     "The landing page",
     "The guide",
+    "AI Engineering Overview",
+    "AI Engineering drills",
     "The knowledge home",
     "A module",
     "The start sheet",
@@ -2753,7 +2762,6 @@ acts = [
     "Start a filtered queue on a subtopic",
     "Start a filtered queue on a topic or a module",
     "Start a topic's placement",
-    "Order the modules",
     "Pause, resume or archive a module",
     "Open a lesson ready to read, or a certification ready for its exam",
     "Mark a lesson read or unread",
@@ -2771,6 +2779,7 @@ starts = "The board's pick, a technique's problems, or the problem listing"
 ends = "A solved or ended sitting, its claim and its label answered"
 screens = [
     "The board",
+    "The technique listing",
     "A technique's problems and cards",
     "The problem listing",
     "A picked problem's record and statement",
@@ -2823,9 +2832,9 @@ components = ["practice-screens", "pick", "card-runs", "card-states", "recall", 
 id = "cold-sitting"
 name = "A cold sitting and the rating"
 doc = "journeys/cold-sitting.md"
-starts = "The board's cold panel"
+starts = "The timed challenge on Algorithms Problems"
 ends = "The cold panel reading the measured and the projected rating"
-screens = ["The board", "A cold sitting, running and ended"]
+screens = ["The problem listing", "A cold sitting, running and ended"]
 acts = [
     "Start a cold sitting, or return to the one running",
     "End a cold sitting before it is solved, confirmed",
@@ -2836,9 +2845,9 @@ components = ["practice-screens", "core-sitting", "sitting", "submission", "runn
 id = "ai-task-sitting"
 name = "An AI task at the desk"
 doc = "journeys/ai-task-sitting.md"
-starts = "The board's AI tasks row"
+starts = "The AI Engineering task listing"
 ends = "The hidden grading's slice scores read beside the reference component's"
-screens = ["The board", "The AI tasks", "An AI task's sitting"]
+screens = ["The AI tasks", "An AI task's sitting"]
 acts = []
 components = ["core-sitting", "ai-sitting", "runner"]
 

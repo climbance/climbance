@@ -103,7 +103,7 @@ export function AITaskPage() {
     else setRefused(ended.refused)
   }
 
-  const back = { to: '/ai-tasks', label: AI_TASKS_TITLE }
+  const back = { to: '/ai-engineering/tasks', label: AI_TASKS_TITLE }
   if (!view || !user)
     return (
       <section className="space-y-section">

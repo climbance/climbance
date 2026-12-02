@@ -14,6 +14,7 @@ import {
   FOUNDATIONS,
   FOUNDATIONS_LEVEL,
   examModule,
+  byKnowledgeOrder,
   type ExamPlan,
   LETTERS,
   levelExam,
@@ -151,7 +152,7 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
             value={course ?? ''}
             onValueChange={(v) => v && setCourse(v)}
           >
-            {catalog.courses.map((c) => (
+            {byKnowledgeOrder(catalog.courses, (c) => c.slug).map((c) => (
               <ToggleGroupItem key={c.slug} value={c.slug}>
                 {examModuleChoice(c)}
               </ToggleGroupItem>

@@ -244,7 +244,7 @@ function Footer({ c, slug }: { c: Course; slug: string }) {
                 key={card.slug}
                 variant="bodyMedium"
                 accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/card', params: { slug: card.slug } })}
+                onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } })}
                 style={{ color: theme.colors.primary }}
               >
                 {card.title}

@@ -50,6 +50,7 @@ import { Button } from '@/components/ui/button'
 import { Ask } from '@/knowledge/Ask'
 import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
 import { filteredScope } from '@/knowledge/filtered'
+import { modulePath } from '@/knowledge/paths'
 import { useLearner } from '@/knowledge/learner'
 import { LessonOver, type Reading } from '@/knowledge/LessonOver'
 import { ExamRunning } from '@/pages/ExamPage'
@@ -60,7 +61,7 @@ const HOME = '/knowledge'
 
 // the query names the queue, and a reload starts one of the same mode again:
 // `web-app/pages/knowledge/queue/`
-export function QueuePage() {
+export function QueuePage({ back }: { back?: string }) {
   const [params] = useSearchParams()
   const named = params.get('mode')
   const mode: QueueMode = named === 'review' ? 'review' : named === 'filtered' ? 'drill' : 'next'
@@ -78,11 +79,12 @@ export function QueuePage() {
   if (params.get('delayed') === 'outside') return <OutsideDelayed learner={learner} />
   const scope = mode === 'drill' ? filteredScope(params, learner.catalog) : null
   // a module the user no longer reads leaves nothing to filter
-  if (mode === 'drill' && !scope) return <Navigate to={HOME} replace />
+  if (mode === 'drill' && !scope) return <Navigate to={back ?? HOME} replace />
   return (
     <Running
       key={params.toString()}
       mode={mode}
+      back={back ?? (scope ? modulePath(scope.course) : HOME)}
       scope={scope}
       catalog={learner.catalog}
       learner={learner}
@@ -107,13 +109,14 @@ function OutsideDelayed({ learner }: { learner: Learner }) {
 }
 
 type RunningProps = {
+  back: string
   mode: QueueMode
   scope: DrillScope | null
   catalog: Catalog
   learner: Learner
 }
 
-function Running({ mode, scope, catalog, learner }: RunningProps) {
+function Running({ mode, back, scope, catalog, learner }: RunningProps) {
   const k = useKnowledge()
   const navigate = useNavigate()
   const held = (): QueueSource => ({
@@ -287,7 +290,7 @@ function Running({ mode, scope, catalog, learner }: RunningProps) {
           {...(reading?.summary ?? { answered: 0, correct: 0, introduced: 0, stopped: false })}
           left={left}
           // the way back is the page the queue came from: a filtered queue's module
-          onDone={() => navigate(scope ? `/knowledge/modules/${scope.course}` : HOME)}
+          onDone={() => navigate(back)}
         />
       )}
       <LessonOver reading={lessonOpen} onRead={setLessonOpen} />

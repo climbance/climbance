@@ -242,15 +242,17 @@ export function ScreenHeader({
   back = { onPress: () => router.back() },
   aside,
   note = [],
+  statusBarHeight,
 }: {
   title: string;
+  statusBarHeight?: number;
   back?: { onPress: () => void; close?: string } | null;
   aside?: ReactNode;
   note?: (string | null | undefined)[];
 }) {
   return (
     <>
-      <Appbar.Header>
+      <Appbar.Header statusBarHeight={statusBarHeight}>
         {back?.close ? (
           <Appbar.Action icon="close" onPress={back.onPress} accessibilityLabel={back.close} />
         ) : back ? (

@@ -79,7 +79,7 @@ export function CardPage() {
   return (
     <article className="space-y-section">
       <PageHeader
-        back={{ to: '/cards', label: BACK_CARDS }}
+        back={{ to: '/algorithms/cards', label: BACK_CARDS }}
         title={studied.data?.card.title ?? slug}
         note={studied.data && cardNote(studied.data, now)}
       />
@@ -199,7 +199,7 @@ function Progress({ studied }: { studied: Studied }) {
         {/* a recall is offered where some form carries the cases that check it */}
         {recallable && (
           <Button variant="outline" size="sm" className="ml-auto" asChild>
-            <Link to={`/cards/${encodeURIComponent(studied.card.slug)}/recall`}>
+            <Link to={`/algorithms/cards/${encodeURIComponent(studied.card.slug)}/recall`}>
               {RECALL_TITLE}
             </Link>
           </Button>
@@ -207,7 +207,7 @@ function Progress({ studied }: { studied: Studied }) {
         {next && (
           <Button asChild>
             <Link
-              to={`/problems/${encodeURIComponent(next.problemId)}?card=${encodeURIComponent(studied.card.slug)}`}
+              to={`/algorithms/problems/${encodeURIComponent(next.problemId)}?card=${encodeURIComponent(studied.card.slug)}`}
             >
               {nextRung(next.title)}
             </Link>
@@ -274,7 +274,7 @@ function LadderView({
         {view.rows.map((rung) => (
           <PickRow
             key={rung.problemId}
-            to={`/problems/${encodeURIComponent(rung.problemId)}?card=${encodeURIComponent(slug)}`}
+            to={`/algorithms/problems/${encodeURIComponent(rung.problemId)}?card=${encodeURIComponent(slug)}`}
             lead={rung.solved !== null && <Mark solved={rung.solved} />}
             title={rung.title}
             badge={rung.difficulty && <Tag>{rung.difficulty}</Tag>}
@@ -343,7 +343,7 @@ function ProbesView({
         {studied.probes.map((one) => (
           <PickRow
             key={one.problem.id}
-            to={`/problems/${encodeURIComponent(one.problem.id)}?card=${encodeURIComponent(slug)}`}
+            to={`/algorithms/problems/${encodeURIComponent(one.problem.id)}?card=${encodeURIComponent(slug)}`}
             title={one.problem.title}
             badge={one.problem.difficulty && <Tag>{one.problem.difficulty}</Tag>}
             stats={[{ label: '', value: probeState(one.attempted) }]}

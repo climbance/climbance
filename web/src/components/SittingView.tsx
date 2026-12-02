@@ -347,7 +347,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               {after && card !== null && (
                 <Button asChild>
                   <Link
-                    to={`/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`}
+                    to={`/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`}
                   >
                     {nextRung(after.title)}
                   </Link>

@@ -15,16 +15,15 @@ import {
   PROBLEMS_NONE,
   PROBLEMS_NONE_MATCH,
   PROBLEMS_NOTE,
-  PROBLEMS_TITLE,
   techniqueStats,
   toggled,
   type ListingFilter,
   OF,
   techniquesLine,
 } from '@climb/core';
+import { ColdPanel } from '@/ui/cold-panel';
 import { useEngine } from '@/lib/useEngine';
-import { AccountMenu } from '@/ui/account';
-import { Loaded, styles, ScreenHeader } from '@/ui/common';
+import { Loaded, styles } from '@/ui/common';
 import { Heading, PickPanel, PickRow } from '@/ui/rows';
 import { Toggle } from '@/ui/toggle';
 import { usePullSync } from '@/ui/pull';
@@ -46,11 +45,11 @@ export default function ProblemsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={PROBLEMS_TITLE} back={null} aside={<AccountMenu />} />
       <ScrollView refreshControl={pull} contentContainerStyle={[styles.page, { paddingBottom: space[6] }]}>
         <Text variant="bodyMedium" style={muted}>
           {PROBLEMS_NOTE}
         </Text>
+        <ColdPanel />
         <Loaded
           of={OF.problems}
           state={listed}
@@ -103,7 +102,7 @@ export default function ProblemsScreen() {
                         // the one tag the listing is filtered to is the technique drilled
                         onPress={() =>
                           router.push({
-                            pathname: '/problem',
+                            pathname: '/algorithms/problems/[problem]',
                             // `from` names the listing, so the sitting's way back names it
                             params: view.drilled
                               ? { problem: row.problem_id, technique: view.drilled, from: 'problems' }

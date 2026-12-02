@@ -7,7 +7,6 @@ import {
   type CertRecord,
   type FocusRecord,
   type LessonRecord,
-  type OrderRecord,
   type RaiseRecord,
   type SettingRecord,
   type SessionRecord,
@@ -85,7 +84,6 @@ export const allCerts = () => lines<CertRecord>('certs');
 export const allLessons = () => lines<LessonRecord>('lessons');
 export const allSettings = () => lines<SettingRecord>('setting_changes');
 export const allRaises = () => lines<RaiseRecord>('raises');
-export const allOrders = () => lines<OrderRecord>('orders');
 
 /** Gives the rows written before any owner was kept to `user`, the account whose token wrote them. */
 export async function adopt(user: string) {
@@ -120,8 +118,7 @@ export async function addLocal(
     | LessonRecord
     | CertRecord
     | SettingRecord
-    | RaiseRecord
-    | OrderRecord,
+    | RaiseRecord,
 ) {
   // minted once, here, so a retried upload is recognised by the engine
   await (

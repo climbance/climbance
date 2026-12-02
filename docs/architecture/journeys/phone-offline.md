@@ -14,7 +14,7 @@ below is named by its id in `../model.toml`.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session (sign in again)<br>List and revoke sessions |
 
 ## 1. Opening the app with no connection
@@ -22,10 +22,11 @@ below is named by its id in `../model.toml`.
 - **The phone starts with no connection, and the web does not.** The browser
   fetches the page's own files from the engine on each load. A service worker
   serving them offline is deferred, as `store.md` gives under Offline.
-- **The app opens on the Practice tab.** The board's knowledge part serves from
+- **The app opens on the AI Engineering tab.** The board's knowledge part
+  serves from
   the phone's copy, so the first screen works offline.
   `../web-app/pages/practice/board/README.md` gives the landing.
-- **The rest of the board and the Cards tab say there is no connection.** The
+- **The rest of the board and the Cards screen say there is no connection.** The
   phone reads the board and the cards from the engine and keeps no copy of
   them, as `../core-package/screens.md` gives under What the phone reads from
   the engine. Reading a card picks nothing, so the cards need no copy.

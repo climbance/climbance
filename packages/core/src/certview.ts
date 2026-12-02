@@ -2,7 +2,7 @@ import { certStates, COURSE_SCOPE, STATE_LABEL, type CertRecord, type CertState,
 import { levelName, subTitle } from './courses';
 import type { Focus } from './focus';
 import { FOUNDATIONS_COMPLETE } from './foundations';
-import { bySavedOrder } from './order';
+import { byKnowledgeOrder } from './order';
 import type { Board } from './schedule';
 import { counted } from './screens';
 import type { Course } from './types';
@@ -98,13 +98,12 @@ export function certFocus(c: Course, id: string, strict: boolean): Focus | null 
   return { course: c.slug, topic: x.scope === COURSE_SCOPE ? null : x.scope, sub: null, strict, cert: x.id };
 }
 
-/** The first certification ready for its exam, in the user's module order, and the home's line naming it. */
+/** The first certification ready for its exam, in Knowledge order, and the home's line naming it. */
 export function readyCert(
   b: Board,
-  order: string[],
   exams: CertRecord[],
 ): { c: Course; id: string; line: string } | null {
-  for (const c of bySavedOrder(b.courses, (x) => x.slug, order)) {
+  for (const c of byKnowledgeOrder(b.courses, (x) => x.slug)) {
     if (!c.certs) continue;
     for (const [id, s] of certStates(b, c, exams)) {
       const cert = c.certs.get(id)!;

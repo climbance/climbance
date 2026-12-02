@@ -156,7 +156,7 @@ describe('a fix sitting', () => {
 
   it('lists a fix apart from the build of the same task', () => {
     const listed = { id: 't1', variant_id: 'v 1', setting: 'Varrow Bay' } as AIListedTask;
-    expect([aiTaskTitle(listed), aiTaskPath(listed)]).toEqual(['Fix a planted fault: Varrow Bay', '/ai-tasks/t1?fix=v%201']);
-    expect(aiTaskPath({ ...listed, variant_id: null })).toBe('/ai-tasks/t1');
+    expect([aiTaskTitle(listed), aiTaskPath(listed)]).toEqual(['Fix a planted fault: Varrow Bay', '/ai-engineering/tasks/t1?fix=v%201']);
+    expect(aiTaskPath({ ...listed, variant_id: null })).toBe('/ai-engineering/tasks/t1');
   });
 });

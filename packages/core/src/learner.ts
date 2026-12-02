@@ -3,7 +3,6 @@ import { qkey, type Catalog } from './courses';
 import { foundationsCatalog } from './foundations';
 import { currentFocus, type Focus, type FocusRecord } from './focus';
 import { learnerCatalog } from './home';
-import { moduleOrder, type OrderRecord } from './order';
 import { newPerDay, todayLimit } from './queue';
 import { Board } from './schedule';
 import { setting, type SettingRecord } from './settings';
@@ -18,7 +17,6 @@ export interface LearnerLog {
   focuses: FocusRecord[];
   settings: SettingRecord[];
   raises: RaiseRecord[];
-  orders: OrderRecord[];
 }
 
 export interface Learner {
@@ -30,7 +28,6 @@ export interface Learner {
   examSize: number;
   /** Today's new-question limit at `now`: a raise ends at the day's rollover. */
   limitAt: (now: number) => number;
-  order: string[];
   certExams: CertRecord[];
   /** Whether the device's copy holds an answer or a lesson mark: `web-app/pages/practice/board/`. */
   acted: boolean;
@@ -44,7 +41,6 @@ const KINDS: Record<string, keyof LearnerLog> = {
   focus: 'focuses',
   setting: 'settings',
   raise: 'raises',
-  order: 'orders',
 };
 
 /** The log from sync lines, each tagged with its kind; a kind the learner reads nothing from is dropped. */
@@ -57,7 +53,6 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
     focuses: [],
     settings: [],
     raises: [],
-    orders: [],
   };
   for (const one of lines) {
     const key = KINDS[one.kind];
@@ -66,7 +61,7 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
   return log;
 }
 
-/** The learner over the snapshot, or over none yet: the settings, the limit and the order need no content. */
+/** The learner over the snapshot, or over none yet: the settings and the limit need no content. */
 export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
   const released = raw ? foundationsCatalog(raw) : null;
   const { catalog, archived } = released ? learnerCatalog(released, log) : { catalog: null, archived: [] };
@@ -89,7 +84,6 @@ export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
     newPerDay: newPerDay(log.settings),
     examSize: setting(log.settings, 'exam_size'),
     limitAt: (now) => todayLimit(log.settings, log.raises, now),
-    order: moduleOrder(log.orders),
     certExams: log.certs,
     acted: attempts.length > 0 || log.lessons.some((r) => !!lessons.get(r.course)?.[r.lesson]),
   };

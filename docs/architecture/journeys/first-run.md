@@ -54,22 +54,13 @@ component below is named by its id in `../model.toml`.
   may come back on a later day, since the engine keeps no waitlist and sends no
   email.
 
-## 3. The board and the guide
+## 3. The app home and the guide
 
-- **A signed-in user lands on the board**: `/` on the web, the Practice tab on
-  the phone. `../web-app/pages/practice/board/README.md` gives the board.
-- **The board opens with a panel linking the guide while the user's log holds
-  no act.** The first act removes the panel on every client the act's record
-  reaches, and nothing stores a dismissal. A placement answer and a baseline
-  test's answer each count as an act. A skipped test or placement stores only
-  a stint, which is not an act.
-- **The guide is `/start` on the web and the Guide screen on the phone.** The
-  guide names each kind of practice, what it trains and where it is reached.
-  Its two starts are the board's pick for the algorithms and the board's
-  Start for the knowledge. The queue Start runs offers each lesson before its
-  new questions. `../web-app/pages/practice/guide/README.md` gives the page.
-- **The account menu links the guide always**, so a user can reread the guide
-  once the board's panel is gone.
+- **A signed-in learner lands on AI Engineering Overview.** Tasks, Drills
+  and AI Engineering Foundations open from that page.
+- **The account menu links the guide.** The guide explains the practice
+  choices. Its Algorithms link opens Overview and its Knowledge link
+  opens the Knowledge home.
 
 ## 4. The content reaches the device
 
@@ -177,7 +168,7 @@ differences lie in how each client signs in and starts.
 | The placement's end, or its skip | a placement stint | `placement`, so the queue offers the module no placement again |
 | A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |
 | The test's stop, or its skip | a baseline stint | `baseline-tests`, so the topic's test is not offered again |
-| Mark read | a lesson mark | `queues`, which releases the held questions; the lessons page; the board's guide panel |
+| Mark read | a lesson mark | `queues`, which releases the held questions; the lessons page; the Foundations progress |
 | A practice answer | an answer | `knowledge-schedule`, `gating`, `queues` and `certifications`, as `knowledge-queue.md` gives |
 
 `exam-and-certification.md` follows the answers into a certification, and

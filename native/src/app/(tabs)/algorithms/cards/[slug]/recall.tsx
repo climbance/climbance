@@ -312,7 +312,7 @@ function Ran({
         <Press mode="outlined" onPress={() => router.back()}>
           {BACK_TO_CARD}
         </Press>
-        <Press style={{ flex: 1 }} onPress={() => router.replace({ pathname: '/recall', params: { slug } })}>
+        <Press style={{ flex: 1 }} onPress={() => router.replace({ pathname: '/algorithms/cards/[slug]/recall', params: { slug } })}>
           {RECALL_ANOTHER}
         </Press>
       </BottomBar>

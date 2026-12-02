@@ -1,56 +1,46 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
 
-import type { Board } from './schedule';
-import type { Course } from './types';
-import { bySavedOrder, modulesInOrder, moduleOrder, moved } from './order';
+import { examModule, knowledgeHome, learnerLog, learnerView, loadSnapshot, moduleRows, modulesInOrder } from './index';
+import { byKnowledgeOrder } from './order';
 
-const slug = (s: string) => s;
+const snapshot = loadSnapshot(JSON.parse(readFileSync(
+  new URL('../../../tests/fixtures/knowledge/module-order.json', import.meta.url), 'utf8',
+)));
+const DEFAULT = ['ai-eng', 'sys-design', 'algo', 'py'];
+const T = '2026-11-10T10:00:00Z';
+const NOW = Date.parse(T);
 
-describe('bySavedOrder', () => {
-  it('applies the saved order', () => {
-    expect(bySavedOrder(['a', 'b', 'c'], slug, ['c', 'a', 'b'])).toEqual(['c', 'a', 'b']);
-  });
-  it('puts courses missing from the saved order last, in original order', () => {
-    expect(bySavedOrder(['a', 'b', 'c', 'd'], slug, ['c'])).toEqual(['c', 'a', 'b', 'd']);
-  });
-  it('ignores saved slugs that no longer exist', () => {
-    expect(bySavedOrder(['a', 'b'], slug, ['gone', 'b'])).toEqual(['b', 'a']);
-  });
-  it('keeps the original order without a saved order', () => {
-    expect(bySavedOrder(['b', 'a'], slug, [])).toEqual(['b', 'a']);
-  });
+it.each([
+  { account: 'new', records: [] },
+  { account: 'returning', records: [{ kind: 'order', line: { t: T, courses: ['py', 'algo', 'sys-design', 'ai-eng'] } }] },
+])(
+  'uses the Knowledge default for released modules on a $account account',
+  ({ records }) => {
+    const learner = learnerView(snapshot, learnerLog(records));
+    const { catalog, board } = learner;
+    const all = board()!;
+    expect(knowledgeHome(all, [], NOW).rows.map((r) => r.c.slug)).toEqual(DEFAULT);
+    expect(modulesInOrder(catalog!.courses, board, () => true).map(({ c }) => c.slug)).toEqual(DEFAULT);
+    expect(examModule(catalog!, null)).toBe('ai-eng');
+    expect(examModule(catalog!, 'py')).toBe('py');
+    expect(moduleRows(all, NOW).map((r) => r.c.slug)).toEqual(['ai-eng', 'algo', 'py', 'sys-design']);
+  },
+);
+
+it('uses Knowledge order to break ties between eligible lessons and certification exams', () => {
+  const attempts = DEFAULT.map((course) => ({ kind: 'attempt', line: { t: T, course, id: 'first', ok: true } }));
+  const home = (records: Parameters<typeof learnerLog>[0]) =>
+    knowledgeHome(learnerView(snapshot, learnerLog(records)).board()!, [], NOW);
+  const archived = { kind: 'status', line: { t: T, course: 'ai-eng', status: 'archived' } };
+  expect(home([]).toRead?.c.slug).toBe('ai-eng');
+  expect(home(attempts).toTake?.c.slug).toBe('ai-eng');
+  expect(home([archived]).toRead?.c.slug).toBe('sys-design');
+  expect(home([...attempts, archived]).toTake?.c.slug).toBe('sys-design');
 });
 
-describe('moduleOrder', () => {
-  it('is empty where no device set one', () => {
-    expect(moduleOrder([])).toEqual([]);
-  });
-  it('is the latest set, whatever order the records arrived in', () => {
-    const later = { t: '2026-11-10T12:00:00Z', courses: ['b', 'a'] };
-    expect(moduleOrder([later, { t: '2026-11-10T11:00:00Z', courses: ['a', 'b'] }])).toEqual(['b', 'a']);
-  });
-});
-
-describe('moved', () => {
-  it('moves one slug and keeps the rest in order', () => {
-    expect(moved(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
-    expect(moved(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']);
-  });
-});
-
-describe('modulesInOrder', () => {
-  it('keeps the admitted modules in the saved order, each with its own board, and drops one with none', () => {
-    const courses = ['a', 'b', 'c', 'd'].map((slug) => ({ slug, keep: slug !== 'b' }) as unknown as Course);
-    const boards = new Map(['a', 'c'].map((slug) => [slug, { slug } as unknown as Board]));
-    const got = modulesInOrder(
-      courses,
-      ['c', 'a'],
-      (s) => boards.get(s),
-      (c) => (c as unknown as { keep: boolean }).keep,
-    );
-    expect(got.map((m) => [m.c.slug, (m.b as unknown as { slug: string }).slug])).toEqual([
-      ['c', 'c'],
-      ['a', 'a'],
-    ]);
-  });
+it('keeps other released modules after the default in their published order', () => {
+  expect(byKnowledgeOrder(['other-z', 'py', 'other-a', 'algo'], (s) => s)).toEqual([
+    'algo', 'py', 'other-z', 'other-a',
+  ]);
 });

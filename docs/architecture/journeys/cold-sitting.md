@@ -1,10 +1,9 @@
 # A cold sitting and the rating
 
-A user starts a cold sitting from the board, solves or fails an unseen
-problem under a 60-minute limit, and reads the measured and the projected
-rating the board's cold panel shows. This page follows the `cold-sitting`
-journey in `../model.toml`. It starts at the board's cold panel. It ends at
-the cold panel reading the measured and the projected rating.
+A learner starts a timed challenge from Algorithms Problems. The challenge
+serves an unseen problem under a 60-minute limit. The Problems screen shows
+the measured and projected ratings. This is the `cold-sitting` journey in
+`../model.toml`.
 
 A cold sitting is a sitting with what the drill loop shows withheld.
 `sitting.md` gives the drill loop's sitting, and this page names only where a
@@ -22,9 +21,8 @@ gives the page. Each component below is named by its id in `../model.toml`.
 
 ## 1. The cold panel
 
-- **The board holds the cold panel below the short exercises**, at `/` on
-  the web and on the Practice tab on the phone.
-  `../web-app/pages/practice/board/board.md` draws the panel.
+- **Algorithms Problems holds the timed challenge**, at
+  `/algorithms/problems` on the web and in the Algorithms menu on the phone.
 - **The panel says the sitting is unseen, names nothing, runs 60 minutes and
   does not pause.** The panel says so because a cold sitting measures the
   user, and nobody should start one expecting a drill.

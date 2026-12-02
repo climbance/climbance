@@ -137,7 +137,7 @@ describe('optional topics', () => {
         const { b, queue } = continuePlan(board, focus, course, 10)!;
         expect(queue.pick(b, NOW)).toBeNull();
         expect(b.nextUp(b.courses[0])).toBeNull();
-        expect(knowledgeHome(b, [], [], NOW).toRead).toBeNull();
+        expect(knowledgeHome(b, [], NOW).toRead).toBeNull();
       }
     },
   );
@@ -319,12 +319,6 @@ describe('the home', () => {
 });
 
 describe('the knowledge home', () => {
-  it('lists the module rows in the saved order', () => {
-    const { catalog } = learnerCatalog(snapshot, none);
-    const home = knowledgeHome(boardOf(catalog)(null)!, ['b', 'a'], [], NOW);
-    expect(home.rows.map((row) => row.c.slug)).toEqual(['b', 'a']);
-  });
-
   it("raises the day's limit before it opens the queue, and clears a focus in place", () => {
     expect(continueAct('raise')).toEqual({ raise: true, clearFocus: false, open: 'queue' });
     expect(continueAct('review')).toEqual({ raise: false, clearFocus: false, open: 'review' });

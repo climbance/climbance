@@ -55,11 +55,11 @@ describe("a certification's conditions", () => {
 describe('the home', () => {
   it('names the first certification ready for its exam', () => {
     const { b, exams } = named('covered and retained: ready');
-    expect(readyCert(b, [], exams)?.line).toMatch(/^Ready for exam: /);
+    expect(readyCert(b, exams)?.line).toMatch(/^Ready for exam: /);
   });
 
   it('names none where nothing is ready', () => {
     const { b, exams } = named('nothing done');
-    expect(readyCert(b, [], exams)).toBeNull();
+    expect(readyCert(b, exams)).toBeNull();
   });
 });

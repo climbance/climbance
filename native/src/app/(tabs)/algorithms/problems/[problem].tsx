@@ -111,7 +111,7 @@ export default function ProblemScreen() {
             <TouchableRipple
               key={one.slug}
               accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/card', params: { slug: one.slug } })}
+              onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: one.slug } })}
             >
               <Text variant="bodySmall" style={{ color: theme.colors.primary }}>
                 {one.title}
@@ -418,7 +418,7 @@ function SittingOn({
             mode="contained"
             onPress={() =>
               router.replace({
-                pathname: '/problem',
+                pathname: '/algorithms/problems/[problem]',
                 params: { problem: after.problemId, card, ...(drilled ? { technique: drilled } : {}) },
               })
             }

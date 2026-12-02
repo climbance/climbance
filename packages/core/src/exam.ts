@@ -1,5 +1,6 @@
 import { certQuestions, type Cert, type CertRecord } from './certs';
 import { levelName, moduleTopicTitle, topicTitle, type Catalog } from './courses';
+import { byKnowledgeOrder } from './order';
 import { examPool, selectExam } from './modes';
 import { makeAttempt } from './records';
 import { validSetting } from './settings';
@@ -40,7 +41,7 @@ export function certExam(b: Board, c: Course, id: string, rng: Rng = Math.random
 
 /** Keeps a named module if visible, or defaults to the first active one. */
 export function examModule(catalog: Catalog, named: string | null): string | null {
-  const courses = catalog.courses.filter((c) => !c.archived);
+  const courses = byKnowledgeOrder(catalog.courses.filter((c) => !c.archived), (c) => c.slug);
   return courses.find((c) => c.slug === named)?.slug ?? courses.find((c) => !c.paused)?.slug ?? null;
 }
 

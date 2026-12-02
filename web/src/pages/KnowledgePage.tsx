@@ -1,4 +1,3 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 
@@ -6,16 +5,11 @@ import {
   CERTIFICATIONS_LINK,
   LESSONS_LINK,
   MODULES_HEADING,
-  type ModuleRow as ModuleRowView,
   MODULES_OF,
-  moved,
   NO_MODULES,
   syncErrorSummary,
-  newRecord,
   FOUNDATIONS,
   KNOWLEDGE_NOTE,
-  moveUp,
-  moveDown,
   knowledgeHome,
 } from '@climb/core'
 
@@ -26,25 +20,19 @@ import { PickPanel, PickRow } from '@/components/PickRow'
 import { KnowledgeNext } from '@/knowledge/KnowledgeNext'
 import { ModuleRow } from '@/knowledge/ModuleRow'
 import { SectionHeading } from '@/components/SectionHeading'
-import { Button } from '@/components/ui/button'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { CERTIFICATIONS, LESSONS, lessonPath } from '@/knowledge/paths'
 
 export function KnowledgePage() {
   const k = useKnowledge()
-  const { catalog, board, order, certExams, now } = useLearner()
+  const { catalog, board, certExams, now } = useLearner()
 
   const home = useMemo(() => {
     const all = board(null)
     if (!catalog || !all) return undefined
-    return knowledgeHome(all, order, certExams, now)
-  }, [catalog, board, order, certExams, now])
-
-  function move(rows: ModuleRowView[], from: number, to: number) {
-    const slugs = rows.map((row) => row.c.slug)
-    void k.add('order', newRecord.order(moved(slugs, from, to)))
-  }
+    return knowledgeHome(all, certExams, now)
+  }, [catalog, board, certExams, now])
 
   return (
     <section className="space-y-section">
@@ -95,33 +83,8 @@ export function KnowledgePage() {
             <section className="space-y-stack">
               <SectionHeading title={MODULES_HEADING} count={rows.length} />
               <PickPanel>
-                {rows.map((row, i) => (
-                  <ModuleRow
-                    key={row.c.slug}
-                    row={row}
-                    aside={
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={moveUp(row.c.title)}
-                          disabled={i === 0}
-                          onClick={() => move(rows, i, i - 1)}
-                        >
-                          <ChevronUp />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={moveDown(row.c.title)}
-                          disabled={i === rows.length - 1}
-                          onClick={() => move(rows, i, i + 1)}
-                        >
-                          <ChevronDown />
-                        </Button>
-                      </>
-                    }
-                  />
+                {rows.map((row) => (
+                  <ModuleRow key={row.c.slug} row={row} />
                 ))}
               </PickPanel>
             </section>

@@ -39,12 +39,12 @@ export default function CertsScreen() {
   const { board } = st;
   const modules = useMemo(
     () =>
-      modulesInOrder(st.catalog?.courses ?? [], st.courseOrder, board, (c) => !!c.certs).map(({ c, b }) => ({
+      modulesInOrder(st.catalog?.courses ?? [], board, (c) => !!c.certs).map(({ c, b }) => ({
         c,
         b,
         states: certStates(b, c, st.catalog?.certExams ?? []),
       })),
-    [st.catalog, st.courseOrder, board],
+    [st.catalog, board],
   );
   const shown = modules.find((m) => m.c.slug === picked?.course);
   const sections = useSections(modules.map(({ c }) => ({ id: c.slug, label: c.title })));

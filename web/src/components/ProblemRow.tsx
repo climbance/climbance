@@ -17,7 +17,7 @@ export function ProblemRow({
 }) {
   return (
     <PickRow
-      to={`/problems/${encodeURIComponent(problem.problem_id)}?${query.toString()}`}
+      to={`/algorithms/problems/${encodeURIComponent(problem.problem_id)}?${query.toString()}`}
       title={problem.title}
       badge={problem.difficulty && <Tag>{problem.difficulty}</Tag>}
       stats={counts(problem)}

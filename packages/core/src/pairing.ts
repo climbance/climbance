@@ -101,3 +101,11 @@ export function subtopicCards<C extends Pick<ListedCard, 'technique'>>(course: C
   const codes = named(course, new Set([sub]));
   return cards.filter((card) => codes.has(card.technique));
 }
+
+/** The first released Algorithms lesson for a named technique, if one is paired. */
+export function techniqueLesson(courses: Course[], technique: string) {
+  const course = courses.find((c) => c.slug === 'algo');
+  if (!course) return null;
+  const subs = new Set(cardSubtopics([course], { technique, module: course.slug }).map(({ sub }) => sub));
+  return course.graph?.lessons.find((lesson) => lesson.teaches.some(([sub]) => subs.has(sub))) ?? null;
+}

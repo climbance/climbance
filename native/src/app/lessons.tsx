@@ -34,8 +34,8 @@ export default function LessonsScreen() {
   const { board } = st;
   // a module's own board, so a paused module's lessons read too
   const modules = useMemo(
-    () => modulesInOrder(st.catalog?.courses ?? [], st.courseOrder, board, (c) => !!c.graph?.lessons.length),
-    [st.catalog, st.courseOrder, board],
+    () => modulesInOrder(st.catalog?.courses ?? [], board, (c) => !!c.graph?.lessons.length),
+    [st.catalog, board],
   );
 
   // every group is open until the reader closes it: `web-app/areas.md`

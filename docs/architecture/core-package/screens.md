@@ -33,25 +33,28 @@ inventory is the list both clients build to. A page's own file under
 
 | Screen | Web | Phone | Status |
 |---|---|---|---|
-| The landing page | the board | the Practice tab | same |
-| The board | `/` | the Practice tab | same |
-| A technique's problems and cards | `/techniques/:technique` | Technique | same |
-| The problem listing | `/problems` | the Problems tab | same |
-| A picked problem's record and statement | `/problems/:problem_id` | Problem | same |
-| A sitting | `/problems/:problem_id` | Problem, its Code tab | by platform |
-| A cold sitting, running and ended | `/cold/:sitting_id` | Cold | same |
-| The AI tasks | `/ai-tasks` | none | web only |
-| An AI task's sitting | `/ai-tasks/:task_id` | none | web only |
-| The cards | `/cards` | the Cards tab | same |
-| A card's trigger, brief and templates | `/cards/:slug` | Card | same |
-| A card's ladder and probes | `/cards/:slug` | Card | same |
-| The press starting a card's run | `/cards/:slug` | Card, its bottom bar | same |
-| The required cards a locked card waits on, on that press | `/cards/:slug` | Card, its bottom bar | same |
-| A recall | `/cards/:slug/recall/:template` | Recall, from Card | same |
-| Judging a solution | `/judge` | Judge | same |
-| Filling a key line | `/fill` | Fill | same |
+| The landing page | AI Engineering Overview | AI Engineering Overview | same |
+| The board | `/algorithms` | Algorithms → Overview | same |
+| The technique listing | `/algorithms/techniques` | Algorithms → Techniques | same |
+| AI Engineering Overview | `/ai-engineering` | AI Engineering → Overview | same |
+| AI Engineering drills | `/ai-engineering/drills` | AI Engineering → Drills | same |
+| A technique's problems and cards | `/algorithms/techniques/:technique` | Technique | same |
+| The problem listing | `/algorithms/problems` | Algorithms → Problems | same |
+| A picked problem's record and statement | `/algorithms/problems/:problem_id` | Problem | same |
+| A sitting | `/algorithms/problems/:problem_id` | Problem, its Code tab | by platform |
+| A cold sitting, running and ended | `/algorithms/cold/:sitting_id` | Cold | same |
+| The AI tasks | `/ai-engineering/tasks` | AI Engineering → Tasks, opens the task on web | by platform |
+| An AI task's sitting | `/ai-engineering/tasks/:task_id` | none | web only |
+| The cards | `/algorithms/cards` | Algorithms → Cards | same |
+| A card's trigger, brief and templates | `/algorithms/cards/:slug` | Card | same |
+| A card's ladder and probes | `/algorithms/cards/:slug` | Card | same |
+| The press starting a card's run | `/algorithms/cards/:slug` | Card, its bottom bar | same |
+| The required cards a locked card waits on, on that press | `/algorithms/cards/:slug` | Card, its bottom bar | same |
+| A recall | `/algorithms/cards/:slug/recall/:template` | Recall, from Card | same |
+| Judging a solution | `/algorithms/drills/judge` | Judge | same |
+| Filling a key line | `/algorithms/drills/fill` | Fill | same |
 | The knowledge home | `/knowledge` | Home | same |
-| A module | `/knowledge/modules/:module` | Module | same |
+| A module | `/knowledge/:module` | Module | same |
 | The start sheet | a dialog on the module page | a sheet on Module | same |
 | A queue | `/knowledge/queue` | the quiz screen | same |
 | A lesson a queue offers | a stop opening the lesson over the queue | a stop opening the lesson screen | same |
@@ -61,7 +64,7 @@ inventory is the list both clients build to. A page's own file under
 | A level exam's choices | `/knowledge/exam` | Exam | same |
 | An exam and its results | `/knowledge/exam` | the quiz screen | by platform |
 | The lessons | `/knowledge/lessons` | Lessons | same |
-| A subtopic | `/knowledge/modules/:module/:sub` | Subtopic | same |
+| A subtopic | `/knowledge/:module/:sub` | Subtopic | same |
 | A lesson | `/knowledge/lessons/:module/:lesson` | Lesson | same |
 | The certifications | `/knowledge/certifications` | Certifications | same |
 | A certification's conditions | a dialog on the certifications and the map | a sheet on Certifications and Map | same |
@@ -92,7 +95,6 @@ inventory is the list both clients build to. A page's own file under
 | Start a filtered queue on a subtopic | the module page | Module, its groups and its map | same |
 | Start a filtered queue on a topic or a module | the module page | Module | same |
 | Start a topic's placement | the module page | Module | same |
-| Order the modules | up and down presses | a drag | by platform |
 | Pause, resume or archive a module | the module page | Module | same |
 | Restore an archived module | the settings page | Settings | same |
 | Open a lesson ready to read, or a certification ready for its exam | the home | Home | same |
@@ -156,12 +158,9 @@ inventory is the list both clients build to. A page's own file under
 
 ## What the phone reads from the engine
 
-- **The phone reads the board and the cards from the engine and keeps no
-  copy.** With no connection the Practice tab keeps its knowledge part, read
-  from the copy: the guide panel, the focus or Continue, and the modules. The
-  rest of the Practice tab, the Cards tab and each screen under them say there
-  is no connection. The knowledge copy exists so a
-  queue picks offline, and reading a card picks nothing.
+- **The phone reads Algorithms practice and the AI task list from the
+  engine.** Knowledge uses the device's copy for the module list and
+  study queues. AI Engineering drills also use that copy.
 - **Pulling a list down on the phone syncs.** The knowledge log is sent and
   received at once, and a screen reading the engine reads it again. A phone
   has no reload, and a reader pulls to see the records another device wrote.

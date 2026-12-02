@@ -8,25 +8,29 @@ SCREENS = ROOT / "native" / "src" / "app"
 
 # each web route, by its path in App.tsx, and the inventory row it serves
 WEB = {
-    "": "The board",
-    "problems": "The problem listing",
-    "cards": "The cards",
-    "judge": "Judging a solution",
-    "fill": "Filling a key line",
-    "cards/:slug": "A card's trigger, brief and templates",
-    "cards/:slug/recall": "A recall",
-    "cards/:slug/recall/:template": "A recall",
-    "techniques/:technique": "A technique's problems and cards",
-    "problems/:problemId": "A picked problem's record and statement",
-    "cold/:sittingId": "A cold sitting, running and ended",
-    "ai-tasks": "The AI tasks",
-    "ai-tasks/:taskId": "An AI task's sitting",
+    "algorithms": "The board",
+    "ai-engineering": "AI Engineering Overview",
+    "ai-engineering/drills": "AI Engineering drills",
+    "ai-engineering/drills/study": "A queue",
+    "algorithms/problems": "The problem listing",
+    "algorithms/cards": "The cards",
+    "algorithms/drills/judge": "Judging a solution",
+    "algorithms/drills/fill": "Filling a key line",
+    "algorithms/cards/:slug": "A card's trigger, brief and templates",
+    "algorithms/cards/:slug/recall": "A recall",
+    "algorithms/cards/:slug/recall/:template": "A recall",
+    "algorithms/techniques": "The technique listing",
+    "algorithms/techniques/:technique": "A technique's problems and cards",
+    "algorithms/problems/:problemId": "A picked problem's record and statement",
+    "algorithms/cold/:sittingId": "A cold sitting, running and ended",
+    "ai-engineering/tasks": "The AI tasks",
+    "ai-engineering/tasks/:taskId": "An AI task's sitting",
     "knowledge": "The knowledge home",
     "knowledge/queue": "A queue",
-    "knowledge/modules/:module": "A module",
+    "knowledge/:module": "A module",
     "knowledge/lessons": "The lessons",
     "knowledge/lessons/:module/:lesson": "A lesson",
-    "knowledge/modules/:module/:sub": "A subtopic",
+    "knowledge/:module/:sub": "A subtopic",
     "knowledge/certifications": "The certifications",
     "knowledge/exam": "A level exam's choices",
     "start": "The guide",
@@ -47,19 +51,30 @@ WEB = {
 }
 # routes that serve no row: the page answering a path nothing else does, and
 # a redirect
-WEB_UNLISTED = {"*", "author/workflow"}
+WEB_UNLISTED = {
+    "",
+    "*",
+    "author/workflow",
+    "knowledge/modules/:module",
+    "knowledge/modules/:module/:sub",
+}
 
 # each phone screen file, by its path under native/src/app, and its row
+PHONE_CARD = "(tabs)/algorithms/cards/[slug].tsx"
 PHONE = {
-    "(tabs)/index.tsx": "The board",
-    "(tabs)/problems.tsx": "The problem listing",
-    "(tabs)/cards.tsx": "The cards",
-    "(tabs)/knowledge.tsx": "The knowledge home",
-    "technique.tsx": "A technique's problems and cards",
-    "problem.tsx": "A picked problem's record and statement",
-    "cold.tsx": "A cold sitting, running and ended",
-    "card.tsx": "A card's trigger, brief and templates",
-    "module.tsx": "A module",
+    "(tabs)/algorithms/index.tsx": "The board",
+    "(tabs)/algorithms/problems.tsx": "The problem listing",
+    "(tabs)/algorithms/cards.tsx": "The cards",
+    "(tabs)/algorithms/techniques.tsx": "The technique listing",
+    "(tabs)/ai-engineering/index.tsx": "AI Engineering Overview",
+    "(tabs)/ai-engineering/tasks.tsx": "The AI tasks",
+    "(tabs)/ai-engineering/drills.tsx": "AI Engineering drills",
+    "(tabs)/knowledge/index.tsx": "The knowledge home",
+    "(tabs)/algorithms/techniques/[technique].tsx": "A technique's problems and cards",
+    "(tabs)/algorithms/problems/[problem].tsx": "A picked problem's record and statement",
+    "(tabs)/algorithms/cold/[sitting].tsx": "A cold sitting, running and ended",
+    PHONE_CARD: "A card's trigger, brief and templates",
+    "(tabs)/knowledge/[module].tsx": "A module",
     "quiz.tsx": "A queue",
     "exam.tsx": "A level exam's choices",
     "lessons.tsx": "The lessons",
@@ -72,27 +87,36 @@ PHONE = {
     "login.tsx": "The login",
     "privacy.tsx": "The privacy policy",
     "terms.tsx": "The terms of use",
-    "recall.tsx": "A recall",
-    "judge.tsx": "Judging a solution",
-    "fill.tsx": "Filling a key line",
+    "(tabs)/algorithms/cards/[slug]/recall.tsx": "A recall",
+    "(tabs)/algorithms/drills/judge.tsx": "Judging a solution",
+    "(tabs)/algorithms/drills/fill.tsx": "Filling a key line",
 }
 # files that are no screen: the layouts, and the sign-in callback that only
 # hands the token over
-PHONE_UNLISTED = {"_layout.tsx", "(tabs)/_layout.tsx", "signed-in.tsx"}
+PHONE_UNLISTED = {
+    "_layout.tsx",
+    "(tabs)/_layout.tsx",
+    "(tabs)/index.tsx",
+    "(tabs)/algorithms/_layout.tsx",
+    "(tabs)/knowledge/_layout.tsx",
+    "(tabs)/ai-engineering/_layout.tsx",
+    "module.tsx",
+    "signed-in.tsx",
+}
 # rows the phone holds inside a screen the table above already names
 PHONE_PARTS = {
-    "The landing page": "(tabs)/index.tsx",
-    "The start sheet": "module.tsx",
+    "The landing page": "(tabs)/ai-engineering/index.tsx",
+    "The start sheet": "(tabs)/knowledge/[module].tsx",
     "A lesson a queue offers": "quiz.tsx",
     "A placement a queue offers": "quiz.tsx",
     "A baseline test a queue offers": "quiz.tsx",
     "A topic's placement": "quiz.tsx",
     "An exam and its results": "quiz.tsx",
     "A certification's conditions": "certs.tsx",
-    "A card's ladder and probes": "card.tsx",
-    "The press starting a card's run": "card.tsx",
-    "The required cards a locked card waits on, on that press": "card.tsx",
-    "A sitting": "problem.tsx",
+    "A card's ladder and probes": PHONE_CARD,
+    "The press starting a card's run": PHONE_CARD,
+    "The required cards a locked card waits on, on that press": PHONE_CARD,
+    "A sitting": "(tabs)/algorithms/problems/[problem].tsx",
     # the root layout wraps every screen in the boundary drawing it
     "The error screen": "_layout.tsx",
 }
@@ -112,7 +136,7 @@ def inventory() -> dict[str, dict[str, str]]:
 
 def web_routes() -> set[str]:
     text = APP.read_text()
-    found = set(re.findall(r'<Route path="([^"]*)"', text))
+    found = {p.lstrip("/") for p in re.findall(r'<Route path="([^"]*)"', text)}
     found |= set(re.findall(r"<Route path=\{(\w+)\}", text))
     if "<Route index" in text:
         found.add("")

@@ -76,7 +76,7 @@ export default function LoginScreen() {
       const { token, user } = await signIn(origin.trim(), provider, st.settings.device);
       await st.signedIn(token, user);
       st.requestSync(0);
-      router.replace('/');
+      router.replace('/ai-engineering');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

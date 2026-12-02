@@ -28,7 +28,7 @@ export function CardPanel({
           {/* a header naming a record opens it */}
           <h2 className="font-mono text-heading font-medium">
             <Link
-              to={`/techniques/${encodeURIComponent(technique)}`}
+              to={`/algorithms/techniques/${encodeURIComponent(technique)}`}
               className="underline-offset-4 hover:underline"
             >
               {technique}
@@ -60,7 +60,7 @@ function CardRow({ card, heading }: { card: ListedCard; heading: string | null }
   const row = cardRow(card, heading)
   return (
     <PickRow
-      to={`/cards/${encodeURIComponent(card.slug)}`}
+      to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
       title={row.title}
       badge={
         row.technique && (

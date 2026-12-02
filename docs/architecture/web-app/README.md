@@ -39,14 +39,13 @@ Author        the inbox, on the web alone
                 the product, the generation, the spend
 ```
 
-- **The four sections are the destinations both clients name.** The web
-  names them in its top bar. The phone names them as bottom tabs, and shows a
-  tab once the phone holds a page under it. The phone then holds a subset of
-  the tree rather than a tree of its own.
+- **The main navigation names AI Engineering, Algorithms and Knowledge.**
+  The web uses a top bar, and the phone uses bottom tabs. Algorithms
+  holds Overview, Techniques, Problems and Cards. The app opens AI
+  Engineering Overview at `/ai-engineering`.
 - **Account sits apart from the sections on both clients.** The web opens it
   from the account menu, and the phone from its top bar. Account holds the
-  guide, the settings, the signed-in devices and the sign-out, since none of
-  the four is a place to practise.
+  guide, the settings, the signed-in devices and the sign-out.
 - **The author area sits apart from the sections too, on the web alone.** The
   account menu opens it for a user with author access, as
   `pages/author/README.md` gives.
@@ -84,23 +83,26 @@ Author        the inbox, on the web alone
 
 | URL | The user | Section | File |
 |---|---|---|---|
-| `/` | continues a card or picks a technique | Practice | [`practice/board`](pages/practice/board/README.md) |
+| `/algorithms` | continues a card or picks a technique | Algorithms | [`practice/board`](pages/practice/board/README.md) |
+| `/algorithms/techniques` | browses untouched and practised techniques | Algorithms | [`practice/board`](pages/practice/board/README.md) |
 | `/start` | reads what each kind of practice trains | none | [`practice/guide`](pages/practice/guide/README.md) |
-| `/problems` | picks a problem across every technique | Problems | [`problems/listing`](pages/problems/listing/README.md) |
-| `/techniques/:technique` | picks a problem | Practice | [`practice/technique`](pages/practice/technique/README.md) |
-| `/problems/:problem_id` | reads the statement, solves, submits and claims, or reads a retired problem | Practice | [`problems/problem`](pages/problems/problem/README.md) |
-| `/cold/:sitting_id` | solves an unseen problem with nothing named, under a time limit | Practice | [`practice/cold`](pages/practice/cold/README.md) |
-| `/ai-tasks` | picks an AI task to sit at the desk | Practice | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-tasks/:task_id` | writes a retriever, runs the visible set and grades it on the hidden set | Practice | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Practice | [`cards/judging`](pages/cards/judging/README.md) |
-| `/fill` | picks the line a form's blank needs, one form at a time | Practice | [`cards/key-line`](pages/cards/key-line/README.md) |
-| `/cards` | reads where each card stands, and picks one | Cards | [`cards/cards`](pages/cards/cards/README.md) |
-| `/cards/:slug` | reads a card and reveals its templates | Cards | [`cards/card`](pages/cards/card/README.md) |
-| `/cards/:slug/recall` | opens the recall of the template the trainer draws | Cards | [`cards/recall`](pages/cards/recall/README.md) |
-| `/cards/:slug/recall/:template` | reproduces one template from memory | Cards | [`cards/recall`](pages/cards/recall/README.md) |
+| `/algorithms/problems` | picks a problem across every technique | Algorithms | [`problems/listing`](pages/problems/listing/README.md) |
+| `/algorithms/techniques/:technique` | picks a problem | Algorithms | [`practice/technique`](pages/practice/technique/README.md) |
+| `/algorithms/problems/:problem_id` | reads the statement, solves, submits and claims, or reads a retired problem | Algorithms | [`problems/problem`](pages/problems/problem/README.md) |
+| `/algorithms/cold/:sitting_id` | solves an unseen problem with nothing named, under a time limit | Algorithms | [`practice/cold`](pages/practice/cold/README.md) |
+| `/ai-engineering` | opens Tasks, Drills or Foundations | AI Engineering | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/drills` | chooses a released drill kind | AI Engineering | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/tasks` | picks an AI task to sit at the desk | AI Engineering | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/tasks/:task_id` | writes a retriever, runs the visible set and grades it on the hidden set | AI Engineering | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/algorithms/drills/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Algorithms | [`cards/judging`](pages/cards/judging/README.md) |
+| `/algorithms/drills/fill` | picks the line a form's blank needs, one form at a time | Algorithms | [`cards/key-line`](pages/cards/key-line/README.md) |
+| `/algorithms/cards` | reads where each card stands, and picks one | Algorithms | [`cards/cards`](pages/cards/cards/README.md) |
+| `/algorithms/cards/:slug` | reads a card and reveals its templates | Algorithms | [`cards/card`](pages/cards/card/README.md) |
+| `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Algorithms | [`cards/recall`](pages/cards/recall/README.md) |
+| `/algorithms/cards/:slug/recall/:template` | reproduces one template from memory | Algorithms | [`cards/recall`](pages/cards/recall/README.md) |
 | `/knowledge` | continues the next queue, or picks another way in | Knowledge | [`knowledge/home`](pages/knowledge/home/README.md) |
-| `/knowledge/modules/:module` | reads where each group stands, aims the focus, and starts a filtered queue | Knowledge | [`knowledge/module`](pages/knowledge/module/README.md) |
-| `/knowledge/modules/:module/:sub` | reads a subtopic's levels, its lessons and the cards it supports | Knowledge | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
+| `/knowledge/:module` | reads where each group stands, aims the focus, and starts a filtered queue | Knowledge | [`knowledge/module`](pages/knowledge/module/README.md) |
+| `/knowledge/:module/:sub` | reads a subtopic's levels, its lessons and the cards it supports | Knowledge | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/queue` | answers one question at a time | Knowledge | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/exam` | picks a level exam or a certification's, and takes it | Knowledge | [`knowledge/exam`](pages/knowledge/exam/README.md) |
 | `/knowledge/lessons` | picks a lesson | Knowledge | [`knowledge/lessons`](pages/knowledge/lessons/README.md) |

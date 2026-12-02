@@ -46,7 +46,8 @@ The home asks for Continue, names the focus, and lists the modules.
 - **The modules read below as rows, one per module not archived.** A row names
   the group next up with its passed share, and the reviews due, and opens the
   module's page. A paused module says so on its row.
-- **The home lists the modules in the user's order, and a row moves up or down
-  on a press.** The phone drags a row instead.
+- **The home lists the released modules in the shared Knowledge order.**
+  AI Engineering comes first, followed by System Design, Algorithms and
+  Python.
   `../../../../core-package/knowledge/queues.md` gives why one order holds on
   every device.

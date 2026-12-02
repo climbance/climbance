@@ -60,29 +60,23 @@ describe("the learner's view", () => {
     expect(v.limitAt(NOW + 24 * 3600_000)).toBe(3);
   });
 
-  it('reads the settings and the order from their latest records', () => {
+  it('reads the exam size from its settings record', () => {
     const v = learnerView(
       snapshot,
       log({
         settings: [{ t: T, name: 'exam_size', n: 12 }],
-        orders: [
-          { t: T, courses: ['a', 'b'] },
-          { t: '2026-11-10T09:00:00.000Z', courses: ['b', 'a'] },
-        ],
       }),
     );
     expect(v.examSize).toBe(12);
-    expect(v.order).toEqual(['b', 'a']);
   });
 });
 
 describe('the learner before the snapshot', () => {
-  it('reads the limit and the order with no catalog', () => {
-    const v = learnerView(null, log({ raises: [{ t: T, n: 5 }], orders: [{ t: T, courses: ['b'] }] }));
+  it('reads the limit with no catalog', () => {
+    const v = learnerView(null, log({ raises: [{ t: T, n: 5 }] }));
     expect(v.catalog).toBeNull();
     expect(v.board(null)).toBeNull();
     expect(v.limitAt(NOW)).toBe(15);
-    expect(v.order).toEqual(['b']);
   });
 });
 
@@ -94,7 +88,7 @@ describe('the log from tagged lines', () => {
       { kind: 'order', line: { t: T, courses: ['b'] } },
     ]);
     expect(l.raises).toEqual([{ t: T, n: 5 }]);
-    expect(l.orders).toEqual([{ t: T, courses: ['b'] }]);
+    expect(l).not.toHaveProperty('orders');
     expect(l.attempts).toEqual([]);
   });
 });

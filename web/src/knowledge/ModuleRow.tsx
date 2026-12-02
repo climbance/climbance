@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 import {
   moduleStats,
   PAUSED,
@@ -15,7 +13,7 @@ import { modulePath } from '@/knowledge/paths'
 // one module reads as one row wherever it is listed, the knowledge home and
 // the board alike: `web-app/areas.md`. `from` names the page the
 // module's way back returns to
-export function ModuleRow({ row, from, aside }: { row: Row; from?: 'board'; aside?: ReactNode }) {
+export function ModuleRow({ row, from }: { row: Row; from?: 'board' }) {
   return (
     <PickRow
       to={modulePath(row.c.slug, from)}
@@ -24,7 +22,6 @@ export function ModuleRow({ row, from, aside }: { row: Row; from?: 'board'; asid
       note={moduleRowNote(row)}
       stats={moduleStats(row.toReview, row.total)}
       progress={{ value: row.passed, total: row.total, label: QUESTIONS_PASSED }}
-      aside={aside}
     />
   )
 }

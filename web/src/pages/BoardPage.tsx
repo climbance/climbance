@@ -1,31 +1,23 @@
 import { useMemo } from 'react'
 
 import {
-  AI_TASKS_NOTE,
-  AI_TASKS_TITLE,
+  ALGORITHMS_FOUNDATIONS,
+  ALGORITHMS_MENU,
+  BROWSE_TECHNIQUES,
+  PICK_ACTION,
   boardView,
-  BOARD_TITLE,
-  BOARD_NOTE,
   OF,
   BOARD_NONE,
   BOARD_STUDYING,
-  BOARD_NEXT,
   FILL_NOTE,
   FILL_TITLE,
   JUDGE_NOTE,
   JUDGE_TITLE,
-  boardMoreCards,
   BOARD_UNTOUCHED,
   BOARD_PRACTISED,
-  MODULES_HEADING,
-  orderedModuleRows,
   techniqueKnowledge,
   pickView,
   takePick,
-  showsGuidePanel,
-  GUIDE_LINK,
-  GUIDE_PANEL_NOTE,
-  GUIDE_PANEL_TITLE,
   type PickTarget,
 } from '@climb/core'
 import { Link } from 'react-router'
@@ -33,103 +25,80 @@ import { Link } from 'react-router'
 import { api, type TechniqueRow } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { CardPanel } from '@/components/CardPanel'
-import { ColdPanel } from '@/components/ColdPanel'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PageSection } from '@/components/PageSection'
 import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
 import { useLearner } from '@/knowledge/learner'
-import { KnowledgeNext } from '@/knowledge/KnowledgeNext'
-import { ModuleRow } from '@/knowledge/ModuleRow'
+import { Panel } from '@/components/Panel'
+import { Button } from '@/components/ui/button'
+import { modulePath } from '@/knowledge/paths'
 import { counts } from '@/lib/format'
 
 export function BoardPage() {
-  // the rows, the cards the board shows and the pick in one read:
-  // `api/README.md`. Each card reads as its row on the cards list does
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
-  const pick = board.data?.pick ?? null
-  const { catalog, board: learnerBoard, order, now, acted, ready } = useLearner()
-  const all = useMemo(() => (catalog ? learnerBoard(null) : null), [catalog, learnerBoard])
-  const modules = useMemo(() => (all ? orderedModuleRows(all, order, now) : []), [all, order, now])
-  // the knowledge reading, from the device's copy: `api/mastery.md`
-  const known = (row: TechniqueRow) => (all ? techniqueKnowledge(all, row) : null)
-
+  const { catalog } = useLearner()
   return (
     <section className="space-y-section">
-      <PageHeader title={BOARD_TITLE} note={BOARD_NOTE} />
-      {showsGuidePanel(board.data, { ready, acted }) && (
-        <section className="space-y-stack">
-          <SectionHeading title={GUIDE_PANEL_TITLE} />
-          <PickPanel>
-            <PickRow to="/start" title={GUIDE_LINK} note={GUIDE_PANEL_NOTE} stats={[]} />
-          </PickPanel>
-        </section>
+      <PageHeader title={ALGORITHMS_MENU[0].label} />
+      <Loaded of={OF.board} state={board}>
+        {(data) => (
+          <>
+            {data.acted && data.pick ? <BoardPick pick={data.pick} /> : <FirstProblem />}
+            {data.in_progress.length > 0 && (
+              <section className="space-y-stack">
+                <SectionHeading title={BOARD_STUDYING} count={data.in_progress.length} />
+                <CardPanel technique={null} cards={data.in_progress} />
+              </section>
+            )}
+          </>
+        )}
+      </Loaded>
+      <section className="space-y-stack">
+        <SectionHeading title="Short drills" />
+        <PickPanel>
+          <PickRow to="/algorithms/drills/judge" title={JUDGE_TITLE} note={JUDGE_NOTE} stats={[]} />
+          <PickRow to="/algorithms/drills/fill" title={FILL_TITLE} note={FILL_NOTE} stats={[]} />
+        </PickPanel>
+      </section>
+      {catalog?.courses.some((c) => c.slug === 'algo') && (
+        <PickPanel>
+          <PickRow to={modulePath('algo')} title={ALGORITHMS_FOUNDATIONS} stats={[]} />
+        </PickPanel>
       )}
-      {/* the knowledge study first, from the device's copy, so it reads before
-          and without the engine's answer: `web-app/pages/practice/board/` */}
-      <KnowledgeNext controls={false} />
-      {modules.length > 0 && (
-        <section className="space-y-stack">
-          <SectionHeading title={MODULES_HEADING} count={modules.length} />
-          <PickPanel>
-            {modules.map((row) => (
-              <ModuleRow key={row.c.slug} row={row} from="board" />
-            ))}
-          </PickPanel>
-        </section>
-      )}
-      <Loaded
-        of={OF.board}
-        state={board}
-        blank={BOARD_NONE}
-        blankWhen={(one) => one.rows.length === 0}
-      >
-        {(board) => {
-          // a technique never practised ranks stalest, so the untouched ones
-          // come first. As names alone they stay one glance rather than thirty
-          // rows of zeros
-          const { untouched, practised, foot } = boardView(board, known)
+    </section>
+  )
+}
 
+function FirstProblem() {
+  const listed = useLoaded((signal) => api.GET('/api/problems', { signal }), 'first-problem')
+  const first = listed.data?.rows[0]
+  return (
+    <section className="space-y-stack">
+      <SectionHeading title="Practise next" />
+      {first && <p className="font-medium">{first.title}</p>}
+      <div className="flex flex-wrap gap-2">
+        {first && <Button asChild><Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>{PICK_ACTION.problem}</Link></Button>}
+        <Button asChild variant={first ? 'outline' : 'default'}><Link to="/algorithms/techniques">{BROWSE_TECHNIQUES}</Link></Button>
+      </div>
+    </section>
+  )
+}
+
+export function TechniquesPage() {
+  const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
+  const { catalog, board: learnerBoard } = useLearner()
+  const all = useMemo(() => (catalog ? learnerBoard(null) : null), [catalog, learnerBoard])
+  const known = (row: TechniqueRow) => (all ? techniqueKnowledge(all, row) : null)
+  return (
+    <section className="space-y-section">
+      <PageHeader title={ALGORITHMS_MENU[1].label} />
+      <Loaded of={OF.board} state={board} blank={BOARD_NONE} blankWhen={(one) => one.rows.length === 0}>
+        {(data) => {
+          const { untouched, practised, foot } = boardView(data, known)
           return (
             <div className="space-y-section">
-              {/* the schedule's one act, above every list: `api/pick.md` */}
-              {pick && <BoardPick pick={pick} />}
-
-              {/* the study the user declared, ahead of any staleness ranking */}
-              {board.in_progress.length > 0 && (
-                <section className="space-y-stack">
-                  <SectionHeading title={BOARD_STUDYING} count={board.in_progress.length} />
-                  <CardPanel technique={null} cards={board.in_progress} />
-                </section>
-              )}
-
-              {/* the short exercises, across every card: `web-app/pages/cards/judging/` and `web-app/pages/cards/key-line/` */}
-              <PickPanel>
-                <PickRow to="/judge" title={JUDGE_TITLE} note={JUDGE_NOTE} stats={[]} />
-                <PickRow to="/fill" title={FILL_TITLE} note={FILL_NOTE} stats={[]} />
-                <PickRow to="/ai-tasks" title={AI_TASKS_TITLE} note={AI_TASKS_NOTE} stats={[]} />
-              </PickPanel>
-
-              {/* a measurement, apart from the practice above it: `web-app/pages/practice/cold/` */}
-              <ColdPanel />
-
-              {/* what the card graph opens next, the shallowest first */}
-              {board.next.length > 0 && (
-                <section className="space-y-stack">
-                  <SectionHeading title={BOARD_NEXT} count={board.next.length + board.more} />
-                  <CardPanel technique={null} cards={board.next} />
-                  {board.more > 0 && (
-                    <Link
-                      to="/cards"
-                      className="text-meta text-muted-foreground underline-offset-4 hover:underline"
-                    >
-                      {boardMoreCards(board.more)}
-                    </Link>
-                  )}
-                </section>
-              )}
-
               {untouched.length > 0 && (
                 <PageSection
                   id="untouched"
@@ -143,7 +112,7 @@ export function BoardPage() {
                     {untouched.map((row) => (
                       <Link
                         key={row.technique}
-                        to={`/techniques/${encodeURIComponent(row.technique)}`}
+                        to={`/algorithms/techniques/${encodeURIComponent(row.technique)}`}
                         className="font-medium underline-offset-4 hover:underline"
                       >
                         {row.technique}
@@ -187,7 +156,7 @@ function Practised({
 }) {
   return (
     <PickRow
-      to={`/techniques/${encodeURIComponent(row.technique)}`}
+      to={`/algorithms/techniques/${encodeURIComponent(row.technique)}`}
       title={row.technique}
       stats={counts(row, known)}
     />
@@ -198,23 +167,26 @@ function Practised({
 function pickPath(target: PickTarget): string {
   const card = encodeURIComponent(target.card)
   if (target.kind === 'recall')
-    return `/cards/${card}/recall/${encodeURIComponent(target.template)}`
+    return `/algorithms/cards/${card}/recall/${encodeURIComponent(target.template)}`
   if (target.kind === 'problem')
-    return `/problems/${encodeURIComponent(target.problem)}?card=${card}`
-  return `/cards/${card}`
+    return `/algorithms/problems/${encodeURIComponent(target.problem)}?card=${card}`
+  return `/algorithms/cards/${card}`
 }
 
 function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
   const view = pickView(pick)
   return (
     <section className="space-y-stack">
-      <SectionHeading title={view.heading} />
-      {/* the prediction is stored as the link opens the act: `api/predictions.md` */}
-      <div onClickCapture={() => void takePick(api, pick)}>
-        <PickPanel>
-          <PickRow to={pickPath(view.target)} title={view.title} note={view.note} stats={[]} />
-        </PickPanel>
-      </div>
+      <SectionHeading title="Practise next" />
+      <Panel>
+        <p className="font-medium">{view.title}</p>
+        <p className="text-meta text-muted-foreground">{view.note}</p>
+        <Button asChild>
+          <Link to={pickPath(view.target)} onClick={() => void takePick(api, pick)}>
+            {PICK_ACTION[view.target.kind]}
+          </Link>
+        </Button>
+      </Panel>
     </section>
   )
 }

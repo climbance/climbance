@@ -19,8 +19,6 @@ import {
   foundationsCatalog,
   lessonPath,
   type LessonRecord,
-  orderPath,
-  type OrderRecord,
   type Queue,
   raisePath,
   type RaiseRecord,
@@ -81,9 +79,6 @@ interface Store {
   setSetting: (name: SettingName, n: number) => Promise<void>;
   newLimit: number;
   now: number; // the moment the knowledge counts are read at, moved on each minute
-  // the user's module order, a record of the log, so every device lists the modules alike
-  courseOrder: string[];
-  setCourseOrder: (slugs: string[]) => Promise<void>;
   raiseNew: (rec?: RaiseRecord) => Promise<void>;
   hasToken: boolean;
   sync: SyncState;
@@ -129,7 +124,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [settingRecords, setSettingRecords] = useState<SettingRecord[]>([]);
   const [raises, setRaises] = useState<RaiseRecord[]>([]);
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
   const learner = useMemo(
     () =>
       learnerView(rawCatalog, {
@@ -140,11 +134,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         focuses: focusRecords,
         settings: settingRecords,
         raises,
-        orders,
       }),
-    [rawCatalog, attempts, statuses, lessonRecords, certRecords, focusRecords, settingRecords, raises, orders],
+    [rawCatalog, attempts, statuses, lessonRecords, certRecords, focusRecords, settingRecords, raises],
   );
-  const { catalog, archived, focus, board, order: courseOrder } = learner;
+  const { catalog, archived, focus, board } = learner;
   const [hasToken, setHasToken] = useState(false);
   const [sync, setSync] = useState<SyncState>({ running: false, lastAt: null, error: null });
   const [session, setSession] = useState<Session | null>(null);
@@ -170,7 +163,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }),
       DB.allSettings().then(setSettingRecords),
       DB.allRaises().then(setRaises),
-      DB.allOrders().then(setOrders),
     ]);
     setFocusRecords(fs);
     statusesRef.current = ss;
@@ -399,16 +391,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     },
     [requestSync],
   );
-  const setCourseOrder = useCallback(
-    async (courses: string[]) => {
-      const rec = newRecord.order(courses);
-      await DB.addLocal('orders', orderPath(settingsRef.current.device, rec.t), rec);
-      setOrders((xs) => [...xs, rec]);
-      requestSync(0);
-    },
-    [requestSync],
-  );
-
   const value = useMemo<Store>(
     () => ({
       ready,
@@ -423,8 +405,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       newLimit,
       now,
       raiseNew,
-      courseOrder,
-      setCourseOrder,
       hasToken,
       sync,
       board,
@@ -454,8 +434,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       newLimit,
       now,
       raiseNew,
-      courseOrder,
-      setCourseOrder,
       hasToken,
       sync,
       board,
@@ -478,10 +456,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/** Writes the settings and the module order an earlier build kept on the device as records, once. */
+/** Writes the settings an earlier build kept on the device as records, once. */
 async function movedSettings(s: Settings): Promise<void> {
-  const { newPerDay: kept, examSize: size, courseOrder: order } = await legacySettings();
-  if (kept === undefined && size === undefined && order === undefined) return;
+  const { newPerDay: kept, examSize: size } = await legacySettings();
+  if (kept === undefined && size === undefined) return;
   const held = await DB.allSettings();
   const moved: [SettingName, number | undefined][] = [
     ['new_per_day', kept],
@@ -491,10 +469,6 @@ async function movedSettings(s: Settings): Promise<void> {
     if (typeof n !== 'number' || n === SETTING_DEFAULT[name] || held.some((r) => r.name === name)) continue;
     const rec: SettingRecord = { t: isoNow(), name, n };
     await DB.addLocal('setting_changes', settingPath(s.device, rec.t), rec);
-  }
-  if (order?.length && !(await DB.allOrders()).length) {
-    const rec: OrderRecord = { t: isoNow(), courses: order };
-    await DB.addLocal('orders', orderPath(s.device, rec.t), rec);
   }
   await saveSettings(s);
 }

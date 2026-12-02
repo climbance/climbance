@@ -30,7 +30,7 @@ type Picked = { course: string; id: string }
 // released certifications by module: `web-app/pages/knowledge/certifications/`
 export function CertificationsPage() {
   const k = useKnowledge()
-  const { catalog, board, order, certExams } = useLearner()
+  const { catalog, board, certExams } = useLearner()
   const [params] = useSearchParams()
   // the home's ready certification opens on its conditions
   const [picked, setPicked] = useState<Picked | null>(() => {
@@ -42,12 +42,12 @@ export function CertificationsPage() {
 
   const modules = useMemo(() => {
     if (!catalog || !board(null)) return undefined
-    return modulesInOrder(catalog.courses, order, board, (c) => !!c.certs).map(({ c, b }) => ({
+    return modulesInOrder(catalog.courses, board, (c) => !!c.certs).map(({ c, b }) => ({
       c,
       b,
       states: certStates(b, c, certExams),
     }))
-  }, [catalog, board, order, certExams])
+  }, [catalog, board, certExams])
 
   const shown = picked && modules?.find((m) => m.c.slug === picked.course)
   const sections = useSections((modules ?? []).map(({ c }) => ({ id: c.slug, label: c.title })))

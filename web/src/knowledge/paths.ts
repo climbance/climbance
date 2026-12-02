@@ -1,3 +1,5 @@
+import { knowledgeModuleSegment } from '@climb/core'
+
 // the knowledge pages' paths, as `web-app/README.md` gives them
 
 export const KNOWLEDGE = '/knowledge'
@@ -17,10 +19,10 @@ export function lessonPath(module: string, slug: string, part = ''): string {
 
 /** A module's page; `from` names the page its way back returns to, as `?from=` does on a problem. */
 export function modulePath(module: string, from?: 'board'): string {
-  return `${KNOWLEDGE}/modules/${module}${from ? `?from=${from}` : ''}`
+  return `${KNOWLEDGE}/${encodeURIComponent(knowledgeModuleSegment(module))}${from ? `?from=${from}` : ''}`
 }
 
 /** A subtopic's page, a step down from its module. */
 export function subtopicPath(module: string, sub: string): string {
-  return `${KNOWLEDGE}/modules/${module}/${encodeURIComponent(sub)}`
+  return `${KNOWLEDGE}/${encodeURIComponent(knowledgeModuleSegment(module))}/${encodeURIComponent(sub)}`
 }

@@ -93,7 +93,7 @@ export default function CardScreen() {
               <Text
                 variant="bodyMedium"
                 accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/judge', params: { card: data.card.slug } })}
+                onPress={() => router.push({ pathname: '/algorithms/drills/judge', params: { card: data.card.slug } })}
                 style={{ color: theme.colors.primary }}
               >
                 {judgeFrom(data.card.title)}
@@ -101,7 +101,7 @@ export default function CardScreen() {
               <Text
                 variant="bodyMedium"
                 accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/fill', params: { card: data.card.slug } })}
+                onPress={() => router.push({ pathname: '/algorithms/drills/fill', params: { card: data.card.slug } })}
                 style={{ color: theme.colors.primary }}
               >
                 {fillFrom(data.card.title)}
@@ -196,7 +196,7 @@ function TemplateCard({
           mode="contained-tonal"
           icon="pencil-outline"
           style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push({ pathname: '/recall', params: { slug: card, template: template.slug } })}
+          onPress={() => router.push({ pathname: '/algorithms/cards/[slug]/recall', params: { slug: card, template: template.slug } })}
         >
           {RECALL_THIS}
         </Button>
@@ -232,7 +232,7 @@ type Studied = components['schemas']['Studied'];
 // a rung and a probe each open the problem, with the card's technique drilled,
 // and the card the sitting returns to
 const openProblem = (problem: string, technique: string, card: string) =>
-  router.push({ pathname: '/problem', params: { problem, technique, card } });
+  router.push({ pathname: '/algorithms/problems/[problem]', params: { problem, technique, card } });
 
 // what a run has reached, as the web's card reads it: the rungs solved, the
 // forms recalled and the probes drawn, with the recall offered where a form
@@ -252,7 +252,7 @@ function RunProgress({ studied }: { studied: Studied }) {
           mode="outlined"
           icon="pencil-outline"
           style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push({ pathname: '/recall', params: { slug: studied.card.slug } })}
+          onPress={() => router.push({ pathname: '/algorithms/cards/[slug]/recall', params: { slug: studied.card.slug } })}
         >
           {RECALL_TITLE}
         </Button>

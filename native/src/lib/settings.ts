@@ -31,7 +31,7 @@ export async function loadSettings(): Promise<Settings> {
   return { ...DEFAULTS, ...saved, origin: DEFAULTS.origin };
 }
 
-// kept on the device before the settings and the module order became records of the log
+// kept on the device before these settings and order became log records
 export interface Legacy {
   newPerDay?: number;
   examSize?: number;

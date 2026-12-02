@@ -132,7 +132,7 @@ flowchart TB
         native_shell["Phone shell<br/>The account menu, the sign-in, the signed-in devices, the error screen, the settings and the reminder."]
         native_design_system["Phone design system<br/>The tokens and the shared shapes every phone screen is built from: rows, sheets, sections, tables, prose and diagrams."]
         native_editor["Phone editor<br/>The CodeMirror page in its WebView, and the app's own keyboard typing into it."]
-        native_practice["Phone practice screens<br/>The Practice tab, a technique's problems, the guide and the Problems tab."]
+        native_practice["Phone practice screens<br/>Algorithms Overview, Techniques and Problems, the AI Engineering tab and the guide."]
         native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
         native_sitting["Phone sitting<br/>A picked problem's screen: the statement and the Code tab, the clock, the claim and the retirement request; and a cold sitting's screen."]
         native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
@@ -160,7 +160,7 @@ flowchart TB
     subgraph core_package["Shared core"]
         knowledge_schedule["Schedule<br/>Replays FSRS over a user's answers, rates each one, and reads each question's state."]
         gating["Gating<br/>Reads the levels, the groups and the prerequisite graph from the snapshot, and opens each group's new questions."]
-        queues["Queues<br/>Picks each queue's next question under the daily limit, the focus, the settings and the module order."]
+        queues["Queues<br/>Picks each queue's next question under the daily limit, the focus and the settings."]
         certifications["Certifications<br/>Decides each certification's state, and samples a level exam or a certification's."]
         baseline_tests["Baseline tests<br/>Samples a topic's baseline test, and asks its questions again as the delayed test."]
         placement["Placement<br/>Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."]
@@ -183,7 +183,7 @@ flowchart TB
     placement -.->|"samples the questions as an exam does"| certifications
     gating -.->|"reads which groups are placed"| placement
     answering -.->|"runs a placement"| placement
-    client_store -.->|"reads the focus, the settings and the order records"| queues
+    client_store -.->|"reads the focus and the settings"| queues
     answering -.->|"draws the next question"| queues
     answering -.->|"runs a baseline or a delayed test"| baseline_tests
     answering -.->|"runs an exam"| certifications

@@ -26,12 +26,12 @@ import { useSections } from '@/lib/sections'
 // A locked lesson opens too, since reading early skips nothing
 export function LessonsPage() {
   const k = useKnowledge()
-  const { catalog, board, order } = useLearner()
+  const { catalog, board } = useLearner()
 
   const modules = useMemo(() => {
     if (!catalog || !board(null)) return undefined
-    return modulesInOrder(catalog.courses, order, board, (c) => !!c.graph?.lessons.length)
-  }, [catalog, board, order])
+    return modulesInOrder(catalog.courses, board, (c) => !!c.graph?.lessons.length)
+  }, [catalog, board])
   const groups = useMemo(() => lessonSections(modules ?? []), [modules])
   const sections = useSections(groups)
 

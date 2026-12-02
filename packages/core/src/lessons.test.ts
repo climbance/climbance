@@ -110,7 +110,7 @@ describe('the lessons', () => {
   });
 
   it('names the first lesson ready to read, with its minutes', () => {
-    expect(readyLesson(Board.build(catalog, []), [])?.line).toBe('Ready to read: first · ~3 min');
+    expect(readyLesson(Board.build(catalog, []))?.line).toBe('Ready to read: first · ~3 min');
   });
 
   it('says why a queue stops on a lesson', () => {

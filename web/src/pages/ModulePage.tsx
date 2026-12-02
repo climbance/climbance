@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import {
+  knowledgeModuleSlug,
   moduleSummary,
   summary,
   ARCHIVE_BODY,
@@ -64,7 +65,8 @@ const HOME = '/knowledge'
 
 // where each group of one module stands: `web-app/pages/knowledge/module/`
 export function ModulePage() {
-  const { module = '' } = useParams()
+  const { module: segment = '' } = useParams()
+  const module = knowledgeModuleSlug(segment)
   // a module opened from the board returns there: `web-app/pages/practice/board/`
   const [params] = useSearchParams()
   const from = params.get('from')
@@ -103,7 +105,7 @@ export function ModulePage() {
     <section className="space-y-section">
       <PageHeader
         back={
-          from === 'board' ? { to: '/', label: BACK_BOARD } : { to: HOME, label: BACK_KNOWLEDGE }
+          from === 'board' ? { to: '/algorithms', label: BACK_BOARD } : { to: HOME, label: BACK_KNOWLEDGE }
         }
         title={page?.c.title ?? module}
         // the lines identifying the module sit under its title, as every

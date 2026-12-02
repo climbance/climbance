@@ -13,7 +13,8 @@ engine translates them at its edge, so the store keeps this project's names.
 - **A `setting` line carries the name and the value**, as `name` and `n`.
 - **An `order` line names every module by slug, as `courses`.** A line naming
   a module the store does not hold is refused, as any line naming unknown
-  content is.
+  content is. Sync still accepts and returns order lines from older clients,
+  and export keeps them. Current clients use the shared Knowledge order.
 - **Four names change at the edge.** The wire's `card` format is stored as
   an open question, and its `drill` queue as the filtered queue. Its
   `exam-L<n>` session is stored as an `exam` stint at level `n`. Its

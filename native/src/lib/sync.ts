@@ -31,7 +31,7 @@ const KIND: Record<DB.Table, string> = {
   certs: 'cert',
   setting_changes: 'setting',
   raises: 'raise',
-  orders: 'order',
+  orders: 'order', // historical lines and pending writes from earlier builds
 };
 const TABLE = Object.fromEntries(Object.entries(KIND).map(([table, kind]) => [kind, table])) as Record<
   string,

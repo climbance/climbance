@@ -10,3 +10,5 @@ const KIND_LABEL: Record<string, string> = {
   trace: 'Read a trace',
 };
 export const kindLabel = (kind: string) => KIND_LABEL[kind] ?? kind;
+
+export const AI_DRILL_KINDS = ['estimate', 'metric', 'judge', 'trace'] as const;

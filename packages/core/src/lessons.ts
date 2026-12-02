@@ -1,7 +1,7 @@
 import { subTitle, type Catalog } from './courses';
 import type { Lesson } from './graph';
 import { minutesOf } from './lessontext';
-import { bySavedOrder } from './order';
+import { byKnowledgeOrder } from './order';
 import type { Board } from './schedule';
 import type { Course } from './types';
 import { LESSON_FALLBACK } from './words/pages';
@@ -151,9 +151,9 @@ export function lessonsAround(c: Course, slug: string): { next: Lesson[]; relate
   return { next, related };
 }
 
-/** The first lesson ready to read, in the user's module order, and the home's line naming it. */
-export function readyLesson(b: Board, order: string[]): { c: Course; lesson: Lesson; line: string } | null {
-  for (const c of bySavedOrder(b.courses, (x) => x.slug, order)) {
+/** The first lesson ready to read, in Knowledge order, and the home's line naming it. */
+export function readyLesson(b: Board): { c: Course; lesson: Lesson; line: string } | null {
+  for (const c of byKnowledgeOrder(b.courses, (x) => x.slug)) {
     for (const x of b.lessons(c)) {
       if (!b.lessonReady(c, x, (q) => b.isCore(q))) continue;
       const minutes = lessonMinutes(c, x);

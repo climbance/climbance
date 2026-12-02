@@ -40,7 +40,7 @@ export function CardPanel({
   return (
     <Panel>
       {technique ? (
-        <PanelStrip onPress={() => router.push({ pathname: '/technique', params: { technique } })}>
+        <PanelStrip onPress={() => router.push({ pathname: '/algorithms/techniques/[technique]', params: { technique } })}>
           <Text variant="titleSmall" style={{ fontFamily: font.mono, flex: 1 }}>
             {technique}
           </Text>
@@ -60,7 +60,7 @@ export function CardPanel({
               stats={[...(row.technique ? [{ label: '', value: row.technique }] : []), { label: '', value: row.aside }]}
               note={row.state ?? undefined}
               dim={row.waits !== null}
-              onPress={() => router.push({ pathname: '/card', params: { slug: card.slug } })}
+              onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } })}
               progress={row.progress && { value: row.progress.solved, total: row.progress.rungs, label: RUNGS_SOLVED }}
             >
               {needs !== null ? (

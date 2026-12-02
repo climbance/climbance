@@ -40,7 +40,8 @@ trigger, as `../database/README.md` requires.
   questions and whether the exam passed.
 - **`setting_changes`**: the setting's name and its new value.
 - **`limit_raises`**: how many new questions the raise adds to today's limit.
-- **`module_orders`**: the modules, first to last.
+- **`module_orders`**: the historical module order, first to last. Sync and
+  export keep these records for older clients.
 - **A certification is referenced by its module, its topic and its level.** A
   certification is derived rather than stored, so no table holds it, and the
   three minted parts name it.

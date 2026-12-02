@@ -49,7 +49,7 @@ export function ProblemFacts({
             <span key={card.slug}>
               {index > 0 && ', '}
               <Link
-                to={`/cards/${encodeURIComponent(card.slug)}`}
+                to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
                 className="font-medium text-foreground underline-offset-4 hover:underline"
               >
                 {card.title}

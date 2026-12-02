@@ -43,7 +43,7 @@ export const aiTaskTitle = (task: AIListedTask) =>
 
 /** A listed task's page: a fix names its variant. */
 export const aiTaskPath = (task: AIListedTask) =>
-  task.variant_id ? `/ai-tasks/${task.id}?fix=${encodeURIComponent(task.variant_id)}` : `/ai-tasks/${task.id}`;
+  task.variant_id ? `/ai-engineering/tasks/${task.id}?fix=${encodeURIComponent(task.variant_id)}` : `/ai-engineering/tasks/${task.id}`;
 
 export const FIX_TITLE = 'Fix the planted fault';
 export const FIX_PROMPT =

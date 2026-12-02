@@ -3,7 +3,7 @@
 A learner opens a landed retrieval task, writes a retriever, runs it on the
 visible set, grades it on the hidden set, and reads the slice that failed.
 This page follows the `ai-task-sitting` journey in `../model.toml`. It starts
-at the board's AI tasks row. It ends with the hidden grading's slice scores
+at the AI Engineering Tasks list. It ends with the hidden grading's slice scores
 read beside the reference component's.
 
 `../api/ai-sitting.md` gives every rule of the sitting and the reason for
@@ -19,8 +19,8 @@ component below is named by its id in `../model.toml`.
 
 ## 1. The way in
 
-- **The board's AI tasks row opens `/ai-tasks`**, which lists every landed AI
-  task. A row opens `/ai-tasks/:task_id`.
+- **AI Engineering Tasks lists landed tasks** at `/ai-engineering/tasks`.
+  A task row opens its web sitting. The phone opens that page in a browser.
 - **`ai-sitting` opens the learner's sitting on the task, or reads the one
   open.** `POST /api/ai-tasks/:task_id/sittings` answers the sitting with the
   served task, its attempts and the hidden gradings left.

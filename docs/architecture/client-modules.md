@@ -76,7 +76,6 @@ flowchart LR
         core_reminder["reminder"]
     end
     subgraph g1["Shared core: Web app"]
-        core_aisitting["aisitting"]
         core_author["author"]
         core_bank["bank"]
         core_contentbank["contentbank"]
@@ -86,6 +85,7 @@ flowchart LR
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
+        core_aisitting["aisitting"]
         core_answer["answer"]
         core_api["api"]
         core_ask["ask"]
@@ -182,6 +182,7 @@ flowchart LR
     core_deletion --> core_privacy
     core_engine --> core_api
     core_exam --> core_modes
+    core_exam --> core_order
     core_exam --> core_result
     core_exam --> core_settings
     core_feedback --> core_sittingrun
@@ -252,7 +253,6 @@ flowchart LR
     core_sittingrun --> core_engine
     core_sittingrun --> core_sitting
     core_stats --> core_schedule
-    core_sync --> core_order
     core_sync --> core_queue
     core_sync --> core_records
     core_sync --> core_synced

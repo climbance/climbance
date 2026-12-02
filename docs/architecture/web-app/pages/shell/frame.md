@@ -7,7 +7,7 @@ Every page under a section carries the same two rows above its body.
 
 ```
 +- any page under a section ---------------------------------------------+
-| Climbance    [ Practice ]  Problems  Cards  Knowledge           ☀  ≡   |
+| Climbance    [ AI Engineering ]  Algorithms  Knowledge         ☀  ≡   |
 +------------------------------------------------------------------------+
 |                                                                        |
 | < Binary search                  the way back, named                   |
@@ -22,7 +22,7 @@ Every page under a section carries the same two rows above its body.
 +------------------------------------------------------------------------+
 ```
 
-- The navigation carries the four sections at the left, and the scheme switch
+- The navigation lists the three sections at the left, and the scheme switch
   and the account menu at the right. It marks the section the page sits under,
   and the wordmark reaches the board.
 - The account menu names who the session signs in as: the address the provider

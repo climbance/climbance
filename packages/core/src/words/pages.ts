@@ -3,10 +3,23 @@
 // from here
 
 // the sections the navigation names: `web-app/pages/shell/`
-export const SECTION_PRACTICE = 'Practice';
-export const SECTION_PROBLEMS = 'Problems';
-export const SECTION_CARDS = 'Cards';
+export const SECTION_AI_ENGINEERING = 'AI Engineering';
+export const SECTION_ALGORITHMS = 'Algorithms';
 export const SECTION_KNOWLEDGE = 'Knowledge';
+export const AI_ENGINEERING_MENU = [
+  { label: 'Overview', href: '/ai-engineering' },
+  { label: 'Tasks', href: '/ai-engineering/tasks' },
+  { label: 'Drills', href: '/ai-engineering/drills' },
+] as const;
+export const ALGORITHMS_MENU = [
+  { label: 'Overview', href: '/algorithms' },
+  { label: 'Techniques', href: '/algorithms/techniques' },
+  { label: 'Problems', href: '/algorithms/problems' },
+  { label: 'Cards', href: '/algorithms/cards' },
+] as const;
+export const ALGORITHMS_FOUNDATIONS = 'Algorithms Foundations';
+export const BROWSE_TECHNIQUES = 'Browse techniques';
+export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template', card: 'Continue technique' } as const;
 
 // the way back, named by the page it returns to
 export const BACK_BOARD = 'Board';
@@ -50,7 +63,6 @@ export const COPY = 'Copy';
 export const AUTHOR_TITLE = 'Author';
 
 // the board
-export const BOARD_TITLE = 'Practice';
 export const BOARD_NOTE = 'Start or continue a card or a module, or pick a technique.';
 export const BOARD_NONE = 'No served problem carries a technique yet.';
 export const BOARD_STUDYING = 'Cards in progress';
@@ -139,8 +151,6 @@ export const SUBTOPIC_COLUMN = 'Subtopic';
 export const SCOPE_COLUMN = 'Scope';
 export const ZOOM_IN = 'Zoom in';
 export const ZOOM_OUT = 'Zoom out';
-export const moveUp = (title: string) => `Move ${title} up`;
-export const moveDown = (title: string) => `Move ${title} down`;
 
 // the phone's keyboard, each key named for a screen reader
 export const KEY_NAMES = {
@@ -206,7 +216,6 @@ export const mapOf = (title: string) => `The prerequisite map of ${title}`;
 // what a screen reader reads for a press that names its record
 export const restoreLabel = (title: string) => `Restore ${title}`;
 export const revokeLabel = (name: string) => `Revoke ${name}`;
-export const reorderLabel = (title: string) => `Reorder ${title}`;
 export const startLabel = (title: string) => `Start ${title}`;
 export const gradeLabel = (grade: string) => `Grade: ${grade}`;
 export const raiseLabel = (step: number) => `Allow ${step} more new questions`;

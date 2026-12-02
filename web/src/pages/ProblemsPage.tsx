@@ -7,7 +7,7 @@ import {
   PROBLEMS_NONE,
   PROBLEMS_NONE_MATCH,
   PROBLEMS_NOTE,
-  PROBLEMS_TITLE,
+  ALGORITHMS_MENU,
   toggled,
   type ListingFilter,
   OF,
@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { ColdPanel } from '@/components/ColdPanel'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
@@ -51,7 +52,8 @@ export function ProblemsPage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader title={PROBLEMS_TITLE} note={PROBLEMS_NOTE} />
+      <PageHeader title={ALGORITHMS_MENU[2].label} note={PROBLEMS_NOTE} />
+      <ColdPanel />
       <Loaded
         of={OF.problems}
         state={listed}

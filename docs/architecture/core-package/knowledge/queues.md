@@ -119,11 +119,11 @@ certification.
 
 ## Module order
 
-- **The user orders the modules, and the latest order record stands** across
-  every device. An order kept per device would list the modules differently
-  on the phone and the web.
-- **A module the order does not name follows the named ones**, in the order
-  the seed gives. A module seeded after the user ordered the rest still
-  lists, at the end.
-- **The order changes no queue.** The next queue's modules take turns
-  whatever the order says.
+- **Knowledge lists released modules in this order:** AI Engineering,
+  System Design, Algorithms and Python. Any other released modules follow
+  in published order.
+- **The order breaks ties between ready lessons and certification exams.**
+  Queue rotation, review scheduling, focus and prerequisites keep their
+  own rules.
+- **Sync and export keep historical order records.** The learner's view
+  uses the shared default for every account.

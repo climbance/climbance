@@ -152,7 +152,7 @@ export function LessonBody(props: {
             {cards.map((card) => (
               <Link
                 key={card.slug}
-                to={`/cards/${encodeURIComponent(card.slug)}`}
+                to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
                 className="font-medium underline-offset-4 hover:underline"
               >
                 {card.title}
