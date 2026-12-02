@@ -6,7 +6,7 @@ gives how a wireframe is read.
 
 ```
 +- /author/problems -----------------------------------------------------+
-| Climbance    Practice  Problems  Cards  Knowledge               ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  Knowledge             ☀  ≡    |
 +------------------------------------------------------------------------+
 | Inbox        5 │ Problems                                              |
 |                │                                                       |
@@ -35,7 +35,7 @@ above the page's title:
 
 ```
 +- /author/problems, narrow ---------------------------------------------+
-| Climbance    Practice  Problems  Cards  Knowledge               ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  Knowledge             ☀  ≡    |
 +------------------------------------------------------------------------+
 | [ ≡ Author 5 ]                                                         |
 | Problems                                                               |

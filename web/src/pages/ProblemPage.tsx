@@ -12,7 +12,8 @@ import { useParams, useSearchParams } from 'react-router'
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
-import { PageHeader } from '@/components/PageHeader'
+import { BackLink } from '@/components/BackLink'
+import { WorkspaceHeader } from '@/components/CodingWorkspace'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { fromPath } from '@/lib/paths'
 
@@ -72,11 +73,9 @@ export function ProblemPage() {
     )
 
   return (
-    // the layout is wide on this path, which holds the sitting; the record and
-    // the loading header read in the reading column every other page reads in
-    <section className="mx-auto max-w-reading space-y-section">
-      <PageHeader
-        back={{ to: fromPath(from), label: backLabel(from) }}
+    <section className="space-y-section">
+      <WorkspaceHeader
+        navigation={<BackLink to={fromPath(from)} label={backLabel(from)} />}
         title={picked.data?.title ?? PROBLEM_FALLBACK}
       />
       <Loaded of={OF.problem} state={picked}>

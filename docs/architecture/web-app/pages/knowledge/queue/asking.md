@@ -5,10 +5,10 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- /knowledge/queue?mode=next -------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
 | Next                                          3 answered ( Stop )      |
-| Python . Core . Names, Associate                         new           |
+| Python . Core . Names                         new                      |
 |                                                                        |
 | What does `x is y` compare?                                            |
 |                                                                        |
@@ -39,7 +39,7 @@ rating. A spot-the-flaw item reads its lines in place of the options.
 ```
 +- /knowledge/queue?mode=next -------------------------------------------+
 | Next                                          3 answered ( Stop )      |
-| AI engineering . Evals . Graders, Associate              new           |
+| AI Engineering . Evals . Graders              new                      |
 |                                                                        |
 | The grader below scores a reply. Is it correct?                        |
 |                                                                        |

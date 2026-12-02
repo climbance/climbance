@@ -19,6 +19,15 @@ signed-in devices and the error screen that replaces a page that threw.
 - **The web marks Algorithms on its submenu and on practice pages.**
   A picked problem's back link still names the page where the pick began.
 
+## Browsing and coding
+
+- **The main navigation keeps the same alignment on every web page.** A
+  section's browsing pages add its submenu above the page title.
+- **Problem and AI task sittings use a wide workspace.** The compact
+  header keeps the back link and short title together. The brief goes on
+  the left and the editor and actions go on the right. The columns stack
+  at narrow widths.
+
 ## The account menu
 
 - **The account menu names who the session signs in as**, and holds the

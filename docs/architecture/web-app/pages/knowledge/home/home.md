@@ -1,52 +1,35 @@
-# The knowledge home
+# The Knowledge home
 
 A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
 +- /knowledge -----------------------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
-| Knowledge                                                              |
+| AI Engineering   System Design   Algorithms   Python                   |
++------------------------------------------------------------------------+
+| Foundations                                                            |
 | Answer the questions due, then the new ones.                           |
-| Lessons . Certifications                                               |
+| Lessons · Certifications                                               |
 |                                                                        |
-| +--------------------------------------------------------+             |
-| | Ready to read: Names and binding . ~6 min              |             |
-| | Ready for exam: Python core, Associate                 |             |
-| +--------------------------------------------------------+             |
-| | Focus: Python . Core                                   |             |
-| | [ Strict ]  [ 5 more new today ]  [ Clear ]            |             |
-| +--------------------------------------------------------+             |
+| Ready to read: Names and binding · ~6 min                           ›  |
+| Ready for exam: Python Core Foundations                            ›   |
 |                                                                        |
-|             [ Continue ]                                               |
-|    12 reviews . 7 new left today . Review all due (14)                 |
+| Focus: Python · Core                                                   |
+| ( Strict )   ( 5 more new today )   ( Clear )                          |
 |                                                                        |
-|   ( Exam )                                                             |
+| [ Continue ]   12 reviews · 7 new left today       ( Exam )            |
 |                                                                        |
-| Modules  2                                                             |
-| +--------------------------------------------------------+             |
-| | Python                                 12 due    ^ v   |             |
-| | next up: Core . Names, Associate   4/9                 |             |
-| +--------------------------------------------------------+             |
-| | System design                          paused    ^ v   |             |
-| | next up: Caching . Basics, Foundation  0/6             |             |
-| +--------------------------------------------------------+             |
+| Modules  4                                                             |
+|   AI Engineering      Next up: Tokens and the context window      ›    |
+|   System Design       Next up: Request rates                      ›    |
+|   Algorithms          Next up: Binary search                      ›    |
+|   Python              Foundations complete                        ›    |
 +------------------------------------------------------------------------+
 ```
 
-- The home is the section's root, so it carries no way back.
-- The line under the note links the lessons page and the certifications
-  page. Each is a destination, so each reads as a link.
-- Continue is the page's act, an ink pill. Exam is an outlined press below
-  it, at a lower weight. A filtered queue starts from a module's page.
-- The line under Continue counts the reviews due and the new questions left
-  today. Review all due appears when a strict focus leaves reviews out.
-- The ready lesson and the ready certification read only where one exists.
-  With neither and no focus, the panel above Continue is absent.
-- `^` and `v` move a module row up or down. The first row's `^` and the last
-  row's `v` are disabled.
-- The focus panel reads "No focus" with a press to set one on a module's page
-  where none is set. "5 more new today" raises today's limit.
-- The daily limit is set on the settings page the account menu links.
-- A module row opens the module's page. An archived module has no row.
+- The submenu and the module rows show released modules in the shared
+  order. A module link opens its Foundations page.
+- The ready lesson and certification appear when eligible. A strict
+  focus can offer Review all due when reviews are due elsewhere.

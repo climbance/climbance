@@ -4,28 +4,36 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /problems?technique=binary-search&difficulty=medium ------------------+
-| Climbance    Practice  [ Problems ]  Cards  Knowledge           ☀  ≡   |
-+------------------------------------------------------------------------+
-| Problems                                                               |
-| Every problem the engine has written. A difficulty and a tag narrow    |
-| the list, and a problem shows where it matches both.                   |
-|                                                                        |
-| ( easy 1 )( [medium 1] )( hard 0 )                                     |
-|                                                                        |
-| ( dynamic-programming 3 )( depth-first-search 2 )( backtracking 1 )    |
-| ( [binary-search 1] )( sorting 1 )( greedy 1 ) ...                     |
-|                                                                        |
-| Matching your filters  1                        Clear all 2 filters    |
-| Combined Frequency Rank   (medium)            never attempted          |
-| binary-search . sorting                                                |
-|                                                                        |
-| [ Previous ]  Page 1 of 3  [ Next ]        with no tag picked          |
-+------------------------------------------------------------------------+
++- /algorithms/problems -----------------------------------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge                   ☀  ≡    |
++----------------------------------------------------------------------------------+
+| Overview   Techniques   [ Problems ]   Cards                                     |
++----------------------------------------------------------------------------------+
+| Problems                                                                         |
+| Filter the problem list by difficulty or technique.                              |
+|                                                                                  |
+| Cold problem                                                   [ Start cold ]    |
+| An unseen problem, 60 minutes. It measures your rating.                          |
+| Rating 972 ± 280, from 2 sittings                                                |
+| Projected 836 ± 160, from 10 techniques practised                                |
+|                                                                                  |
+| ( easy 133 )   ( medium 663 )   ( hard 236 )                                     |
+|                                                                                  |
+| ( dynamic-programming 342 )   ( depth-first-search 168 )   ( sorting 157 )       |
+| ( greedy 130 )   ( two-pointers 81 )   ( binary-search 70 )   …                  |
+|                                                                                  |
+| Every problem  1032                                                              |
+|   Minimum Cart Trips   (medium)                            never attempted       |
+|   greedy · two-pointers                                                          |
+|   Trim the Ends         (hard)                              never attempted      |
+|   prefix-sum · sliding-window                                                    |
+|                                                                                  |
+| ( Previous )   Page 1 of 52   ( Next )                                           |
++----------------------------------------------------------------------------------+
 ```
 
-- The navigation names the listing, and marks Problems on it alone. A picked
-  problem is a step down from the board, from a technique or from a card.
+- Problems is selected in the Algorithms submenu. The timed challenge
+  appears above the filters as Cold problem.
 - A tag is a technique the listing holds, with how many problems carry it. A
   picked tag is marked. The difficulties are the three a problem can carry,
   in the order a solver reads them.

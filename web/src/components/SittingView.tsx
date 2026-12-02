@@ -41,6 +41,7 @@ import { api, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
+import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
 import { ClaimPrompt } from '@/components/ClaimPrompt'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
@@ -328,15 +329,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
 
   return (
     <div className="space-y-stack">
-      {/* the sitting is run from one row, and it stays in view while the
-          statement scrolls: the clock is what the solver is watched by */}
-      <div className="sticky top-0 z-10 -mx-gutter border-b bg-background px-gutter">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-          {/* the page's one title: it stays in view while the statement
-              scrolls, so the statement column repeats none */}
-          {/* the way back, at any point: leaving a sitting ends nothing, and a
-              solved or ended one leads on to it */}
-          {settled ? (
+      <WorkspaceHeader
+        title={served.title}
+        navigation={
+          settled ? (
             <>
               <Button asChild variant={after ? 'outline' : 'default'}>
                 <Link to={back.to}>
@@ -356,11 +352,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             </>
           ) : (
             <BackLink to={back.to} label={back.label} />
-          )}
-          <h1 className="min-w-0 truncate text-heading font-semibold">{served.title}</h1>
-          {/* pushed right only where it shares the title's row: wrapped under
-              a narrow title, it starts where the title does */}
-          <div className="flex items-center gap-3 sm:ml-auto">
+          )
+        }
+        actions={
+          <>
             {/* a dot while the clock runs: the label on the press alone left
                 running and stopped looking alike */}
             {clockNow.running && (
@@ -425,21 +420,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 </AlertDialog>
               </>
             )}
-          </div>
-        </div>
-      </div>
-      {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
-      {/* a paused clock leaves the page as it was: a pause stops the timing,
-          not the practice */}
-      {/* explicit columns: an implicit one grows to the editor's longest line,
-          and a narrow window then scrolls sideways */}
-      <div
-        className={
-          assisted
-            ? 'grid grid-cols-1 gap-gutter lg:grid-cols-2 xl:grid-cols-3'
-            : 'grid grid-cols-1 gap-gutter lg:grid-cols-2'
+          </>
         }
-      >
+      />
+      {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
+      <WorkspaceColumns assisted={assisted}>
         <section
           className={
             assisted ? 'min-w-0 space-y-stack lg:col-span-2 xl:col-span-1' : 'min-w-0 space-y-stack'
@@ -455,16 +440,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           )}
         </section>
         {/* the verdict sits under the editor: one page is the whole sitting */}
-        <section
-          className={
-            assisted
-              ? 'flex min-w-0 flex-col gap-stack'
-              : 'flex min-w-0 flex-col gap-stack lg:sticky lg:top-6 lg:h-[calc(100vh-10rem)]'
-          }
-        >
-          {/* a floor for the editor: past it the verdict scrolls rather than
-              covering the submit press */}
-          <div className="min-h-96 flex-1 lg:min-h-48">
+        <WorkspaceEditor
+          sticky={!assisted}
+          editor={
             <CodeEditor
               // what was typed survives a reload; a first visit starts on the
               // signature
@@ -479,7 +457,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               // carried into a new sitting: `flows/drill-loop.md`
               readOnly={ended || inserting}
             />
-          </div>
+          }
+        >
           <div className="flex flex-wrap items-center gap-stack">
             <Button onClick={submit} disabled={running || inserting || ended}>
               {submitLabel(running)}
@@ -509,7 +488,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               <Verdict submitted={verdict} />
             </Panel>
           )}
-        </section>
+        </WorkspaceEditor>
         {assisted && sittingId !== null && (
           <AssistantPanel
             key={sittingId}
@@ -520,7 +499,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             disabled={inserting || running || moving}
           />
         )}
-      </div>
+      </WorkspaceColumns>
       {/* the claim asked at each solve and at the end; closing it leaves the
           attempts to the problem's own techniques, and a reload asks again */}
       <Dialog

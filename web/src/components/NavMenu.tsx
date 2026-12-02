@@ -30,8 +30,7 @@ const SECTIONS = [
 
 const FADE = '1rem'
 
-// `width` is the main column's, so the bar's ends line up with the page's
-export function NavMenu({ width }: { width: string }) {
+export function NavMenu() {
   const { pathname } = useLocation()
   const sections = useRef<HTMLDivElement>(null)
   const fade = useEdgeFade(sections, [], FADE)
@@ -59,7 +58,7 @@ export function NavMenu({ width }: { width: string }) {
 
   return (
     <header className="border-b">
-      <nav className={cn('mx-auto flex items-center gap-1 px-gutter py-2', width)}>
+      <nav className="mx-auto flex max-w-reading items-center gap-1 px-gutter py-2">
         {/* the wordmark reaches the board, as a site's own name does */}
         <Link
           to={AI_ENGINEERING_MENU[0].href}

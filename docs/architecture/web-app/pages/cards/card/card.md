@@ -4,8 +4,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /cards/binary-search -------------------------------------------------+
-| Climbance    Practice  Problems  [ Cards ]  Knowledge           ☀  ≡   |
++- /algorithms/cards/binary-search --------------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
 +------------------------------------------------------------------------+
 | < Cards                                                                |
 | Binary search                                                          |

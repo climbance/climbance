@@ -1,30 +1,26 @@
-# A subtopic
+# A Foundations subtopic
 
 A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /knowledge/modules/algo/binary-search --------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
++- /knowledge/algorithms/binary-search ----------------------------------+
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
++------------------------------------------------------------------------+
+| AI Engineering   System Design   [ Algorithms ]   Python               |
 +------------------------------------------------------------------------+
 | < Algorithms                                                           |
 | Binary search                                                          |
 |                                                                        |
-| Levels                                                                 |
-| Foundation . 3/8 . open                                                |
+| Foundations · 3/8 passed                                               |
 |                                                                        |
 | Lessons  2                                                             |
-| +--------------------------------------------------------+             |
-| | Binary search on a sorted list     read      ~3 min    |             |
-| | Lower bounds and predicates        ready     ~3 min    |             |
-| +--------------------------------------------------------+             |
+|   Binary search on a sorted list        Read      ~3 min          ›    |
+|   Lower bounds and predicates           Ready     ~3 min          ›    |
 |                                                                        |
 | Cards                                                                  |
-| Binary search                                                          |
+|   Binary search                                                   ›    |
 +------------------------------------------------------------------------+
 ```
 
-- The way back names the module, since the subtopic sits under it.
-- A level holding no questions has no line. A mapped subtopic has one line,
-  Not yet open, in place of its levels.
-- A row opens the lesson, and a card's name opens the card.
+- The back link opens the module. A lesson or card opens from its row.

@@ -40,7 +40,8 @@ import { AIDecisionPanel } from '@/components/AIDecisionPanel'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Inline } from '@/components/Inline'
-import { PageHeader } from '@/components/PageHeader'
+import { BackLink } from '@/components/BackLink'
+import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
 import { Panel } from '@/components/Panel'
 import { SectionHeading } from '@/components/SectionHeading'
 import { Button } from '@/components/ui/button'
@@ -103,11 +104,12 @@ export function AITaskPage() {
     else setRefused(ended.refused)
   }
 
-  const back = { to: '/ai-engineering/tasks', label: AI_TASKS_TITLE }
+  const back = <BackLink to="/ai-engineering/tasks" label={AI_TASKS_TITLE} />
+  const title = fix ? FIX_TITLE : 'Build a retriever'
   if (!view || !user)
     return (
       <section className="space-y-section">
-        <PageHeader back={back} title={AI_TASKS_TITLE} />
+        <WorkspaceHeader navigation={back} title={title} />
         {refused && <ErrorLine>{refused}</ErrorLine>}
       </section>
     )
@@ -123,10 +125,14 @@ export function AITaskPage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader back={back} title={view.task.setting} note={aiTaskFacts(view)} />
+      <WorkspaceHeader navigation={back} title={title} />
       {refused && <ErrorLine>{refused}</ErrorLine>}
-      <div className="grid gap-section lg:grid-cols-2">
+      <WorkspaceColumns>
         <div className="min-w-0 space-y-section">
+          <div className="space-y-stack">
+            <p className="text-meta text-muted-foreground">{aiTaskFacts(view)}</p>
+            <p>{view.task.setting}</p>
+          </div>
           <ul className="list-disc space-y-1 pl-5 text-meta">
             {AI_INTERFACE.map((line) => (
               <li key={line}>
@@ -189,7 +195,7 @@ export function AITaskPage() {
             </ul>
           </details>
         </div>
-        <div className="min-w-0 space-y-stack">
+        <WorkspaceEditor editor={(
           <CodeEditor
             initial={initial}
             readOnly={over}
@@ -199,6 +205,7 @@ export function AITaskPage() {
             }}
             onSubmit={() => void send('visible')}
           />
+        )}>
           {over ? (
             <p className="text-meta text-muted-foreground">{AI_ENDED}</p>
           ) : (
@@ -218,23 +225,25 @@ export function AITaskPage() {
               </Button>
             </div>
           )}
-          <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
-          {running && <p className="text-meta">{AI_GRADING}</p>}
-          {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}
-          {hidden && tokensText(view.task, hidden) && (
-            <p className="text-meta">{tokensText(view.task, hidden)}</p>
-          )}
-          {hidden && stagesVerdict(hidden) && <p className="text-meta">{stagesVerdict(hidden)}</p>}
-          {view.attempts.length > 0 && (
-            <section className="space-y-stack">
-              <SectionHeading title={AI_ATTEMPTS} count={view.attempts.length} />
-              {[...view.attempts].reverse().map((one) => (
-                <GradedRow key={one.attempt.id} one={one} view={view} />
-              ))}
-            </section>
-          )}
-        </div>
-      </div>
+          <div className="max-h-[45%] space-y-stack overflow-auto">
+            <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
+            {running && <p className="text-meta">{AI_GRADING}</p>}
+            {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}
+            {hidden && tokensText(view.task, hidden) && (
+              <p className="text-meta">{tokensText(view.task, hidden)}</p>
+            )}
+            {hidden && stagesVerdict(hidden) && <p className="text-meta">{stagesVerdict(hidden)}</p>}
+            {view.attempts.length > 0 && (
+              <section className="space-y-stack">
+                <SectionHeading title={AI_ATTEMPTS} count={view.attempts.length} />
+                {[...view.attempts].reverse().map((one) => (
+                  <GradedRow key={one.attempt.id} one={one} view={view} />
+                ))}
+              </section>
+            )}
+          </div>
+        </WorkspaceEditor>
+      </WorkspaceColumns>
     </section>
   )
 }

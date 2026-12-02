@@ -3,11 +3,11 @@
 A wireframe of the shell `README.md` specifies, drawn at low fidelity.
 `../../README.md` gives how a wireframe is read.
 
-Every page under a section carries the same two rows above its body.
+The shell marks the current section. This example shows a detail page.
 
 ```
 +- any page under a section ---------------------------------------------+
-| Climbance    [ AI Engineering ]  Algorithms  Knowledge         ☀  ≡   |
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
 +------------------------------------------------------------------------+
 |                                                                        |
 | < Binary search                  the way back, named                   |
@@ -24,7 +24,7 @@ Every page under a section carries the same two rows above its body.
 
 - The navigation lists the three sections at the left, and the scheme switch
   and the account menu at the right. It marks the section the page sits under,
-  and the wordmark reaches the board.
+  and the wordmark opens AI Engineering Overview.
 - The account menu names who the session signs in as: the address the provider
   verified, and the engine's own id under it. A user no provider linked is
   named by that id, and the menu says so.

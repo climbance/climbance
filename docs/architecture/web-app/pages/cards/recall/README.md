@@ -1,7 +1,9 @@
 # A recall
 
-The page at `/cards/:slug/recall/:template` and the phone's Recall screen: one
-template reproduced from memory. `/cards/:slug/recall` draws the template and
+The page at `/algorithms/cards/:slug/recall/:template` and the phone's Recall
+screen: one
+template reproduced from memory. `/algorithms/cards/:slug/recall` draws the
+template and
 sends the browser to it.
 
 [`attempt-run.md`](attempt-run.md), [`before-a-hint.md`](before-a-hint.md) and

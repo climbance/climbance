@@ -6,7 +6,7 @@ no problem opened. [`opened.md`](opened.md) draws it with one opened.
 
 ```
 +- /author/problems?landed=7d -------------------------------------------+
-| Climbance    Practice  Problems  Cards  Knowledge               ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  Knowledge             ☀  ≡    |
 +------------------------------------------------------------------------+
 | Problems                                                               |
 |                                                                        |

@@ -5,7 +5,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- /knowledge/queue?mode=next -------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
 | Next, stopped                                                          |
 | 9 answered . 7 correct                                                 |

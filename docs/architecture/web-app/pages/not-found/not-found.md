@@ -5,7 +5,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- any path naming no page ----------------------------------------------+
-| Climbance    Practice  Problems  Cards  Knowledge               ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  Knowledge             ☀  ≡    |
 +------------------------------------------------------------------------+
 | No page here.                                                          |
 |                                                                        |

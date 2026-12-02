@@ -4,8 +4,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /problems/p-91c2, at phone width ------+
-| Climbance   [ Practice ] Problems Cards ☀ ≡ |
++- /algorithms/problems/p-91c2 -----------+
+| ● AI Engineering [Algorithms] Knowledge |
 +-----------------------------------------+
 | < Back to the card                      |
 | Smallest feasible speed                 |

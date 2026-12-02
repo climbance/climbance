@@ -1,6 +1,7 @@
 # A picked problem
 
-The page at `/problems/:problem_id` and the phone's Problem screen: a
+The page at `/algorithms/problems/:problem_id` and the phone's Problem
+screen: a
 problem's record and statement, the sitting on it, the claim and the label
 asked after a solve, and the request to retire it. The page sits under
 Practice, as `../../shell/README.md` gives.
@@ -19,7 +20,8 @@ page's screens at low fidelity.
   user reached on the problem, and the cards** in one line above the
   statement, and the statement is the page's body.
 - **A query parameter names where the user came from.** The picked problem is
-  `/problems/:problem_id` whichever page offered it, since a card's ladder
+  `/algorithms/problems/:problem_id` whichever page offered it, since a
+  card's ladder
   opens the same problem as a rung. `?technique=` names the technique the pick
   came from, `?card=` names the card, and `?from=problems` names the
   listing, which holds no record of its own to name. A listing filtered to one

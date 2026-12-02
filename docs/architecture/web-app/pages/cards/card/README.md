@@ -1,6 +1,7 @@
 # A card
 
-The page at `/cards/:slug` and the phone's Card screen: a card's trigger, its
+The page at `/algorithms/cards/:slug` and the phone's Card screen: a card's
+trigger, its
 brief and its templates, its ladder and probes, and the press starting its
 run. `../../../../content-repo/cards.md` gives the card, and
 `../../../../flows/starting-a-card-run.md` and

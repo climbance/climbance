@@ -4,11 +4,12 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /techniques/binary-search --------------------------------------------+
-| Climbance    [ Practice ]  Problems  Cards  Knowledge           ☀  ≡   |
++- /algorithms/techniques/binary-search ---------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
 +------------------------------------------------------------------------+
-| < Board                                                                |
+| < Techniques                                                           |
 | binary-search                                                          |
+|   Binary search on a sorted list · Foundations                     ›   |
 |                                                                        |
 | Cards  2                                                               |
 | Binary search                binary-search    5 templates, 1 optional  |
@@ -24,8 +25,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 +------------------------------------------------------------------------+
 ```
 
-- The cards come first, each as its row on the cards list reads, with its
-  progress and its recall. A card is offered, and no sitting requires one.
+- A paired Foundations lesson opens under Knowledge. The cards follow with
+  their progress and recall, as on the Cards list.
 - A row is a problem: its difficulty as a badge, then the counts at the right.
   A problem nobody attempted reads `never attempted`.
 - A row carries no statement, since the clock starts when the statement is

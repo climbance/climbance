@@ -1,6 +1,7 @@
 # The cards
 
-The page at `/cards`, the root of Cards, and the phone's Cards tab: where each
+The page at `/algorithms/cards`, and Algorithms → Cards on the phone: where
+each
 card stands, read by its depth in the card graph.
 
 [`cards.md`](cards.md) draws the page at low fidelity.

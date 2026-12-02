@@ -5,7 +5,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- the recall trainer, before a hint ------------------------------------+
-| Climbance    Practice  Problems  [ Cards ]  Knowledge           ☀  ≡   |
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
 +------------------------------------------------------------------------+
 | < Binary search                                                        |
 | Lower bound                                                            |

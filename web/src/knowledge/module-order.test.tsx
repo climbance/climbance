@@ -37,7 +37,7 @@ it.each([false, true])('shows the shared default on web with saved order = %s', 
 })
 
 it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {
-  const markup = renderToStaticMarkup(<MemoryRouter><NavMenu width="" /></MemoryRouter>)
+  const markup = renderToStaticMarkup(<MemoryRouter><NavMenu /></MemoryRouter>)
   expect(Array.from(markup.matchAll(/>(AI Engineering|Algorithms|Knowledge|Cards)<\/a>/g), (m) => m[1]))
     .toEqual(['AI Engineering', 'Algorithms', 'Knowledge'])
 })
@@ -74,3 +74,13 @@ it.each([
   const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   expect(markup).toContain(`>${text}</h1>`)
 })
+
+it.each(['/algorithms/problems/p1', '/ai-engineering/tasks/t1'])(
+  'keeps the main navigation aligned above the wide workspace on %s',
+  (path) => {
+    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+    expect(markup).toMatch(/<nav class="[^"]*max-w-reading/)
+    expect(markup).toMatch(/<main class="[^"]*max-w-wide/)
+    expect(markup).not.toMatch(/aria-label="(AI Engineering|Algorithms)"/)
+  },
+)

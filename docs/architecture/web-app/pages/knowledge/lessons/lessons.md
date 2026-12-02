@@ -5,7 +5,7 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- /knowledge/lessons ---------------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
 | < Knowledge                                                            |
 | Lessons                                                                |

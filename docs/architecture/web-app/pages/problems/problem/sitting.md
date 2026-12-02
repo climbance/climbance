@@ -3,45 +3,40 @@
 A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
-A served problem's page is the sitting's page. Opening `/problems/:problem_id`
-serves the statement on the page drawn below, and the first clock press or
-submission starts the sitting. A retired
-problem's path reads as its record, as `README.md` gives.
+Opening `/algorithms/problems/:problem_id` serves the statement.
+Start or the first submission begins the sitting. The example shows
+the page opened from Problems before the clock starts.
 
 ```
-+- /problems/p-91c2, solving --------------------------------------------+
-| Climbance    [ Practice ]  Problems  Cards  Knowledge           ☀  ≡   |
-+------------------------------------------------------------------------+
-| Smallest feasible speed              12:04  [ Pause ]  [ End ]         |
-+----------------------------------+-------------------------------------+
-| medium . binary-search . 2 tried |                                     |
-| . Cards: Binary search           | +----------------------------+      |
-| the statement, as prose          | |                            |      |
-|                                  | | def solve(piles, h) -> int:|      |
-|                                  | |     |                      |      |
-| ...........................      | |                            |      |
-| ...........................      | |   the editor               |      |
-| ...........................      | |                            |      |
-| ( Report this problem )          | +----------------------------+      |
-|                                  | [ Submit ]  Cmd+Enter . judged      |
-|                                  |             against the problem's   |
-|                                  |             own test cases          |
-|                                  | +----------------------------+      |
-|                                  | | Not solved: 7 of 11 cases  |      |
-|                                  | | + + + + + + + x + ~ ~      |      |
-|                                  | | Case 8: wrong answer       |      |
-|                                  | |   Arguments  [1,4,1,1] 8   |      |
-|                                  | |   Expected   3             |      |
-|                                  | |   Returned   4             |      |
-|                                  | +----------------------------+      |
-+------------------------------------------------------------------------+
++- /algorithms/problems/p-91c2 ----------------------------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge                   ☀  ≡    |
++----------------------------------------------------------------------------------+
+| < Back to the problems    Minimum Cart Trips          0:00  [ Start ]  ( End )   |
++-----------------------------------------+----------------------------------------+
+| Problem                                 | Python editor                          |
+| medium · greedy · two-pointers          | 1  def solve(weights, capacity):       |
+| Never attempted                         | 2  |                                   |
+| Cards: Two pointers · Greedy            |                                        |
+|                                         |                                        |
+| Statement                               |                                        |
+|   Find the minimum number of cart       |                                        |
+|   trips for the given crate weights.    |                                        |
+|                                         |                                        |
+| Example                                 |                                        |
+|   Cart capacity and example trips       |                                        |
+|                                         |                                        |
+| Constraints                             | [ Submit ]  Cmd/Ctrl+Enter             |
+|   Input bounds                          | Judged against the problem tests       |
+|                                         |                                        |
+| Report this problem                     | Verdict appears after submission       |
+| ( Start assisted sitting )              |                                        |
++-----------------------------------------+----------------------------------------+
 ```
 
 ## The bar
 
-- A bar across the top carries the clock, its press and the end, and it stays
-  at the top of the window while the statement scrolls. The clock is never
-  scrolled out of sight.
+- The workspace header carries the back link and title on the left. The
+  clock, its press and End stay in view on the right.
 - The clock reads `0:00` beside `[ Start ]` until the user starts it.
   Once running, the press reads `[ Pause ]`, and once paused, `[ Resume ]`.
 - A sitting a submission minted with no clock reads `untimed` in the clock's
@@ -58,7 +53,8 @@ problem's path reads as its record, as `README.md` gives.
   one page in two columns.
 - A quiet `Report this problem` press sits under the statement. It opens the
   dialog asking the author to retire the problem, and
-  `README.md` gives the request.
+  `README.md` gives the request. Start assisted sitting sits beside it
+  while an assisted sitting is available.
 
 ## The editor and the verdict
 

@@ -1,6 +1,7 @@
 # A cold sitting
 
-The page at `/cold/:sitting_id`, under Practice, and the phone's Cold screen.
+The page at `/algorithms/cold/:sitting_id`, under Algorithms, and the phone's
+Cold screen.
 The page holds one cold sitting, from serving to its end.
 `../../../../api/rating.md` gives the rules this page follows, and the reason
 for each.
@@ -42,7 +43,8 @@ at low fidelity.
   The measured and the projected rating are each a reading beside the press,
   and a failed read must not block starting a sitting.
 - **The page's path names the sitting, not the problem.** The routes under
-  `/api/cold-sittings` read a cold sitting by its id. `/problems/:problem_id`
+  `/api/cold-sittings` read a cold sitting by its id.
+  `/algorithms/problems/:problem_id`
   draws the problem's record line, which names what a cold sitting withholds.
 - **A reload reads the sitting the path names, running or ended.** The phone
   has no path, and its Practice tab's press reopens the running sitting the

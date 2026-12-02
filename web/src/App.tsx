@@ -82,11 +82,10 @@ function LegacyKnowledgeRoute() {
 }
 
 function App() {
-  // the statement and the editor sit side by side, which a reading column is
-  // too narrow for. The problem's page holds them
   const sitting = useMatch('/algorithms/problems/:problemId') !== null
   const cold = useMatch('/algorithms/cold/:sittingId') !== null
-  const wide = sitting || cold
+  const aiTask = useMatch('/ai-engineering/tasks/:taskId') !== null
+  const wide = sitting || cold || aiTask
   // the author pages hold the navigation's column beside the reading column
   const author = useMatch({ path: '/author', end: false }) !== null
   const width = wide ? 'max-w-wide' : author ? 'max-w-author' : 'max-w-reading'
@@ -103,7 +102,7 @@ function App() {
 
   return (
     <Session>
-      {!open && <NavMenu width={width} />}
+      {!open && <NavMenu />}
       <main className={cn('mx-auto p-gutter', width)}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>

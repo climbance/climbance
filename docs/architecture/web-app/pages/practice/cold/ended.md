@@ -4,8 +4,8 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /cold/s-3e7a, ended -------------------------------------------------+
-| Climbance    [ Practice ]  Problems  Cards  Knowledge           ☀  ≡   |
++- /algorithms/cold/s-3e7a, ended --------------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
 +------------------------------------------------------------------------+
 | < Board    Smallest feasible speed     Solved in 41:12                 |
 +----------------------------------+-------------------------------------+

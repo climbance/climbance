@@ -1,6 +1,6 @@
 # A module
 
-The page at `/knowledge/modules/:module` and the phone's Module screen: a
+The page at `/knowledge/:module` and the phone's Module screen: a
 module's groups and its map, the start sheet, the focus and the module's
 status. `../../../README.md` `## The structure` gives what the page holds.
 

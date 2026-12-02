@@ -4,8 +4,10 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /cards ---------------------------------------------------------------+
-| Climbance    Practice  Problems  [ Cards ]  Knowledge           ☀  ≡   |
++- /algorithms/cards ----------------------------------------------------+
+| Climbance    AI Engineering  [ Algorithms ]  Knowledge         ☀  ≡    |
++------------------------------------------------------------------------+
+| Overview   Techniques   Problems   [ Cards ]                           |
 +------------------------------------------------------------------------+
 | Cards                                                                  |
 | One card teaches one technique: when to reach for it, and the forms to |

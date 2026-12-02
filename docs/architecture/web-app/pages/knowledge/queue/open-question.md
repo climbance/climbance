@@ -5,10 +5,10 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 
 ```
 +- /knowledge/queue?mode=next -------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
 | Next                                          4 answered ( Stop )      |
-| Python . Core . Mutability, Professional                               |
+| Python . Core . Mutability                                             |
 |                                                                        |
 | Why does a default list argument keep its items between calls?         |
 |                                                                        |

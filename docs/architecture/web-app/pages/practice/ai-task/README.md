@@ -1,19 +1,13 @@
 # An AI task
 
-The pages at `/ai-tasks` and `/ai-tasks/:task_id`, under Practice, on the web
-alone. The listing names every landed AI task, and the task's page holds the
-learner's AI sitting on it. `../../../../api/ai-sitting.md` gives the rules
-both pages follow, and the reason for each.
+AI Engineering opens at `/ai-engineering`. The submenu links to
+`/ai-engineering/tasks` and `/ai-engineering/drills`. The task sitting
+opens on web at `/ai-engineering/tasks/:task_id`. The phone lists the
+tasks and opens the selected sitting in the browser.
 
-[`sitting.md`](sitting.md) draws the task's page at low fidelity.
-
-- **The board links the AI tasks beside the short exercises.** A desk task is
-  practice, as judging and filling are, so the row sits in the same panel.
-- **The pages are web only.** A desk task is code written at the desk, and the
-  phone has no keyboard for a retriever.
-- **`packages/core` computes what the task's page says**: the facts line, the
-  slice table, each grading's verdict and the hidden gradings left. A phone
-  screen added later reads them the same way.
+[Overview](overview.md), [Tasks](tasks.md), [Drills](drills.md), and
+[the task sitting](sitting.md) draw the screens at low fidelity.
+`../../../../api/ai-sitting.md` gives the sitting rules.
 
 ## The listing
 
@@ -28,8 +22,9 @@ both pages follow, and the reason for each.
 - **Opening the page opens the sitting, or reads the one open on the task.**
   The path names the task rather than the sitting, since a task holds at most
   one open sitting per learner. A fix's path adds `?fix=` and its variant.
-- **The left column holds the interface, the slice table, the visible cases
-  and the documents.** The interface lists what the component defines and how
+- **The workspace header holds the Tasks back link and a short title.** The
+  brief, interface, slice table, visible cases and documents sit on the left.
+  The interface lists what the component defines and how
   `gateway` reaches the models. The visible cases and the documents are folded,
   since a corpus of 254 documents would push the table out of view.
 - **The slice table names each slice, its hidden cases, its floor and the

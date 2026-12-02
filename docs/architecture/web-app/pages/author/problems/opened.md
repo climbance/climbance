@@ -6,7 +6,7 @@ is read.
 
 ```
 +- /author/problems?landed=7d#b853101e ----------------------------------+
-| Climbance    Practice  Problems  Cards  Knowledge               ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  Knowledge             ☀  ≡    |
 +------------------------------------------------------------------------+
 |  +-------------------------------------------------------------------+ |
 |  | ‹ › 2 of 12  Smallest Valid Cyclic Shift                       ✕  | |

@@ -1336,6 +1336,7 @@ role = "The board, a technique's problems, the guide and the problem listing."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "web/src/pages/BoardPage.tsx",
+    "web/src/components/CodingWorkspace.tsx",
     "web/src/components/ColdPanel.tsx",
     "web/src/pages/TechniquePage.tsx",
     "web/src/pages/GuidePage.tsx",

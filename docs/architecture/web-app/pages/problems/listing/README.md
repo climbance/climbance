@@ -1,6 +1,6 @@
 # The problem listing
 
-The page at `/problems`, the root of Problems, and the phone's Problems tab:
+The page at `/algorithms/problems`, and Algorithms → Problems on the phone:
 every problem the corpus serves, filtered and read in pages.
 
 [`listing.md`](listing.md) draws the page at low fidelity.

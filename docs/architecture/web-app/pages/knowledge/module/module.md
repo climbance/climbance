@@ -4,8 +4,10 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
-+- /knowledge/modules/py ------------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
++- /knowledge/python ----------------------------------------------------+
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
++------------------------------------------------------------------------+
+| AI Engineering   System Design   Algorithms   [ Python ]               |
 +------------------------------------------------------------------------+
 | < Knowledge                                                            |
 | Python                                                                 |

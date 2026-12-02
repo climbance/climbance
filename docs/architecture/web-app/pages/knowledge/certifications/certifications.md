@@ -1,33 +1,28 @@
-# The certifications
+# Foundations certifications
 
 A wireframe of the page `README.md` specifies, drawn at low fidelity.
 `../../../README.md` gives how a wireframe is read.
 
 ```
 +- /knowledge/certifications --------------------------------------------+
-| Climbance    Practice  Problems  Cards  [ Knowledge ]           ☀  ≡   |
+| Climbance    AI Engineering  Algorithms  [ Knowledge ]         ☀  ≡    |
 +------------------------------------------------------------------------+
 | < Knowledge                                                            |
 | Certifications                                                         |
 |                                                                        |
-| Python                                                                 |
-| +--------------------------------------------------------+             |
-| |                Foundation  Associate  Professional     |             |
-| | Core           earned      ready      not yet          |             |
-| | Functions      earned      not yet    not yet          |             |
-| | Whole module   not yet     not yet    not yet          |             |
-| +--------------------------------------------------------+             |
+| AI Engineering   System Design   Algorithms   Python                   |
 |                                                                        |
-| Python core, Associate                                                 |
-|   prerequisites earned            yes                                  |
-|   every group covered             yes                                  |
-|   retained 18 of 20, needs 16     yes                                  |
-|   exam                            ( Start the exam )                   |
+| Python  3                                                              |
+|   Core                  Foundations complete · 20/20 passed       ›    |
+|   Functions             Ready for exam · 18/20 passed             ›    |
+|   Whole module          In progress · 38/40 passed                 ›   |
+|                                                                        |
+|   Functions Foundations                                                |
+|   Coverage        18/20 passed                                         |
+|   Retention       threshold met                                        |
+|   Exam            [ Take exam ]                                        |
 +------------------------------------------------------------------------+
 ```
 
-- A cell opens its certification below the grid, with the four conditions
-  and the counts behind each.
-- A lapsed certification reads as lapsed in its cell, and names the
-  condition that fell short.
-- The exam's press reads only once the other three conditions hold.
+- A row opens the certification conditions. The exam action appears
+  when its requirements are met.

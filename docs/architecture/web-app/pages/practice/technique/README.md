@@ -1,6 +1,7 @@
 # A technique
 
-The page at `/techniques/:technique` and the phone's Technique screen: a
+The page at `/algorithms/techniques/:technique` and the phone's Technique
+screen: a
 technique's cards and the problems a user picks from. The board opens it, as
 `../board/README.md` gives.
 
