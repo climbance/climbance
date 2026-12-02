@@ -110,12 +110,14 @@ certification.
 
 ## Module status
 
-- **A module is active, paused or archived**, by the user's latest status
-  record. The status is the user's, never the module's.
-- **A paused module leaves the next queue, the review queue and exams**,
-  unless the user names it. The filtered queue still offers it.
-- **An archived module is also hidden everywhere** but the module list. Its
-  answers stay, and restoring it loses nothing.
+- **A module is active or paused** according to the learner's latest
+  status record. A paused module stays visible and can be resumed from
+  its page.
+- **A paused module leaves ordinary queues and exams.** Focus and explicit
+  selection can still include it, according to the rules for each activity.
+- **A legacy archive record reads as paused.** Answers and progress stay
+  available. Sync accepts and returns the original record, and export
+  preserves it. Resume writes a new active status.
 
 ## Module order
 

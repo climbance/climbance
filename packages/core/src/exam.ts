@@ -39,9 +39,9 @@ export function certExam(b: Board, c: Course, id: string, rng: Rng = Math.random
   };
 }
 
-/** Keeps a named module if visible, or defaults to the first active one. */
+/** Keeps an explicitly named module, or defaults to the first active one. */
 export function examModule(catalog: Catalog, named: string | null): string | null {
-  const courses = byKnowledgeOrder(catalog.courses.filter((c) => !c.archived), (c) => c.slug);
+  const courses = byKnowledgeOrder(catalog.courses, (c) => c.slug);
   return courses.find((c) => c.slug === named)?.slug ?? courses.find((c) => !c.paused)?.slug ?? null;
 }
 

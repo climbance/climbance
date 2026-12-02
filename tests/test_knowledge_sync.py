@@ -7,6 +7,7 @@ from test_seed_knowledge import authored
 from climb.api.app import create_app
 from climb.knowledge import read_module, seed_module
 from climb.knowledge.table import stints
+from climb.log import whole_log
 
 USER = "u-4f9c2a"
 OTHER = "u-7d31b0"
@@ -151,9 +152,10 @@ def test_a_whole_module_certification_names_no_topic(database, tmp_path):
     assert back["cert"] == "python-all-expert"
 
 
-def test_statuses_and_lesson_marks_round_trip(database, tmp_path):
+@pytest.mark.parametrize("status", ["paused", "archived"])
+def test_statuses_and_lesson_marks_round_trip(database, tmp_path, status):
     records = [
-        {"kind": "status", "client_id": "m1", "t": T, "course": "python", "status": "paused"},
+        {"kind": "status", "client_id": "m1", "t": T, "course": "python", "status": status},
         {"kind": "lesson", "client_id": "l1", "t": T, "course": "python", "lesson": "names",
          "status": "undone"},
     ]  # fmt: skip
@@ -161,9 +163,11 @@ def test_statuses_and_lesson_marks_round_trip(database, tmp_path):
     back = synced(database, tmp_path, records)["records"]
 
     assert {one["kind"]: one.get("status") for one in back} == {
-        "status": "paused",
+        "status": status,
         "lesson": "undone",
     }
+    (saved,) = whole_log(database, USER).module_status_changes
+    assert saved.status == status
 
 
 def setting(client_id: str, name: str, n: int) -> dict:

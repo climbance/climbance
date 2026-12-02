@@ -2,24 +2,31 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { NOT_FOUND } from '@climb/core'
+import { MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
 import { AIEngineeringMenu, AlgorithmsMenu, NavMenu } from '@/components/NavMenu'
 import { KnowledgeContext } from '@/knowledge/context'
 import { KnowledgePage } from '@/pages/KnowledgePage'
+import { ModulePage } from '@/pages/ModulePage'
 
 import snapshot from '../../../tests/fixtures/knowledge/module-order.json'
 
 vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
 
-it.each([false, true])('shows the shared default on web with saved order = %s', (hasOrder) => {
-  const records = hasOrder ? [{
-    kind: 'order', client_id: 'old-order', device: 'phone-old', pending: 0 as const,
-    t: '2026-11-10T08:00:00Z',
-    line: { t: '2026-11-10T08:00:00Z', courses: ['py', 'algo', 'sys-design', 'ai-eng'] },
-  }] : []
+const T = '2026-11-10T08:00:00Z'
+const oldRecord = { client_id: 'old', device: 'phone-old', pending: 0 as const, t: T }
+
+it.each([
+  { state: 'new account', records: [], formerlyArchived: false },
+  { state: 'saved order', records: [{
+    ...oldRecord, kind: 'order', line: { t: T, courses: ['py', 'algo', 'sys-design', 'ai-eng'] },
+  }], formerlyArchived: false },
+  { state: 'legacy archive', records: [{
+    ...oldRecord, kind: 'status', line: { t: T, course: 'py', status: 'archived' },
+  }], formerlyArchived: true },
+])('shows released modules in order on web with $state', ({ records, formerlyArchived }) => {
   const markup = renderToStaticMarkup(
     <KnowledgeContext.Provider value={{
       ready: true, user: 'learner', snapshot, records, outbox: 0,
@@ -34,6 +41,24 @@ it.each([false, true])('shows the shared default on web with saved order = %s', 
   const links = Array.from(markup.matchAll(/href="\/knowledge\/(ai-engineering|system-design|algorithms|python)"/g), (m) => m[1])
   expect(links).toEqual(['ai-engineering', 'system-design', 'algorithms', 'python'])
   expect(markup).not.toMatch(/Move .* (up|down)|Unreleased/)
+  if (formerlyArchived) expect(markup).toContain(`>${PAUSED}<`)
+})
+
+it('offers Resume directly on a formerly archived module', () => {
+  const markup = renderToStaticMarkup(
+    <KnowledgeContext.Provider value={{
+      ready: true, user: 'learner', snapshot,
+      records: [{ ...oldRecord, kind: 'status', line: { t: T, course: 'py', status: 'archived' } }],
+      outbox: 0, sync: { running: false, error: null, lastAt: null },
+      resync: async () => {}, add: async () => {}, leave: async () => 0,
+    }}>
+      <MemoryRouter initialEntries={['/knowledge/python']}>
+        <Routes><Route path="/knowledge/:module" element={<ModulePage />} /></Routes>
+      </MemoryRouter>
+    </KnowledgeContext.Provider>,
+  )
+  expect(markup).toContain(`>${MODULE_RESUME}<`)
+  expect(markup).not.toContain('>Archive<')
 })
 
 it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {

@@ -7,12 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ACCOUNT,
-  ARCHIVED_MODULES,
   connectedLine,
   FEEDBACK,
   meLine,
   named,
-  RESTORE,
   SAVE,
   SAVED,
   SETTING_LABEL,
@@ -31,7 +29,6 @@ import {
   REMINDER_HOUR,
   REMINDER_HOUR_RULE,
   NOT_SIGNED_IN,
-  restoreLabel,
   STUDY_SETTINGS,
   type SettingName,
   SIGNED_IN_DEVICES,
@@ -47,7 +44,7 @@ import { useMe } from '@/ui/account';
 import { BottomBar, styles, SyncLine, Press, ScreenHeader } from '@/ui/common';
 import { SendFeedback } from '@/ui/feedback';
 import { YourRecord } from '@/ui/record';
-import { Heading, PickPanel, PickRow } from '@/ui/rows';
+import { Heading } from '@/ui/rows';
 import { useSignOut } from '@/ui/signout';
 import { font, space } from '@/ui/tokens';
 
@@ -215,30 +212,6 @@ export default function SettingsScreen() {
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {waitingToSend(waiting)}
           </Text>
-        ) : null}
-        {st.archived.length ? (
-          <>
-            <Heading title={ARCHIVED_MODULES} count={st.archived.length} />
-            <PickPanel>
-              {st.archived.map((c) => (
-                <PickRow
-                  key={c.slug}
-                  title={c.title}
-                  stats={[]}
-                  aside={
-                    <Button
-                      mode="outlined"
-                      icon="archive-arrow-up-outline"
-                      accessibilityLabel={restoreLabel(c.title)}
-                      onPress={() => void st.setCourseStatus(c.slug, 'active')}
-                    >
-                      {RESTORE}
-                    </Button>
-                  }
-                />
-              ))}
-            </PickPanel>
-          </>
         ) : null}
         {st.hasToken ? (
           <>

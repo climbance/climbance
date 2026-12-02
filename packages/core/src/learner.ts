@@ -6,7 +6,7 @@ import { learnerCatalog } from './home';
 import { newPerDay, todayLimit } from './queue';
 import { Board } from './schedule';
 import { setting, type SettingRecord } from './settings';
-import type { AttemptRecord, Course, LessonRecord, RaiseRecord, StatusRecord } from './types';
+import type { AttemptRecord, LessonRecord, RaiseRecord, StatusRecord } from './types';
 
 /** One user's log, a list per kind of record. */
 export interface LearnerLog {
@@ -20,8 +20,7 @@ export interface LearnerLog {
 }
 
 export interface Learner {
-  catalog: Catalog | null; // archived modules removed; none before the snapshot is read
-  archived: Course[];
+  catalog: Catalog | null; // none before the snapshot is read
   focus: Focus | null;
   board: (only?: string | null, include?: string | null) => Board | null;
   newPerDay: number;
@@ -64,14 +63,13 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
 /** The learner over the snapshot, or over none yet: the settings and the limit need no content. */
 export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
   const released = raw ? foundationsCatalog(raw) : null;
-  const { catalog, archived } = released ? learnerCatalog(released, log) : { catalog: null, archived: [] };
+  const catalog = released ? learnerCatalog(released, log) : null;
   const keys = new Set(released?.questions.map(qkey));
   const attempts = log.attempts.filter((a) => keys.has(qkey(a)));
   const lessons = new Map(released?.courses.map((c) => [c.slug, c.lessonBodies]));
   const boards = new Map<string, Board>();
   return {
     catalog,
-    archived,
     focus: catalog ? currentFocus(log.focuses, catalog) : null,
     board: (only, include = null) => {
       if (!catalog) return null;

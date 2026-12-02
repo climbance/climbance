@@ -74,7 +74,7 @@ component below is named by its id in `../model.toml`.
 ## 5. The knowledge home
 
 - **The web's home is `/knowledge`, and the phone's is the Home screen.** The
-  home lists one row per module not archived. `knowledge-queue.md` follows the
+  home lists the released modules. `knowledge-queue.md` follows the
   home in full.
 - **The home's one act reads Start while the knowledge log holds no answer
   and no lesson mark.** Start runs the same queue Continue runs.

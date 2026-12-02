@@ -27,8 +27,8 @@ The home asks for Continue, names the focus, and lists the modules.
 - **The home names the focus above Continue, with three presses**: clear the
   focus, switch it between strict and relaxed, and raise today's limit.
   Clearing asks first, since aiming a focus again takes several presses on a
-  module's page, as archiving a module asks first. A strict focus with reviews
-  due elsewhere offers Review all due and keeps the focus set.
+  module's page. A strict focus with reviews due elsewhere offers Review
+  all due and keeps the focus set.
 - **The home's focus opens what the focus covers.** A focus on a module, a
   topic or a subtopic opens the module's map, centred on the subtopic or the
   topic the focus names. The map draws the focus in the flame, so the reader
@@ -41,9 +41,9 @@ The home asks for Continue, names the focus, and lists the modules.
 
 ## The modules
 
-- **The modules read below as rows, one per module not archived.** A row names
-  the group next up with its passed share, and the reviews due, and opens the
-  module's page. A paused module says so on its row.
+- **The released modules read below as rows.** A row names the group next
+  up with its passed share and reviews due, and opens the module's page.
+  Paused modules stay visible and show their status.
 - **The home lists the released modules in the shared Knowledge order.**
   AI Engineering comes first, followed by System Design, Algorithms and
   Python.

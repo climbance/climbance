@@ -85,7 +85,7 @@ without redefining them.
   subtopic. Gating reads a placed group as done.
 - **Focus**: the module, topic, subtopic or certification the next queue is
   aimed at.
-- **Module status**: active, paused or archived, set by the user.
+- **Module status**: active or paused, set by the user.
 - **Certification**: one scope, a topic or a whole module, at one level. Earned
   on coverage, retention, an exam and its prerequisites.
 

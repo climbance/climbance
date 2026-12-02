@@ -34,7 +34,6 @@ import {
   MAP_LESSONS,
   MAP_READ,
   mapLit,
-  MODULE_ARCHIVE,
   mapTitles,
   MODULE_FOCUS_HERE,
   MODULE_FOCUSED,
@@ -57,7 +56,6 @@ import { MapCanvas, NODE_H, NODE_W } from '@/ui/mapcanvas';
 import { ModuleGroups } from '@/ui/groups';
 import { SectionBar, useSections } from '@/ui/sections';
 import { Sheet } from '@/ui/sheet';
-import { useArchive } from '@/ui/pause';
 import { useStartSheet, type Scope } from '@/ui/start';
 import { Toggle } from '@/ui/toggle';
 import { usePullSync } from '@/ui/pull';
@@ -81,8 +79,6 @@ export default function ModuleScreen() {
   // named explicitly, so a paused module reads and serves too
   const b = useMemo(() => (c ? board(c.slug) : null), [board, c]);
   const starter = useStartSheet();
-  // an archived module leaves every screen but its restore in Settings
-  const archive = useArchive(() => router.dismissTo('/knowledge'));
   const now = Date.now();
   const sum = useMemo(() => (b ? summary(b, now) : null), [b, now]);
   const sections = useSections((c?.topics ?? []).filter((t) => !t.optional).map((t) => ({ id: t.slug, label: t.title })));
@@ -131,11 +127,6 @@ export default function ModuleScreen() {
           >
             {c.paused ? MODULE_RESUME : MODULE_PAUSE}
           </Button>
-          {c.paused ? (
-            <Button mode="outlined" compact icon="archive-outline" onPress={() => archive.ask(c)}>
-              {MODULE_ARCHIVE}
-            </Button>
-          ) : null}
         </View>
         <Text variant="bodySmall">{foundationsProgress(b, c).line}</Text>
         <SegmentedButtons
@@ -186,7 +177,6 @@ export default function ModuleScreen() {
         </>
       )}
       {starter.sheet}
-      {archive.dialog}
     </View>
   );
 }

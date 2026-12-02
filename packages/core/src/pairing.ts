@@ -29,21 +29,19 @@ export const subtopicLabel = (one: PairedSubtopic) => `${one.title}, ${one.modul
 
 /** Every subtopic naming the card's technique, the primary module's first. */
 export function cardSubtopics(courses: Course[], card: { technique: string; module: string }): PairedSubtopic[] {
-  const found = courses
-    .filter((course) => !course.archived)
-    .flatMap((course) =>
-      course.topics.flatMap((topic) =>
-        topic.subs
-          .filter((sub) => (topic.subTechniques[sub] ?? []).includes(card.technique))
-          .map((sub) => ({
-            module: course.slug,
-            moduleTitle: course.title,
-            topic: topic.slug,
-            sub,
-            title: topic.subTitles[sub] ?? sub,
-          })),
-      ),
-    );
+  const found = courses.flatMap((course) =>
+    course.topics.flatMap((topic) =>
+      topic.subs
+        .filter((sub) => (topic.subTechniques[sub] ?? []).includes(card.technique))
+        .map((sub) => ({
+          module: course.slug,
+          moduleTitle: course.title,
+          topic: topic.slug,
+          sub,
+          title: topic.subTitles[sub] ?? sub,
+        })),
+    ),
+  );
   // stable, so each module keeps the order the catalog lists it in
   return found.sort((a, b) => Number(b.module === card.module) - Number(a.module === card.module));
 }
@@ -61,7 +59,7 @@ function named(course: Course, subs: Set<string>): Set<string> {
 export function citedSubtopics(courses: Course[], cites: readonly string[]): PairedSubtopic[] {
   return cites.flatMap((cited) => {
     const [module, topic, sub] = cited.split('/');
-    const course = courses.find((one) => one.slug === module && !one.archived);
+    const course = courses.find((one) => one.slug === module);
     const held = course?.topics.find((one) => one.slug === topic && one.subs.includes(sub));
     if (!course || !held) return [];
     return [{ module, moduleTitle: course.title, topic, sub, title: held.subTitles[sub] ?? sub }];

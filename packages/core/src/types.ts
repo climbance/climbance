@@ -142,7 +142,6 @@ export interface Course {
   title: string;
   order: number;
   paused: boolean; // learner state from status records, not course content
-  archived: boolean; // paused and hidden everywhere; see visibleCatalog
   graph: Graph | null; // prerequisites; null when absent or invalid
   graphErrors: string[]; // why a published graph is ignored
   lessonBodies: Record<string, string>; // Markdown by lesson slug; empty before format 5
@@ -253,12 +252,12 @@ export type DrillFields = Pick<AttemptRecord, 'estimate' | 'called_clean' | 'tap
 /** The test an answer was given in: `core-package/knowledge/baseline-tests.md`. */
 export type Measure = 'baseline' | 'delayed' | 'placement';
 
-export type CourseStatus = 'active' | 'paused' | 'archived';
+export type CourseStatus = 'active' | 'paused';
 
 export interface StatusRecord {
   t: string;
   course: string;
-  status: CourseStatus;
+  status: CourseStatus | 'archived'; // old clients may still write archive records
 }
 
 /** A raise of today's limit: the day's raises add up across devices. */

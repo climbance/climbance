@@ -32,7 +32,7 @@ rather than restating them. Each component below is named by its id in
 
 - **The web's settings are `/settings`, and the phone's are the Settings
   screen.** The two read in one order: the account, the study settings, the
-  sync, the archived modules, feedback, then the record.
+  sync, feedback, then the record.
   [Settings](../web-app/pages/settings/README.md)
 - **The account names every Google or GitHub account connected to the user,
   oldest first.** A connected account's address is shown only where it
@@ -45,9 +45,6 @@ rather than restating them. Each component below is named by its id in
   then stands on the other.
 - **The sync reads its state and offers Sync now.** The phone also names the
   state in Home's footer, as `phone-offline.md` follows.
-- **The archived modules list with a Restore press each.** Restoring stores a
-  module status change, and the module returns to the home with its answers,
-  as `../core-package/knowledge/queues.md` gives under Module status.
 - **The phone's Settings also hold the device name and the reminder hour**,
   which are about one phone. The signed-in devices name an app by the device
   name it signed in with, so a name changed here reaches the list at the next

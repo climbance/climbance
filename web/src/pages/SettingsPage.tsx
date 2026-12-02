@@ -1,14 +1,12 @@
-import { ArchiveRestore, LogOut, RefreshCw, Smartphone } from 'lucide-react'
+import { LogOut, RefreshCw, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 
 import {
   ACCOUNT,
-  ARCHIVED_MODULES,
   connectedLine,
   FEEDBACK,
   meLine,
   named,
-  RESTORE,
   SAVE,
   SAVED,
   setting,
@@ -26,7 +24,6 @@ import {
   type SettingName,
   type SettingRecord,
   waitingToSend,
-  newRecord,
   SETTINGS_NOTE,
   OF,
   SYNC_HEADING,
@@ -35,7 +32,6 @@ import {
 import { api, type Me } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
-import { PickPanel, PickRow } from '@/components/PickRow'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -76,7 +72,6 @@ export function SettingsPage() {
         )}
       </Loaded>
       <Sync />
-      <Archived />
       <section className="space-y-stack">
         <SectionHeading title={FEEDBACK} />
         <SendFeedback />
@@ -111,37 +106,6 @@ function Sync() {
           </Button>
         </div>
       </Panel>
-    </section>
-  )
-}
-
-// an archived module leaves every page but this one, and restoring it loses nothing
-function Archived() {
-  const k = useKnowledge()
-  const { archived } = useLearner()
-  if (!archived.length) return null
-  return (
-    <section className="space-y-stack">
-      <SectionHeading title={ARCHIVED_MODULES} count={archived.length} />
-      <PickPanel>
-        {archived.map((c) => (
-          <PickRow
-            key={c.slug}
-            title={c.title}
-            stats={[]}
-            aside={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void k.add('status', newRecord.status(c.slug, 'active'))}
-              >
-                <ArchiveRestore />
-                {RESTORE}
-              </Button>
-            }
-          />
-        ))}
-      </PickPanel>
     </section>
   )
 }

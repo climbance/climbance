@@ -176,7 +176,6 @@ export function loadSnapshot(snap: Snapshot): Catalog {
         title: d.title,
         order: d.order ?? 100,
         paused: false,
-        archived: false,
         ...graph,
         lessonBodies: c.lesson_bodies ?? {},
         certs: null,
@@ -241,12 +240,11 @@ export function withStatuses(cat: Catalog, records: StatusRecord[]): Catalog {
   const latest = courseStatuses(records);
   return {
     ...cat,
-    // Archived does everything paused does, so it sets both.
-    courses: cat.courses.map((c) => ({
-      ...c,
-      paused: latest.get(c.slug) === 'paused' || latest.get(c.slug) === 'archived',
-      archived: latest.get(c.slug) === 'archived',
-    })),
+    courses: cat.courses.map((c) => {
+      const status = latest.get(c.slug);
+      // Old clients can still sync archive records. Read them as pauses.
+      return { ...c, paused: status === 'paused' || status === 'archived' };
+    }),
   };
 }
 
@@ -314,11 +312,6 @@ export function withLessons(cat: Catalog, records: LessonRecord[]): Catalog {
   const latest = new Map<string, string>();
   for (const r of [...records].sort((a, b) => cmp(a.t, b.t))) latest.set(`${r.course}:${r.lesson}`, r.status);
   return { ...cat, lessonsDone: new Set([...latest].filter(([, v]) => v === 'done').map(([k]) => k)) };
-}
-
-/** The catalog the app shows: archived courses removed (their progress stays in the logs). */
-export function visibleCatalog(cat: Catalog): Catalog {
-  return cat.courses.some((c) => c.archived) ? { ...cat, courses: cat.courses.filter((c) => !c.archived) } : cat;
 }
 
 /** Certificate exam results (learner state), sorted by time. */

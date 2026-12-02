@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { learnerLog, learnerView, loadSnapshot, type LearnerLog } from './index';
+import { learnerLog, learnerView, loadSnapshot, moduleRows, type LearnerLog } from './index';
 
 const mk = (id: string) => ({
   id,
@@ -30,13 +30,23 @@ const empty = learnerLog([]);
 const log = (part: Partial<LearnerLog>): LearnerLog => ({ ...empty, ...part });
 
 describe("the learner's view", () => {
-  it('hides an archived module and lists it for restoring', () => {
-    const v = learnerView(snapshot, log({ statuses: [{ t: T, course: 'b', status: 'archived' }] }));
-    expect(v.catalog!.courses.map((c) => c.slug)).toEqual(['a']);
-    expect(v.archived.map((c) => c.slug)).toEqual(['b']);
+  it('resumes a legacy archived module without losing its answers', () => {
+    const previous = log({
+      statuses: [{ t: T, course: 'b', status: 'archived' }],
+      attempts: [{ t: T, course: 'b', id: 'b1', ok: true }],
+    });
+    const paused = learnerView(snapshot, previous).board()!;
+    const resumed = learnerView(snapshot, {
+      ...previous,
+      statuses: [...previous.statuses, { t: new Date(NOW).toISOString(), course: 'b', status: 'active' }],
+    }).board()!;
+    expect(paused.served.map((c) => c.slug)).toEqual(['a']);
+    expect(resumed.served.map((c) => c.slug)).toEqual(['a', 'b']);
+    expect(moduleRows(paused, NOW).find((r) => r.c.slug === 'b')?.passed).toBe(1);
+    expect(moduleRows(resumed, NOW).find((r) => r.c.slug === 'b')?.passed).toBe(1);
   });
 
-  it('reads the latest focus against the visible catalog', () => {
+  it('keeps focus on a module with a legacy archive record', () => {
     const v = learnerView(
       snapshot,
       log({
@@ -44,7 +54,8 @@ describe("the learner's view", () => {
         statuses: [{ t: T, course: 'a', status: 'archived' }],
       }),
     );
-    expect(v.focus).toBeNull();
+    expect(v.focus).toMatchObject({ course: 'a', topic: null, sub: null });
+    expect(v.board(null, 'a')!.served.map((c) => c.slug)).toEqual(['a', 'b']);
   });
 
   it('builds a board over one module or every one', () => {

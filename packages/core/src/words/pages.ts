@@ -214,7 +214,6 @@ export const LOADING = 'Loading…';
 export const mapOf = (title: string) => `The prerequisite map of ${title}`;
 
 // what a screen reader reads for a press that names its record
-export const restoreLabel = (title: string) => `Restore ${title}`;
 export const revokeLabel = (name: string) => `Revoke ${name}`;
 export const startLabel = (title: string) => `Start ${title}`;
 export const gradeLabel = (grade: string) => `Grade: ${grade}`;

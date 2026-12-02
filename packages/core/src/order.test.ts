@@ -32,11 +32,20 @@ it('uses Knowledge order to break ties between eligible lessons and certificatio
   const attempts = DEFAULT.map((course) => ({ kind: 'attempt', line: { t: T, course, id: 'first', ok: true } }));
   const home = (records: Parameters<typeof learnerLog>[0]) =>
     knowledgeHome(learnerView(snapshot, learnerLog(records)).board()!, [], NOW);
-  const archived = { kind: 'status', line: { t: T, course: 'ai-eng', status: 'archived' } };
   expect(home([]).toRead?.c.slug).toBe('ai-eng');
   expect(home(attempts).toTake?.c.slug).toBe('ai-eng');
-  expect(home([archived]).toRead?.c.slug).toBe('sys-design');
-  expect(home([...attempts, archived]).toTake?.c.slug).toBe('sys-design');
+});
+
+it('handles legacy archives like pauses when choosing ready lessons and exams', () => {
+  const recommendations = (status: 'archived' | 'paused') => {
+    const log = learnerLog([
+      { kind: 'status', line: { t: T, course: 'ai-eng', status } },
+      ...DEFAULT.map((course) => ({ kind: 'attempt', line: { t: T, course, id: 'first', ok: true } })),
+    ]);
+    const { toRead, toTake } = knowledgeHome(learnerView(snapshot, log).board()!, [], NOW);
+    return { lesson: toRead?.c.slug, exam: toTake?.c.slug };
+  };
+  expect(recommendations('archived')).toEqual(recommendations('paused'));
 });
 
 it('keeps other released modules after the default in their published order', () => {

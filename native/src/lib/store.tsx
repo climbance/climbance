@@ -30,7 +30,6 @@ import {
   type SettingRecord,
   statusPath,
   type StatusRecord,
-  visibleCatalog,
   withStatuses,
   newRecord,
   SyncLoop,
@@ -68,8 +67,7 @@ export type Session = QueueSession | ExamSession;
 interface Store {
   ready: boolean;
   acted: boolean; // an answer or lesson mark changes Knowledge Start to Continue
-  catalog: Catalog | null; // archived courses removed
-  archived: Course[];
+  catalog: Catalog | null;
   attempts: AttemptRecord[];
   sessions: SessionRecord[];
   settings: Settings;
@@ -137,7 +135,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }),
     [rawCatalog, attempts, statuses, lessonRecords, certRecords, focusRecords, settingRecords, raises],
   );
-  const { catalog, archived, focus, board } = learner;
+  const { catalog, focus, board } = learner;
   const [hasToken, setHasToken] = useState(false);
   const [sync, setSync] = useState<SyncState>({ running: false, lastAt: null, error: null });
   const [session, setSession] = useState<Session | null>(null);
@@ -185,7 +183,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const remind = useCallback(async (cat: Catalog | null, a: AttemptRecord[]) => {
     if (!cat) return;
     try {
-      const b = Board.build(visibleCatalog(withStatuses(foundationsCatalog(cat), statusesRef.current)), a);
+      const b = Board.build(withStatuses(foundationsCatalog(cat), statusesRef.current), a);
       await scheduleReminder(b, settingsRef.current.reminderHour);
     } catch {
       // Reminders are best effort; a failure must not block sync or quizzes.
@@ -420,7 +418,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       focus,
       setFocus,
       setLessonState,
-      archived,
       recordCertExam,
     }),
     [
@@ -448,7 +445,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       focus,
       setFocus,
       setLessonState,
-      archived,
       recordCertExam,
     ],
   );

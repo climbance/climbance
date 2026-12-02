@@ -140,7 +140,6 @@ export function KnowledgeNext({ controls }: { controls: boolean }) {
             >
               {STRICT}
             </Toggle>
-            {/* clearing asks first, as archiving a module does */}
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="relative z-10">

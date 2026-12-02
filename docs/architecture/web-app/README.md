@@ -62,7 +62,7 @@ page or journey that owns it.
 | `/knowledge/lessons` | picks a lesson | Knowledge | [`knowledge/lessons`](pages/knowledge/lessons/README.md) |
 | `/knowledge/lessons/:module/:lesson` | reads a lesson and marks it read | Knowledge | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
 | `/knowledge/certifications` | reads where each certification stands | Knowledge | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
-| `/settings` | reads the account, sets the daily limit and the exam size, syncs, restores an archived module, sends feedback, exports the record and deletes the account | none | [`settings`](pages/settings/README.md) |
+| `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | none | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | none | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | none | [`privacy`](pages/privacy/README.md) |
 | `/terms` | reads the terms of use | none | [`terms`](pages/terms/README.md) |

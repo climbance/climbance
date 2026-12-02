@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { learnerLog, learnerView, loadSnapshot, type ModuleRow } from '@climb/core';
+import { learnerLog, learnerView, loadSnapshot, PAUSED, type ModuleRow } from '@climb/core';
 
 import Tabs from '@/app/(tabs)/_layout';
 import Home from '@/app/(tabs)/knowledge/index';
@@ -41,23 +41,31 @@ vi.mock('@/ui/continue', () => ({ useContinue: () => ({}), ContinueBar: () => nu
 vi.mock('@/ui/focuscard', () => ({ FocusCard: () => null }));
 vi.mock('@/ui/account', () => ({ AccountMenu: () => null }));
 vi.mock('@/ui/pull', () => ({ usePullSync: () => null }));
-vi.mock('@/ui/modules', () => ({ ModuleRow: ({ row }: { row: ModuleRow }) => <article>{row.c.slug}</article> }));
 vi.mock('@/ui/rows', () => ({
   Heading: () => null,
-  PickRow: () => null,
+  PickRow: ({ title, badge }: { title: string; badge?: string | null }) =>
+    <article data-badge={badge ?? undefined}>{title}</article>,
   PanelItem: ({ children }: { children: ReactNode }) => children,
   PickPanel: ({ children }: { children: ReactNode }) => children,
 }));
 
-it.each([false, true])('shows the shared default on mobile with saved order = %s', (hasOrder) => {
-  const records = hasOrder ? [{
-    kind: 'order', line: { t: '2026-11-10T08:00:00Z', courses: ['py', 'algo', 'sys-design', 'ai-eng'] },
-  }] : [];
+const T = '2026-11-10T08:00:00Z';
+
+it.each([
+  { state: 'new account', records: [], formerlyArchived: false },
+  { state: 'saved order', records: [{
+    kind: 'order', line: { t: T, courses: ['py', 'algo', 'sys-design', 'ai-eng'] },
+  }], formerlyArchived: false },
+  { state: 'legacy archive', records: [{
+    kind: 'status', line: { t: T, course: 'py', status: 'archived' },
+  }], formerlyArchived: true },
+])('shows released modules in order on mobile with $state', ({ records, formerlyArchived }) => {
   const learner = learnerView(loadSnapshot(snapshot), learnerLog(records));
   store.current = { ...learner, now: Date.parse('2026-11-10T10:00:00Z') };
   const markup = renderToStaticMarkup(<Home />);
-  expect(Array.from(markup.matchAll(/<article>([^<]+)<\/article>/g), (m) => m[1]))
-    .toEqual(['ai-eng', 'sys-design', 'algo', 'py']);
+  expect(Array.from(markup.matchAll(/<article[^>]*>([^<]+)<\/article>/g), (m) => m[1]).slice(-4))
+    .toEqual(['AI Engineering', 'System Design', 'Algorithms', 'Python']);
+  if (formerlyArchived) expect(markup).toContain(`<article data-badge="${PAUSED}">Python</article>`);
 });
 
 it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {

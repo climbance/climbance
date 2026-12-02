@@ -91,8 +91,6 @@ export const SAVE = 'Save';
 export const SAVED = 'Saved.';
 export const SYNC_NOW = 'Sync now';
 export const waitingToSend = (n: number) => `${n} ${n === 1 ? 'record waits' : 'records wait'} to be sent`;
-export const ARCHIVED_MODULES = 'Archived modules';
-export const RESTORE = 'Restore';
 
 // the sign-out
 export const SIGN_OUT_TITLE = 'Sign out and lose unsent records?';

@@ -1,4 +1,4 @@
-import { Archive, Crosshair, Gauge, Pause, Play } from 'lucide-react'
+import { Crosshair, Gauge, Pause, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
@@ -6,11 +6,8 @@ import {
   knowledgeModuleSlug,
   moduleSummary,
   summary,
-  ARCHIVE_BODY,
-  ARCHIVE_KEEP,
   aimedAt,
   aimFocus,
-  archiveTitle,
   type CourseStatus,
   dueCount,
   foundationsProgress,
@@ -18,7 +15,6 @@ import {
   focusOn,
   startLabel,
   type Focus,
-  MODULE_ARCHIVE,
   MODULE_FOCUS,
   MODULE_FOCUS_HERE,
   MODULE_FOCUSED,
@@ -43,16 +39,6 @@ import { PageSection } from '@/components/PageSection'
 import { SectionBar } from '@/components/SectionBar'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
@@ -74,7 +60,6 @@ export function ModulePage() {
   const navigate = useNavigate()
   const { catalog, focus, board, now } = useLearner()
   const [tab, setTab] = useState<'groups' | 'map'>(params.get('tab') === 'map' ? 'map' : 'groups')
-  const [archiving, setArchiving] = useState(false)
   const [optionalOpenFor, setOptionalOpenFor] = useState<string | null>(null)
   const [starting, setStarting] = useState<Scope | null>(null)
 
@@ -95,8 +80,6 @@ export function ModulePage() {
 
   function setStatus(status: CourseStatus) {
     void k.add('status', newRecord.status(module, status))
-    // an archived module leaves the home and every page but its restore
-    if (status === 'archived') navigate(HOME)
   }
 
   const aimed = (topic: string | null, sub: string | null) => aimedAt(focus, module, topic, sub)
@@ -231,16 +214,10 @@ export function ModulePage() {
                   {aimed(null, null) ? MODULE_FOCUSED : MODULE_FOCUS_HERE}
                 </Button>
                 {c.paused ? (
-                  <>
-                    <Button variant="outline" size="sm" onClick={() => setStatus('active')}>
-                      <Play />
-                      {MODULE_RESUME}
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setArchiving(true)}>
-                      <Archive />
-                      {MODULE_ARCHIVE}
-                    </Button>
-                  </>
+                  <Button variant="outline" size="sm" onClick={() => setStatus('active')}>
+                    <Play />
+                    {MODULE_RESUME}
+                  </Button>
                 ) : (
                   <Button variant="outline" size="sm" onClick={() => setStatus('paused')}>
                     <Pause />
@@ -296,21 +273,6 @@ export function ModulePage() {
               )}
 
               <StartSheet scope={starting} onClose={() => setStarting(null)} />
-
-              <AlertDialog open={archiving} onOpenChange={setArchiving}>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{archiveTitle(c.title)}</AlertDialogTitle>
-                    <AlertDialogDescription>{ARCHIVE_BODY}</AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{ARCHIVE_KEEP}</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => setStatus('archived')}>
-                      {MODULE_ARCHIVE}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </section>
           )
         }}

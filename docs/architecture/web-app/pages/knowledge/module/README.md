@@ -16,8 +16,8 @@ status.
   is aimed at the module, a topic or a subtopic, by a press of its own. A
   written subtopic's row carries a Focus press of its own.
   Starting a queue from the sheet moves no focus, so one drill does not
-  retarget Continue. The status is active, paused or archived. A status
-  press asks before it archives, since an archived module leaves the home.
+  retarget Continue. Pause and Resume change the module's availability
+  for ordinary study.
 
 ## Core and optional topics
 

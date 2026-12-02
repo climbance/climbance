@@ -185,18 +185,17 @@ describe('optional topics', () => {
 });
 
 describe("the learner's catalog", () => {
-  it('hides an archived module, and lists it for restoring', () => {
-    const { catalog, archived } = learnerCatalog(snapshot, {
+  it('keeps legacy archived modules visible as paused', () => {
+    const catalog = learnerCatalog(snapshot, {
       ...none,
       statuses: [{ t: T, course: 'b', status: 'archived' }],
     });
-    expect(catalog.courses.map((c) => c.slug)).toEqual(['a']);
-    expect(archived.map((c) => c.slug)).toEqual(['b']);
+    expect(catalog.courses.map(({ slug, paused }) => [slug, paused])).toEqual([['a', false], ['b', true]]);
   });
 });
 
 describe('what Continue opens', () => {
-  const { catalog } = learnerCatalog(snapshot, none);
+  const catalog = learnerCatalog(snapshot, none);
   const focus = { course: 'a', topic: null, sub: null };
 
   it('aims at the focus, serving its module while paused', () => {
@@ -276,7 +275,7 @@ describe('what Continue opens', () => {
 });
 
 describe("a queue's start by its mode", () => {
-  const { catalog } = learnerCatalog(snapshot, none);
+  const catalog = learnerCatalog(snapshot, none);
   const learner = { board: boardOf(catalog), focus: null, newLimit: 10 };
 
   it('drills its scope, reviews every module, and otherwise opens what Continue would', () => {
@@ -297,7 +296,7 @@ describe("a queue's start by its mode", () => {
 });
 
 describe('the home', () => {
-  const { catalog } = learnerCatalog(snapshot, none);
+  const catalog = learnerCatalog(snapshot, none);
 
   it('counts each module and what it owes', () => {
     const b = Board.build(catalog, [{ t: T, course: 'a', id: 'a1', ok: false }]);

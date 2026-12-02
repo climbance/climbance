@@ -20,7 +20,6 @@ import {
   lessonLinks,
   isLessonItem,
   withLessons,
-  visibleCatalog,
   type LessonRecord,
   parseGraph,
   parseQuestion,
@@ -165,7 +164,7 @@ describe('course status', () => {
     it(c.name, () => {
       const cat = withStatuses(loadSnapshot({ format: 2, courses: c.courses } as Snapshot), c.statuses);
       const status = Object.fromEntries(
-        cat.courses.map((x) => [x.slug, x.archived ? 'archived' : x.paused ? 'paused' : 'active']),
+        cat.courses.map((x) => [x.slug, x.paused ? 'paused' : 'active']),
       );
       expect({ status }).toEqual(c.expected);
     });
@@ -183,9 +182,7 @@ describe('card grade', () => {
 describe('focus', () => {
   for (const c of data.focus) {
     it(c.name, () => {
-      const cat = visibleCatalog(
-        withStatuses(loadSnapshot({ format: 2, courses: c.courses } as Snapshot), c.statuses ?? []),
-      );
+      const cat = withStatuses(loadSnapshot({ format: 2, courses: c.courses } as Snapshot), c.statuses ?? []);
       const f = currentFocus(c.focus, cat);
       const out: Record<string, unknown> = { focus: f ? [f.course, f.topic, f.sub] : null };
       if (f?.cert) Object.assign(out, { cert: f.cert, scope: [...(f.scope ?? [])].sort() });
@@ -202,9 +199,7 @@ function drain(
   make: (cat: Catalog, recs: Recs) => { board: (recs: Recs) => Board; queue: Queue } | null,
   seed: number,
 ): string[] {
-  const cat = visibleCatalog(
-    withStatuses(loadSnapshot({ format: 3, courses: c.courses } as Snapshot), c.statuses ?? []),
-  );
+  const cat = withStatuses(loadSnapshot({ format: 3, courses: c.courses } as Snapshot), c.statuses ?? []);
   const recs = [...c.records];
   const start = parseTime(c.now);
   const made = make(cat, recs);

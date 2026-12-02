@@ -37,7 +37,7 @@ in `packages/core`, on the web and on the phone alike.
 - **The home names a lesson ready to read and a certification ready for its
   exam**, each as a link above the focus. `exam-and-certification.md` follows
   the certification's link.
-- **The modules list below Continue, one row per module not archived.** A row
+- **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
   also names the reviews due, and opens the module's page.
 - **Knowledge lists released modules in the same order on web and mobile.**
@@ -123,9 +123,8 @@ in `packages/core`, on the web and on the phone alike.
   which `exam-and-certification.md` follows.
 - **The home's focus opens what the focus covers.** A focus on a module, a
   topic or a subtopic opens the module's map, centred on the focus.
-- **The status press pauses, resumes or archives the module.** Archiving asks
-  first, since an archived module leaves the home. `account.md` follows the
-  restore from the settings.
+- **The module page offers Pause or Resume.** A paused module stays
+  visible on Knowledge home with its progress.
 - **A paused module leaves the next queue, the review queue and the exams.**
   The filtered queue still offers it, as
   `../core-package/knowledge/queues.md` gives under Module status.

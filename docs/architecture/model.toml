@@ -1550,7 +1550,6 @@ src = [
     "native/src/app/(tabs)/algorithms/problems/*.tsx",
     "native/src/app/(tabs)/algorithms/cold/*.tsx",
     "native/src/ui/claim.tsx",
-    "native/src/ui/pause.tsx",
     "native/src/ui/report.tsx",
     "native/src/lib/sitting.ts",
 ]
@@ -2759,7 +2758,7 @@ acts = [
     "Start a filtered queue on a subtopic",
     "Start a filtered queue on a topic or a module",
     "Start a topic's placement",
-    "Pause, resume or archive a module",
+    "Pause or resume a module",
     "Open a lesson ready to read, or a certification ready for its exam",
     "Mark a lesson read or unread",
     "Type a `short` reply",
@@ -2886,7 +2885,6 @@ ends = "Signed out, or the account deleted"
 screens = ["The settings", "The signed-in devices", "The error screen"]
 acts = [
     "Set the daily limit and the exam size",
-    "Restore an archived module",
     "Read the sync's state, and sync now",
     "Sign out, naming unsent records",
     "Send feedback",

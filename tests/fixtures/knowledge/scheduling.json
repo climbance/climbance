@@ -19279,7 +19279,7 @@
      ]
     }
    ],
-   "name": "a focus on an archived course is no focus",
+   "name": "focus survives a legacy archive record",
    "focus": [
     {
      "t": "2026-01-06T09:00:00+00:00",
@@ -19296,7 +19296,11 @@
     }
    ],
    "expected": {
-    "focus": null
+    "focus": [
+     "fo",
+     "t1",
+     null
+    ]
    }
   },
   {
@@ -31822,7 +31826,7 @@
  ],
  "status": [
   {
-   "name": "archived",
+   "name": "legacy archive reads as paused",
    "statuses": [
     {
      "t": "2026-01-06T09:00:00+00:00",
@@ -31995,7 +31999,7 @@
    ],
    "expected": {
     "status": {
-     "gamma": "archived",
+     "gamma": "paused",
      "alpha": "active"
     }
    }

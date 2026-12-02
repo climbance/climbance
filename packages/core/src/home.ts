@@ -1,5 +1,5 @@
 import { certStates, STATE_LABEL, type CertRecord } from './certs';
-import { visibleCatalog, withCertExams, withLessons, withStatuses, type Catalog } from './courses';
+import { withCertExams, withLessons, withStatuses, type Catalog } from './courses';
 import { delayedOffer, type DelayedOffer } from './delayed';
 import type { Focus } from './focus';
 import { FOUNDATIONS_COMPLETE, foundationsProgress } from './foundations';
@@ -27,12 +27,10 @@ export interface LearnerRecords {
 
 /**
  * The catalog as one user reads it: the snapshot with the user's module
- * statuses, lesson marks and certification exams applied. `catalog` hides the
- * archived modules, which `archived` lists for restoring.
+ * statuses, lesson marks and certification exams applied.
  */
-export function learnerCatalog(raw: Catalog, r: LearnerRecords): { catalog: Catalog; archived: Course[] } {
-  const full = withCertExams(withLessons(withStatuses(raw, r.statuses), r.lessons), r.certs);
-  return { catalog: visibleCatalog(full), archived: full.courses.filter((c) => c.archived) };
+export function learnerCatalog(raw: Catalog, r: LearnerRecords): Catalog {
+  return withCertExams(withLessons(withStatuses(raw, r.statuses), r.lessons), r.certs);
 }
 
 /** Builds a board over one module, or over every one, serving `include` even where it is paused. */

@@ -94,8 +94,7 @@ inventory is the list both clients build to. A page's own file under
 | Start a filtered queue on a subtopic | the module page | Module, its groups and its map | same |
 | Start a filtered queue on a topic or a module | the module page | Module | same |
 | Start a topic's placement | the module page | Module | same |
-| Pause, resume or archive a module | the module page | Module | same |
-| Restore an archived module | the settings page | Settings | same |
+| Pause or resume a module | the module page | Module | same |
 | Open a lesson ready to read, or a certification ready for its exam | the home | Home | same |
 | Mark a lesson read or unread | the lesson page | Lesson | same |
 | Open a subtopic naming a card's technique | the card page | Card | same |
