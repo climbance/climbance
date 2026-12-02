@@ -1,10 +1,11 @@
-import { AI_DRILL_KINDS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, SECTION_AI_ENGINEERING, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
+import { AI_DRILLS_NONE, AI_DRILL_KINDS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, OF, SECTION_AI_ENGINEERING, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
+import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { filteredQuery } from '@/knowledge/filtered'
 import { useLearner } from '@/knowledge/learner'
 import { modulePath } from '@/knowledge/paths'
@@ -57,19 +58,22 @@ export function AIEngineeringPage() {
 }
 
 export function AIDrillsPage() {
+  const k = useKnowledge()
   const { catalog } = useLearner()
   const c = catalog?.courses.find((course) => course.slug === 'ai-eng')
-  const kinds = AI_DRILL_KINDS.filter((kind) => c?.kinds.includes(kind))
+  const kinds = catalog ? AI_DRILL_KINDS.filter((kind) => c?.kinds.includes(kind)) : undefined
   return (
     <section className="space-y-section">
       <PageHeader title="Drills" />
-      {kinds.length ? (
-        <PickPanel>
-          {kinds.map((kind) => (
-            <PickRow key={kind} to={filteredQuery({ course: 'ai-eng', kind }, '/ai-engineering/drills/study')} title={kindLabel(kind)} stats={[]} />
-          ))}
-        </PickPanel>
-      ) : <p className="text-meta text-muted-foreground">No AI Engineering drills available.</p>}
+      <Loaded of={OF.aiDrills} state={loadedFrom(k, kinds)} blank={AI_DRILLS_NONE}>
+        {(kinds) => (
+          <PickPanel>
+            {kinds.map((kind) => (
+              <PickRow key={kind} to={filteredQuery({ course: 'ai-eng', kind }, '/ai-engineering/drills/study')} title={kindLabel(kind)} stats={[]} />
+            ))}
+          </PickPanel>
+        )}
+      </Loaded>
     </section>
   )
 }

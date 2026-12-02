@@ -1,12 +1,13 @@
 import { type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { learnerLog, learnerView, loadSnapshot, PAUSED, type ModuleRow } from '@climb/core';
+import { AI_DRILLS_NONE, learnerLog, learnerView, loadSnapshot, PAUSED, type ModuleRow } from '@climb/core';
 
 import Tabs from '@/app/(tabs)/_layout';
 import Home from '@/app/(tabs)/knowledge/index';
 import Algorithms from '@/app/(tabs)/algorithms/_layout';
 import AIEngineering from '@/app/(tabs)/ai-engineering/_layout';
+import AIDrills from '@/app/(tabs)/ai-engineering/drills';
 import snapshot from '../../../tests/fixtures/knowledge/module-order.json';
 
 const store = vi.hoisted(() => ({ current: {}, pathname: '/knowledge' }));
@@ -22,6 +23,8 @@ vi.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 vi.mock('@/ui/frozen', () => ({ Frozen: ({ children }: { children: ReactNode }) => children }));
 vi.mock('react-native', () => ({
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  ScrollView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  StyleSheet: { create: (styles: unknown) => styles },
   Pressable: () => null,
   FlatList: ({ data, renderItem, ListHeaderComponent }: {
     data: ModuleRow[];
@@ -31,11 +34,13 @@ vi.mock('react-native', () => ({
 }));
 vi.mock('react-native-paper', () => ({
   Button: ({ children }: { children: ReactNode }) => <button>{children}</button>,
+  Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   TouchableRipple: () => null,
   useTheme: () => ({ colors: {} }),
 }));
-vi.mock('@/ui/common', () => ({
-  styles: {}, ScreenHeader: () => null, SyncBanner: () => null, SyncLine: () => null,
+vi.mock('@/ui/common', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/ui/common')>(),
+  ScreenHeader: () => null, SyncBanner: () => null, SyncLine: () => null,
 }));
 vi.mock('@/ui/continue', () => ({ useContinue: () => ({}), ContinueBar: () => null, ContinueNotice: () => null }));
 vi.mock('@/ui/focuscard', () => ({ FocusCard: () => null }));
@@ -71,6 +76,19 @@ it.each([
 it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {
   expect(renderToStaticMarkup(<Tabs />))
     .toBe('<nav><span>AI Engineering</span><span>Algorithms</span><span>Knowledge</span></nav>');
+});
+
+it.each([
+  { state: 'loading', content: null, error: null, text: 'Loading the AI Engineering drills…' },
+  { state: 'sync failed', content: null, error: 'offline', text: 'No connection' },
+  { state: 'loaded without drill kinds', content: snapshot, error: null, text: AI_DRILLS_NONE },
+])('shows the AI Drills catalog state when $state', ({ content, error, text }) => {
+  const learner = learnerView(content && loadSnapshot(content), learnerLog([]));
+  store.current = { ...learner, ready: true, sync: { error }, requestSync: vi.fn() };
+  const markup = renderToStaticMarkup(<AIDrills />);
+  expect(markup).toContain(text);
+  expect(markup.includes(AI_DRILLS_NONE)).toBe(content !== null);
+  expect(markup.includes('<button>Retry</button>')).toBe(error !== null);
 });
 
 it.each([

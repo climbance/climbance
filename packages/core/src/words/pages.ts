@@ -11,6 +11,7 @@ export const AI_ENGINEERING_MENU = [
   { label: 'Tasks', href: '/ai-engineering/tasks' },
   { label: 'Drills', href: '/ai-engineering/drills' },
 ] as const;
+export const AI_DRILLS_NONE = 'No AI Engineering drills available.';
 export const ALGORITHMS_MENU = [
   { label: 'Overview', href: '/algorithms' },
   { label: 'Techniques', href: '/algorithms/techniques' },
@@ -32,6 +33,7 @@ export const BACK_SIGN_IN = 'Sign in';
 
 // what a page loads, as its loading and failed readings name it
 export const OF = {
+  aiDrills: 'the AI Engineering drills',
   board: 'the board',
   cards: 'the cards',
   card: 'the card',

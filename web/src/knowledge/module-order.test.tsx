@@ -2,13 +2,14 @@ import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { FILL_TITLE, JUDGE_TITLE, MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
+import { AI_DRILLS_NONE, FILL_TITLE, JUDGE_TITLE, MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
 import type { Studied } from '@/api/client'
 import * as loaded from '@/api/useLoaded'
 import { AIEngineeringMenu, AlgorithmsMenu, NavMenu } from '@/components/NavMenu'
 import { KnowledgeContext } from '@/knowledge/context'
+import { AIDrillsPage } from '@/pages/AITasksPage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { ModulePage } from '@/pages/ModulePage'
 
@@ -61,6 +62,25 @@ it('offers Resume directly on a formerly archived module', () => {
   )
   expect(markup).toContain(`>${MODULE_RESUME}<`)
   expect(markup).not.toContain('>Archive<')
+})
+
+it.each([
+  { state: 'loading', content: null, error: null, text: 'Loading the AI Engineering drills…' },
+  { state: 'sync failed', content: null, error: 'offline', text: 'No connection' },
+  { state: 'loaded without drill kinds', content: snapshot, error: null, text: AI_DRILLS_NONE },
+])('shows the AI Drills catalog state when $state', ({ content, error, text }) => {
+  const markup = renderToStaticMarkup(
+    <KnowledgeContext.Provider value={{
+      ready: true, user: 'learner', snapshot: content, records: [], outbox: 0,
+      sync: { running: false, error, lastAt: null },
+      resync: async () => {}, add: async () => {}, leave: async () => 0,
+    }}>
+      <MemoryRouter><AIDrillsPage /></MemoryRouter>
+    </KnowledgeContext.Provider>,
+  )
+  expect(markup).toContain(text)
+  expect(markup.includes(AI_DRILLS_NONE)).toBe(content !== null)
+  expect(markup.includes('>Retry</button>')).toBe(error !== null)
 })
 
 it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {
