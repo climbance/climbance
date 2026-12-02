@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import {
+  AI_DRILL_KINDS,
+  AI_ENGINEERING_MENU,
   baselineStop,
   delayedStop,
   delayedOffer,
@@ -61,12 +63,20 @@ const HOME = '/knowledge'
 
 // the query names the queue, and a reload starts one of the same mode again:
 // `web-app/pages/knowledge/queue/`
-export function QueuePage({ back }: { back?: string }) {
+export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
   const [params] = useSearchParams()
   const named = params.get('mode')
   const mode: QueueMode = named === 'review' ? 'review' : named === 'filtered' ? 'drill' : 'next'
   const learner = useLearner()
   const k = useKnowledge()
+  const back = aiDrills ? AI_ENGINEERING_MENU[2].href : HOME
+  const kind = params.get('kind')
+  if (aiDrills && (
+    mode !== 'drill' || params.get('module') !== 'ai-eng'
+    || !AI_DRILL_KINDS.some((allowed) => allowed === kind)
+  )) {
+    return <Navigate to={back} replace />
+  }
   if (!learner.ready || !learner.catalog)
     return (
       <section className="space-y-section">
@@ -76,15 +86,15 @@ export function QueuePage({ back }: { back?: string }) {
         </Loaded>
       </section>
     )
-  if (params.get('delayed') === 'outside') return <OutsideDelayed learner={learner} />
+  if (!aiDrills && params.get('delayed') === 'outside') return <OutsideDelayed learner={learner} />
   const scope = mode === 'drill' ? filteredScope(params, learner.catalog) : null
-  // a module the user no longer reads leaves nothing to filter
-  if (mode === 'drill' && !scope) return <Navigate to={back ?? HOME} replace />
+  // AI drills require the kind to survive filtering against the released catalog.
+  if (mode === 'drill' && (!scope || (aiDrills && !scope.kind))) return <Navigate to={back} replace />
   return (
     <Running
       key={params.toString()}
       mode={mode}
-      back={back ?? (scope ? modulePath(scope.course) : HOME)}
+      back={!aiDrills && scope ? modulePath(scope.course) : back}
       scope={scope}
       catalog={learner.catalog}
       learner={learner}

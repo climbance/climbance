@@ -20,10 +20,10 @@ rules.
 
 ## 1. Choosing a problem
 
-- **The web offers a problem from three pages, and the phone from the same
-  three screens.** The board at `/` is the AI Engineering tab on the phone. A
-  technique's page at `/techniques/:technique` is the Technique screen. The
-  listing at `/problems` is the Problems tab.
+- **The web and phone offer problems from the board, a technique page, and
+  the Problems list.** The web routes are `/algorithms`,
+  `/algorithms/techniques/:technique`, and `/algorithms/problems`. On the
+  phone, the Algorithms tab opens the board.
   `../web-app/pages/practice/board/README.md` gives the board.
 - **The board serves one pick above its lists.** The pick is the schedule's
   offer, read by `pick` from the three folds. `failure-diagnosed.md` follows
@@ -35,10 +35,11 @@ rules.
 
 ## 2. Reading the statement
 
-- **Opening a problem serves its statement and mints nothing.** The web's page
-  is `/problems/:problem_id`, and the phone's is the Problem screen. `problems`
-  reads the statement from the corpus. The line above the statement names the
-  difficulty, the techniques, the user's counts on the problem and its cards.
+- **Opening a problem serves its statement and mints nothing.** The web opens
+  `/algorithms/problems/:problemId`, and the phone opens the Problem screen.
+  `problems` reads the statement from the corpus. The line above the statement
+  names the difficulty, techniques, and the user's counts on the problem and
+  its cards.
 - **A user may open any number of statements and leave.** No record says a
   problem was opened, as `../api/sitting.md` gives under Minting.
 - **A query parameter on the web names where the user came from**, and the way

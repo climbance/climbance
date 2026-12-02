@@ -126,7 +126,7 @@ function App() {
                 <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
                 <Route path="/ai-engineering/drills" element={<AIDrillsPage />} />
               </Route>
-              <Route path="ai-engineering/drills/study" element={<QueuePage back="/ai-engineering/drills" />} />
+              <Route path="ai-engineering/drills/study" element={<QueuePage aiDrills />} />
               <Route path="ai-engineering/tasks/:taskId" element={<AITaskPage />} />
               <Route element={<KnowledgeMenu />}>
                 <Route path="knowledge" element={<KnowledgePage />} />

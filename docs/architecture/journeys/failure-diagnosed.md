@@ -82,8 +82,8 @@ them. Each component below is named by its id in `../model.toml`.
 
 ## 4. The board's next pick
 
-- **The user returns to the board, at `/` on the web and the Practice tab on
-  the phone.** The board serves one pick above its lists, as
+- **The user returns to the board, at `/algorithms` on the web and the
+  Algorithms tab on the phone.** The board serves one pick above its lists, as
   `../web-app/pages/practice/board/README.md` gives.
 - **`pick` reads the three folds**: the template's FSRS state from
   `template-schedule`, the card's state from `card-states`, and the
@@ -111,9 +111,10 @@ them. Each component below is named by its id in `../model.toml`.
 
 ## 5. The recall the pick serves
 
-- **The recall opens at `/cards/:slug/recall/:template` on the web, and the
-  Recall screen from Card on the phone.** `cards-and-recall.md` follows the
-  recall itself, and `../flows/recalling-a-template.md` gives its rules.
+- **The recall opens at `/algorithms/cards/:slug/recall/:template` on the web
+  and on the Recall screen from Card on the phone.** `cards-and-recall.md`
+  follows the recall itself, and `../flows/recalling-a-template.md` gives its
+  rules.
 - **The recall attempt is the template's next review.** `template-schedule`
   rates it Good, Hard or Again, and the next pick reads the new state.
 - **A passed recall turns the aim to a problem written for the template**,

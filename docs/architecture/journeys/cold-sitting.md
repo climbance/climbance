@@ -51,9 +51,9 @@ gives the page. Each component below is named by its id in `../model.toml`.
   sitting and no attempt on, whose standing difficulty carries a score.
 - **With no such problem left, the serve is refused with 409.** The panel
   names the refusal under the press, and the press stays enabled.
-- **The web opens `/cold/:sitting_id`, and the phone the Cold screen.** The
-  path names the sitting, since `/problems/:problem_id` draws the record line
-  a cold sitting withholds.
+- **The web opens `/algorithms/cold/:sittingId`, and the phone opens the Cold
+  screen.** The path names the sitting. A cold sitting withholds the record
+  line the problem page at `/algorithms/problems/:problemId` shows.
 
 ## 3. The running sitting
 

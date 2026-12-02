@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / "docs" / "architecture" / "core-package" / "screens.md"
+JOURNEYS = ROOT / "docs" / "architecture" / "journeys"
 APP = ROOT / "web" / "src" / "App.tsx"
 SCREENS = ROOT / "native" / "src" / "app"
 
@@ -149,6 +150,20 @@ def phone_files() -> set[str]:
 def test_every_web_route_is_in_the_table():
     """A route added to App.tsx fails here until the test names its row."""
     assert web_routes() - WEB_UNLISTED == set(WEB)
+
+
+def test_journeys_use_current_practice_routes():
+    retired = re.compile(
+        r"(?:`|\]\()(/(?:ai-tasks|cards|cold|fill|judge|problems|techniques)"
+        r"(?=[/?#`)\s]|$)[^`)\s]*)"
+    )
+    stale = [
+        f"{path.relative_to(ROOT)}:{number}: {match[1]}"
+        for path in sorted(JOURNEYS.rglob("*.md"))
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        for match in retired.finditer(line)
+    ]
+    assert stale == []
 
 
 def test_every_phone_screen_is_in_the_table():

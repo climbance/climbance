@@ -3,8 +3,8 @@
 A user studies one technique through its card: reads the card, starts a run,
 solves the ladder's rungs and a probe, and recalls each template from memory.
 This page follows the `cards-and-recall` journey in `../model.toml`. It starts
-at the Cards tab, the cards page at `/cards` on the web. It ends at a card
-graduated.
+at `/algorithms/cards` on the web and the Cards tab on the phone. It ends
+at a card graduated.
 
 `../flows/starting-a-card-run.md`, `../flows/solving-a-rung.md` and
 `../flows/recalling-a-template.md` give the rules of each step, and this page
@@ -42,8 +42,9 @@ card states. Each component below is named by its id in `../model.toml`.
 
 ## 2. Reading a card
 
-- **The card page at `/cards/:slug` shows the trigger, the brief and the
-  templates before any run opens.** The phone's Card screen shows the same.
+- **The card page shows the trigger, the brief and the templates before any
+  run opens.** It opens at `/algorithms/cards/:slug` on the web and on the
+  phone's Card screen.
   `../web-app/pages/cards/card/README.md` gives the page.
 - **Each template's form is hidden until the user reveals it.** The hidden
   state names how many lines the form runs to, so the user decides whether to
@@ -103,8 +104,9 @@ card states. Each component below is named by its id in `../model.toml`.
 ## 5. Recalling a template
 
 - **A recall opens from a template's press on the card, from the run's recall
-  press, or from the board's pick.** The page is
-  `/cards/:slug/recall/:template`, and the phone's Recall screen.
+  press, or from the board's pick.** The web page for a named template is
+  `/algorithms/cards/:slug/recall/:template`. The web draws a template at
+  `/algorithms/cards/:slug/recall`. The phone opens the Recall screen.
   `../web-app/pages/cards/recall/README.md` gives the page.
 - **`core-recall` draws the template where the user named none**, never
   recalled first, then least recently recalled. A drawn recall shows the
@@ -125,10 +127,10 @@ card states. Each component below is named by its id in `../model.toml`.
 
 ## 6. Judging a solution and filling a key line
 
-- **Judging opens at `/judge` and filling at `/fill`, from the board or from
-  a card.** The card links `Judge <title>` and `Fill <title>` below its top
-  panel, before and during a run. Each link adds `?card=` and serves that
-  card's forms alone.
+- **Judging and filling open from the board or a card.** The web routes are
+  `/algorithms/drills/judge` and `/algorithms/drills/fill`. The card links
+  `Judge <title>` and `Fill <title>` below its top panel, before and during a
+  run. Each link adds `?card=` and serves that card's forms alone.
   `../web-app/pages/cards/judging/README.md` and
   `../web-app/pages/cards/key-line/README.md` give the pages.
 - **`core-exercises` serves the items one at a time and reads each answer

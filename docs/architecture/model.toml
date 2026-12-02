@@ -1418,6 +1418,7 @@ src = [
     "web/src/knowledge/StartSheet.tsx",
     "web/src/knowledge/filtered.*",
     "web/src/knowledge/filtered-foundations.test.tsx",
+    "web/src/knowledge/queue-routes.test.tsx",
     "web/src/knowledge/paths.ts",
 ]
 
