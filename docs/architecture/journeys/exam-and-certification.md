@@ -17,7 +17,7 @@ alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Grade a study answer and update review state<br>Take a single-module level exam or a certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Grade a study answer and update review state<br>Take a single-module level exam<br>Take a certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The ways in
 
