@@ -14,7 +14,7 @@
     "openapi-typescript": {
       "typescript": "~6.0.3"
     },
-    "minimatch@^10": "^11.0.6",
+    "minimatch@^10": "^11.0.7",
     "glob@^13": "^14.0.4"
   }
 }
