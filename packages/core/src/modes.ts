@@ -2,8 +2,9 @@ import { type Board } from './schedule';
 import { shuffle, type Rng } from './select';
 import type { Question } from './types';
 
-/** Exam pool: level L in unlocked groups, no cards. */
+/** Exam pool: one module's unlocked core groups at the chosen level. */
 export function examPool(b: Board, level: number): Question[] {
+  if (b.courses.length !== 1) return [];
   const out: Question[] = [];
   for (const qs of b.servedGroups()) {
     if (qs[0].level !== level || !b.unlocked(qs[0])) continue;

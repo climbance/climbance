@@ -7,6 +7,7 @@ import {
   examLines,
   DEFAULT_RULES,
   examOpening,
+  examModule,
   examOutcome,
   openLevel,
   examTitle,
@@ -45,9 +46,19 @@ const catalog = loadSnapshot({
       },
       questions: [mk('a', 't', 0), mk('b', 't', 0), mk('c', 'u', 0), mk('d', 'u', 0, 'card')],
     },
+    {
+      slug: 'n',
+      definition: {
+        title: 'N',
+        pass_ratio: 1,
+        kinds: ['concept'],
+        topic: [{ slug: 't', optional: false, title: 'Types', subs: ['t1'] }],
+      },
+      questions: [mk('other', 't', 0)],
+    },
   ],
 } as never);
-const b = Board.build(catalog, []);
+const b = Board.build(catalog, [], 'm');
 const result = (q: Result['q'], correct: boolean): Result => ({
   q,
   correct,
@@ -64,6 +75,13 @@ describe('a level exam', () => {
         .questions.map((q) => q.id)
         .sort(),
     ).toEqual(['a', 'b', 'c']);
+    expect(levelExam(Board.build(catalog, [], 'n'), 0, 10).questions.map((q) => q.id)).toEqual(['other']);
+  });
+
+  it('has no sample on a board that spans modules', () => {
+    const all = Board.build(catalog, []);
+    expect(levelExam(all, 0, 10).questions).toEqual([]);
+    expect(examChoice(all, DEFAULT_RULES, 0, '10').count).toBe(0);
   });
 
   it('names how many it asks of how many the level holds', () => {
@@ -150,12 +168,18 @@ describe("an exam's title", () => {
 });
 
 describe('the exam opening', () => {
-  it('names no level across every module without a focus', () => {
-    expect(examOpening(null)).toEqual({ course: null, level: null });
+  it('opens on the first active module without a focus', () => {
+    const [m, n] = catalog.courses;
+    const paused = { ...catalog, courses: [{ ...m, paused: true }, n] };
+    expect(examOpening(catalog, null)).toEqual({ course: 'm', level: null });
+    expect(examOpening(paused, null)).toEqual({ course: 'n', level: null });
+    expect(examModule(paused, 'm')).toBe('m');
+    expect(examModule({ ...paused, courses: [{ ...m, paused: true }] }, null)).toBeNull();
+    expect(examModule({ ...paused, courses: [] }, null)).toBeNull();
   });
 
   it("opens on the focus's module", () => {
-    expect(examOpening({ course: 'python', topic: 'core', sub: null })).toEqual({ course: 'python', level: null });
+    expect(examOpening(catalog, { course: 'n', topic: 't', sub: null })).toEqual({ course: 'n', level: null });
   });
 
   it('opens a fresh user on Foundation, the one level holding open questions', () => {
@@ -168,7 +192,7 @@ describe('the exam opening', () => {
   });
 
   it("takes a certification focus's level", () => {
-    const f = { course: 'python', topic: 'core', sub: null, cert: 'python-core-professional' };
-    expect(examOpening(f)).toEqual({ course: 'python', level: 2 });
+    const f = { course: 'n', topic: 't', sub: null, cert: 'n-t-professional' };
+    expect(examOpening(catalog, f)).toEqual({ course: 'n', level: 2 });
   });
 });

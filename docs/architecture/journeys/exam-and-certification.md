@@ -1,6 +1,6 @@
 # A level exam and a certification
 
-A user takes an exam on one level of the knowledge modules, or a
+A user takes an exam on one level of a knowledge module, or a
 certification's exam once its other conditions hold, and reads the result.
 This page follows the `exam-and-certification` journey in `../model.toml`. It
 starts at the knowledge home naming a certification ready for its exam, or at
@@ -17,7 +17,7 @@ alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Grade a study answer and update review state<br>Take a level or certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Grade a study answer and update review state<br>Take a single-module level exam or a certification exam<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The ways in
 
@@ -63,14 +63,12 @@ alike.
 
 ## 3. A level exam's choices
 
-- **A level exam samples every open group at one level**, and the choices
-  name the module, the level and the size.
+- **A level exam samples unlocked groups in one module at one level.** The
+  choices name the module, the level and the size.
   `../web-app/pages/knowledge/exam/level-exam.md` draws them.
-- **The choices open on the focus.** The module is the focus's module, and the
-  level is a certification focus's level. With no level named, the highest
-  level holding open questions stands, as
-  `../core-package/knowledge/queues.md` gives. A focus aimed on the phone
-  opens the same exam on the web.
+- **The choices open on the focus's module or the first active module.**
+  A certification focus also names the level. The
+  [exam rules](../core-package/knowledge/queues.md#exams) give the defaults.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
   after typing stops, at the press and on leaving the page. The settings page
   writes the same setting, which `account.md` follows. The size stands for

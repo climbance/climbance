@@ -14,17 +14,18 @@ import {
   CERT_EXAM_MISSING,
   CERT_EXAM_START,
   examOpening,
+  examModule,
   levelExam,
   levelName,
   levels,
   openLevel,
-  EXAM_ALL,
   EXAM_LEVEL,
   EXAM_MODULE,
   EXAM_NOTE,
   EXAM_SIZE,
   EXAM_TITLE,
   examModuleChoice,
+  NO_MODULES,
   OF,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
@@ -41,12 +42,12 @@ export default function Exam() {
   const { cert } = useLocalSearchParams<{ cert?: string }>();
   const catalog = st.ready ? st.catalog : null;
   if (catalog && cert) return <CertChoice id={cert} catalog={catalog} />;
-  if (catalog) return <Choices catalog={catalog} />;
+  if (catalog?.courses.length) return <Choices catalog={catalog} />;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader title={EXAM_TITLE} />
       <View style={styles.page}>
-        <Loaded of={OF.exam} state={fromCopy(st, null)}>
+        <Loaded of={OF.exam} state={fromCopy(st, catalog)} blank={NO_MODULES} blankWhen={(c) => !c.courses.length}>
           {() => null}
         </Loaded>
       </View>
@@ -99,13 +100,14 @@ function Choices({ catalog }: { catalog: Catalog }) {
   const insets = useSafeAreaInsets();
   const courses = catalog.courses;
   // opens on the focus, which the phone and the web share: `core-package/knowledge/queues.md`
-  const [opening] = useState(() => examOpening(st.focus));
-  const [course, setCourse] = useState<string | null>(opening.course);
+  const [opening] = useState(() => examOpening(catalog, st.focus));
+  const [selected, setCourse] = useState(opening.course);
+  const course = examModule(catalog, selected);
   // a level the user picked, else the one the board opens on as it loads
   const [picked, setLevel] = useState<number | null>(opening.level);
   const [size, setSize] = useSavedSize();
   const { board } = st;
-  const b = useMemo(() => board(course), [board, course]);
+  const b = useMemo(() => (course === null ? null : board(course)), [board, course]);
   const lv = levels(catalog.rules);
   const level = picked ?? openLevel(b, lv);
   const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size]);
@@ -127,9 +129,6 @@ function Choices({ catalog }: { catalog: Catalog }) {
         </Text>
         <Heading sub title={EXAM_MODULE} />
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
-          <Toggle on={course === null} onPress={() => setCourse(null)}>
-            {EXAM_ALL}
-          </Toggle>
           {courses.map((c) => (
             <Toggle key={c.slug} on={course === c.slug} onPress={() => setCourse(c.slug)}>
               {examModuleChoice(c)}

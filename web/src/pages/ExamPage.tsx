@@ -12,6 +12,7 @@ import {
   examChoice,
   examLines,
   examOpening,
+  examModule,
   type ExamPlan,
   LETTERS,
   levelExam,
@@ -26,7 +27,6 @@ import {
   type SettingRecord,
   validSetting,
   youLine,
-  EXAM_ALL,
   EXAM_DONE,
   EXAM_LEVEL,
   EXAM_MODULE,
@@ -37,6 +37,7 @@ import {
   examReviewNext,
   QUEUE_STOP,
   examModuleChoice,
+  NO_MODULES,
   newRecord,
   certExamRule,
   CERT_EXAM_MISSING,
@@ -67,8 +68,6 @@ import { Ask, Details, Verdict } from '@/knowledge/Ask'
 import { linesOf, loadedFrom, useKnowledge, type Knowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { CERTIFICATIONS, KNOWLEDGE, modulePath } from '@/knowledge/paths'
-
-const ALL = 'all'
 
 // an exam's choices, the exam itself and its results, on one page: the sample
 // is drawn at the start, so a reload returns to the choices. `web-app/pages/knowledge/exam/`
@@ -115,13 +114,14 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   const k = useKnowledge()
   const { focus, board } = useLearner()
   // opens on the focus, which the phone and the web share
-  const [opening] = useState(() => examOpening(focus))
-  const [course, setCourse] = useState<string | null>(opening.course)
+  const [opening] = useState(() => examOpening(catalog, focus))
+  const [selected, setCourse] = useState(opening.course)
+  const course = examModule(catalog, selected)
   // a level the user picked, else the one the board opens on as it loads
   const [picked, setLevel] = useState<number | null>(opening.level)
   const stored = setting(linesOf<SettingRecord>(k.records, 'setting'), 'exam_size')
   const [size, setSize] = useState(String(stored))
-  const b = useMemo(() => board(course), [board, course])
+  const b = useMemo(() => (course === null ? null : board(course)), [board, course])
   const level = picked ?? openLevel(b, levels(catalog.rules))
   const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size])
   const save = sizeToSave(size, stored)
@@ -145,6 +145,8 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   }, [save])
   useEffect(() => () => latest.current.write(latest.current.save), [])
 
+  if (!catalog.courses.length) return <p className="text-meta text-muted-foreground">{NO_MODULES}</p>
+
   return (
     <section className="space-y-section">
       <div className="space-y-stack">
@@ -154,10 +156,9 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
             variant="outline"
             size="sm"
             className="w-auto flex-wrap"
-            value={course ?? ALL}
-            onValueChange={(v) => v && setCourse(v === ALL ? null : v)}
+            value={course ?? ''}
+            onValueChange={(v) => v && setCourse(v)}
           >
-            <ToggleGroupItem value={ALL}>{EXAM_ALL}</ToggleGroupItem>
             {catalog.courses.map((c) => (
               <ToggleGroupItem key={c.slug} value={c.slug}>
                 {examModuleChoice(c)}

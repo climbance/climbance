@@ -147,10 +147,14 @@ describe('exam', () => {
   for (const c of data.exam) {
     it(c.name, () => {
       const cat = withStatuses(loadSnapshot({ format: 2, courses: c.courses } as Snapshot), c.statuses ?? []);
-      const b = Board.build(cat, c.records, c.course);
-      for (let seed = 1; seed <= 20; seed++) {
-        const qs = selectExam(b, c.level, c.n, mulberry(seed));
-        expect(qs.map(qkey).sort()).toEqual(c.expected.picked);
+      const courses = c.course ? [c.course] : cat.courses.filter((x) => !x.paused).map((x) => x.slug);
+      for (const course of courses) {
+        const b = Board.build(cat, c.records, course);
+        const expected = c.expected.picked.filter((q: string) => q.startsWith(`${course}:`));
+        for (let seed = 1; seed <= 20; seed++) {
+          const qs = selectExam(b, c.level, c.n, mulberry(seed));
+          expect(qs.map(qkey).sort()).toEqual(expected);
+        }
       }
     });
   }

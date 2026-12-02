@@ -1,4 +1,4 @@
-import { certScope, COURSE_SCOPE, LEVEL_SLUGS } from './certs';
+import { certScope, COURSE_SCOPE } from './certs';
 import { cmp, subTitle, topicTitle, type Catalog } from './courses';
 import type { Question } from './types';
 
@@ -68,12 +68,6 @@ export function focusLabel(f: Focus | null, cat: Catalog | null): string {
   if (f.cert) return `${title} › ${c?.certs?.get(f.cert)?.title ?? f.cert}`;
   // titles, not slugs: two topics can each hold a subtopic called basics
   return [title, f.topic && topicTitle(c, f.topic), f.sub && subTitle(c, f.sub)].filter(Boolean).join(' › ');
-}
-
-/** Where a level exam opens: the focus's module, and a certification focus's level, null where none names one. */
-export function examOpening(f: Focus | null): { course: string | null; level: number | null } {
-  const named = f?.cert ? LEVEL_SLUGS.indexOf(f.cert.slice(f.cert.lastIndexOf('-') + 1)) : -1;
-  return { course: f?.course ?? null, level: named >= 0 ? named : null };
 }
 
 /** Whether the focus is aimed at exactly this module, topic or subtopic, and not at a certification. */

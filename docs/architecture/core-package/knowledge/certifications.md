@@ -27,7 +27,7 @@ earns it on coverage, retention, an exam and its prerequisites.
 - **A lapsed certification is earned again once coverage and retention hold
   again.** Its passed exam still stands, so no new exam is needed.
 - **An exam is a fixed sample from a scope at one level**, with no feedback
-  until the end. A level exam samples every open group at one level instead.
+  until the end. A level exam samples one module's open groups at one level.
   Each exam answer is stored as an answer, and the exam as a stint.
 - **A certification exam passes at four fifths of its sample, with every
   question answered.** The sample holds 30 questions by default. A module's

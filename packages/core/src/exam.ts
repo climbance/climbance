@@ -1,12 +1,14 @@
-import { certQuestions, type Cert, type CertRecord } from './certs';
+import { certQuestions, LEVEL_SLUGS, type Cert, type CertRecord } from './certs';
 import { levelName, moduleTopicTitle, topicTitle, type Catalog } from './courses';
-import { examPool } from './modes';
+import type { Focus } from './focus';
+import { examPool, selectExam } from './modes';
 import { makeAttempt } from './records';
 import { validSetting } from './settings';
 import type { Result } from './result';
 import type { Board } from './schedule';
 import { shuffle, type Rng } from './select';
 import type { AttemptRecord, Course, Measure, Question, Rules } from './types';
+import { EXAM_CHOOSE_MODULE } from './words/queue';
 
 /** An exam as both clients run it: a fixed sample, and for a certification's exam its bar. */
 export interface ExamPlan {
@@ -20,9 +22,9 @@ export interface ExamPlan {
   rows?: (results: readonly Result[]) => { topic: string; title: string; value: string }[];
 }
 
-/** A level exam: a uniform sample of every open group at the level, open questions left out. */
+/** A level exam samples one module's open groups at the chosen level. */
 export function levelExam(b: Board, level: number, n: number, rng: Rng = Math.random): ExamPlan {
-  return { mode: `exam-L${level}`, questions: shuffle(examPool(b, level), rng).slice(0, n) };
+  return { mode: `exam-L${level}`, questions: selectExam(b, level, n, rng) };
 }
 
 /** A certification's exam: a sample of its scope at its level, at the size its rule sets. */
@@ -37,7 +39,22 @@ export function certExam(b: Board, c: Course, id: string, rng: Rng = Math.random
   };
 }
 
-/** The level an exam opens on where no focus names one: the highest holding open questions, else the lowest. */
+/** Keeps a named module if visible, or defaults to the first active one. */
+export function examModule(catalog: Catalog, named: string | null): string | null {
+  const courses = catalog.courses.filter((c) => !c.archived);
+  return courses.find((c) => c.slug === named)?.slug ?? courses.find((c) => !c.paused)?.slug ?? null;
+}
+
+/** Opens on the focus's module and, for a certification focus, its level. */
+export function examOpening(catalog: Catalog, focus: Focus | null): { course: string | null; level: number | null } {
+  const course = examModule(catalog, focus?.course ?? null);
+  const named = focus?.cert && course === focus.course
+    ? LEVEL_SLUGS.indexOf(focus.cert.slice(focus.cert.lastIndexOf('-') + 1))
+    : -1;
+  return { course, level: named >= 0 ? named : null };
+}
+
+/** The highest level holding open questions in the selected module, or the lowest level. */
 export function openLevel(b: Board | null, levels: number[]): number {
   const open = b ? levels.filter((l) => examPool(b, l).length > 0) : [];
   return open.at(-1) ?? levels[0] ?? 0;
@@ -63,7 +80,7 @@ export function examChoice(b: Board | null, rules: Rules, level: number, sizeTex
   const n = Number(sizeText);
   const pool = b ? examPool(b, level).length : 0;
   const count = validSetting('exam_size', n) ? Math.min(n, pool) : 0;
-  return { n, pool, count, label: levelExamLabel(rules, level, pool, count) };
+  return { n, pool, count, label: b ? levelExamLabel(rules, level, pool, count) : EXAM_CHOOSE_MODULE };
 }
 
 /** The size typed, where it is valid and differs from the standing one, so a save writes one record. */

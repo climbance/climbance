@@ -180,6 +180,7 @@ flowchart LR
     core_delayed --> core_queue
     core_deletion --> core_privacy
     core_engine --> core_api
+    core_exam --> core_focus
     core_exam --> core_modes
     core_exam --> core_result
     core_exam --> core_settings

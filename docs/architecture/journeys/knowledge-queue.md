@@ -15,7 +15,7 @@ in `packages/core`, on the web and on the phone alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a level or certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Save and apply custom module order<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a single-module level exam or a certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The knowledge home
 
