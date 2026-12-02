@@ -2,6 +2,7 @@ import { certStates, STATE_LABEL, type CertRecord } from './certs';
 import { visibleCatalog, withCertExams, withLessons, withStatuses, type Catalog } from './courses';
 import { delayedOffer, type DelayedOffer } from './delayed';
 import type { Focus } from './focus';
+import { FOUNDATIONS_COMPLETE, foundationsProgress } from './foundations';
 import {
   drillQueue,
   focusQueue,
@@ -160,12 +161,13 @@ export function moduleRows(b: Board, now: number): ModuleRow[] {
   const all = b.coreQuestions();
   return b.courses.map((c) => {
     const qs = all.filter((q) => q.course === c.slug);
+    const progress = b.catalog.foundations ? foundationsProgress(b, c) : null;
     return {
       c,
       view: nextUpView(b, c),
-      total: qs.length,
+      total: progress?.total ?? qs.length,
       toReview: qs.filter((q) => b.toReview(q, now)).length,
-      passed: qs.filter((q) => passed(b.attempts(q))).length,
+      passed: progress?.passed ?? qs.filter((q) => passed(b.attempts(q))).length,
     };
   });
 }
@@ -223,7 +225,7 @@ export function focusView(b: Board, focus: Focus, queue: Queue, exams: CertRecor
         ? `${groupLabel(c, b.rules, group, !focus.topic)} · ${b.nPassed(group)}/${b.groupQuestions(group).length}`
         : null,
     cert: cert
-      ? `${STATE_LABEL[cert.state]} · coverage ${pct(cert.coverage)} · retention ${pct(cert.retention)}`
+      ? `${b.catalog.foundations && cert.state === 'earned' ? FOUNDATIONS_COMPLETE : STATE_LABEL[cert.state]} · coverage ${pct(cert.coverage)} · retention ${pct(cert.retention)}`
       : null,
   };
 }

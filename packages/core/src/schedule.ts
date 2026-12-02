@@ -107,13 +107,16 @@ export class Board {
     tested: ReadonlySet<string> = new Set(),
     records: readonly AttemptRecord[] = [],
   ) {
+    if (catalog.foundations) {
+      const keys = new Set(catalog.questions.map(qkey));
+      this.hist = new Map([...hist].filter(([key]) => keys.has(key)));
+    } else this.hist = hist;
     this.catalog = catalog;
     this.tested = tested;
     this.baselineAsked = new Set(records.filter((r) => r.measure === 'baseline').map(qkey));
     this.placementAnswers = placementAnswers(records);
     this.measured = new Set([...this.baselineAsked, ...this.placementAnswers.keys()]);
     this.courses = courses;
-    this.hist = hist;
     this.explicit = explicit;
     this.include = include;
     const slugs = new Set(courses.map((c) => c.slug));

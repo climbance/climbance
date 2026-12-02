@@ -1,6 +1,5 @@
-import { certQuestions, LEVEL_SLUGS, type Cert, type CertRecord } from './certs';
+import { certQuestions, type Cert, type CertRecord } from './certs';
 import { levelName, moduleTopicTitle, topicTitle, type Catalog } from './courses';
-import type { Focus } from './focus';
 import { examPool, selectExam } from './modes';
 import { makeAttempt } from './records';
 import { validSetting } from './settings';
@@ -45,24 +44,9 @@ export function examModule(catalog: Catalog, named: string | null): string | nul
   return courses.find((c) => c.slug === named)?.slug ?? courses.find((c) => !c.paused)?.slug ?? null;
 }
 
-/** Opens on the focus's module and, for a certification focus, its level. */
-export function examOpening(catalog: Catalog, focus: Focus | null): { course: string | null; level: number | null } {
-  const course = examModule(catalog, focus?.course ?? null);
-  const named = focus?.cert && course === focus.course
-    ? LEVEL_SLUGS.indexOf(focus.cert.slice(focus.cert.lastIndexOf('-') + 1))
-    : -1;
-  return { course, level: named >= 0 ? named : null };
-}
-
-/** The highest level holding open questions in the selected module, or the lowest level. */
-export function openLevel(b: Board | null, levels: number[]): number {
-  const open = b ? levels.filter((l) => examPool(b, l).length > 0) : [];
-  return open.at(-1) ?? levels[0] ?? 0;
-}
-
 /** The level exam's press: how many it would ask of how many the level holds. */
 export function levelExamLabel(rules: Rules, level: number, pool: number, n: number): string {
-  return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No unlocked ${levelName(rules, level)} questions`;
+  return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No ${levelName(rules, level)} questions ready`;
 }
 
 // the size field is saved shortly after typing stops, on both clients

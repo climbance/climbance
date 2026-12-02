@@ -34,9 +34,8 @@ export const PLACEMENT_KICKER = 'New module';
 export const PLACEMENT_TAKE = 'Place me';
 export const PLACEMENT_SKIP = 'Start from the beginning';
 export const placementNote =
-  'Know some of this topic already? Each subtopic is asked from its highest level down, ' +
-  'and every level you pass is opened for you. The answers are shown at the end, ' +
-  'and they do not count toward your reviews.';
+  'Know some of this topic already? Answer a short Foundations check for each subtopic. ' +
+  'The answers are shown at the end, and they do not count toward your reviews.';
 
 // the delayed test a queue stops on at its start
 export const DELAYED_KICKER = 'Four weeks on';
@@ -80,7 +79,6 @@ export const EXAM_TITLE = 'Exam';
 export const EXAM_NOTE = 'No feedback until the end.';
 export const EXAM_MODULE = 'Module';
 export const EXAM_CHOOSE_MODULE = 'Choose a module';
-export const EXAM_LEVEL = 'Level';
 export const EXAM_SIZE = 'Questions';
 export const EXAM_DONE = 'Done';
 export const examReviewMissed = (n: number) => `Review missed (${n})`;

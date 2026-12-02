@@ -1,6 +1,7 @@
 import { certStates, COURSE_SCOPE, STATE_LABEL, type CertRecord, type CertState, type CertStatus } from './certs';
 import { levelName, subTitle } from './courses';
 import type { Focus } from './focus';
+import { FOUNDATIONS_COMPLETE } from './foundations';
 import { bySavedOrder } from './order';
 import type { Board } from './schedule';
 import { counted } from './screens';
@@ -44,7 +45,7 @@ export function certConditions(
     status.state === 'not_certified'
       ? `This level is practice only: no certificate yet. So far ${status.passed}/${counted(status.questions, 'question')} passed. It becomes a certificate once the module enables it (when its question pool is ready).`
       : status.state === 'insufficient_pool'
-        ? `Not enough questions yet for a fair exam: ${status.pool} available, ${Math.ceil(x.rule.minPoolRatio * x.rule.size)} needed (${x.rule.minPoolRatio}× the ${x.rule.size}-question exam). Until then it counts as not earned, so certificates that need it stay locked.`
+        ? `Not enough questions yet for a fair exam: ${status.pool} available, ${Math.ceil(x.rule.minPoolRatio * x.rule.size)} needed (${x.rule.minPoolRatio}× the ${x.rule.size}-question exam).`
         : null;
   const checks: CertCheck[] = (c.certs?.needs(id) ?? []).map((p) => {
     const s = states.get(p)?.state;
@@ -74,9 +75,9 @@ export function certConditions(
   return {
     title: x.title,
     state: status.state,
-    label: STATE_LABEL[status.state],
+    label: b.catalog.foundations && status.state === 'earned' ? FOUNDATIONS_COMPLETE : STATE_LABEL[status.state],
     note,
-    progressNote: status.state === 'locked' ? 'Progress so far (counts once unlocked)' : null,
+    progressNote: !b.catalog.foundations && status.state === 'locked' ? 'Progress so far (counts once unlocked)' : null,
     checks,
     short: status.short.map((g) => ({
       sub: g.sub,
@@ -112,9 +113,4 @@ export function readyCert(
     }
   }
   return null;
-}
-
-/** A module's rows on the certification grid: each topic, then the whole module. */
-export function certRows(c: Course): { scope: string; title: string }[] {
-  return [...c.topics.map((t) => ({ scope: t.slug, title: t.title })), { scope: COURSE_SCOPE, title: c.title }];
 }

@@ -3,12 +3,9 @@ import { View } from 'react-native';
 import { Button, Switch, Text } from 'react-native-paper';
 
 import {
-  levelName,
-  levels,
   START_ALL,
   START_KIND,
   kindLabel,
-  START_LEVEL,
   START_NOTHING,
   START_ONLY_REVIEWS,
   startPreview,
@@ -37,7 +34,6 @@ export function useStartSheet(): { open: (s: Scope) => void; sheet: ReactNode } 
 // the choices narrow this one queue, and starting it moves no focus: `core-package/knowledge/queues.md`
 function StartSheet({ scope, onClose }: { scope: Scope; onClose: () => void }) {
   const st = useStore();
-  const [level, setLevel] = useState(scope.level);
   const [kind, setKind] = useState<string | null>(null);
   const [due, setDue] = useState(false);
   const { board } = st;
@@ -46,8 +42,8 @@ function StartSheet({ scope, onClose }: { scope: Scope; onClose: () => void }) {
   const c = st.catalog?.courses.find((x) => x.slug === scope.course);
   const limit = st.newLimit;
   const preview = useMemo(
-    () => (b ? startPreview(b, { ...scope, level, kind, due }, limit, Date.now()) : null),
-    [b, scope, level, kind, due, limit],
+    () => (b ? startPreview(b, { ...scope, kind, due }, limit, Date.now()) : null),
+    [b, scope, kind, due, limit],
   );
   if (!c) return null;
 
@@ -74,18 +70,6 @@ function StartSheet({ scope, onClose }: { scope: Scope; onClose: () => void }) {
       }
     >
       <View style={{ gap: space[2] }}>
-        <Heading sub title={START_LEVEL} />
-        <View style={[styles.row, { flexWrap: 'wrap' }]}>
-          {/* one choice of several, All among them: pressing the chosen one keeps it, as on the web */}
-          <Toggle on={level === null} onPress={() => setLevel(null)}>
-            {START_ALL}
-          </Toggle>
-          {levels(st.catalog!.rules).map((l) => (
-            <Toggle key={l} on={level === l} onPress={() => setLevel(l)}>
-              {levelName(st.catalog!.rules, l)}
-            </Toggle>
-          ))}
-        </View>
         {c.kinds.length > 1 ? (
           <>
             <Heading sub title={START_KIND} />

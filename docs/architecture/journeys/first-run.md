@@ -76,9 +76,9 @@ component below is named by its id in `../model.toml`.
 - **`client-store` keeps a copy of the content and of the user's log on the
   device**: in IndexedDB on the web, in SQLite on the phone. The copy is keyed
   to the signed-in user. `../core-package/knowledge/store.md` gives the copy.
-- **`snapshot` serves the whole content of every live module as one
-  document.** A later launch revalidates the snapshot by its ETag, and an
-  unchanged snapshot answers 304. `../api/snapshot.md` gives the format.
+- **`snapshot` serves the released Foundations material as one document.**
+  A later launch revalidates it by its ETag. An unchanged snapshot answers
+  304. `../api/snapshot.md` gives the format.
 - **`knowledge-sync` returns the user's records since a cursor.** A new user's
   first sync carries no cursor and returns no record, since the log is empty.
 
@@ -89,12 +89,10 @@ component below is named by its id in `../model.toml`.
   home in full.
 - **The home's one act reads Start while the knowledge log holds no answer
   and no lesson mark.** Start runs the same queue Continue runs.
-- **A module's row opens the module's page**, where each group reads as
-  covered, open, locked, holding no questions or not yet open. `gating`
-  opens level 0 of every subtopic at once, as
-  `../core-package/knowledge/gating.md` gives.
-- **The module's page opens the start sheet on a group, a subtopic, a topic or
-  the module**, and the sheet starts a filtered queue.
+- **A module's row opens its topics, lessons and Foundations progress.**
+  `../core-package/knowledge/gating.md` gives the prerequisite rules.
+- **The module's page opens the start sheet for a subtopic, topic or module.**
+  The sheet starts a filtered Foundations queue.
   `../web-app/pages/knowledge/module/start-sheet.md` draws the sheet.
 - **A filtered queue offers no placement, no baseline test and no lesson.**
   Its first answer on a topic forfeits that topic's baseline test, as

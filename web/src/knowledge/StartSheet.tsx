@@ -2,12 +2,9 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import {
-  levelName,
-  levels,
   START_ALL,
   START_KIND,
   kindLabel,
-  START_LEVEL,
   START_NOTHING,
   START_ONLY_REVIEWS,
   startPreview,
@@ -53,13 +50,12 @@ const ALL = 'all'
 function Choices({ scope }: { scope: Scope }) {
   const { catalog, board, newLimit, now } = useLearner()
   const navigate = useNavigate()
-  const [level, setLevel] = useState<number | null>(scope.level ?? null)
   const [kind, setKind] = useState<string | null>(null)
   const [due, setDue] = useState(false)
   const c = catalog?.courses.find((x) => x.slug === scope.course)
   // named explicitly, so a paused module serves too
   const b = useMemo(() => board(scope.course), [board, scope.course])
-  const choices: DrillScope = { ...scope, level, kind, due }
+  const choices: DrillScope = { ...scope, kind, due }
   const preview = b ? startPreview(b, choices, newLimit, now) : null
   if (!c || !catalog) return null
 
@@ -71,23 +67,6 @@ function Choices({ scope }: { scope: Scope }) {
         <DialogDescription>{START_NOTE}</DialogDescription>
       </DialogHeader>
       <div className="space-y-stack">
-        <Choice label={START_LEVEL}>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            size="sm"
-            className="w-auto flex-wrap"
-            value={level === null ? ALL : String(level)}
-            onValueChange={(v) => v && setLevel(v === ALL ? null : Number(v))}
-          >
-            <ToggleGroupItem value={ALL}>{START_ALL}</ToggleGroupItem>
-            {levels(catalog.rules).map((l) => (
-              <ToggleGroupItem key={l} value={String(l)}>
-                {levelName(catalog.rules, l)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Choice>
         {c.kinds.length > 1 && (
           <Choice label={START_KIND}>
             <ToggleGroup

@@ -125,7 +125,7 @@ describe('empty Continue', () => {
 
   it('offers the raise where the day limit emptied the queue, focus or not', () => {
     expect(emptyContinue({ blocked: true, newLimit: 10, reviewAll: 0, focus })).toEqual({
-      notice: "Today's 10 new questions are done, and more are unlocked.",
+      notice: "Today's 10 new questions are done, and more are ready.",
       action: { kind: 'raise', label: '+5 new today' },
     });
   });

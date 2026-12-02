@@ -11,7 +11,6 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 |   +-----------------------------------------------------+              |
 |   | Core . Types                                         |             |
 |   |                                                     |              |
-|   | Level  ( all )  ( Foundation )  [ Associate ] ...    |             |
 |   | Kind   [ all ]  ( concept )  ( output )  ( debug )   |             |
 |   | ( ) Only reviews                                     |             |
 |   |                                                     |              |
@@ -20,10 +19,9 @@ A wireframe of the page `README.md` specifies, drawn at low fidelity.
 +------------------------------------------------------------------------+
 ```
 
-- The sheet opens over the module's page on a cell or a Start press. The
-  press names the scope, and a cell also picks its level.
-- The level, the kind and the due switch narrow this one queue. Each opening
-  starts them over, and nothing stores them.
+- The sheet opens from a subtopic or a Start press and names the scope.
+- Question kind and the review switch narrow the Foundations queue. The sheet
+  starts with its defaults each time.
 - Start is the act, and its label counts what the choices leave, as the
   phone's does. Starting moves no focus. The page's Focus presses aim it.
-- The phone opens the same sheet from a Map node and a Stats cell.
+- The phone opens the same sheet from a map node.

@@ -4,7 +4,6 @@
 // the theme is passed in as a prop.
 import {
   Canvas,
-  Circle,
   DashPathEffect,
   Group,
   matchFont,
@@ -21,7 +20,6 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import {
   cut,
-  entryMark,
   lessonNode,
   lessonSlug,
   MAP_DIMS,
@@ -40,7 +38,7 @@ export const NODE_H = MAP_DIMS.nodeH;
 
 export interface Placed {
   sub: string; // subtopic slug, "lesson:<slug>" or a certificate id
-  kind: 'quiz' | 'lesson' | 'cert';
+  kind: 'quiz' | 'lesson';
   topic: string;
   x: number;
   y: number;
@@ -52,25 +50,16 @@ function font(size: number): SkFont {
   return (fonts[size] ??= matchFont({ fontFamily: family, fontSize: size }));
 }
 
-/** A certificate node's level pips: one per certified level, coloured by its state. */
-export interface CertPip {
-  letter: string; // F, A, P, E
-  color: string;
-  filled: boolean; // earned
-}
-
 interface Props {
   nodes: Placed[];
   edges: EdgePath[];
   clusters: ClusterBox[];
   titles: Map<string, string>; // topic slug (or "all") -> title
-  outside: Map<string, string[]>; // subtopics with prerequisites in other topics
   picked: string | null;
   lit: Set<string> | null;
-  dots: Map<string, (string | null)[]>;
+  progress: Map<string, string>;
   c: Course;
   b: Board;
-  pips: Map<string, CertPip[]>; // "cert:<scope>" -> its levels
   tx: SharedValue<number>;
   ty: SharedValue<number>;
   scale: SharedValue<number>;
@@ -130,9 +119,7 @@ export function MapCanvas(props: Props) {
                   ? theme.colors.primary
                   : e.kind === 'teaches'
                     ? theme.colors.tertiary
-                    : e.from.startsWith('cert:')
-                      ? theme.colors.secondary
-                      : theme.colors.outline
+                    : theme.colors.outline
               }
               opacity={on ? 0.9 : 0.12}
             >
@@ -143,17 +130,7 @@ export function MapCanvas(props: Props) {
         {nodes.map((n) => {
           const opacity = lit && !lit.has(n.sub) ? 0.2 : 1;
           const sel = n.sub === picked;
-          return n.kind === 'cert' ? (
-            <CertNode
-              key={n.sub}
-              theme={theme}
-              n={n}
-              title={props.titles.get(n.topic) ?? n.topic}
-              pips={props.pips.get(n.sub) ?? []}
-              picked={sel}
-              opacity={opacity}
-            />
-          ) : n.kind === 'lesson' ? (
+          return n.kind === 'lesson' ? (
             <LessonNode key={n.sub} theme={theme} n={n} c={props.c} b={props.b} picked={sel} opacity={opacity} />
           ) : (
             <QuizNode
@@ -163,8 +140,7 @@ export function MapCanvas(props: Props) {
               title={subTitle(props.c, n.sub)}
               picked={sel}
               opacity={opacity}
-              dots={props.dots.get(n.sub) ?? []}
-              entry={props.outside.has(n.sub)}
+              progress={props.progress.get(n.sub) ?? ''}
             />
           );
         })}
@@ -179,8 +155,7 @@ const QuizNode = memo(function QuizNode(props: {
   title: string;
   picked: boolean;
   opacity: number;
-  dots: (string | null)[];
-  entry: boolean; // has prerequisites in other topics
+  progress: string;
 }) {
   const { n, picked, theme } = props;
   return (
@@ -204,23 +179,7 @@ const QuizNode = memo(function QuizNode(props: {
         color={picked ? theme.colors.primary : theme.colors.outlineVariant}
       />
       <SkText x={n.x + 12} y={n.y + 22} text={cut(props.title, 21)} font={font(13)} color={theme.colors.onSurface} />
-      {props.entry ? (
-        // Entry mark: this subtopic also needs subtopics of other topics (through the certificate edge).
-        <Path path={entryMark(n)} style="stroke" strokeWidth={2} color={theme.colors.secondary} />
-      ) : null}
-      {props.dots.map((fill, i) => (
-        <Group key={i}>
-          {fill ? <Circle cx={n.x + 18 + i * 16} cy={n.y + NODE_H - 14} r={5} color={fill} /> : null}
-          <Circle
-            cx={n.x + 18 + i * 16}
-            cy={n.y + NODE_H - 14}
-            r={5}
-            style="stroke"
-            strokeWidth={1.2}
-            color={fill ?? theme.colors.outline}
-          />
-        </Group>
-      ))}
+      <SkText x={n.x + 12} y={n.y + 41} text={props.progress} font={font(10)} color={theme.colors.onSurfaceVariant} />
     </Group>
   );
 });
@@ -270,59 +229,6 @@ const LessonNode = memo(function LessonNode(props: {
         color={theme.colors.onSurfaceVariant}
       />
       <SkText x={n.x + 20} y={n.y + 40} text={cut(x.title, 19)} font={font(13)} color={theme.colors.onSurface} />
-    </Group>
-  );
-});
-
-const CertNode = memo(function CertNode(props: {
-  theme: MD3Theme;
-  n: Placed;
-  title: string;
-  pips: CertPip[];
-  picked: boolean;
-  opacity: number;
-}) {
-  const { n, picked, theme } = props;
-  const accent = theme.colors.secondary;
-  return (
-    <Group opacity={props.opacity}>
-      <RoundedRect
-        x={n.x}
-        y={n.y}
-        width={NODE_W}
-        height={NODE_H}
-        r={NODE_H / 2}
-        color={theme.colors.secondaryContainer}
-        opacity={0.5}
-      />
-      <RoundedRect
-        x={n.x}
-        y={n.y}
-        width={NODE_W}
-        height={NODE_H}
-        r={NODE_H / 2}
-        style="stroke"
-        strokeWidth={picked ? 2.5 : 1.5}
-        color={picked ? theme.colors.primary : accent}
-      />
-      <SkText x={n.x + 18} y={n.y + 22} text={cut(props.title, 20)} font={font(13)} color={theme.colors.onSurface} />
-      {props.pips.map((p, i) => {
-        const cx = n.x + 26 + i * 26;
-        const cy = n.y + NODE_H - 15;
-        return (
-          <Group key={p.letter}>
-            <Circle cx={cx} cy={cy} r={9} color={p.color} opacity={p.filled ? 1 : 0.18} />
-            <Circle cx={cx} cy={cy} r={9} style="stroke" strokeWidth={1.2} color={p.color} />
-            <SkText
-              x={cx - 3.5}
-              y={cy + 4}
-              text={p.letter}
-              font={font(10)}
-              color={p.filled ? theme.colors.surface : theme.colors.onSurface}
-            />
-          </Group>
-        );
-      })}
     </Group>
   );
 });

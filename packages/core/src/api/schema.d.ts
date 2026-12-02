@@ -636,9 +636,7 @@ export interface paths {
     };
     /**
      * Content
-     * @description Every live module, at snapshot format 6: `api/snapshot.md`. The
-     *     app syncs often and the content moves only at a seed, so an unchanged
-     *     snapshot answers 304, built again only once the corpus version moved.
+     * @description Released knowledge at snapshot format 6.
      */
     get: operations['content_api_knowledge_snapshot_get'];
     put?: never;
@@ -887,6 +885,26 @@ export interface paths {
     };
     /** Concept */
     get: operations['concept_api_author_concepts__module___slug__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/author/knowledge/snapshot': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+    * Knowledge Snapshot
+    * @description The full published bank, including levels outside the learner release.
+    */
+    get: operations['knowledge_snapshot_api_author_knowledge_snapshot_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -5745,6 +5763,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  knowledge_snapshot_api_author_knowledge_snapshot_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
     };

@@ -4,7 +4,6 @@ import {
   baselinePlan,
   Board,
   ExamRun,
-  groupCell,
   loadSnapshot,
   placementNext,
   placementPlan,
@@ -100,7 +99,7 @@ describe('a placed group', () => {
 
   it('reads placed rather than covered, since a placement passes no question', () => {
     const b = Board.build(catalog, placed(['s2-1', 's2-2', 's2-3']));
-    expect(groupCell(b, group('s', 1)).state).toBe('placed');
+    expect(b.placed(group('s', 1))).toBe(true);
     expect(b.nPassed(group('s', 2))).toBe(0);
     expect(b.status(b.groupQuestions(group('s', 2))[0], Date.parse(T))).toBe('unseen');
   });

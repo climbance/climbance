@@ -1,6 +1,6 @@
 # A level exam and a certification
 
-A user takes an exam on one level of a knowledge module, or a
+A user takes a Foundations exam in one knowledge module, or a
 certification's exam once its other conditions hold, and reads the result.
 This page follows the `exam-and-certification` journey in `../model.toml`. It
 starts at the knowledge home naming a certification ready for its exam, or at
@@ -63,11 +63,11 @@ alike.
 
 ## 3. A level exam's choices
 
-- **A level exam samples unlocked groups in one module at one level.** The
-  choices name the module, the level and the size.
+- **A Foundations exam samples released groups in one module.** The choices
+  name the module and the size.
   `../web-app/pages/knowledge/exam/level-exam.md` draws them.
 - **The choices open on the focus's module or the first active module.**
-  A certification focus also names the level. The
+  The
   [exam rules](../core-package/knowledge/queues.md#exams) give the defaults.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
   after typing stops, at the press and on leaving the page. The settings page

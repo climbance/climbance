@@ -12,7 +12,7 @@ import {
   NO_MODULES,
   syncErrorSummary,
   newRecord,
-  SECTION_KNOWLEDGE,
+  FOUNDATIONS,
   KNOWLEDGE_NOTE,
   moveUp,
   moveDown,
@@ -48,7 +48,7 @@ export function KnowledgePage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader title={SECTION_KNOWLEDGE} note={KNOWLEDGE_NOTE} />
+      <PageHeader title={FOUNDATIONS} note={KNOWLEDGE_NOTE} />
       {/* a failed sync changes what the next queue serves, so the home says so */}
       {k.sync.error && !k.sync.running && (
         <ErrorLine title={k.sync.error}>{syncErrorSummary(k.sync.error)}</ErrorLine>

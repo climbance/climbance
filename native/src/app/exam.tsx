@@ -13,17 +13,13 @@ import {
   certExamRule,
   CERT_EXAM_MISSING,
   CERT_EXAM_START,
-  examOpening,
+  FOUNDATIONS,
+  FOUNDATIONS_LEVEL,
   examModule,
   levelExam,
-  levelName,
-  levels,
-  openLevel,
-  EXAM_LEVEL,
   EXAM_MODULE,
   EXAM_NOTE,
   EXAM_SIZE,
-  EXAM_TITLE,
   examModuleChoice,
   NO_MODULES,
   OF,
@@ -31,7 +27,7 @@ import {
 import { useStore } from '@/lib/store';
 import { useSavedSize } from '@/lib/useSavedSize';
 import { BottomBar, fromCopy, Loaded, startExam, styles, Press, ScreenHeader } from '@/ui/common';
-import { Toggle, Toggles } from '@/ui/toggle';
+import { Toggle } from '@/ui/toggle';
 import { Heading } from '@/ui/rows';
 import { space } from '@/ui/tokens';
 
@@ -45,7 +41,7 @@ export default function Exam() {
   if (catalog?.courses.length) return <Choices catalog={catalog} />;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={EXAM_TITLE} />
+      <ScreenHeader title={FOUNDATIONS} />
       <View style={styles.page}>
         <Loaded of={OF.exam} state={fromCopy(st, catalog)} blank={NO_MODULES} blankWhen={(c) => !c.courses.length}>
           {() => null}
@@ -64,7 +60,7 @@ function CertChoice({ id, catalog }: { id: string; catalog: Catalog }) {
   const b = found ? st.board(found.c.slug) : null;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={found?.x.title ?? EXAM_TITLE} />
+      <ScreenHeader title={found?.x.title ?? FOUNDATIONS} />
       <View style={styles.page}>
         {found && b ? (
           <>
@@ -100,26 +96,21 @@ function Choices({ catalog }: { catalog: Catalog }) {
   const insets = useSafeAreaInsets();
   const courses = catalog.courses;
   // opens on the focus, which the phone and the web share: `core-package/knowledge/queues.md`
-  const [opening] = useState(() => examOpening(catalog, st.focus));
-  const [selected, setCourse] = useState(opening.course);
+  const [selected, setCourse] = useState(() => st.focus?.course ?? null);
   const course = examModule(catalog, selected);
-  // a level the user picked, else the one the board opens on as it loads
-  const [picked, setLevel] = useState<number | null>(opening.level);
   const [size, setSize] = useSavedSize();
   const { board } = st;
   const b = useMemo(() => (course === null ? null : board(course)), [board, course]);
-  const lv = levels(catalog.rules);
-  const level = picked ?? openLevel(b, lv);
-  const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size]);
+  const choice = useMemo(() => examChoice(b, catalog.rules, FOUNDATIONS_LEVEL, size), [b, catalog, size]);
 
   const start = () => {
     if (!b || !choice.count) return;
-    startExam(st, levelExam(b, level, choice.n));
+    startExam(st, levelExam(b, FOUNDATIONS_LEVEL, choice.n));
   };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={EXAM_TITLE} />
+      <ScreenHeader title={FOUNDATIONS} />
       <ScrollView
         contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 96 }]}
         keyboardShouldPersistTaps="handled"
@@ -135,14 +126,6 @@ function Choices({ catalog }: { catalog: Catalog }) {
             </Toggle>
           ))}
         </View>
-        <Heading sub title={EXAM_LEVEL} />
-        <Toggles>
-          {lv.map((l) => (
-            <Toggle key={l} on={level === l} onPress={() => setLevel(l)}>
-              {levelName(catalog.rules, l)}
-            </Toggle>
-          ))}
-        </Toggles>
         <TextInput mode="outlined" label={EXAM_SIZE} value={size} onChangeText={setSize} keyboardType="number-pad" />
       </ScrollView>
       <BottomBar bottom={insets.bottom}>

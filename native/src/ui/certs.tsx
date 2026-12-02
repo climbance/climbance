@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Button, Text, useTheme, type MD3Theme } from 'react-native-paper';
-import Svg, { Circle } from 'react-native-svg';
 
 import {
   type Board,
@@ -38,55 +37,6 @@ export function stateColor(state: CertState, theme: MD3Theme): string {
   }[state];
 }
 
-/** Two arcs: coverage outside, retention inside, in the state's colour. */
-export function CertRing({
-  status,
-  size = 36,
-  color: override,
-}: {
-  status: CertStatus;
-  size?: number;
-  color?: string;
-}) {
-  const theme = useTheme();
-  const color = override ?? stateColor(status.state, theme);
-  const arc = (r: number, share: number, w: number, key: string) => {
-    const len = 2 * Math.PI * r;
-    return [
-      <Circle
-        key={`${key}b`}
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={theme.colors.outlineVariant}
-        strokeWidth={w}
-        fill="none"
-      />,
-      <Circle
-        key={key}
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={color}
-        strokeWidth={w}
-        fill="none"
-        strokeDasharray={`${len * Math.max(0, Math.min(1, share))} ${len}`}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />,
-    ];
-  };
-  if (status.state === 'empty') return <View style={{ width: size, height: size }} />;
-  const full = status.state === 'earned' || status.state === 'needs_refresh';
-  return (
-    <Svg width={size} height={size}>
-      {full ? <Circle cx={size / 2} cy={size / 2} r={size / 2 - 3} fill={color} /> : null}
-      {arc(size / 2 - 3, full ? 1 : status.coverage, 3, 'cov')}
-      {arc(size / 2 - 8, full ? 1 : status.retention, 3, 'ret')}
-    </Svg>
-  );
-}
-
-/** Requirements, blockers with links into Practice, the last exam, and "Take exam" when ready. */
 export function CertSheet(props: {
   c: Course;
   b: Board;
@@ -170,7 +120,7 @@ export function CertSheet(props: {
               icon="play"
               onPress={() => {
                 onClose();
-                onPractice({ course: c.slug, topic: g.topic, sub: g.sub, level: x.level });
+                onPractice({ course: c.slug, topic: g.topic, sub: g.sub });
               }}
             >
               {CERT_START}

@@ -1,5 +1,6 @@
 import { levelName, subTitle, topicTitle } from './courses';
 import type { Focus } from './focus';
+import { FOUNDATIONS_COMPLETE, foundationsProgress } from './foundations';
 import { NEW_STEP } from './queue';
 import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
@@ -17,7 +18,7 @@ export function groupLabel(
   withTopic = true,
 ): string {
   const where = withTopic ? `${topicTitle(c, g.topic)} › ${subTitle(c, g.sub)}` : subTitle(c, g.sub);
-  return `${where} · ${levelName(rules, g.level)}`;
+  return Object.keys(rules.levels).length === 1 ? where : `${where} · ${levelName(rules, g.level)}`;
 }
 
 /** The line above a question: where it sits, its level, its kind and the queue's tag. */
@@ -36,13 +37,17 @@ export interface NextUpView {
 /** A module's next step on Home: the group or lesson, its progress, and how many others are open. */
 export function nextUpView(b: Board, c: Course): NextUpView {
   const next = b.nextUp(c);
-  if (!next)
+  if (!next) {
+    const title = b.catalog.foundations
+      ? foundationsProgress(b, c).complete ? FOUNDATIONS_COMPLETE : 'No new questions ready'
+      : 'All unlocked groups done';
     return {
-      title: 'All unlocked groups done',
+      title,
       detail: null,
-      accessibilityLabel: 'All unlocked groups done',
+      accessibilityLabel: title,
       next: null,
     };
+  }
   const g = next.group;
   const open = b.frontier(c).length;
   const detail = `${topicTitle(c, g.topic)} · ${b.nPassed(g)}/${b.groupQuestions(g).length} passed${open > 1 ? ` · ${open - 1} more open` : ''}`;
@@ -54,11 +59,11 @@ export function nextUpView(b: Board, c: Course): NextUpView {
       next,
     };
   }
-  const level = levelName(b.rules, g.level);
+  const level = b.catalog.foundations ? '' : ` · ${levelName(b.rules, g.level)}`;
   return {
-    title: `Next up: ${subTitle(c, g.sub)} · ${level}`,
+    title: `Next up: ${subTitle(c, g.sub)}${level}`,
     detail,
-    accessibilityLabel: `Next up: practise ${subTitle(c, g.sub)} ${level}`,
+    accessibilityLabel: `Next up: practise ${subTitle(c, g.sub)}${level.replace(' · ', ' ')}`,
     next,
   };
 }
@@ -106,7 +111,7 @@ export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Fo
   if (o.blocked) {
     // the day's limit, not the content, emptied the queue
     return {
-      notice: `Today's ${o.newLimit} new questions are done, and more are unlocked.`,
+      notice: `Today's ${o.newLimit} new questions are done, and more are ready.`,
       action: { kind: 'raise', label: `+${NEW_STEP} new today` },
     };
   }
@@ -118,7 +123,7 @@ export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Fo
   }
   if (o.focus)
     return { notice: 'Nothing weak, due or new in the focus.', action: { kind: 'clear-focus', label: 'Clear focus' } };
-  return { notice: 'Nothing due and nothing new unlocked. Open a module to start a queue there.', action: null };
+  return { notice: 'Nothing due and no new questions are ready. Open a module to start a queue there.', action: null };
 }
 
 export const reviewAllLabel = (n: number) => `Review all due (${n})`;

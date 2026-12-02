@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import {
   crossings,
   layoutClusters,
-  layoutDag,
   layoutGraph,
   lineage,
   parseGraph,
@@ -84,19 +83,6 @@ describe('graph layout', () => {
     expect(layoutGraph(tiny, g, false).nodes.some((n) => n.kind === 'lesson')).toBe(false);
   });
 
-  it('lays out a certificate DAG with prerequisites to the left', () => {
-    const ids = ['c-a-foundation', 'c-a-associate', 'c-b-foundation', 'c-all-foundation'];
-    const needs: [string, string][] = [
-      ['c-a-associate', 'c-a-foundation'],
-      ['c-b-foundation', 'c-a-foundation'],
-      ['c-all-foundation', 'c-b-foundation'],
-    ];
-    const l = layoutDag(ids, needs);
-    const col = new Map(l.nodes.map((n) => [n.sub, n.layer]));
-    for (const [f, t] of needs) expect(col.get(t)!).toBeLessThan(col.get(f)!);
-    expect(l.nodes.every((n) => n.kind === 'cert')).toBe(true);
-  });
-
   it('finds ancestors and descendants', () => {
     const l = layoutGraph(tiny, tinyGraph);
     expect([...lineage(l.edges, 'c')].sort()).toEqual(['a', 'c', 'e']);
@@ -130,7 +116,7 @@ describe('cluster layout', () => {
   } as unknown as Course;
   const g = parseGraph({ needs: { b: ['a'], x: ['a'], y: ['x', 'b'] } }, new Set(['a', 'b', 'x', 'y'])).graph!;
 
-  it('keeps cross-topic edges out of clusters and summarises them through certificate nodes', () => {
+  it('keeps cross-topic edges out of clusters and summarises them between topic clusters', () => {
     const l = layoutClusters(two, g, DIMS);
     expect(
       l.edges
@@ -139,8 +125,7 @@ describe('cluster layout', () => {
         .sort(),
     ).toEqual(['a>b', 'x>y']);
     expect(l.edges.filter((e) => e.kind === 'needs').map((e) => `${e.from}>${e.to}`)).toEqual([
-      'cert:base>cluster:top',
-      'cert:top>cert:all',
+      'cluster:base>cluster:top',
     ]);
     expect(l.outside.get('x')).toEqual(['a']);
     expect(l.outside.get('y')).toEqual(['b']);
@@ -195,6 +180,6 @@ describe('cluster layout', () => {
     for (const a of l.clusters)
       for (const b of l.clusters)
         if (a !== b) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
-    expect(l.edges.filter((e) => e.from.startsWith('cert:')).length).toBeLessThan(24);
+    expect(l.edges.filter((e) => e.from.startsWith('cluster:')).length).toBeLessThan(24);
   });
 });

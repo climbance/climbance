@@ -104,6 +104,7 @@ flowchart LR
         core_filling["filling"]
         core_flaw["flaw"]
         core_focus["focus"]
+        core_foundations["foundations"]
         core_fsrs["fsrs"]
         core_graph["graph"]
         core_guide["guide"]
@@ -180,7 +181,6 @@ flowchart LR
     core_delayed --> core_queue
     core_deletion --> core_privacy
     core_engine --> core_api
-    core_exam --> core_focus
     core_exam --> core_modes
     core_exam --> core_result
     core_exam --> core_settings
@@ -188,6 +188,7 @@ flowchart LR
     core_filling --> core_sittingrun
     core_flaw --> core_result
     core_focus --> core_types
+    core_foundations --> core_types
     core_fsrs --> core_types
     core_home --> core_certview
     core_home --> core_delayed
@@ -202,8 +203,8 @@ flowchart LR
     core_lessons --> core_words
     core_lessontext --> core_graph
     core_listing --> core_api
+    core_mapview --> core_focus
     core_mapview --> core_layout
-    core_mapview --> core_module
     core_metric --> core_types
     core_metric --> core_words
     core_modes --> core_select
@@ -211,8 +212,8 @@ flowchart LR
     core_module --> core_screens
     core_order --> core_types
     core_pairing --> core_api
+    core_pairing --> core_foundations
     core_pairing --> core_lessons
-    core_pairing --> core_module
     core_placed --> core_types
     core_placement --> core_exam
     core_practice --> core_account
@@ -242,6 +243,7 @@ flowchart LR
     core_schedule --> core_courses
     core_schedule --> core_fsrs
     core_schedule --> core_placed
+    core_screens --> core_foundations
     core_screens --> core_queue
     core_screens --> core_words
     core_select --> core_types

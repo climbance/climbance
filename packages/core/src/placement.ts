@@ -75,7 +75,7 @@ export interface PlacementItem {
 
 /** A module nobody answered in, by practice or a test, and no stint names: `core-package/knowledge/placement.md`. */
 export function freshModule(b: Board, course: string, sessions: readonly SessionRecord[]): boolean {
-  if (sessions.some((s) => s.course === course)) return false;
+  if (sessions.some((s) => s.course === course && (!b.catalog.foundations || (s.level ?? 0) === 0))) return false;
   return !b
     .questions()
     .some(

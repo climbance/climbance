@@ -1,4 +1,4 @@
-import { levelName, subTitle, type Catalog } from './courses';
+import { subTitle, type Catalog } from './courses';
 import type { Lesson } from './graph';
 import { minutesOf } from './lessontext';
 import { bySavedOrder } from './order';
@@ -85,8 +85,6 @@ export interface LessonRow {
   minutes: number; // 0 where the snapshot holds no text yet
   teaches: string;
   status: string;
-  // a locked lesson's unmet needs, under the title: a long list beside it squeezed the title
-  needs: string | null;
 }
 
 /** Whether the user's latest mark on a lesson says it is read. */
@@ -124,12 +122,8 @@ export function lessonStopKicker(c: Course, x: Lesson): string {
 
 export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
   const state = b.lessonState(c, x);
-  const [sub, level] = x.teaches[0] ?? ['', 0];
+  const sub = x.teaches[0]?.[0] ?? '';
   const more = x.teaches.length > 1 ? ` +${x.teaches.length - 1}` : '';
-  const need = (r: string) =>
-    r.startsWith('lesson:')
-      ? (c.graph?.lesson(r.slice(7))?.title ?? r)
-      : `${subTitle(c, r.slice(0, r.lastIndexOf('@')))} · ${levelName(b.rules, Number(r.slice(r.lastIndexOf('@') + 1)))}`;
   const status =
     state === 'done'
       ? 'Read'
@@ -141,15 +135,9 @@ export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
   return {
     state,
     minutes: lessonMinutes(c, x),
-    teaches: `Teaches ${subTitle(c, sub)} · ${levelName(b.rules, level)}${more}`,
+    teaches: `Teaches ${subTitle(c, sub)}${more}`,
     status,
-    needs: state === 'locked' ? `Needs ${b.unmetNeeds(c, x).map(need).join(', ')}` : null,
   };
-}
-
-/** The line under a lesson's title: what it teaches where the page names no subtopic, then what it needs. */
-export function lessonRowNote(row: LessonRow, teaches: boolean): string | undefined {
-  return [teaches ? row.teaches : null, row.needs].filter(Boolean).join(' · ') || undefined;
 }
 
 /** What a lesson page offers after its text: the lessons that need it, and others on the same subtopics. */
@@ -177,7 +165,5 @@ export function readyLesson(b: Board, order: string[]): { c: Course; lesson: Les
 
 /** Why a queue stops on a lesson, before and after it is read. */
 export function lessonStopNote(read: boolean): string {
-  return read
-    ? 'Read. New questions on it are open again.'
-    : 'You have tried a few questions on this. Read it before more new ones; reviews are not affected.';
+  return read ? 'Lesson marked as read.' : 'Read this lesson to review what you’ve practised.';
 }

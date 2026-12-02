@@ -59,6 +59,7 @@ export function delayedOffer(
   const served = b.served;
   let questions: Question[] = [];
   const item = delayedDue(b.catalog, sessions, now, (test) => {
+    if (b.catalog.foundations && test.level !== 0) return false;
     if (!served.includes(test.course)) return false;
     const sample = baselineSample(b.catalog, test, b.baselineAsked);
     if (!sample.length) return false;

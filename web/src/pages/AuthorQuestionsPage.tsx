@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import {
@@ -22,13 +21,11 @@ import {
   gridSort,
   gridSorted,
   lessonRowOf,
-  loadSnapshot,
   type BankFilter,
   type BankRow,
   type BankView,
   type Course,
   type GridSort,
-  type Snapshot,
 } from '@climb/core'
 
 import { api } from '@/api/client'
@@ -42,7 +39,7 @@ import { Pager } from '@/components/Pager'
 import { RowDialog } from '@/components/RowDialog'
 import { SectionHeading } from '@/components/SectionHeading'
 import { Answered } from '@/knowledge/Ask'
-import { loadedFrom, useKnowledge } from '@/knowledge/context'
+import { useAuthorCatalog } from '@/lib/authorCatalog'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
 import { cn } from '@/lib/utils'
@@ -52,18 +49,13 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 // `web-app/pages/author/questions/`. The API's 403 guards the concept; a
 // learner reads the not-found page, as on `/author`
 export function AuthorQuestionsPage() {
-  const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
-  const k = useKnowledge()
-  // the whole snapshot, a paused or archived module's bank included
-  const catalog = useMemo(
-    () => (k.snapshot ? loadSnapshot(k.snapshot as Snapshot) : undefined),
-    [k.snapshot],
-  )
+  const { me, book } = useAuthorCatalog()
+  const catalog = book.data
   const [search, setSearch] = useSearchParams()
   const filter = catalog ? bankFilter((name) => search.get(name), catalog) : null
   if (me.data && !me.data.author) return <NotFoundPage />
   const state = me.data
-    ? loadedFrom(k, catalog ? filter : undefined)
+    ? { retry: book.retry, error: book.error, data: catalog ? filter : undefined }
     : { retry: me.retry, error: me.error, data: undefined }
 
   return (

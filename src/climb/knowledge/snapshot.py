@@ -20,13 +20,15 @@ DRILLS = ("estimate", "metric", "judge", "trace")
 DEFAULT_ORDER = 100
 
 
-def snapshot(root: Database) -> dict[str, Any]:
+def snapshot(root: Database, *, foundations: bool = False) -> dict[str, Any]:
     with root.connect() as conn:
         live = modules.c.retired_at.is_(None)
         held = conn.execute(
             select(modules).where(live).order_by(modules.c.position, modules.c.slug)
         )
-        courses = [_course(conn, dict(row)) for row in held.mappings()]
+        courses = [_course(conn, dict(row), foundations=foundations) for row in held.mappings()]
+        if foundations:
+            courses = [c for c in courses if c["questions"] or c.get("drills")]
         drawn = drawings(conn, _sources(courses))
     snap: dict[str, Any] = {"format": FORMAT, "rules": RULES, "courses": courses}
     if drawn:
@@ -48,7 +50,7 @@ def _sources(courses: list[dict[str, Any]]) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def _course(conn: Connection, module: dict[str, Any]) -> dict[str, Any]:
+def _course(conn: Connection, module: dict[str, Any], *, foundations: bool) -> dict[str, Any]:
     tree = conn.execute(
         select(
             topics,
@@ -82,7 +84,7 @@ def _course(conn: Connection, module: dict[str, Any]) -> dict[str, Any]:
         "slug": module["slug"],
         "definition": _definition(module, list(listed.values())),
     }
-    served = _questions(conn, module["id"], where)
+    served = _questions(conn, module["id"], where, foundations=foundations)
     course["questions"] = [raw for raw in served if raw.get("format") not in DRILLS]
     if drills := [raw for raw in served if raw.get("format") in DRILLS]:
         # apart from `questions`, which an installed app reads whole
@@ -91,6 +93,8 @@ def _course(conn: Connection, module: dict[str, Any]) -> dict[str, Any]:
         select(lessons).where(lessons.c.module_id == module["id"], lessons.c.retired_at.is_(None))
     ).mappings()
     authored = {row["slug"]: dict(row) for row in taught}
+    if foundations:
+        authored = _released_lessons(served, authored)
     if module["graph"] or authored:
         course["graph"] = {
             **(module["graph"] or {}),
@@ -119,13 +123,14 @@ def _definition(module: dict[str, Any], listed: list[dict[str, Any]]) -> dict[st
 
 
 def _questions(
-    conn: Connection, module_id: str, where: dict[str, tuple[str, str]]
+    conn: Connection, module_id: str, where: dict[str, tuple[str, str]], *, foundations: bool
 ) -> list[dict[str, Any]]:
-    rows = conn.execute(
-        select(questions)
-        .where(questions.c.module_id == module_id, questions.c.retired_at.is_(None))
-        .order_by(questions.c.position)
-    ).mappings()
+    query = select(questions).where(
+        questions.c.module_id == module_id, questions.c.retired_at.is_(None)
+    )
+    if foundations:
+        query = query.where(questions.c.level == 0)
+    rows = conn.execute(query.order_by(questions.c.position)).mappings()
     order = {sub_id: at for at, sub_id in enumerate(where)}
     served = sorted(
         (row for row in rows if row["subtopic_id"] in where),
@@ -152,3 +157,27 @@ def _lesson(row: dict[str, Any]) -> dict[str, Any]:
     if row["minutes"] is not None:
         lesson["minutes"] = row["minutes"]
     return lesson
+
+
+def _released_lessons(
+    served: list[dict[str, Any]], authored: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    groups = {f"{q['sub']}@0" for q in served}
+    authored = {
+        slug: row
+        for slug, row in authored.items()
+        if row["text"]
+        and all(ref.endswith("@0") for ref in row["teaches"])
+        and groups.intersection(row["teaches"])
+    }
+    for row in authored.values():
+        row["teaches"] = [ref for ref in row["teaches"] if ref in groups]
+        row["needs"] = [
+            ref
+            for ref in row["needs"]
+            if ref in groups or (ref.startswith("lesson:") and ref[7:] in authored)
+        ]
+    for q in served:
+        if q.get("lesson", "").split("#", 1)[0] not in authored:
+            q.pop("lesson", None)
+    return authored

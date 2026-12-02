@@ -90,13 +90,12 @@ describe('the lessons', () => {
     expect(lessonRow(b, c, c.graph!.lesson('first')!)).toMatchObject({
       state: 'available',
       minutes: 3,
-      teaches: 'Teaches Ints · Foundation',
+      teaches: 'Teaches Ints',
       status: 'Ready to read',
     });
     // the lesson waits for the lesson it needs, and for the group its own group needs done
     expect(lessonRow(b, c, c.graph!.lesson('second')!)).toMatchObject({
       status: 'Locked',
-      needs: 'Needs first, Ints · Foundation',
     });
   });
 
@@ -115,8 +114,8 @@ describe('the lessons', () => {
   });
 
   it('says why a queue stops on a lesson', () => {
-    expect(lessonStopNote(false)).toMatch(/^You have tried a few questions/);
-    expect(lessonStopNote(true)).toMatch(/^Read\./);
+    expect(lessonStopNote(false)).toMatch(/^Read this lesson/);
+    expect(lessonStopNote(true)).toBe('Lesson marked as read.');
   });
 });
 

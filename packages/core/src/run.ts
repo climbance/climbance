@@ -142,7 +142,11 @@ export class QueueRun {
   private baselineBefore(b: Board, q: Question, src: QueueSource): BaselineItem | null {
     if (this.queue.kind !== 'mix' && this.queue.kind !== 'focus') return null;
     if (b.attempts(q).length || this.testsOffered.has(topicKey(q.course, q.topic))) return null;
-    const item = baselineBefore(b, q, baselineTopics(src.sessions ?? []));
+    const sessions = src.sessions ?? [];
+    const released = b.catalog.foundations
+      ? sessions.filter((s) => s.level == null || s.level === q.level)
+      : sessions;
+    const item = baselineBefore(b, q, baselineTopics(released));
     if (item) this.testsOffered.add(topicKey(q.course, q.topic));
     return item;
   }

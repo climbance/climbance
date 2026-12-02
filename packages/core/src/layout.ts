@@ -3,8 +3,8 @@ import type { Course } from './types';
 
 export interface MapNode {
   sub: string; // the subtopic slug, or "lesson:<slug>" for a lesson node
-  kind: 'quiz' | 'lesson' | 'cert';
-  topic: string; // empty for lessons and certificates
+  kind: 'quiz' | 'lesson';
+  topic: string; // empty for lessons
   layer: number; // longest prerequisite chain below it: 0 = no prerequisites
   index: number; // position within its layer, top to bottom
 }
@@ -30,7 +30,7 @@ const SWEEPS = 4;
  * (alternating sweeps, keeping the order with fewest crossings). Deterministic.
  */
 export function layoutGraph(course: Course, graph: Graph, withLessons = false): MapLayout {
-  const listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' | 'cert' }[] = course.topics.flatMap((t) =>
+  const listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' }[] = course.topics.flatMap((t) =>
     t.subs.map((sub) => ({ sub, topic: t.slug, kind: 'quiz' as const })),
   );
   const known = new Set(listed.map((n) => n.sub));
@@ -66,7 +66,7 @@ export function layoutGraph(course: Course, graph: Graph, withLessons = false): 
  * with fewest crossings); `listed` gives the starting order and the tie-break. Deterministic.
  */
 export function arrange(
-  listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' | 'cert' }[],
+  listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' }[],
   layerOf: Map<string, number>,
   edges: MapEdge[],
 ): MapLayout {
@@ -153,27 +153,6 @@ export function lineage(edges: MapEdge[], sub: string): Set<string> {
   return out;
 }
 
-/** A DAG of certificates: nodes in listing order, `needs` as (dependent, prerequisite) pairs. */
-export function layoutDag(ids: string[], needs: [string, string][]): MapLayout {
-  const edges: MapEdge[] = needs.map(([f, t]) => ({ from: t, to: f, offset: 0, kind: 'prereq' }));
-  const layerOf = new Map<string, number>();
-  const depth = (id: string, seen: Set<string> = new Set()): number => {
-    const known = layerOf.get(id);
-    if (known !== undefined) return known;
-    if (seen.has(id)) return 0;
-    const below = needs.filter(([f]) => f === id).map(([, t]) => 1 + depth(t, new Set(seen).add(id)));
-    const d = Math.max(0, ...below);
-    layerOf.set(id, d);
-    return d;
-  };
-  for (const id of ids) depth(id);
-  return arrange(
-    ids.map((id) => ({ sub: id, topic: '', kind: 'cert' as const })),
-    layerOf,
-    edges,
-  );
-}
-
 /** Box sizes for `layoutClusters` (the UI's node and spacing sizes). */
 export interface ClusterDims {
   nodeW: number;
@@ -187,8 +166,8 @@ export interface ClusterDims {
 }
 
 export interface PlacedNode {
-  sub: string; // subtopic slug, "lesson:<slug>", or "cert:<scope>" (a topic's or the course's certificates)
-  kind: 'quiz' | 'lesson' | 'cert';
+  sub: string; // subtopic slug or "lesson:<slug>"
+  kind: 'quiz' | 'lesson';
   topic: string; // the cluster's topic; "all" for the course certificate node
   x: number;
   y: number;
@@ -204,19 +183,14 @@ export interface ClusterBox {
 
 export interface ClusterLayout {
   nodes: PlacedNode[];
-  edges: MapEdge[]; // inside clusters, lessons, and cert:<a> -> cluster:<b> / cert:<a> -> cert:all
+  edges: MapEdge[]; // inside and between topic clusters
   clusters: ClusterBox[];
   outside: Map<string, string[]>; // subtopic -> its prerequisites in other topics
   width: number;
   height: number;
 }
 
-/**
- * Topics as clusters, each laid out by its own prerequisite edges, with its certificate node as the
- * exit on the right. Cross-topic prerequisites are summarised as one edge from the prerequisite
- * topic's certificate node to the dependent cluster (transitively reduced); clusters sit in columns
- * by that topic graph's depth, and the course certificate node closes the map on the right.
- */
+/** Topics laid out by their prerequisites, with cross-topic edges between clusters. */
 export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, withLessons = false): ClusterLayout {
   const topics = course.topics.filter((t) => t.subs.length);
   const topicOf = new Map(topics.flatMap((t) => t.subs.map((s) => [s, t.slug] as const)));
@@ -274,7 +248,7 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
   const inner = new Map<string, { nodes: PlacedNode[]; w: number; h: number }>();
   for (const t of topics) {
     const subs = new Set(t.subs);
-    const listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' | 'cert' }[] = t.subs.map((sub) => ({
+    const listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' }[] = t.subs.map((sub) => ({
       sub,
       topic: t.slug,
       kind: 'quiz',
@@ -313,7 +287,7 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
       allEdges.filter((e) => local.has(e.from) && local.has(e.to)),
     );
     intra.push(...allEdges.filter((e) => e.kind !== 'prereq' && local.has(e.from)));
-    const certX = lay.layers * d.col;
+    const lastX = (lay.layers - 1) * d.col;
     const rowsH = (lay.rows - 1) * d.row + d.nodeH;
     const h = d.header + d.pad * 2 + rowsH;
     const nodes: PlacedNode[] = lay.nodes.map((n) => {
@@ -326,14 +300,7 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
         y: d.header + d.pad + (n.index + (lay.rows - inCol) / 2) * d.row,
       };
     });
-    nodes.push({
-      sub: `cert:${t.slug}`,
-      kind: 'cert',
-      topic: t.slug,
-      x: d.pad + certX,
-      y: d.header + d.pad + (rowsH - d.nodeH) / 2,
-    });
-    inner.set(t.slug, { nodes, w: d.pad * 2 + certX + d.nodeW, h });
+    inner.set(t.slug, { nodes, w: d.pad * 2 + lastX + d.nodeW, h });
   }
 
   // Cluster columns, each centred vertically on the tallest.
@@ -357,15 +324,10 @@ export function layoutClusters(course: Course, graph: Graph, d: ClusterDims, wit
     }
     x += w + d.gapX;
   });
-  nodes.push({ sub: 'cert:all', kind: 'cert', topic: 'all', x, y: (height - d.nodeH) / 2 });
-  const width = x + d.nodeW + d.gapX / 2;
-
+  const width = x - d.gapX / 2;
   const edges: MapEdge[] = [
     ...intra,
-    ...reduced.map(([a, b]) => ({ from: `cert:${b}`, to: `cluster:${a}`, offset: 0, kind: 'needs' as const })),
-    ...topics
-      .filter((t) => !topics.some((u) => reduced.some(([a, b]) => a === u.slug && b === t.slug)))
-      .map((t) => ({ from: `cert:${t.slug}`, to: 'cert:all', offset: 0, kind: 'needs' as const })),
+    ...reduced.map(([a, b]) => ({ from: `cluster:${b}`, to: `cluster:${a}`, offset: 0, kind: 'needs' as const })),
   ];
   return { nodes, edges, clusters, outside, width, height };
 }

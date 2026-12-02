@@ -148,6 +148,7 @@ function metricOf(raw: RawQuestion): MetricItem {
 
 export interface Catalog {
   rules: Rules;
+  foundations?: true;
   lessonsDone?: Set<string>; // "course:lesson", from lesson records (learner state)
   certExams?: CertRecord[]; // certificate exam results, by time
   courses: Course[]; // sorted by (order, slug)
@@ -306,13 +307,6 @@ export function subsByDepth(c: Course, t: Topic): string[] {
     .map((s, i) => ({ s, i }))
     .sort((a, b) => d(a.s) - d(b.s) || a.i - b.i)
     .map((x) => x.s);
-}
-
-/** "unlocks generators, decorators" for a subtopic others list as a prerequisite, else "". */
-export function unlocksLabel(c: Course, sub: string): string {
-  const next = c.graph?.unlocks(sub) ?? [];
-  // titles, as every subtopic reads: `content-repo/modules.md`
-  return next.length ? `unlocks ${next.map((one) => subTitle(c, one)).join(', ')}` : '';
 }
 
 /** Lessons done: the newest record per (course, lesson) across devices, stable by `t`. */

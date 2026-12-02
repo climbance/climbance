@@ -14,7 +14,7 @@ import {
   delayedPlan,
   focusView,
   learnerCatalog,
-  levelCounts,
+  foundationsProgress,
   loadSnapshot,
   moduleRows,
   continueAct,
@@ -107,8 +107,8 @@ describe('optional topics', () => {
       view: baseView,
     });
     expect(b.frontier(c)).toEqual(base.frontier(base.courses[0]));
-    expect(levelCounts(b, c)).toEqual(levelCounts(base, base.courses[0]));
-    expect(levelCounts(b, c, 'extra')[0]).toMatchObject({ passed: 1, total: 2 });
+    expect(foundationsProgress(b, c)).toEqual(foundationsProgress(base, base.courses[0]));
+    expect(foundationsProgress(b, c, 'extra')).toMatchObject({ passed: 1, total: 2 });
   });
 
   it('keeps optional questions, exams and prerequisites out of the module certification', () => {

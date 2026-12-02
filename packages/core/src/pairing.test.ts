@@ -103,14 +103,14 @@ describe("a subtopic's page", () => {
   } as never);
   const [c] = catalog.courses;
 
-  it('reads a line per level holding questions, and the lessons teaching the subtopic', () => {
+  it('reads Foundations progress and the lessons teaching the subtopic', () => {
     const view = subtopicView(
       Board.build(catalog, [{ t: '2026-11-10T08:00:00.000Z', course: 'algo', id: 'q1', ok: true }]),
       c,
       'search',
     );
     expect(view?.title).toBe('Binary search');
-    expect(view?.levels).toEqual(['Foundation · 1/2 · open']);
+    expect(view?.progress).toBe('Foundations · 1/2 passed');
     expect(view?.lessons.map((x) => x.slug)).toEqual(['sorted']);
   });
 

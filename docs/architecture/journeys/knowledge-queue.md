@@ -111,9 +111,8 @@ in `packages/core`, on the web and on the phone alike.
 ## 4. The focus and the modules
 
 - **The web's module page is `/knowledge/modules/:module`, and the phone's
-  is the Module screen.** A topic reads as a panel of subtopics by level, and
-  each group reads as covered, open, locked, holding no questions or not yet
-  open.
+  is the Module screen.** Topics list the released subtopics and their
+  Foundations progress. The map shows the same subtopics and released lessons.
   `../web-app/pages/knowledge/module/README.md` gives the page.
 - **A press of its own aims the focus at the module, a topic or a
   subtopic.** The phone also aims at a subtopic from the module's map. A focus
@@ -133,15 +132,12 @@ in `packages/core`, on the web and on the phone alike.
 ## 5. A filtered queue
 
 - **A filtered queue starts from the start sheet on a module's page.** The
-  press opening the sheet names the scope: a group's cell, a subtopic's name,
-  or Start beside a topic or the module.
+  press opening the sheet names the subtopic, topic or module.
   `../web-app/pages/knowledge/module/start-sheet.md` draws the sheet.
-- **The sheet narrows the scope by level, kind and due**, and its Start press
-  counts what the choices leave. The phone also opens the sheet from a map
-  node and a Stats cell.
-- **Locks do not apply to a filtered queue**, so a locked cell opens the
-  sheet too. `gating` still holds the next queue's new questions to the
-  frontier.
+- **The sheet narrows Foundations by question kind and review status.** Start
+  shows how many questions match. The phone also opens the sheet from the map.
+- **A filtered queue can start anywhere in Foundations.** The next queue takes
+  new questions from the released prerequisite frontier.
 - **Starting a filtered queue moves no focus.** The sheet's choices are
   stored nowhere. The web carries the choices in the queue's URL, which no
   other device reads.
@@ -160,12 +156,12 @@ in `packages/core`, on the web and on the phone alike.
 - **The lessons page lists each module's lessons in order**, each row naming
   whether the lesson is locked, ready or read, and its minutes. The web's page
   is `/knowledge/lessons`, and the phone's is the Lessons screen.
-- **A locked lesson opens too, and names what it needs.** Reading early skips
-  nothing.
+- **A learner can open a lesson early.** The queue still follows its
+  prerequisites when it selects new work.
 - **A lesson's page reads its text, and Mark read is the act.** Mark read
   returns to the page the lesson was opened from. A read lesson offers Mark
   unread, which stays on the page.
-- **A subtopic's page reads one line per level, its lessons and its cards.**
+- **A subtopic's page shows Foundations progress, released lessons and cards.**
   The page offers no Start and no Focus, since those presses sit on the
   module's page. `cards-and-recall.md` follows a card opened from it.
 

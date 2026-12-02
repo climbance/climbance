@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  alsoNeeds,
   Board,
   cut,
   edgePaths,
   layoutClusters,
   lessonSlug,
-  levelDots,
   loadSnapshot,
   MAP_DIMS,
   mapLit,
   mapOpening,
   mapTitles,
-  nodeView,
   reach,
 } from './index';
 
@@ -88,17 +85,6 @@ describe('the map', () => {
     expect(mapLit(c, layoutClusters(c, c.graph!, MAP_DIMS), null, null)).toBeNull();
   });
 
-  it('dots each level of a subtopic by its group, and skips a level holding no questions', () => {
-    const board = Board.build(catalog, []);
-    const dots = levelDots(board, c, layoutClusters(c, c.graph!, MAP_DIMS).nodes);
-    expect(dots.get('a')?.slice(0, 2)).toEqual(['open', null]);
-  });
-
-  it("names a subtopic's prerequisites in other topics", () => {
-    expect(alsoNeeds(c, 'x', 'u')).toEqual(['c (t)']);
-    expect(alsoNeeds(c, 'b', 't')).toEqual([]);
-  });
-
   it('draws an edge from the right side of its prerequisite to the left side of its dependent', () => {
     const layout = layoutClusters(c, c.graph!, MAP_DIMS);
     const e = edgePaths(layout).find((p) => p.edge.from === 'a' && p.edge.to === 'b')!;
@@ -108,7 +94,7 @@ describe('the map', () => {
     expect(e.dash).toBeNull();
   });
 
-  it("ends an edge into a cluster at the middle of the cluster's left side, dashed from a certificate", () => {
+  it("ends an edge into a cluster at the middle of the cluster's left side, dashed from the prerequisite cluster", () => {
     const layout = layoutClusters(c, c.graph!, MAP_DIMS);
     const e = edgePaths(layout).find((p) => p.edge.to === 'cluster:u')!;
     const box = layout.clusters.find((k) => k.topic === 'u')!;
@@ -126,17 +112,7 @@ describe('the map', () => {
     expect(lessonSlug('a')).toBeNull();
   });
 
-  it("titles each cluster by its topic, and the module's certificate by the module", () => {
+  it("titles each cluster by its topic", () => {
     expect(mapTitles(c).get('u')).toBe('U');
-    expect(mapTitles(c).get('all')).toBe('M');
-  });
-
-  it("reads a subtopic's panel as aimed only where the focus names that subtopic", () => {
-    const board = Board.build(catalog, []);
-    const v = nodeView(board, c, { topic: 'u', sub: 'x' }, { course: 'm', topic: 'u', sub: 'x' });
-    expect(v.aimed).toBe(true);
-    expect(v.alsoNeeds).toBe('Also needs: c (t)');
-    expect(v.levels[0]).toEqual({ line: expect.stringMatching(/^Foundation: /), empty: false });
-    expect(nodeView(board, c, { topic: 'u', sub: 'x' }, { course: 'm', topic: 'u', sub: null }).aimed).toBe(false);
   });
 });

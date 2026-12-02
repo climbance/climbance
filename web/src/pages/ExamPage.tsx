@@ -11,14 +11,12 @@ import {
   certExam,
   examChoice,
   examLines,
-  examOpening,
+  FOUNDATIONS,
+  FOUNDATIONS_LEVEL,
   examModule,
   type ExamPlan,
   LETTERS,
   levelExam,
-  levelName,
-  levels,
-  openLevel,
   questionHead,
   type Result,
   setting,
@@ -28,11 +26,9 @@ import {
   validSetting,
   youLine,
   EXAM_DONE,
-  EXAM_LEVEL,
   EXAM_MODULE,
   EXAM_NOTE,
   EXAM_SIZE,
-  EXAM_TITLE,
   examReviewMissed,
   examReviewNext,
   QUEUE_STOP,
@@ -94,7 +90,7 @@ export function ExamPage() {
             ? { to: CERTIFICATIONS, label: BACK_CERTIFICATIONS }
             : { to: KNOWLEDGE, label: BACK_KNOWLEDGE }
         }
-        title={certified?.title ?? EXAM_TITLE}
+        title={certified?.title ?? FOUNDATIONS}
         note={EXAM_NOTE}
       />
       <Loaded of={OF.exam} state={loadedFrom(k, catalog ?? undefined)}>
@@ -114,16 +110,12 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   const k = useKnowledge()
   const { focus, board } = useLearner()
   // opens on the focus, which the phone and the web share
-  const [opening] = useState(() => examOpening(catalog, focus))
-  const [selected, setCourse] = useState(opening.course)
+  const [selected, setCourse] = useState(() => focus?.course ?? null)
   const course = examModule(catalog, selected)
-  // a level the user picked, else the one the board opens on as it loads
-  const [picked, setLevel] = useState<number | null>(opening.level)
   const stored = setting(linesOf<SettingRecord>(k.records, 'setting'), 'exam_size')
   const [size, setSize] = useState(String(stored))
   const b = useMemo(() => (course === null ? null : board(course)), [board, course])
-  const level = picked ?? openLevel(b, levels(catalog.rules))
-  const choice = useMemo(() => examChoice(b, catalog.rules, level, size), [b, catalog, level, size])
+  const choice = useMemo(() => examChoice(b, catalog.rules, FOUNDATIONS_LEVEL, size), [b, catalog, size])
   const save = sizeToSave(size, stored)
   // the size last written, so a pause, a press and a leave store one record between them
   const written = useRef<number | null>(null)
@@ -166,22 +158,6 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
             ))}
           </ToggleGroup>
         </Choice>
-        <Choice label={EXAM_LEVEL}>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            size="sm"
-            className="w-auto flex-wrap"
-            value={String(level)}
-            onValueChange={(v) => v && setLevel(Number(v))}
-          >
-            {levels(catalog.rules).map((l) => (
-              <ToggleGroupItem key={l} value={String(l)}>
-                {levelName(catalog.rules, l)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Choice>
         <div className="flex items-center gap-stack">
           <Label htmlFor="exam-size">{EXAM_SIZE}</Label>
           <Input
@@ -199,7 +175,7 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
             if (!b) return
             // a size typed just before the press is saved with the start, not lost to the timer
             write(save)
-            onStart(levelExam(b, level, choice.n))
+            onStart(levelExam(b, FOUNDATIONS_LEVEL, choice.n))
           }}
         >
           {choice.label}

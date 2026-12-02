@@ -1,11 +1,9 @@
 import type { components } from './api/schema';
-import { levelName, levels } from './courses';
 import type { Lesson } from './graph';
 import { inGraphOrder } from './lessons';
-import { groupCell, isMapped } from './module';
+import { foundationsProgress } from './foundations';
 import type { Board } from './schedule';
 import type { Course } from './types';
-import { NOT_YET_OPEN } from './words/module';
 
 // a card and a subtopic are paired by technique code alone: `content-repo/cards-and-subtopics.md`,
 // Cards and subtopics
@@ -17,9 +15,7 @@ export const LESSON_CARDS = 'Cards';
 export const TEMPLATE_CITES = 'Rests on';
 export const SUBTOPIC_LESSONS = 'Lessons';
 export const SUBTOPIC_CARDS = 'Cards';
-export const SUBTOPIC_LEVELS = 'Levels';
 export const SUBTOPIC_MISSING = 'This subtopic is not in the module.';
-export const SUBTOPIC_NO_LESSONS = 'No lesson teaches this subtopic yet.';
 
 export interface PairedSubtopic {
   module: string;
@@ -81,26 +77,18 @@ export function lessonCards<C extends Pick<ListedCard, 'technique'>>(course: Cou
 export interface SubtopicView {
   topic: string;
   title: string;
-  // one line per level holding questions, as the module's cells count them
-  levels: string[];
+  progress: string;
   lessons: Lesson[];
 }
 
-/** A subtopic's page: its levels, then the lessons teaching it in the module's order. Null for a subtopic the module does not hold. */
+/** A subtopic's page: its Foundations progress and the lessons teaching it in the module's order. Null for a subtopic the module does not hold. */
 export function subtopicView(b: Board, course: Course, sub: string): SubtopicView | null {
   const topic = course.topics.find((one) => one.subs.includes(sub));
   if (!topic) return null;
-  const mapped = isMapped(b, { course: course.slug, topic: topic.slug, sub });
-  const lines = mapped
-    ? [NOT_YET_OPEN]
-    : levels(b.rules).flatMap((level) => {
-        const cell = groupCell(b, { course: course.slug, topic: topic.slug, sub, level });
-        return cell.state === 'empty' ? [] : [`${levelName(b.rules, level)} · ${cell.line}`];
-      });
   return {
     topic: topic.slug,
     title: topic.subTitles[sub] ?? sub,
-    levels: lines,
+    progress: foundationsProgress(b, course, topic.slug, sub).line,
     lessons: inGraphOrder(
       course,
       b.lessons(course).filter((lesson) => lesson.teaches.some(([one]) => one === sub)),

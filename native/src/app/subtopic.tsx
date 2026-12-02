@@ -6,14 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   lessonRow,
-  lessonRowNote,
   lessonStats,
   OF,
   SUBTOPIC_CARDS,
   SUBTOPIC_LESSONS,
-  SUBTOPIC_LEVELS,
   SUBTOPIC_MISSING,
-  SUBTOPIC_NO_LESSONS,
   subtopicCards,
   subtopicView,
 } from '@climb/core';
@@ -23,7 +20,7 @@ import { Blank, fromCopy, Loaded, styles, ScreenHeader } from '@/ui/common';
 import { Heading, PickPanel, PickRow } from '@/ui/rows';
 import { space } from '@/ui/tokens';
 
-/** A subtopic's levels, its lessons and its cards, as the web's page. Its presses stay on Module. */
+/** A subtopic's Foundations progress, its lessons and its cards, as the web's page. Its presses stay on Module. */
 export default function SubtopicScreen() {
   const st = useStore();
   const theme = useTheme();
@@ -54,18 +51,10 @@ export default function SubtopicScreen() {
             const cards = subtopicCards(c, sub, listed.data ?? []);
             return (
               <View style={{ gap: space[4] }}>
-                {view.levels.length ? (
-                  <View style={{ gap: space[1.5] }}>
-                    <Heading sub title={SUBTOPIC_LEVELS} />
-                    {view.levels.map((line) => (
-                      <Text key={line} variant="bodyMedium">
-                        {line}
-                      </Text>
-                    ))}
-                  </View>
-                ) : null}
-                <Heading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
+                <Text variant="bodyMedium">{view.progress}</Text>
                 {view.lessons.length ? (
+                  <>
+                  <Heading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
                   <PickPanel>
                     {view.lessons.map((x) => {
                       const row = lessonRow(b, c, x);
@@ -73,7 +62,6 @@ export default function SubtopicScreen() {
                         <PickRow
                           key={x.slug}
                           title={x.title}
-                          note={lessonRowNote(row, false)}
                           stats={lessonStats(row.status, row.minutes)}
                           dim={row.state === 'locked'}
                           onPress={() => router.push({ pathname: '/lesson', params: { course: c.slug, slug: x.slug } })}
@@ -81,9 +69,8 @@ export default function SubtopicScreen() {
                       );
                     })}
                   </PickPanel>
-                ) : (
-                  <Blank>{SUBTOPIC_NO_LESSONS}</Blank>
-                )}
+                  </>
+                ) : null}
                 {cards.length ? (
                   <View style={{ gap: space[1.5] }}>
                     <Heading sub title={SUBTOPIC_CARDS} />

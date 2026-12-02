@@ -16,7 +16,7 @@ import {
   KNOWLEDGE_NOTE,
   SYNC_NOW,
   reorderLabel,
-  SECTION_KNOWLEDGE,
+  FOUNDATIONS,
   moved,
   knowledgeHome,
 } from '@climb/core';
@@ -130,7 +130,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={SECTION_KNOWLEDGE} back={null} aside={<AccountMenu />} note={[KNOWLEDGE_NOTE]} />
+      <ScreenHeader title={FOUNDATIONS} back={null} aside={<AccountMenu />} note={[KNOWLEDGE_NOTE]} />
       <ReorderableList
         refreshControl={pull}
         data={rows}

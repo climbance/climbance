@@ -6,10 +6,8 @@ import {
   examChoice,
   examLines,
   DEFAULT_RULES,
-  examOpening,
   examModule,
   examOutcome,
-  openLevel,
   examTitle,
   levelExam,
   levelExamLabel,
@@ -86,7 +84,7 @@ describe('a level exam', () => {
 
   it('names how many it asks of how many the level holds', () => {
     expect(levelExamLabel(DEFAULT_RULES, 0, 3, 10)).toBe('Start (3 of 3)');
-    expect(levelExamLabel(DEFAULT_RULES, 1, 0, 10)).toBe('No unlocked Associate questions');
+    expect(levelExamLabel(DEFAULT_RULES, 1, 0, 10)).toBe('No Associate questions ready');
   });
 });
 
@@ -171,28 +169,10 @@ describe('the exam opening', () => {
   it('opens on the first active module without a focus', () => {
     const [m, n] = catalog.courses;
     const paused = { ...catalog, courses: [{ ...m, paused: true }, n] };
-    expect(examOpening(catalog, null)).toEqual({ course: 'm', level: null });
-    expect(examOpening(paused, null)).toEqual({ course: 'n', level: null });
+    expect(examModule(catalog, null)).toBe('m');
+    expect(examModule(paused, null)).toBe('n');
     expect(examModule(paused, 'm')).toBe('m');
     expect(examModule({ ...paused, courses: [{ ...m, paused: true }] }, null)).toBeNull();
     expect(examModule({ ...paused, courses: [] }, null)).toBeNull();
-  });
-
-  it("opens on the focus's module", () => {
-    expect(examOpening(catalog, { course: 'n', topic: 't', sub: null })).toEqual({ course: 'n', level: null });
-  });
-
-  it('opens a fresh user on Foundation, the one level holding open questions', () => {
-    expect(openLevel(b, [0, 1, 2, 3])).toBe(0);
-  });
-
-  it('opens on the lowest level where none holds open questions, or no board is read yet', () => {
-    expect(openLevel(b, [1, 2])).toBe(1);
-    expect(openLevel(null, [0, 1])).toBe(0);
-  });
-
-  it("takes a certification focus's level", () => {
-    const f = { course: 'n', topic: 't', sub: null, cert: 'n-t-professional' };
-    expect(examOpening(catalog, f)).toEqual({ course: 'n', level: 2 });
   });
 });

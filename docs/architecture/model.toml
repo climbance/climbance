@@ -1013,6 +1013,7 @@ role = "Reads the levels, the groups and the prerequisite graph from the snapsho
 doc = "core-package/knowledge/gating.md"
 src = [
     "packages/core/src/courses.*",
+    "packages/core/src/foundations.*",
     "packages/core/src/graph.*",
     "packages/core/src/subtitles.*",
 ]
@@ -1263,6 +1264,7 @@ src = [
     "web/src/pages/AuthorProductPage.tsx",
     "web/src/pages/AuthorSpendPage.tsx",
     "web/src/pages/AuthorQuestionsPage.tsx",
+    "web/src/lib/authorCatalog.ts",
     "web/src/pages/AuthorLessonsPage.tsx",
     "web/src/pages/AuthorCardsPage.tsx",
     "web/src/pages/AuthorProblemsPage.tsx",
@@ -1298,10 +1300,8 @@ src = [
     "web/src/components/Markdown.tsx",
     "web/src/components/Diagram.tsx",
     "web/src/components/PythonCode.tsx",
-    "web/src/components/GridTable.tsx",
     "web/src/lib/utils.ts",
     "web/src/lib/verdicts.ts",
-    "web/src/lib/grid.ts",
     "web/src/lib/columns.ts",
     "web/src/pages/GalleryPage.tsx",
 ]
@@ -1417,6 +1417,7 @@ src = [
     "web/src/knowledge/ModuleRow.tsx",
     "web/src/knowledge/StartSheet.tsx",
     "web/src/knowledge/filtered.*",
+    "web/src/knowledge/filtered-foundations.test.tsx",
     "web/src/knowledge/paths.ts",
 ]
 
@@ -1590,7 +1591,7 @@ src = [
     "native/src/lib/db.ts",
     "native/src/lib/store.tsx",
     "native/src/lib/sync.ts",
-    "native/src/lib/courses-cache.ts",
+    "native/src/lib/courses-cache.*",
 ]
 
 # Relations

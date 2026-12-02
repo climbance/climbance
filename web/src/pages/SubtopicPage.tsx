@@ -3,14 +3,11 @@ import { Link, useParams } from 'react-router'
 
 import {
   lessonRow,
-  lessonRowNote,
   lessonStats,
   OF,
   SUBTOPIC_CARDS,
   SUBTOPIC_LESSONS,
-  SUBTOPIC_LEVELS,
   SUBTOPIC_MISSING,
-  SUBTOPIC_NO_LESSONS,
   subtopicCards,
   subtopicView,
 } from '@climb/core'
@@ -25,7 +22,7 @@ import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { lessonPath, modulePath } from '@/knowledge/paths'
 
-// a subtopic's levels, its lessons and its cards: `web-app/pages/knowledge/subtopic/`. Its
+// a subtopic's Foundations progress, its lessons and its cards: `web-app/pages/knowledge/subtopic/`. Its
 // presses stay on the module's page, so none drifts apart
 export function SubtopicPage() {
   const { module = '', sub = '' } = useParams()
@@ -58,19 +55,10 @@ export function SubtopicPage() {
           const cards = subtopicCards(c, sub, listed.data ?? [])
           return (
             <div className="space-y-section">
-              {view.levels.length > 0 && (
-                <section className="space-y-1">
-                  <SectionHeading sub title={SUBTOPIC_LEVELS} />
-                  {view.levels.map((line) => (
-                    <p key={line} className="text-meta">
-                      {line}
-                    </p>
-                  ))}
-                </section>
-              )}
-              <section className="space-y-stack">
-                <SectionHeading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
-                {view.lessons.length > 0 ? (
+              <p className="text-meta">{view.progress}</p>
+              {view.lessons.length > 0 && (
+                <section className="space-y-stack">
+                  <SectionHeading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
                   <PickList>
                     {view.lessons.map((x) => {
                       const row = lessonRow(b, c, x)
@@ -79,17 +67,14 @@ export function SubtopicPage() {
                           key={x.slug}
                           to={lessonPath(c.slug, x.slug)}
                           title={x.title}
-                          note={lessonRowNote(row, false)}
                           stats={lessonStats(row.status, row.minutes)}
                           dim={row.state === 'locked'}
                         />
                       )
                     })}
                   </PickList>
-                ) : (
-                  <p className="text-meta text-muted-foreground">{SUBTOPIC_NO_LESSONS}</p>
-                )}
-              </section>
+                </section>
+              )}
               {cards.length > 0 && (
                 <section className="space-y-1">
                   <SectionHeading sub title={SUBTOPIC_CARDS} />

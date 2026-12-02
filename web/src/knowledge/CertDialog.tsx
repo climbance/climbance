@@ -77,9 +77,8 @@ export function CertDialog({
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          const level = open.c.certs?.get(open.id)?.level ?? null
                           onClose()
-                          onStart({ course: open.c.slug, topic: g.topic, sub: g.sub, level })
+                          onStart({ course: open.c.slug, topic: g.topic, sub: g.sub })
                         }}
                       >
                         <Play />

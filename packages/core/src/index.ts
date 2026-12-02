@@ -8,6 +8,7 @@ export * from './reminder';
 export * from './stats';
 export * from './modes';
 export * from './focus';
+export * from './foundations';
 export * from './fsrs';
 export * from './queue';
 export * from './code';

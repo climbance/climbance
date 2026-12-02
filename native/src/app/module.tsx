@@ -15,11 +15,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   aimedAt,
   aimFocus,
+  foundationsProgress,
+  subTitle,
+  topicTitle,
+  MODULE_FOCUS,
   type Board,
-  certPips,
-  certStates,
-  type CertStatus,
-  certToOpen as openedCert,
   type Course,
   dueCount,
   edgePaths,
@@ -27,12 +27,9 @@ import {
   lessonPanelSub,
   lessonSlug,
   lessonView,
-  levelCountsLine,
   mapOpening,
-  levelDots,
   MAP_DIMS,
   MAP_FIT,
-  MAP_LEGEND,
   MAP_LESSONS,
   MAP_READ,
   mapLit,
@@ -48,17 +45,14 @@ import {
   MODULE_RESUME,
   MODULE_START,
   moduleMeta,
-  nodeView,
-  noGraph,
   summary,
   OF,
   mapLessonsToggle,
   MAP_FIT_PRESS,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
-import { CertSheet, stateColor } from '@/ui/certs';
-import { Blank, BottomBar, fromCopy, HeaderNote, Loaded, styles, tones, Press, ScreenHeader } from '@/ui/common';
-import { MapCanvas, NODE_H, NODE_W, type CertPip } from '@/ui/mapcanvas';
+import { BottomBar, fromCopy, HeaderNote, Loaded, styles, Press, ScreenHeader } from '@/ui/common';
+import { MapCanvas, NODE_H, NODE_W } from '@/ui/mapcanvas';
 import { ModuleGroups } from '@/ui/groups';
 import { SectionBar, useSections } from '@/ui/sections';
 import { Sheet } from '@/ui/sheet';
@@ -66,7 +60,7 @@ import { useArchive } from '@/ui/pause';
 import { useStartSheet, type Scope } from '@/ui/start';
 import { Toggle } from '@/ui/toggle';
 import { usePullSync } from '@/ui/pull';
-import { radius, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 2.5;
@@ -115,7 +109,7 @@ export default function ModuleScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader title={c.title} />
-      {/* the web's order: the note, the presses, then the counts by level */}
+      {/* the web's order: the note, the presses, then Foundations progress */}
       <HeaderNote lines={[moduleMeta(c.topics.length, due, c.paused), moduleSummary(sum)]} />
       <View style={{ paddingHorizontal: space[4], gap: space[2], paddingBottom: space[2] }}>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
@@ -142,7 +136,7 @@ export default function ModuleScreen() {
             </Button>
           ) : null}
         </View>
-        <Text variant="bodySmall">{levelCountsLine(b, c)}</Text>
+        <Text variant="bodySmall">{foundationsProgress(b, c).line}</Text>
         <SegmentedButtons
           value={tab}
           onValueChange={(v) => setTab(v as 'groups' | 'map')}
@@ -168,7 +162,7 @@ export default function ModuleScreen() {
           </ScrollView>
           {/* the module's act, a queue over all of it; the map's nodes start their own */}
           <BottomBar bottom={insets.bottom}>
-            <Press icon="play" onPress={() => starter.open({ course: c.slug, topic: null, sub: null, level: null })}>
+            <Press icon="play" onPress={() => starter.open({ course: c.slug, topic: null, sub: null })}>
               {MODULE_START}
             </Press>
           </BottomBar>
@@ -187,13 +181,7 @@ export default function ModuleScreen() {
               </Toggle>
             </View>
           ) : null}
-          {!c.graph ? (
-            <View style={styles.page}>
-              <Blank>{noGraph(c)}</Blank>
-            </View>
-          ) : (
-            <CourseMap key={`${c.slug}:${withLessons}`} c={c} b={b} withLessons={withLessons} />
-          )}
+          <CourseMap key={`${c.slug}:${withLessons}`} c={c} b={b} withLessons={withLessons} />
         </>
       )}
       {starter.sheet}
@@ -205,12 +193,6 @@ export default function ModuleScreen() {
 function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   const { c, b, withLessons } = props;
   const st = useStore();
-  const certState = useMemo(
-    () => (c.certs ? certStates(b, c, st.catalog?.certExams ?? []) : new Map<string, CertStatus>()),
-    [b, c, st.catalog],
-  );
-  const theme = useTheme();
-  const tone = tones(theme.dark);
   const layout = useMemo(() => layoutClusters(c, c.graph!, MAP_DIMS, withLessons), [c, withLessons]);
   const { nodes, width, height } = layout;
   const at = useMemo(() => new Map(nodes.map((n) => [n.sub, n])), [nodes]);
@@ -218,18 +200,6 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   const starter = useStartSheet();
   const titles = useMemo(() => mapTitles(c), [c]);
   const paths = useMemo(() => edgePaths(layout), [layout]);
-  // a certificate node stands for its scope's certified levels; a tap opens the next one to earn
-  const pips = useMemo(() => {
-    const out = new Map<string, CertPip[]>();
-    for (const [sub, xs] of certPips(c, certState, nodes)) {
-      out.set(
-        sub,
-        xs.map((x) => ({ letter: x.letter, color: stateColor(x.state, theme), filled: x.filled })),
-      );
-    }
-    return out;
-  }, [c, certState, nodes, theme]);
-  const certToOpen = (scope: string) => openedCert(c, certState, scope);
   const lit = useMemo(() => mapLit(c, layout, picked, st.focus), [c, layout, picked, st.focus]);
 
   const tx = useSharedValue(0);
@@ -356,34 +326,17 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   });
   const gestures = useSimultaneousGestures(pan, pinch, tap);
 
-  // level dots need scheduling queries: computed once per board, not on every selection
-  const dots = useMemo(() => {
-    const color = {
-      covered: tone.done,
-      placed: tone.done,
-      open: tone.open,
-      locked: theme.colors.onSurfaceDisabled,
-      empty: null,
-      mapped: null,
-    };
-    const out = new Map<string, (string | null)[]>();
-    for (const [sub, xs] of levelDots(b, c, nodes))
-      out.set(
-        sub,
-        xs.map((x) => (x ? color[x] : null)),
-      );
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodes, b, c, theme.dark]);
+  const progress = useMemo(
+    () => new Map(nodes.filter((n) => n.kind === 'quiz').map((n) => [
+      n.sub, foundationsProgress(b, c, n.topic, n.sub).line,
+    ])),
+    [nodes, b, c],
+  );
   const sel = picked ? at.get(picked) : undefined;
 
   return (
     <View style={{ flex: 1 }}>
       <View style={[styles.row, { paddingHorizontal: space[4], flexWrap: 'wrap' }]}>
-        <Legend color={tone.done} label={MAP_LEGEND.covered} />
-        <Legend color={tone.open} label={MAP_LEGEND.open} />
-        <Legend color={theme.colors.onSurfaceDisabled} label={MAP_LEGEND.locked} />
-        <Legend color={null} label={MAP_LEGEND.empty} />
         <View style={{ flex: 1 }} />
         <Button compact icon="fit-to-page-outline" onPress={fit} accessibilityLabel={MAP_FIT}>
           {MAP_FIT_PRESS}
@@ -396,31 +349,18 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
             edges={paths}
             picked={picked}
             lit={lit}
-            dots={dots}
+            progress={progress}
             c={c}
             b={b}
             clusters={layout.clusters}
             titles={titles}
-            outside={layout.outside}
-            pips={pips}
             tx={tx}
             ty={ty}
             scale={scale}
           />
         </View>
       </GestureDetector>
-      {sel?.kind === 'cert' ? (
-        certToOpen(sel.topic) ? (
-          <CertSheet
-            c={c}
-            b={b}
-            id={certToOpen(sel.topic)!}
-            states={certState}
-            onClose={() => setPicked(null)}
-            onPractice={starter.open}
-          />
-        ) : null
-      ) : sel?.kind === 'lesson' ? (
+      {sel?.kind === 'lesson' ? (
         <LessonPanel c={c} b={b} slug={lessonSlug(sel.sub)!} onClose={() => setPicked(null)} />
       ) : sel ? (
         <NodePanel
@@ -437,27 +377,6 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   );
 }
 
-function Legend({ color, label }: { color: string | null; label: string }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.row, { gap: space[1], minHeight: 32 }]}>
-      <View
-        style={{
-          width: 10,
-          height: 10,
-          borderRadius: radius(theme).full,
-          backgroundColor: color ?? 'transparent',
-          borderWidth: 1.2,
-          borderColor: color ?? theme.colors.outline,
-        }}
-      />
-      <Text variant="labelSmall">{label}</Text>
-    </View>
-  );
-}
-
-/** Per-level progress with what blocks it, what the subtopic unlocks, and the start sheet. */
-
 function NodePanel(props: {
   c: Course;
   b: Board;
@@ -468,34 +387,31 @@ function NodePanel(props: {
 }) {
   const { c, b, sub, topic, onClose, onPractice } = props;
   const st = useStore();
-  const theme = useTheme();
-  const v = nodeView(b, c, { topic, sub }, st.focus);
-  const muted = theme.colors.onSurfaceVariant;
+  const aimed = aimedAt(st.focus, c.slug, topic, sub);
   return (
     // a node's detail opens as every overlay does on the phone: a sheet
     <Sheet
       visible
       onDismiss={onClose}
-      title={v.title}
-      note={v.topic}
+      title={subTitle(c, sub)}
+      note={topicTitle(c, topic)}
       actions={
-        // a mapped subtopic holds no question to start or to aim at
-        v.mapped ? undefined : (
+        (
           <>
             <Button
               mode="outlined"
               icon="crosshairs-gps"
-              disabled={v.aimed}
+              disabled={aimed}
               onPress={() => void st.setFocus(aimFocus(st.focus, { course: c.slug, topic, sub }))}
             >
-              {v.aimLabel}
+              {aimed ? MODULE_FOCUSED : MODULE_FOCUS}
             </Button>
             <Button
               mode="outlined"
               icon="play"
               onPress={() => {
                 onClose();
-                onPractice(v.scope);
+                onPractice({ course: c.slug, topic, sub });
               }}
             >
               {MODULE_START}
@@ -504,23 +420,7 @@ function NodePanel(props: {
         )
       }
     >
-      <View style={{ gap: space[0.5] }}>
-        {v.levels.map((x) => (
-          <Text key={x.line} variant="bodySmall" style={{ color: x.empty ? muted : theme.colors.onSurface }}>
-            {x.line}
-          </Text>
-        ))}
-        {v.alsoNeeds ? (
-          <Text variant="bodySmall" style={{ color: muted, marginTop: space[1] }}>
-            {v.alsoNeeds}
-          </Text>
-        ) : null}
-        {v.unlocks ? (
-          <Text variant="bodySmall" style={{ color: muted, marginTop: space[1] }}>
-            {v.unlocks}
-          </Text>
-        ) : null}
-      </View>
+      <Text variant="bodySmall">{foundationsProgress(b, c, topic, sub).line}</Text>
     </Sheet>
   );
 }
@@ -554,7 +454,6 @@ function LessonPanel(props: { c: Course; b: Board; slug: string; onClose: () => 
     >
       <View style={{ gap: space[0.5] }}>
         <Text variant="bodySmall">{v.teaches}</Text>
-        {v.needs ? <Text variant="bodySmall">{v.needs}</Text> : null}
         {v.pretest ? (
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {v.pretest}
@@ -564,5 +463,3 @@ function LessonPanel(props: { c: Course; b: Board; slug: string; onClose: () => 
     </Sheet>
   );
 }
-
-/** A certificate as a box filled with its state colour; title and coverage/retention below. */

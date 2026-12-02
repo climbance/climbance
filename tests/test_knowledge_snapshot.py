@@ -22,9 +22,34 @@ USER = "u-4f9c2a"
 
 def snapshot(database, tmp_path, **files) -> dict:
     seed_module(read_module(authored(tmp_path, **files)), root=database)
-    response = browsing(database, USER).get("/api/knowledge/snapshot")
+    client = browsing(database, USER)
+    client.app.state.hosted_author = USER
+    response = client.get("/api/author/knowledge/snapshot")
     assert response.status_code == 200
     return response.json()
+
+
+def test_the_learner_snapshot_releases_only_foundations(database, tmp_path):
+    path = authored(tmp_path)
+    (path / "graph.toml").write_text(
+        GRAPH + '\n[lesson.advanced]\ntitle = "Advanced"\nfile = "lessons/advanced.md"\n'
+        'teaches = ["types@1"]\n'
+    )
+    (path / "lessons" / "advanced.md").write_text("# Unreleased lesson\n")
+    seed_module(read_module(path), root=database)
+    client = browsing(database, USER)
+    assert client.get("/api/author/knowledge/snapshot").status_code == 403
+
+    (released,) = client.get("/api/knowledge/snapshot").json()["courses"]
+    assert [(q["id"], q["level"]) for q in released["questions"]] == [("types-1", 0)]
+    assert released["questions"][0]["lesson"] == "names#binding"
+    assert set(released["lesson_bodies"]) == {"names"}
+    assert set(released["graph"]["lesson"]) == {"names"}
+
+    client.app.state.hosted_author = USER
+    (authored_course,) = client.get("/api/author/knowledge/snapshot").json()["courses"]
+    assert {q["level"] for q in authored_course["questions"]} == {0, 1}
+    assert set(authored_course["lesson_bodies"]) == {"names", "advanced"}
 
 
 def test_the_snapshot_is_at_format_6(database, tmp_path):
@@ -121,12 +146,17 @@ def test_an_unchanged_snapshot_answers_304(database, tmp_path):
     assert again.status_code == 304
 
 
-def test_a_seed_changes_the_snapshot_s_tag(database, tmp_path):
+def test_only_released_content_changes_the_learner_snapshot_s_tag(database, tmp_path):
     seed_module(read_module(authored(tmp_path)), root=database)
     client = browser_of(database)
     first = client.get("/api/knowledge/snapshot").headers["etag"]
 
     seed_module(read_module(authored(tmp_path / "again", types=CHOICE)), root=database)
+
+    assert client.get("/api/knowledge/snapshot").headers["etag"] == first
+
+    types = CHOICE.replace("Which is mutable?", "Which of these is mutable?")
+    seed_module(read_module(authored(tmp_path / "changed", types=types)), root=database)
 
     assert client.get("/api/knowledge/snapshot").headers["etag"] != first
 

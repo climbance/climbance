@@ -1,7 +1,9 @@
 # Snapshot
 
-The snapshot is the whole content of every live module as one JSON document,
-which both clients load through `packages/core`.
+The learner snapshot serves Foundations questions, drills and lessons as one
+JSON document through `/api/knowledge/snapshot`. Web and mobile load it
+through `packages/core` and apply the same release to older offline copies.
+Authors read the full bank through `/api/author/knowledge/snapshot`.
 `../core-package/knowledge/store.md` gives how a client keeps it and
 revalidates it.
 

@@ -1,5 +1,6 @@
 import type { CertRecord } from './certs';
-import type { Catalog } from './courses';
+import { qkey, type Catalog } from './courses';
+import { foundationsCatalog } from './foundations';
 import { currentFocus, type Focus, type FocusRecord } from './focus';
 import { learnerCatalog } from './home';
 import { moduleOrder, type OrderRecord } from './order';
@@ -67,7 +68,11 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
 
 /** The learner over the snapshot, or over none yet: the settings, the limit and the order need no content. */
 export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
-  const { catalog, archived } = raw ? learnerCatalog(raw, log) : { catalog: null, archived: [] };
+  const released = raw ? foundationsCatalog(raw) : null;
+  const { catalog, archived } = released ? learnerCatalog(released, log) : { catalog: null, archived: [] };
+  const keys = new Set(released?.questions.map(qkey));
+  const attempts = log.attempts.filter((a) => keys.has(qkey(a)));
+  const lessons = new Map(released?.courses.map((c) => [c.slug, c.lessonBodies]));
   const boards = new Map<string, Board>();
   return {
     catalog,
@@ -86,6 +91,6 @@ export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
     limitAt: (now) => todayLimit(log.settings, log.raises, now),
     order: moduleOrder(log.orders),
     certExams: log.certs,
-    acted: log.attempts.length > 0 || log.lessons.length > 0,
+    acted: attempts.length > 0 || log.lessons.some((r) => !!lessons.get(r.course)?.[r.lesson]),
   };
 }

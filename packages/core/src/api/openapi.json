@@ -1426,7 +1426,7 @@
     "/api/knowledge/snapshot": {
       "get": {
         "summary": "Content",
-        "description": "Every live module, at snapshot format 6: `api/snapshot.md`. The\napp syncs often and the content moves only at a seed, so an unchanged\nsnapshot answers 304, built again only once the corpus version moved.",
+        "description": "Released knowledge at snapshot format 6.",
         "operationId": "content_api_knowledge_snapshot_get",
         "responses": {
           "200": {
@@ -1909,6 +1909,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/author/knowledge/snapshot": {
+      "get": {
+        "summary": "Knowledge Snapshot",
+        "description": "The full published bank, including levels outside the learner release.",
+        "operationId": "knowledge_snapshot_api_author_knowledge_snapshot_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }

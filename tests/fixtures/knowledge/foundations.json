@@ -1,0 +1,33 @@
+{
+  "format": 6,
+  "courses": [
+    {
+      "slug": "mixed",
+      "definition": {
+        "title": "Mixed module",
+        "pass_ratio": 1,
+        "kinds": ["concept"],
+        "topic": [
+          { "slug": "core", "title": "Core topic", "subs": ["ready", "advanced-only"] },
+          { "slug": "later", "title": "Unreleased topic", "subs": ["later-only"] }
+        ]
+      },
+      "questions": [
+        { "id": "f0", "topic": "core", "sub": "ready", "level": 0, "kind": "concept", "prompt": "Released question", "choices": ["A", "B"], "answer": ["A"], "lesson": "intro#reading" },
+        { "id": "a1", "topic": "core", "sub": "ready", "level": 1, "kind": "concept", "prompt": "Advanced question", "choices": ["A", "B"], "answer": ["A"] },
+        { "id": "a2", "topic": "core", "sub": "advanced-only", "level": 1, "kind": "concept", "prompt": "Advanced subtopic", "choices": ["A", "B"], "answer": ["A"] },
+        { "id": "a3", "topic": "later", "sub": "later-only", "level": 1, "kind": "concept", "prompt": "Advanced topic", "choices": ["A", "B"], "answer": ["A"] }
+      ],
+      "graph": {
+        "format": 2,
+        "needs": { "ready": ["advanced-only"] },
+        "lesson": {
+          "intro": { "title": "Intro reading", "file": "lessons/intro.md", "teaches": ["ready@0"], "needs": ["lesson:advanced"], "pretest": 1 },
+          "advanced": { "title": "Advanced reading", "file": "lessons/advanced.md", "teaches": ["ready@1"], "needs": [], "pretest": 0 }
+        }
+      },
+      "lesson_bodies": { "intro": "# Released lesson", "advanced": "# Unreleased lesson" },
+      "certs": { "defaults": { "retention": { "share": 0 }, "require_exam": false } }
+    }
+  ]
+}

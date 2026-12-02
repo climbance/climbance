@@ -28,7 +28,6 @@ describe("a filtered queue's URL", () => {
       course: 'python',
       topic: 'core',
       sub: 'names',
-      level: 1,
       kind: 'output',
       due: true,
     }
@@ -56,9 +55,8 @@ describe("a filtered queue's URL", () => {
     })
   })
 
-  it('drops a level or a kind the module does not hold', () => {
+  it('ignores old level parameters and unknown kinds', () => {
     expect(read('/knowledge/queue?mode=filtered&module=python&level=9&kind=debug')).toMatchObject({
-      level: null,
       kind: null,
     })
   })

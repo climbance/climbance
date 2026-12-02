@@ -2,31 +2,27 @@ import { BookOpen, Crosshair, Maximize, Minus, Play, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  certPips,
-  certToOpen,
-  certStates,
   cut,
+  aimedAt,
+  foundationsProgress,
+  MODULE_FOCUS,
+  MODULE_FOCUSED,
+  topicTitle,
   edgePaths,
-  entryMark,
   layoutClusters,
   lessonNode,
   lessonPanelSub,
   lessonSlug,
   lessonView,
-  levelDots,
   MAP_DIMS,
   MAP_FIT,
-  MAP_LEGEND,
   MAP_LESSONS,
   MAP_READ,
   MODULE_START,
   mapLit,
   mapTitles,
-  nodeView,
   subTitle,
   type Board,
-  type CellState,
-  type CertState,
   type Course,
   type Focus,
   type PlacedNode,
@@ -43,7 +39,6 @@ import { Link } from 'react-router'
 import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
-import { CertDialog } from '@/knowledge/CertDialog'
 import { lessonPath } from '@/knowledge/paths'
 import type { Scope } from '@/knowledge/StartSheet'
 import { cn } from '@/lib/utils'
@@ -52,52 +47,23 @@ const W = MAP_DIMS.nodeW
 const H = MAP_DIMS.nodeH
 const ZOOMS = [0.5, 0.75, 1, 1.25]
 
-// progress reads in the flame, as the groups table reads it; what cannot serve
-// reads muted
-const DOT: Record<CellState, string> = {
-  covered: 'fill-brand stroke-brand',
-  // opened by a placement, its questions not yet passed
-  placed: 'fill-none stroke-brand',
-  open: 'fill-foreground stroke-foreground',
-  locked: 'fill-muted-foreground/30 stroke-muted-foreground/50',
-  empty: 'fill-none stroke-border',
-  mapped: 'fill-none stroke-border',
-}
-const PIP: Record<CertState, string> = {
-  earned: 'fill-brand stroke-brand',
-  needs_refresh: 'fill-none stroke-foreground',
-  ready: 'fill-foreground stroke-foreground',
-  in_progress: 'fill-foreground/60 stroke-foreground',
-  locked: 'fill-muted stroke-muted-foreground/50',
-  empty: 'fill-none stroke-border',
-  not_certified: 'fill-none stroke-muted-foreground',
-  insufficient_pool: 'fill-none stroke-muted-foreground',
-}
-
 type Props = {
   c: Course
   b: Board
   focus: Focus | null
-  certExams: Parameters<typeof certStates>[2]
   onStart: (s: Scope) => void
   onAim: (topic: string, sub: string) => void
 }
 
 // a module's prerequisite graph, laid out by the core as the phone lays it out:
 // `web-app/README.md`, The structure
-export function ModuleMap({ c, b, focus, certExams, onStart, onAim }: Props) {
+export function ModuleMap({ c, b, focus, onStart, onAim }: Props) {
   const [withLessons, setWithLessons] = useState(false)
   const [zoom, setZoom] = useState(2)
   const [picked, setPicked] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const layout = useMemo(() => layoutClusters(c, c.graph!, MAP_DIMS, withLessons), [c, withLessons])
   const at = useMemo(() => new Map(layout.nodes.map((n) => [n.sub, n])), [layout])
-  const states = useMemo(
-    () => (c.certs ? certStates(b, c, certExams) : new Map()),
-    [b, c, certExams],
-  )
-  const dots = useMemo(() => levelDots(b, c, layout.nodes), [b, c, layout])
-  const pips = useMemo(() => certPips(c, states, layout.nodes), [c, states, layout])
   const lit = useMemo(() => mapLit(c, layout, picked, focus), [c, layout, picked, focus])
   const titles = useMemo(() => mapTitles(c), [c])
   const paths = useMemo(() => edgePaths(layout), [layout])
@@ -121,10 +87,6 @@ export function ModuleMap({ c, b, focus, certExams, onStart, onAim }: Props) {
   return (
     <div className="space-y-stack">
       <div className="flex flex-wrap items-center gap-stack text-meta">
-        <Legend tone={DOT.covered} label={MAP_LEGEND.covered} />
-        <Legend tone={DOT.open} label={MAP_LEGEND.open} />
-        <Legend tone={DOT.locked} label={MAP_LEGEND.locked} />
-        <Legend tone={DOT.empty} label={MAP_LEGEND.empty} />
         <span className="flex-1" />
         {(c.graph?.lessons.length ?? 0) > 0 && (
           <Toggle
@@ -213,10 +175,8 @@ export function ModuleMap({ c, b, focus, certExams, onStart, onAim }: Props) {
               n={n}
               c={c}
               b={b}
-              title={n.kind === 'cert' ? (titles.get(n.topic) ?? n.topic) : subTitle(c, n.sub)}
-              dots={dots.get(n.sub) ?? []}
-              pips={pips.get(n.sub) ?? []}
-              entry={layout.outside.has(n.sub)}
+              title={subTitle(c, n.sub)}
+              progress={n.kind === 'quiz' ? foundationsProgress(b, c, n.topic, n.sub).line : null}
               picked={n.sub === picked}
               dim={!on(n.sub)}
               onPick={() => setPicked(n.sub === picked ? null : n.sub)}
@@ -225,31 +185,8 @@ export function ModuleMap({ c, b, focus, certExams, onStart, onAim }: Props) {
         </svg>
       </div>
 
-      {sel?.kind === 'cert' ? (
-        // a certificate node opens the next certification of its scope to earn, as the phone's map does
-        <CertDialog
-          open={(() => {
-            const id = certToOpen(c, states, sel.topic)
-            return id ? { c, b, states, id } : null
-          })()}
-          onClose={() => setPicked(null)}
-          onStart={onStart}
-        />
-      ) : (
-        sel && <Picked n={sel} c={c} b={b} focus={focus} onStart={onStart} onAim={onAim} />
-      )}
+      {sel && <Picked n={sel} c={c} b={b} focus={focus} onStart={onStart} onAim={onAim} />}
     </div>
-  )
-}
-
-function Legend({ tone, label }: { tone: string; label: string }) {
-  return (
-    <span className="flex items-center gap-1">
-      <svg width={10} height={10} aria-hidden>
-        <circle cx={5} cy={5} r={4} className={tone} strokeWidth={1.2} />
-      </svg>
-      {label}
-    </span>
   )
 }
 
@@ -258,9 +195,7 @@ function Node(props: {
   c: Course
   b: Board
   title: string
-  dots: (CellState | null)[]
-  pips: { letter: string; state: CertState; filled: boolean }[]
-  entry: boolean
+  progress: string | null
   picked: boolean
   dim: boolean
   onPick: () => void
@@ -281,37 +216,7 @@ function Node(props: {
       role="button"
       aria-label={n.kind === 'lesson' ? mapLessonLabel(lesson?.title ?? n.sub) : props.title}
     >
-      {n.kind === 'cert' ? (
-        <>
-          <rect
-            x={n.x}
-            y={n.y}
-            width={W}
-            height={H}
-            rx={H / 2}
-            className={cn('fill-muted', ring)}
-            strokeWidth={picked ? 2.5 : 1.5}
-          />
-          <text x={n.x + 18} y={n.y + 22} className="fill-foreground text-meta">
-            {cut(props.title, 20)}
-          </text>
-          {props.pips.map((p, i) => (
-            <g key={p.letter}>
-              <circle
-                cx={n.x + 26 + i * 26}
-                cy={n.y + H - 15}
-                r={9}
-                className={PIP[p.state]}
-                strokeWidth={1.2}
-                opacity={p.filled ? 1 : 0.6}
-              />
-              <text x={n.x + 22.5 + i * 26} y={n.y + H - 11} className="fill-foreground text-micro">
-                {p.letter}
-              </text>
-            </g>
-          ))}
-        </>
-      ) : n.kind === 'lesson' ? (
+      {n.kind === 'lesson' ? (
         <>
           <rect
             x={n.x}
@@ -343,25 +248,9 @@ function Node(props: {
           <text x={n.x + 12} y={n.y + 22} className="fill-foreground text-meta">
             {cut(props.title, 21)}
           </text>
-          {/* the subtopic also needs subtopics of other topics, through its cluster's edge */}
-          {props.entry && (
-            <path
-              d={entryMark(n)}
-              fill="none"
-              strokeWidth={2}
-              className="stroke-muted-foreground"
-            />
-          )}
-          {props.dots.map((state, i) => (
-            <circle
-              key={i}
-              cx={n.x + 18 + i * 16}
-              cy={n.y + H - 14}
-              r={5}
-              strokeWidth={1.2}
-              className={DOT[state ?? 'empty']}
-            />
-          ))}
+          <text x={n.x + 12} y={n.y + 41} className="fill-muted-foreground text-micro">
+            {props.progress}
+          </text>
         </>
       )}
     </g>
@@ -387,7 +276,6 @@ function Picked(props: {
         <p className="font-medium">{v.title}</p>
         <p className="text-meta text-muted-foreground">{lessonPanelSub(v.state)}</p>
         <p className="text-meta">{v.teaches}</p>
-        {v.needs && <p className="text-meta">{v.needs}</p>}
         {v.pretest && <p className="text-meta text-muted-foreground">{v.pretest}</p>}
         <div>
           <Button asChild variant="outline" size="sm">
@@ -400,37 +288,28 @@ function Picked(props: {
       </Panel>
     )
   }
-  const v = nodeView(b, c, n, props.focus)
+  const aimed = aimedAt(props.focus, c.slug, n.topic, n.sub)
   return (
     <Panel>
       <div>
-        <p className="font-medium">{v.title}</p>
-        <p className="text-meta text-muted-foreground">{v.topic}</p>
+        <p className="font-medium">{subTitle(c, n.sub)}</p>
+        <p className="text-meta text-muted-foreground">{topicTitle(c, n.topic)}</p>
       </div>
-      <div className="space-y-0.5 text-meta">
-        {v.levels.map((x) => (
-          <p key={x.line}>{x.line}</p>
-        ))}
-        {v.alsoNeeds && <p className="text-muted-foreground">{v.alsoNeeds}</p>}
-        {v.unlocks && <p className="text-muted-foreground">{v.unlocks}</p>}
+      <p className="text-meta">{foundationsProgress(b, c, n.topic, n.sub).line}</p>
+      <div className="flex gap-stack">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => props.onStart({ course: c.slug, topic: n.topic, sub: n.sub })}
+        >
+          <Play />
+          {MODULE_START}
+        </Button>
+        <Button variant="outline" size="sm" disabled={aimed} onClick={() => props.onAim(n.topic, n.sub)}>
+          <Crosshair />
+          {aimed ? MODULE_FOCUSED : MODULE_FOCUS}
+        </Button>
       </div>
-      {!v.mapped && (
-        <div className="flex gap-stack">
-          <Button variant="outline" size="sm" onClick={() => props.onStart(v.scope)}>
-            <Play />
-            {MODULE_START}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={v.aimed}
-            onClick={() => props.onAim(n.topic, n.sub)}
-          >
-            <Crosshair />
-            {v.aimLabel}
-          </Button>
-        </div>
-      )}
     </Panel>
   )
 }

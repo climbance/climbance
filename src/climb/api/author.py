@@ -5,7 +5,7 @@ check of its own."""
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from climb.api.author_content import (
@@ -23,6 +23,7 @@ from climb.api.author_content import (
 from climb.api.context import Root, author_id
 from climb.api.generation_figures import GenerationFigures, generation_figures
 from climb.api.inbox_figures import InboxFigures, inbox_figures, waiting_rows
+from climb.api.knowledge import snapshot_response
 from climb.api.product_figures import ProductFigures, product_figures
 from climb.api.spend_figures import SpendFigures, spend_figures
 from climb.cards import CardStore
@@ -95,6 +96,12 @@ def concept(root: Root, module: str, slug: str) -> Concept:
     if not found:
         raise HTTPException(status_code=404, detail=f"no concept {slug} in {module}")
     return found[0]
+
+
+@router.get("/knowledge/snapshot")
+def knowledge_snapshot(request: Request, root: Root) -> Response:
+    """The full published bank, including levels outside the learner release."""
+    return snapshot_response(request, root, foundations=False)
 
 
 @router.get("/cards")

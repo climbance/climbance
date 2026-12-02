@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import {
@@ -23,7 +22,6 @@ import {
   lessonBankView,
   lessonFilter,
   lessonRowLink,
-  loadSnapshot,
   questionRowLink,
   taughtLabel,
   taughtLine,
@@ -32,11 +30,8 @@ import {
   type Lesson,
   type LessonBankRow,
   type LessonBankView,
-  type Snapshot,
 } from '@climb/core'
 
-import { api } from '@/api/client'
-import { useLoaded } from '@/api/useLoaded'
 import { Chips } from '@/components/Chips'
 import { DataGrid, type GridCells } from '@/components/DataGrid'
 import { Loaded } from '@/components/Loaded'
@@ -44,8 +39,8 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
 import { RowDialog } from '@/components/RowDialog'
 import { SectionHeading } from '@/components/SectionHeading'
-import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { LessonText } from '@/knowledge/LessonText'
+import { useAuthorCatalog } from '@/lib/authorCatalog'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
 import { cn } from '@/lib/utils'
@@ -54,17 +49,13 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 // one module's lessons, each opened as the lesson page draws it:
 // `web-app/pages/author/lessons/`. A learner reads the not-found page
 export function AuthorLessonsPage() {
-  const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
-  const k = useKnowledge()
-  const catalog = useMemo(
-    () => (k.snapshot ? loadSnapshot(k.snapshot as Snapshot) : undefined),
-    [k.snapshot],
-  )
+  const { me, book } = useAuthorCatalog()
+  const catalog = book.data
   const [search, setSearch] = useSearchParams()
   const filter = catalog ? lessonFilter((name) => search.get(name), catalog) : null
   if (me.data && !me.data.author) return <NotFoundPage />
   const state = me.data
-    ? loadedFrom(k, catalog ? filter : undefined)
+    ? { retry: book.retry, error: book.error, data: catalog ? filter : undefined }
     : { retry: me.retry, error: me.error, data: undefined }
 
   return (

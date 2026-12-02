@@ -16,6 +16,7 @@ import {
   type FocusRecord,
   isoNow,
   learnerView,
+  foundationsCatalog,
   lessonPath,
   type LessonRecord,
   orderPath,
@@ -192,7 +193,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const remind = useCallback(async (cat: Catalog | null, a: AttemptRecord[]) => {
     if (!cat) return;
     try {
-      const b = Board.build(visibleCatalog(withStatuses(cat, statusesRef.current)), a);
+      const b = Board.build(visibleCatalog(withStatuses(foundationsCatalog(cat), statusesRef.current)), a);
       await scheduleReminder(b, settingsRef.current.reminderHour);
     } catch {
       // Reminders are best effort; a failure must not block sync or quizzes.
