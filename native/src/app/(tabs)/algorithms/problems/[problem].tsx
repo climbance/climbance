@@ -8,13 +8,13 @@ import {
   CLOCK_PAUSED,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
-  claimAsk,
   clockState,
   editorOpening,
   END_KEEP,
   endNote,
   END_TITLE,
   RESTORE_SOLVE,
+  REVIEW_ATTEMPTS,
   SITTING_END,
   SITTING_ENDED,
   sittingBack,
@@ -209,9 +209,7 @@ function SittingOn({
   const [tab, setTab] = useState<'statement' | 'code'>('statement');
   const [keys, setKeys] = useState(true);
   const [ending, setEnding] = useState(false);
-  // the ask last answered: answering or closing it leaves the screen where it
-  // is, and the next solve or the end asks again
-  const [claimed, setClaimed] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [submissions, setSubmissions] = useState(0);
   // set by the restore press, and kept with the draft so a reopened screen keeps it
   const restored = useRef<boolean | null>(null);
@@ -256,7 +254,6 @@ function SittingOn({
   const solvedNow = (submitted ?? statement?.last ?? null)?.attempt.solved === true;
   // a solve leaves the sitting running: `api/sitting.md`
   const settled = clock.ended || solvedNow;
-  const ask = claimAsk(clock.ended, solvedNow, submissions);
   const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null);
   useEffect(() => {
     if (!settled || card === null) return;
@@ -486,19 +483,25 @@ function SittingOn({
             <SubmissionVerdict submitted={verdict} />
           </ScrollView>
         ) : null}
+        {settled && verdict !== null && sittingId !== null && current?.assistance !== 'assisted' ? (
+          <Button mode="text" compact style={{ alignSelf: 'flex-start', marginHorizontal: space[2] }}
+            disabled={running} onPress={() => setReviewOpen(true)}>
+            {REVIEW_ATTEMPTS}
+          </Button>
+        ) : null}
         {keys && !clock.ended ? (
           <View style={{ paddingHorizontal: space[2], paddingTop: space[1.5] }}>
             <KeyPad lines names={names} onKey={onKey} />
           </View>
         ) : null}
       </View>
-      {sittingId !== null ? (
+      {reviewOpen && sittingId !== null ? (
         <ClaimSheet
-          key={ask ?? 'none'}
           sittingId={sittingId}
           drilled={drilled}
-          visible={ask !== null && claimed !== ask}
-          onDone={() => setClaimed(ask)}
+          visible
+          review
+          onDone={() => setReviewOpen(false)}
         />
       ) : null}
       <Sheet

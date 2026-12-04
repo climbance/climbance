@@ -30,19 +30,14 @@ failure label and retirement request.
   exists, so the page's address cannot name one from its first load. The
   page adds the parameter once the sitting is minted, replacing the address
   rather than adding a history entry.
-- **A reload reads the sitting `?sitting=` names, running or ended.** The End
-  press or the idle bound ends a sitting, and the claim asked after the end
-  would otherwise be lost to a reload. Without the parameter, a reload finds the
-  sitting the problem has running, where one runs.
+- **A reload reads the sitting `?sitting=` names, running or ended.** Its
+  verdict and the option to review attempts remain available. Without the
+  parameter, a reload finds the sitting the problem has running, where one runs.
 - **The phone's Problem screen reopens the sitting the problem has running.**
   The phone has no address to carry `?sitting=`, so opening the screen, or
   the app again after it was closed, reads the running sitting with the
-  statement. Its own unsent code and its clock come back with it. An ended
-  sitting is not reopened, so a claim the sheet left unanswered is not asked
-  again, where a reload of the web's page asks it again. The attempts it
-  leaves count under the problem's own techniques, as a skipped claim's do.
-  No record tells an unasked attempt from a skipped one. The classifier's pass
-  claims both, so the fallback stands only until that pass.
+  statement. Its own unsent code and its clock come back with it. Review of an
+  ended sitting is available while its screen remains open.
 
 ## The sitting
 
@@ -63,7 +58,7 @@ failure label and retirement request.
   sitting's page costs nothing: the clock is the user's to run, and the
   unsent code is kept. The press returns to the page the problem came from:
   the card, the technique, the listing or the board, and names that page. A
-  solved or ended sitting stays on the page after the claim, and its press is
+  solved or ended sitting stays on the page, and its press is
   the page's next act.
 - **A solved or ended sitting opened from a card offers the card's next rung
   beside the way back.** The card is read again once the sitting is solved, so
@@ -96,24 +91,21 @@ failure label and retirement request.
   deletes it with the rest of the copy. The app going to the background pauses a
   running clock, and returning resumes only that pause, as a hidden page
   does on the web.
-  At a solve and once the sitting ends, a sheet from the bottom asks the
-  claim and the label of each attempt not yet asked, in turn, as the web's
-  dialog does. A press under the editor restores the last solve, which the
-  attempts then report. The
-  sitting is `by platform` for its reopening alone, which the bullet on the
-  Problem screen gives.
+  A press under the editor restores the last solve, which the attempts then
+  report.
 
 ## The claim and the label
 
-- **The claim is asked at each solve and at the end of the sitting**, of each
-  attempt not yet asked. A solve leaves the sitting running, as
-  `../../../../api/sitting.md` gives, and asking only at the end would ask
-  about the solving attempt after the next form was typed over it.
+- **Review attempts appears below the verdict after a solve or the end of a
+  regular sitting.** The learner opens the review to correct technique credit.
+  The web dialog and phone sheet show the submitted code for each attempt
+  without a user claim.
 - The dialog preselects the technique used to pick the problem when one
   is known. One Save records the claim with its confidence and any label
   chosen. The attempt's verdict determines which labels are available.
-  When every case crashes the dialog asks for the claim alone. Dismissing
-  the dialog leaves the attempt unlabelled under the problem's techniques.
+  When every case crashes the dialog asks for the claim alone. The review
+  can be dismissed at any point. The engine uses the standing claim or
+  falls back to the problem's techniques for attempts the learner skips.
   [Failure labels](../../../../api/self-labels.md)
 
 ## Retirement

@@ -1376,6 +1376,7 @@ src = [
     "web/src/pages/AITasksPage.tsx",
     "web/src/pages/ProblemPage.tsx",
     "web/src/components/SittingView.tsx",
+    "web/src/components/SittingView.test.tsx",
     "web/src/components/AssistantPanel.tsx",
     "web/src/components/AssistedRun.tsx",
     "web/src/pages/ColdPage.tsx",

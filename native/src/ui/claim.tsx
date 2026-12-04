@@ -21,6 +21,9 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
+  NO_ATTEMPTS_TO_REVIEW,
+  REVIEW_ATTEMPTS,
+  REVIEW_ATTEMPTS_NOTE,
   saveLabel,
   sendClaim,
   type components,
@@ -39,26 +42,25 @@ import { space } from '@/ui/tokens';
 type Asked = components['schemas']['Asked'];
 type FailureMode = components['schemas']['FailureMode'];
 
-/**
- * The claim a sitting ends on, as a bottom sheet: each attempt the sitting
- * minted, in the order it was submitted. Closing the sheet leaves the rest
- * to the problem's own techniques, as on the web.
- */
 export function ClaimSheet({
   sittingId,
   drilled,
   visible,
+  review = false,
   onDone,
 }: {
   sittingId: string;
   drilled: string | null;
   visible: boolean;
+  review?: boolean;
   onDone: () => void;
 }) {
+  const theme = useTheme();
   const loaded = useEngine(visible ? '/api/sittings/{sitting_id}/unclaimed' : null, { sitting_id: sittingId });
   const [answered, setAnswered] = useState(0);
   const attempts = loaded.data?.attempts ?? [];
-  const finished = loaded.data !== null && answered >= attempts.length;
+  const empty = review && loaded.data != null && attempts.length === 0;
+  const finished = loaded.data != null && answered >= attempts.length && !empty;
 
   useEffect(() => {
     if (visible && finished) onDone();
@@ -66,8 +68,15 @@ export function ClaimSheet({
 
   const asked = attempts[answered];
   return (
-    <Sheet visible={visible && !finished} onDismiss={onDone} title={CLAIM_TITLE} note={CLAIM_NOTE}>
-      {!loaded.data || !asked ? (
+    <Sheet
+      visible={visible && !finished}
+      onDismiss={onDone}
+      title={review ? REVIEW_ATTEMPTS : CLAIM_TITLE}
+      note={review ? REVIEW_ATTEMPTS_NOTE : CLAIM_NOTE}
+    >
+      {empty ? (
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>{NO_ATTEMPTS_TO_REVIEW}</Text>
+      ) : !loaded.data || !asked ? (
         <Loaded of={OF.claim} state={{ ...loaded, data: null }}>
           {() => null}
         </Loaded>
@@ -77,7 +86,7 @@ export function ClaimSheet({
           key={asked.attempt.id}
           asked={asked}
           position={attemptLine(answered, attempts.length, asked.attempt)}
-          code={attemptCode(answered, attempts.length, asked.attempt)}
+          code={review ? (asked.attempt.code ?? null) : attemptCode(answered, attempts.length, asked.attempt)}
           techniques={loaded.data.techniques}
           drilled={drilled}
           onClaimed={() => setAnswered(answered + 1)}
@@ -97,7 +106,6 @@ function ClaimForm({
 }: {
   asked: Asked;
   position: string;
-  // an earlier attempt's own code: the editor behind holds the last one
   code: string | null;
   techniques: string[];
   drilled: string | null;

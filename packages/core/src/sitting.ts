@@ -227,15 +227,6 @@ export function sittingBack(from: ProblemFrom): string {
       return 'Back to the board';
   }
 }
-/**
- * When the claim is asked: at each solve and at the end, of the attempts not
- * yet asked (`web-app/pages/problems/problem/`). The key moves with each, so an answered ask does not
- * hide the next one.
- */
-export function claimAsk(ended: boolean, lastSolved: boolean, submissions: number): string | null {
-  return ended || lastSolved ? `${submissions}:${ended}` : null;
-}
-
 export const CLOCK_RUNNING = 'The clock is running';
 export const CLOCK_PAUSED = 'paused';
 export const CLOCK_UNTIMED = 'untimed';
@@ -245,10 +236,9 @@ export const CLOCK_RESUME = 'Resume';
 export const CLOCK_PAUSE = 'Pause';
 export const SITTING_END = 'End';
 export const END_TITLE = 'End the sitting?';
-/** What ending keeps: a sitting with no submission has no attempt to ask about. */
 export const endNote = (submitted: boolean) =>
   submitted
-    ? 'The clock stops for good, and no more submissions are taken. Your attempts are kept, and each is then asked about in turn.'
+    ? 'The clock stops for good, and no more submissions are taken. Your attempts are kept.'
     : 'The clock stops for good, and no more submissions are taken. Nothing was submitted, so the sitting keeps only the time the clock ran.';
 export const END_KEEP = 'Keep solving';
 export const submitLabel = (running: boolean) => (running ? 'Running…' : 'Submit');
@@ -258,6 +248,9 @@ export const CLAIM_TITLE = 'The claim';
 // a first-time user meets the claim with nothing else saying what it is for
 export const CLAIM_NOTE =
   'Your answer decides which techniques this attempt counts toward on your board. Each attempt of the sitting is asked in turn.';
+export const REVIEW_ATTEMPTS = 'Review attempts';
+export const REVIEW_ATTEMPTS_NOTE = 'Choose which techniques your submissions count toward on your board.';
+export const NO_ATTEMPTS_TO_REVIEW = 'You’ve already reviewed all submissions in this sitting.';
 export const FAILURE_ARGS = 'Arguments';
 export const FAILURE_EXPECTED = 'Expected';
 export const FAILURE_RETURNED = 'Returned';

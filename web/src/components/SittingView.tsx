@@ -1,17 +1,16 @@
 import {
-  CLAIM_NOTE,
-  CLAIM_TITLE,
   CLOCK_PAUSED,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
   beginSitting,
-  claimAsk,
   clockState,
   editorOpening,
   END_KEEP,
   endNote,
   END_TITLE,
   RESTORE_SOLVE,
+  REVIEW_ATTEMPTS,
+  REVIEW_ATTEMPTS_NOTE,
   SITTING_END,
   SITTING_ENDED,
   sittingBack,
@@ -68,6 +67,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog'
 import { Panel } from '@/components/Panel'
 import { Verdict } from '@/components/Verdict'
@@ -98,9 +98,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   // the way back: the page the problem came from. An ended sitting stays on
   // the page, so the solve reads back
   const back = { to: fromPath(from), label: sittingBack(from) }
-  // the ask last answered: answering closes the dialog over the page rather
-  // than leaving it, and the next solve or the end asks again
-  const [answered, setAnswered] = useState<string | null>(null)
+  const [reviewOpen, setReviewOpen] = useState(false)
   const loaded = useLoaded(
     async (signal) => {
       // without `?sitting=` the statement comes with the sitting running on
@@ -160,7 +158,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const settled = ended || solvedNow
   const assisted = current?.assistance === 'assisted'
   const draftKey = assisted ? `assisted:${problemId}` : problemId
-  const ask = assisted ? null : claimAsk(ended, solvedNow, submissions)
   const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null)
   useEffect(() => {
     if (!settled || card === null || assisted) return
@@ -488,6 +485,24 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               <Verdict submitted={verdict} />
             </Panel>
           )}
+          {settled && verdict !== null && sittingId !== null && !assisted && (
+            <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="self-start" disabled={running}>
+                  {REVIEW_ATTEMPTS}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>{REVIEW_ATTEMPTS}</DialogTitle>
+                  <DialogDescription>{REVIEW_ATTEMPTS_NOTE}</DialogDescription>
+                </DialogHeader>
+                {reviewOpen && (
+                  <ClaimPrompt sittingId={sittingId} drilled={drilled} review onDone={() => setReviewOpen(false)} />
+                )}
+              </DialogContent>
+            </Dialog>
+          )}
         </WorkspaceEditor>
         {assisted && sittingId !== null && (
           <AssistantPanel
@@ -500,27 +515,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           />
         )}
       </WorkspaceColumns>
-      {/* the claim asked at each solve and at the end; closing it leaves the
-          attempts to the problem's own techniques, and a reload asks again */}
-      <Dialog
-        open={ask !== null && answered !== ask}
-        onOpenChange={(open) => open || setAnswered(ask)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{CLAIM_TITLE}</DialogTitle>
-            <DialogDescription>{CLAIM_NOTE}</DialogDescription>
-          </DialogHeader>
-          {ask !== null && sittingId !== null && (
-            <ClaimPrompt
-              key={ask}
-              sittingId={sittingId}
-              drilled={drilled}
-              onDone={() => setAnswered(ask)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

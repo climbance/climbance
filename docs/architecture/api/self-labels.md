@@ -10,13 +10,10 @@ attempt, for the same reason a claim is.
   read latest-first would let the machine supersede the evidence it is measured
   against.
 - **One label per attempt**, and the latest wins on read.
-- **The drill loop is the only writer.** The question is asked at the moment of
-  solving, and nothing else is there to ask it.
-- **A label cannot be given later, where a claim can.** The evidence for a
-  claim is the code, which does not decay. The evidence for a label is recall,
-  which does decay. A `Diagnosis` reads what survives months on: a timeout, a
-  compile error. A label recalled that late is either invention or the
-  classifier's own input handed back as evidence against it.
+- **The sitting review offers the optional label beside the technique claim.**
+  The technique claim draws on the submitted code. The label relies on the
+  learner remembering why the attempt went the way it did. A `Diagnosis`
+  can use evidence that persists, such as a timeout or a compile error.
 
 ## What each mode selects
 

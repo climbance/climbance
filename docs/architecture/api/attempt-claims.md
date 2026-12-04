@@ -15,9 +15,9 @@ configuration is scored against the user's.
   what solving the problem can take. A claim says what one solution did. The
   fallback over-credits techniques a canonical used incidentally, which skews
   scheduling away from the weakest ones.
-- **A claim has two writers, and the user's stands first.** The drill loop
-  asks at the moment of solving, and a hand pass reaches attempts no loop
-  touched. A classifier fills the rest, and a later user claim corrects it.
+- **A claim has two writers, and the user's stands first.** A learner can
+  claim an attempt in the optional sitting review. A hand pass can reach
+  other attempts. A classifier fills the rest, and a user claim can correct it.
 - **The author's confidence on a claim is a level, not a float.** A judgement
   made in seconds carries no more resolution. The level is absent on every
   claim written before the loop asked for one, and a level nobody gave is not a

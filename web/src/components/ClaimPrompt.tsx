@@ -14,6 +14,7 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
+  NO_ATTEMPTS_TO_REVIEW,
   saveLabel,
   OF,
   claimDeclined,
@@ -38,13 +39,11 @@ type Props = {
   // the technique the problem was picked by: the default answer, since
   // selection chose the problem for it
   drilled: string | null
+  review?: boolean
   onDone: () => void
 }
 
-// the claim and the label, asked of every attempt the sitting minted, in the
-// order they were submitted: the attempts a claim skips are left to the
-// problem's own techniques, and a skipped label leaves the attempt unlabelled
-export function ClaimPrompt({ sittingId, drilled, onDone }: Props) {
+export function ClaimPrompt({ sittingId, drilled, review = false, onDone }: Props) {
   const loaded = useLoaded(
     (signal) =>
       api.GET('/api/sittings/{sitting_id}/unclaimed', {
@@ -56,11 +55,14 @@ export function ClaimPrompt({ sittingId, drilled, onDone }: Props) {
   const [answered, setAnswered] = useState(0)
   const data = loaded.data
   const attempts = data?.attempts ?? []
-  const finished = data !== undefined && answered >= attempts.length
+  const empty = review && data !== undefined && attempts.length === 0
+  const finished = data !== undefined && answered >= attempts.length && !empty
 
   useEffect(() => {
     if (finished) onDone()
   }, [finished, onDone])
+
+  if (empty) return <p className="text-meta text-muted-foreground">{NO_ATTEMPTS_TO_REVIEW}</p>
 
   if (data === undefined || finished)
     return (
@@ -77,7 +79,7 @@ export function ClaimPrompt({ sittingId, drilled, onDone }: Props) {
       attempt={asked.attempt}
       modes={asked.modes}
       position={attemptLine(answered, attempts.length, asked.attempt)}
-      code={attemptCode(answered, attempts.length, asked.attempt)}
+      code={review ? (asked.attempt.code ?? null) : attemptCode(answered, attempts.length, asked.attempt)}
       techniques={data.techniques}
       drilled={drilled}
       onClaimed={() => setAnswered(answered + 1)}
@@ -91,7 +93,6 @@ type FormProps = {
   // already answers why it went that way
   modes: FailureMode[]
   position: string
-  // an earlier attempt's own code: the editor behind holds the last one
   code: string | null
   techniques: string[]
   drilled: string | null

@@ -10,7 +10,6 @@ import {
   userDraftKey,
   duration,
   editorOpening,
-  claimAsk,
   endNote,
   RETURNED_NOT_KEPT,
   opening,
@@ -171,21 +170,8 @@ describe('the way back from a problem', () => {
 });
 
 describe('the End confirmation', () => {
-  it('promises the claims only where a submission was made', () => {
-    /** a sitting with no submission mints no attempt, so nothing is asked after it ends */
-    expect(endNote(true)).toMatch(/asked about/);
-    expect(endNote(false)).not.toMatch(/asked about/);
-  });
-});
-
-describe('the claim ask', () => {
-  it('opens at a solve and again at the end', () => {
-    /** a solve leaves the sitting running, so the claim cannot wait for the end alone */
-    expect(claimAsk(false, false, 1)).toBeNull();
-    const atSolve = claimAsk(false, true, 1);
-    const atEnd = claimAsk(true, true, 1);
-    expect(atSolve).not.toBeNull();
-    expect(atEnd).not.toBe(atSolve);
-    expect(claimAsk(false, true, 2)).not.toBe(atSolve);
+  it('explains what ending keeps', () => {
+    expect(endNote(true)).toMatch(/Your attempts are kept\.$/);
+    expect(endNote(false)).toMatch(/keeps only the time the clock ran\.$/);
   });
 });

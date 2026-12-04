@@ -67,8 +67,8 @@ sequenceDiagram
 4. The submission runs against the problem's own test cases, and the attempt is
    minted carrying the result. A submission where no clock started mints the
    sitting first.
-5. Keyed to each attempt, the loop asks for an attempt claim and then for a
-   self-label, and one press stores both.
+5. The learner can open Review attempts after a solve or when the sitting
+   ends. A save records an attempt claim and any self-label the learner chose.
 
 ## 1. The board
 
@@ -183,10 +183,9 @@ sequenceDiagram
 
 ## 5. The claim and the label
 
-- **A drill can mint several attempts**, and each is asked about in turn. A
-  submission that failed on syntax and the one that passed are different
-  evidence, and labelling only the last would leave the counts on two
-  denominators: attempts per submission, labels per sitting.
+- **Review attempts shows submissions without a user claim in order.** A
+  submission that failed on syntax and the one that passed are separate
+  evidence, so a learner can claim and label them individually.
 - **The label and the claim are cheap only here.** The candidates are the
   problem's own two or three techniques, the drilled one is the default since
   selection picked the problem by it, and the attempt is minutes old. Two facts
