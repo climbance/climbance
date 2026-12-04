@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Text, useTheme } from 'react-native-paper';
 
-import { COLD_PANEL_NOTE, COLD_START, COLD_TITLE, projectedLine, ratingLine, serveCold, sittingRefused } from '@climb/core';
+import { COLD_PANEL_NOTE, COLD_START, COLD_TITLE, ratingLine, serveCold, sittingRefused } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
@@ -18,7 +18,6 @@ export function ColdPanel() {
   const [refused, setRefused] = useState<string | null>(null);
   // a refused read leaves the line out and the press working
   const rating = ratingLine(useEngine('/api/rating').data);
-  const projected = projectedLine(useEngine('/api/projection').data);
   const theme = useTheme();
 
   async function start() {
@@ -43,13 +42,11 @@ export function ColdPanel() {
             </Button>
           }
         >
-          {[rating, projected].map((line) =>
-            line ? (
-              <Text key={line} variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {line}
-              </Text>
-            ) : null,
-          )}
+          {rating ? (
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {rating}
+            </Text>
+          ) : null}
         </PickRow>
       </PickPanel>
       {refused ? <ErrorLine>{sittingRefused(refused)}</ErrorLine> : null}

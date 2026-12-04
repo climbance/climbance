@@ -2830,13 +2830,13 @@ id = "cold-sitting"
 name = "A cold sitting and the rating"
 doc = "journeys/cold-sitting.md"
 starts = "The timed challenge on Algorithms Problems"
-ends = "The cold panel reading the measured and the projected rating"
+ends = "The cold panel showing the measured rating"
 screens = ["The problem listing", "A cold sitting, running and ended"]
 acts = [
     "Start a cold sitting, or return to the one running",
     "End a cold sitting before it is solved, confirmed",
 ]
-components = ["practice-screens", "core-sitting", "sitting", "submission", "runner", "attempt-log", "attempt-claims", "self-labels", "rating", "projection", "mastery"]
+components = ["practice-screens", "core-sitting", "sitting", "submission", "runner", "attempt-log", "attempt-claims", "self-labels", "rating", "mastery"]
 
 [[journey]]
 id = "ai-task-sitting"

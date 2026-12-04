@@ -2,7 +2,6 @@ import {
   COLD_PANEL_NOTE,
   COLD_START,
   COLD_TITLE,
-  projectedLine,
   ratingLine,
   serveCold,
   sittingRefused,
@@ -27,9 +26,6 @@ export function ColdPanel() {
   const rating = ratingLine(
     useLoaded((signal) => api.GET('/api/rating', { signal }), 'rating').data ?? null,
   )
-  const projected = projectedLine(
-    useLoaded((signal) => api.GET('/api/projection', { signal }), 'projection').data ?? null,
-  )
 
   async function start() {
     setServing(true)
@@ -53,13 +49,8 @@ export function ColdPanel() {
             </Button>
           }
         >
-          {[rating, projected].map(
-            (line) =>
-              line && (
-                <span key={line} className="mt-1 block text-meta text-muted-foreground">
-                  {line}
-                </span>
-              ),
+          {rating && (
+            <span className="mt-1 block text-meta text-muted-foreground">{rating}</span>
           )}
         </PickRow>
       </PickPanel>

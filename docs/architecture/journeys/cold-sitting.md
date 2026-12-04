@@ -2,8 +2,8 @@
 
 A learner starts a timed challenge from Algorithms Problems. The challenge
 serves an unseen problem under a 60-minute limit. The Problems screen shows
-the measured and projected ratings. This is the `cold-sitting` journey in
-`../model.toml`.
+the measured rating after a cold sitting ends. This is the `cold-sitting`
+journey in `../model.toml`.
 
 A cold sitting is a sitting with what the drill loop shows withheld.
 `sitting.md` gives the drill loop's sitting, and this page names only where a
@@ -15,7 +15,7 @@ gives the page. Each component below is named by its id in `../model.toml`.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Practise and solve](workflows.md#practise-and-solve) | Open a statement and recover editor work<br>Run a cold sitting<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Measure and project a contest rating<br>Execute untrusted learner code |
+| [Practise and solve](workflows.md#practise-and-solve) | Open a statement and recover editor work<br>Run a cold sitting<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Measure a contest rating<br>Execute untrusted learner code |
 | [Account and support](workflows.md#account-and-support) | Send feedback and surface client or runner faults |
 | [Author and publish content](workflows.md#author-and-publish-content) | Rate and retime algorithm problems |
 
@@ -29,12 +29,7 @@ gives the page. Each component below is named by its id in `../model.toml`.
 - **The panel reads the measured rating once a cold sitting has ended**, as
   `Rating 1580 ± 210, from 3 sittings`. `rating` answers it at
   `GET /api/rating`. With no game the panel shows no rating line.
-- **The panel reads the projected rating under the measured one**, as
-  `Projected 1642 ± 180, from 4 techniques practised`. `projection` answers
-  it at `GET /api/projection`. The projected line shows before any cold
-  sitting, since practice sittings move the abilities it reads.
 - **A refused rating read leaves its line out, and the press still works.**
-  Each line is a reading beside the press.
 
 ## 2. Serving the cold problem
 
@@ -126,12 +121,8 @@ gives the page. Each component below is named by its id in `../model.toml`.
   carries**, and for each technique's parents. The claim is not read, since
   the user claims after the techniques were revealed. `../api/mastery.md`
   gives the ability and the practice gap, which only cold sittings fit.
-- **`projection` reads each technique's ability over a representative
-  contest**, as `../api/projection.md` gives. A projected rating above the
-  measured one says the user knows the material and loses time under the
-  clock. A projected rating below it says the reverse.
-- **The panel then reads both lines.** The engine stores no rating, since a
-  recalibration of the problems' scores would leave a stored copy wrong.
+- **The panel reads the measured rating.** The engine replays the rating so a
+  recalibration of problem scores is reflected on the next read.
 
 ## Where the web and the phone differ
 
