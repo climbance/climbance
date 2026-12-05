@@ -14,7 +14,6 @@ import {
   cardNote,
   cardProgress,
   rungAfter,
-  runLock,
   runStartLabel,
   ladderView,
   depthSections,
@@ -425,23 +424,9 @@ describe("a card's sections and its run", () => {
   });
 });
 
-describe("a locked card's press", () => {
-  const waiting = (...titles: string[]) => titles.map((title) => ({ slug: title, title }));
-
-  it('reads no lock where nothing is waited on', () => {
-    expect(runLock([])).toBeNull();
-    expect(runStartLabel(false)).toBe('Start studying this card');
-  });
-
-  it('names every card waited on, and how one is met', () => {
-    expect(runLock(waiting('Hashing'))).toBe(
-      'Waits on Hashing. A card is met by solving its ladder, or one of its probes.',
-    );
-    expect(runLock(waiting('Hashing', 'Two pointers', 'Prefix sum'))).toMatch(
-      /^Waits on Hashing, Two pointers and Prefix sum\./,
-    );
-    expect(runStartLabel(false, true)).toBe('Locked');
-  });
+it('shows when a card start is in flight', () => {
+  expect(runStartLabel(false)).toBe('Start studying this card');
+  expect(runStartLabel(true)).toBe('Starting…');
 });
 
 describe("a technique's knowledge reading", () => {

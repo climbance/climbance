@@ -28,6 +28,7 @@ cards = Table(
     Column("technique", Text, nullable=False),
     Column("module", Text, nullable=False),
     Column("title", Text, nullable=False),
+    Column("description", Text),
     Column("trigger", Text, nullable=False),
     Column("brief", Text, nullable=False),
     Column("selector_technique", Text, nullable=False),

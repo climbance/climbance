@@ -86,12 +86,14 @@ def test_reseeding_a_slug_refreshes_and_keeps_the_id(database):
     seed_cards([record()], store=store, modules=MODULES)
     minted = store.all()[0].id
 
-    result = seed_cards([record(title="Binary search, revised")], store=store, modules=MODULES)
+    revised = record(title="Binary search, revised", description="Find a boundary in sorted data.")
+    result = seed_cards([revised], store=store, modules=MODULES)
 
     assert result.ingested == 0
     assert result.updated == 1
     assert len(store.all()) == 1
     assert store.get(minted).title == "Binary search, revised"
+    assert store.get(minted).description == revised["description"]
 
 
 def test_a_template_keeps_its_id_across_a_reseed(database):

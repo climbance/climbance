@@ -115,7 +115,6 @@ PHONE_PARTS = {
     "A certification's conditions": "certs.tsx",
     "A card's ladder and probes": PHONE_CARD,
     "The press starting a card's run": PHONE_CARD,
-    "The required cards a locked card waits on, on that press": PHONE_CARD,
     "A sitting": "(tabs)/algorithms/problems/[problem].tsx",
     # the root layout wraps every screen in the boundary drawing it
     "The error screen": "_layout.tsx",

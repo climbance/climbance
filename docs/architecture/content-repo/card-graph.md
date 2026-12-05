@@ -23,7 +23,7 @@ starts at the roots and an experienced user sees where a card sits.
   graph then needs no migration, and a re-seed refreshes the edges as it
   refreshes the templates.
 - **The seed refuses a cycle, an unknown slug or a requirement naming an
-  optional template.** A cycle locks every card on it for every user. An
+  optional template.** A cycle gives a card a path back to itself. An
   optional template is outside the study set, so a card requiring it would
   wait on a form the required card never asks for.
 - **A root card requires nothing.** The roots teach the basic forms, such as
@@ -33,7 +33,5 @@ starts at the roots and an experienced user sees where a card sits.
 - **A card's depth is the longest chain of requirements below the card.** The
   pages lay the graph out by depth, and the board orders the cards it offers by
   depth. Depth is derived from the graph on every read, never stored.
-- **The graph gates card runs alone.** A locked card is read in full, and its
-  problems are offered from the board as any technique's are. A sitting never
-  waits on the graph, since the graph orders study rather than proving what
-  the user may solve.
+- **The graph guides recommendations.** Learners can start a run on any card,
+  including one whose prerequisites they learned elsewhere.

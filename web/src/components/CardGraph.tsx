@@ -1,112 +1,73 @@
-import type { CardEdge } from '@climb/core'
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { cardEdges, edgePaths, MAP_DIMS, orderedLayers } from '@climb/core'
+import { useMemo } from 'react'
 
-import { cn } from '@/lib/utils'
+import type { ListedCard } from '@/api/client'
+import { GraphView } from '@/components/GraphView'
+import type { GraphNode } from '@/lib/graphLayout'
+import { cardPath } from '@/lib/paths'
 
-// one lane per card that others require, LANE apart, so two edges leaving
-// different cards never share a vertical line
-const LANE = 10
-const INSET = 6
-// where an edge meets a row: its title line, whatever the row's height
-const TITLE = 22
-
-interface Drawn extends CardEdge {
-  lane: number
-  y1: number
-  y2: number
+type GraphCard = Pick<ListedCard, 'slug' | 'title' | 'requires' | 'depth'> & {
+  name: string
+  statusLabel: string
 }
 
-/**
- * The card graph's edges, drawn in a gutter left of the rows, as
- * `docs/architecture/web-app/pages/cards/cards/README.md` describes. Rows are
- * found by `data-card` inside `children`, so the sections and panels lay out
- * as any list does and the gutter follows them.
- */
-export function CardGraph({
-  edges,
-  hovered,
-  children,
-}: {
-  edges: CardEdge[]
-  hovered: string | null
-  children: ReactNode
-}) {
-  const box = useRef<HTMLDivElement>(null)
-  const [drawn, setDrawn] = useState<Drawn[]>([])
-  const sources = [...new Set(edges.map((one) => one.from))]
-  const gutter = sources.length === 0 ? 0 : INSET * 2 + LANE * sources.length
+function cardLayout(cards: GraphCard[]) {
+  const bySlug = new Map(cards.map((c) => [c.slug, c]))
+  const edges = cardEdges(cards).map((edge) => ({ ...edge, offset: 0 }))
+  const adjacent = new Map(cards.map((card) => [card.slug, new Set<string>()]))
+  for (const { from, to } of edges) {
+    adjacent.get(from)!.add(to)
+    adjacent.get(to)!.add(from)
+  }
 
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const lanes = [...new Set(edges.map((one) => one.from))]
-    const measure = () => {
-      const top = el.getBoundingClientRect().top
-      const ys = new Map<string, number>()
-      for (const row of el.querySelectorAll<HTMLElement>('[data-card]')) {
-        ys.set(row.dataset.card ?? '', row.getBoundingClientRect().top - top + TITLE)
-      }
-      setDrawn(
-        edges.flatMap((one) => {
-          const y1 = ys.get(one.from)
-          const y2 = ys.get(one.to)
-          return y1 === undefined || y2 === undefined
-            ? []
-            : [{ ...one, lane: lanes.indexOf(one.from), y1, y2 }]
-        }),
-      )
+  // Lay out each connected group together, so unrelated branches never overlap.
+  const seen = new Set<string>()
+  const nodes: GraphNode[] = []
+  const standalone = cards.filter((card) => !adjacent.get(card.slug)!.size)
+  const { pad, col, row, nodeW, nodeH } = MAP_DIMS
+  let width = 0
+  let top = pad
+  function place(c: GraphCard, x: number, y: number) {
+    const requirements = c.requires.map((s) => bySlug.get(s)?.name ?? s)
+    nodes.push({
+      id: c.slug, x, y, href: cardPath(c.slug), title: c.name, detail: c.statusLabel, label: c.title,
+      description: [c.statusLabel, requirements.length && `Builds on ${requirements.join(', ')}`].filter(Boolean).join('. ') || undefined,
+    })
+  }
+
+  for (const card of cards) {
+    if (seen.has(card.slug) || !adjacent.get(card.slug)!.size) continue
+    const group = new Set([card.slug])
+    for (const slug of group) {
+      seen.add(slug)
+      for (const neighbour of adjacent.get(slug)!) group.add(neighbour)
     }
-    measure()
-    const watch = new ResizeObserver(measure)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [edges])
+    const layers = orderedLayers([...group], new Map([...group].map((slug) => [slug, bySlug.get(slug)!.depth])),
+      edges.filter((edge) => group.has(edge.from)))
+    const rows = Math.max(...layers.map((layer) => layer.length))
+    layers.forEach((layer, column) => {
+      layer.forEach((slug, index) => {
+        place(bySlug.get(slug)!, pad + col * column, top + row * (index + (rows - layer.length) / 2))
+      })
+    })
+    width = Math.max(width, 2 * pad + (layers.length - 1) * col + nodeW)
+    top += (rows - 1) * row + nodeH + 2 * pad
+  }
+  if (standalone.length) {
+    const columns = Math.min(3, standalone.length)
+    standalone.forEach((card, i) => place(card, pad + col * (i % columns), top + row * Math.floor(i / columns)))
+    width = Math.max(width, 2 * pad + (columns - 1) * col + nodeW)
+    top += (Math.ceil(standalone.length / columns) - 1) * row + nodeH + 2 * pad
+  }
+  const paths = edgePaths({ nodes: nodes.map((n) => ({ ...n, sub: n.id })), clusters: [], edges })
+  return { nodes, paths, width, height: top - pad }
+}
 
+export function CardGraph({ cards }: { cards: GraphCard[] }) {
+  const graph = useMemo(() => cardLayout(cards), [cards])
   return (
-    // at phone width the rows name what they wait on, as the phone's do, and
-    // the gutter would take a third of the row
-    <div
-      ref={box}
-      className="relative sm:pl-(--gutter)"
-      style={{ '--gutter': `${gutter}px` } as CSSProperties}
-    >
-      {gutter > 0 && (
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-full max-sm:hidden"
-          style={{ width: gutter }}
-        >
-          {drawn.map((one) => {
-            const x = INSET + LANE * one.lane
-            const lit = hovered === null || hovered === one.from || hovered === one.to
-            return (
-              <g
-                key={`${one.from}>${one.to}`}
-                className={cn(
-                  'transition-opacity',
-                  hovered !== null && lit ? 'text-primary' : 'text-muted-foreground',
-                  lit ? 'opacity-100' : 'opacity-20',
-                )}
-              >
-                <path
-                  d={`M ${gutter} ${one.y1} H ${x} V ${one.y2} H ${gutter}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                />
-                <circle cx={x} cy={one.y1} r={2.5} fill="currentColor" />
-                <path
-                  d={`M ${gutter - 5} ${one.y2 - 3.5} L ${gutter} ${one.y2} L ${gutter - 5} ${one.y2 + 3.5}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                />
-              </g>
-            )
-          })}
-        </svg>
-      )}
-      {children}
-    </div>
+    <GraphView {...graph} label="Card prerequisite graph" controls={graph.paths.length > 0 && (
+      <p className="mr-auto text-meta text-muted-foreground">Arrows point to cards that build on a technique.</p>
+    )} />
   )
 }

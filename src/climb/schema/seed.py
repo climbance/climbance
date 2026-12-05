@@ -42,6 +42,7 @@ class CardSeed(BaseModel):
     technique: str
     module: Slug
     title: str
+    description: str | None = Field(default=None, min_length=1)
     trigger: str = Field(min_length=1)
     brief: str = Field(min_length=1)
     templates: list[TemplateSeed] = Field(min_length=1)

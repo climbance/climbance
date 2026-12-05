@@ -19,7 +19,7 @@ import {
   MODULE_FOCUS_HERE,
   MODULE_FOCUSED,
   MODULE_GROUPS_TAB,
-  MODULE_MAP_TAB,
+  GRAPH_VIEW,
   MODULE_MISSING,
   MODULE_OPTIONAL_TOPICS,
   MODULE_PAUSE,
@@ -237,7 +237,7 @@ export function ModulePage() {
                 onValueChange={(v) => v && setTab(v as 'groups' | 'map')}
               >
                 <ToggleGroupItem value="groups">{MODULE_GROUPS_TAB}</ToggleGroupItem>
-                <ToggleGroupItem value="map">{MODULE_MAP_TAB}</ToggleGroupItem>
+                <ToggleGroupItem value="map">{GRAPH_VIEW}</ToggleGroupItem>
               </ToggleGroup>
 
               {tab === 'map' && (

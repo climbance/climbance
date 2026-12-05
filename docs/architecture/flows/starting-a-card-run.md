@@ -48,10 +48,8 @@ sequenceDiagram
 
 ## 2. The start
 
-- **A locked card does not start.** The card reads in full, and the press
-  starting the run names the required cards not yet met.
-  `../api/card-states.md` gives when a card is locked and how a user who holds
-  the forms meets a required card.
+- **Learners can start any card directly.** Prerequisite progress guides the
+  board's recommendations. Starting a card records a run for that card alone.
 - **A card with a gap still starts.** A core template no solution displays is
   reported on the card, as `../content-repo/cards.md` requires, and the rungs
   the ladder does hold are still worth solving. Refusing the start would leave

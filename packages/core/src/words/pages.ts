@@ -98,7 +98,7 @@ export const TECHNIQUE_NONE = 'No served problem carries this technique.';
 // the cards, and a card
 export const CARDS_TITLE = 'Cards';
 export const CARDS_NOTE =
-  'One card teaches one technique: when to reach for it, and the forms to reproduce from memory. A card opens once its required cards are met.';
+  'One card teaches one technique: when to reach for it, and the forms to reproduce from memory. You can start with any card.';
 export const CARDS_NONE = 'No card is seeded yet.';
 // the cards list reads the card graph by depth: `web-app/pages/cards/cards/`
 export const cardsDepth = (depth: number) => (depth === 0 ? 'Depth 0, roots' : `Depth ${depth}`);
@@ -155,6 +155,7 @@ export const SETTINGS_NOTE = 'The study settings hold on every device you sign i
 export const SYNC_HEADING = 'Sync';
 export const SUBTOPIC_COLUMN = 'Subtopic';
 export const SCOPE_COLUMN = 'Scope';
+export const GRAPH_VIEW = 'Graph view';
 export const ZOOM_IN = 'Zoom in';
 export const ZOOM_OUT = 'Zoom out';
 

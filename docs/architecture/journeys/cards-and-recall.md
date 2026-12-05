@@ -66,10 +66,8 @@ card states. Each component below is named by its id in `../model.toml`.
 - **The press starting the run sits in a panel at the top of the web's card,
   and in the bar at the bottom of the phone's Card.** The note beside the
   press says the ladder counts from the start.
-- **On a locked card the press is disabled, and the note names the required
-  cards not yet met.** A user who holds those forms starts each required card
-  and solves its probe, which meets the required card, as
-  `../api/card-states.md` gives under Locked cards.
+- **Learners can start with any card.** The board uses prerequisite progress
+  when it suggests a card.
 - **The press mints a card run through `card-runs`, carrying when the run
   began.** A ladder problem solved before this moment counts for nothing.
 - **`card-runs` draws the probes at the start and stores them on the run.**

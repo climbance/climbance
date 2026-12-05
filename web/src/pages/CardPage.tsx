@@ -7,7 +7,6 @@ import {
   RECALL_TITLE,
   probeState,
   RUN_START_NOTE,
-  runLock,
   runStartLabel,
   runStartRefused,
   CARD_TRIGGER,
@@ -31,8 +30,8 @@ import {
   CARD_SUBTOPICS,
   subtopicLabel,
 } from '@climb/core'
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigationType, useParams } from 'react-router'
 
 import { api, type Studied } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -72,6 +71,10 @@ export function CardPage() {
   const data = studied.data
   const { catalog } = useLearner()
   const { hash, search } = useLocation()
+  const navigation = useNavigationType()
+  useLayoutEffect(() => {
+    if (!hash && navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [slug, hash, navigation])
   const { current, jump } = useSections(data ? CARD_LINKS : [])
   const destination = data && CARD_LINKS.find(({ id }) => hash === `#${id}`)
   useEffect(() => {
@@ -137,7 +140,6 @@ export function CardPage() {
                     onStart={study}
                     starting={starting}
                     refused={refused}
-                    lock={runLock(studied.waiting)}
                   />
                 )}
 
@@ -236,25 +238,21 @@ function Progress({ studied }: { studied: Studied }) {
   )
 }
 
-// a locked card reads the cards it waits on in place of the start note, and
-// its press stays disabled until they are met
 function Start({
   onStart,
   starting,
   refused,
-  lock,
 }: {
   onStart: () => void
   starting: boolean
   refused: string | null
-  lock: string | null
 }) {
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-stack">
-        <p className="text-meta text-muted-foreground">{lock ?? RUN_START_NOTE}</p>
-        <Button onClick={onStart} disabled={starting || lock !== null}>
-          {runStartLabel(starting, lock !== null)}
+        <p className="text-meta text-muted-foreground">{RUN_START_NOTE}</p>
+        <Button onClick={onStart} disabled={starting}>
+          {runStartLabel(starting)}
         </Button>
       </div>
       {refused && <ErrorLine>{runStartRefused(refused)}</ErrorLine>}

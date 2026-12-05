@@ -74,9 +74,12 @@ act, the rows and panels, and the sections of a long page.
 - **A list split into sections reads each section under a plain heading with
   its count, above a panel of rows.** The board and the cards list
   split their lists the same way, so a reader learns one shape.
-- **One record reads as one row wherever it is listed.** A card in progress on
-  the board is the same row as on the cards list, so a reader never learns a
-  second shape for it.
+- The board's study rows show progress. The web card catalogue uses the
+  description and status to help readers choose a technique.
+- Cards and Knowledge share graph controls, nodes and prerequisite arrows.
+  On desktop the page scrolls through the full graph, with wide Knowledge
+  groups stacked to fit the column. Smaller screens keep pan and zoom.
+  Card nodes open a card. Knowledge nodes select a topic or lesson for study.
 - **A row's progress reads as one bar, the same on a card and a module.** A
   card's bar counts the rungs solved, and a module's counts the questions
   passed. A reader then compares two studies by one shape.

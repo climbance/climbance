@@ -256,7 +256,7 @@ def test_the_carry_bounds_the_editor_by_the_card_s_run(client, database):
 
 
 def deque_card(database) -> None:
-    """A card requiring the fixture's card, so it starts locked."""
+    """A card that builds on the fixture's card."""
     seeded(
         database,
         card(
@@ -270,19 +270,19 @@ def deque_card(database) -> None:
     )
 
 
-def test_a_locked_card_does_not_start(client, database):
-    """`api/card-states.md`: a locked card's run does not start, and the refusal
-    names what it waits on."""
+def test_a_learner_can_start_a_card_before_its_prerequisite(client, database):
     deque_card(database)
+    path = "/api/cards/deque-window"
+    assert client.get(path).json()["waiting"]
 
-    response = client.post("/api/cards/deque-window/runs")
+    started = client.post(f"{path}/runs")
+    assert started.status_code == 200
+    assert client.get(path).json()["run"]["id"] == started.json()["id"]
+    assert client.post(f"{path}/runs").json() == started.json()
+    assert client.get("/api/cards/sliding-window").json()["run"] is None
 
-    assert response.status_code == 409
-    assert "sliding-window" in response.json()["detail"]
-    assert CardRunLog(database).all(USER) == []
 
-
-def test_a_locked_card_reads_the_cards_it_waits_on(client, database):
+def test_a_card_lists_its_unmet_prerequisites(client, database):
     deque_card(database)
 
     studied = client.get("/api/cards/deque-window").json()
@@ -291,9 +291,7 @@ def test_a_locked_card_reads_the_cards_it_waits_on(client, database):
 
 
 @pytest.mark.parametrize("reason", [None, RetirementReason.COPIED, RetirementReason.DEFECTIVE])
-def test_a_valid_probe_solve_unlocks_the_cards_above(client, database, reason):
-    """A user who holds the form meets the required card at the cost of one
-    problem, and the card above it then starts."""
+def test_only_a_valid_probe_solve_meets_the_prerequisite(client, database, reason):
     deque_card(database)
     started = client.post("/api/cards/sliding-window/runs").json()
     began = datetime.fromisoformat(started["started_at"])
@@ -304,9 +302,9 @@ def test_a_valid_probe_solve_unlocks_the_cards_above(client, database, reason):
     if reason is not None:
         ProblemStore(database).retire(probe, reason)
 
-    blocked = reason is RetirementReason.DEFECTIVE
-    assert bool(client.get("/api/cards/deque-window").json()["waiting"]) == blocked
-    assert client.post("/api/cards/deque-window/runs").status_code == (409 if blocked else 200)
+    unmet = reason is RetirementReason.DEFECTIVE
+    assert bool(client.get("/api/cards/deque-window").json()["waiting"]) == unmet
+    assert client.post("/api/cards/deque-window/runs").status_code == 200
 
 
 def test_a_root_card_waits_on_nothing(client):

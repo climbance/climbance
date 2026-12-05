@@ -120,14 +120,6 @@ def met(
     )
 
 
-class Locked(Exception):
-    """A start refused: `api/card-states.md`."""
-
-    def __init__(self, waiting: list[Card]) -> None:
-        super().__init__(f"locked until met: {', '.join(one.title for one in waiting)}")
-        self.waiting = waiting
-
-
 def locked_by(
     card: Card,
     cards: Iterable[Card],
@@ -395,7 +387,6 @@ def _offered(card: Card, ranked: Iterable[Problem | ProblemHead]) -> list[Proble
 def start(
     runs: CardRunLog,
     card: Card,
-    cards: Iterable[Card],
     corpus: Corpus,
     attempts: Iterable[Attempt],
     *,
@@ -405,16 +396,12 @@ def start(
 
     The ladder is measured from the start, so a run reaches the store carrying
     what the start drew. A card already started is returned rather than started
-    again: `flows/starting-a-card-run.md` leaves a second run deferred. A locked
-    card raises `Locked`.
+    again: `flows/starting-a-card-run.md` leaves a second run deferred.
     """
     open_already = runs.started(user_id, card.id)
     if open_already is not None:
         return open_already
     attempts = list(attempts)
-    waiting = locked_by(card, cards, runs, corpus, attempts, user_id=user_id)
-    if waiting:
-        raise Locked(waiting)
     resolved = corpus.ladder(card, attempts)
     run = card_run(user_id, card.id, probes(card, resolved, corpus.problems, attempts))
     runs.append(run)

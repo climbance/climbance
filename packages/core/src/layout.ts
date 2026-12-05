@@ -70,10 +70,22 @@ export function arrange(
   layerOf: Map<string, number>,
   edges: MapEdge[],
 ): MapLayout {
+  const best = orderedLayers(listed.map((n) => n.sub), layerOf, edges);
+  const meta = new Map(listed.map((n) => [n.sub, n]));
+  const nodes = best.flatMap((col, layer) =>
+    col.map((sub, index) => ({ sub, kind: meta.get(sub)!.kind, topic: meta.get(sub)!.topic, layer, index })),
+  );
+  return { nodes, edges, layers: best.length, rows: Math.max(1, ...best.map((l) => l.length)) };
+}
+
+/** Order prerequisite nodes within each depth, minimising crossings. */
+export function orderedLayers(
+  listed: string[], layerOf: Map<string, number>, edges: Pick<MapEdge, 'from' | 'to'>[],
+): string[][] {
   const layers = Math.max(0, ...layerOf.values()) + 1;
   // Listing order is the starting point and the tie-break.
   let order: string[][] = Array.from({ length: layers }, () => []);
-  for (const n of listed) order[layerOf.get(n.sub)!].push(n.sub);
+  for (const sub of listed) order[layerOf.get(sub)!].push(sub);
 
   const prereqs = new Map<string, string[]>();
   const dependents = new Map<string, string[]>();
@@ -108,11 +120,7 @@ export function arrange(
     order = order.map((l) => [...l]);
   }
 
-  const meta = new Map(listed.map((n) => [n.sub, n]));
-  const nodes = best.flatMap((col, layer) =>
-    col.map((sub, index) => ({ sub, kind: meta.get(sub)!.kind, topic: meta.get(sub)!.topic, layer, index })),
-  );
-  return { nodes, edges, layers, rows: Math.max(1, ...best.map((l) => l.length)) };
+  return best;
 }
 
 function positions(order: string[][]): Map<string, number> {
@@ -122,7 +130,7 @@ function positions(order: string[][]): Map<string, number> {
 }
 
 /** Edge pairs that cross, between edges joining the same two layers. */
-export function crossings(order: string[][], edges: MapEdge[], layerOf: Map<string, number>): number {
+export function crossings(order: string[][], edges: Pick<MapEdge, 'from' | 'to'>[], layerOf: Map<string, number>): number {
   const pos = positions(order);
   let n = 0;
   for (let i = 0; i < edges.length; i++) {

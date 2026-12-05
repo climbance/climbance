@@ -7,8 +7,8 @@ technique's cards and the problems a user picks from. The board opens it, as
 
 - **A technique's page lists its cards, then its problems, on both clients.**
   The cards are those teaching the technique or a narrower one, each as its
-  row on the cards list reads. A row carries the card's progress and its
-  recall, where a link carries the title alone.
+  row on the cards list reads. Web rows show a short description, a progress
+  label when relevant, and links to background cards.
 - **A technique no card teaches lists its problems alone.** The board lists
   every technique a served problem carries, and a technique can carry
   problems before any card teaches it.

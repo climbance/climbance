@@ -23,7 +23,6 @@ import {
   PROBES_TITLE,
   probeState,
   RUN_START_NOTE,
-  runLock,
   runStartLabel,
   runStartRefused,
   OF,
@@ -135,7 +134,7 @@ export default function CardScreen() {
       {studied.data?.run ? (
         <NextRung studied={studied.data} bottom={insets.bottom} />
       ) : studied.data ? (
-        <RunStart slug={slug} lock={runLock(studied.data.waiting)} bottom={insets.bottom} onStarted={studied.reload} />
+        <RunStart slug={slug} bottom={insets.bottom} onStarted={studied.reload} />
       ) : null}
     </View>
   );
@@ -337,16 +336,13 @@ function Probes({ studied, of }: { studied: Studied; of: Sections }) {
 }
 
 // the card's act before a run: the press opening one, in the bar at the
-// bottom with the note on what it measures. Starting draws the probes. A locked
-// card names what it waits on there instead, and its press stays disabled
+// bottom with the note on what it measures. Starting draws the probes.
 function RunStart({
   slug,
-  lock,
   bottom,
   onStarted,
 }: {
   slug: string;
-  lock: string | null;
   bottom: number;
   onStarted: () => void;
 }) {
@@ -368,12 +364,12 @@ function RunStart({
       bottom={bottom}
       above={
         <Text variant="bodySmall" style={{ color: refused ? theme.colors.error : theme.colors.onSurfaceVariant }}>
-          {refused ? runStartRefused(refused) : (lock ?? RUN_START_NOTE)}
+          {refused ? runStartRefused(refused) : RUN_START_NOTE}
         </Text>
       }
     >
-      <Press onPress={() => void start()} disabled={starting || lock !== null}>
-        {runStartLabel(starting, lock !== null)}
+      <Press onPress={() => void start()} disabled={starting}>
+        {runStartLabel(starting)}
       </Press>
     </BottomBar>
   );

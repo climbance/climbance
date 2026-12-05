@@ -2088,6 +2088,8 @@ export interface components {
       module: string;
       /** Title */
       title: string;
+      /** Description */
+      description?: string | null;
       /** Trigger */
       trigger: string;
       /** Brief */
@@ -2137,6 +2139,12 @@ export interface components {
       /** Last At */
       last_at: string | null;
     };
+    /**
+     * CardTopic
+     * @enum {string}
+     */
+    CardTopic:
+      'searching-ordering' | 'data-structures' | 'graphs-trees' | 'dynamic-programming' | 'sequences-strings' | 'other';
     /**
      * Carry
      * @description What the editor may open on, which `flows/drill-loop.md` gives: the last
@@ -2876,12 +2884,18 @@ export interface components {
       module: string;
       /** Title */
       title: string;
+      /** Description */
+      description?: string | null;
       /** Trigger */
       trigger: string;
       /** Requires */
       requires: string[];
       /** Family */
       family: string;
+      /** @default other */
+      topic_id: components['schemas']['CardTopic'];
+      /** Suggestion Rank */
+      suggestion_rank?: number | null;
       status: components['schemas']['CardStatus'];
       /** Depth */
       depth: number;

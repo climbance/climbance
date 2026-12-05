@@ -13,12 +13,14 @@ import {
 
 import { api, candidates } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { CardPanel } from '@/components/CardPanel'
+import { CardList } from '@/components/CardList'
+import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { ProblemTable } from '@/components/ProblemRow'
 import { listedLine } from '@/lib/problemLines'
+import { useListScroll } from '@/lib/listScroll'
 import { SectionHeading } from '@/components/SectionHeading'
 import { useLearner } from '@/knowledge/learner'
 import { lessonPath } from '@/knowledge/paths'
@@ -36,7 +38,9 @@ export function TechniquePage() {
     `technique-cards:${technique}`,
   )
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
-  const cards = techniqueCards(listed.data ?? [], taught.data ?? [])
+  useListScroll(!!listed.data && !!taught.data && !!rows.data)
+  const entries = catalogueEntries(listed.data ?? [])
+  const cards = techniqueCards(entries, taught.data ?? [])
 
   return (
     <section className="space-y-section">
@@ -52,7 +56,7 @@ export function TechniquePage() {
       {cards.length > 0 && (
         <section className="space-y-stack">
           <SectionHeading title={TECHNIQUE_CARDS} count={cards.length} />
-          <CardPanel technique={null} cards={cards} />
+          <CardList cards={cards} names={catalogueNames(entries)} />
         </section>
       )}
       <Loaded of={OF.technique} state={rows} blank={TECHNIQUE_NONE}>

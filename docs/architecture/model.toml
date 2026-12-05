@@ -1300,6 +1300,8 @@ src = [
     "web/src/components/optionTile.ts",
     "web/src/components/Markdown.tsx",
     "web/src/components/Diagram.tsx",
+    "web/src/components/GraphView.tsx",
+    "web/src/lib/graphLayout.ts",
     "web/src/components/PythonCode.tsx",
     "web/src/lib/utils.ts",
     "web/src/lib/verdicts.ts",
@@ -1357,12 +1359,15 @@ role = "The cards, a card's ladder and templates, a recall, and the judging and 
 doc = "web-app/pages/cards/card/README.md"
 src = [
     "web/src/pages/CardsPage.tsx",
+    "web/src/lib/cardCatalogue.ts",
+    "web/src/lib/listScroll.ts",
     "web/src/pages/CardPage.tsx",
     "web/src/pages/RecallPage.tsx",
     "web/src/pages/JudgePage.tsx",
     "web/src/pages/FillPage.tsx",
     "web/src/components/CardGraph.tsx",
-    "web/src/components/CardPanel.tsx",
+    "web/src/components/CardList.tsx",
+    "web/src/components/ContinueStudying.tsx",
     "web/src/components/TemplatePanel.tsx",
     "web/src/lib/paths.ts",
 ]
@@ -2815,7 +2820,6 @@ screens = [
     "A card's trigger, brief and templates",
     "A card's ladder and probes",
     "The press starting a card's run",
-    "The required cards a locked card waits on, on that press",
     "A sitting",
     "A recall",
     "Judging a solution",

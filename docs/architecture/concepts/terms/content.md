@@ -39,7 +39,7 @@ them.
 ## The card graph
 
 - **Card graph**: the cards as a directed acyclic graph, each edge from a card
-  to a card it requires. Orders study, and gates card runs alone.
+  to a card it requires. Guides recommendations for study.
 - **Requirement**: an edge of the card graph, authored on the requiring card.
   It names the required card, a core template there, and the template here
   that uses that form.
@@ -47,8 +47,8 @@ them.
 - **Depth**: the longest chain of requirements below a card. Zero on a root.
 - **Met**: a required card whose ladder the user solved, or one of whose
   run's probes the user solved. Never stored.
-- **Locked**: a card some required card of which the user has not met. Its
-  run does not start.
+- **Locked**: a card whose prerequisites the learner has yet to meet in the log.
+  The board leaves it out of new-card suggestions.
 
 ## Template matches
 

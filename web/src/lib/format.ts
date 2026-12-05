@@ -1,5 +1,4 @@
 import {
-  cardRow as cardRowAt,
   lastAt as lastAtFrom,
   problemFacts as problemFactsAt,
   techniqueStats,
@@ -18,10 +17,6 @@ export function counts(
   knowledge: Parameters<typeof techniqueStats>[2] = null,
 ) {
   return techniqueStats(row, Date.now(), knowledge)
-}
-
-export function cardRow(card: Parameters<typeof cardRowAt>[0], heading: string | null) {
-  return cardRowAt(card, heading, Date.now())
 }
 
 export function templateView(

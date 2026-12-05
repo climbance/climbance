@@ -49,7 +49,6 @@ inventory is the list both clients build to. A page's own file under
 | A card's trigger, brief and templates | `/algorithms/cards/:slug` | Card | same |
 | A card's ladder and probes | `/algorithms/cards/:slug` | Card | same |
 | The press starting a card's run | `/algorithms/cards/:slug` | Card, its bottom bar | same |
-| The required cards a locked card waits on, on that press | `/algorithms/cards/:slug` | Card, its bottom bar | same |
 | A recall | `/algorithms/cards/:slug/recall/:template` | Recall, from Card | same |
 | Judging a solution | `/algorithms/drills/judge` | Judge | same |
 | Filling a key line | `/algorithms/drills/fill` | Fill | same |

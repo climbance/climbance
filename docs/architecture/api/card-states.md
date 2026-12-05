@@ -102,10 +102,11 @@ Deferred, since only use answers each:
   core template being a gap.
 - A core template added by a re-seed to a card that already graduated.
 
-## Locked cards
+## Prerequisite progress
 
-A card is locked for a user until every card it requires is met by that
-user. `../content-repo/card-graph.md` gives the card graph the rule reads.
+The board recommends a new card once the learner has met its prerequisites.
+Learners can start any card directly. `../content-repo/card-graph.md` gives
+the graph the board reads.
 
 - **A required card is met when its ladder was solved, or a probe of its run
   was solved since the run began on a nondefective problem.** The ladder shows
@@ -117,17 +118,11 @@ user. `../content-repo/card-graph.md` gives the card graph the rule reads.
 - **Met does not wait for graduation.** Graduation waits for a spaced check
   after the ladder, and a path gated on graduation would stall for days at
   every edge.
-- **Locked and met are derived on every read, never stored.** Each is a fold
-  over the card runs, the attempts and the current graph. An edited graph then
-  moves no record and loses no progress.
-- **A locked card's run does not start.** A user who holds the forms below the
-  locked card starts each required card and solves its probe, which meets the
-  required card at the cost of one problem.
+- **Prerequisite progress is derived on every read.** The engine reads the
+  card runs, attempts and current graph to determine which cards are met.
 
 Deferred, since only use answers each:
 
-- Whether a locked card starts on an explicit press that names the cards it
-  skips. A user holding many forms pays one probe per required card first.
 - Whether a card stays met once a re-derived ladder returns it to acquiring.
   Met reads the ladder as it stands, and the ladder at an earlier read is not
   kept.

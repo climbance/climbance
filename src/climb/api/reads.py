@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from climb.api.context import Root, UserId
 from climb.api.picks import (
@@ -29,6 +29,7 @@ from climb.board import (
 from climb.board.candidates import NEVER
 from climb.board.judged import judgement_rates
 from climb.cards import CardStore
+from climb.cards.catalogue import CardTopic, catalogue_topic
 from climb.cases import CaseLog
 from climb.graduation import Next
 from climb.judgements import ItemStore
@@ -260,32 +261,65 @@ class ListedCard(BaseModel):
     technique: str
     module: str
     title: str
+    description: str | None = None
     trigger: str
     requires: list[str]  # the slugs of the cards it requires
     family: str  # the technique the cards list groups this card under
+    topic_id: CardTopic = CardTopic.OTHER
+    suggestion_rank: int | None = Field(default=None, ge=1, le=4)
     status: CardStatus
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
-    met: bool  # the cards requiring it may start: `api/card-states.md`
+    met: bool  # its dependents can be suggested: `api/card-states.md`
     waiting: list[Waiting]  # the required cards not yet met
 
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
     found = gathered(root, user_id, picking=False)
-    return _listed(found, found.readings)
+    cards = _listed(found, found.readings)
+    for rank, card in enumerate(_suggested(cards), start=1):
+        card.suggestion_rank = rank
+    return cards
+
+
+def _suggested(cards: list[ListedCard]) -> list[ListedCard]:
+    """Suggest extensions before roots, using catalogue order to break ties."""
+    eligible = [
+        card for card in cards if card.status.state == CardState.NOT_STARTED and not card.waiting
+    ]
+    extensions = [card for card in eligible if card.requires]
+    roots = [card for card in eligible if not card.requires]
+    suggestions: list[ListedCard] = []
+    topics: set[CardTopic] = set()
+    for group in (extensions, roots):
+        repeated: list[ListedCard] = []
+        for card in group:
+            if card.topic_id in topics:
+                repeated.append(card)
+            else:
+                suggestions.append(card)
+                topics.add(card.topic_id)
+        suggestions.extend(repeated)
+        if len(suggestions) >= 4:
+            break
+    return suggestions[:4]
 
 
 def _listed(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
     titles = {card.slug: card.title for card in found.cards}
-    listed = [
-        ListedCard(
+    listed: list[ListedCard] = []
+    for one in readings:
+        technique_family = family(one.card.technique)
+        row = ListedCard(
             slug=one.card.slug,
             technique=one.card.technique,
             module=one.card.module,
             title=one.card.title,
             trigger=one.card.trigger,
+            description=one.card.description,
             requires=sorted({edge.card for edge in one.card.requires}),
-            family=family(one.card.technique),
+            family=technique_family,
+            topic_id=catalogue_topic(one.card.slug, technique_family),
             status=_status(
                 one,
                 found.ladders.get(one.card.slug),
@@ -298,8 +332,7 @@ def _listed(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
                 Waiting(slug=slug, title=titles[slug]) for slug in unmet(one.card, found.reached)
             ],
         )
-        for one in readings
-    ]
+        listed.append(row)
     # the card graph's order, by depth: `web-app/pages/cards/cards/`
     return sorted(listed, key=lambda one: (one.depth, one.slug))
 

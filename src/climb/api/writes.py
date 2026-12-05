@@ -15,7 +15,7 @@ from climb.api.context import Root, UserId
 from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
 from climb.cases import CaseLog
-from climb.ladder import Locked, required_by, start
+from climb.ladder import start
 from climb.log import AttemptLog, CardRunLog, RecallLog, RetirementRequestLog, SittingStore
 from climb.problems import ProblemStore
 from climb.recall import reproduce
@@ -118,17 +118,11 @@ def started(root: Root, user_id: UserId, slug: str) -> CardRun:
     card = store.by_slug(slug)
     if card is None:
         raise HTTPException(status_code=404, detail=f"no card {slug}")
-    cards = store.all()
     attempts = AttemptLog(root).attempts(user_id)
     sittings = SittingStore(root).all(user_id)
     problems = logged_problems(root, attempts, sittings, [])
-    read = [card, *required_by(card, cards)]
-    corpus = ladders_corpus(root, read, attempts, sittings, problems, probes=True)
-    try:
-        return start(CardRunLog(root), card, cards, corpus, attempts, user_id=user_id)
-    except Locked as refused:
-        # a conflict with the user's own progress, which a later solve resolves
-        raise HTTPException(status_code=409, detail=str(refused)) from refused
+    corpus = ladders_corpus(root, [card], attempts, sittings, problems, probes=True)
+    return start(CardRunLog(root), card, corpus, attempts, user_id=user_id)
 
 
 # by the template's authored slug, as the page's own path is: the trainer names

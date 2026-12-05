@@ -200,7 +200,7 @@ export function problemCards<C extends Pick<ListedCard, 'technique' | 'family'>>
  * A technique's cards as the cards list reads them, in its order: `taught` is
  * what the engine names as teaching the technique or a narrower one.
  */
-export function techniqueCards(listed: ListedCard[], taught: { slug: string }[]): ListedCard[] {
+export function techniqueCards<T extends ListedCard>(listed: T[], taught: { slug: string }[]): T[] {
   const slugs = new Set(taught.map((one) => one.slug));
   return listed.filter((card) => slugs.has(card.slug));
 }
@@ -486,19 +486,7 @@ export const probeState = (attempted: boolean) => (attempted ? 'attempted' : 'no
 // says what starting gives before the rule that solves count from it
 export const RUN_START_NOTE =
   "Starting gives you this card's ladder to solve, and a few probes testing the form on problems it was not studied on. Solves count from the moment you start.";
-export const runStartLabel = (starting: boolean, locked = false) =>
-  locked ? 'Locked' : starting ? 'Starting…' : 'Start studying this card';
-
-/**
- * The note a locked card's press reads in place of the start note: the
- * required cards not yet met, and how one is met. Null where the card starts.
- */
-export function runLock(waiting: Studied['waiting']): string | null {
-  if (waiting.length === 0) return null;
-  const names = waiting.map((one) => one.title);
-  const listed = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-  return `Waits on ${listed}. A card is met by solving its ladder, or one of its probes.`;
-}
+export const runStartLabel = (starting: boolean) => starting ? 'Starting…' : 'Start studying this card';
 export const runStartRefused = (error: string) => `The card did not start: ${error}`;
 
 /** What a run has reached on a card: the rungs solved, the forms recalled, the probes drawn and the rung next. */

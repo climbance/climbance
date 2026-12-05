@@ -1,10 +1,12 @@
 import { ALGORITHMS_MENU, BACK_BOARD, type ProblemFrom } from '@climb/core'
 
+export const cardPath = (slug: string) => `/algorithms/cards/${encodeURIComponent(slug)}`
+
 // a short exercise's way back: the card it was opened from with `?card=`, else
 // the board, where both exercises are offered
 export function exerciseBack(card: string | null, cardTitle: string | undefined) {
   return card
-    ? { to: `/algorithms/cards/${encodeURIComponent(card)}`, label: cardTitle ?? card }
+    ? { to: cardPath(card), label: cardTitle ?? card }
     : { to: ALGORITHMS_MENU[0].href, label: BACK_BOARD }
 }
 
@@ -12,7 +14,7 @@ export function exerciseBack(card: string | null, cardTitle: string | undefined)
 export function fromPath(from: ProblemFrom): string {
   switch (from.kind) {
     case 'card':
-      return `/algorithms/cards/${encodeURIComponent(from.slug)}`
+      return cardPath(from.slug)
     case 'listing':
       return '/algorithms/problems'
     case 'technique':

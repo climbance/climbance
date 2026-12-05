@@ -132,7 +132,11 @@ export interface EdgePath {
 }
 
 /** Each drawable edge of the map, as a path in the layout's coordinates. */
-export function edgePaths(layout: ClusterLayout): EdgePath[] {
+export function edgePaths(layout: {
+  nodes: Pick<PlacedNode, 'sub' | 'x' | 'y'>[];
+  clusters: ClusterLayout['clusters'];
+  edges: MapEdge[];
+}): EdgePath[] {
   const { nodeW: W, nodeH: H } = MAP_DIMS;
   const at = new Map(layout.nodes.map((n) => [n.sub, n]));
   const boxes = new Map(layout.clusters.map((k) => [`cluster:${k.topic}`, k]));

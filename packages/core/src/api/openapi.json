@@ -5396,6 +5396,18 @@
             "type": "string",
             "title": "Title"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "trigger": {
             "type": "string",
             "minLength": 1,
@@ -5558,6 +5570,18 @@
         ],
         "title": "CardStatus",
         "description": "Where the user stands on a card, as the cards list reads it. Folded on\nevery read, as the card's own page folds it."
+      },
+      "CardTopic": {
+        "type": "string",
+        "enum": [
+          "searching-ordering",
+          "data-structures",
+          "graphs-trees",
+          "dynamic-programming",
+          "sequences-strings",
+          "other"
+        ],
+        "title": "CardTopic"
       },
       "Carry": {
         "properties": {
@@ -7443,6 +7467,17 @@
             "type": "string",
             "title": "Title"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "trigger": {
             "type": "string",
             "title": "Trigger"
@@ -7457,6 +7492,23 @@
           "family": {
             "type": "string",
             "title": "Family"
+          },
+          "topic_id": {
+            "$ref": "#/components/schemas/CardTopic",
+            "default": "other"
+          },
+          "suggestion_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion Rank"
           },
           "status": {
             "$ref": "#/components/schemas/CardStatus"

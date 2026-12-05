@@ -8,7 +8,6 @@ import {
   boardView,
   OF,
   BOARD_NONE,
-  BOARD_STUDYING,
   FILL_NOTE,
   FILL_TITLE,
   JUDGE_NOTE,
@@ -24,21 +23,23 @@ import { Link } from 'react-router'
 
 import { api, type TechniqueRow } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { CardPanel } from '@/components/CardPanel'
+import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PageSection } from '@/components/PageSection'
-import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
+import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { modulePath } from '@/knowledge/paths'
 import { counts } from '@/lib/format'
+import { useListScroll } from '@/lib/listScroll'
 
 export function BoardPage() {
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
-  const { catalog } = useLearner()
+  useListScroll(!!board.data)
+  const { catalog, now } = useLearner()
   return (
     <section className="space-y-section">
       <PageHeader title={ALGORITHMS_MENU[0].label} />
@@ -46,12 +47,7 @@ export function BoardPage() {
         {(data) => (
           <>
             {data.acted && data.pick ? <BoardPick pick={data.pick} /> : <FirstProblem />}
-            {data.in_progress.length > 0 && (
-              <section className="space-y-stack">
-                <SectionHeading title={BOARD_STUDYING} count={data.in_progress.length} />
-                <CardPanel technique={null} cards={data.in_progress} />
-              </section>
-            )}
+            <ContinueStudying cards={data.in_progress} overviewTime={now} />
           </>
         )}
       </Loaded>

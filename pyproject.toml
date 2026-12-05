@@ -329,6 +329,8 @@ ignore_names = [
     "recallable",
     # the cards list reads a card's required rungs solved, and no module does
     "required_solved",
+    # the web catalogue reads the rank from the API response
+    "suggestion_rank",
     # a fix's page reads the planted variant's score on its slice, and no module does
     "slice_score",
     # the settings read the user's connected accounts, and no module does

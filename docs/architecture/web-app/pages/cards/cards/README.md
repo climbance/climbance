@@ -1,27 +1,31 @@
 # The cards
 
-The page at `/algorithms/cards`, and Algorithms → Cards on the phone: where
-each
-card stands, read by its depth in the card graph.
+The web page at `/algorithms/cards` and the phone's Algorithms → Cards
+screen list every card. Learners can read and start any card.
 
-- **The cards list reads the card graph by depth.** The roots come first, and
-  each depth is a section under its own heading. A row names its card's
-  technique, its card state, and the required cards a locked card waits on. A
-  reader then sees where to start and what each card opens.
-- **A started card's row names the next spaced check or recall it waits
-  for.** A consolidating or lapsed card names the earliest check of its
-  templates, and a graduated card names its earliest due recall. The check is
-  read against now, as opening, open or owed, so the row says when to come
-  back.
-- **The web draws the edges between the rows, and the phone names them on
-  each row.** A drawn graph needs a page's width, and the phone's screen holds
-  one column. The two clients read the same depths, the same rows and the
-  same locks, as `../../../../core-package/screens.md` requires.
-- **The web below 640px draws no edges either.** The edges' gutter would take
-  a third of a row there. Each row names the required cards it waits on, as
-  the phone's row does.
+## Web catalogue
 
-Within a depth, rows sort by card slug. Locked rows still open the card
-so the learner can read it. Template recall marks appear after the first
-attempted recall. They distinguish a clean recall, a pass with hints, a
-failed attempt, a form never recalled and a form without cases.
+- Continue studying leads the list when the learner has active cards. Each
+  row links to its card and shows ladder progress. The most recently active
+  card comes first. Overview uses these rows with additional study details.
+- Suggested for you shows up to four unstarted cards. Cards that build on
+  background the learner has met come first, followed by starting points.
+  The API assigns each suggestion a `suggestion_rank` from 1 to 4, favouring
+  different topics within each group. Other cards have a null rank.
+- Explore more groups the remaining cards by API `topic_id` and sorts by
+  name. The title and description open the card. Each topic below them has
+  its own Builds on link. Started cards carry a progress icon and label.
+- Each row shows the card's authored description. Older cards fall back to
+  the subtitle or the first sentence of the trigger. A unique title prefix
+  can stand alone as the name.
+- List opens by default. Graph view draws each prerequisite as an arrow
+  from one card to another. Focusing or hovering over a node highlights
+  its connections. Each node opens its card. Standalone cards appear in the
+  graph without arrows. On desktop the full graph scrolls with the page.
+
+## Native list
+
+The phone groups cards by depth and names the cards a locked card waits on.
+Started rows show progress and the next spaced check or recall. After the
+first attempted recall, marks distinguish a clean recall, a pass with hints,
+a failed attempt, a form never recalled and a form without cases.

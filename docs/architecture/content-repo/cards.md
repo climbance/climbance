@@ -7,6 +7,8 @@ technique, and a card and a mastery estimate share no data.
 
 ## What a card holds
 
+- The optional `description` is one plain sentence for the catalogue. It
+  tells a learner what problem the technique helps solve.
 - **Product data, not code.** Cards live in the engine datastore, seeded from
   `content/`, which is gitignored like `data/`. One location, whatever the
   content turns out to be worth keeping private.

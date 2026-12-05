@@ -6,7 +6,16 @@ from helpers import browsing, seed_problem
 from climb.cards import CardStore
 from climb.log import AttemptLog, CardRunLog
 from climb.problems import ProblemStore
-from climb.schema import Attempt, Card, CardRun, Requirement, RetirementReason, Selector, Template
+from climb.schema import (
+    Attempt,
+    Card,
+    CardRun,
+    Probe,
+    Requirement,
+    RetirementReason,
+    Selector,
+    Template,
+)
 
 USER = "u-4f9c2a"
 
@@ -173,6 +182,58 @@ def test_a_listed_card_names_what_it_waits_on(client, database):
 
     assert (listed["hashing"]["met"], listed["hashing"]["waiting"]) == (False, [])
     assert listed["windows"]["waiting"] == [{"slug": "hashing", "title": "hashing"}]
+
+
+def test_catalogue_suggestions_rank_the_learners_next_cards(client, database):
+    background = a_card("base", "heap")
+    extension = a_card("route", "shortest-path").model_copy(
+        update={"requires": [Requirement(card="base", template="core", used_by="core")]}
+    )
+    CardStore(database).put_all(
+        [
+            background,
+            extension,
+            a_card("hash", "hashing"),
+            a_card("prim", "heap"),
+            a_card("sort", "sorting"),
+            a_card("stack", "stack"),
+            a_card("subset", "knapsack"),
+        ]
+    )
+
+    def shelf():
+        rows = client.get("/api/cards").json()
+        ranked = sorted(
+            (row["suggestion_rank"], row["slug"])
+            for row in rows
+            if row["suggestion_rank"] is not None
+        )
+        assert [rank for rank, _ in ranked] == list(range(1, len(ranked) + 1))
+        return [slug for _, slug in ranked]
+
+    assert shelf() == ["base", "prim", "sort", "subset"]
+    since = datetime(2026, 8, 1, tzinfo=UTC)
+    CardRunLog(database).append(
+        CardRun(
+            id="r-base",
+            user_id=USER,
+            card_id=background.id,
+            started_at=since,
+            probes=[Probe(problem_id="p-greedy", assigned_at=since)],
+        )
+    )
+    assert shelf() == ["hash", "prim", "sort", "subset"]
+    attempted(database, "a-other", user_id="u-b71e03")
+    assert shelf() == ["hash", "prim", "sort", "subset"]
+    attempted(database, "a-base")
+    assert shelf() == ["route", "hash", "sort", "subset"]
+
+    rows = client.get("/api/cards").json()
+    assert rows[-1]["slug"] == "route"  # catalogue order is still depth, then slug
+    topics = {row["slug"]: row["topic_id"] for row in rows}
+    assert topics["prim"] == topics["route"] == "graphs-trees"
+    assert topics["base"] == "data-structures"
+    assert topics["subset"] == "dynamic-programming"
 
 
 def test_the_board_sends_the_cards_in_progress_the_most_recent_first(client, database):
