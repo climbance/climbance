@@ -1,6 +1,5 @@
 import { certStates, COURSE_SCOPE, STATE_LABEL, type CertRecord, type CertState, type CertStatus } from './certs';
 import { levelName, subTitle } from './courses';
-import type { Focus } from './focus';
 import { FOUNDATIONS_COMPLETE } from './foundations';
 import { byKnowledgeOrder } from './order';
 import type { Board } from './schedule';
@@ -23,8 +22,6 @@ export interface CertConditions {
   checks: CertCheck[];
   short: { sub: string; topic: string; line: string }[]; // the groups below coverage
   scope: string;
-  focused: boolean;
-  offersFocus: boolean; // the focus can aim at it
   offersExam: boolean; // every other condition holds
 }
 
@@ -36,7 +33,6 @@ export function certConditions(
   c: Course,
   id: string,
   states: Map<string, CertStatus>,
-  focus: Focus | null,
 ): CertConditions | null {
   const x = c.certs?.get(id);
   const status = states.get(id);
@@ -85,17 +81,8 @@ export function certConditions(
       line: `${subTitle(c, g.sub)}: ${g.passed}/${g.total}`,
     })),
     scope: `${levelName(b.rules, x.level)} · ${x.scope === COURSE_SCOPE ? 'whole module' : x.scope}`,
-    focused: focus?.cert === id,
-    offersFocus: status.state !== 'earned' && status.state !== 'empty',
     offersExam: status.state === 'ready',
   };
-}
-
-/** The focus aiming at a certification: its topic, or the whole module. */
-export function certFocus(c: Course, id: string, strict: boolean): Focus | null {
-  const x = c.certs?.get(id);
-  if (!x) return null;
-  return { course: c.slug, topic: x.scope === COURSE_SCOPE ? null : x.scope, sub: null, strict, cert: x.id };
 }
 
 /** The first certification ready for its exam, in Knowledge order, and the home's line naming it. */

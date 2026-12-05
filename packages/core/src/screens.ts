@@ -1,5 +1,4 @@
 import { levelName, subTitle, topicTitle } from './courses';
-import type { Focus } from './focus';
 import { FOUNDATIONS_COMPLETE, foundationsProgress } from './foundations';
 import { NEW_STEP } from './queue';
 import type { Board } from './schedule';
@@ -81,11 +80,9 @@ export function counted(n: number, one: string, many = `${one}s`): string {
 
 const learningPart = (n: number) => (n ? `${n} learning · ` : '');
 
-/** The counts under Home's Continue. A strict focus names itself, and its new count is the focus's. */
-export function continueLine(n: QueueCounts, strict = false): string {
-  return strict
-    ? `Strict focus · ${counted(n.reviews, 'review')} · ${learningPart(n.learning)}${n.newLeft} new left`
-    : `${counted(n.reviews, 'review')} · ${learningPart(n.learning)}${n.newLeft} new left today`;
+/** The counts under Continue. */
+export function continueLine(n: QueueCounts): string {
+  return `${counted(n.reviews, 'review')} · ${learningPart(n.learning)}${n.newLeft} new left today`;
 }
 
 /** The counts at the top of a running queue. */
@@ -93,40 +90,24 @@ export function queueLine(n: QueueCounts): string {
   return `${n.reviews} due · ${learningPart(n.learning)}${n.newLeft} new left today`;
 }
 
-export type EmptyAction = 'raise' | 'certs' | 'clear-focus' | 'review';
 
 export interface EmptyContinue {
   notice: string;
-  action: { kind: EmptyAction; label: string } | null;
+  action: { label: string } | null;
 }
 
 /** Why Continue has nothing to serve, and the one act that would change that. */
-export function emptyContinue(o: { blocked: boolean; newLimit: number; focus: Focus | null; reviewAll: number }): EmptyContinue {
-  if (o.reviewAll > 0) {
-    return {
-      notice: 'Nothing ready in the focus. Reviews are due elsewhere.',
-      action: { kind: 'review', label: reviewAllLabel(o.reviewAll) },
-    };
-  }
+export function emptyContinue(o: { blocked: boolean; newLimit: number }): EmptyContinue {
   if (o.blocked) {
     // the day's limit, not the content, emptied the queue
     return {
       notice: `Today's ${o.newLimit} new questions are done, and more are ready.`,
-      action: { kind: 'raise', label: `+${NEW_STEP} new today` },
+      action: { label: `+${NEW_STEP} new today` },
     };
   }
-  if (o.focus?.cert) {
-    return {
-      notice: 'Nothing weak, due or new for the certification in focus. See its conditions and exam.',
-      action: { kind: 'certs', label: 'Certifications' },
-    };
-  }
-  if (o.focus)
-    return { notice: 'Nothing weak, due or new in the focus.', action: { kind: 'clear-focus', label: 'Clear focus' } };
   return { notice: 'Nothing due and no new questions are ready. Open a module to start a queue there.', action: null };
 }
 
-export const reviewAllLabel = (n: number) => `Review all due (${n})`;
 
 const QUEUE_TITLE: Record<string, string> = { next: 'Continue', review: 'Review', drill: 'Filtered' };
 

@@ -16,9 +16,9 @@ time, from the next queue, the review queue or a filtered queue.
   rule for its three queues.
 - **A filtered queue's URL is a link to that drill.** It writes no record,
   so the choices reach no other device.
-- **A choice naming content the store no longer holds degrades**, as a focus
-  does. An unknown topic keeps the module, an unknown subtopic keeps the
-  topic, and an unknown module returns to the home.
+- **A choice naming content the store no longer holds falls back to the nearest
+  valid scope.** An unknown topic keeps the module. An unknown subtopic
+  keeps the topic. An unknown module returns to the home.
 - **A reload loses the count and the score of the queue it ended.** The phone
   holds a running queue in memory alone, so a killed app loses the same. A
   copy of the running queue kept in the browser would make one client keep

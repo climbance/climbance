@@ -55,18 +55,6 @@ describe("the map's opening", () => {
     expect(at).toEqual({ left: a.x + MAP_DIMS.nodeW / 2 - 150, top: a.y + MAP_DIMS.nodeH / 2 - 200 });
   });
 
-  it("opens on the focus's subtopic, or on its topic's first node", () => {
-    const layout = layoutClusters(c, c.graph!, MAP_DIMS);
-    const b = Board.build(catalog, []);
-    const centred = (sub: string) => {
-      const n = layout.nodes.find((x) => x.sub === sub)!;
-      return { left: n.x + MAP_DIMS.nodeW / 2 - 150, top: n.y + MAP_DIMS.nodeH / 2 - 200 };
-    };
-    const view = { w: 300, h: 600 };
-    expect(mapOpening(b, c, layout.nodes, view, 1, { course: 'm', topic: 't', sub: 'c' })).toEqual(centred('c'));
-    expect(mapOpening(b, c, layout.nodes, view, 1, { course: 'm', topic: 'u', sub: null })).toEqual(centred('x'));
-    expect(mapOpening(b, c, layout.nodes, view, 1, { course: 'other', topic: 'u', sub: null })).toEqual(centred('a'));
-  });
 });
 
 describe('the map', () => {
@@ -77,12 +65,12 @@ describe('the map', () => {
 
   it("lights a picked subtopic's whole lineage, with the clusters it passes through", () => {
     const layout = layoutClusters(c, c.graph!, MAP_DIMS);
-    const lit = mapLit(c, layout, 'b', null)!;
+    const lit = mapLit(c, layout, 'b')!;
     expect(['a', 'b', 'c', 'x', 'cluster:t', 'cluster:u'].every((k) => lit.has(k))).toBe(true);
   });
 
-  it('lights everything where nothing is picked and no certification is the focus', () => {
-    expect(mapLit(c, layoutClusters(c, c.graph!, MAP_DIMS), null, null)).toBeNull();
+  it('lights everything where nothing is picked', () => {
+    expect(mapLit(c, layoutClusters(c, c.graph!, MAP_DIMS), null)).toBeNull();
   });
 
   it('draws an edge from the right side of its prerequisite to the left side of its dependent', () => {

@@ -1,5 +1,4 @@
 import type { CertRecord } from './certs';
-import { focusLine, type Focus, type FocusRecord } from './focus';
 import { NEW_STEP } from './queue';
 import { isoNow } from './records';
 import type { SettingName, SettingRecord } from './settings';
@@ -174,7 +173,6 @@ export class SyncLoop {
 // `+00:00`, so two clients' records sort the same
 export const newRecord = {
   status: (course: string, status: CourseStatus): StatusRecord => ({ t: isoNow(), course, status }),
-  focus: (f: Focus | null): FocusRecord => ({ t: isoNow(), ...focusLine(f) }),
   lesson: (course: string, lesson: string, status: LessonRecord['status']): LessonRecord => ({
     t: isoNow(),
     course,

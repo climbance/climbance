@@ -21,10 +21,6 @@ export function statusPath(device: string, t: string): string {
   return `progress/${device}/status/${monthOf(t)}.jsonl`;
 }
 
-export function focusPath(device: string, t: string): string {
-  return `progress/${device}/focus/${monthOf(t)}.jsonl`;
-}
-
 export function certPath(device: string, t: string): string {
   return `progress/${device}/certs/${monthOf(t)}.jsonl`;
 }

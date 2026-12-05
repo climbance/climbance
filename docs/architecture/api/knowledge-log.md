@@ -33,8 +33,8 @@ trigger, as `../database/README.md` requires.
   its module, its topic and its level. A `placement` stint names its module
   and its topic.
 - **`module_status_changes`**: the module and its status.
-- **`focuses`**: the module, the topic, the subtopic and the certification,
-  each optional, and whether the focus is strict.
+- **`focuses`**: historical study preferences kept for sync and export. Current
+  clients ignore these records when building the learner’s queues.
 - **`lesson_marks`**: the lesson, and whether it was read or reset.
 - **`certification_exams`**: the certification, the score, the number of
   questions and whether the exam passed.

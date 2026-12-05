@@ -11,13 +11,10 @@ import {
   continueLabel,
   continueOffered,
   continuePlan,
-  delayedPlan,
-  focusView,
   learnerCatalog,
   foundationsProgress,
   loadSnapshot,
   moduleRows,
-  continueAct,
   knowledgeHome,
   queueStart,
   type AttemptRecord,
@@ -52,8 +49,8 @@ const NOW = Date.parse('2026-11-10T12:00:00.000Z');
 const none = { statuses: [], lessons: [], certs: [] };
 const boardOf =
   (cat: Catalog, attempts: AttemptRecord[] = []) =>
-  (only: string | null, include?: string | null) =>
-    Board.build(cat, attempts, only, include ?? null);
+  (only: string | null) =>
+    Board.build(cat, attempts, only);
 
 function withOptional({ core = true, lesson = false, needs = {} } = {}): Catalog {
   const m = module('a');
@@ -86,7 +83,6 @@ function withOptional({ core = true, lesson = false, needs = {} } = {}): Catalog
 }
 
 describe('optional topics', () => {
-  const scope = { course: 'a', topic: null, sub: null };
 
   it('keeps module progress and the frontier unchanged while counting an optional topic in its own scope', () => {
     /** An optional pass and an optional review leave the core totals and frontier alone. */
@@ -130,11 +126,9 @@ describe('optional topics', () => {
   ])(
     'keeps optional questions and lessons out of broad Continue with $history',
     ({ attempts }) => {
-      /** Global, module-selected and module-focused Continue all use the core. */
       const board = boardOf(withOptional({ core: false, lesson: true }), attempts);
-      const scopes = [[null, null], [scope, null], [{ ...scope, strict: true }, null], [null, 'a']] as const;
-      for (const [focus, course] of scopes) {
-        const { b, queue } = continuePlan(board, focus, course, 10)!;
+      for (const course of [null, 'a']) {
+        const { b, queue } = continuePlan(board, course, 10)!;
         expect(queue.pick(b, NOW)).toBeNull();
         expect(b.nextUp(b.courses[0])).toBeNull();
         expect(knowledgeHome(b, [], NOW).toRead).toBeNull();
@@ -142,32 +136,7 @@ describe('optional topics', () => {
     },
   );
 
-  it('serves optional questions and lessons in a focus aimed at their scope', () => {
-    /** Topic focus admits the optional lesson, and subtopic focus admits its own review. */
-    const board = boardOf(withOptional({ core: false, lesson: true }), [{ t: T, course: 'a', id: 'extra2', ok: false }]);
-    const focus = { ...scope, topic: 'extra' };
-    const { b, queue } = continuePlan(board, focus, null, 10)!;
-    expect(focusView(b, focus, queue, [], NOW)).toMatchObject({ total: 2, due: 1, next: 's4 · Foundation · 0/1' });
-    expect(queue.pick(b, NOW)).toMatchObject({ id: 'extra2' });
-    const sub = continuePlan(board, { ...focus, sub: 's3', strict: true }, null, 10)!;
-    expect(sub.queue.pick(sub.b, NOW)).toMatchObject({ kind: 'lesson', lesson: { slug: 'extra' } });
-    const fresh = continuePlan(boardOf(withOptional({ core: false })), { ...focus, sub: 's4' }, null, 10)!;
-    expect(fresh.queue.pick(fresh.b, NOW)).toMatchObject({ id: 'extra2' });
-  });
-
-  it('requires core prerequisites before serving a new question in an optional focus', () => {
-    /** Focusing an optional subtopic leaves its needs graph in effect. */
-    const catalog = withOptional({ needs: { s4: ['s2'] } });
-    const focus = { ...scope, topic: 'extra', sub: 's4', strict: true };
-    const locked = continuePlan(boardOf(catalog), focus, null, 10)!;
-    expect(locked.queue.pick(locked.b, NOW)).toBeNull();
-
-    const attempts = [{ t: T, course: 'a', id: 'a3', ok: true }];
-    const open = continuePlan(boardOf(catalog, attempts), focus, null, 10)!;
-    expect(open.queue.pick(open.b, NOW)).toMatchObject({ id: 'extra2' });
-  });
-
-  it('skips a due optional delayed test until Continue is aimed at its topic', () => {
+  it('skips a due optional delayed test in the ordinary queue', () => {
     /** A stored baseline attempt does not bring its optional topic into the module's queue. */
     const catalog = withOptional({ core: false });
     const t = new Date(0).toISOString();
@@ -175,12 +144,8 @@ describe('optional topics', () => {
     const sessions = [{ t, mode: 'baseline', course: 'a', topic: 'extra', level: 0, score: 1, n: 1 }];
     const board = boardOf(catalog, attempts);
     const src = { catalog, attempts, sessions };
-    const broad = continuePlan(board, null, 'a', 10)!;
-    expect(new QueueRun(broad.queue, 'next', broad.course, broad.include, src).current).toBeNull();
-    const aimed = continuePlan(board, { ...scope, topic: 'extra' }, null, 10)!;
-    expect(new QueueRun(aimed.queue, 'next', aimed.course, aimed.include, src).current).toMatchObject({
-      delayed: { topic: 'extra' },
-    });
+    const broad = continuePlan(board, 'a', 10)!;
+    expect(new QueueRun(broad.queue, 'next', broad.course, src).current).toBeNull();
   });
 });
 
@@ -196,87 +161,50 @@ describe("the learner's catalog", () => {
 
 describe('what Continue opens', () => {
   const catalog = learnerCatalog(snapshot, none);
-  const focus = { course: 'a', topic: null, sub: null };
 
-  it('aims at the focus, serving its module while paused', () => {
-    expect(continuePlan(boardOf(catalog), focus, null, 10)).toMatchObject({ queue: { kind: 'focus' }, include: 'a' });
-  });
-
-  it('sets the focus aside where a module is picked', () => {
-    expect(continuePlan(boardOf(catalog), focus, 'b', 10)).toMatchObject({ queue: { kind: 'mix' }, course: 'b' });
+  it('serves an explicitly selected module', () => {
+    expect(continuePlan(boardOf(catalog), 'b', 10)).toMatchObject({ queue: { kind: 'mix' }, course: 'b' });
   });
 
   it('counts the new questions the day allows', () => {
-    const plan = continuePlan(boardOf(catalog), null, null, 2)!;
-    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ reviews: 0, newLeft: 2, empty: false, blocked: false });
+    const plan = continuePlan(boardOf(catalog), null, 2)!;
+    expect(continueCounts(plan, NOW)).toMatchObject({ reviews: 0, newLeft: 2, empty: false, blocked: false });
   });
 
   it("says the day's limit alone empties it", () => {
-    const plan = continuePlan(boardOf(catalog), null, null, 0)!;
-    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ newLeft: 0, empty: true, blocked: true });
+    const plan = continuePlan(boardOf(catalog), null, 0)!;
+    expect(continueCounts(plan, NOW)).toMatchObject({ newLeft: 0, empty: true, blocked: true });
   });
 
-  it('counts all reviews offered by the separate review action', () => {
+  it('counts due reviews across active modules', () => {
     const wrong = [
       { t: T, course: 'a', id: 'a1', ok: false },
       { t: T, course: 'b', id: 'b1', ok: false },
     ];
-    const strict = { ...focus, strict: true };
-    const plan = continuePlan(boardOf(catalog, wrong), strict, null, 10)!;
-    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ reviews: 1, reviewAll: 2 });
+    const plan = continuePlan(boardOf(catalog, wrong), null, 10)!;
+    expect(continueCounts(plan, NOW)).toMatchObject({ reviews: 2 });
   });
 
-  it('counts none outside a relaxed focus, which serves every review already', () => {
-    const wrong = [{ t: T, course: 'b', id: 'b1', ok: false }];
-    const plan = continuePlan(boardOf(catalog, wrong), focus, null, 10)!;
-    expect(continueCounts(plan, plan.b, NOW).reviewAll).toBe(0);
-  });
   it('can start with a due delayed test even when the new-question limit is zero', () => {
     const t = new Date(Date.now() - 29 * 86_400_000).toISOString();
     const attempts = [{ t, course: 'b', id: 'b1', ok: true, measure: 'baseline' as const }];
     const sessions: SessionRecord[] = [{ t, mode: 'baseline', course: 'b', topic: 't', level: 0, score: 1, n: 1 }];
-    const plan = continuePlan(boardOf(catalog, attempts), null, null, 0)!;
+    const plan = continuePlan(boardOf(catalog, attempts), null, 0)!;
     const src = { catalog, attempts, sessions };
 
-    expect(continueCounts(plan, plan.b, Date.now(), sessions)).toMatchObject({ empty: false, blocked: false });
-    const run = new QueueRun(plan.queue, 'next', plan.course, plan.include, src);
+    expect(continueCounts(plan, Date.now(), sessions)).toMatchObject({ empty: false, blocked: false });
+    const run = new QueueRun(plan.queue, 'next', plan.course, src);
     expect(run.current).toMatchObject({ delayed: { topic: 't' } });
     expect(run.reading(src, Date.now()).raise).toBe(false);
     run.next(src);
     expect(run.reading(src, Date.now()).raise).toBe(true);
   });
 
-  it('offers a whole delayed test separately if its sample crosses a strict focus', () => {
-    const t = new Date(Date.now() - 29 * 86_400_000).toISOString();
-    const attempts = ['a1', 'a3'].map((id) => ({ t, course: 'a', id, ok: true, measure: 'baseline' as const }));
-    const sessions: SessionRecord[] = [{ t, mode: 'baseline', course: 'a', topic: 't', level: 0, score: 2, n: 2 }];
-    const strict = { ...focus, sub: 's1', strict: true };
-    const plan = continuePlan(boardOf(catalog, attempts), strict, null, 0)!;
-    const src = { catalog, attempts, sessions };
-    const counts = continueCounts(plan, plan.b, Date.now(), sessions);
-
-    expect(counts).toMatchObject({ empty: true, blocked: true });
-    expect(delayedPlan(counts.delayedOutside!).questions.map((q) => q.id).sort()).toEqual(['a1', 'a3']);
-    expect(new QueueRun(plan.queue, 'next', plan.course, plan.include, src).current).toBeNull();
-  });
-
-  it('keeps the raise out of Home and the queue when the only unseen question is locked', () => {
-    const locked = withOptional({ needs: { s4: ['s2'] } });
-    const strict = { ...focus, topic: 'extra', sub: 's4', strict: true };
-    const plan = continuePlan(boardOf(locked), strict, null, 0)!;
-    const src = { catalog: locked, attempts: [] };
-
-    expect(continueCounts(plan, plan.b, NOW)).toMatchObject({ empty: true, blocked: false });
-    const run = new QueueRun(plan.queue, 'next', plan.course, plan.include, src);
-    expect(run.current).toBeNull();
-    expect(run.reading(src, NOW).raise).toBe(false);
-  });
-
 });
 
 describe("a queue's start by its mode", () => {
   const catalog = learnerCatalog(snapshot, none);
-  const learner = { board: boardOf(catalog), focus: null, newLimit: 10 };
+  const learner = { board: boardOf(catalog), newLimit: 10 };
 
   it('drills its scope, reviews every module, and otherwise opens what Continue would', () => {
     expect(queueStart('drill', { course: 'b' }, learner)).toMatchObject({
@@ -306,30 +234,13 @@ describe('the home', () => {
     ]);
   });
 
-  it('reads the focus panel: its parts, the group next, and what is owed now', () => {
-    const focus = { course: 'a', topic: 't', sub: null };
-    const plan = continuePlan(boardOf(catalog, [{ t: T, course: 'a', id: 'a1', ok: false }]), focus, null, 10)!;
-    const v = focusView(plan.b, focus, plan.queue, [], NOW);
-    expect(v.summary).toBe('3 questions · 1 to review · 2 unseen');
-    expect(v.next).toBe('Ints · Foundation · 0/2');
-    // the answer this morning met a1 for the first time, so it spent one of today's ten
-    expect([v.due, v.newLeft, v.cert]).toEqual([1, 9, null]);
-  });
-});
-
-describe('the knowledge home', () => {
-  it("raises the day's limit before it opens the queue, and clears a focus in place", () => {
-    expect(continueAct('raise')).toEqual({ raise: true, clearFocus: false, open: 'queue' });
-    expect(continueAct('review')).toEqual({ raise: false, clearFocus: false, open: 'review' });
-    expect(continueAct('clear-focus')).toEqual({ raise: false, clearFocus: true, open: null });
-  });
 });
 
 describe('when Continue is offered', () => {
   it('waits for the counts, and offers an empty plan so the press can say why', () => {
     expect(continueOffered(null)).toBe(false);
     expect(continueOffered(undefined)).toBe(false);
-    const counts = { reviews: 0, learning: 0, newLeft: 0, reviewAll: 0, delayedOutside: null, empty: true, blocked: false };
+    const counts = { reviews: 0, learning: 0, newLeft: 0, empty: true, blocked: false };
     expect(continueOffered(counts)).toBe(true);
   });
 });

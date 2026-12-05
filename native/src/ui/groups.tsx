@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Button, IconButton, Text, useTheme } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
 
 import {
-  aimedAt,
   foundationsTopics,
-  focusOn,
   startLabel,
-  aimFocus,
   type Board,
   type Course,
-  MODULE_FOCUS,
-  MODULE_FOCUSED,
   MODULE_OPTIONAL_TOPICS,
   MODULE_START,
   placementPlan,
@@ -26,7 +21,7 @@ import { space } from '@/ui/tokens';
 
 /**
  * A module's topics and Foundations progress. Each scope
- * starts a filtered queue, and each subtopic carries its own focus press:
+ * starts a filtered queue.
  * `web-app/pages/knowledge/module/`.
  */
 export function ModuleGroups({
@@ -42,14 +37,9 @@ export function ModuleGroups({
 }) {
   const st = useStore();
   const [optionalOpen, setOptionalOpen] = useState(false);
-  const theme = useTheme();
   const topics = foundationsTopics(b, c);
   const core = topics.filter((t) => !t.optional);
   const optional = topics.filter((t) => t.optional);
-  const aimed = (topic: string | null, sub: string | null) => aimedAt(st.focus, c.slug, topic, sub);
-  const aim = (topic: string | null, sub: string | null) =>
-    void st.setFocus(aimFocus(st.focus, { course: c.slug, topic, sub }));
-
   const renderTopic = (t: (typeof topics)[number], optional = false) => (
     <PageSection
       key={t.slug}
@@ -66,9 +56,6 @@ export function ModuleGroups({
             onPress={() => onStart({ course: c.slug, topic: t.slug, sub: null })}
           >
             {MODULE_START}
-          </Button>
-          <Button compact icon="crosshairs-gps" disabled={aimed(t.slug, null)} onPress={() => aim(t.slug, null)}>
-            {aimed(t.slug, null) ? MODULE_FOCUSED : MODULE_FOCUS}
           </Button>
           {t.placeable ? (
             <Button
@@ -95,20 +82,11 @@ export function ModuleGroups({
             accessibilityLabel={startLabel(row.title)}
             onPress={() => onStart({ course: c.slug, topic: t.slug, sub: row.sub })}
           >
-            <Text variant="bodyMedium" style={aimed(t.slug, row.sub) ? { color: theme.colors.primary } : null}>
+            <Text variant="bodyMedium">
               {row.title}
             </Text>
           </Pressable>
           <Text variant="bodySmall">{row.progress.line}</Text>
-          <IconButton
-            icon="crosshairs-gps"
-            size={18}
-            selected={aimed(t.slug, row.sub)}
-            iconColor={aimed(t.slug, row.sub) ? theme.colors.primary : theme.colors.onSurfaceVariant}
-            accessibilityLabel={focusOn(row.title)}
-            onPress={() => aim(t.slug, row.sub)}
-            style={{ margin: space[0] }}
-          />
         </View>
       ))}
     </PageSection>

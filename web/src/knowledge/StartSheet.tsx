@@ -33,7 +33,7 @@ import { useLearner } from '@/knowledge/learner'
 /** Where a filtered queue starts: the module, a topic, a subtopic or one group. */
 export type Scope = StartScope
 
-// the sheet's choices narrow this one queue, and starting it moves no focus:
+// the sheet's choices narrow this one queue:
 // `core-package/knowledge/queues.md`
 export function StartSheet({ scope, onClose }: { scope: Scope | null; onClose: () => void }) {
   return (

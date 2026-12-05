@@ -61,7 +61,7 @@
   --color-code-comment: var(--code-comment);
   --color-code-selection: var(--code-selection);
 
-  /* the wordmark, study progress and knowledge focus */
+  /* the wordmark and study progress */
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-wash: var(--brand-wash);

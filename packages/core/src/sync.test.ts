@@ -162,7 +162,6 @@ describe('the sync loop', () => {
 describe('a new record', () => {
   it('is stamped in whole seconds, as the engine stamps it', () => {
     expect(newRecord.raise().t).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/);
-    expect(newRecord.focus(null)).toMatchObject({ course: null, strict: false });
   });
 
   it('waits for the next answers before an answer is sent, and sends the rest at once', () => {

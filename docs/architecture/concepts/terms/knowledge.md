@@ -10,8 +10,8 @@ without redefining them.
   design. A module holds topics, and a topic holds subtopics.
 - **Core topic**: a topic the learner is expected to finish. A topic is core
   by default.
-- **Optional topic**: a topic the learner chooses by aiming the focus at the
-  topic or one of its subtopics. The author marks it with `optional = true`.
+- **Optional topic**: a topic the learner chooses by starting a filtered queue
+  on the topic or one of its subtopics. Its author sets `optional = true`.
 - **Mapped**: a subtopic the module's course lists while no level of it holds
   a question. It reads Not yet open, offers no press, and counts toward
   nothing.
@@ -83,8 +83,6 @@ without redefining them.
   It passes when every answer is correct and none is a guess.
 - **Placed**: a group a placement step passed, or a lower group of the same
   subtopic. Gating reads a placed group as done.
-- **Focus**: the module, topic, subtopic or certification the next queue is
-  aimed at.
 - **Module status**: active or paused, set by the user.
 - **Certification**: one scope, a topic or a whole module, at one level. Earned
   on coverage, retention, an exam and its prerequisites.

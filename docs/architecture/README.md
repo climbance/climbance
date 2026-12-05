@@ -160,7 +160,7 @@ flowchart TB
     subgraph core_package["Shared core"]
         knowledge_schedule["Schedule<br/>Replays FSRS over a user's answers, rates each one, and reads each question's state."]
         gating["Gating<br/>Reads the levels, the groups and the prerequisite graph from the snapshot, and opens each group's new questions."]
-        queues["Queues<br/>Picks each queue's next question under the daily limit, the focus and the settings."]
+        queues["Queues<br/>Picks each queue's next question under the daily limit and module availability."]
         certifications["Certifications<br/>Decides each certification's state, and samples a level exam or a certification's."]
         baseline_tests["Baseline tests<br/>Samples a topic's baseline test, and asks its questions again as the delayed test."]
         placement["Placement<br/>Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."]
@@ -183,7 +183,7 @@ flowchart TB
     placement -.->|"samples the questions as an exam does"| certifications
     gating -.->|"reads which groups are placed"| placement
     answering -.->|"runs a placement"| placement
-    client_store -.->|"reads the focus and the settings"| queues
+    client_store -.->|"reads module statuses and settings"| queues
     answering -.->|"draws the next question"| queues
     answering -.->|"runs a baseline or a delayed test"| baseline_tests
     answering -.->|"runs an exam"| certifications

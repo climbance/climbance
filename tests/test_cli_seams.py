@@ -492,10 +492,6 @@ BREAKS = {
     "question-lesson-missing": lambda root: put(
         root, "questions", module_id="m1", subtopic_id="st1", lesson="gone#bounds"
     ),
-    "focus-retired": lambda root: (
-        put(root, "topics", id="t2", module_id="m1", slug="sorting", retired_at=at(3)),
-        logged(root, "focuses", client_id="f2", module_id="m1", topic_id="t2", at=at(1)),
-    ),
     "order-unknown-module": lambda root: logged(
         root, "module_orders", client_id="o2", module_ids=["m1", "m9"], at=at(1)
     ),
@@ -590,7 +586,7 @@ def test_the_command_exits_non_zero_on_a_broken_rule(root, monkeypatch, capsys):
 def test_an_empty_store_holds_every_rule(root, monkeypatch, capsys):
     """A store with nothing in it breaks nothing."""
     run_cli(monkeypatch, "seams")
-    assert "all 32 rules hold" in capsys.readouterr().out
+    assert f"all {len(SEAMS)} rules hold" in capsys.readouterr().out
 
 
 def test_a_rule_cannot_write(root, monkeypatch):

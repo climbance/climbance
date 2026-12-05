@@ -5,7 +5,6 @@ import {
   pyJson,
   type AttemptRecord,
   type CertRecord,
-  type FocusRecord,
   type LessonRecord,
   type RaiseRecord,
   type SettingRecord,
@@ -79,7 +78,6 @@ async function lines<T>(table: Table): Promise<T[]> {
 export const allAttempts = () => lines<AttemptRecord>('attempts');
 export const allSessions = () => lines<SessionRecord>('sessions');
 export const allStatuses = () => lines<StatusRecord>('statuses');
-export const allFocus = () => lines<FocusRecord>('focus');
 export const allCerts = () => lines<CertRecord>('certs');
 export const allLessons = () => lines<LessonRecord>('lessons');
 export const allSettings = () => lines<SettingRecord>('setting_changes');
@@ -108,13 +106,12 @@ export async function erase(user: string | null) {
 export const cursorKey = (user: string | null) => (user ? `sync_cursor:${user}` : 'sync_cursor');
 
 export async function addLocal(
-  table: Table,
+  table: Exclude<Table, 'focus'>,
   path: string,
   rec:
     | AttemptRecord
     | SessionRecord
     | StatusRecord
-    | FocusRecord
     | LessonRecord
     | CertRecord
     | SettingRecord

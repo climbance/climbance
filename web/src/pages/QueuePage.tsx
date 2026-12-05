@@ -7,9 +7,6 @@ import {
   AI_ENGINEERING_MENU,
   baselineStop,
   delayedStop,
-  delayedOffer,
-  delayedPlan,
-  continuePlan,
   DELAYED_LATER,
   type ExamPlan,
   type SessionRecord,
@@ -86,7 +83,6 @@ export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
         </Loaded>
       </section>
     )
-  if (!aiDrills && params.get('delayed') === 'outside') return <OutsideDelayed learner={learner} />
   const scope = mode === 'drill' ? filteredScope(params, learner.catalog) : null
   // AI drills require the kind to survive filtering against the released catalog.
   if (mode === 'drill' && (!scope || (aiDrills && !scope.kind))) return <Navigate to={back} replace />
@@ -103,20 +99,6 @@ export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
 }
 
 type Learner = ReturnType<typeof useLearner>
-
-function OutsideDelayed({ learner }: { learner: Learner }) {
-  const k = useKnowledge()
-  const navigate = useNavigate()
-  const [plan] = useState(() => {
-    const next = continuePlan(learner.board, learner.focus, null, learner.newLimit)
-    const offer = next && delayedOffer(
-      next.b, next.queue, linesOf<SessionRecord>(k.records, 'session'), learner.now, true,
-    )
-    return offer ? delayedPlan(offer) : null
-  })
-  if (!plan || !learner.catalog) return <Navigate to={HOME} replace />
-  return <ExamRunning plan={plan} catalog={learner.catalog} back={() => navigate(HOME, { replace: true })} />
-}
 
 type RunningProps = {
   back: string
@@ -137,7 +119,7 @@ function Running({ mode, back, scope, catalog, learner }: RunningProps) {
   // fixed when the queue starts: a raise moves its limit, and the picks read the log as it grows
   const [run] = useState(() => {
     const start = queueStart(mode, scope, learner)
-    return start && new QueueRun(start.queue, mode, start.course, start.include, held())
+    return start && new QueueRun(start.queue, mode, start.course, held())
   })
   const [, rerender] = useState(0)
   // a lesson read over the queue: the stop's and an answer's lesson links open it

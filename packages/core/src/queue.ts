@@ -1,5 +1,4 @@
-import { courseGroups, groupKey, qkey, topicKey } from './courses';
-import { inFocus, type Focus } from './focus';
+import { groupKey, qkey, topicKey } from './courses';
 import type { Board } from './schedule';
 import { ranked, type Rng } from './select';
 import type { Lesson } from './graph';
@@ -59,7 +58,7 @@ export interface LessonItem {
 export const isLessonItem = (x: unknown): x is LessonItem =>
   typeof x === 'object' && x !== null && (x as LessonItem).kind === 'lesson';
 
-export type QueueKind = 'mix' | 'focus' | 'review' | 'drill';
+export type QueueKind = 'mix' | 'review' | 'drill';
 
 /**
  * Picks the next question on demand from what is ready now (`core-package/knowledge/queues.md`). The board
@@ -77,26 +76,20 @@ export class Queue {
   readonly scope: Question[]; // reviews and learn-ahead come from here
   readonly want: Status[] | null;
   limit: number;
-  readonly newScope: Question[] | null; // unseen, in order; null: frontiers round-robin
   readonly offsetMinutes?: number;
-  readonly strict: boolean;
 
   constructor(
     kind: QueueKind,
     scope: Question[],
     want: Status[] | null = null,
     limit = NEW_PER_DAY,
-    newScope: Question[] | null = null,
     offsetMinutes?: number,
-    strict = false,
   ) {
     this.kind = kind;
     this.scope = scope;
     this.want = want;
     this.limit = limit;
-    this.newScope = newScope;
     this.offsetMinutes = offsetMinutes;
-    this.strict = strict;
   }
 
   /** Lets this queue serve `n` more new questions today, as a raise does. */
@@ -146,11 +139,7 @@ export class Queue {
   private fresh(b: Board, now: number, rng: Rng, take: boolean): Question | null {
     if (this.kind === 'review' || this.want || !this.newLeft(b, now)) return null;
     if (this.kind !== 'mix') {
-      // A focus's new questions follow the ladder; a drill is explicit and may go past it.
-      const ladder = this.kind === 'focus';
-      const unseen = (this.newScope ?? this.scope).filter(
-        (q) => !b.attempts(q).length && !this.withholds(q) && (!ladder || (b.unlocked(q) && !b.held(q))),
-      );
+      const unseen = this.scope.filter((q) => !b.attempts(q).length && !this.withholds(q));
       const g = unseen.length ? groupKey(unseen[0]) : null;
       return b.untested(unseen.filter((q) => groupKey(q) === g))[0] ?? null;
     }
@@ -190,7 +179,7 @@ export class Queue {
 
   /** A lesson due to be read whose levels are in scope, at the slot of a new question. */
   private lessonItem(b: Board, now: number): LessonItem | null {
-    if (this.kind !== 'mix' && this.kind !== 'focus') return null;
+    if (this.kind !== 'mix') return null;
     // the lesson leads into new questions, and none follows once today's are spent
     if (!this.newLeft(b, now)) return null;
     const subs = new Set(this.scope.map((q) => `${q.course}:${q.sub}`));
@@ -270,7 +259,7 @@ export class Queue {
   }
 
   private probe(b: Board, now: number, limit: number): Question | LessonItem | null {
-    const probe = new Queue(this.kind, this.scope, this.want, limit, this.newScope, this.offsetMinutes, this.strict);
+    const probe = new Queue(this.kind, this.scope, this.want, limit, this.offsetMinutes);
     probe.asked = new Set(this.asked);
     probe.offered = new Set(this.offered);
     probe.withheld = new Set(this.withheld);
@@ -283,32 +272,6 @@ export class Queue {
 /** `next`: core reviews from served courses, new questions from their frontiers. */
 export function nextQueue(b: Board, limit: number): Queue {
   return new Queue('mix', b.servedGroups().flat(), null, limit);
-}
-
-/** The focus's questions in curriculum order, all levels. */
-export function focusScope(b: Board, f: Focus): Question[] {
-  const c = b.courses.find((x) => x.slug === f.course);
-  return c
-    ? courseGroups(c, b.rules, c.topics.filter((t) => !t.optional || t.slug === f.topic))
-        .flatMap((g) => b.groupQuestions(g).filter((q) => inFocus(q, f)))
-    : [];
-}
-
-/**
- * `next` with a focus. Strict: reviews and new from the focus only. Relaxed (default): reviews
- * from all served courses as in `next`, new from the focus. Build the board with
- * `Board.build(catalog, records, null, focus.course)` so a paused focus course still counts.
- */
-export function focusQueue(b: Board, f: Focus, limit: number): Queue {
-  const mine = focusScope(b, f);
-  if (f.strict) return new Queue('focus', mine, null, limit, mine, undefined, true);
-  const keys = new Set(mine.map(qkey));
-  // Relaxed reviews can also draw on the core of every served course.
-  const all = b
-    .servedGroups()
-    .flat()
-    .filter((q) => !keys.has(qkey(q)));
-  return new Queue('focus', [...mine, ...all], null, limit, mine);
 }
 
 export function reviewQueue(b: Board, want: Status[]): Queue {

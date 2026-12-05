@@ -216,7 +216,7 @@ function QueueQuiz({ s }: { s: QueueSession }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const held = (): QueueSource => ({ catalog: st.catalog, attempts: st.attempts, sessions: st.sessions });
-  const [run] = useState(() => new QueueRun(s.queue, s.mode, s.course, s.include ?? null, held()));
+  const [run] = useState(() => new QueueRun(s.queue, s.mode, s.course, held()));
   // the test or the placement taken at a stop, run through the exam's screen
   const [testing, setTesting] = useState<ExamSession | null>(null);
   const [, rerender] = useState(0);

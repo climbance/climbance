@@ -348,20 +348,6 @@ KNOWLEDGE = [
         """),
     ),
     Seam(
-        "focus-retired",
-        _sql("""
-            SELECT f.id, f.user_id FROM (
-                SELECT DISTINCT ON (user_id) * FROM focuses
-                ORDER BY user_id, at DESC, appended DESC
-            ) f
-            LEFT JOIN modules m ON m.id = f.module_id
-            LEFT JOIN topics t ON t.id = f.topic_id
-            LEFT JOIN subtopics s ON s.id = f.subtopic_id
-            WHERE m.retired_at IS NOT NULL OR t.retired_at IS NOT NULL
-            OR s.retired_at IS NOT NULL
-        """),
-    ),
-    Seam(
         "order-unknown-module",
         _sql("""
             SELECT o.id, named.id FROM (

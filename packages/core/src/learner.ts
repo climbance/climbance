@@ -1,7 +1,6 @@
 import type { CertRecord } from './certs';
 import { qkey, type Catalog } from './courses';
 import { foundationsCatalog } from './foundations';
-import { currentFocus, type Focus, type FocusRecord } from './focus';
 import { learnerCatalog } from './home';
 import { newPerDay, todayLimit } from './queue';
 import { Board } from './schedule';
@@ -14,15 +13,13 @@ export interface LearnerLog {
   statuses: StatusRecord[];
   lessons: LessonRecord[];
   certs: CertRecord[];
-  focuses: FocusRecord[];
   settings: SettingRecord[];
   raises: RaiseRecord[];
 }
 
 export interface Learner {
   catalog: Catalog | null; // none before the snapshot is read
-  focus: Focus | null;
-  board: (only?: string | null, include?: string | null) => Board | null;
+  board: (only?: string | null) => Board | null;
   newPerDay: number;
   examSize: number;
   /** Today's new-question limit at `now`: a raise ends at the day's rollover. */
@@ -37,7 +34,6 @@ const KINDS: Record<string, keyof LearnerLog> = {
   status: 'statuses',
   lesson: 'lessons',
   cert: 'certs',
-  focus: 'focuses',
   setting: 'settings',
   raise: 'raises',
 };
@@ -49,7 +45,6 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
     statuses: [],
     lessons: [],
     certs: [],
-    focuses: [],
     settings: [],
     raises: [],
   };
@@ -70,13 +65,12 @@ export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
   const boards = new Map<string, Board>();
   return {
     catalog,
-    focus: catalog ? currentFocus(log.focuses, catalog) : null,
-    board: (only, include = null) => {
+    board: (only) => {
       if (!catalog) return null;
       // one board per scope for this log: every screen reading it shares the replays
-      const key = `${only ?? ''}|${include ?? ''}`;
+      const key = only ?? '';
       let b = boards.get(key);
-      if (!b) boards.set(key, (b = Board.build(catalog, log.attempts, only, include)));
+      if (!b) boards.set(key, (b = Board.build(catalog, log.attempts, only)));
       return b;
     },
     newPerDay: newPerDay(log.settings),

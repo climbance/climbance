@@ -1,13 +1,10 @@
-import { knowledgeModuleSegment } from '@climb/core';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { Button, TouchableRipple, useTheme } from 'react-native-paper';
+import { Button, useTheme } from 'react-native-paper';
 
 import {
-  focusOpens,
   CERTIFICATIONS_LINK,
-  focusLabel,
   LESSONS_LINK,
   MODULES_HEADING,
   MODULES_OF,
@@ -20,19 +17,17 @@ import {
 import { useStore } from '@/lib/store';
 import { fromCopy, Loaded, styles, SyncBanner, SyncLine, ScreenHeader } from '@/ui/common';
 import { ContinueBar, ContinueNotice, useContinue } from '@/ui/continue';
-import { FocusCard } from '@/ui/focuscard';
 import { AccountMenu } from '@/ui/account';
 import { ModuleRow } from '@/ui/modules';
 import { Heading, PanelItem, PickPanel, PickRow } from '@/ui/rows';
 import { usePullSync } from '@/ui/pull';
-import { radius, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 export default function Home() {
   const st = useStore();
   const pull = usePullSync();
   const theme = useTheme();
   const next = useContinue();
-  const { cont, focus: focused } = next;
 
   const { board } = st;
   const b = useMemo(() => board(null), [board]);
@@ -61,7 +56,7 @@ export default function Home() {
           {CERTIFICATIONS_LINK}
         </Button>
       </View>
-      {/* one scroll, in the web's order: the next steps and the focus, the acts,
+      {/* one scroll, in the web's order: the next steps, the acts,
           then the modules. A bar pinned over the list left the modules a sliver */}
       <View style={{ gap: space[2] }}>
         {/* the next steps the rules would take, as rows, since each opens a page */}
@@ -84,30 +79,6 @@ export default function Home() {
               />
             ) : null}
           </PickPanel>
-        ) : null}
-        {focused && cont ? (
-          // the focus opens what it covers: `web-app/pages/knowledge/home/`
-          <TouchableRipple
-            onPress={() => {
-              const to = focusOpens(focused);
-              if ('cert' in to) router.push({ pathname: '/certs', params: { open: to.cert } });
-              else router.push({ pathname: '/knowledge/[module]', params: { module: knowledgeModuleSegment(to.module), tab: 'map' } });
-            }}
-            accessibilityRole="link"
-            borderless
-            style={{ borderRadius: radius(theme).xl }}
-          >
-            <FocusCard
-              label={focusLabel(focused, st.catalog)}
-              focus={focused}
-              b={cont.b}
-              queue={cont.queue}
-              exams={st.catalog?.certExams ?? []}
-              onClear={() => void st.setFocus(null)}
-              onStrict={() => void st.setFocus({ ...focused, strict: !focused.strict })}
-              onMoreNew={() => void st.raiseNew()}
-            />
-          </TouchableRipple>
         ) : null}
       </View>
       {body}

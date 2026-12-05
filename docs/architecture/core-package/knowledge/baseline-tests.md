@@ -9,7 +9,7 @@ A lesson's pretest is a different thing, as
 ## The baseline test
 
 - **A topic gets one baseline test, offered before its first new question.**
-  When the next or the focus queue would serve the first new question of a
+  When the next queue would serve the first new question of a
   topic the user has answered nothing in, it offers the baseline test first.
   The test samples the topic's subtopics at that question's level. On a
   module no answer and no stint names, a placement is offered first, as
@@ -52,9 +52,6 @@ A lesson's pretest is a different thing, as
 - **The delayed test is offered from four weeks after the baseline test.** It
   can open the next queue at any daily limit. It stays offered until it is
   taken. Four weeks is the delay the strategy's claim names.
-- **Strict focus includes a delayed test when its full sample fits.** An
-  eligible test outside the focus opens separately from Home. The separate
-  test keeps the focus and asks the same baseline questions together.
 - **Later passes the delayed test's stop for the run alone.** The test stores
   nothing until it is taken, so the next run offers it again. A skip would
   lose the topic's gain for good, so the delayed test has none.

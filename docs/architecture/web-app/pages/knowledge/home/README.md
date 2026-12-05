@@ -1,7 +1,7 @@
 # The knowledge home
 
 The page at `/knowledge`, the root of Knowledge, and the phone's Home screen.
-The home asks for Continue, names the focus, and lists the modules.
+The home offers Continue and lists the modules.
 
 ## The act
 
@@ -19,25 +19,11 @@ The home asks for Continue, names the focus, and lists the modules.
   pages are destinations rather than acts, so each reads as a link, and the
   phone reaches them from its top bar.
 - **The home names a lesson ready to read and a certification ready for its
-  exam**, each as a link above the focus. Each link is the next step the
+  exam**, each as a link above Continue. Each link is the next step the
   rules would take, and a reader who never opens the lessons still meets it.
-
-## The focus
-
-- **The home names the focus above Continue, with three presses**: clear the
-  focus, switch it between strict and relaxed, and raise today's limit.
-  Clearing asks first, since aiming a focus again takes several presses on a
-  module's page. A strict focus with reviews due elsewhere offers Review
-  all due and keeps the focus set.
-- **The home's focus opens what the focus covers.** A focus on a module, a
-  topic or a subtopic opens the module's map, centred on the subtopic or the
-  topic the focus names. The map highlights the focus, so the reader
-  sees where the focus sits among its prerequisites. A certification's focus
-  opens the certification's conditions. The web names the map tab as
-  `?tab=map` on the module's path.
-- **The home raises today's limit and never sets the daily limit.** A raise
-  answers today's practice, so the home offers it beside the focus. The daily
-  limit is a standing choice, set on the settings page.
+- **Continue serves questions across active modules.** When the daily limit
+  is the only reason the queue is empty, the home offers five more new
+  questions for today.
 
 ## The modules
 

@@ -46,8 +46,7 @@ left to serve.
 ## The three queues
 
 - **The next queue serves core reviews, then the frontier's new questions.**
-  Over every active module, the modules take turns. A focus aimed at an
-  optional topic or subtopic brings that scope into the next queue.
+  Active modules take turns supplying new questions.
 - **The review queue serves weak and due core questions**, at every level,
   locked or not. It serves no new question.
 - **The filtered queue serves chosen questions from one module**: by topic,
@@ -61,17 +60,14 @@ left to serve.
 - **A filtered queue starts from a press on the module's groups.** The press
   names the module, the topic, the subtopic or one group, and the user adds
   the level, the kind and the due flag for that queue alone.
-- **Starting a filtered queue moves no focus.** The focus aims the next
-  queue, and one drill on a subtopic would otherwise retarget it.
 - **A filtered queue's choices are stored nowhere.** Each narrows one queue,
   and a record of them would change at most starts. The web carries them in
   the queue's URL, which no other device reads.
 
 ## Exams
 
-- **A Foundations practice exam opens on the focus's module**, or the first
-  active module in the published order. The learner can choose any released
-  module, including a paused one.
+- **A Foundations practice exam opens on the first active module** in Knowledge
+  order. The learner can choose any released module, including a paused one.
 - **The practice exam uses Foundations (L0)**, the only released level.
 - **The exam size is a setting**, as `## Settings` gives.
 
@@ -88,32 +84,13 @@ left to serve.
 - **A setting outside its range is refused**, by the engine and by the
   database's own check. An exam sampling no question would be no exam.
 
-## The focus
-
-The user can aim the next queue at one module, one topic, one subtopic or one
-certification.
-
-- **The latest focus record stands**, across every device. A record naming no
-  module clears the focus.
-- **A relaxed focus serves the focus's reviews and the core's reviews
-  first**, then the focus's new questions. A strict focus serves the
-  focus's own reviews alone. If other reviews are due, **Review all due**
-  opens the ordinary review queue and keeps the focus for Continue.
-- **A focus degrades with the content.** An unknown module means no focus, an
-  unknown topic keeps the module, and an unknown subtopic keeps the topic.
-  A client degrades a stored focus as it reads it, once the content moved. A
-  focus line naming content the store does not hold is refused at the sync,
-  so no degraded focus is written to the log.
-- **A certification focus covers its scope and every prerequisite group**, so
-  the unmet prerequisites come first.
-
 ## Module status
 
 - **A module is active or paused** according to the learner's latest
   status record. A paused module stays visible and can be resumed from
   its page.
-- **A paused module leaves ordinary queues and exams.** Focus and explicit
-  selection can still include it, according to the rules for each activity.
+- **A paused module leaves ordinary queues and exams.** Explicit selection can
+  still include it, according to the rules for each activity.
 - **A legacy archive record reads as paused.** Answers and progress stay
   available. Sync accepts and returns the original record, and export
   preserves it. Resume writes a new active status.
@@ -124,7 +101,7 @@ certification.
   System Design, Algorithms and Python. Any other released modules follow
   in published order.
 - **The order breaks ties between ready lessons and certification exams.**
-  Queue rotation, review scheduling, focus and prerequisites keep their
+  Queue rotation, review scheduling and prerequisites keep their
   own rules.
 - **Sync and export keep historical order records.** The learner's view
   uses the shared default for every account.

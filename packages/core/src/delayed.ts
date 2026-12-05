@@ -49,25 +49,18 @@ export function delayedDue(
   return null;
 }
 
-/** A delayed test keeps its full baseline sample. Strict focus can offer it separately. */
+/** A delayed test keeps its full baseline sample. */
 export function delayedOffer(
-  b: Board, queue: Queue, sessions: readonly SessionRecord[], now: number, outside = false,
+  b: Board, queue: Queue, sessions: readonly SessionRecord[], now: number,
 ): DelayedOffer | null {
-  if (!sessions.length || !b.baselineAsked.size || (queue.kind !== 'mix' && queue.kind !== 'focus')) return null;
-  if (outside && !queue.strict) return null;
-  const scope = new Set(queue.scope.map(qkey));
+  if (!sessions.length || !b.baselineAsked.size || queue.kind !== 'mix') return null;
   const served = b.served;
   let questions: Question[] = [];
   const item = delayedDue(b.catalog, sessions, now, (test) => {
     if (b.catalog.foundations && test.level !== 0) return false;
     if (!served.includes(test.course)) return false;
     const sample = baselineSample(b.catalog, test, b.baselineAsked);
-    if (!sample.length) return false;
-    const eligible = b.isCore(sample[0]) ||
-      !!queue.newScope?.some((q) => q.course === test.course.slug && q.topic === test.topic);
-    if (!eligible) return false;
-    const inside = sample.every((q) => scope.has(qkey(q)));
-    if (queue.strict && (outside ? inside : !inside)) return false;
+    if (!sample.length || !b.isCore(sample[0])) return false;
     questions = sample;
     return true;
   });

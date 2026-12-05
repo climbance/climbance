@@ -25,20 +25,15 @@ import {
   parseQuestion,
   selectExam,
   nextQueue,
-  focusQueue,
-  continueCounts,
-  continuePlan,
   reviewQueue,
   drillQueue,
   dayStart,
   newToday,
   isoNow,
   type Catalog,
-  type FocusRecord,
   type Queue,
   type Status,
   type StatusRecord,
-  currentFocus,
   cardFields,
   withStatuses,
   splitGuess,
@@ -179,23 +174,11 @@ describe('card grade', () => {
   }
 });
 
-describe('focus', () => {
-  for (const c of data.focus) {
-    it(c.name, () => {
-      const cat = withStatuses(loadSnapshot({ format: 2, courses: c.courses } as Snapshot), c.statuses ?? []);
-      const f = currentFocus(c.focus, cat);
-      const out: Record<string, unknown> = { focus: f ? [f.course, f.topic, f.sub] : null };
-      if (f?.cert) Object.assign(out, { cert: f.cert, scope: [...(f.scope ?? [])].sort() });
-      expect(out).toEqual(c.expected);
-    });
-  }
-});
-
 type Recs = AttemptRecord[];
 
 /** First `n` picks, answering each Good one second apart, rebuilding the board like the app. */
 function drain(
-  c: { n: number; now: string; records: Recs; courses: unknown; statuses?: StatusRecord[]; focus?: FocusRecord[] },
+  c: { n: number; now: string; records: Recs; courses: unknown; statuses?: StatusRecord[] },
   make: (cat: Catalog, recs: Recs) => { board: (recs: Recs) => Board; queue: Queue } | null,
   seed: number,
 ): string[] {
@@ -235,27 +218,6 @@ describe('next queue', () => {
           seed,
         );
         expect({ picked: [...new Set(got)].sort() }).toEqual(c.expected);
-      }
-    });
-  }
-});
-
-describe('focused next queue', () => {
-  for (const c of data.focused_next) {
-    it(c.name, () => {
-      for (const seed of seeds) {
-        const got = drain(
-          c,
-          (cat) => {
-            const f = currentFocus(c.focus, cat);
-            if (!f) return null;
-            const board = (r: Recs) => Board.build(cat, r, null, f.course);
-            return { board, queue: focusQueue(board(c.records), f, c.limit ?? 10) };
-          },
-          seed,
-        );
-        const ordered = c.ordered ?? true;
-        expect({ picked: ordered ? got : [...new Set(got)].sort() }).toEqual(c.expected);
       }
     });
   }
@@ -315,14 +277,13 @@ describe('scripted queue', () => {
   for (const c of data.queue) {
     it(c.name, () => {
       const cat = loadSnapshot({ format: 5, courses: c.courses } as Snapshot);
-      const f = currentFocus(c.focus, cat)!;
       const recs: Recs = [...c.records];
       const read: LessonRecord[] = [];
-      const board = () => Board.build(withLessons(cat, read), recs, null, f.course);
-      const queue = focusQueue(board(), f, c.limit);
+      const board = () => Board.build(withLessons(cat, read), recs);
+      const queue = nextQueue(board(), c.limit);
       const picked: (string | null)[] = [];
       for (const step of c.steps) {
-        const q = queue.pick(board(), parseTime(step.at));
+        const q = queue.pick(board(), parseTime(step.at), () => 0);
         if (isLessonItem(q)) {
           picked.push(`lesson:${q.lesson.slug}`);
           if (step.answer.done) read.push({ t: step.at, course: q.course.slug, lesson: q.lesson.slug, status: 'done' });
@@ -340,33 +301,19 @@ describe('a lesson past the new-question limit', () => {
   it('is not offered once the day\'s new questions are spent', () => {
     const c = data.queue.find((one: { name: string }) => one.name.startsWith('lessons: pretest'))!;
     const cat = loadSnapshot({ format: 5, courses: c.courses } as Snapshot);
-    const f = currentFocus(c.focus, cat)!;
     const recs: Recs = [];
-    const board = () => Board.build(cat, recs, null, f.course);
+    const board = () => Board.build(cat, recs);
     // the pretest's two questions spend a limit of two, where the lesson came next
-    const queue = focusQueue(board(), f, 2);
+    const queue = nextQueue(board(), 2);
     const picked: (string | null)[] = [];
     for (const step of c.steps.slice(0, 3)) {
-      const q = queue.pick(board(), parseTime(step.at));
+      const q = queue.pick(board(), parseTime(step.at), () => 0);
       picked.push(isLessonItem(q) ? `lesson:${q.lesson.slug}` : q ? qkey(q) : null);
       if (q && !isLessonItem(q)) recs.push({ t: step.at, course: q.course, id: q.id, ok: true });
     }
     expect(picked.slice(0, 2)).toEqual(['ls:g1', 'ls:g2']);
     expect(picked[2]?.startsWith('lesson:') ?? false).toBe(false);
   });
-});
-
-describe('reviewing all due from a strict focus', () => {
-  for (const c of data.outside) {
-    it(c.name, () => {
-      const cat = withStatuses(loadSnapshot({ format: 3, courses: c.courses } as Snapshot), c.statuses ?? []);
-      const f = currentFocus(c.focus, cat)!;
-      const board = (only: string | null, include?: string | null) => Board.build(cat, c.records, only, include);
-      const plan = continuePlan(board, f, null, 10)!;
-      const counts = continueCounts(plan, board(null), parseTime(c.now));
-      expect(counts.reviewAll).toBe(counts.reviews + c.expected.outside);
-    });
-  }
 });
 
 describe('detail', () => {

@@ -32,7 +32,7 @@ import { Toggle } from '@/ui/toggle';
 import { Heading } from '@/ui/rows';
 import { space } from '@/ui/tokens';
 
-// the choices wait for the copy, so the size and the focus they open on are the stored ones
+// the choices wait for the copy, so the size reflects the stored setting
 export default function Exam() {
   const st = useStore();
   const theme = useTheme();
@@ -96,8 +96,7 @@ function Choices({ catalog }: { catalog: Catalog }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const courses = byKnowledgeOrder(catalog.courses, (c) => c.slug);
-  // opens on the focus, which the phone and the web share: `core-package/knowledge/queues.md`
-  const [selected, setCourse] = useState(() => st.focus?.course ?? null);
+  const [selected, setCourse] = useState<string | null>(null);
   const course = examModule(catalog, selected);
   const [size, setSize] = useSavedSize();
   const { board } = st;

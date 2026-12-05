@@ -1,5 +1,5 @@
-import { aimedAt, foundationsTopics, MODULE_FOCUSED, MODULE_OPTIONAL_TOPICS, type Board, type Course, type Focus } from '@climb/core'
-import { ChevronDown, MoreHorizontal } from 'lucide-react'
+import { foundationsTopics, MODULE_OPTIONAL_TOPICS, type Board, type Course } from '@climb/core'
+import { ChevronDown } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -41,12 +41,10 @@ type Props = {
   b: Board
   c: Course
   fromBoard: boolean
-  focus: Focus | null
   onStart: (scope: Scope) => void
-  onFocus: (focus: Focus) => void
 }
 
-export function ModuleTopics({ b, c, focus, fromBoard, onStart, onFocus }: Props) {
+export function ModuleTopics({ b, c, fromBoard, onStart }: Props) {
   const [expanded, setExpanded] = useState(false)
   const topics = foundationsTopics(b, c)
   const core = topics.filter((topic) => !topic.optional)
@@ -55,7 +53,6 @@ export function ModuleTopics({ b, c, focus, fromBoard, onStart, onFocus }: Props
 
   function renderTopic(topic: Topic) {
     const scope = { course: c.slug, topic: topic.slug, sub: null }
-    const focused = aimedAt(focus, c.slug, topic.slug, null)
     return (
       <section key={topic.slug} className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -64,19 +61,11 @@ export function ModuleTopics({ b, c, focus, fromBoard, onStart, onFocus }: Props
             <Button variant="ghost" size="sm" aria-label={`Study topic: ${topic.title}`} onClick={() => onStart(scope)}>
               Study topic
             </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={`Options for ${topic.title}`}><MoreHorizontal /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-max">
-                <DropdownMenuItem disabled={focused} onSelect={() => onFocus(scope)}>
-                  {focused ? MODULE_FOCUSED : 'Set focus'}
-                </DropdownMenuItem>
-                {topic.placeable && <DropdownMenuItem asChild>
-                  <Link to={placementPath(c.slug, topic.slug)}>Take placement test</Link>
-                </DropdownMenuItem>}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {topic.placeable && (
+              <Button asChild variant="ghost" size="sm">
+                <Link to={placementPath(c.slug, topic.slug)}>Take placement test</Link>
+              </Button>
+            )}
           </div>
         </div>
         <p className="text-meta text-muted-foreground">{topic.progress.passed} of {topic.progress.total} passed</p>
@@ -87,7 +76,6 @@ export function ModuleTopics({ b, c, focus, fromBoard, onStart, onFocus }: Props
                 className="group flex min-h-12 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-l-[inherit] px-4 py-3 hover:bg-accent">
                 <span className="font-semibold group-hover:underline">{row.title}</span>
                 <span className="text-meta text-muted-foreground">
-                  {aimedAt(focus, c.slug, topic.slug, row.sub) && `${MODULE_FOCUSED} · `}
                   {row.progress.passed} of {row.progress.total} passed
                 </span>
               </Link>

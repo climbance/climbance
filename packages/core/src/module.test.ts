@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   Board,
   dueCount,
-  focusLabel,
-  focusLine,
   loadSnapshot,
   startPreview,
 } from './index';
@@ -59,27 +57,5 @@ describe('the start sheet', () => {
   it('says so where nothing is ready', () => {
     const b = Board.build(catalog, []);
     expect(startPreview(b, { course: 'c', due: true }, 10, NOW).label).toBe('Nothing ready here');
-  });
-});
-
-describe('the focus label', () => {
-  it('names the topic and the subtopic by their titles', () => {
-    expect(focusLabel({ course: 'c', topic: 't', sub: 's1' }, catalog)).toBe('C › Types › Ints');
-  });
-});
-
-describe('the focus record', () => {
-  it('clears the focus where none is given', () => {
-    expect(focusLine(null)).toEqual({ course: null, topic: null, sub: null, strict: false });
-  });
-
-  it('names a certification only on a certification focus', () => {
-    expect(focusLine({ course: 'c', topic: 't', sub: null, strict: true, cert: 'c-t-associate' })).toEqual({
-      course: 'c',
-      topic: 't',
-      sub: null,
-      strict: true,
-      cert: 'c-t-associate',
-    });
   });
 });

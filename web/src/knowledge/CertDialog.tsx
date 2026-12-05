@@ -1,18 +1,14 @@
-import { Crosshair, Play, Trophy } from 'lucide-react'
+import { Play, Trophy } from 'lucide-react'
 import { Link } from 'react-router'
 
 import {
   CERT_START,
   CERT_TAKE_EXAM,
-  CERT_FOCUS,
   CERT_TO_COVER,
-  CERT_UNFOCUS,
   certConditions,
-  certFocus,
   type Board,
   type CertStatus,
   type Course,
-  newRecord,
 } from '@climb/core'
 
 import { Button } from '@/components/ui/button'
@@ -24,14 +20,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useKnowledge } from '@/knowledge/context'
-import { useLearner } from '@/knowledge/learner'
 import { EXAM } from '@/knowledge/paths'
 import type { Scope } from '@/knowledge/StartSheet'
 
 export type OpenCert = { c: Course; b: Board; states: Map<string, CertStatus>; id: string }
 
-// a certification's conditions, its exam and its focus press, opened from
+// a certification's conditions and exam, opened from
 // the certifications' grid and from the map: `core-package/screens.md`
 export function CertDialog({
   open,
@@ -42,9 +36,7 @@ export function CertDialog({
   onClose: () => void
   onStart: (s: Scope) => void
 }) {
-  const k = useKnowledge()
-  const { focus } = useLearner()
-  const v = open ? certConditions(open.b, open.c, open.id, open.states, focus) : null
+  const v = open ? certConditions(open.b, open.c, open.id, open.states) : null
   return (
     <Dialog open={!!v} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
@@ -90,38 +82,16 @@ export function CertDialog({
               )}
               <p className="text-muted-foreground">{v.scope}</p>
             </div>
-            <DialogFooter>
-              {v.offersExam && (
+            {v.offersExam && (
+              <DialogFooter>
                 <Button asChild>
                   <Link to={`${EXAM}?${new URLSearchParams({ cert: open.id })}`}>
                     <Trophy />
                     {CERT_TAKE_EXAM}
                   </Link>
                 </Button>
-              )}
-              {v.offersFocus &&
-                (v.focused ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => void k.add('focus', newRecord.focus(null))}
-                  >
-                    <Crosshair />
-                    {CERT_UNFOCUS}
-                  </Button>
-                ) : (
-                  <Button
-                    variant={v.offersExam ? 'outline' : 'default'}
-                    onClick={() => {
-                      const f = certFocus(open.c, open.id, !!focus?.strict)
-                      if (f) void k.add('focus', newRecord.focus(f))
-                      onClose()
-                    }}
-                  >
-                    <Crosshair />
-                    {CERT_FOCUS}
-                  </Button>
-                ))}
-            </DialogFooter>
+              </DialogFooter>
+            )}
           </>
         )}
       </DialogContent>

@@ -56,7 +56,7 @@ describe('the delayed test', () => {
 
   it("opens a queue run with the baseline's questions, and a later run offers it again", () => {
     const src = { catalog, attempts: answers, sessions: [baseline] };
-    const run = () => new QueueRun(nextQueue(Board.build(catalog, answers), 10), 'next', null, null, src);
+    const run = () => new QueueRun(nextQueue(Board.build(catalog, answers), 10), 'next', null, src);
     const r = run();
     expect(r.current && 'delayed' in r.current).toBe(true);
     expect(r.delayedPlan?.questions.map((q) => q.id).sort()).toEqual(['a', 'b']);

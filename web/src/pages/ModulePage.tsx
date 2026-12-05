@@ -1,7 +1,7 @@
 import {
-  aimedAt, aimFocus, BACK_KNOWLEDGE, counted, dueCount, foundationsProgress,
-  knowledgeModuleSlug, MODULE_FOCUSED, MODULE_GROUPS_TAB, MODULE_MISSING, MODULE_PAUSE,
-  MODULE_RESUME, moduleSummary, newRecord, nextUpView, OF, PAUSED, QUESTIONS_PASSED, summary, type Focus,
+  BACK_KNOWLEDGE, counted, dueCount, foundationsProgress,
+  knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, MODULE_PAUSE,
+  MODULE_RESUME, moduleSummary, newRecord, nextUpView, OF, PAUSED, QUESTIONS_PASSED, summary,
 } from '@climb/core'
 import { MoreHorizontal } from 'lucide-react'
 import { useState } from 'react'
@@ -31,14 +31,10 @@ export function ModulePage() {
   const graphTo = listTo + (fromBoard ? '&' : '?') + 'tab=map'
   const graph = params.get('tab') === 'map'
   const k = useKnowledge()
-  const { focus, board, now } = useLearner()
+  const { board, now } = useLearner()
   const b = board(module)
   const c = b?.courses[0]
   const [starting, setStarting] = useState<Scope | null>(null)
-  function aim(target: Focus) {
-    void k.add('focus', newRecord.focus(aimFocus(focus, target)))
-  }
-
   return (
     <section className="space-y-section">
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
@@ -52,7 +48,6 @@ export function ModulePage() {
           if (!c) return null
           const progress = foundationsProgress(b, c)
           const due = dueCount(b, now)
-          const focused = aimedAt(focus, module, null, null)
           const scope = { course: module, topic: null, sub: null }
           const retention = summary(b, now)
           return (
@@ -67,9 +62,6 @@ export function ModulePage() {
                   <p className="font-semibold">{nextUpView(b, c).title}</p>
                   <Button className="w-full" onClick={() => setStarting(scope)}>Start practice</Button>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" variant="outline" disabled={focused} onClick={() => aim(scope)}>
-                      {focused ? MODULE_FOCUSED : 'Set focus'}
-                    </Button>
                     {c.paused ? (
                       <>
                         <span className="text-meta">{PAUSED}</span>
@@ -96,10 +88,9 @@ export function ModulePage() {
                 </Panel>
               </Rail>
               {graph ? (
-                <ModuleMap key={module} c={c} b={b} focus={focus} onStart={setStarting}
-                  onAim={(topic, sub) => aim({ course: module, topic, sub })} />
+                <ModuleMap key={module} c={c} b={b} onStart={setStarting} />
               ) : (
-                <ModuleTopics key={module} c={c} b={b} focus={focus} fromBoard={fromBoard} onStart={setStarting} onFocus={aim} />
+                <ModuleTopics key={module} c={c} b={b} fromBoard={fromBoard} onStart={setStarting} />
               )}
               <StartSheet scope={starting?.course === module ? starting : null} onClose={() => setStarting(null)} />
             </>

@@ -6,7 +6,8 @@ engine translates them at its edge, so the store keeps this project's names.
 
 - **A client syncs sync lines**: `attempt`, `session`, `status`, `focus`,
   `lesson` and `cert`. Each line carries a `client_id` and names its content
-  by slug.
+  by slug. Older clients can still sync focus records. Current clients
+  ignore them when selecting study material.
 - **Three line kinds are the engine's own**: `setting`, `raise` and `order`.
   The settings, the raise and the module order were kept on the device before
   the engine synced them, so format 6 has no line for any of the three.

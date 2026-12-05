@@ -78,7 +78,7 @@ export function KnowledgePage() {
                 )}
               </PickPanel>
             )}
-            <KnowledgeNext controls />
+            <KnowledgeNext />
 
             <section className="space-y-stack">
               <SectionHeading title={MODULES_HEADING} count={rows.length} />

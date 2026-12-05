@@ -235,9 +235,7 @@ def _slugs(value: object) -> list[str]:
 
 
 def _focus(names: _Names, line: dict[str, Any]) -> dict[str, Any]:
-    """Refuses a topic or a subtopic the store does not hold, as an unknown
-    module is: the degrade `core-package/knowledge/queues.md` gives is a
-    client's reading of a stored focus, never a rewrite of the line."""
+    """Resolve content references on focus records synced by older clients."""
     if line.get("course") is None:
         return {"strict": bool(line.get("strict"))}
     module_id = names.module(line["course"])

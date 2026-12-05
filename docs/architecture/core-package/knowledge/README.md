@@ -26,7 +26,7 @@ bank retains the full published content, and the study log keeps its history.
 |---|---|
 | [`schedule.md`](schedule.md) | FSRS replay, the ratings, the question states |
 | [`gating.md`](gating.md) | Levels, the prerequisite graph, the frontier |
-| [`queues.md`](queues.md) | The queues, the daily limit, settings, the focus, module status and order |
+| [`queues.md`](queues.md) | The queues, the daily limit, settings, module status and order |
 | [`certifications.md`](certifications.md) | Certifications and exams |
 | [`baseline-tests.md`](baseline-tests.md) | The baseline and the delayed tests |
 | [`placement.md`](placement.md) | Checking what a learner already knows in a topic |

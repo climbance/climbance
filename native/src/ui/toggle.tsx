@@ -5,8 +5,7 @@ import { Chip } from 'react-native-paper';
 import { styles } from '@/ui/common';
 
 /**
- * Every selectable chip the phone draws: a filter, a choice in a sheet, the
- * focus's Strict. On reads filled and off reads outlined, with no check, as
+ * Every selectable chip the phone draws: a filter or a choice in a sheet. On reads filled and off reads outlined, with no check, as
  * the web's toggle groups read. A chip that opens a page is a link instead.
  */
 export function Toggle(props: {

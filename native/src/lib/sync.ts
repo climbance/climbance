@@ -26,7 +26,7 @@ const KIND: Record<DB.Table, string> = {
   attempts: 'attempt',
   sessions: 'session',
   statuses: 'status',
-  focus: 'focus',
+  focus: 'focus', // historical lines and pending writes from earlier builds
   lessons: 'lesson',
   certs: 'cert',
   setting_changes: 'setting',

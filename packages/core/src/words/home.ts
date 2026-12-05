@@ -1,6 +1,5 @@
 // what the knowledge screens say about the home, for every platform: a
 // platform changes the look alone, and reads each sentence from here
-import { NEW_STEP } from '../queue';
 import type { Stat } from '../practice';
 import { SETTING_RANGE, type SettingName } from '../settings';
 
@@ -20,32 +19,12 @@ export const EXAM_LINK = 'Exam';
 export const PAUSED = 'paused';
 export const MODULES_HEADING = 'Modules';
 
-export const DELAYED_OUTSIDE = 'Take delayed test outside focus';
 
 /** A module row's counts: what it owes now, then how much it holds. */
 export const moduleStats = (due: number, total: number): Stat[] => [
   { value: due, label: 'due' },
   { value: total, label: total === 1 ? 'question' : 'questions' },
 ];
-
-// the focus panel
-export const FOCUS_PREFIX = 'Focus:';
-export const focusTitle = (label: string) => `${FOCUS_PREFIX} ${label}`;
-export const STRICT = 'Strict';
-export const strictLabel = (strict: boolean) =>
-  strict ? 'Strict: reviews from the focus alone' : 'Relaxed: reviews from everywhere';
-export const CLEAR_FOCUS = 'Clear';
-// clearing asks first, since aiming a focus takes several presses on a module's page
-export const clearFocusTitle = (label: string) => `Clear the focus on ${label}?`;
-export const CLEAR_FOCUS_BODY =
-  "Continue then serves every active module again. A focus is aimed again from a module's page or a certification.";
-export const CLEAR_FOCUS_KEEP = 'Keep it';
-export const DUE_NOW = 'to review now';
-export const LEARNING = 'learning';
-export const NEW_LEFT = 'new left today';
-export const RAISE_TODAY = `${NEW_STEP} more new today`;
-export const FOCUS_NEXT = 'Next:';
-export const FOCUS_CERT = 'Certification:';
 
 // the account menu
 export const YOUR_ACCOUNT = 'Your account';

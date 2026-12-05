@@ -31,7 +31,7 @@ vi.mock('react-native-paper', () => ({
   Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   useTheme: () => ({ colors: {} }),
 }));
-vi.mock('@/lib/store', () => ({ useStore: () => ({ focus: null }) }));
+vi.mock('@/lib/store', () => ({ useStore: () => ({}) }));
 vi.mock('@/ui/common', () => ({ styles: {} }));
 vi.mock('@/ui/rows', () => ({ Heading: () => null }));
 vi.mock('@/ui/sections', () => ({

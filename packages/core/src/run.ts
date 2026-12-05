@@ -46,19 +46,16 @@ export class QueueRun {
   readonly queue: Queue;
   readonly mode: SessionRecord['mode'];
   readonly course: string | null;
-  readonly include: string | null;
 
   constructor(
     queue: Queue,
     mode: SessionRecord['mode'],
     course: string | null,
-    include: string | null,
     src: QueueSource,
   ) {
     this.queue = queue;
     this.mode = mode;
     this.course = course;
-    this.include = include;
     this.current = this.pick(src);
     this.done = !this.current;
   }
@@ -73,7 +70,7 @@ export class QueueRun {
       return was.b;
     const known = new Set(src.attempts.map(attemptKey));
     const extra = this.mine.filter((a) => !known.has(attemptKey(a)));
-    const b = Board.build(src.catalog, [...src.attempts, ...extra], this.course, this.include);
+    const b = Board.build(src.catalog, [...src.attempts, ...extra], this.course);
     this.built = { catalog: src.catalog, attempts: src.attempts, mine: this.mine.length, b };
     return b;
   }
@@ -140,7 +137,7 @@ export class QueueRun {
   private testsOffered = new Set<string>();
 
   private baselineBefore(b: Board, q: Question, src: QueueSource): BaselineItem | null {
-    if (this.queue.kind !== 'mix' && this.queue.kind !== 'focus') return null;
+    if (this.queue.kind !== 'mix') return null;
     if (b.attempts(q).length || this.testsOffered.has(topicKey(q.course, q.topic))) return null;
     const sessions = src.sessions ?? [];
     const released = b.catalog.foundations

@@ -82,13 +82,7 @@ inventory is the list both clients build to. A page's own file under
 | Act | Web | Phone | Status |
 |---|---|---|---|
 | Continue | the home | Home | same |
-| Review what a strict focus leaves out | the home's counts line | Home's counts line | same |
-| Raise today's limit | the focus panel and a queue | the focus card and a queue | same |
-| Clear the focus, or make it strict | the focus panel | the focus card | same |
-| Aim the focus at a module | the module page | Module | same |
-| Aim the focus at a topic | the module page | Module | same |
-| Aim the focus at a subtopic | the module page | Module, its groups and its map | same |
-| Aim the focus at a certification | a certification's conditions | a certification's sheet | same |
+| Raise today's limit | Continue and a queue | Continue and a queue | same |
 | Start a filtered queue on a group | a module page cell | a Module cell | same |
 | Start a filtered queue on a subtopic | the module page | Module, its groups and its map | same |
 | Start a filtered queue on a topic or a module | the module page | Module | same |

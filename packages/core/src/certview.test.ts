@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import {
   Board,
   certConditions,
-  certFocus,
   certStates,
   loadSnapshot,
   readyCert,
@@ -27,8 +26,8 @@ describe("a certification's conditions", () => {
     const { c, b, exams } = named('covered and retained: ready');
     const states = certStates(b, c, exams);
     const [id] = [...states].find(([, s]) => s.state === 'ready')!;
-    const v = certConditions(b, c, id, states, null)!;
-    expect([v.label, v.offersExam, v.offersFocus]).toEqual(['Ready for exam', true, true]);
+    const v = certConditions(b, c, id, states)!;
+    expect([v.label, v.offersExam]).toEqual(['Ready for exam', true]);
     expect(
       v.checks.filter((x) => x.text.startsWith('Coverage') || x.text.startsWith('Retention')).every((x) => x.ok),
     ).toBe(true);
@@ -38,18 +37,11 @@ describe("a certification's conditions", () => {
     const { c, b, exams } = named('nothing done');
     const states = certStates(b, c, exams);
     const [id] = [...states].find(([, s]) => s.state === 'in_progress' || s.state === 'locked')!;
-    const v = certConditions(b, c, id, states, null)!;
+    const v = certConditions(b, c, id, states)!;
     expect(v.offersExam).toBe(false);
     expect(v.short.length).toBeGreaterThan(0);
   });
 
-  it('marks the certification the focus aims at', () => {
-    const { c, b, exams } = named('nothing done');
-    const states = certStates(b, c, exams);
-    const [id] = [...states][0];
-    const focus = certFocus(c, id, false);
-    expect(certConditions(b, c, id, states, focus)!.focused).toBe(true);
-  });
 });
 
 describe('the home', () => {

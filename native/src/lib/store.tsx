@@ -11,9 +11,6 @@ import {
   type Course,
   type CourseStatus,
   type ExamPlan,
-  type Focus,
-  focusPath,
-  type FocusRecord,
   isoNow,
   learnerView,
   foundationsCatalog,
@@ -56,7 +53,6 @@ export interface QueueSession {
   mode: 'next' | 'review' | 'drill';
   queue: Queue;
   course: string | null;
-  include?: string | null; // a paused focus course, served anyway
 }
 
 /** An exam: a fixed sample, feedback at the end. */
@@ -80,7 +76,7 @@ interface Store {
   raiseNew: (rec?: RaiseRecord) => Promise<void>;
   hasToken: boolean;
   sync: SyncState;
-  board: (only?: string | null, include?: string | null) => Board | null;
+  board: (only?: string | null) => Board | null;
   requestSync: (delayMs?: number) => void;
   updateSettings: (s: Settings) => Promise<void>;
   signedIn: (token: string, user: string) => Promise<void>;
@@ -93,8 +89,6 @@ interface Store {
   // the stint a run returned; none where nothing was answered
   finishSession: (rec: SessionRecord | null) => Promise<void>;
   setCourseStatus: (course: string, status: CourseStatus) => Promise<void>;
-  focus: Focus | null;
-  setFocus: (f: Focus | null) => Promise<void>;
   setLessonState: (course: string, lesson: string, status: LessonRecord['status']) => Promise<void>;
   recordCertExam: (rec: CertRecord) => Promise<void>;
 }
@@ -114,7 +108,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [rawCatalog, setCatalog] = useState<Catalog | null>(null);
   const [statuses, setStatuses] = useState<StatusRecord[]>([]);
-  const [focusRecords, setFocusRecords] = useState<FocusRecord[]>([]);
   const [lessonRecords, setLessonRecords] = useState<LessonRecord[]>([]);
   const [certRecords, setCertRecords] = useState<CertRecord[]>([]);
   const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
@@ -129,13 +122,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         statuses,
         lessons: lessonRecords,
         certs: certRecords,
-        focuses: focusRecords,
         settings: settingRecords,
         raises,
       }),
-    [rawCatalog, attempts, statuses, lessonRecords, certRecords, focusRecords, settingRecords, raises],
+    [rawCatalog, attempts, statuses, lessonRecords, certRecords, settingRecords, raises],
   );
-  const { catalog, focus, board } = learner;
+  const { catalog, board } = learner;
   const [hasToken, setHasToken] = useState(false);
   const [sync, setSync] = useState<SyncState>({ running: false, lastAt: null, error: null });
   const [session, setSession] = useState<Session | null>(null);
@@ -146,11 +138,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const statusesRef = useRef<StatusRecord[]>([]);
 
   const reload = useCallback(async (withCatalog: boolean) => {
-    const [a, s, ss, fs] = await Promise.all([
+    const [a, s, ss] = await Promise.all([
       DB.allAttempts(),
       DB.allSessions(),
       DB.allStatuses(),
-      DB.allFocus(),
       DB.allLessons().then((ls) => {
         setLessonRecords(ls);
         return ls;
@@ -162,7 +153,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       DB.allSettings().then(setSettingRecords),
       DB.allRaises().then(setRaises),
     ]);
-    setFocusRecords(fs);
     statusesRef.current = ss;
     setStatuses(ss);
     let cat: Catalog | null = null;
@@ -320,17 +310,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [requestSync, remind],
   );
 
-  const setFocus = useCallback(
-    async (f: Focus | null) => {
-      const rec = newRecord.focus(f);
-      await DB.addLocal('focus', focusPath(settingsRef.current.device, rec.t), rec);
-      setFocusRecords((xs) => [...xs, rec]);
-      // a focus changes what another device serves, so it is sent at once
-      requestSync(0);
-    },
-    [requestSync],
-  );
-
   const setLessonState = useCallback(
     async (course: string, lesson: string, status: LessonRecord['status']) => {
       const rec = newRecord.lesson(course, lesson, status);
@@ -415,8 +394,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSession,
       finishSession,
       setCourseStatus,
-      focus,
-      setFocus,
       setLessonState,
       recordCertExam,
     }),
@@ -442,8 +419,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       session,
       finishSession,
       setCourseStatus,
-      focus,
-      setFocus,
       setLessonState,
       recordCertExam,
     ],

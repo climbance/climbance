@@ -6,17 +6,13 @@ import {
   type Board,
   CERT_START,
   CERT_TAKE_EXAM,
-  CERT_FOCUS,
   CERT_TO_COVER,
-  CERT_UNFOCUS,
   certConditions,
-  certFocus,
   type CertState,
   type CertStatus,
   type Course,
   CLOSE,
 } from '@climb/core';
-import { useStore } from '@/lib/store';
 import { Sheet } from '@/ui/sheet';
 import type { Scope } from '@/ui/start';
 import { Heading } from '@/ui/rows';
@@ -47,10 +43,9 @@ export function CertSheet(props: {
 }) {
   const { c, b, id, states, onClose, onPractice } = props;
   const status = states.get(id);
-  const st = useStore();
   const theme = useTheme();
   const x = c.certs?.get(id);
-  const v = certConditions(b, c, id, states, st.focus);
+  const v = certConditions(b, c, id, states);
   if (!x || !status || !v) return null;
   // the rule reads first, as on the web: `web-app/pages/knowledge/certifications/`
   const take = () => {
@@ -71,25 +66,6 @@ export function CertSheet(props: {
       actions={
         <>
           <Button onPress={onClose}>{CLOSE}</Button>
-          {v.offersFocus ? (
-            v.focused ? (
-              <Button mode="outlined" icon="crosshairs-gps" onPress={() => void st.setFocus(null)}>
-                {CERT_UNFOCUS}
-              </Button>
-            ) : (
-              <Button
-                icon="crosshairs-gps"
-                mode={v.offersExam ? 'outlined' : 'contained'}
-                onPress={() => {
-                  const f = certFocus(c, x.id, !!st.focus?.strict);
-                  if (f) void st.setFocus(f);
-                  onClose();
-                }}
-              >
-                {CERT_FOCUS}
-              </Button>
-            )
-          ) : null}
           {v.offersExam ? (
             <Button mode="contained" icon="trophy-outline" onPress={take}>
               {CERT_TAKE_EXAM}

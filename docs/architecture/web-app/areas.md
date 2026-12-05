@@ -31,9 +31,7 @@ act, the rows and panels, and the sections of a long page.
   the bar at the bottom of the screen, where the thumb rests, and the web
   holds it in the page. A second way in reads at a lower weight, as the
   knowledge home's Exam does beside Continue.
-  The board is the exception, since it holds several studies, and its
-  Continue sits in the focus's panel, as `pages/practice/board/README.md`
-  gives.
+
 
 ## The two layouts
 

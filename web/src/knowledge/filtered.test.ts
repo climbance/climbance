@@ -38,7 +38,7 @@ describe("a filtered queue's URL", () => {
     expect(filteredQuery({ course: 'python' })).toBe('/knowledge/queue?mode=filtered&module=python')
   })
 
-  it('keeps the module where the topic is gone, as a focus degrades', () => {
+  it('keeps the module where the topic is gone', () => {
     expect(read('/knowledge/queue?mode=filtered&module=python&topic=gone&sub=names')).toMatchObject(
       {
         course: 'python',

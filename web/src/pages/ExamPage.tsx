@@ -109,9 +109,8 @@ export function ExamPage() {
 
 function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: ExamPlan) => void }) {
   const k = useKnowledge()
-  const { focus, board } = useLearner()
-  // opens on the focus, which the phone and the web share
-  const [selected, setCourse] = useState(() => focus?.course ?? null)
+  const { board } = useLearner()
+  const [selected, setCourse] = useState<string | null>(null)
   const course = examModule(catalog, selected)
   const stored = setting(linesOf<SettingRecord>(k.records, 'setting'), 'exam_size')
   const [size, setSize] = useState(String(stored))

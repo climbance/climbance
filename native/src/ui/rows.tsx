@@ -156,8 +156,8 @@ export function Badge({ label }: { label: string }) {
 }
 
 /**
- * A bordered block on the surface: every panel the phone draws, so a list,
- * a card's template and the focus read with one edge. `padded` holds prose
+ * A bordered block on the surface: every panel the phone draws, so a list and
+ * a card's template read with one edge. `padded` holds prose
  * or controls; without it the rows inside run edge to edge.
  */
 export function Panel({

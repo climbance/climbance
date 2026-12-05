@@ -4,7 +4,7 @@ The page at `/knowledge/exam` shows the choices for a Foundations or
 certification exam, then runs it. The phone shows the choices on Exam and
 runs the exam on the quiz screen.
 
-- **A Foundations exam opens on the focus's module or the first active module.**
+- **A Foundations exam opens on the first active module.**
   [Exam defaults](../../../../core-package/knowledge/queues.md#exams)
 - **An exam runs on the exam's page**, after its choices: a Foundations
   exam's module and size, or a certification's rule, with `?cert=` naming

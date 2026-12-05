@@ -22,7 +22,7 @@ alike.
 ## 1. The ways in
 
 - **The knowledge home names a certification ready for its exam**, as a link
-  above the focus. The link opens the certification's conditions.
+  above Continue. The link opens the certification's conditions.
   `knowledge-queue.md` gives the rest of the home.
 - **The home's Exam press opens the practice exam's choices**, at a lower weight
   than Continue. The web's page is `/knowledge/exam`, and the phone's is the
@@ -30,9 +30,6 @@ alike.
 - **The home's header links the certifications page.** The web's page is
   `/knowledge/certifications`, and the phone reaches the Certifications
   screen from its top bar.
-- **A certification focus on the home opens that certification's
-  conditions.** The module's map also opens a certification's conditions, as
-  `../core-package/screens.md` gives.
 
 ## 2. The certifications and their conditions
 
@@ -53,10 +50,6 @@ alike.
   gives.
 - **A lapsed certification names the condition that fell short.** A lapsed
   certification still counts as earned for the certifications needing it.
-- **A press in the conditions aims the focus at the certification.** The next
-  queue then serves the certification's scope and every prerequisite group,
-  unmet prerequisites first. `../core-package/knowledge/queues.md` gives the
-  focus.
 - **The exam's press reads only once the other three conditions hold.** The
   press starts the certification's exam, and the web names the certification
   with `?cert=` on the exam's page.
@@ -66,7 +59,7 @@ alike.
 - **A Foundations practice exam samples released groups in one module.**
   The choices name the module and the size.
   [Exam choices](../web-app/pages/knowledge/exam/README.md)
-- **The choices open on the focus's module or the first active module.**
+- **The choices open on the first active module.**
   The
   [exam rules](../core-package/knowledge/queues.md#exams) give the defaults.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
@@ -136,7 +129,6 @@ name at its edge.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| The focus press | a focus, in `focuses` | the next queue and the exam's opening choices |
 | The size field | a setting change, `exam_size` | every later practice exam's sample; the settings page |
 | Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `certifications`, for coverage and retention; the queues |
 | The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |

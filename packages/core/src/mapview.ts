@@ -1,12 +1,10 @@
 import { subTitle } from './courses';
-import { type Focus } from './focus';
 import { lineage, type ClusterLayout, type MapEdge, type PlacedNode } from './layout';
 import type { Board } from './schedule';
 import type { Course } from './types';
 
 /**
- * Where a map opens: the focus's subtopic or topic where it aims inside the
- * module, else the first group with new work, centred across the view and a
+ * Where a map opens: the first group with new work, centred across the view and a
  * third of the way down it, as a scroll offset at `scale`. Null where no node
  * is found, and the map is then fitted whole.
  */
@@ -16,28 +14,14 @@ export function mapOpening(
   nodes: readonly PlacedNode[],
   view: { w: number; h: number },
   scale: number,
-  focus: Focus | null = null,
 ): { left: number; top: number } | null {
-  const n = nodes.find((one) => one.kind === 'quiz' && one.sub === openingSub(b, c, nodes, focus));
+  const sub = b.frontier(c)[0]?.sub;
+  const n = nodes.find((one) => one.kind === 'quiz' && one.sub === sub);
   if (!n) return null;
   return {
     left: (n.x + MAP_DIMS.nodeW / 2) * scale - view.w / 2,
     top: (n.y + MAP_DIMS.nodeH / 2) * scale - view.h / 3,
   };
-}
-
-// the focus's subtopic, the first group with new work inside its topic, or the module's first
-function openingSub(b: Board, c: Course, nodes: readonly PlacedNode[], focus: Focus | null): string | undefined {
-  const frontier = b.frontier(c, focus?.course === c.slug && !focus.cert ? focus.topic : null);
-  if (focus?.course === c.slug && !focus.cert) {
-    if (focus.sub) return focus.sub;
-    if (focus.topic)
-      return (
-        frontier.find((g) => g.topic === focus.topic)?.sub ??
-        nodes.find((n) => n.kind === 'quiz' && n.topic === focus.topic)?.sub
-      );
-  }
-  return frontier[0]?.sub;
 }
 
 /** The sizes a module's map is laid out at, on both clients. */
@@ -62,14 +46,12 @@ export function reach(c: Course, start: string[], up: boolean): Set<string> {
 
 /**
  * What the map lights: the picked node's lineage across clusters, with the
- * clusters it passes through. With nothing picked, a
- * certification focus lights its scope. Null lights everything.
+ * clusters it passes through. With nothing picked, all nodes are visible.
  */
 export function mapLit(
   c: Course,
   layout: ClusterLayout,
   picked: string | null,
-  focus: Focus | null,
 ): Set<string> | null {
   const around = (subs: Set<string>) => {
     const out = new Set(subs);
@@ -81,9 +63,6 @@ export function mapLit(
   };
   if (picked?.startsWith('lesson:')) return lineage(layout.edges, picked);
   if (picked) return around(new Set([...reach(c, [picked], true), ...reach(c, [picked], false)]));
-  if (focus?.cert && focus.course === c.slug && focus.scope) {
-    return around(new Set([...focus.scope].map((g) => g.slice(0, g.lastIndexOf('@')))));
-  }
   return null;
 }
 

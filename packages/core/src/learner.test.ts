@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { learnerLog, learnerView, loadSnapshot, moduleRows, type LearnerLog } from './index';
+import { learnerLog, learnerView, queueStart, loadSnapshot, moduleRows, type LearnerLog } from './index';
 
 const mk = (id: string) => ({
   id,
@@ -46,16 +46,20 @@ describe("the learner's view", () => {
     expect(moduleRows(resumed, NOW).find((r) => r.c.slug === 'b')?.passed).toBe(1);
   });
 
-  it('keeps focus on a module with a legacy archive record', () => {
-    const v = learnerView(
-      snapshot,
-      log({
-        focuses: [{ t: T, course: 'a', topic: null, sub: null }],
-        statuses: [{ t: T, course: 'a', status: 'archived' }],
-      }),
-    );
-    expect(v.focus).toMatchObject({ course: 'a', topic: null, sub: null });
-    expect(v.board(null, 'a')!.served.map((c) => c.slug)).toEqual(['a', 'b']);
+  it.each([
+    { strict: false }, { strict: true }, { cert: 'a-t-associate' },
+  ])('ignores a historical focus when starting practice (%o)', (preference) => {
+    const history = learnerLog([
+      { kind: 'focus', line: { t: T, course: 'a', topic: 't', sub: 's1', ...preference } },
+    ]);
+    const start = (records: LearnerLog, mode: 'next' | 'drill') => {
+      const learner = learnerView(snapshot, records);
+      return queueStart(mode, { course: 'a', topic: 't' }, { ...learner, newLimit: 10 })!.queue.scope;
+    };
+    expect(new Set(start(history, 'next').map((q) => q.course))).toEqual(new Set(['a', 'b']));
+    history.statuses.push({ t: T, course: 'a', status: 'archived' });
+    expect(new Set(start(history, 'next').map((q) => q.course))).toEqual(new Set(['b']));
+    expect(new Set(start(history, 'drill').map((q) => q.course))).toEqual(new Set(['a']));
   });
 
   it('builds a board over one module or every one', () => {

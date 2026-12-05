@@ -73,7 +73,7 @@ The app stores what you do in it, so that it can show your progress:
 - each submission or recall the server failed to run: when, which kind, and
   the server's message;
 - each answer to a knowledge question, each round of questions, and your
-  study choices: the focus, each module's status and order, the lessons you
+  study choices: each module's status and order, the lessons you
   marked read, certification exams, your daily limit and its raises, and the
   exam size. Each of these names the device it was made on.
 

@@ -105,7 +105,7 @@ describe('a queue run', () => {
     { t: '2026-11-01T12:00:00+00:00', mode: 'baseline', score: 0, n: 0, course: 'c', topic: 't', level: 0 },
   ];
   const held = (attempts: AttemptRecord[] = []) => ({ catalog, attempts, sessions: tested });
-  const run = (limit: number) => new QueueRun(nextQueue(Board.build(catalog, []), limit), 'next', null, null, held());
+  const run = (limit: number) => new QueueRun(nextQueue(Board.build(catalog, []), limit), 'next', null, held());
 
   it('picks a question at the start, fresh where it was never answered', () => {
     const r = run(1);
@@ -136,7 +136,7 @@ describe('a queue run', () => {
   it('ends when nothing is left, storing one stint', () => {
     // a miss days ago leaves `a` weak, and the review queue serves weak and due alone
     const old = [{ t: '2026-11-01T12:00:00+00:00', course: 'c', id: 'a', ok: false }];
-    const r = new QueueRun(reviewQueue(Board.build(catalog, old), ['weak', 'due']), 'review', null, null, held(old));
+    const r = new QueueRun(reviewQueue(Board.build(catalog, old), ['weak', 'due']), 'review', null, held(old));
     expect(r.current && 'q' in r.current && r.current.q.id).toBe('a');
     r.answer(result(q('a'), true));
     r.next(held(old));
@@ -180,7 +180,7 @@ const unplaced = (course: string) =>
 
 describe('a placement offered in a queue run', () => {
   const src = (sessions: SessionRecord[] = [], attempts: AttemptRecord[] = []) => ({ catalog, attempts, sessions });
-  const run = (s = src()) => new QueueRun(nextQueue(Board.build(catalog, s.attempts), 10), 'next', null, null, s);
+  const run = (s = src()) => new QueueRun(nextQueue(Board.build(catalog, s.attempts), 10), 'next', null, s);
   const offered = (r: QueueRun) => (r.current && 'placement' in r.current ? r.current.placement : null);
 
   it('comes before the first new question of a module nobody answered in', () => {
@@ -225,7 +225,7 @@ describe('a placement offered in a queue run', () => {
 
 describe('a baseline test in a queue run', () => {
   const fresh = (sessions: SessionRecord[] = [unplaced('c')]) => ({ catalog, attempts: [] as AttemptRecord[], sessions });
-  const run = () => new QueueRun(nextQueue(Board.build(catalog, []), 10), 'next', null, null, fresh());
+  const run = () => new QueueRun(nextQueue(Board.build(catalog, []), 10), 'next', null, fresh());
 
   it('comes before the first new question of a topic nobody answered in', () => {
     const r = run();
@@ -262,7 +262,7 @@ describe('a baseline test in a queue run', () => {
     const stint = { t, mode: 'baseline', score: 1, n: 2, course: 'c', topic: 't', level: 0 } as SessionRecord;
     const measured = ['a', 'b'].map((id) => ({ t, course: 'c', id, ok: id === 'a', measure: 'baseline' as const }));
     const src = { catalog, attempts: measured, sessions: [stint] };
-    const r = new QueueRun(nextQueue(Board.build(catalog, measured), 10), 'next', null, null, src);
+    const r = new QueueRun(nextQueue(Board.build(catalog, measured), 10), 'next', null, src);
     const served: string[] = [];
     for (; r.current && 'q' in r.current && served.length < 4; r.next(src)) {
       served.push(r.current.q.id);
@@ -274,7 +274,7 @@ describe('a baseline test in a queue run', () => {
 
   it('is not offered on a topic already answered in', () => {
     const old = [{ t: '2026-11-01T12:00:00+00:00', course: 'c', id: 'a', ok: true }];
-    const r = new QueueRun(nextQueue(Board.build(catalog, old), 10), 'next', null, null, { catalog, attempts: old });
+    const r = new QueueRun(nextQueue(Board.build(catalog, old), 10), 'next', null, { catalog, attempts: old });
     expect(r.current && 'q' in r.current).toBe(true);
   });
 });
@@ -372,7 +372,7 @@ describe('the baseline tests of two modules', () => {
   });
 
   it('offers one test per run, holding the other topic for the next run', () => {
-    const r = new QueueRun(nextQueue(Board.build(two, []), 10), 'next', null, null, src([]));
+    const r = new QueueRun(nextQueue(Board.build(two, []), 10), 'next', null, src([]));
     const first = r.current && 'baseline' in r.current ? r.current.baseline : null;
     const skip = r.skipBaseline()!;
     const served: string[] = [];
@@ -382,7 +382,7 @@ describe('the baseline tests of two modules', () => {
       if ('q' in r.current) r.answer({ q: r.current.q, correct: true } as Result);
     }
     expect(new Set(served)).toEqual(new Set([first!.course.slug]));
-    const later = new QueueRun(nextQueue(Board.build(two, []), 10), 'next', null, null, src([skip]));
+    const later = new QueueRun(nextQueue(Board.build(two, []), 10), 'next', null, src([skip]));
     expect(later.current && 'baseline' in later.current && later.current.baseline.course.slug).not.toBe(
       first!.course.slug,
     );

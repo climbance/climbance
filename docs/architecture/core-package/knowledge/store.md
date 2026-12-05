@@ -49,7 +49,7 @@ the platform itself cannot do the same.
   and a lost connection.
 - **An answer is sent within ten seconds of being given.** Answers given in
   quick succession then travel in one upload. Every other record is sent at
-  once, since a focus, a status or a limit changes what another device
+  once, since a status or a limit changes what another device
   serves.
 - **A client also syncs when it returns to the foreground**: the app becoming
   active, or the page becoming visible. Records another device wrote in the

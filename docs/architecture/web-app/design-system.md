@@ -22,7 +22,7 @@ gallery, `pages/gallery/README.md`, shows every token and component.
   library version. Each shadcn variable reads an M3 role, so the copied
   components take M3 without being edited. Every text colour holds WCAG AA
   contrast on its surface.
-- The web wordmark, progress bars and knowledge focus use the M3 primary
+- The web wordmark and progress bars use the M3 primary
   palette. Code and verdicts use the project's own colours.
 - **Each colour token carries both schemes in one declaration**, and the root
   says which of the two is read. A token declared twice would be a value in

@@ -45,7 +45,7 @@ below is named by its id in `../model.toml`.
 - **Each answer waits in the outbox**, which is part of the copy. A killed
   app keeps the outbox, so no answer is lost with the connection.
 - **Every other record the user writes waits there too**: the queue's stint, a
-  focus, a module's status, a raise, an order and a lesson mark.
+  module's status, a raise, an order and a lesson mark.
 - **The schedule reads the phone's own answers at once.** The phone's next
   pick reads the answer just given, before the engine has stored it.
 
@@ -63,7 +63,7 @@ below is named by its id in `../model.toml`.
 ## 4. Reconnecting
 
 - **The phone syncs when the app becomes active**, and sends each new answer
-  within ten seconds. Every other record is sent at once, since a focus, a
+  within ten seconds. Every other record is sent at once, since a module
   status or a limit changes what another device serves.
 - **`knowledge-sync` stores each sync line the upload carries.** A line naming
   content the store does not hold is refused alone, and the reply names it.
@@ -110,7 +110,7 @@ below is named by its id in `../model.toml`.
 |---|---|---|
 | An answer given offline | an answer, in the phone's outbox | the phone's `queues` at once; `knowledge-sync` at the next sync |
 | A queue stopped offline | a stint, in the outbox | the summary; `knowledge-sync` at the next sync |
-| A focus, status, raise or order offline | its record, in the outbox | the phone's `queues` at once; every other device after the sync |
+| A status, raise or order offline | its record, in the outbox | the phone's `queues` at once; every other device after the sync |
 | The upload | each line, in `knowledge-log` | every device's next sync, which returns it |
 | The reply | the records since the cursor, merged into the copy | the phone's next pick |
 | A refused line | nothing, and the line leaves the outbox | the author, through a client error report |

@@ -113,40 +113,19 @@ describe('count lines', () => {
     expect(queueLine({ reviews: 3, learning: 2, newLeft: 0 })).toBe('3 due · 2 learning · 0 new left today');
   });
 
-  it('names a strict focus', () => {
-    expect(continueLine({ reviews: 1, learning: 1, newLeft: 2 }, true)).toBe(
-      'Strict focus · 1 review · 1 learning · 2 new left',
-    );
-  });
 });
 
 describe('empty Continue', () => {
-  const focus = { course: 'c', topic: null, sub: null };
 
-  it('offers the raise where the day limit emptied the queue, focus or not', () => {
-    expect(emptyContinue({ blocked: true, newLimit: 10, reviewAll: 0, focus })).toEqual({
+  it('offers the raise where the day limit emptied the queue', () => {
+    expect(emptyContinue({ blocked: true, newLimit: 10 })).toEqual({
       notice: "Today's 10 new questions are done, and more are ready.",
-      action: { kind: 'raise', label: '+5 new today' },
+      action: { label: '+5 new today' },
     });
   });
 
-  it('offers all due reviews without clearing the focus when outside work is ready', () => {
-    expect(emptyContinue({ blocked: true, newLimit: 10, focus: { ...focus, strict: true }, reviewAll: 2 }).action)
-      .toEqual({ kind: 'review', label: 'Review all due (2)' });
-  });
-
-  it('sends a certificate focus to the certificates', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus: { ...focus, cert: 'all@0' } }).action?.kind).toBe(
-      'certs',
-    );
-  });
-
-  it('offers to clear any other focus', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus }).action?.kind).toBe('clear-focus');
-  });
-
-  it('offers nothing without a focus', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10, reviewAll: 0, focus: null }).action).toBeNull();
+  it('offers no action when nothing is due or ready', () => {
+    expect(emptyContinue({ blocked: false, newLimit: 10 }).action).toBeNull();
   });
 });
 

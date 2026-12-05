@@ -62,7 +62,7 @@ column describes each page's behavior in detail.
 | `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Workspace | [`cards/recall`](pages/cards/recall/README.md) |
 | `/algorithms/cards/:slug/recall/:template` | reproduces one template from memory | Workspace | [`cards/recall`](pages/cards/recall/README.md) |
 | `/knowledge` | continues the next queue, or picks another way in | Page frame | [`knowledge/home`](pages/knowledge/home/README.md) |
-| `/knowledge/:module` | reads the topics, map and Foundations progress, sets Focus and starts a filtered queue | Page frame | [`knowledge/module`](pages/knowledge/module/README.md) |
+| `/knowledge/:module` | reads the topics, map and Foundations progress, and starts a filtered queue | Page frame | [`knowledge/module`](pages/knowledge/module/README.md) |
 | `/knowledge/:module/:sub` | reads a subtopic's Foundations progress, lessons and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/queue` | answers one question at a time | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |

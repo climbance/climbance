@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import {
-  aimFocus, aimedAt, BACK_KNOWLEDGE, MODULE_FOCUSED, newRecord,
+  BACK_KNOWLEDGE,
   knowledgeModuleSlug,
   lessonRow,
   lessonStats,
@@ -17,7 +17,6 @@ import {
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
-import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/PageHeader'
 import { PickList, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -32,7 +31,7 @@ export function SubtopicPage() {
   const [params] = useSearchParams()
   const fromBoard = params.get('from') === 'board'
   const k = useKnowledge()
-  const { catalog, board, focus } = useLearner()
+  const { catalog, board } = useLearner()
   // the cards add to the page, so a failed list reads as none
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
   const page = useMemo(() => {
@@ -61,17 +60,9 @@ export function SubtopicPage() {
         {({ c, view, b }) => {
           if (!c || !view) return null
           const cards = subtopicCards(c, sub, listed.data ?? [])
-          const target = { course: module, topic: view.topic, sub }
-          const focused = aimedAt(focus, module, view.topic, sub)
           return (
             <div className="space-y-section">
-              <div className="flex flex-wrap items-center gap-4">
-                <p className="text-meta">{view.progress}</p>
-                <Button variant="outline" size="sm" disabled={focused}
-                  onClick={() => void k.add('focus', newRecord.focus(aimFocus(focus, target)))}>
-                  {focused ? MODULE_FOCUSED : 'Set focus'}
-                </Button>
-              </div>
+              <p className="text-meta">{view.progress}</p>
               {view.lessons.length > 0 && (
                 <section className="space-y-stack">
                   <SectionHeading title={SUBTOPIC_LESSONS} count={view.lessons.length} />

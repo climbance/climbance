@@ -14,12 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   knowledgeModuleSlug,
-  aimedAt,
-  aimFocus,
   foundationsProgress,
   subTitle,
   topicTitle,
-  MODULE_FOCUS,
   type Board,
   type Course,
   dueCount,
@@ -35,8 +32,6 @@ import {
   MAP_READ,
   mapLit,
   mapTitles,
-  MODULE_FOCUS_HERE,
-  MODULE_FOCUSED,
   MODULE_GROUPS_TAB,
   MODULE_MAP_TAB,
   MODULE_MISSING,
@@ -100,7 +95,6 @@ export default function ModuleScreen() {
       </View>
     );
   }
-  const aimed = aimedAt(st.focus, c.slug, null, null);
   const due = dueCount(b, now);
 
   return (
@@ -110,15 +104,6 @@ export default function ModuleScreen() {
       <HeaderNote lines={[moduleMeta(c.topics.length, due, c.paused), moduleSummary(sum)]} />
       <View style={{ paddingHorizontal: space[4], gap: space[2], paddingBottom: space[2] }}>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
-          <Button
-            mode="outlined"
-            compact
-            icon="crosshairs-gps"
-            disabled={aimed}
-            onPress={() => void st.setFocus(aimFocus(st.focus, { course: c.slug, topic: null, sub: null }))}
-          >
-            {aimed ? MODULE_FOCUSED : MODULE_FOCUS_HERE}
-          </Button>
           <Button
             mode="outlined"
             compact
@@ -183,7 +168,6 @@ export default function ModuleScreen() {
 
 function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   const { c, b, withLessons } = props;
-  const st = useStore();
   const layout = useMemo(() => layoutClusters(c, c.graph!, MAP_DIMS, withLessons), [c, withLessons]);
   const { nodes, width, height } = layout;
   const at = useMemo(() => new Map(nodes.map((n) => [n.sub, n])), [nodes]);
@@ -191,7 +175,7 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   const starter = useStartSheet();
   const titles = useMemo(() => mapTitles(c), [c]);
   const paths = useMemo(() => edgePaths(layout), [layout]);
-  const lit = useMemo(() => mapLit(c, layout, picked, st.focus), [c, layout, picked, st.focus]);
+  const lit = useMemo(() => mapLit(c, layout, picked), [c, layout, picked]);
 
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -215,7 +199,7 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
     if (placedOnce.current) return;
     placedOnce.current = true;
     // start on the first group with new work, at full size
-    const opening = mapOpening(b, c, nodes, view.current, 1, st.focus);
+    const opening = mapOpening(b, c, nodes, view.current, 1);
     if (!opening) return fit();
     scale.value = 1;
     tx.value = -opening.left;
@@ -377,8 +361,6 @@ function NodePanel(props: {
   onPractice: (s: Scope) => void;
 }) {
   const { c, b, sub, topic, onClose, onPractice } = props;
-  const st = useStore();
-  const aimed = aimedAt(st.focus, c.slug, topic, sub);
   return (
     // a node's detail opens as every overlay does on the phone: a sheet
     <Sheet
@@ -389,14 +371,6 @@ function NodePanel(props: {
       actions={
         (
           <>
-            <Button
-              mode="outlined"
-              icon="crosshairs-gps"
-              disabled={aimed}
-              onPress={() => void st.setFocus(aimFocus(st.focus, { course: c.slug, topic, sub }))}
-            >
-              {aimed ? MODULE_FOCUSED : MODULE_FOCUS}
-            </Button>
             <Button
               mode="outlined"
               icon="play"

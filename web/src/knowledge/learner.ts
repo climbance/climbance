@@ -4,7 +4,7 @@ import { learnerLog, learnerView, loadSnapshot, type Snapshot } from '@climb/cor
 
 import { useKnowledge } from '@/knowledge/context'
 
-/** The catalog, the focus and the boards one user's copy builds, as the phone's store builds them. */
+/** The catalog and the boards one user's copy builds, as the phone's store builds them. */
 export function useLearner() {
   const k = useKnowledge()
   const now = useNow()

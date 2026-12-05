@@ -1,7 +1,7 @@
 # The knowledge queue
 
 A user answers the knowledge questions the schedule serves, one at a time,
-and stops the queue. On the way, the user may aim the focus, start a filtered
+and stops the queue. On the way, the user may start a filtered
 queue on a module's groups, order or pause the modules, and read a lesson.
 This page follows the `knowledge-queue` journey in `../model.toml`. It starts
 at the knowledge home's Continue. It ends at the queue's stop and its summary.
@@ -27,15 +27,8 @@ in `packages/core`, on the web and on the phone alike.
   under Continue counts the reviews due and the new questions left today. The
   press reads Start while the user's knowledge log holds no answer and no
   lesson mark.
-- **The panel above Continue names the focus, with three presses.** The
-  presses clear the focus, switch it between strict and relaxed, and raise
-  today's limit by five. Clearing asks first. `queues` gives a strict focus
-  and the raise, in `../core-package/knowledge/queues.md`.
-- **A strict focus offers Review all due when reviews are due elsewhere.**
-  The count is for the whole review queue. When the focus has no work ready,
-  Continue offers that action without clearing the focus.
 - **The home names a lesson ready to read and a certification ready for its
-  exam**, each as a link above the focus. `exam-and-certification.md` follows
+  exam**, each as a link above Continue. `exam-and-certification.md` follows
   the certification's link.
 - **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
@@ -48,8 +41,8 @@ in `packages/core`, on the web and on the phone alike.
 
 - **The web's queue is `/knowledge/queue?mode=next`, and the phone's is the
   quiz screen.** `../web-app/pages/knowledge/queue/README.md` gives both.
-- **`queues` picks each question when it is needed**, under the daily limit,
-  the focus and the module status. `knowledge-schedule` replays FSRS over the
+- **`queues` picks each question when it is needed**, using the daily limit
+  and the module status. `knowledge-schedule` replays FSRS over the
   user's answers for each question's state, as
   `../core-package/knowledge/schedule.md` gives.
 - **`answering` runs the queue one question at a time.** An unanswered
@@ -109,20 +102,12 @@ in `packages/core`, on the web and on the phone alike.
   offered again, and so is a baseline test neither taken nor skipped. A
   skipped test stored its stint, so the reload does not offer it.
 
-## 4. The focus and the modules
+## 4. The modules
 
 - **The web's module page is `/knowledge/modules/:module`, and the phone's
   is the Module screen.** Topics list the released subtopics and their
   Foundations progress. The map shows the same subtopics and released lessons.
   `../web-app/pages/knowledge/module/README.md` gives the page.
-- **A press of its own aims the focus at the module, a topic or a
-  subtopic.** The phone also aims at a subtopic from the module's map. A focus
-  record is a line of the log, so the next queue on the other client serves
-  the same focus.
-- **A certification focus is aimed from the certification's conditions**,
-  which `exam-and-certification.md` follows.
-- **The home's focus opens what the focus covers.** A focus on a module, a
-  topic or a subtopic opens the module's map, centred on the focus.
 - **The module page offers Pause or Resume.** A paused module stays
   visible on Knowledge home with its progress.
 - **A paused module leaves the next queue, the review queue and the exams.**
@@ -138,9 +123,8 @@ in `packages/core`, on the web and on the phone alike.
   shows how many questions match. The phone also opens the sheet from the map.
 - **A filtered queue can start anywhere in Foundations.** The next queue takes
   new questions from the released prerequisite frontier.
-- **Starting a filtered queue moves no focus.** The sheet's choices are
-  stored nowhere. The web carries the choices in the queue's URL, which no
-  other device reads.
+- **The sheet's choices apply to a single session.** The web carries the choices
+  in the queue's URL.
 - **A filtered queue then runs as step 2 gives, and stops as step 3 gives.**
   `knowledge-sync` stores its stint as the filtered queue, translating the
   wire's `drill`, as `../api/knowledge-sync.md` gives.
@@ -162,8 +146,8 @@ in `packages/core`, on the web and on the phone alike.
   returns to the page the lesson was opened from. A read lesson offers Mark
   unread, which stays on the page.
 - **A subtopic's page shows Foundations progress, released lessons and cards.**
-  The page offers no Start and no Focus, since those presses sit on the
-  module's page. `cards-and-recall.md` follows a card opened from it.
+  The module page offers practice at subtopic scope. `cards-and-recall.md`
+  follows a card opened from it.
 
 ## Where the web and the phone differ
 
@@ -184,7 +168,6 @@ gives.
 | A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; `placement`, for the placed groups; the schedule ignores it |
 | The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
-| A focus press | a focus, in `focuses` | `queues`, for the next queue; `projections`, for the focus's dates; the exam's opening choices |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |
 

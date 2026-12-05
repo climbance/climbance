@@ -92,7 +92,6 @@ export class Board {
   readonly courses: Course[];
   readonly hist: History;
   readonly explicit: boolean; // one course was selected by the learner
-  readonly include: string | null; // served even if paused: the focus course
   readonly tested: ReadonlySet<string>; // `course:topic` of each baseline test taken
   readonly measured: ReadonlySet<string>; // qkey of each question a baseline test or a placement asked
   readonly baselineAsked: ReadonlySet<string>;
@@ -103,7 +102,6 @@ export class Board {
     courses: Course[],
     hist: History,
     explicit = false,
-    include: string | null = null,
     tested: ReadonlySet<string> = new Set(),
     records: readonly AttemptRecord[] = [],
   ) {
@@ -118,7 +116,6 @@ export class Board {
     this.measured = new Set([...this.baselineAsked, ...this.placementAnswers.keys()]);
     this.courses = courses;
     this.explicit = explicit;
-    this.include = include;
     const slugs = new Set(courses.map((c) => c.slug));
     for (const q of catalog.questions) {
       if (!slugs.has(q.course)) continue;
@@ -129,9 +126,9 @@ export class Board {
     }
   }
 
-  static build(catalog: Catalog, records: AttemptRecord[], only?: string | null, include: string | null = null): Board {
+  static build(catalog: Catalog, records: AttemptRecord[], only?: string | null): Board {
     const courses = only ? catalog.courses.filter((c) => c.slug === only) : catalog.courses;
-    return new Board(catalog, courses, buildHistory(records), !!only, include, testedTopics(catalog, records), records);
+    return new Board(catalog, courses, buildHistory(records), !!only, testedTopics(catalog, records), records);
   }
 
   /** The new questions a queue serves first: those no baseline test or placement asked, while any is left. */
@@ -142,7 +139,7 @@ export class Board {
 
   /** Courses served by `next` and `exam`: paused ones only when selected explicitly. */
   get served(): Course[] {
-    return this.explicit ? this.courses : this.courses.filter((c) => !c.paused || c.slug === this.include);
+    return this.explicit ? this.courses : this.courses.filter((c) => !c.paused);
   }
 
   isCore(g: Pick<Group, 'course' | 'topic'>): boolean {

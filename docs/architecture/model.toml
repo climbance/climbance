@@ -1023,12 +1023,11 @@ id = "queues"
 kind = "component"
 container = "core-package"
 name = "Queues"
-role = "Picks each queue's next question under the daily limit, the focus and the settings."
+role = "Picks each queue's next question under the daily limit and module availability."
 doc = "core-package/knowledge/queues.md"
 src = [
     "packages/core/src/queue.*",
     "packages/core/src/select.*",
-    "packages/core/src/focus.*",
     "packages/core/src/order.*",
     "packages/core/src/settings.*",
     "packages/core/src/raise.*",
@@ -1587,7 +1586,6 @@ src = [
     "native/src/app/certs.tsx",
     "native/src/ui/certs.tsx",
     "native/src/ui/continue.tsx",
-    "native/src/ui/focuscard.tsx",
     "native/src/ui/groups.tsx",
     "native/src/ui/mapcanvas.tsx",
     "native/src/ui/modules.tsx",
@@ -2397,7 +2395,7 @@ access = "reads"
 [[relation]]
 from = "client-store"
 to = "queues"
-label = "reads the focus and the settings"
+label = "reads module statuses and settings"
 access = "reads"
 
 [[relation]]
@@ -2761,12 +2759,7 @@ ends = "The queue's stop and its summary"
 screens = ["The knowledge home", "A queue", "A module", "A topic's placement", "A subtopic", "The lessons", "A lesson"]
 acts = [
     "Continue",
-    "Review what a strict focus leaves out",
     "Raise today's limit",
-    "Clear the focus, or make it strict",
-    "Aim the focus at a module",
-    "Aim the focus at a topic",
-    "Aim the focus at a subtopic",
     "Start a filtered queue on a group",
     "Start a filtered queue on a subtopic",
     "Start a filtered queue on a topic or a module",
@@ -2872,7 +2865,6 @@ screens = [
     "An exam and its results",
 ]
 acts = [
-    "Aim the focus at a certification",
     "Set the exam size on the exam page",
     "Open a lesson ready to read, or a certification ready for its exam",
 ]

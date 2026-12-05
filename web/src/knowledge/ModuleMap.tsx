@@ -1,11 +1,8 @@
-import { BookOpen, Crosshair, Play } from 'lucide-react'
+import { BookOpen, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import {
-  aimedAt,
   foundationsProgress,
-  MODULE_FOCUS,
-  MODULE_FOCUSED,
   topicTitle,
   edgePaths,
   layoutClusters,
@@ -22,7 +19,6 @@ import {
   subTitle,
   type Board,
   type Course,
-  type Focus,
   type PlacedNode,
   mapOf,
   mapOpening,
@@ -42,19 +38,17 @@ import { GraphView } from '@/components/GraphView'
 type Props = {
   c: Course
   b: Board
-  focus: Focus | null
   onStart: (s: Scope) => void
-  onAim: (topic: string, sub: string) => void
 }
 
 // a module's prerequisite graph, laid out by the core as the phone lays it out:
 // `web-app/README.md`, The structure
-export function ModuleMap({ c, b, focus, onStart, onAim }: Props) {
+export function ModuleMap({ c, b, onStart }: Props) {
   const [withLessons, setWithLessons] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const layout = useMemo(() => layoutClusters(c, c.graph!, MAP_DIMS, withLessons), [c, withLessons])
   const at = useMemo(() => new Map(layout.nodes.map((n) => [n.sub, n])), [layout])
-  const lit = useMemo(() => mapLit(c, layout, picked, focus), [c, layout, picked, focus])
+  const lit = useMemo(() => mapLit(c, layout, picked), [c, layout, picked])
   const titles = useMemo(() => mapTitles(c), [c])
   const paths = useMemo(() => edgePaths(layout), [layout])
   const sel = picked ? at.get(picked) : undefined
@@ -82,7 +76,7 @@ export function ModuleMap({ c, b, focus, onStart, onAim }: Props) {
         selected={picked}
         lit={lit}
         onSelect={setPicked}
-        opening={(viewport) => mapOpening(b, c, layout.nodes, viewport, 1, focus)}
+        opening={(viewport) => mapOpening(b, c, layout.nodes, viewport, 1)}
         controls={(c.graph?.lessons.length ?? 0) > 0 && (
           <Toggle size="sm" variant="outline" pressed={withLessons}
             onPressedChange={(show) => {
@@ -96,7 +90,7 @@ export function ModuleMap({ c, b, focus, onStart, onAim }: Props) {
 
       {sel && (
         <div className="lg:sticky lg:bottom-2">
-          <Picked n={sel} c={c} b={b} focus={focus} onStart={onStart} onAim={onAim} />
+          <Picked n={sel} c={c} b={b} onStart={onStart} />
         </div>
       )}
     </div>
@@ -108,9 +102,7 @@ function Picked(props: {
   n: PlacedNode
   c: Course
   b: Board
-  focus: Focus | null
   onStart: (s: Scope) => void
-  onAim: (topic: string, sub: string) => void
 }) {
   const { n, c, b } = props
   const slug = lessonSlug(n.sub)
@@ -134,7 +126,6 @@ function Picked(props: {
       </Panel>
     )
   }
-  const aimed = aimedAt(props.focus, c.slug, n.topic, n.sub)
   return (
     <Panel>
       <div>
@@ -150,10 +141,6 @@ function Picked(props: {
         >
           <Play />
           {MODULE_START}
-        </Button>
-        <Button variant="outline" size="sm" disabled={aimed} onClick={() => props.onAim(n.topic, n.sub)}>
-          <Crosshair />
-          {aimed ? MODULE_FOCUSED : MODULE_FOCUS}
         </Button>
       </div>
     </Panel>

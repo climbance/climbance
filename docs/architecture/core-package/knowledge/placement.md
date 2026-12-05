@@ -45,7 +45,7 @@ answers every Foundation question before reaching the level they need.
 - **The placement runs on the exam's screen**: `/knowledge/exam` on the web,
   the quiz screen on the phone. Its title counts the questions asked, since
   the number left depends on the answers. Its Done returns to the module.
-- **The next and the focus queue offer a placement before a fresh module's
+- **The next queue offers a placement before a fresh module's
   first new question.** A module is fresh while no answer and no stint names
   it. The offer places the topic of that question, so a new user is placed
   before the module's first lesson. A new user rarely finds the Place press

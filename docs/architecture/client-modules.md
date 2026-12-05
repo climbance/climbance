@@ -103,7 +103,6 @@ flowchart LR
         core_feedback["feedback"]
         core_filling["filling"]
         core_flaw["flaw"]
-        core_focus["focus"]
         core_foundations["foundations"]
         core_fsrs["fsrs"]
         core_graph["graph"]
@@ -187,7 +186,6 @@ flowchart LR
     core_feedback --> core_sittingrun
     core_filling --> core_sittingrun
     core_flaw --> core_result
-    core_focus --> core_types
     core_foundations --> core_types
     core_fsrs --> core_types
     core_home --> core_certview
@@ -203,7 +201,6 @@ flowchart LR
     core_lessons --> core_words
     core_lessontext --> core_graph
     core_listing --> core_api
-    core_mapview --> core_focus
     core_mapview --> core_layout
     core_metric --> core_types
     core_metric --> core_words
@@ -219,7 +216,6 @@ flowchart LR
     core_practice --> core_account
     core_practice --> core_lessontext
     core_practice --> core_schedule
-    core_queue --> core_focus
     core_queue --> core_select
     core_queue --> core_settings
     core_reading --> core_practice

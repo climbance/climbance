@@ -166,7 +166,7 @@ describe("an exam's title", () => {
 });
 
 describe('the exam opening', () => {
-  it('opens on the first active module without a focus', () => {
+  it('opens on the first active module', () => {
     const [m, n] = catalog.courses;
     const paused = { ...catalog, courses: [{ ...m, paused: true }, n] };
     expect(examModule(catalog, null)).toBe('m');

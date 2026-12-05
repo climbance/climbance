@@ -12,7 +12,7 @@ export function filteredQuery(scope: DrillScope, path = '/knowledge/queue'): str
 }
 
 /**
- * The choices a URL carries, degraded as a focus is: an unknown topic keeps
+ * Resolve the choices in a drill URL. An unknown topic keeps
  * the module, an unknown subtopic keeps the topic. Null where the module is
  * not one the user reads. Older level parameters have no effect.
  */
