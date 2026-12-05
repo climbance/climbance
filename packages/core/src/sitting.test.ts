@@ -43,7 +43,7 @@ describe('the sitting clock', () => {
   it('reads unstarted, running, paused and ended from the sitting', () => {
     expect(clockState(null)).toEqual({ unstarted: true, untimed: false, paused: false, ended: false, running: false });
     expect(clockState(sitting({ clock_started_at: null })).unstarted).toBe(true);
-    // a sitting a submission minted with no clock reads untimed; no sitting yet reads 0:00
+    // a sitting a submission minted with no clock shows no clock; no sitting yet reads 0:00
     expect(clockState(sitting({ clock_started_at: null })).untimed).toBe(true);
     expect(clockState(sitting()).untimed).toBe(false);
     expect(clockState(sitting()).running).toBe(true);

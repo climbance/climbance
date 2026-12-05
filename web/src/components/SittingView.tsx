@@ -1,5 +1,4 @@
 import {
-  CLOCK_UNTIMED,
   CLOCK_RUNNING,
   clockState,
   editorOpening,
@@ -396,9 +395,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 className="size-2 rounded-full bg-clock-running"
               />
             )}
-            {clockNow.untimed ? (
-              <span className="text-meta text-muted-foreground">{CLOCK_UNTIMED}</span>
-            ) : (
+            {/* a sitting whose clock never ran shows no clock: Start timer says it */}
+            {!clockNow.untimed && (
               <ElapsedClock
                 elapsedSec={clock.elapsedSec}
                 receivedAt={clock.at}

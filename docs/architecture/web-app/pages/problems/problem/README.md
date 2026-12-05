@@ -47,7 +47,9 @@ failure label and retirement request.
   the editor and Submit stay usable. Resume restarts timing and End closes
   the sitting.
 - **The clock shows `0:00` until Start.** If the first submission or test
-  run begins the sitting before the clock starts, the clock reads `untimed`. The
+  run begins the sitting before the clock starts, no clock is shown. Start
+  timer alone says the clock has not run, and a label such as `untimed` read
+  as a missing value. The
   editor starts with the signature on a first visit. The shortcut hint
   hides at narrow widths, and Restore my last solve stays beside Submit
   when a prior solve is available.

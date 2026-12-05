@@ -13,7 +13,7 @@ type Outcome = components['schemas']['CaseOutcome'];
 export interface ClockState {
   // no clock has run: no sitting yet, or one a submission minted
   unstarted: boolean;
-  // a sitting exists and its clock never ran: shown as untimed rather than 0:00
+  // a sitting exists and its clock never ran: no clock is shown, rather than 0:00
   untimed: boolean;
   paused: boolean;
   ended: boolean;
@@ -231,7 +231,6 @@ export function sittingBack(from: ProblemFrom): string {
 }
 export const CLOCK_RUNNING = 'The clock is running';
 export const CLOCK_PAUSED = 'paused';
-export const CLOCK_UNTIMED = 'untimed';
 export const SITTING_ENDED = 'This sitting has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';

@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CLOCK_PAUSED,
-  CLOCK_UNTIMED,
   CLOCK_RUNNING,
   clockState,
   editorOpening,
@@ -366,11 +365,8 @@ function SittingOn({
             }}
           />
         ) : null}
-        {clock.untimed ? (
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {CLOCK_UNTIMED}
-          </Text>
-        ) : moved ? (
+        {/* a sitting whose clock never ran shows no clock: Start timer says it */}
+        {clock.untimed ? null : moved ? (
           <ElapsedClock elapsedSec={moved.elapsedSec} receivedAt={moved.at} running={clock.running} />
         ) : null}
         {clock.paused && !clock.ended ? (
