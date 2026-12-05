@@ -3,12 +3,13 @@ import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 
 import { BackLink } from '@/components/BackLink'
-import { backRepeatsTab, crumbsOf } from '@/lib/navSections'
+import { backRepeatsTab, crumbsOf, type Tab } from '@/lib/navSections'
 
 type Props = {
   // the page the user came from, named by it. A section's root page carries
   // none, since the navigation reaches that page in one press
   back?: { to: string; label: string }
+  breadcrumbs?: readonly Tab[]
   title: ReactNode
   // the one line identifying what the title names
   note?: ReactNode
@@ -18,9 +19,9 @@ type Props = {
 
 // drawn outside the page's readings, so a page loading or failed still names
 // itself and its way back: `web-app/areas.md`
-export function PageHeader({ back, title, note, aside }: Props) {
+export function PageHeader({ back, breadcrumbs, title, note, aside }: Props) {
   const { pathname } = useLocation()
-  const crumbs = crumbsOf(pathname)
+  const crumbs = breadcrumbs ?? crumbsOf(pathname)
   return (
     <header className="space-y-3 pb-2">
       {back && !backRepeatsTab(pathname, back.to) && <BackLink {...back} />}

@@ -1322,6 +1322,7 @@ src = [
     "web/src/components/SectionHeading.tsx",
     "web/src/components/Pager.tsx",
     "web/src/components/SectionBar.tsx",
+    "web/src/components/GraphViewSwitch.tsx",
     "web/src/components/Panel.tsx",
     "web/src/components/BackLink.tsx",
     "web/src/components/ErrorLine.tsx",
@@ -1409,6 +1410,7 @@ doc = "web-app/pages/knowledge/home/README.md"
 src = [
     "web/src/pages/KnowledgePage.tsx",
     "web/src/pages/ModulePage.tsx",
+    "web/src/knowledge/ModuleTopics.tsx",
     "web/src/pages/SubtopicPage.tsx",
     "web/src/pages/QueuePage.tsx",
     "web/src/pages/ExamPage.tsx",

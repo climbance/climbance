@@ -9,8 +9,9 @@ Algorithms Overview opens at `/algorithms`.
   row adds the last study time and, when relevant, one review hint. An open
   check or due recall takes priority over a count of forms to revisit.
 - **Short drills** links to judging a solution and filling a key line.
-- **Algorithms Foundations** opens the released Knowledge module at
-  `/knowledge/algorithms`.
+- **Foundations** shows the Algorithms module row from Knowledge, with the
+  next topic, progress and question counts. The row opens the module, whose
+  back link returns to Overview.
 
 Techniques at `/algorithms/techniques` groups untouched and practised
 techniques and links to each technique's cards and problems. A technique

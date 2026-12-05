@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 
 import {
-  ALGORITHMS_FOUNDATIONS,
   ALGORITHMS_MENU,
   BROWSE_TECHNIQUES,
   PICK_ACTION,
@@ -10,10 +9,12 @@ import {
   BOARD_NONE,
   FILL_NOTE,
   FILL_TITLE,
+  FOUNDATIONS,
   JUDGE_NOTE,
   JUDGE_TITLE,
   BOARD_UNTOUCHED,
   BOARD_PRACTISED,
+  moduleRows,
   techniqueKnowledge,
   pickView,
   takePick,
@@ -30,16 +31,20 @@ import { PageSection } from '@/components/PageSection'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
+import { ModuleRow } from '@/knowledge/ModuleRow'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
-import { modulePath } from '@/knowledge/paths'
 import { counts } from '@/lib/format'
 import { useListScroll } from '@/lib/listScroll'
 
 export function BoardPage() {
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
   useListScroll(!!board.data)
-  const { catalog, now } = useLearner()
+  const { board: learnerBoard, now } = useLearner()
+  const algorithms = useMemo(() => {
+    const all = learnerBoard(null)
+    return all && moduleRows(all, now).find((row) => row.c.slug === 'algo')
+  }, [learnerBoard, now])
   return (
     <section className="space-y-section">
       <PageHeader title={ALGORITHMS_MENU[0].label} />
@@ -58,10 +63,13 @@ export function BoardPage() {
           <PickRow to="/algorithms/drills/fill" title={FILL_TITLE} note={FILL_NOTE} stats={[]} />
         </PickPanel>
       </section>
-      {catalog?.courses.some((c) => c.slug === 'algo') && (
-        <PickPanel>
-          <PickRow to={modulePath('algo')} title={ALGORITHMS_FOUNDATIONS} stats={[]} />
-        </PickPanel>
+      {algorithms && (
+        <section className="space-y-stack">
+          <SectionHeading title={FOUNDATIONS} />
+          <PickPanel>
+            <ModuleRow row={algorithms} from="board" />
+          </PickPanel>
+        </section>
       )}
     </section>
   )

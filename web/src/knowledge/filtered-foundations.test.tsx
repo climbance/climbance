@@ -23,7 +23,7 @@ it('shows Foundations topics from a mixed-level browser copy and scopes old queu
     </KnowledgeContext.Provider>,
   )
   expect(markup).toContain('Core topic')
-  expect(markup).toContain('Foundations · 0/1 passed')
+  expect(markup).toContain('0 of 1 passed')
   expect(markup).not.toMatch(/Unreleased topic|Associate|Not yet open/)
 
   const learner = learnerView(loadSnapshot(snapshot), learnerLog([]))

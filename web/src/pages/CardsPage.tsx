@@ -1,10 +1,10 @@
-import { GRAPH_VIEW, CARDS_TITLE, OF, CARDS_NONE } from '@climb/core'
-import { GitBranch, List } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router'
+import { CARDS_TITLE, OF, CARDS_NONE } from '@climb/core'
+import { useSearchParams } from 'react-router'
 
 import { api, type ListedCard } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { CardGraph } from '@/components/CardGraph'
+import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { ContinueStudying } from '@/components/ContinueStudying'
@@ -12,11 +12,6 @@ import { CardList } from '@/components/CardList'
 import { SectionHeading } from '@/components/SectionHeading'
 import { catalogueEntries, catalogueNames, catalogueTopics } from '@/lib/cardCatalogue'
 import { useListScroll } from '@/lib/listScroll'
-
-const catalogueViews = [
-  { id: 'list', label: 'List', to: '/algorithms/cards', icon: List },
-  { id: 'graph', label: GRAPH_VIEW, to: '?view=graph', icon: GitBranch },
-] as const
 
 export function CardsPage() {
   const cards = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
@@ -30,19 +25,8 @@ export function CardsPage() {
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
         <PageHeader title={CARDS_TITLE} />
         {!!cards.data?.length && (
-          <nav aria-label="Catalogue view" className="inline-flex rounded-full border border-[var(--md-sys-color-outline)]">
-            {catalogueViews.map(({ id, label, to, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                aria-current={id === view ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-medium whitespace-nowrap first:rounded-l-full last:rounded-r-full last:border-l last:border-inherit hover:bg-muted focus-visible:z-10 aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-secondary-foreground"
-              >
-                <Icon aria-hidden className="size-4" />
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <GraphViewSwitch label="Catalogue view" listLabel="List" listTo="/algorithms/cards"
+            graphTo="?view=graph" graph={view === 'graph'} />
         )}
       </div>
       <Loaded of={OF.cards} state={cards} blank={CARDS_NONE}>
