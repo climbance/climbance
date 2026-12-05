@@ -65,9 +65,9 @@ sequenceDiagram
 - **A rung carries no statement**, as a candidate carries none. Opening the
   rung serves the statement, so the ladder stays a list of picks.
 - **A rung is skipped where its last sitting since the run began ended with no
-  submission**, by the End press or the idle bound. The skip is read from the
-  sitting store, so no record marks it. An End press and an idle sitting count
-  alike, since the store cannot tell a give-up from an interruption.
+  submission**, ended by the idle bound. The skip is read from the sitting
+  store, so no record marks it. The store cannot tell a give-up from an
+  interruption, so both count as a skip.
 - **A skipped rung is served after the rungs not skipped.** The skipped
   problem gives way on the ladder to another problem covering the same
   templates, if one exists. Otherwise the rung keeps its problem and comes back

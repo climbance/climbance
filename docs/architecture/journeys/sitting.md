@@ -86,7 +86,7 @@ rules.
   and the run still counts. The editor keeps the code.
 - **A solve leaves the sitting running.** The user may submit a better form in
   the same sitting, and the verdict is read through the first solve.
-- **The End press ends the sitting**, and the ended sitting's code is
+- **The idle bound ends the sitting**, and the ended sitting's code is
   read-only.
 
 ## 5. The claim and the label
@@ -122,7 +122,7 @@ rules.
 reasons.
 
 - **The phone holds the statement and the editor as two tabs** under one bar
-  holding the clock and End. The web holds them side by side on one page.
+  holding the clock. The web holds them side by side on one page.
 - **The phone reopens the sitting the problem has running**, since it has no
   address to carry `?sitting=`. An ended sitting is not reopened, so a claim
   the sheet left unanswered is not asked again. A web reload asks it again.

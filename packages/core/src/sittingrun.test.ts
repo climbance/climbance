@@ -85,10 +85,9 @@ describe('practice clock visibility', () => {
 });
 
 describe("the sitting's controls", () => {
-  it('offers one clock press by state, and End only on a sitting that exists', () => {
+  it('offers one clock press by state, and touches only a sitting that exists', () => {
     expect(sittingControls(clockState(null), null)).toEqual({
       clock: { to: 'start', label: 'Start' },
-      end: false,
       touch: false,
     });
     const running = sitting({ clock_started_at: '2026-11-11T10:00:00Z' });
@@ -102,7 +101,7 @@ describe("the sitting's controls", () => {
 
   it('offers nothing on an ended sitting, and stops touching it', () => {
     const ended = sitting({ ended_at: '2026-11-11T11:00:00Z' });
-    expect(sittingControls(clockState(ended), 's1')).toEqual({ clock: null, end: false, touch: false });
+    expect(sittingControls(clockState(ended), 's1')).toEqual({ clock: null, touch: false });
   });
 });
 

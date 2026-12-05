@@ -67,8 +67,8 @@ sequenceDiagram
 4. The submission runs against the problem's own test cases, and the attempt is
    minted carrying the result. A submission where no clock started mints the
    sitting first.
-5. The learner can open Review attempts after a solve or when the sitting
-   ends. A save records an attempt claim and any self-label the learner chose.
+5. The learner can open Review attempts after any submission. A save
+   records an attempt claim and any self-label the learner chose.
 
 ## 1. The board
 
@@ -116,9 +116,10 @@ sequenceDiagram
   The clock counts the time on the problem, and a solver who left the tab is
   away from it. A clock the user paused stays paused when the page returns,
   since the page resumes only the pause hiding it started.
-- **A sitting ends at the End press or at the idle bound `../api/sitting.md`
-  gives.** A user who started a clock and left the page has nothing to close,
-  and mastery reads nothing from a sitting with no submission.
+- **A regular sitting ends at the idle bound `../api/sitting.md` gives, and
+  a cold sitting also at its End press.** A user who started a clock and
+  left the page has nothing to close, and mastery reads nothing from a
+  sitting with no submission.
 
 ### The editor
 

@@ -10,7 +10,6 @@ import {
   userDraftKey,
   duration,
   editorOpening,
-  endNote,
   RETURNED_NOT_KEPT,
   opening,
   problemFrom,
@@ -166,12 +165,5 @@ describe('the way back from a problem', () => {
     expect(sittingBack(from)).toBe('Back to heap');
     expect(sittingBack(problemFrom(null, null, true))).toBe('Back to the problems');
     expect(backLabel(problemFrom({ slug: 'dp', title: null }, null, false))).toBe('dp');
-  });
-});
-
-describe('the End confirmation', () => {
-  it('explains what ending keeps', () => {
-    expect(endNote(true)).toMatch(/Your attempts are kept\.$/);
-    expect(endNote(false)).toMatch(/keeps only the time the clock ran\.$/);
   });
 });

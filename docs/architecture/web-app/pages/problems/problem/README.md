@@ -44,8 +44,11 @@ failure label and retirement request.
 ## The sitting
 
 - **Pausing freezes the elapsed clock.** The statement stays visible and
-  the editor and Submit stay usable. Resume restarts timing and End closes
-  the sitting.
+  the editor and Submit stay usable. Resume restarts timing.
+- **A regular sitting has no End press, and the idle bound ends it.** The
+  idle bound gives the same end as a press, at the last activity. A press
+  mattered only to restart the same problem within 45 minutes, and it took
+  room in the toolbar.
 - **The clock shows `0:00` until Start.** If the first submission or test
   run begins the sitting before the clock starts, no clock is shown. Start
   timer alone says the clock has not run, and a label such as `untimed` read
@@ -112,7 +115,7 @@ failure label and retirement request.
   the code, and no verdict is shown. Each client reads the sentence from the
   engine's reply.
 - **The phone's sitting holds the statement and the editor as two tabs**,
-  under one bar holding the clock, its press and End. The editor stays
+  under one bar holding the clock and its press. The editor stays
   mounted under the statement, so a switch keeps what was typed. The first
   clock press or submission mints the sitting, named by the phone's device
   name, and an ended sitting's press returns to the page the problem came
@@ -125,8 +128,10 @@ failure label and retirement request.
 
 ## The claim and the label
 
-- **Review attempts appears below the verdict after a solve or the end of a
-  regular sitting.** The learner opens the review to correct technique credit.
+- **Review attempts appears below the verdict after any submission of a
+  regular sitting.** The learner opens the review to correct technique
+  credit, and to label a failed attempt. The sitting has no End press, so a
+  failed attempt is reviewed while the sitting runs.
   The web dialog and phone sheet show the submitted code for each attempt
   without a user claim.
 - The dialog preselects the technique used to pick the problem when one

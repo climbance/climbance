@@ -9,12 +9,8 @@ import {
   CLOCK_RUNNING,
   clockState,
   editorOpening,
-  END_KEEP,
-  endNote,
-  END_TITLE,
   RESTORE_SOLVE,
   REVIEW_ATTEMPTS,
-  SITTING_END,
   SITTING_ENDED,
   sittingBack,
   problemFrom,
@@ -49,7 +45,6 @@ import { useEngine } from '@/lib/useEngine';
 import { ErrorLine, Loaded, styles, ScreenHeader } from '@/ui/common';
 import { palette, radius, space } from '@/ui/tokens';
 import { CodeEditor, type EditorHandle } from '@/ui/editor';
-import { Sheet } from '@/ui/sheet';
 import type { Key } from '@/lib/keys';
 import { KeyPad } from '@/ui/keys';
 import { Markdown } from '@/ui/markdown';
@@ -207,7 +202,6 @@ function SittingOn({
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
   const [tab, setTab] = useState<'statement' | 'code'>('statement');
   const [keys, setKeys] = useState(true);
-  const [ending, setEnding] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submissions, setSubmissions] = useState(0);
   // set by the restore press, and kept with the draft so a reopened screen keeps it
@@ -398,9 +392,6 @@ function SittingOn({
                 {controls.clock.label}
               </Button>
             ) : null}
-            <Button mode="outlined" compact disabled={moving || !controls.end} onPress={() => setEnding(true)}>
-              {SITTING_END}
-            </Button>
           </>
         )}
       </View>
@@ -479,7 +470,7 @@ function SittingOn({
             <SubmissionVerdict submitted={verdict} />
           </ScrollView>
         ) : null}
-        {settled && verdict !== null && sittingId !== null && current?.assistance !== 'assisted' ? (
+        {verdict !== null && sittingId !== null && current?.assistance !== 'assisted' ? (
           <Button mode="text" compact style={{ alignSelf: 'flex-start', marginHorizontal: space[2] }}
             disabled={running} onPress={() => setReviewOpen(true)}>
             {REVIEW_ATTEMPTS}
@@ -500,26 +491,6 @@ function SittingOn({
           onDone={() => setReviewOpen(false)}
         />
       ) : null}
-      <Sheet
-        visible={ending}
-        onDismiss={() => setEnding(false)}
-        title={END_TITLE}
-        note={endNote(verdict !== null)}
-        actions={
-          <>
-            <Button onPress={() => setEnding(false)}>{END_KEEP}</Button>
-            <Button
-              mode="contained"
-              onPress={() => {
-                setEnding(false);
-                void move('end');
-              }}
-            >
-              {SITTING_END}
-            </Button>
-          </>
-        }
-      />
     </View>
   );
 }

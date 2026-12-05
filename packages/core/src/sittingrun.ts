@@ -67,26 +67,25 @@ export type Outcome<T> = { ok: true; value: T } | { ok: false; refused: string }
 // sitting is ended at: `api/sitting.md`
 export const TOUCH_MS = 10 * 60 * 1000;
 
-/** What the sitting's bar offers: the clock's one press, End, and whether the platform keeps touching it. */
+/** What the sitting's bar offers: the clock's one press, and whether the platform keeps touching it. */
 export interface SittingControls {
   clock: { to: 'start' | 'resume' | 'pause'; label: string } | null;
-  end: boolean;
   touch: boolean;
 }
 
 /**
  * One press for the clock: it starts a clock that never ran, resumes a paused
- * one and pauses a running one. End needs a sitting to end, and an ended
- * sitting offers neither and is touched no more.
+ * one and pauses a running one. An ended sitting offers none and is touched
+ * no more.
  */
 export function sittingControls(state: ClockState, sittingId: string | null): SittingControls {
-  if (state.ended) return { clock: null, end: false, touch: false };
+  if (state.ended) return { clock: null, touch: false };
   const clock = state.unstarted
     ? { to: 'start' as const, label: CLOCK_START }
     : state.paused
       ? { to: 'resume' as const, label: CLOCK_RESUME }
       : { to: 'pause' as const, label: CLOCK_PAUSE };
-  return { clock, end: sittingId !== null, touch: sittingId !== null };
+  return { clock, touch: sittingId !== null };
 }
 
 const reading = (sitting: Sitting, elapsedSec: number | null, now: number): Moved => ({ sitting, elapsedSec, at: now });
@@ -146,9 +145,7 @@ export function moveSitting(
         ? await client.POST('/api/sittings/{sitting_id}/start', params)
         : to === 'pause'
           ? await client.POST('/api/sittings/{sitting_id}/pause', params)
-          : to === 'resume'
-            ? await client.POST('/api/sittings/{sitting_id}/resume', params)
-            : await client.POST('/api/sittings/{sitting_id}/end', params);
+          : await client.POST('/api/sittings/{sitting_id}/resume', params);
     if (data) return { ok: true, value: reading(data.sitting, data.elapsed_sec, now()), minted };
     return { ok: false, refused: described(error), minted };
   });

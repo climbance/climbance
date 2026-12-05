@@ -19,8 +19,8 @@ them. Each component below is named by its id in `../model.toml`.
 
 ## 1. The label on the unsolved sitting
 
-- **The sitting ends unsolved at the End press or at the idle bound**, as
-  `sitting.md` gives. The web asks the claim and the label in a dialog, and
+- **Review attempts asks the claim and the label after the failed
+  submission**, as `sitting.md` gives. The web asks them in a dialog, and
   the phone in a sheet.
 - **An unsolved attempt takes `gap`, `rust` or `syntax`.** `self-labels`
   stores the label. `../api/self-labels.md` gives what each mode means, and

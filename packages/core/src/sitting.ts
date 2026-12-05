@@ -45,7 +45,7 @@ export function duration(seconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-export type ClockMove = 'start' | 'pause' | 'resume' | 'end';
+export type ClockMove = 'start' | 'pause' | 'resume';
 
 // the code a user typed on a problem and not yet submitted, kept per problem
 // so the next sitting on it can find it. `at` is when it was typed, since a
@@ -236,12 +236,6 @@ export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';
 export const CLOCK_PAUSE = 'Pause';
 export const SITTING_END = 'End';
-export const END_TITLE = 'End the sitting?';
-export const endNote = (submitted: boolean) =>
-  submitted
-    ? 'The clock stops for good, and no more submissions are taken. Your attempts are kept.'
-    : 'The clock stops for good, and no more submissions are taken. Nothing was submitted, so the sitting keeps only the time the clock ran.';
-export const END_KEEP = 'Keep solving';
 export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'Submit');
 export const RESULTS = 'Results';
 // before the first run: what each press does, and that Run records no attempt

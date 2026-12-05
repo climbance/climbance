@@ -15,7 +15,6 @@ const sitting = { id: 'sitting', problem_id: 'problem', ended_at: null }
 const attempt = { id: 'attempt', code: 'return 42' }
 const unclaimed = '/api/sittings/{sitting_id}/unclaimed'
 const submit = '/api/sittings/{sitting_id}/submissions'
-const end = '/api/sittings/{sitting_id}/end'
 const claim = '/api/attempts/{attempt_id}/claims'
 
 function click(label: string, area: ParentNode = document.body) {
@@ -67,7 +66,6 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
     const buttons = Array.from(host.querySelectorAll('button'))
     const submitButton = buttons.find(button => button.textContent === 'Submit')
     expect(submitButton?.disabled).toBe(ended)
-    expect(buttons.some(button => button.textContent === 'End session')).toBe(false)
     const codePanel = host.querySelector('#pane-Code')
     await click('Code', host)
     expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-pressed')).toBe('true')
@@ -80,7 +78,7 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
   }
 })
 
-it.each([false, true])('leaves review optional for a sitting with solved=%s', async (solved) => {
+it.each([false, true])('offers review after any submission, solved=%s', async (solved) => {
   const submission = {
     sitting,
     attempt: { ...attempt, solved },
@@ -106,8 +104,6 @@ it.each([false, true])('leaves review optional for a sitting with solved=%s', as
     switch (path) {
       case submit:
         return { data: submission }
-      case end:
-        return { data: { sitting: { ...sitting, ended_at: '2026-12-04T10:00:00Z' } } }
       case claim:
         claimed = true
         return { data: {} }
@@ -127,12 +123,7 @@ it.each([false, true])('leaves review optional for a sitting with solved=%s', as
       </MemoryRouter>,
     ))
     await click('Submit')
-    if (!solved) {
-      expect(host.textContent).not.toContain('Review attempts')
-      await click('End session')
-      await click('End', document.querySelector('[role="alertdialog"]')!)
-      expect(host.textContent).toContain('This sitting has ended')
-    }
+    expect(host.textContent).not.toContain('End session')
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(api.GET).not.toHaveBeenCalledWith(unclaimed, expect.anything())
 

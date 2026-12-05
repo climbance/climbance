@@ -95,10 +95,10 @@ ended, and every pause between.
 - **A clock press or submission past the idle bound ends the sitting and is
   refused.** The engine closes it at its last activity before applying the
   action.
-- **Pressing End does not touch `last_active_at`.** A sitting the user ended
-  therefore carries an `ended_at` later than its last activity, and one the
-  bound ended carries the two equal. No field states which happened, and the
-  two timestamps say it.
+- **Pressing a cold sitting's End does not touch `last_active_at`.** A
+  sitting the user ended therefore carries an `ended_at` later than its
+  last activity, and one the bound ended carries the two equal. No field
+  states which happened, and the two timestamps say it.
 - **The bound counts idleness, not elapsed time.** A solver thinking for an
   hour with the page open is practising, and the loop keeps that sitting
   touched. `../flows/drill-loop.md` gives the loop's own steps, a hidden page

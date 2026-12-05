@@ -2,9 +2,6 @@ import {
   CLOCK_RUNNING,
   clockState,
   editorOpening,
-  END_KEEP,
-  endNote,
-  END_TITLE,
   RESTORE_SOLVE,
   REVIEW_ATTEMPTS,
   REVIEW_ATTEMPTS_NOTE,
@@ -17,7 +14,6 @@ import {
   parameters,
   parsedCases,
   type CaseDraft,
-  SITTING_END,
   SITTING_ENDED,
   sittingBack,
   type ProblemFrom,
@@ -64,17 +60,6 @@ import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
 import { TestRunResults } from '@/components/TestRunResults'
 import { Testcases } from '@/components/Testcases'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -289,6 +274,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const verdict = submitted ?? served.last ?? null
   const keptRestored = opened.restored
   const solve = carried.data?.solved_code ?? null
+  // any submission can be reviewed: a failed one's label is what mastery reads
+  const reviewable = verdict !== null && sittingId !== null && !assisted
 
   const names = parameters(served.signature)
   const drafts =
@@ -419,27 +406,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                     {controls.clock.label} timer
                   </Button>
                 )}
-                {controls.end && (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="sm" disabled={moving || inserting || running}>
-                        End session
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{END_TITLE}</AlertDialogTitle>
-                        <AlertDialogDescription>{endNote(verdict !== null)}</AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>{END_KEEP}</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => move('end')}>
-                          {SITTING_END}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
               </>
             )}
           </>
@@ -534,8 +500,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               ) : (
                 <p className="text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
               )}
-              {settled && (
+              {(settled || reviewable) && (
                 <div className="flex flex-wrap items-center gap-2">
+                  {settled && (
                   <Button asChild size="sm">
                     <Link
                       to={
@@ -548,7 +515,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                       <ArrowRight />
                     </Link>
                   </Button>
-                  {verdict !== null && sittingId !== null && !assisted && (
+                  )}
+                  {reviewable && sittingId !== null && (
                     <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
                       <DialogTrigger asChild>
                         <Button variant="ghost" size="sm" className="self-start" disabled={running}>
