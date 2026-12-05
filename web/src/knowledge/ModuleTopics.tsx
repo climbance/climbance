@@ -1,50 +1,23 @@
 import { foundationsTopics, MODULE_OPTIONAL_TOPICS, type Board, type Course } from '@climb/core'
-import { ChevronDown } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
+import { SectionHeading } from '@/components/SectionHeading'
 import { PageSection } from '@/components/PageSection'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { JumpMenu } from '@/components/JumpMenu'
 import { placementPath, subtopicPath } from '@/knowledge/paths'
-import type { Scope } from '@/knowledge/StartSheet'
+import { StudyLink } from '@/knowledge/StudyLink'
 
 type Topic = ReturnType<typeof foundationsTopics>[number]
-
-function JumpToTopic({ topics }: { topics: Topic[] }) {
-  const destination = useRef<string | null>(null)
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">Jump to topic <ChevronDown /></Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max max-w-[85vw]" onCloseAutoFocus={(event) => {
-        const heading = destination.current && document.getElementById(destination.current)
-        destination.current = null
-        if (heading) {
-          event.preventDefault()
-          heading.focus({ preventScroll: true })
-          heading.scrollIntoView({ block: 'start' })
-        }
-      }}>
-        {topics.map((topic) => (
-          <DropdownMenuItem key={topic.slug} onSelect={() => { destination.current = topic.slug }}>
-            {topic.title}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
 type Props = {
   b: Board
   c: Course
   fromBoard: boolean
-  onStart: (scope: Scope) => void
 }
 
-export function ModuleTopics({ b, c, fromBoard, onStart }: Props) {
+export function ModuleTopics({ b, c, fromBoard }: Props) {
   const [expanded, setExpanded] = useState(false)
   const topics = foundationsTopics(b, c)
   const core = topics.filter((topic) => !topic.optional)
@@ -58,9 +31,7 @@ export function ModuleTopics({ b, c, fromBoard, onStart }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id={topic.slug} tabIndex={-1} className="scroll-mt-20 text-heading font-semibold">{topic.title}</h3>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" aria-label={`Study topic: ${topic.title}`} onClick={() => onStart(scope)}>
-              Study topic
-            </Button>
+            <StudyLink scope={scope} title={topic.title} />
             {topic.placeable && (
               <Button asChild variant="ghost" size="sm">
                 <Link to={placementPath(c.slug, topic.slug)}>Take placement test</Link>
@@ -79,8 +50,7 @@ export function ModuleTopics({ b, c, fromBoard, onStart }: Props) {
                   {row.progress.passed} of {row.progress.total} passed
                 </span>
               </Link>
-              <Button variant="ghost" size="sm" className="min-h-11" aria-label={`Study ${row.title}`}
-                onClick={() => onStart({ ...scope, sub: row.sub })}>Study</Button>
+              <StudyLink scope={{ ...scope, sub: row.sub }} title={row.title} />
             </li>
           ))}
         </ul>
@@ -91,8 +61,8 @@ export function ModuleTopics({ b, c, fromBoard, onStart }: Props) {
   return (
     <section className="space-y-section">
       <div className={`flex items-center justify-between gap-2 ${visible.length >= 5 ? 'sticky top-0 z-10 border-b bg-background py-2' : ''}`}>
-        <h2 className="text-headline">Topics</h2>
-        {visible.length >= 5 && <JumpToTopic topics={visible} />}
+        <SectionHeading title="Topics" count={topics.length} />
+        {visible.length >= 5 && <JumpMenu label="Jump to topic" items={visible.map((topic) => ({ id: topic.slug, label: topic.title }))} />}
       </div>
       {core.map(renderTopic)}
       {optional.length > 0 && (

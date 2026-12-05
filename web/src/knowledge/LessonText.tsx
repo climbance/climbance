@@ -1,6 +1,6 @@
 import 'katex/dist/katex.min.css'
 import { Children, isValidElement, type ReactNode } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import { Link } from 'react-router'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -24,12 +24,13 @@ export function LessonText({
   onLesson?: (slug: string, part: string) => void
 }) {
   return (
-    <div className="prose max-w-none">
+    <div className="prose max-w-measure [&_p]:max-w-prose">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}
+        urlTransform={(url, key) => key === 'href' && url.startsWith('lesson:') ? url : defaultUrlTransform(url)}
         components={{
-          pre: CodeFence,
+          pre: (props) => <CodeFence {...props} highlightPython />,
           table: ProseTable,
           h2: ({ children }) => <h2 id={anchor(plain(children))}>{children}</h2>,
           h3: ({ children }) => <h3 id={anchor(plain(children))}>{children}</h3>,

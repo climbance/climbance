@@ -57,17 +57,17 @@ left to serve.
   that topic or one of its subtopics.**
 - **Stopping a queue stores a stint**: the queue's mode, how many questions
   were answered, and the score.
-- **A filtered queue starts from a press on the module's groups.** The press
-  names the module, the topic, the subtopic or one group, and the user adds
-  the level, the kind and the due flag for that queue alone.
+- **Study starts a filtered queue at the chosen scope.** The module, topic
+  and subtopic actions each open Foundations practice directly. The AI
+  Engineering drills picker can also start a queue for one question kind.
 - **A filtered queue's choices are stored nowhere.** Each narrows one queue,
   and a record of them would change at most starts. The web carries them in
   the queue's URL, which no other device reads.
 
 ## Exams
 
-- **A Foundations practice exam opens on the first active module** in Knowledge
-  order. The learner can choose any released module, including a paused one.
+- **A Foundations practice exam samples the module that opened it.** Each
+  released module offers an exam, including paused modules.
 - **The practice exam uses Foundations (L0)**, the only released level.
 - **The exam size is a setting**, as `## Settings` gives.
 

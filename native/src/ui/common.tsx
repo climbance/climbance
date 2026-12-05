@@ -173,8 +173,9 @@ export function startQueue(
   mode: QueueSession['mode'],
   queue: Queue,
   course: string | null,
+  studyTitle?: string,
 ) {
-  st.setSession({ mode, queue, course });
+  st.setSession({ mode, queue, course, studyTitle });
   router.push('/quiz');
 }
 

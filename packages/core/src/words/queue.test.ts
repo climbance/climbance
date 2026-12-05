@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   askSubmit,
-  detailsToggle,
   examModuleChoice,
   examReviewNext,
   lessonNote,
@@ -19,8 +18,7 @@ describe('queue words', () => {
     ]);
   });
 
-  it('reads the details toggle and the review press by their state', () => {
-    expect([detailsToggle(false), detailsToggle(true)]).toEqual(['Details', 'Hide details']);
+  it('names the review action on the last missed question', () => {
     expect([examReviewNext(false), examReviewNext(true)]).toEqual(['Next missed', 'Back to results']);
   });
 

@@ -1,3 +1,4 @@
+import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
@@ -38,8 +39,8 @@ import {
   moduleSummary,
   MODULE_PAUSE,
   MODULE_RESUME,
-  MODULE_START,
-  moduleMeta,
+  STUDY, STUDY_MODULE, type StartScope,
+  CERT_TAKE_EXAM, moduleCertLink,
   summary,
   OF,
   mapLessonsToggle,
@@ -48,10 +49,11 @@ import {
 import { useStore } from '@/lib/store';
 import { BottomBar, fromCopy, HeaderNote, Loaded, styles, Press, ScreenHeader } from '@/ui/common';
 import { MapCanvas, NODE_H, NODE_W } from '@/ui/mapcanvas';
+import { Progress } from '@/ui/rows';
 import { ModuleGroups } from '@/ui/groups';
 import { SectionBar, useSections } from '@/ui/sections';
 import { Sheet } from '@/ui/sheet';
-import { useStartSheet, type Scope } from '@/ui/start';
+import { useStudy } from '@/ui/study';
 import { Toggle } from '@/ui/toggle';
 import { usePullSync } from '@/ui/pull';
 import { space } from '@/ui/tokens';
@@ -73,7 +75,7 @@ export default function ModuleScreen() {
   const { board } = st;
   // named explicitly, so a paused module reads and serves too
   const b = useMemo(() => (c ? board(c.slug) : null), [board, c]);
-  const starter = useStartSheet();
+  const study = useStudy();
   const now = Date.now();
   const sum = useMemo(() => (b ? summary(b, now) : null), [b, now]);
   const sections = useSections((c?.topics ?? []).filter((t) => !t.optional).map((t) => ({ id: t.slug, label: t.title })));
@@ -96,12 +98,15 @@ export default function ModuleScreen() {
     );
   }
   const due = dueCount(b, now);
+  const progress = foundationsProgress(b, c);
+  const certLink = moduleCertLink(b, c, st.catalog?.certExams ?? []);
+
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader statusBarHeight={0} title={c.title} />
       {/* the web's order: the note, the presses, then Foundations progress */}
-      <HeaderNote lines={[moduleMeta(c.topics.length, due, c.paused), moduleSummary(sum)]} />
+      <HeaderNote lines={[`${due} due · ${c.paused ? 'paused' : 'active'}`, moduleSummary(sum)]} />
       <View style={{ paddingHorizontal: space[4], gap: space[2], paddingBottom: space[2] }}>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
           <Button
@@ -113,7 +118,12 @@ export default function ModuleScreen() {
             {c.paused ? MODULE_RESUME : MODULE_PAUSE}
           </Button>
         </View>
-        <Text variant="bodySmall">{foundationsProgress(b, c).line}</Text>
+        <Text variant="bodySmall">{progress.line}</Text>
+        <Progress value={progress.passed} total={progress.total} label={progress.line} />
+        {certLink && <Button compact style={{ alignSelf: 'flex-start' }}
+          onPress={() => router.push({ pathname: '/knowledge/[module]/certifications', params: {
+            module: p.module, ...(certLink.open && { open: certLink.open }),
+          } })}>{certLink.label}</Button>}
         <SegmentedButtons
           value={tab}
           onValueChange={(v) => setTab(v as 'groups' | 'map')}
@@ -135,14 +145,8 @@ export default function ModuleScreen() {
             // room under the last topic for the bar over it
             contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 96 }]}
           >
-            <ModuleGroups key={c.slug} c={c} b={b} of={sections} onStart={starter.open} />
+            <ModuleGroups key={c.slug} c={c} b={b} of={sections} onStart={study} />
           </ScrollView>
-          {/* the module's act, a queue over all of it; the map's nodes start their own */}
-          <BottomBar bottom={insets.bottom}>
-            <Press icon="play" onPress={() => starter.open({ course: c.slug, topic: null, sub: null })}>
-              {MODULE_START}
-            </Press>
-          </BottomBar>
         </>
       ) : (
         <>
@@ -161,7 +165,12 @@ export default function ModuleScreen() {
           <CourseMap key={`${c.slug}:${withLessons}`} c={c} b={b} withLessons={withLessons} />
         </>
       )}
-      {starter.sheet}
+      <BottomBar bottom={insets.bottom} row>
+        <Press icon="play" onPress={() => study({ course: c.slug, topic: null, sub: null })}>{STUDY_MODULE}</Press>
+        <Press mode="outlined" onPress={() => router.push({ pathname: '/knowledge/[module]/exam', params: { module: p.module } })}>
+          {CERT_TAKE_EXAM}
+        </Press>
+      </BottomBar>
     </View>
   );
 }
@@ -172,7 +181,7 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
   const { nodes, width, height } = layout;
   const at = useMemo(() => new Map(nodes.map((n) => [n.sub, n])), [nodes]);
   const [picked, setPicked] = useState<string | null>(null);
-  const starter = useStartSheet();
+  const study = useStudy();
   const titles = useMemo(() => mapTitles(c), [c]);
   const paths = useMemo(() => edgePaths(layout), [layout]);
   const lit = useMemo(() => mapLit(c, layout, picked), [c, layout, picked]);
@@ -344,10 +353,9 @@ function CourseMap(props: { c: Course; b: Board; withLessons: boolean }) {
           sub={sel.sub}
           topic={sel.topic}
           onClose={() => setPicked(null)}
-          onPractice={starter.open}
+          onPractice={study}
         />
       ) : null}
-      {starter.sheet}
     </View>
   );
 }
@@ -358,7 +366,7 @@ function NodePanel(props: {
   sub: string;
   topic: string;
   onClose: () => void;
-  onPractice: (s: Scope) => void;
+  onPractice: (s: StartScope) => void;
 }) {
   const { c, b, sub, topic, onClose, onPractice } = props;
   return (
@@ -379,7 +387,7 @@ function NodePanel(props: {
                 onPractice({ course: c.slug, topic, sub });
               }}
             >
-              {MODULE_START}
+              {STUDY}
             </Button>
           </>
         )
@@ -410,7 +418,7 @@ function LessonPanel(props: { c: Course; b: Board; slug: string; onClose: () => 
           icon="book-open-variant"
           onPress={() => {
             onClose();
-            router.push({ pathname: '/lesson', params: { course: c.slug, slug } });
+            router.push(lessonRoute(c.slug, slug));
           }}
         >
           {MAP_READ}

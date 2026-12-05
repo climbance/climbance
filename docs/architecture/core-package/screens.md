@@ -54,18 +54,16 @@ inventory is the list both clients build to. A page's own file under
 | Filling a key line | `/algorithms/drills/fill` | Fill | same |
 | The knowledge home | `/knowledge` | Home | same |
 | A module | `/knowledge/:module` | Module | same |
-| The start sheet | a dialog on the module page | a sheet on Module | same |
-| A queue | `/knowledge/queue` | the quiz screen | same |
+| A queue | `/knowledge/queue`, `/knowledge/:module/study` | the quiz screen | same |
 | A lesson a queue offers | a stop opening the lesson over the queue | a stop opening the lesson screen | same |
-| A topic's placement | `/knowledge/exam?place=:module&topic=:topic` | the quiz screen | same |
+| A topic's placement | `/knowledge/:module/exam?topic=:topic` | the quiz screen | same |
 | A placement a queue offers | a stop, then the exam's screen in the queue's place | a stop, then the exam's screen in the quiz's place | same |
 | A baseline test a queue offers | a stop, then the exam's screen in the queue's place | a stop, then the exam's screen in the quiz's place | same |
-| A level exam's choices | `/knowledge/exam` | Exam | same |
-| An exam and its results | `/knowledge/exam` | the quiz screen | by platform |
-| The lessons | `/knowledge/lessons` | Lessons | same |
+| A level exam's choices | `/knowledge/:module/exam` | Exam | same |
+| An exam and its results | `/knowledge/:module/exam` | the quiz screen | by platform |
 | A subtopic | `/knowledge/:module/:sub` | Subtopic | same |
-| A lesson | `/knowledge/lessons/:module/:lesson` | Lesson | same |
-| The certifications | `/knowledge/certifications` | Certifications | same |
+| A lesson | `/knowledge/:module/lessons/:lesson` | Lesson | same |
+| The certifications | `/knowledge/:module/certifications` | Certifications | same |
 | A certification's conditions | a dialog on the certifications and the map | a sheet on Certifications and Map | same |
 | The settings | `/settings` | Settings | same |
 | The signed-in devices | a dialog from the account menu | a screen from the account menu | same |
@@ -88,7 +86,7 @@ inventory is the list both clients build to. A page's own file under
 | Start a filtered queue on a topic or a module | the module page | Module | same |
 | Start a topic's placement | the module page | Module | same |
 | Pause or resume a module | the module page | Module | same |
-| Open a lesson ready to read, or a certification ready for its exam | the home | Home | same |
+| Open a module’s certification conditions | the module | Module | same |
 | Mark a lesson read or unread | the lesson page | Lesson | same |
 | Open a subtopic naming a card's technique | the card page | Card | same |
 | Open a card a lesson's subtopic pairs with | the lesson page | Lesson | same |

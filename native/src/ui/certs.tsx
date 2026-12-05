@@ -4,17 +4,16 @@ import { Button, Text, useTheme, type MD3Theme } from 'react-native-paper';
 
 import {
   type Board,
-  CERT_START,
+  STUDY, type StartScope,
   CERT_TAKE_EXAM,
   CERT_TO_COVER,
-  certConditions,
+  certConditions, knowledgeModuleSegment,
   type CertState,
   type CertStatus,
   type Course,
   CLOSE,
 } from '@climb/core';
 import { Sheet } from '@/ui/sheet';
-import type { Scope } from '@/ui/start';
 import { Heading } from '@/ui/rows';
 import { styles, tones } from './common';
 import { space } from '@/ui/tokens';
@@ -39,7 +38,7 @@ export function CertSheet(props: {
   id: string;
   states: Map<string, CertStatus>;
   onClose: () => void;
-  onPractice: (s: Scope) => void;
+  onPractice: (s: StartScope) => void;
 }) {
   const { c, b, id, states, onClose, onPractice } = props;
   const status = states.get(id);
@@ -50,7 +49,7 @@ export function CertSheet(props: {
   // the rule reads first, as on the web: `web-app/pages/knowledge/certifications/`
   const take = () => {
     onClose();
-    router.push({ pathname: '/exam', params: { cert: id } });
+    router.push({ pathname: '/knowledge/[module]/exam', params: { module: knowledgeModuleSegment(c.slug), cert: id } });
   };
   const check = (ok: boolean, text: string) => (
     <Text variant="bodyMedium" key={text}>
@@ -99,7 +98,7 @@ export function CertSheet(props: {
                 onPractice({ course: c.slug, topic: g.topic, sub: g.sub });
               }}
             >
-              {CERT_START}
+              {STUDY}
             </Button>
           </View>
         ))}

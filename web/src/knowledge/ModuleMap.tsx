@@ -1,4 +1,4 @@
-import { BookOpen, Play } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import {
@@ -13,7 +13,6 @@ import {
   MAP_DIMS,
   MAP_LESSONS,
   MAP_READ,
-  MODULE_START,
   mapLit,
   mapTitles,
   subTitle,
@@ -32,18 +31,17 @@ import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
 import { lessonPath } from '@/knowledge/paths'
-import type { Scope } from '@/knowledge/StartSheet'
+import { StudyLink } from '@/knowledge/StudyLink'
 import { GraphView } from '@/components/GraphView'
 
 type Props = {
   c: Course
   b: Board
-  onStart: (s: Scope) => void
 }
 
 // a module's prerequisite graph, laid out by the core as the phone lays it out:
 // `web-app/README.md`, The structure
-export function ModuleMap({ c, b, onStart }: Props) {
+export function ModuleMap({ c, b }: Props) {
   const [withLessons, setWithLessons] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const layout = useMemo(() => layoutClusters(c, c.graph!, MAP_DIMS, withLessons), [c, withLessons])
@@ -90,7 +88,7 @@ export function ModuleMap({ c, b, onStart }: Props) {
 
       {sel && (
         <div className="lg:sticky lg:bottom-2">
-          <Picked n={sel} c={c} b={b} onStart={onStart} />
+          <Picked n={sel} c={c} b={b} />
         </div>
       )}
     </div>
@@ -102,7 +100,6 @@ function Picked(props: {
   n: PlacedNode
   c: Course
   b: Board
-  onStart: (s: Scope) => void
 }) {
   const { n, c, b } = props
   const slug = lessonSlug(n.sub)
@@ -134,14 +131,7 @@ function Picked(props: {
       </div>
       <p className="text-meta">{foundationsProgress(b, c, n.topic, n.sub).line}</p>
       <div className="flex gap-stack">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => props.onStart({ course: c.slug, topic: n.topic, sub: n.sub })}
-        >
-          <Play />
-          {MODULE_START}
-        </Button>
+        <StudyLink scope={{ course: c.slug, topic: n.topic, sub: n.sub }} title={subTitle(c, n.sub)} />
       </div>
     </Panel>
   )

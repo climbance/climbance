@@ -1,25 +1,21 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { Button, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 
 import {
-  CERTIFICATIONS_LINK,
-  LESSONS_LINK,
   MODULES_HEADING,
   MODULES_OF,
   NO_MODULES,
-  KNOWLEDGE_NOTE,
   SYNC_NOW,
   FOUNDATIONS,
   knowledgeHome,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { fromCopy, Loaded, styles, SyncBanner, SyncLine, ScreenHeader } from '@/ui/common';
-import { ContinueBar, ContinueNotice, useContinue } from '@/ui/continue';
+import { ContinueAction, ContinueNotice, useContinue } from '@/ui/continue';
 import { AccountMenu } from '@/ui/account';
 import { ModuleRow } from '@/ui/modules';
-import { Heading, PanelItem, PickPanel, PickRow } from '@/ui/rows';
+import { Heading, PanelItem } from '@/ui/rows';
 import { usePullSync } from '@/ui/pull';
 import { space } from '@/ui/tokens';
 
@@ -32,10 +28,7 @@ export default function Home() {
   const { board } = st;
   const b = useMemo(() => board(null), [board]);
   const { now } = st;
-  const certExams = st.catalog?.certExams;
-  const home = useMemo(() => (b ? knowledgeHome(b, certExams ?? [], now) : null), [b, certExams, now]);
-  const rows = home?.rows ?? [];
-  const { toRead = null, toTake: certToTake = null } = home ?? {};
+  const rows = useMemo(() => b ? knowledgeHome(b, now) : [], [b, now]);
   // a snapshot holding no module reads as empty, as on the web; the banner
   // above names a failed sync
   const body =
@@ -47,40 +40,7 @@ export default function Home() {
   const header = (
     <View style={{ gap: space[3], marginBottom: space[3] }}>
       <SyncBanner sync={st.sync} />
-      {/* the lessons and the certifications are steps down from the home: `web-app/README.md`, The structure */}
-      <View style={styles.row}>
-        <Button compact icon="book-open-variant" onPress={() => router.push('/lessons')}>
-          {LESSONS_LINK}
-        </Button>
-        <Button compact icon="trophy-outline" onPress={() => router.push('/certs')}>
-          {CERTIFICATIONS_LINK}
-        </Button>
-      </View>
-      {/* one scroll, in the web's order: the next steps, the acts,
-          then the modules. A bar pinned over the list left the modules a sliver */}
-      <View style={{ gap: space[2] }}>
-        {/* the next steps the rules would take, as rows, since each opens a page */}
-        {certToTake || toRead ? (
-          <PickPanel>
-            {certToTake ? (
-              <PickRow
-                title={certToTake.line}
-                stats={[]}
-                onPress={() => router.push({ pathname: '/certs', params: { open: certToTake.id } })}
-              />
-            ) : null}
-            {toRead ? (
-              <PickRow
-                title={toRead.line}
-                stats={[]}
-                onPress={() =>
-                  router.push({ pathname: '/lesson', params: { course: toRead.c.slug, slug: toRead.lesson.slug } })
-                }
-              />
-            ) : null}
-          </PickPanel>
-        ) : null}
-      </View>
+      <ContinueAction next={next} />
       {body}
       {rows.length ? <Heading title={MODULES_HEADING} count={rows.length} /> : null}
     </View>
@@ -88,7 +48,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader statusBarHeight={0} title={FOUNDATIONS} back={null} aside={<AccountMenu />} note={[KNOWLEDGE_NOTE]} />
+      <ScreenHeader statusBarHeight={0} title={FOUNDATIONS} back={null} aside={<AccountMenu />} />
       <FlatList
         refreshControl={pull}
         data={rows}
@@ -99,16 +59,13 @@ export default function Home() {
             <SyncLine sync={st.sync} showError={false} />
           </Pressable>
         }
-        // room under the last row for the bar over it
-        contentContainerStyle={{ padding: space[4], paddingBottom: 160 }}
+        contentContainerStyle={{ padding: space[4], paddingBottom: space[6] }}
         renderItem={({ item, index }) => (
           <PanelItem first={index === 0} last={index === rows.length - 1}>
             <ModuleRow row={item} />
           </PanelItem>
         )}
       />
-      {/* the home's act, Continue, with Exam beside it at a lower weight */}
-      <ContinueBar next={next} exam />
       <ContinueNotice next={next} />
     </View>
   );

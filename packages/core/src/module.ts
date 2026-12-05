@@ -19,7 +19,7 @@ export function foundationsTopics(b: Board, c: Course) {
   }));
 }
 
-/** What the start sheet's press would open, and its label. */
+/** The queue and counts for a drill in the AI Engineering picker. */
 export interface StartPreview {
   queue: Queue;
   reviews: number;

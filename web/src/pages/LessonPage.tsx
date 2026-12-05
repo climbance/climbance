@@ -1,83 +1,75 @@
-import { BookCheck, BookX } from 'lucide-react'
+import { BookCheck, BookOpen, BookX } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useNavigationType, useParams } from 'react-router'
 
 import {
-  lessonParts,
-  lessonsAround,
-  LESSON_MARK_READ,
-  LESSON_MARK_UNREAD,
-  LESSON_MISSING,
-  LESSON_NEXT,
-  LESSON_NO_TEXT,
-  LESSON_RELATED,
-  newRecord,
-  type Course,
-  type Lesson,
-  BACK_LESSONS,
-  OF,
-  lessonPage,
-  lessonCards,
-  LESSON_CARDS,
+  aboutMinutes, knowledgeModuleSlug, BACK_KNOWLEDGE, LESSON_MARK_READ, LESSON_MARK_UNREAD, LESSON_MISSING,
+  LESSON_NEXT, LESSON_NO_TEXT, LESSON_RELATED, OF, SUBTOPIC_CARDS, lessonCards,
+  lessonMinutes, lessonPage, lessonParts, lessonsAround, newRecord, subTitle,
+  type Course, type Lesson,
 } from '@climb/core'
 
-import { SectionHeading } from '@/components/SectionHeading'
-import { Loaded } from '@/components/Loaded'
-import { PageHeader } from '@/components/PageHeader'
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { PageSection } from '@/components/PageSection'
-import { SectionBar } from '@/components/SectionBar'
+import { CardList } from '@/components/CardList'
+import { JumpMenu } from '@/components/JumpMenu'
+import { Loaded } from '@/components/Loaded'
+import { Rail } from '@/components/PageFrame'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { PickPanel, PickRow } from '@/components/PickRow'
+import { SectionHeading } from '@/components/SectionHeading'
 import { Button } from '@/components/ui/button'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { LessonText } from '@/knowledge/LessonText'
-import { LESSONS, lessonPath } from '@/knowledge/paths'
-import { useSections } from '@/lib/sections'
+import { KNOWLEDGE, lessonPath, modulePath, subtopicPath } from '@/knowledge/paths'
+import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 
-// a lesson read in one place, on both clients: `web-app/pages/knowledge/lesson/`
 export function LessonPage() {
-  const { module = '', lesson = '' } = useParams()
+  const { module: segment = '', lesson = '' } = useParams()
+  const module = knowledgeModuleSlug(segment)
   const { hash, key } = useLocation()
   const navigate = useNavigate()
+  const navigation = useNavigationType()
   const k = useKnowledge()
   const { catalog } = useLearner()
-  const { c, x, body, read, title, note } = lessonPage(catalog, module, lesson)
+  const { c, x, body, read, title } = lessonPage(catalog, module, lesson)
+  const subs = [...new Set(x?.teaches.map(([sub]) => sub))]
+  const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }]
+  if (c) {
+    breadcrumbs.push({ href: modulePath(c.slug), label: c.title })
+    if (subs.length === 1) breadcrumbs.push({ href: subtopicPath(c.slug, subs[0]), label: subTitle(c, subs[0]) })
+  }
 
-  // opened at a section: scroll to it once the text is laid out
   useEffect(() => {
     if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
-  }, [hash, body])
+    else if (navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [hash, body, lesson, navigation, k.ready])
 
-  // the cards add to the lesson, so a failed list reads as none
-  const cards = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
-  const page = catalog ? { c, x } : undefined
+  const minutes = c && x ? lessonMinutes(c, x) : 0
+  const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
   return (
     <article className="space-y-section">
-      <PageHeader
-        back={{ to: LESSONS, label: BACK_LESSONS }}
-        title={title}
-        note={note ?? undefined}
-      />
-      <Loaded
-        of={OF.lesson}
-        state={loadedFrom(k, page)}
-        blank={LESSON_MISSING}
-        blankWhen={(p) => !p.x}
-      >
+      <PageHeader breadcrumbs={breadcrumbs} title={title}
+        note={minutes > 0 ? `${aboutMinutes(minutes)} read` : undefined} />
+      <Loaded of={OF.lesson} state={loadedFrom(k, catalog ? { c, x } : undefined)}
+        blank={LESSON_MISSING} blankWhen={(page) => !page.x}>
         {({ c, x }) => {
           if (!c || !x) return null
+          const catalogue = catalogueEntries(listed.data ?? [])
+          const cards = lessonCards(c, x, catalogue)
           return (
-            <LessonBody
-              c={c}
-              x={x}
-              body={body}
-              read={read}
-              cards={lessonCards(c, x, cards.data ?? [])}
-              sectioned
-              // a page loaded first holds no history entry to return to
-              onDone={() => (key === 'default' ? navigate(LESSONS) : navigate(-1))}
-            />
+            <div className="space-y-section">
+              <LessonBody c={c} x={x} body={body} read={read}
+                onDone={() => (key === 'default' ? navigate(subs.length === 1 ? subtopicPath(module, subs[0]) : modulePath(module), { replace: true }) : navigate(-1))} />
+              {cards.length > 0 && (
+                <section className="space-y-stack">
+                  <SectionHeading title={SUBTOPIC_CARDS} count={cards.length} />
+                  <CardList cards={cards} names={catalogueNames(catalogue)} />
+                </section>
+              )}
+            </div>
           )
         }}
       </Loaded>
@@ -85,127 +77,77 @@ export function LessonPage() {
   )
 }
 
-// the lesson itself, read on its page and over a running queue alike: its text,
-// the lessons around it and Mark read. `onLesson` keeps a linked lesson in place
-export function LessonBody(props: {
+// Linked lessons open in place when the reader sits over a running queue.
+export function LessonBody({ c, x, body, read, onLesson, onDone }: {
   c: Course
   x: Lesson
   body: string
   read: boolean
   onLesson?: (slug: string, part?: string) => void
-  // the cards its subtopics pair with, on the lesson's own page alone
-  cards?: { slug: string; title: string }[]
-  // Mark read closes the lesson: `web-app/pages/knowledge/lesson/`
   onDone: () => void
-  // on the lesson's own page its parts read as sections; over a queue the
-  // text reads whole
-  sectioned?: boolean
 }) {
-  const { c, x, body, read, onLesson, onDone, sectioned = false, cards = [] } = props
   const k = useKnowledge()
   const { next, related } = lessonsAround(c, x.slug)
+  const mark = (
+    <Button variant={read ? 'outline' : 'default'} onClick={() => {
+      void k.add('lesson', newRecord.lesson(c.slug, x.slug, read ? 'undone' : 'done'))
+      if (!read) onDone()
+    }}>
+      {read ? <BookX /> : <BookCheck />}
+      {read ? LESSON_MARK_UNREAD : LESSON_MARK_READ}
+    </Button>
+  )
   return (
     <>
-      {body && sectioned ? (
-        <LessonSections module={c.slug} text={body} />
-      ) : body ? (
-        <LessonText module={c.slug} text={body} onLesson={onLesson} />
-      ) : (
-        <p className="text-meta text-muted-foreground">{LESSON_NO_TEXT}</p>
+      {body ? (
+        onLesson ? <LessonText module={c.slug} text={body} onLesson={onLesson} />
+          : <LessonSections module={c.slug} text={body} />
+      ) : <p className="text-meta text-muted-foreground">{LESSON_NO_TEXT}</p>}
+      {onLesson ? mark : (
+        <Rail>
+          <Panel>
+            <div className="flex items-center gap-2 text-meta text-muted-foreground">
+              <BookOpen className="size-4" />
+              <span>{read ? 'Read' : 'To read'}</span>
+            </div>
+            {mark}
+          </Panel>
+        </Rail>
       )}
-      {[
-        [LESSON_NEXT, next],
-        [LESSON_RELATED, related],
-      ].map(([title, items]) =>
-        (items as typeof next).length ? (
-          <section key={title as string} className="space-y-1">
-            <SectionHeading sub title={title as string} />
-            <p className="flex flex-wrap gap-x-4">
-              {(items as typeof next).map((y) =>
-                onLesson ? (
-                  <button
-                    key={y.slug}
-                    type="button"
-                    onClick={() => onLesson(y.slug)}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {y.title}
-                  </button>
-                ) : (
-                  <Link
-                    key={y.slug}
-                    to={lessonPath(c.slug, y.slug)}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {y.title}
-                  </Link>
-                ),
-              )}
-            </p>
+      {[{ title: LESSON_NEXT, items: next }, { title: LESSON_RELATED, items: related }].map(({ title, items }) =>
+        items.length > 0 && (
+          <section key={title} className="space-y-stack">
+            <SectionHeading title={title} count={items.length} />
+            <PickPanel>
+              {items.map((y) => onLesson ? (
+                <button key={y.slug} type="button" onClick={() => onLesson(y.slug)}
+                  className="block w-full px-4 py-3 text-left font-semibold hover:bg-accent hover:underline">
+                  {y.title}
+                </button>
+              ) : (
+                <PickRow key={y.slug} title={y.title} to={lessonPath(c.slug, y.slug)}
+                  stats={lessonMinutes(c, y) ? [{ label: '', value: aboutMinutes(lessonMinutes(c, y)) }] : []} />
+              ))}
+            </PickPanel>
           </section>
-        ) : null,
+        ),
       )}
-      {cards.length > 0 && (
-        <section className="space-y-1">
-          <SectionHeading sub title={LESSON_CARDS} />
-          <p className="flex flex-wrap gap-x-4">
-            {cards.map((card) => (
-              <Link
-                key={card.slug}
-                to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
-                className="font-medium underline-offset-4 hover:underline"
-              >
-                {card.title}
-              </Link>
-            ))}
-          </p>
-        </section>
-      )}
-      <div>
-        {read ? (
-          <Button
-            variant="outline"
-            onClick={() => void k.add('lesson', newRecord.lesson(c.slug, x.slug, 'undone'))}
-          >
-            <BookX />
-            {LESSON_MARK_UNREAD}
-          </Button>
-        ) : (
-          <Button
-            onClick={() => {
-              void k.add('lesson', newRecord.lesson(c.slug, x.slug, 'done'))
-              onDone()
-            }}
-          >
-            <BookCheck />
-            {LESSON_MARK_READ}
-          </Button>
-        )}
-      </div>
     </>
   )
 }
 
-// a lesson cut at its `##` headings, each part a section the bar reaches and
-// its heading closes, as a long page reads: `web-app/areas.md`
 function LessonSections({ module, text }: { module: string; text: string }) {
   const parts = lessonParts(text)
-  const titled = parts.filter((part) => part.title !== null)
-  const sections = useSections(titled.map((part) => ({ id: part.anchor!, label: part.title! })))
+  const items = parts.flatMap(({ anchor, title }) => anchor && title ? [{ id: anchor, label: title }] : [])
   return (
     <>
       {parts[0]?.title === null && <LessonText module={module} text={parts[0].text} />}
-      <SectionBar items={sections.items} current={sections.current} onJump={sections.jump} />
-      {titled.map((part) => (
-        <PageSection
-          key={part.anchor}
-          id={part.anchor!}
-          title={part.title!}
-          closed={sections.closed(part.anchor!)}
-          onToggle={sections.toggle}
-        >
+      {items.length >= 5 && <JumpMenu label="Jump to section" items={items} />}
+      {parts.map((part) => part.title !== null && (
+        <section key={part.anchor} className="space-y-stack">
+          <h2 id={part.anchor!} tabIndex={-1} className="scroll-mt-6 text-headline">{part.title}</h2>
           <LessonText module={module} text={part.text} />
-        </PageSection>
+        </section>
       ))}
     </>
   )

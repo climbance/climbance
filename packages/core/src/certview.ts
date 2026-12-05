@@ -85,6 +85,18 @@ export function certConditions(
   };
 }
 
+/** The module links straight to the conditions when exactly one exam is ready. */
+export function moduleCertLink(b: Board, c: Course, exams: CertRecord[]) {
+  if (!c.certs) return null;
+  const statuses = [...certStates(b, c, exams)];
+  if (!statuses.some(([, s]) => s.state !== 'empty')) return null;
+  const ready = statuses.filter(([, s]) => s.state === 'ready');
+  return {
+    label: ready.length ? `${counted(ready.length, 'certification')} ready` : 'Certifications',
+    open: ready.length === 1 ? ready[0][0] : undefined,
+  };
+}
+
 /** The first certification ready for its exam, in Knowledge order, and the home's line naming it. */
 export function readyCert(
   b: Board,

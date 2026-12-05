@@ -21,6 +21,7 @@ vi.mock('expo-file-system', () => ({
 }));
 
 // Render the mobile topic list with host elements in the offline test.
+vi.mock('expo-router', () => ({ router: { push: vi.fn() } }));
 vi.mock('react-native', () => ({
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Pressable: ({ children }: { children: ReactNode }) => <button>{children}</button>,

@@ -10,8 +10,6 @@ import {
   type Queue,
 } from './queue';
 import { passed, type Board } from './schedule';
-import { readyCert } from './certview';
-import { readyLesson } from './lessons';
 import { byKnowledgeOrder } from './order';
 import { nextUpView, type NextUpView, type QueueCounts } from './screens';
 import type { Course, LessonRecord, SessionRecord, Status, StatusRecord } from './types';
@@ -95,13 +93,9 @@ export function continueCounts(
   };
 }
 
-/** The knowledge home: its module rows, then the lesson and the certification the rules would take next. */
-export function knowledgeHome(b: Board, certExams: CertRecord[], now: number) {
-  return {
-    rows: byKnowledgeOrder(moduleRows(b, now), (row) => row.c.slug),
-    toRead: readyLesson(b),
-    toTake: readyCert(b, certExams),
-  };
+/** The home lists modules in published Knowledge order. */
+export function knowledgeHome(b: Board, now: number) {
+  return byKnowledgeOrder(moduleRows(b, now), (row) => row.c.slug);
 }
 
 /** A module's row on the home: what comes next in it, and how much it holds and owes. */

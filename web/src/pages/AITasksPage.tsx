@@ -6,7 +6,6 @@ import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
-import { filteredQuery } from '@/knowledge/filtered'
 import { useLearner } from '@/knowledge/learner'
 import { modulePath } from '@/knowledge/paths'
 
@@ -69,7 +68,7 @@ export function AIDrillsPage() {
         {(kinds) => (
           <PickPanel>
             {kinds.map((kind) => (
-              <PickRow key={kind} to={filteredQuery({ course: 'ai-eng', kind }, '/ai-engineering/drills/study')} title={kindLabel(kind)} stats={[]} />
+              <PickRow key={kind} to={`/ai-engineering/drills/study?mode=filtered&module=ai-eng&kind=${encodeURIComponent(kind)}`} title={kindLabel(kind)} stats={[]} />
             ))}
           </PickPanel>
         )}

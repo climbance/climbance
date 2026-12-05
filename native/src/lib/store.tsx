@@ -50,6 +50,7 @@ export interface SyncState {
 
 /** A continuous queue (next, review, drill); `course` is the board selection picks use. */
 export interface QueueSession {
+  studyTitle?: string;
   mode: 'next' | 'review' | 'drill';
   queue: Queue;
   course: string | null;

@@ -1,3 +1,4 @@
+import { NOT_FOUND } from '@climb/core'
 import type { ReactNode } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
@@ -82,7 +83,57 @@ it('opens Continue on the Knowledge queue with no query', async () => {
 })
 
 it('keeps the Knowledge filtered queue when its requested kind is gone', async () => {
-  const markup = await render(`/knowledge/queue${filtered}&kind=trace`)
-  expect(markup).toContain('>Filtered</h1>')
+  const markup = await render(`/knowledge/ai-engineering/study?kind=trace`)
+  expect(markup).toContain('>AI Engineering</h1>')
   expect(markup).not.toContain('data-redirect=')
 })
+
+it('opens a topic directly with its title and a question', async () => {
+  const markup = await render(`/knowledge/ai-engineering/study?topic=core`)
+  expect(markup).toContain('>Core</h1>')
+  expect(markup).toContain('>Stop</button>')
+})
+
+it('offers more new questions only when the daily limit is holding them back', async () => {
+  const t = new Date().toISOString()
+  const copy: Knowledge = { ...knowledge, records: [{
+    kind: 'setting', client_id: 'limit', device: 'test', t, pending: 0,
+    line: { t, name: 'new_per_day', n: 0 },
+  }] }
+  const path = `/knowledge/ai-engineering/study?topic=core&sub=intro`
+  const capped = await render(path, copy)
+  expect(capped).toContain('5 more new questions today')
+  expect(capped).toContain('Back to module')
+  const empty = await render(path + '&due=1', copy)
+  expect(empty).toContain('No questions are ready to study here.')
+  expect(empty).toContain('Back to module')
+  expect(empty).not.toContain('5 more new questions today')
+})
+
+it.each([
+  ['/knowledge/algorithms/study', 'Algorithms'],
+  ['/knowledge/python/study?topic=core&sub=intro', 'Python'],
+  ['/knowledge/queue?mode=review&module=algo', 'Overview'],
+])('keeps the current Knowledge destination on %s', async (path, title) => {
+  const markup = await render(path)
+  expect(markup.match(new RegExp(`aria-current="page"[^>]*>${title}</a>`, 'g'))?.length).toBeGreaterThanOrEqual(2)
+})
+
+it.each([
+  ['algorithms', 'Algorithms'],
+  ['python', 'Python'],
+])('opens the module’s own lesson when %s shares its slug with another module', async (segment, title) => {
+  const path = `/knowledge/${segment}/lessons/reading`
+  expect(await render(`/knowledge/${segment}/intro`)).toContain(`href="${path}"`)
+  const lesson = await render(path)
+  expect(lesson).toContain(`>Reading for ${title}</h1>`)
+  expect(lesson).toMatch(new RegExp(`aria-current="page"[^>]*>${title}</a>`))
+})
+
+it.each(['/knowledge/queue?mode=filtered&module=algo', '/knowledge/missing/study'])(
+  'shows a missing page for %s without opening another queue', async (path) => {
+    const markup = await render(path)
+    expect(markup).toContain(`>${NOT_FOUND}</h1>`)
+    expect(markup).not.toContain('data-redirect=')
+  },
+)

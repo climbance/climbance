@@ -3,10 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   Board,
   inGraphOrder,
-  lessonGroups,
   lessonParts,
   lessonPage,
-  lessonSections,
   lessonStopKicker,
   lessonRow,
   lessonsAround,
@@ -59,14 +57,6 @@ const [c] = catalog.courses;
 const T = '2026-11-10T08:00:00.000Z';
 
 describe('the lessons', () => {
-  it('splits a module into lessons to read and lessons still locked', () => {
-    const groups = lessonGroups(Board.build(catalog, []), c);
-    expect(groups.map((g) => [g.key, g.lessons.map((x) => x.title)])).toEqual([
-      ['toRead', ['first']],
-      ['locked', ['second']],
-    ]);
-  });
-
   it("reads a lesson's page: its title, its note and whether it is read", () => {
     const read = withLessons(catalog, [{ t: T, course: 'm', lesson: 'first', status: 'done' }] as never);
     expect(lessonPage(read, 'm', 'first')).toMatchObject({ title: 'first', read: true, note: 'M · ~3 min · read' });
@@ -75,14 +65,6 @@ describe('the lessons', () => {
 
   it("names a lesson stop's reading time, to decide before opening it", () => {
     expect(lessonStopKicker(c, c.graph!.lesson('first')!)).toBe('New lesson · ~3 min');
-  });
-
-  it('reads each group as a section, the module heading its first', () => {
-    const sections = lessonSections([{ c, b: Board.build(catalog, []) }]);
-    expect(sections.map((x) => [x.id, x.label, x.module, x.inModule])).toEqual([
-      ['m-toRead', sections[0].title, 'M', 2],
-      ['m-locked', sections[1].title, null, 2],
-    ]);
   });
 
   it("names a lesson's minutes, what it teaches and what it waits for", () => {

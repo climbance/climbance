@@ -9,7 +9,7 @@ describe('module words', () => {
     expect(moduleMeta(2, 0, true)).toBe('2 topics · 0 due · paused');
   });
 
-  it('titles the start sheet by its narrowest scope', () => {
+  it('titles a study session by its narrowest scope', () => {
     const c = {
       title: 'Python',
       topics: [{ slug: 'core', title: 'Core', subs: ['loops'], subTitles: { loops: 'Loops' } }],

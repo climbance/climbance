@@ -47,7 +47,7 @@ progress. The entry points below describe the full catalog.
 - **A Place press beside a topic's heading on the module's page starts its
   placement**, on both clients, while the topic has a question left to ask.
   A topic every subtopic of which a placement ended offers no press.
-- **The placement runs on the exam's screen**: `/knowledge/exam` on the web,
+- **The placement runs at `/knowledge/:module/exam` on the web** and on
   the quiz screen on the phone. Its title counts the questions asked, since
   the number left depends on the answers. Its Done returns to the module.
 - **The next queue offers a placement before a fresh module's

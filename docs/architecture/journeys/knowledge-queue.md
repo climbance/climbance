@@ -23,23 +23,19 @@ in `packages/core`, on the web and on the phone alike.
   `knowledge-screens` computes what the home says, so both clients name the
   same counts and the same rows. `../web-app/pages/knowledge/home/README.md`
   gives the page.
-- **Continue is the home's one act, and it starts the next queue.** The line
-  under Continue counts the reviews due and the new questions left today. The
-  press reads Start while the user's knowledge log holds no answer and no
-  lesson mark.
-- **The home names a lesson ready to read and a certification ready for its
-  exam**, each as a link above Continue. `exam-and-certification.md` follows
-  the certification's link.
+- **Start studying opens the next queue.** The action reads Continue studying
+  after the learner answers a question or marks a lesson. Beside it the home
+  counts the reviews due and new questions left today.
 - **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
   also names the reviews due, and opens the module's page.
 - **Knowledge lists released modules in the same order on web and mobile.**
   AI Engineering comes first, followed by System Design, Algorithms and
-  Python. The list order also breaks ties between ready lessons or exams.
+  Python.
 
 ## 2. Answering the queue
 
-- **The web's queue is `/knowledge/queue?mode=next`, and the phone's is the
+- **The web's queue is `/knowledge/queue`, and the phone's is the
   quiz screen.** `../web-app/pages/knowledge/queue/README.md` gives both.
 - **`queues` picks each question when it is needed**, using the daily limit
   and the module status. `knowledge-schedule` replays FSRS over the
@@ -49,8 +45,8 @@ in `packages/core`, on the web and on the phone alike.
   question asks for the reply. An answered one reads its verdict and its
   explanation, and Next is the act.
 - **A `choice` question takes a digit or a press**, and a `short` question
-  takes a typed reply. I'm guessing, or a `?` after a typed reply, marks the
-  reply a guess, which the schedule rates Hard when correct.
+  takes a typed reply. A trailing `?` marks a typed reply as a guess.
+  The schedule rates a correct guess Hard.
 - **The `ai-eng` module's queues also serve five drill forms.** Spot the flaw
   in code or in a prompt is a `judge` item, taking Correct or a tap on a line.
   A `trace` item takes a tap on a step, an `estimate` item a typed number, and
@@ -116,15 +112,12 @@ in `packages/core`, on the web and on the phone alike.
 
 ## 5. A filtered queue
 
-- **A filtered queue starts from the start sheet on a module's page.** The
-  press opening the sheet names the subtopic, topic or module.
-  [Start sheet](../web-app/pages/knowledge/module/README.md#the-start-sheet)
-- **The sheet narrows Foundations by question kind and review status.** Start
-  shows how many questions match. The phone also opens the sheet from the map.
+- **Study starts a queue for the module, topic or subtopic the learner chose.**
+  The map also offers Study for a selected subtopic.
+  [Study on a module](../web-app/pages/knowledge/module/README.md#study)
 - **A filtered queue can start anywhere in Foundations.** The next queue takes
   new questions from the released prerequisite frontier.
-- **The sheet's choices apply to a single session.** The web carries the choices
-  in the queue's URL.
+- **The selected scope applies to one session.** The web carries it in the URL.
 - **A filtered queue then runs as step 2 gives, and stops as step 3 gives.**
   `knowledge-sync` stores its stint as the filtered queue, translating the
   wire's `drill`, as `../api/knowledge-sync.md` gives.
@@ -137,9 +130,9 @@ in `packages/core`, on the web and on the phone alike.
 
 ## 7. Lessons and subtopics outside a queue
 
-- **The lessons page lists each module's lessons in order**, each row naming
-  whether the lesson is locked, ready or read, and its minutes. The web's page
-  is `/knowledge/lessons`, and the phone's is the Lessons screen.
+- **A module's topics lead to its lessons.** Each subtopic lists the lessons
+  that teach it. A lesson can appear under more than one subtopic. Its reader
+  has one address within the module.
 - **A learner can open a lesson early.** The queue still follows its
   prerequisites when it selects new work.
 - **A lesson's page reads its text, and Mark read is the act.** Mark read
@@ -169,7 +162,7 @@ gives.
 | The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
-| Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the lessons page |
+| Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the subtopic's lesson rows |
 
 [drill-forms]:
   ../web-app/pages/knowledge/queue/README.md#ai-engineering-drill-forms

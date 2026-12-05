@@ -1,8 +1,8 @@
-import { Play, Trophy } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 import { Link } from 'react-router'
 
 import {
-  CERT_START,
+  subTitle,
   CERT_TAKE_EXAM,
   CERT_TO_COVER,
   certConditions,
@@ -20,8 +20,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { EXAM } from '@/knowledge/paths'
-import type { Scope } from '@/knowledge/StartSheet'
+import { examPath } from '@/knowledge/paths'
+import { StudyLink } from '@/knowledge/StudyLink'
 
 export type OpenCert = { c: Course; b: Board; states: Map<string, CertStatus>; id: string }
 
@@ -30,11 +30,9 @@ export type OpenCert = { c: Course; b: Board; states: Map<string, CertStatus>; i
 export function CertDialog({
   open,
   onClose,
-  onStart,
 }: {
   open: OpenCert | null
   onClose: () => void
-  onStart: (s: Scope) => void
 }) {
   const v = open ? certConditions(open.b, open.c, open.id, open.states) : null
   return (
@@ -65,17 +63,8 @@ export function CertDialog({
                   {v.short.map((g) => (
                     <div key={g.sub} className="flex items-center gap-stack">
                       <span className="flex-1">{g.line}</span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          onClose()
-                          onStart({ course: open.c.slug, topic: g.topic, sub: g.sub })
-                        }}
-                      >
-                        <Play />
-                        {CERT_START}
-                      </Button>
+                      <StudyLink scope={{ course: open.c.slug, topic: g.topic, sub: g.sub }}
+                        title={subTitle(open.c, g.sub)} />
                     </div>
                   ))}
                 </div>
@@ -85,7 +74,7 @@ export function CertDialog({
             {v.offersExam && (
               <DialogFooter>
                 <Button asChild>
-                  <Link to={`${EXAM}?${new URLSearchParams({ cert: open.id })}`}>
+                  <Link to={examPath(open.c.slug, open.id)}>
                     <Trophy />
                     {CERT_TAKE_EXAM}
                   </Link>

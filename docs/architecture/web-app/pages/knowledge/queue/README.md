@@ -1,15 +1,14 @@
 # A queue
 
-The page at `/knowledge/queue` and the phone's quiz screen: one question at a
-time, from the next queue, the review queue or a filtered queue.
+The web queue and the phone's quiz screen serve one question at a time.
 `../../../../core-package/knowledge/queues.md` gives the queues.
 
 ## The path and a reload
 
-- **The queue's path is `/knowledge/queue`, and `?mode=` names the queue**:
-  next, review or filtered. A filtered queue's URL carries the sheet's
-  choices too: `?module=`, `&topic=`, `&sub=`, `&level=`, `&kind=` and
-  `&due=`.
+- **Continue opens `/knowledge/queue`.** Review uses `?mode=review`.
+- **Module study opens `/knowledge/:module/study`.** The sidebar marks the
+  module. The topic and subtopic actions add `?topic=` and `&sub=` to the
+  same path. Question kind and review filters also apply within that scope.
 - **A reload starts a queue of the same mode again**, a filtered queue on the
   choices its URL carries. The answers given before the reload are in the
   log already, so the next pick reads them. The web then holds one reload
@@ -18,7 +17,7 @@ time, from the next queue, the review queue or a filtered queue.
   so the choices reach no other device.
 - **A choice naming content the store no longer holds falls back to the nearest
   valid scope.** An unknown topic keeps the module. An unknown subtopic
-  keeps the topic. An unknown module returns to the home.
+  keeps the topic. An unknown module shows the missing-page screen.
 - **A reload loses the count and the score of the queue it ended.** The phone
   holds a running queue in memory alone, so a killed app loses the same. A
   copy of the running queue kept in the browser would make one client keep
@@ -104,8 +103,7 @@ format determines the answer control and what the verdict shows.
   verdict reads each candidate's two scores and the system it put first, then
   the goal's ranking.
 - A choose-the-fix item uses the usual multiple-choice interaction.
-- I'm guessing appears on every form except open questions. A typed reply
-  ending in `?` also counts as a guess.
+- A typed reply ending in `?` counts as a guess.
 
 [model-dependent-key]:
   ../../../../content-repo/ai-drills.md#a-model-dependent-key

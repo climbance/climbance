@@ -188,9 +188,8 @@ flowchart LR
     core_flaw --> core_result
     core_foundations --> core_types
     core_fsrs --> core_types
-    core_home --> core_certview
     core_home --> core_delayed
-    core_home --> core_lessons
+    core_home --> core_screens
     core_judging --> core_sittingrun
     core_layout --> core_types
     core_learner --> core_home

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useEffect, useId, useMemo, useReducer, useState } from 'react'
 
 import {
   block,
@@ -17,7 +17,6 @@ import {
   type YourAnswer,
   type Result,
   ASK_ANSWER,
-  ASK_GUESSING,
   ASK_SAID_ELSE,
   ASK_SAID_TRAP,
   ASK_TICK_RECALLED,
@@ -28,7 +27,7 @@ import {
   DETAIL_YOU,
   DETAIL_YOUR_ANSWER,
   DETAIL_YOURS,
-  detailsToggle,
+  ANSWER_DETAILS,
   askAct,
   askReducer,
   askResult,
@@ -42,6 +41,7 @@ import {
   ESTIMATE_ANSWER,
 } from '@climb/core'
 
+import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Diagram } from '@/components/Diagram'
@@ -54,7 +54,6 @@ import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { FlawCall, FlawStated } from '@/knowledge/FlawStated'
 import { TraceStated } from '@/knowledge/TraceStated'
 import { useLearner } from '@/knowledge/learner'
@@ -80,8 +79,9 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   const order = useMemo(() => choiceOrder(q.choices.length), [q])
   // the answer's state and its one press, as core keeps them for every platform
   const [state, dispatch] = useReducer(askReducer, undefined, initialAsk)
-  const { picked, text, guessing, revealed, recalled, fell, wrong, result } = state
+  const { picked, text, revealed, recalled, fell, wrong, result } = state
   const [details, setDetails] = useState(false)
+  const detailsId = useId()
   const multi = q.answer.length > 1
   const press = askAct(q, state, exam ?? null)
 
@@ -102,7 +102,8 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (
-        event.target instanceof HTMLInputElement ||
+        event.defaultPrevented || document.querySelector('[role="dialog"]') ||
+        (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable=true]')) ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey
@@ -113,6 +114,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
         event.preventDefault()
         toggle(pos)
       } else if (event.key === 'Enter') {
+        if (event.target instanceof HTMLElement && event.target.closest('a, button:not([role=radio]):not([role=checkbox]), summary, [role=button]')) return
         event.preventDefault()
         act()
       }
@@ -122,127 +124,123 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   })
 
   return (
-    <div className="space-y-stack">
-      <p className="text-meta text-muted-foreground">{head}</p>
-      <p className="text-heading whitespace-pre-wrap">
-        <Inline text={block(q.prompt)} />
-      </p>
-      {q.code && <PythonCode code={q.code} />}
-      <EstimateStated q={q} />
-      <MetricStated q={q} />
-      <FlawStated
-        q={q}
-        tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
-        answered={!!result}
-        onTap={result ? undefined : (line) => dispatch({ type: 'tap', line })}
-      />
-      <TraceStated
-        q={q}
-        tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
-        answered={!!result}
-        onTap={result ? undefined : (step) => dispatch({ type: 'tap', line: step })}
-      />
-      {q.judge && !result && (
-        <FlawCall on={state.calledClean} onClean={() => dispatch({ type: 'clean' })} />
-      )}
-
-      {offersChoices(q) && (
-        <Choices
+    <article className="min-w-0 overflow-hidden rounded-2xl bg-card">
+      <div className="space-y-stack p-4 sm:p-6">
+        <p className="text-meta text-muted-foreground">{head}</p>
+        <h2 className="text-title font-medium text-pretty whitespace-pre-wrap [&_code]:text-[0.85em]">
+          <Inline text={block(q.prompt)} />
+        </h2>
+        {q.code && <PythonCode code={q.code} />}
+        <EstimateStated q={q} />
+        <MetricStated q={q} />
+        <FlawStated
           q={q}
-          order={order}
-          picked={picked}
-          disabled={!!result}
-          marks={result ? optionMarks(result) : undefined}
-          onToggle={toggle}
+          tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
+          answered={!!result}
+          onTap={result ? undefined : (line) => dispatch({ type: 'tap', line })}
         />
-      )}
+        <TraceStated
+          q={q}
+          tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
+          answered={!!result}
+          onTap={result ? undefined : (step) => dispatch({ type: 'tap', line: step })}
+        />
+        {q.judge && !result && (
+          <FlawCall on={state.calledClean} onClean={() => dispatch({ type: 'clean' })} />
+        )}
 
-      {(q.format === 'short' || q.format === 'estimate') && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (press.act === 'submit') act()
-          }}
-        >
-          <Input
-            aria-label={q.estimate ? `${ESTIMATE_ANSWER}, ${q.estimate.unit}` : ASK_ANSWER}
-            placeholder={q.estimate?.unit}
-            inputMode={q.estimate ? 'decimal' : undefined}
-            autoFocus
-            autoComplete="off"
-            spellCheck={false}
-            className="font-mono"
-            value={text}
+        {offersChoices(q) && (
+          <Choices
+            q={q}
+            order={order}
+            picked={picked}
             disabled={!!result}
-            onChange={(event) => dispatch({ type: 'text', text: event.target.value })}
+            marks={result ? optionMarks(result) : undefined}
+            onToggle={toggle}
           />
-        </form>
-      )}
+        )}
 
-      {q.format !== 'card' && !result && (
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id="guessing"
-            checked={guessing}
-            onCheckedChange={(on) => dispatch({ type: 'guess', on: on === true })}
-          />
-          <Label htmlFor="guessing">{ASK_GUESSING}</Label>
-        </div>
-      )}
-
-      {q.format === 'card' && revealed && (
-        <div className="space-y-2">
-          <p className="font-medium">{ASK_TICK_RECALLED}</p>
-          {q.key.map((point, i) => (
-            <Tick
-              key={i}
-              label={keyPointLabel(i, block(point))}
-              on={recalled.has(i)}
-              disabled={!!result}
-              onFlip={() => dispatch({ type: 'recall', i })}
-            />
-          ))}
-          {q.traps.length > 0 && <p className="pt-2 font-medium">{ASK_TRAPS}</p>}
-          {q.traps.map((trap, i) => (
-            <Tick
-              key={i}
-              label={block(trap)}
-              hint={ASK_SAID_TRAP}
-              on={fell.has(i)}
-              disabled={!!result}
-              onFlip={() => dispatch({ type: 'fall', i })}
-            />
-          ))}
-          <Tick
-            label={ASK_SAID_ELSE}
-            on={wrong}
-            disabled={!!result}
-            onFlip={() => dispatch({ type: 'wrong' })}
-          />
-        </div>
-      )}
-
-      {result && <Verdict r={result} />}
-      {result && (
-        <div className="space-y-stack">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setDetails(!details)}
-            aria-expanded={details}
+        {(q.format === 'short' || q.format === 'estimate') && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (press.act === 'submit') act()
+            }}
           >
-            {detailsToggle(details)}
-          </Button>
-          {details && <Details r={result} course={course} onLesson={onLesson} />}
-        </div>
-      )}
+            <Input
+              aria-label={q.estimate ? `${ESTIMATE_ANSWER}, ${q.estimate.unit}` : ASK_ANSWER}
+              placeholder={q.estimate?.unit}
+              inputMode={q.estimate ? 'decimal' : undefined}
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+              className="font-mono"
+              value={text}
+              disabled={!!result}
+              onChange={(event) => dispatch({ type: 'text', text: event.target.value })}
+            />
+          </form>
+        )}
 
-      <div>
-        <Button disabled={!press.enabled} onClick={act}>
-          {press.label}
-        </Button>
+        {q.format === 'card' && revealed && (
+          <div className="space-y-2">
+            <p className="font-medium">{ASK_TICK_RECALLED}</p>
+            {q.key.map((point, i) => (
+              <Tick
+                key={i}
+                label={keyPointLabel(i, block(point))}
+                on={recalled.has(i)}
+                disabled={!!result}
+                onFlip={() => dispatch({ type: 'recall', i })}
+              />
+            ))}
+            {q.traps.length > 0 && <p className="pt-2 font-medium">{ASK_TRAPS}</p>}
+            {q.traps.map((trap, i) => (
+              <Tick
+                key={i}
+                label={block(trap)}
+                hint={ASK_SAID_TRAP}
+                on={fell.has(i)}
+                disabled={!!result}
+                onFlip={() => dispatch({ type: 'fall', i })}
+              />
+            ))}
+            <Tick
+              label={ASK_SAID_ELSE}
+              on={wrong}
+              disabled={!!result}
+              onFlip={() => dispatch({ type: 'wrong' })}
+            />
+          </div>
+        )}
       </div>
-    </div>
+      {result && (
+        <section className="border-t border-border bg-muted/35">
+          <div className="px-4 py-5 sm:px-6" aria-live="polite">
+            <Verdict r={result} />
+          </div>
+          <button type="button" aria-expanded={details} aria-controls={detailsId}
+            onClick={() => setDetails(!details)}
+            className="flex min-h-12 w-full items-center justify-between gap-3 border-y border-border px-4 text-left text-meta font-medium hover:bg-accent focus-visible:outline-primary focus-visible:-outline-offset-2 sm:px-6">
+            {ANSWER_DETAILS}
+            <ChevronDown aria-hidden className={cn('size-5 transition-transform motion-reduce:transition-none', details && 'rotate-180')} />
+          </button>
+          <div id={detailsId} hidden={!details}>
+            {details && <Details r={result} course={course} onLesson={onLesson} />}
+          </div>
+        </section>
+      )}
+      <footer className={cn('flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6', !result && 'border-t border-border')}>
+        {!result && offersChoices(q) && order.length > 1 && (
+          <span className="mr-auto hidden text-meta text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">
+            Keys 1–{Math.min(9, order.length)} to select
+          </span>
+        )}
+        <Button className="min-h-11 min-w-24" disabled={!press.enabled} onClick={act}>
+          {press.label}{press.act === 'next' && <ArrowRight aria-hidden />}
+        </Button>
+      </footer>
+    </article>
   )
 }
 
@@ -276,16 +274,26 @@ function Choices({
             aria-checked={on}
             disabled={disabled}
             onClick={() => onToggle?.(pos)}
-            className={cn(optionTile(on, !disabled, mark?.tone), 'w-full items-baseline')}
+            className={cn(
+              'flex min-h-12 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left focus-visible:outline-primary',
+              !disabled && 'hover:bg-accent',
+              on && !disabled && 'border-primary bg-primary-container/60',
+              mark?.tone === 'passed' && 'border-verdict-passed/50 bg-verdict-passed/10',
+              mark?.tone === 'wrong' && 'border-verdict-wrong/45 bg-verdict-wrong/5',
+            )}
           >
-            <span className="font-medium">{LETTERS[pos]}</span>
+            <span className={cn(
+              'grid size-7 shrink-0 place-items-center rounded-md bg-muted text-meta font-semibold',
+              on && !disabled && 'bg-primary text-primary-foreground',
+            )}>{LETTERS[pos]}</span>
             <span className="flex-1 whitespace-pre-wrap">
               <Inline text={q.choices[i]} />
             </span>
-            {mark ? (
-              <span className={optionMarkText(mark.tone)}>{mark.label}</span>
-            ) : (
-              !disabled && <span className="text-meta text-muted-foreground">{pos + 1}</span>
+            {mark && (
+              <span className={cn(optionMarkText(mark.tone), 'flex shrink-0 items-center gap-1')}>
+                {mark.tone === 'passed' ? <Check aria-hidden size={16} /> : <X aria-hidden size={16} />}
+                {mark.label}
+              </span>
             )}
           </button>
         )
@@ -406,7 +414,7 @@ function Tick(props: {
 export function Verdict({ r }: { r: Result }) {
   const { head, explain, note, misconceptions, measured } = verdictView(r)
   return (
-    <div className="space-y-1">
+    <div className="space-y-2 leading-relaxed">
       {head && (
         <p
           className={cn('font-medium', head.correct ? 'text-verdict-passed' : 'text-verdict-wrong')}

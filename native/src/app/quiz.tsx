@@ -1,8 +1,9 @@
+import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Button, Divider, Switch, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
+import { Button, Divider, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,14 +29,13 @@ import {
   type Question,
   questionHead,
   queueSummary,
-  queueTitle,
+  queueTitle, STUDY_EMPTY, STUDY_LIMIT_REACHED, STUDY_RAISE, BACK_TO_MODULE, knowledgeModuleSegment,
   type Result,
   taughtBy,
   verdictView,
   youLine,
   yourAnswer,
   ASK_ANSWER,
-  ASK_GUESSING,
   ASK_NEXT,
   ASK_SAID_ELSE,
   ASK_SAID_TRAP,
@@ -47,7 +47,7 @@ import {
   DETAIL_YOU,
   DETAIL_YOUR_ANSWER,
   DETAIL_YOURS,
-  detailsToggle,
+  ANSWER_DETAILS,
   EXAM_DONE,
   examReviewMissed,
   examReviewNext,
@@ -111,11 +111,19 @@ export default function Quiz() {
   const st = useStore();
   const theme = useTheme();
   const [s] = useState(st.session);
-  if (s && st.catalog) return 'queue' in s ? <QueueQuiz s={s} /> : <ExamQuiz s={s} />;
+  if (s && st.catalog) {
+    if ('queue' in s) return <QueueQuiz s={s} />;
+    const course = s.cert?.course ?? (s.mode.startsWith('exam-L') ? s.questions[0]?.course : null);
+    const onDone = course ? () => router.dismissTo({
+      pathname: s.cert ? '/knowledge/[module]/certifications' : '/knowledge/[module]',
+      params: { module: knowledgeModuleSegment(course) },
+    }) : undefined;
+    return <ExamQuiz s={s} onDone={onDone} />;
+  }
   const queue = !!s && 'queue' in s;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={s && 'queue' in s ? queueTitle(s.mode) : s ? EXAM_TITLE : NO_SESSION} />
+      <ScreenHeader title={s && 'queue' in s ? (s.studyTitle ?? queueTitle(s.mode)) : s ? EXAM_TITLE : NO_SESSION} />
       <View style={styles.page}>
         <Loaded
           of={queue ? OF.queue : OF.exam}
@@ -144,7 +152,7 @@ function LessonStop({ item, bottom, onNext }: { item: LessonItem; bottom: number
   const st = useStore();
   const theme = useTheme();
   const read = lessonRead(st.catalog, item.course.slug, item.lesson.slug);
-  const open = () => router.push({ pathname: '/lesson', params: { course: item.course.slug, slug: item.lesson.slug } });
+  const open = () => router.push(lessonRoute(item.course.slug, item.lesson.slug));
   return (
     <View style={{ flex: 1 }}>
       <View style={[styles.page, { flex: 1, justifyContent: 'center' }]}>
@@ -292,21 +300,36 @@ function QueueQuiz({ s }: { s: QueueSession }) {
   const rs = run.results;
   const score = run.score;
   const summary = queueSummary(reading.summary);
+  if (s.studyTitle && s.course && done && !current && rs.length === 0) {
+    const module = knowledgeModuleSegment(s.course);
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <ScreenHeader title={s.studyTitle} back={{ onPress: quit }} />
+        <View style={styles.page}>
+          <Text variant="bodyLarge">{reading.raise ? STUDY_LIMIT_REACHED : STUDY_EMPTY}</Text>
+          {reading.raise && <Button mode="contained" onPress={moreNew}>{STUDY_RAISE}</Button>}
+          <Button mode="outlined" onPress={() => router.dismissTo({ pathname: '/knowledge/[module]', params: { module } })}>
+            {BACK_TO_MODULE}
+          </Button>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader
-        title={done ? QUEUE_DONE : queueTitle(s.mode)}
+        title={s.studyTitle ?? (done ? QUEUE_DONE : queueTitle(s.mode))}
         back={{ onPress: quit, close: QUEUE_STOP }}
-        aside={<Score>{`${score}/${rs.length}`}</Score>}
+        aside={rs.length > 0 && <Score>{`${score}/${rs.length} correct`}</Score>}
       />
       <View style={[styles.row, { paddingHorizontal: space[4], minHeight: 40 }]}>
         <Text variant="bodySmall" style={{ flex: 1, color: theme.colors.onSurfaceVariant }}>
           {left}
         </Text>
         {reading.raise ? (
-          <Button compact mode="outlined" icon="plus" onPress={moreNew} accessibilityLabel={raiseLabel(NEW_STEP)}>
-            {QUEUE_RAISE}
+          <Button compact mode="outlined" icon="plus" onPress={moreNew} accessibilityLabel={s.studyTitle ? STUDY_RAISE : raiseLabel(NEW_STEP)}>
+            {s.studyTitle ? STUDY_RAISE : QUEUE_RAISE}
           </Button>
         ) : null}
       </View>
@@ -508,8 +531,8 @@ function Head({ q, tag, early = false }: { q: Question; tag: string; early?: boo
       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
         {questionHead(course, catalog?.rules ?? DEFAULT_RULES, q, tag, early)}
       </Text>
-      <Text variant="titleMedium" selectable>
-        <Inline text={block(q.prompt)} variant="titleMedium" />
+      <Text accessibilityRole="header" variant="titleLarge" selectable>
+        <Inline text={block(q.prompt)} variant="titleLarge" />
       </Text>
       {q.code ? <CodeBlock code={q.code} wrap /> : null}
       <EstimateStated q={q} />
@@ -610,9 +633,17 @@ function Choices(props: {
             onPress={onToggle ? () => onToggle(pos) : undefined}
             accessibilityRole={multi ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: on, disabled: !onToggle }}
-            style={[optionTile(on, theme, mark?.tone), { flexDirection: 'row', gap: space[3] }]}
+            style={[optionTile(on, theme, mark?.tone), { flexDirection: 'row', alignItems: 'center', gap: space[3] }]}
           >
-            <Text variant="titleSmall">{LETTERS[pos]}</Text>
+            <View style={{
+              width: 28, height: 28, borderRadius: radius(theme).md,
+              alignItems: 'center', justifyContent: 'center',
+              backgroundColor: on && onToggle ? theme.colors.primary : theme.colors.surfaceVariant,
+            }}>
+              <Text variant="labelLarge" style={{ color: on && onToggle ? theme.colors.onPrimary : theme.colors.onSurfaceVariant }}>
+                {LETTERS[pos]}
+              </Text>
+            </View>
             <Text variant="bodyLarge" style={{ flex: 1 }}>
               <Inline text={q.choices[i]} variant="bodyLarge" />
             </Text>
@@ -639,6 +670,7 @@ function Ask(props: {
   onNext: () => void;
 }) {
   const { q, tag, early, exam, bottom, last, onAnswered, onNext } = props;
+  const theme = useTheme();
   // Shuffle choices so position carries no information across sessions.
   const order = useMemo(() => choiceOrder(q.choices.length), [q]);
   const [edit, setEdit] = useState<Edit>(EMPTY);
@@ -648,7 +680,7 @@ function Ask(props: {
   // platform; the reply's text lives in the app's keyboard state
   const [asked, dispatch] = useReducer(askReducer, undefined, initialAsk);
   const state = { ...asked, text };
-  const { picked, guessing, revealed, recalled, fell, wrong, result } = state;
+  const { picked, revealed, recalled, fell, wrong, result } = state;
   const [details, setDetails] = useState(false);
   const multi = q.answer.length > 1;
   const press = askAct(q, state, exam ? { last } : null);
@@ -676,88 +708,86 @@ function Ask(props: {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <Head q={q} tag={tag} early={early} />
-        <FlawStated
-          q={q}
-          tapped={result ? (result.drill?.tapped ?? null) : asked.tapped}
-          answered={!!result}
-          onTap={result ? undefined : (line) => dispatch({ type: 'tap', line })}
-        />
-        <TraceStated
-          q={q}
-          tapped={result ? (result.drill?.tapped ?? null) : asked.tapped}
-          answered={!!result}
-          onTap={result ? undefined : (step) => dispatch({ type: 'tap', line: step })}
-        />
-        {q.judge && !result ? <FlawCall on={asked.calledClean} onClean={() => dispatch({ type: 'clean' })} /> : null}
-        {offersChoices(q) ? (
-          <Choices
+        <View style={{ gap: space[3], padding: space[4], backgroundColor: theme.colors.surface, borderRadius: radius(theme).xl }}>
+          <Head q={q} tag={tag} early={early} />
+          <FlawStated
             q={q}
-            order={order}
-            picked={picked}
-            marks={result ? optionMarks(result) : undefined}
-            onToggle={result ? undefined : toggle}
+            tapped={result ? (result.drill?.tapped ?? null) : asked.tapped}
+            answered={!!result}
+            onTap={result ? undefined : (line) => dispatch({ type: 'tap', line })}
           />
-        ) : null}
-        {typedIn ? (
-          <TextInput
-            mode="outlined"
-            label={q.estimate ? `${ESTIMATE_ANSWER}, ${q.estimate.unit}` : ASK_ANSWER}
-            value={text}
-            selection={edit.selection}
-            onChangeText={(typed) => setEdit((was) => ({ ...was, text: typed }))}
-            onSelectionChange={(e) => setEdit((was) => ({ ...was, selection: e.nativeEvent.selection }))}
-            // the app's keyboard answers, and the system's never opens
-            showSoftInputOnFocus={false}
-            autoFocus
-            editable={!result}
-            autoCapitalize="none"
-            autoCorrect={false}
-            spellCheck={false}
-            style={{ fontFamily: font.mono }}
-            onSubmitEditing={() => press.act === 'submit' && act()}
+          <TraceStated
+            q={q}
+            tapped={result ? (result.drill?.tapped ?? null) : asked.tapped}
+            answered={!!result}
+            onTap={result ? undefined : (step) => dispatch({ type: 'tap', line: step })}
           />
-        ) : null}
-        {q.format !== 'card' && !result ? (
-          <View style={styles.row}>
-            <Switch value={guessing} onValueChange={(on) => dispatch({ type: 'guess', on })} />
-            <Text variant="bodyMedium" onPress={() => dispatch({ type: 'guess', on: !guessing })}>
-              {ASK_GUESSING}
-            </Text>
+          {q.judge && !result ? <FlawCall on={asked.calledClean} onClean={() => dispatch({ type: 'clean' })} /> : null}
+          {offersChoices(q) ? (
+            <Choices
+              q={q}
+              order={order}
+              picked={picked}
+              marks={result ? optionMarks(result) : undefined}
+              onToggle={result ? undefined : toggle}
+            />
+          ) : null}
+          {typedIn ? (
+            <TextInput
+              mode="outlined"
+              label={q.estimate ? `${ESTIMATE_ANSWER}, ${q.estimate.unit}` : ASK_ANSWER}
+              value={text}
+              selection={edit.selection}
+              onChangeText={(typed) => setEdit((was) => ({ ...was, text: typed }))}
+              onSelectionChange={(e) => setEdit((was) => ({ ...was, selection: e.nativeEvent.selection }))}
+              // the app's keyboard answers, and the system's never opens
+              showSoftInputOnFocus={false}
+              autoFocus
+              editable={!result}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              style={{ fontFamily: font.mono }}
+              onSubmitEditing={() => press.act === 'submit' && act()}
+            />
+          ) : null}
+          {q.format === 'card' && revealed ? (
+            <View style={{ gap: space[1] }}>
+              <Heading sub title={ASK_TICK_RECALLED} />
+              {q.key.map((point, i) => (
+                <Tick
+                  key={i}
+                  label={keyPointLabel(i, block(point))}
+                  on={recalled.has(i)}
+                  disabled={!!result}
+                  onPress={() => dispatch({ type: 'recall', i })}
+                />
+              ))}
+              {q.traps.length ? (
+                <>
+                  <Heading sub title={ASK_TRAPS} />
+                  {q.traps.map((trap, i) => (
+                    <Tick
+                      key={i}
+                      label={block(trap)}
+                      hint={ASK_SAID_TRAP}
+                      on={fell.has(i)}
+                      disabled={!!result}
+                      onPress={() => dispatch({ type: 'fall', i })}
+                    />
+                  ))}
+                </>
+              ) : null}
+              <Tick label={ASK_SAID_ELSE} on={wrong} disabled={!!result} onPress={() => dispatch({ type: 'wrong' })} />
+            </View>
+          ) : null}
+        </View>
+        {result && (
+          <View style={{ padding: space[4], gap: space[3], borderRadius: radius(theme).xl, backgroundColor: theme.colors.elevation.level1 }}>
+            <Verdict r={result} />
+            <DetailsToggle r={result} open={details} onToggle={() => setDetails(!details)} />
           </View>
-        ) : null}
-        {q.format === 'card' && revealed ? (
-          <View style={{ gap: space[1] }}>
-            <Heading sub title={ASK_TICK_RECALLED} />
-            {q.key.map((point, i) => (
-              <Tick
-                key={i}
-                label={keyPointLabel(i, block(point))}
-                on={recalled.has(i)}
-                disabled={!!result}
-                onPress={() => dispatch({ type: 'recall', i })}
-              />
-            ))}
-            {q.traps.length ? (
-              <>
-                <Heading sub title={ASK_TRAPS} />
-                {q.traps.map((trap, i) => (
-                  <Tick
-                    key={i}
-                    label={block(trap)}
-                    hint={ASK_SAID_TRAP}
-                    on={fell.has(i)}
-                    disabled={!!result}
-                    onPress={() => dispatch({ type: 'fall', i })}
-                  />
-                ))}
-              </>
-            ) : null}
-            <Tick label={ASK_SAID_ELSE} on={wrong} disabled={!!result} onPress={() => dispatch({ type: 'wrong' })} />
-          </View>
-        ) : null}
-        {result ? <Verdict r={result} /> : null}
-        {result ? <DetailsToggle r={result} open={details} onToggle={() => setDetails(!details)} /> : null}
+        )}
       </ScrollView>
 
       <BottomBar
@@ -858,17 +888,16 @@ function Verdict({ r }: { r: Result }) {
 }
 
 function DetailsToggle({ r, open, onToggle }: { r: Result; open: boolean; onToggle: () => void }) {
+  const theme = useTheme();
   return (
     <>
       <Divider />
-      <Button
-        mode="text"
-        icon={open ? 'chevron-up' : 'chevron-down'}
-        onPress={onToggle}
-        style={{ alignSelf: 'flex-start' }}
-      >
-        {detailsToggle(open)}
-      </Button>
+      <TouchableRipple onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <View style={[styles.row, { minHeight: 48, justifyContent: 'space-between' }]}>
+          <Text variant="labelLarge">{ANSWER_DETAILS}</Text>
+          <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={22} color={theme.colors.onSurfaceVariant} />
+        </View>
+      </TouchableRipple>
       {open ? <Details r={r} /> : null}
     </>
   );
@@ -963,7 +992,7 @@ function Details({ r }: { r: Result }) {
           variant="labelLarge"
           accessibilityRole="link"
           onPress={() =>
-            router.push({ pathname: '/lesson', params: { course: x.course, slug: x.slug, anchor: x.anchor } })
+            router.push(lessonRoute(x.course, x.slug, x.anchor))
           }
           style={{ color: theme.colors.primary, paddingVertical: space[2] }}
         >

@@ -43,7 +43,7 @@ describe('the due count', () => {
   });
 });
 
-describe('the start sheet', () => {
+describe('the drill preview', () => {
   it('counts what its choices leave, and names the press', () => {
     const b = Board.build(catalog, []);
     expect(startPreview(b, { course: 'c', topic: 't', sub: 's1', level: 0 }, 10, NOW)).toMatchObject({

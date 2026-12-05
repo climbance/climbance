@@ -24,10 +24,12 @@ it('shows Foundations topics from a mixed-level browser copy and scopes old queu
   )
   expect(markup).toContain('Core topic')
   expect(markup).toContain('0 of 1 passed')
+  expect(markup).toContain('href="/knowledge/mixed/ready"')
+  expect(markup).toContain('href="/knowledge/mixed/study?topic=core&amp;sub=ready"')
   expect(markup).not.toMatch(/Unreleased topic|Associate|Not yet open/)
 
   const learner = learnerView(loadSnapshot(snapshot), learnerLog([]))
-  const scope = filteredScope(new URLSearchParams('module=mixed&topic=later&level=1'), learner.catalog!)
+  const scope = filteredScope(new URLSearchParams('topic=later'), learner.catalog!.courses[0])
   const start = queueStart('drill', scope, { ...learner, newLimit: 10 })
   expect(start?.queue.scope.map((q) => q.id)).toEqual(['f0'])
 })

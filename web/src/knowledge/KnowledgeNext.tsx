@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { continueCounts, continueLabel, continueLine, continuePlan, emptyContinue, EXAM_LINK, newRecord, type SessionRecord } from '@climb/core'
+import { useNavigate } from 'react-router'
+import { continueCounts, continueLabel, continueLine, continuePlan, emptyContinue, newRecord, type SessionRecord } from '@climb/core'
 
 import { Button } from '@/components/ui/button'
 import { linesOf, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
-import { EXAM } from '@/knowledge/paths'
 
 export function KnowledgeNext() {
   const k = useKnowledge()
@@ -23,27 +22,24 @@ export function KnowledgeNext() {
 
   // Continue starts the next queue, or says why nothing is ready and offers the one act that changes that
   function start(c: { empty: boolean }) {
-    if (!c.empty) return navigate('/knowledge/queue?mode=next')
+    if (!c.empty) return navigate('/knowledge/queue')
     setEmpty(true)
   }
 
   async function raiseLimit() {
     setEmpty(false)
     await k.add('raise', newRecord.raise())
-    navigate('/knowledge/queue?mode=next')
+    navigate('/knowledge/queue')
   }
 
   return (
     <div className="space-y-1">
-      <div className="flex gap-stack">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button onClick={() => start(counts)}>
           {continueLabel(acted)}
         </Button>
-        <Button variant="outline" asChild>
-          <Link to={EXAM}>{EXAM_LINK}</Link>
-        </Button>
+        <span className="text-meta text-muted-foreground">{continueLine(counts)}</span>
       </div>
-      <p className="text-meta text-muted-foreground">{continueLine(counts)}</p>
       {notice && (
         <div className="flex flex-wrap items-center gap-stack text-meta" role="status">
           <span>{notice.notice}</span>

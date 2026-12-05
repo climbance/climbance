@@ -3,18 +3,21 @@ import { knowledgeModuleSegment } from '@climb/core'
 // the knowledge pages' paths, as `web-app/README.md` gives them
 
 export const KNOWLEDGE = '/knowledge'
-export const LESSONS = '/knowledge/lessons'
-export const CERTIFICATIONS = '/knowledge/certifications'
-export const EXAM = '/knowledge/exam'
+export function certificationsPath(module: string, open?: string): string {
+  return `${modulePath(module)}/certifications${open ? '?' + new URLSearchParams({ open }) : ''}`
+}
 
-/** A topic's placement, run on the exam page: `core-package/knowledge/placement.md`. */
+export function examPath(module: string, cert?: string): string {
+  return `${modulePath(module)}/exam${cert ? '?' + new URLSearchParams({ cert }) : ''}`
+}
+
 export function placementPath(module: string, topic: string): string {
-  return `${EXAM}?place=${encodeURIComponent(module)}&topic=${encodeURIComponent(topic)}`
+  return `${examPath(module)}?${new URLSearchParams({ topic })}`
 }
 
 /** A lesson's page, at one of its sections where `part` names one. */
 export function lessonPath(module: string, slug: string, part = ''): string {
-  return `${LESSONS}/${module}/${slug}${part ? `#${part}` : ''}`
+  return `${modulePath(module)}/lessons/${encodeURIComponent(slug)}${part ? `#${part}` : ''}`
 }
 
 /** A module's page; `from` names the page its way back returns to, as `?from=` does on a problem. */

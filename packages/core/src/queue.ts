@@ -288,7 +288,7 @@ export interface DrillScope {
   due?: boolean; // only weak or due
 }
 
-/** The scope a press opens the start sheet on, before the sheet adds the kind and the due flag. */
+/** The scope selected by a Study action. */
 export type StartScope = Pick<DrillScope, 'course' | 'topic' | 'sub'>;
 
 export function drillQueue(b: Board, f: DrillScope, limit: number): Queue {

@@ -1,7 +1,7 @@
 # A module
 
 The page at `/knowledge/:module` and the phone's Module screen: a
-module's groups and its map, the start sheet and the module's status.
+module's groups and its map, scoped study and the module's status.
 
 - **A module's page lists the released subtopics with Foundations progress.**
   The map shows the same subtopics and can include their released lessons.
@@ -9,7 +9,7 @@ module's groups and its map, the start sheet and the module's status.
   study panel shows progress and opens practice at module scope. It sits
   in the right column on desktop and below the title on narrow screens.
 - Foundations topics offer direct study. Placement is hidden in this release.
-  A subtopic's name opens its detail page. Study opens its practice sheet.
+  A subtopic's name opens its detail page. Study opens its first question.
   Pause and Resume change the module's availability for ordinary study.
 
 ## Core and optional topics
@@ -19,6 +19,7 @@ module's groups and its map, the start sheet and the module's status.
   and serving topics, with ties broken by `course.toml` order. The
   [module format](../../../../content-repo/modules.md) sets
   `optional = true` on optional topics and defaults to core.
+- The Topics heading counts all released topics, including optional ones.
 - On the web, each topic is an expanded section. Jump to topic appears
   for five or more visible topic sections. It lists headings in page order
   and moves focus to the selected heading. Opening Optional topics adds
@@ -27,13 +28,17 @@ module's groups and its map, the start sheet and the module's status.
   show their own Foundations progress.
 - Expand Optional topics to start practice on a topic or subtopic.
 
-## The start sheet
+## Study
 
-- **The start sheet has three scopes on both clients.** Choose practice for
-  a subtopic, a topic or the whole module. Question kind and
-  review status narrow the scope, and Start counts the matching work.
-- **Each scope is the natural drill at its depth.** The sheet narrows a scope
-  and never widens one, so a scope no press opens is a drill nobody can
-  start.
-- **The sheet opens with its defaults each time.** Its choices apply to one
-  session.
+- **Study module starts practice across the module.** Study topic beside a
+  heading starts practice within that topic. Each subtopic row has a Study
+  action beside its detail link. The map offers Study for a selected subtopic.
+- Take exam opens the module's Foundations exam. Under the progress bar,
+  Certifications opens the module's certification list. When exams are
+  ready, the link shows their count. A single ready exam links directly
+  to its certification conditions.
+- **The session heading names the selected module, topic or subtopic.** When
+  today's new-question limit is the only reason the queue is empty, the
+  learner can add five new questions for today and continue in the same scope.
+- **An empty session offers Back to module.** If no questions are ready in
+  that scope, the session explains this before the learner returns.

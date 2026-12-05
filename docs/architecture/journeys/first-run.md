@@ -80,9 +80,8 @@ component below is named by its id in `../model.toml`.
   and no lesson mark.** Start runs the same queue Continue runs.
 - **A module's row opens its topics, lessons and Foundations progress.**
   `../core-package/knowledge/gating.md` gives the prerequisite rules.
-- **The module's page opens the start sheet for a subtopic, topic or module.**
-  The sheet starts a filtered Foundations queue.
-  [Start sheet](../web-app/pages/knowledge/module/README.md#the-start-sheet)
+- **Study starts a Foundations queue for the chosen module, topic or subtopic.**
+  [Study on a module](../web-app/pages/knowledge/module/README.md#study)
 - **A filtered queue offers no placement, no baseline test and no lesson.**
   Its first answer on a topic forfeits that topic's baseline test, as
   `../core-package/knowledge/baseline-tests.md` gives.
@@ -165,7 +164,7 @@ differences lie in how each client signs in and starts.
 | The placement's end, or its skip | a placement stint | `placement`, so the queue offers the module no placement again |
 | A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |
 | The test's stop, or its skip | a baseline stint | `baseline-tests`, so the topic's test is not offered again |
-| Mark read | a lesson mark | `queues`, which releases the held questions; the lessons page; the Foundations progress |
+| Mark read | a lesson mark | `queues`, which releases the held questions; the subtopic’s lesson rows; the Foundations progress |
 | A practice answer | an answer | `knowledge-schedule`, `gating`, `queues` and `certifications`, as `knowledge-queue.md` gives |
 
 `exam-and-certification.md` follows the answers into a certification, and

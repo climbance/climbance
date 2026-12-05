@@ -8,6 +8,10 @@ import type { Stat } from '../practice';
 export const QUEUE_DONE = 'Done';
 export const QUEUE_STOP = 'Stop';
 export const QUEUE_RAISE = `+${NEW_STEP} new`;
+export const STUDY_RAISE = `${NEW_STEP} more new questions today`;
+export const STUDY_LIMIT_REACHED = "You've reached today's limit for new questions.";
+export const STUDY_EMPTY = 'No questions are ready to study here.';
+export const BACK_TO_MODULE = 'Back to module';
 export const QUEUE_ANSWERED = 'answered';
 export const queueLeft = (line: string) => `Left: ${line}`;
 
@@ -50,7 +54,6 @@ export const ASK_NEXT = 'Next';
 export const ASK_SUBMIT = 'Submit';
 export const ASK_REVEAL = 'Reveal';
 export const ASK_ANSWER = 'Answer';
-export const ASK_GUESSING = "I'm guessing";
 export const ASK_TICK_RECALLED = 'Tick the points you recalled';
 export const ASK_TRAPS = 'Common wrong answers';
 export const ASK_SAID_TRAP = 'I said this';
@@ -67,7 +70,7 @@ export function askSubmit(exam: boolean, last: boolean): string {
 }
 
 // the verdict's detail
-export const detailsToggle = (open: boolean) => (open ? 'Hide details' : 'Details');
+export const ANSWER_DETAILS = 'Answer details';
 export const DETAIL_YOUR_ANSWER = 'Your answer';
 export const DETAIL_YOURS = ' ← you';
 export const DETAIL_YOU = 'You:';
@@ -86,7 +89,6 @@ export const examReviewNext = (last: boolean) => (last ? 'Back to results' : 'Ne
 
 // the lessons, and a lesson
 export const LESSONS_TITLE = 'Lessons';
-export const LESSONS_NONE = 'No module carries a lesson yet.';
 export const aboutMinutes = (n: number) => `~${n} min`;
 
 /** A lesson row's counts: its status, then its minutes where the text is held. */

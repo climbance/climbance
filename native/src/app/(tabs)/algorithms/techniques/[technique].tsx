@@ -1,3 +1,4 @@
+import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -49,7 +50,7 @@ export default function TechniqueScreen() {
       <ScrollView refreshControl={pull} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
         {lesson && (
           <PickPanel><PickRow title={lesson.title} stats={[]}
-            onPress={() => router.push({ pathname: '/lesson', params: { course: 'algo', slug: lesson.slug } })} /></PickPanel>
+            onPress={() => router.push(lessonRoute('algo', lesson.slug))} /></PickPanel>
         )}
         <Loaded
           of={OF.technique}

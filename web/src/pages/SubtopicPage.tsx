@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 
 import {
   BACK_KNOWLEDGE,
+  FOUNDATIONS,
+  QUESTIONS_PASSED,
+  topicTitle,
   knowledgeModuleSlug,
   lessonRow,
   lessonStats,
@@ -17,8 +20,14 @@ import {
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
+import { CardList } from '@/components/CardList'
+import { Rail } from '@/components/PageFrame'
+import { Panel, Stat } from '@/components/Panel'
+import { ProgressBar } from '@/components/ProgressBar'
+import { StudyLink } from '@/knowledge/StudyLink'
+import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 import { PageHeader } from '@/components/PageHeader'
-import { PickList, PickRow } from '@/components/PickRow'
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
@@ -50,6 +59,7 @@ export function SubtopicPage() {
           { href: modulePath(module, fromBoard ? 'board' : undefined), label: c?.title ?? module },
         ]}
         title={page?.view?.title ?? sub}
+        note={c && page?.view && `${topicTitle(c, page.view.topic)} · ${FOUNDATIONS}`}
       />
       <Loaded
         of={OF.subtopic}
@@ -59,14 +69,23 @@ export function SubtopicPage() {
       >
         {({ c, view, b }) => {
           if (!c || !view) return null
-          const cards = subtopicCards(c, sub, listed.data ?? [])
+          const catalogue = catalogueEntries(listed.data ?? [])
+          const cards = subtopicCards(c, sub, catalogue)
+          const { passed, total } = view.progress
+          const study = (
+            <Panel>
+              <Stat value={`${passed}/${total}`} label={QUESTIONS_PASSED} />
+              <ProgressBar value={passed} total={total} label={QUESTIONS_PASSED} />
+              <StudyLink primary scope={{ course: c.slug, topic: view.topic, sub }} title={view.title} />
+            </Panel>
+          )
           return (
             <div className="space-y-section">
-              <p className="text-meta">{view.progress}</p>
+              {view.lessons.length || cards.length ? <Rail>{study}</Rail> : study}
               {view.lessons.length > 0 && (
                 <section className="space-y-stack">
                   <SectionHeading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
-                  <PickList>
+                  <PickPanel>
                     {view.lessons.map((x) => {
                       const row = lessonRow(b, c, x)
                       return (
@@ -79,23 +98,13 @@ export function SubtopicPage() {
                         />
                       )
                     })}
-                  </PickList>
+                  </PickPanel>
                 </section>
               )}
               {cards.length > 0 && (
-                <section className="space-y-1">
-                  <SectionHeading sub title={SUBTOPIC_CARDS} />
-                  <p className="flex flex-wrap gap-x-4">
-                    {cards.map((card) => (
-                      <Link
-                        key={card.slug}
-                        to={`/algorithms/cards/${encodeURIComponent(card.slug)}`}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {card.title}
-                      </Link>
-                    ))}
-                  </p>
+                <section className="space-y-stack">
+                  <SectionHeading title={SUBTOPIC_CARDS} count={cards.length} />
+                  <CardList cards={cards} names={catalogueNames(catalogue)} />
                 </section>
               )}
             </div>

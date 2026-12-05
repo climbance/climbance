@@ -1,10 +1,12 @@
+import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Button, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  FOUNDATIONS, QUESTIONS_PASSED, STUDY, topicTitle,
   lessonRow,
   lessonStats,
   OF,
@@ -16,13 +18,16 @@ import {
 } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
-import { Blank, fromCopy, Loaded, styles, ScreenHeader } from '@/ui/common';
-import { Heading, PickPanel, PickRow } from '@/ui/rows';
+import { fromCopy, Loaded, styles, ScreenHeader } from '@/ui/common';
+import { Heading, Panel, PickPanel, PickRow, Progress, Stat } from '@/ui/rows';
+import { CardPanel } from '@/ui/cards';
+import { useStudy } from '@/ui/study';
 import { space } from '@/ui/tokens';
 
-/** A subtopic's Foundations progress, its lessons and its cards, as the web's page. Its presses stay on Module. */
+/** A subtopic's Foundations progress, its lessons and its cards, as the web's page. */
 export default function SubtopicScreen() {
   const st = useStore();
+  const study = useStudy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { course = '', sub = '' } = useLocalSearchParams<{ course: string; sub: string }>();
@@ -37,7 +42,7 @@ export default function SubtopicScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={page?.view?.title ?? sub} note={page ? [page.c.title] : []} />
+      <ScreenHeader title={page?.view?.title ?? sub} note={page?.view ? [page.c.title, topicTitle(page.c, page.view.topic), FOUNDATIONS] : []} />
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
         <Loaded
           of={OF.subtopic}
@@ -48,45 +53,41 @@ export default function SubtopicScreen() {
           {({ page }) => {
             if (!page?.view) return null;
             const { c, b, view } = page;
-            const cards = subtopicCards(c, sub, listed.data ?? []);
+            const catalogue = listed.data ?? [];
+            const cards = subtopicCards(c, sub, catalogue);
             return (
               <View style={{ gap: space[4] }}>
-                <Text variant="bodyMedium">{view.progress}</Text>
+                <Panel padded>
+                  <Stat value={`${view.progress.passed}/${view.progress.total}`} label={QUESTIONS_PASSED} />
+                  <Progress value={view.progress.passed} total={view.progress.total} label={QUESTIONS_PASSED} />
+                  <Button mode="contained" icon="play" accessibilityLabel={`${STUDY} ${view.title}`}
+                    onPress={() => study({ course: c.slug, topic: view.topic, sub })}>
+                    {STUDY}
+                  </Button>
+                </Panel>
                 {view.lessons.length ? (
-                  <>
-                  <Heading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
-                  <PickPanel>
-                    {view.lessons.map((x) => {
-                      const row = lessonRow(b, c, x);
-                      return (
-                        <PickRow
-                          key={x.slug}
-                          title={x.title}
-                          stats={lessonStats(row.status, row.minutes)}
-                          dim={row.state === 'locked'}
-                          onPress={() => router.push({ pathname: '/lesson', params: { course: c.slug, slug: x.slug } })}
-                        />
-                      );
-                    })}
-                  </PickPanel>
-                  </>
+                  <View style={{ gap: space[2] }}>
+                    <Heading title={SUBTOPIC_LESSONS} count={view.lessons.length} />
+                    <PickPanel>
+                      {view.lessons.map((x) => {
+                        const row = lessonRow(b, c, x);
+                        return (
+                          <PickRow
+                            key={x.slug}
+                            title={x.title}
+                            stats={lessonStats(row.status, row.minutes)}
+                            dim={row.state === 'locked'}
+                            onPress={() => router.push(lessonRoute(c.slug, x.slug))}
+                          />
+                        );
+                      })}
+                    </PickPanel>
+                  </View>
                 ) : null}
                 {cards.length ? (
-                  <View style={{ gap: space[1.5] }}>
-                    <Heading sub title={SUBTOPIC_CARDS} />
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 }}>
-                      {cards.map((card) => (
-                        <Text
-                          key={card.slug}
-                          variant="bodyMedium"
-                          accessibilityRole="link"
-                          onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } })}
-                          style={{ color: theme.colors.primary }}
-                        >
-                          {card.title}
-                        </Text>
-                      ))}
-                    </View>
+                  <View style={{ gap: space[2] }}>
+                    <Heading title={SUBTOPIC_CARDS} count={cards.length} />
+                    <CardPanel technique={null} cards={cards} graph={catalogue} />
                   </View>
                 ) : null}
               </View>

@@ -1,14 +1,14 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 
 import {
   foundationsTopics,
-  startLabel,
+  STUDY, STUDY_TOPIC, type StartScope,
   type Board,
   type Course,
   MODULE_OPTIONAL_TOPICS,
-  MODULE_START,
   placementPlan,
   PLACEMENT_PRESS,
 } from '@climb/core';
@@ -16,7 +16,6 @@ import { useStore } from '@/lib/store';
 import { startExam, styles } from '@/ui/common';
 import { Heading } from '@/ui/rows';
 import { PageSection, type Sections } from '@/ui/sections';
-import type { Scope } from '@/ui/start';
 import { space } from '@/ui/tokens';
 
 /**
@@ -33,7 +32,7 @@ export function ModuleGroups({
   c: Course;
   b: Board;
   of: Sections;
-  onStart: (s: Scope) => void;
+  onStart: (s: StartScope) => void;
 }) {
   const st = useStore();
   const [optionalOpen, setOptionalOpen] = useState(false);
@@ -53,9 +52,10 @@ export function ModuleGroups({
           <Button
             compact
             icon="play"
+            accessibilityLabel={`${STUDY_TOPIC}, ${t.title}`}
             onPress={() => onStart({ course: c.slug, topic: t.slug, sub: null })}
           >
-            {MODULE_START}
+            {STUDY_TOPIC}
           </Button>
           {t.placeable ? (
             <Button
@@ -77,16 +77,20 @@ export function ModuleGroups({
       {t.rows.map((row) => (
         <View key={row.sub} style={styles.row}>
           <Pressable
-            style={{ flex: 1, minHeight: 40, justifyContent: 'center' }}
-            accessibilityRole="button"
-            accessibilityLabel={startLabel(row.title)}
-            onPress={() => onStart({ course: c.slug, topic: t.slug, sub: row.sub })}
+            style={{ flex: 1, minHeight: 48, justifyContent: 'center' }}
+            accessibilityRole="link"
+            onPress={() => router.push({ pathname: '/subtopic', params: { course: c.slug, sub: row.sub } })}
           >
             <Text variant="bodyMedium">
               {row.title}
             </Text>
+            <Text variant="bodySmall">{row.progress.line}</Text>
           </Pressable>
-          <Text variant="bodySmall">{row.progress.line}</Text>
+          <Button compact icon="play" accessibilityLabel={`Study ${row.title}`}
+            contentStyle={{ minHeight: 48 }}
+            onPress={() => onStart({ course: c.slug, topic: t.slug, sub: row.sub })}>
+            {STUDY}
+          </Button>
         </View>
       ))}
     </PageSection>
@@ -94,6 +98,7 @@ export function ModuleGroups({
 
   return (
     <View style={{ gap: space[4] }}>
+      <Heading title="Topics" count={topics.length} />
       {core.map((t) => renderTopic(t))}
       {optional.length > 0 ? (
         <View style={{ gap: space[3] }}>

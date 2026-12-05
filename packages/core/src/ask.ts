@@ -12,7 +12,6 @@ import { ASK_NEXT, ASK_REVEAL, ESTIMATE_RECEIVED, ESTIMATE_SENT, askSubmit } fro
 export interface AskState {
   picked: number[]; // displayed positions
   text: string;
-  guessing: boolean;
   revealed: boolean; // an open question's key, shown
   recalled: Set<number>;
   fell: Set<number>;
@@ -25,7 +24,6 @@ export interface AskState {
 export const initialAsk = (): AskState => ({
   picked: [],
   text: '',
-  guessing: false,
   revealed: false,
   recalled: new Set(),
   fell: new Set(),
@@ -38,7 +36,6 @@ export const initialAsk = (): AskState => ({
 export type AskEvent =
   | { type: 'pick'; pos: number; multi: boolean }
   | { type: 'text'; text: string }
-  | { type: 'guess'; on: boolean }
   | { type: 'reveal' }
   | { type: 'recall'; i: number }
   | { type: 'fall'; i: number }
@@ -55,8 +52,6 @@ export function askReducer(s: AskState, e: AskEvent): AskState {
       return { ...s, picked: togglePick(s.picked, e.pos, e.multi) };
     case 'text':
       return { ...s, text: e.text };
-    case 'guess':
-      return { ...s, guessing: e.on };
     case 'reveal':
       return { ...s, revealed: true };
     case 'recall':
@@ -91,7 +86,7 @@ export function askAct(
     if (!s.revealed) return { act: 'reveal', label: ASK_REVEAL, enabled: true };
     return { act: 'grade', label: cardLabel(q.key.length, s.recalled, s.fell, s.wrong), enabled: true };
   }
-  const reply = { text: s.text, picked: s.picked, guessing: s.guessing, tapped: s.tapped, calledClean: s.calledClean };
+  const reply = { text: s.text, picked: s.picked, guessing: false, tapped: s.tapped, calledClean: s.calledClean };
   return { act: 'submit', label: askSubmit(!!exam, !!exam?.last), enabled: canSubmit(q, reply) };
 }
 
@@ -101,7 +96,7 @@ export function askResult(q: Question, order: number[], s: AskState): Result {
   return answerResult(q, order, {
     text: s.text,
     picked: s.picked,
-    guessing: s.guessing,
+    guessing: false,
     tapped: s.tapped,
     calledClean: s.calledClean,
   });

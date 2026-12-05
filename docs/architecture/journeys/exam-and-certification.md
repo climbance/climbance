@@ -3,9 +3,8 @@
 A user takes a Foundations practice exam in one knowledge module, or a
 certification's exam once its other conditions hold, and reads the result.
 This page follows the `exam-and-certification` journey in `../model.toml`. It
-starts at the knowledge home naming a certification ready for its exam, or at
-the home's Exam press. It ends with a practice exam score, a certification
-earned, or its conditions read as not yet met.
+starts at a module's Take exam or Certifications link. It ends with a practice
+exam score or the result of a certification's conditions.
 
 `../core-package/knowledge/certifications.md` gives the rules of a
 certification and an exam, and this page cites it rather than restating them.
@@ -21,26 +20,15 @@ alike.
 
 ## 1. The ways in
 
-- **The knowledge home names a certification ready for its exam**, as a link
-  above Continue. The link opens the certification's conditions.
-  `knowledge-queue.md` gives the rest of the home.
-- **The home's Exam press opens the practice exam's choices**, at a lower weight
-  than Continue. The web's page is `/knowledge/exam`, and the phone's is the
-  Exam screen.
-- **The home's header links the certifications page.** The web's page is
-  `/knowledge/certifications`, and the phone reaches the Certifications
-  screen from its top bar.
+- Take exam opens the module's practice exam setup.
+- Certifications opens its certification list. When exactly one exam is
+  ready, the link opens that certification's conditions directly.
 
 ## 2. The certifications and their conditions
 
-- **The certifications page reads each module as a grid of scopes by
-  level.** A scope is one topic or the whole module. `knowledge-screens`
-  computes what each cell says, and `certifications` decides each cell's
-  state. `../web-app/pages/knowledge/certifications/README.md` gives the
-  page.
-- **Each cell reads as earned, lapsed, ready for its exam or not yet.** A
-  legend above the grids names each cell's icon, on both clients.
-- **A cell opens the certification's four conditions**, with the counts
+- Each row shows one certification's scope, state and coverage. The scope
+  is one topic or the whole module. `certifications` determines its state.
+- **A row opens the certification's four conditions**, with the counts
   behind each: the prerequisites earned, every group covered, the questions
   retained, and the exam. The web opens the conditions in a dialog, and the
   phone in a sheet.
@@ -57,11 +45,8 @@ alike.
 ## 3. The practice exam's choices
 
 - **A Foundations practice exam samples released groups in one module.**
-  The choices name the module and the size.
+  The module supplies the scope, and the learner sets the size.
   [Exam choices](../web-app/pages/knowledge/exam/README.md)
-- **The choices open on the first active module.**
-  The
-  [exam rules](../core-package/knowledge/queues.md#exams) give the defaults.
 - **The size field writes the exam size**, the `exam_size` setting, shortly
   after typing stops, at the press and on leaving the page. The settings page
   writes the same setting, which `account.md` follows. The size stands for
@@ -132,4 +117,4 @@ name at its edge.
 | The size field | a setting change, `exam_size` | every later practice exam's sample; the settings page |
 | Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `certifications`, for coverage and retention; the queues |
 | The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |
-| A certification exam's end | a certification exam, in `certification_exams` | `certifications`, for the exam condition; the certifications page and the home |
+| A certification exam's end | a certification exam, in `certification_exams` | `certifications`, for the exam condition; the certifications page and its module |

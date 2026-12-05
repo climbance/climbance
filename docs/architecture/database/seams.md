@@ -134,7 +134,7 @@ These hand-offs cross two features, and the store cannot show them broken.
   the latest row.** The reader takes the latest value whatever it is, so no
   second row can contradict it.
 - **A lesson mark, a stint and a prediction's settings are read by their own
-  feature alone.** The summary, the lessons page and the export read them, so
+  feature alone.** The summary, the lesson reader and the export read them, so
   no second feature depends on them.
 - **`climb module reverify` and `climb seed` write files and content tables
   that `climb module check` and the seed's own validation already hold to

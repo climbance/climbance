@@ -64,8 +64,8 @@ describe('the verdict', () => {
     expect(verdictView(result({ guess: true })).note).toMatch(/^Guessed/);
   });
 
-  it('calls a wrong reply given without a guess a misconception', () => {
-    expect(verdictView(result({ correct: false })).note).toMatch(/^Confidently wrong/);
+  it('gives a wrong reply no confidence label', () => {
+    expect(verdictView(result({ correct: false })).note).toBe('');
   });
 
   it('names the belief each wrong pick embodies, at its displayed position', () => {

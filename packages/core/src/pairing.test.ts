@@ -110,7 +110,7 @@ describe("a subtopic's page", () => {
       'search',
     );
     expect(view?.title).toBe('Binary search');
-    expect(view?.progress).toBe('Foundations · 1/2 passed');
+    expect(view?.progress).toMatchObject({ passed: 1, total: 2 });
     expect(view?.lessons.map((x) => x.slug)).toEqual(['sorted']);
   });
 

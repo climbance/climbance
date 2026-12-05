@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { loadSnapshot } from '@climb/core'
 
-import { filteredQuery, filteredScope } from '@/knowledge/filtered'
+import { studyPath, filteredScope } from '@/knowledge/filtered'
 
 const catalog = loadSnapshot({
   format: 6,
@@ -20,10 +20,10 @@ const catalog = loadSnapshot({
   ],
 } as never)
 
-const read = (url: string) => filteredScope(new URL(url, 'http://x').searchParams, catalog)
+const read = (url: string) => filteredScope(new URL(url, 'http://x').searchParams, catalog.courses[0])
 
 describe("a filtered queue's URL", () => {
-  it('carries every choice the sheet made, and reads them back', () => {
+  it('carries the study filters, and reads them back', () => {
     const scope = {
       course: 'python',
       topic: 'core',
@@ -31,15 +31,15 @@ describe("a filtered queue's URL", () => {
       kind: 'output',
       due: true,
     }
-    expect(read(filteredQuery(scope))).toEqual(scope)
+    expect(read(studyPath(scope))).toEqual(scope)
   })
 
-  it('names the module alone where the sheet narrowed nothing', () => {
-    expect(filteredQuery({ course: 'python' })).toBe('/knowledge/queue?mode=filtered&module=python')
+  it('uses the module path for the whole module', () => {
+    expect(studyPath({ course: 'python' })).toBe('/knowledge/python/study')
   })
 
   it('keeps the module where the topic is gone', () => {
-    expect(read('/knowledge/queue?mode=filtered&module=python&topic=gone&sub=names')).toMatchObject(
+    expect(read('/knowledge/python/study?topic=gone&sub=names')).toMatchObject(
       {
         course: 'python',
         topic: null,
@@ -49,19 +49,16 @@ describe("a filtered queue's URL", () => {
   })
 
   it('keeps the topic where the subtopic is gone', () => {
-    expect(read('/knowledge/queue?mode=filtered&module=python&topic=core&sub=gone')).toMatchObject({
+    expect(read('/knowledge/python/study?topic=core&sub=gone')).toMatchObject({
       topic: 'core',
       sub: null,
     })
   })
 
   it('ignores old level parameters and unknown kinds', () => {
-    expect(read('/knowledge/queue?mode=filtered&module=python&level=9&kind=debug')).toMatchObject({
+    expect(read('/knowledge/python/study?level=9&kind=debug')).toMatchObject({
       kind: null,
     })
   })
 
-  it('reads no queue where the module is not one the user reads', () => {
-    expect(read('/knowledge/queue?mode=filtered&module=rust')).toBeNull()
-  })
 })

@@ -1,11 +1,10 @@
 import {
-  BACK_KNOWLEDGE, counted, dueCount, foundationsProgress,
+  BACK_KNOWLEDGE, CERT_TAKE_EXAM, moduleCertLink, dueCount, foundationsProgress,
   knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, MODULE_PAUSE,
   MODULE_RESUME, moduleSummary, newRecord, nextUpView, OF, PAUSED, QUESTIONS_PASSED, summary,
 } from '@climb/core'
 import { MoreHorizontal } from 'lucide-react'
-import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
@@ -19,8 +18,8 @@ import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
 import { ModuleTopics } from '@/knowledge/ModuleTopics'
-import { modulePath } from '@/knowledge/paths'
-import { StartSheet, type Scope } from '@/knowledge/StartSheet'
+import { certificationsPath, examPath, modulePath } from '@/knowledge/paths'
+import { StudyLink } from '@/knowledge/StudyLink'
 
 export function ModulePage() {
   const { module: segment = '' } = useParams()
@@ -31,15 +30,14 @@ export function ModulePage() {
   const graphTo = listTo + (fromBoard ? '&' : '?') + 'tab=map'
   const graph = params.get('tab') === 'map'
   const k = useKnowledge()
-  const { board, now } = useLearner()
+  const { board, now, certExams } = useLearner()
   const b = board(module)
   const c = b?.courses[0]
-  const [starting, setStarting] = useState<Scope | null>(null)
   return (
     <section className="space-y-section">
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
         <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
-          title={c?.title ?? module} note={c && counted(c.topics.length, 'topic')} />
+          title={c?.title ?? module} />
         {c && <GraphViewSwitch label="Module view" listLabel={MODULE_GROUPS_TAB} listTo={listTo} graphTo={graphTo} graph={graph} />}
       </div>
       <Loaded of={OF.module} state={loadedFrom(k, b ? { b, c } : undefined)}
@@ -47,6 +45,7 @@ export function ModulePage() {
         {({ b, c }) => {
           if (!c) return null
           const progress = foundationsProgress(b, c)
+          const certLink = moduleCertLink(b, c, certExams)
           const due = dueCount(b, now)
           const scope = { course: module, topic: null, sub: null }
           const retention = summary(b, now)
@@ -59,8 +58,13 @@ export function ModulePage() {
                     {due > 0 && <Stat value={due} label="due for review" />}
                   </Stats>
                   <ProgressBar value={progress.passed} total={progress.total} label={QUESTIONS_PASSED} />
+                  {certLink && <Link to={certificationsPath(module, certLink.open)}
+                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline">{certLink.label}</Link>}
                   <p className="font-semibold">{nextUpView(b, c).title}</p>
-                  <Button className="w-full" onClick={() => setStarting(scope)}>Start practice</Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StudyLink scope={scope} title={c.title} />
+                    <Button asChild variant="outline"><Link to={examPath(module)}>{CERT_TAKE_EXAM}</Link></Button>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {c.paused ? (
                       <>
@@ -88,11 +92,10 @@ export function ModulePage() {
                 </Panel>
               </Rail>
               {graph ? (
-                <ModuleMap key={module} c={c} b={b} onStart={setStarting} />
+                <ModuleMap key={module} c={c} b={b} />
               ) : (
-                <ModuleTopics key={module} c={c} b={b} fromBoard={fromBoard} onStart={setStarting} />
+                <ModuleTopics key={module} c={c} b={b} fromBoard={fromBoard} />
               )}
-              <StartSheet scope={starting?.course === module ? starting : null} onClose={() => setStarting(null)} />
             </>
           )
         }}

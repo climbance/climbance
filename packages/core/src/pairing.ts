@@ -14,7 +14,7 @@ export const CARD_SUBTOPICS = 'Subtopics';
 export const LESSON_CARDS = 'Cards';
 export const TEMPLATE_CITES = 'Rests on';
 export const SUBTOPIC_LESSONS = 'Lessons';
-export const SUBTOPIC_CARDS = 'Cards';
+export const SUBTOPIC_CARDS = 'Related cards';
 export const SUBTOPIC_MISSING = 'This subtopic is not in the module.';
 
 export interface PairedSubtopic {
@@ -75,7 +75,7 @@ export function lessonCards<C extends Pick<ListedCard, 'technique'>>(course: Cou
 export interface SubtopicView {
   topic: string;
   title: string;
-  progress: string;
+  progress: ReturnType<typeof foundationsProgress>;
   lessons: Lesson[];
 }
 
@@ -86,7 +86,7 @@ export function subtopicView(b: Board, course: Course, sub: string): SubtopicVie
   return {
     topic: topic.slug,
     title: topic.subTitles[sub] ?? sub,
-    progress: foundationsProgress(b, course, topic.slug, sub).line,
+    progress: foundationsProgress(b, course, topic.slug, sub),
     lessons: inGraphOrder(
       course,
       b.lessons(course).filter((lesson) => lesson.teaches.some(([one]) => one === sub)),

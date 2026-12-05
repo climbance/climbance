@@ -22,8 +22,9 @@ page or journey that owns it.
   Drills and AI Engineering Foundations.
 - **Algorithms** opens at `/algorithms`. Overview, Techniques, Problems and
   Cards lead to the problem, drill and recall activities.
-- **Knowledge** opens at `/knowledge`. Its home leads to released modules,
-  lessons, queues, exams and certifications. The module URLs are
+- **Knowledge** opens at `/knowledge`. Its home leads to released modules
+  and the daily queue. Each module houses its lessons, exams and
+  certifications. The module URLs are
   `/knowledge/ai-engineering`, `/knowledge/system-design`,
   `/knowledge/algorithms` and `/knowledge/python`.
 - The account menu opens account controls and gives eligible users access
@@ -64,11 +65,11 @@ column describes each page's behavior in detail.
 | `/knowledge` | continues the next queue, or picks another way in | Page frame | [`knowledge/home`](pages/knowledge/home/README.md) |
 | `/knowledge/:module` | reads the topics, map and Foundations progress, and starts a filtered queue | Page frame | [`knowledge/module`](pages/knowledge/module/README.md) |
 | `/knowledge/:module/:sub` | reads a subtopic's Foundations progress, lessons and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
-| `/knowledge/queue` | answers one question at a time | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/knowledge/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
-| `/knowledge/lessons` | picks a lesson | Page frame | [`knowledge/lessons`](pages/knowledge/lessons/README.md) |
-| `/knowledge/lessons/:module/:lesson` | reads a lesson and marks it read | Page frame | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
-| `/knowledge/certifications` | reads where each certification stands | Page frame | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
+| `/knowledge/:module/study` | studies the module, topic or subtopic | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
+| `/knowledge/queue` | continues or reviews across active modules | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
+| `/knowledge/:module/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
+| `/knowledge/:module/lessons/:lesson` | reads a lesson and marks it read | Page frame | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
+| `/knowledge/:module/certifications` | reads where each certification stands | Page frame | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |

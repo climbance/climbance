@@ -31,7 +31,6 @@ export const BACK_BOARD = 'Board';
 export const BACK_PROBLEMS = 'Problems';
 export const BACK_CARDS = 'Cards';
 export const BACK_KNOWLEDGE = 'Knowledge';
-export const BACK_LESSONS = 'Lessons';
 export const BACK_CERTIFICATIONS = 'Certifications';
 export const BACK_SIGN_IN = 'Sign in';
 
@@ -53,7 +52,6 @@ export const OF = {
   module: 'the module',
   lesson: 'the lesson',
   subtopic: 'the subtopic',
-  lessons: 'the lessons',
   certifications: 'the certifications',
   exam: 'the exam',
   queue: 'the queue',

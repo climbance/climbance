@@ -1321,6 +1321,7 @@ src = [
     "web/src/components/SectionHeading.tsx",
     "web/src/components/Pager.tsx",
     "web/src/components/SectionBar.tsx",
+    "web/src/components/JumpMenu.tsx",
     "web/src/components/GraphViewSwitch.tsx",
     "web/src/components/Panel.tsx",
     "web/src/components/BackLink.tsx",
@@ -1413,7 +1414,6 @@ src = [
     "web/src/pages/SubtopicPage.tsx",
     "web/src/pages/QueuePage.tsx",
     "web/src/pages/ExamPage.tsx",
-    "web/src/pages/LessonsPage.tsx",
     "web/src/pages/LessonPage.tsx",
     "web/src/pages/CertificationsPage.tsx",
     "web/src/knowledge/Ask.tsx",
@@ -1426,7 +1426,7 @@ src = [
     "web/src/knowledge/ModuleMap.tsx",
     "web/src/knowledge/ModuleRow.tsx",
     "web/src/knowledge/module-order.test.tsx",
-    "web/src/knowledge/StartSheet.tsx",
+    "web/src/knowledge/StudyLink.tsx",
     "web/src/knowledge/filtered.*",
     "web/src/knowledge/filtered-foundations.test.tsx",
     "web/src/knowledge/queue-routes.test.tsx",
@@ -1574,23 +1574,20 @@ name = "Phone knowledge screens"
 role = "The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."
 doc = "web-app/pages/knowledge/home/README.md"
 src = [
-    "native/src/app/(tabs)/knowledge/*.tsx",
+    "native/src/app/(tabs)/knowledge/**/*.tsx",
     "native/src/app/module.tsx",
     "native/src/app/subtopic.tsx",
     "native/src/app/quiz.tsx",
     "native/src/ui/flaw.tsx",
     "native/src/ui/trace.tsx",
-    "native/src/app/exam.tsx",
-    "native/src/app/lessons.tsx",
-    "native/src/app/lesson.tsx",
-    "native/src/app/certs.tsx",
+    "native/src/lib/lessonRoutes.ts",
     "native/src/ui/certs.tsx",
     "native/src/ui/continue.tsx",
     "native/src/ui/groups.tsx",
     "native/src/ui/mapcanvas.tsx",
     "native/src/ui/modules.tsx",
     "native/src/ui/knowledge-order.test.tsx",
-    "native/src/ui/start.tsx",
+    "native/src/ui/study.ts",
     "native/src/lib/useSavedSize.ts",
 ]
 
@@ -2742,7 +2739,6 @@ screens = [
     "AI Engineering drills",
     "The knowledge home",
     "A module",
-    "The start sheet",
     "A placement a queue offers",
     "A baseline test a queue offers",
     "A lesson a queue offers",
@@ -2756,7 +2752,7 @@ name = "The knowledge queue"
 doc = "journeys/knowledge-queue.md"
 starts = "The knowledge home's Continue"
 ends = "The queue's stop and its summary"
-screens = ["The knowledge home", "A queue", "A module", "A topic's placement", "A subtopic", "The lessons", "A lesson"]
+screens = ["The knowledge home", "A queue", "A module", "A topic's placement", "A subtopic", "A lesson"]
 acts = [
     "Continue",
     "Raise today's limit",
@@ -2765,7 +2761,7 @@ acts = [
     "Start a filtered queue on a topic or a module",
     "Start a topic's placement",
     "Pause or resume a module",
-    "Open a lesson ready to read, or a certification ready for its exam",
+    "Open a module’s certification conditions",
     "Mark a lesson read or unread",
     "Type a `short` reply",
     "Type an estimate's number",
@@ -2856,7 +2852,7 @@ components = ["core-sitting", "ai-sitting", "runner"]
 id = "exam-and-certification"
 name = "A level exam and a certification"
 doc = "journeys/exam-and-certification.md"
-starts = "The knowledge home naming a certification ready for its exam, or its Exam press"
+starts = "A Knowledge module’s Take exam or Certifications link"
 ends = "A certification earned, or its conditions read as not yet met"
 screens = [
     "The certifications",
@@ -2866,7 +2862,7 @@ screens = [
 ]
 acts = [
     "Set the exam size on the exam page",
-    "Open a lesson ready to read, or a certification ready for its exam",
+    "Open a module’s certification conditions",
 ]
 components = ["certifications", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 

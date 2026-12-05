@@ -3,12 +3,12 @@ import ReactMarkdown from 'react-markdown'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
-import type { Components } from 'react-markdown'
+import type { Components, ExtraProps } from 'react-markdown'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { codeWraps, EXTERNAL_HINT, EXTERNAL_MARK, isExternal, tableShape } from '@climb/core'
 
 import { Diagram } from '@/components/Diagram'
-import { WrappedText } from '@/components/PythonCode'
+import { PythonCode, WrappedText } from '@/components/PythonCode'
 import { useColumns } from '@/lib/columns'
 
 // authored and generated prose: a card's brief, a template's notes and a
@@ -44,13 +44,14 @@ type Hast = { type: string; tagName?: string; value?: string; properties?: { cla
 const textOf = (n: Hast): string => n.value ?? (n.children ?? []).map(textOf).join('')
 
 // a fenced block wraps where its fence names a language: `web-app/design-system.md`
-export const CodeFence: Components['pre'] = ({ node, children }) => {
+export function CodeFence({ node, children, highlightPython }: ExtraProps & { children?: ReactNode; highlightPython?: boolean }) {
   const code = (node as Hast | undefined)?.children?.find((x) => x.tagName === 'code')
   const classes = code?.properties?.className
   const lang = (Array.isArray(classes) ? classes : [])
     .map(String)
     .find((x) => x.startsWith('language-'))
     ?.slice('language-'.length)
+  if (code && highlightPython && lang === 'python') return <PythonCode code={textOf(code)} />
   if (code && lang === 'mermaid') return <Diagram source={textOf(code).replace(/\n+$/, '')} />
   if (!code || !codeWraps(lang)) return <pre>{children}</pre>
   return (

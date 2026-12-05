@@ -1,15 +1,15 @@
 # An exam
 
-The page at `/knowledge/exam` shows the choices for a Foundations or
+The page at `/knowledge/:module/exam` shows the choices for a Foundations or
 certification exam, then runs it. The phone shows the choices on Exam and
 runs the exam on the quiz screen.
 
-- **A Foundations exam opens on the first active module.**
-  [Exam defaults](../../../../core-package/knowledge/queues.md#exams)
-- **An exam runs on the exam's page**, after its choices: a Foundations
-  exam's module and size, or a certification's rule, with `?cert=` naming
-  the certification. The sample is drawn at the start and held by the page
-  alone, so a reload returns to the choices.
+- **The module supplies the exam's scope.** The learner chooses a practice
+  exam's size. For a certification exam, `?cert=` selects a certification
+  in the same module and its rule determines the size.
+- The exam draws its questions when it starts. A web reload returns to
+  setup. Done returns to the module or its certifications.
+
 - **The Foundations exam samples released questions from its module.**
   Its size is the same synced setting as in Settings. A valid changed size
   saves shortly after typing stops, when the exam starts, or on leaving the

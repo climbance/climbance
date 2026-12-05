@@ -8,6 +8,7 @@ import {
   certStates,
   loadSnapshot,
   readyCert,
+  moduleCertLink,
   type Snapshot,
 } from './index';
 
@@ -53,5 +54,20 @@ describe('the home', () => {
   it('names none where nothing is ready', () => {
     const { b, exams } = named('nothing done');
     expect(readyCert(b, exams)).toBeNull();
+  });
+});
+
+describe("a module's certifications link", () => {
+  it('opens the conditions of its one ready certification', () => {
+    const { b, c, exams } = named('covered and retained: ready');
+    expect(moduleCertLink(b, c, exams)).toEqual({
+      label: '1 certification ready', open: 'ce-a-foundation',
+    });
+  });
+
+  it('offers the list for a module with certifications and hides it for one without', () => {
+    const { b, c, exams } = named('nothing done');
+    expect(moduleCertLink(b, c, exams)).toEqual({ label: 'Certifications' });
+    expect(moduleCertLink(b, { ...c, certs: null }, exams)).toBeNull();
   });
 });

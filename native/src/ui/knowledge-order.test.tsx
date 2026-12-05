@@ -42,7 +42,7 @@ vi.mock('@/ui/common', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/ui/common')>(),
   ScreenHeader: () => null, SyncBanner: () => null, SyncLine: () => null,
 }));
-vi.mock('@/ui/continue', () => ({ useContinue: () => ({}), ContinueBar: () => null, ContinueNotice: () => null }));
+vi.mock('@/ui/continue', () => ({ useContinue: () => ({}), ContinueAction: () => null, ContinueNotice: () => null }));
 vi.mock('@/ui/account', () => ({ AccountMenu: () => null }));
 vi.mock('@/ui/pull', () => ({ usePullSync: () => null }));
 vi.mock('@/ui/rows', () => ({

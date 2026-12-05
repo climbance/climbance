@@ -30,7 +30,7 @@ export function InlineCode({ text, style, size }: InlineCodeProps) {
   );
 }
 
-type ProseVariant = 'titleMedium' | 'bodyLarge' | 'bodyMedium' | 'bodySmall';
+type ProseVariant = 'titleLarge' | 'titleMedium' | 'bodyLarge' | 'bodyMedium' | 'bodySmall';
 
 /** Authored prose inside a `Text`, its backtick pairs drawn as a lesson draws inline code. */
 export function Inline({ text, variant }: { text: string; variant: ProseVariant }) {

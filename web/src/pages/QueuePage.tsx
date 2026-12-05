@@ -1,10 +1,13 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import {
   AI_DRILL_KINDS,
   AI_ENGINEERING_MENU,
+  BACK_KNOWLEDGE,
+  NOT_FOUND,
+  knowledgeModuleSegment,
   baselineStop,
   delayedStop,
   DELAYED_LATER,
@@ -18,7 +21,7 @@ import {
   lessonStopNote,
   queueLine,
   queueSummary,
-  queueTitle,
+  queueTitle, startTitle, STUDY_EMPTY, STUDY_LIMIT_REACHED, STUDY_RAISE, BACK_TO_MODULE,
   questionHead,
   queueStart,
   type QueueMode,
@@ -62,17 +65,21 @@ const HOME = '/knowledge'
 // `web-app/pages/knowledge/queue/`
 export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
   const [params] = useSearchParams()
+  const { module: segment } = useParams()
   const named = params.get('mode')
-  const mode: QueueMode = named === 'review' ? 'review' : named === 'filtered' ? 'drill' : 'next'
+  const mode: QueueMode = segment || aiDrills ? 'drill' : named === 'review' ? 'review' : 'next'
   const learner = useLearner()
   const k = useKnowledge()
   const back = aiDrills ? AI_ENGINEERING_MENU[2].href : HOME
   const kind = params.get('kind')
   if (aiDrills && (
-    mode !== 'drill' || params.get('module') !== 'ai-eng'
+    named !== 'filtered' || params.get('module') !== 'ai-eng'
     || !AI_DRILL_KINDS.some((allowed) => allowed === kind)
   )) {
     return <Navigate to={back} replace />
+  }
+  if (!segment && !aiDrills && named && named !== 'next' && named !== 'review') {
+    return <PageHeader title={NOT_FOUND} back={{ to: HOME, label: BACK_KNOWLEDGE }} />
   }
   if (!learner.ready || !learner.catalog)
     return (
@@ -83,13 +90,17 @@ export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
         </Loaded>
       </section>
     )
-  const scope = mode === 'drill' ? filteredScope(params, learner.catalog) : null
-  // AI drills require the kind to survive filtering against the released catalog.
-  if (mode === 'drill' && (!scope || (aiDrills && !scope.kind))) return <Navigate to={back} replace />
+  const course = learner.catalog.courses.find((c) =>
+    aiDrills ? c.slug === 'ai-eng' : knowledgeModuleSegment(c.slug) === segment,
+  )
+  if (segment && !course) return <PageHeader title={NOT_FOUND} back={{ to: HOME, label: BACK_KNOWLEDGE }} />
+  const scope = course ? filteredScope(params, course) : null
+  if (aiDrills && !scope?.kind) return <Navigate to={back} replace />
   return (
     <Running
-      key={params.toString()}
+      key={`${segment ?? mode}?${params}`}
       mode={mode}
+      studyTitle={segment && course && scope ? startTitle(course, scope) : undefined}
       back={!aiDrills && scope ? modulePath(scope.course) : back}
       scope={scope}
       catalog={learner.catalog}
@@ -103,14 +114,17 @@ type Learner = ReturnType<typeof useLearner>
 type RunningProps = {
   back: string
   mode: QueueMode
+  studyTitle?: string
   scope: DrillScope | null
   catalog: Catalog
   learner: Learner
 }
 
-function Running({ mode, back, scope, catalog, learner }: RunningProps) {
+function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningProps) {
   const k = useKnowledge()
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const fromModule = typeof state?.studyOrigin === 'string' && state.studyOrigin.split(/[?#]/, 1)[0] === back
   const held = (): QueueSource => ({
     catalog,
     attempts: linesOf<AttemptRecord>(k.records, 'attempt'),
@@ -154,6 +168,7 @@ function Running({ mode, back, scope, catalog, learner }: RunningProps) {
   }
 
   function next() {
+    window.scrollTo({ top: 0, behavior: 'instant' })
     run?.next(held())
     if (run?.done) end()
     changed()
@@ -203,36 +218,41 @@ function Running({ mode, back, scope, catalog, learner }: RunningProps) {
   const course =
     current && 'q' in current ? catalog.courses.find((c) => c.slug === current.q.course) : undefined
 
+  if (studyTitle && done && !current && results.length === 0) {
+    return (
+      <section className="space-y-section">
+        <PageHeader title={studyTitle} />
+        <Panel>
+          <p>{reading?.raise ? STUDY_LIMIT_REACHED : STUDY_EMPTY}</p>
+          <div className="flex flex-wrap gap-stack">
+            {reading?.raise && <Button onClick={moreNew}>{STUDY_RAISE}</Button>}
+            <Button asChild variant="outline"><Link to={fromModule ? state.studyOrigin : back}>{BACK_TO_MODULE}</Link></Button>
+          </div>
+        </Panel>
+      </section>
+    )
+  }
   if (testing) return <ExamRunning plan={testing} catalog={catalog} back={testDone} />
 
   return (
-    <section className="space-y-section">
-      <PageHeader
-        title={done ? QUEUE_DONE : queueTitle(mode)}
-        aside={
-          <>
-            <span className="text-meta tabular-nums">
-              {score}/{results.length}
-            </span>
-            {!done && (
-              <Button variant="outline" size="sm" onClick={stop}>
-                <X />
-                {QUEUE_STOP}
-              </Button>
-            )}
-          </>
-        }
-      />
-      <div className="flex flex-wrap items-center gap-stack text-meta text-muted-foreground">
-        <span className="flex-1">{left}</span>
-        {/* an ended queue offers it too: the raise starts the queue again, as on the phone */}
-        {reading?.raise && (
-          <Button variant="outline" size="sm" onClick={moreNew}>
-            <Plus />
-            {QUEUE_RAISE}
-          </Button>
-        )}
-      </div>
+    <section className="mx-auto w-full max-w-3xl space-y-stack">
+      <header className="space-y-1">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-headline break-words">{studyTitle ?? (done ? QUEUE_DONE : queueTitle(mode))}</h1>
+          {!done && (
+            <Button variant="ghost" size="sm" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted-foreground">
+          <span>{left}</span>
+          {results.length > 0 && <span className="tabular-nums">{score}/{results.length} correct</span>}
+          {reading?.raise && (
+            <Button variant="outline" size="sm" onClick={moreNew}>
+              <Plus />{studyTitle ? STUDY_RAISE : QUEUE_RAISE}
+            </Button>
+          )}
+        </div>
+      </header>
 
       {!done && current && 'delayed' in current ? (
         <TestStop
@@ -282,7 +302,7 @@ function Running({ mode, back, scope, catalog, learner }: RunningProps) {
           {...(reading?.summary ?? { answered: 0, correct: 0, introduced: 0, stopped: false })}
           left={left}
           // the way back is the page the queue came from: a filtered queue's module
-          onDone={() => navigate(back)}
+          onDone={() => state?.studyOrigin ? navigate(-1) : navigate(back)}
         />
       )}
       <LessonOver reading={lessonOpen} onRead={setLessonOpen} />

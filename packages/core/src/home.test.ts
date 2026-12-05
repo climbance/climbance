@@ -15,7 +15,6 @@ import {
   foundationsProgress,
   loadSnapshot,
   moduleRows,
-  knowledgeHome,
   queueStart,
   type AttemptRecord,
   type Catalog,
@@ -131,7 +130,6 @@ describe('optional topics', () => {
         const { b, queue } = continuePlan(board, course, 10)!;
         expect(queue.pick(b, NOW)).toBeNull();
         expect(b.nextUp(b.courses[0])).toBeNull();
-        expect(knowledgeHome(b, [], NOW).toRead).toBeNull();
       }
     },
   );
@@ -247,7 +245,7 @@ describe('when Continue is offered', () => {
 
 describe("Continue's label", () => {
   it('reads Start until the log holds an answer or a lesson mark', () => {
-    expect(continueLabel(false)).toBe('Start');
-    expect(continueLabel(true)).toBe('Continue');
+    expect(continueLabel(false)).toBe('Start studying');
+    expect(continueLabel(true)).toBe('Continue studying');
   });
 });

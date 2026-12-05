@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { View } from 'react-native';
 import { useMemo, useState } from 'react';
 import { Snackbar, Text, useTheme } from 'react-native-paper';
 
@@ -9,12 +9,11 @@ import {
   continueLine,
   continuePlan,
   emptyContinue,
-  EXAM_LINK,
   NEW_STEP,
   queueStart,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
-import { BottomBar, startQueue, Press } from '@/ui/common';
+import { startQueue, Press, styles } from '@/ui/common';
 
 /**
  * The knowledge study's next step, the same on Practice and on Knowledge:
@@ -58,27 +57,12 @@ export function useContinue() {
 
 export type Next = ReturnType<typeof useContinue>;
 
-/**
- * Continue in the bar at the bottom, with its counts above it, as the
- * knowledge home holds it. The home adds Exam beside it, at a lower weight: `web-app/areas.md`.
- */
-export function ContinueBar({ next, exam = false }: { next: Next; exam?: boolean }) {
+export function ContinueAction({ next }: { next: Next }) {
   return (
-    <BottomBar bottom={0} row above={<CountsLine next={next} />}>
-      {exam ? (
-        <Press
-          mode="contained-tonal"
-          icon="clipboard-check-outline"
-          disabled={!next.ready}
-          onPress={() => router.push('/exam')}
-        >
-          {EXAM_LINK}
-        </Press>
-      ) : null}
-      <Press icon="play" style={{ flex: 1 }} disabled={!next.ready} onPress={next.start}>
-        {continueLabel(next.acted)}
-      </Press>
-    </BottomBar>
+    <View style={[styles.row, { flexWrap: 'wrap' }]}>
+      <Press icon="play" disabled={!next.ready} onPress={next.start}>{continueLabel(next.acted)}</Press>
+      <CountsLine next={next} />
+    </View>
   );
 }
 
@@ -99,7 +83,6 @@ export function ContinueNotice({ next }: { next: Next }) {
       onDismiss={next.clear}
       duration={next.notice?.action ? 6000 : 2500}
       action={next.notice?.action ? { label: next.notice.action.label, onPress: () => void next.act() } : undefined}
-      wrapperStyle={{ bottom: 160 }}
     >
       {next.notice?.notice}
     </Snackbar>

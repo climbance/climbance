@@ -9,12 +9,11 @@ export type ThisDevice = 'browser' | 'phone';
 // the home
 export const MODULES_OF = 'the modules';
 export const NO_MODULES = 'No module is seeded yet.';
-export const LESSONS_LINK = 'Lessons';
 export const CERTIFICATIONS_LINK = 'Certifications';
 export const CONTINUE = 'Continue';
 // a log with no answer and no lesson mark has nothing to continue: `web-app/pages/knowledge/home/`
 export const START = 'Start';
-export const continueLabel = (acted: boolean) => (acted ? CONTINUE : START);
+export const continueLabel = (acted: boolean) => (acted ? 'Continue studying' : 'Start studying');
 export const EXAM_LINK = 'Exam';
 export const PAUSED = 'paused';
 export const MODULES_HEADING = 'Modules';

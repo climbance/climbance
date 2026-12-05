@@ -1,20 +1,18 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import {
   block,
   type Catalog,
   ExamRun,
   type ExamRecords,
-  certById,
+  certStates, knowledgeModuleSlug, MODULE_MISSING, type Course,
   certExam,
   examChoice,
   examLines,
   FOUNDATIONS,
   FOUNDATIONS_LEVEL,
-  examModule,
-  byKnowledgeOrder,
   type ExamPlan,
   LETTERS,
   levelExam,
@@ -27,14 +25,11 @@ import {
   validSetting,
   youLine,
   EXAM_DONE,
-  EXAM_MODULE,
   EXAM_NOTE,
   EXAM_SIZE,
   examReviewMissed,
   examReviewNext,
   QUEUE_STOP,
-  examModuleChoice,
-  NO_MODULES,
   newRecord,
   certExamRule,
   CERT_EXAM_MISSING,
@@ -52,7 +47,6 @@ import {
 import { optionMarkText, optionTile } from '@/components/optionTile'
 import { FlawStated } from '@/knowledge/FlawStated'
 import { TraceStated } from '@/knowledge/TraceStated'
-import { Choice } from '@/components/Choice'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
@@ -60,61 +54,49 @@ import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Ask, Details, Verdict } from '@/knowledge/Ask'
 import { linesOf, loadedFrom, useKnowledge, type Knowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
-import { CERTIFICATIONS, KNOWLEDGE, modulePath } from '@/knowledge/paths'
+import { certificationsPath, KNOWLEDGE, modulePath } from '@/knowledge/paths'
 
 // an exam's choices, the exam itself and its results, on one page: the sample
 // is drawn at the start, so a reload returns to the choices. `web-app/pages/knowledge/exam/`
 export function ExamPage() {
   const k = useKnowledge()
-  const learner = useLearner()
+  const { catalog } = useLearner()
+  const { module = '' } = useParams()
   const [params] = useSearchParams()
-  const [plan, setPlan] = useState<ExamPlan | null>(null)
-  const cert = params.get('cert')
-  const place = params.get('place')
-  const topic = params.get('topic')
+  const course = catalog?.courses.find((c) => c.slug === knowledgeModuleSlug(module))
+  return (
+    <Loaded of={OF.exam} state={loadedFrom(k, catalog ? { catalog, course } : undefined)}
+      blank={MODULE_MISSING} blankWhen={(page) => !page.course}>
+      {({ catalog, course }) => course && <ModuleExam key={`${course.slug}?${params}`} c={course}
+        catalog={catalog} cert={params.get('cert')} topic={params.get('topic')} />}
+    </Loaded>
+  )
+}
 
-  const catalog = learner.catalog
-  if (place && topic && catalog)
-    return <PlacementRunning module={place} topic={topic} catalog={catalog} />
-  if (plan && catalog)
-    return <ExamRunning plan={plan} catalog={catalog} back={cert ? CERTIFICATIONS : KNOWLEDGE} />
-  const certified = certById(catalog, cert)?.x
+function ModuleExam({ c, catalog, cert, topic }: { c: Course; catalog: Catalog; cert: string | null; topic: string | null }) {
+  const [plan, setPlan] = useState<ExamPlan | null>(null)
+  if (topic) return <PlacementRunning module={c.slug} topic={topic} catalog={catalog} />
+  if (plan) return <ExamRunning plan={plan} catalog={catalog} back={cert ? certificationsPath(c.slug) : modulePath(c.slug)} />
+  const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }, { href: modulePath(c.slug), label: c.title }]
+  if (cert) breadcrumbs.push({ href: certificationsPath(c.slug), label: BACK_CERTIFICATIONS })
   return (
     <section className="space-y-section">
-      <PageHeader
-        back={
-          cert
-            ? { to: CERTIFICATIONS, label: BACK_CERTIFICATIONS }
-            : { to: KNOWLEDGE, label: BACK_KNOWLEDGE }
-        }
-        title={certified?.title ?? FOUNDATIONS}
-        note={EXAM_NOTE}
-      />
-      <Loaded of={OF.exam} state={loadedFrom(k, catalog ?? undefined)}>
-        {(catalog) =>
-          cert ? (
-            <CertChoice id={cert} catalog={catalog} onStart={setPlan} />
-          ) : (
-            <LevelChoice catalog={catalog} onStart={setPlan} />
-          )
-        }
-      </Loaded>
+      <PageHeader breadcrumbs={breadcrumbs} title={(cert && c.certs?.get(cert)?.title) || `${FOUNDATIONS} exam`} note={EXAM_NOTE} />
+      {cert ? <CertChoice id={cert} c={c} onStart={setPlan} />
+        : <LevelChoice course={c.slug} catalog={catalog} onStart={setPlan} />}
     </section>
   )
 }
 
-function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: ExamPlan) => void }) {
+function LevelChoice({ course, catalog, onStart }: { course: string; catalog: Catalog; onStart: (p: ExamPlan) => void }) {
   const k = useKnowledge()
   const { board } = useLearner()
-  const [selected, setCourse] = useState<string | null>(null)
-  const course = examModule(catalog, selected)
   const stored = setting(linesOf<SettingRecord>(k.records, 'setting'), 'exam_size')
   const [size, setSize] = useState(String(stored))
-  const b = useMemo(() => (course === null ? null : board(course)), [board, course])
+  const b = board(course)
   const choice = useMemo(() => examChoice(b, catalog.rules, FOUNDATIONS_LEVEL, size), [b, catalog, size])
   const save = sizeToSave(size, stored)
   // the size last written, so a pause, a press and a leave store one record between them
@@ -137,27 +119,9 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   }, [save])
   useEffect(() => () => latest.current.write(latest.current.save), [])
 
-  if (!catalog.courses.length) return <p className="text-meta text-muted-foreground">{NO_MODULES}</p>
-
   return (
     <section className="space-y-section">
       <div className="space-y-stack">
-        <Choice label={EXAM_MODULE}>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            size="sm"
-            className="w-auto flex-wrap"
-            value={course ?? ''}
-            onValueChange={(v) => v && setCourse(v)}
-          >
-            {byKnowledgeOrder(catalog.courses, (c) => c.slug).map((c) => (
-              <ToggleGroupItem key={c.slug} value={c.slug}>
-                {examModuleChoice(c)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Choice>
         <div className="flex items-center gap-stack">
           <Label htmlFor="exam-size">{EXAM_SIZE}</Label>
           <Input
@@ -185,27 +149,20 @@ function LevelChoice({ catalog, onStart }: { catalog: Catalog; onStart: (p: Exam
   )
 }
 
-function CertChoice({
-  id,
-  catalog,
-  onStart,
-}: {
-  id: string
-  catalog: Catalog
-  onStart: (p: ExamPlan) => void
-}) {
-  const { board } = useLearner()
-  const found = certById(catalog, id)
-  const b = found ? board(found.c.slug) : null
+function CertChoice({ id, c, onStart }: { id: string; c: Course; onStart: (p: ExamPlan) => void }) {
+  const { board, certExams } = useLearner()
+  const b = board(c.slug)
+  const cert = c.certs?.get(id)
+  const ready = b && certStates(b, c, certExams).get(id)?.state === 'ready'
   return (
     <section className="space-y-section">
-      {found && b ? (
+      {cert && b && ready ? (
         <Panel>
-          <p>{certExamRule(found.x.rule.size, found.x.rule.passShare)}</p>
+          <p>{certExamRule(cert.rule.size, cert.rule.passShare)}</p>
           <div>
             <Button
               onClick={() => {
-                const p = certExam(b, found.c, id)
+                const p = certExam(b, c, id)
                 if (p) onStart(p)
               }}
             >
@@ -239,7 +196,7 @@ function PlacementRunning({
   if (!plan)
     return (
       <section className="space-y-section">
-        <PageHeader back={{ to: KNOWLEDGE, label: BACK_KNOWLEDGE }} title={PLACEMENT_NAME} />
+        <PageHeader back={{ to: modulePath(module), label: catalog.courses.find((c) => c.slug === module)?.title ?? module }} title={PLACEMENT_NAME} />
         <p className="text-meta text-muted-foreground">{PLACEMENT_NONE_LEFT}</p>
       </section>
     )

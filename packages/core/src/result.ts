@@ -89,12 +89,7 @@ export function verdictView(r: Result): VerdictView {
     };
   }
   const key = q.format === 'short' ? q.accept[0] : answerKey(q, r.order);
-  const note =
-    r.correct && r.guess
-      ? 'Guessed: not counted as passed; it will come back.'
-      : !r.correct && !r.guess
-        ? 'Confidently wrong: a misconception. Details are worth it here.'
-        : '';
+  const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
   const misconceptions =
     q.format === 'choice'
       ? [...r.picked]

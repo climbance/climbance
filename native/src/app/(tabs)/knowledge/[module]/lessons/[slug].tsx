@@ -1,12 +1,13 @@
+import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useLocalSearchParams } from 'expo-router';
-import { cloneElement, Fragment, isValidElement, memo, useEffect, useMemo, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, Fragment, isValidElement, memo, useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { type HostInstance, ScrollView, View, type TextStyle } from 'react-native';
 import { useMarkdown } from 'react-native-marked';
-import { Text, useTheme } from 'react-native-paper';
+import { Button, Menu, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  lessonParts,
+  knowledgeModuleSlug, lessonParts,
   lessonsAround,
   sections,
   type Course,
@@ -20,14 +21,17 @@ import {
   OF,
   lessonPage,
   lessonCards,
-  LESSON_CARDS,
+  SUBTOPIC_CARDS,
+  lessonMinutes,
+  aboutMinutes,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
 import { Blank, BottomBar, fromCopy, Loaded, styles, Press, ScreenHeader } from '@/ui/common';
 import { BLOCK_GAP, CodeRenderer, InlineCode, type InlineCodeProps, useMarkdownOptions } from '@/ui/markdown';
-import { Heading } from '@/ui/rows';
-import { PageSection, type Sections, SectionBar, useSections } from '@/ui/sections';
+import { Heading, PickPanel, PickRow } from '@/ui/rows';
+import { CardPanel } from '@/ui/cards';
+import { type Sections, useSections } from '@/ui/sections';
 import { space } from '@/ui/tokens';
 
 /** `lesson:` links stay in the app. */
@@ -110,13 +114,15 @@ export default function LessonScreen() {
   const st = useStore();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { course, slug, anchor } = useLocalSearchParams<{ course: string; slug: string; anchor?: string }>();
+  const { module, slug, anchor } = useLocalSearchParams<{ module: string; slug: string; anchor?: string }>();
+  const course = knowledgeModuleSlug(module);
   const { c, x: lesson, body, read: done, title, note } = lessonPage(st.catalog, course ?? '', slug ?? '');
   // the parts read as a long screen's sections: `web-app/areas.md`
   const parts = useMemo(() => lessonParts(body), [body]);
   const titled = parts.filter((part) => part.title !== null);
   const sections = useSections(titled.map((part) => ({ id: part.anchor!, label: part.title! })));
   const { jump } = sections;
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // opened at an anchor: scroll there once the text has been laid out
   useEffect(() => {
@@ -130,7 +136,7 @@ export default function LessonScreen() {
       new LessonRenderer((ref) => {
         const [target, frag] = ref.split('#');
         if (target === slug && frag) jump(frag);
-        else router.push({ pathname: '/lesson', params: { course: course ?? '', slug: target, anchor: frag ?? '' } });
+        else router.push(lessonRoute(course ?? '', target, frag ?? ''));
       }, theme.colors.primary),
     [course, slug, theme.colors.primary, jump],
   );
@@ -141,13 +147,17 @@ export default function LessonScreen() {
     // Mark read returns where the lesson was opened from: `web-app/pages/knowledge/lesson/`
     if (status === 'done') {
       if (router.canGoBack()) router.back();
-      else router.replace('/lessons');
+      else {
+        const subs = [...new Set(lesson?.teaches.map(([sub]) => sub))];
+        if (subs.length === 1) router.replace({ pathname: '/subtopic', params: { course, sub: subs[0] } });
+        else router.replace({ pathname: '/knowledge/[module]', params: { module } });
+      }
     }
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={title} note={[note]} />
+      <ScreenHeader statusBarHeight={0} title={title} note={[note]} />
       {!lesson || !c ? (
         <View style={styles.page}>
           <Loaded
@@ -161,7 +171,6 @@ export default function LessonScreen() {
         </View>
       ) : body ? (
         <>
-          <SectionBar sections={sections} />
           <ScrollView
             ref={sections.scroll}
             onScroll={sections.onScroll}
@@ -169,13 +178,28 @@ export default function LessonScreen() {
             scrollEventThrottle={32}
             contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 128 }]}
           >
+            {titled.length >= 5 && (
+              <View style={{ alignItems: 'flex-start' }}>
+                <Menu visible={menuOpen} onDismiss={() => setMenuOpen(false)} anchor={
+                  <Button mode="outlined" icon="chevron-down" onPress={() => setMenuOpen(true)}>Jump to section</Button>
+                }>
+                  {sections.items.map((item) => (
+                    <Menu.Item key={item.id} title={item.label} onPress={() => {
+                      setMenuOpen(false);
+                      jump(item.id);
+                    }} />
+                  ))}
+                </Menu>
+              </View>
+            )}
             {parts.map((part, i) =>
               part.title === null ? (
                 <Chunks key={i} text={part.text} renderer={renderer} register={sections.register} />
               ) : (
-                <PageSection key={i} of={sections} id={part.anchor!} title={part.title}>
+                <View key={i} ref={sections.register(part.anchor!)} collapsable={false} style={{ gap: space[2] }}>
+                  <Heading title={part.title} />
                   <Chunks text={part.text} renderer={renderer} register={sections.register} />
-                </PageSection>
+                </View>
               ),
             )}
             <Footer c={c} slug={slug ?? ''} />
@@ -205,7 +229,6 @@ export default function LessonScreen() {
 
 /** "Next": lessons that need this one. "Related": other lessons teaching the same subtopic. */
 function Footer({ c, slug }: { c: Course; slug: string }) {
-  const theme = useTheme();
   const { next, related } = lessonsAround(c, slug);
   // the cards add to the lesson, so a failed list reads as none, as on the web
   const listed = useEngine('/api/cards');
@@ -214,21 +237,16 @@ function Footer({ c, slug }: { c: Course; slug: string }) {
   const row = (title: string, items: Lesson[]) =>
     items.length ? (
       <View style={{ gap: space[1.5], marginTop: space[4] }}>
-        <Heading sub title={title} />
-        {/* destinations, so links rather than chips: a chip is a control */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 }}>
-          {items.map((x) => (
-            <Text
-              key={x.slug}
-              variant="bodyMedium"
-              accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/lesson', params: { course: c.slug, slug: x.slug } })}
-              style={{ color: theme.colors.primary }}
-            >
-              {x.title}
-            </Text>
-          ))}
-        </View>
+        <Heading title={title} count={items.length} />
+        <PickPanel>
+          {items.map((x) => {
+            const minutes = lessonMinutes(c, x);
+            return (
+              <PickRow key={x.slug} title={x.title} stats={minutes ? [{ value: aboutMinutes(minutes), label: '' }] : []}
+                onPress={() => router.push(lessonRoute(c.slug, x.slug))} />
+            );
+          })}
+        </PickPanel>
       </View>
     ) : null;
   return (
@@ -237,20 +255,8 @@ function Footer({ c, slug }: { c: Course; slug: string }) {
       {row(LESSON_RELATED, related)}
       {cards.length ? (
         <View style={{ gap: space[1.5], marginTop: space[4] }}>
-          <Heading sub title={LESSON_CARDS} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 }}>
-            {cards.map((card) => (
-              <Text
-                key={card.slug}
-                variant="bodyMedium"
-                accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } })}
-                style={{ color: theme.colors.primary }}
-              >
-                {card.title}
-              </Text>
-            ))}
-          </View>
+          <Heading title={SUBTOPIC_CARDS} count={cards.length} />
+          <CardPanel technique={null} cards={cards} graph={listed.data ?? []} />
         </View>
       ) : null}
     </>

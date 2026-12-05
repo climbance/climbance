@@ -17,7 +17,7 @@ export default function KnowledgeLayout() {
         <View accessibilityLabel={SECTION_KNOWLEDGE} style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8 }}>
           {courses.map((c) => {
             const module = knowledgeModuleSegment(c.slug);
-            const selected = pathname === `/knowledge/${module}`;
+            const selected = pathname === `/knowledge/${module}` || pathname.startsWith(`/knowledge/${module}/`);
             return <Button key={c.slug} compact mode={selected ? 'contained-tonal' : 'text'}
               accessibilityState={{ selected }}
               onPress={() => router.navigate({ pathname: '/knowledge/[module]', params: { module } })}>
