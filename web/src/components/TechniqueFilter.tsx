@@ -6,11 +6,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-
-function techniqueLabel(name: string) {
-  const words = name.replaceAll('-', ' ').replace(/\bdp\b/g, 'DP')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
+import { techniqueLabel } from '@/lib/format'
 
 export function TechniqueFilter({
   tags,

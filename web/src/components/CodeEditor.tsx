@@ -12,6 +12,7 @@ type Props = {
   onChange: (code: string) => void
   onSubmit: () => void
   handle?: Ref<EditorHandle>
+  autoFocus?: boolean
   readOnly?: boolean
 }
 
@@ -26,7 +27,7 @@ const locked = (readOnly: boolean) => [
 ]
 
 // the shared Python setup, with the web's own keymap and look
-export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = false }: Props) {
+export function CodeEditor({ initial, onChange, onSubmit, handle, autoFocus = true, readOnly = false }: Props) {
   const lock = useRef(new Compartment())
   const fit = useRef(new Compartment())
   const host = useRef<HTMLDivElement>(null)
@@ -115,7 +116,7 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
       }),
     })
     live.current = view
-    view.focus()
+    if (autoFocus) view.focus()
     const phone = matchMedia(PHONE)
     const refit = () => view.dispatch({ effects: fit.current.reconfigure(fitted(phone.matches)) })
     phone.addEventListener('change', refit)

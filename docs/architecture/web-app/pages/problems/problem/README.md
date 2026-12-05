@@ -11,9 +11,11 @@ failure label and retirement request.
   the statement and stays, since serving mints nothing, as
   `../../../../api/sitting.md` gives. A retired problem's path reads as its
   record and serves nothing.
-- **The problem's page reads the difficulty, the techniques, the counts the
-  user reached on the problem, and the cards** in one line above the
-  statement, and the statement is the page's body.
+- **The web workspace opens on the title, difficulty and statement.** Attempt
+  counts follow the statement. A disclosure holds the techniques and related
+  cards so the learner can try the problem before revealing a hint. Wide
+  screens give the editor three fifths of the workspace. Narrow screens open
+  on Problem and keep the editor mounted when switching to and from Code.
 - **A query parameter names where the user came from.** The picked problem is
   `/algorithms/problems/:problem_id` whichever page offered it, since a
   card's ladder
@@ -49,8 +51,9 @@ failure label and retirement request.
   editor starts with the signature on a first visit. The shortcut hint
   hides at narrow widths, and Restore my last solve stays beside Submit
   when a prior solve is available.
-- **The verdict appears under the editor.** The case strip shows a
-  result for each case in order. The first failing case shows the full
+- **The verdict appears under the editor.** Each web submission opens the
+  result. It collapses to the case count. The strip shows each case in order.
+  The first failing case shows the full
   input, expected value and returned value.
   [Submission verdicts](../../../../flows/drill-loop.md)
 
@@ -61,8 +64,9 @@ failure label and retirement request.
   solved or ended sitting stays on the page, and its press is
   the page's next act.
 - **A solved or ended sitting opened from a card offers the card's next rung
-  beside the way back.** The card is read again once the sitting is solved, so
-  the solve just made counts. The rung offered is never the problem just sat.
+  as its next action.** On the web it appears below the verdict and the
+  toolbar keeps its return link. The page reads the card again after a solve
+  so the latest result counts. The rung offered excludes the current problem.
   Without the press, a user working down a ladder returned to the card between
   every two rungs. The phone shows the press under the bar, since a rung's title
   does not fit beside the clock.

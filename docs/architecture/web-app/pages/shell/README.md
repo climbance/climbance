@@ -36,17 +36,17 @@ signed-in devices and the error screen that replaces a page that threw.
   bar.** The problem, cold and AI task sittings and the recall share it. The
   editor needs the height, and a cold sitting must not name the section's
   pages.
-- **The toolbar holds the wordmark's dot, the back link and the title at
-  the left.** The sitting's clock and acts, the scheme switch and the
-  account menu sit at the right. The back link names the source when a page
-  has several entry points, as when a problem opens from a card or a
-  listing.
+- **The toolbar links back to the source.** Regular practice puts the
+  problem title above its statement. Other workspaces show their title
+  and the wordmark's dot in the toolbar. Session controls, the scheme
+  switch and the account menu follow the link.
 - **On a desk the panels fill the window, and each scrolls on its own.**
   The brief reads on the left, and the editor and its actions on the right.
   An assisted sitting adds a third column for the assistant. The page itself
   does not scroll, so the toolbar and the editor stay in view.
-- **On a phone the panels stack and the page scrolls.** The toolbar wraps
-  its controls, and long code scrolls within the editor.
+- **On a phone, regular practice switches between Problem and Code.** An
+  assisted sitting adds Assistant. Other workspaces stack their panels.
+  The toolbar wraps its controls, and long code scrolls within the editor.
 - Sitting-specific controls and results are described on their pages.
   [Problem sitting](../problems/problem/README.md) ·
   [AI task](../practice/ai-task/README.md) ·

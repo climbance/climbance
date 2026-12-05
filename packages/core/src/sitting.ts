@@ -127,6 +127,7 @@ export interface SubmissionView {
   solved: boolean;
   overall: Outcome | undefined;
   verdict: string;
+  caseSummary: string;
   failures: string | null;
   // the first case failed, whole: the failing case is debugged by reading it
   failure: {
@@ -157,10 +158,12 @@ export function submissionView(submitted: Submitted): SubmissionView {
   const failed = failures(results);
   const failure = submitted.failure;
   const index = failure ? results.findIndex((one) => one.case_id === failure.case_id) : -1;
+  const caseSummary = `${passed} of ${results.length} cases passed`;
   return {
+    caseSummary,
     solved: submitted.attempt.solved,
     overall: severest(results),
-    verdict: `${submitted.attempt.solved ? 'Solved' : 'Not solved'}: ${passed} of ${results.length} cases passed`,
+    verdict: `${submitted.attempt.solved ? 'Solved' : 'Not solved'}: ${caseSummary}`,
     failures: failed.length ? failed.join(' · ') : null,
     failure: failure && {
       title: `Case ${index + 1}: ${OUTCOME_LABELS[failure.outcome]}`,

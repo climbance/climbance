@@ -31,6 +31,11 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
       case '/api/sittings/{sitting_id}':
         return { data: { title: 'A problem', statement: 'The statement', last: null,
           sitting: ended ? { ...sitting, ended_at: '2026-12-04T10:00:00Z' } : null } }
+      case '/api/problems/{problem_id}':
+        return { data: { difficulty: 'medium', attempt_count: 0,
+          techniques: ['binary-search', 'binary-search-tree', 'binary-tree'] } }
+      case '/api/cards':
+        return { data: [{ slug: 'binary-search', technique: 'binary-search', title: 'Binary search' }] }
       case '/api/problems/{problem_id}/carry':
         return { data: {} }
       default:
@@ -46,9 +51,22 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
         <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
+    const links = Array.from(host.querySelectorAll('ul[aria-label="Techniques"] a'))
+    expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Binary search', '/algorithms/techniques/binary-search'],
+      ['Binary search tree', '/algorithms/techniques/binary-search-tree'],
+      ['Binary tree', '/algorithms/techniques/binary-tree'],
+    ])
+    expect(host.querySelector('details a[href="/algorithms/cards/binary-search"]')).toBeTruthy()
     const buttons = Array.from(host.querySelectorAll('button'))
     const submitButton = buttons.find(button => button.textContent === 'Submit')
     expect(submitButton?.disabled).toBe(ended)
+    expect(buttons.some(button => button.textContent === 'End session')).toBe(false)
+    const codePanel = host.querySelector('#pane-Code')
+    await click('Code', host)
+    expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-pressed')).toBe('true')
+    await click('Problem', host)
+    expect(host.querySelector('#pane-Code')).toBe(codePanel)
     expect(buttons.some(button => button.textContent === 'Start assisted sitting')).toBe(false)
   } finally {
     await act(async () => root.unmount())
@@ -105,7 +123,7 @@ it.each([false, true])('leaves review optional for a sitting with solved=%s', as
     await click('Submit')
     if (!solved) {
       expect(host.textContent).not.toContain('Review attempts')
-      await click('End')
+      await click('End session')
       await click('End', document.querySelector('[role="alertdialog"]')!)
       expect(host.textContent).toContain('This sitting has ended')
     }

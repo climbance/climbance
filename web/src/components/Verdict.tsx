@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -25,14 +26,19 @@ export function Verdict({ submitted }: { submitted: Submitted }) {
   const view = submissionView(submitted)
 
   return (
-    <div className="space-y-stack">
-      <p className={cn('font-medium', view.overall && OUTCOME[view.overall].text)}>
-        {view.verdict}
-      </p>
-      {view.failures && <p className="text-meta text-muted-foreground">{view.failures}</p>}
-      <CaseStrip results={submitted.verification.results ?? []} />
-      {view.failure && <FailureView failure={view.failure} />}
-    </div>
+    <details key={submitted.attempt.id} open className="group/result rounded-lg border bg-card">
+      <summary className="flex min-h-10 items-center gap-2 px-3 text-meta font-semibold">
+        <ChevronDown aria-hidden className="size-4 -rotate-90 group-open/result:rotate-0" />
+        <span role="status" className={cn(view.overall && OUTCOME[view.overall].text)}>
+          {view.caseSummary}
+        </span>
+      </summary>
+      <div className="space-y-2 border-t px-3 py-2">
+        <CaseStrip results={submitted.verification.results ?? []} />
+        {view.failures && <p className="text-meta text-muted-foreground">{view.failures}</p>}
+        {view.failure && <FailureView failure={view.failure} />}
+      </div>
+    </details>
   )
 }
 
@@ -45,7 +51,11 @@ export function CaseStrip({ results }: { results: CaseResult[] }) {
           key={one.case_id}
           title={caseLabel(index, OUTCOME[one.outcome].label, one.elapsed_ms)}
           className={cn('size-3 rounded-sm', OUTCOME[one.outcome].mark)}
-        />
+        >
+          <span className="sr-only">
+            {caseLabel(index, OUTCOME[one.outcome].label, one.elapsed_ms)}
+          </span>
+        </li>
       ))}
     </ol>
   )
@@ -53,13 +63,15 @@ export function CaseStrip({ results }: { results: CaseResult[] }) {
 
 function FailureView({ failure }: { failure: NonNullable<SubmissionView['failure']> }) {
   return (
-    <div className="space-y-2 rounded-xl border px-4 py-3 text-meta">
+    <div className="space-y-2 text-meta">
       <p className={cn('font-medium', OUTCOME[failure.outcome].text)}>{failure.title}</p>
       <Value label={FAILURE_ARGS} value={failure.args} />
-      <Value label={FAILURE_EXPECTED} value={failure.expected} />
-      {failure.returnedText !== null && (
-        <Value label={FAILURE_RETURNED} text={failure.returnedText} />
-      )}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Value label={FAILURE_EXPECTED} value={failure.expected} />
+        {failure.returnedText !== null && (
+          <Value label={FAILURE_RETURNED} text={failure.returnedText} />
+        )}
+      </div>
       {failure.error && <Value label={FAILURE_ERROR} text={failure.error} />}
     </div>
   )
@@ -71,7 +83,7 @@ function Value({ label, value, text }: { label: string; value?: unknown; text?: 
   const shown = cutValue(full, whole)
 
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-1">
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground">{label}</span>
         {shown.long && (
