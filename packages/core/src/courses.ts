@@ -232,7 +232,7 @@ export function courseGroups(c: Course, rules: Rules, topics: Topic[] = c.topics
 
 /** Newest status record per course wins (stable by `t`, so file order breaks ties); default active. */
 export function courseStatuses(records: StatusRecord[]): Map<string, StatusRecord['status']> {
-  const sorted = [...records].sort((a, b) => cmp(a.t, b.t));
+  const sorted = [...records].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
   return new Map(sorted.map((r) => [r.course, r.status]));
 }
 

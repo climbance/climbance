@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  courseStatuses,
   newRecord,
   syncDelay,
   SyncLoop,
@@ -168,4 +169,18 @@ describe('a new record', () => {
     expect(syncDelay('attempt')).toBe(10_000);
     expect(syncDelay('focus')).toBe(0);
   });
+});
+
+it('restores the latest daily study choice after rapid switches and an unordered reload', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-11-10T08:00:00.100Z'));
+    const off = newRecord.status('algo', 'paused');
+    vi.advanceTimersByTime(120);
+    const on = newRecord.status('algo', 'active');
+    const older = { ...off, t: '2026-11-10T08:00:00Z' };
+    expect(courseStatuses([on, older, off]).get('algo')).toBe('active');
+  } finally {
+    vi.useRealTimers();
+  }
 });

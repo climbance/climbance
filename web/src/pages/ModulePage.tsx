@@ -1,9 +1,8 @@
 import {
   BACK_KNOWLEDGE, CERT_TAKE_EXAM, moduleCertLink, dueCount, foundationsProgress,
-  knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, MODULE_PAUSE,
-  MODULE_RESUME, moduleSummary, newRecord, nextUpView, OF, PAUSED, QUESTIONS_PASSED, summary,
+  knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY,
+  moduleSummary, newRecord, nextUpView, OF, QUESTIONS_PASSED, summary,
 } from '@climb/core'
-import { MoreHorizontal } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import { GraphViewSwitch } from '@/components/GraphViewSwitch'
@@ -13,7 +12,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel, Stat, Stats } from '@/components/Panel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
@@ -65,31 +63,22 @@ export function ModulePage() {
                     <StudyLink scope={scope} title={c.title} />
                     <Button asChild variant="outline"><Link to={examPath(module)}>{CERT_TAKE_EXAM}</Link></Button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {c.paused ? (
-                      <>
-                        <span className="text-meta">{PAUSED}</span>
-                        <Button size="sm" variant="outline" onClick={() => void k.add('status', newRecord.status(module, 'active'))}>
-                          {MODULE_RESUME}
-                        </Button>
-                      </>
-                    ) : (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" aria-label="Module options"><MoreHorizontal /></Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => void k.add('status', newRecord.status(module, 'paused'))}>
-                            {MODULE_PAUSE}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </div>
                   {(retention.weak > 0 || retention.soon > 0 || retention.retained > 0) && (
                     <p className="text-meta text-muted-foreground">{moduleSummary(retention)}</p>
                   )}
                 </Panel>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!c.paused}
+                  onClick={() => void k.add('status', newRecord.status(module, c.paused ? 'active' : 'paused'))}
+                  className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-lg text-left text-meta font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {INCLUDE_IN_DAILY_STUDY}
+                  <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-input bg-muted px-0.5 group-aria-checked:border-primary group-aria-checked:bg-primary">
+                    <span className="size-4 rounded-full bg-muted-foreground motion-safe:transition-transform group-aria-checked:translate-x-5 group-aria-checked:bg-primary-foreground" />
+                  </span>
+                </button>
               </Rail>
               {graph ? (
                 <ModuleMap key={module} c={c} b={b} />

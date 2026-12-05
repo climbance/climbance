@@ -10,7 +10,8 @@ module's groups and its map, scoped study and the module's status.
   in the right column on desktop and below the title on narrow screens.
 - Foundations topics offer direct study. Placement is hidden in this release.
   A subtopic's name opens its detail page. Study opens its first question.
-  Pause and Resume change the module's availability for ordinary study.
+  The Include in daily study switch sits below the study panel. Turning it
+  off pauses the module in the daily queue and keeps its progress.
 
 ## Core and optional topics
 

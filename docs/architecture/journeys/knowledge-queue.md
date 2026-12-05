@@ -104,8 +104,8 @@ in `packages/core`, on the web and on the phone alike.
   is the Module screen.** Topics list the released subtopics and their
   Foundations progress. The map shows the same subtopics and released lessons.
   `../web-app/pages/knowledge/module/README.md` gives the page.
-- **The module page offers Pause or Resume.** A paused module stays
-  visible on Knowledge home with its progress.
+- **Include in daily study turns daily practice on or off.** A paused module
+  stays visible on Knowledge home with its progress.
 - **A paused module leaves the next queue, the review queue and the exams.**
   The filtered queue still offers it, as
   `../core-package/knowledge/queues.md` gives under Module status.

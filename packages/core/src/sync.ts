@@ -172,7 +172,10 @@ export class SyncLoop {
 // each record a user makes, stamped as the engine stamps it: whole seconds,
 // `+00:00`, so two clients' records sort the same
 export const newRecord = {
-  status: (course: string, status: CourseStatus): StatusRecord => ({ t: isoNow(), course, status }),
+  // Rapid changes to the daily study switch must still replay in time order.
+  status: (course: string, status: CourseStatus): StatusRecord => ({
+    t: new Date().toISOString(), course, status,
+  }),
   lesson: (course: string, lesson: string, status: LessonRecord['status']): LessonRecord => ({
     t: isoNow(),
     course,

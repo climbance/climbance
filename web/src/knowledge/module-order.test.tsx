@@ -2,7 +2,7 @@ import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { AI_DRILLS_NONE, FILL_TITLE, JUDGE_TITLE, MODULE_RESUME, NOT_FOUND, PAUSED } from '@climb/core'
+import { AI_DRILLS_NONE, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
 import type { Studied } from '@/api/client'
@@ -48,11 +48,11 @@ it.each([
   if (formerlyArchived) expect(markup).toContain(`>${PAUSED}<`)
 })
 
-it('offers Resume directly on a formerly archived module', () => {
+it.each(['active', 'paused', 'archived'])('reflects %s module status in the daily study switch', (status) => {
   const markup = renderToStaticMarkup(
     <KnowledgeContext.Provider value={{
       ready: true, user: 'learner', snapshot,
-      records: [{ ...oldRecord, kind: 'status', line: { t: T, course: 'py', status: 'archived' } }],
+      records: [{ ...oldRecord, kind: 'status', line: { t: T, course: 'py', status } }],
       outbox: 0, sync: { running: false, error: null, lastAt: null },
       resync: async () => {}, add: async () => {}, leave: async () => 0,
     }}>
@@ -61,8 +61,8 @@ it('offers Resume directly on a formerly archived module', () => {
       </MemoryRouter>
     </KnowledgeContext.Provider>,
   )
-  expect(markup).toContain(`>${MODULE_RESUME}<`)
-  expect(markup).not.toContain('>Archive<')
+  expect(markup).toContain(`role="switch" aria-checked="${status === 'active'}"`)
+  expect(markup).toContain(INCLUDE_IN_DAILY_STUDY)
 })
 
 it.each([

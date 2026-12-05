@@ -1,7 +1,7 @@
 import { lessonRoute } from '@/lib/lessonRoutes';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import {
   GestureDetector,
   usePanGesture,
@@ -9,7 +9,7 @@ import {
   useSimultaneousGestures,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import { Button, SegmentedButtons, Text, useTheme } from 'react-native-paper';
+import { Button, SegmentedButtons, Switch, Text, useTheme } from 'react-native-paper';
 import { cancelAnimation, useSharedValue, withDecay } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -37,8 +37,7 @@ import {
   MODULE_MAP_TAB,
   MODULE_MISSING,
   moduleSummary,
-  MODULE_PAUSE,
-  MODULE_RESUME,
+  INCLUDE_IN_DAILY_STUDY,
   STUDY, STUDY_MODULE, type StartScope,
   CERT_TAKE_EXAM, moduleCertLink,
   summary,
@@ -108,22 +107,24 @@ export default function ModuleScreen() {
       {/* the web's order: the note, the presses, then Foundations progress */}
       <HeaderNote lines={[`${due} due · ${c.paused ? 'paused' : 'active'}`, moduleSummary(sum)]} />
       <View style={{ paddingHorizontal: space[4], gap: space[2], paddingBottom: space[2] }}>
-        <View style={[styles.row, { flexWrap: 'wrap' }]}>
-          <Button
-            mode="outlined"
-            compact
-            icon={c.paused ? 'play' : 'pause'}
-            onPress={() => void st.setCourseStatus(c.slug, c.paused ? 'active' : 'paused')}
-          >
-            {c.paused ? MODULE_RESUME : MODULE_PAUSE}
-          </Button>
-        </View>
         <Text variant="bodySmall">{progress.line}</Text>
         <Progress value={progress.passed} total={progress.total} label={progress.line} />
         {certLink && <Button compact style={{ alignSelf: 'flex-start' }}
           onPress={() => router.push({ pathname: '/knowledge/[module]/certifications', params: {
             module: p.module, ...(certLink.open && { open: certLink.open }),
           } })}>{certLink.label}</Button>}
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={INCLUDE_IN_DAILY_STUDY}
+          accessibilityState={{ checked: !c.paused }}
+          onPress={() => void st.setCourseStatus(c.slug, c.paused ? 'active' : 'paused')}
+          style={[styles.row, { minHeight: 48, justifyContent: 'space-between' }]}
+        >
+          <Text variant="bodyMedium">{INCLUDE_IN_DAILY_STUDY}</Text>
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Switch value={!c.paused} />
+          </View>
+        </Pressable>
         <SegmentedButtons
           value={tab}
           onValueChange={(v) => setTab(v as 'groups' | 'map')}
