@@ -47,6 +47,7 @@ class links to the file that specifies the record.
 | [Keeps](../api/retirement-requests.md) | product | global | append-only | the store |
 | [Feedback](../api/feedback.md) | user | private | append-only | the store |
 | [Run faults](../api/run-faults.md) | user | private | append-only | the store |
+| [Sample runs](../api/submission.md#the-sample-run) | user | private | append-only | the store |
 | [AI sittings](../api/ai-sitting.md) | user | private | revised once, at its end | the store |
 | [AI attempts and their gradings](../api/ai-sitting.md) | user | private | append-only | the store |
 | [AI decisions](../api/ai-sitting.md) | user | private | append-only | the store |

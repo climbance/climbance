@@ -3,7 +3,8 @@
     "RunKind": {
       "enum": [
         "submission",
-        "recall"
+        "recall",
+        "sample"
       ],
       "title": "RunKind",
       "type": "string"

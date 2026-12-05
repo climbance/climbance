@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from climb import mint
 from climb.caps import capped
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SittingStore
+from climb.log import AttemptLog, RunFaultLog, SampleRunLog, SittingStore
 from climb.log.assistant import runs_since
 from climb.problems import ProblemStore
 from climb.schema import (
@@ -261,7 +261,11 @@ def submissions_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
     capped(
         lambda since: (
             len(log.attempts(user_id, since=since))
-            + len(faults.for_user(user_id, kind=RunKind.SUBMISSION, since=since))
+            + len(SampleRunLog(log.root).for_user(user_id, since=since))
+            + sum(
+                len(faults.for_user(user_id, kind=kind, since=since))
+                for kind in (RunKind.SUBMISSION, RunKind.SAMPLE)
+            )
             + runs_since(log.root, user_id, since)
         ),
         at,

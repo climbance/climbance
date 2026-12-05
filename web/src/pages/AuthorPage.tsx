@@ -38,7 +38,7 @@ import { Button } from '@/components/ui/button'
 import { link } from '@/lib/openRows'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
-const KINDS = ['submission', 'recall'] as const
+const KINDS = ['submission', 'sample', 'recall'] as const
 
 // the author area's home, the inbox: `web-app/pages/author/inbox/README.md`.
 // The API's 403 guards it; a learner reads the not-found page rather than a refusal

@@ -298,6 +298,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/sittings/{sitting_id}/sample-runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sample Run */
+    post: operations['sample_run_api_sittings__sitting_id__sample_runs_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/sittings/{sitting_id}/start': {
     parameters: {
       query?: never;
@@ -901,9 +918,9 @@ export interface paths {
       cookie?: never;
     };
     /**
-    * Knowledge Snapshot
-    * @description The full published bank, including levels outside the learner release.
-    */
+     * Knowledge Snapshot
+     * @description The full published bank, including levels outside the learner release.
+     */
     get: operations['knowledge_snapshot_api_author_knowledge_snapshot_get'];
     put?: never;
     post?: never;
@@ -3578,7 +3595,7 @@ export interface components {
      * RunKind
      * @enum {string}
      */
-    RunKind: 'submission' | 'recall';
+    RunKind: 'submission' | 'recall' | 'sample';
     /**
      * RunOutcome
      * @enum {string}
@@ -3617,6 +3634,63 @@ export interface components {
       skipped: boolean;
       /** Joined */
       joined?: string | null;
+    };
+    /**
+     * Sample
+     * @description One sample as a sample run shows it: the case whole, and what the code
+     *     did on it.
+     */
+    Sample: {
+      /** Case Id */
+      case_id: string;
+      outcome: components['schemas']['CaseOutcome'];
+      /** Args */
+      args: unknown[];
+      /** Expected */
+      expected: unknown;
+      /** Returned */
+      returned: unknown;
+      /** Error */
+      error: string | null;
+      /** Elapsed Ms */
+      elapsed_ms: number | null;
+    };
+    /**
+     * SampleRun
+     * @description A sitting's code run on its problem's samples, minting no attempt:
+     *     `api/submission.md`.
+     */
+    SampleRun: {
+      /** Cap Ms */
+      cap_ms: number;
+      /** Runner */
+      runner: string;
+      /** Results */
+      results?: components['schemas']['CaseResult'][];
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Sitting Id */
+      sitting_id: string;
+      /** Code */
+      code: string;
+    };
+    /** Sampled */
+    Sampled: {
+      run: components['schemas']['SampleRun'];
+      /** Samples */
+      samples: components['schemas']['Sample'][];
+    };
+    /** Sampling */
+    Sampling: {
+      /** Code */
+      code: string;
     };
     /**
      * Seated
@@ -4186,6 +4260,11 @@ export interface components {
       feedback: components['schemas']['Feedback'][];
       /** Run Faults */
       run_faults: components['schemas']['RunFault'][];
+      /**
+       * Sample Runs
+       * @default []
+       */
+      sample_runs: components['schemas']['SampleRun'][];
       /**
        * Ai Sittings
        * @default []
@@ -4841,6 +4920,41 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Submitted'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  sample_run_api_sittings__sitting_id__sample_runs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sitting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Sampling'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Sampled'];
         };
       };
       /** @description Validation Error */

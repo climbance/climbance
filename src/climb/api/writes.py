@@ -52,7 +52,7 @@ from climb.sitting import (
 )
 from climb.solution_claims import load_problems
 from climb.storage import Database
-from climb.submission import submit_async
+from climb.submission import Sampled, run_samples_async, submit_async
 
 router = APIRouter()
 
@@ -65,6 +65,10 @@ class Submission(BaseModel):
     code: Code
     # the page restored an earlier solve in this sitting: `api/attempt-log.md`
     restored: bool = False
+
+
+class Sampling(BaseModel):
+    code: Code
 
 
 class Begin(BaseModel):
@@ -219,6 +223,14 @@ async def submission(root: Root, user_id: UserId, sitting_id: str, body: Submiss
         body.code,
         user_id=user_id,
         restored=body.restored,
+    )
+
+
+# the code on the problem's samples, minting no attempt: `api/submission.md`
+@router.post("/sittings/{sitting_id}/sample-runs")
+async def sample_run(root: Root, user_id: UserId, sitting_id: str, body: Sampling) -> Sampled:
+    return await run_samples_async(
+        SittingStore(root), CaseLog(root), AttemptLog(root), sitting_id, body.code, user_id=user_id
     )
 
 

@@ -45,6 +45,7 @@ from climb.log.recalls import RecallLog
 from climb.log.retirement_requests import RetirementRequestLog
 from climb.log.run_faults import RunFaultLog
 from climb.log.runs import CardRunLog
+from climb.log.sample_runs import SampleRunLog
 from climb.log.sittings import SittingStore
 from climb.log.store import AttemptLog
 from climb.log.table import (
@@ -66,6 +67,8 @@ from climb.log.table import (
     recall_attempts,
     retirement_requests,
     run_faults,
+    sample_run_case_results,
+    sample_runs,
     self_labels,
     sessions,
     sitting_pauses,
@@ -98,6 +101,7 @@ from climb.schema import (
     RecallAttempt,
     RetirementRequest,
     RunFault,
+    SampleRun,
     SelfLabel,
     SettingChange,
     Sitting,
@@ -142,6 +146,8 @@ class UserLog(BaseModel):
     retirement_requests: list[RetirementRequest]
     feedback: list[Feedback]
     run_faults: list[RunFault]
+    # the samples a sitting's code was run on: `api/submission.md`
+    sample_runs: list[SampleRun] = []
     # the AI sittings: `api/ai-sitting.md`
     ai_sittings: list[AISitting] = []
     ai_attempts: list[AIAttempt] = []
@@ -202,6 +208,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "retirement_requests": RetirementRequestLog(root).for_user(user_id),
             "feedback": FeedbackLog(root).for_user(user_id),
             "run_faults": RunFaultLog(root).for_user(user_id),
+            "sample_runs": SampleRunLog(root).for_user(user_id),
             "ai_sittings": ai_held,
             "ai_attempts": ai.attempts(user_id),
             "ai_attempt_gradings": ai.gradings(user_id),
@@ -256,6 +263,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         assistant_suggestions.c.call_id.in_(exchanges)
     )
     started = select(card_runs.c.id).where(card_runs.c.user_id == user_id)
+    sampled = select(sample_runs.c.id).where(sample_runs.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
     submitted = select(ai_attempts.c.id).where(ai_attempts.c.user_id == user_id)
     graded = select(ai_attempt_gradings.c.id).where(
@@ -304,6 +312,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (assistant_suggestions, assistant_suggestions.c.call_id.in_(exchanges)),
         (assistant_turns, turn_owner),
         (assisted_runs, assisted_runs.c.sitting_id.in_(held)),
+        (sample_run_case_results, sample_run_case_results.c.sample_run_id.in_(sampled)),
+        (sample_runs, sample_runs.c.user_id == user_id),
         (sitting_pauses, sitting_pauses.c.sitting_id.in_(held)),
         (sittings, sittings.c.user_id == user_id),
         (

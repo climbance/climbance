@@ -9,6 +9,11 @@ import {
   RESTORE_SOLVE,
   REVIEW_ATTEMPTS,
   REVIEW_ATTEMPTS_NOTE,
+  RESULTS_EMPTY,
+  runLabel,
+  runSamples,
+  sampleView,
+  type Sampled,
   SITTING_END,
   SITTING_ENDED,
   sittingBack,
@@ -25,10 +30,11 @@ import {
   nextRungAfter,
   sittingControls,
   submitToSitting,
+  submissionView,
   TOUCH_MS,
   touchSitting,
 } from '@climb/core'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Code2, FileText, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
@@ -38,7 +44,12 @@ import { api, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
-import { PracticePanes, WorkspaceHeader } from '@/components/CodingWorkspace'
+import {
+  EditorWithResults,
+  PracticePanes,
+  WorkspaceHeader,
+  WorkspacePane,
+} from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
 import { ClaimPrompt } from '@/components/ClaimPrompt'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
@@ -47,6 +58,7 @@ import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
+import { SampleResults } from '@/components/SampleResults'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -68,6 +80,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Verdict } from '@/components/Verdict'
+import { cn } from '@/lib/utils'
+import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { draftOf, keepDraft } from '@/lib/draft'
 import { fromPath } from '@/lib/paths'
@@ -82,7 +96,7 @@ type Props = {
 }
 
 // the problem's page once its statement is served. No sitting exists until the
-// first clock press or submission mints one, and `?sitting=` then names it, so
+// first clock press, sample run or submission mints one, and `?sitting=` then names it, so
 // a reload reads that sitting, ended or not: `web-app/pages/problems/problem/`
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
@@ -133,6 +147,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [running, setRunning] = useState(false)
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
+  const [sampling, setSampling] = useState(false)
+  // the last sample run, shown until the next submission
+  const [sampled, setSampled] = useState<Sampled | null>(null)
   const [submissions, setSubmissions] = useState(0)
   const [refused, setRefused] = useState<string | null>(null)
   // the sitting as the last pause or resume left it, over the one first loaded,
@@ -264,6 +281,15 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const keptRestored = opened.restored
   const solve = carried.data?.solved_code ?? null
 
+  // the results strip's one line: the last sample run, else the last verdict
+  const shown = sampled ? sampleView(sampled.samples) : null
+  const judged = !shown && verdict ? submissionView(verdict) : null
+  const status = shown
+    ? { text: shown.summary, className: shown.overall && OUTCOME[shown.overall].text }
+    : judged
+      ? { text: judged.verdict, className: judged.overall && OUTCOME[judged.overall].text }
+      : null
+
   // the user's own act: the solve is never carried, so it returns only here
   function restore() {
     if (solve === null) return
@@ -289,10 +315,24 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     }
   }
 
+  async function sample() {
+    if (running || sampling || inserting || ended) return
+    setSampling(true)
+    setRefused(null)
+    await actions.run(async () => {
+      const id = actions.latest?.sitting.id ?? sittingId
+      const ran = await runSamples(api, problemId, DEVICE, id, code.current ?? initial, now)
+      if (ran.minted) accept(ran.minted)
+      if (ran.ok) setSampled(ran.value)
+      else setRefused(ran.refused)
+    })
+    setSampling(false)
+  }
+
   async function submit() {
     // the shortcut reaches here with the press disabled: an ended sitting
     // takes no submission, as on the phone
-    if (running || inserting || ended) return
+    if (running || sampling || inserting || ended) return
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
@@ -302,6 +342,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
       if (sent.minted) accept(sent.minted)
       if (sent.ok) {
         setSubmitted(sent.value.submitted)
+        setSampled(null)
         setSubmissions((one) => one + 1)
         accept(sent.value.moved)
       } else setRefused(sent.refused)
@@ -382,118 +423,142 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
       )}
       <PracticePanes
         problem={
-          <div className="space-y-3">
-            <h1 className="text-heading font-semibold">{served.title}</h1>
-            <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions}>
-              <Markdown>{served.statement}</Markdown>
-            </ProblemFacts>
-            <ReportProblem problemId={problemId} />
-          </div>
+          <WorkspacePane label="Problem" icon={<FileText />} deskHeader>
+            <div className="space-y-3">
+              <h1 className="text-heading font-semibold">{served.title}</h1>
+              <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions}>
+                <Markdown>{served.statement}</Markdown>
+              </ProblemFacts>
+              <ReportProblem problemId={problemId} />
+            </div>
+          </WorkspacePane>
         }
         code={
-          <div className="flex h-full min-h-64 flex-col gap-2">
-            <div className="flex min-h-7 items-center justify-between gap-2">
-              <h2 className="min-w-0 truncate text-meta font-medium">
-                <span className="lg:hidden">{served.title}</span>
-                <span className="hidden font-mono lg:inline">solve.py</span>
-              </h2>
-              {solve !== null && !ended && (
-                <Button variant="ghost" size="sm" onClick={restore}>
-                  {RESTORE_SOLVE}
+          <WorkspacePane
+            label="solve.py"
+            icon={<Code2 />}
+            flush
+            deskHeader
+            footer={
+              <>
+                <Button
+                  variant="outline"
+                  onClick={sample}
+                  disabled={running || sampling || inserting || ended}
+                >
+                  {runLabel(sampling)}
                 </Button>
-              )}
-            </div>
-            <div className="min-h-32 flex-1">
-              <CodeEditor
-                // what was typed survives a reload; a first visit starts on the
-                // signature
-                autoFocus={false}
-                initial={initial}
-                onChange={(typed) => {
-                  code.current = typed
-                  keepDraft(user, draftKey, sittingId, typed, restored.current ?? keptRestored)
-                }}
-                onSubmit={submit}
-                handle={editor}
-                readOnly={ended || inserting}
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                variant={settled ? 'outline' : 'default'}
-                onClick={submit}
-                disabled={running || inserting || ended}
-              >
-                {submitLabel(running)}
-              </Button>
-              <kbd className="hidden font-mono text-meta text-muted-foreground sm:inline">
-                {SUBMIT_KEYS}
-              </kbd>
-            </div>
-            {verdict && (
-              <div className="max-h-[40%] shrink-0 overflow-auto">
-                <Verdict submitted={verdict} />
-              </div>
-            )}
-            {settled && (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button asChild size="sm">
-                  <Link
-                    to={
-                      after && card
-                        ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
-                        : back.to
-                    }
-                  >
-                    {after ? nextRung(after.title) : back.label}
-                    <ArrowRight />
-                  </Link>
+                <Button
+                  variant={settled ? 'outline' : 'default'}
+                  onClick={submit}
+                  disabled={running || sampling || inserting || ended}
+                >
+                  {submitLabel(running)}
                 </Button>
-                {verdict !== null && sittingId !== null && !assisted && (
-                  <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="ghost" size="sm" className="self-start" disabled={running}>
-                        {REVIEW_ATTEMPTS}
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                      <DialogHeader>
-                        <DialogTitle>{REVIEW_ATTEMPTS}</DialogTitle>
-                        <DialogDescription>{REVIEW_ATTEMPTS_NOTE}</DialogDescription>
-                      </DialogHeader>
-                      {reviewOpen && (
-                        <ClaimPrompt
-                          sittingId={sittingId}
-                          drilled={drilled}
-                          review
-                          onDone={() => setReviewOpen(false)}
-                        />
-                      )}
-                    </DialogContent>
-                  </Dialog>
+                <kbd className="hidden font-mono text-meta text-muted-foreground sm:inline">
+                  {SUBMIT_KEYS}
+                </kbd>
+                {solve !== null && !ended && (
+                  <Button variant="ghost" size="sm" className="ml-auto" onClick={restore}>
+                    {RESTORE_SOLVE}
+                  </Button>
                 )}
-              </div>
-            )}
-            {assisted && sittingId !== null && !ended && (
-              <AssistedRun
-                sittingId={sittingId}
-                code={() => code.current ?? initial}
-                disabled={inserting}
-              />
-            )}
-          </div>
+              </>
+            }
+          >
+            <EditorWithResults
+              status={
+                status && <span className={cn('font-medium', status.className)}>{status.text}</span>
+              }
+              editor={
+                <CodeEditor
+                  // what was typed survives a reload and a pane remounted at a
+                  // new width; a first visit starts on the signature
+                  autoFocus={false}
+                  initial={() => code.current ?? initial}
+                  onChange={(typed) => {
+                    code.current = typed
+                    keepDraft(user, draftKey, sittingId, typed, restored.current ?? keptRestored)
+                  }}
+                  onSubmit={submit}
+                  handle={editor}
+                  readOnly={ended || inserting}
+                />
+              }
+            >
+              {sampled ? (
+                <SampleResults key={sampled.run.id} sampled={sampled} />
+              ) : verdict ? (
+                <Verdict submitted={verdict} />
+              ) : (
+                <p className="text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
+              )}
+              {settled && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild size="sm">
+                    <Link
+                      to={
+                        after && card
+                          ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
+                          : back.to
+                      }
+                    >
+                      {after ? nextRung(after.title) : back.label}
+                      <ArrowRight />
+                    </Link>
+                  </Button>
+                  {verdict !== null && sittingId !== null && !assisted && (
+                    <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" size="sm" className="self-start" disabled={running}>
+                          {REVIEW_ATTEMPTS}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>{REVIEW_ATTEMPTS}</DialogTitle>
+                          <DialogDescription>{REVIEW_ATTEMPTS_NOTE}</DialogDescription>
+                        </DialogHeader>
+                        {reviewOpen && (
+                          <ClaimPrompt
+                            sittingId={sittingId}
+                            drilled={drilled}
+                            review
+                            onDone={() => setReviewOpen(false)}
+                          />
+                        )}
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </div>
+              )}
+              {assisted && sittingId !== null && !ended && (
+                <AssistedRun
+                  sittingId={sittingId}
+                  code={() => code.current ?? initial}
+                  disabled={inserting}
+                />
+              )}
+            </EditorWithResults>
+          </WorkspacePane>
         }
         assistant={
           assisted &&
           sittingId !== null && (
-            <AssistantPanel
-              key={sittingId}
-              sittingId={sittingId}
-              ended={ended}
-              files={() => ({ 'solve.py': code.current ?? initial })}
-              onInsert={insertSuggestion}
-              disabled={inserting || running || moving}
-            />
+            <WorkspacePane
+              label={ended ? 'Assistant transcript' : 'Assistant'}
+              icon={<Sparkles />}
+              deskHeader
+            >
+              <AssistantPanel
+                key={sittingId}
+                sittingId={sittingId}
+                ended={ended}
+                files={() => ({ 'solve.py': code.current ?? initial })}
+                onInsert={insertSuggestion}
+                disabled={inserting || running || moving}
+              />
+            </WorkspacePane>
           )
         }
       />

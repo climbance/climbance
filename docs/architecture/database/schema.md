@@ -103,6 +103,10 @@ flowchart LR
         subgraph snapshot_tables["Snapshot"]
             corpus_version
         end
+        subgraph submission_tables["Submission"]
+            sample_run_case_results
+            sample_runs
+        end
     end
     subgraph cli["Command line"]
         subgraph ai_task_generation_tables["AI task generation"]
@@ -234,6 +238,9 @@ flowchart LR
     recall_attempts --> card_templates
     recall_attempts --> cards
     retirement_requests --> problems
+    sample_run_case_results --> sample_runs
+    sample_run_case_results --> test_cases
+    sample_runs --> sittings
     self_labels --> attempts
     site_outcomes --> card_templates
     site_outcomes --> problems
@@ -324,6 +331,8 @@ flowchart LR
 | `recall_attempts` | Recall | `card_id` → `cards`, `template_id` → `card_templates`, `user_id` → `users` |
 | `retirement_requests` | Retirement requests | `problem_id` → `problems`, `user_id` → `users` |
 | `run_faults` | Run faults | `user_id` → `users` |
+| `sample_run_case_results` | Submission | `case_id` → `test_cases`, `sample_run_id` → `sample_runs` |
+| `sample_runs` | Submission | `sitting_id` → `sittings`, `user_id` → `users` |
 | `self_labels` | Self-labels | `attempt_id` → `attempts` |
 | `sessions` | Sign-in | `user_id` → `users` |
 | `setting_changes` | Knowledge log | `user_id` → `users` |

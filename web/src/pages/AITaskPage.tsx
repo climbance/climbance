@@ -135,7 +135,7 @@ export function AITaskPage() {
           <ErrorLine>{refused}</ErrorLine>
         </div>
       )}
-      <WorkspaceColumns>
+      <WorkspaceColumns labels={['Task', 'Code']}>
         <div className="min-w-0 space-y-section">
           <div className="space-y-stack">
             <p className="text-meta text-muted-foreground">{aiTaskFacts(view)}</p>
@@ -206,7 +206,7 @@ export function AITaskPage() {
         <WorkspaceEditor
           editor={
             <CodeEditor
-              initial={initial}
+              initial={() => code.current ?? initial}
               readOnly={over}
               onChange={(typed) => {
                 code.current = typed
@@ -215,27 +215,29 @@ export function AITaskPage() {
               onSubmit={() => void send('visible')}
             />
           }
+          footer={
+            over ? (
+              <p className="text-meta text-muted-foreground">{AI_ENDED}</p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-stack">
+                <Button disabled={running} onClick={() => void send('visible')}>
+                  {AI_RUN_VISIBLE}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={running || view.hidden_left === 0 || decisionOwed}
+                  onClick={() => void send('hidden')}
+                >
+                  {AI_SUBMIT_HIDDEN}
+                </Button>
+                <Button variant="ghost" disabled={running} onClick={() => void end()}>
+                  {AI_END}
+                </Button>
+              </div>
+            )
+          }
         >
-          {over ? (
-            <p className="text-meta text-muted-foreground">{AI_ENDED}</p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-stack">
-              <Button disabled={running} onClick={() => void send('visible')}>
-                {AI_RUN_VISIBLE}
-              </Button>
-              <Button
-                variant="outline"
-                disabled={running || view.hidden_left === 0 || decisionOwed}
-                onClick={() => void send('hidden')}
-              >
-                {AI_SUBMIT_HIDDEN}
-              </Button>
-              <Button variant="ghost" disabled={running} onClick={() => void end()}>
-                {AI_END}
-              </Button>
-            </div>
-          )}
-          <div className="max-h-[45%] space-y-stack overflow-auto">
+          <div className="space-y-stack">
             <p className="text-meta text-muted-foreground">{hiddenLeftText(view.hidden_left)}</p>
             {running && <p className="text-meta">{AI_GRADING}</p>}
             {hidden && <p className="text-meta font-medium">{gradingVerdict(hidden)}</p>}

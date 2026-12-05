@@ -801,6 +801,55 @@
         }
       }
     },
+    "/api/sittings/{sitting_id}/sample-runs": {
+      "post": {
+        "summary": "Sample Run",
+        "operationId": "sample_run_api_sittings__sitting_id__sample_runs_post",
+        "parameters": [
+          {
+            "name": "sitting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sitting Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sampling"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sampled"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sittings/{sitting_id}/start": {
       "post": {
         "summary": "Clock Started",
@@ -9262,7 +9311,8 @@
         "type": "string",
         "enum": [
           "submission",
-          "recall"
+          "recall",
+          "sample"
         ],
         "title": "RunKind"
       },
@@ -9348,6 +9398,152 @@
         ],
         "title": "Rung",
         "description": "One problem on a ladder, with the templates its canonicals display.\n\nA rung the selector filled covers none. `required` is derived from what the\nrung covers rather than stored, and a rung covering the optional template\nbeside a core one offers that form as the alternative approach."
+      },
+      "Sample": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CaseOutcome"
+          },
+          "args": {
+            "items": {},
+            "type": "array",
+            "title": "Args"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "returned": {
+            "title": "Returned"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "outcome",
+          "args",
+          "expected",
+          "returned",
+          "error",
+          "elapsed_ms"
+        ],
+        "title": "Sample",
+        "description": "One sample as a sample run shows it: the case whole, and what the code\ndid on it."
+      },
+      "SampleRun": {
+        "properties": {
+          "cap_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Cap Ms"
+          },
+          "runner": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Runner"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CaseResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "sitting_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Sitting Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cap_ms",
+          "runner",
+          "id",
+          "created_at",
+          "user_id",
+          "sitting_id",
+          "code"
+        ],
+        "title": "SampleRun",
+        "description": "A sitting's code run on its problem's samples, minting no attempt:\n`api/submission.md`."
+      },
+      "Sampled": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/SampleRun"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/Sample"
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "samples"
+        ],
+        "title": "Sampled"
+      },
+      "Sampling": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 65536,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Sampling"
       },
       "Seated": {
         "properties": {
@@ -10801,6 +10997,14 @@
             },
             "type": "array",
             "title": "Run Faults"
+          },
+          "sample_runs": {
+            "items": {
+              "$ref": "#/components/schemas/SampleRun"
+            },
+            "type": "array",
+            "title": "Sample Runs",
+            "default": []
           },
           "ai_sittings": {
             "items": {

@@ -7,8 +7,8 @@ import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
 
 type Sitting = components['schemas']['Sitting'];
 type Carry = components['schemas']['Carry'];
-type CaseResult = components['schemas']['CaseResult'];
 type Submitted = components['schemas']['Submitted'];
+type Sample = components['schemas']['Sample'];
 type Outcome = components['schemas']['CaseOutcome'];
 
 export interface ClockState {
@@ -119,7 +119,7 @@ export function editorOpening(
 }
 
 /** The outcome a run reads as: its severest case, so a verdict's line and its marks agree. */
-export function severest(results: CaseResult[]): Outcome | undefined {
+export function severest(results: { outcome: Outcome }[]): Outcome | undefined {
   return SEVEREST.find((outcome) => results.some((one) => one.outcome === outcome));
 }
 
@@ -180,6 +180,37 @@ export function submissionView(submitted: Submitted): SubmissionView {
             : JSON.stringify(failure.returned),
       error: failure.error,
     },
+  };
+}
+
+export interface SampleView {
+  summary: string;
+  overall: Outcome | undefined;
+  cases: {
+    label: string;
+    outcome: Outcome;
+    args: unknown[];
+    expected: unknown;
+    // what the code returned, where it returned anything
+    returnedText: string | null;
+    error: string | null;
+  }[];
+}
+
+/** A sample run as the results show it: every sample whole, passed or not. */
+export function sampleView(samples: Sample[]): SampleView {
+  const passed = samples.filter((one) => one.outcome === 'passed').length;
+  return {
+    summary: `${passed} of ${samples.length} samples passed`,
+    overall: severest(samples),
+    cases: samples.map((one, index) => ({
+      label: `Case ${index + 1}`,
+      outcome: one.outcome,
+      args: one.args,
+      expected: one.expected,
+      returnedText: one.outcome === 'passed' || one.outcome === 'wrong' ? JSON.stringify(one.returned) : null,
+      error: one.error ?? null,
+    })),
   };
 }
 
@@ -244,7 +275,13 @@ export const endNote = (submitted: boolean) =>
     ? 'The clock stops for good, and no more submissions are taken. Your attempts are kept.'
     : 'The clock stops for good, and no more submissions are taken. Nothing was submitted, so the sitting keeps only the time the clock ran.';
 export const END_KEEP = 'Keep solving';
-export const submitLabel = (running: boolean) => (running ? 'Running…' : 'Submit');
+export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'Submit');
+export const RESULTS = 'Results';
+// before the first run: what each press does, and that Run records no attempt
+export const RESULTS_EMPTY =
+  'Run tries your code on the first cases and records no attempt. Submit runs every case and records the attempt.';
+export const SAMPLE_RUN = 'Run';
+export const SUBMISSION = 'Submission';
 export const RESTORE_SOLVE = 'Restore my last solve';
 export const sittingRefused = (why: string) => `Refused: ${why}`;
 export const CLAIM_TITLE = 'The claim';

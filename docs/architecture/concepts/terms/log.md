@@ -11,9 +11,9 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   cases. An `AttemptVerification` record stores one run, and is private to the
   user where a solution's `Verification` is product data.
 - **Sitting**: one session on one problem in the drill loop, timed or not,
-  from the first clock press or submission. It may mint several attempts, and
-  each of them carries the sitting's id. The record is revised while the
-  sitting runs and kept after the sitting ends.
+  from the first clock press, sample run or submission. It may mint several
+  attempts, and each of them carries the sitting's id. The record is revised
+  while the sitting runs and kept after the sitting ends.
 - **Pause**: an interval a sitting's clock is stopped for. The elapsed time a
   sitting reports excludes every pause.
 - **Cold sitting**: a sitting served with no title, technique, card or
@@ -25,6 +25,10 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   case's `solve` calls.
 - **Drill loop**: the practice flow: pick a technique and a problem, read the
   card, solve, then answer the claim and the label.
+- **Samples**: a problem's first three cases, in the order they were
+  appended.
+- **Sample run**: a sitting's code run on its problem's samples, minting no
+  attempt. A `SampleRun` record stores one.
 - **Run fault**: a user's run the sandbox answered no result for, stored so
   the run caps count it.
 - **Retirement request**: a user's request that a problem be retired, naming

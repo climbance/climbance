@@ -6,6 +6,7 @@ import {
   moveSitting,
   PracticeClock,
   sittingControls,
+  runSamples,
   submitToSitting,
   touchSitting,
   type components,
@@ -142,6 +143,17 @@ describe("the sitting's requests", () => {
     });
     const sent = await submitToSitting(client, 'p1', 'web', 's1', { code: 'x', restored: false }, now);
     expect(sent.ok && sent.value.moved.elapsedSec).toBe(42);
+  });
+
+  it('mints the sitting before a sample run that finds none', async () => {
+    const { client, calls } = fake({
+      '/api/problems/{problem_id}/sittings': { sitting: sitting({ id: 'new' }), elapsed_sec: null },
+      '/api/sittings/{sitting_id}/sample-runs': { run: { id: 'r1' }, samples: [] },
+    });
+    const ran = await runSamples(client, 'p1', 'web', null, 'x', now);
+    expect(calls).toEqual(['/api/problems/{problem_id}/sittings', '/api/sittings/{sitting_id}/sample-runs']);
+    expect(ran.ok && ran.value.run.id).toBe('r1');
+    expect(ran.minted?.sitting.id).toBe('new');
   });
 
   it("reports a thrown refusal by the engine's own sentence", async () => {

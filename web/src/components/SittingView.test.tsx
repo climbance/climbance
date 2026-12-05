@@ -43,6 +43,12 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
     }
   })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  // a phone's width, where the panes switch by tabs rather than resize
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }))
   const host = document.createElement('div')
   const root = createRoot(host)
   try {

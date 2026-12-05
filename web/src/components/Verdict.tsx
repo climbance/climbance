@@ -77,7 +77,7 @@ function FailureView({ failure }: { failure: NonNullable<SubmissionView['failure
   )
 }
 
-function Value({ label, value, text }: { label: string; value?: unknown; text?: string }) {
+export function Value({ label, value, text }: { label: string; value?: unknown; text?: string }) {
   const [whole, setWhole] = useState(false)
   const full = text ?? JSON.stringify(value)
   const shown = cutValue(full, whole)

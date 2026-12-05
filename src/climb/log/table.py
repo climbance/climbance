@@ -366,6 +366,46 @@ retirement_requests = Table(
 )
 
 
+# a sitting's code run on its problem's samples, which mints no attempt:
+# `api/submission.md`
+sample_runs = Table(
+    "sample_runs",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    Column("sitting_id", Text, ForeignKey("sittings.id"), nullable=False, index=True),
+    Column("code", Text, nullable=False),
+    Column("cap_ms", Integer, nullable=False),
+    Column("runner", Text, nullable=False),
+    CheckConstraint("cap_ms > 0", name="capped"),
+    CheckConstraint("runner <> ''", name="runner_named"),
+)
+
+sample_run_case_results = Table(
+    "sample_run_case_results",
+    metadata,
+    Column("sample_run_id", Text, ForeignKey("sample_runs.id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("case_id", Text, ForeignKey("test_cases.id"), nullable=False),
+    Column("outcome", enumerated(CaseOutcome), nullable=False),
+    Column("elapsed_ms", Integer),
+    Column("error", Text),
+    Column("returned", Text),
+    Column("rule", enumerated(CaseRule)),
+    CheckConstraint(
+        "outcome NOT IN ('passed', 'wrong') OR elapsed_ms IS NOT NULL", name="returned_was_timed"
+    ),
+    CheckConstraint("error IS NULL OR outcome = 'crashed'", name="only_a_crash_names_an_error"),
+    CheckConstraint("returned IS NULL OR outcome = 'wrong'", name="only_a_wrong_case_returned"),
+    CheckConstraint(
+        "rule IS NULL OR outcome IN ('passed', 'wrong')", name="only_a_compared_case_ruled"
+    ),
+    CheckConstraint("elapsed_ms >= 0", name="elapsed_counted"),
+)
+
+
 # one user's run the sandbox answered no result for, counted by the caps:
 # `api/run-faults.md`
 run_faults = Table(

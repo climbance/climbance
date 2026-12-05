@@ -33,6 +33,7 @@ from climb.schema import (
     ProblemKeep,
     RatingSource,
     RecallAttempt,
+    SampleRun,
     SelfLabel,
     SiteOutcome,
     Sitting,
@@ -308,6 +309,17 @@ def recall_attempt(
         template_id=template_id,
         code=code,
         hints=list(hints),
+        **execution.model_dump(),
+    )
+
+
+def sample_run(one: Sitting, code: str, execution: Execution, at: datetime) -> SampleRun:
+    return SampleRun(
+        id=new_id(),
+        created_at=at,
+        user_id=one.user_id,
+        sitting_id=one.id,
+        code=code,
         **execution.model_dump(),
     )
 

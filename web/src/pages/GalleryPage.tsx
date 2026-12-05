@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import type { Submitted, Template } from '@/api/client'
 import { AccountMenu } from '@/components/AccountMenu'
 import { CodeEditor } from '@/components/CodeEditor'
+import { WorkspaceEditor } from '@/components/CodingWorkspace'
 import { ElapsedClock } from '@/components/ElapsedClock'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
@@ -335,11 +336,18 @@ export function GalleryPage() {
       </Section>
 
       <Section title="The editor">
-        <div className="h-64">
-          <CodeEditor
-            initial={'def solve(piles: list[int], h: int) -> int:\n    # the form\n    return 0\n'}
-            onChange={() => {}}
-            onSubmit={() => {}}
+        <div className="h-72 rounded-lg bg-background p-2">
+          <WorkspaceEditor
+            footer={<Button size="sm">Submit</Button>}
+            editor={
+              <CodeEditor
+                initial={
+                  'def solve(piles: list[int], h: int) -> int:\n    # the form\n    return 0\n'
+                }
+                onChange={() => {}}
+                onSubmit={() => {}}
+              />
+            }
           />
         </div>
       </Section>

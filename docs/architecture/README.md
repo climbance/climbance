@@ -223,8 +223,8 @@ flowchart TB
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     subgraph api["API"]
-        sitting["Sitting<br/>Times one session on one problem, minted at the first clock press or submission, and ended where next read."]
-        submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result."]
+        sitting["Sitting<br/>Times one session on one problem, minted at the first clock press, sample run or submission, and ended where next read."]
+        submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on the problem's samples, minting no attempt."]
         runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."]
         run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
         attempt_log["Attempt log<br/>Appends each attempt and its attempt verification; private to the user."]
@@ -253,7 +253,7 @@ flowchart TB
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     web_app -->|"starts, pauses and ends the clock"| sitting
-    web_app -->|"submits code for the problem"| submission
+    web_app -->|"submits code for the problem; runs it on the samples"| submission
     submission -->|"mints the sitting where no clock started"| sitting
     submission -->|"runs the code against the problem's cases"| runner
     web_app -->|"opens an AI task's sitting and submits a component"| ai_sitting
@@ -264,6 +264,7 @@ flowchart TB
     runner -->|"records a run that answered nothing"| run_faults
     submission -.->|"counts recent runs against the caps"| run_faults
     submission -->|"appends the attempt and its verification"| attempt_log
+    submission -->|"appends each sample run"| database
     web_app -->|"names the techniques the code used"| attempt_claims
     web_app -->|"says why the attempt went as it did"| self_labels
     template_schedule -.->|"replays each sitting's verdict as a review"| attempt_log

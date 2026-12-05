@@ -106,6 +106,7 @@ from climb.schema.recall import LADDER, Hint, RecallAttempt
 from climb.schema.record import AttemptRecord
 from climb.schema.retirement_request import RetirementRequest
 from climb.schema.run_fault import RunFault, RunKind
+from climb.schema.sample_run import SampleRun
 from climb.schema.seed import CardSeed, TemplateSeed
 from climb.schema.sitting import Pause, Sitting
 from climb.schema.solution import Solution, SolutionHead, SolutionRole
@@ -223,6 +224,7 @@ __all__ = [
     "RetirementRequest",
     "RunFault",
     "RunKind",
+    "SampleRun",
     "Selector",
     "SelfLabel",
     "SettingChange",

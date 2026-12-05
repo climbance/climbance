@@ -4,14 +4,24 @@ and no connection: `api/README.md`, Routes that wait."""
 
 import json
 from datetime import datetime
+from typing import Any
 
+from pydantic import BaseModel, ConfigDict
 from starlette.concurrency import run_in_threadpool
 
 from climb import mint
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SittingStore
+from climb.log import AttemptLog, RunFaultLog, SampleRunLog, SittingStore
 from climb.runner import CaseRun, judge, judge_async, runner
-from climb.schema import CaseOutcome, CaseResult, Execution, RunKind, Sitting, TestCase
+from climb.schema import (
+    CaseOutcome,
+    CaseResult,
+    Execution,
+    RunKind,
+    SampleRun,
+    Sitting,
+    TestCase,
+)
 from climb.sitting import DRILL_CAP_MS, Admitted, Failure, Submitted, admit
 
 
@@ -55,6 +65,68 @@ async def submit_async(
         user_id, RunKind.SUBMISSION, ready.at, judge_async(code, ready.cases, cap_ms=DRILL_CAP_MS)
     )
     return await run_in_threadpool(record, log, ready, code, runs, restored=restored)
+
+
+# how many of a problem's first cases a sample run executes: `api/submission.md`
+SAMPLES = 3
+
+
+class Sample(BaseModel):
+    """One sample as a sample run shows it: the case whole, and what the code
+    did on it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    case_id: str
+    outcome: CaseOutcome
+    args: list[Any]
+    expected: Any
+    returned: Any  # on a passed or a wrong case alone
+    error: str | None  # on a crash alone
+    elapsed_ms: int | None
+
+
+class Sampled(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    run: SampleRun
+    samples: list[Sample]
+
+
+async def run_samples_async(
+    sittings: SittingStore,
+    cases: CaseLog,
+    log: AttemptLog,
+    sitting_id: str,
+    code: str,
+    *,
+    user_id: str,
+) -> Sampled:
+    """The code on the problem's samples, under the submission's checks and
+    caps, recorded as a sample run rather than an attempt."""
+    ready = await run_in_threadpool(admit, sittings, cases, log, sitting_id, user_id=user_id)
+    samples = ready.cases[:SAMPLES]
+    runs = await RunFaultLog(log.root).counted_async(
+        user_id, RunKind.SAMPLE, ready.at, judge_async(code, samples, cap_ms=DRILL_CAP_MS)
+    )
+    judged = Execution(cap_ms=DRILL_CAP_MS, runner=runner(), results=[result for result, _ in runs])
+    record = mint.sample_run(ready.sitting, code, judged, ready.at)
+    await run_in_threadpool(SampleRunLog(log.root).append, record)
+    return Sampled(
+        run=record,
+        samples=[
+            Sample(
+                case_id=case.id,
+                outcome=result.outcome,
+                args=case.args,
+                expected=case.expected,
+                returned=ran.value if ran.returned else None,
+                error=result.error,
+                elapsed_ms=result.elapsed_ms,
+            )
+            for case, (result, ran) in zip(samples, runs, strict=True)
+        ],
+    )
 
 
 def record(

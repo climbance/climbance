@@ -8,7 +8,9 @@ import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } fro
 export type EditorHandle = { replace: (code: string) => void; insert: (code: string) => void }
 
 type Props = {
-  initial: string
+  // read once, at mount: a function lets a remounted editor take what was
+  // typed rather than the text the page opened with
+  initial: string | (() => string)
   onChange: (code: string) => void
   onSubmit: () => void
   handle?: Ref<EditorHandle>
@@ -27,7 +29,14 @@ const locked = (readOnly: boolean) => [
 ]
 
 // the shared Python setup, with the web's own keymap and look
-export function CodeEditor({ initial, onChange, onSubmit, handle, autoFocus = true, readOnly = false }: Props) {
+export function CodeEditor({
+  initial,
+  onChange,
+  onSubmit,
+  handle,
+  autoFocus = true,
+  readOnly = false,
+}: Props) {
   const lock = useRef(new Compartment())
   const fit = useRef(new Compartment())
   const host = useRef<HTMLDivElement>(null)
@@ -68,7 +77,7 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, autoFocus = tr
     const view = new EditorView({
       parent: host.current,
       state: EditorState.create({
-        doc: initial,
+        doc: typeof initial === 'function' ? initial() : initial,
         extensions: [
           ...pythonEditing(),
           lock.current.of(locked(readOnly)),
@@ -87,26 +96,27 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, autoFocus = tr
             '&': {
               height: '100%',
               fontSize: 'var(--text-code)',
-              backgroundColor: 'var(--color-background)',
+              backgroundColor: 'var(--color-card)',
               color: 'var(--color-foreground)',
             },
             '.cm-scroller': { fontFamily: 'var(--font-mono)' },
-            // one inset for the whole box, the 0.75rem a code block on any
-            // page takes. The first line's highlight then stops short of the
-            // border rather than running into its rounded corner, and the
-            // code sits as far from its numbers as the numbers sit from the
-            // edge. The gutter takes no padding of its own: CodeMirror
-            // offsets the first gutter element by the content's, and a second
-            // one would drop every number below its line
+            // flush in its pane: the pane is the frame, so the editor draws
+            // none. The gutter takes no padding of its own: CodeMirror offsets
+            // the first gutter element by the content's, and a second one would
+            // drop every number below its line
             '.cm-content': { padding: '0.75rem 0' },
             '.cm-line': { padding: '0 0.75rem' },
             '.cm-gutters': {
-              backgroundColor: 'var(--color-muted)',
+              backgroundColor: 'var(--color-card)',
               color: 'var(--color-muted-foreground)',
               border: 'none',
             },
             '.cm-lineNumbers .cm-gutterElement': { padding: '0 0.5rem 0 0.75rem' },
-            '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--color-accent)' },
+            '.cm-activeLine': { backgroundColor: 'var(--color-accent)' },
+            '.cm-activeLineGutter': {
+              backgroundColor: 'transparent',
+              color: 'var(--color-foreground)',
+            },
             '.cm-cursor': { borderLeftColor: 'var(--color-foreground)' },
             '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
               backgroundColor: 'var(--color-code-selection)',
@@ -135,5 +145,5 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, autoFocus = tr
     live.current?.dispatch({ effects: lock.current.reconfigure(locked(readOnly)) })
   }, [readOnly])
 
-  return <div ref={host} className="h-full overflow-hidden rounded-lg border bg-card" />
+  return <div ref={host} className="h-full overflow-hidden bg-card" />
 }

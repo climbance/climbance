@@ -38,7 +38,6 @@ import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { BackLink } from '@/components/BackLink'
 import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
-import { SectionHeading } from '@/components/SectionHeading'
 import { Panel, PanelFrame, PanelStrip } from '@/components/Panel'
 import { CaseStrip } from '@/components/Verdict'
 import { Tag } from '@/components/Tag'
@@ -246,7 +245,7 @@ function Trainer({ slug, templateSlug, trigger, signature, checkOpens, head }: P
     return <Ran ran={ran} slug={slug} templateSlug={templateSlug} checkOpens={checkOpens} />
 
   return (
-    <WorkspaceColumns>
+    <WorkspaceColumns labels={['Recall', 'Code']}>
       <section className="min-w-0 space-y-section">
         {head}
         <Panel>
@@ -274,32 +273,38 @@ function Trainer({ slug, templateSlug, trigger, signature, checkOpens, head }: P
         editor={
           // the signature, and the file otherwise blank: `cli/generation/test-cases.md` gives why
           // the parameter order is stated rather than inferred
-          <CodeEditor initial={blank} onChange={(typed) => (code.current = typed)} onSubmit={run} />
+          <CodeEditor
+            initial={() => code.current}
+            onChange={(typed) => (code.current = typed)}
+            onSubmit={run}
+          />
+        }
+        footer={
+          <>
+            <Button onClick={run} disabled={running}>
+              {runLabel(running)}
+            </Button>
+            <span className="text-meta text-muted-foreground">{SUBMIT_KEYS}</span>
+            {/* the ladder, so the reader sees what a hint costs before taking
+                it: each one answers more of the question than the last */}
+            <span className="ml-auto flex items-center gap-2 text-meta text-muted-foreground">
+              {HINTS.map((one) => (
+                <span
+                  key={one}
+                  className={cn(taken.some((each) => each.hint === one) && 'line-through')}
+                >
+                  {HINT_NAMES[one]}
+                </span>
+              ))}
+              {next !== null && (
+                <Button variant="outline" size="sm" onClick={hint}>
+                  {takeHint(next)}
+                </Button>
+              )}
+            </span>
+          </>
         }
       >
-        <div className="flex flex-wrap items-center gap-stack">
-          <Button onClick={run} disabled={running}>
-            {runLabel(running)}
-          </Button>
-          <span className="text-meta text-muted-foreground">{SUBMIT_KEYS}</span>
-          {/* the ladder, so the reader sees what a hint costs before taking
-              it: each one answers more of the question than the last */}
-          <span className="ml-auto flex items-center gap-2 text-meta text-muted-foreground">
-            {HINTS.map((one) => (
-              <span
-                key={one}
-                className={cn(taken.some((each) => each.hint === one) && 'line-through')}
-              >
-                {HINT_NAMES[one]}
-              </span>
-            ))}
-            {next !== null && (
-              <Button variant="outline" size="sm" onClick={hint}>
-                {takeHint(next)}
-              </Button>
-            )}
-          </span>
-        </div>
         {refused && <ErrorLine>{recallRefused(refused)}</ErrorLine>}
       </WorkspaceEditor>
     </WorkspaceColumns>
@@ -329,7 +334,7 @@ function Ran({
   const view = recallView(ran, checkOpens)
 
   return (
-    <WorkspaceColumns>
+    <WorkspaceColumns labels={['Result', RECALL_FORM]}>
       <div className="min-w-0 space-y-section">
         <Panel>
           <p
@@ -362,7 +367,6 @@ function Ran({
       {/* the form on a press: a user who failed to recall it learns which form
           it was and decides whether to read it */}
       <section className="min-w-0 space-y-stack">
-        <SectionHeading title={RECALL_FORM} />
         {form === null ? (
           <RevealPress label={REVEAL_FORM} onReveal={() => void reveal()} />
         ) : (

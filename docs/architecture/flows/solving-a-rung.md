@@ -23,7 +23,7 @@ sequenceDiagram
     web_app->>card_states: reads a card's ladder and its state
     card_states->>attempt_log: reads which rungs are solved
     card_states->>sitting: reads which rungs a sitting skipped
-    web_app->>submission: submits code for the problem
+    web_app->>submission: submits code for the problem#59; runs it on the samples
     submission->>sitting: mints the sitting where no clock started
     submission->>runner: runs the code against the problem's cases
     runner->>broker: asks for one run: code, arguments, cap

@@ -77,8 +77,7 @@ export function AssistantPanel({ sittingId, ended, files, onInsert, disabled }: 
   }
 
   return (
-    <aside aria-label="Assistant" className="min-w-0 space-y-stack rounded-lg border p-4">
-      <h2 className="font-semibold">{ended ? 'Assistant transcript' : 'Assistant'}</h2>
+    <div className="min-w-0 space-y-stack">
       {!ended && (
         <p className="text-meta text-muted-foreground">
           The assistant sees your editor files when you send a message. Check its replies before
@@ -157,6 +156,6 @@ export function AssistantPanel({ sittingId, ended, files, onInsert, disabled }: 
         </form>
       )}
       {refused && <ErrorLine>{refused}</ErrorLine>}
-    </aside>
+    </div>
   )
 }

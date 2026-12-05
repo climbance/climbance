@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class RunKind(StrEnum):
     SUBMISSION = "submission"
     RECALL = "recall"
+    SAMPLE = "sample"
 
 
 class RunFault(BaseModel):

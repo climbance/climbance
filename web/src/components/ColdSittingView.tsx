@@ -199,7 +199,7 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
       {solved && !ended && (
         <p className="px-4 pt-3 text-meta text-muted-foreground">{COLD_SOLVED_LINE}</p>
       )}
-      <WorkspaceColumns>
+      <WorkspaceColumns labels={['Problem', 'Code']}>
         <section className="space-y-stack">
           {facts && (
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
@@ -232,7 +232,7 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
             <CodeEditor
               // the end replaces the editor with the submitted code, read-only
               key={String(ended)}
-              initial={ended ? (last?.attempt.code ?? initial) : initial}
+              initial={() => (ended ? (last?.attempt.code ?? initial) : (code.current ?? initial))}
               onChange={(typed) => {
                 code.current = typed
                 keepDraft(user, problemId, sittingId, typed)
@@ -241,13 +241,17 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
               readOnly={ended}
             />
           }
+          footer={
+            <>
+              <Button onClick={submit} disabled={running || ended}>
+                {submitLabel(running)}
+              </Button>
+              <span className="hidden text-meta text-muted-foreground sm:inline">
+                {SUBMIT_HINT}
+              </span>
+            </>
+          }
         >
-          <div className="flex flex-wrap items-center gap-stack">
-            <Button onClick={submit} disabled={running || ended}>
-              {submitLabel(running)}
-            </Button>
-            <span className="hidden text-meta text-muted-foreground sm:inline">{SUBMIT_HINT}</span>
-          </div>
           {last && (
             <Panel>
               <p

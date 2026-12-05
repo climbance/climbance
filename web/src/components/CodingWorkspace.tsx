@@ -1,10 +1,17 @@
-import { AI_ENGINEERING_MENU } from '@climb/core'
-import { useState, type ReactNode } from 'react'
+import { AI_ENGINEERING_MENU, RESULTS } from '@climb/core'
+import { Code2, FileText } from 'lucide-react'
+import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
+import { useDefaultLayout } from 'react-resizable-panels'
 import { Link } from 'react-router'
 
 import { AccountMenu } from '@/components/AccountMenu'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
+
+// Tailwind's lg: under it the panes stack or switch, and nothing resizes
+const DESK = '(min-width: 64rem)'
 
 // a sitting's one toolbar, in place of the main navigation: the way back and
 // the title at the left, the sitting's own controls, the scheme and the
@@ -19,7 +26,7 @@ export function WorkspaceHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="sticky top-0 z-10 shrink-0 border-b bg-background px-4">
+    <header className="sticky top-0 z-10 shrink-0 bg-background px-4">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2">
         {/* the wordmark's dot, alone: the sitting needs the room */}
         {title && (
@@ -44,34 +51,166 @@ export function WorkspaceHeader({
   )
 }
 
-// the panels under the toolbar. On a desk they fill the window and each
-// scrolls on its own; on a phone they stack and the page scrolls
-export function WorkspaceColumns({
+// one panel of a workspace: a strip naming it, a body that scrolls on its
+// own, and the panel's presses in a footer that stays in view
+export function WorkspacePane({
+  label,
+  icon,
+  actions,
+  footer,
+  flush = false,
+  deskHeader = false,
   children,
-  assisted = false,
 }: {
+  label: string
+  icon?: ReactNode
+  actions?: ReactNode
+  footer?: ReactNode
+  // the body runs edge to edge, as the editor does
+  flush?: boolean
+  // a phone's tabs already name the pane
+  deskHeader?: boolean
   children: ReactNode
-  assisted?: boolean
 }) {
   return (
-    <div
-      className={cn(
-        'grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2 lg:divide-x',
-        'lg:*:min-h-0 lg:*:overflow-y-auto *:p-4',
-        assisted && 'xl:grid-cols-3',
-      )}
+    <section
+      aria-label={label}
+      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
-      {children}
-    </div>
+      <div
+        className={cn(
+          'h-10 shrink-0 items-center gap-2 border-b px-3 text-meta font-medium',
+          deskHeader ? 'hidden lg:flex' : 'flex',
+        )}
+      >
+        <span aria-hidden className="text-muted-foreground [&>svg]:size-4">
+          {icon}
+        </span>
+        <h2 className="min-w-0 truncate">{label}</h2>
+        {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
+      </div>
+      <div className={cn('min-h-0 flex-1 overflow-auto', !flush && 'p-4')}>{children}</div>
+      {footer && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t px-3 py-2">
+          {footer}
+        </div>
+      )}
+    </section>
   )
 }
 
-export function WorkspaceEditor({ editor, children }: { editor: ReactNode; children: ReactNode }) {
+// the panes side by side, each width dragged by the gap between two panes.
+// The widths are kept in the browser: they are about the screen, not the user
+function Split({ id, sizes, children }: { id: string; sizes: number[]; children: ReactNode[] }) {
+  const layout = useDefaultLayout({ id: `workspace-${id}`, storage: localStorage })
   return (
-    <section className="flex min-w-0 flex-col gap-stack lg:h-full">
-      <div className="min-h-96 flex-1 lg:min-h-48">{editor}</div>
-      {children}
-    </section>
+    <ResizablePanelGroup
+      id={`workspace-${id}`}
+      defaultLayout={layout.defaultLayout}
+      onLayoutChanged={layout.onLayoutChanged}
+      className="min-h-0 flex-1 px-2 pb-2"
+    >
+      {children.map((pane, index) => (
+        <Fragment key={index}>
+          {index > 0 && (
+            <ResizableHandle
+              className={cn(
+                'w-2 bg-transparent after:w-2',
+                'before:absolute before:inset-y-3 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:transition-colors',
+                'hover:before:bg-primary/50 focus-visible:ring-0 focus-visible:before:bg-primary data-[separator=active]:before:bg-primary',
+              )}
+            />
+          )}
+          <ResizablePanel id={`pane-${index}`} defaultSize={`${sizes[index]}`} minSize="20">
+            {pane}
+          </ResizablePanel>
+        </Fragment>
+      ))}
+    </ResizablePanelGroup>
+  )
+}
+
+// the panels under the toolbar. On a desk they sit side by side and resize;
+// on a phone they stack and the page scrolls. A pane the caller did not build
+// is given one under its label
+export function WorkspaceColumns({ labels, children }: { labels: string[]; children: ReactNode }) {
+  const desk = useMedia(DESK)
+  const panes = Children.toArray(children).map((child, index) =>
+    isValidElement(child) && child.type === WorkspaceEditor ? (
+      child
+    ) : (
+      <WorkspacePane key={index} label={labels[index]} icon={<FileText />}>
+        {child}
+      </WorkspacePane>
+    ),
+  )
+  if (desk)
+    return (
+      <Split id={`columns-${panes.length}`} sizes={panes.length === 3 ? [30, 40, 30] : [40, 60]}>
+        {panes}
+      </Split>
+    )
+  return <div className="flex flex-col gap-2 px-2 pb-2">{panes}</div>
+}
+
+// the editor flush in its pane, and the presses under it
+export function WorkspaceEditor({
+  editor,
+  footer,
+  children,
+}: {
+  editor: ReactNode
+  footer?: ReactNode
+  children?: ReactNode
+}) {
+  return (
+    <WorkspacePane label="Code" icon={<Code2 />} flush footer={footer}>
+      <div className="flex h-full min-h-96 flex-col lg:min-h-0">
+        <div className="min-h-48 flex-1">{editor}</div>
+        {children && (
+          <div className="max-h-[45%] shrink-0 space-y-stack overflow-auto border-t p-4">
+            {children}
+          </div>
+        )}
+      </div>
+    </WorkspacePane>
+  )
+}
+
+// the editor over its results, the line between them dragged as the gap
+// between panes is, and the height kept with the widths
+export function EditorWithResults({
+  editor,
+  status,
+  children,
+}: {
+  editor: ReactNode
+  // the last result's one line, beside the strip's name
+  status?: ReactNode
+  children: ReactNode
+}) {
+  const layout = useDefaultLayout({ id: 'workspace-results', storage: localStorage })
+  return (
+    <ResizablePanelGroup
+      id="workspace-results"
+      orientation="vertical"
+      defaultLayout={layout.defaultLayout}
+      onLayoutChanged={layout.onLayoutChanged}
+    >
+      <ResizablePanel id="editor" defaultSize="65" minSize="20">
+        {editor}
+      </ResizablePanel>
+      <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-primary/50 focus-visible:bg-primary focus-visible:ring-0 data-[separator=active]:bg-primary" />
+      <ResizablePanel id="results" defaultSize="35" minSize="10">
+        <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
+          <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-meta">
+            <h2 className="font-medium">{RESULTS}</h2>
+            {status && <div className="ml-auto min-w-0 truncate">{status}</div>}
+          </div>
+          <div className="min-h-0 flex-1 space-y-stack overflow-auto p-4">{children}</div>
+        </section>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   )
 }
 
@@ -85,15 +224,22 @@ export function PracticePanes({
   code: ReactNode
   assistant?: ReactNode
 }) {
+  const desk = useMedia(DESK)
   const [active, setActive] = useState('Problem')
   const panes = [
     { name: 'Problem', content: problem },
     { name: 'Code', content: code },
     ...(assistant ? [{ name: 'Assistant', content: assistant }] : []),
   ]
+  if (desk)
+    return (
+      <Split id={`practice-${panes.length}`} sizes={assistant ? [30, 40, 30] : [40, 60]}>
+        {panes.map(({ content }) => content)}
+      </Split>
+    )
   return (
     <>
-      <div role="group" aria-label="Workspace view" className="flex border-b px-3 lg:hidden">
+      <div role="group" aria-label="Workspace view" className="flex px-3">
         {panes.map(({ name }) => (
           <button
             key={name}
@@ -107,24 +253,11 @@ export function PracticePanes({
           </button>
         ))}
       </div>
-      <div
-        className={cn(
-          'grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] lg:divide-x',
-          assistant ? 'lg:grid-cols-[3fr_4fr_3fr]' : 'lg:grid-cols-[2fr_3fr]',
-        )}
-      >
+      <div className="min-h-0 flex-1 px-2 pb-2">
         {panes.map(({ name, content }) => (
-          <section
-            key={name}
-            id={`pane-${name}`}
-            aria-label={name}
-            className={cn(
-              'min-h-0 min-w-0 overflow-auto p-3 sm:p-4',
-              name !== active && 'hidden lg:block',
-            )}
-          >
+          <div key={name} id={`pane-${name}`} className={cn('h-full', name !== active && 'hidden')}>
             {content}
-          </section>
+          </div>
         ))}
       </div>
     </>

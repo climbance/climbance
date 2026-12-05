@@ -44,6 +44,15 @@ signed-in devices and the error screen that replaces a page that threw.
   The brief reads on the left, and the editor and its actions on the right.
   An assisted sitting adds a third column for the assistant. The page itself
   does not scroll, so the toolbar and the editor stay in view.
+- **Each panel is a pane: a strip naming it, a body, and a footer holding
+  its presses.** The editor runs edge to edge in its pane and draws no
+  frame of its own. A border around the editor inside the pane read as a
+  text box placed on a page rather than as an editor.
+- **On a desk the gap between two panes drags their widths.** The browser
+  keeps the widths, as it keeps the colour scheme, since they are about the
+  screen rather than the user. Every workspace with the same number of panes
+  shares one set of widths. The height between an editor and its results is
+  kept the same way.
 - **On a phone, regular practice switches between Problem and Code.** An
   assisted sitting adds Assistant. Other workspaces stack their panels.
   The toolbar wraps its controls, and long code scrolls within the editor.
