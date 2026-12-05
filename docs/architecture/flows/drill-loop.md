@@ -28,7 +28,7 @@ sequenceDiagram
     participant mastery as Mastery
     participant predictions as Predictions
     learner->>web_app: practises in a browser [a web browser]
-    web_app->>submission: submits code for the problem#59; runs it on the samples
+    web_app->>submission: submits code for the problem#59; runs it on the cases the user chose
     submission->>run_faults: counts recent runs against the caps
     submission->>sitting: mints the sitting where no clock started
     sitting->>database: revises the sitting in place
@@ -93,7 +93,7 @@ sequenceDiagram
   the clock before the statement was shown made opening a problem a commitment,
   and the author avoided opening problems because of it.
 - **Opening a problem records nothing.** `../api/sitting.md` gives why the
-  sitting waits for the first clock press, sample run or submission. A user
+  sitting waits for the first clock press, test run or submission. A user
   can then read any number of statements before choosing one to solve.
 
 ### The clock

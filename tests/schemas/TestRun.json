@@ -1,0 +1,204 @@
+{
+  "$defs": {
+    "CaseOutcome": {
+      "enum": [
+        "passed",
+        "wrong",
+        "timeout",
+        "crashed"
+      ],
+      "title": "CaseOutcome",
+      "type": "string"
+    },
+    "CaseRule": {
+      "description": "Which comparison decided a returned value: `api/runner.md`.",
+      "enum": [
+        "equal",
+        "close",
+        "unordered",
+        "unordered_close"
+      ],
+      "title": "CaseRule",
+      "type": "string"
+    },
+    "ReferenceOutcome": {
+      "description": "How the reference solution answered a test run's own case.",
+      "enum": [
+        "returned",
+        "timeout",
+        "crashed"
+      ],
+      "title": "ReferenceOutcome",
+      "type": "string"
+    },
+    "TestRunCase": {
+      "description": "One case of a test run: a sample run unedited, or arguments the user\ntyped, decided by the reference solution's value: `api/submission.md`.",
+      "properties": {
+        "args": {
+          "items": {},
+          "title": "Args",
+          "type": "array"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "expected": {
+          "default": null,
+          "title": "Expected"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferenceOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reference_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Error"
+        },
+        "returned": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Returned"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "args",
+        "outcome"
+      ],
+      "title": "TestRunCase",
+      "type": "object"
+    }
+  },
+  "description": "A sitting's code run on the cases the user chose, minting no attempt:\n`api/submission.md`.",
+  "properties": {
+    "cap_ms": {
+      "exclusiveMinimum": 0,
+      "title": "Cap Ms",
+      "type": "integer"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/TestRunCase"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "code": {
+      "title": "Code",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "runner": {
+      "minLength": 1,
+      "title": "Runner",
+      "type": "string"
+    },
+    "sitting_id": {
+      "minLength": 1,
+      "title": "Sitting Id",
+      "type": "string"
+    },
+    "user_id": {
+      "minLength": 1,
+      "title": "User Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "user_id",
+    "sitting_id",
+    "code",
+    "cap_ms",
+    "runner",
+    "cases"
+  ],
+  "title": "TestRun",
+  "type": "object"
+}

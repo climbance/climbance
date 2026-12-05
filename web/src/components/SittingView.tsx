@@ -11,9 +11,13 @@ import {
   REVIEW_ATTEMPTS_NOTE,
   RESULTS_EMPTY,
   runLabel,
-  runSamples,
-  sampleView,
-  type Sampled,
+  runTests,
+  testRunView,
+  type Tested,
+  caseDraft,
+  parameters,
+  parsedCases,
+  type CaseDraft,
   SITTING_END,
   SITTING_ENDED,
   sittingBack,
@@ -46,6 +50,7 @@ import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
 import {
   EditorWithResults,
+  type ResultsTab,
   PracticePanes,
   WorkspaceHeader,
   WorkspacePane,
@@ -58,7 +63,8 @@ import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
-import { SampleResults } from '@/components/SampleResults'
+import { TestRunResults } from '@/components/TestRunResults'
+import { Testcases } from '@/components/Testcases'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -83,7 +89,7 @@ import { Verdict } from '@/components/Verdict'
 import { cn } from '@/lib/utils'
 import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
-import { draftOf, keepDraft } from '@/lib/draft'
+import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
 import { fromPath } from '@/lib/paths'
 import { useKnowledge } from '@/knowledge/context'
 
@@ -96,7 +102,7 @@ type Props = {
 }
 
 // the problem's page once its statement is served. No sitting exists until the
-// first clock press, sample run or submission mints one, and `?sitting=` then names it, so
+// first clock press, test run or submission mints one, and `?sitting=` then names it, so
 // a reload reads that sitting, ended or not: `web-app/pages/problems/problem/`
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
@@ -147,9 +153,13 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [running, setRunning] = useState(false)
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
-  const [sampling, setSampling] = useState(false)
-  // the last sample run, shown until the next submission
-  const [sampled, setSampled] = useState<Sampled | null>(null)
+  const [testing, setTesting] = useState(false)
+  // the last test run, shown until the next submission
+  const [tested, setTested] = useState<Tested | null>(null)
+  // the cases as edited here, none while the samples stand
+  const [edited, setEdited] = useState<CaseDraft[] | null | undefined>(undefined)
+  const [invalid, setInvalid] = useState<[number, number] | null>(null)
+  const [tab, setTab] = useState<ResultsTab | null>(null)
   const [submissions, setSubmissions] = useState(0)
   const [refused, setRefused] = useState<string | null>(null)
   // the sitting as the last pause or resume left it, over the one first loaded,
@@ -281,8 +291,18 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const keptRestored = opened.restored
   const solve = carried.data?.solved_code ?? null
 
-  // the results strip's one line: the last sample run, else the last verdict
-  const shown = sampled ? sampleView(sampled.samples) : null
+  const names = parameters(served.signature)
+  const drafts =
+    (edited === undefined ? casesOf(user, problemId) : edited) ??
+    (served.samples ?? []).map((args) => caseDraft(args, names))
+  function editCases(next: CaseDraft[] | null) {
+    setEdited(next)
+    setInvalid(null)
+    if (user !== null) keepCases(user, problemId, next)
+  }
+
+  // the results strip's one line: the last test run, else the last verdict
+  const shown = tested ? testRunView(tested.cases) : null
   const judged = !shown && verdict ? submissionView(verdict) : null
   const status = shown
     ? { text: shown.summary, className: shown.overall && OUTCOME[shown.overall].text }
@@ -315,24 +335,34 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     }
   }
 
-  async function sample() {
-    if (running || sampling || inserting || ended) return
-    setSampling(true)
+  async function test() {
+    if (running || testing || inserting || ended) return
     setRefused(null)
+    const parsed = parsedCases(drafts, names)
+    if (!parsed.ok) {
+      setInvalid(parsed.at)
+      setTab('testcase')
+      setRefused(parsed.error)
+      return
+    }
+    setTesting(true)
     await actions.run(async () => {
       const id = actions.latest?.sitting.id ?? sittingId
-      const ran = await runSamples(api, problemId, DEVICE, id, code.current ?? initial, now)
+      const typed = code.current ?? initial
+      const ran = await runTests(api, problemId, DEVICE, id, typed, parsed.cases, now)
       if (ran.minted) accept(ran.minted)
-      if (ran.ok) setSampled(ran.value)
-      else setRefused(ran.refused)
+      if (ran.ok) {
+        setTested(ran.value)
+        setTab('results')
+      } else setRefused(ran.refused)
     })
-    setSampling(false)
+    setTesting(false)
   }
 
   async function submit() {
     // the shortcut reaches here with the press disabled: an ended sitting
     // takes no submission, as on the phone
-    if (running || sampling || inserting || ended) return
+    if (running || testing || inserting || ended) return
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
@@ -342,7 +372,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
       if (sent.minted) accept(sent.minted)
       if (sent.ok) {
         setSubmitted(sent.value.submitted)
-        setSampled(null)
+        setTested(null)
+        setTab('results')
         setSubmissions((one) => one + 1)
         accept(sent.value.moved)
       } else setRefused(sent.refused)
@@ -443,15 +474,15 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
               <>
                 <Button
                   variant="outline"
-                  onClick={sample}
-                  disabled={running || sampling || inserting || ended}
+                  onClick={test}
+                  disabled={running || testing || inserting || ended}
                 >
-                  {runLabel(sampling)}
+                  {runLabel(testing)}
                 </Button>
                 <Button
                   variant={settled ? 'outline' : 'default'}
                   onClick={submit}
-                  disabled={running || sampling || inserting || ended}
+                  disabled={running || testing || inserting || ended}
                 >
                   {submitLabel(running)}
                 </Button>
@@ -467,6 +498,18 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             }
           >
             <EditorWithResults
+              tab={tab ?? (verdict ? 'results' : 'testcase')}
+              onTab={setTab}
+              testcase={
+                <Testcases
+                  drafts={drafts}
+                  names={names}
+                  onChange={editCases}
+                  onReset={() => editCases(null)}
+                  invalid={invalid}
+                  disabled={ended}
+                />
+              }
               status={
                 status && <span className={cn('font-medium', status.className)}>{status.text}</span>
               }
@@ -486,8 +529,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 />
               }
             >
-              {sampled ? (
-                <SampleResults key={sampled.run.id} sampled={sampled} />
+              {tested ? (
+                <TestRunResults key={tested.run.id} tested={tested} />
               ) : verdict ? (
                 <Verdict submitted={verdict} />
               ) : (

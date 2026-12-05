@@ -33,7 +33,6 @@ from climb.schema import (
     ProblemKeep,
     RatingSource,
     RecallAttempt,
-    SampleRun,
     SelfLabel,
     SiteOutcome,
     Sitting,
@@ -42,6 +41,8 @@ from climb.schema import (
     SolutionRole,
     TemplateMatch,
     TestCase,
+    TestRun,
+    TestRunCase,
     Verification,
     WritingState,
 )
@@ -313,14 +314,24 @@ def recall_attempt(
     )
 
 
-def sample_run(one: Sitting, code: str, execution: Execution, at: datetime) -> SampleRun:
-    return SampleRun(
+def test_run(
+    one: Sitting,
+    code: str,
+    cases: Sequence[TestRunCase],
+    at: datetime,
+    *,
+    cap_ms: int,
+    runner: str,
+) -> TestRun:
+    return TestRun(
         id=new_id(),
         created_at=at,
         user_id=one.user_id,
         sitting_id=one.id,
         code=code,
-        **execution.model_dump(),
+        cap_ms=cap_ms,
+        runner=runner,
+        cases=list(cases),
     )
 
 

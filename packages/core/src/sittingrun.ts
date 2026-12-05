@@ -9,7 +9,7 @@ import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, clockState, type ClockMove, typ
 
 type Sitting = components['schemas']['Sitting'];
 type Submitted = components['schemas']['Submitted'];
-export type Sampled = components['schemas']['Sampled'];
+export type Tested = components['schemas']['Tested'];
 
 /** The sitting as the engine last read it, with when the platform received that reading. */
 export interface Moved {
@@ -99,7 +99,7 @@ async function attempt<T>(run: () => Promise<Outcome<T>>): Promise<Outcome<T>> {
   }
 }
 
-/** The first clock press, sample run or submission mints the sitting it runs in, named by its device. */
+/** The first clock press, test run or submission mints the sitting it runs in, named by its device. */
 export function beginSitting(
   client: EngineClient,
   problemId: string,
@@ -194,22 +194,23 @@ export function submitToSitting(
   });
 }
 
-/** The code on the problem's samples, minting the sitting where none runs, and no attempt. */
-export function runSamples(
+/** The code on the cases the user chose, minting the sitting where none runs, and no attempt. */
+export function runTests(
   client: EngineClient,
   problemId: string,
   device: string,
   sittingId: string | null,
   code: string,
+  cases: unknown[][],
   now: () => number,
-): Promise<Outcome<Sampled> & { minted?: Moved }> {
+): Promise<Outcome<Tested> & { minted?: Moved }> {
   return attempt(async () => {
     const seated = await sittingFor(client, problemId, device, sittingId, now);
     if (!seated.ok) return seated;
     const { id, minted } = seated;
-    const { data, error } = await client.POST('/api/sittings/{sitting_id}/sample-runs', {
+    const { data, error } = await client.POST('/api/sittings/{sitting_id}/test-runs', {
       params: { path: { sitting_id: id } },
-      body: { code },
+      body: { code, cases },
     });
     return data ? { ok: true, value: data, minted } : { ok: false, refused: described(error), minted };
   });

@@ -203,6 +203,7 @@ flowchart LR
     climb_solution_claims --> climb_runs
     climb_solution_claims --> climb_solutions
     climb_submission --> climb_sitting
+    climb_submission --> climb_solutions
     climb_template_schedule --> climb_knowledge
 ```
 

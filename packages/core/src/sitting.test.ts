@@ -16,7 +16,6 @@ import {
   problemFrom,
   shownSeconds,
   sittingBack,
-  sampleView,
   submissionView,
   VALUE_SHOWN,
   type components,
@@ -174,21 +173,5 @@ describe('the End confirmation', () => {
   it('explains what ending keeps', () => {
     expect(endNote(true)).toMatch(/Your attempts are kept\.$/);
     expect(endNote(false)).toMatch(/keeps only the time the clock ran\.$/);
-  });
-});
-
-describe('a sample run', () => {
-  it('shows every sample whole, and what a passed one returned', () => {
-    const sample = { case_id: 'c', args: [1], expected: 2, elapsed_ms: 1 };
-    const view = sampleView([
-      { ...sample, outcome: 'passed', returned: 2, error: null },
-      { ...sample, outcome: 'crashed', returned: null, error: 'IndexError' },
-    ]);
-    expect(view.summary).toBe('1 of 2 samples passed');
-    expect(view.overall).toBe('crashed');
-    expect(view.cases.map((one) => [one.label, one.returnedText, one.error])).toEqual([
-      ['Case 1', '2', null],
-      ['Case 2', null, 'IndexError'],
-    ]);
   });
 });

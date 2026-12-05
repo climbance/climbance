@@ -106,12 +106,12 @@ from climb.schema.recall import LADDER, Hint, RecallAttempt
 from climb.schema.record import AttemptRecord
 from climb.schema.retirement_request import RetirementRequest
 from climb.schema.run_fault import RunFault, RunKind
-from climb.schema.sample_run import SampleRun
 from climb.schema.seed import CardSeed, TemplateSeed
 from climb.schema.sitting import Pause, Sitting
 from climb.schema.solution import Solution, SolutionHead, SolutionRole
 from climb.schema.solution_claim import ClaimHead, SolutionClaim
 from climb.schema.technique import Kind, Technique
+from climb.schema.test_run import ReferenceOutcome, TestRun, TestRunCase
 from climb.schema.trial import Trial
 from climb.schema.verification import AttemptVerification, Execution, Verification
 
@@ -219,12 +219,12 @@ __all__ = [
     "Rank",
     "RatingSource",
     "RecallAttempt",
+    "ReferenceOutcome",
     "Requirement",
     "RetirementReason",
     "RetirementRequest",
     "RunFault",
     "RunKind",
-    "SampleRun",
     "Selector",
     "SelfLabel",
     "SettingChange",
@@ -246,6 +246,8 @@ __all__ = [
     "TemplateMatch",
     "TemplateSeed",
     "TestCase",
+    "TestRun",
+    "TestRunCase",
     "Tolerance",
     "Topic",
     "Trial",

@@ -2,7 +2,7 @@
 and mints. `api/sitting.md` gives what the record holds and why a pause is an
 interval."""
 
-from collections.abc import Generator, Sequence
+from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from climb import mint
 from climb.caps import capped
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SampleRunLog, SittingStore
+from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog
 from climb.log.assistant import runs_since
 from climb.problems import ProblemStore
 from climb.schema import (
@@ -87,6 +87,8 @@ class _Statement(BaseModel):
     title: str
     statement: str  # the prose, without the signature it ends on
     signature: str | None  # the `def solve(...)` line; none where a statement ends on prose
+    # each sample's arguments, which a test run starts from: `api/submission.md`
+    samples: list[list[Any]] = []
     # taken on the engine's clock, so a page counting on from it shows the
     # number an attempt would carry rather than one its own clock skews
     elapsed_sec: float | None  # none while no clock has run
@@ -229,6 +231,32 @@ def get(
     )
 
 
+def submissions_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
+    faults = RunFaultLog(log.root)
+    capped(
+        lambda since: (
+            len(log.attempts(user_id, since=since))
+            + len(faults.for_user(user_id, kind=RunKind.SUBMISSION, since=since))
+            + runs_since(log.root, user_id, since)
+        ),
+        at,
+        "submissions",
+    )
+
+
+def test_runs_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
+    """Counted apart from the submissions: `api/submission.md`, The run caps."""
+    faults = RunFaultLog(log.root)
+    capped(
+        lambda since: (
+            len(TestRunLog(log.root).for_user(user_id, since=since))
+            + len(faults.for_user(user_id, kind=RunKind.TEST_RUN, since=since))
+        ),
+        at,
+        "test runs",
+    )
+
+
 class Admitted(BaseModel):
     """A submission past the sitting's checks and the caps, before its run."""
 
@@ -246,31 +274,15 @@ def admit(
     user_id: str,
     cold: bool = False,
     now: datetime | None = None,
+    caps: Callable[[AttemptLog, str, datetime], None] = submissions_capped,
 ) -> Admitted:
     # taken before the run: judging takes seconds the solver did not spend
     # a paused clock stops the timing, not the practice: the attempt carries
     # the time the clock ran, which excludes the open pause
     with _changing(sittings, sitting_id, user_id, now, cold=cold) as (one, at):
-        submissions_capped(log, user_id, at)
+        caps(log, user_id, at)
         one = sittings.touch(one, at)
     return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
-
-
-def submissions_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
-    faults = RunFaultLog(log.root)
-    capped(
-        lambda since: (
-            len(log.attempts(user_id, since=since))
-            + len(SampleRunLog(log.root).for_user(user_id, since=since))
-            + sum(
-                len(faults.for_user(user_id, kind=kind, since=since))
-                for kind in (RunKind.SUBMISSION, RunKind.SAMPLE)
-            )
-            + runs_since(log.root, user_id, since)
-        ),
-        at,
-        "submissions",
-    )
 
 
 def carry(attempts: Sequence[Attempt], *, run_started_at: datetime | None) -> Carry:

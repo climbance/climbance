@@ -6,7 +6,7 @@ import {
   moveSitting,
   PracticeClock,
   sittingControls,
-  runSamples,
+  runTests,
   submitToSitting,
   touchSitting,
   type components,
@@ -145,13 +145,13 @@ describe("the sitting's requests", () => {
     expect(sent.ok && sent.value.moved.elapsedSec).toBe(42);
   });
 
-  it('mints the sitting before a sample run that finds none', async () => {
+  it('mints the sitting before a test run that finds none', async () => {
     const { client, calls } = fake({
       '/api/problems/{problem_id}/sittings': { sitting: sitting({ id: 'new' }), elapsed_sec: null },
-      '/api/sittings/{sitting_id}/sample-runs': { run: { id: 'r1' }, samples: [] },
+      '/api/sittings/{sitting_id}/test-runs': { run: { id: 'r1' }, cases: [] },
     });
-    const ran = await runSamples(client, 'p1', 'web', null, 'x', now);
-    expect(calls).toEqual(['/api/problems/{problem_id}/sittings', '/api/sittings/{sitting_id}/sample-runs']);
+    const ran = await runTests(client, 'p1', 'web', null, 'x', [[1]], now);
+    expect(calls).toEqual(['/api/problems/{problem_id}/sittings', '/api/sittings/{sitting_id}/test-runs']);
     expect(ran.ok && ran.value.run.id).toBe('r1');
     expect(ran.minted?.sitting.id).toBe('new');
   });

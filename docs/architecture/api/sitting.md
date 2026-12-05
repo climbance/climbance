@@ -5,7 +5,7 @@ ended, and every pause between.
 
 ## Minting
 
-- **The engine mints the sitting at the first clock press, sample run or
+- **The engine mints the sitting at the first clock press, test run or
   submission on the problem**, and every attempt of that sitting carries the
   sitting's id. The log is append-only, so an attempt written without the id
   can never be grouped with the sitting's others.

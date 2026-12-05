@@ -801,10 +801,10 @@
         }
       }
     },
-    "/api/sittings/{sitting_id}/sample-runs": {
+    "/api/sittings/{sitting_id}/test-runs": {
       "post": {
-        "summary": "Sample Run",
-        "operationId": "sample_run_api_sittings__sitting_id__sample_runs_post",
+        "summary": "Test Run",
+        "operationId": "test_run_api_sittings__sitting_id__test_runs_post",
         "parameters": [
           {
             "name": "sitting_id",
@@ -821,7 +821,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Sampling"
+                "$ref": "#/components/schemas/Testing"
               }
             }
           }
@@ -832,7 +832,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Sampled"
+                  "$ref": "#/components/schemas/Tested"
                 }
               }
             }
@@ -8998,6 +8998,16 @@
         "title": "Recalled",
         "description": "One template's recall state: the last reproduction of it, and nothing\nof the ones before, which stay in the log."
       },
+      "ReferenceOutcome": {
+        "type": "string",
+        "enum": [
+          "returned",
+          "timeout",
+          "crashed"
+        ],
+        "title": "ReferenceOutcome",
+        "description": "How the reference solution answered a test run's own case."
+      },
       "Refusal": {
         "properties": {
           "client_id": {
@@ -9312,7 +9322,7 @@
         "enum": [
           "submission",
           "recall",
-          "sample"
+          "test_run"
         ],
         "title": "RunKind"
       },
@@ -9399,152 +9409,6 @@
         "title": "Rung",
         "description": "One problem on a ladder, with the templates its canonicals display.\n\nA rung the selector filled covers none. `required` is derived from what the\nrung covers rather than stored, and a rung covering the optional template\nbeside a core one offers that form as the alternative approach."
       },
-      "Sample": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "outcome": {
-            "$ref": "#/components/schemas/CaseOutcome"
-          },
-          "args": {
-            "items": {},
-            "type": "array",
-            "title": "Args"
-          },
-          "expected": {
-            "title": "Expected"
-          },
-          "returned": {
-            "title": "Returned"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "elapsed_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Elapsed Ms"
-          }
-        },
-        "type": "object",
-        "required": [
-          "case_id",
-          "outcome",
-          "args",
-          "expected",
-          "returned",
-          "error",
-          "elapsed_ms"
-        ],
-        "title": "Sample",
-        "description": "One sample as a sample run shows it: the case whole, and what the code\ndid on it."
-      },
-      "SampleRun": {
-        "properties": {
-          "cap_ms": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "Cap Ms"
-          },
-          "runner": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Runner"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/CaseResult"
-            },
-            "type": "array",
-            "title": "Results"
-          },
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "user_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "User Id"
-          },
-          "sitting_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Sitting Id"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cap_ms",
-          "runner",
-          "id",
-          "created_at",
-          "user_id",
-          "sitting_id",
-          "code"
-        ],
-        "title": "SampleRun",
-        "description": "A sitting's code run on its problem's samples, minting no attempt:\n`api/submission.md`."
-      },
-      "Sampled": {
-        "properties": {
-          "run": {
-            "$ref": "#/components/schemas/SampleRun"
-          },
-          "samples": {
-            "items": {
-              "$ref": "#/components/schemas/Sample"
-            },
-            "type": "array",
-            "title": "Samples"
-          }
-        },
-        "type": "object",
-        "required": [
-          "run",
-          "samples"
-        ],
-        "title": "Sampled"
-      },
-      "Sampling": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "maxLength": 65536,
-            "title": "Code"
-          }
-        },
-        "type": "object",
-        "required": [
-          "code"
-        ],
-        "title": "Sampling"
-      },
       "Seated": {
         "properties": {
           "title": {
@@ -9565,6 +9429,15 @@
               }
             ],
             "title": "Signature"
+          },
+          "samples": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Samples",
+            "default": []
           },
           "elapsed_sec": {
             "anyOf": [
@@ -9731,6 +9604,15 @@
               }
             ],
             "title": "Signature"
+          },
+          "samples": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Samples",
+            "default": []
           },
           "elapsed_sec": {
             "anyOf": [
@@ -10789,6 +10671,214 @@
         ],
         "title": "TemplateKind"
       },
+      "TestRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "sitting_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Sitting Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "cap_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Cap Ms"
+          },
+          "runner": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Runner"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/TestRunCase"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "user_id",
+          "sitting_id",
+          "code",
+          "cap_ms",
+          "runner",
+          "cases"
+        ],
+        "title": "TestRun",
+        "description": "A sitting's code run on the cases the user chose, minting no attempt:\n`api/submission.md`."
+      },
+      "TestRunCase": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "args": {
+            "items": {},
+            "type": "array",
+            "title": "Args"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Error"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "returned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "args",
+          "outcome"
+        ],
+        "title": "TestRunCase",
+        "description": "One case of a test run: a sample run unedited, or arguments the user\ntyped, decided by the reference solution's value: `api/submission.md`."
+      },
+      "Tested": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/TestRun"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/Tried"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "cases"
+        ],
+        "title": "Tested"
+      },
+      "Testing": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 65536,
+            "title": "Code"
+          },
+          "cases": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "cases"
+        ],
+        "title": "Testing"
+      },
       "Timed": {
         "properties": {
           "sitting": {
@@ -10813,6 +10903,87 @@
         ],
         "title": "Timed",
         "description": "A sitting a begin, a start, a pause, a resume or an end moved, with its\nelapsed time on the engine's clock."
+      },
+      "Tried": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "args": {
+            "items": {},
+            "type": "array",
+            "title": "Args"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returned": {
+            "title": "Returned"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "args",
+          "expected",
+          "reference",
+          "outcome",
+          "returned",
+          "error",
+          "elapsed_ms"
+        ],
+        "title": "Tried",
+        "description": "One case of a test run as the page shows it: the case whole, and what\nthe code did on it. The reference's error is stored and never served: its\nmessage quotes the reference's own lines."
       },
       "Unclaimed": {
         "properties": {
@@ -10998,12 +11169,12 @@
             "type": "array",
             "title": "Run Faults"
           },
-          "sample_runs": {
+          "test_runs": {
             "items": {
-              "$ref": "#/components/schemas/SampleRun"
+              "$ref": "#/components/schemas/TestRun"
             },
             "type": "array",
-            "title": "Sample Runs",
+            "title": "Test Runs",
             "default": []
           },
           "ai_sittings": {

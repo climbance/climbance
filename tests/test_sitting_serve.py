@@ -108,6 +108,7 @@ def test_nothing_the_problem_was_written_from_is_served():
         "title",
         "statement",
         "signature",
+        "samples",
         "sitting",
         "elapsed_sec",
         "last",

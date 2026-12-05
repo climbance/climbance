@@ -18,7 +18,7 @@ what order", and each record's own section says who wins.
 
 ## One user's log
 
-- **One user's log is every sitting, sample run, attempt, attempt
+- **One user's log is every sitting, test run, attempt, attempt
   verification, attempt claim, self-label and diagnosis keyed to that user**,
   and the calls a model made about the user's code or for the user's request.
 - **The knowledge log is part of it**: the user's answers, stints, module status

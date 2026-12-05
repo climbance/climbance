@@ -321,7 +321,7 @@ id = "sitting"
 kind = "component"
 container = "api"
 name = "Sitting"
-role = "Times one session on one problem, minted at the first clock press, sample run or submission, and ended where next read."
+role = "Times one session on one problem, minted at the first clock press, test run or submission, and ended where next read."
 doc = "api/sitting.md"
 src = [
     "src/climb/sitting.py",
@@ -347,16 +347,16 @@ id = "submission"
 kind = "component"
 container = "api"
 name = "Submission"
-role = "Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on the problem's samples, minting no attempt."
+role = "Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt."
 doc = "api/submission.md"
 src = [
     "src/climb/caps.py",
     "src/climb/submission.py",
-    "src/climb/log/sample_runs.py",
-    "src/climb/schema/sample_run.py",
+    "src/climb/log/test_runs.py",
+    "src/climb/schema/test_run.py",
 ]
 tables = [
-    "sample_runs", "sample_run_case_results",
+    "test_runs", "test_run_cases",
 ]
 
 [[element]]
@@ -1173,6 +1173,7 @@ src = [
     "packages/core/src/aisitting.*",
     "packages/core/src/sitting.*",
     "packages/core/src/sittingrun.*",
+    "packages/core/src/testrun.*",
     "packages/core/src/cold.*",
     "packages/core/src/claim.*",
 ]
@@ -1402,7 +1403,8 @@ src = [
     "web/src/components/ElapsedClock.tsx",
     "web/src/components/CodeEditor.tsx",
     "web/src/components/ClaimPrompt.tsx",
-    "web/src/components/SampleResults.tsx",
+    "web/src/components/TestRunResults.tsx",
+    "web/src/components/Testcases.tsx",
     "web/src/components/Verdict.tsx",
     "web/src/components/ReportProblem.tsx",
     "web/src/components/YourRecord.tsx",
@@ -1807,7 +1809,7 @@ access = "writes"
 [[relation]]
 from = "web-app"
 to = "submission"
-label = "submits code for the problem; runs it on the samples"
+label = "submits code for the problem; runs it on the cases the user chose"
 access = "writes"
 
 [[relation]]
@@ -1874,7 +1876,7 @@ access = "writes"
 [[relation]]
 from = "submission"
 to = "database"
-label = "appends each sample run"
+label = "appends each test run"
 access = "writes"
 
 [[relation]]

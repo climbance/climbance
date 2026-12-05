@@ -11,18 +11,34 @@ from starlette.concurrency import run_in_threadpool
 
 from climb import mint
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SampleRunLog, SittingStore
-from climb.runner import CaseRun, judge, judge_async, runner
+from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog
+from climb.runner import (
+    CaseRun,
+    as_json,
+    decide,
+    deciding_rule,
+    judge,
+    judge_async,
+    run_async,
+    runner,
+)
 from climb.schema import (
+    RETURNED_KEPT,
     CaseOutcome,
     CaseResult,
     Execution,
+    ReferenceOutcome,
     RunKind,
-    SampleRun,
     Sitting,
+    SolutionRole,
     TestCase,
+    TestRun,
+    TestRunCase,
+    Tolerance,
 )
-from climb.sitting import DRILL_CAP_MS, Admitted, Failure, Submitted, admit
+from climb.sitting import DRILL_CAP_MS, Admitted, Failure, Submitted, admit, test_runs_capped
+from climb.solutions import SolutionLog
+from climb.storage import Database
 
 
 def submit(
@@ -67,66 +83,144 @@ async def submit_async(
     return await run_in_threadpool(record, log, ready, code, runs, restored=restored)
 
 
-# how many of a problem's first cases a sample run executes: `api/submission.md`
+# the samples a test run starts from, the most cases it takes, and the most a
+# case's arguments weigh as JSON: `api/submission.md`
 SAMPLES = 3
+TEST_RUN_CASES = 8
+OWN_ARGS_BYTES = 16 * 1024
 
 
-class Sample(BaseModel):
-    """One sample as a sample run shows it: the case whole, and what the code
-    did on it."""
+def samples(cases: CaseLog, problem_id: str) -> list[list[Any]]:
+    """Each sample's arguments, which the page's own cases start from."""
+    return cases.first_args(problem_id, SAMPLES)
+
+
+class Tried(BaseModel):
+    """One case of a test run as the page shows it: the case whole, and what
+    the code did on it. The reference's error is stored and never served: its
+    message quotes the reference's own lines."""
 
     model_config = ConfigDict(frozen=True)
 
-    case_id: str
-    outcome: CaseOutcome
+    case_id: str | None  # the sample's, where its arguments ran unedited
     args: list[Any]
     expected: Any
-    returned: Any  # on a passed or a wrong case alone
-    error: str | None  # on a crash alone
+    reference: ReferenceOutcome | None
+    outcome: CaseOutcome | None  # none where the reference gave nothing to compare
+    returned: Any  # where the code returned alone
+    error: str | None
     elapsed_ms: int | None
 
 
-class Sampled(BaseModel):
+class Tested(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    run: SampleRun
-    samples: list[Sample]
+    run: TestRun
+    cases: list[Tried]
 
 
-async def run_samples_async(
+async def test_run_async(
     sittings: SittingStore,
     cases: CaseLog,
     log: AttemptLog,
     sitting_id: str,
     code: str,
+    chosen: list[list[Any]],
     *,
     user_id: str,
-) -> Sampled:
-    """The code on the problem's samples, under the submission's checks and
-    caps, recorded as a sample run rather than an attempt."""
-    ready = await run_in_threadpool(admit, sittings, cases, log, sitting_id, user_id=user_id)
-    samples = ready.cases[:SAMPLES]
-    runs = await RunFaultLog(log.root).counted_async(
-        user_id, RunKind.SAMPLE, ready.at, judge_async(code, samples, cap_ms=DRILL_CAP_MS)
+) -> Tested:
+    """The code on the cases the user chose, under the sitting's checks and
+    the test run caps, recorded as a test run rather than an attempt."""
+    ready = await run_in_threadpool(
+        admit, sittings, cases, log, sitting_id, user_id=user_id, caps=test_runs_capped
     )
-    judged = Execution(cap_ms=DRILL_CAP_MS, runner=runner(), results=[result for result, _ in runs])
-    record = mint.sample_run(ready.sitting, code, judged, ready.at)
-    await run_in_threadpool(SampleRunLog(log.root).append, record)
-    return Sampled(
-        run=record,
-        samples=[
-            Sample(
-                case_id=case.id,
-                outcome=result.outcome,
-                args=case.args,
-                expected=case.expected,
-                returned=ran.value if ran.returned else None,
-                error=result.error,
-                elapsed_ms=result.elapsed_ms,
-            )
-            for case, (result, ran) in zip(samples, runs, strict=True)
-        ],
+    samples = {as_json(one.args): one for one in ready.cases[:SAMPLES]}
+    matched = [samples.get(as_json(args)) for args in chosen]
+    own = [args for args, sample in zip(chosen, matched, strict=True) if sample is None]
+    reference = (
+        await run_in_threadpool(_reference, log.root, ready.sitting.problem_id) if own else None
     )
+    # an own case is decided under the samples' tolerance: `api/submission.md`
+    tolerance = next(iter(samples.values())).tolerance if samples else None
+
+    async def both() -> tuple[list[CaseRun], list[CaseRun]]:
+        expected = (
+            await run_async(reference, own, cap_ms=DRILL_CAP_MS) if reference is not None else []
+        )
+        repeats = [sample.repeats if sample else 1 for sample in matched]
+        ran = await run_async(code, chosen, cap_ms=DRILL_CAP_MS, repeats=repeats)
+        return expected, ran
+
+    answers, ran = await RunFaultLog(log.root).counted_async(
+        user_id, RunKind.TEST_RUN, ready.at, both()
+    )
+    references = iter(answers)
+    decided = [
+        _tried(args, sample, None if sample else next(references, None), one, tolerance)
+        for args, sample, one in zip(chosen, matched, ran, strict=True)
+    ]
+    record = mint.test_run(
+        ready.sitting,
+        code,
+        [kept for kept, _ in decided],
+        ready.at,
+        cap_ms=DRILL_CAP_MS,
+        runner=runner(),
+    )
+    await run_in_threadpool(TestRunLog(log.root).append, record)
+    return Tested(run=record, cases=[shown for _, shown in decided])
+
+
+def _reference(root: Database, problem_id: str) -> str | None:
+    found = SolutionLog(root).for_problem(problem_id, SolutionRole.REFERENCE)
+    return found[0].code if found else None
+
+
+def _tried(
+    args: list[Any],
+    sample: TestCase | None,
+    reference: CaseRun | None,
+    ran: CaseRun,
+    tolerance: Tolerance | None,
+) -> tuple[TestRunCase, Tried]:
+    if sample is not None:
+        expected, tolerance, answered = sample.expected, sample.tolerance, None
+    elif reference is not None and reference.returned:
+        expected, answered = reference.value, ReferenceOutcome.RETURNED
+    else:
+        # no reference solution stored reads as one that crashed
+        expected = None
+        answered = ReferenceOutcome(reference.outcome) if reference else ReferenceOutcome.CRASHED
+    known = answered in (None, ReferenceOutcome.RETURNED)
+    outcome = decide(ran, expected, tolerance) if known or not ran.returned else None
+    returned = as_json(ran.value) if ran.returned and outcome is not CaseOutcome.PASSED else None
+    kept = TestRunCase(
+        case_id=sample.id if sample else None,
+        args=args,
+        expected=expected,
+        reference=answered,
+        reference_error=reference.error
+        if reference and answered is ReferenceOutcome.CRASHED
+        else None,
+        outcome=outcome,
+        elapsed_ms=ran.elapsed_ms,
+        error=ran.error,
+        returned=returned
+        if returned is not None and len(returned.encode()) <= RETURNED_KEPT
+        else None,
+        rule=deciding_rule(tolerance) if ran.returned and known else None,
+    )
+    shown = Tried(
+        case_id=kept.case_id,
+        args=args,
+        expected=expected,
+        reference=answered,
+        outcome=outcome,
+        returned=ran.value if ran.returned else None,
+        error=ran.error,
+        elapsed_ms=ran.elapsed_ms,
+    )
+    return kept, shown
 
 
 def record(

@@ -104,8 +104,8 @@ flowchart LR
             corpus_version
         end
         subgraph submission_tables["Submission"]
-            sample_run_case_results
-            sample_runs
+            test_run_cases
+            test_runs
         end
     end
     subgraph cli["Command line"]
@@ -238,9 +238,6 @@ flowchart LR
     recall_attempts --> card_templates
     recall_attempts --> cards
     retirement_requests --> problems
-    sample_run_case_results --> sample_runs
-    sample_run_case_results --> test_cases
-    sample_runs --> sittings
     self_labels --> attempts
     site_outcomes --> card_templates
     site_outcomes --> problems
@@ -256,6 +253,9 @@ flowchart LR
     template_matches --> card_templates
     template_matches --> solutions
     test_cases --> problems
+    test_run_cases --> test_cases
+    test_run_cases --> test_runs
+    test_runs --> sittings
     topics --> modules
     trials --> problems
     verification_case_results --> test_cases
@@ -331,8 +331,6 @@ flowchart LR
 | `recall_attempts` | Recall | `card_id` → `cards`, `template_id` → `card_templates`, `user_id` → `users` |
 | `retirement_requests` | Retirement requests | `problem_id` → `problems`, `user_id` → `users` |
 | `run_faults` | Run faults | `user_id` → `users` |
-| `sample_run_case_results` | Submission | `case_id` → `test_cases`, `sample_run_id` → `sample_runs` |
-| `sample_runs` | Submission | `sitting_id` → `sittings`, `user_id` → `users` |
 | `self_labels` | Self-labels | `attempt_id` → `attempts` |
 | `sessions` | Sign-in | `user_id` → `users` |
 | `setting_changes` | Knowledge log | `user_id` → `users` |
@@ -347,6 +345,8 @@ flowchart LR
 | `template_cases` | Seed | `template_id` → `card_templates` |
 | `template_matches` | Matcher | `call_id` → `calls`, `solution_id` → `solutions`, `template_id` → `card_templates` |
 | `test_cases` | Generation | `call_id` → `calls`, `problem_id` → `problems` |
+| `test_run_cases` | Submission | `case_id` → `test_cases`, `test_run_id` → `test_runs` |
+| `test_runs` | Submission | `sitting_id` → `sittings`, `user_id` → `users` |
 | `topics` | Seed | `module_id` → `modules` |
 | `trials` | Difficulty | `call_id` → `calls`, `problem_id` → `problems` |
 | `users` | Sign-in |  |

@@ -2,13 +2,14 @@
 end, the claim and the label asked of each attempt, and the start of a card's
 run."""
 
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 
 from climb.api.context import Root, UserId
@@ -52,7 +53,13 @@ from climb.sitting import (
 )
 from climb.solution_claims import load_problems
 from climb.storage import Database
-from climb.submission import Sampled, run_samples_async, submit_async
+from climb.submission import (
+    OWN_ARGS_BYTES,
+    TEST_RUN_CASES,
+    Tested,
+    submit_async,
+    test_run_async,
+)
 
 router = APIRouter()
 
@@ -67,8 +74,18 @@ class Submission(BaseModel):
     restored: bool = False
 
 
-class Sampling(BaseModel):
+class Testing(BaseModel):
     code: Code
+    # each case's positional arguments, a sample's or the user's own
+    cases: list[list[Any]] = Field(min_length=1, max_length=TEST_RUN_CASES)
+
+    @field_validator("cases")
+    @classmethod
+    def _light(cls, cases: list[list[Any]]) -> list[list[Any]]:
+        for args in cases:
+            if len(json.dumps(args).encode()) > OWN_ARGS_BYTES:
+                raise ValueError(f"a case's arguments weigh at most {OWN_ARGS_BYTES} bytes")
+        return cases
 
 
 class Begin(BaseModel):
@@ -226,11 +243,17 @@ async def submission(root: Root, user_id: UserId, sitting_id: str, body: Submiss
     )
 
 
-# the code on the problem's samples, minting no attempt: `api/submission.md`
-@router.post("/sittings/{sitting_id}/sample-runs")
-async def sample_run(root: Root, user_id: UserId, sitting_id: str, body: Sampling) -> Sampled:
-    return await run_samples_async(
-        SittingStore(root), CaseLog(root), AttemptLog(root), sitting_id, body.code, user_id=user_id
+# the code on the cases the user chose, minting no attempt: `api/submission.md`
+@router.post("/sittings/{sitting_id}/test-runs")
+async def test_run(root: Root, user_id: UserId, sitting_id: str, body: Testing) -> Tested:
+    return await test_run_async(
+        SittingStore(root),
+        CaseLog(root),
+        AttemptLog(root),
+        sitting_id,
+        body.code,
+        body.cases,
+        user_id=user_id,
     )
 
 

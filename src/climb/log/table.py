@@ -13,7 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from climb.schema import (
     Act,
@@ -26,6 +26,7 @@ from climb.schema import (
     Confidence,
     FailureMode,
     Hint,
+    ReferenceOutcome,
     RetirementReason,
     RunKind,
 )
@@ -366,10 +367,10 @@ retirement_requests = Table(
 )
 
 
-# a sitting's code run on its problem's samples, which mints no attempt:
+# a sitting's code run on the cases the user chose, which mints no attempt:
 # `api/submission.md`
-sample_runs = Table(
-    "sample_runs",
+test_runs = Table(
+    "test_runs",
     metadata,
     Column("id", Text, primary_key=True),
     appended_column(),
@@ -383,22 +384,29 @@ sample_runs = Table(
     CheckConstraint("runner <> ''", name="runner_named"),
 )
 
-sample_run_case_results = Table(
-    "sample_run_case_results",
+test_run_cases = Table(
+    "test_run_cases",
     metadata,
-    Column("sample_run_id", Text, ForeignKey("sample_runs.id"), primary_key=True),
+    Column("test_run_id", Text, ForeignKey("test_runs.id"), primary_key=True),
     Column("position", Integer, primary_key=True),
-    Column("case_id", Text, ForeignKey("test_cases.id"), nullable=False),
-    Column("outcome", enumerated(CaseOutcome), nullable=False),
+    Column("case_id", Text, ForeignKey("test_cases.id")),
+    Column("args", JSONB(none_as_null=False), nullable=False),
+    Column("expected", JSONB(none_as_null=False), nullable=False),
+    Column("reference", enumerated(ReferenceOutcome)),
+    Column("reference_error", Text),
+    Column("outcome", enumerated(CaseOutcome)),
     Column("elapsed_ms", Integer),
     Column("error", Text),
     Column("returned", Text),
     Column("rule", enumerated(CaseRule)),
+    CheckConstraint("(case_id IS NULL) <> (reference IS NULL)", name="sample_or_own"),
     CheckConstraint(
-        "outcome NOT IN ('passed', 'wrong') OR elapsed_ms IS NOT NULL", name="returned_was_timed"
+        "reference_error IS NULL OR reference = 'crashed'", name="only_a_crashed_reference_errs"
+    ),
+    CheckConstraint(
+        "outcome IS NOT NULL OR reference IN ('timeout', 'crashed')", name="decided_where_expected"
     ),
     CheckConstraint("error IS NULL OR outcome = 'crashed'", name="only_a_crash_names_an_error"),
-    CheckConstraint("returned IS NULL OR outcome = 'wrong'", name="only_a_wrong_case_returned"),
     CheckConstraint(
         "rule IS NULL OR outcome IN ('passed', 'wrong')", name="only_a_compared_case_ruled"
     ),

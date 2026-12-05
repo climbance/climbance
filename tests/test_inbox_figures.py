@@ -227,8 +227,8 @@ def test_faults_count_per_day_and_kind_over_the_period(database):
     read = inbox_figures(database, AUTHOR, NOW)
 
     assert [(one.day, one.counts) for one in read.fault_days] == [
-        (date(2026, 11, 23), {RunKind.SUBMISSION: 2, RunKind.RECALL: 0, RunKind.SAMPLE: 0}),
-        (date(2026, 11, 22), {RunKind.SUBMISSION: 0, RunKind.RECALL: 1, RunKind.SAMPLE: 0}),
+        (date(2026, 11, 23), {RunKind.SUBMISSION: 2, RunKind.RECALL: 0, RunKind.TEST_RUN: 0}),
+        (date(2026, 11, 22), {RunKind.SUBMISSION: 0, RunKind.RECALL: 1, RunKind.TEST_RUN: 0}),
     ]
     assert [one.detail for one in read.faults] == ["f1", "f2", "f3"]
 

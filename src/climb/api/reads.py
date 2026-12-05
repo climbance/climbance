@@ -67,7 +67,7 @@ from climb.schema import (
 from climb.sitting import Carry, Seated, Served, carry, get, serve
 from climb.solution_claims import load_problem, load_problems, named_problems
 from climb.storage import Database
-from climb.submission import last_submitted
+from climb.submission import last_submitted, samples
 from climb.techniques import family, with_ancestors
 
 router = APIRouter()
@@ -523,19 +523,19 @@ def picked(root: Root, user_id: UserId, problem_id: str) -> Picked:
 @router.get("/problems/{problem_id}/statement")
 def statement(root: Root, user_id: UserId, problem_id: str) -> Served:
     served = serve(ProblemStore(root), SittingStore(root), problem_id, user_id=user_id)
-    if served.sitting is None:
-        return served
-    return served.model_copy(
-        update={"last": last_submitted(AttemptLog(root), CaseLog(root), served.sitting)}
-    )
+    return _read_back(root, served, problem_id)
 
 
 @router.get("/sittings/{sitting_id}")
 def sitting(root: Root, user_id: UserId, sitting_id: str) -> Seated:
     seated = get(ProblemStore(root), SittingStore(root), sitting_id, user_id=user_id)
-    return seated.model_copy(
-        update={"last": last_submitted(AttemptLog(root), CaseLog(root), seated.sitting)}
-    )
+    return _read_back(root, seated, seated.sitting.problem_id)
+
+
+def _read_back[T: Served | Seated](root: Database, read: T, problem_id: str) -> T:
+    cases = CaseLog(root)
+    last = last_submitted(AttemptLog(root), cases, read.sitting) if read.sitting else None
+    return read.model_copy(update={"last": last, "samples": samples(cases, problem_id)})
 
 
 # `card` names the card the problem was opened from: its open run bounds what

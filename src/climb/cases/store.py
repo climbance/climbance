@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy import func, select
 
 from climb.cases.table import test_cases
@@ -23,3 +25,15 @@ class CaseLog(Log[TestCase]):
 
     def for_problem(self, problem_id: str) -> list[TestCase]:
         return self.where(test_cases.c.problem_id == problem_id)
+
+    def first_args(self, problem_id: str, count: int) -> list[list[Any]]:
+        """The arguments of a problem's first cases alone: a later case may
+        weigh a megabyte."""
+        query = (
+            select(test_cases.c.args)
+            .where(test_cases.c.problem_id == problem_id)
+            .order_by(test_cases.c.appended)
+            .limit(count)
+        )
+        with self.root.connect() as conn:
+            return list(conn.execute(query).scalars())

@@ -8,7 +8,6 @@ import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
 type Sitting = components['schemas']['Sitting'];
 type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
-type Sample = components['schemas']['Sample'];
 type Outcome = components['schemas']['CaseOutcome'];
 
 export interface ClockState {
@@ -183,37 +182,6 @@ export function submissionView(submitted: Submitted): SubmissionView {
   };
 }
 
-export interface SampleView {
-  summary: string;
-  overall: Outcome | undefined;
-  cases: {
-    label: string;
-    outcome: Outcome;
-    args: unknown[];
-    expected: unknown;
-    // what the code returned, where it returned anything
-    returnedText: string | null;
-    error: string | null;
-  }[];
-}
-
-/** A sample run as the results show it: every sample whole, passed or not. */
-export function sampleView(samples: Sample[]): SampleView {
-  const passed = samples.filter((one) => one.outcome === 'passed').length;
-  return {
-    summary: `${passed} of ${samples.length} samples passed`,
-    overall: severest(samples),
-    cases: samples.map((one, index) => ({
-      label: `Case ${index + 1}`,
-      outcome: one.outcome,
-      args: one.args,
-      expected: one.expected,
-      returnedText: one.outcome === 'passed' || one.outcome === 'wrong' ? JSON.stringify(one.returned) : null,
-      error: one.error ?? null,
-    })),
-  };
-}
-
 /** The page a problem was opened from: the way back from it returns there, `web-app/README.md`, The structure. */
 export type ProblemFrom =
   | { kind: 'card'; slug: string; title: string | null }
@@ -279,9 +247,7 @@ export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'S
 export const RESULTS = 'Results';
 // before the first run: what each press does, and that Run records no attempt
 export const RESULTS_EMPTY =
-  'Run tries your code on the first cases and records no attempt. Submit runs every case and records the attempt.';
-export const SAMPLE_RUN = 'Run';
-export const SUBMISSION = 'Submission';
+  'Run tries your code on the cases in Testcase and records no attempt. Submit runs every case and records the attempt.';
 export const RESTORE_SOLVE = 'Restore my last solve';
 export const sittingRefused = (why: string) => `Refused: ${why}`;
 export const CLAIM_TITLE = 'The claim';

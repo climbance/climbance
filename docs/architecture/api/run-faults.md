@@ -1,6 +1,6 @@
 # Run faults
 
-A user's submission, sample run or recall the sandbox answered no result for. A
+A user's submission, test run or recall the sandbox answered no result for. A
 `RunFault` holds the user, the kind of run, the time and the runner's message.
 
 - **A fault is stored because a solution can cause one.** A solution can kill

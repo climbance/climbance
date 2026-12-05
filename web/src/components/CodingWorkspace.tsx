@@ -1,4 +1,4 @@
-import { AI_ENGINEERING_MENU, RESULTS } from '@climb/core'
+import { AI_ENGINEERING_MENU, RESULTS, TESTCASE } from '@climb/core'
 import { Code2, FileText } from 'lucide-react'
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
 import { useDefaultLayout } from 'react-resizable-panels'
@@ -177,19 +177,32 @@ export function WorkspaceEditor({
   )
 }
 
+export type ResultsTab = 'testcase' | 'results'
+
 // the editor over its results, the line between them dragged as the gap
-// between panes is, and the height kept with the widths
+// between panes is, and the height kept with the widths. A sitting that runs
+// its own cases adds a Testcase tab beside the results
 export function EditorWithResults({
   editor,
   status,
+  testcase,
+  tab = 'results',
+  onTab,
   children,
 }: {
   editor: ReactNode
   // the last result's one line, beside the strip's name
   status?: ReactNode
+  testcase?: ReactNode
+  tab?: ResultsTab
+  onTab?: (tab: ResultsTab) => void
   children: ReactNode
 }) {
   const layout = useDefaultLayout({ id: 'workspace-results', storage: localStorage })
+  const tabs: [ResultsTab, string][] = [
+    ['testcase', TESTCASE],
+    ['results', RESULTS],
+  ]
   return (
     <ResizablePanelGroup
       id="workspace-results"
@@ -204,10 +217,45 @@ export function EditorWithResults({
       <ResizablePanel id="results" defaultSize="35" minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
           <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-meta">
-            <h2 className="font-medium">{RESULTS}</h2>
+            {testcase ? (
+              <div role="tablist" aria-label={RESULTS} className="flex h-full items-stretch gap-3">
+                {tabs.map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    aria-controls={`results-${id}`}
+                    onClick={() => onTab?.(id)}
+                    className="border-b-2 border-transparent font-medium text-muted-foreground aria-selected:border-primary aria-selected:text-foreground"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <h2 className="font-medium">{RESULTS}</h2>
+            )}
             {status && <div className="ml-auto min-w-0 truncate">{status}</div>}
           </div>
-          <div className="min-h-0 flex-1 space-y-stack overflow-auto p-4">{children}</div>
+          {testcase && (
+            <div
+              id="results-testcase"
+              role="tabpanel"
+              hidden={tab !== 'testcase'}
+              className="min-h-0 flex-1 overflow-auto p-4"
+            >
+              {testcase}
+            </div>
+          )}
+          <div
+            id="results-results"
+            role={testcase ? 'tabpanel' : undefined}
+            hidden={Boolean(testcase) && tab !== 'results'}
+            className="min-h-0 flex-1 space-y-stack overflow-auto p-4"
+          >
+            {children}
+          </div>
         </section>
       </ResizablePanel>
     </ResizablePanelGroup>

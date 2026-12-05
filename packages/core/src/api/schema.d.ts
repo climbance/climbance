@@ -298,7 +298,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/sittings/{sitting_id}/sample-runs': {
+  '/api/sittings/{sitting_id}/test-runs': {
     parameters: {
       query?: never;
       header?: never;
@@ -307,8 +307,8 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sample Run */
-    post: operations['sample_run_api_sittings__sitting_id__sample_runs_post'];
+    /** Test Run */
+    post: operations['test_run_api_sittings__sitting_id__test_runs_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3458,6 +3458,12 @@ export interface components {
       /** Verified */
       verified: boolean;
     };
+    /**
+     * ReferenceOutcome
+     * @description How the reference solution answered a test run's own case.
+     * @enum {string}
+     */
+    ReferenceOutcome: 'returned' | 'timeout' | 'crashed';
     /** Refusal */
     Refusal: {
       /** Client Id */
@@ -3595,7 +3601,7 @@ export interface components {
      * RunKind
      * @enum {string}
      */
-    RunKind: 'submission' | 'recall' | 'sample';
+    RunKind: 'submission' | 'recall' | 'test_run';
     /**
      * RunOutcome
      * @enum {string}
@@ -3636,63 +3642,6 @@ export interface components {
       joined?: string | null;
     };
     /**
-     * Sample
-     * @description One sample as a sample run shows it: the case whole, and what the code
-     *     did on it.
-     */
-    Sample: {
-      /** Case Id */
-      case_id: string;
-      outcome: components['schemas']['CaseOutcome'];
-      /** Args */
-      args: unknown[];
-      /** Expected */
-      expected: unknown;
-      /** Returned */
-      returned: unknown;
-      /** Error */
-      error: string | null;
-      /** Elapsed Ms */
-      elapsed_ms: number | null;
-    };
-    /**
-     * SampleRun
-     * @description A sitting's code run on its problem's samples, minting no attempt:
-     *     `api/submission.md`.
-     */
-    SampleRun: {
-      /** Cap Ms */
-      cap_ms: number;
-      /** Runner */
-      runner: string;
-      /** Results */
-      results?: components['schemas']['CaseResult'][];
-      /** Id */
-      id: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** User Id */
-      user_id: string;
-      /** Sitting Id */
-      sitting_id: string;
-      /** Code */
-      code: string;
-    };
-    /** Sampled */
-    Sampled: {
-      run: components['schemas']['SampleRun'];
-      /** Samples */
-      samples: components['schemas']['Sample'][];
-    };
-    /** Sampling */
-    Sampling: {
-      /** Code */
-      code: string;
-    };
-    /**
      * Seated
      * @description A sitting read by its id, with its problem's statement.
      */
@@ -3703,6 +3652,11 @@ export interface components {
       statement: string;
       /** Signature */
       signature: string | null;
+      /**
+       * Samples
+       * @default []
+       */
+      samples: unknown[][];
       /** Elapsed Sec */
       elapsed_sec: number | null;
       last?: components['schemas']['Submitted'] | null;
@@ -3763,6 +3717,11 @@ export interface components {
       statement: string;
       /** Signature */
       signature: string | null;
+      /**
+       * Samples
+       * @default []
+       */
+      samples: unknown[][];
       /** Elapsed Sec */
       elapsed_sec: number | null;
       last?: components['schemas']['Submitted'] | null;
@@ -4172,6 +4131,69 @@ export interface components {
      */
     TemplateKind: 'code' | 'procedure';
     /**
+     * TestRun
+     * @description A sitting's code run on the cases the user chose, minting no attempt:
+     *     `api/submission.md`.
+     */
+    TestRun: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Sitting Id */
+      sitting_id: string;
+      /** Code */
+      code: string;
+      /** Cap Ms */
+      cap_ms: number;
+      /** Runner */
+      runner: string;
+      /** Cases */
+      cases: components['schemas']['TestRunCase'][];
+    };
+    /**
+     * TestRunCase
+     * @description One case of a test run: a sample run unedited, or arguments the user
+     *     typed, decided by the reference solution's value: `api/submission.md`.
+     */
+    TestRunCase: {
+      /** Case Id */
+      case_id?: string | null;
+      /** Args */
+      args: unknown[];
+      /** Expected */
+      expected?: unknown;
+      reference?: components['schemas']['ReferenceOutcome'] | null;
+      /** Reference Error */
+      reference_error?: string | null;
+      outcome: components['schemas']['CaseOutcome'] | null;
+      /** Elapsed Ms */
+      elapsed_ms?: number | null;
+      /** Error */
+      error?: string | null;
+      /** Returned */
+      returned?: string | null;
+      rule?: components['schemas']['CaseRule'] | null;
+    };
+    /** Tested */
+    Tested: {
+      run: components['schemas']['TestRun'];
+      /** Cases */
+      cases: components['schemas']['Tried'][];
+    };
+    /** Testing */
+    Testing: {
+      /** Code */
+      code: string;
+      /** Cases */
+      cases: unknown[][];
+    };
+    /**
      * Timed
      * @description A sitting a begin, a start, a pause, a resume or an end moved, with its
      *     elapsed time on the engine's clock.
@@ -4180,6 +4202,28 @@ export interface components {
       sitting: components['schemas']['Sitting'];
       /** Elapsed Sec */
       elapsed_sec: number | null;
+    };
+    /**
+     * Tried
+     * @description One case of a test run as the page shows it: the case whole, and what
+     *     the code did on it. The reference's error is stored and never served: its
+     *     message quotes the reference's own lines.
+     */
+    Tried: {
+      /** Case Id */
+      case_id: string | null;
+      /** Args */
+      args: unknown[];
+      /** Expected */
+      expected: unknown;
+      reference: components['schemas']['ReferenceOutcome'] | null;
+      outcome: components['schemas']['CaseOutcome'] | null;
+      /** Returned */
+      returned: unknown;
+      /** Error */
+      error: string | null;
+      /** Elapsed Ms */
+      elapsed_ms: number | null;
     };
     /**
      * Unclaimed
@@ -4261,10 +4305,10 @@ export interface components {
       /** Run Faults */
       run_faults: components['schemas']['RunFault'][];
       /**
-       * Sample Runs
+       * Test Runs
        * @default []
        */
-      sample_runs: components['schemas']['SampleRun'][];
+      test_runs: components['schemas']['TestRun'][];
       /**
        * Ai Sittings
        * @default []
@@ -4933,7 +4977,7 @@ export interface operations {
       };
     };
   };
-  sample_run_api_sittings__sitting_id__sample_runs_post: {
+  test_run_api_sittings__sitting_id__test_runs_post: {
     parameters: {
       query?: never;
       header?: never;
@@ -4944,7 +4988,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['Sampling'];
+        'application/json': components['schemas']['Testing'];
       };
     };
     responses: {
@@ -4954,7 +4998,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Sampled'];
+          'application/json': components['schemas']['Tested'];
         };
       };
       /** @description Validation Error */

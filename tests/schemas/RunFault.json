@@ -4,7 +4,7 @@
       "enum": [
         "submission",
         "recall",
-        "sample"
+        "test_run"
       ],
       "title": "RunKind",
       "type": "string"

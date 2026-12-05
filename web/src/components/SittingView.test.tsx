@@ -154,3 +154,57 @@ it.each([false, true])('leaves review optional for a sitting with solved=%s', as
     vi.unstubAllGlobals()
   }
 })
+
+it('runs the samples, then a case as the learner edited it', async () => {
+  const testRuns = '/api/sittings/{sitting_id}/test-runs'
+  api.GET.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/sittings/{sitting_id}':
+        return { data: { sitting, title: 'A problem', statement: 'The statement', last: null,
+          signature: 'def solve(nums: list[int], target: int) -> int:', samples: [[[2, 7], 9]] } }
+      case '/api/problems/{problem_id}/carry':
+        return { data: {} }
+      default:
+        return { error: 'No facts for this problem' }
+    }
+  })
+  api.POST.mockReset().mockImplementation(async (path: string, init: { body: { cases: unknown[][] } }) => {
+    if (path !== testRuns) throw new Error(`Unexpected POST: ${path}`)
+    return { data: { run: { id: `r${api.POST.mock.calls.length}` }, cases: init.body.cases.map((args) => ({
+      case_id: null, args, expected: 1, reference: 'returned', outcome: 'passed', returned: 1,
+      error: null, elapsed_ms: 1 })) } }
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  localStorage.clear()
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/?sitting=sitting']}>
+        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+      </MemoryRouter>,
+    ))
+    expect(host.querySelector('label[for="case-0-0"]')?.textContent).toBe('nums =')
+    await click('Run')
+    expect(api.POST).toHaveBeenLastCalledWith(testRuns, expect.objectContaining({
+      body: expect.objectContaining({ cases: [[[2, 7], 9]] }),
+    }))
+    expect(host.textContent).toContain('1 of 1 cases passed')
+
+    await click('Testcase')
+    const target = host.querySelector<HTMLTextAreaElement>('#case-0-1')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(target, '10')
+      target.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await click('Run')
+    expect(api.POST).toHaveBeenLastCalledWith(testRuns, expect.objectContaining({
+      body: expect.objectContaining({ cases: [[[2, 7], 10]] }),
+    }))
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})

@@ -1,4 +1,12 @@
-import { type Draft, isDraft, isDraftKey, userDraftKey } from '@climb/core'
+import {
+  type CaseDraft,
+  casesDraftKey,
+  type Draft,
+  isCaseDrafts,
+  isDraft,
+  isDraftKey,
+  userDraftKey,
+} from '@climb/core'
 
 // the draft in this browser's storage, keyed to its user: core decides what a
 // sitting opens on
@@ -36,5 +44,26 @@ export function eraseDrafts(): void {
     for (const key of keys) if (key !== null && isDraftKey(key)) localStorage.removeItem(key)
   } catch {
     // a browser refusing storage holds no draft to delete
+  }
+}
+
+/** A problem's edited test run cases, none where the samples stand. */
+export function casesOf(user: string, problemId: string): CaseDraft[] | null {
+  try {
+    const raw = localStorage.getItem(casesDraftKey(user, problemId))
+    const parsed: unknown = raw === null ? null : JSON.parse(raw)
+    return isCaseDrafts(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function keepCases(user: string, problemId: string, cases: CaseDraft[] | null): void {
+  try {
+    const key = casesDraftKey(user, problemId)
+    if (cases === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(cases))
+  } catch {
+    // a browser refusing storage costs the edited cases on reload
   }
 }

@@ -28,7 +28,7 @@ failure label and retirement request.
   the claim answers for the card's own technique where a card offered the
   problem.
 - **A sitting has no path of its own, and `?sitting=` names it on the
-  problem's path.** Before the first clock press, sample run or submission
+  problem's path.** Before the first clock press, test run or submission
   no sitting exists, so the page's address cannot name one from its first
   load. The page adds the parameter once the sitting is minted, replacing the
   address rather than adding a history entry.
@@ -46,24 +46,39 @@ failure label and retirement request.
 - **Pausing freezes the elapsed clock.** The statement stays visible and
   the editor and Submit stay usable. Resume restarts timing and End closes
   the sitting.
-- **The clock shows `0:00` until Start.** If the first submission begins
-  the sitting before the clock starts, the clock reads `untimed`. The
+- **The clock shows `0:00` until Start.** If the first submission or test
+  run begins the sitting before the clock starts, the clock reads `untimed`. The
   editor starts with the signature on a first visit. The shortcut hint
   hides at narrow widths, and Restore my last solve stays beside Submit
   when a prior solve is available.
-- **Run sits beside Submit, and runs the code on the problem's samples.** A
-  sample run mints no attempt, so a learner checks a draft without the check
-  counting against the verdict. `../../../../api/submission.md` gives why it
-  covers three cases.
-- **The results sit under the editor, the line between them dragged to share
-  the pane's height.** The strip names the last result in one line. A sample
-  run shows each sample whole, one at a time: the arguments, the expected
-  value, the value returned and the error. A submission shows the case strip
-  and the first failing case whole, and replaces the sample run's results.
+## Run and its results
+
+- **Run sits beside Submit, and runs the code on the cases in the Testcase
+  tab.** A test run mints no attempt, so a learner checks a draft without the
+  check counting against the verdict. `../../../../api/submission.md` gives
+  which cases it takes and where an own case's expected value comes from.
+- **Testcase and Results share the panel under the editor, the line between
+  the panel and the editor dragged to share the pane's height.** The strip
+  names the last result in one line. Run opens Results, and the Testcase
+  tab is open before the first run.
+- **The Testcase tab starts on the samples, a case per tab.** Each argument
+  is a JSON field under its parameter's name, read from the signature. A
+  signature the page cannot read gives one field holding the argument list.
+  The learner edits a case, removes it, adds one copying the case shown, up
+  to eight, and resets to the samples. The browser keeps the edited cases
+  per problem, as it keeps the draft code. A field that is not JSON is
+  marked when Run is pressed, and nothing is sent.
+- **A test run shows each case whole, one at a time:** the arguments, the
+  expected value, the value returned and the error. A case the reference
+  gave no value for reads not checked, with a note saying the arguments may
+  not fit the statement. A submission shows the case strip and the first
+  failing case whole, and replaces the test run's results.
   [Submission verdicts](../../../../flows/drill-loop.md)
 - **Before the first run, the results say what each press does.** Run tries
-  the first cases and records no attempt. Submit runs every case and records
-  the attempt.
+  the cases in Testcase and records no attempt. Submit runs every case and
+  records the attempt.
+
+## Leaving and settling
 
 - **The sitting names its way back as a press, running or ended.** Leaving a
   sitting's page costs nothing: the clock is the user's to run, and the

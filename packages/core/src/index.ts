@@ -63,6 +63,7 @@ export * from './engine';
 export * from './listing';
 export * from './recall';
 export * from './sitting';
+export * from './testrun';
 export * from './sittingrun';
 export * from './cold';
 export * from './claim';

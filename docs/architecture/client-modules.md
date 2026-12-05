@@ -82,6 +82,7 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
+        core_testrun["testrun"]
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
@@ -251,6 +252,7 @@ flowchart LR
     core_sync --> core_records
     core_sync --> core_synced
     core_terms --> core_privacy
+    core_testrun --> core_sitting
     core_trace --> core_result
     core_types --> core_certs
     core_types --> core_diagram

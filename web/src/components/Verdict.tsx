@@ -66,7 +66,7 @@ function FailureView({ failure }: { failure: NonNullable<SubmissionView['failure
     <div className="space-y-2 text-meta">
       <p className={cn('font-medium', OUTCOME[failure.outcome].text)}>{failure.title}</p>
       <Value label={FAILURE_ARGS} value={failure.args} />
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="space-y-2">
         <Value label={FAILURE_EXPECTED} value={failure.expected} />
         {failure.returnedText !== null && (
           <Value label={FAILURE_RETURNED} text={failure.returnedText} />
