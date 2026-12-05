@@ -22,6 +22,8 @@ export function placementNext(
   results: readonly Result[],
   rng: Rng = Math.random,
 ): Question | null {
+  // The Foundations release offers direct study on both clients.
+  if (b.catalog.foundations) return null;
   const asked = withRun(b, results);
   const c = b.course(course);
   if (!b.isCore({ course, topic })) return null;

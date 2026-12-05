@@ -8,7 +8,7 @@ module's groups and its map, the start sheet and the module's status.
 - On the web, Topics and Graph view share the Cards view switch. The
   study panel shows progress and opens practice at module scope. It sits
   in the right column on desktop and below the title on narrow screens.
-- A topic offers a placement test when one is available.
+- Foundations topics offer direct study. Placement is hidden in this release.
   A subtopic's name opens its detail page. Study opens its practice sheet.
   Pause and Resume change the module's availability for ordinary study.
 

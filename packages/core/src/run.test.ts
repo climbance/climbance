@@ -8,6 +8,7 @@ import {
   canSubmit,
   ExamRun,
   flipped,
+  foundationsCatalog,
   gradeResult,
   loadSnapshot,
   NEW_STEP,
@@ -182,6 +183,16 @@ describe('a placement offered in a queue run', () => {
   const src = (sessions: SessionRecord[] = [], attempts: AttemptRecord[] = []) => ({ catalog, attempts, sessions });
   const run = (s = src()) => new QueueRun(nextQueue(Board.build(catalog, s.attempts), 10), 'next', null, s);
   const offered = (r: QueueRun) => (r.current && 'placement' in r.current ? r.current.placement : null);
+
+  it('offers the baseline directly in a fresh Foundations queue', () => {
+    const released = foundationsCatalog(catalog);
+    const source = { catalog: released, attempts: [] };
+    const r = new QueueRun(nextQueue(Board.build(released, []), 10), 'next', null, source);
+    expect(r.placementPlan).toBeNull();
+    expect(r.baselinePlan?.test).toMatchObject({ measure: 'baseline', topic: 't' });
+    r.next(source);
+    expect(r.current).toHaveProperty('q');
+  });
 
   it('comes before the first new question of a module nobody answered in', () => {
     const r = run();

@@ -53,7 +53,8 @@ it('studies only Foundations when the phone opens a mixed-level snapshot offline
   expect(markup).toContain('Foundations · 0/1 passed');
   expect(markup).not.toMatch(/Unreleased topic|Associate|Not yet open/);
   expect(Object.keys(course.lessonBodies)).toEqual(['intro']);
-  expect(placementPlan(board, course, topic.slug)?.questions.map((q) => q.id)).toEqual(['f0']);
+  expect(markup).not.toContain('>Place<');
+  expect(placementPlan(board, course, topic.slug)).toBeNull();
   expect(levelExam(board, 0, 10).questions.map((q) => q.id)).toEqual(['f0']);
   const start = queueStart('drill', { course: 'mixed' }, { ...learner, newLimit: 10 });
   expect(start?.queue.scope.map((q) => q.id)).toEqual(['f0']);

@@ -39,6 +39,11 @@ answers every Foundation question before reaching the level they need.
 
 ## Where a placement starts
 
+The Foundations learner catalog hides placement on both clients. Topics have
+no placement action, queues skip the placement offer, and a saved placement
+link has no questions to serve. Existing placement answers still count toward
+progress. The entry points below describe the full catalog.
+
 - **A Place press beside a topic's heading on the module's page starts its
   placement**, on both clients, while the topic has a question left to ask.
   A topic every subtopic of which a placement ended offers no press.

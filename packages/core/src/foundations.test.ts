@@ -45,7 +45,8 @@ describe('the Foundations release', () => {
     expect(ids(review.reviews(learner.board()!, NOW))).toEqual(['f0']);
     expect(ids(queueStart('drill', { course: 'mixed' }, start)!.queue.scope)).toEqual(['f0']);
     expect(queueStart('drill', { course: 'mixed', level: 1 }, start)!.queue.scope).toEqual([]);
-    expect(ids(placementPlan(board, c, 'core')!.questions)).toEqual(['f0']);
+    expect(foundationsTopics(board, c)[0].placeable).toBe(false);
+    expect(placementPlan(board, c, 'core')).toBeNull();
     expect(ids(levelExam(board, 0, 10).questions)).toEqual(['f0']);
     expect(certExam(board, c, 'mixed-core-associate')).toBeNull();
     expect(ids(certExam(board, c, 'mixed-core-foundation')!.questions)).toEqual(['f0']);
