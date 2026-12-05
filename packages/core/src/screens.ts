@@ -1,5 +1,5 @@
 import { levelName, subTitle, topicTitle } from './courses';
-import { FOUNDATIONS_COMPLETE, foundationsProgress } from './foundations';
+import { foundationsProgress } from './foundations';
 import { NEW_STEP } from './queue';
 import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
@@ -37,9 +37,8 @@ export interface NextUpView {
 export function nextUpView(b: Board, c: Course): NextUpView {
   const next = b.nextUp(c);
   if (!next) {
-    const title = b.catalog.foundations
-      ? foundationsProgress(b, c).complete ? FOUNDATIONS_COMPLETE : 'No new questions ready'
-      : 'All unlocked groups done';
+    const progress = b.catalog.foundations ? foundationsProgress(b, c) : null;
+    const title = progress?.complete ? progress.line : progress ? 'No new questions ready' : 'All unlocked groups done';
     return {
       title,
       detail: null,

@@ -38,7 +38,7 @@ export const PLACEMENT_KICKER = 'New module';
 export const PLACEMENT_TAKE = 'Place me';
 export const PLACEMENT_SKIP = 'Start from the beginning';
 export const placementNote =
-  'Know some of this topic already? Answer a short Foundations check for each subtopic. ' +
+  'Know some of this topic already? Answer a short check for each subtopic. ' +
   'The answers are shown at the end, and they do not count toward your reviews.';
 
 // the delayed test a queue stops on at its start

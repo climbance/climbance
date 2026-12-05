@@ -3,7 +3,6 @@ import { useParams, useSearchParams } from 'react-router'
 
 import {
   BACK_KNOWLEDGE,
-  FOUNDATIONS,
   QUESTIONS_PASSED,
   topicTitle,
   knowledgeModuleSlug,
@@ -59,7 +58,7 @@ export function SubtopicPage() {
           { href: modulePath(module, fromBoard ? 'board' : undefined), label: c?.title ?? module },
         ]}
         title={page?.view?.title ?? sub}
-        note={c && page?.view && `${topicTitle(c, page.view.topic)} · ${FOUNDATIONS}`}
+        note={c && page?.view && topicTitle(c, page.view.topic)}
       />
       <Loaded
         of={OF.subtopic}

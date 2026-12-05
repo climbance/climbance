@@ -84,10 +84,10 @@ it.each([
   expect(markup.includes('>Retry</button>')).toBe(error !== null)
 })
 
-it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {
+it('lists AI Engineering, Algorithms and Fundamentals in the main navigation', () => {
   const markup = renderToStaticMarkup(<MemoryRouter><NavMenu /></MemoryRouter>)
-  expect(Array.from(markup.matchAll(/>(AI Engineering|Algorithms|Knowledge|Cards)<\/a>/g), (m) => m[1]))
-    .toEqual(['AI Engineering', 'Algorithms', 'Knowledge'])
+  expect(Array.from(markup.matchAll(/>(AI Engineering|Algorithms|Fundamentals|Cards)<\/a>/g), (m) => m[1]))
+    .toEqual(['AI Engineering', 'Algorithms', 'Fundamentals'])
 })
 
 it.each([
@@ -171,7 +171,7 @@ it.each(['/algorithms/problems/p1', '/ai-engineering/tasks/t1'])(
   (path) => {
     const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
     expect(markup).not.toContain('max-w-content')
-    expect(markup).not.toMatch(/>Knowledge<\/a>/)
+    expect(markup).not.toMatch(/>Fundamentals<\/a>/)
     expect(markup).not.toMatch(/aria-label="(AI Engineering|Algorithms)"/)
   },
 )

@@ -3,9 +3,10 @@ import { qkey, topicTitle, type Catalog } from './courses';
 import { Graph } from './graph';
 import type { Board } from './schedule';
 import type { Course } from './types';
+import { SECTION_KNOWLEDGE } from './words/pages';
 
-export const FOUNDATIONS = 'Foundations';
-export const FOUNDATIONS_COMPLETE = 'Foundations complete';
+export const FOUNDATIONS = SECTION_KNOWLEDGE;
+export const FOUNDATIONS_COMPLETE = 'Fundamentals complete';
 export const FOUNDATIONS_LEVEL = 0;
 
 export function foundationsProgress(b: Board, c: Course, topic?: string, sub?: string) {
@@ -26,7 +27,11 @@ export function foundationsProgress(b: Board, c: Course, topic?: string, sub?: s
     }
   }
   complete &&= total > 0;
-  return { passed, total, complete, line: complete ? FOUNDATIONS_COMPLETE : `${FOUNDATIONS} · ${passed}/${total} passed` };
+  let line = `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`;
+  if (complete) {
+    line = topic ? (sub ? 'Subtopic complete' : 'Topic complete') : `${c.title} fundamentals complete`;
+  }
+  return { passed, total, complete, line };
 }
 
 export function foundationsCertifications(c: Course, states: Map<string, CertStatus>) {

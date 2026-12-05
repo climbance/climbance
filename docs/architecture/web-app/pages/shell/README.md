@@ -9,13 +9,13 @@ signed-in devices and the error screen that replaces a page that threw.
   sitting, its wordmark over the sidebar. The wordmark opens AI
   Engineering Overview. The scheme switch and account menu sit at the
   right.
-- The main links are AI Engineering, Algorithms and Knowledge, in that
+- The main links are AI Engineering, Algorithms and Fundamentals, in that
   order. A section stays selected on its detail and activity pages.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
   Overview, Tasks and Drills. Algorithms' are Overview, Problems
-  and Cards. Knowledge's are Overview, then the released modules in the
+  and Cards. Fundamentals lists Overview, then the released modules in the
   shared order. A reader arriving from a saved link then sees where the page
-  sits. [Knowledge home](../knowledge/home/README.md)
+  sits. [Fundamentals home](../knowledge/home/README.md)
 - **A page marks the sidebar entry it sits under**: the entry whose path is
   the longest prefix of the page's path. A card marks Cards, and a drill or
   a queue marks its section's Overview.

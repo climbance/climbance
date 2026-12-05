@@ -22,7 +22,7 @@ describe('the Foundations release', () => {
     const board = learner.board(c.slug)!;
     expect(raw.questions.map((q) => q.level)).toEqual([0, 1, 1, 1]);
     expect(raw.courses[0].graph?.lesson('advanced')).toBeDefined();
-    expect(learner.catalog!.rules.levels).toEqual({ 0: 'Foundations' });
+    expect(learner.catalog!.rules.levels).toEqual({ 0: 'Fundamentals' });
     expect(c.topics.map((t) => [t.slug, t.subs])).toEqual([['core', ['ready']]]);
     expect(foundationsTopics(board, c)[0].rows.map((r) => r.sub)).toEqual(['ready']);
     const map = layoutClusters(c, c.graph!, MAP_DIMS, true);
@@ -63,8 +63,10 @@ describe('the Foundations release', () => {
     expect(foundationsProgress(board, c)).toMatchObject({ passed: 0, total: 1, complete: false });
     expect(queueStart('next', null, { ...learner, newLimit: 1 })!.queue.newLeft(board, NOW)).toBe(1);
     const complete = learnerView(raw, learnerLog([attempt('a1', true), attempt('f0', true)])).board()!;
-    expect(foundationsProgress(complete, complete.courses[0]).line).toBe('Foundations complete');
-    expect(moduleRows(complete, NOW)[0].view.title).toBe('Foundations complete');
+    expect(foundationsProgress(complete, complete.courses[0]).line).toBe('Mixed module fundamentals complete');
+    expect(moduleRows(complete, NOW)[0].view.title).toBe('Mixed module fundamentals complete');
+    expect(foundationsProgress(complete, c, 'core').line).toBe('Topic complete');
+    expect(foundationsProgress(complete, c, 'core', 'ready').line).toBe('Subtopic complete');
     expect(log.attempts).toHaveLength(2);
   });
 });

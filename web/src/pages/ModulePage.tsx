@@ -52,7 +52,7 @@ export function ModulePage() {
               <Rail>
                 <Panel>
                   <Stats>
-                    <Stat value={`${progress.passed}/${progress.total}`} label={QUESTIONS_PASSED} />
+                    <Stat value={`${progress.passed} of ${progress.total}`} label={progress.total === 1 ? 'question passed' : QUESTIONS_PASSED} />
                     {due > 0 && <Stat value={due} label="due for review" />}
                   </Stats>
                   <ProgressBar value={progress.passed} total={progress.total} label={QUESTIONS_PASSED} />

@@ -1,6 +1,6 @@
-# The knowledge home
+# Fundamentals
 
-The page at `/knowledge`, the root of Knowledge, and the phone's Home screen.
+The page at `/knowledge`, the Fundamentals home, and the phone's Home screen.
 The study action and today's queue counts appear above the list of modules.
 
 ## The act
@@ -16,7 +16,7 @@ The study action and today's queue counts appear above the list of modules.
 - **The released modules read below as rows.** A row names the group next
   up with its passed share and reviews due, and opens the module's page.
   Paused modules stay visible and show their status.
-- **The home lists the released modules in the shared Knowledge order.**
+- **The home lists the released modules in the shared module order.**
   AI Engineering comes first, followed by System Design, Algorithms and
   Python.
   `../../../../core-package/knowledge/queues.md` gives why one order holds on

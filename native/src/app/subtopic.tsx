@@ -6,7 +6,7 @@ import { Button, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  FOUNDATIONS, QUESTIONS_PASSED, STUDY, topicTitle,
+  QUESTIONS_PASSED, STUDY, topicTitle,
   lessonRow,
   lessonStats,
   OF,
@@ -42,7 +42,7 @@ export default function SubtopicScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={page?.view?.title ?? sub} note={page?.view ? [page.c.title, topicTitle(page.c, page.view.topic), FOUNDATIONS] : []} />
+      <ScreenHeader title={page?.view?.title ?? sub} note={page?.view ? [page.c.title, topicTitle(page.c, page.view.topic)] : []} />
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
         <Loaded
           of={OF.subtopic}

@@ -51,7 +51,7 @@ it('studies only Foundations when the phone opens a mixed-level snapshot offline
   expect(topic.rows.map((row) => row.sub)).toEqual(['ready']);
   const markup = renderToStaticMarkup(<ModuleGroups c={course} b={board} of={{} as never} onStart={() => {}} />);
   expect(markup).toContain('Core topic');
-  expect(markup).toContain('Foundations · 0/1 passed');
+  expect(markup).toContain('0 of 1 question passed');
   expect(markup).not.toMatch(/Unreleased topic|Associate|Not yet open/);
   expect(Object.keys(course.lessonBodies)).toEqual(['intro']);
   expect(markup).not.toContain('>Place<');

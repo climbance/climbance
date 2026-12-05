@@ -5,7 +5,7 @@
 // the sections the navigation names: `web-app/pages/shell/`
 export const SECTION_AI_ENGINEERING = 'AI Engineering';
 export const SECTION_ALGORITHMS = 'Algorithms';
-export const SECTION_KNOWLEDGE = 'Knowledge';
+export const SECTION_KNOWLEDGE = 'Fundamentals';
 export const AI_ENGINEERING_MENU = [
   { label: 'Overview', href: '/ai-engineering' },
   { label: 'Tasks', href: '/ai-engineering/tasks' },
@@ -22,7 +22,8 @@ export const ALGORITHMS_MENU = [
 export const BREADCRUMB = 'Breadcrumb';
 // the Knowledge section's first tab, before its modules
 export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as const;
-export const ALGORITHMS_FOUNDATIONS = 'Algorithms Foundations';
+export const ALGORITHMS_FOUNDATIONS = `${SECTION_ALGORITHMS} ${SECTION_KNOWLEDGE}`;
+export const AI_ENGINEERING_FUNDAMENTALS = `${SECTION_AI_ENGINEERING} ${SECTION_KNOWLEDGE}`;
 export const BROWSE_PROBLEMS = 'Browse problems';
 export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template', card: 'Continue technique' } as const;
 
@@ -30,7 +31,7 @@ export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template'
 export const BACK_BOARD = 'Board';
 export const BACK_PROBLEMS = 'Problems';
 export const BACK_CARDS = 'Cards';
-export const BACK_KNOWLEDGE = 'Knowledge';
+export const BACK_KNOWLEDGE = SECTION_KNOWLEDGE;
 export const BACK_CERTIFICATIONS = 'Certifications';
 export const BACK_SIGN_IN = 'Sign in';
 

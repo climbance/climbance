@@ -22,6 +22,7 @@ it('shows Foundations topics from a mixed-level browser copy and scopes old queu
       </MemoryRouter>
     </KnowledgeContext.Provider>,
   )
+  expect(markup).toContain('>Fundamentals</a>')
   expect(markup).toContain('Core topic')
   expect(markup).toContain('0 of 1 passed')
   expect(markup).toContain('href="/knowledge/mixed/ready"')

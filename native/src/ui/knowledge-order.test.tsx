@@ -72,9 +72,9 @@ it.each([
   if (formerlyArchived) expect(markup).toContain(`<article data-badge="${PAUSED}">Python</article>`);
 });
 
-it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () => {
+it('lists AI Engineering, Algorithms and Fundamentals in the main navigation', () => {
   expect(renderToStaticMarkup(<Tabs />))
-    .toBe('<nav><span>AI Engineering</span><span>Algorithms</span><span>Knowledge</span></nav>');
+    .toBe('<nav><span>AI Engineering</span><span>Algorithms</span><span>Fundamentals</span></nav>');
 });
 
 it.each([

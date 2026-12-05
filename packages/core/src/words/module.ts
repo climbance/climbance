@@ -5,7 +5,7 @@ import { counted } from '../screens';
 import type { Course } from '../types';
 
 // a module's page
-export const MODULE_MISSING = 'This Knowledge module is unavailable.';
+export const MODULE_MISSING = 'This module is unavailable.';
 export const STUDY_MODULE = 'Study module';
 export const QUIZ_YOURSELF = 'Quiz yourself';
 export const STUDY_TOPIC = 'Study topic';

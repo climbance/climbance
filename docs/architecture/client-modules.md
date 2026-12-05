@@ -187,6 +187,7 @@ flowchart LR
     core_filling --> core_sittingrun
     core_flaw --> core_result
     core_foundations --> core_types
+    core_foundations --> core_words
     core_fsrs --> core_types
     core_home --> core_delayed
     core_home --> core_screens
@@ -240,7 +241,6 @@ flowchart LR
     core_schedule --> core_placed
     core_screens --> core_foundations
     core_screens --> core_queue
-    core_screens --> core_words
     core_select --> core_types
     core_sitting --> core_recall
     core_sitting --> core_words
