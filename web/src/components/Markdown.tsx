@@ -15,7 +15,7 @@ import { useColumns } from '@/lib/columns'
 // statement, tables and `$…$` math included
 export function Markdown({ children }: { children: string }) {
   return (
-    <div className="prose max-w-none">
+    <div className="prose max-w-measure">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}

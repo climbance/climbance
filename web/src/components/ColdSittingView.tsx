@@ -33,6 +33,7 @@ import { useLoaded } from '@/api/useLoaded'
 import { BackLink } from '@/components/BackLink'
 import { ClaimPrompt } from '@/components/ClaimPrompt'
 import { CodeEditor } from '@/components/CodeEditor'
+import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
@@ -159,46 +160,46 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
   const offered = revealed ? problemCards(cards.data ?? [], revealed.techniques, null) : []
 
   return (
-    <div className="space-y-stack">
-      <div className="sticky top-0 z-10 -mx-gutter border-b bg-background px-gutter">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-          <BackLink to={ALGORITHMS_MENU[2].href} label={ALGORITHMS_MENU[2].label} />
-          <h1 className="min-w-0 truncate text-heading font-semibold">
-            {revealed?.title ?? COLD_TITLE}
-          </h1>
-          <div className="flex items-center gap-3 sm:ml-auto">
-            {ended ? (
-              <span className="text-meta font-medium">{coldOutcome(last)}</span>
-            ) : (
-              <>
-                <ColdClock read={current} />
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      {SITTING_END}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{COLD_END_TITLE}</AlertDialogTitle>
-                      <AlertDialogDescription>{coldEndNote(solved)}</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{COLD_KEEP}</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => void end()}>
-                        {SITTING_END}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </>
-            )}
-          </div>
+    <div className="flex flex-col">
+      <WorkspaceHeader
+        navigation={<BackLink to={ALGORITHMS_MENU[2].href} label={ALGORITHMS_MENU[2].label} />}
+        title={revealed?.title ?? COLD_TITLE}
+        actions={
+          ended ? (
+            <span className="text-meta font-medium">{coldOutcome(last)}</span>
+          ) : (
+            <>
+              <ColdClock read={current} />
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    {SITTING_END}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{COLD_END_TITLE}</AlertDialogTitle>
+                    <AlertDialogDescription>{coldEndNote(solved)}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{COLD_KEEP}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => void end()}>{SITTING_END}</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          )
+        }
+      />
+      {refused && (
+        <div className="px-4 pt-3">
+          <ErrorLine>{sittingRefused(refused)}</ErrorLine>
         </div>
-      </div>
-      {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
-      {solved && !ended && <p className="text-meta text-muted-foreground">{COLD_SOLVED_LINE}</p>}
-      <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
+      )}
+      {solved && !ended && (
+        <p className="px-4 pt-3 text-meta text-muted-foreground">{COLD_SOLVED_LINE}</p>
+      )}
+      <WorkspaceColumns>
         <section className="space-y-stack">
           {facts && (
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
@@ -226,8 +227,8 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
           {/* the retirement dialog names the problem, so it waits for the end */}
           {ended && <ReportProblem problemId={problemId} />}
         </section>
-        <section className="flex flex-col gap-stack lg:sticky lg:top-6 lg:h-[calc(100vh-10rem)]">
-          <div className="min-h-96 flex-1 lg:min-h-48">
+        <WorkspaceEditor
+          editor={
             <CodeEditor
               // the end replaces the editor with the submitted code, read-only
               key={String(ended)}
@@ -239,7 +240,8 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
               onSubmit={submit}
               readOnly={ended}
             />
-          </div>
+          }
+        >
           <div className="flex flex-wrap items-center gap-stack">
             <Button onClick={submit} disabled={running || ended}>
               {submitLabel(running)}
@@ -258,8 +260,8 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
               </p>
             </Panel>
           )}
-        </section>
-      </div>
+        </WorkspaceEditor>
+      </WorkspaceColumns>
       {/* the claim's candidates name techniques, so it is asked at the end alone */}
       <Dialog
         open={ended && last !== null && !answered}
@@ -287,5 +289,5 @@ function ColdClock({ read }: { read: ColdRead }) {
     return () => clearInterval(tick)
   }, [])
   const left = secondsLeft(read.seated.sitting, read.seated.elapsed_sec ?? null, read.at, at)
-  return <span className="font-mono text-heading tabular-nums">{timeLeft(left)}</span>
+  return <span className="font-mono text-body font-semibold tabular-nums">{timeLeft(left)}</span>
 }

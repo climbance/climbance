@@ -28,7 +28,7 @@ export function LoginPage() {
     <section className="mx-auto max-w-form space-y-section py-16">
       <div className="space-y-1">
         <p className="font-semibold">Climbance</p>
-        <h1 className="text-title font-semibold">{SIGN_IN_TITLE}</h1>
+        <h1 className="text-display">{SIGN_IN_TITLE}</h1>
         <p className="text-meta text-muted-foreground">{LOGIN_INTRO}</p>
       </div>
 

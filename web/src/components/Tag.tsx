@@ -7,7 +7,10 @@ import { cn } from '@/lib/utils'
 // status: one shape wherever one reads
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <Badge variant="outline" className={cn('font-normal', className)}>
+    <Badge
+      variant="secondary"
+      className={cn('rounded-sm font-mono text-[0.6875rem] font-semibold capitalize', className)}
+    >
       {children}
     </Badge>
   )

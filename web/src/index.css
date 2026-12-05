@@ -14,18 +14,30 @@
        template's form, the editor and a failing case's arguments */
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  /* the type scale, named by the role a page reads it in */
+  /* the type scale, named by the role a page reads it in, each at an M3 role's
+       size: title is headline-small, heading title-large, body body-large,
+       meta body-medium and micro label-small */
+  /* a page's own title: M3 Expressive's emphasised display, heavy and tight */
+  --text-display: clamp(2.25rem, 1.25rem + 3.2vw, 4rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 700;
+  /* a section's heading on a page */
+  --text-headline: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.035em;
+  --text-headline--font-weight: 650;
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
-  --text-heading: 1.125rem;
-  --text-heading--line-height: 1.625rem;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.75rem;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.25rem;
   /* a chart's smallest label: a ring's share, a node's count */
-  --text-micro: 0.625rem;
-  --text-micro--line-height: 0.875rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
   --text-code: 0.875rem;
   --text-code--line-height: 1.5rem;
   /* mono set beside sans reads larger at the same size, so code inside a
@@ -49,8 +61,7 @@
   --color-code-comment: var(--code-comment);
   --color-code-selection: var(--code-selection);
 
-  /* the brand's flame, shared with the site: the wordmark's dot and the focus
-       ring. Never a verdict, which reads by its own four */
+  /* the wordmark, study progress and knowledge focus */
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-wash: var(--brand-wash);
@@ -65,11 +76,14 @@
   --color-verdict-timeout: var(--verdict-timeout);
   --color-verdict-crashed: var(--verdict-crashed);
 
-  /* web-app/areas.md gives the reading column and the sitting as its exception */
   --container-reading: 56rem;
-  --container-wide: 96rem;
-  /* the reading column, the author navigation's 11rem and the 2rem between */
-  --container-author: 69rem;
+  /* The centre track's maximum reading width, including its gutters. */
+  --container-content: 60rem;
+  /* the width from which the frame draws its right column beside the main
+       one, on every page: `frame:` */
+  --breakpoint-frame: 72rem;
+  /* the longest line of prose, about 100 characters, inside that column */
+  --container-measure: 52rem;
   --container-form: 24rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -96,58 +110,121 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  /* the tint a table's head and a panel's strip read in */
+  --color-primary-container: var(--md-sys-color-primary-container);
+  --color-on-primary-container: var(--md-sys-color-on-primary-container);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* M3's shape scale at a 0.75rem base: extra-small, small, medium, large,
+       large-increased, extra-large and extra-large-increased */
+  --radius-sm: calc(var(--radius) / 3);
+  --radius-md: calc(var(--radius) * 2 / 3);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 4 / 3);
+  --radius-2xl: calc(var(--radius) * 5 / 3);
+  --radius-3xl: calc(var(--radius) * 7 / 3);
+  --radius-4xl: calc(var(--radius) * 8 / 3);
 }
 
-/* the neutrals are the "Claude +" community theme on tweakcn, converted to
-   oklch, and the marketing site carries the same ones. The flame is the
-   site's: it marks the brand, and no verdict reads in it, since its hue sits
-   between `verdict-wrong` and `verdict-timeout` */
 :root {
+  --frame-side: clamp(14rem, 20vw, 20rem);
   color-scheme: light;
-  --background: light-dark(oklch(0.982 0.005 95.1), oklch(0.268 0.004 106.6));
-  --foreground: light-dark(oklch(0.344 0.027 95.7), oklch(0.958 0.003 106.4));
-  --card: light-dark(oklch(0.967 0.007 97.4), oklch(0.293 0.002 106.5));
-  --card-foreground: light-dark(oklch(0.344 0.027 95.7), oklch(0.958 0.003 106.4));
-  --popover: light-dark(oklch(0.967 0.007 97.4), oklch(0.293 0.002 106.5));
-  --popover-foreground: light-dark(oklch(0.344 0.027 95.7), oklch(0.958 0.003 106.4));
-  --brand: light-dark(oklch(0.69 0.215 41), oklch(0.72 0.19 41));
-  --brand-deep: light-dark(oklch(0.56 0.19 38), oklch(0.78 0.15 45));
-  --brand-wash: light-dark(oklch(0.95 0.035 55), oklch(0.32 0.05 45));
+  /* M3's colour roles, generated by @material/material-color-utilities 0.4.0
+       as a tonal-spot scheme over custom palettes: the primary at the seed
+       #005fbe's own hue and chroma, the secondary at its hue and chroma 16,
+       the neutrals at slate #64748b's hue and chroma 6, spec 2021 */
+  --md-sys-color-primary: light-dark(oklch(0.485 0.164 255.8), oklch(0.828 0.085 263.3));
+  --md-sys-color-on-primary: light-dark(oklch(1 0 0), oklch(0.312 0.106 255.9));
+  --md-sys-color-primary-container: light-dark(oklch(0.915 0.041 265.7), oklch(0.399 0.136 255.8));
+  --md-sys-color-on-primary-container: light-dark(
+    oklch(0.399 0.136 255.8),
+    oklch(0.915 0.041 265.7)
+  );
+  --md-sys-color-secondary: light-dark(oklch(0.482 0.032 267.2), oklch(0.827 0.032 269.8));
+  --md-sys-color-on-secondary: light-dark(oklch(1 0 0), oklch(0.312 0.031 261.8));
+  --md-sys-color-secondary-container: light-dark(
+    oklch(0.914 0.033 270.4),
+    oklch(0.397 0.033 264.1)
+  );
+  --md-sys-color-on-secondary-container: light-dark(
+    oklch(0.397 0.033 264.1),
+    oklch(0.914 0.033 270.4)
+  );
+  --md-sys-color-tertiary: light-dark(oklch(0.488 0.058 314.2), oklch(0.834 0.061 315.5));
+  --md-sys-color-on-tertiary: light-dark(oklch(1 0 0), oklch(0.317 0.057 312.4));
+  --md-sys-color-tertiary-container: light-dark(oklch(0.919 0.058 316.2), oklch(0.402 0.058 312.3));
+  --md-sys-color-on-tertiary-container: light-dark(
+    oklch(0.402 0.058 312.3),
+    oklch(0.919 0.058 316.2)
+  );
+  --md-sys-color-error: light-dark(oklch(0.506 0.193 27.7), oklch(0.838 0.089 26.8));
+  --md-sys-color-on-error: light-dark(oklch(1 0 0), oklch(0.328 0.134 27.3));
+  --md-sys-color-error-container: light-dark(oklch(0.918 0.042 25.2), oklch(0.417 0.17 27.4));
+  --md-sys-color-on-error-container: light-dark(oklch(0.417 0.17 27.4), oklch(0.918 0.042 25.2));
+  --md-sys-color-surface: light-dark(oklch(0.983 0.008 278.6), oklch(0.19 0.009 255.6));
+  --md-sys-color-on-surface: light-dark(oklch(0.225 0.009 255.6), oklch(0.914 0.008 278.6));
+  --md-sys-color-on-surface-variant: light-dark(oklch(0.396 0.017 258.4), oklch(0.828 0.017 262.7));
+  --md-sys-color-surface-container-lowest: light-dark(oklch(1 0 0), oklch(0.163 0.012 260.6));
+  --md-sys-color-surface-container-low: light-dark(
+    oklch(0.965 0.009 279.7),
+    oklch(0.225 0.009 255.6)
+  );
+  --md-sys-color-surface-container: light-dark(oklch(0.947 0.009 279.7), oklch(0.242 0.009 255.6));
+  --md-sys-color-surface-container-high: light-dark(
+    oklch(0.932 0.008 278.6),
+    oklch(0.284 0.01 260.7)
+  );
+  --md-sys-color-surface-container-highest: light-dark(
+    oklch(0.914 0.008 278.6),
+    oklch(0.328 0.01 260.7)
+  );
+  --md-sys-color-outline: light-dark(oklch(0.569 0.018 266.2), oklch(0.655 0.018 262.7));
+  --md-sys-color-outline-variant: light-dark(oklch(0.828 0.017 262.7), oklch(0.396 0.017 258.4));
+  --md-sys-color-inverse-surface: light-dark(oklch(0.309 0.009 268.4), oklch(0.914 0.008 278.6));
+  --md-sys-color-inverse-on-surface: light-dark(oklch(0.956 0.009 279.7), oklch(0.309 0.009 268.4));
+  --md-sys-color-inverse-primary: light-dark(oklch(0.828 0.085 263.3), oklch(0.485 0.164 255.8));
+  --background: light-dark(var(--md-sys-color-surface-container-low), var(--md-sys-color-surface));
+  --foreground: var(--md-sys-color-on-surface);
+  --card: light-dark(
+    var(--md-sys-color-surface-container-lowest),
+    var(--md-sys-color-surface-container)
+  );
+  --card-foreground: var(--md-sys-color-on-surface);
+  --popover: var(--md-sys-color-surface-container);
+  --popover-foreground: var(--md-sys-color-on-surface);
+  --brand: var(--md-sys-color-primary);
+  --brand-deep: var(--md-sys-color-on-primary-container);
+  --brand-wash: var(--md-sys-color-primary-container);
   --clock-running: light-dark(oklch(0.53 0.14 150), oklch(0.78 0.16 150));
-  /* the page's one act is an ink pill, as the site's navigation press is:
-       the flame on a working page's every press is louder than the reading */
-  --primary: light-dark(oklch(0.268 0.02 96), oklch(0.93 0.004 106.4));
-  --primary-foreground: light-dark(oklch(0.982 0.005 95.1), oklch(0.268 0.004 106.6));
-  --secondary: light-dark(oklch(0.925 0.014 93), oklch(0.395 0.011 106.9));
-  --secondary-foreground: light-dark(oklch(0.344 0.027 95.7), oklch(0.958 0.003 106.4));
-  --muted: light-dark(oklch(0.934 0.015 90.2), oklch(0.221 0.004 106.7));
-  --muted-foreground: light-dark(oklch(0.534 0.008 97.5), oklch(0.771 0.017 99.1));
-  --accent: light-dark(oklch(0.925 0.014 93), oklch(0.362 0.01 106.9));
-  --accent-foreground: light-dark(oklch(0.344 0.027 95.7), oklch(0.958 0.003 106.4));
-  --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
-  --border: light-dark(oklch(0.885 0.007 97.4), oklch(0.362 0.01 106.9));
-  --input: light-dark(oklch(0.885 0.007 97.4), oklch(0.362 0.01 106.9));
-  --ring: var(--brand-deep);
+  /* shadcn's roles read M3's: `secondary` is the tonal press, `muted` a
+       press's hover, `accent` a picked row, and the ring M3's focus colour.
+       The ground sits a step below the panels, which are white in light */
+  --primary: var(--md-sys-color-primary);
+  --primary-foreground: var(--md-sys-color-on-primary);
+  --secondary: var(--md-sys-color-secondary-container);
+  --secondary-foreground: var(--md-sys-color-on-secondary-container);
+  --muted: var(--md-sys-color-surface-container-high);
+  --muted-foreground: var(--md-sys-color-on-surface-variant);
+  --accent: var(--md-sys-color-surface-container-highest);
+  --accent-foreground: var(--md-sys-color-on-surface);
+  --destructive: var(--md-sys-color-error);
+  --border: var(--md-sys-color-outline-variant);
+  --input: var(--md-sys-color-outline);
+  --ring: var(--md-sys-color-secondary);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  /* rounder, as the site draws its panels */
-  --radius: 0.625rem;
+  --radius: 0.75rem;
+  /* M3's state layers: the content colour laid over a press at these opacities */
+  --md-sys-state-hover-state-layer-opacity: 0.08;
+  --md-sys-state-focus-state-layer-opacity: 0.1;
+  --md-sys-state-pressed-state-layer-opacity: 0.1;
   --verdict-passed: light-dark(oklch(0.53 0.14 150), oklch(0.78 0.16 150));
   --verdict-wrong: light-dark(oklch(0.55 0.21 27), oklch(0.72 0.19 25));
   --verdict-timeout: light-dark(oklch(0.55 0.13 70), oklch(0.8 0.14 75));
@@ -160,14 +237,14 @@
   /* apart from `accent`, which the editor's active line reads: a selection
        inside that line would otherwise vanish into it */
   --code-selection: light-dark(oklch(0.86 0.06 250), oklch(0.45 0.08 250));
-  --sidebar: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
-  --sidebar-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --sidebar-primary: light-dark(oklch(0.205 0 0), oklch(0.488 0.243 264.376));
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --sidebar-accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
-  --sidebar-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
-  --sidebar-ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+  --sidebar: var(--md-sys-color-surface-container-low);
+  --sidebar-foreground: var(--md-sys-color-on-surface);
+  --sidebar-primary: var(--md-sys-color-primary);
+  --sidebar-primary-foreground: var(--md-sys-color-on-primary);
+  --sidebar-accent: var(--md-sys-color-surface-container-highest);
+  --sidebar-accent-foreground: var(--md-sys-color-on-surface);
+  --sidebar-border: var(--md-sys-color-outline-variant);
+  --sidebar-ring: var(--md-sys-color-secondary);
 }
 
 /* the scheme the viewer chose, which `light-dark()` reads off the root and
@@ -200,7 +277,7 @@ summary {
   cursor: pointer;
 }
 
-/* on a touchscreen a press reaches 44px, the least a finger hits reliably,
+/* on a touchscreen a press reaches 48px, M3's touch target,
    while it is drawn at its own size: an invisible area grows around a
    smaller one. A positioned press keeps its own position */
 @media (pointer: coarse) {
@@ -210,7 +287,7 @@ summary {
   [data-slot='button']::after {
     content: '';
     position: absolute;
-    inset: min(0px, calc((100% - 2.75rem) / 2));
+    inset: min(0px, calc((100% - 3rem) / 2));
   }
 }
 
@@ -356,8 +433,169 @@ summary {
   font-style: italic;
 }
 
-/* a press is a pill, as on the site. Unlayered, so it outranks the rounding
-   the copied button sets per size, and the component stays as shadcn ships it */
+/* M3's common buttons: web-app/design-system.md. Unlayered, so these outrank
+   what the copied button sets per variant and size, and the component stays
+   as shadcn ships it */
+
+/* round, M3's default shape, morphing toward square while pressed as M3
+   Expressive's buttons do. shadcn's half-strength ring and its 1px nudge on
+   press are not M3's: the focus indicator below replaces the ring */
 [data-slot='button'] {
   border-radius: 9999px;
+  font-weight: 500;
+  box-shadow: none !important;
+  translate: none !important;
+  transition-property: color, background-color, border-color, border-radius;
+  transition-duration: 0.15s;
+  &:not([data-variant='link']):active {
+    border-radius: var(--radius-md);
+  }
+}
+
+/* the sizes are M3's: extra small 32px and small 40px for every press a page
+   lays out, medium 56px for a hero's act. The icon buttons keep their own */
+[data-slot='button']:is([data-size='xs'], [data-size='sm']) {
+  height: 2rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+}
+[data-slot='button'][data-size='default'] {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  & svg:not([class*='size-']) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+[data-slot='button'][data-size='lg'] {
+  height: 3.5rem;
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  gap: 0.5rem;
+  & svg:not([class*='size-']) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+[data-slot='button']:is([data-size='icon-xs'], [data-size='icon-sm']) {
+  width: 2rem;
+  height: 2rem;
+}
+[data-slot='button']:is([data-size='icon'], [data-size='icon-lg']) {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* the colours of M3's outlined, text and icon buttons. A hover reads as the
+   state layer alone, so no variant fills its container on hover */
+[data-slot='button'][data-variant='outline'] {
+  background: transparent;
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+/* a ghost press is M3's text button, in the surface's content colour rather
+   than primary: the pages use it for navigation and quiet controls, where a
+   blue label would read as a link */
+[data-slot='button'][data-variant='ghost'] {
+  background: transparent;
+}
+[data-slot='button'][data-variant='ghost']:is([data-size^='icon']) {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* disabled, as M3 draws it: the container at 10% and the label at 38% of the
+   surface's content colour, in place of a fade of the whole press */
+[data-slot='button']:disabled {
+  opacity: 1;
+  color: color-mix(in oklch, var(--md-sys-color-on-surface) 38%, transparent);
+  &:is([data-variant='default'], [data-variant='secondary'], [data-variant='destructive']) {
+    background: color-mix(in oklch, var(--md-sys-color-on-surface) 10%, transparent);
+  }
+  &[data-variant='outline'] {
+    border-color: color-mix(in oklch, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+}
+
+/* M3's state layer: the press's own content colour laid over its container,
+   under its label, at 8% on hover and 10% on focus and press. It replaces
+   shadcn's fade and its grey hover fill on every variant */
+[data-slot='button']:not([data-variant='link']) {
+  isolation: isolate;
+  &:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  &:focus-visible::before {
+    opacity: var(--md-sys-state-focus-state-layer-opacity);
+  }
+  &:active::before {
+    opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  }
+}
+
+[data-slot='button']:not([data-variant='link'], :disabled):hover::before {
+  opacity: var(--md-sys-state-hover-state-layer-opacity);
+}
+
+[data-slot='button'][data-variant='default']:hover {
+  background-color: var(--primary);
+}
+
+[data-slot='button'][data-variant='secondary']:hover {
+  background-color: var(--secondary);
+}
+
+[data-slot='button']:is([data-variant='outline'], [data-variant='ghost']):hover {
+  background-color: transparent;
+}
+
+/* M3's focus indicator: a 3px outline in `ring`, 2px off the element. shadcn's
+   own ring is `ring` at half strength, which fades out on the M3 surface. Menu
+   items and options show focus by their highlight, and the editor by its caret */
+:focus-visible:not([role^='menuitem'], [role='option'], .cm-content) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* the label over a page's title and a table's column: small capitals in the
+   code font, so it reads as a name the page files the title under */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+/* a heading is set tight, and breaks into lines of even length */
+:is(h1, h2, h3) {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* a table's head reads on the tint, its columns named as eyebrows */
+[data-slot='table-header'] [data-slot='table-row'] {
+  background: var(--color-primary-container);
+  border-bottom: 0;
+}
+
+[data-slot='table-head'] {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--color-on-primary-container);
 }

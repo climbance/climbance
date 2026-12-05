@@ -36,10 +36,12 @@ export function SectionBar({
   // one section has nothing to jump between
   if (items.length < 2) return null
   return (
-    <nav className="sticky top-0 z-10 -mx-gutter border-b bg-background px-gutter">
+    // a contents line for the reading, not a third row of navigation: small
+    // links between two rules, the one read marked by its colour
+    <nav className="sticky top-0 z-10 border-y bg-background">
       <div
         ref={row}
-        className="relative flex gap-1 overflow-x-auto py-2 [scrollbar-width:none]"
+        className="relative flex gap-5 overflow-x-auto py-2.5 [scrollbar-width:none]"
         style={fade}
       >
         {items.map((item) => (
@@ -49,10 +51,10 @@ export function SectionBar({
             onClick={() => onJump(item.id)}
             aria-current={current === item.id ? 'true' : undefined}
             className={cn(
-              'rounded-lg px-2.5 py-1 text-meta whitespace-nowrap transition-colors',
+              'text-meta font-semibold whitespace-nowrap transition-colors',
               current === item.id
-                ? 'bg-secondary text-secondary-foreground'
-                : 'text-muted-foreground hover:bg-accent',
+                ? 'text-primary'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {item.label}

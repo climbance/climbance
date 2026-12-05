@@ -1,0 +1,162 @@
+import { byKnowledgeOrder, KNOWLEDGE_HOME_TAB, SECTION_KNOWLEDGE } from '@climb/core'
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useLocation } from 'react-router'
+
+import { useLearner } from '@/knowledge/learner'
+import { modulePath } from '@/knowledge/paths'
+import { markedTab, sectionOf, type Tab } from '@/lib/navSections'
+import { cn } from '@/lib/utils'
+
+type Slots = { sidebar: HTMLElement | null; rail: HTMLElement | null }
+const SlotsContext = createContext<Slots>({ sidebar: null, rail: null })
+
+// Equal outer tracks keep the main column centred even when a side is empty.
+export function PageFrame({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const section = sectionOf(pathname)
+  const [sidebar, setSidebar] = useState<HTMLElement | null>(null)
+  const [rail, setRail] = useState<HTMLElement | null>(null)
+  return (
+    <SlotsContext.Provider value={{ sidebar, rail }}>
+      <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] frame:grid-cols-[var(--frame-side)_minmax(0,1fr)_var(--frame-side)]">
+        <div className="hidden border-r lg:w-56 lg:has-[nav]:block frame:w-full">
+          {/* the main bar is 4rem tall, and the rule runs to the window's foot */}
+          <div
+            ref={setSidebar}
+            className="sticky top-0 max-h-dvh min-h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto px-4 py-8"
+          >
+            {section && <SectionNav label={section.label} tabs={section.tabs} vertical />}
+          </div>
+        </div>
+        {section && (
+          <div className="border-b px-gutter lg:hidden">
+            <SectionNav label={section.label} tabs={section.tabs} />
+          </div>
+        )}
+        <main className="mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10">
+          {children}
+        </main>
+        <aside
+          ref={setRail}
+          aria-label="Page context"
+          className="hidden min-w-0 space-y-section px-gutter frame:sticky frame:top-0 frame:col-start-3 frame:max-h-dvh frame:self-start frame:overflow-y-auto frame:py-8 frame:not-empty:block"
+        />
+      </div>
+    </SlotsContext.Provider>
+  )
+}
+
+// what a page holds beside its reading: a card's act and ladder. In the
+// frame's right column on a wide screen, and where the page puts it, under
+// the title, on a narrower one
+export function Rail({ children }: { children: ReactNode }) {
+  const { rail } = useContext(SlotsContext)
+  const wide = useSyncExternalStore(
+    subscribeWide,
+    () => WIDE.matches,
+    () => false,
+  )
+  return rail && wide ? (
+    createPortal(children, rail)
+  ) : (
+    <div className="space-y-section">{children}</div>
+  )
+}
+
+// `frame:` in `index.css`, where the frame draws its right column
+const WIDE =
+  typeof window === 'undefined'
+    ? ({ matches: false } as MediaQueryList)
+    : window.matchMedia('(min-width: 72rem)')
+function subscribeWide(change: () => void) {
+  WIDE.addEventListener?.('change', change)
+  return () => WIDE.removeEventListener?.('change', change)
+}
+
+// a sidebar a page area draws itself, as the author area's
+export function Sidebar({ children }: { children: ReactNode }) {
+  const { sidebar } = useContext(SlotsContext)
+  return sidebar ? createPortal(children, sidebar) : null
+}
+
+function SectionNav({
+  label,
+  tabs,
+  vertical = false,
+}: {
+  label: string
+  tabs: readonly Tab[] | null
+  vertical?: boolean
+}) {
+  return tabs ? (
+    <Tabs label={label} tabs={tabs} vertical={vertical} />
+  ) : (
+    <KnowledgeTabs vertical={vertical} />
+  )
+}
+
+function KnowledgeTabs({ vertical }: { vertical: boolean }) {
+  const { catalog } = useLearner()
+  const modules = byKnowledgeOrder(catalog?.courses ?? [], (c) => c.slug).map((course) => ({
+    label: course.title,
+    href: modulePath(course.slug),
+  }))
+  return (
+    <Tabs label={SECTION_KNOWLEDGE} tabs={[KNOWLEDGE_HOME_TAB, ...modules]} vertical={vertical} />
+  )
+}
+
+// a list down the sidebar on a desk, and a row of underlined tabs on a phone
+function Tabs({
+  label,
+  tabs,
+  vertical,
+}: {
+  label: string
+  tabs: readonly Tab[]
+  vertical: boolean
+}) {
+  const { pathname } = useLocation()
+  const marked = markedTab(pathname, tabs)
+  return (
+    <nav
+      aria-label={label}
+      className={cn(
+        vertical
+          ? 'flex flex-col gap-0.5'
+          : '-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none]',
+      )}
+    >
+      {vertical && <p className="eyebrow px-3 pb-2 text-muted-foreground">{label}</p>}
+      {tabs.map((tab) => {
+        const on = tab === marked
+        return (
+          <Link
+            key={tab.href}
+            to={tab.href}
+            aria-current={on ? 'page' : undefined}
+            className={cn(
+              'text-meta font-semibold whitespace-nowrap',
+              vertical
+                ? cn(
+                    'rounded-md px-3 py-2',
+                    on
+                      ? 'bg-secondary text-secondary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  )
+                : cn(
+                    'shrink-0 border-b-2 py-3',
+                    on
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-muted-foreground hover:text-foreground',
+                  ),
+            )}
+          >
+            {tab.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}

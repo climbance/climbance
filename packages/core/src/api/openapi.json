@@ -7528,6 +7528,9 @@
           "pages": {
             "type": "integer",
             "title": "Pages"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProblemProgress"
           }
         },
         "type": "object",
@@ -7537,7 +7540,8 @@
           "tags",
           "shown",
           "page",
-          "pages"
+          "pages",
+          "progress"
         ],
         "title": "Listing"
       },
@@ -8510,6 +8514,29 @@
         ],
         "title": "ProblemHead",
         "description": "A problem as a ladder and the pick read it, without its statement and\nprovenance: a request reads a head per candidate, and the rows a page\nshows alone whole. Validated from a `Problem` by its attributes."
+      },
+      "ProblemProgress": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "attempted": {
+            "type": "integer",
+            "title": "Attempted"
+          },
+          "solved": {
+            "type": "integer",
+            "title": "Solved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "attempted",
+          "solved"
+        ],
+        "title": "ProblemProgress"
       },
       "ProblemStatus": {
         "type": "string",

@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router'
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
-import { PickPanel, PickRow } from '@/components/PickRow'
+import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { DEVICE } from '@/knowledge/copy'
 
@@ -32,29 +32,22 @@ export function ColdPanel() {
     setRefused(null)
     const served = await serveCold(api, DEVICE, () => performance.now())
     setServing(false)
-    if (served.ok) void navigate(`/algorithms/cold/${encodeURIComponent(served.value.seated.sitting.id)}`)
+    if (served.ok)
+      void navigate(`/algorithms/cold/${encodeURIComponent(served.value.seated.sitting.id)}`)
     else setRefused(served.refused)
   }
 
+  // drawn for the page's right column: the title, the note and the rating
+  // stacked over a full-width press
   return (
-    <div className="space-y-stack">
-      <PickPanel>
-        <PickRow
-          title={COLD_TITLE}
-          note={COLD_PANEL_NOTE}
-          stats={[]}
-          aside={
-            <Button size="sm" onClick={start} disabled={serving}>
-              {COLD_START}
-            </Button>
-          }
-        >
-          {rating && (
-            <span className="mt-1 block text-meta text-muted-foreground">{rating}</span>
-          )}
-        </PickRow>
-      </PickPanel>
+    <Panel className="space-y-3">
+      <p className="font-semibold">{COLD_TITLE}</p>
+      <p className="text-meta text-muted-foreground">{COLD_PANEL_NOTE}</p>
+      {rating && <p className="text-meta text-muted-foreground">{rating}</p>}
+      <Button className="w-full" onClick={start} disabled={serving}>
+        {COLD_START}
+      </Button>
       {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
-    </div>
+    </Panel>
   )
 }

@@ -27,6 +27,24 @@ run. `../../../../content-repo/cards.md` gives the card, and
 
 ## Reading and continuing a card
 
+- **On a desk the brief, the ladder, the probes and the templates read in
+  the block, and the act in the right column.** The right column holds the
+  start or the run's progress, the next rung with its press, the Judge and
+  Fill links and the subtopics. It is short, so it stays in view while the
+  brief scrolls.
+- **The ladder and the probes read as the problem table**, as the listing
+  draws it, with Covers and Need as the ladder's own columns. A problem then
+  reads as one row wherever it is listed. A status mark ticks a rung solved
+  since the run began.
+- **The next rung's title reads on a line of its own, over its press.** A
+  title inside the press ran past the right column.
+- **Under 72rem the right column's content reads under the header**, then
+  the reading, so the act comes before it.
+- **On the web, “On this card” sits below the title.** Its three links jump
+  to Explanation, Ladder & probes, and Templates. The current link stays
+  marked through the smaller headings within its part of the card. Each
+  section stays expanded so readers can scroll through the whole card.
+
 - The trigger, brief and ladder are available before a run starts.
   Templates show their trigger and the form's line count until Reveal
   opens the form and notes. Each rung names the templates it covers, and

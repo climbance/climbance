@@ -1233,6 +1233,8 @@ role = "The navigation, the account menu, the signed-in devices, the error scree
 doc = "web-app/pages/shell/README.md"
 src = [
     "web/src/components/NavMenu.tsx",
+    "web/src/components/PageFrame.tsx",
+    "web/src/lib/navSections.ts",
     "web/src/components/AccountMenu.tsx",
     "web/src/components/SignOut.tsx",
     "web/src/components/SignedInDevices.tsx",
@@ -1339,6 +1341,8 @@ src = [
     "web/src/components/ColdPanel.tsx",
     "web/src/pages/TechniquePage.tsx",
     "web/src/pages/ProblemsPage.tsx",
+    "web/src/components/TechniqueFilter.tsx",
+    "web/src/lib/problemLines.ts",
     "web/src/components/PickRow.tsx",
     "web/src/components/ProblemRow.tsx",
     "web/src/components/ProblemFacts.tsx",

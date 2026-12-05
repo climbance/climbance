@@ -33,13 +33,15 @@ export function SectionHeading({
       )}
       {title}
       {count !== undefined && (
-        <span className="text-meta font-normal text-muted-foreground tabular-nums">{count}</span>
+        <span className="text-meta font-normal tracking-normal text-muted-foreground tabular-nums">
+          {count}
+        </span>
       )}
     </>
   )
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <Tag className={cn('min-w-0 font-medium', sub ? 'text-body' : 'text-heading')}>
+      <Tag className={cn('min-w-0', sub ? 'text-body font-semibold' : 'text-headline')}>
         {onToggle ? (
           <button
             type="button"

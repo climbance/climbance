@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 // as the run's counts on a card and the press that starts a sitting
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('space-y-stack rounded-xl border bg-card px-4 py-3', className)}>
+    <div className={cn('space-y-stack rounded-lg bg-card px-5 py-4', className)}>
       {children}
     </div>
   )
@@ -14,14 +14,14 @@ export function Panel({ children, className }: { children: ReactNode; className?
 
 // the same edge with no inset, for a panel headed by its strip
 export function PanelFrame({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border bg-card">{children}</div>
+  return <div className="overflow-hidden rounded-lg bg-card">{children}</div>
 }
 
 // the strip heading a panel: it names what the panel holds, and where it
 // names a record it opens it
 export function PanelStrip({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b bg-card px-4 py-3">
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-primary-container px-4 py-3 text-on-primary-container">
       {children}
     </div>
   )
@@ -40,4 +40,27 @@ export function Stat({ value, label }: { value: ReactNode; label: string }) {
 // the counts of one panel, in a row that wraps
 export function Stats({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-8 gap-y-stack">{children}</div>
+}
+
+// the page's one act, set out on the tint: what to do next and the press
+// that does it, as the board's next pick
+export function Hero({
+  label,
+  title,
+  note,
+  children,
+}: {
+  label: string
+  title?: ReactNode
+  note?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="space-y-4 rounded-lg bg-primary-container px-6 py-7 text-on-primary-container sm:px-9 sm:py-9">
+      <p className="eyebrow">{label}</p>
+      {title && <h2 className="text-headline">{title}</h2>}
+      {note && <p className="max-w-prose">{note}</p>}
+      <div className="flex flex-wrap gap-2 pt-2">{children}</div>
+    </section>
+  )
 }

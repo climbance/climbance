@@ -47,3 +47,6 @@ and retiring one hold to.
   the technique filter, and a technique's count holds the difficulty filter.
   The techniques keep the order of their counts over every served problem, so
   no chip moves as a count does.
+- The listing's `progress` counts all served problems and how many distinct
+  problems the signed-in user has attempted and solved unaided. These totals
+  include every difficulty and technique on every page.

@@ -2904,6 +2904,7 @@ export interface components {
       page: number;
       /** Pages */
       pages: number;
+      progress: components['schemas']['ProblemProgress'];
     };
     /**
      * Me
@@ -3259,6 +3260,15 @@ export interface components {
       /** @default created */
       status: components['schemas']['ProblemStatus'];
       retired_reason?: components['schemas']['RetirementReason'] | null;
+    };
+    /** ProblemProgress */
+    ProblemProgress: {
+      /** Total */
+      total: number;
+      /** Attempted */
+      attempted: number;
+      /** Solved */
+      solved: number;
     };
     /**
      * ProblemStatus

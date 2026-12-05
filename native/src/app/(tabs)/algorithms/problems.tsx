@@ -21,7 +21,6 @@ import {
   OF,
   techniquesLine,
 } from '@climb/core';
-import { ColdPanel } from '@/ui/cold-panel';
 import { useEngine } from '@/lib/useEngine';
 import { Loaded, styles } from '@/ui/common';
 import { Heading, PickPanel, PickRow } from '@/ui/rows';
@@ -49,7 +48,6 @@ export default function ProblemsScreen() {
         <Text variant="bodyMedium" style={muted}>
           {PROBLEMS_NOTE}
         </Text>
-        <ColdPanel />
         <Loaded
           of={OF.problems}
           state={listed}

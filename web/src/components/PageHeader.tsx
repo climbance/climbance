@@ -1,6 +1,9 @@
+import { BREADCRUMB } from '@climb/core'
 import type { ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
 
 import { BackLink } from '@/components/BackLink'
+import { backRepeatsTab, crumbsOf } from '@/lib/navSections'
 
 type Props = {
   // the page the user came from, named by it. A section's root page carries
@@ -16,14 +19,31 @@ type Props = {
 // drawn outside the page's readings, so a page loading or failed still names
 // itself and its way back: `web-app/areas.md`
 export function PageHeader({ back, title, note, aside }: Props) {
+  const { pathname } = useLocation()
+  const crumbs = crumbsOf(pathname)
   return (
-    <header className="space-y-1">
-      {back && <BackLink {...back} />}
-      <div className="flex items-center gap-stack">
-        <h1 className="flex-1 text-title font-semibold">{title}</h1>
+    <header className="space-y-3 pb-2">
+      {back && !backRepeatsTab(pathname, back.to) && <BackLink {...back} />}
+      {crumbs && (
+        <nav aria-label={BREADCRUMB} className="eyebrow flex gap-2 text-muted-foreground">
+          {crumbs.map((crumb, i) => (
+            <span key={crumb.href} className="flex gap-2">
+              {i > 0 && <span aria-hidden>/</span>}
+              <Link
+                to={crumb.href}
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {crumb.label}
+              </Link>
+            </span>
+          ))}
+        </nav>
+      )}
+      <div className="flex items-end gap-stack">
+        <h1 className="min-w-0 flex-1 text-display break-words">{title}</h1>
         {aside}
       </div>
-      {note && <div className="text-meta text-muted-foreground">{note}</div>}
+      {note && <div className="max-w-prose text-body text-muted-foreground">{note}</div>}
     </header>
   )
 }

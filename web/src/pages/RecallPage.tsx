@@ -26,7 +26,7 @@ import {
   runRecall,
 } from '@climb/core'
 import { Check, ChevronDown } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { api, type Hint, type Named, type RecallAttempt } from '@/api/client'
@@ -36,7 +36,8 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { CodeEditor } from '@/components/CodeEditor'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
-import { PageHeader } from '@/components/PageHeader'
+import { BackLink } from '@/components/BackLink'
+import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
 import { SectionHeading } from '@/components/SectionHeading'
 import { Panel, PanelFrame, PanelStrip } from '@/components/Panel'
 import { CaseStrip } from '@/components/Verdict'
@@ -66,19 +67,20 @@ export function DrawnRecallPage() {
     const card = encodeURIComponent(slug)
     // `drawn` keeps the title withheld: the trainer chose the form, and
     // naming it would answer half the question before a line is typed
-    navigate(`/algorithms/cards/${card}/recall/${encodeURIComponent(drew)}?drawn=1`, { replace: true })
+    navigate(`/algorithms/cards/${card}/recall/${encodeURIComponent(drew)}?drawn=1`, {
+      replace: true,
+    })
   }, [drew, navigate, slug])
 
   return (
-    <article className="space-y-section">
-      <PageHeader
-        back={{ to: `/algorithms/cards/${encodeURIComponent(slug)}`, label: OF.card }}
-        title={RECALL_TITLE}
-      />
-      <Loaded of={OF.recall} state={prompt}>
-        {() => null}
-      </Loaded>
-    </article>
+    <div className="flex flex-col">
+      <WorkspaceHeader navigation={<BackToCard slug={slug} />} title={RECALL_TITLE} />
+      <div className="p-4">
+        <Loaded of={OF.recall} state={prompt}>
+          {() => null}
+        </Loaded>
+      </div>
+    </div>
   )
 }
 
@@ -98,46 +100,47 @@ export function RecallPage() {
   )
 
   return (
-    <article className="space-y-section">
-      <PageHeader
-        back={{ to: `/algorithms/cards/${encodeURIComponent(slug)}`, label: OF.card }}
-        title={
-          drawn ? (
-            RECALL_TITLE
-          ) : (
-            <span className="flex flex-wrap items-center gap-3">
-              {prompt.data?.title ?? RECALL_TITLE}
-              {/* a card is covered without its optional form, so the page
-                  says which kind this one is. Withheld on a drawn recall: a
-                  card carries at most one optional template, and the badge
-                  would name the form the trigger is asking for */}
-              {recallOptional(prompt.data) && <Tag>{RECALL_OPTIONAL}</Tag>}
-            </span>
-          )
-        }
-        note={recallNote(drawn)}
+    <div className="flex flex-col">
+      <WorkspaceHeader
+        navigation={<BackToCard slug={slug} />}
+        title={drawn ? RECALL_TITLE : (prompt.data?.title ?? RECALL_TITLE)}
+        // a card is covered without its optional form, so the page says which
+        // kind this one is. Withheld on a drawn recall: a card carries at most
+        // one optional template, and the badge would name the form asked for
+        actions={!drawn && recallOptional(prompt.data) && <Tag>{RECALL_OPTIONAL}</Tag>}
       />
       <Loaded of={OF.recall} state={prompt}>
         {(prompt) => (
-          <>
-            {/* withheld while the trainer drew the form: a marked title names
-                the one this attempt asks for */}
-            {!drawn && (
-              <Templates slug={slug} current={prompt.template_slug} templates={prompt.templates} />
-            )}
-            <Trainer
-              key={prompt.template_slug}
-              slug={slug}
-              templateSlug={prompt.template_slug}
-              trigger={prompt.trigger}
-              signature={prompt.signature}
-              checkOpens={prompt.check_opens ?? null}
-            />
-          </>
+          <Trainer
+            key={prompt.template_slug}
+            slug={slug}
+            templateSlug={prompt.template_slug}
+            trigger={prompt.trigger}
+            signature={prompt.signature}
+            checkOpens={prompt.check_opens ?? null}
+            head={
+              <>
+                {/* withheld while the trainer drew the form: a marked title
+                    names the one this attempt asks for */}
+                {!drawn && (
+                  <Templates
+                    slug={slug}
+                    current={prompt.template_slug}
+                    templates={prompt.templates}
+                  />
+                )}
+                <p className="text-meta text-muted-foreground">{recallNote(drawn)}</p>
+              </>
+            }
+          />
         )}
       </Loaded>
-    </article>
+    </div>
   )
+}
+
+function BackToCard({ slug }: { slug: string }) {
+  return <BackLink to={`/algorithms/cards/${encodeURIComponent(slug)}`} label={BACK_TO_CARD} />
 }
 
 // every form the card teaches, so the user switches without reading the card
@@ -204,9 +207,10 @@ type Props = {
   trigger: string
   signature: string
   checkOpens: string | null
+  head: ReactNode
 }
 
-function Trainer({ slug, templateSlug, trigger, signature, checkOpens }: Props) {
+function Trainer({ slug, templateSlug, trigger, signature, checkOpens, head }: Props) {
   const blank = recallBlank(signature)
   const code = useRef(blank)
   const [taken, setTaken] = useState<{ hint: Hint; text: string }[]>([])
@@ -242,29 +246,37 @@ function Trainer({ slug, templateSlug, trigger, signature, checkOpens }: Props) 
     return <Ran ran={ran} slug={slug} templateSlug={templateSlug} checkOpens={checkOpens} />
 
   return (
-    <div className="space-y-section">
-      <Panel>
-        <p className="text-meta text-muted-foreground">{RECALL_TRIGGER}</p>
-        <p>{trigger}</p>
-      </Panel>
+    <WorkspaceColumns>
+      <section className="min-w-0 space-y-section">
+        {head}
+        <Panel>
+          <p className="text-meta text-muted-foreground">{RECALL_TRIGGER}</p>
+          <p>{trigger}</p>
+        </Panel>
 
-      {taken.map((one) => (
-        <PanelFrame key={one.hint}>
-          <PanelStrip>
-            <span className="text-meta text-muted-foreground">{hintTaken(one.hint)}</span>
-          </PanelStrip>
-          <div className="px-4 py-3">
-            {one.hint === 'form' ? <PythonCode code={one.text} /> : <Markdown>{one.text}</Markdown>}
-          </div>
-        </PanelFrame>
-      ))}
+        {taken.map((one) => (
+          <PanelFrame key={one.hint}>
+            <PanelStrip>
+              <span className="text-meta text-muted-foreground">{hintTaken(one.hint)}</span>
+            </PanelStrip>
+            <div className="px-4 py-3">
+              {one.hint === 'form' ? (
+                <PythonCode code={one.text} />
+              ) : (
+                <Markdown>{one.text}</Markdown>
+              )}
+            </div>
+          </PanelFrame>
+        ))}
+      </section>
 
-      <section className="space-y-stack">
-        <div className="h-96">
-          {/* the signature, and the file otherwise blank: `cli/generation/test-cases.md` gives why
-              the parameter order is stated rather than inferred */}
+      <WorkspaceEditor
+        editor={
+          // the signature, and the file otherwise blank: `cli/generation/test-cases.md` gives why
+          // the parameter order is stated rather than inferred
           <CodeEditor initial={blank} onChange={(typed) => (code.current = typed)} onSubmit={run} />
-        </div>
+        }
+      >
         <div className="flex flex-wrap items-center gap-stack">
           <Button onClick={run} disabled={running}>
             {runLabel(running)}
@@ -289,8 +301,8 @@ function Trainer({ slug, templateSlug, trigger, signature, checkOpens }: Props) 
           </span>
         </div>
         {refused && <ErrorLine>{recallRefused(refused)}</ErrorLine>}
-      </section>
-    </div>
+      </WorkspaceEditor>
+    </WorkspaceColumns>
   )
 }
 
@@ -317,26 +329,39 @@ function Ran({
   const view = recallView(ran, checkOpens)
 
   return (
-    <div className="space-y-section">
-      <Panel>
-        <p
-          className={cn(
-            'font-medium',
-            view.recalled ? 'text-verdict-passed' : 'text-verdict-wrong',
-          )}
-        >
-          {view.verdict}
-        </p>
-        {view.failures && <p className="text-meta text-muted-foreground">{view.failures}</p>}
-        <CaseStrip results={ran.results ?? []} />
-        {/* a hinted pass is a pass with its hints, which the record keeps */}
-        <p className="text-meta text-muted-foreground">{view.hints}</p>
-        {view.early && <p className="text-meta text-muted-foreground">{view.early}</p>}
-      </Panel>
+    <WorkspaceColumns>
+      <div className="min-w-0 space-y-section">
+        <Panel>
+          <p
+            className={cn(
+              'font-medium',
+              view.recalled ? 'text-verdict-passed' : 'text-verdict-wrong',
+            )}
+          >
+            {view.verdict}
+          </p>
+          {view.failures && <p className="text-meta text-muted-foreground">{view.failures}</p>}
+          <CaseStrip results={ran.results ?? []} />
+          {/* a hinted pass is a pass with its hints, which the record keeps */}
+          <p className="text-meta text-muted-foreground">{view.hints}</p>
+          {view.early && <p className="text-meta text-muted-foreground">{view.early}</p>}
+        </Panel>
+
+        <div className="flex flex-wrap items-center gap-stack">
+          <Button asChild>
+            <Link to={`/algorithms/cards/${encodeURIComponent(slug)}/recall`}>
+              {RECALL_ANOTHER}
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to={`/algorithms/cards/${encodeURIComponent(slug)}`}>{BACK_TO_CARD}</Link>
+          </Button>
+        </div>
+      </div>
 
       {/* the form on a press: a user who failed to recall it learns which form
           it was and decides whether to read it */}
-      <section className="space-y-stack">
+      <section className="min-w-0 space-y-stack">
         <SectionHeading title={RECALL_FORM} />
         {form === null ? (
           <RevealPress label={REVEAL_FORM} onReveal={() => void reveal()} />
@@ -344,15 +369,6 @@ function Ran({
           <PythonCode code={form} />
         )}
       </section>
-
-      <div className="flex flex-wrap items-center gap-stack">
-        <Button asChild>
-          <Link to={`/algorithms/cards/${encodeURIComponent(slug)}/recall`}>{RECALL_ANOTHER}</Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to={`/algorithms/cards/${encodeURIComponent(slug)}`}>{BACK_TO_CARD}</Link>
-        </Button>
-      </div>
-    </div>
+    </WorkspaceColumns>
   )
 }

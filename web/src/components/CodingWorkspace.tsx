@@ -1,7 +1,14 @@
+import { AI_ENGINEERING_MENU } from '@climb/core'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
+import { AccountMenu } from '@/components/AccountMenu'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { cn } from '@/lib/utils'
 
+// a sitting's one toolbar, in place of the main navigation: the way back and
+// the title at the left, the sitting's own controls, the scheme and the
+// account at the right. `web-app/pages/shell/README.md`
 export function WorkspaceHeader({
   navigation,
   title,
@@ -12,16 +19,31 @@ export function WorkspaceHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="sticky top-0 z-10 -mx-gutter border-b bg-background px-gutter">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
+    <header className="sticky top-0 z-10 shrink-0 border-b bg-background px-4">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2">
+        {/* the wordmark's dot, alone: the sitting needs the room */}
+        <Link
+          to={AI_ENGINEERING_MENU[0].href}
+          aria-label="Climbance"
+          className="flex size-6 items-center justify-center"
+        >
+          <span aria-hidden className="size-2.5 rounded-full bg-brand" />
+        </Link>
         {navigation}
-        <h1 className="min-w-0 break-words text-heading font-semibold">{title}</h1>
-        {actions && <div className="flex flex-wrap items-center gap-3 sm:ml-auto">{actions}</div>}
+        <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>
+        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+          {actions}
+          {actions && <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />}
+          <ThemeToggle />
+          <AccountMenu />
+        </div>
       </div>
     </header>
   )
 }
 
+// the panels under the toolbar. On a desk they fill the window and each
+// scrolls on its own; on a phone they stack and the page scrolls
 export function WorkspaceColumns({
   children,
   assisted = false,
@@ -30,26 +52,21 @@ export function WorkspaceColumns({
   assisted?: boolean
 }) {
   return (
-    <div className={cn('grid grid-cols-1 gap-gutter lg:grid-cols-2', assisted && 'xl:grid-cols-3')}>
+    <div
+      className={cn(
+        'grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2 lg:divide-x',
+        'lg:*:min-h-0 lg:*:overflow-y-auto *:p-4',
+        assisted && 'xl:grid-cols-3',
+      )}
+    >
       {children}
     </div>
   )
 }
 
-export function WorkspaceEditor({
-  editor,
-  children,
-  sticky = true,
-}: {
-  editor: ReactNode
-  children: ReactNode
-  sticky?: boolean
-}) {
+export function WorkspaceEditor({ editor, children }: { editor: ReactNode; children: ReactNode }) {
   return (
-    <section className={cn(
-      'flex min-w-0 flex-col gap-stack',
-      sticky && 'lg:sticky lg:top-6 lg:h-[calc(100vh-10rem)]',
-    )}>
+    <section className="flex min-w-0 flex-col gap-stack lg:h-full">
       <div className="min-h-96 flex-1 lg:min-h-48">{editor}</div>
       {children}
     </section>

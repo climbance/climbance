@@ -31,7 +31,7 @@ The home asks for Continue, names the focus, and lists the modules.
   all due and keeps the focus set.
 - **The home's focus opens what the focus covers.** A focus on a module, a
   topic or a subtopic opens the module's map, centred on the subtopic or the
-  topic the focus names. The map draws the focus in the flame, so the reader
+  topic the focus names. The map highlights the focus, so the reader
   sees where the focus sits among its prerequisites. A certification's focus
   opens the certification's conditions. The web names the map tab as
   `?tab=map` on the module's path.

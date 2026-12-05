@@ -8,6 +8,7 @@ import {
   OF,
   TECHNIQUE_NONE,
   TECHNIQUE_PROBLEMS,
+  PROBLEM_TABLE_HEADS,
 } from '@climb/core'
 
 import { api, candidates } from '@/api/client'
@@ -16,7 +17,8 @@ import { CardPanel } from '@/components/CardPanel'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
-import { ProblemRow } from '@/components/ProblemRow'
+import { ProblemTable } from '@/components/ProblemRow'
+import { listedLine } from '@/lib/problemLines'
 import { SectionHeading } from '@/components/SectionHeading'
 import { useLearner } from '@/knowledge/learner'
 import { lessonPath } from '@/knowledge/paths'
@@ -38,8 +40,15 @@ export function TechniquePage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader back={{ to: ALGORITHMS_MENU[1].href, label: ALGORITHMS_MENU[1].label }} title={technique} />
-      {lesson && <PickPanel><PickRow to={lessonPath('algo', lesson.slug)} title={lesson.title} stats={[]} /></PickPanel>}
+      <PageHeader
+        back={{ to: ALGORITHMS_MENU[1].href, label: ALGORITHMS_MENU[1].label }}
+        title={technique}
+      />
+      {lesson && (
+        <PickPanel>
+          <PickRow to={lessonPath('algo', lesson.slug)} title={lesson.title} stats={[]} />
+        </PickPanel>
+      )}
       {cards.length > 0 && (
         <section className="space-y-stack">
           <SectionHeading title={TECHNIQUE_CARDS} count={cards.length} />
@@ -51,15 +60,10 @@ export function TechniquePage() {
           <div className="space-y-stack">
             {/* no statement in the list: the clock starts when it is served */}
             <SectionHeading title={TECHNIQUE_PROBLEMS} count={rows.length} />
-            <PickPanel>
-              {rows.map((row) => (
-                <ProblemRow
-                  key={row.problem_id}
-                  problem={row}
-                  query={new URLSearchParams({ technique })}
-                />
-              ))}
-            </PickPanel>
+            <ProblemTable
+              heads={[PROBLEM_TABLE_HEADS.techniques]}
+              rows={rows.map((row) => listedLine(row, new URLSearchParams({ technique })))}
+            />
           </div>
         )}
       </Loaded>

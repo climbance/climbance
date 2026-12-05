@@ -108,9 +108,13 @@ export function AITaskPage() {
   const title = fix ? FIX_TITLE : 'Build a retriever'
   if (!view || !user)
     return (
-      <section className="space-y-section">
+      <section className="flex flex-col">
         <WorkspaceHeader navigation={back} title={title} />
-        {refused && <ErrorLine>{refused}</ErrorLine>}
+        {refused && (
+          <div className="px-4 pt-3">
+            <ErrorLine>{refused}</ErrorLine>
+          </div>
+        )}
       </section>
     )
 
@@ -124,9 +128,13 @@ export function AITaskPage() {
   const decisionOwed = view.decision != null && view.decision.answer == null
 
   return (
-    <section className="space-y-section">
+    <section className="flex flex-col">
       <WorkspaceHeader navigation={back} title={title} />
-      {refused && <ErrorLine>{refused}</ErrorLine>}
+      {refused && (
+        <div className="px-4 pt-3">
+          <ErrorLine>{refused}</ErrorLine>
+        </div>
+      )}
       <WorkspaceColumns>
         <div className="min-w-0 space-y-section">
           <div className="space-y-stack">
@@ -195,17 +203,19 @@ export function AITaskPage() {
             </ul>
           </details>
         </div>
-        <WorkspaceEditor editor={(
-          <CodeEditor
-            initial={initial}
-            readOnly={over}
-            onChange={(typed) => {
-              code.current = typed
-              keepDraft(user, key, view.sitting.id, typed)
-            }}
-            onSubmit={() => void send('visible')}
-          />
-        )}>
+        <WorkspaceEditor
+          editor={
+            <CodeEditor
+              initial={initial}
+              readOnly={over}
+              onChange={(typed) => {
+                code.current = typed
+                keepDraft(user, key, view.sitting.id, typed)
+              }}
+              onSubmit={() => void send('visible')}
+            />
+          }
+        >
           {over ? (
             <p className="text-meta text-muted-foreground">{AI_ENDED}</p>
           ) : (
@@ -232,7 +242,9 @@ export function AITaskPage() {
             {hidden && tokensText(view.task, hidden) && (
               <p className="text-meta">{tokensText(view.task, hidden)}</p>
             )}
-            {hidden && stagesVerdict(hidden) && <p className="text-meta">{stagesVerdict(hidden)}</p>}
+            {hidden && stagesVerdict(hidden) && (
+              <p className="text-meta">{stagesVerdict(hidden)}</p>
+            )}
             {view.attempts.length > 0 && (
               <section className="space-y-stack">
                 <SectionHeading title={AI_ATTEMPTS} count={view.attempts.length} />

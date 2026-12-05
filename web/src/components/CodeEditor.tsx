@@ -134,5 +134,5 @@ export function CodeEditor({ initial, onChange, onSubmit, handle, readOnly = fal
     live.current?.dispatch({ effects: lock.current.reconfigure(locked(readOnly)) })
   }, [readOnly])
 
-  return <div ref={host} className="h-full overflow-hidden rounded-xl border" />
+  return <div ref={host} className="h-full overflow-hidden rounded-lg border bg-card" />
 }

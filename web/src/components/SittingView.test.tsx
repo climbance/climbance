@@ -24,6 +24,38 @@ function click(label: string, area: ParentNode = document.body) {
   return act(async () => button.click())
 }
 
+it.each([false, true])('hides the assisted entry on a problem with ended=%s', async (ended) => {
+  api.GET.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/problems/{problem_id}/statement':
+      case '/api/sittings/{sitting_id}':
+        return { data: { title: 'A problem', statement: 'The statement', last: null,
+          sitting: ended ? { ...sitting, ended_at: '2026-12-04T10:00:00Z' } : null } }
+      case '/api/problems/{problem_id}/carry':
+        return { data: {} }
+      default:
+        return { error: 'No facts for this problem' }
+    }
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={[ended ? '/?sitting=sitting' : '/']}>
+        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+      </MemoryRouter>,
+    ))
+    const buttons = Array.from(host.querySelectorAll('button'))
+    const submitButton = buttons.find(button => button.textContent === 'Submit')
+    expect(submitButton?.disabled).toBe(ended)
+    expect(buttons.some(button => button.textContent === 'Start assisted sitting')).toBe(false)
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
 it.each([false, true])('leaves review optional for a sitting with solved=%s', async (solved) => {
   const submission = {
     sitting,

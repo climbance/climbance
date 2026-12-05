@@ -37,9 +37,10 @@ author area of their own, on the web alone.
   answered pushed the page down 4 seconds after it opened, on prod's store.
 - **The column stays mounted between author pages**, so the count is read
   once per arrival in the area, and again on the inbox.
-- **The column takes 11rem beside the reading column**, and each page's body
-  keeps the 56rem `../../areas.md` gives. In a window under 64rem the column
-  folds into one menu, opened from a button above the page's title.
+- **The column fills the page frame's sidebar**, and each page's body reads
+  in the frame's content column, as `../../areas.md` gives. In a window
+  under 64rem the column folds into one menu, opened from a button above the
+  page's title.
 
 ## The content browser
 

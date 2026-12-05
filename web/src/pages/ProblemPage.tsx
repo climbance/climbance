@@ -73,25 +73,27 @@ export function ProblemPage() {
     )
 
   return (
-    <section className="space-y-section">
+    <section className="flex flex-col">
       <WorkspaceHeader
         navigation={<BackLink to={fromPath(from)} label={backLabel(from)} />}
         title={picked.data?.title ?? PROBLEM_FALLBACK}
       />
-      <Loaded of={OF.problem} state={picked}>
-        {(picked) =>
-          picked.retired ? (
-            // a retired problem reads its facts as a served one does, then why
-            // nothing is served: `web-app/pages/problems/problem/`
-            <div className="space-y-stack">
-              <ProblemFacts problemId={problemId} technique={technique} />
-              <p className="text-meta text-muted-foreground">{PROBLEM_RETIRED}</p>
-            </div>
-          ) : (
-            <p className="text-meta text-muted-foreground">{PROBLEM_OPENING}</p>
-          )
-        }
-      </Loaded>
+      <div className="p-4">
+        <Loaded of={OF.problem} state={picked}>
+          {(picked) =>
+            picked.retired ? (
+              // a retired problem reads its facts as a served one does, then why
+              // nothing is served: `web-app/pages/problems/problem/`
+              <div className="space-y-stack">
+                <ProblemFacts problemId={problemId} technique={technique} />
+                <p className="text-meta text-muted-foreground">{PROBLEM_RETIRED}</p>
+              </div>
+            ) : (
+              <p className="text-meta text-muted-foreground">{PROBLEM_OPENING}</p>
+            )
+          }
+        </Loaded>
+      </div>
     </section>
   )
 }

@@ -5,35 +5,52 @@ signed-in devices and the error screen that replaces a page that threw.
 
 ## Navigation
 
-- The main bar uses the same centered reading width on signed-in web pages,
-  including wide coding workspaces. The wordmark opens AI Engineering
-  Overview. The scheme switch and account menu sit at the right.
+- The main bar spans the window on every signed-in web page but a
+  sitting, its wordmark over the sidebar. The wordmark opens AI
+  Engineering Overview. The scheme switch and account menu sit at the
+  right.
 - The main links are AI Engineering, Algorithms and Knowledge, in that
   order. A section stays selected on its detail and activity pages.
-- Submenus sit above the title on AI Engineering Overview, Tasks and
-  Drills, and on Algorithms Overview, Techniques, Problems and Cards.
-  Knowledge shows its submenu on Home, module and subtopic pages. It lists
-  released modules in the shared order.
-  [Knowledge home](../knowledge/home/README.md)
-- A workspace or drill can keep the main section selected and use a back
-  link in place of a submenu. The link names the source when a page has
-  several entry points, as when a problem opens from a card or a listing.
+- **The section's pages sit in the frame's sidebar.** AI Engineering's are
+  Overview, Tasks and Drills. Algorithms' are Overview, Techniques, Problems
+  and Cards. Knowledge's are Overview, then the released modules in the
+  shared order. A reader arriving from a saved link then sees where the page
+  sits. [Knowledge home](../knowledge/home/README.md)
+- **A page marks the sidebar entry it sits under**: the entry whose path is
+  the longest prefix of the page's path. A card marks Cards, and a drill or
+  a queue marks its section's Overview.
+- **The section's pages are a column, not a row of tabs under the main
+  bar.** A row of tabs, the main bar and a page's section bar stacked three
+  rows of navigation on the card page. A column reads as a level apart from
+  the bar above it.
+- **A detail page's breadcrumb names the section and the sidebar entry**, as
+  `ALGORITHMS / CARDS`, each a link. A sidebar entry's own page carries no
+  breadcrumb, since the sidebar marks it.
 - At phone width the wordmark shows its dot, and the main links scroll
-  sideways when space runs out. The native app uses bottom tabs.
+  sideways when space runs out. The sidebar becomes a row of underlined
+  tabs under the main bar. The native app uses bottom tabs.
 
 ## Coding workspaces
 
-Problem and AI task sittings share a wide workspace and a compact sticky
-header. The header groups the back link with the title and wraps controls
-as space narrows. On wide screens the brief goes on the left and the
-editor and its actions on the right. Assisted problems can use a third
-column for the assistant.
-
-At narrow widths the brief stacks above the editor and its actions. The
-action row wraps and long code scrolls within the editor. Sitting-specific
-controls and results are described on their pages.
-[Problem sitting](../problems/problem/README.md) ·
-[AI task](../practice/ai-task/README.md)
+- **A sitting fills the window under one toolbar, in place of the main
+  bar.** The problem, cold and AI task sittings and the recall share it. The
+  editor needs the height, and a cold sitting must not name the section's
+  pages.
+- **The toolbar holds the wordmark's dot, the back link and the title at
+  the left.** The sitting's clock and acts, the scheme switch and the
+  account menu sit at the right. The back link names the source when a page
+  has several entry points, as when a problem opens from a card or a
+  listing.
+- **On a desk the panels fill the window, and each scrolls on its own.**
+  The brief reads on the left, and the editor and its actions on the right.
+  An assisted sitting adds a third column for the assistant. The page itself
+  does not scroll, so the toolbar and the editor stay in view.
+- **On a phone the panels stack and the page scrolls.** The toolbar wraps
+  its controls, and long code scrolls within the editor.
+- Sitting-specific controls and results are described on their pages.
+  [Problem sitting](../problems/problem/README.md) ·
+  [AI task](../practice/ai-task/README.md) ·
+  [Recall](../cards/recall/README.md)
 
 ## Loading, errors and empty results
 

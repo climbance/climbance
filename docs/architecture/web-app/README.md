@@ -34,45 +34,47 @@ page or journey that owns it.
 `../core-package/knowledge/` gives the rules each knowledge page applies, and
 `packages/core` computes every label and count the knowledge pages show.
 
-The layout column names the shell around the page. Learners use the
-section menu, reading column and wide workspace. Public pages open without
-a session. The author layout requires an author account and adds a sidebar
-on desktop or a menu on a phone. The gallery uses the learner shell in
-development. The last column describes each page's behavior in detail.
+The layout column names the shell around the page, one of the two layouts
+`areas.md` gives. `Page frame` is the frame with the section's pages in its
+sidebar. `Workspace` is a sitting's full window under its own toolbar.
+Public pages use the page frame and open without a session. The author layout is
+the page frame with the author area's pages in the sidebar, and it requires
+an author account. The gallery uses the page frame in development. The last
+column describes each page's behavior in detail.
 
 | URL | Representative state or action | Layout | Page behavior |
 |---|---|---|---|
-| `/algorithms` | sees the next practice action and resumes work in progress | Section menu | [`practice/board`](pages/practice/board/README.md) |
-| `/algorithms/techniques` | browses untouched and practised techniques | Section menu | [`practice/board`](pages/practice/board/README.md) |
-| `/algorithms/problems` | picks a problem across every technique | Section menu | [`problems/listing`](pages/problems/listing/README.md) |
-| `/algorithms/techniques/:technique` | picks a problem | Reading column | [`practice/technique`](pages/practice/technique/README.md) |
-| `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Wide workspace | [`problems/problem`](pages/problems/problem/README.md) |
-| `/algorithms/cold/:sittingId` | solves an unseen problem with nothing named, under a time limit | Wide workspace | [`practice/cold`](pages/practice/cold/README.md) |
-| `/ai-engineering` | opens Tasks, Drills or Foundations | Section menu | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-engineering/drills` | chooses a released drill kind | Section menu | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-engineering/drills/study` | answers a queue filtered to the selected drill kind | Reading column | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/ai-engineering/tasks` | picks an AI task to sit at the desk | Section menu | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-engineering/tasks/:taskId` | writes a retriever, runs the visible set and grades it on the hidden set | Wide workspace | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/algorithms/drills/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Reading column | [`cards/judging`](pages/cards/judging/README.md) |
-| `/algorithms/drills/fill` | picks the line a form's blank needs, one form at a time | Reading column | [`cards/key-line`](pages/cards/key-line/README.md) |
-| `/algorithms/cards` | reads where each card stands, and picks one | Section menu | [`cards/cards`](pages/cards/cards/README.md) |
-| `/algorithms/cards/:slug` | reads a card and reveals its templates | Reading column | [`cards/card`](pages/cards/card/README.md) |
-| `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Reading column | [`cards/recall`](pages/cards/recall/README.md) |
-| `/algorithms/cards/:slug/recall/:template` | reproduces one template from memory | Reading column | [`cards/recall`](pages/cards/recall/README.md) |
-| `/knowledge` | continues the next queue, or picks another way in | Section menu | [`knowledge/home`](pages/knowledge/home/README.md) |
-| `/knowledge/:module` | reads the topics, map and Foundations progress, sets Focus and starts a filtered queue | Section menu | [`knowledge/module`](pages/knowledge/module/README.md) |
-| `/knowledge/:module/:sub` | reads a subtopic's Foundations progress, lessons and related cards | Section menu | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
-| `/knowledge/queue` | answers one question at a time | Reading column | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/knowledge/exam` | takes a Foundations or certification exam | Reading column | [`knowledge/exam`](pages/knowledge/exam/README.md) |
-| `/knowledge/lessons` | picks a lesson | Reading column | [`knowledge/lessons`](pages/knowledge/lessons/README.md) |
-| `/knowledge/lessons/:module/:lesson` | reads a lesson and marks it read | Reading column | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
-| `/knowledge/certifications` | reads where each certification stands | Reading column | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
-| `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Reading column | [`settings`](pages/settings/README.md) |
+| `/algorithms` | sees the next practice action and resumes work in progress | Page frame | [`practice/board`](pages/practice/board/README.md) |
+| `/algorithms/techniques` | browses untouched and practised techniques | Page frame | [`practice/board`](pages/practice/board/README.md) |
+| `/algorithms/problems` | picks a problem across every technique | Page frame | [`problems/listing`](pages/problems/listing/README.md) |
+| `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
+| `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
+| `/algorithms/cold/:sittingId` | solves an unseen problem with nothing named, under a time limit | Workspace | [`practice/cold`](pages/practice/cold/README.md) |
+| `/ai-engineering` | opens Tasks, Drills or Foundations | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/drills` | chooses a released drill kind | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/drills/study` | answers a queue filtered to the selected drill kind | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
+| `/ai-engineering/tasks` | picks an AI task to sit at the desk | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering/tasks/:taskId` | writes a retriever, runs the visible set and grades it on the hidden set | Workspace | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/algorithms/drills/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Page frame | [`cards/judging`](pages/cards/judging/README.md) |
+| `/algorithms/drills/fill` | picks the line a form's blank needs, one form at a time | Page frame | [`cards/key-line`](pages/cards/key-line/README.md) |
+| `/algorithms/cards` | reads where each card stands, and picks one | Page frame | [`cards/cards`](pages/cards/cards/README.md) |
+| `/algorithms/cards/:slug` | reads a card and reveals its templates | Page frame | [`cards/card`](pages/cards/card/README.md) |
+| `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Workspace | [`cards/recall`](pages/cards/recall/README.md) |
+| `/algorithms/cards/:slug/recall/:template` | reproduces one template from memory | Workspace | [`cards/recall`](pages/cards/recall/README.md) |
+| `/knowledge` | continues the next queue, or picks another way in | Page frame | [`knowledge/home`](pages/knowledge/home/README.md) |
+| `/knowledge/:module` | reads the topics, map and Foundations progress, sets Focus and starts a filtered queue | Page frame | [`knowledge/module`](pages/knowledge/module/README.md) |
+| `/knowledge/:module/:sub` | reads a subtopic's Foundations progress, lessons and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
+| `/knowledge/queue` | answers one question at a time | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
+| `/knowledge/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
+| `/knowledge/lessons` | picks a lesson | Page frame | [`knowledge/lessons`](pages/knowledge/lessons/README.md) |
+| `/knowledge/lessons/:module/:lesson` | reads a lesson and marks it read | Page frame | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
+| `/knowledge/certifications` | reads where each certification stands | Page frame | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
+| `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |
 | `/terms` | reads the terms of use | Public | [`terms`](pages/terms/README.md) |
 | `/delete-account` | reads how to delete the account, and what is kept | Public | [`delete-account`](pages/delete-account/README.md) |
-| any other path | reads that no page is there | Reading column | [`not-found`](pages/not-found/README.md) |
+| any other path | reads that no page is there | Page frame | [`not-found`](pages/not-found/README.md) |
 | `/gallery` | reads the design system, in development alone | Development gallery | [`gallery`](pages/gallery/README.md) |
 | `/author` | reads the by-hand passes, the requests, the feedback and the run faults | Author | [`author/inbox`](pages/author/inbox/README.md) |
 | `/author/questions` | reads one module's questions at once, each as answered | Author | [`author/questions`](pages/author/questions/README.md) |

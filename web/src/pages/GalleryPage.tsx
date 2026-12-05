@@ -46,6 +46,9 @@ const CODE = [
   'code-selection',
 ]
 const ROLES = [
+  ['display', 'text-display'],
+  ['headline', 'text-headline'],
+  ['eyebrow', 'eyebrow'],
   ['title', 'text-title'],
   ['heading', 'text-heading'],
   ['body', 'text-body'],

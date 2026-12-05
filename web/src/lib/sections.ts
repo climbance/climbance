@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { sectionOpened, sectionToggled } from '@climb/core'
 
@@ -11,32 +11,28 @@ export function useCurrent(ids: string[]): string | null {
   const key = ids.join(',')
 
   useEffect(() => {
-    const named = key.split(',')
-    const visible = new Set<string>()
-    // at the end the last section is read, though its top never reaches the band
-    const atEnd = () =>
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-    const read = () =>
-      setCurrent(atEnd() ? (named.at(-1) ?? null) : (named.find((id) => visible.has(id)) ?? null))
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id)
-          else visible.delete(entry.target.id)
-        }
-        read()
-      },
-      // the band under the bar: a section counts as current while its top
-      // third of the window holds it
-      { rootMargin: '-56px 0px -66% 0px' },
-    )
-    for (const id of named) {
-      const element = document.getElementById(id)
-      if (element) observer.observe(element)
+    const sections = key.split(',')
+      .map((id) => document.getElementById(id))
+      .filter((el) => el !== null)
+    const read = () => {
+      const atEnd =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      // A group stays current through all its subheadings, up to the next named section.
+      const section = atEnd
+        ? sections.at(-1)
+        : sections.findLast((el) => el.getBoundingClientRect().top <= window.innerHeight / 3)
+      setCurrent((section ?? sections[0])?.id ?? null)
     }
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(document.body)
+    for (const section of sections) observer.observe(section)
+    window.addEventListener('resize', read)
     window.addEventListener('scroll', read, { passive: true })
     return () => {
       observer.disconnect()
+      window.removeEventListener('resize', read)
       window.removeEventListener('scroll', read)
     }
   }, [key])
@@ -63,18 +59,21 @@ export function useSections(items: Item[]) {
       for (const e of events) window.removeEventListener(e, release)
     }
   }, [jumped])
+  const jump = useCallback((id: string) => {
+    setClosed((was) => sectionOpened(was, id))
+    setJumped(id)
+    requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      }),
+    )
+  }, [])
   return {
     items,
     current: jumped ?? read,
     closed: (id: string) => closed.includes(id),
     toggle: (id: string) => setClosed((was) => sectionToggled(was, id)),
-    jump: (id: string) => {
-      setClosed((was) => sectionOpened(was, id))
-      setJumped(id)
-      requestAnimationFrame(() =>
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }),
-      )
-    },
+    jump,
   }
 }
 

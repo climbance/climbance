@@ -18,10 +18,12 @@ import {
   RUNGS_SOLVED,
   FORMS_RECALLED,
   PROBES_DRAWN,
-  nextRung,
+  NEXT_RUNG,
+  PICK_ACTION,
+  PROBLEM_TABLE_HEADS,
+  rungRecordLabel,
   cardNote,
   cardProgress,
-  cardSections,
   startCardRun,
   fillFrom,
   judgeFrom,
@@ -29,8 +31,8 @@ import {
   CARD_SUBTOPICS,
   subtopicLabel,
 } from '@climb/core'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
 
 import { api, type Studied } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -41,15 +43,21 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
-import { PickList, PickRow } from '@/components/PickRow'
+import { ProblemTable } from '@/components/ProblemRow'
+import { Rail } from '@/components/PageFrame'
 import { Panel, Stat, Stats } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
-import { SectionBar } from '@/components/SectionBar'
 import { TemplatePanel } from '@/components/TemplatePanel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { useSections } from '@/lib/sections'
+
+const CARD_LINKS = [
+  { id: 'trigger', label: 'Explanation' },
+  { id: 'ladder', label: 'Ladder & probes' },
+  { id: 'templates', label: CARD_TEMPLATES },
+]
 
 export function CardPage() {
   // the moment the page opened, which a run's age is read at
@@ -63,8 +71,12 @@ export function CardPage() {
   const [refused, setRefused] = useState<string | null>(null)
   const data = studied.data
   const { catalog } = useLearner()
-  const items = cardSections(data)
-  const { current, closed, toggle, jump } = useSections(items)
+  const { hash, search } = useLocation()
+  const { current, jump } = useSections(data ? CARD_LINKS : [])
+  const destination = data && CARD_LINKS.find(({ id }) => hash === `#${id}`)
+  useEffect(() => {
+    if (destination) jump(destination.id)
+  }, [destination, jump])
 
   // the ladder is measured from the start, so the press is what opens a run
   async function study() {
@@ -90,81 +102,83 @@ export function CardPage() {
 
           return (
             <div className="space-y-section">
-              {/* what studying this card has reached, or the press that starts
-                measuring it: the ladder counts the attempts made after it */}
-              {studied.run ? (
-                <Progress studied={studied} />
-              ) : (
-                <Start
-                  onStart={study}
-                  starting={starting}
-                  refused={refused}
-                  lock={runLock(studied.waiting)}
-                />
-              )}
-
-              <Link
-                to={`/algorithms/drills/judge?card=${encodeURIComponent(slug)}`}
-                // a block, so the page's spacing reaches it
-                className="block w-fit text-meta underline-offset-4 hover:underline"
+              <nav
+                aria-label="On this card"
+                className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 border-b bg-background py-1"
               >
-                {judgeFrom(studied.card.title)}
-              </Link>
-              <Link
-                to={`/algorithms/drills/fill?card=${encodeURIComponent(slug)}`}
-                className="block w-fit text-meta underline-offset-4 hover:underline"
-              >
-                {fillFrom(studied.card.title)}
-              </Link>
+                <span className="basis-full text-meta text-muted-foreground sm:basis-auto">
+                  On this card
+                </span>
+                {CARD_LINKS.map(({ id, label }) => (
+                  <Link
+                    key={id}
+                    to={{ search, hash: id }}
+                    aria-current={current === id ? 'location' : undefined}
+                    onClick={() => {
+                      if (hash === `#${id}`) jump(id)
+                    }}
+                    className="py-2 text-meta font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline aria-[current=location]:underline aria-[current=location]:decoration-2"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
 
-              <Subtopics card={studied.card} courses={catalog?.courses ?? []} />
+              {/* the act in the frame's right column, beside the reading:
+                  `web-app/pages/cards/card/` */}
+              <Rail>
+                {/* what studying this card has reached, or the press that
+                      starts measuring it: the ladder counts the attempts made
+                      after it */}
+                {studied.run ? (
+                  <Progress studied={studied} />
+                ) : (
+                  <Start
+                    onStart={study}
+                    starting={starting}
+                    refused={refused}
+                    lock={runLock(studied.waiting)}
+                  />
+                )}
 
-              <SectionBar items={items} current={current} onJump={jump} />
+                <div className="space-y-1">
+                  <Link
+                    to={`/algorithms/drills/judge?card=${encodeURIComponent(slug)}`}
+                    // a block, so the page's spacing reaches it
+                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {judgeFrom(studied.card.title)}
+                  </Link>
+                  <Link
+                    to={`/algorithms/drills/fill?card=${encodeURIComponent(slug)}`}
+                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {fillFrom(studied.card.title)}
+                  </Link>
+                </div>
 
-              <Section
-                id="trigger"
-                title={CARD_TRIGGER}
-                closed={closed('trigger')}
-                onToggle={toggle}
-              >
+                <Subtopics card={studied.card} courses={catalog?.courses ?? []} />
+              </Rail>
+
+              <Section id="trigger" title={CARD_TRIGGER}>
                 {/* authored as markdown, as the brief and the notes are */}
                 <Markdown>{studied.card.trigger}</Markdown>
               </Section>
 
               {briefParts(studied.card.brief).map((part) => (
-                <Section
-                  key={part.id}
-                  id={part.id}
-                  title={part.title}
-                  closed={closed(part.id)}
-                  onToggle={toggle}
-                >
+                <Section key={part.id} id={part.id} title={part.title}>
                   <Markdown>{part.text}</Markdown>
                 </Section>
               ))}
 
-              <LadderView
-                studied={studied}
-                slug={slug}
-                closed={closed('ladder')}
-                onToggle={toggle}
-              />
-              {studied.probes.length > 0 && (
-                <ProbesView
-                  studied={studied}
-                  slug={slug}
-                  closed={closed('probes')}
-                  onToggle={toggle}
-                />
-              )}
+              <LadderView studied={studied} slug={slug} />
+              {studied.probes.length > 0 && <ProbesView studied={studied} slug={slug} />}
 
               <Section
                 id="templates"
                 title={CARD_TEMPLATES}
                 count={studied.card.templates.length}
                 body="bare"
-                closed={closed('templates')}
-                onToggle={toggle}
               >
                 <div className="space-y-stack">
                   {studied.card.templates.map((template) => (
@@ -204,18 +218,20 @@ function Progress({ studied }: { studied: Studied }) {
             </Link>
           </Button>
         )}
-        {next && (
-          <Button asChild>
-            <Link
-              to={`/algorithms/problems/${encodeURIComponent(next.problemId)}?card=${encodeURIComponent(studied.card.slug)}`}
-            >
-              {nextRung(next.title)}
-            </Link>
-          </Button>
-        )}
       </Stats>
       {/* the ladder's progress, drawn as the cards list draws it */}
       <ProgressBar value={solved} total={rungs} label={RUNGS_SOLVED} />
+      {/* the rung's title on a line of its own, so a long one cannot push
+          the press past the column */}
+      {next && (
+        <div className="space-y-2 pt-2">
+          <p className="eyebrow text-muted-foreground">{NEXT_RUNG}</p>
+          <p className="font-semibold">{next.title}</p>
+          <Button asChild className="w-full">
+            <Link to={rungPath(next.problemId, studied.card.slug)}>{PICK_ACTION.problem}</Link>
+          </Button>
+        </div>
+      )}
     </Panel>
   )
 }
@@ -246,110 +262,69 @@ function Start({
   )
 }
 
+function rungPath(problemId: string, slug: string) {
+  return `/algorithms/problems/${encodeURIComponent(problemId)}?card=${encodeURIComponent(slug)}`
+}
+
 // the rungs, their progress and the forms nothing covers. `content-repo/cards.md`: a gap
 // is reported rather than filled with another problem
-function LadderView({
-  studied,
-  slug,
-  closed,
-  onToggle,
-}: {
-  studied: Studied
-  slug: string
-  closed: boolean
-  onToggle: (id: string) => void
-}) {
+function LadderView({ studied, slug }: { studied: Studied; slug: string }) {
   const view = ladderView(studied)
   return (
     <Section
       id="ladder"
-      body="rows"
+      body="bare"
       title={LADDER_TITLE}
-      closed={closed}
-      onToggle={onToggle}
+      // the run's panel counts the rungs solved
       count={view.count}
-      aside={view.aside}
     >
-      <PickList>
-        {view.rows.map((rung) => (
-          <PickRow
-            key={rung.problemId}
-            to={`/algorithms/problems/${encodeURIComponent(rung.problemId)}?card=${encodeURIComponent(slug)}`}
-            lead={rung.solved !== null && <Mark solved={rung.solved} />}
-            title={rung.title}
-            badge={rung.difficulty && <Tag>{rung.difficulty}</Tag>}
-            note={rung.covers}
-            stats={[{ label: '', value: rung.need }]}
-          />
-        ))}
+      <div className="space-y-stack">
+        <ProblemTable
+          heads={[PROBLEM_TABLE_HEADS.covers, PROBLEM_TABLE_HEADS.need]}
+          rows={view.rows.map((rung) => ({
+            key: rung.problemId,
+            to: rungPath(rung.problemId, slug),
+            title: rung.title,
+            difficulty: rung.difficulty,
+            status:
+              rung.solved === null
+                ? null
+                : { mark: rung.solved ? 'solved' : null, label: rungRecordLabel(rung.solved) },
+            cells: [rung.covered, rung.need],
+          }))}
+        />
         {view.gaps.map((gap) => (
-          <p
-            key={gap}
-            className="flex items-baseline gap-3 px-4 py-3 text-meta text-muted-foreground"
-          >
+          <p key={gap} className="flex items-baseline gap-3 text-meta text-muted-foreground">
             {gap}
-            <Tag className="ml-auto">{LADDER_GAP}</Tag>
+            <Tag>{LADDER_GAP}</Tag>
           </p>
         ))}
-      </PickList>
+      </div>
     </Section>
   )
 }
 
-// solved is folded from the attempts made since the run began, so the box is
-// a reading rather than a control
-function Mark({ solved }: { solved: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={
-        solved
-          ? 'size-4 shrink-0 self-center rounded-sm bg-foreground text-background'
-          : 'size-4 shrink-0 self-center rounded-sm border'
-      }
-    >
-      {solved && (
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <path d="M4 8.5l2.5 2.5L12 5.5" />
-        </svg>
-      )}
-    </span>
-  )
-}
-
 // drawn at the start and never from the ladder, so they read apart from it
-function ProbesView({
-  studied,
-  slug,
-  closed,
-  onToggle,
-}: {
-  studied: Studied
-  slug: string
-  closed: boolean
-  onToggle: (id: string) => void
-}) {
+function ProbesView({ studied, slug }: { studied: Studied; slug: string }) {
   return (
     <Section
       id="probes"
-      body="rows"
+      body="bare"
       title={PROBES_TITLE}
       count={studied.probes.length}
       aside={PROBES_ASIDE}
-      closed={closed}
-      onToggle={onToggle}
     >
-      <PickList>
-        {studied.probes.map((one) => (
-          <PickRow
-            key={one.problem.id}
-            to={`/algorithms/problems/${encodeURIComponent(one.problem.id)}?card=${encodeURIComponent(slug)}`}
-            title={one.problem.title}
-            badge={one.problem.difficulty && <Tag>{one.problem.difficulty}</Tag>}
-            stats={[{ label: '', value: probeState(one.attempted) }]}
-          />
-        ))}
-      </PickList>
+      <ProblemTable
+        heads={[PROBLEM_TABLE_HEADS.probe]}
+        rows={studied.probes.map((one) => ({
+          key: one.problem.id,
+          to: rungPath(one.problem.id, slug),
+          title: one.problem.title,
+          difficulty: one.problem.difficulty ?? null,
+          status: null,
+          cells: [probeState(one.attempted)],
+        }))}
+      />
     </Section>
   )
 }

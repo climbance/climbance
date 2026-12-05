@@ -122,9 +122,8 @@ failure label and retirement request.
 
 ## An assisted sitting
 
-- **Start assisted sitting opens the assistant beside the editor.** The
-  choice is available before a sitting starts or after it ends. An open
-  ordinary sitting can be ended from its clock bar.
+- **The problem page starts regular practice.** An existing assisted sitting
+  reopened from its saved link still shows the assistant beside the editor.
 - **The panel reads the sitting's exchanges on reload.** Sending a message
   includes the current editor contents. Each answer stays visible while the
   learner edits, runs custom arguments or submits to the problem's cases.

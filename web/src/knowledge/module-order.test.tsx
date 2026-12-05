@@ -7,7 +7,8 @@ import { AI_DRILLS_NONE, FILL_TITLE, JUDGE_TITLE, MODULE_RESUME, NOT_FOUND, PAUS
 import App from '@/App'
 import type { Studied } from '@/api/client'
 import * as loaded from '@/api/useLoaded'
-import { AIEngineeringMenu, AlgorithmsMenu, NavMenu } from '@/components/NavMenu'
+import { NavMenu } from '@/components/NavMenu'
+import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeContext } from '@/knowledge/context'
 import { AIDrillsPage } from '@/pages/AITasksPage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
@@ -90,16 +91,15 @@ it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () =
 })
 
 it.each([
-  { base: '/algorithms', active: '/algorithms/cards', menu: <AlgorithmsMenu />, labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
-  { base: '/ai-engineering', active: '/ai-engineering/drills', menu: <AIEngineeringMenu />, labels: ['Overview', 'Tasks', 'Drills'] },
-])('navigates its submenu under $base', ({ active, menu, labels }) => {
-  const markup = renderToStaticMarkup(
-    <MemoryRouter initialEntries={[active]}>
-      <Routes><Route element={menu}><Route path={active} element={<p>Page</p>} /></Route></Routes>
-    </MemoryRouter>,
-  )
+  { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
+  { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
+  { path: '/ai-engineering/drills/study', marked: 'Drills', labels: ['Overview', 'Tasks', 'Drills'] },
+])('marks the sidebar entry $path sits under', ({ path, marked, labels }) => {
+  const frame = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><PageFrame>{null}</PageFrame></MemoryRouter>)
+  // the sidebar's list, the first of the two the frame draws
+  const markup = frame.slice(0, frame.indexOf('</nav>'))
   expect(Array.from(markup.matchAll(/>(Overview|Techniques|Problems|Cards|Tasks|Drills)<\/a>/g), (m) => m[1])).toEqual(labels)
-  expect(markup).toMatch(/aria-current="page"/)
+  expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*>${marked}</a>`))
 })
 
 it.each(['/problems/p1?sitting=s1', '/techniques', '/cards', '/cold/s1', '/judge', '/fill', '/ai-tasks/t1?fix=v1'])(
@@ -158,11 +158,11 @@ it.each([
 })
 
 it.each(['/algorithms/problems/p1', '/ai-engineering/tasks/t1'])(
-  'keeps the main navigation aligned above the wide workspace on %s',
+  'opens %s in the workspace, without the main navigation or the frame',
   (path) => {
     const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-    expect(markup).toMatch(/<nav class="[^"]*max-w-reading/)
-    expect(markup).toMatch(/<main class="[^"]*max-w-wide/)
+    expect(markup).not.toContain('max-w-content')
+    expect(markup).not.toMatch(/>Knowledge<\/a>/)
     expect(markup).not.toMatch(/aria-label="(AI Engineering|Algorithms)"/)
   },
 )

@@ -121,7 +121,7 @@ export function ModuleMap({ c, b, focus, onStart, onAim }: Props) {
         </Button>
       </div>
 
-      <div ref={box} className="h-[60vh] overflow-auto rounded-xl border bg-card">
+      <div ref={box} className="h-[60vh] overflow-auto rounded-lg bg-card">
         <svg
           width={layout.width * scale}
           height={layout.height * scale}

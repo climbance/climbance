@@ -439,6 +439,8 @@ export interface RungRow {
   difficulty: string | null;
   // the templates the rung covers, by title, or null where it covers none
   covers: string | null;
+  // the same templates, named alone, for a table's Covers column
+  covered: string;
   need: 'required' | 'optional';
   // whether the rung is solved since the run began, or null where no run is open
   solved: boolean | null;
@@ -467,6 +469,7 @@ export function ladderView(studied: Studied): LadderView {
       title: rung.problem.title,
       difficulty: rung.problem.difficulty ?? null,
       covers: rung.templates.length ? `covers ${rung.templates.map((id) => titles.get(id) ?? id).join(', ')}` : null,
+      covered: rung.templates.map((id) => titles.get(id) ?? id).join(', '),
       need: rung.required ? 'required' : 'optional',
       solved: studied.run ? rung.solved : null,
     })),

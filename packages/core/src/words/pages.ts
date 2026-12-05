@@ -18,6 +18,10 @@ export const ALGORITHMS_MENU = [
   { label: 'Problems', href: '/algorithms/problems' },
   { label: 'Cards', href: '/algorithms/cards' },
 ] as const;
+// the trail over a detail page's title, named for a screen reader
+export const BREADCRUMB = 'Breadcrumb';
+// the Knowledge section's first tab, before its modules
+export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as const;
 export const ALGORITHMS_FOUNDATIONS = 'Algorithms Foundations';
 export const BROWSE_TECHNIQUES = 'Browse techniques';
 export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template', card: 'Continue technique' } as const;
@@ -205,6 +209,8 @@ export const RECALL_MARKS = 'recall';
 // the rest the pages typed inline
 export const studyingSince = (when: string) => `studying since ${when}`;
 export const nextRung = (title: string) => `Next rung: ${title}`;
+/** The label over the next rung's title, where the press under it opens the rung. */
+export const NEXT_RUNG = 'Next rung';
 export const A_FORM = 'a form';
 export const SUBMIT_KEYS = '⌘/Ctrl + Enter';
 export const SUBMIT_HINT = `${SUBMIT_KEYS} · judged against the problem's own test cases`;
@@ -223,7 +229,27 @@ export const raiseLabel = (step: number) => `Allow ${step} more new questions`;
 export const caseLabel = (index: number, outcome: string, elapsedMs?: number | null) =>
   `case ${index + 1}: ${outcome}${elapsedMs == null ? '' : `, ${elapsedMs} ms`}`;
 /** A problem's techniques in one line, as its row and its page read them. */
-export const techniquesLine = (techniques: readonly string[]) => techniques.join(' · ');
+export const techniquesLine = (techniques: readonly string[]) => techniques.join(' / ');
+/** The column heads of a problem table, the listing's and a technique's. */
+export const PROBLEM_TABLE_HEADS = {
+  problem: 'Problem',
+  techniques: 'Technique',
+  difficulty: 'Difficulty',
+  status: 'Status',
+  covers: 'Covers',
+  need: 'Need',
+  probe: 'State',
+} as const;
+/** A rung's status mark, named for a screen reader and a hover. */
+export const rungRecordLabel = (solved: boolean) =>
+  solved ? 'Solved since the run began' : 'Not solved since the run began';
+/** A problem table's status mark, named for a screen reader and a hover. */
+export const problemRecordLabel = (row: { attempt_count: number; solved_count: number }) =>
+  row.solved_count > 0
+    ? `Solved, ${row.solved_count} of ${row.attempt_count} attempts`
+    : row.attempt_count > 0
+      ? `Attempted ${row.attempt_count === 1 ? 'once' : `${row.attempt_count} times`}, not solved`
+      : 'Never attempted';
 export const syncErrorLabel = (summary: string) => `Sync error: ${summary}. Tap for details.`;
 
 // the phone's sign-in, said where a dev build and a refused flow need it

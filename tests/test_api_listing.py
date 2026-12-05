@@ -16,7 +16,7 @@ def client(database):
     return browsing(database, USER)
 
 
-def attempted(root, id: str, problem_id: str, *, user_id: str = USER) -> None:
+def attempted(root, id: str, problem_id: str, *, user_id: str = USER, **fields) -> None:
     AttemptLog(root).append_attempt(
         Attempt(
             id=id,
@@ -24,6 +24,7 @@ def attempted(root, id: str, problem_id: str, *, user_id: str = USER) -> None:
             problem_id=problem_id,
             finished_at="2026-09-01T10:00:00Z",
             solved=True,
+            **fields,
         )
     )
 
@@ -70,6 +71,22 @@ def test_the_listing_offers_the_stalest_problem_first(client, database):
     attempted(database, "a1", "p-a")
 
     assert ids(listing(client)) == ["p-b", "p-c", "p-a"]
+
+
+def test_overall_progress_counts_distinct_served_problems_across_filters(client, database):
+    """Overall progress uses the same solve rule as each problem's row."""
+    assert listing(client)["progress"] == {"total": 3, "attempted": 0, "solved": 0}
+    attempted(database, "a1", "p-a")
+    attempted(database, "a2", "p-a")
+    attempted(database, "a3", "p-b", assistance="assisted")
+    attempted(database, "a4", "p-b", restored=True)
+    attempted(database, "a5", "p-b", user_id="u-b71e03")
+    attempted(database, "a6", "p-c")
+    ProblemStore(database).retire("p-c", RetirementReason.DEFECTIVE)
+
+    answer = listing(client, difficulty="medium", page=2)
+    assert answer["shown"] == 0
+    assert answer["progress"] == {"total": 2, "attempted": 2, "solved": 1}
 
 
 def test_a_problem_shows_carrying_any_tag_picked_at_any_difficulty_picked(client):

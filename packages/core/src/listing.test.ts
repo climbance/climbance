@@ -9,6 +9,7 @@ const listing = {
   shown: 0,
   page: 1,
   pages: 1,
+  progress: { total: 0, attempted: 0, solved: 0 },
 } as components['schemas']['Listing'];
 
 describe('the problem listing', () => {

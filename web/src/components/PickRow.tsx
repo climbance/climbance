@@ -67,12 +67,12 @@ export function PickRow({
           {to ? (
             <Link
               to={to}
-              className="font-medium underline-offset-4 after:absolute after:inset-0 group-hover:underline"
+              className="font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline"
             >
               {title}
             </Link>
           ) : (
-            <span className="font-medium">{title}</span>
+            <span className="font-semibold">{title}</span>
           )}
           {badge}
         </div>
@@ -115,7 +115,7 @@ export function PickRow({
 // the rows of one list, in one bordered panel and divided by a hairline
 export function PickPanel({ children }: { children: ReactNode }) {
   return (
-    <div className="divide-y divide-border overflow-hidden rounded-xl border bg-card">
+    <div className="divide-y divide-border overflow-hidden rounded-lg bg-card">
       {children}
     </div>
   )

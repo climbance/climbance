@@ -11,7 +11,7 @@ export function FigureTable({
   rows: { key: string; cells: ReactNode[] }[]
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-lg bg-card">
       <table className="w-full text-meta">
         <thead>
           <tr className="text-muted-foreground">

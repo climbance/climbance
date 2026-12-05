@@ -1,6 +1,3 @@
-// how far a count has got, as a thin bar in the flame: progress is the
-// study's own, never a verdict, so it reads in the brand rather than in a
-// verdict's colour
 type Props = { value: number; total: number; label: string }
 
 export function ProgressBar({ value, total, label }: Props) {

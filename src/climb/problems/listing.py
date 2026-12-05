@@ -24,6 +24,13 @@ class Wanted:
 
 
 @dataclass(frozen=True)
+class ProblemProgress:
+    total: int
+    attempted: int
+    solved: int
+
+
+@dataclass(frozen=True)
 class Counted:
     # every technique a served problem carries, with how many carry it, and how
     # many of those pass the difficulty filter
@@ -31,6 +38,7 @@ class Counted:
     # per difficulty, the problems passing the technique filter
     difficulties: dict[str, int]
     shown: int  # the problems passing both
+    progress: ProblemProgress
 
 
 # a served problem's techniques are its codes and every code above them, as
@@ -67,7 +75,10 @@ LABELS = text(f"""{_FLAGS}
     SELECT
         label,
         count(*) FILTER (WHERE by_tag) AS counted,
-        count(*) FILTER (WHERE by_tag AND by_difficulty) AS shown
+        count(*) FILTER (WHERE by_tag AND by_difficulty) AS shown,
+        count(*) AS total,
+        count(*) FILTER (WHERE id = ANY(CAST(:attempted AS text[]))) AS attempted,
+        count(*) FILTER (WHERE id = ANY(CAST(:solved AS text[]))) AS solved
     FROM flags
     GROUP BY label
 """)
@@ -104,15 +115,24 @@ def _bound(wanted: Wanted, **more: object) -> dict[str, object]:
     }
 
 
-def counted(root: Database, wanted: Wanted) -> Counted:
+def counted(
+    root: Database, wanted: Wanted, attempted: Collection[str], solved: set[str]
+) -> Counted:
     refreshed(root)
     with root.connect() as conn:
         tags = conn.execute(TAGS, _bound(wanted)).all()
-        labels = conn.execute(LABELS, _bound(wanted)).all()
+        labels = conn.execute(
+            LABELS, _bound(wanted, attempted=list(attempted), solved=list(solved))
+        ).all()
     return Counted(
         tags=[(tag, total, count) for tag, total, count in tags],
-        difficulties={label: count for label, count, _ in labels if label is not None},
-        shown=sum(shown for _, _, shown in labels),
+        difficulties={row.label: row.counted for row in labels if row.label is not None},
+        shown=sum(row.shown for row in labels),
+        progress=ProblemProgress(
+            total=sum(row.total for row in labels),
+            attempted=sum(row.attempted for row in labels),
+            solved=sum(row.solved for row in labels),
+        ),
     )
 
 

@@ -12,27 +12,10 @@ for each.
 
 ## The way in
 
-- **The board offers a cold sitting in a panel of its own**, below the short
-  exercises, on both clients. The pick and the cards are practice, and a cold
-  sitting measures the user. The panel says so, and says the sitting runs 60
-  minutes with no pause, so nobody starts one expecting a drill.
-- **The panel's press serves a cold sitting, or returns to the one running.**
-  The engine answers a second serve with the running sitting, as
-  `../../../../api/rating.md` gives. The press therefore reads the same in
-  both cases, and the board makes no call to learn which case holds.
-- **The panel reads the user's measured rating once a cold sitting has
-  ended**: `Rating 1580 ± 210, from 3 sittings`, rounded to whole points. The
-  panel reads it from `GET /api/rating`, and the count is the games that route
-  returns. With no game the panel shows no rating line. A rating from no games
-  is Glicko-1's default, 1500 ± 350, and says nothing about the user.
-- **A refused rating read leaves its line out, and the press still works.**
-- **The page's path names the sitting, not the problem.** The routes under
-  `/api/cold-sittings` read a cold sitting by its id.
-  `/algorithms/problems/:problem_id`
-  draws the problem's record line, which names what a cold sitting withholds.
-- **A reload reads the sitting the path names, running or ended.** On
-  the phone, the Cold problem panel in Algorithms → Problems reopens
-  the running sitting.
+The web and phone problem lists omit the cold-sitting entry and measured
+rating. An existing sitting can be reopened from its saved path. The path
+names the sitting, and the client reads its running or ended state from
+`/api/cold-sittings`.
 
 ## The running sitting
 

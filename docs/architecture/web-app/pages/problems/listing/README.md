@@ -3,8 +3,10 @@
 The page at `/algorithms/problems`, and Algorithms → Problems on the phone:
 every problem the corpus serves, filtered and read in pages.
 
-The Cold problem panel above the filters starts the timed challenge.
-[Cold sitting](../../practice/cold/README.md#the-way-in)
+The web page's right column shows the learner's progress across all served
+problems. An unaided solve marks a problem solved. The panel counts the
+remaining problems in two groups, attempted and unattempted. Filtering or
+paging the list keeps the same totals.
 
 ## Filters
 
@@ -21,11 +23,10 @@ The Cold problem panel above the filters starts the timed challenge.
 - **Each chip counts what pressing it would leave**, so the difficulties
   count what the tags left and the tags count what the difficulties left. A
   count over the whole corpus would offer a chip that returns nothing.
-- **Picking a filter moves no row of the page.** The chips keep the order the
-  whole listing gives and a fixed width for their count, and the press that
-  clears the filters sits in the heading rather than on a line of its own. A
-  reader comparing two problems otherwise loses the one they were reading as
-  the chips above rewrap.
+- **On the web, difficulty stays visible and Techniques opens a searchable
+  checklist.** Each choice shows its count. Techniques keep their order as
+  counts change. Selected techniques appear beside the filters as removable
+  chips. The results heading offers a single action to clear all filters.
 - **The URL carries the tags, the difficulties and the page**, as `?technique=`,
   `?difficulty=` and `?page=`. A filtered listing is then a link the user can
   keep, and the three are the page's whole state.
@@ -35,6 +36,16 @@ The Cold problem panel above the filters starts the timed challenge.
   has no URL to keep them in.
 
 ## Pages and rows
+
+- **The listing reads as a table: the problem, its techniques and its
+  difficulty, each in a column.** A column puts each field at the same
+  place on every row, so a reader scans the difficulties down one edge. A
+  technique's page lists its problems in the same table.
+- **A status mark opens the row: a check once solved, a dot once
+  attempted, and nothing before.** The counts are the mark's label. Written
+  out, "never attempted" took a column as wide as the techniques.
+- **A difficulty reads as a circle filled to its band**: an empty ring for
+  easy, a half for medium and a disc for hard.
 
 - **The listing is read in pages of twenty rows.** Fifty problems already scroll
   past several screens, and a reader picking one compares a handful at a time.

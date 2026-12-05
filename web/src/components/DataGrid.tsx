@@ -41,7 +41,7 @@ export function DataGrid<R>({
   onSort: (next: GridSort) => void
 }) {
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-lg bg-card">
       <Table className="text-meta">
         <TableHeader>
           <TableRow className="hover:bg-transparent">

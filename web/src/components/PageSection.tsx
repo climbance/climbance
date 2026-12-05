@@ -42,7 +42,7 @@ export function PageSection({
       />
       {!closed &&
         (body === 'rows' ? (
-          <div className="overflow-hidden rounded-xl border bg-card">{children}</div>
+          <div className="overflow-hidden rounded-lg bg-card">{children}</div>
         ) : (
           children
         ))}

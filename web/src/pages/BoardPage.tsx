@@ -31,7 +31,7 @@ import { PageSection } from '@/components/PageSection'
 import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
 import { useLearner } from '@/knowledge/learner'
-import { Panel } from '@/components/Panel'
+import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { modulePath } from '@/knowledge/paths'
 import { counts } from '@/lib/format'
@@ -75,14 +75,10 @@ function FirstProblem() {
   const listed = useLoaded((signal) => api.GET('/api/problems', { signal }), 'first-problem')
   const first = listed.data?.rows[0]
   return (
-    <section className="space-y-stack">
-      <SectionHeading title="Practise next" />
-      {first && <p className="font-medium">{first.title}</p>}
-      <div className="flex flex-wrap gap-2">
-        {first && <Button asChild><Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>{PICK_ACTION.problem}</Link></Button>}
-        <Button asChild variant={first ? 'outline' : 'default'}><Link to="/algorithms/techniques">{BROWSE_TECHNIQUES}</Link></Button>
-      </div>
-    </section>
+    <Hero label="Practise next" title={first?.title}>
+      {first && <Button asChild size="lg"><Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>{PICK_ACTION.problem}</Link></Button>}
+      <Button asChild size="lg" variant={first ? 'outline' : 'default'}><Link to="/algorithms/techniques">{BROWSE_TECHNIQUES}</Link></Button>
+    </Hero>
   )
 }
 
@@ -176,17 +172,12 @@ function pickPath(target: PickTarget): string {
 function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
   const view = pickView(pick)
   return (
-    <section className="space-y-stack">
-      <SectionHeading title="Practise next" />
-      <Panel>
-        <p className="font-medium">{view.title}</p>
-        <p className="text-meta text-muted-foreground">{view.note}</p>
-        <Button asChild>
-          <Link to={pickPath(view.target)} onClick={() => void takePick(api, pick)}>
-            {PICK_ACTION[view.target.kind]}
-          </Link>
-        </Button>
-      </Panel>
-    </section>
+    <Hero label="Practise next" title={view.title} note={view.note}>
+      <Button asChild size="lg">
+        <Link to={pickPath(view.target)} onClick={() => void takePick(api, pick)}>
+          {PICK_ACTION[view.target.kind]}
+        </Link>
+      </Button>
+    </Hero>
   )
 }

@@ -1,5 +1,6 @@
 import { RUNGS_SOLVED, cardsCounted, RECALL_MARKS, recallMarkLabel } from '@climb/core'
 import type { RecallMark } from '@climb/core'
+import { BookOpen, Circle, CircleCheck, CircleX, Lightbulb, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { ListedCard } from '@/api/client'
@@ -22,7 +23,7 @@ export function CardPanel({
   onHover?: (slug: string | null) => void
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border bg-card">
+    <section className="overflow-hidden rounded-lg bg-card">
       {technique && (
         <PanelStrip>
           {/* a header naming a record opens it */}
@@ -88,24 +89,35 @@ function CardRow({ card, heading }: { card: ListedCard; heading: string | null }
   )
 }
 
+const recallIcons: Record<RecallMark['mark'], LucideIcon> = {
+  '-': BookOpen,
+  '·': Circle,
+  '✗': CircleX,
+  '◐': Lightbulb,
+  '✓': CircleCheck,
+}
+
 function RecallMarks({ marks }: { marks: RecallMark[] }) {
   return (
-    <p className="mt-1 flex items-center gap-1.5 text-meta text-muted-foreground">
-      {RECALL_MARKS}
+    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground">
+      <span className="mr-1 capitalize">{RECALL_MARKS}</span>
       {/* by position: the card's templates, in its order */}
-      {marks.map((one, at) => (
-        <span
-          key={at}
-          title={recallMarkLabel(one)}
-          className={cn(
-            'font-mono',
-            one.tone === 'passed' && 'text-verdict-passed',
-            one.tone === 'wrong' && 'text-verdict-wrong',
-          )}
-        >
-          {one.mark}
-        </span>
-      ))}
+      {marks.map((one, at) => {
+        const Icon = recallIcons[one.mark]
+        const label = recallMarkLabel(one)
+        return (
+          <span key={at} role="img" aria-label={label} title={label} className="inline-grid size-4 place-items-center">
+            <Icon
+              aria-hidden
+              className={cn(
+                one.mark === '·' ? 'size-3' : 'size-4',
+                one.tone === 'passed' && 'text-verdict-passed',
+                one.tone === 'wrong' && 'text-verdict-wrong',
+              )}
+            />
+          </span>
+        )
+      })}
     </p>
   )
 }

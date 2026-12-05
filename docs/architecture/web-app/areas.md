@@ -6,9 +6,12 @@ act, the rows and panels, and the sections of a long page.
 
 ## The header, the body and the act
 
-- **A page carries a header and a body.** The header holds the way back, the
-  title, and the one line that identifies what the title names, such as the
-  technique a card teaches.
+- **A page carries a header and a body.** The header holds the title and the
+  one line that identifies what the title names, such as the technique a card
+  teaches. A detail page's header adds a breadcrumb over the title, naming
+  its section and the sidebar entry it sits under, each a link.
+- **A page's back link is left out where it would name the sidebar's marked
+  entry.** The sidebar already offers that way back, one press away.
 - **The header reads in every reading of the page**, loading and failed
   included. A page whose header waits for its record leaves a reader on a
   failed load with no title and no way back.
@@ -32,16 +35,30 @@ act, the rows and panels, and the sections of a long page.
   Continue sits in the focus's panel, as `pages/practice/board/README.md`
   gives.
 
-## The width
+## The two layouts
 
-- **The body reads in one column of at most 56rem.** A line of prose wider than
-  that is hard to track back to the next line's start.
-- Coding workspaces use the layout described in the shell.
-  [Coding workspaces](pages/shell/README.md#coding-workspaces)
-- **The author area adds its navigation's column beside the reading
-  column.** Each author page's body keeps the 56rem column, as
-  `pages/author/README.md` gives, and its problems page opens a problem in a
+- **Every web page except a sitting uses the same frame.** Section
+  navigation sits at the left edge and page context sits at the right edge.
+  The main column is centred in the window and spans at most 60rem
+  including its gutters. Equal outer columns keep it centred when empty.
+- **Each page supplies its own context.** A card shows its study actions
+  and progress. The problems listing offers a cold problem. The right
+  column stays in view while the main column scrolls.
+- **Prose stops at 52rem inside the content column**, about 100 characters
+  a line. A line of prose wider than that is hard to track back to the
+  next line's start.
+- **Under 72rem the right column's content reads in the page, under its
+  header**, so the title still opens the page. Under 64rem the sidebar folds
+  into a row of underlined tabs under the main bar.
+- **A sitting reads in the workspace**: the problem, cold and AI task
+  sittings, and the recall. The workspace fills the window under one
+  toolbar, and each panel scrolls on its own. A page where the user types
+  code needs the height, and a page where the user reads and chooses needs
+  the frame. [Coding workspaces](pages/shell/README.md#coding-workspaces)
+- **The author area's navigation fills the frame's sidebar**, as
+  `pages/author/README.md` gives. Its problems page opens a problem in a
   dialog as wide as the window.
+- Public pages use the centre column and open without account navigation.
 
 ## Rows and panels
 
@@ -55,7 +72,7 @@ act, the rows and panels, and the sections of a long page.
   table spreads one pick over four columns, and the reader then joins the
   columns back together to judge the pick.
 - **A list split into sections reads each section under a plain heading with
-  its count, above a bordered panel of rows.** The board and the cards list
+  its count, above a panel of rows.** The board and the cards list
   split their lists the same way, so a reader learns one shape.
 - **One record reads as one row wherever it is listed.** A card in progress on
   the board is the same row as on the cards list, so a reader never learns a
@@ -69,11 +86,13 @@ act, the rows and panels, and the sections of a long page.
 - **Below 640px the counts read on a line under the title, on both clients.**
   At the right, the counts keep their width and leave the title a column a
   word or two wide.
-- **A panel holds what a page carries beside its reading**: a bordered block on
-  the card surface. The counts a card run reached and a submission's verdict
-  are each one. Every panel carries the same
-  border, radius and ground, so a reader tells a panel from the reading by its
-  shape alone.
+- **A panel holds what a page carries beside its reading**: a block on the
+  card surface, with no border. The counts a card run reached and a
+  submission's verdict are each one. Every panel carries the same radius and
+  ground, so a reader tells a panel from the reading by its shape alone.
+- **A page's next act can sit in a hero**: a panel on the primary container
+  tint, holding an eyebrow, the headline and the act. The board's next pick
+  is one. A page holds one hero at most, since a hero marks the page's act.
 - **A panel's header strip names a record, and opens it.** A strip that named
   a record and opened nothing would be a dead end.
 
@@ -96,13 +115,14 @@ act, the rows and panels, and the sections of a long page.
 
 ## Sections
 
-- **A section collapses from its own heading**, and every section is open until
-  the reader closes it. The count beside the heading stays readable while the
-  section is closed.
+- **Collapsible sections start open and close from their headings.** The
+  count beside a closed heading stays visible. On the web, card sections
+  stay open for continuous reading.
 - **Which sections a reader closed is not stored**, in the browser or
   anywhere else, so a reload opens every section again.
-- **A section of rows sits in a bordered panel under its heading**, the rows
-  edge to edge. The border groups the rows into one list.
+- **A section of rows sits in a panel under its heading**, the rows edge to
+  edge and divided by lines. The panel's ground groups the rows into one
+  list.
 - **A section of prose reads bare under its heading.** A code block inside it
   is then the only box on the page. A panel around the prose put a box inside
   a box and cost four characters of a phone's code width.

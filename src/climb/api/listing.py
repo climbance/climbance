@@ -12,7 +12,14 @@ from climb.api.context import Root, UserId
 from climb.board import problem_row
 from climb.board.candidates import stalest
 from climb.log import AttemptLog
-from climb.problems.listing import PER_PAGE, Wanted, counted, tried_shown, untried_page
+from climb.problems.listing import (
+    PER_PAGE,
+    ProblemProgress,
+    Wanted,
+    counted,
+    tried_shown,
+    untried_page,
+)
 from climb.schema import Attempt, ProblemDifficulty
 from climb.solution_claims import named_heads
 
@@ -50,6 +57,7 @@ class Listing(BaseModel):
     shown: int
     page: int
     pages: int
+    progress: ProblemProgress
 
 
 @router.get("/problems")
@@ -61,15 +69,16 @@ def listing(
     page: int = 1,
 ) -> Listing:
     wanted = Wanted(tuple(technique), tuple(difficulty))
-    found = counted(root, wanted)
-    pages = max(1, ceil(found.shown / PER_PAGE))
-    page = min(max(1, page), pages)
-    start, stop = (page - 1) * PER_PAGE, page * PER_PAGE
-
     attempts = AttemptLog(root).attempts(user_id)
     by_problem: dict[str, list[Attempt]] = defaultdict(list)
     for attempt in attempts:
         by_problem[attempt.problem_id].append(attempt)
+    solved = {attempt.problem_id for attempt in attempts if attempt.solved_unaided}
+    found = counted(root, wanted, by_problem, solved)
+    pages = max(1, ceil(found.shown / PER_PAGE))
+    page = min(max(1, page), pages)
+    start, stop = (page - 1) * PER_PAGE, page * PER_PAGE
+
     # every problem never attempted sorts ahead of every attempted one
     tried = named_heads(root, tried_shown(root, wanted, by_problem))[0]
     untried = found.shown - len(tried)
@@ -102,4 +111,5 @@ def listing(
         shown=found.shown,
         page=page,
         pages=pages,
+        progress=found.progress,
     )

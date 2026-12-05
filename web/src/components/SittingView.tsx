@@ -2,7 +2,6 @@ import {
   CLOCK_PAUSED,
   CLOCK_UNTIMED,
   CLOCK_RUNNING,
-  beginSitting,
   clockState,
   editorOpening,
   END_KEEP,
@@ -143,10 +142,13 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [moved, setMoved] = useState<Moved | null>(null)
   const [moving, setMoving] = useState(false)
   const [actions] = useState(() => new PracticeClock())
-  const accept = useCallback((reading: Moved) => {
-    actions.accept(reading)
-    setMoved(reading)
-  }, [actions])
+  const accept = useCallback(
+    (reading: Moved) => {
+      actions.accept(reading)
+      setMoved(reading)
+    },
+    [actions],
+  )
 
   const current = moved?.sitting ?? loaded.data?.sitting ?? null
   const sittingId = current?.id ?? null
@@ -178,10 +180,13 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     )
   }, [sittingId, search, setSearch])
 
-  const refresh = useCallback(async (id: string) => {
-    const read = await touchSitting(api, id, now)
-    if (read.ok) accept(read.value)
-  }, [accept])
+  const refresh = useCallback(
+    async (id: string) => {
+      const read = await touchSitting(api, id, now)
+      if (read.ok) accept(read.value)
+    },
+    [accept],
+  )
 
   useEffect(() => {
     if (sittingId === null || !controls.touch) return
@@ -193,24 +198,27 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     return () => clearInterval(tick)
   }, [actions, sittingId, controls.touch, refresh])
 
-  const applyMove = useCallback(async (to: ClockMove, id: string | null, quiet: boolean) => {
-    setMoving(true)
-    if (!quiet) setRefused(null)
-    try {
-      const out = await moveSitting(api, problemId, DEVICE, id, to, now)
-      if (out.minted) accept(out.minted)
-      if (out.ok) {
-        accept(out.value)
-        return out.value
+  const applyMove = useCallback(
+    async (to: ClockMove, id: string | null, quiet: boolean) => {
+      setMoving(true)
+      if (!quiet) setRefused(null)
+      try {
+        const out = await moveSitting(api, problemId, DEVICE, id, to, now)
+        if (out.minted) accept(out.minted)
+        if (out.ok) {
+          accept(out.value)
+          return out.value
+        }
+        if (!quiet) setRefused(out.refused)
+        const target = out.minted?.sitting.id ?? id
+        if (target !== null) await refresh(target)
+        return null
+      } finally {
+        setMoving(false)
       }
-      if (!quiet) setRefused(out.refused)
-      const target = out.minted?.sitting.id ?? id
-      if (target !== null) await refresh(target)
-      return null
-    } finally {
-      setMoving(false)
-    }
-  }, [accept, problemId, refresh])
+    },
+    [accept, problemId, refresh],
+  )
 
   function move(to: ClockMove) {
     return actions.run(() => applyMove(to, actions.latest?.sitting.id ?? sittingId, false))
@@ -265,27 +273,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     editor.current?.replace(solve)
   }
 
-  async function startAssisted() {
-    setMoving(true)
-    setRefused(null)
-    const out = await beginSitting(api, problemId, DEVICE, now, 'assisted')
-    setMoving(false)
-    if (!out.ok) {
-      setRefused(out.refused)
-      return
-    }
-    const id = out.value.sitting.id
-    setSearch(
-      (was) => {
-        const next = new URLSearchParams(was)
-        next.set('sitting', id)
-        next.set('assisted', id)
-        return next
-      },
-      { replace: true },
-    )
-  }
-
   async function insertSuggestion(suggestion: { id: string }) {
     if (inserting || running || moving || ended || sittingId === null || !editor.current) return
     setInserting(true)
@@ -325,7 +312,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   }
 
   return (
-    <div className="space-y-stack">
+    <div className="flex flex-col">
       <WorkspaceHeader
         title={served.title}
         navigation={
@@ -420,7 +407,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           </>
         }
       />
-      {refused && <ErrorLine>{sittingRefused(refused)}</ErrorLine>}
+      {refused && (
+        <div className="px-4 pt-3">
+          <ErrorLine>{sittingRefused(refused)}</ErrorLine>
+        </div>
+      )}
       <WorkspaceColumns assisted={assisted}>
         <section
           className={
@@ -430,15 +421,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions} />
           <Markdown>{served.statement}</Markdown>
           <ReportProblem problemId={problemId} />
-          {!assisted && (sittingId === null || ended) && (
-            <Button variant="outline" onClick={startAssisted} disabled={moving || running}>
-              Start assisted sitting
-            </Button>
-          )}
         </section>
         {/* the verdict sits under the editor: one page is the whole sitting */}
         <WorkspaceEditor
-          sticky={!assisted}
           editor={
             <CodeEditor
               // what was typed survives a reload; a first visit starts on the
@@ -498,7 +483,12 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   <DialogDescription>{REVIEW_ATTEMPTS_NOTE}</DialogDescription>
                 </DialogHeader>
                 {reviewOpen && (
-                  <ClaimPrompt sittingId={sittingId} drilled={drilled} review onDone={() => setReviewOpen(false)} />
+                  <ClaimPrompt
+                    sittingId={sittingId}
+                    drilled={drilled}
+                    review
+                    onDone={() => setReviewOpen(false)}
+                  />
                 )}
               </DialogContent>
             </Dialog>

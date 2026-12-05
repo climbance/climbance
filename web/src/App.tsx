@@ -1,12 +1,12 @@
-import { Fragment, lazy, Suspense } from 'react'
+import { Fragment, lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
 import { AI_ENGINEERING_MENU, LOADING, knowledgeModuleSegment } from '@climb/core'
 import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
-import { AIEngineeringMenu, AlgorithmsMenu, KnowledgeMenu, NavMenu } from '@/components/NavMenu'
+import { NavMenu } from '@/components/NavMenu'
+import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
-import { cn } from '@/lib/utils'
 import { AuthorLayout } from '@/components/AuthorLayout'
 import { AuthorGenerationPage } from '@/pages/AuthorGenerationPage'
 import { AuthorPage } from '@/pages/AuthorPage'
@@ -84,10 +84,9 @@ function App() {
   const sitting = useMatch('/algorithms/problems/:problemId') !== null
   const cold = useMatch('/algorithms/cold/:sittingId') !== null
   const aiTask = useMatch('/ai-engineering/tasks/:taskId') !== null
-  const wide = sitting || cold || aiTask
-  // the author pages hold the navigation's column beside the reading column
-  const author = useMatch({ path: '/author', end: false }) !== null
-  const width = wide ? 'max-w-wide' : author ? 'max-w-author' : 'max-w-reading'
+  const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
+  // a sitting fills the window under its own toolbar: `web-app/pages/shell/`
+  const workspace = sitting || cold || aiTask || recall
   // nothing in the menu is reachable before signing in, and the three pages
   // open without a session
   const signingIn = useMatch(LOGIN) !== null
@@ -101,12 +100,12 @@ function App() {
 
   return (
     <Session>
-      {!open && <NavMenu />}
-      <main className={cn('mx-auto p-gutter', width)}>
+      {workspace ? null : !open && <NavMenu />}
+      <Frame workspace={workspace}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>
             <Routes>
-              <Route path="algorithms" element={<AlgorithmsMenu />}>
+              <Route path="algorithms">
                 <Route index element={<BoardPage />} />
                 <Route path="/algorithms/techniques" element={<TechniquesPage />} />
                 <Route path="/algorithms/problems" element={<ProblemsPage />} />
@@ -121,14 +120,14 @@ function App() {
               <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
               <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
               <Route index element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
-              <Route path="ai-engineering" element={<AIEngineeringMenu />}>
+              <Route path="ai-engineering">
                 <Route index element={<AIEngineeringPage />} />
                 <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
                 <Route path="/ai-engineering/drills" element={<AIDrillsPage />} />
               </Route>
               <Route path="ai-engineering/drills/study" element={<QueuePage aiDrills />} />
               <Route path="ai-engineering/tasks/:taskId" element={<AITaskPage />} />
-              <Route element={<KnowledgeMenu />}>
+              <Route>
                 <Route path="knowledge" element={<KnowledgePage />} />
                 <Route path="knowledge/:module" element={<ModulePage />} />
                 <Route path="knowledge/:module/:sub" element={<SubtopicPage />} />
@@ -163,9 +162,26 @@ function App() {
             </Routes>
           </Suspense>
         </Broke>
-      </main>
+      </Frame>
     </Session>
   )
+}
+
+// All sitting routes share the full-height editor workspace.
+function Frame({
+  workspace,
+  children,
+}: {
+  workspace: boolean
+  children: ReactNode
+}) {
+  if (workspace)
+    return (
+      <main className="flex flex-col lg:h-dvh *:flex *:min-h-0 *:flex-1 *:flex-col">
+        {children}
+      </main>
+    )
+  return <PageFrame>{children}</PageFrame>
 }
 
 export default App
