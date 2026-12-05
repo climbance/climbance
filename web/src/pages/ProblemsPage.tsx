@@ -7,7 +7,7 @@ import {
   PROBLEMS_NONE,
   PROBLEMS_NONE_MATCH,
   PROBLEMS_NOTE,
-  ALGORITHMS_MENU,
+  ALGORITHMS_PROBLEMS,
   toggled,
   type ListingFilter,
   OF,
@@ -57,7 +57,7 @@ export function ProblemsPage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader title={ALGORITHMS_MENU[2].label} note={PROBLEMS_NOTE} />
+      <PageHeader title={ALGORITHMS_PROBLEMS.label} note={PROBLEMS_NOTE} />
       {progress && (
         <Rail>
           <Panel>

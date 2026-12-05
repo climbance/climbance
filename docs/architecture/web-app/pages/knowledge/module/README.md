@@ -34,10 +34,8 @@ module's groups and its map, scoped study and the module's status.
 - **Study module starts practice across the module.** Study topic beside a
   heading starts practice within that topic. Each subtopic row has a Study
   action beside its detail link. The map offers Study for a selected subtopic.
-- Take exam opens the module's Foundations exam. Under the progress bar,
-  Certifications opens the module's certification list. When exams are
-  ready, the link shows their count. A single ready exam links directly
-  to its certification conditions.
+- Quiz yourself opens the module's Foundations practice exam. The Foundations
+  catalog omits certifications from the module and its progress panel.
 - **The session heading names the selected module, topic or subtopic.** When
   today's new-question limit is the only reason the queue is empty, the
   learner can add five new questions for today and continue in the same scope.

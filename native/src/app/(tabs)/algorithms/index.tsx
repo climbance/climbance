@@ -6,8 +6,7 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  ALGORITHMS_FOUNDATIONS, BOARD_STUDYING, BROWSE_TECHNIQUES,
-  FILL_NOTE, FILL_TITLE, JUDGE_NOTE, JUDGE_TITLE,
+  ALGORITHMS_FOUNDATIONS, BOARD_STUDYING, BROWSE_PROBLEMS,
   OF, PICK_ACTION, pickView,
   takePick, type PickTarget,
 } from '@climb/core';
@@ -17,7 +16,7 @@ import { getToken } from '@/lib/settings';
 import { useEngine } from '@/lib/useEngine';
 import { CardPanel } from '@/ui/cards';
 import { Loaded, styles } from '@/ui/common';
-import { Heading, Panel, PickPanel, PickRow } from '@/ui/rows';
+import { Heading, PickPanel, PickRow } from '@/ui/rows';
 import { usePullSync } from '@/ui/pull';
 
 export default function OverviewScreen() {
@@ -46,11 +45,6 @@ export default function OverviewScreen() {
             </>
           )}
         </Loaded>
-        <Heading title="Short drills" />
-        <Panel>
-          <PickRow title={JUDGE_TITLE} note={JUDGE_NOTE} stats={[]} onPress={() => router.push('/algorithms/drills/judge')} />
-          <PickRow title={FILL_TITLE} note={FILL_NOTE} stats={[]} onPress={() => router.push('/algorithms/drills/fill')} />
-        </Panel>
         {st.catalog?.courses.some((c) => c.slug === 'algo') && (
           <PickPanel>
             <PickRow title={ALGORITHMS_FOUNDATIONS} stats={[]}
@@ -72,8 +66,8 @@ function FirstProblem() {
         {first && <Button mode="contained" onPress={() =>
           router.push({ pathname: '/algorithms/problems/[problem]', params: { problem: first.problem_id } })
         }>{PICK_ACTION.problem}</Button>}
-        <Button mode={first ? 'outlined' : 'contained'} onPress={() => router.navigate('/algorithms/techniques')}>
-          {BROWSE_TECHNIQUES}
+        <Button mode={first ? 'outlined' : 'contained'} onPress={() => router.navigate('/algorithms/problems')}>
+          {BROWSE_PROBLEMS}
         </Button>
       </View>
     </>

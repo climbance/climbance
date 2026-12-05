@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  certById, certExam, certStates, foundationsProgress, foundationsTopics, learnerLog, learnerView,
+  certById, certExam, moduleCertLink, readyCert, foundationsProgress, foundationsTopics, learnerLog, learnerView,
   layoutClusters, levelExam, loadSnapshot, MAP_DIMS, moduleRows, placementPlan, queueStart,
   type Snapshot,
 } from './index';
@@ -16,7 +16,7 @@ const attempt = (id: string, ok: boolean) => ({ kind: 'attempt', line: {
 } });
 
 describe('the Foundations release', () => {
-  it('keeps authoring metadata and projects only released nodes, lessons and certificates', () => {
+  it('keeps authoring metadata and releases Foundations topics and lessons with certifications hidden', () => {
     const learner = learnerView(raw, learnerLog([]));
     const c = learner.catalog!.courses[0];
     const board = learner.board(c.slug)!;
@@ -31,7 +31,9 @@ describe('the Foundations release', () => {
     expect(c.lessonBodies).toEqual({ intro: '# Released lesson' });
     expect(learner.catalog!.questions[0].lesson).toBe('intro#reading');
     expect(certById(learner.catalog, 'mixed-core-associate')).toBeNull();
-    expect([...certStates(board, c, []).keys()]).toContain('mixed-core-foundation');
+    expect(certById(raw, 'mixed-core-foundation')).toBeTruthy();
+    expect(moduleCertLink(board, c, [])).toBeNull();
+    expect(readyCert(board, [])).toBeNull();
   });
 
   it('scopes Continue, review, drill, placement and assessments at selection', () => {
@@ -49,7 +51,7 @@ describe('the Foundations release', () => {
     expect(placementPlan(board, c, 'core')).toBeNull();
     expect(ids(levelExam(board, 0, 10).questions)).toEqual(['f0']);
     expect(certExam(board, c, 'mixed-core-associate')).toBeNull();
-    expect(ids(certExam(board, c, 'mixed-core-foundation')!.questions)).toEqual(['f0']);
+    expect(certExam(board, c, 'mixed-core-foundation')).toBeNull();
   });
 
   it('bases progress, completion and daily limits on released attempts', () => {

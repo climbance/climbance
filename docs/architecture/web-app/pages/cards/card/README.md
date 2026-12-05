@@ -17,19 +17,13 @@ run. `../../../../content-repo/cards.md` gives the card, and
   sat on either. Once a
   run is open the bar holds the next rung, and the run's progress and its
   recall read at the top of the card, as on the web.
-- **The card links `Judge <title>` and `Fill <title>` below its top panel,
-  before and during a run.** The judging link opens
-  `/algorithms/drills/judge?card=<slug>` and
-  the filling link opens `/algorithms/drills/fill?card=<slug>` . Each exercise
-  then serves this
-  card's forms alone. The phone's Card carries the same two presses.
 
 ## Reading and continuing a card
 
 - **On a desk the brief, the ladder, the probes and the templates read in
   the block, and the act in the right column.** The right column holds the
-  start or the run's progress, the next rung with its press, the Judge and
-  Fill links and the subtopics. It is short, so it stays in view while the
+  start or the run's progress, the next rung with its press and the
+  subtopics. It is short, so it stays in view while the
   brief scrolls.
 - **The ladder and the probes read as the problem table**, as the listing
   draws it, with Covers and Need as the ladder's own columns. A problem then

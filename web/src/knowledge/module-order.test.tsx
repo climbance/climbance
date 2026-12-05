@@ -91,8 +91,8 @@ it('lists AI Engineering, Algorithms and Knowledge in the main navigation', () =
 })
 
 it.each([
-  { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
-  { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
+  { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Problems', 'Cards'] },
+  { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Problems', 'Cards'] },
   { path: '/ai-engineering/drills/study', marked: 'Drills', labels: ['Overview', 'Tasks', 'Drills'] },
 ])('marks the sidebar entry $path sits under', ({ path, marked, labels }) => {
   const frame = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><PageFrame>{null}</PageFrame></MemoryRouter>)
@@ -102,7 +102,7 @@ it.each([
   expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*>${marked}</a>`))
 })
 
-it.each(['/problems/p1?sitting=s1', '/techniques', '/cards', '/cold/s1', '/judge', '/fill', '/ai-tasks/t1?fix=v1'])(
+it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/cards', '/cold/s1', '/judge', '/fill', '/ai-tasks/t1?fix=v1'])(
   'shows the missing-page state for the old practice URL %s',
   (path) => {
     const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
@@ -110,10 +110,7 @@ it.each(['/problems/p1?sitting=s1', '/techniques', '/cards', '/cold/s1', '/judge
   },
 )
 
-it.each([
-  { label: 'Judge Binary Search', title: JUDGE_TITLE },
-  { label: 'Fill Binary Search', title: FILL_TITLE },
-])('follows $label from a card and offers a link back', async ({ label, title }) => {
+it('hides Algorithms short drills on the overview and a technique card', async () => {
   const slug = 'binary-search'
   const cardPath = `/algorithms/cards/${slug}`
   const studied: Studied = {
@@ -138,11 +135,23 @@ it.each([
     cardLoad.mockRestore()
   }
 
-  const href = card.match(new RegExp(`<a\\b[^>]* href="([^"]+)"[^>]*>${label}</a>`))?.[1]
-  expect(href).toBeDefined()
-  const drill = renderToStaticMarkup(<MemoryRouter initialEntries={[href!]}><App /></MemoryRouter>)
+  expect(card).toContain('Binary Search')
+  const overview = renderToStaticMarkup(<MemoryRouter initialEntries={['/algorithms']}><App /></MemoryRouter>)
+  expect(overview).toContain('>Overview</h1>')
+  for (const markup of [overview, card]) {
+    expect(markup).not.toContain('Short drills')
+    expect(markup).not.toContain('/algorithms/drills/')
+  }
+})
+
+it.each([
+  { path: 'judge', title: JUDGE_TITLE },
+  { path: 'fill', title: FILL_TITLE },
+])('opens a saved $path drill link and links back to its card', ({ path, title }) => {
+  const href = `/algorithms/drills/${path}?card=binary-search`
+  const drill = renderToStaticMarkup(<MemoryRouter initialEntries={[href]}><App /></MemoryRouter>)
   expect(drill).toContain(`>${title}</h1>`)
-  expect(drill).toContain(`href="${cardPath}"`)
+  expect(drill).toContain('href="/algorithms/cards/binary-search"')
 })
 
 it.each([
@@ -150,7 +159,7 @@ it.each([
   { path: '/ai-engineering/tasks', text: 'Tasks' },
   { path: '/algorithms', text: 'Overview' },
   { path: '/algorithms/cards', text: 'Cards' },
-  { path: '/algorithms/techniques', text: 'Techniques' },
+  { path: '/algorithms/techniques/sorting', text: 'sorting' },
   { path: '/algorithms/problems', text: 'Problems' },
 ])('renders the canonical in-app route $path', ({ path, text }) => {
   const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)

@@ -1522,12 +1522,11 @@ id = "native-practice"
 kind = "component"
 container = "native-app"
 name = "Phone practice screens"
-role = "Algorithms Overview, Techniques and Problems, and the AI Engineering tab."
+role = "The Algorithms overview, problems and technique details, and the AI Engineering tab."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "native/src/app/(tabs)/algorithms/index.tsx",
     "native/src/app/(tabs)/algorithms/_layout.tsx",
-    "native/src/app/(tabs)/algorithms/techniques.tsx",
     "native/src/app/(tabs)/ai-engineering/*.tsx",
     "native/src/app/(tabs)/index.tsx",
     "native/src/ui/cold-panel.tsx",
@@ -2777,7 +2776,6 @@ starts = "The board's pick, a technique's problems, or the problem listing"
 ends = "A solved or ended sitting, its claim and its label answered"
 screens = [
     "The board",
-    "The technique listing",
     "A technique's problems and cards",
     "The problem listing",
     "A picked problem's record and statement",
@@ -2852,7 +2850,7 @@ components = ["core-sitting", "ai-sitting", "runner"]
 id = "exam-and-certification"
 name = "A level exam and a certification"
 doc = "journeys/exam-and-certification.md"
-starts = "A Knowledge module’s Take exam or Certifications link"
+starts = "A Knowledge module’s Quiz yourself or Certifications link"
 ends = "A certification earned, or its conditions read as not yet met"
 screens = [
     "The certifications",

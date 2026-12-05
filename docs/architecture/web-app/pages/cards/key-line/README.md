@@ -5,8 +5,7 @@ short exercise,
 served at a phone's width on both clients. `../../../../api/short-exercises.md`
 gives the exercise and `../../../../cli/exercise-items.md` the items.
 
-- **The page opens from the board and from a card**, as judging does, which
-  `../judging/README.md` gives. A card's press adds `?card=`.
+- Saved drill links accept `?card=` to practise one card’s forms.
 - **The item reads as judging's does**, its template's title, its card, one of
   its cases and the code, with the blanked statement marked in place over every
   line it spans.

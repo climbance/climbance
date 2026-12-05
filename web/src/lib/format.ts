@@ -1,7 +1,6 @@
 import {
   lastAt as lastAtFrom,
   problemFacts as problemFactsAt,
-  techniqueStats,
   templateView as templateViewAt,
 } from '@climb/core'
 
@@ -10,13 +9,6 @@ export { duration, share } from '@climb/core'
 // the core's wording, read at the moment the page renders
 export function lastAt(at: string | null | undefined): string {
   return lastAtFrom(at, Date.now())
-}
-
-export function counts(
-  row: Parameters<typeof techniqueStats>[0],
-  knowledge: Parameters<typeof techniqueStats>[2] = null,
-) {
-  return techniqueStats(row, Date.now(), knowledge)
 }
 
 export function templateView(

@@ -35,7 +35,6 @@ inventory is the list both clients build to. A page's own file under
 |---|---|---|---|
 | The landing page | AI Engineering Overview | AI Engineering Overview | same |
 | The board | `/algorithms` | Algorithms → Overview | same |
-| The technique listing | `/algorithms/techniques` | Algorithms → Techniques | same |
 | AI Engineering Overview | `/ai-engineering` | AI Engineering → Overview | same |
 | AI Engineering drills | `/ai-engineering/drills` | AI Engineering → Drills | same |
 | A technique's problems and cards | `/algorithms/techniques/:technique` | Technique | same |

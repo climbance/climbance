@@ -39,7 +39,7 @@ import {
   moduleSummary,
   INCLUDE_IN_DAILY_STUDY,
   STUDY, STUDY_MODULE, type StartScope,
-  CERT_TAKE_EXAM, moduleCertLink,
+  QUIZ_YOURSELF, moduleCertLink,
   summary,
   OF,
   mapLessonsToggle,
@@ -169,7 +169,7 @@ export default function ModuleScreen() {
       <BottomBar bottom={insets.bottom} row>
         <Press icon="play" onPress={() => study({ course: c.slug, topic: null, sub: null })}>{STUDY_MODULE}</Press>
         <Press mode="outlined" onPress={() => router.push({ pathname: '/knowledge/[module]/exam', params: { module: p.module } })}>
-          {CERT_TAKE_EXAM}
+          {QUIZ_YOURSELF}
         </Press>
       </BottomBar>
     </View>

@@ -3,7 +3,6 @@ import { useParams } from 'react-router'
 import {
   techniqueCards,
   techniqueLesson,
-  ALGORITHMS_MENU,
   TECHNIQUE_CARDS,
   OF,
   TECHNIQUE_NONE,
@@ -44,10 +43,7 @@ export function TechniquePage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader
-        back={{ to: ALGORITHMS_MENU[1].href, label: ALGORITHMS_MENU[1].label }}
-        title={technique}
-      />
+      <PageHeader title={technique} />
       {lesson && (
         <PickPanel>
           <PickRow to={lessonPath('algo', lesson.slug)} title={lesson.title} stats={[]} />

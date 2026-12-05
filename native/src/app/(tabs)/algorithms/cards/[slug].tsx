@@ -6,8 +6,6 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  fillFrom,
-  judgeFrom,
   cardSubtopics,
   citedSubtopics,
   TEMPLATE_CITES,
@@ -89,22 +87,6 @@ export default function CardScreen() {
           {(data) => (
             <>
               {data.run ? <RunProgress studied={data} /> : null}
-              <Text
-                variant="bodyMedium"
-                accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/algorithms/drills/judge', params: { card: data.card.slug } })}
-                style={{ color: theme.colors.primary }}
-              >
-                {judgeFrom(data.card.title)}
-              </Text>
-              <Text
-                variant="bodyMedium"
-                accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/algorithms/drills/fill', params: { card: data.card.slug } })}
-                style={{ color: theme.colors.primary }}
-              >
-                {fillFrom(data.card.title)}
-              </Text>
               <Subtopics card={data.card} courses={st.catalog?.courses ?? []} />
               <PageSection of={sections} id="trigger" title={CARD_TRIGGER}>
                 <Markdown>{data.card.trigger}</Markdown>

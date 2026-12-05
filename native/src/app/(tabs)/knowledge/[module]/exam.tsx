@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Text, TextInput, useTheme } from 'react-native-paper';
@@ -31,6 +31,7 @@ export default function Exam() {
   const theme = useTheme();
   const { module, cert } = useLocalSearchParams<{ module: string; cert?: string }>();
   const catalog = st.ready ? st.catalog : null;
+  if (cert && catalog?.foundations) return <Redirect href={{ pathname: '/knowledge/[module]', params: { module } }} />;
   const c = catalog?.courses.find((c) => c.slug === knowledgeModuleSlug(module));
   if (c && catalog) return cert ? <CertChoice id={cert} c={c} /> : <Choices catalog={catalog} c={c} />;
   return (

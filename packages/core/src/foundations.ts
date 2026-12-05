@@ -1,4 +1,4 @@
-import { Certs, COURSE_SCOPE, STATE_LABEL, type CertStatus } from './certs';
+import { COURSE_SCOPE, STATE_LABEL, type CertStatus } from './certs';
 import { qkey, topicTitle, type Catalog } from './courses';
 import { Graph } from './graph';
 import type { Board } from './schedule';
@@ -74,18 +74,13 @@ export function foundationsCatalog(raw: Catalog): Catalog {
         needs: x.needs.filter((ref) => groups.has(ref) || lessonRefs.has(ref)),
       })),
     );
-    const certs = (c.certs?.certs ?? [])
-      .filter((x) => x.level === FOUNDATIONS_LEVEL && x.certified)
-      .filter((x) => topics.some((t) => x.scope === COURSE_SCOPE ? !t.optional : t.slug === x.scope))
-      .map((x) => ({ ...x, title: x.title.replace(/ Foundation$/, ` ${FOUNDATIONS}`) }));
-    const ids = new Set(certs.map((x) => x.id));
     return [{
       ...c,
       topics,
       kinds: c.kinds.filter((kind) => mine.some((q) => q.kind === kind)),
       graph,
       lessonBodies: Object.fromEntries(lessons.map((x) => [x.slug, c.lessonBodies[x.slug]])),
-      certs: certs.length ? new Certs(certs, c.certs!.edges.filter(([from, to]) => ids.has(from) && ids.has(to))) : null,
+      certs: null,
     }];
   });
   const lessonRefs = new Set(courses.flatMap((c) => Object.keys(c.lessonBodies).map((slug) => `${c.slug}:${slug}`)));

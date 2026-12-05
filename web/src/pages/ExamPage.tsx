@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 
 import {
   block,
@@ -78,6 +78,7 @@ export function ExamPage() {
 
 function ModuleExam({ c, catalog, cert, topic }: { c: Course; catalog: Catalog; cert: string | null; topic: string | null }) {
   const [plan, setPlan] = useState<ExamPlan | null>(null)
+  if (cert && catalog.foundations) return <Navigate to={modulePath(c.slug)} replace />
   if (topic) return <PlacementRunning module={c.slug} topic={topic} catalog={catalog} />
   if (plan) return <ExamRunning plan={plan} catalog={catalog} back={cert ? certificationsPath(c.slug) : modulePath(c.slug)} />
   const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }, { href: modulePath(c.slug), label: c.title }]

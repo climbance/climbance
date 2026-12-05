@@ -30,7 +30,7 @@ act, the rows and panels, and the sections of a long page.
 - **The act reads as the page's one primary press.** The phone holds it in
   the bar at the bottom of the screen, where the thumb rests, and the web
   holds it in the page. A second way in reads at a lower weight, as the
-  module's Take exam does beside Study module.
+  module's Quiz yourself does beside Study module.
 
 
 ## The two layouts

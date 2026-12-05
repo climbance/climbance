@@ -1,4 +1,4 @@
-import { useParams, useSearchParams } from 'react-router'
+import { Navigate, useParams, useSearchParams } from 'react-router'
 
 import {
   BACK_KNOWLEDGE, foundationsCertifications, CERTS_NONE, CERTS_TITLE, certStates,
@@ -19,6 +19,7 @@ export function CertificationsPage() {
   const b = board(knowledgeModuleSlug(module))
   const c = b?.courses[0]
   const [params, setParams] = useSearchParams()
+  if (b?.catalog.foundations) return <Navigate to={modulePath(module)} replace />
   const id = params.get('open')
   const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }]
   if (c) breadcrumbs.push({ href: modulePath(c.slug), label: c.title })

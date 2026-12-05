@@ -7,6 +7,7 @@ import type { Course } from '../types';
 // a module's page
 export const MODULE_MISSING = 'This Knowledge module is unavailable.';
 export const STUDY_MODULE = 'Study module';
+export const QUIZ_YOURSELF = 'Quiz yourself';
 export const STUDY_TOPIC = 'Study topic';
 export const INCLUDE_IN_DAILY_STUDY = 'Include in daily study';
 export const MODULE_GROUPS_TAB = 'Topics';

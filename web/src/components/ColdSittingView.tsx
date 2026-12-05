@@ -1,5 +1,5 @@
 import {
-  ALGORITHMS_MENU,
+  ALGORITHMS_PROBLEMS,
   CLAIM_NOTE,
   CLAIM_TITLE,
   COLD_END_TITLE,
@@ -162,7 +162,7 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
   return (
     <div className="flex flex-col">
       <WorkspaceHeader
-        navigation={<BackLink to={ALGORITHMS_MENU[2].href} label={ALGORITHMS_MENU[2].label} />}
+        navigation={<BackLink to={ALGORITHMS_PROBLEMS.href} label={ALGORITHMS_PROBLEMS.label} />}
         title={revealed?.title ?? COLD_TITLE}
         actions={
           ended ? (

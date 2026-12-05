@@ -91,7 +91,7 @@ it.each([
 });
 
 it.each([
-  { pathname: '/algorithms/cards', menu: <Algorithms />, labels: ['Overview', 'Techniques', 'Problems', 'Cards'] },
+  { pathname: '/algorithms/cards', menu: <Algorithms />, labels: ['Overview', 'Problems', 'Cards'] },
   { pathname: '/ai-engineering/drills', menu: <AIEngineering />, labels: ['Overview', 'Tasks', 'Drills'] },
 ])('lists the submenu for $pathname', ({ pathname, menu, labels }) => {
   store.pathname = pathname;

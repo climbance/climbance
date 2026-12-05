@@ -20,7 +20,7 @@ page or journey that owns it.
 
 - **AI Engineering** opens at `/ai-engineering`. Overview leads to Tasks,
   Drills and AI Engineering Foundations.
-- **Algorithms** opens at `/algorithms`. Overview, Techniques, Problems and
+- **Algorithms** opens at `/algorithms`. Overview, Problems and
   Cards lead to the problem, drill and recall activities.
 - **Knowledge** opens at `/knowledge`. Its home leads to released modules
   and the daily queue. Each module houses its lessons, exams and
@@ -46,7 +46,6 @@ column describes each page's behavior in detail.
 | URL | Representative state or action | Layout | Page behavior |
 |---|---|---|---|
 | `/algorithms` | sees the next practice action and resumes work in progress | Page frame | [`practice/board`](pages/practice/board/README.md) |
-| `/algorithms/techniques` | browses untouched and practised techniques | Page frame | [`practice/board`](pages/practice/board/README.md) |
 | `/algorithms/problems` | picks a problem across every technique | Page frame | [`problems/listing`](pages/problems/listing/README.md) |
 | `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
 | `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |

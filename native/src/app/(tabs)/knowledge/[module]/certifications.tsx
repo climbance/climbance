@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View, Pressable } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
@@ -18,6 +18,7 @@ export default function CertsScreen() {
   const theme = useTheme();
   const { module, open } = useLocalSearchParams<{ module: string; open?: string }>();
   const b = st.board(knowledgeModuleSlug(module));
+  if (st.catalog?.foundations) return <Redirect href={{ pathname: '/knowledge/[module]', params: { module } }} />;
   const c = b?.courses[0];
   const states = b && c ? certStates(b, c, st.catalog?.certExams ?? []) : null;
   const rows = c && states ? foundationsCertifications(c, states) : [];

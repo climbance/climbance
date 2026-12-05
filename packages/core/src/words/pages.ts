@@ -12,10 +12,10 @@ export const AI_ENGINEERING_MENU = [
   { label: 'Drills', href: '/ai-engineering/drills' },
 ] as const;
 export const AI_DRILLS_NONE = 'No AI Engineering drills available.';
+export const ALGORITHMS_PROBLEMS = { label: 'Problems', href: '/algorithms/problems' } as const;
 export const ALGORITHMS_MENU = [
   { label: 'Overview', href: '/algorithms' },
-  { label: 'Techniques', href: '/algorithms/techniques' },
-  { label: 'Problems', href: '/algorithms/problems' },
+  ALGORITHMS_PROBLEMS,
   { label: 'Cards', href: '/algorithms/cards' },
 ] as const;
 // the trail over a detail page's title, named for a screen reader
@@ -23,7 +23,7 @@ export const BREADCRUMB = 'Breadcrumb';
 // the Knowledge section's first tab, before its modules
 export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as const;
 export const ALGORITHMS_FOUNDATIONS = 'Algorithms Foundations';
-export const BROWSE_TECHNIQUES = 'Browse techniques';
+export const BROWSE_PROBLEMS = 'Browse problems';
 export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template', card: 'Continue technique' } as const;
 
 // the way back, named by the page it returns to
@@ -68,7 +68,6 @@ export const AUTHOR_TITLE = 'Author';
 
 // the board
 export const BOARD_NOTE = 'Start or continue a card or a module, or pick a technique.';
-export const BOARD_NONE = 'No served problem carries a technique yet.';
 export const BOARD_STUDYING = 'Cards in progress';
 export const EXECUTION = 'execution';
 export const RECOGNITION = 'recognition';
@@ -85,8 +84,6 @@ export const PICK_PROBE = 'A probe: a problem the ladder did not teach';
 export const PICK_START = 'Start this card';
 export const BOARD_NEXT = 'Cards to start';
 export const boardMoreCards = (n: number) => `${n} more on the cards list`;
-export const BOARD_UNTOUCHED = 'Techniques not practised yet';
-export const BOARD_PRACTISED = 'Techniques practised';
 
 // a technique's page
 export const TECHNIQUE_CARDS = 'Cards';

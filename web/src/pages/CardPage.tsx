@@ -24,8 +24,6 @@ import {
   cardNote,
   cardProgress,
   startCardRun,
-  fillFrom,
-  judgeFrom,
   cardSubtopics,
   CARD_SUBTOPICS,
   subtopicLabel,
@@ -142,22 +140,6 @@ export function CardPage() {
                     refused={refused}
                   />
                 )}
-
-                <div className="space-y-1">
-                  <Link
-                    to={`/algorithms/drills/judge?card=${encodeURIComponent(slug)}`}
-                    // a block, so the page's spacing reaches it
-                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    {judgeFrom(studied.card.title)}
-                  </Link>
-                  <Link
-                    to={`/algorithms/drills/fill?card=${encodeURIComponent(slug)}`}
-                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    {fillFrom(studied.card.title)}
-                  </Link>
-                </div>
 
                 <Subtopics card={studied.card} courses={catalog?.courses ?? []} />
               </Rail>

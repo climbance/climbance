@@ -1,5 +1,5 @@
 import {
-  BACK_KNOWLEDGE, CERT_TAKE_EXAM, moduleCertLink, dueCount, foundationsProgress,
+  BACK_KNOWLEDGE, QUIZ_YOURSELF, moduleCertLink, dueCount, foundationsProgress,
   knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY,
   moduleSummary, newRecord, nextUpView, OF, QUESTIONS_PASSED, summary,
 } from '@climb/core'
@@ -61,7 +61,7 @@ export function ModulePage() {
                   <p className="font-semibold">{nextUpView(b, c).title}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <StudyLink scope={scope} title={c.title} />
-                    <Button asChild variant="outline"><Link to={examPath(module)}>{CERT_TAKE_EXAM}</Link></Button>
+                    <Button asChild variant="outline"><Link to={examPath(module)}>{QUIZ_YOURSELF}</Link></Button>
                   </div>
                   {(retention.weak > 0 || retention.soon > 0 || retention.retained > 0) && (
                     <p className="text-meta text-muted-foreground">{moduleSummary(retention)}</p>

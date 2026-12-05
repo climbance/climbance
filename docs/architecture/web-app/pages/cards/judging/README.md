@@ -5,10 +5,8 @@ short exercise,
 served at a phone's width on both clients. `../../../../api/short-exercises.md`
 gives the exercise and `../../../../cli/exercise-items.md` the items.
 
-- **The page opens from the board and from a card.** The board's press serves
-  the forms of the cards the user started first, as
-  `../../../../api/short-exercises.md` gives. A card's press adds `?card=`,
-  and the page serves that card's forms alone.
+- Saved drill links still work. The `?card=` parameter limits the drill
+  to one card’s forms.
 - **The item reads as its template's title, one of its cases and the code.**
   The header names the card under the title. A template's title names the
   form in words, since a new user reads it before the card.

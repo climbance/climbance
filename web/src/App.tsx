@@ -12,7 +12,7 @@ import { AuthorGenerationPage } from '@/pages/AuthorGenerationPage'
 import { AuthorPage } from '@/pages/AuthorPage'
 import { AuthorProductPage } from '@/pages/AuthorProductPage'
 import { AuthorSpendPage } from '@/pages/AuthorSpendPage'
-import { BoardPage, TechniquesPage } from '@/pages/BoardPage'
+import { BoardPage } from '@/pages/BoardPage'
 import { CardsPage } from '@/pages/CardsPage'
 import { FillPage } from '@/pages/FillPage'
 import { JudgePage } from '@/pages/JudgePage'
@@ -104,7 +104,6 @@ function App() {
             <Routes>
               <Route path="algorithms">
                 <Route index element={<BoardPage />} />
-                <Route path="/algorithms/techniques" element={<TechniquesPage />} />
                 <Route path="/algorithms/problems" element={<ProblemsPage />} />
                 <Route path="/algorithms/cards" element={<CardsPage />} />
               </Route>

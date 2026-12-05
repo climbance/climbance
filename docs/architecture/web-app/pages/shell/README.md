@@ -12,7 +12,7 @@ signed-in devices and the error screen that replaces a page that threw.
 - The main links are AI Engineering, Algorithms and Knowledge, in that
   order. A section stays selected on its detail and activity pages.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
-  Overview, Tasks and Drills. Algorithms' are Overview, Techniques, Problems
+  Overview, Tasks and Drills. Algorithms' are Overview, Problems
   and Cards. Knowledge's are Overview, then the released modules in the
   shared order. A reader arriving from a saved link then sees where the page
   sits. [Knowledge home](../knowledge/home/README.md)
