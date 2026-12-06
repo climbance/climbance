@@ -356,6 +356,16 @@ summary {
   line-height: var(--text-body--line-height);
 }
 
+/* prose at the meta role, as a form's trigger on a card: muted, its bold
+   and code too */
+.prose.prose-meta {
+  --tw-prose-body: var(--muted-foreground);
+  --tw-prose-bold: var(--muted-foreground);
+  --tw-prose-code: var(--muted-foreground);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+}
+
 /* a document's own title, where prose carries one, reads at the page's title
    role */
 .prose :is(h1) {

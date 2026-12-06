@@ -1166,6 +1166,7 @@ doc = "web-app/pages/practice/board/README.md"
 src = [
     "packages/core/src/practice.*",
     "packages/core/src/cardsteps.*",
+    "packages/core/src/cardpage.*",
     "packages/core/src/listing.*",
     "packages/core/src/reading.*",
     "packages/core/src/sections.*",
@@ -1397,6 +1398,7 @@ src = [
     "web/src/components/CardList.tsx",
     "web/src/components/ContinueStudying.tsx",
     "web/src/components/TemplatePanel.tsx",
+    "web/src/components/FormCard.tsx",
     "web/src/lib/paths.ts",
 ]
 

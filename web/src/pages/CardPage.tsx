@@ -12,6 +12,8 @@ import {
   CARD_TRIGGER,
   CARD_WHEN_NOT,
   cardBrief,
+  CARD_FORMS,
+  formCards,
   type CardBrief,
   BRIEF_CORE_IDEA,
   BRIEF_MENTAL_MODEL,
@@ -43,6 +45,7 @@ import { useLearner } from '@/knowledge/learner'
 import { subtopicPath } from '@/knowledge/paths'
 import { SectionHeading } from '@/components/SectionHeading'
 import { ErrorLine } from '@/components/ErrorLine'
+import { FormCard } from '@/components/FormCard'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
@@ -110,6 +113,7 @@ export function CardPage() {
           // the recall of each form, read on the form itself
           const recall = new Map(studied.recall.map((one) => [one.template_id, one]))
           const brief = cardBrief(studied.card.brief)
+          const forms = formCards(studied, now)
 
           return (
             <div className="space-y-section">
@@ -140,10 +144,23 @@ export function CardPage() {
 
               <Explanation id="trigger" trigger={studied.card.trigger} brief={brief} />
 
+              <Section id="forms" title={CARD_FORMS} count={forms.length} body="bare">
+                <div className="@container">
+                  <div className="grid gap-stack @xl:grid-cols-2">
+                    {forms.map((form) => (
+                      <FormCard key={form.id} form={form} card={slug} rungPath={(id) => rungPath(id, slug)} />
+                    ))}
+                  </div>
+                </div>
+              </Section>
+
               {[
                 ...(brief.mentalModel ? [{ id: 'brief-mental-model', title: BRIEF_MENTAL_MODEL, text: brief.mentalModel }] : []),
                 ...(brief.decisionAxes ? [{ id: 'brief-decision-axes', title: BRIEF_DECISION_AXES, text: brief.decisionAxes }] : []),
-                ...(brief.open ? [{ id: 'brief-open', title: BRIEF_OPEN, text: brief.open }] : []),
+                // the Open section reads on the optional form, and here when no form is optional
+                ...(brief.open && !forms.some((one) => one.hard)
+                  ? [{ id: 'brief-open', title: BRIEF_OPEN, text: brief.open }]
+                  : []),
                 ...brief.others,
               ].map((part) => (
                 <Section key={part.id} id={part.id} title={part.title}>

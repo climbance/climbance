@@ -49,6 +49,7 @@ export type { components, paths } from './api/schema';
 export * from './screens';
 export * from './cardsteps';
 export * from './practice';
+export * from './cardpage';
 export * from './pairing';
 export * from './words/home';
 export * from './words/module';

@@ -13,9 +13,9 @@ import { useColumns } from '@/lib/columns'
 
 // authored and generated prose: a card's brief, a template's notes and a
 // statement, tables and `$…$` math included
-export function Markdown({ children }: { children: string }) {
+export function Markdown({ children, meta = false }: { children: string; meta?: boolean }) {
   return (
-    <div className="prose max-w-measure">
+    <div className={meta ? 'prose prose-meta max-w-measure text-muted-foreground' : 'prose max-w-measure'}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}

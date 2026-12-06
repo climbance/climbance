@@ -56,6 +56,19 @@ run. `../../../../content-repo/cards.md` gives the card, and
   to", and the brief's Core idea reads under both. A reader weighs when to
   use the technique against when not to before reading its forms. Without an
   Out of scope section the trigger takes the panel's full width.
+- **The web's card lists its forms as a grid of form cards, two to a row,**
+  one per template in the authored order. A form card's strip names the
+  form's number, its tags and how its recall went. Its body gives the form's
+  title, its trigger and the subtopics it cites. An optional form also reads
+  the brief's Open section, as the hard form it answers. With no optional
+  form, the Open section reads below the forms.
+- **A form card lists the rungs that practise the form under "Practised
+  by".** A rung covering two forms reads under both, and a form no rung
+  practises reads as a gap. A reader then sees the problems for a form beside
+  the form itself.
+- **A form card's reveal and recall press sit at its foot**, so the form
+  cards of one row line up. Revealing a form opens its code and notes under
+  the press.
 - **`packages/core` reads the brief by the five sections `card-author`
   names**: Core idea, Mental model, Decision axes, Out of scope and Open.
   Text before the first heading reads with the Core idea. A section under

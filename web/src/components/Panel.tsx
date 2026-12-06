@@ -13,15 +13,20 @@ export function Panel({ children, className }: { children: ReactNode; className?
 }
 
 // the same edge with no inset, for a panel headed by its strip
-export function PanelFrame({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-lg bg-card">{children}</div>
+export function PanelFrame({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('overflow-hidden rounded-lg bg-card', className)}>{children}</div>
 }
 
 // the strip heading a panel: it names what the panel holds, and where it
 // names a record it opens it
-export function PanelStrip({ children }: { children: ReactNode }) {
+export function PanelStrip({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-primary-container px-4 py-3 text-on-primary-container">
+    <div
+      className={cn(
+        'flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-primary-container px-4 py-3 text-on-primary-container',
+        className,
+      )}
+    >
       {children}
     </div>
   )

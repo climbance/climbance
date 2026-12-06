@@ -1,4 +1,4 @@
-import { Check, Dot } from 'lucide-react'
+import { ArrowRight, Check, Dot } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { PickPanel, PickRow } from '@/components/PickRow'
@@ -11,7 +11,7 @@ export type ProblemLine = {
   to: string
   title: string
   difficulty: string | null
-  status: { mark: 'solved' | 'attempted' | null; label: string } | null
+  status: { mark: 'solved' | 'attempted' | 'next' | null; label: string } | null
   // under the title: the techniques, what a rung covers, or a probe's state
   note?: ReactNode
   // a note naming techniques reads in the code font
@@ -45,7 +45,7 @@ export function ProblemList({ rows }: { rows: ProblemLine[] }) {
   )
 }
 
-// the user's record as one mark: solved, attempted, or nothing yet. The
+// the user's record as one mark: solved, attempted, the rung next, or nothing yet. The
 // label is its hover and what a screen reader says
 function Status({ status }: { status: ProblemLine['status'] }) {
   if (status === null) return null
@@ -55,6 +55,12 @@ function Status({ status }: { status: ProblemLine['status'] }) {
       <Check role="img" aria-label={label} className="size-4 text-verdict-passed">
         <title>{label}</title>
       </Check>
+    )
+  if (mark === 'next')
+    return (
+      <ArrowRight role="img" aria-label={label} className="size-4 text-primary">
+        <title>{label}</title>
+      </ArrowRight>
     )
   if (mark === 'attempted')
     return (
