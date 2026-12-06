@@ -648,3 +648,8 @@ summary {
   text-transform: uppercase;
   color: var(--color-on-primary-container);
 }
+
+/* a sortable head's press keeps the eyebrow: preflight resets a button's case */
+[data-slot='table-head'] button {
+  text-transform: inherit;
+}

@@ -52,7 +52,7 @@ export function DataGrid<R>({
                   key={column.id}
                   aria-sort={on === 'asc' ? 'ascending' : on === 'desc' ? 'descending' : undefined}
                   className={cn(
-                    'h-9 px-3 font-normal text-muted-foreground',
+                    'h-9 px-3',
                     column.numeric && 'text-right',
                     cells[column.id]?.grow && 'w-full min-w-40',
                   )}
