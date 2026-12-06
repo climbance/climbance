@@ -295,6 +295,30 @@ A condition that is not monotone in the window's size, such as a sum over negati
   },
 };
 
+// the card as the problem's page reads it for a rung: the solve is rung 3 of 4,
+// the last required one, and the card then waits for its first spaced check
+const studiedRung = (solved) => ({
+  ...studied,
+  rungs: [
+    rung('p-stall', 'Quietest Market Stall', 'easy', [T.fixed], true, true),
+    rung('p-calm', 'Longest Calm Stretch', 'medium', [T.grow, T.deque], true, true),
+    rung(SOLVED_RUNG[0], SOLVED_RUNG[1], 'medium', [T.deque], true, solved),
+    rung('p-harbour', 'Harbour Crane Shifts', 'hard', [T.deque], false, false),
+  ],
+  status: solved
+    ? { ...studied.status, state: 'consolidating', ladder: { rungs: 4, solved: 3, required: 3, required_solved: 3, gaps: 0 }, checks: [{ kind: 'check', template_id: 't-deque', opens: '2026-12-14T09:00:00Z', owed: null }] }
+    : { ...studied.status, ladder: { rungs: 4, solved: 2, required: 3, required_solved: 2, gaps: 0 } },
+});
+
+// a submission as the problem's list reads it back
+const submissionRow = (made) => ({
+  attempt_id: made.attempt.id, finished_at: made.attempt.finished_at ?? AT, solved: made.attempt.solved,
+  passed: (made.verification.results ?? []).filter((one) => one.outcome === 'passed').length,
+  cases: (made.verification.results ?? []).length, outcome: null,
+  time_to_solve_sec: made.attempt.time_to_solve_sec ?? null, cold: false, timed: made.attempt.time_to_solve_sec != null,
+  current: true, assistance: null, reviewed: false,
+});
+
 const question = (id, topic, sub, prompt, choices, answer, extra = {}) => ({
   id, topic, sub, level: 0, kind: 'principle', prompt, choices, answer,
   explain: extra.explain ?? null, why: extra.why ?? null, ...extra,
@@ -493,7 +517,8 @@ const SCENARIOS = {
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // answers one request, or returns null for one the fixtures do not hold
-export function respond(method, path, body, scenario = null) {
+// `memory` is the page's own: a submission made on it is read back
+export function respond(method, path, body, scenario = null, memory = {}) {
   const route = `${method} ${path}`;
   const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
   if (route === 'GET /api/ai-tasks') return state.tasks;
@@ -504,7 +529,7 @@ export function respond(method, path, body, scenario = null) {
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing;
   if (route === 'GET /api/cards') return [];
-  if (route === 'GET /api/cards/sliding-window') return studied;
+  if (route === 'GET /api/cards/sliding-window') return scenario === 'rung' ? studiedRung(Boolean(memory.solved)) : studied;
   if (route === 'GET /api/board') return board;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(TYPED);
@@ -522,8 +547,11 @@ export function respond(method, path, body, scenario = null) {
   const problem = /^\/api\/problems\/([^/]+)(\/[a-z-]+)?$/.exec(path);
   const one = problem && [...PROBLEMS, SOLVED, SOLVED_RUNG].find((p) => p[0] === problem[1]);
   const solved = one && SOLVES[one[0]];
-  if (solved && method === 'POST' && problem[2] === '/submissions') return solved;
-  if (solved && method === 'GET' && problem[2] === '/submissions') return [];
+  if (solved && method === 'POST' && problem[2] === '/submissions') {
+    memory.solved = true;
+    return solved;
+  }
+  if (one && method === 'GET' && problem[2] === '/submissions') return memory.solved ? [submissionRow(solved)] : [];
   const opened = Object.values(SOLVES).find((each) => route === `GET /api/attempts/${each.attempt.id}`);
   if (opened) return { ...opened, cold: false, current: true, reviewed: false };
   if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };

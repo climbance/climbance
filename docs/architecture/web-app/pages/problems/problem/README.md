@@ -2,7 +2,8 @@
 
 The page at `/algorithms/problems/:problem_id` and the phone's Problem
 screen show the statement, editor, submission history and retirement request.
-[Shared workspace](../../shell/README.md#coding-workspaces)
+[Shared workspace](../../shell/README.md#coding-workspaces).
+[The screen's layout](screen.md)
 
 ## The page and its path
 

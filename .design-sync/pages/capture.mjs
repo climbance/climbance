@@ -37,6 +37,8 @@ try {
       // a context per page: the knowledge store keeps the log in the page's
       // IndexedDB, and each page names its own scenario of it
       const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block' });
+      // what the page submitted, read back by its later requests
+      const memory = {};
       await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
@@ -44,7 +46,7 @@ try {
         // a stalled request is never answered, as a listing that is slow to load
         if (url.pathname === page.stall) return;
         const body = route.request().postDataJSON?.() ?? null;
-        const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null);
+        const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null, memory);
         if (json === null) {
           missing.add(`${route.request().method()} ${url.pathname}`);
           return route.fulfill({ status: 404, json: { detail: 'no fixture' } });

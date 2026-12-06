@@ -83,6 +83,7 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
+        core_problemscreen["problemscreen"]
         core_recallscreen["recallscreen"]
     end
     subgraph g2["Shared core: Web app and Native app"]
@@ -231,6 +232,7 @@ flowchart LR
     core_practice --> core_cardsteps
     core_practice --> core_lessontext
     core_practice --> core_schedule
+    core_problemscreen --> core_sitting
     core_queue --> core_select
     core_queue --> core_settings
     core_reading --> core_practice

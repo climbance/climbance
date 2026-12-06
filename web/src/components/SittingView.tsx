@@ -25,7 +25,9 @@ import {
   solvedActs,
   solvedView,
   type SolvedAct,
-  nextRungAfter,
+  rungAfter,
+  problemContext,
+  sessionAttempts,
   submitPractice,
   timerControls,
   timerLabel,
@@ -55,6 +57,7 @@ import {
 } from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
+import { ContextStrip } from '@/components/ContextStrip'
 import { ElapsedClock } from '@/components/ElapsedClock'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
@@ -184,11 +187,26 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const settled = ended || solvedNow || carried.data?.solving_open === true
   const assisted = current?.assistance === 'assisted'
   const draftKey = assisted ? `assisted:${problemId}` : problemId
-  const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null)
-  useEffect(() => {
-    if (!settled || card === null || assisted) return
-    void nextRungAfter(api, card, problemId).then(setAfter)
-  }, [settled, card, problemId, assisted])
+  // read again after each submission, so the strip and the next rung count it
+  const studied = useLoaded(
+    (signal) =>
+      card === null
+        ? Promise.resolve({ data: null })
+        : api.GET('/api/cards/{slug}', { params: { path: { slug: card } }, signal }),
+    `card:${card ?? ''}`,
+    submissions,
+  )
+  const rows = useLoaded(
+    (signal) =>
+      api.GET('/api/problems/{problem_id}/submissions', {
+        params: { path: { problem_id: problemId } },
+        signal,
+      }),
+    `submissions:${problemId}`,
+    submissions,
+  )
+  const after =
+    settled && card !== null && !assisted && studied.data ? rungAfter(studied.data, problemId) : null
 
   async function move(to: TimerMove) {
     setMoving(true)
@@ -402,8 +420,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           </>
         }
       />
+      <ContextStrip
+        context={problemContext(
+          from,
+          studied.data ?? null,
+          problemId,
+          sessionAttempts(rows.data ?? []),
+        )}
+      />
       {refused && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pb-2">
           <ErrorLine>{sittingRefused(refused)}</ErrorLine>
         </div>
       )}
@@ -420,7 +446,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 <ReportProblem problemId={problemId} />
               </div>
             ) : side === 'submissions' ? (
-              <SubmissionList problemId={problemId} version={submissions} onOpen={openSubmission} />
+              <SubmissionList loaded={rows} onOpen={openSubmission} />
             ) : (
               <SubmissionDetail
                 key={side}

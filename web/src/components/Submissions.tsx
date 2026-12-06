@@ -14,7 +14,7 @@ import {
 } from '@climb/core'
 import { useState } from 'react'
 
-import { api } from '@/api/client'
+import { api, type SubmissionRow } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
 import { PickList, PickRow } from '@/components/PickRow'
@@ -32,26 +32,15 @@ export interface OpenedSubmission {
 }
 
 // the user's submissions on the problem, newest first, each opening as a tab
+// the page reads the rows, since its strip counts them too
 export function SubmissionList({
-  problemId,
-  version,
+  loaded,
   onOpen,
 }: {
-  problemId: string
-  // bumped by a submission, so the list reads again
-  version: number
+  loaded: { data?: SubmissionRow[]; error?: string; retry: () => void }
   onOpen: (tab: OpenedSubmission) => void
 }) {
   const [now] = useState(() => Date.now())
-  const loaded = useLoaded(
-    (signal) =>
-      api.GET('/api/problems/{problem_id}/submissions', {
-        params: { path: { problem_id: problemId } },
-        signal,
-      }),
-    `submissions:${problemId}`,
-    version,
-  )
   return (
     <Loaded of={OF.submissions} state={loaded}>
       {(rows) => {
