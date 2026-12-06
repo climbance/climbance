@@ -1243,13 +1243,14 @@ id = "drawing"
 kind = "component"
 container = "core-package"
 name = "Code and diagrams"
-role = "Wraps code to a width, and shapes the tables and the diagrams authored prose holds."
+role = "Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."
 doc = "web-app/design-system.md"
 section = "Diagrams and tables"
 src = [
     "packages/core/src/code.*",
     "packages/core/src/table.*",
     "packages/core/src/diagram.*",
+    "packages/core/src/brand.*",
 ]
 
 # Components of the web app
@@ -1324,6 +1325,7 @@ src = [
     "web/src/components/ui/**",
     "web/src/index.css",
     "web/src/components/Tag.tsx",
+    "web/src/components/Brand.tsx",
     "web/src/components/Disclosure.tsx",
     "web/src/components/ProgressBar.tsx",
     "web/src/components/StepStrip.tsx",
@@ -1530,6 +1532,7 @@ doc = "web-app/design-system.md"
 section = "Tokens and shapes"
 src = [
     "native/src/ui/tokens.ts",
+    "native/src/ui/brand.tsx",
     "native/src/ui/common.tsx",
     "native/src/ui/rows.tsx",
     "native/src/ui/sections.tsx",

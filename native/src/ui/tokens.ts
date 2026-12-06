@@ -2,10 +2,27 @@
 // a group or a certification read as done or open. The theme is the device's
 // own Material palette, so these are the phone's one place for them, each
 // outcome apart as on the web: `web-app/design-system.md`. A running clock
-// carries a token of its own, since it is not a passed case
+// carries a token of its own, since it is not a passed case. The brand's
+// three colours are the web's `brand` tokens: `web-app/brand.md`
 export const TONES = {
-  light: { passed: '#2e7d32', timeout: '#a15c00', crashed: '#7b1fa2', running: '#2e7d32' },
-  dark: { passed: '#81c784', timeout: '#ffb74d', crashed: '#ce93d8', running: '#81c784' },
+  light: {
+    passed: '#2e7d32',
+    timeout: '#a15c00',
+    crashed: '#7b1fa2',
+    running: '#2e7d32',
+    brand: '#195d79',
+    brandDeep: '#124054',
+    brandWash: '#d3ebf7',
+  },
+  dark: {
+    passed: '#81c784',
+    timeout: '#ffb74d',
+    crashed: '#ce93d8',
+    running: '#81c784',
+    brand: '#92d5f4',
+    brandDeep: '#d7eef9',
+    brandWash: '#1b3e4f',
+  },
 } as const;
 
 export const palette = (dark: boolean) => (dark ? TONES.dark : TONES.light);

@@ -1,0 +1,49 @@
+import {
+  LOGO_SYMBOL_TRANSFORM,
+  LOGO_VIEWBOX,
+  LOGO_WORD_PATH,
+  LOGO_WORD_TRANSFORM,
+  SYMBOL_PATHS,
+  SYMBOL_VIEWBOX,
+} from '@climb/core';
+import Svg, { G, Path } from 'react-native-svg';
+import { useTheme } from 'react-native-paper';
+
+import { palette } from './tokens';
+
+// the logo's width to its height, from its viewBox
+const LOGO_RATIO = 5853 / 825;
+
+/** The logo, as the web's: the word in the text colour, the symbol in the brand's. */
+export function Logo({ height, label }: { height: number; label: string }) {
+  const theme = useTheme();
+  return (
+    <Svg
+      viewBox={LOGO_VIEWBOX}
+      width={height * LOGO_RATIO}
+      height={height}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+    >
+      <G transform={LOGO_SYMBOL_TRANSFORM}>
+        {SYMBOL_PATHS.map((d) => (
+          <Path key={d} d={d} fill={palette(theme.dark).brand} />
+        ))}
+      </G>
+      <Path transform={LOGO_WORD_TRANSFORM} d={LOGO_WORD_PATH} fill={theme.colors.onSurface} />
+    </Svg>
+  );
+}
+
+/** The symbol alone in the brand's colour, decorative: 24 and up. */
+export function BrandSymbol({ size }: { size: number }) {
+  const theme = useTheme();
+  return (
+    <Svg viewBox={SYMBOL_VIEWBOX} width={size} height={size} accessible={false}>
+      {SYMBOL_PATHS.map((d) => (
+        <Path key={d} d={d} fill={palette(theme.dark).brand} />
+      ))}
+    </Svg>
+  );
+}

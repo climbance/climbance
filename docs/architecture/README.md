@@ -172,7 +172,7 @@ flowchart TB
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
-        drawing["Code and diagrams<br/>Wraps code to a width, and shapes the tables and the diagrams authored prose holds."]
+        drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
     end
     web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
     queues -.->|"reads each question's state"| knowledge_schedule

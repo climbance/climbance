@@ -1,8 +1,9 @@
-import { AI_ENGINEERING_MENU } from '@climb/core'
+import { AI_ENGINEERING_MENU, BRAND_HOME } from '@climb/core'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 
 import { AccountMenu } from '@/components/AccountMenu'
+import { BrandSymbol, Logo } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { useEdgeFade } from '@/lib/overflow'
@@ -40,17 +41,15 @@ export function NavMenu() {
   return (
     <header className="border-b bg-background">
       <nav className="flex min-h-16 items-center gap-1 px-gutter py-3">
-        {/* the wordmark reaches the board, as a site's own name does */}
+        {/* the logo reaches the board, as a site's own name does. A phone's
+            width leaves room for the symbol alone */}
         <Link
           to={AI_ENGINEERING_MENU[0].href}
-          className={cn(
-            'mr-1 flex shrink-0 items-center gap-2.5 whitespace-nowrap sm:mr-10',
-            'text-title font-bold tracking-wordmark',
-          )}
+          aria-label={BRAND_HOME}
+          className="mr-1 flex shrink-0 items-center sm:mr-10"
         >
-          {/* Only the wordmark's dot is visible at phone width. */}
-          <span aria-hidden className="size-2.5 rounded-full bg-primary" />
-          <span className="sr-only sm:not-sr-only">Climbance</span>
+          <BrandSymbol className="size-6 text-brand sm:hidden" />
+          <Logo className="hidden h-[30px] sm:block" />
         </Link>
         <div
           ref={sections}

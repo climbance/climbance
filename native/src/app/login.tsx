@@ -21,6 +21,7 @@ import {
 import { offered, signIn, type Offered, type Provider } from '@/lib/auth';
 import { described } from '@/lib/engine';
 import { APP_NAME } from '@/lib/name';
+import { Logo } from '@/ui/brand';
 import { useStore } from '@/lib/store';
 import { Failed } from '@/ui/common';
 import { space } from '@/ui/tokens';
@@ -96,7 +97,7 @@ export default function LoginScreen() {
         backgroundColor: theme.colors.background,
       }}
     >
-      <Text variant="displaySmall">{APP_NAME}</Text>
+      <Logo height={36} label={APP_NAME} />
       <Text variant="bodyLarge">{__DEV__ ? DEV_LOGIN_INTRO : LOGIN_INTRO}</Text>
       {!originOk ? (
         <Text variant="bodyMedium">{NO_SIGN_IN}</Text>

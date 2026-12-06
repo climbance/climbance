@@ -72,7 +72,7 @@ claude.ai shows the tokens and the components, and changes only when
 - **A running clock carries a green dot, a token of its own.** A running clock
   is not a passed case, and the press's label alone left it looking stopped.
 - **The phone's colours come from the device's Material palette.** Colours it
-  has no role for, such as a verdict's outcomes, live in one file of their own.
+  has no role for, a verdict's outcomes and the brand's, live in one file.
 - **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
   one surface container below the panels, so a panel reads as a raised sheet
   without a border, in light and in dark.

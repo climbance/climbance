@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="oklch(0.485 0.164 255.8)"/>
-  <path d="M4.5 25 12.5 13.5 16 18.5 21 9 27.5 25Z" fill="oklch(0.828 0.085 263.3)"/>
-  <path d="M21 9 23.6 13.9 21.9 13 20.4 14.4 18.9 13.2Z" fill="white"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Climbance"><rect width="64" height="64" rx="13" fill="#1b3e4f"/><g color="#92d5f4" transform="translate(8.96 9.32) scale(0.72)"><path fill="currentColor" d="M4 15C6.8 28.5 13.5 38.8 23 42V58H4Z"/><path fill="currentColor" d="M29 5C33.6 12.0 44.5 17.3 60 19V58H29Z"/></g></svg>

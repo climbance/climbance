@@ -16,3 +16,34 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
 - **The brand appears nowhere but the places listed below.** No pattern,
   gradient or brand colour goes on an ordinary panel, so the brand stays a
   signature rather than a theme.
+
+## The logo
+
+- **The logo is the symbol beside the word, both drawn as outlines.** The
+  symbol is three blades, each taller and broader than the one before. The
+  letters are outlines, so no font change can move them, and the logo is
+  never rebuilt from live text, recoloured, rotated or stretched.
+- **The three blades stand for no steps, stages or directions.** The idea
+  belongs to no single flow or subject, so no page maps the blades to one.
+- **`packages/core` holds the marks as path data, and both clients draw
+  them.** The web draws the symbol in `brand` and the word in the text
+  colour. The phone draws the same paths through `react-native-svg`.
+- **Under 24px the symbol drops to two blades.** The favicon draws the two
+  blades in the dark `brand` on the dark `brand-wash`. Three blades blur
+  together at 16px.
+
+## Where the brand appears
+
+- **The main bar shows the logo at 30px high.** It links to AI Engineering
+  Overview with the name `Climbance home`. At phone width the symbol stands
+  alone at 24px, since the bar has no room for the word.
+- **A sitting's toolbar opens with the symbol at 24px**, before the link
+  back. No other brand appears while the reader is working.
+- **The phone's login screen shows the logo, and a sitting's bar the
+  symbol.** The phone has no main bar, so its name appears on the login
+  screen.
+- **The phone's icon is the symbol in the dark `brand` on the dark
+  `brand-wash`, a full square the platform rounds.** Android's adaptive icon
+  keeps the symbol inside the launcher's safe circle, and its monochrome
+  layer draws the symbol in white.
+

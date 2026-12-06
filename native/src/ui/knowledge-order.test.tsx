@@ -44,6 +44,7 @@ vi.mock('@/ui/common', async (importOriginal) => ({
 }));
 vi.mock('@/ui/continue', () => ({ useContinue: () => ({}), ContinueAction: () => null, ContinueNotice: () => null }));
 vi.mock('@/ui/account', () => ({ AccountMenu: () => null }));
+vi.mock('@/ui/brand', () => ({ BrandSymbol: () => null, Logo: () => null }));
 vi.mock('@/ui/pull', () => ({ usePullSync: () => null }));
 vi.mock('@/ui/rows', () => ({
   Heading: () => null,

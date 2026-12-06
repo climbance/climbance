@@ -113,7 +113,7 @@ export default function ColdScreen() {
   if (read === null || kept === undefined)
     return (
       <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-        <ScreenHeader title={COLD_TITLE} />
+        <ScreenHeader title={COLD_TITLE} mark />
         <View style={styles.page}>
           <Loaded of={OF.problem} state={{ data: null, error: failed, reload: () => void reread() }}>
             {() => null}
@@ -159,7 +159,7 @@ export default function ColdScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: insets.bottom + 8 }}>
-      <ScreenHeader title={revealed?.title ?? COLD_TITLE} />
+      <ScreenHeader title={revealed?.title ?? COLD_TITLE} mark />
       <View style={[styles.row, { paddingHorizontal: space[3], paddingVertical: space[1], gap: space[2] }]}>
         {ended ? (
           <Text variant="titleSmall">{coldOutcome(last)}</Text>

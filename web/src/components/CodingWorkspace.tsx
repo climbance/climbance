@@ -1,10 +1,11 @@
-import { AI_ENGINEERING_MENU, RESULTS, TESTCASE } from '@climb/core'
+import { AI_ENGINEERING_MENU, BRAND_HOME, RESULTS, TESTCASE } from '@climb/core'
 import { Code2, FileText } from 'lucide-react'
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
 import { useDefaultLayout } from 'react-resizable-panels'
 import { Link } from 'react-router'
 
 import { AccountMenu } from '@/components/AccountMenu'
+import { BrandSymbol } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tab, TabList } from '@/components/ui/tabs'
@@ -29,16 +30,15 @@ export function WorkspaceHeader({
   return (
     <header className="sticky top-0 z-10 shrink-0 bg-background px-4">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2">
-        {/* the wordmark's dot, alone: the sitting needs the room */}
-        {title && (
-          <Link
-            to={AI_ENGINEERING_MENU[0].href}
-            aria-label="Climbance"
-            className="flex size-6 items-center justify-center"
-          >
-            <span aria-hidden className="size-2.5 rounded-full bg-primary" />
-          </Link>
-        )}
+        {/* the symbol alone: the sitting needs the room, and no other brand
+            stands here while the reader works */}
+        <Link
+          to={AI_ENGINEERING_MENU[0].href}
+          aria-label={BRAND_HOME}
+          className="flex size-6 items-center"
+        >
+          <BrandSymbol className="size-6 text-brand" />
+        </Link>
         {navigation}
         {title && <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>}
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
@@ -272,7 +272,12 @@ export function EditorWithResults({
             {testcase ? (
               <TabList label={RESULTS} className="h-full">
                 {tabs.map(([id, label]) => (
-                  <Tab key={id} selected={tab === id} onSelect={() => onTab?.(id)} controls={`results-${id}`}>
+                  <Tab
+                    key={id}
+                    selected={tab === id}
+                    onSelect={() => onTab?.(id)}
+                    controls={`results-${id}`}
+                  >
                     {label}
                   </Tab>
                 ))}
@@ -341,14 +346,24 @@ export function PracticePanes({
     <>
       <TabList label="Workspace view" className="min-h-11 px-3 text-meta">
         {panes.map(({ name }) => (
-          <Tab key={name} selected={name === active} onSelect={() => setActive(name)} controls={`pane-${name}`}>
+          <Tab
+            key={name}
+            selected={name === active}
+            onSelect={() => setActive(name)}
+            controls={`pane-${name}`}
+          >
             {name}
           </Tab>
         ))}
       </TabList>
       <div className="min-h-0 flex-1 px-2 pb-2">
         {panes.map(({ name, content }) => (
-          <div key={name} id={`pane-${name}`} role="tabpanel" className={cn('h-full', name !== active && 'hidden')}>
+          <div
+            key={name}
+            id={`pane-${name}`}
+            role="tabpanel"
+            className={cn('h-full', name !== active && 'hidden')}
+          >
             {content}
           </div>
         ))}

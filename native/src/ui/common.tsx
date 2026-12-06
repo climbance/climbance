@@ -18,6 +18,7 @@ import {
   copyReading,
 } from '@climb/core';
 import type { QueueSession, Session, SyncState } from '@/lib/store';
+import { BrandSymbol } from '@/ui/brand';
 import { font, palette, radius, space, textSize } from '@/ui/tokens';
 
 /**
@@ -243,9 +244,12 @@ export function ScreenHeader({
   aside,
   note = [],
   statusBarHeight,
+  mark = false,
 }: {
   title: string;
   statusBarHeight?: number;
+  // the brand's symbol before the way back, on a sitting's bar alone
+  mark?: boolean;
   back?: { onPress: () => void; close?: string } | null;
   aside?: ReactNode;
   note?: (string | null | undefined)[];
@@ -253,6 +257,11 @@ export function ScreenHeader({
   return (
     <>
       <Appbar.Header statusBarHeight={statusBarHeight}>
+        {mark && (
+          <View style={{ marginLeft: space[3] }}>
+            <BrandSymbol size={24} />
+          </View>
+        )}
         {back?.close ? (
           <Appbar.Action icon="close" onPress={back.onPress} accessibilityLabel={back.close} />
         ) : back ? (

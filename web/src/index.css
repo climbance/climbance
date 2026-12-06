@@ -64,7 +64,7 @@
   --color-code-comment: var(--code-comment);
   --color-code-selection: var(--code-selection);
 
-  /* the wordmark and study progress */
+  /* the logo, the hero and the solved panel */
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-wash: var(--brand-wash);
@@ -79,8 +79,6 @@
   --color-verdict-timeout: var(--verdict-timeout);
   --color-verdict-crashed: var(--verdict-crashed);
 
-  /* the wordmark's letters, set tighter than any heading */
-  --tracking-wordmark: -0.06em;
   --container-reading: 56rem;
   /* The centre track's maximum reading width, including its gutters. */
   --container-content: 60rem;

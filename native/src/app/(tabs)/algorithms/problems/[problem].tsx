@@ -116,7 +116,7 @@ export default function ProblemScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader title={record?.title ?? PROBLEM_FALLBACK} />
+      <ScreenHeader title={record?.title ?? PROBLEM_FALLBACK} mark />
       {error || !record || !cardsIn ? (
         <View style={styles.page}>
           <Loaded

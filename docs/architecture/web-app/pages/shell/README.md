@@ -6,9 +6,9 @@ signed-in devices and the error screen that replaces a page that threw.
 ## Navigation
 
 - The main bar spans the window on every signed-in web page but a
-  sitting, its wordmark over the sidebar. The wordmark opens AI
-  Engineering Overview. The scheme switch and account menu sit at the
-  right.
+  sitting, its logo over the sidebar. The logo opens AI Engineering
+  Overview, and its link reads `Climbance home`. The scheme switch and
+  account menu sit at the right.
 - The main links are AI Engineering, Algorithms and Fundamentals, in that
   order. A section stays selected on its detail and activity pages.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
@@ -26,14 +26,11 @@ signed-in devices and the error screen that replaces a page that threw.
 - **A detail page's breadcrumb names the section and the sidebar entry**, as
   `ALGORITHMS / CARDS`, each a link. A sidebar entry's own page carries no
   breadcrumb, since the sidebar marks it.
-- At phone width the wordmark shows its dot, and the main links scroll
+- At phone width the logo shows its symbol alone, and the main links scroll
   sideways when space runs out. The sidebar becomes a row of underlined
   tabs under the main bar. The native app uses bottom tabs.
-- **The wordmark's dot reads in primary, the ink.** It is the main act's
-  colour, so the name carries no second colour.
-- **Deferred: a single brand accent on the wordmark's dot.** One colour kept
-  for the name alone would set it apart from the ink. The decision waits on
-  a brand of its own, which the engine does not have yet.
+- **The logo's symbol reads in the brand colour, and its word in the text
+  colour.** `../../brand.md` gives the logo and where the brand appears.
 
 ## Coding workspaces
 
@@ -42,8 +39,9 @@ signed-in devices and the error screen that replaces a page that threw.
   editor needs the height, and a cold sitting must not name the section's
   pages.
 - **The toolbar links back to the source.** Regular practice puts the
-  problem title above its statement. Other workspaces show their title
-  and the wordmark's dot in the toolbar. Session controls, the scheme
+  problem title above its statement. Other workspaces show their title in
+  the toolbar. Every toolbar opens with the brand's symbol at 24px, before
+  the link back. Session controls, the scheme
   switch and the account menu follow the link.
 - **On a desk the panels fill the window, and each scrolls on its own.**
   The brief reads on the left, and the editor and its actions on the right.

@@ -92,6 +92,7 @@ flowchart LR
         core_api["api"]
         core_ask["ask"]
         core_baseline["baseline"]
+        core_brand["brand"]
         core_cardsteps["cardsteps"]
         core_certs["certs"]
         core_certview["certview"]
