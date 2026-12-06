@@ -45,6 +45,7 @@ import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Diagram } from '@/components/Diagram'
+import { FigureTable } from '@/components/FigureTable'
 import { Inline } from '@/components/Inline'
 import { Markdown } from '@/components/Markdown'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -332,30 +333,7 @@ function MetricStated({ q }: { q: Question }) {
   const shown = metricShown(q)
   if (!shown) return null
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-meta">
-        <thead>
-          <tr className="text-muted-foreground">
-            {shown.header.map((h) => (
-              <th key={h} className="pr-3 pb-1 font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="font-mono">
-          {shown.rows.map((row, i) => (
-            <tr key={i} className="border-t border-border">
-              {row.map((value, j) => (
-                <td key={j} className="py-1 pr-3 align-top">
-                  {value}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <FigureTable text head={shown.header} rows={shown.rows.map((cells, i) => ({ key: String(i), cells }))} />
   )
 }
 

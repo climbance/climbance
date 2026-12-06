@@ -21,6 +21,7 @@ import {
 import { useState } from 'react'
 
 import { api } from '@/api/client'
+import { FigureTable } from '@/components/FigureTable'
 import { Inline } from '@/components/Inline'
 import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
@@ -75,33 +76,21 @@ export function AIDecisionPanel({
           <>
             <div className="font-medium">{verdict}</div>
             <p className="text-muted-foreground">{DECISION_RULE}</p>
-            <table className="w-full">
-              <thead className="text-muted-foreground">
-                <tr className="text-left">
-                  {DECISION_HEADERS.map((header, n) => (
-                    <th key={n} className="font-normal">
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.design} className={row.won ? 'font-medium' : undefined}>
-                    <td>
-                      {row.design}
-                      {row.won && ' (winner)'}
-                    </td>
-                    <td>{scoreText(row.measuredScore)}</td>
-                    <td>{scoreText(row.predictedScore)}</td>
-                    <td>{scoreErrorText(row.scoreError)}</td>
-                    <td>{row.measuredCost.toFixed(1)}</td>
-                    <td>{row.predictedCost.toFixed(1)}</td>
-                    <td>{costRatioText(row.costRatio)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <FigureTable
+              head={[...DECISION_HEADERS]}
+              rows={rows.map((row) => ({
+                key: row.design,
+                cells: [
+                  row.won ? <span key="design" className="font-medium">{row.design} (winner)</span> : row.design,
+                  scoreText(row.measuredScore),
+                  scoreText(row.predictedScore),
+                  scoreErrorText(row.scoreError),
+                  row.measuredCost.toFixed(1),
+                  row.predictedCost.toFixed(1),
+                  costRatioText(row.costRatio),
+                ],
+              }))}
+            />
           </>
         ) : (
           <p className="text-muted-foreground">{DECISION_WAITS}</p>

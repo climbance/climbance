@@ -37,6 +37,7 @@ import { useParams, useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
 import { AIDecisionPanel } from '@/components/AIDecisionPanel'
+import { FigureTable } from '@/components/FigureTable'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Inline } from '@/components/Inline'
@@ -265,28 +266,20 @@ export function AITaskPage() {
 function SliceTable({ view }: { view: AISittingView }) {
   const rows = sliceRows(view, latestHidden(view))
   return (
-    <table className="w-full text-meta">
-      <thead className="text-muted-foreground">
-        <tr className="text-left">
-          <th className="font-normal">Slice</th>
-          <th className="font-normal">Hidden cases</th>
-          <th className="font-normal">Floor</th>
-          <th className="font-normal">Your hidden score</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.slice}>
-            <td>{row.slice}</td>
-            <td>{row.hidden}</td>
-            <td>{scoreText(row.floor)}</td>
-            <td className={cn(row.under && 'font-medium text-destructive')}>
-              {row.score == null ? '–' : scoreText(row.score)}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <FigureTable
+      head={['Slice', 'Hidden cases', 'Floor', 'Your hidden score']}
+      rows={rows.map((row) => ({
+        key: row.slice,
+        cells: [
+          row.slice,
+          row.hidden,
+          scoreText(row.floor),
+          <span key="score" className={cn(row.under && 'font-medium text-destructive')}>
+            {row.score == null ? '–' : scoreText(row.score)}
+          </span>,
+        ],
+      }))}
+    />
   )
 }
 
