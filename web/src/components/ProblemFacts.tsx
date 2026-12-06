@@ -18,7 +18,7 @@ function RelatedLinks({ label, links }: { label: string; links: { title: string;
           <li key={to}>
             <Link
               to={to}
-              className="inline-block rounded-sm py-1 underline decoration-border underline-offset-4 hover:text-primary hover:decoration-current pointer-coarse:py-3"
+              className="inline-block rounded-sm py-1 underline decoration-border underline-offset-4 hover:decoration-current pointer-coarse:py-3"
             >
               {title}
             </Link>

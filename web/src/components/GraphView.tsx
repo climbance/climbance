@@ -98,7 +98,7 @@ export function GraphView(props: Props) {
                 'aria-label': n.label,
                 'aria-description': n.description,
                 style: { left: n.x, top: n.y, width: MAP_DIMS.nodeW, height: MAP_DIMS.nodeH },
-                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-meta leading-4 hover:border-primary focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id && 'border-primary bg-secondary text-secondary-foreground'),
+                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-meta leading-4 focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id ? 'border-primary bg-secondary text-secondary-foreground' : 'hover:bg-accent'),
                 onMouseEnter: () => setHovered(n.id), onMouseLeave: () => setHovered(null),
                 onFocus: () => setFocused(n.id), onBlur: () => setFocused(null),
               }
