@@ -108,6 +108,13 @@ export const cardWaits = (titles: string[]) => `waits on ${titles.join(', ')}`;
 export const cardsCounted = (n: number) => (n === 1 ? '1 card' : `${n} cards`);
 export const CARD_TRIGGER = 'When to reach for it';
 export const CARD_BRIEF = 'The brief';
+// the brief's five sections, as `card-author` names them, and the labels the card's page reads them under
+export const BRIEF_CORE_IDEA = 'Core idea';
+export const BRIEF_MENTAL_MODEL = 'Mental model';
+export const BRIEF_DECISION_AXES = 'Decision axes';
+export const BRIEF_OUT_OF_SCOPE = 'Out of scope';
+export const BRIEF_OPEN = 'Open';
+export const CARD_WHEN_NOT = 'When not to';
 export const CARD_TEMPLATES = 'Templates';
 export const CARD_OPTIONAL = 'optional';
 export const RUNGS_SOLVED = 'rungs solved';

@@ -51,6 +51,15 @@ run. `../../../../content-repo/cards.md` gives the card, and
 
 ## Reading and continuing a card
 
+- **The web's card opens on its explanation as one panel.** The trigger,
+  "When to reach for it", reads beside the brief's Out of scope, "When not
+  to", and the brief's Core idea reads under both. A reader weighs when to
+  use the technique against when not to before reading its forms. Without an
+  Out of scope section the trigger takes the panel's full width.
+- **`packages/core` reads the brief by the five sections `card-author`
+  names**: Core idea, Mental model, Decision axes, Out of scope and Open.
+  Text before the first heading reads with the Core idea. A section under
+  another heading reads below the forms, so no authored text is dropped.
 - **On a desk the brief, the ladder, the probes and the templates read in
   the block, and the act in the right column.** The right column holds the
   start or the run's progress, the next rung with its press and the

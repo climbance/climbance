@@ -10,7 +10,13 @@ import {
   runStartLabel,
   runStartRefused,
   CARD_TRIGGER,
-  briefParts,
+  CARD_WHEN_NOT,
+  cardBrief,
+  type CardBrief,
+  BRIEF_CORE_IDEA,
+  BRIEF_MENTAL_MODEL,
+  BRIEF_DECISION_AXES,
+  BRIEF_OPEN,
   CARD_TEMPLATES,
   BACK_CARDS,
   OF,
@@ -42,7 +48,7 @@ import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
 import { ProblemList } from '@/components/ProblemRow'
 import { Rail } from '@/components/PageFrame'
-import { Panel, Stat, Stats } from '@/components/Panel'
+import { Panel, PanelFrame, Stat, Stats } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
 import { SectionBar } from '@/components/SectionBar'
 import { TemplatePanel } from '@/components/TemplatePanel'
@@ -103,6 +109,7 @@ export function CardPage() {
         {(studied) => {
           // the recall of each form, read on the form itself
           const recall = new Map(studied.recall.map((one) => [one.template_id, one]))
+          const brief = cardBrief(studied.card.brief)
 
           return (
             <div className="space-y-section">
@@ -131,12 +138,14 @@ export function CardPage() {
                 <Subtopics card={studied.card} courses={catalog?.courses ?? []} />
               </Rail>
 
-              <Section id="trigger" title={CARD_TRIGGER}>
-                {/* authored as markdown, as the brief and the notes are */}
-                <Markdown>{studied.card.trigger}</Markdown>
-              </Section>
+              <Explanation id="trigger" trigger={studied.card.trigger} brief={brief} />
 
-              {briefParts(studied.card.brief).map((part) => (
+              {[
+                ...(brief.mentalModel ? [{ id: 'brief-mental-model', title: BRIEF_MENTAL_MODEL, text: brief.mentalModel }] : []),
+                ...(brief.decisionAxes ? [{ id: 'brief-decision-axes', title: BRIEF_DECISION_AXES, text: brief.decisionAxes }] : []),
+                ...(brief.open ? [{ id: 'brief-open', title: BRIEF_OPEN, text: brief.open }] : []),
+                ...brief.others,
+              ].map((part) => (
                 <Section key={part.id} id={part.id} title={part.title}>
                   <Markdown>{part.text}</Markdown>
                 </Section>
@@ -323,5 +332,37 @@ function Subtopics({
         ))}
       </p>
     </section>
+  )
+}
+
+// the card's explanation as one panel: when to reach for the technique beside
+// when not to, then its core idea. `web-app/pages/cards/card/`
+function Explanation({ id, trigger, brief }: { id: string; trigger: string; brief: CardBrief }) {
+  return (
+    <section id={id} className="scroll-mt-16">
+      <PanelFrame>
+        <div className="@container divide-y">
+          <div className={brief.outOfScope ? 'grid gap-gutter px-5 py-4 @xl:grid-cols-2' : 'px-5 py-4'}>
+            <Labelled label={CARD_TRIGGER} text={trigger} />
+            {brief.outOfScope && <Labelled label={CARD_WHEN_NOT} text={brief.outOfScope} />}
+          </div>
+          {brief.coreIdea && (
+            <div className="px-5 py-4">
+              <Labelled label={BRIEF_CORE_IDEA} text={brief.coreIdea} />
+            </div>
+          )}
+        </div>
+      </PanelFrame>
+    </section>
+  )
+}
+
+// one part of the card's prose under its eyebrow
+function Labelled({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <p className="eyebrow text-muted-foreground">{label}</p>
+      <Markdown>{text}</Markdown>
+    </div>
   )
 }

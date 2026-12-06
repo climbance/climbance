@@ -11,6 +11,7 @@ import {
   takePick,
   cardRow,
   briefParts,
+  cardBrief,
   cardSections,
   cardNote,
   cardProgress,
@@ -420,6 +421,31 @@ describe("a card's sections and its run", () => {
 
   it('reads a brief opening on a heading as its headings alone', () => {
     expect(briefParts('## Core idea\n\nA boundary.').map((one) => one.title)).toEqual(['Core idea']);
+  });
+
+  it('reads a brief by its five sections', () => {
+    const brief = cardBrief(
+      '## Core idea\n\nTwo indexes.\n\n## Mental model\n\n- left\n\n## Decision axes\n\nSize.\n\n## Out of scope\n\nPrefix sums.\n\n## Open\n\nExactly k.',
+    );
+    expect(brief).toEqual({
+      coreIdea: 'Two indexes.',
+      mentalModel: '- left',
+      decisionAxes: 'Size.',
+      outOfScope: 'Prefix sums.',
+      open: 'Exactly k.',
+      others: [],
+    });
+  });
+
+  it('reads text before the first heading with the core idea', () => {
+    expect(cardBrief('A lead.\n\n## Core idea\n\nThe idea.').coreIdea).toBe('A lead.\n\nThe idea.');
+    expect(cardBrief('A lead alone.').coreIdea).toBe('A lead alone.');
+  });
+
+  it('keeps a section the five do not name, and leaves an absent one null', () => {
+    const brief = cardBrief('## Core idea\n\nIdea.\n\n## Why it is linear\n\nEach index moves forward.');
+    expect(brief.others).toEqual([{ id: 'brief-why-it-is-linear', title: 'Why it is linear', text: 'Each index moves forward.' }]);
+    expect(brief.outOfScope).toBeNull();
   });
 
   it('names a refused start rather than reading it as started', async () => {

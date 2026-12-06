@@ -33,6 +33,11 @@ import {
   FLAWS_FOUND,
   PROCEDURE,
   studyingSince,
+  BRIEF_CORE_IDEA,
+  BRIEF_MENTAL_MODEL,
+  BRIEF_DECISION_AXES,
+  BRIEF_OUT_OF_SCOPE,
+  BRIEF_OPEN,
   techniquesLine,
 } from './words/pages';
 
@@ -553,6 +558,40 @@ export function briefParts(brief: string): { id: string; title: string; text: st
       : // prefixed: a brief heading named like the ladder must not take its id
         { id: `brief-${part.anchor}`, title: part.title, text: part.text },
   );
+}
+
+/** A card's brief by its five sections, each the markdown under its heading or null. */
+export interface CardBrief {
+  // text before the first heading reads with the core idea
+  coreIdea: string | null;
+  mentalModel: string | null;
+  decisionAxes: string | null;
+  outOfScope: string | null;
+  open: string | null;
+  // a section the five do not name, in the brief's order, so no authored text is lost
+  others: { id: string; title: string; text: string }[];
+}
+
+const BRIEF_SECTIONS = {
+  [BRIEF_CORE_IDEA]: 'coreIdea',
+  [BRIEF_MENTAL_MODEL]: 'mentalModel',
+  [BRIEF_DECISION_AXES]: 'decisionAxes',
+  [BRIEF_OUT_OF_SCOPE]: 'outOfScope',
+  [BRIEF_OPEN]: 'open',
+} as const;
+
+export function cardBrief(brief: string): CardBrief {
+  const read: CardBrief = { coreIdea: null, mentalModel: null, decisionAxes: null, outOfScope: null, open: null, others: [] };
+  const lead: string[] = [];
+  for (const part of lessonParts(brief)) {
+    const key = part.title === null ? null : BRIEF_SECTIONS[part.title.trim() as keyof typeof BRIEF_SECTIONS];
+    if (part.title === null) lead.push(part.text);
+    else if (key && read[key] === null) read[key] = part.text;
+    else read.others.push({ id: `brief-${part.anchor}`, title: part.title, text: part.text });
+  }
+  const core = [...lead, read.coreIdea ?? ''].filter(Boolean).join('\n\n');
+  read.coreIdea = core || null;
+  return read;
 }
 
 /** A card's sections, as both clients' section bars name them. Probes read only once a run drew some. */
