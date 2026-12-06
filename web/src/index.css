@@ -289,6 +289,41 @@ summary {
   }
 }
 
+/* M3's switch: a 52x32 track, its thumb 16px off, 24px on and 28px while
+   held. The offsets count from inside the track's 1px border, and so does
+   the ::after that grows its target to 48px */
+[data-slot='switch'][data-size='default'] {
+  width: 52px;
+  height: 32px;
+}
+[data-slot='switch'][data-size='default']::after {
+  inset: -9px -12px;
+}
+[data-slot='switch'][data-size='default'] [data-slot='switch-thumb'] {
+  width: 16px;
+  height: 16px;
+  translate: 7px 0;
+}
+[data-slot='switch'][data-size='default'] [data-slot='switch-thumb'][data-state='checked'] {
+  width: 24px;
+  height: 24px;
+  translate: 23px 0;
+}
+[data-slot='switch'][data-size='default']:active:not([data-disabled]) [data-slot='switch-thumb'] {
+  width: 28px;
+  height: 28px;
+  translate: 1px 0;
+}
+[data-slot='switch'][data-size='default']:active:not([data-disabled]) [data-slot='switch-thumb'][data-state='checked'] {
+  translate: 21px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='switch-thumb'] {
+    transition-property: translate, width, height;
+    transition-duration: 150ms;
+  }
+}
+
 /* the typography plugin ships a scale and a palette of its own, and the pages
    read one set of tokens. Prose is bound to them here, in the one place a
    value is defined, rather than per page. Unlayered, so it wins over the
