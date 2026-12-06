@@ -25,7 +25,7 @@ export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as c
 export const ALGORITHMS_FOUNDATIONS = `${SECTION_ALGORITHMS} ${SECTION_KNOWLEDGE}`;
 export const AI_ENGINEERING_FUNDAMENTALS = `${SECTION_AI_ENGINEERING} ${SECTION_KNOWLEDGE}`;
 export const BROWSE_PROBLEMS = 'Browse problems';
-export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall template', card: 'Continue technique' } as const;
+export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall the form', card: 'Continue technique' } as const;
 
 // the way back, named by the page it returns to
 export const BACK_BOARD = 'Board';
@@ -151,7 +151,6 @@ export const panelCounts = (
     ...(lapses ? [plural(lapses, 'lapse', 'lapses')] : []),
   ].join(' · ');
 export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in Knowledge →`;
-export const CARD_TEMPLATES = 'Templates';
 export const CARD_OPTIONAL = 'optional';
 export const RUNGS_SOLVED = 'rungs solved';
 export const QUESTIONS_PASSED = 'questions passed';

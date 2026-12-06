@@ -21,6 +21,9 @@ them.
   adds to the card and leaves the support unchanged.
 - **Template**: one form of a technique, authored on a card, that a user
   reproduces from memory. Core by default.
+- **Form**: the code of a template, which the learner writes from memory.
+  The learner's pages call a template a form, since the learner types the
+  code. The author pages and the API keep the word template for the record.
 - **Trigger**: the field on a card or a template saying when to reach for the
   technique or the form. A drawn recall shows the trigger alone, and
   withholds the form's title.

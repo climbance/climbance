@@ -26,7 +26,7 @@ import {
   OF,
   CARD_TRIGGER,
   briefParts,
-  CARD_TEMPLATES,
+  CARD_FORMS,
   HIDE_FORM,
   cardNote,
   cardProgress,
@@ -100,7 +100,7 @@ export default function CardScreen() {
               ))}
               <Ladder studied={data} of={sections} />
               {data.probes.length > 0 ? <Probes studied={data} of={sections} /> : null}
-              <PageSection of={sections} id="templates" title={CARD_TEMPLATES} count={data.card.templates.length}>
+              <PageSection of={sections} id="templates" title={CARD_FORMS} count={data.card.templates.length}>
                 {data.card.templates.map((template) => (
                   <TemplateCard
                     key={template.slug}

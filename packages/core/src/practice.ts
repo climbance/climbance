@@ -11,7 +11,7 @@ import {
   CARD_MET,
   CARD_NOT_STARTED,
   CARD_OPTIONAL,
-  CARD_TEMPLATES,
+  CARD_FORMS,
   CARD_TRIGGER,
   cardsDepth,
   cardsOffered,
@@ -611,7 +611,7 @@ export function cardSections(
     ...briefParts(studied.card.brief).map((part) => ({ id: part.id, label: part.title })),
     { id: 'ladder', label: LADDER_TITLE },
     ...(studied.probes.length > 0 ? [{ id: 'probes', label: PROBES_TITLE }] : []),
-    { id: 'templates', label: CARD_TEMPLATES },
+    { id: 'templates', label: CARD_FORMS },
   ];
 }
 
