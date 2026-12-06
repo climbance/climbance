@@ -11,8 +11,16 @@ export const Labels = () => (
   </div>
 )
 
+export const Tones = () => (
+  <div className="flex flex-wrap items-center gap-2">
+    <Tag>paused</Tag>
+    <Tag tone="warning">gap</Tag>
+    <Tag tone="destructive">retired</Tag>
+  </div>
+)
+
 const Band = ({ label }: { label: string }) => (
-  <Tag className="gap-1.5 px-2 py-1">
+  <Tag>
     <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
       <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
       {label === 'medium' && <path d="M8 1.75 A6.25 6.25 0 0 0 8 14.25 Z" fill="currentColor" />}
