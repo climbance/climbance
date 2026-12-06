@@ -25,7 +25,7 @@
       "name": "algorithms-cards-sliding-window",
       "path": "/algorithms/cards/sliding-window",
       "press": ["Reveal the form · 8 lines"],
-      "shows": "a card mid-study: five rungs (two solved, one skipped), one form no rung covers, two probes, and three forms, the first revealed"
+      "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
     },
     {
       "name": "knowledge-py-lessons-slicing",

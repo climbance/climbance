@@ -95,16 +95,18 @@ const testRun = (code) => ({
   cases: RUN_CASES,
 });
 
-// a card mid-study: two rungs solved, the next required one open, one optional rung
-// skipped, one form no rung covers, two probes drawn, and forms in each recall state
-const T_GROW = 't-grow', T_DEQUE = 't-deque', T_ATMOST = 't-atmost';
+// a card mid-study: six forms, each practised by one or two rungs but one gap and
+// the optional hard form; three of four required rungs solved, two probes drawn
+const T = { grow: 't-grow', fixed: 't-fixed', count: 't-count', deque: 't-deque', jump: 't-jump', atmost: 't-atmost' };
+const CASE = (args, expected) => ({ args, expected, absolute_tolerance: 0, relative_tolerance: 0 });
+const form = (id, slug, title, trigger, code, more = {}) => ({
+  id, slug, title, trigger, code, notes: null, optional: false, speedup: true, kind: 'code', unordered: false,
+  recallable: true, cases: [CASE([[1, 2, 3], 2], 2)], cites: [], ...more,
+});
 const TEMPLATES = [
-  {
-    id: T_GROW, slug: 'grow-and-shrink', title: 'Grow the right edge, shrink the left',
-    trigger: 'The answer is the longest or shortest run of consecutive items meeting a condition that stays true as the run shrinks.',
-    notes: 'Each index enters once and leaves once, so the loop is linear even with the inner `while`.',
-    optional: false, speedup: true, kind: 'code', unordered: false, recallable: true,
-    code: `def longest(items, ok):
+  form(T.grow, 'grow-and-shrink', 'Grow the right edge, shrink the left',
+    'The longest or shortest run meeting a condition that stays true as the run shrinks.',
+    `def longest(items, ok):
     best = 0
     left = 0
     for right in range(len(items)):
@@ -113,14 +115,31 @@ const TEMPLATES = [
         best = max(best, right - left + 1)
     return best
 `,
-    cases: [{ args: [[1, 2, 3], null], expected: 3, absolute_tolerance: 0, relative_tolerance: 0 }],
-    cites: ['py/core/sequences'],
-  },
-  {
-    id: T_DEQUE, slug: 'window-extremes', title: 'Window extremes with two deques',
-    trigger: 'The condition reads the largest or smallest item in the window, and recomputing it each step is too slow.',
-    notes: null, optional: false, speedup: true, kind: 'code', unordered: false, recallable: true,
-    code: `from collections import deque
+    { notes: 'Each index enters once and leaves once, so the loop is linear even with the inner `while`.', cites: ['py/core/sequences'] }),
+  form(T.fixed, 'fixed-size', 'Slide a window of fixed size',
+    'Every run of exactly `k` items is scored, and the score updates as one item enters and one leaves.',
+    `def best_of_size(items, k):
+    total = sum(items[:k])
+    best = total
+    for right in range(k, len(items)):
+        total += items[right] - items[right - k]
+        best = max(best, total)
+    return best
+`),
+  form(T.count, 'count-by-right-edge', 'Count the windows ending at each right edge',
+    'The question counts runs rather than measuring one, and every shorter run inside a valid one is valid too.',
+    `def count(items, ok):
+    total = 0
+    left = 0
+    for right in range(len(items)):
+        while not ok(items[left:right + 1]):
+            left += 1
+        total += right - left + 1
+    return total
+`),
+  form(T.deque, 'window-extremes', 'Window extremes with two deques',
+    'The condition reads the largest or smallest item in the window, and recomputing it each step is too slow.',
+    `from collections import deque
 
 def push(highs, lows, items, right):
     while highs and items[highs[-1]] <= items[right]:
@@ -135,28 +154,37 @@ def drop(highs, lows, left):
         highs.popleft()
     if lows[0] < left:
         lows.popleft()
-`,
-    cases: [{ args: [[4, 6, 5], 1], expected: 2, absolute_tolerance: 0, relative_tolerance: 0 }],
-    cites: [],
-  },
-  {
-    id: T_ATMOST, slug: 'exactly-from-at-most', title: 'Count exactly k as at most k minus at most k − 1',
-    trigger: 'The question counts windows with **exactly** `k` of something, and only "at most" shrinks cleanly.',
-    notes: null, optional: true, speedup: false, kind: 'procedure', unordered: false, recallable: false,
-    code: `1. Write at_most(k): slide the window and add right - left + 1 at each step.
+`),
+  form(T.jump, 'jump-past-repeat', 'Jump the left edge past a repeat',
+    'The window breaks on a repeated value, and the left edge can jump straight past the earlier copy.',
+    `def longest_distinct(items):
+    seen = {}
+    best = left = 0
+    for right, value in enumerate(items):
+        if seen.get(value, -1) >= left:
+            left = seen[value] + 1
+        seen[value] = right
+        best = max(best, right - left + 1)
+    return best
+`),
+  form(T.atmost, 'exactly-from-at-most', 'Count exactly k as at most k minus at most k − 1',
+    'The question counts windows with **exactly** `k` of something, and only "at most" shrinks cleanly.',
+    `1. Write at_most(k): slide the window and add right - left + 1 at each step.
 2. Return at_most(k) - at_most(k - 1).
 `,
-    cases: [], cites: [],
-  },
+    { optional: true, speedup: false, kind: 'procedure', recallable: false, cases: [] }),
 ];
 
 const head = (id, title, difficulty, techniques = ['sliding-window']) => ({ id, title, techniques, difficulty, target_template_id: null, status: 'created', retired_reason: null });
+const rung = (id, title, difficulty, templates, required, solved, skipped = false) => ({ problem: head(id, title, difficulty), templates, required, solved, skipped });
 const RUNGS = [
-  { problem: head('p-stall', 'Quietest Market Stall', 'easy'), templates: [T_GROW], required: true, solved: true, skipped: false },
-  { problem: head('p-calm', 'Longest Calm Stretch', 'medium'), templates: [T_GROW], required: true, solved: true, skipped: false },
-  { problem: head('p-signal', 'Signal Bursts With Exactly k Peaks', 'medium'), templates: [T_ATMOST, T_GROW], required: false, solved: false, skipped: false },
-  { problem: head('p-harbour', 'Harbour Crane Shifts', 'hard'), templates: [T_GROW], required: true, solved: false, skipped: false },
-  { problem: head('p-glacier', 'Glacier Melt Windows', 'hard'), templates: [T_ATMOST], required: false, solved: false, skipped: true },
+  rung('p-stall', 'Quietest Market Stall', 'easy', [T.fixed], true, true),
+  rung('p-calm', 'Longest Calm Stretch', 'medium', [T.grow, T.deque], true, true),
+  rung('p-callsign', 'Longest Call Sign Without a Repeat', 'medium', [T.grow], true, true),
+  rung('p-harbour', 'Harbour Crane Shifts', 'hard', [T.deque], true, false),
+  rung('p-buoys', 'Buoy Readings Over a Threshold', 'medium', [T.count], false, false),
+  rung('p-signal', 'Signal Bursts With Exactly k Peaks', 'medium', [T.atmost, T.count], false, false),
+  rung('p-glacier', 'Glacier Melt Windows', 'hard', [T.fixed], false, false, true),
 ];
 
 const probe = (id, title, difficulty, techniques, attempted) => ({
@@ -167,26 +195,43 @@ const studied = {
   card: {
     id: 'c-window', slug: 'sliding-window', technique: 'sliding-window', module: 'py', title: 'Sliding window',
     description: null,
-    trigger: 'Reach for a window when the question asks about a **contiguous** run of a list or a string, and the condition can be kept up to date as one item enters and one leaves.',
-    brief: `A window is two indexes into one list. The right index moves every step; the left one moves only when the window breaks the condition.
+    trigger: 'A **contiguous** run of a list or a string, scored by a condition you can keep up to date as one item enters and one leaves. It replaces trying every start and end, O(n²). If the condition can turn true again as the run grows, as a sum over negative numbers can, use prefix sums instead.',
+    brief: `## Core idea
 
-## Why it is linear
+A window is two indexes into one list. The right index moves every step, and the left one moves only when the window breaks the condition. Both only move forward, so the pass is O(n).
 
-Each index only moves forward, so the two together take at most \`2n\` steps. A nested loop over every start and end takes \`n²\`.
+## Mental model
 
-## When it does not apply
+- \`left\` is the first index still inside the window, and \`right\` the last. The window is \`items[left:right + 1]\`, never \`items[left:right]\`.
+- The state you keep, a sum, a count or a set, describes exactly the items in the window. Update it on every move of either edge, or it drifts.
+- Say before coding: *"the window is valid exactly when ___, and shrinking keeps it valid."*
 
-A condition that can turn true again as the window grows, such as a sum over negative numbers, cannot be shrunk safely. Use prefix sums there.`,
+## Decision axes
+
+- **Size.** Fixed at \`k\`, or grown and shrunk by the condition.
+- **Answer.** The longest valid window, the shortest, or a count of windows ending at each right edge.
+- **State.** A running sum, a counter of values, or two deques when the condition reads the window's extremes.
+
+## Out of scope
+
+A condition that is not monotone in the window's size, such as a sum over negative numbers, is prefix sums. Two indexes that close in from both ends of a sorted list are two pointers.
+
+## Open
+
+**Exactly \`k\`** of something. Exactly is not monotone, since a valid window can grow invalid and become valid again, so the window cannot shrink on it directly.`,
     templates: TEMPLATES,
-    selector: { technique: 'sliding-window', difficulty: ['easy', 'medium', 'hard'], size: 5 },
+    selector: { technique: 'sliding-window', difficulty: ['easy', 'medium', 'hard'], size: 7 },
     requires: [],
   },
   run: { id: 'r-window', user_id: USER, card_id: 'c-window', started_at: '2026-11-02T09:00:00Z', probes: [] },
   rungs: RUNGS,
-  gaps: [{ template_id: T_DEQUE, slug: 'window-extremes', title: 'Window extremes with two deques' }],
+  gaps: [{ template_id: T.jump, slug: 'jump-past-repeat', title: 'Jump the left edge past a repeat' }],
   recall: [
-    { template_id: T_GROW, last_at: '2026-11-21T18:00:00Z', hints: ['notes'], verified: true },
-    { template_id: T_DEQUE, last_at: null, hints: [], verified: false },
+    { template_id: T.grow, last_at: '2026-11-21T18:00:00Z', hints: ['notes'], verified: true },
+    { template_id: T.fixed, last_at: '2026-11-18T08:30:00Z', hints: [], verified: true },
+    { template_id: T.count, last_at: null, hints: [], verified: false },
+    { template_id: T.deque, last_at: '2026-11-23T20:00:00Z', hints: ['notes', 'form'], verified: false },
+    { template_id: T.jump, last_at: null, hints: [], verified: false },
   ],
   probes: [
     probe('p-orchard', 'Orchard Rows', 'easy', ['prefix-sum'], true),
@@ -195,9 +240,16 @@ A condition that can turn true again as the window grows, such as a sum over neg
   waiting: [],
   status: {
     started_at: '2026-11-02T09:00:00Z', state: 'acquiring', next: null,
-    ladder: { rungs: 5, solved: 2, required: 3, required_solved: 2, gaps: 1 },
-    recall: [{ title: 'Grow the right edge, shrink the left', reading: 'hinted' }],
-    last_at: '2026-11-21T18:00:00Z', checks: [], probe_left: true, lapses: [],
+    ladder: { rungs: 7, solved: 3, required: 4, required_solved: 3, gaps: 1 },
+    recall: [
+      { title: 'Grow the right edge, shrink the left', reading: 'hinted' },
+      { title: 'Slide a window of fixed size', reading: 'clean' },
+      { title: 'Count the windows ending at each right edge', reading: 'never' },
+      { title: 'Window extremes with two deques', reading: 'failed' },
+      { title: 'Jump the left edge past a repeat', reading: 'never' },
+      { title: 'Count exactly k as at most k minus at most k − 1', reading: 'read' },
+    ],
+    last_at: '2026-11-23T20:00:00Z', checks: [], probe_left: true, lapses: [],
   },
 };
 
