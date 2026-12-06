@@ -1,0 +1,301 @@
+// The API the page screenshots are taken against: invented problems, questions
+// and a lesson, so a capture needs no server, no database and no private content.
+
+const USER = 'u-4f9c2a';
+const AT = '2026-11-20T10:00:00Z';
+// the clock the pages are captured at, so a relative date reads the same every sync
+export const NOW = '2026-11-24T12:00:00Z';
+
+const PROBLEMS = [
+  ['p-calm', 'Longest Calm Stretch', 'medium', ['sliding-window'], 3, 1],
+  ['p-ledger', 'Settle the Ledger', 'easy', ['hashing'], 1, 1],
+  ['p-ferry', 'Ferry Loading Order', 'medium', ['greedy', 'sorting'], 2, 0],
+  ['p-ridge', 'Highest Ridge Walk', 'hard', ['dynamic-programming'], 0, 0],
+  ['p-relay', 'Relay Station Coverage', 'medium', ['binary-search'], 0, 0],
+  ['p-orchard', 'Orchard Rows', 'easy', ['prefix-sum'], 0, 0],
+  ['p-canal', 'Canal Lock Schedule', 'hard', ['graphs', 'breadth-first-search'], 1, 0],
+  ['p-tiles', 'Matching Floor Tiles', 'medium', ['two-pointers', 'sorting'], 0, 0],
+  ['p-bells', 'Bell Tower Chimes', 'easy', ['math'], 0, 0],
+  ['p-mosaic', 'Mosaic Colour Runs', 'hard', ['dynamic-programming', 'prefix-sum'], 0, 0],
+];
+
+const row = ([problem_id, title, difficulty, techniques, attempt_count, solved_count]) => ({
+  problem_id, title, difficulty, techniques, attempt_count, solved_count,
+  last_attempt_at: attempt_count ? AT : null,
+});
+
+const count = (names) => names.map((name) => ({ name, count: PROBLEMS.filter((p) => p[2] === name || p[3].includes(name)).length, on: false }));
+
+const listing = {
+  rows: PROBLEMS.map(row),
+  difficulties: count(['easy', 'medium', 'hard']),
+  tags: count([...new Set(PROBLEMS.flatMap((p) => p[3]))].sort()),
+  shown: PROBLEMS.length,
+  page: 1,
+  pages: 1,
+  progress: { total: PROBLEMS.length, attempted: 4, solved: 2 },
+};
+
+const author = {
+  problems: PROBLEMS.map(([problem_id, title, difficulty, techniques], i) => ({
+    problem_id, title, difficulty, techniques,
+    target_template: i % 3 === 0 ? null : `${techniques[0]}-core`,
+    target_technique: i % 3 === 0 ? techniques[0] : null,
+    score: i % 2 ? null : 1200 + i * 110,
+    deviation: i % 2 ? null : 140,
+    cases: 9 + i,
+    retired_reason: null,
+    requests: i === 2 ? 1 : 0,
+    landed_at: `2026-11-${String(10 + i).padStart(2, '0')}T09:00:00Z`,
+    flags: i % 2 ? ['unrated'] : [],
+  })),
+};
+
+const STATEMENT = `A sensor logs one reading per minute. A stretch of readings is *calm* when its largest and smallest readings differ by at most \`k\`.
+
+Return the length of the longest calm stretch of consecutive readings in \`readings\`. An empty list has no stretch, so return \`0\`.
+
+## Constraints
+
+- \`readings\` holds between 0 and 100,000 integers, each between -10⁹ and 10⁹.
+- \`k\` is between 0 and 10⁹.`;
+
+const SAMPLES = [
+  [[[4, 6, 5, 9, 8, 8], 2], 3],
+  [[[1, 1, 1], 0], 3],
+  [[[], 5], 0],
+];
+
+const DRAFT = `def solve(readings, k):
+    best = 0
+    left = 0
+    for right in range(len(readings)):
+        window = readings[left:right + 1]
+        while max(window) - min(window) > k:
+            left += 1
+            window = readings[left:right + 1]
+        best = max(best, right - left)
+    return best
+`;
+
+// one case of each outcome, so the results strip shows them all
+const RUN_CASES = [
+  { args: [[4, 6, 5, 9, 8, 8], 2], expected: 3, outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
+  { args: [[1, 1, 1], 0], expected: 3, outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
+  { args: [[], 5], expected: 0, outcome: 'crashed', returned: null, elapsed_ms: null, rule: null,
+    error: 'Traceback (most recent call last):\n  File "<solution>", line 6, in solve\nValueError: max() iterable argument is empty' },
+  { args: [[7], 0], expected: 1, outcome: 'passed', returned: '1', elapsed_ms: 1, rule: 'equal' },
+].map((one, i) => ({ case_id: `c-${i}`, reference: null, reference_error: null, error: null, ...one }));
+
+const testRun = (code) => ({
+  run: {
+    id: 'r-1', created_at: AT, user_id: USER, problem_id: 'p-calm', sitting_id: null, timer_id: null,
+    code, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2', cases: RUN_CASES,
+  },
+  cases: RUN_CASES,
+});
+
+// a card mid-study: two rungs solved, the next required one open, one optional rung
+// skipped, one form no rung covers, two probes drawn, and forms in each recall state
+const T_GROW = 't-grow', T_DEQUE = 't-deque', T_ATMOST = 't-atmost';
+const TEMPLATES = [
+  {
+    id: T_GROW, slug: 'grow-and-shrink', title: 'Grow the right edge, shrink the left',
+    trigger: 'The answer is the longest or shortest run of consecutive items meeting a condition that stays true as the run shrinks.',
+    notes: 'Each index enters once and leaves once, so the loop is linear even with the inner `while`.',
+    optional: false, speedup: true, kind: 'code', unordered: false, recallable: true,
+    code: `def longest(items, ok):
+    best = 0
+    left = 0
+    for right in range(len(items)):
+        while not ok(items[left:right + 1]):
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+`,
+    cases: [{ args: [[1, 2, 3], null], expected: 3, absolute_tolerance: 0, relative_tolerance: 0 }],
+    cites: ['py/core/sequences'],
+  },
+  {
+    id: T_DEQUE, slug: 'window-extremes', title: 'Window extremes with two deques',
+    trigger: 'The condition reads the largest or smallest item in the window, and recomputing it each step is too slow.',
+    notes: null, optional: false, speedup: true, kind: 'code', unordered: false, recallable: true,
+    code: `from collections import deque
+
+def push(highs, lows, items, right):
+    while highs and items[highs[-1]] <= items[right]:
+        highs.pop()
+    highs.append(right)
+    while lows and items[lows[-1]] >= items[right]:
+        lows.pop()
+    lows.append(right)
+
+def drop(highs, lows, left):
+    if highs[0] < left:
+        highs.popleft()
+    if lows[0] < left:
+        lows.popleft()
+`,
+    cases: [{ args: [[4, 6, 5], 1], expected: 2, absolute_tolerance: 0, relative_tolerance: 0 }],
+    cites: [],
+  },
+  {
+    id: T_ATMOST, slug: 'exactly-from-at-most', title: 'Count exactly k as at most k minus at most k − 1',
+    trigger: 'The question counts windows with **exactly** `k` of something, and only "at most" shrinks cleanly.',
+    notes: null, optional: true, speedup: false, kind: 'procedure', unordered: false, recallable: false,
+    code: `1. Write at_most(k): slide the window and add right - left + 1 at each step.
+2. Return at_most(k) - at_most(k - 1).
+`,
+    cases: [], cites: [],
+  },
+];
+
+const head = (id, title, difficulty, techniques = ['sliding-window']) => ({ id, title, techniques, difficulty, target_template_id: null, status: 'created', retired_reason: null });
+const RUNGS = [
+  { problem: head('p-stall', 'Quietest Market Stall', 'easy'), templates: [T_GROW], required: true, solved: true, skipped: false },
+  { problem: head('p-calm', 'Longest Calm Stretch', 'medium'), templates: [T_GROW], required: true, solved: true, skipped: false },
+  { problem: head('p-signal', 'Signal Bursts With Exactly k Peaks', 'medium'), templates: [T_ATMOST, T_GROW], required: false, solved: false, skipped: false },
+  { problem: head('p-harbour', 'Harbour Crane Shifts', 'hard'), templates: [T_GROW], required: true, solved: false, skipped: false },
+  { problem: head('p-glacier', 'Glacier Melt Windows', 'hard'), templates: [T_ATMOST], required: false, solved: false, skipped: true },
+];
+
+const probe = (id, title, difficulty, techniques, attempted) => ({
+  problem: { ...head(id, title, difficulty, techniques), statement: STATEMENT }, assigned_at: '2026-11-02T09:00:00Z', attempted,
+});
+
+const studied = {
+  card: {
+    id: 'c-window', slug: 'sliding-window', technique: 'sliding-window', module: 'py', title: 'Sliding window',
+    description: null,
+    trigger: 'Reach for a window when the question asks about a **contiguous** run of a list or a string, and the condition can be kept up to date as one item enters and one leaves.',
+    brief: `A window is two indexes into one list. The right index moves every step; the left one moves only when the window breaks the condition.
+
+## Why it is linear
+
+Each index only moves forward, so the two together take at most \`2n\` steps. A nested loop over every start and end takes \`n²\`.
+
+## When it does not apply
+
+A condition that can turn true again as the window grows, such as a sum over negative numbers, cannot be shrunk safely. Use prefix sums there.`,
+    templates: TEMPLATES,
+    selector: { technique: 'sliding-window', difficulty: ['easy', 'medium', 'hard'], size: 5 },
+    requires: [],
+  },
+  run: { id: 'r-window', user_id: USER, card_id: 'c-window', started_at: '2026-11-02T09:00:00Z', probes: [] },
+  rungs: RUNGS,
+  gaps: [{ template_id: T_DEQUE, slug: 'window-extremes', title: 'Window extremes with two deques' }],
+  recall: [
+    { template_id: T_GROW, last_at: '2026-11-21T18:00:00Z', hints: ['notes'], verified: true },
+    { template_id: T_DEQUE, last_at: null, hints: [], verified: false },
+  ],
+  probes: [
+    probe('p-orchard', 'Orchard Rows', 'easy', ['prefix-sum'], true),
+    probe('p-tiles', 'Matching Floor Tiles', 'medium', ['two-pointers', 'sorting'], false),
+  ],
+  waiting: [],
+  status: {
+    started_at: '2026-11-02T09:00:00Z', state: 'acquiring', next: null,
+    ladder: { rungs: 5, solved: 2, required: 3, required_solved: 2, gaps: 1 },
+    recall: [{ title: 'Grow the right edge, shrink the left', reading: 'hinted' }],
+    last_at: '2026-11-21T18:00:00Z', checks: [], probe_left: true, lapses: [],
+  },
+};
+
+const question = (id, topic, sub, prompt, choices, answer, extra = {}) => ({
+  id, topic, sub, level: 0, kind: 'principle', prompt, choices, answer,
+  explain: extra.explain ?? null, why: extra.why ?? null, ...extra,
+});
+
+const snapshot = {
+  format: 6,
+  rules: {
+    fsrs: {
+      desired_retention: 0.9, enable_fuzzing: false, learning_steps_minutes: [1, 10], mastered_stability_days: 21,
+      maximum_interval: 36500, relearning_steps_minutes: [10], version: 6,
+      parameters: [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542],
+    },
+    levels: { 0: 'Foundation', 1: 'Associate', 2: 'Professional', 3: 'Expert' },
+  },
+  courses: [
+    {
+      slug: 'ai-eng',
+      definition: {
+        title: 'AI Engineering', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
+        topic: [{ slug: 'retrieval', title: 'Retrieval', subs: ['chunking', 'ranking'], sub_titles: { chunking: 'Chunking documents', ranking: 'Ranking results' } }],
+      },
+      questions: [
+        question('ai-chunk-1', 'retrieval', 'chunking', 'A retriever returns half a table split across two chunks. Which change keeps the table whole?', ['Split on headings and keep a table inside one chunk.', 'Halve the chunk size.', 'Raise the number of chunks returned.'], ['A']),
+        question('ai-rank-1', 'retrieval', 'ranking', 'Recall at 20 is high, but the right passage is rarely first. What does a reranker change?', ['The order of the passages already retrieved.', 'Which passages are retrieved.', 'The size of each passage.'], ['A']),
+      ],
+      graph: { format: 2, needs: {}, match_up_to: 1, lesson: {} },
+      lesson_bodies: {},
+    },
+    {
+      slug: 'py',
+      definition: {
+        title: 'Python', pass_ratio: 0.8, kinds: ['principle', 'output'], code_kinds: ['output'], code_lang: 'python',
+        topic: [{ slug: 'core', title: 'Core language', subs: ['sequences', 'functions'], sub_titles: { sequences: 'Lists and slices', functions: 'Functions and scope' }, sub_techniques: { sequences: ['sliding-window'] } }],
+      },
+      questions: [
+        question('py-slice-1', 'core', 'sequences', 'What does this print?', ['[2, 3]', '[2, 3, 4]', '[1, 2, 3]'], ['A'], {
+          kind: 'output', code: 'xs = [1, 2, 3, 4]\nprint(xs[1:3])\n', lesson: 'slicing#a-slice-stops-before-its-end',
+          explain: 'A slice includes its start index and stops before its end index.',
+          why: ['The slice takes indexes 1 and 2.', 'Index 3 is the end, which a slice leaves out.', 'Index 0 is before the start.'],
+        }),
+        question('py-slice-2', 'core', 'sequences', 'Which expression copies a list `xs` into a new list?', ['`xs[:]`', '`xs`', '`xs[0]`'], ['A'], { lesson: 'slicing' }),
+        question('py-fn-1', 'core', 'functions', 'A function assigns to `total` without `global`. Where does `total` live?', ['In the function\'s own scope.', 'In the module\'s scope.', 'In the caller\'s scope.'], ['A']),
+      ],
+      graph: {
+        format: 2, needs: { functions: ['sequences'] }, match_up_to: 1,
+        lesson: { slicing: { title: 'Lists and slices', file: 'lessons/slicing.md', minutes: 3, teaches: ['sequences@0'], needs: [], pretest: 1 } },
+      },
+      lesson_bodies: {
+        slicing: `A list holds values in order, and an index names a position from 0.
+
+## A slice stops before its end
+
+\`xs[start:end]\` returns a new list from \`start\` up to, but not including, \`end\`.
+
+\`\`\`python
+xs = [10, 20, 30, 40]
+print(xs[1:3])  # [20, 30]
+\`\`\`
+
+- Leaving out \`start\` begins at 0.
+- Leaving out \`end\` runs to the last item.
+- \`xs[:]\` copies the whole list.
+
+## A negative index counts from the end
+
+\`xs[-1]\` is the last item, and \`xs[-2:]\` the last two.
+`,
+      },
+    },
+  ],
+};
+
+const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
+
+// answers one request, or returns null for one the fixtures do not hold
+export function respond(method, path, body) {
+  const route = `${method} ${path}`;
+  if (route === 'GET /api/me') return { user_id: USER, email: null, author: true, accounts: [] };
+  if (route === 'GET /api/devices') return [];
+  if (route === 'GET /api/knowledge/snapshot') return snapshot;
+  if (route === 'POST /api/knowledge/sync')
+    return { user_id: USER, stored: 0, known: 0, refused: [], records: [], cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
+  if (route === 'GET /api/problems') return listing;
+  if (route === 'GET /api/cards') return [];
+  if (route === 'GET /api/cards/sliding-window') return studied;
+  if (route === 'GET /api/author') return { groups: [['inbox'], ['questions', 'lessons', 'cards', 'problems'], ['product', 'generation', 'spend']], waiting: 2 };
+  if (route === 'GET /api/author/problems') return author;
+  const problem = /^\/api\/problems\/([^/]+)(\/[a-z-]+)?$/.exec(path);
+  const one = problem && PROBLEMS.find((p) => p[0] === problem[1]);
+  if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };
+  if (one && route.endsWith('/statement'))
+    return { title: one[1], statement: STATEMENT, signature: 'def solve(readings, k):', samples: SAMPLES.map(([args]) => args), elapsed_sec: null, timer: null };
+  if (one && route.endsWith('/carry'))
+    return { code: DRAFT, at: AT, solved_at: null, solving_open: false, solved_closes_at: null, solved_code: null, run_started_at: null };
+  if (one && method === 'POST' && problem[2] === '/test-runs') return testRun(body?.code ?? DRAFT);
+  return null;
+}

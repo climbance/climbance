@@ -1,0 +1,47 @@
+{
+  "group": "Pages",
+  "width": 1280,
+  "height": 800,
+  "themes": ["light", "dark"],
+  "out": ".design-sync/.cache/pages",
+  "pages": [
+    {
+      "name": "home",
+      "path": "/",
+      "shows": "AI Engineering's overview, where / leads, over a two-question retrieval module"
+    },
+    {
+      "name": "algorithms-problems",
+      "path": "/algorithms/problems",
+      "shows": "the problem listing: ten invented problems, two solved and two attempted"
+    },
+    {
+      "name": "algorithms-problems-p-calm",
+      "path": "/algorithms/problems/p-calm",
+      "press": ["Run"],
+      "shows": "a problem's sitting after Run: a draft whose cases come back wrong, wrong, crashed and passed"
+    },
+    {
+      "name": "algorithms-cards-sliding-window",
+      "path": "/algorithms/cards/sliding-window",
+      "press": ["Reveal the form · 8 lines"],
+      "shows": "a card mid-study: five rungs (two solved, one skipped), one form no rung covers, two probes, and three forms, the first revealed"
+    },
+    {
+      "name": "knowledge-py-lessons-slicing",
+      "path": "/knowledge/py/lessons/slicing",
+      "shows": "a lesson: Lists and slices, with headings, a code block and a list"
+    },
+    {
+      "name": "knowledge-queue",
+      "path": "/knowledge/queue",
+      "press": ["Skip"],
+      "shows": "the next queue's first question, its baseline test skipped, with nothing answered yet"
+    },
+    {
+      "name": "author-problems",
+      "path": "/author/problems",
+      "shows": "the author's problem grid over the same ten problems"
+    }
+  ]
+}

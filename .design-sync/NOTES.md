@@ -98,6 +98,33 @@ builds a package of its own first.
 - Prop types typed from `@climb/core` or the API schema (DataGrid, Verdict,
   CaseStrip, RowDialog) are filled with plain object literals of that shape.
 
+## Pages
+
+The artifact's Assets view holds a "Pages" group: the key pages as screenshots,
+`<name>-<theme>.png`, beside a `README.md` naming each route and what its
+fixture shows. `pages.json` lists the pages, the width and the themes. It is a
+file of its own because the driver refuses any key `config.json` does not know.
+
+- `node .design-sync/pages/capture.mjs` runs the web app under the repo's
+  Vite, answers every `/api/` request from `pages/fixtures.mjs`, refuses every
+  request off the app's origin, and writes the pictures and the README to
+  `.design-sync/.cache/pages/`. A request with no fixture fails the run and is
+  named. Set `DS_CHROMIUM_PATH` as for the driver.
+- The fixtures are invented: problems, questions and a lesson written for the
+  pictures. The content repository is private, so no recorded response goes
+  here.
+- The clock is fixed at `NOW` in `fixtures.mjs`, so a relative date reads the
+  same at every sync. A question's choices are still shuffled per load.
+- The layout puts nothing under `assets/`, and a publish leaves alone the
+  files the build did not make, so the group is published apart from the
+  plan. After the plan's check reads CLEAN, run the capture, then
+  `node .design-sync/pages/calls.mjs`. It prints one `publish_files` call in
+  patch mode: every picture as `project/assets/Pages/<file>`, and in `remove`
+  each old picture the capture no longer makes. Send it over the version the
+  sync just published. The next sync's plan starts from that version.
+- A page wider than 1280px shows so in its picture: the author grid's last
+  column runs past the window.
+
 ## Re-sync risks
 
 - `build.mjs` copies React from `node_modules` and `web/node_modules`. When the
