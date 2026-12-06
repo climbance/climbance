@@ -286,10 +286,10 @@ summary {
    while it is drawn at its own size: an invisible area grows around a
    smaller one. A positioned press keeps its own position */
 @media (pointer: coarse) {
-  [data-slot='button']:not(.absolute, .fixed, .sticky) {
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not(.absolute, .fixed, .sticky) {
     position: relative;
   }
-  [data-slot='button']::after {
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant])::after {
     content: '';
     position: absolute;
     inset: min(0px, calc((100% - 3rem) / 2));
@@ -491,10 +491,13 @@ summary {
    what the copied button sets per variant and size, and the component stays
    as shadcn ships it */
 
+/* a Button under a Radix trigger's asChild carries the trigger's data-slot,
+   which the Button's own props spread over; its data-variant survives */
+
 /* round, M3's default shape, morphing toward square while pressed as M3
    Expressive's buttons do. shadcn's half-strength ring and its 1px nudge on
    press are not M3's: the focus indicator below replaces the ring */
-[data-slot='button'] {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]) {
   border-radius: 9999px;
   font-weight: 500;
   box-shadow: none !important;
@@ -509,12 +512,12 @@ summary {
 /* the sizes are M3's at density -2: 32px for every press a page lays out,
    medium 56px for a hero's act. M3's extra small is its floor, so xs and sm
    stay at 32px rather than drop to 24px */
-[data-slot='button']:is([data-size='xs'], [data-size='sm']) {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='xs'], [data-size='sm']) {
   height: 2rem;
   padding-inline: 0.75rem;
   font-size: 0.875rem;
 }
-[data-slot='button'][data-size='default'] {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-size='default'] {
   height: 2rem;
   padding-inline: 1rem;
   font-size: 0.875rem;
@@ -523,7 +526,7 @@ summary {
     height: 1.25rem;
   }
 }
-[data-slot='button'][data-size='lg'] {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-size='lg'] {
   height: 3.5rem;
   padding-inline: 1.5rem;
   font-size: 1rem;
@@ -533,18 +536,18 @@ summary {
     height: 1.5rem;
   }
 }
-[data-slot='button']:is([data-size='icon-xs'], [data-size='icon-sm']) {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='icon-xs'], [data-size='icon-sm']) {
   width: 2rem;
   height: 2rem;
 }
-[data-slot='button']:is([data-size='icon'], [data-size='icon-lg']) {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='icon'], [data-size='icon-lg']) {
   width: 2rem;
   height: 2rem;
 }
 
 /* the colours of M3's outlined, text and icon buttons. A hover reads as the
    state layer alone, so no variant fills its container on hover */
-[data-slot='button'][data-variant='outline'] {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='outline'] {
   background: transparent;
   border-color: var(--md-sys-color-outline-variant);
   color: var(--md-sys-color-on-surface-variant);
@@ -552,16 +555,16 @@ summary {
 /* a ghost press is M3's text button, in the surface's content colour rather
    than primary: the pages use it for navigation and quiet controls, which a
    label in primary would make look like the page's act */
-[data-slot='button'][data-variant='ghost'] {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='ghost'] {
   background: transparent;
 }
-[data-slot='button'][data-variant='ghost']:is([data-size^='icon']) {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='ghost']:is([data-size^='icon']) {
   color: var(--md-sys-color-on-surface-variant);
 }
 
 /* disabled, as M3 draws it: the container at 10% and the label at 38% of the
    surface's content colour, in place of a fade of the whole press */
-[data-slot='button']:disabled {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):disabled {
   opacity: 1;
   color: color-mix(in oklch, var(--md-sys-color-on-surface) 38%, transparent);
   &:is([data-variant='default'], [data-variant='secondary'], [data-variant='destructive']) {
@@ -575,7 +578,7 @@ summary {
 /* M3's state layer: the press's own content colour laid over its container,
    under its label, at 8% on hover and 10% on focus and press. It replaces
    shadcn's fade and its grey hover fill on every variant */
-[data-slot='button']:not([data-variant='link']) {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not([data-variant='link']) {
   isolation: isolate;
   &:not(.absolute, .fixed, .sticky) {
     position: relative;
@@ -599,19 +602,19 @@ summary {
   }
 }
 
-[data-slot='button']:not([data-variant='link'], :disabled):hover::before {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not([data-variant='link'], :disabled):hover::before {
   opacity: var(--md-sys-state-hover-state-layer-opacity);
 }
 
-[data-slot='button'][data-variant='default']:hover {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='default']:hover {
   background-color: var(--primary);
 }
 
-[data-slot='button'][data-variant='secondary']:hover {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='secondary']:hover {
   background-color: var(--secondary);
 }
 
-[data-slot='button']:is([data-variant='outline'], [data-variant='ghost']):hover {
+:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-variant='outline'], [data-variant='ghost']):hover {
   background-color: transparent;
 }
 
