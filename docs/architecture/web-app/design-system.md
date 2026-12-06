@@ -18,27 +18,27 @@ claude.ai shows the tokens and the components, and changes only when
 - **Spacing between components and sections reads the role tokens**, `stack`,
   `section` and `gutter`, and inside a component the 0.25rem scale. The roles
   keep the page's rhythm, and spacing inside a component changes nothing else.
+- **The app is dense: M3 density -2.** The reader is an engineer who wants the
+  facts on one screen. Prose keeps its reading line height, measure and
+  spacing, and a press keeps its 48px target on a coarse pointer.
 - **The web's colours, type sizes, radii and state layers are Material 3's.**
   Google's `material-color-utilities` generates the colour roles from a blue
   seed, which `web/src/index.css` names with the library's version. Each
   shadcn variable reads an M3 role, so the copied components take M3
   unedited. Every text colour holds WCAG AA contrast on its surface.
 - **Each colour token carries both schemes in one declaration**, and the root
-  says which of the two is read. A token declared twice would be a value in
-  two places, and the two drift.
-- **Every radius is derived from one base**, so a single edit rounds or squares
-  the whole app. At the 0.75rem base the radii are M3's shape scale, from
-  extra-small at 4px to extra-large-increased at 32px.
+  picks one. A token declared twice drifts from its copy.
+- **Every radius is derived from one base**, so one edit rounds the whole app.
+  At the 0.75rem base the radii are M3's shape scale, 4px to 32px.
 - **Every press is one of M3's common buttons.** The page's act is filled, a
   second way in is tonal or outlined, and a quiet control is a text button.
   The act stands out by its fill, since every M3 button has one round shape.
   A text button reads in the surface's content colour, since a blue label
   would read as the page's act.
 - **A press is round, and squares toward 8px while held**, as M3 Expressive's
-  buttons morph on press. The sizes are M3's: 32px, 40px for the pages'
-  presses, and 56px for a hero's act. The label is M3's label-large, 14px at
-  weight 500. On a coarse pointer, an invisible area grows each press to M3's
-  48px target, and the press is drawn at its own size.
+  buttons morph. The pages' presses are 32px, M3's at density -2, and a hero's
+  act is 56px. The label is M3's label-large, 14px at weight 500. On a coarse
+  pointer, an invisible area grows each press to M3's 48px target.
 - **A press shows hover, focus and pressing as an M3 state layer, and
   disabled as M3 draws it.** The layer is its content colour over its
   container at 8%, 10% and 10%. Disabled, its container is at 10% and its
