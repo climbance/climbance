@@ -540,8 +540,8 @@ summary {
   color: var(--md-sys-color-on-surface-variant);
 }
 /* a ghost press is M3's text button, in the surface's content colour rather
-   than primary: the pages use it for navigation and quiet controls, where a
-   blue label would read as a link */
+   than primary: the pages use it for navigation and quiet controls, which a
+   label in primary would make look like the page's act */
 [data-slot='button'][data-variant='ghost'] {
   background: transparent;
 }

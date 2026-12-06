@@ -22,7 +22,7 @@ claude.ai shows the tokens and the components, and changes only when
   facts on one screen. Prose keeps its reading line height, measure and
   spacing, and a press keeps its 48px target on a coarse pointer.
 - **The web's colours, type sizes, radii and state layers are Material 3's.**
-  Google's `material-color-utilities` generates the colour roles from a blue
+  Google's `material-color-utilities` generates the colour roles from an ink
   seed, which `web/src/index.css` names with the library's version. Each
   shadcn variable reads an M3 role, so the copied components take M3
   unedited. Every text colour holds WCAG AA contrast on its surface.
@@ -33,8 +33,7 @@ claude.ai shows the tokens and the components, and changes only when
 - **Every press is one of M3's common buttons.** The page's act is filled, a
   second way in is tonal or outlined, and a quiet control is a text button.
   The act stands out by its fill, since every M3 button has one round shape.
-  A text button reads in the surface's content colour, since a blue label
-  would read as the page's act.
+  A text button reads in the content colour, so it is not mistaken for the act.
 - **A press is round, and squares toward 8px while held**, as M3 Expressive's
   buttons morph. The pages' presses are 32px, M3's at density -2, and a hero's
   act is 56px. The label is M3's label-large, 14px at weight 500. On a coarse
@@ -50,9 +49,10 @@ claude.ai shows the tokens and the components, and changes only when
 
 ## Colour
 
-- **The primary blue marks the main act, progress and the current
-  selection.** The act is the page's act and the wordmark's dot, and progress
-  a progress bar's filled part. The selection is a selected tab's indicator, a
+- **The primary ink marks the main act, progress and the current selection.**
+  Ink keeps the brand colour out of the way, so the verdict colours carry the
+  meaning. The act is the page's act and the wordmark's dot, and progress a
+  progress bar's filled part. The selection is a selected tab's indicator, a
   switch that is on and a resize handle dragged or focused, as M3 draws them,
   and a picked answer or a map's selected node, in the primary container.
   Links, hover colours and status dots never read in primary.
