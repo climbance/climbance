@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { StepMark } from '@/components/StepStrip'
 import { Button } from '@/components/ui/button'
 import { type CatalogueEntry } from '@/lib/cardCatalogue'
@@ -7,32 +8,28 @@ import { cardPath } from '@/lib/paths'
 
 export function CardList({ cards, names }: { cards: CatalogueEntry[]; names: Map<string, string> }) {
   return (
-    <ul className="divide-y divide-border rounded-lg bg-card">
-      {cards.map((card) => {
-        return (
-          <li key={card.slug} data-card={card.slug} className="min-w-0 first:rounded-t-lg last:rounded-b-lg">
-            <Link
-              to={cardPath(card.slug)}
-              aria-labelledby={`catalogue-title-${card.slug}`}
-              className="group grid gap-x-5 gap-y-1 rounded-t-[inherit] px-4 pt-3 pb-1 last:rounded-b-[inherit] last:pb-3 hover:bg-accent sm:grid-cols-[minmax(0,1fr)_auto]"
-            >
-              <span id={`catalogue-title-${card.slug}`} className="font-semibold group-hover:underline">{card.name}</span>
-              {card.steps && <StepMark view={card.steps} className="sm:col-start-2 sm:row-start-1" />}
-              <span className="line-clamp-2 min-w-0 text-meta text-muted-foreground sm:col-span-2">{card.summary}</span>
-            </Link>
-            {card.requires.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-1 px-4 pb-2 text-meta text-muted-foreground">
-                <span>Builds on</span>
-                {card.requires.map((slug) => (
-                  <Button key={slug} asChild variant="ghost" size="sm" className="max-w-full">
-                    <Link to={cardPath(slug)}>{names.get(slug) ?? slug}</Link>
-                  </Button>
-                ))}
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+    <PickPanel>
+      {cards.map((card) => (
+        <PickRow
+          key={card.slug}
+          to={cardPath(card.slug)}
+          title={card.name}
+          stats={card.steps ? [{ label: '', value: <StepMark view={card.steps} /> }] : []}
+          note={<span className="line-clamp-2">{card.summary}</span>}
+        >
+          {card.requires.length > 0 && (
+            // over the row's stretched link, so each name opens its own card
+            <div className="relative mt-1 flex flex-wrap items-center gap-x-1 text-meta text-muted-foreground">
+              <span>Builds on</span>
+              {card.requires.map((slug) => (
+                <Button key={slug} asChild variant="ghost" size="sm" className="max-w-full">
+                  <Link to={cardPath(slug)}>{names.get(slug) ?? slug}</Link>
+                </Button>
+              ))}
+            </div>
+          )}
+        </PickRow>
+      ))}
+    </PickPanel>
   )
 }
