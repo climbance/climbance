@@ -11,7 +11,7 @@ from climb import glicko
 from climb.attempt_claims import resolve_techniques
 from climb.board.execution import score, sittings, through_first_solve
 from climb.glicko import Game, Rated, expected
-from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel
+from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel, TestRunHead
 
 # points a practice sitting is easier than a cold one; a starting guess the
 # cold sittings' log-loss moves
@@ -46,12 +46,14 @@ def practised(
     labels: Mapping[str, SelfLabel],
     cold: Collection[str],
     at: datetime,
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> list[Sat]:
     """The practice sittings as execution reads them, from the attempts ended
     by `at`. A cold sitting's attempts are left to the cold reading."""
     found: list[Sat] = []
     shown = [one for one in attempts if one.finished_at <= at and one.sitting_id not in cold]
-    for whole in sittings(shown):
+    for whole in sittings(shown, [one for one in ran if one.created_at <= at]):
         problem = problems[whole[0].problem_id]
         if problem.defective:
             continue

@@ -45,6 +45,8 @@ export const OF = {
   technique: 'the technique',
   problems: 'the problems',
   problem: 'the problem',
+  submissions: 'the submissions',
+  submission: 'the submission',
   recall: 'the form to recall',
   claim: 'the claim',
   devices: 'the signed-in devices',

@@ -3,7 +3,7 @@ import { described, type EngineClient } from './engine';
 import { NO_DIFFICULTY, techniquesLine } from './words/pages';
 import { OUTCOME_LABELS } from './recall';
 import { duration } from './sitting';
-import type { Moved, Outcome } from './sittingrun';
+import type { Outcome } from './sittingrun';
 
 // a cold sitting, for every platform: `web-app/pages/practice/cold/`, and
 // `api/rating.md` for each rule
@@ -14,6 +14,13 @@ type Revealed = components['schemas']['Revealed'];
 type Sitting = components['schemas']['Sitting'];
 type Measured = components['schemas']['Measured'];
 type Projected = components['schemas']['Projected'];
+
+/** A cold sitting as its end left it, with when the platform received that reading. */
+export interface Moved {
+  sitting: Sitting;
+  elapsedSec: number | null;
+  at: number;
+}
 
 /** The engine's reading of a cold sitting, with when the platform received it. */
 export interface ColdRead {

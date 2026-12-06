@@ -10,12 +10,15 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Attempt verification**: executing an attempt's code against its problem's
   cases. An `AttemptVerification` record stores one run, and is private to the
   user where a solution's `Verification` is product data.
-- **Sitting**: one session on one problem in the drill loop, timed or not,
-  from the first clock press, test run or submission. It may mint several
-  attempts, and each of them carries the sitting's id. The record is revised
-  while the sitting runs and kept after the sitting ends.
-- **Pause**: an interval a sitting's clock is stopped for. The elapsed time a
-  sitting reports excludes every pause.
+- **Sitting**: one stretch of work on one problem, holding its submissions
+  and test runs. A regular sitting is derived from the log, split by a gap or
+  a timer start, as `../../api/sitting.md` gives. A cold or an assisted
+  sitting is a stored record, and its attempts carry its id.
+- **Timer**: the stored record of timed practice on one problem, started and
+  stopped by the user. A submission while it runs carries its id and the
+  time to solve.
+- **Pause**: an interval a timer is stopped for. The elapsed time a timer
+  reports excludes every pause.
 - **Cold sitting**: a sitting served with no title, technique, card or
   difficulty shown, under a time limit and with no pause. Its outcome is
   solved or not solved, and the measured rating reads it, as

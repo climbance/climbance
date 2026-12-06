@@ -21,9 +21,8 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
-  NO_ATTEMPTS_TO_REVIEW,
-  REVIEW_ATTEMPTS,
-  REVIEW_ATTEMPTS_NOTE,
+  REVIEW_SUBMISSION,
+  REVIEW_SUBMISSION_NOTE,
   saveLabel,
   sendClaim,
   type components,
@@ -42,25 +41,22 @@ import { space } from '@/ui/tokens';
 type Asked = components['schemas']['Asked'];
 type FailureMode = components['schemas']['FailureMode'];
 
+/** Every unclaimed attempt of a stored sitting in turn, a cold one's at its end. */
 export function ClaimSheet({
   sittingId,
   drilled,
   visible,
-  review = false,
   onDone,
 }: {
   sittingId: string;
   drilled: string | null;
   visible: boolean;
-  review?: boolean;
   onDone: () => void;
 }) {
-  const theme = useTheme();
   const loaded = useEngine(visible ? '/api/sittings/{sitting_id}/unclaimed' : null, { sitting_id: sittingId });
   const [answered, setAnswered] = useState(0);
   const attempts = loaded.data?.attempts ?? [];
-  const empty = review && loaded.data != null && attempts.length === 0;
-  const finished = loaded.data != null && answered >= attempts.length && !empty;
+  const finished = loaded.data != null && answered >= attempts.length;
 
   useEffect(() => {
     if (visible && finished) onDone();
@@ -71,12 +67,10 @@ export function ClaimSheet({
     <Sheet
       visible={visible && !finished}
       onDismiss={onDone}
-      title={review ? REVIEW_ATTEMPTS : CLAIM_TITLE}
-      note={review ? REVIEW_ATTEMPTS_NOTE : CLAIM_NOTE}
+      title={CLAIM_TITLE}
+      note={CLAIM_NOTE}
     >
-      {empty ? (
-        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>{NO_ATTEMPTS_TO_REVIEW}</Text>
-      ) : !loaded.data || !asked ? (
+      {!loaded.data || !asked ? (
         <Loaded of={OF.claim} state={{ ...loaded, data: null }}>
           {() => null}
         </Loaded>
@@ -86,10 +80,43 @@ export function ClaimSheet({
           key={asked.attempt.id}
           asked={asked}
           position={attemptLine(answered, attempts.length, asked.attempt)}
-          code={review ? (asked.attempt.code ?? null) : attemptCode(answered, attempts.length, asked.attempt)}
+          code={attemptCode(answered, attempts.length, asked.attempt)}
           techniques={loaded.data.techniques}
           drilled={drilled}
           onClaimed={() => setAnswered(answered + 1)}
+        />
+      )}
+    </Sheet>
+  );
+}
+
+/** One submission's review, from its own read: the techniques it used and why it went as it did. */
+export function ReviewSheet({
+  attemptId,
+  drilled,
+  onDone,
+}: {
+  attemptId: string;
+  drilled: string | null;
+  // whether the claim was saved, so the submission reads again
+  onDone: (saved: boolean) => void;
+}) {
+  const loaded = useEngine('/api/attempts/{attempt_id}', { attempt_id: attemptId });
+  const read = loaded.data;
+  return (
+    <Sheet visible onDismiss={() => onDone(false)} title={REVIEW_SUBMISSION} note={REVIEW_SUBMISSION_NOTE}>
+      {!read ? (
+        <Loaded of={OF.claim} state={{ ...loaded, data: null }}>
+          {() => null}
+        </Loaded>
+      ) : (
+        <ClaimForm
+          asked={{ attempt: read.attempt, modes: read.modes ?? [] }}
+          position={null}
+          code={null}
+          techniques={read.techniques ?? []}
+          drilled={drilled}
+          onClaimed={() => onDone(true)}
         />
       )}
     </Sheet>
@@ -105,7 +132,8 @@ function ClaimForm({
   onClaimed,
 }: {
   asked: Asked;
-  position: string;
+  // which of the sitting's attempts this is; none for one submission's review
+  position: string | null;
   code: string | null;
   techniques: string[];
   drilled: string | null;
@@ -135,9 +163,11 @@ function ClaimForm({
 
   return (
     <View style={{ gap: space[3] }}>
-      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-        {position}
-      </Text>
+      {position ? (
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+          {position}
+        </Text>
+      ) : null}
       {code !== null ? <CodeBlock code={code} verbatim /> : null}
       <Heading sub title={CLAIM_QUESTION} />
       <View>

@@ -101,11 +101,10 @@ def test_a_failed_attempt_after_the_first_solve_leaves_the_rating():
 
 
 def test_only_a_sitting_on_a_live_problem_targeting_the_template_reviews_it():
-    """A technique's, a defective and a sitting-less attempt add nothing."""
+    """A technique's problem and a defective problem add nothing."""
     attempts = [
         submitted("s1", T0, solved=True, problem="p2"),
         submitted("s2", T0, solved=True, problem="p3"),
-        Attempt(id="a-x", user_id="u-4f9c2a", problem_id="p1", finished_at=T0, solved=True),
     ]
     assert reviews([], attempts, PROBLEMS) == {}
 

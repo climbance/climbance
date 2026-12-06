@@ -1,14 +1,14 @@
 # A picked problem
 
 The page at `/algorithms/problems/:problem_id` and the phone's Problem
-screen show the problem and its sitting. They also handle the claim,
+screen show the problem and the practice on it. They also handle the claim,
 failure label and retirement request.
 [Shared workspace](../../shell/README.md#coding-workspaces)
 
 ## The page and its path
 
-- **The problem's page holds the statement and the sitting.** The path serves
-  the statement and stays, since serving mints nothing, as
+- **The problem's page holds the statement and the practice on it.** The
+  path serves the statement and stays, since serving mints nothing, as
   `../../../../api/sitting.md` gives. A retired problem's path reads as its
   record and serves nothing.
 - **The web workspace opens on the title, difficulty and statement.** Attempt
@@ -27,35 +27,32 @@ failure label and retirement request.
   technique and the card: the way back returns where the pick came from, and
   the claim answers for the card's own technique where a card offered the
   problem.
-- **A sitting has no path of its own, and `?sitting=` names it on the
-  problem's path.** Before the first clock press, test run or submission
-  no sitting exists, so the page's address cannot name one from its first
-  load. The page adds the parameter once the sitting is minted, replacing the
-  address rather than adding a history entry.
-- **A reload reads the sitting `?sitting=` names, running or ended.** Its
-  verdict and the option to review attempts remain available. Without the
-  parameter, a reload finds the sitting the problem has running, where one runs.
-- **The phone's Problem screen reopens the sitting the problem has running.**
-  The phone has no address to carry `?sitting=`, so opening the screen, or
-  the app again after it was closed, reads the running sitting with the
-  statement. Its own unsent code and its clock come back with it. Review of an
-  ended sitting is available while its screen remains open.
+- **The page's address names the problem alone.** A regular sitting is
+  derived from the log and has no id to name, as
+  `../../../../api/sitting.md` gives. An older address naming a regular
+  sitting as `?sitting=` reads as the problem's own, and the page drops the
+  parameter. Only an assisted sitting keeps its `?sitting=` address. A
+  reload reads the problem's running timer, and the Submissions tab reads
+  past submissions back.
+- **The phone's Problem screen reads the running timer the same way.**
+  Opening the screen, or the app again after it was closed, brings back the
+  timer and the unsent code.
 
-## The sitting
+## The timer
 
-- **Pausing freezes the elapsed clock.** The statement stays visible and
-  the editor and Submit stay usable. Resume restarts timing.
-- **A regular sitting has no End press, and the idle bound ends it.** The
-  idle bound gives the same end as a press, at the last activity. A press
-  mattered only to restart the same problem within 45 minutes, and it took
-  room in the toolbar.
-- **The clock shows `0:00` until Start.** If the first submission or test
-  run begins the sitting before the clock starts, no clock is shown. Start
-  timer alone says the clock has not run, and a label such as `untimed` read
-  as a missing value. The
-  editor starts with the signature on a first visit. The shortcut hint
-  hides at narrow widths, and Restore my last solve stays beside Submit
+- **The page offers Start timer, and shows no clock until it is pressed.**
+  Untimed practice is the default, and Start timer alone says no timer runs.
+  A label such as `untimed` read as a missing value.
+- **A running timer shows its time with Pause and Stop**, and a paused one
+  with Resume and Stop. Pausing freezes the time, and the statement, the
+  editor and Submit stay usable. Stop ends the timer, and the page offers
+  Start timer again.
+- **The page has no End press and no ended state.** A gap or a timer start
+  begins the next sitting without a press, and nothing on the page closes.
+- **The editor starts with the signature on a first visit.** The shortcut
+  hint hides at narrow widths, and Restore my last solve stays beside Submit
   when a prior solve is available.
+
 ## Run and its results
 
 - **Run sits beside Submit, and runs the code on the cases in the Testcase
@@ -76,64 +73,77 @@ failure label and retirement request.
 - **A test run shows each case whole, one at a time:** the arguments, the
   expected value, the value returned and the error. A case the reference
   gave no value for reads not checked, with a note saying the arguments may
-  not fit the statement. A submission shows the case strip and the first
-  failing case whole, and replaces the test run's results.
+  not fit the statement. A submission's verdict opens in the left pane,
+  and the Results tab holds test runs alone.
   [Submission verdicts](../../../../flows/drill-loop.md)
 - **Before the first run, the results say what each press does.** Run tries
   the cases in Testcase and records no attempt. Submit runs every case and
   records the attempt.
 
+## Submissions
+
+- **The web's left pane holds tabs: Problem, Submissions, and one tab per
+  submission opened.** A submission's tab is named by its verdict and
+  closes. Submit opens the new submission's tab, so the verdict reads beside
+  the code that produced it.
+- **Submissions lists the user's attempts on the problem, newest first,
+  across every sitting.** Each row shows the verdict, the cases passed, when
+  it was submitted and the time to solve where the timer ran. A row of the
+  current sitting, a timed one, a cold sitting or an assisted one says so.
+  A running cold sitting's attempts are absent until the sitting ends.
+  `../../../../api/submission.md` gives the reads.
+- **A submission's tab shows the verdict, the case strip, the first failing
+  case and the code, read-only.** The failing case shows each argument under
+  its parameter's name, as the Testcase tab does, then Returned and Expected.
+  Use as testcase adds the failing arguments to the Testcase tab while it
+  holds fewer than eight cases, and shows the added case. A narrow screen
+  switches to Code, where the Testcase tab is.
+- **The list shows no percentile and no chart.** The engine ranks the user
+  against nobody, as `../../../../README.md` gives.
+
 ## Leaving and settling
 
-- **The sitting names its way back as a press, running or ended.** Leaving a
-  sitting's page costs nothing: the clock is the user's to run, and the
-  unsent code is kept. The press returns to the page the problem came from:
-  the card, the technique, the listing or the board, and names that page. A
-  solved or ended sitting stays on the page, and its press is
-  the page's next act.
-- **A solved or ended sitting opened from a card offers the card's next rung
-  as its next action.** On the web it appears below the verdict and the
-  toolbar keeps its return link. The page reads the card again after a solve
-  so the latest result counts. The rung offered excludes the current problem.
-  Without the press, a user working down a ladder returned to the card between
-  every two rungs. The phone shows the press under the bar, since a rung's title
-  does not fit beside the clock.
-- **An ended sitting's code is read-only.** The code reads back as it was
-  submitted, and the next sitting on the problem opens on the signature, as
-  `../../../../flows/drill-loop.md` gives. A submission typed over the solve
-  would be a solve read rather than recalled. A solved sitting still running
-  stays editable. A later solve in it moves nothing, since the verdict is read
-  through the first solve.
-- **A reopened sitting reads back its last submission: the code and the
-  verdict.** Reading the sitting returns them from the stored attempt and its
-  verification. Kept in page state alone, both were lost to a reload, and an
-  untimed sitting's draft names no sitting, so the editor opened on the
-  signature. A draft of the sitting's own still comes first, since it holds
-  what was typed after the submission.
+- **The page names its way back as a press.** Leaving the page costs
+  nothing: the timer is the user's to run, and the unsent code is kept. The
+  press returns to the page the problem came from: the card, the technique,
+  the listing or the board, and names that page. A solve stays on the page,
+  and the press becomes the page's next act.
+- **A solve on a problem opened from a card offers the card's next rung as
+  its next action.** On the web it sits at the end of the editor's footer,
+  beside Submit, and the toolbar keeps its return link. The page reads the
+  card again after a solve so the latest result counts. The rung offered
+  excludes the current problem. Without the press, a user working down a
+  ladder returned to the card between every two rungs. The phone shows the
+  press under the bar, since a rung's title does not fit beside the clock.
+- **The editor stays editable after a solve.** A later solve in the same
+  sitting moves nothing, since the verdict is read through the first solve.
+  A new sitting opens on the signature, as `../../../../flows/drill-loop.md`
+  gives, so a re-solve is recalled rather than read.
 - **A run the sandbox did not answer reads as a refusal under the editor**:
   the sandbox failed on this run, and the run still counts. The editor keeps
   the code, and no verdict is shown. Each client reads the sentence from the
   engine's reply.
-- **The phone's sitting holds the statement and the editor as two tabs**,
-  under one bar holding the clock and its press. The editor stays
-  mounted under the statement, so a switch keeps what was typed. The first
-  clock press or submission mints the sitting, named by the phone's device
-  name, and an ended sitting's press returns to the page the problem came
-  from. The phone keeps a problem's unsent code locally, and signing out
-  deletes it with the rest of the copy. The app going to the background pauses a
-  running clock, and returning resumes only that pause, as a hidden page
-  does on the web.
-  A press under the editor restores the last solve, which the attempts then
-  report.
+- **The phone's Problem screen holds the statement, the editor and the
+  submissions as three tabs**, under one bar holding the timer and its
+  presses. The Submissions tab lists the rows the web lists, and a press
+  opens one submission whole, with its review. The editor stays
+  mounted under the statement, so a switch keeps what was typed. A timer
+  started on the phone is named by the phone's device name. The phone keeps
+  a problem's unsent code locally, and signing out deletes it with the rest
+  of the copy. The app going to the background leaves the timer as it is, as
+  a hidden page does on the web. A press under the editor restores the last
+  solve, which the attempts then report.
 
 ## The claim and the label
 
-- **Review attempts appears below the verdict after any submission of a
-  regular sitting.** The learner opens the review to correct technique
+- **On the web, Review sits on a submission's tab, and reviews that
+  submission alone.** The learner opens the review to correct technique
   credit, and to label a failed attempt. The sitting has no End press, so a
-  failed attempt is reviewed while the sitting runs.
-  The web dialog and phone sheet show the submitted code for each attempt
-  without a user claim.
+  failed attempt is reviewed while the sitting runs. A submission the user
+  claimed reads Reviewed, and an assisted one offers no review.
+- **On the phone, Review sits under the verdict and on an opened
+  submission, and reviews that submission alone.** The sheet asks the same
+  questions as the web's dialog.
 - The dialog preselects the technique used to pick the problem when one
   is known. One Save records the claim with its confidence and any label
   chosen. The attempt's verdict determines which labels are available.
@@ -158,6 +168,8 @@ failure label and retirement request.
 
 - **The problem page starts regular practice.** An existing assisted sitting
   reopened from its saved link still shows the assistant beside the editor.
+  The page offers no timer there, and its submissions and test runs go to the
+  stored sitting, so its acts stay grouped by its id.
 - **The panel reads the sitting's exchanges on reload.** Sending a message
   includes the current editor contents. Each answer stays visible while the
   learner edits, runs custom arguments or submits to the problem's cases.

@@ -19,11 +19,13 @@ from climb.api.knowledge import router as knowledge
 from climb.api.listing import router as listing
 from climb.api.pages import Pages
 from climb.api.picks import router as picks
+from climb.api.practice import router as practice
 from climb.api.projection import router as projection
 from climb.api.prompts import router as prompts
 from climb.api.rating import router as rating
 from climb.api.reads import router as reads
 from climb.api.signin import SignIn, install
+from climb.api.submissions import router as submissions
 from climb.api.writes import router as writes
 from climb.calls import Transport
 from climb.caps import TooOften
@@ -73,6 +75,8 @@ def create_app(
     app.include_router(prompts, prefix=PREFIX)
     app.include_router(writes, prefix=PREFIX)
     app.include_router(cold, prefix=PREFIX)
+    app.include_router(submissions, prefix=PREFIX)
+    app.include_router(practice, prefix=PREFIX)
     app.include_router(rating, prefix=PREFIX)
     app.include_router(projection, prefix=PREFIX)
     app.include_router(account, prefix=PREFIX)

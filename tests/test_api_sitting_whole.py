@@ -38,32 +38,18 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
 
     # opening the picked problem serves it and mints nothing
     served = ok(client.get("/api/problems/p1/statement"))
-    assert (served["statement"], served["signature"], served["sitting"]) == (
+    assert (served["statement"], served["signature"], served["timer"]) == (
         "Double `n`.",
         "def solve(n: int) -> int:",
         None,
     )
-    # the first press mints the sitting, and a reload reads it back
-    begun = ok(client.post("/api/problems/p1/sittings"))["sitting"]
-    sitting_id = begun["id"]
-    reloaded = ok(client.get(f"/api/sittings/{sitting_id}"))["sitting"]
-    assert (reloaded["id"], reloaded["started_at"]) == (sitting_id, begun["started_at"])
-    # the reload is the loop acting, so the bound counts from it
-    assert reloaded["last_active_at"] >= begun["last_active_at"]
+    submissions = "/api/problems/p1/submissions"
 
-    # the clock runs once the user starts it, and pausing and resuming it
-    # leaves the sitting open to submissions throughout
-    ok(client.post(f"/api/sittings/{sitting_id}/start"))
-    assert (
-        ok(client.post(f"/api/sittings/{sitting_id}/pause"))["sitting"]["pauses"][0]["until"]
-        is None
-    )
-    ok(client.post(f"/api/sittings/{sitting_id}/resume"))
-    submissions = f"/api/sittings/{sitting_id}/submissions"
-
-    # a wrong answer shows its first failing case whole, then a right one
+    # a wrong answer shows its first failing case whole, then a right one;
+    # neither carries a sitting or a timer
     failing = ok(client.post(submissions, json={"code": TRIPLE}))
     assert failing["attempt"]["solved"] is False
+    assert (failing["attempt"]["sitting_id"], failing["attempt"]["timer_id"]) == (None, None)
     assert {key: failing["failure"][key] for key in ("args", "expected", "returned")} == {
         "args": [1],
         "expected": 2,
@@ -73,17 +59,17 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
     assert passing["attempt"]["solved"] is True and passing["failure"] is None
     assert [one["outcome"] for one in passing["verification"]["results"]] == ["passed", "passed"]
 
-    # a solve leaves the sitting running, End closes it, and the end asks
-    # about each attempt over the problem's own techniques
-    assert passing["sitting"]["ended_at"] is None
-    ok(client.post(f"/api/sittings/{sitting_id}/end"))
-    assert client.post(submissions, json={"code": DOUBLE}).status_code == 409
-    asked = ok(client.get(f"/api/sittings/{sitting_id}/unclaimed"))
-    assert asked["techniques"] == ["greedy", "sorting"]
-    assert [one["attempt"]["id"] for one in asked["attempts"]] == [
-        failing["attempt"]["id"],
+    # both are in the problem's list, newest first, and in the open sitting
+    listed = ok(client.get("/api/problems/p1/submissions"))
+    assert [one["attempt_id"] for one in listed] == [
         passing["attempt"]["id"],
+        failing["attempt"]["id"],
     ]
+    assert all(one["current"] for one in listed)
+
+    # each submission's review asks over the problem's own techniques
+    read = ok(client.get(f"/api/attempts/{failing['attempt']['id']}"))
+    assert read["techniques"] == ["greedy", "sorting"]
     ok(
         client.post(
             f"/api/attempts/{failing['attempt']['id']}/claims",
@@ -96,10 +82,26 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
             json={"techniques": ["greedy"], "confidence": "sure"},
         )
     )
-    assert ok(client.get(f"/api/sittings/{sitting_id}/unclaimed"))["attempts"] == []
+    assert ok(client.get(f"/api/attempts/{passing['attempt']['id']}"))["reviewed"] is True
+
+    # the timer is the user's own press: a reload reaches it, pausing and
+    # resuming leave it open, and a submission while it runs carries it
+    timer = ok(client.post("/api/problems/p1/timer"))["timer"]
+    assert ok(client.get("/api/problems/p1/statement"))["timer"]["id"] == timer["id"]
+    assert (
+        ok(client.post(f"/api/timers/{timer['id']}/pause"))["timer"]["pauses"][0]["until"] is None
+    )
+    ok(client.post(f"/api/timers/{timer['id']}/resume"))
+    timed = ok(client.post(submissions, json={"code": DOUBLE}))
+    assert timed["attempt"]["timer_id"] == timer["id"]
+    assert timed["attempt"]["time_to_solve_sec"] is not None
+    stopped = ok(client.post(f"/api/timers/{timer['id']}/stop"))["timer"]
+    assert stopped["stopped_at"] is not None
+    assert ok(client.get("/api/problems/p1/statement"))["timer"] is None
 
     # the board counts what the claims resolved: the decline falls back to the
-    # problem's techniques, and the claim names greedy alone
+    # problem's techniques, and the claim names greedy alone; the timed solve
+    # is a sitting of its own, unclaimed, so it falls back too
     rows = {row["technique"]: row for row in ok(client.get("/api/board"))["rows"]}
-    assert (rows["greedy"]["attempt_count"], rows["greedy"]["solved_count"]) == (2, 1)
-    assert (rows["sorting"]["attempt_count"], rows["sorting"]["solved_count"]) == (1, 0)
+    assert (rows["greedy"]["attempt_count"], rows["greedy"]["solved_count"]) == (3, 2)
+    assert (rows["sorting"]["attempt_count"], rows["sorting"]["solved_count"]) == (2, 1)

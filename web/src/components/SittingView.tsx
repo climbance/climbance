@@ -1,10 +1,7 @@
 import {
   CLOCK_RUNNING,
-  clockState,
   editorOpening,
   RESTORE_SOLVE,
-  REVIEW_ATTEMPTS,
-  REVIEW_ATTEMPTS_NOTE,
   RESULTS_EMPTY,
   runLabel,
   runTests,
@@ -21,20 +18,23 @@ import {
   submitLabel,
   OF,
   SUBMIT_KEYS,
-  type ClockMove,
-  type Moved,
-  moveSitting,
-  PracticeClock,
+  type Timed,
+  type TimerMove,
+  moveTimer,
+  RequestQueue,
   nextRung,
   nextRungAfter,
-  sittingControls,
-  submitToSitting,
-  submissionView,
-  TOUCH_MS,
-  touchSitting,
+  submitPractice,
+  timerControls,
+  timerLabel,
+  timerState,
+  verdictTitle,
+  closeSubmission,
+  PROBLEM_TAB,
+  SUBMISSIONS,
 } from '@climb/core'
-import { ArrowRight, Code2, FileText, Sparkles } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowRight, Code2, FileText, History, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
@@ -47,11 +47,11 @@ import {
   EditorWithResults,
   type ResultsTab,
   PracticePanes,
+  TabbedPane,
   WorkspaceHeader,
   WorkspacePane,
 } from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
-import { ClaimPrompt } from '@/components/ClaimPrompt'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ElapsedClock } from '@/components/ElapsedClock'
 import { Loaded } from '@/components/Loaded'
@@ -61,15 +61,7 @@ import { ReportProblem } from '@/components/ReportProblem'
 import { TestRunResults } from '@/components/TestRunResults'
 import { Testcases } from '@/components/Testcases'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-import { Verdict } from '@/components/Verdict'
+import { SubmissionDetail, SubmissionList, type OpenedSubmission } from '@/components/Submissions'
 import { cn } from '@/lib/utils'
 import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
@@ -85,33 +77,35 @@ type Props = {
   from: ProblemFrom
 }
 
-// the problem's page once its statement is served. No sitting exists until the
-// first clock press, test run or submission mints one, and `?sitting=` then names it, so
-// a reload reads that sitting, ended or not: `web-app/pages/problems/problem/`
+// the problem's page once its statement is served. Serving mints nothing, and
+// the timer runs only on the user's press. `?sitting=` names a stored sitting,
+// an assisted one reopened from its link: `web-app/pages/problems/problem/`
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
 
 export function SittingView({ problemId, drilled, card, from }: Props) {
   const [search, setSearch] = useSearchParams()
   const { user } = useKnowledge()
-  // read once: the page names the sitting it minted without reading it again
   const [named] = useState(() => search.get('sitting'))
   // the way back: the page the problem came from. An ended sitting stays on
   // the page, so the solve reads back
   const back = { to: fromPath(from), label: sittingBack(from) }
-  const [reviewOpen, setReviewOpen] = useState(false)
   const loaded = useLoaded(
     async (signal) => {
-      // without `?sitting=` the statement comes with the sitting running on
-      // the problem, where one runs
-      const answer =
+      const stored =
         named === null
-          ? await api.GET('/api/problems/{problem_id}/statement', {
-              params: { path: { problem_id: problemId } },
-              signal,
-            })
+          ? null
           : await api.GET('/api/sittings/{sitting_id}', {
               params: { path: { sitting_id: named } },
+              signal,
+            })
+      // only an assisted sitting keeps its address: an older link naming a
+      // regular sitting reads as the problem's, with its running timer
+      const answer =
+        stored?.data?.sitting.assistance === 'assisted'
+          ? stored
+          : await api.GET('/api/problems/{problem_id}/statement', {
+              params: { path: { problem_id: problemId } },
               signal,
             })
       // stamped on arrival: the clock counts on from the moment this reading
@@ -120,6 +114,18 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     },
     `statement:${problemId}:${named ?? ''}`,
   )
+  const kept = loaded.data !== undefined && 'sitting' in loaded.data
+  useEffect(() => {
+    if (loaded.data === undefined || kept || !search.has('sitting')) return
+    setSearch(
+      (was) => {
+        const next = new URLSearchParams(was)
+        next.delete('sitting')
+        return next
+      },
+      { replace: true },
+    )
+  }, [loaded.data, kept, search, setSearch])
   // what a new sitting on the problem may open on, bounded by the card's run
   // where the problem came from a card
   const carried = useLoaded(
@@ -138,35 +144,39 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
   const [testing, setTesting] = useState(false)
-  // the last test run, shown until the next submission
+  // the last test run
   const [tested, setTested] = useState<Tested | null>(null)
   // the cases as edited here, none while the samples stand
   const [edited, setEdited] = useState<CaseDraft[] | null | undefined>(undefined)
   const [invalid, setInvalid] = useState<[number, number] | null>(null)
   const [tab, setTab] = useState<ResultsTab | null>(null)
   const [submissions, setSubmissions] = useState(0)
+  // the left pane: the statement, the list, or one submission opened from it
+  const [openTabs, setOpenTabs] = useState<OpenedSubmission[]>([])
+  const [side, setSide] = useState('problem')
+  // bumped by a submission, so a phone shows the pane holding it
+  const [shownAt, setShownAt] = useState<{ name: string; at: number } | null>(null)
+  // the case Use as testcase added, shown in the Testcase tab
+  const [added, setAdded] = useState<{ index: number; at: number } | undefined>(undefined)
   const [refused, setRefused] = useState<string | null>(null)
-  // the sitting as the last pause or resume left it, over the one first loaded,
-  // with the engine's elapsed time and when the page received it
-  const [moved, setMoved] = useState<Moved | null>(null)
+  // the timer as the last press left it, over the one first loaded, with the
+  // engine's elapsed time and when the page received it
+  const [timed, setTimed] = useState<Timed | null>(null)
   const [moving, setMoving] = useState(false)
-  const [actions] = useState(() => new PracticeClock())
-  const accept = useCallback(
-    (reading: Moved) => {
-      actions.accept(reading)
-      setMoved(reading)
-    },
-    [actions],
-  )
+  const [presses] = useState(() => new RequestQueue())
 
-  const current = moved?.sitting ?? loaded.data?.sitting ?? null
+  const reading = loaded.data
+  // a stored sitting, where `?sitting=` named one
+  const current = reading && 'sitting' in reading ? reading.sitting : null
   const sittingId = current?.id ?? null
-  const clockNow = clockState(current)
-  const { ended } = clockNow
-  const controls = sittingControls(clockNow, sittingId)
-  const solvedNow = (submitted ?? loaded.data?.last ?? null)?.attempt.solved === true
-  // a solve leaves the sitting running: `api/sitting.md`
-  const settled = ended || solvedNow
+  const ended = current?.ended_at != null
+  const timer = timed ? timed.timer : reading && 'timer' in reading ? (reading.timer ?? null) : null
+  const clockNow = timerState(timer)
+  const last = reading && 'last' in reading ? (reading.last ?? null) : null
+  const solvedNow = (submitted ?? last)?.attempt.solved === true
+  // a solve ends nothing: the page offers its next act while the solving
+  // sitting is open, `api/sitting.md`
+  const settled = ended || solvedNow || carried.data?.solving_open === true
   const assisted = current?.assistance === 'assisted'
   const draftKey = assisted ? `assisted:${problemId}` : problemId
   const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null)
@@ -175,71 +185,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     void nextRungAfter(api, card, problemId).then(setAfter)
   }, [settled, card, problemId, assisted])
 
-  // the address names the sitting once one exists, replacing itself so the
-  // way back leaves the problem rather than returning to it
-  useEffect(() => {
-    if (sittingId === null || search.get('sitting') === sittingId) return
-    setSearch(
-      (was) => {
-        const next = new URLSearchParams(was)
-        next.set('sitting', sittingId)
-        return next
-      },
-      { replace: true },
-    )
-  }, [sittingId, search, setSearch])
-
-  const refresh = useCallback(
-    async (id: string) => {
-      const read = await touchSitting(api, id, now)
-      if (read.ok) accept(read.value)
-    },
-    [accept],
-  )
-
-  useEffect(() => {
-    if (sittingId === null || !controls.touch) return
-    const tick = setInterval(() => {
-      void actions.run(async () => {
-        if (!document.hidden && !actions.latest?.sitting.ended_at) await refresh(sittingId)
-      })
-    }, TOUCH_MS)
-    return () => clearInterval(tick)
-  }, [actions, sittingId, controls.touch, refresh])
-
-  const applyMove = useCallback(
-    async (to: ClockMove, id: string | null, quiet: boolean) => {
-      setMoving(true)
-      if (!quiet) setRefused(null)
-      try {
-        const out = await moveSitting(api, problemId, DEVICE, id, to, now)
-        if (out.minted) accept(out.minted)
-        if (out.ok) {
-          accept(out.value)
-          return out.value
-        }
-        if (!quiet) setRefused(out.refused)
-        const target = out.minted?.sitting.id ?? id
-        if (target !== null) await refresh(target)
-        return null
-      } finally {
-        setMoving(false)
-      }
-    },
-    [accept, problemId, refresh],
-  )
-
-  function move(to: ClockMove) {
-    return actions.run(() => applyMove(to, actions.latest?.sitting.id ?? sittingId, false))
+  async function move(to: TimerMove) {
+    setMoving(true)
+    setRefused(null)
+    await presses.run(async () => {
+      const out = await moveTimer(api, problemId, DEVICE, timer, to, now)
+      if (out.ok) setTimed(out.value)
+      else setRefused(out.refused)
+    })
+    setMoving(false)
   }
-
-  useEffect(() => {
-    function onVisibility() {
-      void actions.visibility(document.hidden, current, (to, id) => applyMove(to, id, true))
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [actions, applyMove, current])
 
   // the three readings; the page starts once the statement has loaded
   if (loaded.data === undefined)
@@ -259,23 +214,19 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     )
 
   const served = loaded.data
-  const clock = moved ?? { elapsedSec: served.elapsed_sec, at: served.receivedAt }
-  // a reload during the sitting restores what was typed in it, and a new
-  // sitting opens on the work in progress `flows/drill-loop.md` carries
+  const clock = timed ?? { elapsedSec: served.elapsed_sec, at: served.receivedAt }
+  // a stored sitting restores what was typed in it, and practice on the
+  // problem opens on the work in progress `flows/drill-loop.md` carries
   const opened = editorOpening(
     draftOf(user, draftKey),
     sittingId,
     carried.data ?? null,
     served.signature ?? null,
-    served.last ?? null,
+    last,
   )
   const initial = opened.code
-  // this page's own submission, else the one a reopened sitting reads back
-  const verdict = submitted ?? served.last ?? null
   const keptRestored = opened.restored
   const solve = carried.data?.solved_code ?? null
-  // any submission can be reviewed: a failed one's label is what mastery reads
-  const reviewable = verdict !== null && sittingId !== null && !assisted
 
   const names = parameters(served.signature)
   const drafts =
@@ -287,14 +238,40 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (user !== null) keepCases(user, problemId, next)
   }
 
-  // the results strip's one line: the last test run, else the last verdict
+  // the results strip's one line: the last test run. A verdict reads in its own tab
   const shown = tested ? testRunView(tested.cases) : null
-  const judged = !shown && verdict ? submissionView(verdict) : null
   const status = shown
     ? { text: shown.summary, className: shown.overall && OUTCOME[shown.overall].text }
-    : judged
-      ? { text: judged.verdict, className: judged.overall && OUTCOME[judged.overall].text }
-      : null
+    : null
+
+  function openSubmission(one: OpenedSubmission) {
+    setOpenTabs((was) => (was.some((each) => each.id === one.id) ? was : [one, ...was]))
+    setSide(one.id)
+  }
+
+  function closeTab(id: string) {
+    setOpenTabs((was) => was.filter((each) => each.id !== id))
+    if (side === id) setSide('submissions')
+  }
+
+  function useCase(args: unknown[]) {
+    editCases([...drafts, caseDraft(args, names)])
+    setTab('testcase')
+    setAdded({ index: drafts.length, at: (added?.at ?? 0) + 1 })
+    setShownAt((one) => ({ name: 'Code', at: (one?.at ?? 0) + 1 }))
+  }
+
+  const sideTabs = [
+    { id: 'problem', label: PROBLEM_TAB, icon: <FileText /> },
+    { id: 'submissions', label: SUBMISSIONS, icon: <History /> },
+    ...openTabs.map((one) => ({
+      id: one.id,
+      label: one.title,
+      className: OUTCOME[one.outcome].text,
+      onClose: () => closeTab(one.id),
+      closeLabel: closeSubmission(one.title),
+    })),
+  ]
 
   // the user's own act: the solve is never carried, so it returns only here
   function restore() {
@@ -332,16 +309,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
       return
     }
     setTesting(true)
-    await actions.run(async () => {
-      const id = actions.latest?.sitting.id ?? sittingId
-      const typed = code.current ?? initial
-      const ran = await runTests(api, problemId, DEVICE, id, typed, parsed.cases, now)
-      if (ran.minted) accept(ran.minted)
-      if (ran.ok) {
-        setTested(ran.value)
-        setTab('results')
-      } else setRefused(ran.refused)
-    })
+    const ran = await runTests(api, problemId, sittingId, code.current ?? initial, parsed.cases)
+    if (ran.ok) {
+      setTested(ran.value)
+      setTab('results')
+    } else setRefused(ran.refused)
     setTesting(false)
   }
 
@@ -352,18 +324,18 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
-    await actions.run(async () => {
-      const id = actions.latest?.sitting.id ?? sittingId
-      const sent = await submitToSitting(api, problemId, DEVICE, id, body, now)
-      if (sent.minted) accept(sent.minted)
-      if (sent.ok) {
-        setSubmitted(sent.value.submitted)
-        setTested(null)
-        setTab('results')
-        setSubmissions((one) => one + 1)
-        accept(sent.value.moved)
-      } else setRefused(sent.refused)
-    })
+    const sent = await submitPractice(api, problemId, sittingId, body)
+    if (sent.ok) {
+      const made = sent.value
+      setSubmitted(made)
+      setSubmissions((one) => one + 1)
+      openSubmission({
+        id: made.attempt.id,
+        title: verdictTitle(made.attempt.solved, made.failure?.outcome ?? null),
+        outcome: made.attempt.solved ? 'passed' : (made.failure?.outcome ?? 'wrong'),
+      })
+      setShownAt((one) => ({ name: 'Problem', at: (one?.at ?? 0) + 1 }))
+    } else setRefused(sent.refused)
     setRunning(false)
   }
 
@@ -382,8 +354,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 className="size-2 rounded-full bg-clock-running"
               />
             )}
-            {/* a sitting whose clock never ran shows no clock: Start timer says it */}
-            {!clockNow.untimed && (
+            {/* untimed practice shows no clock: Start timer says it */}
+            {!clockNow.none && (
               <ElapsedClock
                 elapsedSec={clock.elapsedSec}
                 receivedAt={clock.at}
@@ -393,20 +365,20 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             {ended ? (
               <span className="text-meta text-muted-foreground">{SITTING_ENDED}</span>
             ) : (
-              <>
-                {/* one press for the clock, as core picks it: a control
-                    rather than the page's act */}
-                {controls.clock && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => controls.clock && void move(controls.clock.to)}
-                    disabled={moving || inserting}
-                  >
-                    {controls.clock.label} timer
-                  </Button>
-                )}
-              </>
+              sittingId === null &&
+              // the timer's presses, as core picks them: controls rather
+              // than the page's act
+              timerControls(timer).map((one) => (
+                <Button
+                  key={one.to}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void move(one.to)}
+                  disabled={moving || inserting}
+                >
+                  {timerLabel(one.label)}
+                </Button>
+              ))
             )}
           </>
         }
@@ -417,16 +389,35 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         </div>
       )}
       <PracticePanes
+        show={shownAt ?? undefined}
         problem={
-          <WorkspacePane label="Problem" icon={<FileText />} deskHeader>
-            <div className="space-y-3">
-              <h1 className="text-heading font-semibold">{served.title}</h1>
-              <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions}>
-                <Markdown>{served.statement}</Markdown>
-              </ProblemFacts>
-              <ReportProblem problemId={problemId} />
-            </div>
-          </WorkspacePane>
+          <TabbedPane label="Problem" tabs={sideTabs} active={side} onSelect={setSide}>
+            {side === 'problem' ? (
+              <div className="space-y-3">
+                <h1 className="text-heading font-semibold">{served.title}</h1>
+                <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions}>
+                  <Markdown>{served.statement}</Markdown>
+                </ProblemFacts>
+                <ReportProblem problemId={problemId} />
+              </div>
+            ) : side === 'submissions' ? (
+              <SubmissionList
+                problemId={problemId}
+                version={submissions}
+                onOpen={openSubmission}
+              />
+            ) : (
+              <SubmissionDetail
+                key={side}
+                attemptId={side}
+                names={names}
+                drilled={drilled}
+                testcases={drafts.length}
+                onUseCase={useCase}
+                onReviewed={() => setSubmissions((one) => one + 1)}
+              />
+            )}
+          </TabbedPane>
         }
         code={
           <WorkspacePane
@@ -453,16 +444,33 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 <kbd className="hidden font-mono text-meta text-muted-foreground sm:inline">
                   {SUBMIT_KEYS}
                 </kbd>
-                {solve !== null && !ended && (
-                  <Button variant="ghost" size="sm" className="ml-auto" onClick={restore}>
-                    {RESTORE_SOLVE}
-                  </Button>
-                )}
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  {solve !== null && !ended && (
+                    <Button variant="ghost" size="sm" onClick={restore}>
+                      {RESTORE_SOLVE}
+                    </Button>
+                  )}
+                  {/* the page's next act once the sitting is settled */}
+                  {settled && (
+                    <Button asChild size="sm">
+                      <Link
+                        to={
+                          after && card
+                            ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
+                            : back.to
+                        }
+                      >
+                        {after ? nextRung(after.title) : back.label}
+                        <ArrowRight />
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               </>
             }
           >
             <EditorWithResults
-              tab={tab ?? (verdict ? 'results' : 'testcase')}
+              tab={tab ?? 'testcase'}
               onTab={setTab}
               testcase={
                 <Testcases
@@ -472,6 +480,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   onReset={() => editCases(null)}
                   invalid={invalid}
                   disabled={ended}
+                  reveal={added}
                 />
               }
               status={
@@ -495,51 +504,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             >
               {tested ? (
                 <TestRunResults key={tested.run.id} tested={tested} />
-              ) : verdict ? (
-                <Verdict submitted={verdict} />
               ) : (
                 <p className="text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
-              )}
-              {(settled || reviewable) && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {settled && (
-                  <Button asChild size="sm">
-                    <Link
-                      to={
-                        after && card
-                          ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
-                          : back.to
-                      }
-                    >
-                      {after ? nextRung(after.title) : back.label}
-                      <ArrowRight />
-                    </Link>
-                  </Button>
-                  )}
-                  {reviewable && sittingId !== null && (
-                    <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" size="sm" className="self-start" disabled={running}>
-                          {REVIEW_ATTEMPTS}
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle>{REVIEW_ATTEMPTS}</DialogTitle>
-                          <DialogDescription>{REVIEW_ATTEMPTS_NOTE}</DialogDescription>
-                        </DialogHeader>
-                        {reviewOpen && (
-                          <ClaimPrompt
-                            sittingId={sittingId}
-                            drilled={drilled}
-                            review
-                            onDone={() => setReviewOpen(false)}
-                          />
-                        )}
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                </div>
               )}
               {assisted && sittingId !== null && !ended && (
                 <AssistedRun

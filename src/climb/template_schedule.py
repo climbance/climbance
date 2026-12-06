@@ -7,9 +7,10 @@ from datetime import datetime, timedelta
 
 from fsrs import Rating
 
+from climb.grouping import grouped
 from climb.ids import settings_hash
 from climb.knowledge.schedule import FSRS, Review, fsrs_card, replay, scheduler
-from climb.schema import Attempt, Hint, Problem, ProblemHead, RecallAttempt
+from climb.schema import Attempt, Hint, Problem, ProblemHead, RecallAttempt, TestRunHead
 
 # the template settings, apart from the questions' though equal to them for now
 SETTINGS = FSRS
@@ -45,18 +46,17 @@ def reviews(
     recalls: Iterable[RecallAttempt],
     attempts: Iterable[Attempt],
     problems: Mapping[str, Problem | ProblemHead],
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> dict[str, list[Review]]:
     """Each template's reviews, in time order. `api/template-schedule.md` gives
-    which sittings count."""
+    which sittings count, and `ran` the test runs the sittings are derived
+    with."""
     out: dict[str, list[Review]] = defaultdict(list)
     for recall in recalls:
         out[recall.template_id].append(Review(recall.created_at, recall_rating(recall)))
-    sittings: dict[str, list[Attempt]] = defaultdict(list)
-    for attempt in attempts:
-        if attempt.sitting_id is not None and attempt.assistance is None:
-            sittings[attempt.sitting_id].append(attempt)
-    for submitted in sittings.values():
-        submitted.sort(key=lambda a: a.finished_at)
+    unassisted = [one for one in attempts if one.assistance is None]
+    for submitted in grouped(unassisted, ran):
         problem = problems[submitted[0].problem_id]
         if problem.target_template_id is None or problem.defective:
             continue

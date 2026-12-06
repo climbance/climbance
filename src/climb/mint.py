@@ -43,6 +43,8 @@ from climb.schema import (
     TestCase,
     TestRun,
     TestRunCase,
+    Timer,
+    Untimed,
     Verification,
     WritingState,
 )
@@ -219,23 +221,34 @@ def self_label(attempt_id: str, mode: FailureMode) -> SelfLabel:
 
 
 def attempt(
-    sitting: Sitting, code: str, *, solved: bool, finished_at: datetime, restored: bool = False
+    held: Sitting | Timer | Untimed,
+    code: str,
+    *,
+    solved: bool,
+    finished_at: datetime,
+    restored: bool = False,
 ) -> Attempt:
+    """On a stored sitting, a running timer, or neither."""
+    stored = held if isinstance(held, Sitting) else None
+    timer = held if isinstance(held, Timer) else None
     return Attempt(
         id=new_id(),
-        user_id=sitting.user_id,
-        problem_id=sitting.problem_id,
-        sitting_id=sitting.id,
-        started_at=sitting.started_at,
+        user_id=held.user_id,
+        problem_id=held.problem_id,
+        sitting_id=stored.id if stored else None,
+        timer_id=timer.id if timer else None,
+        started_at=stored.started_at if stored else timer.started_at if timer else None,
         finished_at=finished_at,
         language="python",
         # cumulative and with every pause excluded, none where no clock ran:
         # `api/attempt-log.md` gives why
-        time_to_solve_sec=sitting.elapsed(finished_at),
+        time_to_solve_sec=(
+            stored.elapsed(finished_at) if stored else timer.elapsed(finished_at) if timer else None
+        ),
         solved=solved,
         code=code,
         restored=restored,
-        assistance=sitting.assistance,
+        assistance=stored.assistance if stored else None,
     )
 
 
@@ -246,6 +259,10 @@ def attempt_verification(attempt_id: str, execution: Execution) -> AttemptVerifi
         attempt_id=attempt_id,
         **execution.model_dump(),
     )
+
+
+def timer(user_id: str, problem_id: str, at: datetime, device: str | None = None) -> Timer:
+    return Timer(id=new_id(), user_id=user_id, problem_id=problem_id, started_at=at, device=device)
 
 
 def sitting(
@@ -315,7 +332,7 @@ def recall_attempt(
 
 
 def test_run(
-    one: Sitting,
+    one: Sitting | Timer | Untimed,
     code: str,
     cases: Sequence[TestRunCase],
     at: datetime,
@@ -327,7 +344,9 @@ def test_run(
         id=new_id(),
         created_at=at,
         user_id=one.user_id,
-        sitting_id=one.id,
+        problem_id=one.problem_id,
+        sitting_id=one.id if isinstance(one, Sitting) else None,
+        timer_id=one.id if isinstance(one, Timer) else None,
         code=code,
         cap_ms=cap_ms,
         runner=runner,

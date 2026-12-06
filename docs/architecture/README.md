@@ -103,7 +103,7 @@ flowchart TB
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
-        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the clock, the verdict, the claim and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."]
+        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
@@ -134,7 +134,7 @@ flowchart TB
         native_editor["Phone editor<br/>The CodeMirror page in its WebView, and the app's own keyboard typing into it."]
         native_practice["Phone practice screens<br/>The Algorithms overview, problems and technique details, and the AI Engineering tab."]
         native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
-        native_sitting["Phone sitting<br/>A picked problem's screen: the statement and the Code tab, the clock, the claim and the retirement request; and a cold sitting's screen."]
+        native_sitting["Phone sitting<br/>A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request; and a cold sitting's screen."]
         native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
         native_knowledge_store["Phone knowledge store<br/>Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."]
     end
@@ -168,7 +168,7 @@ flowchart TB
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
         practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
-        core_sitting["Sitting controller<br/>Drives a sitting: the requests minting it, moving its clock and submitting to it, then the claim and the label; and an AI sitting's requests and readings."]
+        core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label; and an AI sitting's requests and readings."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
@@ -223,8 +223,8 @@ flowchart TB
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     subgraph api["API"]
-        sitting["Sitting<br/>Times one session on one problem, minted at the first clock press, test run or submission, and ended where next read."]
-        submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt."]
+        sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the cold and assisted sittings' records."]
+        submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt; reads the user's submissions back."]
         runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."]
         run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
         attempt_log["Attempt log<br/>Appends each attempt and its attempt verification; private to the user."]
@@ -252,9 +252,9 @@ flowchart TB
         app_tokens["App tokens<br/>Ends the native app's provider flow in a one-time code, and exchanges it for the app's token."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
-    web_app -->|"starts, pauses and ends the clock"| sitting
+    web_app -->|"starts, pauses and stops the timer"| sitting
     web_app -->|"submits code for the problem; runs it on the cases the user chose"| submission
-    submission -->|"mints the sitting where no clock started"| sitting
+    submission -->|"reads the running timer"| sitting
     submission -->|"runs the code against the problem's cases"| runner
     web_app -->|"opens an AI task's sitting and submits a component"| ai_sitting
     ai_sitting -->|"grades each AI attempt on its set"| runner
@@ -285,7 +285,7 @@ flowchart TB
     card_states -.->|"reads whether a failure held the form"| self_labels
     pick -->|"stores what the pick expected"| predictions
     attempt_log -->|"appends to the user's log"| database
-    sitting -->|"revises the sitting in place"| database
+    sitting -->|"revises the timer and a stored sitting in place"| database
     predictions -->|"appends each prediction"| database
     attempt_claims -->|"appends each claim"| database
     self_labels -->|"appends each label"| database
@@ -304,7 +304,7 @@ flowchart TB
     card_runs -.->|"draws the probes from the technique's problems"| problems
     card_runs -.->|"reads which problems the user attempted"| attempt_log
     web_app -.->|"reads a card's ladder and its state"| card_states
-    card_states -.->|"reads which rungs a sitting skipped"| sitting
+    card_states -.->|"reads which rungs a sitting skipped, from the derived sittings"| sitting
     web_app -->|"types a template from memory"| recall
     recall -->|"runs the typed form against the template's cases"| runner
     recall -->|"appends each recall attempt"| database

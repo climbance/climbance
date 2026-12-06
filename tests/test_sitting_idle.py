@@ -8,7 +8,7 @@ from climb.log import AttemptLog, SittingStore
 from climb.mint import case
 from climb.problems import ProblemStore
 from climb.schema import Sitting
-from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, serve, start_clock
+from climb.sitting import IDLE_MINUTES, Refused, end, get, pause, resume, start_clock
 from climb.submission import submit
 
 STARTED = datetime(2026, 9, 10, 10, tzinfo=UTC)
@@ -41,38 +41,11 @@ class Stores:
             )
         )
 
-    def served(self, at: datetime):
-        return serve(self.problems, self.sittings, "p1", user_id=USER, now=at)
-
     def read(self, at: datetime):
         return get(self.problems, self.sittings, "s1", user_id=USER, now=at)
 
     def submitted(self, at: datetime):
         return submit(self.sittings, self.cases, self.log, "s1", DOUBLE, user_id=USER, now=at)
-
-
-def test_serving_again_within_the_bound_reaches_the_running_clock(database):
-    """A refresh or a second tab reaches the clock already running."""
-    stores = Stores(database)
-
-    served = stores.served(SOON)
-
-    assert served.sitting is not None and served.sitting.id == "s1"
-    assert served.sitting.last_active_at == SOON
-    assert served.elapsed_sec == 300
-
-
-def test_serving_after_the_bound_ends_the_idle_sitting_where_it_was_left(database):
-    """The clock stopped where the user left, so the ended sitting reports the
-    time it ran rather than the hours since."""
-    stores = Stores(database)
-
-    served = stores.served(LATER)
-
-    left = stores.sittings.get("s1")
-    assert left is not None
-    assert left.ended_at == STARTED
-    assert served.sitting is None and served.elapsed_sec is None
 
 
 def test_reading_an_idle_sitting_ends_it_at_its_last_activity(database):

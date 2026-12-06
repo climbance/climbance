@@ -48,8 +48,10 @@ flowchart LR
         climb_projected["projected"]
         climb_recall["recall"]
         climb_submission["submission"]
+        climb_submissions["submissions"]
         climb_suggestion_fate["suggestion_fate"]
         climb_template_schedule["template_schedule"]
+        climb_timer["timer"]
     end
     subgraph g1["Broker"]
         climb_broker["broker"]
@@ -73,6 +75,7 @@ flowchart LR
         climb_difficulty["difficulty"]
         climb_drafts["drafts"]
         climb_glicko["glicko"]
+        climb_grouping["grouping"]
         climb_ids["ids"]
         climb_judgements["judgements"]
         climb_judging["judging"]
@@ -123,6 +126,7 @@ flowchart LR
     climb_api --> climb_projected
     climb_api --> climb_recall
     climb_api --> climb_retirement
+    climb_api --> climb_submissions
     climb_api --> climb_suggestion_fate
     climb_api --> climb_trials
     climb_api --> climb_verifications
@@ -135,6 +139,7 @@ flowchart LR
     climb_attempt_claims --> climb_scorer
     climb_board --> climb_attempt_claims
     climb_board --> climb_glicko
+    climb_board --> climb_grouping
     climb_calls --> climb_caps
     climb_cards --> climb_mutation
     climb_cards --> climb_techniques
@@ -169,12 +174,13 @@ flowchart LR
     climb_generation --> climb_verifications
     climb_graduation --> climb_ladder
     climb_graduation --> climb_template_schedule
+    climb_grouping --> climb_log
     climb_judging --> climb_cards
     climb_knowledge --> climb_techniques
     climb_ladder --> climb_board
     climb_ladder --> climb_matches
-    climb_ladder --> climb_sitting
     climb_ladder_rows --> climb_ladder
+    climb_ladder_rows --> climb_problems
     climb_log --> climb_calls
     climb_log --> climb_knowledge
     climb_log --> climb_runner
@@ -192,7 +198,7 @@ flowchart LR
     climb_recall --> climb_sitting
     climb_retirement --> climb_sitting
     climb_sitting --> climb_cases
-    climb_sitting --> climb_log
+    climb_sitting --> climb_grouping
     climb_sitting --> climb_mint
     climb_sitting --> climb_problems
     climb_sitting --> climb_statement
@@ -202,9 +208,11 @@ flowchart LR
     climb_solution_claims --> climb_ratings
     climb_solution_claims --> climb_runs
     climb_solution_claims --> climb_solutions
-    climb_submission --> climb_sitting
     climb_submission --> climb_solutions
-    climb_template_schedule --> climb_knowledge
+    climb_submission --> climb_timer
+    climb_submissions --> climb_submission
+    climb_template_schedule --> climb_grouping
+    climb_timer --> climb_sitting
 ```
 
 <!-- end of the generated graph -->

@@ -72,9 +72,12 @@ from climb.log.table import (
     sittings,
     test_run_cases,
     test_runs,
+    timer_pauses,
+    timers,
     users,
 )
 from climb.log.test_runs import TestRunLog
+from climb.log.timers import TimerStore
 from climb.schema import (
     AIAttempt,
     AIAttemptGrading,
@@ -106,6 +109,7 @@ from climb.schema import (
     Sitting,
     Stint,
     TestRun,
+    Timer,
 )
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
 from climb.storage import Database
@@ -130,6 +134,8 @@ class UserLog(BaseModel):
 
     user_id: str
     sittings: list[Sitting]
+    # timed practice: `api/sitting.md`, The timer
+    timers: list[Timer] = []
     assistant_turns: list[AssistantTurn] = []
     assistant_suggestions: list[Suggestion] = []
     suggestion_events: list[SuggestionEvent] = []
@@ -192,6 +198,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
         {
             "user_id": user_id,
             "sittings": held,
+            "timers": TimerStore(root).all(user_id),
             "assistant_turns": exchanges,
             "assistant_suggestions": suggestions,
             "suggestion_events": events_for(root, *(one.id for one in suggestions)),
@@ -264,6 +271,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     )
     started = select(card_runs.c.id).where(card_runs.c.user_id == user_id)
     tested = select(test_runs.c.id).where(test_runs.c.user_id == user_id)
+    timed = select(timers.c.id).where(timers.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
     submitted = select(ai_attempts.c.id).where(ai_attempts.c.user_id == user_id)
     graded = select(ai_attempt_gradings.c.id).where(
@@ -316,6 +324,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (test_runs, test_runs.c.user_id == user_id),
         (sitting_pauses, sitting_pauses.c.sitting_id.in_(held)),
         (sittings, sittings.c.user_id == user_id),
+        (timer_pauses, timer_pauses.c.timer_id.in_(timed)),
+        (timers, timers.c.user_id == user_id),
         (
             recall_attempt_case_results,
             recall_attempt_case_results.c.recall_attempt_id.in_(recalled),

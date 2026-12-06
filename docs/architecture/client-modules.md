@@ -82,7 +82,6 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
-        core_testrun["testrun"]
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
@@ -140,11 +139,13 @@ flowchart LR
         core_sitting["sitting"]
         core_sittingrun["sittingrun"]
         core_stats["stats"]
+        core_submissions["submissions"]
         core_sync["sync"]
         core_synced["synced"]
         core_syncstate["syncstate"]
         core_table["table"]
         core_terms["terms"]
+        core_testrun["testrun"]
         core_trace["trace"]
         core_types["types"]
         core_words["words"]
@@ -248,6 +249,8 @@ flowchart LR
     core_sittingrun --> core_engine
     core_sittingrun --> core_sitting
     core_stats --> core_schedule
+    core_submissions --> core_account
+    core_submissions --> core_testrun
     core_sync --> core_queue
     core_sync --> core_records
     core_sync --> core_synced

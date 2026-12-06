@@ -8,7 +8,7 @@ from climb.attempt_claims import resolve_techniques
 from climb.board.candidates import NEVER
 from climb.board.execution import execution
 from climb.board.judged import JudgementRates
-from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel
+from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel, TestRunHead
 from climb.techniques import narrower
 
 
@@ -38,6 +38,8 @@ def per_technique(
     problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
     labels: Mapping[str, SelfLabel],
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> list[TechniqueRow]:
     """The drill board: one row per technique the log reaches, ordered by code.
 
@@ -47,7 +49,7 @@ def per_technique(
     rather than dropping the attempt.
     """
     attempts = list(attempts)
-    read = execution(attempts, problems, claims, labels)
+    read = execution(attempts, problems, claims, labels, ran=ran)
     grouped: dict[str, list[Attempt]] = defaultdict(list)
     for attempt in attempts:
         problem = problems[attempt.problem_id]

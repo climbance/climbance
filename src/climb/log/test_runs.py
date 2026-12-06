@@ -6,7 +6,7 @@ from sqlalchemy import ColumnElement, insert, select
 
 from climb.log.table import test_run_cases, test_runs
 from climb.log.users import known
-from climb.schema import TestRun
+from climb.schema import TestRun, TestRunHead
 from climb.storage import Database
 
 
@@ -35,6 +35,13 @@ class TestRunLog:
         if since is not None:
             conditions.append(test_runs.c.created_at >= since)
         return self._read(*conditions)
+
+    def heads(self, user_id: str) -> list[TestRunHead]:
+        columns = [test_runs.c[name] for name in TestRunHead.model_fields]
+        query = select(*columns).where(test_runs.c.user_id == user_id)
+        with self.root.connect() as conn:
+            rows = conn.execute(query.order_by(test_runs.c.appended)).mappings()
+            return [TestRunHead.model_validate(dict(row)) for row in rows]
 
     def _read(self, *where: ColumnElement[bool]) -> list[TestRun]:
         with self.root.connect() as conn:

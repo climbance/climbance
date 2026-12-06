@@ -36,7 +36,8 @@ class links to the file that specifies the record.
 | [AI decision measures](../concepts/ai-activities/README.md) | product | global | append-only | the store |
 | [AI task variants](../concepts/ai-activities/planted-faults.md) | product | global | append-only | the store |
 | [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
-| [Sittings](../api/sitting.md) | user | private | revised in place | the store |
+| [Stored sittings: cold, assisted, and regular before the derived rule](../api/sitting.md) | user | private | revised in place | the store |
+| [Timers](../api/sitting.md#the-timer) | user | private | revised in place | the store |
 | [Assistant turns, suggestions, events and custom run counts](../api/sitting.md#the-live-assistant) | user | private | append-only | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
 | [Recall attempts](../api/recall.md) | user | private | append-only | the store |
@@ -80,8 +81,8 @@ class links to the file that specifies the record.
   strings a stored JSON record already carries.** A timestamp keeps its time
   zone.
 - **A list of records is a child table keyed to its parent, with its position
-  where the order matters: a sitting's pauses, a run's case results, a card's
-  templates.** A list of strings is a `text[]` column.
+  where the order matters: a timer's and a sitting's pauses, a run's case
+  results, a card's templates.** A list of strings is a `text[]` column.
 - **JSONB holds a value only where the value is JSON of any shape by design, as
   a test case's arguments and its expected value are.**
 - **A seeded content row may also hold its authored structure as JSONB: a

@@ -5,26 +5,22 @@ import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
 // a sitting, for every platform: `flows/drill-loop.md`, and `api/sitting.md`.
 // Each platform keeps the draft in its own storage and times its own ticks.
 
-type Sitting = components['schemas']['Sitting'];
+type Timer = components['schemas']['Timer'];
 type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
 type Outcome = components['schemas']['CaseOutcome'];
 
-export interface ClockState {
-  // no clock has run: no sitting yet, or one a submission minted
-  unstarted: boolean;
-  // a sitting exists and its clock never ran: no clock is shown, rather than 0:00
-  untimed: boolean;
+export interface TimerState {
+  // no timer runs: the page shows no clock, and offers Start
+  none: boolean;
   paused: boolean;
-  ended: boolean;
   running: boolean;
 }
 
-export function clockState(sitting: Sitting | null): ClockState {
-  const unstarted = sitting === null || sitting.clock_started_at == null;
-  const paused = sitting?.pauses?.at(-1)?.until === null;
-  const ended = sitting?.ended_at != null;
-  return { unstarted, untimed: sitting !== null && unstarted, paused, ended, running: !unstarted && !paused && !ended };
+export function timerState(timer: Timer | null): TimerState {
+  const none = timer === null || timer.stopped_at != null;
+  const paused = !none && timer.pauses?.at(-1)?.until === null;
+  return { none, paused, running: !none && !paused };
 }
 
 /**
@@ -45,13 +41,12 @@ export function duration(seconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-export type ClockMove = 'start' | 'pause' | 'resume';
-
 // the code a user typed on a problem and not yet submitted, kept per problem
 // so the next sitting on it can find it. `at` is when it was typed, since a
-// draft is carried by when it was written. `sitting` is where it was typed, so
-// a reload finds its own draft whatever the device's clock says. `restored`
-// says the sitting restored an earlier solve, which its attempts then report
+// draft is carried by when it was written. `sitting` names a stored sitting it
+// was typed in, an assisted one, so a reload there finds its own draft.
+// `restored` says the user restored an earlier solve, which the attempts then
+// report
 export interface Draft {
   code: string;
   at: string;
@@ -81,16 +76,16 @@ export function isDraft(value: unknown): value is Draft {
 }
 
 /**
- * What a new sitting opens on: the newer of the draft and the last attempt's
- * code, where each is work in progress. A draft from the solving sitting, or
- * typed before the solve or the card's run, is an answer or an earlier run's
- * work, and is left where it is.
+ * What the editor opens on: the newer of the draft and the last attempt's
+ * code, where each is work in progress. While the solving sitting is open,
+ * both are. Once it is over, a draft typed in it or before it is an answer and
+ * is left where it is, as is a draft from before the card's run.
  */
 export function opening(draft: Draft | null, carry: Carry | null): string | null {
+  const closes = carry?.solved_closes_at ?? carry?.solved_at;
   const drafted =
     draft !== null &&
-    (draft.sitting === null || draft.sitting !== carry?.solved_sitting_id) &&
-    (!carry?.solved_at || Date.parse(draft.at) > Date.parse(carry.solved_at)) &&
+    (carry?.solving_open === true || !closes || Date.parse(draft.at) > Date.parse(closes)) &&
     (!carry?.run_started_at || Date.parse(draft.at) >= Date.parse(carry.run_started_at));
   const submitted = carry?.code != null && carry.at != null ? { code: carry.code, at: carry.at } : null;
   if (!drafted) return submitted?.code ?? null;
@@ -99,10 +94,9 @@ export function opening(draft: Draft | null, carry: Carry | null): string | null
 }
 
 /**
- * The code the editor opens on and whether it carries a restore: a reload
- * during the sitting finds what was typed in it, a sitting with no draft of
- * its own opens on its last submission, and a new sitting opens on the work
- * in progress, else on the signature.
+ * The code the editor opens on and whether it carries a restore: a stored
+ * sitting finds what was typed in it, else its last submission, and practice
+ * on the problem opens on the work in progress, else on the signature.
  */
 export function editorOpening(
   kept: Draft | null,
@@ -229,13 +223,16 @@ export function sittingBack(from: ProblemFrom): string {
       return 'Back to the board';
   }
 }
-export const CLOCK_RUNNING = 'The clock is running';
+export const CLOCK_RUNNING = 'The timer is running';
 export const CLOCK_PAUSED = 'paused';
 export const SITTING_ENDED = 'This sitting has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';
 export const CLOCK_PAUSE = 'Pause';
+export const CLOCK_STOP = 'Stop';
+// a cold sitting's own press: `api/sitting.md`, The stored sitting
 export const SITTING_END = 'End';
+export const timerLabel = (press: string) => `${press} timer`;
 export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'Submit');
 export const RESULTS = 'Results';
 // before the first run: what each press does, and that Run records no attempt
@@ -247,9 +244,6 @@ export const CLAIM_TITLE = 'The claim';
 // a first-time user meets the claim with nothing else saying what it is for
 export const CLAIM_NOTE =
   'Your answer decides which techniques this attempt counts toward on your board. Each attempt of the sitting is asked in turn.';
-export const REVIEW_ATTEMPTS = 'Review attempts';
-export const REVIEW_ATTEMPTS_NOTE = 'Choose which techniques your submissions count toward on your board.';
-export const NO_ATTEMPTS_TO_REVIEW = 'You’ve already reviewed all submissions in this sitting.';
 export const FAILURE_ARGS = 'Arguments';
 export const FAILURE_EXPECTED = 'Expected';
 export const FAILURE_RETURNED = 'Returned';

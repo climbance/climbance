@@ -28,7 +28,7 @@ type Outcome = components['schemas']['CaseOutcome'];
 
 // a colour per outcome: a wrong answer and a timeout are different remedies,
 // so they never share one
-function outcomeColor(outcome: Outcome, dark: boolean, error: string): string {
+export function outcomeColor(outcome: Outcome, dark: boolean, error: string): string {
   if (outcome === 'wrong') return error;
   return palette(dark)[outcome];
 }
@@ -114,7 +114,7 @@ export function SubmissionVerdict({ submitted }: { submitted: Submitted }) {
 
 // a long value reads cut until the reader asks for it whole, and copies whole
 // either way, as on the web
-function Value({ label, text }: { label: string; text: string }) {
+export function Value({ label, text }: { label: string; text: string }) {
   const theme = useTheme();
   const [whole, setWhole] = useState(false);
   const shown = cutValue(text, whole);

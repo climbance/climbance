@@ -159,6 +159,8 @@ def _numbered(submitted: Submitted) -> ColdSubmitted:
         ),
         None,
     )
+    # a cold submission is made on its stored sitting
+    assert submitted.sitting is not None
     return ColdSubmitted(attempt=submitted.attempt, sitting=submitted.sitting, failure=failed)
 
 

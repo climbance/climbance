@@ -48,6 +48,21 @@ drill loop around it.
   check of an edge case. A stress input belongs to the cases a submission
   runs.
 
+## Reading submissions back
+
+- **`GET /api/problems/{problem_id}/submissions` lists the user's attempts
+  on the problem, newest first, across every sitting.** Each row carries the
+  verdict, the cases passed, the first failing case's outcome, the time to
+  solve, and whether the user claimed it. The rows are read from the
+  attempts and their attempt verifications, so the list adds no record.
+- **`GET /api/attempts/{attempt_id}` reads one attempt whole:** its code, its
+  attempt verification and its first failing case with the value it
+  returned. Another user's attempt reads as missing.
+- **A running cold sitting's attempts are absent from both reads until the
+  sitting ends.** A cold sitting shows a failing case by its number alone
+  while it runs, as `rating.md` gives. The two reads would otherwise show the
+  case's arguments and its expected value.
+
 ## The run caps
 
 - **A user's submissions are capped at 10 a minute and 60 an hour, and a user's

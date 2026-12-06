@@ -1,113 +1,96 @@
 # Sitting
 
-One session on one problem: when it began, when its clock started, when it
-ended, and every pause between.
+A sitting is one stretch of work on one problem. A regular sitting is derived
+from the user's submissions and test runs on the problem. A timer times a
+regular sitting where the user asks for timing. A cold sitting and an assisted
+sitting keep a stored record of their own.
 
-## Minting
+## The derived sitting
 
-- **The engine mints the sitting at the first clock press, test run or
-  submission on the problem**, and every attempt of that sitting carries the
-  sitting's id. The log is append-only, so an attempt written without the id
-  can never be grouped with the sitting's others.
-- **Serving the statement mints nothing.** A sitting minted at serving made
-  every opened problem a record, and the author avoided opening problems
-  because of it. A user reading a problem and leaving it has not practised it.
-- **A cold sitting is minted as its statement is served**, and its clock
-  starts then. `rating.md` gives why it departs from the rule above.
-- **An untimed submission mints a sitting too.** Mastery counts execution per
-  sitting, and an untimed attempt carrying no sitting would need a second
-  grouping rule for its retries.
-- **The alternative is grouping attempts by how close together they were
-  written.** Such a grouping is a guess about a pause, and two readers reading
-  one log would draw the sitting's boundary at different attempts.
-- **No store records which problems were opened and abandoned.** A problem
-  opened and left before any press or submission leaves no sitting, and
-  nothing reads that count today.
+- **A regular sitting is derived from the log on every read and never
+  stored.** One function groups a user's submissions and test runs on one
+  problem into sittings, and every reader calls it: mastery, the template
+  schedule, the card states and the ladder. A rule changed later regroups the
+  whole history alike, with no migration.
+- **A gap of more than 45 minutes between two acts on the problem starts a
+  new sitting.** An act is a submission or a test run. A test run is work on
+  the problem, so a learner checking cases for an hour between two
+  submissions stays in one sitting. Two of the first seven stored sittings
+  were left running for hours, and 45 minutes was the idle bound those
+  sittings were ended at.
+- **A timer's acts are one sitting, whatever the gaps between them.** Starting
+  a timer starts a new sitting, and an untimed act after the timer starts the
+  next one.
+- **A solve does not end a sitting.** A further submission, such as the better
+  form after a brute force, joins the sitting. Mastery and the template
+  schedule read a sitting's verdict through its first solve, as
+  `../flows/drill-loop.md` gives.
+- **An act carrying a stored sitting's id belongs to that sitting.** A cold
+  sitting, an assisted sitting, and every sitting minted before the derived
+  rule keep the boundaries their record stored. Grouping those acts again by
+  the gap would move readings the user has already seen.
+- **The grouping is a rule about the log, not a guess stored with it.** The
+  rejected alternative was a stored record ended by an idle bound. That bound
+  is the same guess about a pause, made once and frozen, and it needed a
+  heartbeat from the page to keep a thinking user's sitting open.
+- **A sitting is over once its last act is more than 45 minutes old**, or once
+  its timer stopped. The ladder reads a rung's sitting that is over with no
+  submission as a skip, as `../flows/solving-a-rung.md` gives.
 
-## The record
+## The timer
 
-- **The record is stored rather than held in the process that minted it.**
-  One sitting reaches the engine as several calls, and a restart between them
-  would lose the start the duration is measured from.
-- **The store is revised in place, as the draft store is.** A sitting's state
-  moves while the sitting runs, so the sitting store can be refactored where
-  the append-only logs cannot.
-- **The pauses live in that store alone, and a refactor of it can lose them.**
-  No append-only record carries the pause history. That cost is accepted: a
-  sitting is evidence about how practice ran rather than a record the board
-  counts.
-- **The record is kept after the sitting ends**, and `ended_at` closes it. How
-  often practice is interrupted and how many sittings a day holds are readable
-  in the sitting store alone.
-- **A sitting records the device it was minted on**, as `device`, named as a
-  knowledge record names its device: `web` on the web, the device name on the
-  phone. A solve typed on a phone is slower than one typed at a keyboard, and
-  execution reads the elapsed time, so the two have to read apart.
-- **The minting device names the whole sitting.** A press from a second device
-  reaches the running sitting, and that device is not recorded. The field is
-  absent on every sitting stored before it.
-- **A sitting records when it was last touched**, as `last_active_at`. Minting
-  the sitting, serving its problem while it runs, a submission, a pause and a
-  resume each set it. The record then
-  says when practice stopped, without a reader joining the attempt log to it.
-
-## The clock
-
-- **A sitting records when its clock started**, as `clock_started_at`. The clock
-  begins when the user presses Start. A sitting the first submission minted
-  carries no clock start. Reading done before the press is not counted.
-- **A sitting whose clock never started is untimed.** `clock_started_at` stays
-  absent, and the sitting's attempts carry no `time_to_solve_sec`. Untimed
-  practice is legitimate, and a time reconstructed afterwards would be a guess.
-- **A running clock is paused and resumed, and the clock stops for a pause.**
-  The user steps away from the problem, and a duration counting the hours away
-  says nothing about solving it. A clock that never started has nothing to
-  pause, so every pause falls after `clock_started_at`.
+- **A timer is the stored record of timed practice on one problem.** It holds
+  the problem, the start, the pauses, the stop and the device it started on.
+  Untimed practice is legitimate and leaves no record but its acts.
+- **The user starts the timer with Start timer**, and pauses, resumes and
+  stops it. A timer runs until the user stops it. Starting a timer on a
+  problem whose timer runs reaches the running one, so a second tab shows the
+  same clock.
+- **A timer has no idle bound.** The timer is the user's, and returning to the
+  problem shows its time and Stop. A forgotten timer gives a long time to
+  solve, which mastery reads as slow. That cost is accepted against a page
+  heartbeat and an automatic end the user did not ask for.
 - **A pause is stored as its own interval**, `at` and `until`. A total of the
-  time paused says how long and never how often, and a sitting paused once for
-  two hours is different practice from a sitting paused nine times.
-- **Only the last pause is open, and a sitting ends with none open.** An
-  ended sitting holding an open pause would report an elapsed time that moved
-  with the moment it was read.
-- **The elapsed time runs from `clock_started_at` and excludes every pause**,
-  and the attempt carries it as `time_to_solve_sec`.
-- **A solving submission leaves the sitting running.** A further submission,
-  such as the better form after a brute force, joins the sitting and carries its
-  id. A user who solved and left the page leaves the sitting to the idle bound,
-  which ends it at the solve's `last_active_at`. `../flows/drill-loop.md` gives
-  why.
-- **The loop decides what starts and ends a pause**, not the record. A button,
-  a hidden tab and an idle timer each leave the same interval.
+  time paused says how long and never how often. Only the last pause is open,
+  and a timer stops with none open.
+- **The elapsed time runs from the start and excludes every pause.** A
+  submission while the timer runs carries the timer's id and the elapsed time
+  as `time_to_solve_sec`. An untimed submission carries neither, and a time
+  reconstructed afterwards would be a guess.
+- **A test run while the timer runs carries the timer's id**, so the grouping
+  reads it in the timer's sitting.
+- **The timer is revised in place, as the draft store is.** Its state moves
+  while it runs. No append-only record carries the pause history, and that
+  cost is accepted: the attempt carries the time the board reads.
+- **The page shows the timer, not the sitting.** A sitting has no address, no
+  end press and no ended state on screen. The Submissions tab reads past work
+  back, as `../web-app/pages/problems/problem/README.md` gives.
 
-## The idle bound
+## The stored sitting
 
-- **A sitting idle longer than 45 minutes is ended at its `last_active_at`.**
-  Two of the first seven sittings were left running, and serving that problem
-  again reached the old clock, which reports the hours away as time to solve.
-  An open pause is closed at the same moment, so an ended sitting holds no open
-  pause.
-- **The ending happens on the next read or action.** An abandoned sitting
-  stays open in the store until a request reaches it. The end is
-  `last_active_at`, so the elapsed time is the same whenever that happens.
-- **Serving the problem again shows no sitting** once the idle one is ended.
-  The next press or submission mints a new sitting, so the clock the solver
-  sees starts at zero.
-- **A clock press or submission past the idle bound ends the sitting and is
-  refused.** The engine closes it at its last activity before applying the
-  action.
-- **Pressing a cold sitting's End does not touch `last_active_at`.** A
-  sitting the user ended therefore carries an `ended_at` later than its
-  last activity, and one the bound ended carries the two equal. No field
-  states which happened, and the two timestamps say it.
-- **The bound counts idleness, not elapsed time.** A solver thinking for an
-  hour with the page open is practising, and the loop keeps that sitting
-  touched. `../flows/drill-loop.md` gives the loop's own steps, a hidden page
-  among them.
+- **A cold sitting is stored, minted as its statement is served.** Its clock
+  starts then. The rating reads its limit and its end.
+  `rating.md` gives its rules.
+- **A stored sitting idle longer than 45 minutes is ended at its
+  `last_active_at`.** The ending happens on the next read or action, so the
+  end is the same whenever a request reaches it. A cold sitting also ends at
+  its limit.
+- **A stored sitting records the device it was minted on**, as `device`, and
+  when it was last touched, as `last_active_at`. Each submission and each
+  read of a running stored sitting sets `last_active_at`.
+- **Pressing a cold sitting's End does not touch `last_active_at`.** A sitting
+  the user ended carries an `ended_at` later than its last activity, and one
+  the bound ended carries the two equal.
+- **The stored sittings of regular practice minted before the derived rule
+  are kept.** Their attempts carry their ids, and readers group those attempts
+  by them. Regular practice writes no new stored sitting.
 
 ## The live assistant
 
 - **Starting an assisted sitting sets `assistance` when the engine mints it.**
-  A learner ends an ordinary sitting before starting one with an assistant.
+  The assisted sitting is a stored sitting and keeps the stored rules above.
+  Its submissions and its test runs are sent to its own routes, so each
+  carries its id.
   The assistance is fixed so every submission can carry it for mastery.
 - **The authenticated assistant route sends the statement, signature, editor
   files and previous exchanges through the call log.** Each successful reply

@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from climb.board import candidates as technique_candidates
 from climb.board.candidates import stalest
+from climb.grouping import DerivedSitting
 from climb.log import CardRunLog
 from climb.matches import candidates, displayed
 from climb.mint import card_run
@@ -25,12 +26,10 @@ from climb.schema import (
     Problem,
     ProblemDifficulty,
     ProblemHead,
-    Sitting,
     Solution,
     SolutionHead,
     TemplateMatch,
 )
-from climb.sitting import over
 
 # how many probes a start draws. One until use says otherwise, which
 # `flows/starting-a-card-run.md` names as deferred
@@ -163,12 +162,12 @@ def ladder(
     attempts: Iterable[Attempt],
     *,
     since: datetime | None = None,
-    sittings: Iterable[Sitting] = (),
+    held: Iterable[DerivedSitting] = (),
     now: datetime | None = None,
 ) -> Ladder:
     """One card's ladder. A reader resolving several holds a `Corpus`."""
     return Corpus(problems, solutions, matches).ladder(
-        card, attempts, since=since, sittings=sittings, now=now
+        card, attempts, since=since, held=held, now=now
     )
 
 
@@ -241,7 +240,7 @@ class Corpus:
         attempts: Iterable[Attempt],
         *,
         since: datetime | None = None,
-        sittings: Iterable[Sitting] = (),
+        held: Iterable[DerivedSitting] = (),
         now: datetime | None = None,
     ) -> Ladder:
         """A rung per template the corpus covers, then the selector's fill.
@@ -255,7 +254,7 @@ class Corpus:
         """
         attempts = list(attempts)
         done = _solved(attempts, since)
-        skipped = _skipped(sittings, attempts, since, now or datetime.now(UTC)) - done
+        skipped = _skipped(held, since, now or datetime.now(UTC)) - done
         # ranked as at the start: `content-repo/cards.md`, a rung keeps its
         # problem
         ranking = (
@@ -357,19 +356,16 @@ def _solved(attempts: Iterable[Attempt], since: datetime | None) -> set[str]:
     }
 
 
-def _skipped(
-    sittings: Iterable[Sitting], attempts: Iterable[Attempt], since: datetime | None, now: datetime
-) -> set[str]:
-    """The problems whose last sitting since the run began ended with no
+def _skipped(held: Iterable[DerivedSitting], since: datetime | None, now: datetime) -> set[str]:
+    """The problems whose last sitting since the run began is over with no
     submission. No run skips nothing, as it solves nothing."""
     if since is None:
         return set()
-    submitted = {attempt.sitting_id for attempt in attempts}
-    last: dict[str, Sitting] = {}
-    for one in sorted(sittings, key=lambda one: one.started_at):
-        if one.assistance is None and one.started_at >= since:
+    last: dict[str, DerivedSitting] = {}
+    for one in sorted(held, key=lambda one: one.began):
+        if not one.assisted and one.began >= since:
             last[one.problem_id] = one
-    return {id for id, one in last.items() if over(one, now) and one.id not in submitted}
+    return {id for id, one in last.items() if one.over(now) and not one.attempts}
 
 
 def _offered(card: Card, ranked: Iterable[Problem | ProblemHead]) -> list[ProblemHead]:

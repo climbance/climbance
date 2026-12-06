@@ -19,6 +19,7 @@ from climb.log.sittings import SittingStore
 from climb.log.store import AttemptLog
 from climb.log.table import Provider
 from climb.log.test_runs import TestRunLog
+from climb.log.timers import TimerStore
 from climb.log.users import ConnectedAccount, connected_accounts, email_of, named, signed_in
 
 __all__ = [
@@ -41,6 +42,7 @@ __all__ = [
     "SignedInDevice",
     "SittingStore",
     "TestRunLog",
+    "TimerStore",
     "UserLog",
     "account_deleted",
     "acted_beyond_attempts",

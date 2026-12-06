@@ -16,8 +16,17 @@ from climb.api.context import Root, UserId
 from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
 from climb.cases import CaseLog
+from climb.grouping import held
 from climb.ladder import start
-from climb.log import AttemptLog, CardRunLog, RecallLog, RetirementRequestLog, SittingStore
+from climb.log import (
+    AttemptLog,
+    CardRunLog,
+    RecallLog,
+    RetirementRequestLog,
+    SittingStore,
+    TestRunLog,
+    TimerStore,
+)
 from climb.problems import ProblemStore
 from climb.recall import reproduce
 from climb.retirement import requested
@@ -140,9 +149,9 @@ def started(root: Root, user_id: UserId, slug: str) -> CardRun:
     if card is None:
         raise HTTPException(status_code=404, detail=f"no card {slug}")
     attempts = AttemptLog(root).attempts(user_id)
-    sittings = SittingStore(root).all(user_id)
-    problems = logged_problems(root, attempts, sittings, [])
-    corpus = ladders_corpus(root, [card], attempts, sittings, problems, probes=True)
+    sat = held(root, user_id, attempts, TestRunLog(root).heads(user_id))
+    problems = logged_problems(root, attempts, sat, [])
+    corpus = ladders_corpus(root, [card], attempts, sat, problems, probes=True)
     return start(CardRunLog(root), card, corpus, attempts, user_id=user_id)
 
 
@@ -153,7 +162,7 @@ def started(root: Root, user_id: UserId, slug: str) -> CardRun:
 async def recalled(
     root: Root, user_id: UserId, slug: str, template_slug: str, body: Reproduction
 ) -> RecallAttempt:
-    card = await run_in_threadpool(_card, root, slug)
+    card = await run_in_threadpool(card_named, root, slug)
     return await reproduce(
         RecallLog(root),
         card.id,
@@ -164,7 +173,7 @@ async def recalled(
     )
 
 
-def _card(root: Database, slug: str) -> Card:
+def card_named(root: Database, slug: str) -> Card:
     found = CardStore(root).by_slug(slug)
     if found is None:
         raise HTTPException(status_code=404, detail=f"no card {slug}")
@@ -243,17 +252,22 @@ async def submission(root: Root, user_id: UserId, sitting_id: str, body: Submiss
     )
 
 
-# the code on the cases the user chose, minting no attempt: `api/submission.md`
+# a stored sitting's test run, so it groups with the sitting: `api/sitting.md`
 @router.post("/sittings/{sitting_id}/test-runs")
-async def test_run(root: Root, user_id: UserId, sitting_id: str, body: Testing) -> Tested:
+async def sitting_tested(root: Root, user_id: UserId, sitting_id: str, body: Testing) -> Tested:
+    found = SittingStore(root).get(sitting_id)
+    if found is None or found.user_id != user_id:
+        raise HTTPException(status_code=404, detail=f"no sitting {sitting_id}")
     return await test_run_async(
-        SittingStore(root),
+        ProblemStore(root),
+        TimerStore(root),
         CaseLog(root),
         AttemptLog(root),
-        sitting_id,
+        found.problem_id,
         body.code,
         body.cases,
         user_id=user_id,
+        stored=(SittingStore(root), sitting_id),
     )
 
 
@@ -281,7 +295,7 @@ def ended(root: Root, user_id: UserId, sitting_id: str) -> Timed:
 def unanswered(root: Root, user_id: UserId, sitting_id: str) -> Unclaimed:
     one = get(ProblemStore(root), SittingStore(root), sitting_id, user_id=user_id).sitting
     return Unclaimed(
-        techniques=_techniques(root, one.problem_id),
+        techniques=techniques_of(root, one.problem_id),
         attempts=unclaimed(AttemptLog(root), sitting_id, user_id=user_id),
     )
 
@@ -294,7 +308,7 @@ def claimed(root: Root, user_id: UserId, attempt_id: str, body: Claim) -> Attemp
         log,
         attempt_id,
         body.techniques,
-        candidates=_techniques(root, attempt.problem_id),
+        candidates=techniques_of(root, attempt.problem_id),
         user_id=user_id,
         confidence=body.confidence,
         declined=body.declined,
@@ -306,7 +320,7 @@ def labelled(root: Root, user_id: UserId, attempt_id: str, body: Label) -> SelfL
     return label(AttemptLog(root), attempt_id, body.mode, user_id=user_id)
 
 
-def _techniques(root: Database, problem_id: str) -> list[str]:
+def techniques_of(root: Database, problem_id: str) -> list[str]:
     # the derived view, which the stored problem does not carry
     (problem,) = [one for one in load_problems(root) if one.id == problem_id]
     return problem.techniques

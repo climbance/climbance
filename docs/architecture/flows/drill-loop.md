@@ -1,7 +1,8 @@
 # Drill loop
 
 Practice on a generated problem. The engine serves the statement, times the
-sitting and judges the submission, and records what only the user can say.
+practice where the user starts a timer, judges the submission, and records
+what only the user can say.
 `../web-app/pages/problems/problem/README.md` gives the page a sitting is
 held on.
 
@@ -30,8 +31,8 @@ sequenceDiagram
     learner->>web_app: practises in a browser [a web browser]
     web_app->>submission: submits code for the problem#59; runs it on the cases the user chose
     submission->>run_faults: counts recent runs against the caps
-    submission->>sitting: mints the sitting where no clock started
-    sitting->>database: revises the sitting in place
+    submission->>sitting: reads the running timer
+    sitting->>database: revises the timer and a stored sitting in place
     submission->>runner: runs the code against the problem's cases
     runner->>problems: reads the problem's cases
     problems->>database: reads the corpus
@@ -62,13 +63,14 @@ sequenceDiagram
    technique's cards are linked from this step on.
 2. Candidates for the technique, least recently attempted first, lowest solve
    rate breaking a tie. The user picks one.
-3. Opening the problem serves its statement and mints nothing. The clock
-   starts when the user presses Start, which mints the sitting if needed.
+3. Opening the problem serves its statement and mints nothing. A timer
+   starts when the user presses Start timer.
 4. The submission runs against the problem's own test cases, and the attempt is
-   minted carrying the result. A submission where no clock started mints the
-   sitting first.
-5. The learner can open Review attempts after any submission. A save
-   records an attempt claim and any self-label the learner chose.
+   minted carrying the result, and the timer's id where a timer runs.
+5. The learner can review any submission: on the web from the
+   submission's tab, on the phone under the verdict or on an opened
+   submission. A save records an
+   attempt claim and any self-label the learner chose.
 
 ## 1. The board
 
@@ -92,34 +94,31 @@ sequenceDiagram
 - **No press stands between the pick and the statement.** A press that started
   the clock before the statement was shown made opening a problem a commitment,
   and the author avoided opening problems because of it.
-- **Opening a problem records nothing.** `../api/sitting.md` gives why the
-  sitting waits for the first clock press, test run or submission. A user
-  can then read any number of statements before choosing one to solve.
+- **Opening a problem records nothing.** A sitting is derived from the
+  submissions and the test runs, as `../api/sitting.md` gives. A user can then
+  read any number of statements before choosing one to solve.
 
 ### The clock
 
-- **The clock is shown, and the user starts it.** The clock does not run until
-  the user presses start. A sitting whose clock never ran is untimed, and that
-  is a legitimate way to practise.
-- **The clock measures from its own start.** Reading done before the press is
-  not counted, and the attempt carries the time the clock ran.
+- **The user starts a timer, and practice is untimed until then.** Untimed
+  practice is legitimate, and the page shows no clock for it.
+- **The timer measures from its own start.** Reading done before the press is
+  not counted, and the attempt carries the time the timer ran.
 - **An attempt nobody timed stays untimed**, rather than carrying a duration
   reconstructed after the fact.
-- **A running clock is paused and resumed**, and the elapsed time the attempt
-  carries excludes every pause. `../api/sitting.md` gives what the record
-  holds. A pause and a stop are one press: a paused clock stays paused until
-  the user resumes it.
-- **A paused clock leaves the page usable, and a submission is still taken.**
+- **A running timer is paused, resumed and stopped by the user**, and the
+  elapsed time the attempt carries excludes every pause. `../api/sitting.md`
+  gives what the timer holds.
+- **A paused timer leaves the page usable, and a submission is still taken.**
   A pause stops the timing, not the practice. The attempt carries the time the
-  clock ran before the pause.
-- **A hidden page pauses a running clock, and the page returning resumes it.**
-  The clock counts the time on the problem, and a solver who left the tab is
-  away from it. A clock the user paused stays paused when the page returns,
-  since the page resumes only the pause hiding it started.
-- **A regular sitting ends at the idle bound `../api/sitting.md` gives, and
-  a cold sitting also at its End press.** A user who started a clock and
-  left the page has nothing to close, and mastery reads nothing from a
-  sitting with no submission.
+  timer ran before the pause.
+- **A hidden page leaves the timer as it is.** The timer is the user's to
+  pause. An automatic pause on hiding resumed on a return the user may not
+  have meant as practice, and a second rule about the clock was one more
+  thing to learn.
+- **A regular sitting has nothing to end.** A gap or a timer start begins the
+  next one, as `../api/sitting.md` gives. A cold sitting ends at its End
+  press or its limit.
 
 ### The editor
 
@@ -141,9 +140,12 @@ sequenceDiagram
   is work in progress.** The latest code is the newer of the unsent draft the
   browser holds and the code of the last attempt the engine stored. Reopening a
   half-solved problem continues it, where a blank file would cost the work.
-- **Code from a solve is never carried.** The editor opens on the signature
-  when the user's last attempt on the problem solved it. Prefilling an answer
-  turns a re-solve into reading it, and nothing is then retrieved.
+- **Code from a solve is never carried into a new sitting.** The editor opens
+  on the signature when the user's last attempt on the problem solved it and
+  that sitting is over. Prefilling an answer turns a re-solve into reading it,
+  and nothing is then retrieved. While the solving sitting is open, the
+  editor keeps what was typed in it, so a better form can follow a brute
+  force.
 - **Code from before a card run is never carried into that run's problems.** A
   problem opened from a card with a run open carries only code written after
   the run began. The run measures solving from its start, as
@@ -184,9 +186,11 @@ sequenceDiagram
 
 ## 5. The claim and the label
 
-- **Review attempts shows submissions without a user claim in order.** A
-  submission that failed on syntax and the one that passed are separate
-  evidence, so a learner can claim and label them individually.
+- **Each submission is reviewed on its own.** The web reviews the
+  submission whose tab is open. The phone reviews the submission under the
+  verdict, or the one opened from its Submissions tab. A submission that
+  failed on syntax and the one that passed are separate evidence, so a
+  learner claims and labels each.
 - **The label and the claim are cheap only here.** The candidates are the
   problem's own two or three techniques, the drilled one is the default since
   selection picked the problem by it, and the attempt is minutes old. Two facts

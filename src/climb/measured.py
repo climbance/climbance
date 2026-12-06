@@ -12,7 +12,7 @@ from climb import glicko
 from climb.attempt_claims import standing_attempt_claims
 from climb.board.ability import GAP, Chance, Sat, abilities, practised, weakest
 from climb.glicko import START, START_DEVIATION, Game, Rated, expected
-from climb.log import AttemptLog, SittingStore, latest_by_attempt
+from climb.log import AttemptLog, SittingStore, TestRunLog, latest_by_attempt
 from climb.ratings import RatingLog, Scored, standing_ratings
 from climb.schema import (
     Attempt,
@@ -22,6 +22,7 @@ from climb.schema import (
     ProblemHead,
     SelfLabel,
     Sitting,
+    TestRunHead,
 )
 from climb.sitting import lapsed
 from climb.solution_claims import load_problems, named_heads
@@ -144,6 +145,7 @@ class _Read:
     problems: Mapping[str, Problem | ProblemHead]
     attempts: list[Attempt]
     sittings: list[Sitting]
+    ran: list[TestRunHead]
     claims: Mapping[str, AttemptClaim]
     labels: Mapping[str, SelfLabel]
 
@@ -160,6 +162,7 @@ def _read(
         problems=problems,
         attempts=log.attempts(user_id),
         sittings=SittingStore(root).all(user_id),
+        ran=TestRunLog(root).heads(user_id),
         claims=standing_attempt_claims(log.claims(user_id)),
         labels=latest_by_attempt(log.self_labels(user_id)),
     )
@@ -192,6 +195,7 @@ def technique_abilities(
         problems=problems,
         attempts=attempts,
         sittings=sittings,
+        ran=TestRunLog(root).heads(user_id),
         claims=standing_attempt_claims(log.claims(user_id)),
         labels=latest_by_attempt(log.self_labels(user_id)),
     )
@@ -221,6 +225,7 @@ def _abilities(read: _Read, at: datetime, gap: float) -> tuple[dict[str, tuple[R
         read.labels,
         {one.id for one in read.sittings if one.cold},
         at,
+        ran=read.ran,
     )
     scores = {
         key: Rated(rating=one.score, deviation=one.deviation or 0.0)

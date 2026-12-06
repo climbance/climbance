@@ -17,6 +17,8 @@ from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.diagnosing import measured_causes
 from climb.graduation import Slip, failed_sittings, reading, slips
+from climb.grouping import DerivedSitting
+from climb.grouping import held as held_sittings
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
 from climb.ladder import Corpus, Ladder, met, unmet
@@ -26,7 +28,7 @@ from climb.log import (
     CardRunLog,
     PredictionLog,
     RecallLog,
-    SittingStore,
+    TestRunLog,
     latest_by_attempt,
 )
 from climb.pick import CardReading, Pick, pick
@@ -44,7 +46,7 @@ from climb.schema import (
     Rank,
     RecallAttempt,
     SelfLabel,
-    Sitting,
+    TestRunHead,
 )
 from climb.solution_claims import named_heads
 from climb.template_schedule import recall_probability, reviews
@@ -89,6 +91,7 @@ class Gathered:
     problems: dict[str, ProblemHead]
     heads: dict[str, ProblemHead]
     attempts: list[Attempt]
+    ran: list[TestRunHead]  # the test runs the sittings are derived with
     claims: dict[str, AttemptClaim]  # standing, by attempt id; read when picking
     labels: dict[str, SelfLabel]  # standing, by attempt id
     runs: dict[str, CardRun]  # the open run per card id
@@ -106,12 +109,13 @@ def user_slips(
     attempts: list[Attempt],
     cards: list[Card] | None = None,
     standing: dict[str, SelfLabel] | None = None,
+    ran: Sequence[TestRunHead] = (),
 ) -> frozenset[Slip]:
     """The user's failed sittings that held the form, read from the standing
     self-labels and the measured diagnoses. Only a failed sitting on a
     template's problem can slip, so a log holding none reads no diagnosis."""
     log = AttemptLog(root)
-    failed = failed_sittings(attempts, problems)
+    failed = failed_sittings(attempts, problems, ran=ran)
     if not failed:
         return frozenset()
     if standing is None:
@@ -129,15 +133,18 @@ def user_slips(
         asked = {one.problem_id for one in attempts if one.id in named}
         whole = {one.id: one for one in ProblemStore(root).named(asked)}
         diagnosed = measured_causes(whole, templates, attempts, found)
-    return slips(attempts, problems, labels, diagnosed)
+    return slips(attempts, problems, labels, diagnosed, ran=ran)
 
 
 def logged_problems(
-    root: Root, attempts: list[Attempt], sittings: list[Sitting], runs: Iterable[CardRun]
+    root: Root,
+    attempts: list[Attempt],
+    sat: Sequence[DerivedSitting],
+    runs: Iterable[CardRun],
 ) -> list[ProblemHead]:
     """The problems the user's attempts, sittings and runs' probes name, read
     as heads by id."""
-    named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
+    named = {one.problem_id for one in attempts} | {one.problem_id for one in sat}
     named |= {probe.problem_id for run in runs for probe in run.probes}
     return named_heads(root, named)[0]
 
@@ -146,7 +153,7 @@ def ladders_corpus(
     root: Root,
     cards: list[Card],
     attempts: list[Attempt],
-    sittings: list[Sitting],
+    sat: Sequence[DerivedSitting],
     named: Sequence[Problem | ProblemHead],
     **wanted: bool,
 ) -> Corpus:
@@ -157,17 +164,10 @@ def ladders_corpus(
         Wanted(
             named=[ProblemHead.model_validate(one) for one in named],
             tried={one.problem_id for one in attempts},
-            skipped=_unsubmitted(sittings, attempts),
+            skipped={one.problem_id for one in sat if not one.attempts},
             **wanted,
         ),
     )
-
-
-def _unsubmitted(sittings: Iterable[Sitting], attempts: Iterable[Attempt]) -> set[str]:
-    """The problems some sitting ended with no submission on: a run skipped
-    none other, so their count bounds the rows a ladder skips past."""
-    submitted = {one.sitting_id for one in attempts}
-    return {one.problem_id for one in sittings if one.id not in submitted}
 
 
 def started_ladders(
@@ -175,7 +175,7 @@ def started_ladders(
     cards: list[Card],
     runs: dict[str, CardRun],
     attempts: list[Attempt],
-    sittings: list[Sitting],
+    sat: Sequence[DerivedSitting],
     named: Sequence[Problem | ProblemHead],
     **wanted: bool,
 ) -> tuple[Corpus, dict[str, Ladder]]:
@@ -183,9 +183,9 @@ def started_ladders(
     read. A card with no run is not started and not met whatever its ladder
     holds, so none is built for it."""
     started = [card for card in cards if card.id in runs]
-    corpus = ladders_corpus(root, started, attempts, sittings, named, **wanted)
+    corpus = ladders_corpus(root, started, attempts, sat, named, **wanted)
     return corpus, {
-        card.slug: corpus.ladder(card, attempts, since=runs[card.id].started_at, sittings=sittings)
+        card.slug: corpus.ladder(card, attempts, since=runs[card.id].started_at, held=sat)
         for card in started
     }
 
@@ -203,12 +203,13 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     recalls: dict[str, list[RecallAttempt]] = defaultdict(list)
     for one in every:
         recalls[one.card_id].append(one)
-    sittings = SittingStore(root).all(user_id)
-    problems = logged_problems(root, attempts, sittings, runs.values())
+    ran = TestRunLog(root).heads(user_id)
+    sat = held_sittings(root, user_id, attempts, ran)
+    problems = logged_problems(root, attempts, sat, runs.values())
     by_id = {one.id: one for one in problems}
-    slipped = user_slips(root, user_id, by_id, attempts, cards, labels)
-    read = executed.execution(attempts, by_id, claims, labels) if picking else {}
-    corpus, held = started_ladders(root, cards, runs, attempts, sittings, problems, written=picking)
+    slipped = user_slips(root, user_id, by_id, attempts, cards, labels, ran)
+    read = executed.execution(attempts, by_id, claims, labels, ran=ran) if picking else {}
+    corpus, held = started_ladders(root, cards, runs, attempts, sat, problems, written=picking)
     reached = {
         card.slug
         for card in cards
@@ -219,7 +220,9 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     for card in cards:
         run = runs.get(card.id)
         rungs = held[card.slug].rungs if card.slug in held else []
-        state, upcoming = reading(card, run, rungs, attempts, by_id, recalls[card.id], slipped)
+        state, upcoming = reading(
+            card, run, rungs, attempts, by_id, recalls[card.id], slipped, ran=ran
+        )
         readings.append(
             CardReading(
                 card=card,
@@ -232,7 +235,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
                 execution=read.get(card.technique, (0, None))[1],
             )
         )
-    found_reviews = reviews(every, attempts, by_id) if picking else {}
+    found_reviews = reviews(every, attempts, by_id, ran=ran) if picking else {}
     now = datetime.now(UTC)
     heads = {one.id: one for one in corpus.problems}
     chosen = pick(readings, found_reviews, heads.values(), attempts, now) if picking else None
@@ -245,6 +248,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
         problems=by_id,
         heads=heads,
         attempts=attempts,
+        ran=ran,
         claims=claims,
         labels=labels,
         runs=runs,

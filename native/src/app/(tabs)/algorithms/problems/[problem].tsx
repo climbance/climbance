@@ -1,20 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Button, IconButton, SegmentedButtons, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CLOCK_PAUSED,
   CLOCK_RUNNING,
-  clockState,
   editorOpening,
   RESTORE_SOLVE,
-  REVIEW_ATTEMPTS,
-  SITTING_ENDED,
-  sittingBack,
-  problemFrom,
-  type ProblemFrom,
+  REVIEW_SUBMISSION,
+  ALL_SUBMISSIONS,
+  SUBMISSIONS,
   sittingRefused,
   type Draft,
   submitLabel,
@@ -25,16 +22,16 @@ import {
   SITTING_CODE,
   keyboardToggle,
   PROBLEM_RETIRED,
-  type ClockMove,
-  moveSitting,
-  type Moved,
-  PracticeClock,
+  moveTimer,
+  RequestQueue,
   nextRung,
   nextRungAfter,
-  sittingControls,
-  submitToSitting,
-  TOUCH_MS,
-  touchSitting,
+  submitPractice,
+  type Timed,
+  type TimerMove,
+  timerControls,
+  timerLabel,
+  timerState,
   problemFacts,
 } from '@climb/core';
 import { engine } from '@/lib/engine';
@@ -49,7 +46,8 @@ import type { Key } from '@/lib/keys';
 import { KeyPad } from '@/ui/keys';
 import { Markdown } from '@/ui/markdown';
 import { ReportProblem } from '@/ui/report';
-import { ClaimSheet } from '@/ui/claim';
+import { ReviewSheet } from '@/ui/claim';
+import { SubmissionDetail, SubmissionList } from '@/ui/submissions';
 import { Badge } from '@/ui/rows';
 import { ElapsedClock, SubmissionVerdict } from '@/ui/verdict';
 
@@ -58,10 +56,10 @@ type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
 
 /**
- * A problem's record and its statement, and the sitting on it: the statement
- * and the editor as two tabs, under one bar holding the clock. Reading the
- * statement mints nothing, and the first clock press or submission mints the
- * sitting, as `api/sitting.md` gives.
+ * A problem's record and its statement, and the practice on it: the
+ * statement, the editor and the submissions as three tabs, under one bar
+ * holding the timer. Reading the statement mints nothing, and the timer runs
+ * only on its press, as `api/sitting.md` gives.
  */
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now();
@@ -73,8 +71,7 @@ export default function ProblemScreen() {
     problem = '',
     technique,
     card,
-    from: listing,
-  } = useLocalSearchParams<{ problem: string; technique?: string; card?: string; from?: string }>();
+  } = useLocalSearchParams<{ problem: string; technique?: string; card?: string }>();
   const picked = useEngine('/api/problems/{problem_id}', { problem_id: problem });
   const listed = useEngine('/api/cards');
   // the cards only add their links, so a failed list reads as none, as on the web
@@ -146,11 +143,6 @@ export default function ProblemScreen() {
           key={problem}
           problemId={problem}
           card={card ?? null}
-          from={problemFrom(
-            card ? { slug: card, title: listed.data?.find((one) => one.slug === card)?.title ?? null } : null,
-            technique ?? null,
-            listing === 'problems',
-          )}
           drilled={technique ?? null}
           facts={facts}
           onSubmitted={picked.reload}
@@ -164,7 +156,6 @@ export default function ProblemScreen() {
 function SittingOn({
   problemId,
   card,
-  from,
   drilled,
   facts,
   onSubmitted,
@@ -172,7 +163,6 @@ function SittingOn({
 }: {
   problemId: string;
   card: string | null;
-  from: ProblemFrom;
   // the technique the claim answers for: the card's own, or the pick's
   drilled: string | null;
   facts: ReactNode;
@@ -190,17 +180,16 @@ function SittingOn({
   useEffect(() => {
     void draftOf(problemId).then(setKept);
   }, [problemId]);
-  const [moved, setMoved] = useState<Moved | null>(null);
-  const [actions] = useState(() => new PracticeClock());
-  const accept = useCallback((reading: Moved) => {
-    actions.accept(reading);
-    setMoved(reading);
-  }, [actions]);
+  // the timer as the last press left it, over the one the statement came with
+  const [timed, setTimed] = useState<Timed | null>(null);
+  const [presses] = useState(() => new RequestQueue());
   const [moving, setMoving] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
-  const [tab, setTab] = useState<'statement' | 'code'>('statement');
+  const [tab, setTab] = useState<'statement' | 'code' | 'submissions'>('statement');
+  // the submission open in the Submissions tab, none while the list shows
+  const [openedId, setOpened] = useState<string | null>(null);
   const [keys, setKeys] = useState(true);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submissions, setSubmissions] = useState(0);
@@ -211,13 +200,12 @@ function SittingOn({
   const [names, setNames] = useState<string[]>([]);
   const code = useRef<string | null>(null);
 
-  // each reading of the statement is a reading of the sitting, stamped on arrival
   const statement: Served | null = served.data;
+  // stamped once it arrives: the clock counts on from that moment
+  const [arrived, setArrived] = useState(0);
   useEffect(() => {
-    if (statement?.sitting && !actions.latest) {
-      accept({ sitting: statement.sitting, elapsedSec: statement.elapsed_sec, at: now() });
-    }
-  }, [accept, actions, statement]);
+    if (statement) setArrived(now());
+  }, [statement]);
 
   // what a new sitting may open on, bounded by the card's run where the
   // problem came from a card. A carry that failed opens on the signature
@@ -238,15 +226,13 @@ function SittingOn({
     };
   }, [origin, problemId, card]);
 
-  // the running sitting comes with the statement, so the first render already
-  // names it, and the editor seeds from that sitting's own draft
-  const current = moved?.sitting ?? statement?.sitting ?? null;
-  const sittingId = current?.id ?? null;
-  const clock = clockState(current);
-  const controls = sittingControls(clock, sittingId);
-  const solvedNow = (submitted ?? statement?.last ?? null)?.attempt.solved === true;
-  // a solve leaves the sitting running: `api/sitting.md`
-  const settled = clock.ended || solvedNow;
+  const timer = timed ? timed.timer : (statement?.timer ?? null);
+  const clock = timerState(timer);
+  const reading = timed ?? { elapsedSec: statement?.elapsed_sec ?? null, at: arrived };
+  const solvedNow = submitted?.attempt.solved === true;
+  // a solve ends nothing: the screen offers its next act while the solving
+  // sitting is open, `api/sitting.md`
+  const settled = solvedNow || carry?.solving_open === true;
   const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null);
   useEffect(() => {
     if (!settled || card === null) return;
@@ -254,50 +240,17 @@ function SittingOn({
   }, [settled, card, problemId, origin]);
 
   const client = useCallback(async () => engine(origin, await getToken()), [origin]);
-  const refresh = useCallback(async (id: string) => {
-    const read = await touchSitting(await client(), id, now);
-    if (read.ok) accept(read.value);
-  }, [accept, client]);
 
-  useEffect(() => {
-    if (sittingId === null || !controls.touch) return;
-    const tick = setInterval(() => {
-      void actions.run(async () => {
-        if (AppState.currentState === 'active' && !actions.latest?.sitting.ended_at) await refresh(sittingId);
-      });
-    }, TOUCH_MS);
-    return () => clearInterval(tick);
-  }, [actions, sittingId, controls.touch, refresh]);
-
-  const applyMove = useCallback(async (to: ClockMove, id: string | null, quiet: boolean) => {
+  async function move(to: TimerMove) {
     setMoving(true);
-    if (!quiet) setRefused(null);
-    try {
-      const out = await moveSitting(await client(), problemId, device, id, to, now);
-      if (out.minted) accept(out.minted);
-      if (out.ok) {
-        accept(out.value);
-        return out.value;
-      }
-      if (!quiet) setRefused(out.refused);
-      const target = out.minted?.sitting.id ?? id;
-      if (target !== null) await refresh(target);
-      return null;
-    } finally {
-      setMoving(false);
-    }
-  }, [accept, client, device, problemId, refresh]);
-
-  function move(to: ClockMove) {
-    return actions.run(() => applyMove(to, actions.latest?.sitting.id ?? sittingId, false));
-  }
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => {
-      void actions.visibility(state !== 'active', current, (to, id) => applyMove(to, id, true));
+    setRefused(null);
+    await presses.run(async () => {
+      const out = await moveTimer(await client(), problemId, device, timer, to, now);
+      if (out.ok) setTimed(out.value);
+      else setRefused(out.refused);
     });
-    return () => sub.remove();
-  }, [actions, applyMove, current]);
+    setMoving(false);
+  }
 
   if (served.error || !statement || carry === undefined || kept === undefined)
     return (
@@ -308,9 +261,9 @@ function SittingOn({
       </View>
     );
 
-  const opened = editorOpening(kept, sittingId, carry, statement.signature, statement.last ?? null);
-  // this screen's own submission, else the one a reopened sitting reads back
-  const verdict = submitted ?? statement.last ?? null;
+  const opened = editorOpening(kept, null, carry, statement.signature);
+  // this screen's own submission
+  const verdict = submitted;
   const solve = carry?.solved_code ?? null;
   // the user's own act: a solve is never carried, so it returns only here
   function restore() {
@@ -324,17 +277,12 @@ function SittingOn({
     setRunning(true);
     setRefused(null);
     const body = { code: code.current ?? opened.code, restored: restored.current ?? opened.restored };
-    await actions.run(async () => {
-      const id = actions.latest?.sitting.id ?? sittingId;
-      const sent = await submitToSitting(await client(), problemId, device, id, body, now);
-      if (sent.minted) accept(sent.minted);
-      if (sent.ok) {
-        setSubmitted(sent.value.submitted);
-        setSubmissions((one) => one + 1);
-        onSubmitted();
-        accept(sent.value.moved);
-      } else setRefused(sent.refused);
-    });
+    const sent = await submitPractice(await client(), problemId, null, body);
+    if (sent.ok) {
+      setSubmitted(sent.value);
+      setSubmissions((one) => one + 1);
+      onSubmitted();
+    } else setRefused(sent.refused);
     setRunning(false);
   }
 
@@ -345,8 +293,7 @@ function SittingOn({
 
   return (
     <View style={{ flex: 1, paddingBottom: bottom + 8 }}>
-      {/* the sitting is run from one bar above both tabs: the clock is what
-          the solver is watched by */}
+      {/* the timer is run from one bar above the tabs */}
       <View style={[styles.row, { paddingHorizontal: space[3], paddingVertical: space[1], gap: space[2] }]}>
         {clock.running ? (
           <View
@@ -359,41 +306,22 @@ function SittingOn({
             }}
           />
         ) : null}
-        {/* a sitting whose clock never ran shows no clock: Start timer says it */}
-        {clock.untimed ? null : moved ? (
-          <ElapsedClock elapsedSec={moved.elapsedSec} receivedAt={moved.at} running={clock.running} />
-        ) : null}
-        {clock.paused && !clock.ended ? (
+        {/* untimed practice shows no clock: Start timer says it */}
+        {clock.none ? null : (
+          <ElapsedClock elapsedSec={reading.elapsedSec} receivedAt={reading.at} running={clock.running} />
+        )}
+        {clock.paused ? (
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {CLOCK_PAUSED}
           </Text>
         ) : null}
         <View style={{ flex: 1 }} />
-        {clock.ended ? (
-          <>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {SITTING_ENDED}
-            </Text>
-            <Button mode={after ? 'outlined' : 'contained'} compact onPress={() => router.back()}>
-              {sittingBack(from)}
-            </Button>
-          </>
-        ) : (
-          <>
-            {/* one press for the clock: it starts a clock that never ran,
-                resumes a paused one, and pauses a running one */}
-            {controls.clock ? (
-              <Button
-                mode="outlined"
-                compact
-                disabled={moving}
-                onPress={() => controls.clock && void move(controls.clock.to)}
-              >
-                {controls.clock.label}
-              </Button>
-            ) : null}
-          </>
-        )}
+        {/* the timer's presses, as core picks them */}
+        {timerControls(timer).map((one) => (
+          <Button key={one.to} mode="outlined" compact disabled={moving} onPress={() => void move(one.to)}>
+            {timerLabel(one.label)}
+          </Button>
+        ))}
       </View>
       {/* under the bar rather than in it: a rung's title does not fit beside the clock */}
       {settled && after && card !== null ? (
@@ -418,11 +346,15 @@ function SittingOn({
       ) : null}
       <SegmentedButtons
         value={tab}
-        onValueChange={(value) => setTab(value as 'statement' | 'code')}
+        onValueChange={(value) => {
+          setTab(value as 'statement' | 'code' | 'submissions');
+          setOpened(null);
+        }}
         style={{ marginHorizontal: space[3], marginVertical: space[1.5] }}
         buttons={[
           { value: 'statement', label: SITTING_STATEMENT, icon: 'text-box-outline' },
           { value: 'code', label: SITTING_CODE, icon: 'code-tags' },
+          { value: 'submissions', label: SUBMISSIONS, icon: 'history' },
         ]}
       />
       {/* the editor stays mounted under the statement, so a tab switch keeps
@@ -435,6 +367,29 @@ function SittingOn({
         <Markdown>{statement.statement}</Markdown>
         <ReportProblem problemId={problemId} />
       </ScrollView>
+      {tab === 'submissions' ? (
+        <View style={[styles.page, { flex: 1, paddingTop: space[1] }]}>
+          {openedId === null ? (
+            <ScrollView>
+              <SubmissionList problemId={problemId} version={submissions} onOpen={setOpened} />
+            </ScrollView>
+          ) : (
+            <>
+              <Button mode="text" compact icon="arrow-left" style={{ alignSelf: 'flex-start' }}
+                onPress={() => setOpened(null)}>
+                {ALL_SUBMISSIONS}
+              </Button>
+              <SubmissionDetail
+                key={openedId}
+                attemptId={openedId}
+                names={names}
+                drilled={drilled}
+                onReviewed={() => setSubmissions((one) => one + 1)}
+              />
+            </>
+          )}
+        </View>
+      ) : null}
       <View style={{ flex: 1, display: tab === 'code' ? 'flex' : 'none' }}>
         <CodeEditor
           ref={editor}
@@ -442,16 +397,16 @@ function SittingOn({
           initial={opened.code}
           onChange={(typed) => {
             code.current = typed;
-            void keepDraft(problemId, sittingId, typed, restored.current ?? opened.restored);
+            void keepDraft(problemId, null, typed, restored.current ?? opened.restored);
           }}
         />
         <View style={[styles.row, { paddingHorizontal: space[2], paddingVertical: space[1.5], gap: space[2] }]}>
-          <Button mode="contained" onPress={() => void submit()} disabled={running || clock.ended}>
+          <Button mode="contained" onPress={() => void submit()} disabled={running}>
             {submitLabel(running)}
           </Button>
           {/* quiet, and marked on the attempt: a solve typed over a restored
               one is not an independent solve */}
-          {solve !== null && !clock.ended ? (
+          {solve !== null ? (
             <Button mode="text" compact onPress={restore}>
               {RESTORE_SOLVE}
             </Button>
@@ -470,25 +425,26 @@ function SittingOn({
             <SubmissionVerdict submitted={verdict} />
           </ScrollView>
         ) : null}
-        {verdict !== null && sittingId !== null && current?.assistance !== 'assisted' ? (
+        {verdict !== null ? (
           <Button mode="text" compact style={{ alignSelf: 'flex-start', marginHorizontal: space[2] }}
             disabled={running} onPress={() => setReviewOpen(true)}>
-            {REVIEW_ATTEMPTS}
+            {REVIEW_SUBMISSION}
           </Button>
         ) : null}
-        {keys && !clock.ended ? (
+        {keys ? (
           <View style={{ paddingHorizontal: space[2], paddingTop: space[1.5] }}>
             <KeyPad lines names={names} onKey={onKey} />
           </View>
         ) : null}
       </View>
-      {reviewOpen && sittingId !== null ? (
-        <ClaimSheet
-          sittingId={sittingId}
+      {reviewOpen && verdict !== null ? (
+        <ReviewSheet
+          attemptId={verdict.attempt.id}
           drilled={drilled}
-          visible
-          review
-          onDone={() => setReviewOpen(false)}
+          onDone={(saved) => {
+            setReviewOpen(false);
+            if (saved) setSubmissions((one) => one + 1);
+          }}
         />
       ) : null}
     </View>

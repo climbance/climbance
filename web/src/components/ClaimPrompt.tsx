@@ -14,7 +14,6 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
-  NO_ATTEMPTS_TO_REVIEW,
   saveLabel,
   OF,
   claimDeclined,
@@ -39,11 +38,11 @@ type Props = {
   // the technique the problem was picked by: the default answer, since
   // selection chose the problem for it
   drilled: string | null
-  review?: boolean
   onDone: () => void
 }
 
-export function ClaimPrompt({ sittingId, drilled, review = false, onDone }: Props) {
+// every unclaimed attempt of a stored sitting in turn, a cold one's at its end
+export function ClaimPrompt({ sittingId, drilled, onDone }: Props) {
   const loaded = useLoaded(
     (signal) =>
       api.GET('/api/sittings/{sitting_id}/unclaimed', {
@@ -55,14 +54,11 @@ export function ClaimPrompt({ sittingId, drilled, review = false, onDone }: Prop
   const [answered, setAnswered] = useState(0)
   const data = loaded.data
   const attempts = data?.attempts ?? []
-  const empty = review && data !== undefined && attempts.length === 0
-  const finished = data !== undefined && answered >= attempts.length && !empty
+  const finished = data !== undefined && answered >= attempts.length
 
   useEffect(() => {
     if (finished) onDone()
   }, [finished, onDone])
-
-  if (empty) return <p className="text-meta text-muted-foreground">{NO_ATTEMPTS_TO_REVIEW}</p>
 
   if (data === undefined || finished)
     return (
@@ -79,7 +75,7 @@ export function ClaimPrompt({ sittingId, drilled, review = false, onDone }: Prop
       attempt={asked.attempt}
       modes={asked.modes}
       position={attemptLine(answered, attempts.length, asked.attempt)}
-      code={review ? (asked.attempt.code ?? null) : attemptCode(answered, attempts.length, asked.attempt)}
+      code={attemptCode(answered, attempts.length, asked.attempt)}
       techniques={data.techniques}
       drilled={drilled}
       onClaimed={() => setAnswered(answered + 1)}
@@ -92,14 +88,15 @@ type FormProps = {
   // the modes this attempt's verdict leaves open; none where the record
   // already answers why it went that way
   modes: FailureMode[]
-  position: string
+  // which of the sitting's attempts this is; none for one submission's review
+  position: string | null
   code: string | null
   techniques: string[]
   drilled: string | null
   onClaimed: () => void
 }
 
-function ClaimForm({ attempt, modes, position, code, techniques, drilled, onClaimed }: FormProps) {
+export function ClaimForm({ attempt, modes, position, code, techniques, drilled, onClaimed }: FormProps) {
   const [chosen, setChosen] = useState<string[]>(() => claimDefault(drilled, techniques))
   const [declined, setDeclined] = useState(false)
   const [confidence, setConfidence] = useState<Confidence | null>(null)
@@ -122,7 +119,7 @@ function ClaimForm({ attempt, modes, position, code, techniques, drilled, onClai
 
   return (
     <div className="space-y-section">
-      <p className="text-meta text-muted-foreground">{position}</p>
+      {position && <p className="text-meta text-muted-foreground">{position}</p>}
       {code !== null && (
         <div className="max-h-48 overflow-auto">
           <PythonCode code={code} />

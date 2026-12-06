@@ -5,9 +5,17 @@ from matching import canonical, card, problem, seeded, template
 
 import climb.ladder
 import climb.matches.gaps
+from climb.grouping import GAP, DerivedSitting, derived
 from climb.ladder import CardState, Corpus, Rung, card_state, ladder, next_rung, probes
 from climb.mint import generator_match, machine_match, user_match
-from climb.schema import Attempt, ProblemDifficulty, ProblemStatus, RetirementReason, Sitting
+from climb.schema import (
+    Attempt,
+    ProblemDifficulty,
+    ProblemStatus,
+    RetirementReason,
+    Sitting,
+    TestRunHead,
+)
 
 TECHNIQUE = "sliding-window"
 
@@ -580,6 +588,24 @@ def sat(problem_id: str, *, at: datetime = AFTER, ended: bool = True, id: str | 
     )
 
 
+def over(attempts: list[Attempt], stored: list[Sitting]) -> list[DerivedSitting]:
+    return derived(attempts, [], stored=stored)
+
+
+def test_test_runs_with_no_submission_past_the_gap_are_a_skip(database):
+    """A derived sitting holding only test runs ends at the gap like any
+    other: `api/sitting.md`."""
+    held = a_card(database, size=1)
+    problems = [problem("p-0", techniques=[TECHNIQUE])]
+    ran = TestRunHead(id="r1", created_at=AFTER, problem_id="p-0", sitting_id=None, timer_id=None)
+
+    resolved = ladder(
+        held, problems, [], [], [], since=BEGAN, held=derived([], [ran]), now=AFTER + 2 * GAP
+    )
+
+    assert [one.skipped for one in resolved.rungs] == [True]
+
+
 def test_a_skipped_rung_gives_way_to_another_problem_covering_its_templates(database):
     """The user gave up on that problem, and the form can be met on another."""
     held = a_card(database, size=1)
@@ -588,7 +614,7 @@ def test_a_skipped_rung_gives_way_to_another_problem_covering_its_templates(data
     matches = [generator_match(held.templates[0].id, f"s-{one.id}") for one in problems]
 
     resolved = ladder(
-        held, problems, solutions, matches, [], since=BEGAN, sittings=[sat("p-0")], now=AFTER
+        held, problems, solutions, matches, [], since=BEGAN, held=over([], [sat("p-0")]), now=AFTER
     )
 
     assert [(one.problem.id, one.skipped) for one in resolved.rungs] == [("p-1", False)]
@@ -619,7 +645,7 @@ def test_a_skipped_rung_with_no_other_problem_is_served_last(database):
     matches = [generator_match(held.templates[0].id, "s-p-0")]
 
     resolved = ladder(
-        held, problems, [canonical("p-0")], matches, [], since=BEGAN, sittings=[sat("p-0")]
+        held, problems, [canonical("p-0")], matches, [], since=BEGAN, held=over([], [sat("p-0")])
     )
 
     assert [(one.problem.id, one.skipped) for one in resolved.rungs] == [
@@ -634,7 +660,9 @@ def test_a_sitting_with_a_submission_is_no_skip(database):
     problems = [problem("p-0", techniques=[TECHNIQUE])]
     failed = attempted("p-0", at=AFTER).model_copy(update={"solved": False, "sitting_id": "s-p-0"})
 
-    resolved = ladder(held, problems, [], [], [failed], since=BEGAN, sittings=[sat("p-0")])
+    resolved = ladder(
+        held, problems, [], [], [failed], since=BEGAN, held=over([failed], [sat("p-0")])
+    )
 
     assert [one.skipped for one in resolved.rungs] == [False]
 
@@ -646,7 +674,7 @@ def test_a_sitting_before_the_run_or_still_running_is_no_skip(database):
     problems = [problem("p-0", techniques=[TECHNIQUE]), problem("p-1", techniques=[TECHNIQUE])]
     sittings = [sat("p-0", at=BEFORE), sat("p-1", ended=False)]
 
-    resolved = ladder(held, problems, [], [], [], since=BEGAN, sittings=sittings, now=AFTER)
+    resolved = ladder(held, problems, [], [], [], since=BEGAN, held=over([], sittings), now=AFTER)
 
     assert [one.skipped for one in resolved.rungs] == [False, False]
 
@@ -658,7 +686,14 @@ def test_a_sitting_left_past_the_idle_bound_is_a_skip(database):
     left = sat("p-0", ended=False)
 
     resolved = ladder(
-        held, problems, [], [], [], since=BEGAN, sittings=[left], now=AFTER + timedelta(hours=2)
+        held,
+        problems,
+        [],
+        [],
+        [],
+        since=BEGAN,
+        held=over([], [left]),
+        now=AFTER + timedelta(hours=2),
     )
 
     assert [one.skipped for one in resolved.rungs] == [True]
@@ -672,7 +707,7 @@ def test_the_last_sitting_since_the_run_decides(database):
     again = attempted("p-0", at=later).model_copy(update={"solved": False, "sitting_id": "s-2"})
     sittings = [sat("p-0"), sat("p-0", at=later, id="s-2")]
 
-    resolved = ladder(held, problems, [], [], [again], since=BEGAN, sittings=sittings)
+    resolved = ladder(held, problems, [], [], [again], since=BEGAN, held=over([again], sittings))
 
     assert [one.skipped for one in resolved.rungs] == [False]
 

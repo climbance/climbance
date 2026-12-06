@@ -145,7 +145,7 @@
       "type": "object"
     }
   },
-  "description": "A sitting's code run on the cases the user chose, minting no attempt:\n`api/submission.md`.",
+  "description": "Code run on the cases the user chose, minting no attempt:\n`api/submission.md`.",
   "properties": {
     "cap_ms": {
       "exclusiveMinimum": 0,
@@ -173,15 +173,41 @@
       "title": "Id",
       "type": "string"
     },
+    "problem_id": {
+      "minLength": 1,
+      "title": "Problem Id",
+      "type": "string"
+    },
     "runner": {
       "minLength": 1,
       "title": "Runner",
       "type": "string"
     },
     "sitting_id": {
-      "minLength": 1,
-      "title": "Sitting Id",
-      "type": "string"
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sitting Id"
+    },
+    "timer_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timer Id"
     },
     "user_id": {
       "minLength": 1,
@@ -193,7 +219,7 @@
     "id",
     "created_at",
     "user_id",
-    "sitting_id",
+    "problem_id",
     "code",
     "cap_ms",
     "runner",

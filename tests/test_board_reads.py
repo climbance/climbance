@@ -68,6 +68,7 @@ def whole_corpus_projection(database) -> dict:
         problems={one.id: one for one in load_problems(database)},
         attempts=log.attempts(USER),
         sittings=SittingStore(database).all(USER),
+        ran=[],
         claims=standing_attempt_claims(log.claims(USER)),
         labels=latest_by_attempt(log.self_labels(USER)),
     )

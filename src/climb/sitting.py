@@ -12,7 +12,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from climb import mint
 from climb.caps import capped
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog
+from climb.grouping import GAP, DerivedSitting, derived
+from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog, TimerStore
 from climb.log.assistant import runs_since
 from climb.problems import ProblemStore
 from climb.schema import (
@@ -29,6 +30,8 @@ from climb.schema import (
     SelfLabel,
     Sitting,
     TestCase,
+    TestRunHead,
+    Timer,
 )
 from climb.schema.sitting import Assistance
 from climb.statement import signed
@@ -68,19 +71,21 @@ class Failure(BaseModel):
 
 class Submitted(BaseModel):
     """The attempt a submission minted, the per-case verdict behind its
-    `solved`, and the sitting as the submission left it."""
+    `solved`, and the stored sitting or the timer it was made on."""
 
     model_config = ConfigDict(frozen=True)
 
     attempt: Attempt
-    sitting: Sitting
+    sitting: Sitting | None = None  # a cold or an assisted sitting's
+    timer: Timer | None = None
     verification: AttemptVerification
     failure: Failure | None  # none on a submission that passed every case
 
 
 class _Statement(BaseModel):
     """What a solver is handed: the statement and the clock, and nothing the
-    problem was written from."""
+    problem was written from. `elapsed_sec` is taken on the engine's clock,
+    so a page counting on from it shows the number an attempt would carry."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -89,21 +94,19 @@ class _Statement(BaseModel):
     signature: str | None  # the `def solve(...)` line; none where a statement ends on prose
     # each sample's arguments, which a test run starts from: `api/submission.md`
     samples: list[list[Any]] = []
-    # taken on the engine's clock, so a page counting on from it shows the
-    # number an attempt would carry rather than one its own clock skews
-    elapsed_sec: float | None  # none while no clock has run
-    # the sitting's last submission: a reopened sitting reads its verdict back
-    last: Submitted | None = None
+    elapsed_sec: float | None  # none while no clock runs
 
 
 class Served(_Statement):
-    sitting: Sitting | None  # none until a clock press or a submission mints one
+    timer: Timer | None  # the problem's running timer
 
 
 class Seated(_Statement):
-    """A sitting read by its id, with its problem's statement."""
+    """A stored sitting read by its id, with its problem's statement."""
 
     sitting: Sitting
+    # its last submission: a reopened sitting reads its verdict back
+    last: Submitted | None = None
 
 
 class Carry(BaseModel):
@@ -115,10 +118,11 @@ class Carry(BaseModel):
 
     code: str | None  # the last attempt's code, none where it may not be carried
     at: datetime | None  # when that code was submitted
-    # the page carries no draft from the sitting that solved, nor one typed
-    # before that solve or before the run began
+    # the page carries no draft typed in the sitting that solved once that
+    # sitting is over, nor one typed before the run began
     solved_at: datetime | None
-    solved_sitting_id: str | None
+    solving_open: bool = False  # the sitting holding the last solve is not over
+    solved_closes_at: datetime | None = None  # when that sitting is over
     # the last solve's code, which the page restores only on the user's press
     solved_code: str | None
     run_started_at: datetime | None
@@ -136,25 +140,24 @@ class Asked(BaseModel):
 
 def serve(
     problems: ProblemStore,
-    sittings: SittingStore,
+    timers: TimerStore,
     problem_id: str,
     *,
     user_id: str,
     now: datetime | None = None,
 ) -> Served:
-    """The statement, and the sitting running on the problem where one runs.
-    Serving mints nothing: `api/sitting.md` waits for the first press or
-    submission."""
-    problem = _servable(problems, problem_id)
+    """The statement, and the problem's running timer. Serving mints
+    nothing: `api/sitting.md`."""
+    problem = servable(problems, problem_id)
     at = now or _clock()
-    one = _live(sittings, user_id, problem_id, at)
+    timer = timers.running(user_id, problem_id)
     prose, signature = signed(problem.statement)
     return Served(
         title=problem.title,
         statement=prose,
         signature=signature,
-        sitting=one,
-        elapsed_sec=one.elapsed(max(at, _active(one))) if one else None,
+        timer=timer,
+        elapsed_sec=timer.elapsed(at) if timer else None,
     )
 
 
@@ -170,7 +173,7 @@ def begin(
 ) -> Sitting:
     """The sitting a clock press or a submission runs in: the one running on
     the problem, or a new one minted on `device`."""
-    _servable(problems, problem_id)
+    servable(problems, problem_id)
     at = now or _clock()
     one = _live(sittings, user_id, problem_id, at)
     if one is None:
@@ -182,7 +185,7 @@ def begin(
     return one
 
 
-def _servable(problems: ProblemStore, problem_id: str) -> Problem:
+def servable(problems: ProblemStore, problem_id: str) -> Problem:
     problem = problems.get(problem_id)
     if problem is None:
         raise Missing(f"no problem {problem_id}")
@@ -285,26 +288,53 @@ def admit(
     return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
 
 
-def carry(attempts: Sequence[Attempt], *, run_started_at: datetime | None) -> Carry:
-    """The code a new sitting on a problem may open on. `attempts` are one
-    user's on one problem; `run_started_at` is the start of the card run the
-    problem was opened from, none where it was opened elsewhere."""
+def _closes(solving: DerivedSitting | None) -> datetime | None:
+    """When the solving sitting ended or will end: a timer's stop, else the
+    gap past its last act. None while a timer runs."""
+    if solving is None:
+        return None
+    if solving.ended_at is not None or solving.timed:
+        return solving.ended_at
+    return solving.last + GAP
+
+
+def carry(
+    attempts: Sequence[Attempt],
+    ran: Sequence[TestRunHead],
+    *,
+    run_started_at: datetime | None,
+    now: datetime | None = None,
+) -> Carry:
+    """The code the editor may open on. `attempts` and `ran` are one user's
+    on one problem; `run_started_at` is the start of the card run the problem
+    was opened from, none where it was opened elsewhere."""
+    at = now or _clock()
     ordered = sorted(
         (one for one in attempts if one.assistance is None), key=lambda one: one.finished_at
     )
     solves = [one for one in ordered if one.solved]
+    solving = next(
+        (
+            one
+            for one in derived(ordered, ran)
+            if solves and any(each.id == solves[-1].id for each in one.attempts)
+        ),
+        None,
+    )
+    open_ = solving is not None and not solving.over(at)
     last = ordered[-1] if ordered else None
     carried = (
         last is not None
         and last.code is not None
-        and not last.solved
+        and (not last.solved or open_)
         and (run_started_at is None or last.finished_at >= run_started_at)
     )
     return Carry(
         code=last.code if carried and last else None,
         at=last.finished_at if carried and last else None,
         solved_at=solves[-1].finished_at if solves else None,
-        solved_sitting_id=solves[-1].sitting_id if solves else None,
+        solving_open=open_,
+        solved_closes_at=_closes(solving),
         solved_code=solves[-1].code if solves else None,
         run_started_at=run_started_at,
     )

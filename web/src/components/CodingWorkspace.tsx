@@ -1,5 +1,5 @@
 import { AI_ENGINEERING_MENU, RESULTS, TESTCASE } from '@climb/core'
-import { Code2, FileText } from 'lucide-react'
+import { Code2, FileText, X } from 'lucide-react'
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
 import { useDefaultLayout } from 'react-resizable-panels'
 import { Link } from 'react-router'
@@ -95,6 +95,82 @@ export function WorkspacePane({
           {footer}
         </div>
       )}
+    </section>
+  )
+}
+
+export interface PaneTab {
+  id: string
+  label: string
+  icon?: ReactNode
+  // the colour of a submission's verdict, on its label
+  className?: string
+  onClose?: () => void
+  closeLabel?: string
+}
+
+// a pane whose strip holds tabs rather than one name: the problem beside its
+// submissions, each opened submission a tab that closes
+export function TabbedPane({
+  label,
+  tabs,
+  active,
+  onSelect,
+  children,
+}: {
+  label: string
+  tabs: PaneTab[]
+  active: string
+  onSelect: (id: string) => void
+  children: ReactNode
+}) {
+  return (
+    <section
+      aria-label={label}
+      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
+    >
+      <div
+        role="tablist"
+        aria-label={label}
+        className="flex h-10 shrink-0 items-stretch gap-1 overflow-x-auto border-b px-2 text-meta font-medium"
+      >
+        {tabs.map((tab) => (
+          <div
+            key={tab.id}
+            className={cn(
+              'flex shrink-0 items-center border-b-2 border-transparent',
+              tab.id === active && 'border-primary',
+            )}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab.id === active}
+              onClick={() => onSelect(tab.id)}
+              className={cn(
+                'flex h-full items-center gap-2 px-2 text-muted-foreground aria-selected:text-foreground [&>svg]:size-4',
+                tab.className,
+              )}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+            {tab.onClose && (
+              <button
+                type="button"
+                aria-label={tab.closeLabel}
+                onClick={tab.onClose}
+                className="mr-1 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <div role="tabpanel" className="min-h-0 flex-1 overflow-auto p-4">
+        {children}
+      </div>
     </section>
   )
 }
@@ -267,13 +343,21 @@ export function PracticePanes({
   problem,
   code,
   assistant,
+  show,
 }: {
   problem: ReactNode
   code: ReactNode
   assistant?: ReactNode
+  // a pane to switch to on a phone, each time `at` moves
+  show?: { name: string; at: number }
 }) {
   const desk = useMedia(DESK)
   const [active, setActive] = useState('Problem')
+  const [shown, setShown] = useState(show?.at)
+  if (show && show.at !== shown) {
+    setShown(show.at)
+    setActive(show.name)
+  }
   const panes = [
     { name: 'Problem', content: problem },
     { name: 'Code', content: code },

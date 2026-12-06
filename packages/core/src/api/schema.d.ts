@@ -106,23 +106,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/problems/{problem_id}/statement': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Statement */
-    get: operations['statement_api_problems__problem_id__statement_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/sittings/{sitting_id}': {
     parameters: {
       query?: never;
@@ -132,23 +115,6 @@ export interface paths {
     };
     /** Sitting */
     get: operations['sitting_api_sittings__sitting_id__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/problems/{problem_id}/carry': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Carried */
-    get: operations['carried_api_problems__problem_id__carry_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -307,8 +273,8 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Test Run */
-    post: operations['test_run_api_sittings__sitting_id__test_runs_post'];
+    /** Sitting Tested */
+    post: operations['sitting_tested_api_sittings__sitting_id__test_runs_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -479,6 +445,160 @@ export interface paths {
     put?: never;
     /** Submitted */
     post: operations['submitted_api_cold_sittings__sitting_id__submissions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems/{problem_id}/submissions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listed */
+    get: operations['listed_api_problems__problem_id__submissions_get'];
+    put?: never;
+    /** Submitted */
+    post: operations['submitted_api_problems__problem_id__submissions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/attempts/{attempt_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations['read_api_attempts__attempt_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems/{problem_id}/statement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Statement */
+    get: operations['statement_api_problems__problem_id__statement_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems/{problem_id}/carry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Carried */
+    get: operations['carried_api_problems__problem_id__carry_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems/{problem_id}/timer': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Timer Started */
+    post: operations['timer_started_api_problems__problem_id__timer_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/timers/{timer_id}/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Timer Paused */
+    post: operations['timer_paused_api_timers__timer_id__pause_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/timers/{timer_id}/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Timer Resumed */
+    post: operations['timer_resumed_api_timers__timer_id__resume_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/timers/{timer_id}/stop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Timer Stopped */
+    post: operations['timer_stopped_api_timers__timer_id__stop_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/problems/{problem_id}/test-runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tested */
+    post: operations['tested_api_problems__problem_id__test_runs_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1663,6 +1783,8 @@ export interface components {
       problem_id: string;
       /** Sitting Id */
       sitting_id?: string | null;
+      /** Timer Id */
+      timer_id?: string | null;
       /** Started At */
       started_at?: string | null;
       /**
@@ -2175,8 +2297,13 @@ export interface components {
       at: string | null;
       /** Solved At */
       solved_at: string | null;
-      /** Solved Sitting Id */
-      solved_sitting_id: string | null;
+      /**
+       * Solving Open
+       * @default false
+       */
+      solving_open: boolean;
+      /** Solved Closes At */
+      solved_closes_at?: string | null;
       /** Solved Code */
       solved_code: string | null;
       /** Run Started At */
@@ -3643,7 +3770,7 @@ export interface components {
     };
     /**
      * Seated
-     * @description A sitting read by its id, with its problem's statement.
+     * @description A stored sitting read by its id, with its problem's statement.
      */
     Seated: {
       /** Title */
@@ -3659,8 +3786,8 @@ export interface components {
       samples: unknown[][];
       /** Elapsed Sec */
       elapsed_sec: number | null;
-      last?: components['schemas']['Submitted'] | null;
       sitting: components['schemas']['Sitting'];
+      last?: components['schemas']['Submitted'] | null;
     };
     /**
      * Selector
@@ -3724,8 +3851,7 @@ export interface components {
       samples: unknown[][];
       /** Elapsed Sec */
       elapsed_sec: number | null;
-      last?: components['schemas']['Submitted'] | null;
-      sitting: components['schemas']['Sitting'] | null;
+      timer: components['schemas']['Timer'] | null;
     };
     /** SettingChange */
     SettingChange: {
@@ -3836,6 +3962,11 @@ export interface components {
       /** Cost */
       cost: number;
     };
+    /** Starting */
+    Starting: {
+      /** Device */
+      device?: string | null;
+    };
     /** Stint */
     Stint: {
       /** Id */
@@ -3917,13 +4048,70 @@ export interface components {
       restored: boolean;
     };
     /**
+     * SubmissionRead
+     * @description One submission whole: the code, the run, and its first failing case.
+     */
+    SubmissionRead: {
+      attempt: components['schemas']['Attempt'];
+      verification: components['schemas']['AttemptVerification'] | null;
+      failure: components['schemas']['Failure'] | null;
+      /** Cold */
+      cold: boolean;
+      /** Current */
+      current: boolean;
+      /** Reviewed */
+      reviewed: boolean;
+      /**
+       * Techniques
+       * @default []
+       */
+      techniques: string[];
+      /**
+       * Modes
+       * @default []
+       */
+      modes: components['schemas']['FailureMode'][];
+    };
+    /**
+     * SubmissionRow
+     * @description One submission as the list shows it.
+     */
+    SubmissionRow: {
+      /** Attempt Id */
+      attempt_id: string;
+      /**
+       * Finished At
+       * Format: date-time
+       */
+      finished_at: string;
+      /** Solved */
+      solved: boolean;
+      /** Passed */
+      passed: number;
+      /** Cases */
+      cases: number;
+      outcome: components['schemas']['CaseOutcome'] | null;
+      /** Time To Solve Sec */
+      time_to_solve_sec: number | null;
+      /** Cold */
+      cold: boolean;
+      /** Timed */
+      timed: boolean;
+      /** Current */
+      current: boolean;
+      assistance: components['schemas']['Assistance'] | null;
+      /** Reviewed */
+      reviewed: boolean;
+    };
+    /**
      * Submitted
      * @description The attempt a submission minted, the per-case verdict behind its
-     *     `solved`, and the sitting as the submission left it.
+     *     `solved`, and the stored sitting or the timer it was made on.
      */
     Submitted: {
       attempt: components['schemas']['Attempt'];
-      sitting: components['schemas']['Sitting'];
+      sitting?: components['schemas']['Sitting'] | null;
+      timer?: components['schemas']['Timer'] | null;
       verification: components['schemas']['AttemptVerification'];
       failure: components['schemas']['Failure'] | null;
     };
@@ -4132,7 +4320,7 @@ export interface components {
     TemplateKind: 'code' | 'procedure';
     /**
      * TestRun
-     * @description A sitting's code run on the cases the user chose, minting no attempt:
+     * @description Code run on the cases the user chose, minting no attempt:
      *     `api/submission.md`.
      */
     TestRun: {
@@ -4145,8 +4333,12 @@ export interface components {
       created_at: string;
       /** User Id */
       user_id: string;
+      /** Problem Id */
+      problem_id: string;
       /** Sitting Id */
-      sitting_id: string;
+      sitting_id?: string | null;
+      /** Timer Id */
+      timer_id?: string | null;
       /** Code */
       code: string;
       /** Cap Ms */
@@ -4193,15 +4385,25 @@ export interface components {
       /** Cases */
       cases: unknown[][];
     };
-    /**
-     * Timed
-     * @description A sitting a begin, a start, a pause, a resume or an end moved, with its
-     *     elapsed time on the engine's clock.
-     */
-    Timed: {
-      sitting: components['schemas']['Sitting'];
-      /** Elapsed Sec */
-      elapsed_sec: number | null;
+    /** Timer */
+    Timer: {
+      /** Id */
+      id: string;
+      /** User Id */
+      user_id: string;
+      /** Problem Id */
+      problem_id: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /** Stopped At */
+      stopped_at?: string | null;
+      /** Device */
+      device?: string | null;
+      /** Pauses */
+      pauses?: components['schemas']['Pause'][];
     };
     /**
      * Tried
@@ -4263,6 +4465,11 @@ export interface components {
       user_id: string;
       /** Sittings */
       sittings: components['schemas']['Sitting'][];
+      /**
+       * Timers
+       * @default []
+       */
+      timers: components['schemas']['Timer'][];
       /**
        * Assistant Turns
        * @default []
@@ -4408,6 +4615,26 @@ export interface components {
       | 'hardened'
       | 'landed'
       | 'rejected';
+    /**
+     * Timed
+     * @description A sitting a begin, a start, a pause, a resume or an end moved, with its
+     *     elapsed time on the engine's clock.
+     */
+    climb__api__writes__Timed: {
+      sitting: components['schemas']['Sitting'];
+      /** Elapsed Sec */
+      elapsed_sec: number | null;
+    };
+    /**
+     * Timed
+     * @description A timer and its elapsed time on the engine's clock, so a page counting
+     *     on from it shows the number an attempt would carry.
+     */
+    climb__timer__Timed: {
+      timer: components['schemas']['Timer'];
+      /** Elapsed Sec */
+      elapsed_sec: number;
+    };
   };
   responses: never;
   parameters: never;
@@ -4581,37 +4808,6 @@ export interface operations {
       };
     };
   };
-  statement_api_problems__problem_id__statement_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        problem_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Served'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
   sitting_api_sittings__sitting_id__get: {
     parameters: {
       query?: never;
@@ -4630,39 +4826,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Seated'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  carried_api_problems__problem_id__carry_get: {
-    parameters: {
-      query?: {
-        card?: string | null;
-      };
-      header?: never;
-      path: {
-        problem_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Carry'];
         };
       };
       /** @description Validation Error */
@@ -4893,7 +5056,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Timed'];
+          'application/json': components['schemas']['climb__api__writes__Timed'];
         };
       };
       /** @description Validation Error */
@@ -4977,7 +5140,7 @@ export interface operations {
       };
     };
   };
-  test_run_api_sittings__sitting_id__test_runs_post: {
+  sitting_tested_api_sittings__sitting_id__test_runs_post: {
     parameters: {
       query?: never;
       header?: never;
@@ -5029,7 +5192,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Timed'];
+          'application/json': components['schemas']['climb__api__writes__Timed'];
         };
       };
       /** @description Validation Error */
@@ -5060,7 +5223,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Timed'];
+          'application/json': components['schemas']['climb__api__writes__Timed'];
         };
       };
       /** @description Validation Error */
@@ -5091,7 +5254,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Timed'];
+          'application/json': components['schemas']['climb__api__writes__Timed'];
         };
       };
       /** @description Validation Error */
@@ -5122,7 +5285,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Timed'];
+          'application/json': components['schemas']['climb__api__writes__Timed'];
         };
       };
       /** @description Validation Error */
@@ -5323,6 +5486,330 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ColdSubmitted'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  listed_api_problems__problem_id__submissions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmissionRow'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  submitted_api_problems__problem_id__submissions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Submission'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Submitted'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_api_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmissionRead'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  statement_api_problems__problem_id__statement_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Served'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  carried_api_problems__problem_id__carry_get: {
+    parameters: {
+      query?: {
+        card?: string | null;
+      };
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Carry'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  timer_started_api_problems__problem_id__timer_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['Starting'] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['climb__timer__Timed'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  timer_paused_api_timers__timer_id__pause_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        timer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['climb__timer__Timed'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  timer_resumed_api_timers__timer_id__resume_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        timer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['climb__timer__Timed'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  timer_stopped_api_timers__timer_id__stop_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        timer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['climb__timer__Timed'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  tested_api_problems__problem_id__test_runs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Testing'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Tested'];
         };
       };
       /** @description Validation Error */

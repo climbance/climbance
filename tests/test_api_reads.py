@@ -386,19 +386,17 @@ def test_serving_the_statement_stores_no_sitting(client):
     served = client.get("/api/problems/p-sorting/statement").json()
 
     assert served["statement"] == "Given an array, return ..."
-    assert served["sitting"] is None
+    assert served["timer"] is None
 
 
 def test_beginning_stores_the_sitting_for_the_user(client):
-    """The first clock press or submission mints the sitting, and a second
-    tab's press reaches the same one."""
+    """A stored sitting is minted on its route, and a second tab's press
+    reaches the same one."""
     begun = client.post("/api/problems/p-sorting/sittings").json()
 
     assert (begun["sitting"]["user_id"], begun["sitting"]["problem_id"]) == (USER, "p-sorting")
     again = client.post("/api/problems/p-sorting/sittings").json()
     assert again["sitting"]["id"] == begun["sitting"]["id"]
-    served = client.get("/api/problems/p-sorting/statement").json()
-    assert served["sitting"]["id"] == begun["sitting"]["id"]
 
 
 @pytest.mark.parametrize("opened", ["get statement", "post sittings"])
@@ -416,17 +414,14 @@ def test_serving_a_retired_problem_is_refused(client, database, opened):
 
 
 def test_a_begun_sitting_is_read_back_by_its_id(client):
-    """A reload of the page naming `?sitting=` reaches the same statement and
-    clock."""
-    client.post("/api/problems/p-sorting/sittings")
+    """A reload of an assisted sitting's page, naming `?sitting=`, reaches the
+    same statement."""
+    begun = client.post("/api/problems/p-sorting/sittings").json()["sitting"]
     served = client.get("/api/problems/p-sorting/statement").json()
-    again = client.get(f"/api/sittings/{served['sitting']['id']}").json()
+    again = client.get(f"/api/sittings/{begun['id']}").json()
 
-    # no clock runs until the user starts it, and the reload touched the
-    # sitting, so its last activity moved
-    assert again.pop("elapsed_sec") is served.pop("elapsed_sec") is None
-    assert again["sitting"].pop("last_active_at") >= served["sitting"].pop("last_active_at")
-    assert again == served
+    assert again["sitting"]["id"] == begun["id"]
+    assert (again["statement"], again["signature"]) == (served["statement"], served["signature"])
 
 
 def test_another_user_s_sitting_is_not_found(client, database):

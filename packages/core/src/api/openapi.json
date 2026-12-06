@@ -209,45 +209,6 @@
         }
       }
     },
-    "/api/problems/{problem_id}/statement": {
-      "get": {
-        "summary": "Statement",
-        "operationId": "statement_api_problems__problem_id__statement_get",
-        "parameters": [
-          {
-            "name": "problem_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Problem Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Served"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/sittings/{sitting_id}": {
       "get": {
         "summary": "Sitting",
@@ -270,61 +231,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Seated"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/problems/{problem_id}/carry": {
-      "get": {
-        "summary": "Carried",
-        "operationId": "carried_api_problems__problem_id__carry_get",
-        "parameters": [
-          {
-            "name": "problem_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Problem Id"
-            }
-          },
-          {
-            "name": "card",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Card"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Carry"
                 }
               }
             }
@@ -684,7 +590,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Timed"
+                  "$ref": "#/components/schemas/climb__api__writes__Timed"
                 }
               }
             }
@@ -803,8 +709,8 @@
     },
     "/api/sittings/{sitting_id}/test-runs": {
       "post": {
-        "summary": "Test Run",
-        "operationId": "test_run_api_sittings__sitting_id__test_runs_post",
+        "summary": "Sitting Tested",
+        "operationId": "sitting_tested_api_sittings__sitting_id__test_runs_post",
         "parameters": [
           {
             "name": "sitting_id",
@@ -871,7 +777,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Timed"
+                  "$ref": "#/components/schemas/climb__api__writes__Timed"
                 }
               }
             }
@@ -910,7 +816,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Timed"
+                  "$ref": "#/components/schemas/climb__api__writes__Timed"
                 }
               }
             }
@@ -949,7 +855,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Timed"
+                  "$ref": "#/components/schemas/climb__api__writes__Timed"
                 }
               }
             }
@@ -988,7 +894,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Timed"
+                  "$ref": "#/components/schemas/climb__api__writes__Timed"
                 }
               }
             }
@@ -1259,6 +1165,451 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ColdSubmitted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems/{problem_id}/submissions": {
+      "get": {
+        "summary": "Listed",
+        "operationId": "listed_api_problems__problem_id__submissions_get",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmissionRow"
+                  },
+                  "title": "Response Listed Api Problems  Problem Id  Submissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Submitted",
+        "operationId": "submitted_api_problems__problem_id__submissions_post",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attempts/{attempt_id}": {
+      "get": {
+        "summary": "Read",
+        "operationId": "read_api_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems/{problem_id}/statement": {
+      "get": {
+        "summary": "Statement",
+        "operationId": "statement_api_problems__problem_id__statement_get",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Served"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems/{problem_id}/carry": {
+      "get": {
+        "summary": "Carried",
+        "operationId": "carried_api_problems__problem_id__carry_get",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          },
+          {
+            "name": "card",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Card"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Carry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems/{problem_id}/timer": {
+      "post": {
+        "summary": "Timer Started",
+        "operationId": "timer_started_api_problems__problem_id__timer_post",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Starting"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/climb__timer__Timed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/timers/{timer_id}/pause": {
+      "post": {
+        "summary": "Timer Paused",
+        "operationId": "timer_paused_api_timers__timer_id__pause_post",
+        "parameters": [
+          {
+            "name": "timer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Timer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/climb__timer__Timed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/timers/{timer_id}/resume": {
+      "post": {
+        "summary": "Timer Resumed",
+        "operationId": "timer_resumed_api_timers__timer_id__resume_post",
+        "parameters": [
+          {
+            "name": "timer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Timer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/climb__timer__Timed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/timers/{timer_id}/stop": {
+      "post": {
+        "summary": "Timer Stopped",
+        "operationId": "timer_stopped_api_timers__timer_id__stop_post",
+        "parameters": [
+          {
+            "name": "timer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Timer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/climb__timer__Timed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/problems/{problem_id}/test-runs": {
+      "post": {
+        "summary": "Tested",
+        "operationId": "tested_api_problems__problem_id__test_runs_post",
+        "parameters": [
+          {
+            "name": "problem_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Problem Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Testing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tested"
                 }
               }
             }
@@ -3912,6 +4263,17 @@
             ],
             "title": "Sitting Id"
           },
+          "timer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timer Id"
+          },
           "started_at": {
             "anyOf": [
               {
@@ -5669,16 +6031,22 @@
             ],
             "title": "Solved At"
           },
-          "solved_sitting_id": {
+          "solving_open": {
+            "type": "boolean",
+            "title": "Solving Open",
+            "default": false
+          },
+          "solved_closes_at": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Solved Sitting Id"
+            "title": "Solved Closes At"
           },
           "solved_code": {
             "anyOf": [
@@ -5709,7 +6077,6 @@
           "code",
           "at",
           "solved_at",
-          "solved_sitting_id",
           "solved_code",
           "run_started_at"
         ],
@@ -9450,6 +9817,9 @@
             ],
             "title": "Elapsed Sec"
           },
+          "sitting": {
+            "$ref": "#/components/schemas/Sitting"
+          },
           "last": {
             "anyOf": [
               {
@@ -9459,9 +9829,6 @@
                 "type": "null"
               }
             ]
-          },
-          "sitting": {
-            "$ref": "#/components/schemas/Sitting"
           }
         },
         "type": "object",
@@ -9473,7 +9840,7 @@
           "sitting"
         ],
         "title": "Seated",
-        "description": "A sitting read by its id, with its problem's statement."
+        "description": "A stored sitting read by its id, with its problem's statement."
       },
       "Selector": {
         "properties": {
@@ -9625,20 +9992,10 @@
             ],
             "title": "Elapsed Sec"
           },
-          "last": {
+          "timer": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Submitted"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sitting": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Sitting"
+                "$ref": "#/components/schemas/Timer"
               },
               {
                 "type": "null"
@@ -9652,7 +10009,7 @@
           "statement",
           "signature",
           "elapsed_sec",
-          "sitting"
+          "timer"
         ],
         "title": "Served"
       },
@@ -9935,6 +10292,24 @@
         ],
         "title": "SpendRow"
       },
+      "Starting": {
+        "properties": {
+          "device": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          }
+        },
+        "type": "object",
+        "title": "Starting"
+      },
       "Stint": {
         "properties": {
           "id": {
@@ -10184,13 +10559,185 @@
         ],
         "title": "Submission"
       },
+      "SubmissionRead": {
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/Attempt"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptVerification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Failure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cold": {
+            "type": "boolean",
+            "title": "Cold"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          },
+          "techniques": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Techniques",
+            "default": []
+          },
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/FailureMode"
+            },
+            "type": "array",
+            "title": "Modes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "verification",
+          "failure",
+          "cold",
+          "current",
+          "reviewed"
+        ],
+        "title": "SubmissionRead",
+        "description": "One submission whole: the code, the run, and its first failing case."
+      },
+      "SubmissionRow": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "title": "Attempt Id"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "solved": {
+            "type": "boolean",
+            "title": "Solved"
+          },
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_to_solve_sec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To Solve Sec"
+          },
+          "cold": {
+            "type": "boolean",
+            "title": "Cold"
+          },
+          "timed": {
+            "type": "boolean",
+            "title": "Timed"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "assistance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Assistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "finished_at",
+          "solved",
+          "passed",
+          "cases",
+          "outcome",
+          "time_to_solve_sec",
+          "cold",
+          "timed",
+          "current",
+          "assistance",
+          "reviewed"
+        ],
+        "title": "SubmissionRow",
+        "description": "One submission as the list shows it."
+      },
       "Submitted": {
         "properties": {
           "attempt": {
             "$ref": "#/components/schemas/Attempt"
           },
           "sitting": {
-            "$ref": "#/components/schemas/Sitting"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sitting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "verification": {
             "$ref": "#/components/schemas/AttemptVerification"
@@ -10209,12 +10756,11 @@
         "type": "object",
         "required": [
           "attempt",
-          "sitting",
           "verification",
           "failure"
         ],
         "title": "Submitted",
-        "description": "The attempt a submission minted, the per-case verdict behind its\n`solved`, and the sitting as the submission left it."
+        "description": "The attempt a submission minted, the per-case verdict behind its\n`solved`, and the stored sitting or the timer it was made on."
       },
       "Suggestion": {
         "properties": {
@@ -10687,10 +11233,34 @@
             "minLength": 1,
             "title": "User Id"
           },
-          "sitting_id": {
+          "problem_id": {
             "type": "string",
             "minLength": 1,
+            "title": "Problem Id"
+          },
+          "sitting_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Sitting Id"
+          },
+          "timer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timer Id"
           },
           "code": {
             "type": "string",
@@ -10720,14 +11290,14 @@
           "id",
           "created_at",
           "user_id",
-          "sitting_id",
+          "problem_id",
           "code",
           "cap_ms",
           "runner",
           "cases"
         ],
         "title": "TestRun",
-        "description": "A sitting's code run on the cases the user chose, minting no attempt:\n`api/submission.md`."
+        "description": "Code run on the cases the user chose, minting no attempt:\n`api/submission.md`."
       },
       "TestRunCase": {
         "properties": {
@@ -10879,30 +11449,67 @@
         ],
         "title": "Testing"
       },
-      "Timed": {
+      "Timer": {
         "properties": {
-          "sitting": {
-            "$ref": "#/components/schemas/Sitting"
+          "id": {
+            "type": "string",
+            "title": "Id"
           },
-          "elapsed_sec": {
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "problem_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Problem Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "stopped_at": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Elapsed Sec"
+            "title": "Stopped At"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "pauses": {
+            "items": {
+              "$ref": "#/components/schemas/Pause"
+            },
+            "type": "array",
+            "title": "Pauses"
           }
         },
         "type": "object",
         "required": [
-          "sitting",
-          "elapsed_sec"
+          "id",
+          "user_id",
+          "problem_id",
+          "started_at"
         ],
-        "title": "Timed",
-        "description": "A sitting a begin, a start, a pause, a resume or an end moved, with its\nelapsed time on the engine's clock."
+        "title": "Timer"
       },
       "Tried": {
         "properties": {
@@ -11053,6 +11660,14 @@
             },
             "type": "array",
             "title": "Sittings"
+          },
+          "timers": {
+            "items": {
+              "$ref": "#/components/schemas/Timer"
+            },
+            "type": "array",
+            "title": "Timers",
+            "default": []
           },
           "assistant_turns": {
             "items": {
@@ -11430,6 +12045,49 @@
         ],
         "title": "WritingState",
         "description": "How far a problem has been written. One state per step that can fail,\nin the order `cli/generation/states.md` gives; `landed` is where\n`ProblemStatus` starts."
+      },
+      "climb__api__writes__Timed": {
+        "properties": {
+          "sitting": {
+            "$ref": "#/components/schemas/Sitting"
+          },
+          "elapsed_sec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sitting",
+          "elapsed_sec"
+        ],
+        "title": "Timed",
+        "description": "A sitting a begin, a start, a pause, a resume or an end moved, with its\nelapsed time on the engine's clock."
+      },
+      "climb__timer__Timed": {
+        "properties": {
+          "timer": {
+            "$ref": "#/components/schemas/Timer"
+          },
+          "elapsed_sec": {
+            "type": "number",
+            "title": "Elapsed Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timer",
+          "elapsed_sec"
+        ],
+        "title": "Timed",
+        "description": "A timer and its elapsed time on the engine's clock, so a page counting\non from it shows the number an attempt would carry."
       }
     }
   }

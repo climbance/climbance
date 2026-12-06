@@ -5,8 +5,17 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 
 from climb.attempt_claims import resolve_techniques
+from climb.grouping import grouped
 from climb.ids import settings_hash
-from climb.schema import Attempt, AttemptClaim, FailureMode, Problem, ProblemHead, SelfLabel
+from climb.schema import (
+    Attempt,
+    AttemptClaim,
+    FailureMode,
+    Problem,
+    ProblemHead,
+    SelfLabel,
+    TestRunHead,
+)
 
 # the starting values `api/mastery.md` gives, each moved only on what the log
 # measures
@@ -29,14 +38,9 @@ def score(attempts: Sequence[Attempt], label: FailureMode | None) -> float:
     return SYNTAX_FAILURE if label is FailureMode.SYNTAX else 0.0
 
 
-def sittings(attempts: Iterable[Attempt]) -> list[list[Attempt]]:
-    """Attempts grouped by sitting, each in submission order. An attempt no
-    sitting of the engine's minted is a sitting of its own."""
-    grouped: dict[str, list[Attempt]] = defaultdict(list)
-    for one in attempts:
-        if one.assistance is None:
-            grouped[one.sitting_id or f"attempt:{one.id}"].append(one)
-    return [sorted(group, key=lambda one: one.finished_at) for group in grouped.values()]
+# unassisted alone: `api/sitting.md`, The derived sitting
+def sittings(attempts: Iterable[Attempt], ran: Iterable[TestRunHead] = ()) -> list[list[Attempt]]:
+    return grouped([one for one in attempts if one.assistance is None], ran)
 
 
 def through_first_solve(sitting: Sequence[Attempt]) -> Sequence[Attempt]:
@@ -50,11 +54,13 @@ def execution(
     problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
     labels: Mapping[str, SelfLabel],
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> dict[str, tuple[int, float | None]]:
     """Each technique's sittings counted, and its reading where enough of them
     stand. A sitting counts for every technique its attempts resolve to."""
     scores: dict[str, list[float]] = defaultdict(list)
-    for whole in sittings(attempts):
+    for whole in sittings(attempts, ran):
         problem = problems[whole[0].problem_id]
         if problem.defective:
             continue

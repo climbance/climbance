@@ -10,8 +10,9 @@ from climb.api.context import Root, UserId
 from climb.api.picks import user_slips
 from climb.cards import CardStore
 from climb.graduation import checks
+from climb.grouping import held
 from climb.ladder import ladder
-from climb.log import AttemptLog, CardRunLog, RecallLog, SittingStore
+from climb.log import AttemptLog, CardRunLog, RecallLog, TestRunLog
 from climb.matches import MatchLog
 from climb.recall import drawn, reveal, signature
 from climb.schema import Card, Hint, Template
@@ -79,6 +80,7 @@ def _check_opens(root: Database, user_id: str, card: Card, template: Template) -
         return None
     problems = load_problems(root)
     attempts = AttemptLog(root).attempts(user_id)
+    ran = TestRunLog(root).heads(user_id)
     by_id = {one.id: one for one in problems}
     resolved = ladder(
         card,
@@ -87,7 +89,7 @@ def _check_opens(root: Database, user_id: str, card: Card, template: Template) -
         MatchLog(root).matches(),
         attempts,
         since=run.started_at,
-        sittings=SittingStore(root).all(user_id),
+        held=held(root, user_id, attempts, ran),
     )
     waited = checks(
         card,
@@ -96,7 +98,8 @@ def _check_opens(root: Database, user_id: str, card: Card, template: Template) -
         attempts,
         by_id,
         RecallLog(root).for_card(user_id, card.id),
-        user_slips(root, user_id, by_id, attempts),
+        user_slips(root, user_id, by_id, attempts, ran=ran),
+        ran=ran,
     )
     return next((one.opens for one in waited if one.template_id == template.id), None)
 

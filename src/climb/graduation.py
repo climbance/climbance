@@ -1,7 +1,6 @@
 """A started card's state past its ladder, and the next spaced check or recall
 it waits for: `api/card-states.md` and The template schedule."""
 
-from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import datetime
 from enum import StrEnum
@@ -9,6 +8,7 @@ from enum import StrEnum
 from fsrs import Rating
 from pydantic import BaseModel
 
+from climb.grouping import grouped
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung, card_state
 from climb.schema import (
@@ -20,6 +20,7 @@ from climb.schema import (
     Problem,
     ProblemHead,
     RecallAttempt,
+    TestRunHead,
 )
 from climb.template_schedule import check, due, recall_rating, reviews, sitting_rating
 
@@ -53,8 +54,10 @@ def reading(
     problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip] = frozenset(),
+    *,
+    ran: Sequence[TestRunHead] = (),
 ) -> tuple[CardState, Next | None]:
-    state, checks, recall = _read(card, run, rungs, attempts, problems, recalls, slips)
+    state, checks, recall = _read(card, run, rungs, attempts, problems, recalls, slips, ran)
     return state, checks[0] if checks else recall
 
 
@@ -66,9 +69,11 @@ def checks(
     problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip] = frozenset(),
+    *,
+    ran: Sequence[TestRunHead] = (),
 ) -> list[Next]:
     """Every spaced check the card waits for, the earliest first."""
-    return _read(card, run, rungs, attempts, problems, recalls, slips)[1]
+    return _read(card, run, rungs, attempts, problems, recalls, slips, ran)[1]
 
 
 def _read(
@@ -79,12 +84,15 @@ def _read(
     problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip],
+    ran: Sequence[TestRunHead],
 ) -> tuple[CardState, list[Next], Next | None]:
     state = card_state(run is not None, rungs)
     if run is None or state is CardState.NOT_STARTED:
         return state, [], None
     if state is CardState.CONSOLIDATING:
-        past, waits, recall, _ = _past_ladder(card, run, rungs, attempts, problems, recalls, slips)
+        past, waits, recall, _ = _past_ladder(
+            card, run, rungs, attempts, problems, recalls, slips, ran
+        )
         return past, waits, recall
     # a graduated card no longer reads the ladder, so the rungs a later problem
     # added are left out: `api/card-states.md`
@@ -93,7 +101,7 @@ def _read(
     if not any(rung.required for rung in held):
         return state, [], None
     past, waits, recall, graduated = _past_ladder(
-        card, run, held, attempts, problems, recalls, slips
+        card, run, held, attempts, problems, recalls, slips, ran
     )
     if graduated is None or any(
         rung.joined is None or rung.joined <= graduated for rung in unsolved
@@ -110,12 +118,13 @@ def _past_ladder(
     problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip],
+    ran: Sequence[TestRunHead],
 ) -> tuple[CardState, list[Next], Next | None, datetime | None]:
     """Consolidating, graduated or lapsed once every required rung is solved,
     with the checks waited for, the due recall and when the card first
     graduated."""
     first: datetime | None = None
-    found = reviews(recalls, attempts, problems)
+    found = reviews(recalls, attempts, problems, ran=ran)
     recallable = [one.id for one in card.templates if one.recallable]
     probe = _probe_solved(run, attempts, problems)
     consolidated = _consolidated(run, rungs, attempts)
@@ -222,17 +231,15 @@ def _next_recall(recallable: Iterable[str], found: Mapping[str, Sequence[Review]
 
 
 def failed_sittings(
-    attempts: Iterable[Attempt], problems: Mapping[str, Problem | ProblemHead]
+    attempts: Iterable[Attempt],
+    problems: Mapping[str, Problem | ProblemHead],
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> list[tuple[str, list[Attempt]]]:
     """Each sitting rated Again on a problem written for a template, with its
     target template and its attempts in the order they were submitted."""
-    sittings: dict[str, list[Attempt]] = defaultdict(list)
-    for attempt in attempts:
-        if attempt.sitting_id is not None:
-            sittings[attempt.sitting_id].append(attempt)
     found: list[tuple[str, list[Attempt]]] = []
-    for submitted in sittings.values():
-        submitted.sort(key=lambda one: one.finished_at)
+    for submitted in grouped(attempts, ran):
         problem = problems.get(submitted[0].problem_id)
         if problem is None or problem.target_template_id is None:
             continue
@@ -246,12 +253,14 @@ def slips(
     problems: Mapping[str, Problem | ProblemHead],
     labels: Mapping[str, FailureMode],
     diagnosed: Mapping[str, Cause],
+    *,
+    ran: Iterable[TestRunHead] = (),
 ) -> frozenset[Slip]:
     """Each failed sitting on a template's problem whose failure held the form.
     By attempt id, `labels` holds each standing self-label and `diagnosed` each
     measured diagnosis."""
     found: set[Slip] = set()
-    for template, submitted in failed_sittings(attempts, problems):
+    for template, submitted in failed_sittings(attempts, problems, ran=ran):
         ended = submitted[-1].id
         # the user's label stands over the machine's diagnosis
         held = labels[ended] in HELD if ended in labels else diagnosed.get(ended) is Cause.SLIP

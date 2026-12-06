@@ -11,7 +11,8 @@ from starlette.concurrency import run_in_threadpool
 
 from climb import mint
 from climb.cases import CaseLog
-from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog
+from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog, TimerStore
+from climb.problems import ProblemStore
 from climb.runner import (
     CaseRun,
     as_json,
@@ -34,11 +35,14 @@ from climb.schema import (
     TestCase,
     TestRun,
     TestRunCase,
+    Timer,
     Tolerance,
+    Untimed,
 )
-from climb.sitting import DRILL_CAP_MS, Admitted, Failure, Submitted, admit, test_runs_capped
+from climb.sitting import DRILL_CAP_MS, Failure, Missing, Submitted, admit, test_runs_capped
 from climb.solutions import SolutionLog
 from climb.storage import Database
+from climb.timer import Practice, practised
 
 
 def submit(
@@ -60,7 +64,7 @@ def submit(
         ready.at,
         lambda: judge(code, ready.cases, cap_ms=DRILL_CAP_MS),
     )
-    return record(log, ready, code, runs, restored=restored)
+    return record(log, ready.sitting, ready.cases, ready.at, code, runs, restored=restored)
 
 
 async def submit_async(
@@ -80,7 +84,32 @@ async def submit_async(
     runs = await RunFaultLog(log.root).counted_async(
         user_id, RunKind.SUBMISSION, ready.at, judge_async(code, ready.cases, cap_ms=DRILL_CAP_MS)
     )
-    return await run_in_threadpool(record, log, ready, code, runs, restored=restored)
+    return await run_in_threadpool(
+        record, log, ready.sitting, ready.cases, ready.at, code, runs, restored=restored
+    )
+
+
+async def practice_async(
+    problems: ProblemStore,
+    timers: TimerStore,
+    cases: CaseLog,
+    log: AttemptLog,
+    problem_id: str,
+    code: str,
+    *,
+    user_id: str,
+    restored: bool = False,
+) -> Submitted:
+    """A submission to the problem, on its running timer or untimed."""
+    ready = await run_in_threadpool(
+        practised, problems, timers, cases, log, problem_id, user_id=user_id
+    )
+    runs = await RunFaultLog(log.root).counted_async(
+        user_id, RunKind.SUBMISSION, ready.at, judge_async(code, ready.cases, cap_ms=DRILL_CAP_MS)
+    )
+    return await run_in_threadpool(
+        record, log, ready.held, ready.cases, ready.at, code, runs, restored=restored
+    )
 
 
 # the samples a test run starts from, the most cases it takes, and the most a
@@ -120,26 +149,27 @@ class Tested(BaseModel):
 
 
 async def test_run_async(
-    sittings: SittingStore,
+    problems: ProblemStore,
+    timers: TimerStore,
     cases: CaseLog,
     log: AttemptLog,
-    sitting_id: str,
+    problem_id: str,
     code: str,
     chosen: list[list[Any]],
     *,
     user_id: str,
+    stored: tuple[SittingStore, str] | None = None,
 ) -> Tested:
-    """The code on the cases the user chose, under the sitting's checks and
-    the test run caps, recorded as a test run rather than an attempt."""
+    """The code on the cases the user chose, under the test run caps,
+    recorded as a test run rather than an attempt. `stored` names a stored
+    sitting the run belongs to, an assisted one."""
     ready = await run_in_threadpool(
-        admit, sittings, cases, log, sitting_id, user_id=user_id, caps=test_runs_capped
+        _ready, problems, timers, cases, log, problem_id, user_id, stored
     )
     samples = {as_json(one.args): one for one in ready.cases[:SAMPLES]}
     matched = [samples.get(as_json(args)) for args in chosen]
     own = [args for args, sample in zip(chosen, matched, strict=True) if sample is None]
-    reference = (
-        await run_in_threadpool(_reference, log.root, ready.sitting.problem_id) if own else None
-    )
+    reference = await run_in_threadpool(_reference, log.root, problem_id) if own else None
     # an own case is decided under the samples' tolerance: `api/submission.md`
     tolerance = next(iter(samples.values())).tolerance if samples else None
 
@@ -160,7 +190,7 @@ async def test_run_async(
         for args, sample, one in zip(chosen, matched, ran, strict=True)
     ]
     record = mint.test_run(
-        ready.sitting,
+        ready.held,
         code,
         [kept for kept, _ in decided],
         ready.at,
@@ -169,6 +199,26 @@ async def test_run_async(
     )
     await run_in_threadpool(TestRunLog(log.root).append, record)
     return Tested(run=record, cases=[shown for _, shown in decided])
+
+
+def _ready(
+    problems: ProblemStore,
+    timers: TimerStore,
+    cases: CaseLog,
+    log: AttemptLog,
+    problem_id: str,
+    user_id: str,
+    stored: tuple[SittingStore, str] | None,
+) -> Practice:
+    if stored is None:
+        return practised(
+            problems, timers, cases, log, problem_id, user_id=user_id, caps=test_runs_capped
+        )
+    sittings, sitting_id = stored
+    one = admit(sittings, cases, log, sitting_id, user_id=user_id, caps=test_runs_capped)
+    if one.sitting.problem_id != problem_id:
+        raise Missing(f"no sitting {sitting_id} on {problem_id}")
+    return Practice(held=one.sitting, cases=one.cases, at=one.at)
 
 
 def _reference(root: Database, problem_id: str) -> str | None:
@@ -225,25 +275,27 @@ def _tried(
 
 def record(
     log: AttemptLog,
-    admitted: Admitted,
+    held: Sitting | Timer | Untimed,
+    cases: list[TestCase],
+    at: datetime,
     code: str,
     runs: list[tuple[CaseResult, CaseRun]],
     *,
     restored: bool = False,
 ) -> Submitted:
     """The attempt and its verification, from the run's results."""
-    one, at = admitted.sitting, admitted.at
     judged = Execution(cap_ms=DRILL_CAP_MS, runner=runner(), results=[result for result, _ in runs])
-    attempt = mint.attempt(one, code, solved=judged.verified, finished_at=at, restored=restored)
+    attempt = mint.attempt(held, code, solved=judged.verified, finished_at=at, restored=restored)
     verification = mint.attempt_verification(attempt.id, judged)
     log.append_attempt(attempt)
     log.append_verification(verification)
-    # a solve leaves the sitting running for a better form: `api/sitting.md`
+    # a solve ends no sitting, so a better form can follow: `api/sitting.md`
     return Submitted(
         attempt=attempt,
-        sitting=one,
+        sitting=held if isinstance(held, Sitting) else None,
+        timer=held if isinstance(held, Timer) else None,
         verification=verification,
-        failure=_first_failure(admitted.cases, runs),
+        failure=_first_failure(cases, runs),
     )
 
 
@@ -260,11 +312,11 @@ def last_submitted(log: AttemptLog, cases: CaseLog, sitting: Sitting) -> Submitt
         attempt=attempt,
         sitting=sitting,
         verification=runs[-1],
-        failure=_kept_failure(cases.for_problem(sitting.problem_id), runs[-1].results),
+        failure=kept_failure(cases.for_problem(sitting.problem_id), runs[-1].results),
     )
 
 
-def _kept_failure(cases: list[TestCase], results: list[CaseResult]) -> Failure | None:
+def kept_failure(cases: list[TestCase], results: list[CaseResult]) -> Failure | None:
     by_id = {one.id: one for one in cases}
     for result in results:
         if result.outcome is CaseOutcome.PASSED:

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   backLabel,
   caseLabel,
-  clockState,
   cutValue,
   draftKey,
   isDraftKey,
@@ -15,40 +14,38 @@ import {
   problemFrom,
   shownSeconds,
   sittingBack,
+  timerState,
   submissionView,
   VALUE_SHOWN,
   type components,
   type Draft,
 } from './index';
 
-type Sitting = components['schemas']['Sitting'];
+type Timer = components['schemas']['Timer'];
 type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
 
-const sitting = (over: Partial<Sitting> = {}): Sitting =>
-  ({ id: 's1', clock_started_at: '2026-11-11T10:00:00Z', ended_at: null, pauses: [], ...over }) as Sitting;
+const timer = (over: Partial<Timer> = {}): Timer =>
+  ({ id: 't1', started_at: '2026-11-11T10:00:00Z', stopped_at: null, pauses: [], ...over }) as Timer;
 const carry = (over: Partial<Carry> = {}): Carry => ({
   code: null,
   at: null,
   solved_at: null,
-  solved_sitting_id: null,
+  solving_open: false,
+  solved_closes_at: null,
   solved_code: null,
   run_started_at: null,
   ...over,
 });
 const draft = (code: string, at: string, sittingId: string | null = 'old'): Draft => ({ code, at, sitting: sittingId });
 
-describe('the sitting clock', () => {
-  it('reads unstarted, running, paused and ended from the sitting', () => {
-    expect(clockState(null)).toEqual({ unstarted: true, untimed: false, paused: false, ended: false, running: false });
-    expect(clockState(sitting({ clock_started_at: null })).unstarted).toBe(true);
-    // a sitting a submission minted with no clock shows no clock; no sitting yet reads 0:00
-    expect(clockState(sitting({ clock_started_at: null })).untimed).toBe(true);
-    expect(clockState(sitting()).untimed).toBe(false);
-    expect(clockState(sitting()).running).toBe(true);
-    const paused = sitting({ pauses: [{ at: '2026-11-11T10:05:00Z', until: null }] });
-    expect(clockState(paused)).toMatchObject({ paused: true, running: false });
-    expect(clockState(sitting({ ended_at: '2026-11-11T10:30:00Z' }))).toMatchObject({ ended: true, running: false });
+describe('the timer', () => {
+  it('reads none, running and paused, a stopped timer as none', () => {
+    expect(timerState(null)).toEqual({ none: true, paused: false, running: false });
+    expect(timerState(timer())).toEqual({ none: false, paused: false, running: true });
+    const paused = timer({ pauses: [{ at: '2026-11-11T10:05:00Z', until: null }] });
+    expect(timerState(paused)).toMatchObject({ paused: true, running: false });
+    expect(timerState(timer({ stopped_at: '2026-11-11T10:30:00Z' })).none).toBe(true);
   });
 
   it('counts on from the engine reading while running, and holds it otherwise', () => {
@@ -79,12 +76,18 @@ describe('the code a sitting opens on', () => {
     expect(opening(draft('typed', '2026-11-11T09:00:00Z'), attempt)).toBe('submitted');
   });
 
-  it('never carries a solve, nor a draft from before the run or the solve', () => {
-    const solved = carry({ solved_at: '2026-11-11T10:00:00Z', solved_sitting_id: 'old' });
-    expect(opening(draft('answer', '2026-11-11T11:00:00Z', 'old'), solved)).toBeNull();
-    expect(opening(draft('early', '2026-11-11T09:00:00Z', 'other'), solved)).toBeNull();
+  it('carries no draft from the solving sitting once it is over, nor from before the run', () => {
+    const solved = carry({ solved_at: '2026-11-11T10:00:00Z', solved_closes_at: '2026-11-11T10:45:00Z' });
+    expect(opening(draft('answer', '2026-11-11T10:30:00Z', null), solved)).toBeNull();
+    expect(opening(draft('early', '2026-11-11T09:00:00Z', null), solved)).toBeNull();
+    expect(opening(draft('new', '2026-11-11T12:00:00Z', null), solved)).toBe('new');
     const run = carry({ run_started_at: '2026-11-11T10:00:00Z' });
     expect(opening(draft('before', '2026-11-11T09:00:00Z'), run)).toBeNull();
+  });
+
+  it('carries the draft while the solving sitting is open', () => {
+    const open = carry({ solved_at: '2026-11-11T10:00:00Z', solving_open: true });
+    expect(opening(draft('tidied', '2026-11-11T10:05:00Z', null), open)).toBe('tidied');
   });
 
   it("finds the sitting's own draft on a reload, else opens on the signature", () => {

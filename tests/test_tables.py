@@ -95,6 +95,8 @@ from climb.log.table import (
     sittings,
     test_run_cases,
     test_runs,
+    timer_pauses,
+    timers,
     users,
 )
 from climb.matches.table import template_matches
@@ -180,6 +182,7 @@ from climb.schema import (
     TestCase,
     TestRun,
     TestRunCase,
+    Timer,
     Topic,
     Trial,
     Verification,
@@ -266,6 +269,7 @@ STORED: list[Stored] = [
     Stored(Suggestion, assistant_suggestions),
     Stored(SuggestionEvent, suggestion_events),
     Stored(Sitting, sittings, elsewhere=frozenset({"pauses"})),
+    Stored(Timer, timers, elsewhere=frozenset({"pauses"})),
     Stored(CardRun, card_runs, elsewhere=frozenset({"probes"})),
     Stored(Probe, card_run_probes, structural=frozenset({"card_run_id", "position"})),
     Stored(RecallAttempt, recall_attempts, elsewhere=frozenset({"results"})),
@@ -281,6 +285,7 @@ STORED: list[Stored] = [
         structural=frozenset({"test_run_id", "position"}),
     ),
     Stored(Pause, sitting_pauses, structural=frozenset({"sitting_id", "position"})),
+    Stored(Pause, timer_pauses, structural=frozenset({"timer_id", "position"})),
     Stored(Verification, verifications, elsewhere=frozenset({"results"})),
     Stored(
         CaseResult,
@@ -778,6 +783,7 @@ def test_an_attempt_references_its_user_problem_and_sitting():
         "user_id": "users.id",
         "problem_id": "problems.id",
         "sitting_id": "sittings.id",
+        "timer_id": "timers.id",
     }
 
 

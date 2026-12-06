@@ -8,6 +8,7 @@ from test_corpus_views import CODES, a_corpus, claim, match, problem, rows, solu
 
 from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
+from climb.grouping import held
 from climb.ladder import Corpus
 from climb.log import AttemptLog, CardRunLog, SittingStore, named
 from climb.matches import MatchLog
@@ -50,7 +51,7 @@ def a_log(database, rng: Random) -> None:
 
 def both(database) -> tuple[Corpus, Corpus, list, list, dict]:
     attempts = AttemptLog(database).attempts(USER)
-    sittings = SittingStore(database).all(USER)
+    sittings = held(database, USER, AttemptLog(database).attempts(USER), [])
     runs = CardRunLog(database).opened(USER)
     cards = CardStore(database).all()
     named_ = logged_problems(database, attempts, sittings, runs.values())
@@ -67,7 +68,7 @@ def ladders(corpus: Corpus, database, attempts, sittings, runs) -> dict:
     for one in CardStore(database).all():
         run = runs.get(one.id)
         since = run.started_at if run else None
-        found[one.slug] = corpus.ladder(one, attempts, since=since, sittings=sittings, now=T0)
+        found[one.slug] = corpus.ladder(one, attempts, since=since, held=sittings, now=T0)
     return found
 
 

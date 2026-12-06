@@ -1,5 +1,28 @@
 {
+  "$defs": {
+    "Assistance": {
+      "enum": [
+        "fix",
+        "instruction",
+        "assisted",
+        "seeded"
+      ],
+      "title": "Assistance",
+      "type": "string"
+    }
+  },
   "properties": {
+    "assistance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Assistance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "code": {
       "anyOf": [
         {
@@ -89,6 +112,18 @@
       ],
       "default": null,
       "title": "Time To Solve Sec"
+    },
+    "timer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timer Id"
     },
     "user_id": {
       "title": "User Id",

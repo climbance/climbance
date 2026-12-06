@@ -19,9 +19,9 @@ them. Each component below is named by its id in `../model.toml`.
 
 ## 1. The label on the unsolved sitting
 
-- **Review attempts asks the claim and the label after the failed
-  submission**, as `sitting.md` gives. The web asks them in a dialog, and
-  the phone in a sheet.
+- **The review asks the claim and the label after the failed
+  submission**, as `sitting.md` gives. The web asks them in a dialog from
+  the submission's tab, and the phone in a sheet.
 - **An unsolved attempt takes `gap`, `rust` or `syntax`.** `self-labels`
   stores the label. `../api/self-labels.md` gives what each mode means, and
   why `gap` and `rust` name different remedies.

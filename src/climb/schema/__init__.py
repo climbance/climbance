@@ -111,7 +111,8 @@ from climb.schema.sitting import Pause, Sitting
 from climb.schema.solution import Solution, SolutionHead, SolutionRole
 from climb.schema.solution_claim import ClaimHead, SolutionClaim
 from climb.schema.technique import Kind, Technique
-from climb.schema.test_run import ReferenceOutcome, TestRun, TestRunCase
+from climb.schema.test_run import ReferenceOutcome, TestRun, TestRunCase, TestRunHead
+from climb.schema.timer import Timer, Untimed
 from climb.schema.trial import Trial
 from climb.schema.verification import AttemptVerification, Execution, Verification
 
@@ -248,9 +249,12 @@ __all__ = [
     "TestCase",
     "TestRun",
     "TestRunCase",
+    "TestRunHead",
+    "Timer",
     "Tolerance",
     "Topic",
     "Trial",
+    "Untimed",
     "Verification",
     "WritingState",
     "band",

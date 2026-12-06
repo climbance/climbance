@@ -22,7 +22,9 @@ class Attempt(BaseModel):
     id: str
     user_id: str
     problem_id: str
-    sitting_id: str | None = None  # absent on an attempt no sitting of the engine's minted
+    # a stored sitting's: cold, assisted, or regular before the derived rule
+    sitting_id: str | None = None
+    timer_id: str | None = None  # the timer that ran as it was submitted
     started_at: datetime | None = None  # absent where nothing timed the sitting
     finished_at: datetime
     language: str | None = None  # not always recorded; a default would guess

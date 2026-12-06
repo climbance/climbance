@@ -32,6 +32,7 @@ from climb.cards import CardStore
 from climb.cards.catalogue import CardTopic, catalogue_topic
 from climb.cases import CaseLog
 from climb.graduation import Next
+from climb.grouping import held
 from climb.judgements import ItemStore
 from climb.ladder import (
     CardState,
@@ -48,6 +49,7 @@ from climb.log import (
     JudgementLog,
     RecallLog,
     SittingStore,
+    TestRunLog,
     acted_beyond_attempts,
     latest_recalls,
 )
@@ -64,7 +66,7 @@ from climb.schema import (
     RecallAttempt,
     Template,
 )
-from climb.sitting import Carry, Seated, Served, carry, get, serve
+from climb.sitting import Seated, get
 from climb.solution_claims import load_problem, load_problems, named_problems
 from climb.storage import Database
 from climb.submission import last_submitted, samples
@@ -161,7 +163,7 @@ def board(root: Root, user_id: UserId) -> Board:
     pick = board_pick(found)
     opened = _opened(found, pick.card_slug if pick else None)
     attempts = found.attempts
-    rows = per_technique(attempts, found.problems, found.claims, found.labels)
+    rows = per_technique(attempts, found.problems, found.claims, found.labels, ran=found.ran)
     judgements = JudgementLog(root).for_user(user_id)
     # the items the user answered and their cards, read by id
     items = ItemStore(root).named({one.item_id for one in judgements}) if judgements else []
@@ -345,15 +347,13 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     runs = CardRunLog(root)
     run = runs.started(user_id, found.id)
     attempts = AttemptLog(root).attempts(user_id)
-    sittings = SittingStore(root).all(user_id)
+    sat = held(root, user_id, attempts, TestRunLog(root).heads(user_id))
     cards = CardStore(root).all()
     # the card and the cards it requires, whose ladders the lock reads
     read = [found, *required_by(found, cards)]
-    problems = logged_problems(root, attempts, sittings, [run] if run else [])
-    corpus = ladders_corpus(root, read, attempts, sittings, problems)
-    resolved = corpus.ladder(
-        found, attempts, since=run.started_at if run else None, sittings=sittings
-    )
+    problems = logged_problems(root, attempts, sat, [run] if run else [])
+    corpus = ladders_corpus(root, read, attempts, sat, problems)
+    resolved = corpus.ladder(found, attempts, since=run.started_at if run else None, held=sat)
     # a started card stays open, so only a card not yet started reads the lock
     waiting = [] if run else locked_by(found, cards, runs, corpus, attempts, user_id=user_id)
     return Studied(
@@ -518,30 +518,13 @@ def picked(root: Root, user_id: UserId, problem_id: str) -> Picked:
     )
 
 
-# mints nothing: a reading touches the sitting running on the problem, and a
-# clock press or a submission mints one
-@router.get("/problems/{problem_id}/statement")
-def statement(root: Root, user_id: UserId, problem_id: str) -> Served:
-    served = serve(ProblemStore(root), SittingStore(root), problem_id, user_id=user_id)
-    return _read_back(root, served, problem_id)
-
-
 @router.get("/sittings/{sitting_id}")
 def sitting(root: Root, user_id: UserId, sitting_id: str) -> Seated:
     seated = get(ProblemStore(root), SittingStore(root), sitting_id, user_id=user_id)
     return _read_back(root, seated, seated.sitting.problem_id)
 
 
-def _read_back[T: Served | Seated](root: Database, read: T, problem_id: str) -> T:
+def _read_back(root: Database, read: Seated, problem_id: str) -> Seated:
     cases = CaseLog(root)
-    last = last_submitted(AttemptLog(root), cases, read.sitting) if read.sitting else None
+    last = last_submitted(AttemptLog(root), cases, read.sitting)
     return read.model_copy(update={"last": last, "samples": samples(cases, problem_id)})
-
-
-# `card` names the card the problem was opened from: its open run bounds what
-# is carried
-@router.get("/problems/{problem_id}/carry")
-def carried(root: Root, user_id: UserId, problem_id: str, card: str | None = None) -> Carry:
-    attempts = [one for one in AttemptLog(root).attempts(user_id) if one.problem_id == problem_id]
-    run = CardRunLog(root).started(user_id, _card(root, card).id) if card else None
-    return carry(attempts, run_started_at=run.started_at if run else None)

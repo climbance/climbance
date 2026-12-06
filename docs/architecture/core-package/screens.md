@@ -109,10 +109,10 @@ inventory is the list both clients build to. A page's own file under
 
 ## Where the clients differ
 
-- **A sitting is `by platform` for its tabs and its reopening.** The phone
-  holds the statement and the editor as two tabs, and reopens the sitting the
-  problem has running. `../web-app/pages/problems/problem/README.md` gives
-  both.
+- **A sitting is `by platform` for its tabs.** The phone holds the
+  statement, the editor and the submissions as three tabs, and the web holds
+  the statement beside the editor. Each client reads the problem's running
+  timer. `../web-app/pages/problems/problem/README.md` gives both.
 - **An exam runs on its own page on the web and on the quiz screen on the
   phone.** The web's exam page holds its sample in memory, so a reload
   returns to its choices without discarding a record. The phone has no

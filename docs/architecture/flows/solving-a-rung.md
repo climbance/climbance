@@ -22,9 +22,9 @@ sequenceDiagram
     learner->>web_app: practises in a browser [a web browser]
     web_app->>card_states: reads a card's ladder and its state
     card_states->>attempt_log: reads which rungs are solved
-    card_states->>sitting: reads which rungs a sitting skipped
+    card_states->>sitting: reads which rungs a sitting skipped, from the derived sittings
     web_app->>submission: submits code for the problem#59; runs it on the cases the user chose
-    submission->>sitting: mints the sitting where no clock started
+    submission->>sitting: reads the running timer
     submission->>runner: runs the code against the problem's cases
     runner->>broker: asks for one run: code, arguments, cap
     broker->>sandbox: starts one container per run, the run on standard input [docker run -i]
@@ -64,10 +64,11 @@ sequenceDiagram
 
 - **A rung carries no statement**, as a candidate carries none. Opening the
   rung serves the statement, so the ladder stays a list of picks.
-- **A rung is skipped where its last sitting since the run began ended with no
-  submission**, ended by the idle bound. The skip is read from the sitting
-  store, so no record marks it. The store cannot tell a give-up from an
-  interruption, so both count as a skip.
+- **A rung is skipped where its last sitting since the run began is over with
+  no submission.** That sitting holds a timer or test runs and nothing else,
+  and it is over once its timer stopped or its last act is 45 minutes old, as
+  `../api/sitting.md` gives. No record marks the skip. The log cannot tell a
+  give-up from an interruption, so both count as a skip.
 - **A skipped rung is served after the rungs not skipped.** The skipped
   problem gives way on the ladder to another problem covering the same
   templates, if one exists. Otherwise the rung keeps its problem and comes back
@@ -100,7 +101,7 @@ sequenceDiagram
 
 ## 5. Back to the card
 
-- **A sitting offers a press back to the card, and a solved one stays on the
+- **The page offers a press back to the card, and a solve stays on the
   page.** A user reads a solve back after it passes, so the page does not leave
   by itself. A user solving a ladder is working through a list, and the press
   returns to the card rather than to the board.

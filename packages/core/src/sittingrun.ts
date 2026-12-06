@@ -1,94 +1,51 @@
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
-import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, clockState, type ClockMove, type ClockState } from './sitting';
+import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, CLOCK_STOP, timerState } from './sitting';
 
-// a sitting's controller, for every platform: the requests that mint it, move
-// its clock, submit to it and read it back, and what the clock's presses
-// offer. Each platform holds the result in its own state and times its own
-// touches: `flows/drill-loop.md`
+// the practice controller, for every platform: the timer's presses, and the
+// submissions and test runs made to the problem, or to a stored sitting where
+// the page holds one. Each platform holds the result in its own state:
+// `flows/drill-loop.md`
 
-type Sitting = components['schemas']['Sitting'];
+type Timer = components['schemas']['Timer'];
 type Submitted = components['schemas']['Submitted'];
 export type Tested = components['schemas']['Tested'];
 
-/** The sitting as the engine last read it, with when the platform received that reading. */
-export interface Moved {
-  sitting: Sitting;
+/** The timer as the engine last read it, with when the platform received that reading. */
+export interface Timed {
+  timer: Timer | null;
   elapsedSec: number | null;
   at: number;
 }
 
-/** Orders clock requests and keeps the latest reading available between renders. */
-export class PracticeClock {
-  private reading: Moved | null = null;
+/** Orders timer requests, so a quick second press waits on the first. */
+export class RequestQueue {
   private pending = Promise.resolve();
-  private autoPause: { id: string; at: string } | null = null;
-
-  get latest(): Moved | null {
-    return this.reading;
-  }
-
-  accept(reading: Moved): void {
-    this.reading = reading;
-  }
 
   run<T>(action: () => Promise<T>): Promise<T> {
     const done = this.pending.then(action);
     this.pending = done.then(() => {}, () => {});
     return done;
   }
-
-  visibility(
-    hidden: boolean,
-    initial: Sitting | null,
-    move: (to: 'pause' | 'resume', id: string) => Promise<Moved | null>,
-  ): Promise<void> {
-    return this.run(async () => {
-      const sitting = this.latest?.sitting ?? initial;
-      if (!sitting) return;
-      const state = clockState(sitting);
-      if (hidden && state.running) {
-        const paused = await move('pause', sitting.id);
-        const at = paused?.sitting.pauses?.at(-1)?.at;
-        this.autoPause = at ? { id: sitting.id, at } : null;
-      } else if (!hidden) {
-        const ownPause =
-          this.autoPause?.id === sitting.id && this.autoPause.at === sitting.pauses?.at(-1)?.at;
-        this.autoPause = null;
-        if (ownPause && state.paused && !state.ended) await move('resume', sitting.id);
-      }
-    });
-  }
 }
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; refused: string };
 
-// a reading touches the sitting, well under the 45 minutes an untouched
-// sitting is ended at: `api/sitting.md`
+// a cold sitting's page reads it again, well under the 45 minutes an
+// untouched cold sitting is ended at: `api/sitting.md`
 export const TOUCH_MS = 10 * 60 * 1000;
 
-/** What the sitting's bar offers: the clock's one press, and whether the platform keeps touching it. */
-export interface SittingControls {
-  clock: { to: 'start' | 'resume' | 'pause'; label: string } | null;
-  touch: boolean;
-}
+export type TimerMove = 'start' | 'pause' | 'resume' | 'stop';
 
-/**
- * One press for the clock: it starts a clock that never ran, resumes a paused
- * one and pauses a running one. An ended sitting offers none and is touched
- * no more.
- */
-export function sittingControls(state: ClockState, sittingId: string | null): SittingControls {
-  if (state.ended) return { clock: null, touch: false };
-  const clock = state.unstarted
-    ? { to: 'start' as const, label: CLOCK_START }
-    : state.paused
-      ? { to: 'resume' as const, label: CLOCK_RESUME }
-      : { to: 'pause' as const, label: CLOCK_PAUSE };
-  return { clock, touch: sittingId !== null };
+/** The timer's presses: Start where none runs, else Pause or Resume, and Stop. */
+export function timerControls(timer: Timer | null): { to: TimerMove; label: string }[] {
+  const state = timerState(timer);
+  if (state.none) return [{ to: 'start', label: CLOCK_START }];
+  return [
+    state.paused ? { to: 'resume', label: CLOCK_RESUME } : { to: 'pause', label: CLOCK_PAUSE },
+    { to: 'stop', label: CLOCK_STOP },
+  ];
 }
-
-const reading = (sitting: Sitting, elapsedSec: number | null, now: number): Moved => ({ sitting, elapsedSec, at: now });
 
 async function attempt<T>(run: () => Promise<Outcome<T>>): Promise<Outcome<T>> {
   try {
@@ -98,129 +55,80 @@ async function attempt<T>(run: () => Promise<Outcome<T>>): Promise<Outcome<T>> {
   }
 }
 
-/** The first clock press, test run or submission mints the sitting it runs in, named by its device. */
-export function beginSitting(
+/** One press on the timer. A stopped timer reads as none, so the page offers Start again. */
+export function moveTimer(
   client: EngineClient,
   problemId: string,
   device: string,
+  timer: Timer | null,
+  to: TimerMove,
   now: () => number,
-  assistance?: 'assisted',
-): Promise<Outcome<Moved>> {
+): Promise<Outcome<Timed>> {
   return attempt(async () => {
-    const { data, error } = await client.POST('/api/problems/{problem_id}/sittings', {
-      params: { path: { problem_id: problemId } },
-      body: { device, assistance },
-    });
-    return data
-      ? { ok: true, value: reading(data.sitting, data.elapsed_sec, now()) }
-      : { ok: false, refused: described(error) };
-  });
-}
-
-/**
- * Moves the clock, minting the sitting first where a start finds none. The
- * minted sitting is returned beside the move, so a refused start still names it.
- */
-export function moveSitting(
-  client: EngineClient,
-  problemId: string,
-  device: string,
-  sittingId: string | null,
-  to: ClockMove,
-  now: () => number,
-): Promise<Outcome<Moved> & { minted?: Moved }> {
-  return attempt(async () => {
-    let id = sittingId;
-    let minted: Moved | undefined;
-    if (id === null) {
-      if (to !== 'start') return { ok: false, refused: 'no sitting to move' };
-      const begun = await beginSitting(client, problemId, device, now);
-      if (!begun.ok) return begun;
-      minted = begun.value;
-      id = begun.value.sitting.id;
-    }
-    const params = { params: { path: { sitting_id: id } } };
+    if (to !== 'start' && timer === null) return { ok: false, refused: 'no timer runs' };
+    const params = { params: { path: { timer_id: timer?.id ?? '' } } };
     const { data, error } =
       to === 'start'
-        ? await client.POST('/api/sittings/{sitting_id}/start', params)
+        ? await client.POST('/api/problems/{problem_id}/timer', {
+            params: { path: { problem_id: problemId } },
+            body: { device },
+          })
         : to === 'pause'
-          ? await client.POST('/api/sittings/{sitting_id}/pause', params)
-          : await client.POST('/api/sittings/{sitting_id}/resume', params);
-    if (data) return { ok: true, value: reading(data.sitting, data.elapsed_sec, now()), minted };
-    return { ok: false, refused: described(error), minted };
-  });
-}
-
-type Minting = { ok: true; id: string; minted?: Moved } | { ok: false; refused: string };
-
-async function sittingFor(
-  client: EngineClient,
-  problemId: string,
-  device: string,
-  sittingId: string | null,
-  now: () => number,
-): Promise<Minting> {
-  if (sittingId !== null) return { ok: true, id: sittingId };
-  const begun = await beginSitting(client, problemId, device, now);
-  return begun.ok ? { ok: true, id: begun.value.sitting.id, minted: begun.value } : begun;
-}
-
-/** A submission, minting the sitting where none runs. */
-export function submitToSitting(
-  client: EngineClient,
-  problemId: string,
-  device: string,
-  sittingId: string | null,
-  body: { code: string; restored: boolean },
-  now: () => number,
-): Promise<Outcome<{ submitted: Submitted; moved: Moved }> & { minted?: Moved }> {
-  return attempt(async () => {
-    const seated = await sittingFor(client, problemId, device, sittingId, now);
-    if (!seated.ok) return seated;
-    const { id, minted } = seated;
-    const { data, error } = await client.POST('/api/sittings/{sitting_id}/submissions', {
-      params: { path: { sitting_id: id } },
-      body,
-    });
-    if (!data) return { ok: false, refused: described(error), minted };
+          ? await client.POST('/api/timers/{timer_id}/pause', params)
+          : to === 'resume'
+            ? await client.POST('/api/timers/{timer_id}/resume', params)
+            : await client.POST('/api/timers/{timer_id}/stop', params);
+    if (!data) return { ok: false, refused: described(error) };
+    const stopped = data.timer.stopped_at != null;
     return {
       ok: true,
-      value: { submitted: data, moved: reading(data.sitting, data.attempt.time_to_solve_sec ?? null, now()) },
-      minted,
+      value: { timer: stopped ? null : data.timer, elapsedSec: stopped ? null : data.elapsed_sec, at: now() },
     };
   });
 }
 
-/** The code on the cases the user chose, minting the sitting where none runs, and no attempt. */
-export function runTests(
+/** A submission to the problem, or to the stored sitting the page holds. */
+export function submitPractice(
   client: EngineClient,
   problemId: string,
-  device: string,
   sittingId: string | null,
-  code: string,
-  cases: unknown[][],
-  now: () => number,
-): Promise<Outcome<Tested> & { minted?: Moved }> {
+  body: { code: string; restored: boolean },
+): Promise<Outcome<Submitted>> {
   return attempt(async () => {
-    const seated = await sittingFor(client, problemId, device, sittingId, now);
-    if (!seated.ok) return seated;
-    const { id, minted } = seated;
-    const { data, error } = await client.POST('/api/sittings/{sitting_id}/test-runs', {
-      params: { path: { sitting_id: id } },
-      body: { code, cases },
-    });
-    return data ? { ok: true, value: data, minted } : { ok: false, refused: described(error), minted };
+    const { data, error } =
+      sittingId === null
+        ? await client.POST('/api/problems/{problem_id}/submissions', {
+            params: { path: { problem_id: problemId } },
+            body,
+          })
+        : await client.POST('/api/sittings/{sitting_id}/submissions', {
+            params: { path: { sitting_id: sittingId } },
+            body,
+          });
+    return data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   });
 }
 
-/** Reads the sitting back, which touches it, so a solver thinking keeps it running. */
-export function touchSitting(client: EngineClient, sittingId: string, now: () => number): Promise<Outcome<Moved>> {
+/** The code on the cases the user chose, minting no attempt. */
+export function runTests(
+  client: EngineClient,
+  problemId: string,
+  sittingId: string | null,
+  code: string,
+  cases: unknown[][],
+): Promise<Outcome<Tested>> {
   return attempt(async () => {
-    const { data, error } = await client.GET('/api/sittings/{sitting_id}', {
-      params: { path: { sitting_id: sittingId } },
-    });
-    return data
-      ? { ok: true, value: reading(data.sitting, data.elapsed_sec, now()) }
-      : { ok: false, refused: described(error) };
+    const body = { code, cases };
+    const { data, error } =
+      sittingId === null
+        ? await client.POST('/api/problems/{problem_id}/test-runs', {
+            params: { path: { problem_id: problemId } },
+            body,
+          })
+        : await client.POST('/api/sittings/{sitting_id}/test-runs', {
+            params: { path: { sitting_id: sittingId } },
+            body,
+          });
+    return data ? { ok: true, value: data } : { ok: false, refused: described(error) };
   });
 }

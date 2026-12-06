@@ -125,8 +125,9 @@ attempts = Table(
     # the board and the candidates read one user's attempts
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
     Column("problem_id", Text, ForeignKey("problems.id"), nullable=False),
-    # the claim prompt reads one sitting's attempts
+    # a stored sitting's id: cold, assisted, or regular before the derived rule
     Column("sitting_id", Text, ForeignKey("sittings.id"), index=True),
+    Column("timer_id", Text, ForeignKey("timers.id")),
     Column("started_at", timestamp()),
     Column("finished_at", timestamp(), nullable=False),
     Column("language", Text),
@@ -176,6 +177,37 @@ sitting_pauses = Table(
     "sitting_pauses",
     metadata,
     Column("sitting_id", Text, ForeignKey("sittings.id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("at", timestamp(), nullable=False),
+    Column("until", timestamp()),
+    CheckConstraint("until >= at", name="ends_no_earlier_than_it_starts"),
+)
+
+timers = Table(
+    "timers",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False),
+    Column("problem_id", Text, ForeignKey("problems.id"), nullable=False),
+    Column("started_at", timestamp(), nullable=False),
+    Column("stopped_at", timestamp()),
+    Column("device", Text),
+    CheckConstraint("stopped_at >= started_at", name="stops_after_it_starts"),
+    CheckConstraint("device <> ''", name="device_named"),
+    # one timer running on a problem for a user: a second start reaches it
+    Index(
+        "timers_one_running_idx",
+        "user_id",
+        "problem_id",
+        unique=True,
+        postgresql_where=text("stopped_at IS NULL"),
+    ),
+)
+
+timer_pauses = Table(
+    "timer_pauses",
+    metadata,
+    Column("timer_id", Text, ForeignKey("timers.id"), primary_key=True),
     Column("position", Integer, primary_key=True),
     Column("at", timestamp(), nullable=False),
     Column("until", timestamp()),
@@ -376,7 +408,10 @@ test_runs = Table(
     appended_column(),
     Column("created_at", timestamp(), nullable=False),
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
-    Column("sitting_id", Text, ForeignKey("sittings.id"), nullable=False, index=True),
+    Column("problem_id", Text, ForeignKey("problems.id"), nullable=False),
+    # a stored sitting's id, on a test run before the derived rule
+    Column("sitting_id", Text, ForeignKey("sittings.id"), index=True),
+    Column("timer_id", Text, ForeignKey("timers.id")),
     Column("code", Text, nullable=False),
     Column("cap_ms", Integer, nullable=False),
     Column("runner", Text, nullable=False),

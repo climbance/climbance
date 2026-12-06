@@ -12,9 +12,9 @@ vi.mock('@/components/CodeEditor', () => ({ CodeEditor: () => null }))
 vi.mock('@/knowledge/context', () => ({ useKnowledge: () => ({ user: 'learner' }) }))
 
 const sitting = { id: 'sitting', problem_id: 'problem', ended_at: null }
-const attempt = { id: 'attempt', code: 'return 42' }
+const attempt = { id: 'attempt', code: 'return 42', sitting_id: null, finished_at: '2026-12-05T10:00:00Z' }
 const unclaimed = '/api/sittings/{sitting_id}/unclaimed'
-const submit = '/api/sittings/{sitting_id}/submissions'
+const submit = '/api/problems/{problem_id}/submissions'
 const claim = '/api/attempts/{attempt_id}/claims'
 
 function click(label: string, area: ParentNode = document.body) {
@@ -23,13 +23,14 @@ function click(label: string, area: ParentNode = document.body) {
   return act(async () => button.click())
 }
 
-it.each([false, true])('hides the assisted entry on a problem with ended=%s', async (ended) => {
+it.each([false, true])('hides the assisted entry, and reads an old regular sitting link as the problem, link=%s', async (linked) => {
   api.GET.mockReset().mockImplementation(async (path: string) => {
     switch (path) {
       case '/api/problems/{problem_id}/statement':
+        return { data: { title: 'A problem', statement: 'The statement', timer: null, elapsed_sec: null } }
       case '/api/sittings/{sitting_id}':
         return { data: { title: 'A problem', statement: 'The statement', last: null,
-          sitting: ended ? { ...sitting, ended_at: '2026-12-04T10:00:00Z' } : null } }
+          sitting: { ...sitting, ended_at: '2026-12-04T10:00:00Z', assistance: null } } }
       case '/api/problems/{problem_id}':
         return { data: { difficulty: 'medium', attempt_count: 0,
           techniques: ['binary-search', 'binary-search-tree', 'binary-tree'] } }
@@ -52,7 +53,7 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
   const root = createRoot(host)
   try {
     await act(async () => root.render(
-      <MemoryRouter initialEntries={[ended ? '/?sitting=sitting' : '/']}>
+      <MemoryRouter initialEntries={[linked ? '/?sitting=sitting' : '/']}>
         <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
@@ -65,7 +66,8 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
     expect(host.querySelector('details a[href="/algorithms/cards/binary-search"]')).toBeTruthy()
     const buttons = Array.from(host.querySelectorAll('button'))
     const submitButton = buttons.find(button => button.textContent === 'Submit')
-    expect(submitButton?.disabled).toBe(ended)
+    expect(submitButton?.disabled).toBe(false)
+    expect(host.textContent).not.toContain('This sitting has ended')
     const codePanel = host.querySelector('#pane-Code')
     await click('Code', host)
     expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-pressed')).toBe('true')
@@ -78,9 +80,8 @@ it.each([false, true])('hides the assisted entry on a problem with ended=%s', as
   }
 })
 
-it.each([false, true])('offers review after any submission, solved=%s', async (solved) => {
+it.each([false, true])('opens the submission in its tab, and reviews it there, solved=%s', async (solved) => {
   const submission = {
-    sitting,
     attempt: { ...attempt, solved },
     verification: { results: [] },
     failure: null,
@@ -88,14 +89,14 @@ it.each([false, true])('offers review after any submission, solved=%s', async (s
   let claimed = false
   api.GET.mockReset().mockImplementation(async (path: string) => {
     switch (path) {
-      case '/api/sittings/{sitting_id}':
-        return { data: { sitting, title: 'A problem', statement: 'The statement', last: null } }
+      case '/api/problems/{problem_id}/statement':
+        return { data: { title: 'A problem', statement: 'The statement', timer: null, elapsed_sec: null } }
       case '/api/problems/{problem_id}/carry':
         return { data: {} }
-      case unclaimed:
-        return { data: { techniques: ['heap'], attempts: claimed ? [] : [
-          { attempt: submission.attempt, modes: solved ? ['none'] : ['syntax'] },
-        ] } }
+      case '/api/attempts/{attempt_id}':
+        return { data: { attempt: submission.attempt, verification: submission.verification,
+          failure: null, cold: false, current: true, reviewed: claimed, techniques: ['heap'],
+          modes: solved ? ['none'] : ['syntax'] } }
       default:
         return { error: 'No facts for this problem' }
     }
@@ -118,7 +119,7 @@ it.each([false, true])('offers review after any submission, solved=%s', async (s
   const root = createRoot(host)
   try {
     await act(async () => root.render(
-      <MemoryRouter initialEntries={['/?sitting=sitting']}>
+      <MemoryRouter initialEntries={['/']}>
         <SittingView problemId="problem" drilled="heap" card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
@@ -127,18 +128,18 @@ it.each([false, true])('offers review after any submission, solved=%s', async (s
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(api.GET).not.toHaveBeenCalledWith(unclaimed, expect.anything())
 
-    await click('Review attempts')
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent)
+      .toBe(solved ? 'Solved' : 'Not solved')
+    expect(host.textContent).toContain(attempt.code)
+    await click('Review')
     const review = document.querySelector('[role="dialog"]')!
-    expect(review.textContent).toContain(attempt.code)
     await click('sure', review)
     await click('Save', review)
     expect(api.POST).toHaveBeenCalledWith(claim, expect.objectContaining({
       body: { techniques: ['heap'], declined: false, confidence: 'sure' },
     }))
     expect(api.POST).not.toHaveBeenCalledWith('/api/attempts/{attempt_id}/labels', expect.anything())
-
-    await click('Review attempts')
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('You’ve already reviewed all submissions')
+    expect(host.textContent).toContain('Reviewed')
   } finally {
     await act(async () => root.unmount())
     host.remove()
@@ -147,11 +148,11 @@ it.each([false, true])('offers review after any submission, solved=%s', async (s
 })
 
 it('runs the samples, then a case as the learner edited it', async () => {
-  const testRuns = '/api/sittings/{sitting_id}/test-runs'
+  const testRuns = '/api/problems/{problem_id}/test-runs'
   api.GET.mockReset().mockImplementation(async (path: string) => {
     switch (path) {
-      case '/api/sittings/{sitting_id}':
-        return { data: { sitting, title: 'A problem', statement: 'The statement', last: null,
+      case '/api/problems/{problem_id}/statement':
+        return { data: { timer: null, elapsed_sec: null, title: 'A problem', statement: 'The statement',
           signature: 'def solve(nums: list[int], target: int) -> int:', samples: [[[2, 7], 9]] } }
       case '/api/problems/{problem_id}/carry':
         return { data: {} }
@@ -172,7 +173,7 @@ it('runs the samples, then a case as the learner edited it', async () => {
   const root = createRoot(host)
   try {
     await act(async () => root.render(
-      <MemoryRouter initialEntries={['/?sitting=sitting']}>
+      <MemoryRouter initialEntries={['/']}>
         <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
@@ -193,6 +194,54 @@ it('runs the samples, then a case as the learner edited it', async () => {
     expect(api.POST).toHaveBeenLastCalledWith(testRuns, expect.objectContaining({
       body: expect.objectContaining({ cases: [[[2, 7], 10]] }),
     }))
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('runs the timer only on its press, and stops it back to Start', async () => {
+  const timer = { id: 't1', problem_id: 'problem', started_at: '2026-12-06T10:00:00Z', stopped_at: null, pauses: [] }
+  api.GET.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/problems/{problem_id}/statement':
+        return { data: { title: 'A problem', statement: 'The statement', timer: null, elapsed_sec: null } }
+      case '/api/problems/{problem_id}/carry':
+        return { data: {} }
+      default:
+        return { error: 'No facts for this problem' }
+    }
+  })
+  api.POST.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/problems/{problem_id}/timer':
+        return { data: { timer, elapsed_sec: 0 } }
+      case '/api/timers/{timer_id}/stop':
+        return { data: { timer: { ...timer, stopped_at: '2026-12-06T10:05:00Z' }, elapsed_sec: 300 } }
+      default:
+        throw new Error(`Unexpected POST: ${path}`)
+    }
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const labels = () => Array.from(host.querySelectorAll('button')).map((one) => one.textContent)
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/']}>
+        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+      </MemoryRouter>,
+    ))
+    expect(api.POST).not.toHaveBeenCalled()
+    expect(labels()).toContain('Start timer')
+    await click('Start timer', host)
+    expect(labels()).toEqual(expect.arrayContaining(['Pause timer', 'Stop timer']))
+    expect(host.querySelector('[aria-label="The timer is running"]')).toBeTruthy()
+    await click('Stop timer', host)
+    expect(labels()).toContain('Start timer')
+    expect(labels()).not.toContain('Stop timer')
   } finally {
     await act(async () => root.unmount())
     host.remove()

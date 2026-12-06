@@ -99,6 +99,8 @@ flowchart LR
             sitting_pauses
             sittings
             suggestion_events
+            timer_pauses
+            timers
         end
         subgraph snapshot_tables["Snapshot"]
             corpus_version
@@ -194,6 +196,7 @@ flowchart LR
     attempt_verifications --> attempts
     attempts --> problems
     attempts --> sittings
+    attempts --> timers
     card_requirements --> card_templates
     card_requirements --> cards
     card_run_probes --> card_runs
@@ -255,7 +258,11 @@ flowchart LR
     test_cases --> problems
     test_run_cases --> test_cases
     test_run_cases --> test_runs
+    test_runs --> problems
     test_runs --> sittings
+    test_runs --> timers
+    timer_pauses --> timers
+    timers --> problems
     topics --> modules
     trials --> problems
     verification_case_results --> test_cases
@@ -287,7 +294,7 @@ flowchart LR
 | `attempt_claims` | Attempt claims | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `attempt_verification_case_results` | Attempt log | `attempt_verification_id` → `attempt_verifications`, `case_id` → `test_cases` |
 | `attempt_verifications` | Attempt log | `attempt_id` → `attempts` |
-| `attempts` | Attempt log | `problem_id` → `problems`, `sitting_id` → `sittings`, `user_id` → `users` |
+| `attempts` | Attempt log | `problem_id` → `problems`, `sitting_id` → `sittings`, `timer_id` → `timers`, `user_id` → `users` |
 | `calls` | Calls | `user_id` → `users` |
 | `card_requirements` | Seed | (`card_id`, `used_by`) → `card_templates`, `card_id` → `cards`, `card` → `cards` |
 | `card_run_probes` | Card runs | `card_run_id` → `card_runs`, `problem_id` → `problems` |
@@ -346,7 +353,9 @@ flowchart LR
 | `template_matches` | Matcher | `call_id` → `calls`, `solution_id` → `solutions`, `template_id` → `card_templates` |
 | `test_cases` | Generation | `call_id` → `calls`, `problem_id` → `problems` |
 | `test_run_cases` | Submission | `case_id` → `test_cases`, `test_run_id` → `test_runs` |
-| `test_runs` | Submission | `sitting_id` → `sittings`, `user_id` → `users` |
+| `test_runs` | Submission | `problem_id` → `problems`, `sitting_id` → `sittings`, `timer_id` → `timers`, `user_id` → `users` |
+| `timer_pauses` | Sitting | `timer_id` → `timers` |
+| `timers` | Sitting | `problem_id` → `problems`, `user_id` → `users` |
 | `topics` | Seed | `module_id` → `modules` |
 | `trials` | Difficulty | `call_id` → `calls`, `problem_id` → `problems` |
 | `users` | Sign-in |  |

@@ -23,6 +23,7 @@ export function Testcases({
   onReset,
   invalid,
   disabled,
+  reveal,
 }: {
   drafts: CaseDraft[]
   names: string[] | null
@@ -31,8 +32,15 @@ export function Testcases({
   // the case and field that did not parse at the last Run
   invalid: [number, number] | null
   disabled: boolean
+  // a case to show, each time `at` moves: one a submission added
+  reveal?: { index: number; at: number }
 }) {
   const [shown, setShown] = useState(0)
+  const [revealed, setRevealed] = useState(reveal?.at)
+  if (reveal && reveal.at !== revealed) {
+    setRevealed(reveal.at)
+    setShown(reveal.index)
+  }
   const at = Math.min(shown, drafts.length - 1)
   const one = drafts[at]
 

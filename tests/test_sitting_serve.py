@@ -3,9 +3,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from helpers import make_problem
 
-from climb.log import SittingStore
+from climb.log import SittingStore, TimerStore
 from climb.problems import ProblemStore
-from climb.schema import RetirementReason, Sitting
+from climb.schema import RetirementReason, Sitting, Timer
 from climb.sitting import Missing, Refused, Served, begin, get, serve
 
 BEGAN = datetime.now(UTC) - timedelta(hours=1)
@@ -16,6 +16,17 @@ def stores(database) -> tuple[ProblemStore, SittingStore]:
     problems = ProblemStore(database)
     problems.put(make_problem("p1", title="Rotated", statement="Given xs ...\n\ndef solve(xs):"))
     return problems, SittingStore(database)
+
+
+@pytest.fixture
+def timers(database) -> TimerStore:
+    return TimerStore(database)
+
+
+def a_timer(**overrides) -> Timer:
+    return Timer.model_validate(
+        {"id": "t0", "user_id": "u-4f9c2a", "problem_id": "p1", "started_at": BEGAN} | overrides
+    )
 
 
 def a_sitting(**overrides) -> Sitting:
@@ -34,15 +45,14 @@ def a_sitting(**overrides) -> Sitting:
     )
 
 
-def test_serving_mints_no_sitting(stores):
-    """Opening a problem records nothing: `api/sitting.md` waits for the first
-    clock press or submission."""
+def test_serving_mints_nothing(stores, timers):
+    """Opening a problem records nothing: `api/sitting.md`."""
     problems, sittings = stores
 
-    served = serve(problems, sittings, "p1", user_id="u-4f9c2a")
+    served = serve(problems, timers, "p1", user_id="u-4f9c2a")
 
-    assert served.sitting is None and served.elapsed_sec is None
-    assert sittings.all() == []
+    assert served.timer is None and served.elapsed_sec is None
+    assert sittings.all() == [] and timers.all("u-4f9c2a") == []
 
 
 def test_beginning_stores_the_sitting_it_returns(stores):
@@ -56,16 +66,16 @@ def test_beginning_stores_the_sitting_it_returns(stores):
     assert one.started_at > BEGAN and one.clock_started_at is None
 
 
-def test_the_statement_and_title_come_through(stores):
-    served = serve(*stores, "p1", user_id="u-4f9c2a")
+def test_the_statement_and_title_come_through(stores, timers):
+    served = serve(stores[0], timers, "p1", user_id="u-4f9c2a")
 
     assert (served.title, served.statement) == ("Rotated", "Given xs ...")
 
 
-def test_the_signature_is_split_from_the_prose(stores):
+def test_the_signature_is_split_from_the_prose(stores, timers):
     """A parameter like `max_cost` read as markdown is an emphasis, so the page
     gets the line apart and shows it as code."""
-    assert serve(*stores, "p1", user_id="u-4f9c2a").signature == "def solve(xs):"
+    assert serve(stores[0], timers, "p1", user_id="u-4f9c2a").signature == "def solve(xs):"
 
 
 def test_a_signature_in_a_fenced_block_is_split_with_its_fence(database):
@@ -75,7 +85,7 @@ def test_a_signature_in_a_fenced_block_is_split_with_its_fence(database):
     )
     problems.put(make_problem("p1", statement=statement))
 
-    served = serve(problems, SittingStore(database), "p1", user_id="u-4f9c2a")
+    served = serve(problems, TimerStore(database), "p1", user_id="u-4f9c2a")
 
     assert (served.statement, served.signature) == (
         "Find the centre.",
@@ -96,7 +106,7 @@ def test_a_statement_not_ending_on_the_line_is_all_prose(database, statement):
     problems = ProblemStore(database)
     problems.put(make_problem("p1", statement=statement))
 
-    served = serve(problems, SittingStore(database), "p1", user_id="u-4f9c2a")
+    served = serve(problems, TimerStore(database), "p1", user_id="u-4f9c2a")
 
     assert (served.statement, served.signature) == (statement, None)
 
@@ -109,9 +119,8 @@ def test_nothing_the_problem_was_written_from_is_served():
         "statement",
         "signature",
         "samples",
-        "sitting",
+        "timer",
         "elapsed_sec",
-        "last",
     }
 
 
@@ -127,37 +136,31 @@ def test_a_second_begin_returns_the_running_sitting(stores):
     assert len(sittings.all()) == 1
 
 
-def test_serving_returns_the_running_sitting(stores):
-    """A reload of the problem's page finds the clock it left running."""
-    problems, sittings = stores
-    sittings.put(a_sitting())
+def test_serving_returns_the_running_timer(stores, timers):
+    """A reload of the problem's page finds the timer it left running."""
+    timers.put(a_timer())
 
-    served = serve(problems, sittings, "p1", user_id="u-4f9c2a")
+    served = serve(stores[0], timers, "p1", user_id="u-4f9c2a", now=BEGAN + timedelta(minutes=5))
 
-    assert served.sitting is not None and served.sitting.id == "s0"
-    assert len(sittings.all()) == 1
+    assert served.timer is not None and served.timer.id == "t0"
+    assert served.elapsed_sec == 300
 
 
-def test_a_paused_sitting_is_returned_paused(stores):
-    """Serving resumes nothing: a page reload would otherwise restart a clock
+def test_a_paused_timer_is_returned_paused(stores, timers):
+    """Serving resumes nothing: a page reload would otherwise restart a timer
     the user stopped."""
-    problems, sittings = stores
-    sittings.put(a_sitting(pauses=[{"at": BEGAN + timedelta(minutes=5)}]))
+    timers.put(a_timer(pauses=[{"at": BEGAN + timedelta(minutes=5)}]))
 
-    served = serve(problems, sittings, "p1", user_id="u-4f9c2a")
+    served = serve(stores[0], timers, "p1", user_id="u-4f9c2a")
 
-    assert served.sitting is not None and served.sitting.paused
+    assert served.timer is not None and served.timer.paused
 
 
-def test_an_ended_sitting_is_not_reused(stores):
-    """Its elapsed time is settled, so a new press on the problem is a new
-    sitting."""
-    problems, sittings = stores
-    sittings.put(a_sitting(ended_at=BEGAN + timedelta(minutes=30)))
+def test_a_stopped_timer_is_not_served(stores, timers):
+    """Its time is settled, so the page offers a new timer."""
+    timers.put(a_timer(stopped_at=BEGAN + timedelta(minutes=30)))
 
-    assert serve(problems, sittings, "p1", user_id="u-4f9c2a").sitting is None
-    assert begin(problems, sittings, "p1", user_id="u-4f9c2a").id != "s0"
-    assert len(sittings.all()) == 2
+    assert serve(stores[0], timers, "p1", user_id="u-4f9c2a").timer is None
 
 
 def test_another_user_s_sitting_is_not_reused(stores):
@@ -171,31 +174,34 @@ def test_another_user_s_sitting_is_not_reused(stores):
 
 def test_an_unknown_problem_is_refused(database):
     with pytest.raises(Missing, match="no problem"):
-        serve(ProblemStore(database), SittingStore(database), "nope", user_id="u-4f9c2a")
+        serve(ProblemStore(database), TimerStore(database), "nope", user_id="u-4f9c2a")
 
 
-@pytest.mark.parametrize("opened", [serve, begin])
-def test_a_retired_problem_is_refused(database, opened):
+def test_a_retired_problem_is_refused(database):
     """A defective problem was never a fair test, so no clock starts on one."""
     problems = ProblemStore(database)
     problems.put(make_problem("p1", status="retired", retired_reason="defective"))
 
     with pytest.raises(Refused, match="retired"):
-        opened(problems, SittingStore(database), "p1", user_id="u-4f9c2a")
+        serve(problems, TimerStore(database), "p1", user_id="u-4f9c2a")
+    with pytest.raises(Refused, match="retired"):
+        begin(problems, SittingStore(database), "p1", user_id="u-4f9c2a")
 
 
-def test_a_sitting_is_read_back_as_it_was_served(stores):
-    """The problem's page names its sitting as `?sitting=`, and a reload there
+def test_a_stored_sitting_is_read_back_with_its_statement(stores, timers):
+    """An assisted sitting's page names it as `?sitting=`, and a reload there
     needs the statement without starting a clock."""
     problems, sittings = stores
     at = datetime.now(UTC)
     one = begin(problems, sittings, "p1", user_id="u-4f9c2a", now=at)
 
     read = get(problems, sittings, one.id, user_id="u-4f9c2a", now=at)
+    served = serve(problems, timers, "p1", user_id="u-4f9c2a", now=at)
 
-    assert (
-        read.model_dump()
-        == serve(problems, sittings, "p1", user_id="u-4f9c2a", now=at).model_dump()
+    assert (read.sitting.id, read.statement, read.signature) == (
+        one.id,
+        served.statement,
+        served.signature,
     )
     assert len(sittings.all()) == 1
 

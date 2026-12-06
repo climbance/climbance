@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from climb.schema.case import CaseOutcome, CaseRule
 
@@ -45,17 +45,32 @@ class TestRunCase(BaseModel):
 
 
 class TestRun(BaseModel):
-    """A sitting's code run on the cases the user chose, minting no attempt:
+    """Code run on the cases the user chose, minting no attempt:
     `api/submission.md`."""
 
     id: str
     created_at: datetime
     user_id: str = Field(min_length=1)
-    sitting_id: str = Field(min_length=1)
+    problem_id: str = Field(min_length=1)
+    # a stored sitting's, on a test run before the derived rule
+    sitting_id: str | None = Field(default=None, min_length=1)
+    timer_id: str | None = Field(default=None, min_length=1)
     code: str
     cap_ms: int = Field(gt=0)
     runner: str = Field(min_length=1)
     cases: list[TestRunCase] = Field(min_length=1)
 
 
-__all__ = ["ReferenceOutcome", "TestRun", "TestRunCase"]
+class TestRunHead(BaseModel):
+    """A test run without its cases: what the sittings are derived from."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    created_at: datetime
+    problem_id: str
+    sitting_id: str | None = None
+    timer_id: str | None = None
+
+
+__all__ = ["ReferenceOutcome", "TestRun", "TestRunCase", "TestRunHead"]
