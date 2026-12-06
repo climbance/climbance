@@ -64,7 +64,6 @@ import { SectionHeading } from '@/components/SectionHeading'
 import { Button } from '@/components/ui/button'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
-import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // every problem, served or retired: `web-app/pages/author/problems/`
@@ -157,13 +156,9 @@ function Shelf({
           count={shown.length}
           aside={
             view.filtered && (
-              <button
-                type="button"
-                className={cn(link, 'text-meta text-muted-foreground')}
-                onClick={() => go(PROBLEM_CLEARED, sort)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => go(PROBLEM_CLEARED, sort)}>
                 {BANK_CLEAR_LABEL}
-              </button>
+              </Button>
             )
           }
         />
@@ -214,15 +209,15 @@ function Opened({
       head={
         <>
           <p className="flex flex-wrap gap-x-3 text-meta">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
               aria-label={`${COPY} ${one.problem_id}`}
               onClick={() => navigator.clipboard.writeText(one.problem_id)}
-              className="inline-flex items-center gap-1 hover:bg-accent"
             >
               <code>{shortId(one.problem_id)}</code>
-              <Copy className="size-3" />
-            </button>
+              <Copy />
+            </Button>
             <span className="text-muted-foreground">{problemStatus(one)}</span>
             <span className="text-muted-foreground">
               {[targetLabel(one), techniquesLabel(one)].filter(Boolean).join(' · ')}

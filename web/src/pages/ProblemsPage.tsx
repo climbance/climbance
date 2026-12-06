@@ -28,6 +28,7 @@ import { TechniqueFilter } from '@/components/TechniqueFilter'
 import { ProblemTable } from '@/components/ProblemRow'
 import { listedLine } from '@/lib/problemLines'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Button } from '@/components/ui/button'
 
 // every served problem, one page at a time, where the board reaches them one
 // technique at a time. The engine filters, counts and pages: `api/problems.md`
@@ -122,13 +123,9 @@ export function ProblemsPage() {
                   count={view.shown}
                   aside={
                     view.filtered && (
-                      <button
-                        type="button"
-                        onClick={() => go(NO_FILTER)}
-                        className="text-meta text-muted-foreground underline-offset-4 hover:underline"
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => go(NO_FILTER)}>
                         {clearFilters(filter)}
-                      </button>
+                      </Button>
                     )
                   }
                 />

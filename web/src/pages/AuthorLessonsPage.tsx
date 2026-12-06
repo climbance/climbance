@@ -39,11 +39,11 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
 import { RowDialog } from '@/components/RowDialog'
 import { SectionHeading } from '@/components/SectionHeading'
+import { Button } from '@/components/ui/button'
 import { LessonText } from '@/knowledge/LessonText'
 import { useAuthorCatalog } from '@/lib/authorCatalog'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
-import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // one module's lessons, each opened as the lesson page draws it:
@@ -135,13 +135,9 @@ function Shelf({
           count={shown.length}
           aside={
             view.filtered && (
-              <button
-                type="button"
-                className={cn(link, 'text-meta text-muted-foreground')}
-                onClick={() => go(bankCleared(filter), sort)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => go(bankCleared(filter), sort)}>
                 {BANK_CLEAR_LABEL}
-              </button>
+              </Button>
             )
           }
         />

@@ -38,11 +38,11 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
 import { RowDialog } from '@/components/RowDialog'
 import { SectionHeading } from '@/components/SectionHeading'
+import { Button } from '@/components/ui/button'
 import { Answered } from '@/knowledge/Ask'
 import { useAuthorCatalog } from '@/lib/authorCatalog'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
-import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // one module's questions, each opened as the queue draws it answered:
@@ -137,13 +137,9 @@ function Bank({
           count={view.shown}
           aside={
             view.filtered && (
-              <button
-                type="button"
-                className={cn(link, 'text-meta text-muted-foreground')}
-                onClick={() => go(bankCleared(filter), sort)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => go(bankCleared(filter), sort)}>
                 {BANK_CLEAR_LABEL}
-              </button>
+              </Button>
             )
           }
         />

@@ -53,11 +53,11 @@ import { Pager } from '@/components/Pager'
 import { RowDialog } from '@/components/RowDialog'
 import { SectionHeading } from '@/components/SectionHeading'
 import { TemplatePanel } from '@/components/TemplatePanel'
+import { Button } from '@/components/ui/button'
 import { useLearner } from '@/knowledge/learner'
 import { subtopicPath } from '@/knowledge/paths'
 import { link } from '@/lib/openRows'
 import { useRowDialog } from '@/lib/rowDialog'
-import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // every card at once, each opened with its forms revealed: `web-app/pages/author/cards/`
@@ -143,13 +143,9 @@ function Shelf({
           count={shown.length}
           aside={
             view.filtered && (
-              <button
-                type="button"
-                className={cn(link, 'text-meta text-muted-foreground')}
-                onClick={() => go({ module: null, depth: null }, sort)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => go({ module: null, depth: null }, sort)}>
                 {BANK_CLEAR_LABEL}
-              </button>
+              </Button>
             )
           }
         />

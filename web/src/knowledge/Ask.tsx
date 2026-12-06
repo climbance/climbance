@@ -521,20 +521,13 @@ export function Details({
       {lessons.map((x) => (
         <p key={x.slug} className="text-meta">
           {onLesson ? (
-            <button
-              type="button"
-              onClick={() => onLesson(x.course, x.slug, x.anchor)}
-              className="font-medium underline-offset-4 hover:underline"
-            >
+            <Button variant="ghost" size="sm" onClick={() => onLesson(x.course, x.slug, x.anchor)}>
               {x.label}
-            </button>
+            </Button>
           ) : (
-            <Link
-              to={lessonPath(x.course, x.slug, x.anchor)}
-              className="font-medium underline-offset-4 hover:underline"
-            >
-              {x.label}
-            </Link>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={lessonPath(x.course, x.slug, x.anchor)}>{x.label}</Link>
+            </Button>
           )}
         </p>
       ))}
