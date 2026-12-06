@@ -50,8 +50,9 @@ web-check:
 schemas:
     SCHEMA_SNAPSHOT=write uv run pytest -q -n 0 tests/test_schema_additive.py
 
-# Generate the views in `docs/architecture/README.md`, and each flow's diagram
-# in its own page, from `model.toml`; pre-commit fails on a stale one.
+# Generate the views in `docs/architecture/README.md`, and each flow's and each
+# machine's diagram in its own page, from `model.toml`; pre-commit fails on a
+# stale one.
 model-views:
     python3 tools/model_views.py write
 

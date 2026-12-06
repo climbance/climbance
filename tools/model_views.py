@@ -1,6 +1,7 @@
 """Generate the views in `docs/architecture/README.md`, each flow's sequence
-diagram in the page the flow names, and the journeys' table in
-`journeys/README.md`, from `docs/architecture/model.toml`, and check them.
+diagram and each machine's state diagram in the page it names, and the
+journeys' table in `journeys/README.md`, from `docs/architecture/model.toml`,
+and check them.
 
     python3 tools/model_views.py write   # rewrite the views
     python3 tools/model_views.py check   # fail on a stale view, a broken model,
@@ -32,6 +33,8 @@ BEGIN = "<!-- generated from model.toml by `just model-views`, never edited -->"
 END = "<!-- end of the generated views -->"
 FLOW_BEGIN = "<!-- generated from model.toml by `just model-views`, never edited: the flow -->"
 FLOW_END = "<!-- end of the generated flow -->"
+MACHINE_BEGIN = "<!-- generated from model.toml by `just model-views`, never edited: states -->"
+MACHINE_END = "<!-- end of the generated states -->"
 SCREENS = DOCS / "core-package" / "screens.md"
 JOURNEYS = DOCS / "journeys" / "README.md"
 JOURNEYS_BEGIN = "<!-- generated from model.toml by `just model-views`: the journeys -->"
@@ -120,6 +123,31 @@ def journey_problems(model: dict, ids: list[str], screens: list[str], acts: list
     return found
 
 
+def machine_problems(model: dict) -> list[str]:
+    found = []
+    for m in model.get("machine", []):
+        states, moves = m["states"], m["transitions"]
+        pairs = [(t["from"], t["to"]) for t in moves]
+        found += [
+            f"machine `{m['id']}` names `{t[end]}`, which is no state of it"
+            for t in moves
+            for end in ("from", "to")
+            if t[end] not in states
+        ]
+        found += [
+            f"machine `{m['id']}` lists the transition from `{a}` to `{b}` twice"
+            for a, b in sorted({pair for pair in pairs if pairs.count(pair) > 1})
+        ]
+        # the first state is where a reading starts, and every other is moved to
+        reached = {b for _, b in pairs}
+        found += [
+            f"machine `{m['id']}` has no transition to `{state}`"
+            for state in states[1:]
+            if state not in reached
+        ]
+    return found
+
+
 def problems(model: dict) -> list[str]:
     found = []
     elements = [model["engine"], *model["element"]]
@@ -140,9 +168,10 @@ def problems(model: dict) -> list[str]:
             for n, s in enumerate(f["steps"], 1)
             if (s["from"], s["to"]) not in pairs
         ]
+    found += machine_problems(model)
     text = SCREENS.read_text()
     found += journey_problems(model, ids, inventory("Screens", text), inventory("Acts", text))
-    for e in elements + model.get("flow", []) + model.get("journey", []):
+    for e in elements + model.get("flow", []) + model.get("machine", []) + model.get("journey", []):
         path = DOCS / e["doc"]
         if not path.is_file():
             found.append(f"`{e['id']}` cites `{e['doc']}`, which does not exist")
@@ -271,6 +300,14 @@ def sequence(model: dict, flow: dict) -> list[str]:
     return lines
 
 
+def state_diagram(machine: dict) -> list[str]:
+    lines = ["stateDiagram-v2"]
+    lines += [f'    state "{state.replace("_", " ")}" as {state}' for state in machine["states"]]
+    lines.append(f"    [*] --> {machine['states'][0]}")
+    lines += [f"    {t['from']} --> {t['to']}: {label(t['on'])}" for t in machine["transitions"]]
+    return lines
+
+
 def views(model: dict) -> str:
     block = [
         BEGIN,
@@ -320,6 +357,12 @@ def drawn(text: str, model: dict, flow: dict) -> str:
     return head + "\n".join(block) + rest.split(FLOW_END, 1)[1]
 
 
+def charted(text: str, machine: dict) -> str:
+    head, rest = text.split(MACHINE_BEGIN, 1)
+    block = [MACHINE_BEGIN, "", "```mermaid", *state_diagram(machine), "```", "", MACHINE_END]
+    return head + "\n".join(block) + rest.split(MACHINE_END, 1)[1]
+
+
 def cell(names: list[str]) -> str:
     return "; ".join(names) or "none"
 
@@ -367,6 +410,14 @@ def main(command: str) -> int:
             found.append(f"flow `{flow['id']}`: `{flow['doc']}` has no place marked for it")
             continue
         pages[path] = lambda text, flow=flow: drawn(text, model, flow)  # bound per flow
+    for machine in model.get("machine", []):
+        path = DOCS / machine["doc"]
+        if MACHINE_BEGIN not in path.read_text():
+            found.append(
+                f"machine `{machine['id']}`: `{machine['doc']}` has no place marked for it"
+            )
+            continue
+        pages[path] = lambda text, machine=machine: charted(text, machine)
     for path, draw in pages.items():
         text = path.read_text()
         if command == "write":

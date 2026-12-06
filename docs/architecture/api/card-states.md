@@ -6,6 +6,35 @@ lapsed.
 
 ## The five states
 
+The diagram is generated from the `card-state` machine in `../model.toml`.
+Each arrow is one change of state, labelled with the event causing it.
+
+<!-- generated from model.toml by `just model-views`, never edited: states -->
+
+```mermaid
+stateDiagram-v2
+    state "not started" as not_started
+    state "acquiring" as acquiring
+    state "consolidating" as consolidating
+    state "graduated" as graduated
+    state "lapsed" as lapsed
+    [*] --> not_started
+    not_started --> acquiring: a run opens
+    acquiring --> consolidating: the last required rung is solved
+    acquiring --> graduated: the last required rung is solved, with no form to recall and a probe solved
+    consolidating --> acquiring: a required rung joins the ladder unsolved
+    consolidating --> graduated: every form is recalled after its spaced check opened, and a probe is solved
+    graduated --> lapsed: a recall fails, or a sitting fails and missed the form
+    lapsed --> graduated: every lapsed form is recalled after its spaced check opened, or the failed sitting is solved or read as holding the form
+```
+
+<!-- end of the generated states -->
+
+- **The fold makes no change of state the diagram lacks.**
+  `tests/test_card_state_machine.py` holds one log per arrow, and replays
+  generated logs of runs, attempts, recalls, labels, diagnoses and a rung
+  joining. A change of state outside the machine fails the test. A rung or a
+  probe leaving the ladder is not replayed.
 - **A card state is one user's.** The card is global and the log is private,
   so two users studying one card read two card states.
 - **A card state is derived on every read and never stored.** The card run
@@ -54,6 +83,10 @@ lapsed.
 - **A probe solved before the ladder was finished counts too.** The probe
   reads recognition, which the ladder does not change. The spaced check reads
   retention, so graduation still waits for the check.
+- **A card with no template that carries cases graduates on its ladder and a
+  probe alone.** No form of the card can be recalled, so no spaced check
+  exists to wait for. With the probe solved first, the solve of the last
+  required rung graduates the card, and the card is never consolidating.
 - **A restored solve and a solve on a defective problem graduate nothing.** A
   restored solve retyped nothing, and a defective problem's verdict decides
   something other than the form.

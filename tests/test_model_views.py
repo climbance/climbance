@@ -71,3 +71,22 @@ def test_a_screen_in_no_journey_fails() -> None:
     found = tool.journey_problems(model, [], ["The cards", "The deletion page"], [])
     assert "`The cards` is in no journey and not apart" in found
     assert "`The deletion page` is in no journey and not apart" not in found
+
+
+def test_a_transition_naming_no_state_fails() -> None:
+    """A misspelt state would draw a box the engine never reads."""
+    tool = _tool()
+    model = tomllib.loads(tool.MODEL.read_text())
+    model["machine"][0]["transitions"].append({"from": "graduated", "to": "retired", "on": "x"})
+    assert tool.machine_problems(model) == [
+        "machine `card-state` names `retired`, which is no state of it"
+    ]
+
+
+def test_a_state_no_transition_reaches_fails() -> None:
+    """A state nothing moves to is drawn apart from the diagram."""
+    tool = _tool()
+    model = tomllib.loads(tool.MODEL.read_text())
+    machine = model["machine"][0]
+    machine["transitions"] = [t for t in machine["transitions"] if t["to"] != "lapsed"]
+    assert tool.machine_problems(model) == ["machine `card-state` has no transition to `lapsed`"]

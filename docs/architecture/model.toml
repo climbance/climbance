@@ -48,6 +48,13 @@
 # Each step names the `from` and the `to` of one relation, and is drawn with
 # that relation's label, as a sequence diagram in that page.
 #
+# A machine is the states one derived reading moves between, with the page
+# that describes it. `states` names each state as the code names it, the first
+# being the state a reading starts in. Each transition names its `from`, its
+# `to` and, in `on`, the event causing it. The state diagram in that page is
+# generated, and `tests/test_card_state_machine.py` fails on a change of state
+# the reading makes that no transition lists.
+#
 # A journey is one path a user takes through both clients, with where it
 # starts and where it ends. `screens` and `acts` name rows of
 # `core-package/screens.md`, `flows` names flow ids, and `components` names
@@ -2742,6 +2749,23 @@ steps = [
     { from = "broker", to = "sandbox" },
     { from = "recall", to = "database" },
     { from = "template-schedule", to = "recall" },
+]
+
+# Machines
+
+[[machine]]
+id = "card-state"
+name = "Card state"
+doc = "api/card-states.md"
+states = ["not_started", "acquiring", "consolidating", "graduated", "lapsed"]
+transitions = [
+    { from = "not_started", to = "acquiring", on = "a run opens" },
+    { from = "acquiring", to = "consolidating", on = "the last required rung is solved" },
+    { from = "acquiring", to = "graduated", on = "the last required rung is solved, with no form to recall and a probe solved" },
+    { from = "consolidating", to = "acquiring", on = "a required rung joins the ladder unsolved" },
+    { from = "consolidating", to = "graduated", on = "every form is recalled after its spaced check opened, and a probe is solved" },
+    { from = "graduated", to = "lapsed", on = "a recall fails, or a sitting fails and missed the form" },
+    { from = "lapsed", to = "graduated", on = "every lapsed form is recalled after its spaced check opened, or the failed sitting is solved or read as holding the form" },
 ]
 
 # Journeys

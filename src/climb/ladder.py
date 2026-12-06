@@ -86,7 +86,6 @@ class CardState(StrEnum):
     NOT_STARTED = "not_started"
     ACQUIRING = "acquiring"
     CONSOLIDATING = "consolidating"
-    # reached by the graduation and lapse rules, neither written yet
     GRADUATED = "graduated"
     LAPSED = "lapsed"
 
