@@ -10,6 +10,7 @@ export function Disclosure({
   defaultOpen = false,
   className,
   aside,
+  onOpenChange,
   children,
 }: {
   summary: (open: boolean) => ReactNode
@@ -17,9 +18,15 @@ export function Disclosure({
   className?: string
   // a control beside the trigger, such as a form's recall press, which the content opens under
   aside?: ReactNode
+  // told on each open and close, such as by a card that widens while open
+  onOpenChange?: (open: boolean) => void
   children: ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen)
+  const change = (next: boolean) => {
+    setOpen(next)
+    onOpenChange?.(next)
+  }
   const trigger = (
     <CollapsibleTrigger
       className={cn('flex w-full items-baseline gap-3 text-left hover:bg-accent', className)}
@@ -28,7 +35,7 @@ export function Disclosure({
     </CollapsibleTrigger>
   )
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
+    <Collapsible open={open} onOpenChange={change}>
       {aside ? (
         <div className="flex flex-wrap items-center gap-2 [&>button]:w-auto [&>button]:flex-1">
           {trigger}

@@ -98,9 +98,12 @@ run. `../../../../content-repo/cards.md` gives the card, and
   by".** A rung covering two forms reads under both, and a form no rung
   practises reads as a gap. A reader then sees the problems for a form beside
   the form itself.
-- **A form card's reveal and recall press sit at its foot**, so the form
-  cards of one row line up. Revealing a form opens its code and notes under
-  the press.
+- **A form card's reveal and recall press sit at its foot.** Revealing a
+  form opens its code and notes under the press, and the card then spans
+  both columns of the grid. Code wraps at every few words in half a row.
+- **A collapsed form card keeps its own height.** A row of the grid does not
+  stretch a card to its taller neighbour, so a short card leaves no blank
+  space above its press.
 - **"Before you solve" follows the forms**, with the brief's Mental model
   beside its Decision axes in one panel, each in full. A column hides when
   its section is absent, and the section hides when both are. The reader

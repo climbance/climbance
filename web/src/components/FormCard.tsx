@@ -1,4 +1,5 @@
 import { citedSubtopics, FORM_NO_RUNG, FORM_PRACTISED_BY, HIDE_FORM, LADDER_GAP, RECALL_THIS, subtopicLabel, TEMPLATE_CITES, type FormCard as Form } from '@climb/core'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { Disclosure } from '@/components/Disclosure'
@@ -9,6 +10,7 @@ import { PythonCode } from '@/components/PythonCode'
 import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { useLearner } from '@/knowledge/learner'
+import { cn } from '@/lib/utils'
 import { subtopicPath } from '@/knowledge/paths'
 
 // one template in the card's forms grid: what the form is for, the rungs that
@@ -16,9 +18,11 @@ import { subtopicPath } from '@/knowledge/paths'
 export function FormCard({ form, card, rungPath }: { form: Form; card: string; rungPath: (problemId: string) => string }) {
   const { catalog } = useLearner()
   const cited = citedSubtopics(catalog?.courses ?? [], form.cites)
+  const [revealed, setRevealed] = useState(false)
 
   return (
-    <PanelFrame className="flex flex-col">
+    // a revealed form takes the grid's full row, since its code wraps badly at half width
+    <PanelFrame className={cn('flex flex-col', revealed && 'col-span-full')}>
       <PanelStrip className="py-2">
         <span className="eyebrow">{form.label}</span>
         {form.badges.map((badge) => (
@@ -78,10 +82,10 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
           )}
         </div>
 
-        {/* pinned to the card's foot, so the cards of one row line up */}
-        <div className="mt-auto pt-2">
+        <div className="pt-2">
           <Disclosure
             className="rounded-md border border-dashed px-3 py-1.5 text-meta text-muted-foreground hover:text-foreground"
+            onOpenChange={setRevealed}
             summary={(open) => <span className="whitespace-nowrap">{open ? HIDE_FORM : form.reveal}</span>}
             aside={
               form.recallable ? (

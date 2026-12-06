@@ -98,7 +98,8 @@ export function CardPage() {
 
               <Section id="forms" title={CARD_FORMS} count={forms.length} body="bare">
                 <div className="@container">
-                  <div className="grid gap-stack @xl:grid-cols-2">
+                  {/* each card at its own height: a row does not stretch to its taller neighbour */}
+                  <div className="grid items-start gap-stack @xl:grid-cols-2">
                     {forms.map((form) => (
                       <FormCard key={form.id} form={form} card={slug} rungPath={(id) => rungPath(id, slug)} />
                     ))}
