@@ -131,7 +131,7 @@
         "Run the cases",
         "Show the form"
       ],
-      "shows": "the failed recall with the form shown, at a phone's 390px: the hints under the trigger, your recall stacked above the form"
+      "shows": "the failed recall with the form shown, at a phone's 390px: the trigger alone in the prompt, your recall stacked above the form, each pane as tall as its content"
     },
     {
       "name": "knowledge-py-lessons-slicing",
