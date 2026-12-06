@@ -11,7 +11,82 @@
     {
       "name": "home",
       "path": "/",
-      "shows": "AI Engineering's overview, where / leads, over a two-question retrieval module"
+      "shows": "AI Engineering's overview for a new learner, where / leads: the next group's questions in the hero, two tasks not yet started under Then, and Browse"
+    },
+    {
+      "name": "home-phone",
+      "path": "/",
+      "width": 390,
+      "shows": "the new learner's overview at a phone's 390px"
+    },
+    {
+      "name": "ai-review",
+      "path": "/ai-engineering",
+      "scenario": "ai-review",
+      "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next lesson wait under Then"
+    },
+    {
+      "name": "ai-review-phone",
+      "path": "/ai-engineering",
+      "width": 390,
+      "scenario": "ai-review",
+      "shows": "the same at a phone's 390px"
+    },
+    {
+      "name": "ai-task",
+      "path": "/ai-engineering",
+      "scenario": "ai-task",
+      "shows": "no review due and a task graded under its bar: the task in the hero with its best score against its bar"
+    },
+    {
+      "name": "ai-task-phone",
+      "path": "/ai-engineering",
+      "width": 390,
+      "scenario": "ai-task",
+      "shows": "the same at a phone's 390px"
+    },
+    {
+      "name": "ai-done",
+      "path": "/ai-engineering",
+      "scenario": "ai-done",
+      "shows": "the day's limit reached: Done for today under Today, with the tonal press adding five new questions, and no Then"
+    },
+    {
+      "name": "ai-done-phone",
+      "path": "/ai-engineering",
+      "width": 390,
+      "scenario": "ai-done",
+      "shows": "the same at a phone's 390px"
+    },
+    {
+      "name": "ai-nothing",
+      "path": "/ai-engineering",
+      "scenario": "ai-nothing",
+      "shows": "nothing due and no new question ready: Nothing due today, offering the first task not yet passed"
+    },
+    {
+      "name": "ai-nothing-phone",
+      "path": "/ai-engineering",
+      "width": 390,
+      "scenario": "ai-nothing",
+      "shows": "the same at a phone's 390px"
+    },
+    {
+      "name": "ai-loading",
+      "path": "/ai-engineering",
+      "scenario": "ai-loading",
+      "stall": "/api/ai-tasks",
+      "until": "[aria-busy=\"true\"]",
+      "shows": "the moment before the task listing answers: the hero holding its space, its text unseen, and nothing under it"
+    },
+    {
+      "name": "ai-loading-phone",
+      "path": "/ai-engineering",
+      "width": 390,
+      "scenario": "ai-loading",
+      "stall": "/api/ai-tasks",
+      "until": "[aria-busy=\"true\"]",
+      "shows": "the same at a phone's 390px"
     },
     {
       "name": "algorithms",
@@ -71,7 +146,7 @@
       "name": "algorithms-cards-sliding-window",
       "path": "/algorithms/cards/sliding-window",
       "press": [
-        "Reveal the form · 8 lines"
+        "Reveal the form \u00b7 8 lines"
       ],
       "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
     },
@@ -142,6 +217,7 @@
       "name": "knowledge-queue",
       "path": "/knowledge/queue",
       "press": [
+        "Later",
         "Skip"
       ],
       "shows": "the next queue's first question, its baseline test skipped, with nothing answered yet"

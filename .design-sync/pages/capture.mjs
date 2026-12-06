@@ -33,25 +33,31 @@ const missing = new Set();
 const browser = await chromium.launch(process.env.DS_CHROMIUM_PATH ? { executablePath: process.env.DS_CHROMIUM_PATH } : {});
 try {
   for (const theme of plan.themes) {
-    const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block' });
-    await context.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin) return route.abort();
-      if (!url.pathname.startsWith('/api/')) return route.continue();
-      const body = route.request().postDataJSON?.() ?? null;
-      const json = respond(route.request().method(), url.pathname, body);
-      if (json === null) {
-        missing.add(`${route.request().method()} ${url.pathname}`);
-        return route.fulfill({ status: 404, json: { detail: 'no fixture' } });
-      }
-      return route.fulfill({ status: 200, json, headers: { etag: '"fixture"' } });
-    });
     for (const page of plan.pages) {
+      // a context per page: the knowledge store keeps the log in the page's
+      // IndexedDB, and each page names its own scenario of it
+      const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block' });
+      await context.route('**/*', async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        // a stalled request is never answered, as a listing that is slow to load
+        if (url.pathname === page.stall) return;
+        const body = route.request().postDataJSON?.() ?? null;
+        const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null);
+        if (json === null) {
+          missing.add(`${route.request().method()} ${url.pathname}`);
+          return route.fulfill({ status: 404, json: { detail: 'no fixture' } });
+        }
+        return route.fulfill({ status: 200, json, headers: { etag: '"fixture"' } });
+      });
       const tab = await context.newPage();
       // a page may name its own width, as a phone's
       if (page.width) await tab.setViewportSize({ width: page.width, height: plan.height });
       await tab.clock.setFixedTime(new Date(NOW));
-      await tab.goto(origin + page.path, { waitUntil: 'networkidle' });
+      await tab.goto(origin + page.path, { waitUntil: page.until ? 'load' : 'networkidle' });
+      // a picture of a moment, taken as soon as the page shows it
+      if (page.until) await tab.locator(page.until).first().waitFor();
       for (const name of page.press ?? []) {
         // a button or a tab, the first match: two forms of the same length share a
         // reveal label
@@ -65,11 +71,10 @@ try {
       await tab.mouse.move(0, plan.height - 1);
       await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await tab.evaluate(() => document.fonts.ready);
-      await tab.waitForTimeout(600);
+      if (!page.until) await tab.waitForTimeout(600);
       await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: true, animations: 'disabled' });
-      await tab.close();
+      await context.close();
     }
-    await context.close();
   }
 } finally {
   await browser.close();

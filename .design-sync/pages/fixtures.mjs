@@ -319,10 +319,18 @@ const snapshot = {
       },
       questions: [
         question('ai-chunk-1', 'retrieval', 'chunking', 'A retriever returns half a table split across two chunks. Which change keeps the table whole?', ['Split on headings and keep a table inside one chunk.', 'Halve the chunk size.', 'Raise the number of chunks returned.'], ['A']),
+        question('ai-chunk-2', 'retrieval', 'chunking', 'Chunks overlap by 50 tokens. What does the overlap protect?', ['A sentence cut at a chunk boundary.', 'The order of the chunks.', 'The size of the index.'], ['A']),
+        question('ai-chunk-3', 'retrieval', 'chunking', 'Which chunk carries the most context for its embedding?', ['One headed by its section title.', 'One cut at a fixed character count.', 'One holding a single sentence.'], ['A']),
         question('ai-rank-1', 'retrieval', 'ranking', 'Recall at 20 is high, but the right passage is rarely first. What does a reranker change?', ['The order of the passages already retrieved.', 'Which passages are retrieved.', 'The size of each passage.'], ['A']),
+        question('ai-rank-2', 'retrieval', 'ranking', 'A reranker reads each query beside each passage. Why does it run on 20 passages, not the whole index?', ['Each pair costs one model call.', 'It cannot read short passages.', 'The index holds no text.'], ['A']),
       ],
-      graph: { format: 2, needs: {}, match_up_to: 1, lesson: {} },
-      lesson_bodies: {},
+      graph: {
+        format: 2, needs: {}, match_up_to: 1,
+        lesson: { 'why-split': { title: 'Why documents are split', file: 'lessons/why-split.md', minutes: 3, teaches: ['chunking@0'], needs: [], pretest: 0 } },
+      },
+      lesson_bodies: {
+        'why-split': 'A retriever returns passages, not documents, so each document is split into chunks before it is embedded.',
+      },
     },
     {
       slug: 'py',
@@ -447,16 +455,53 @@ const board = {
   ],
 };
 
+// AI Engineering's overview, one state per picture: the device's copy of the
+// log and the task listing each scenario serves
+const TASK = (setting, more) => ({
+  id: `t-${setting.split(' ')[0].toLowerCase()}`, variant_id: null, kind: 'retrieval', setting,
+  documents: 120, visible: 12, hidden: 40, open_sitting_id: null, best_hidden: null, passed: false,
+  open_attempts: 0, bar: 0.7, ...more,
+});
+const TASKS = [TASK('Saltmarsh Ferries'), TASK('Calder Valley Library'), TASK('Brightwell Clinic', { kind: 'extraction' })];
+const ago = (minutes) => new Date(Date.parse(NOW) - minutes * 60_000).toISOString().replace('.000Z', '+00:00');
+let line = 0;
+const answer = (id, minutes, ok = true) => ({ kind: 'attempt', client_id: `f-${++line}`, device: 'web-fixture', t: ago(minutes), course: 'ai-eng', id, ok });
+// two answers ten minutes apart take a question past its learning steps, so it is not due
+const held = (id, minutes) => [answer(id, minutes + 10), answer(id, minutes)];
+const read = { kind: 'lesson', client_id: 'f-read', device: 'web-fixture', t: ago(3000), course: 'ai-eng', lesson: 'why-split', status: 'done' };
+const AI_IDS = ['ai-chunk-1', 'ai-chunk-2', 'ai-chunk-3', 'ai-rank-1', 'ai-rank-2'];
+const SCENARIOS = {
+  'ai-review': {
+    records: [read, answer('ai-chunk-1', 1500, false), answer('ai-chunk-2', 4000), answer('ai-chunk-3', 4300, false)],
+    tasks: [TASK('Saltmarsh Ferries', { open_sitting_id: 's-1', open_attempts: 3, best_hidden: 0.62 }), ...TASKS.slice(1)],
+  },
+  'ai-task': {
+    records: [],
+    tasks: [TASK('Saltmarsh Ferries', { open_sitting_id: 's-1', open_attempts: 3, best_hidden: 0.62 }), ...TASKS.slice(1)],
+  },
+  'ai-done': {
+    records: [read, { kind: 'setting', client_id: 'f-limit', device: 'web-fixture', t: ago(5000), name: 'new_per_day', n: 2 }, ...held('ai-chunk-1', 180), ...held('ai-chunk-2', 150)],
+    tasks: TASKS,
+  },
+  'ai-nothing': {
+    records: [read, ...AI_IDS.flatMap((id) => held(id, 1400))],
+    tasks: [TASK('Saltmarsh Ferries', { passed: true, best_hidden: 0.78 }), ...TASKS.slice(1)],
+  },
+  'ai-loading': { records: [], tasks: TASKS },
+};
+
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // answers one request, or returns null for one the fixtures do not hold
-export function respond(method, path, body) {
+export function respond(method, path, body, scenario = null) {
   const route = `${method} ${path}`;
+  const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
+  if (route === 'GET /api/ai-tasks') return state.tasks;
   if (route === 'GET /api/me') return { user_id: USER, email: null, author: true, accounts: [] };
   if (route === 'GET /api/devices') return [];
   if (route === 'GET /api/knowledge/snapshot') return snapshot;
   if (route === 'POST /api/knowledge/sync')
-    return { user_id: USER, stored: 0, known: 0, refused: [], records: [], cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
+    return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing;
   if (route === 'GET /api/cards') return [];
   if (route === 'GET /api/cards/sliding-window') return studied;
