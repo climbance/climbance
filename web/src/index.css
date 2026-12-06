@@ -49,9 +49,12 @@
 
   /* the rhythm a page is laid out on, over the 0.25rem step every other
        spacing utility is a multiple of */
-  --spacing-gutter: 1.5rem;
-  --spacing-section: 1.5rem;
-  --spacing-stack: 1rem;
+  --spacing-gutter: 1rem;
+  --spacing-section: 1rem;
+  --spacing-stack: 0.5rem;
+  /* authored prose keeps its reading rhythm at the app's density */
+  --spacing-prose-section: 1.5rem;
+  --spacing-prose-stack: 1rem;
 
   /* the editor's syntax colours, so the form reads in either scheme */
   --color-code-keyword: var(--code-keyword);
@@ -364,7 +367,7 @@ summary {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   font-weight: 600;
-  margin-top: var(--spacing-section);
+  margin-top: var(--spacing-prose-section);
   margin-bottom: 0.25rem;
 }
 
@@ -372,12 +375,12 @@ summary {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   font-weight: 500;
-  margin-top: var(--spacing-stack);
+  margin-top: var(--spacing-prose-stack);
   margin-bottom: 0.25rem;
 }
 
 .prose :is(p, ul, ol, blockquote, pre, table, .table-rows) {
-  margin-block: var(--spacing-stack);
+  margin-block: var(--spacing-prose-stack);
 }
 
 .prose :is(li) {
