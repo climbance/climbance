@@ -238,7 +238,7 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
     <section className="mx-auto w-full max-w-3xl space-y-stack">
       <header className="space-y-1">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 text-headline break-words">{studyTitle ?? (done ? QUEUE_DONE : queueTitle(mode))}</h1>
+          <h1 className="min-w-0 text-display break-words">{studyTitle ?? (done ? QUEUE_DONE : queueTitle(mode))}</h1>
           {!done && (
             <Button variant="ghost" size="sm" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>
           )}

@@ -61,7 +61,7 @@ export function ProblemsPage() {
       {progress && (
         <Rail>
           <Panel>
-            <h2 className="font-semibold">Your problem progress</h2>
+            <h2 className="text-headline">Your problem progress</h2>
             <Stat value={`${progress.solved} / ${progress.total}`} label="Problems solved" />
             {progress.total > 0 && (
               <ProgressBar value={progress.solved} total={progress.total} label="Problems solved" />
