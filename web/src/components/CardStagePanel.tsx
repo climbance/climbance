@@ -65,14 +65,14 @@ export function CardStagePanel({
         <div className="space-y-2">
           <p className="eyebrow text-muted-foreground">{PROBES_TITLE}</p>
           <ProblemList
-          rows={probes.map((one) => ({
-            key: one.problem.id,
-            to: rungPath(one.problem.id),
-            title: one.problem.title,
-            difficulty: null,
-            status: one.attempted ? { mark: 'attempted', label: probeState(true) } : null,
-            note: [one.problem.difficulty, probeState(one.attempted)].filter(Boolean).join(' · '),
-          }))}
+            dense
+            rows={probes.map((one) => ({
+              key: one.problem.id,
+              to: rungPath(one.problem.id),
+              title: one.problem.title,
+              difficulty: one.problem.difficulty ?? null,
+              status: one.attempted ? { mark: 'attempted', label: probeState(true) } : null,
+            }))}
           />
         </div>
       )}

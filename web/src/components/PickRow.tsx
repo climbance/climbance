@@ -30,6 +30,9 @@ type Props = {
   progress?: { value: number; total: number; label: string } | null
   // under the note and the bar: a card's trigger and its recall marks
   children?: ReactNode
+  // one line in a narrow column, such as a form card's rungs: the lead, the
+  // title and `aside` alone, the title wrapping to two lines at most
+  dense?: boolean
 }
 
 // one pick on a list of picks: a technique on the board, a problem, a module,
@@ -49,7 +52,9 @@ export function PickRow({
   aside,
   progress,
   children,
+  dense,
 }: Props) {
+  if (dense) return <DenseRow to={to} onOpen={onOpen} title={title} lead={lead} aside={aside} />
   const counted = stats.map((stat, i) => (
     <span key={i} className="flex items-baseline gap-1.5">
       <span className="tabular-nums text-foreground">{stat.value}</span>
@@ -118,6 +123,31 @@ export function PickRow({
           {counted}
         </span>
       )}
+      {aside && <span className="relative flex shrink-0 gap-1">{aside}</span>}
+    </div>
+  )
+}
+
+// the tags read on the title's first line, aligned by baseline, and the lead
+// takes no room when absent, so an unmarked title starts at the row's edge
+function DenseRow({ to, onOpen, title, lead, aside }: Pick<Props, 'to' | 'onOpen' | 'title' | 'lead' | 'aside'>) {
+  const name = 'line-clamp-2 text-left font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline'
+  return (
+    <div className="group relative flex items-baseline gap-2 py-2">
+      {lead && <span className="flex h-6 shrink-0 items-center self-start">{lead}</span>}
+      <div className="min-w-0 flex-1">
+        {to ? (
+          <Link to={to} className={name}>
+            {title}
+          </Link>
+        ) : onOpen ? (
+          <button type="button" onClick={onOpen} className={name}>
+            {title}
+          </button>
+        ) : (
+          <span className="line-clamp-2 font-semibold">{title}</span>
+        )}
+      </div>
       {aside && <span className="relative flex shrink-0 gap-1">{aside}</span>}
     </div>
   )

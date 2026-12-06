@@ -75,14 +75,15 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
             </p>
           ) : (
             <ProblemList
+              dense
               rows={form.rungs.map((rung) => ({
                 key: rung.problemId,
                 to: rungPath(rung.problemId),
                 title: rung.title,
                 difficulty: rung.difficulty,
                 status: rung.status,
-                // under the title: a half-width card has no room for a stat beside it
-                note: rung.need,
+                // a rung is required unless tagged
+                tag: rung.required ? undefined : rung.need,
               }))}
             />
           )}

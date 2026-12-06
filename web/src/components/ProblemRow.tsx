@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Dot } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { PickPanel, PickRow } from '@/components/PickRow'
+import { PickList, PickPanel, PickRow } from '@/components/PickRow'
 import { Tag } from '@/components/Tag'
 
 // one problem as one pick, wherever a list offers problems: the listing, a
@@ -18,10 +18,37 @@ export type ProblemLine = {
   mono?: boolean
   // right of the title, such as whether a rung is required
   stats?: ReactNode[]
+  // a tag before the difficulty, such as an optional rung's
+  tag?: string
 }
 
-export function ProblemList({ rows }: { rows: ProblemLine[] }) {
-  // a list with no difficulty, as a card's probes in the narrow right column, keeps no slot for one
+// `dense`: one line a row in a narrow column, a form card's rungs or the
+// panel's probes. The mark and the tags alone, with no note and no stat
+export function ProblemList({ rows, dense }: { rows: ProblemLine[]; dense?: boolean }) {
+  if (dense)
+    return (
+      <PickList>
+        {rows.map((row) => (
+          <PickRow
+            key={row.key}
+            dense
+            to={row.to}
+            title={row.title}
+            lead={row.status?.mark ? <Status status={row.status} /> : undefined}
+            stats={[]}
+            aside={
+              (row.tag || row.difficulty) && (
+                <>
+                  {row.tag && <Tag>{row.tag}</Tag>}
+                  {row.difficulty && <Difficulty label={row.difficulty} />}
+                </>
+              )
+            }
+          />
+        ))}
+      </PickList>
+    )
+  // a list with no difficulty keeps no slot for one
   const graded = rows.some((row) => row.difficulty !== null)
   return (
     <PickPanel>

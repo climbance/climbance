@@ -76,8 +76,8 @@ run. `../../../../content-repo/cards.md` gives the card, and
   forms again, and its line names the form missed and the day.
 - **Kept has no bar and no filled press.** Its line gives the day the next
   recall falls due, and the outlined press offers a recall.
-- **The probes read as rows at the panel's foot once a run drew them**, each
-  with its difficulty and whether it was attempted.
+- **The probes read as dense rows at the panel's foot once a run drew
+  them**, each with its difficulty, and a dot when attempted.
 - **`packages/core` computes the panel from the card's status**, as it
   computes the step.
 
@@ -132,10 +132,15 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **Under 72rem the panel reads under the explanation, above the forms**,
   and the forms grid reads one form card to a row. The act then comes before
   the forms it practises, after the trigger that says when to use them.
-- **A rung reads as the listing's row**, with whether it is required under
-  its title. A problem then reads as one row wherever it is listed. A status
-  mark ticks a rung solved since the run began, and an arrow marks the rung
-  next.
+- **A rung and a probe read as a dense row**: one line holding a status
+  mark, the title, then the tags at the right edge. A half-width form card
+  and the right column have no room for the listing's note and counts. A
+  check marks a rung solved since the run began, an arrow the rung next, and
+  a dot a probe attempted. A row with no mark keeps no room for one, so its
+  title starts at the row's edge.
+- **A dense row's tags are an optional rung's tag and the difficulty.** A
+  rung is required unless tagged, so required carries no tag. The title wraps
+  to two lines at most, and the tags stay on its first line.
 - **The next act's object reads on a line of its own, over its press.** A
   title inside the press ran past the right column.
 - **The web's card has no section bar.** The page holds four parts, and the

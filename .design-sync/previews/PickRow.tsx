@@ -1,4 +1,4 @@
-import { Button, PickPanel, PickRow, Tag } from 'climbance'
+import { Button, PickList, PickPanel, PickRow, Tag } from 'climbance'
 
 // each cell sits on the page ground, as in the app: on the card page's white a panel shows no edge
 
@@ -104,5 +104,27 @@ export const WithAside = () => (
         }
       />
     </PickPanel>
+  </div>
+)
+
+// one line a row in a narrow column, as a card's rungs: a mark only where one is due
+export const Dense = () => (
+  <div className="w-80 rounded-lg bg-card p-4">
+    <PickList>
+      <PickRow dense to="/algorithms/problems/p-31" lead={<span className="text-verdict-passed">✓</span>} title="Smallest feasible speed" stats={[]} aside={<Tag>medium</Tag>} />
+      <PickRow dense to="/algorithms/problems/p-52" lead={<span className="text-primary">→</span>} title="Minimum ship capacity" stats={[]} aside={<Tag>hard</Tag>} />
+      <PickRow
+        dense
+        to="/algorithms/problems/p-60"
+        title="Bursts with exactly k peaks over a threshold"
+        stats={[]}
+        aside={
+          <>
+            <Tag>optional</Tag>
+            <Tag>medium</Tag>
+          </>
+        }
+      />
+    </PickList>
   </div>
 )
