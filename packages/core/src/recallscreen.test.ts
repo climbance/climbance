@@ -40,10 +40,10 @@ describe('the recall screen', () => {
   });
 
   it('says the failures and the hints in words', () => {
-    expect(recallSummary([result('crashed'), result('wrong')], ['notes'])).toBe(
-      '1 crashed · 1 wrong answer · after the notes',
-    );
-    expect(recallSummary([result('passed')], [])).toBe('Every case passed · no hint taken');
+    expect(
+      recallSummary([result('crashed'), result('timeout'), result('wrong'), result('passed')], ['notes']),
+    ).toBe('1 of 4 passed · 1 wrong answer · 1 timed out · 1 crashed · with the notes');
+    expect(recallSummary([result('passed')], [])).toBe('1 of 1 passed · no hint taken');
   });
 
   it('says what the recall did to the spaced check', () => {
@@ -77,6 +77,17 @@ describe('the recall screen', () => {
       returned: '2',
       error: null,
     });
+  });
+
+  it('lists the passes first, then each failure in the summary order', () => {
+    const rows = caseRows(
+      [result('crashed'), result('passed'), result('wrong'), result('timeout')].map((one, i) => ({
+        ...one,
+        case_id: String(i),
+      })),
+      [],
+    );
+    expect(rows.map((row) => row.label)).toEqual(['Case 2', 'Case 3', 'Case 4', 'Case 1']);
   });
 });
 

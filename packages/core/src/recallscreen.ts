@@ -1,6 +1,6 @@
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
-import { HINT_NAMES, OUTCOME_LABELS, failures } from './recall';
+import { HINT_NAMES, OUTCOME_LABELS } from './recall';
 import type { Outcome } from './sittingrun';
 
 // the recall screen's words and readings, for every platform:
@@ -55,13 +55,19 @@ export function recallVerdict(results: CaseResult[]): RecallVerdict {
   };
 }
 
-/** The left footer's line after a run: the failures in words, and the hints
- * taken, since a pass with hints is a pass with hints. */
+// the passes first, then each failure in one fixed order, in the footer and the
+// case details alike
+const ORDER = ['passed', 'wrong', 'timeout', 'crashed'] as const;
+
+/** The left footer's line after a run: the passes, each failure in words, and
+ * the hints taken, since a pass with hints is a pass with hints. */
 export function recallSummary(results: CaseResult[], hints: Hint[]): string {
-  const failed = failures(results);
-  const outcome = failed.length ? failed.join(' · ') : 'every case passed';
-  const taken = hints.length ? `after ${hints.map((one) => HINT_NAMES[one]).join(' and ')}` : 'no hint taken';
-  return `${outcome[0].toUpperCase()}${outcome.slice(1)} · ${taken}`;
+  const count = (outcome: (typeof ORDER)[number]) => results.filter((one) => one.outcome === outcome).length;
+  const failed = ORDER.slice(1)
+    .filter((outcome) => count(outcome) > 0)
+    .map((outcome) => `${count(outcome)} ${OUTCOME_LABELS[outcome]}`);
+  const taken = hints.length ? `with ${hints.map((one) => HINT_NAMES[one]).join(' and ')}` : 'no hint taken';
+  return [`${count('passed')} of ${results.length} passed`, ...failed, taken].join(' · ');
 }
 
 /** The left footer's line while practising: the last practice run, and that
@@ -103,9 +109,11 @@ export interface CaseRow {
 
 const shown = (value: unknown) => JSON.stringify(value);
 
-/** One row a case, joining a run's results to the prompt's cases by position. */
+/** One row a case, joining a run's results to the prompt's cases by position,
+ * in the summary's order: the passes, then each failure. */
 export function caseRows(results: CaseResult[], known: ShownCase[]): CaseRow[] {
-  return results.map((one, position) => {
+  const rank = (one: CaseResult) => ORDER.indexOf(one.outcome);
+  const rows = results.map((one, position) => {
     const it = known[Number(one.case_id)] ?? known[position];
     return {
       label: `Case ${position + 1}`,
@@ -115,8 +123,11 @@ export function caseRows(results: CaseResult[], known: ShownCase[]): CaseRow[] {
       expected: it ? shown(it.expected) : null,
       returned: one.returned ?? null,
       error: one.error ?? null,
+      rank: rank(one),
     };
   });
+  // a stable sort keeps the cases' own order within one outcome
+  return rows.sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...row }) => row);
 }
 
 export interface LineComparison {

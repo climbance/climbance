@@ -85,7 +85,10 @@ The web page keeps one layout in every state, so nothing moves after Run.
   it. `../../../../api/template-schedule.md` gives the three-day floor the
   date adds.
 - **After Run, the left footer summarises the run and offers `Case
-  details`.** The details list one row per case: the outcome in words beside
+  details`.** The summary opens on the passes, then counts each failure in a
+  fixed order, then names the hint, as `1 of 4 passed · 1 wrong answer · 1
+  timed out · 1 crashed · with the notes`. The details list one row per case
+  in the same order: the outcome in words beside
   its mark, the arguments, the expected value against the returned one, or
   the error. Colour is never the only signal, since a colour-blind user
   reads the words.
