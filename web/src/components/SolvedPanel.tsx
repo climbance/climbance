@@ -19,15 +19,16 @@ export function SolvedPanel({
 }) {
   return (
     <section
-      aria-label={view.heading}
+      aria-label={`${view.heading}: ${view.name}`}
       className="@container relative overflow-hidden rounded-lg bg-brand-wash text-brand-deep scheme-dark"
     >
       <div className="relative space-y-2 px-5 py-4 @lg:space-y-3 @lg:px-6 @lg:py-5 @lg:pr-56">
         <h2 className="text-heading font-semibold @lg:text-headline">{view.heading}</h2>
-        <p>
-          <span className="font-medium text-verdict-passed">{view.count}</span>
-          {view.facts}
+        {/* cut to one line on screen; the text stays whole for a screen reader */}
+        <p className="truncate" title={view.name}>
+          {view.name}
         </p>
+        <p className="font-medium text-verdict-passed">{view.count}</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <Button asChild>
             <Link to={next.to}>

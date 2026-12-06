@@ -7,10 +7,12 @@ import { BROWSE_PROBLEMS, nextRung } from './words/pages';
 type Submitted = components['schemas']['Submitted'];
 
 export interface SolvedView {
+  // the time to solve where the timer ran, so the problem's name moves to a line
+  // of its own that a long title cannot wrap
   heading: string;
-  // read in the passed verdict's colour, and the rest of the facts after it
+  name: string;
+  // read in the passed verdict's colour
   count: string;
-  facts: string;
 }
 
 export function solvedView(title: string, made: Pick<Submitted, 'attempt' | 'verification'>): SolvedView {
@@ -18,9 +20,9 @@ export function solvedView(title: string, made: Pick<Submitted, 'attempt' | 'ver
   const passed = results.filter((one) => one.outcome === 'passed').length;
   const time = made.attempt.time_to_solve_sec;
   return {
-    heading: `${title} is solved`,
+    heading: time != null ? `Solved in ${duration(time)}` : 'Solved',
+    name: title,
     count: `${passed} of ${results.length} cases passed`,
-    facts: time != null ? ` · in ${duration(time)}` : '',
   };
 }
 

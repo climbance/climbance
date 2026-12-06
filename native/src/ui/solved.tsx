@@ -25,7 +25,6 @@ export function SolvedPanel({
   const tones = palette(true);
   return (
     <View
-      accessibilityLabel={view.heading}
       style={{
         overflow: 'hidden',
         borderRadius: radius(dark).lg,
@@ -40,9 +39,13 @@ export function SolvedPanel({
       <Text variant="titleLarge" accessibilityRole="header" style={{ color: tones.brandDeep, fontWeight: '600', paddingRight: 96 }}>
         {view.heading}
       </Text>
-      <Text variant="bodyMedium" style={{ color: tones.brandDeep }}>
-        <Text style={{ color: tones.passed, fontWeight: '500' }}>{view.count}</Text>
-        {view.facts}
+      {/* cut to one line on screen; a screen reader reads the whole name */}
+      <Text variant="bodyMedium" numberOfLines={1} accessibilityLabel={view.name}
+        style={{ color: tones.brandDeep, paddingRight: 96 }}>
+        {view.name}
+      </Text>
+      <Text variant="bodyMedium" style={{ color: tones.passed, fontWeight: '500' }}>
+        {view.count}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2], paddingTop: space[1] }}>
         <Button mode="contained" theme={dark} icon="arrow-right" contentStyle={{ flexDirection: 'row-reverse' }}

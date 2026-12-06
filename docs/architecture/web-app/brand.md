@@ -53,8 +53,11 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   42rem. Its press stays Ink, since
   the press is the page's act. No new page gains a hero for the brand's sake.
 - **A solving submission opens the solved panel under the code**, on both
-  clients. The panel names the problem as solved, counts the cases passed in
-  the passed verdict's colour, and adds the time to solve where the timer ran.
+  clients. The heading reads `Solved in <time>` where the timer ran, and
+  `Solved` where it did not. The problem's name follows on one line, cut
+  with an ellipsis, and a screen reader still reads the whole name. The
+  count of cases passed reads in the passed verdict's colour. A long title
+  then cannot push the panel's presses out of the results pane.
 - **The solved panel reads in the dark scheme's tokens in either scheme**:
   the dark `brand-wash` ground, the dark `brand-deep` text and the dark
   `brand` symbol. The panel then stands apart from the light results it

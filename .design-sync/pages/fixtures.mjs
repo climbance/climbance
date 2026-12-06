@@ -120,17 +120,21 @@ def solve(readings, k):
         best = max(best, right - left + 1)
     return best
 `;
-const solvedRead = {
+// solved with the timer running, so the heading carries the time to solve
+const solvedRead = (id, problem_id, time_to_solve_sec) => ({
   attempt: {
-    id: 'a-1', user_id: USER, problem_id: SOLVED[0], sitting_id: null, timer_id: null, started_at: AT,
-    finished_at: AT, language: 'python', time_to_solve_sec: 1147, solved: true, code: SOLVED_CODE, restored: false,
+    id, user_id: USER, problem_id, sitting_id: null, timer_id: null, started_at: AT,
+    finished_at: AT, language: 'python', time_to_solve_sec, solved: true, code: SOLVED_CODE, restored: false,
   },
   verification: {
-    id: 'v-1', created_at: AT, attempt_id: 'a-1', cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
+    id: `v-${id}`, created_at: AT, attempt_id: id, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
     results: Array.from({ length: 24 }, (_, i) => ({ case_id: `c-${i}`, outcome: 'passed', elapsed_ms: 1, rule: 'equal' })),
   },
   failure: null,
-};
+});
+// a second long title, solved untimed from the card, so the panel offers the next rung
+const SOLVED_RUNG = ['p-gauge', 'Longest Run of Gauge Readings Whose Spread Stays Within the Tolerance', 'medium', ['sliding-window'], 0, 0];
+const SOLVES = { [SOLVED[0]]: solvedRead('a-1', SOLVED[0], 1147), [SOLVED_RUNG[0]]: solvedRead('a-2', SOLVED_RUNG[0], null) };
 
 // a card mid-study: six forms, each practised by one or two rungs but one gap and
 // the optional hard form; three of four required rungs solved, two probes drawn
@@ -471,15 +475,17 @@ export function respond(method, path, body) {
   if (route === 'GET /api/author') return { groups: [['inbox'], ['questions', 'lessons', 'cards', 'problems'], ['product', 'generation', 'spend']], waiting: 2 };
   if (route === 'GET /api/author/problems') return author;
   const problem = /^\/api\/problems\/([^/]+)(\/[a-z-]+)?$/.exec(path);
-  const one = problem && [...PROBLEMS, SOLVED].find((p) => p[0] === problem[1]);
-  if (one === SOLVED && method === 'POST' && problem[2] === '/submissions') return solvedRead;
-  if (one === SOLVED && method === 'GET' && problem[2] === '/submissions') return [];
-  if (route === 'GET /api/attempts/a-1') return { ...solvedRead, cold: false, current: true, reviewed: false };
+  const one = problem && [...PROBLEMS, SOLVED, SOLVED_RUNG].find((p) => p[0] === problem[1]);
+  const solved = one && SOLVES[one[0]];
+  if (solved && method === 'POST' && problem[2] === '/submissions') return solved;
+  if (solved && method === 'GET' && problem[2] === '/submissions') return [];
+  const opened = Object.values(SOLVES).find((each) => route === `GET /api/attempts/${each.attempt.id}`);
+  if (opened) return { ...opened, cold: false, current: true, reviewed: false };
   if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };
   if (one && route.endsWith('/statement'))
     return { title: one[1], statement: STATEMENT, signature: 'def solve(readings, k):', samples: SAMPLES.map(([args]) => args), elapsed_sec: null, timer: null };
   if (one && route.endsWith('/carry'))
-    return { code: one === SOLVED ? SOLVED_CODE : DRAFT, at: AT, solved_at: null, solving_open: false, solved_closes_at: null, solved_code: null, run_started_at: null };
+    return { code: solved ? SOLVED_CODE : DRAFT, at: AT, solved_at: null, solving_open: false, solved_closes_at: null, solved_code: null, run_started_at: null };
   if (one && method === 'POST' && problem[2] === '/test-runs') return testRun(body?.code ?? DRAFT);
   return null;
 }

@@ -37,7 +37,7 @@
       "press": [
         "Submit"
       ],
-      "shows": "a sitting just solved: the solved panel under the code, on a long title, in the dark scheme's tokens in either theme"
+      "shows": "a sitting just solved with the timer running: the solved panel under the code, its heading carrying the time, a long title cut to one line, and Browse problems alone"
     },
     {
       "name": "algorithms-problems-solved-phone",
@@ -48,6 +48,24 @@
         "Submit"
       ],
       "shows": "the same solve at a phone's 390px: the Code pane opened on the solved panel"
+    },
+    {
+      "name": "algorithms-problems-solved-rung",
+      "path": "/algorithms/problems/p-gauge?card=sliding-window",
+      "press": [
+        "Submit"
+      ],
+      "shows": "a rung solved untimed from its card: Solved alone in the heading, the next rung as the act and Browse problems beside it"
+    },
+    {
+      "name": "algorithms-problems-solved-rung-phone",
+      "path": "/algorithms/problems/p-gauge?card=sliding-window",
+      "width": 390,
+      "press": [
+        "Code",
+        "Submit"
+      ],
+      "shows": "the rung's solve at a phone's 390px"
     },
     {
       "name": "algorithms-cards-sliding-window",

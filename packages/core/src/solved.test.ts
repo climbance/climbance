@@ -9,16 +9,16 @@ const made = (outcomes: string[], time: number | null) =>
   }) as never;
 
 describe('solvedView', () => {
-  it('names the problem and counts the cases passed', () => {
+  it('says solved, then names the problem and counts the cases passed', () => {
     expect(solvedView('Longest Calm Stretch', made(['passed', 'passed'], null))).toEqual({
-      heading: 'Longest Calm Stretch is solved',
+      heading: 'Solved',
+      name: 'Longest Calm Stretch',
       count: '2 of 2 cases passed',
-      facts: '',
     });
   });
 
-  it('adds the time to solve on a timed sitting', () => {
-    expect(solvedView('A', made(['passed'], 725)).facts).toBe(' · in 12:05');
+  it('puts the time to solve in the heading on a timed sitting', () => {
+    expect(solvedView('A', made(['passed'], 725)).heading).toBe('Solved in 12:05');
   });
 });
 
