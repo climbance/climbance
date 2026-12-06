@@ -60,7 +60,8 @@
     "PanelStrip": null,
     "PickPanel": null,
     "PickList": null,
-    "MemoryRouter": null
+    "MemoryRouter": null,
+    "TabList": null
   },
   "docsMap": {
     "Button": "../../docs/controls.md",
@@ -104,7 +105,10 @@
     "Verdict": "../../docs/practice.md",
     "CaseStrip": "../../docs/practice.md",
     "ElapsedClock": "../../docs/practice.md",
-    "ErrorLine": "../../docs/practice.md"
+    "ErrorLine": "../../docs/practice.md",
+    "Tab": "../../docs/controls.md",
+    "Switch": "../../docs/controls.md",
+    "Disclosure": "../../docs/controls.md"
   },
   "overrides": {
     "Dialog": {
