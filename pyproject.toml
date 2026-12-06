@@ -323,6 +323,8 @@ ignore_names = [
     "period_days", "held_at",
     # the product page names the window its active count spans, and no module does
     "active_days",
+    # the AI Engineering overview reads an open sitting's attempts, and no module does
+    "open_attempts",
     # a card's recall state says when a form was last reproduced, which the page
     # reads and no module does
     "last_at",

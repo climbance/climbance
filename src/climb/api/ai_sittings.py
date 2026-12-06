@@ -1,6 +1,7 @@
 """An AI task's sitting at the desk: the tasks, opening a sitting, submitting
 to it and reading it back. `api/ai-sitting.md`."""
 
+from collections import Counter
 from datetime import UTC, datetime
 from functools import partial
 from typing import Annotated
@@ -113,6 +114,9 @@ class AIListedTask(BaseModel):
     open_sitting_id: str | None
     best_hidden: float | None
     passed: bool
+    # the open sitting's attempts: a sitting opened and never run holds none
+    open_attempts: int = 0
+    bar: float
 
 
 class AIGraded(BaseModel):
@@ -185,12 +189,14 @@ def ai_tasks(root: Root, user_id: UserId) -> list[AIListedTask]:
     mine = sittings.sittings(user_id)
     variant_of = {s.id: s.ai_task_variant_id for s in mine}
     running = {(s.ai_task_id, s.ai_task_variant_id): s.id for s in mine if s.ended_at is None}
+    tried = Counter(a.ai_sitting_id for a in attempts.values())
     listed: list[AIListedTask] = []
     for task in store.tasks():
         if task.status is not AITaskStatus.CREATED:
             continue
         cases = store.cases(task.id)
         for variant_id in [None, *(v.id for v in store.variants(task.id))]:
+            key = (task.id, variant_id)
             graded = [
                 g
                 for task_id, sitting_id, g in hidden
@@ -205,9 +211,11 @@ def ai_tasks(root: Root, user_id: UserId) -> list[AIListedTask]:
                     documents=len(task.documents),
                     visible=sum(1 for c in cases if c.set is AISet.VISIBLE),
                     hidden=sum(1 for c in cases if c.set is AISet.HIDDEN),
-                    open_sitting_id=running.get((task.id, variant_id)),
+                    open_sitting_id=running.get(key),
                     best_hidden=max((g.score for g in graded), default=None),
                     passed=any(g.passed for g in graded),
+                    open_attempts=tried[open_id] if (open_id := running.get(key)) else 0,
+                    bar=task.bar,
                 )
             )
     return listed

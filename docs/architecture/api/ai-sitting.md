@@ -47,6 +47,11 @@ page.
 - **Opening the task reads the learner's open sitting on it, or starts one.**
   A learner holds at most one open sitting per task, so a reload reaches the
   same sitting and spends nothing.
+- **The task listing names each task's open sitting and how many attempts it
+  holds.** Opening the page starts a sitting, so an open sitting with no
+  attempt is a page view. The AI Engineering overview reads the count to tell
+  unfinished work from a visit. The listing also carries the task's bar, so a
+  learner reads the best hidden score against the score it needs.
 - **The served task carries the setting, the documents, the metric, the bar,
   each slice's floor and the visible cases.** The learner reads every visible
   case's input and expected answer.

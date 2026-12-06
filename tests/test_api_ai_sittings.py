@@ -326,6 +326,18 @@ def test_no_model_server_refuses_the_submission(client):
     assert attempted(client, sitting_id, KEYWORD, "visible").status_code == 503
 
 
+def test_the_listing_counts_the_open_sitting_s_attempts(client):
+    """A sitting only opened holds no attempt, so the overview never calls the
+    task unfinished on a page view alone."""
+    sitting_id = opened(client)["sitting"]["id"]
+    (listed,) = client.get("/api/ai-tasks").json()
+    assert listed["open_sitting_id"] == sitting_id and listed["open_attempts"] == 0
+
+    attempted(client, sitting_id, KEYWORD, "visible")
+    (listed,) = client.get("/api/ai-tasks").json()
+    assert listed["open_attempts"] == 1 and listed["bar"] == 0.9
+
+
 def test_the_listing_reads_the_best_hidden_score(client):
     sitting_id = opened(client)["sitting"]["id"]
     attempted(client, sitting_id, KEYWORD, "hidden")

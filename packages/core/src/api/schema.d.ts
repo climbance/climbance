@@ -1583,6 +1583,13 @@ export interface components {
       best_hidden: number | null;
       /** Passed */
       passed: boolean;
+      /**
+       * Open Attempts
+       * @default 0
+       */
+      open_attempts: number;
+      /** Bar */
+      bar: number;
     };
     /** AIReference */
     AIReference: {

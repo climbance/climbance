@@ -3710,6 +3710,15 @@
           "passed": {
             "type": "boolean",
             "title": "Passed"
+          },
+          "open_attempts": {
+            "type": "integer",
+            "title": "Open Attempts",
+            "default": 0
+          },
+          "bar": {
+            "type": "number",
+            "title": "Bar"
           }
         },
         "type": "object",
@@ -3722,7 +3731,8 @@
           "hidden",
           "open_sitting_id",
           "best_hidden",
-          "passed"
+          "passed",
+          "bar"
         ],
         "title": "AIListedTask",
         "description": "A task to build, or its planted fault to fix where `variant_id` names\none."
