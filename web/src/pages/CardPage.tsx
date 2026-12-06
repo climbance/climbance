@@ -30,7 +30,7 @@ import {
   subtopicLabel,
 } from '@climb/core'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Link, useLocation, useNavigationType, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router'
 
 import { api, type Studied } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -45,6 +45,7 @@ import { ProblemTable } from '@/components/ProblemRow'
 import { Rail } from '@/components/PageFrame'
 import { Panel, Stat, Stats } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
+import { SectionBar } from '@/components/SectionBar'
 import { TemplatePanel } from '@/components/TemplatePanel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { StepStrip } from '@/components/StepStrip'
@@ -71,6 +72,7 @@ export function CardPage() {
   const data = studied.data
   const { catalog } = useLearner()
   const { hash, search } = useLocation()
+  const navigate = useNavigate()
   const navigation = useNavigationType()
   useLayoutEffect(() => {
     if (!hash && navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
@@ -105,27 +107,11 @@ export function CardPage() {
 
           return (
             <div className="space-y-section">
-              <nav
-                aria-label="On this card"
-                className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 border-b bg-background py-1"
-              >
-                <span className="basis-full text-meta text-muted-foreground sm:basis-auto">
-                  On this card
-                </span>
-                {CARD_LINKS.map(({ id, label }) => (
-                  <Link
-                    key={id}
-                    to={{ search, hash: id }}
-                    aria-current={current === id ? 'location' : undefined}
-                    onClick={() => {
-                      if (hash === `#${id}`) jump(id)
-                    }}
-                    className="py-2 text-meta font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline aria-[current=location]:underline aria-[current=location]:decoration-2"
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
+              <SectionBar
+                items={CARD_LINKS}
+                current={current}
+                onJump={(id) => (hash === `#${id}` ? jump(id) : navigate({ search, hash: id }))}
+              />
 
               {/* the act in the frame's right column, beside the reading:
                   `web-app/pages/cards/card/` */}

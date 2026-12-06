@@ -64,8 +64,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
   title inside the press ran past the right column.
 - **Under 72rem the right column's content reads under the header**, then
   the reading, so the act comes before it.
-- **On the web, “On this card” sits below the title.** Its three links jump
-  to Explanation, Ladder & probes, and Templates. The current link stays
+- **On the web, a `SectionBar` sits below the title.** It jumps to
+  Explanation, Ladder & probes, and Templates, and each jump sets the URL's
+  hash, so a link can open the card at a section. The current section stays
   marked through the smaller headings within its part of the card. Each
   section stays expanded so readers can scroll through the whole card.
 
