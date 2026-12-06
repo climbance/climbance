@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button, Text, TextInput, useTheme } from 'react-native-paper';
 
 import {
-  CANCEL,
+  CLOSE_UNSENT,
   FEEDBACK_EXPLAINED,
   FEEDBACK_LABEL,
   FEEDBACK_SEND,
@@ -71,7 +71,7 @@ export function SendFeedback() {
         note={FEEDBACK_EXPLAINED}
         actions={
           <>
-            <Button onPress={() => setOpen(false)}>{CANCEL}</Button>
+            <Button onPress={() => setOpen(false)}>{CLOSE_UNSENT}</Button>
             <Button mode="contained" disabled={!sendableNote(note) || sending} onPress={() => void send()}>
               {FEEDBACK_SEND}
             </Button>

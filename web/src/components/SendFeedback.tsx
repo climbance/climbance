@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useLocation } from 'react-router'
 
 import {
-  CANCEL,
+  CLOSE_UNSENT,
   FEEDBACK_EXPLAINED,
   FEEDBACK_LABEL,
   FEEDBACK_SEND,
@@ -81,7 +81,7 @@ export function SendFeedback() {
         {refused && <ErrorLine>{refused}</ErrorLine>}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{CANCEL}</Button>
+            <Button variant="outline">{CLOSE_UNSENT}</Button>
           </DialogClose>
           <Button disabled={!sendableNote(note) || sending} onClick={() => void send()}>
             {FEEDBACK_SEND}

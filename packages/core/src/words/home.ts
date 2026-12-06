@@ -86,6 +86,8 @@ export const FEEDBACK_EXPLAINED =
   'What works, what broke, what you miss. The note is kept with your record, with the page you sent it from.';
 export const FEEDBACK_LABEL = 'Your note';
 export const FEEDBACK_SEND = 'Send';
+// the way out of a note's dialog, the report's and the feedback's
+export const CLOSE_UNSENT = 'Close without sending';
 export const FEEDBACK_SENT = 'Sent. Thank you.';
 export const BROKE_TITLE = 'Something broke';
 export const BROKE_EXPLAINED = 'The error was reported to the author. Reloading usually brings the page back.';

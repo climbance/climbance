@@ -2,7 +2,7 @@ import { Flag } from 'lucide-react'
 import { useState } from 'react'
 
 import {
-  CANCEL,
+  CLOSE_UNSENT,
   REPORT_EXPLAINED,
   REPORT_NOTE_LABEL,
   REPORT_PROBLEM,
@@ -92,7 +92,7 @@ export function ReportProblem({ problemId }: { problemId: string }) {
         {refused && <ErrorLine>{refused}</ErrorLine>}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{CANCEL}</Button>
+            <Button variant="outline">{CLOSE_UNSENT}</Button>
           </DialogClose>
           <Button disabled={!sendableNote(note) || sending} onClick={() => void send()}>
             {REPORT_SEND}

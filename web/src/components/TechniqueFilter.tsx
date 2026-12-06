@@ -26,7 +26,7 @@ export function TechniqueFilter({
       <Popover.Root onOpenChange={(open) => { if (!open) setSearch('') }}>
         <Popover.Trigger asChild>
           <Button variant="outline" size="sm">
-            Techniques <ChevronDown aria-hidden />
+            Filter by technique <ChevronDown aria-hidden />
           </Button>
         </Popover.Trigger>
         <Popover.Portal>

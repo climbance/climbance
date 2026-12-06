@@ -128,7 +128,7 @@ export function projectedLine(projected: Projected | null): string | null {
 
 export const COLD_TITLE = 'Cold problem';
 export const COLD_PANEL_NOTE = 'An unseen problem with nothing named, 60 minutes, no pause. It measures your rating.';
-export const COLD_START = 'Start cold';
+export const COLD_START = 'Start a cold sitting';
 export const COLD_SOLVED_VERDICT = 'Solved: every case passed';
 export const COLD_SOLVED_LINE = 'Solved. End shows the problem: its title, techniques and difficulty.';
 export const COLD_END_TITLE = 'End the cold sitting?';

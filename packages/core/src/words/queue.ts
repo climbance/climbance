@@ -7,7 +7,7 @@ import type { Stat } from '../practice';
 // a running queue, and its summary
 export const QUEUE_DONE = 'Done';
 export const QUEUE_STOP = 'Stop';
-export const QUEUE_RAISE = `+${NEW_STEP} new`;
+export const QUEUE_RAISE = `Allow ${NEW_STEP} more new questions`;
 export const STUDY_RAISE = `${NEW_STEP} more new questions today`;
 export const STUDY_LIMIT_REACHED = "You've reached today's limit for new questions.";
 export const STUDY_EMPTY = 'No questions are ready to study here.';

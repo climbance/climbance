@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, RadioButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 import {
-  CANCEL,
+  CLOSE_UNSENT,
   REPORT_EXPLAINED,
   REPORT_NOTE_LABEL,
   REPORT_PROBLEM,
@@ -68,7 +68,7 @@ export function ReportProblem({ problemId }: { problemId: string }) {
         note={REPORT_EXPLAINED}
         actions={
           <>
-            <Button onPress={() => setOpen(false)}>{CANCEL}</Button>
+            <Button onPress={() => setOpen(false)}>{CLOSE_UNSENT}</Button>
             <Button mode="contained" disabled={!sendableNote(note) || sending} onPress={() => void send()}>
               {REPORT_SEND}
             </Button>
