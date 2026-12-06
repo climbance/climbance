@@ -277,6 +277,8 @@ export const CUT_VALUE = 'Cut';
 export const showAllKb = (bytes: number) => `Show all ${(bytes / 1024).toFixed(0)} KB`;
 export const PROCEDURE = 'procedure';
 export const FORM_NO_CASES = 'No case checks this form';
+export const FORM_NO_CASES_SHORT = 'No case checks it';
+export const NEVER_RECALLED = 'Never recalled';
 export const LOADING = 'Loading…';
 export const mapOf = (title: string) => `The prerequisite map of ${title}`;
 

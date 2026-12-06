@@ -17,6 +17,7 @@ import {
   cardsOffered,
   cardWaits,
   FORM_NO_CASES,
+  NEVER_RECALLED,
   FORM_UNCHECKED,
   NO_DIFFICULTY,
   PICK_CHECK_OPEN,
@@ -347,10 +348,16 @@ export function cardRow(card: ListedCard, heading: string | null, now: number): 
 
 /** A template's last recall. A hinted pass is not a pass, so the hints read beside it. */
 export function recallLine(one: Recalled | undefined, now: number): string {
-  if (one === undefined || one.last_at === null) return 'Never recalled';
+  const facts = recallFacts(one, now);
+  return facts === null ? NEVER_RECALLED : `Recalled ${facts}`;
+}
+
+/** The last recall without its verb, where a strip already names the form: null when never recalled. */
+export function recallFacts(one: Recalled | undefined, now: number): string | null {
+  if (one === undefined || one.last_at === null) return null;
   const n = one.hints.length;
   const hints = n === 0 ? 'no hint taken' : n === 1 ? '1 hint' : `${n} hints`;
-  return `Recalled ${lastAt(one.last_at, now)} · ${one.verified ? 'passed' : 'failed'} · ${hints}`;
+  return `${lastAt(one.last_at, now)} · ${one.verified ? 'passed' : 'failed'} · ${hints}`;
 }
 
 /** How a card shows one template, on both clients, before the form is revealed. */

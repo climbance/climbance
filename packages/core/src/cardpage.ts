@@ -3,12 +3,13 @@ import type { Course } from './types';
 import { cardNextLine, cardSteps, type CardStepsView } from './cardsteps';
 import { cardSubtopics, type PairedSubtopic } from './pairing';
 import { RECALL_THIS, RECALL_TITLE } from './recall';
-import { cardBrief, cardProgress, templateView } from './practice';
+import { cardBrief, cardProgress, recallFacts, templateView } from './practice';
 import {
   BAR_CHECKS,
   BAR_REQUIRED,
   cardKnowledgeLink,
   FORM_HARD,
+  FORM_NO_CASES_SHORT,
   formNumber,
   GOAL_CHECK,
   GOAL_CHECK_AGAIN,
@@ -17,6 +18,7 @@ import {
   GOAL_WAIT,
   NEXT_FORM,
   NEXT_PROBE,
+  NEVER_RECALLED,
   NEXT_RUNG,
   panelCounts,
   RECALL_A_FORM_ANYWAY,
@@ -76,7 +78,8 @@ export function formCards(studied: Studied, now: number): FormCard[] {
     return { mark: null, label: rungRecordLabel(false) };
   };
   return studied.card.templates.map((template, n) => {
-    const view = templateView(template, recall.get(template.id), now);
+    const recalled = recall.get(template.id);
+    const view = templateView(template, recalled, now);
     return {
       id: template.id,
       slug: template.slug,
@@ -84,7 +87,8 @@ export function formCards(studied: Studied, now: number): FormCard[] {
       title: template.title,
       trigger: template.trigger,
       badges: view.badges,
-      status: view.status,
+      // short: the strip names the form beside it
+      status: view.recallable ? (recallFacts(recalled, now) ?? NEVER_RECALLED) : FORM_NO_CASES_SHORT,
       recallable: view.recallable,
       unchecked: view.unchecked,
       reveal: view.reveal,

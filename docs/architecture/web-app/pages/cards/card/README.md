@@ -90,7 +90,10 @@ run. `../../../../content-repo/cards.md` gives the card, and
   Out of scope section the trigger takes the panel's full width.
 - **The web's card lists its forms as a grid of form cards, two to a row,**
   one per template in the authored order. A form card's strip names the
-  form's number, its tags and how its recall went. Its body gives the form's
+  form's number and how its recall went on one line. The strip already names
+  the form, so the recall reads without its verb, as "2 days ago · passed · 1
+  hint". The form's tags, optional and procedure, take a second line only
+  when the form has one. Its body gives the form's
   title in the heading role, its trigger and the subtopics it cites. The
   heading role sits under the section's headline, so the form reads as a part
   of the Forms section. An optional form also reads

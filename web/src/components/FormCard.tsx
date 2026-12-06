@@ -23,12 +23,18 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
   return (
     // a revealed form takes the grid's full row, since its code wraps badly at half width
     <PanelFrame className={cn('flex flex-col', revealed && 'col-span-full')}>
-      <PanelStrip className="py-2">
-        <span className="eyebrow">{form.label}</span>
-        {form.badges.map((badge) => (
-          <Tag key={badge}>{badge}</Tag>
-        ))}
-        <span className="ml-auto text-meta text-muted-foreground">{form.status}</span>
+      <PanelStrip className="flex-col items-stretch py-2">
+        <div className="flex items-baseline gap-3">
+          <span className="eyebrow shrink-0">{form.label}</span>
+          <span className="ml-auto min-w-0 truncate text-meta text-muted-foreground">{form.status}</span>
+        </div>
+        {form.badges.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {form.badges.map((badge) => (
+              <Tag key={badge}>{badge}</Tag>
+            ))}
+          </div>
+        )}
       </PanelStrip>
 
       <div className="flex flex-1 flex-col gap-stack px-4 py-3">

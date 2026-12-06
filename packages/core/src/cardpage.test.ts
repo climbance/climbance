@@ -44,6 +44,18 @@ describe('formCards', () => {
     expect(formCards(studied(true), NOW).map((one) => one.label)).toEqual(['Form 1', 'Form 2', 'Form 3']);
   });
 
+  it("reads a form's recall in short, as its strip already names the form", () => {
+    const recalled = {
+      ...studied(true),
+      recall: [{ template_id: 't1', last_at: '2026-11-22T08:00:00Z', hints: ['notes'], verified: true }],
+    } as unknown as components['schemas']['Studied'];
+    expect(formCards(recalled, NOW).map((one) => one.status)).toEqual([
+      '2 days ago · passed · 1 hint',
+      'Never recalled',
+      'No case checks it',
+    ]);
+  });
+
   it('lists a rung under every form it practises', () => {
     const [first, , third] = formCards(studied(true), NOW);
     expect(first.rungs.map((one) => one.problemId)).toEqual(['p1', 'p2']);
