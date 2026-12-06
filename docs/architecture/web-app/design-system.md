@@ -55,27 +55,27 @@ claude.ai shows the tokens and the components, and changes only when
   a progress bar's filled part. The selection is a selected tab's indicator, a
   switch that is on and a resize handle dragged or focused, as M3 draws them.
   A knowledge map marks its selected node in the primary container. Links,
-  hover colours and status dots never read in primary. A link reads as M3's
-  text button does, in the surface's content colour.
+  hover colours and status dots never read in primary.
+- **A link reads in the content colour, and inside prose it is underlined.** A
+  link that is a control, a text button or a nav item, carries no underline.
+  Colour alone never marks a link, so a link in a lesson's text without the
+  underline could not be told from the text around it.
 - **Code and verdicts carry colours outside the M3 roles**, and each of a
   verdict's four outcomes has a token: passed, wrong, timed out and crashed.
   One `destructive` token cannot separate a wrong answer from a timeout, and
   the drill loop shows that difference on every failure.
 - **A state that asks for an act reads neutral.** A certification ready for
-  its exam, one that needs a refresh and a lesson ready to read are states
-  rather than progress.
+  its exam or a refresh, and a lesson ready to read, are states, not progress.
 - **A recall's pass and fail read in the verdict's colours**, since they are
   the same outcomes: a clean recall in passed, a failed one in wrong. A hinted
   pass and a form never recalled stay grey.
 - **A running clock carries a green dot, a token of its own.** A running clock
   is not a passed case, and the press's label alone left it looking stopped.
-- **The phone's colours come from the device's Material palette.** The
-  colours that palette holds no role for, such as a verdict's four outcomes,
-  live in one file of the phone's own.
+- **The phone's colours come from the device's Material palette.** Colours it
+  has no role for, such as a verdict's outcomes, live in one file of their own.
 - **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
   one surface container below the panels, so a panel reads as a raised sheet
-  without a border: white on a pale ground in light, a step lighter than a
-  charcoal ground in dark.
+  without a border, in light and in dark.
 - **The web opens in the browser's colour-scheme and carries a switch.** The
   switch stores the chosen scheme in the browser alone, since the choice is
   about the machine the reader is at, not about the user.
