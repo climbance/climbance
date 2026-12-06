@@ -1,6 +1,8 @@
 import type { components } from './api/schema';
+import type { Course } from './types';
+import { cardSubtopics, type PairedSubtopic } from './pairing';
 import { cardBrief, cardProgress, templateView } from './practice';
-import { FORM_HARD, formNumber, RUNG_NEXT, rungRecordLabel } from './words/pages';
+import { cardKnowledgeLink, FORM_HARD, formNumber, RUNG_NEXT, rungRecordLabel } from './words/pages';
 
 // what the card's page draws from one `Studied`: `web-app/pages/cards/card/`
 
@@ -80,4 +82,17 @@ export function formCards(studied: Studied, now: number): FormCard[] {
       gap: gaps.has(template.id),
     };
   });
+}
+
+/**
+ * The knowledge page a card's "Before you solve" links to: the subtopic naming
+ * the card's technique, the primary module's first. Its concepts hold the
+ * complexity and the pitfalls a brief leaves out, as `card-author` gives.
+ */
+export function cardKnowledge(
+  courses: Course[],
+  card: { technique: string; module: string },
+): { subtopic: PairedSubtopic; label: string } | null {
+  const [subtopic] = cardSubtopics(courses, card);
+  return subtopic ? { subtopic, label: cardKnowledgeLink(subtopic.title) } : null;
 }

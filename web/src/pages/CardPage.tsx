@@ -18,6 +18,8 @@ import {
   BRIEF_CORE_IDEA,
   BRIEF_MENTAL_MODEL,
   BRIEF_DECISION_AXES,
+  CARD_BEFORE_SOLVING,
+  cardKnowledge,
   BRIEF_OPEN,
   CARD_TEMPLATES,
   BACK_CARDS,
@@ -154,9 +156,9 @@ export function CardPage() {
                 </div>
               </Section>
 
+              <BeforeSolving brief={brief} card={studied.card} courses={catalog?.courses ?? []} />
+
               {[
-                ...(brief.mentalModel ? [{ id: 'brief-mental-model', title: BRIEF_MENTAL_MODEL, text: brief.mentalModel }] : []),
-                ...(brief.decisionAxes ? [{ id: 'brief-decision-axes', title: BRIEF_DECISION_AXES, text: brief.decisionAxes }] : []),
                 // the Open section reads on the optional form, and here when no form is optional
                 ...(brief.open && !forms.some((one) => one.hard)
                   ? [{ id: 'brief-open', title: BRIEF_OPEN, text: brief.open }]
@@ -381,5 +383,45 @@ function Labelled({ label, text }: { label: string; text: string }) {
       <p className="eyebrow text-muted-foreground">{label}</p>
       <Markdown>{text}</Markdown>
     </div>
+  )
+}
+
+// the brief's reference for the solve: the mental model beside the decision
+// axes, and the knowledge page holding the complexity and the pitfalls
+function BeforeSolving({
+  brief,
+  card,
+  courses,
+}: {
+  brief: CardBrief
+  card: Studied['card']
+  courses: Parameters<typeof cardKnowledge>[0]
+}) {
+  if (!brief.mentalModel && !brief.decisionAxes) return null
+  const knowledge = cardKnowledge(courses, card)
+  const both = brief.mentalModel && brief.decisionAxes
+  return (
+    <Section
+      id="before-solving"
+      title={CARD_BEFORE_SOLVING}
+      body="bare"
+      aside={
+        knowledge && (
+          <Link
+            to={subtopicPath(knowledge.subtopic.module, knowledge.subtopic.sub)}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {knowledge.label}
+          </Link>
+        )
+      }
+    >
+      <Panel className="@container">
+        <div className={both ? 'grid gap-gutter @xl:grid-cols-2' : undefined}>
+          {brief.mentalModel && <Labelled label={BRIEF_MENTAL_MODEL} text={brief.mentalModel} />}
+          {brief.decisionAxes && <Labelled label={BRIEF_DECISION_AXES} text={brief.decisionAxes} />}
+        </div>
+      </Panel>
+    </Section>
   )
 }

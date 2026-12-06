@@ -286,7 +286,7 @@ const snapshot = {
       slug: 'py',
       definition: {
         title: 'Python', pass_ratio: 0.8, kinds: ['principle', 'output'], code_kinds: ['output'], code_lang: 'python',
-        topic: [{ slug: 'core', title: 'Core language', subs: ['sequences', 'functions'], sub_titles: { sequences: 'Lists and slices', functions: 'Functions and scope' }, sub_techniques: { sequences: ['sliding-window'] } }],
+        topic: [{ slug: 'core', title: 'Core language', subs: ['sequences', 'functions', 'windows'], sub_titles: { sequences: 'Lists and slices', functions: 'Functions and scope', windows: 'Sliding windows' }, sub_techniques: { windows: ['sliding-window'] } }],
       },
       questions: [
         question('py-slice-1', 'core', 'sequences', 'What does this print?', ['[2, 3]', '[2, 3, 4]', '[1, 2, 3]'], ['A'], {
@@ -295,6 +295,7 @@ const snapshot = {
           why: ['The slice takes indexes 1 and 2.', 'Index 3 is the end, which a slice leaves out.', 'Index 0 is before the start.'],
         }),
         question('py-slice-2', 'core', 'sequences', 'Which expression copies a list `xs` into a new list?', ['`xs[:]`', '`xs`', '`xs[0]`'], ['A'], { lesson: 'slicing' }),
+        question('py-win-1', 'core', 'windows', 'A window holds a running sum. Which step keeps the sum right when the left edge moves?', ['Subtract the item leaving the window.', 'Recompute the sum of the window.', 'Add the item at the new left edge.'], ['A']),
         question('py-fn-1', 'core', 'functions', 'A function assigns to `total` without `global`. Where does `total` live?', ['In the function\'s own scope.', 'In the module\'s scope.', 'In the caller\'s scope.'], ['A']),
       ],
       graph: {

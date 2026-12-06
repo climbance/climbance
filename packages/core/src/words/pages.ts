@@ -121,6 +121,8 @@ export const FORM_PRACTISED_BY = 'Practised by';
 export const FORM_NO_RUNG = 'No rung practises this form yet.';
 export const FORM_HARD = 'The hard form';
 export const RUNG_NEXT = 'The next rung';
+export const CARD_BEFORE_SOLVING = 'Before you solve';
+export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in Knowledge →`;
 export const CARD_TEMPLATES = 'Templates';
 export const CARD_OPTIONAL = 'optional';
 export const RUNGS_SOLVED = 'rungs solved';

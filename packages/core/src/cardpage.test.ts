@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { components } from './api/schema';
-import { formCards } from './cardpage';
+import { cardKnowledge, formCards } from './cardpage';
 
 const NOW = Date.parse('2026-11-24T12:00:00Z');
 
@@ -62,5 +62,27 @@ describe('formCards', () => {
     expect(first.hard).toBeNull();
     expect(third.hard).toEqual({ label: 'The hard form', text: 'Exactly k.' });
     expect(third.badges).toEqual(['optional', 'procedure']);
+  });
+});
+
+describe('cardKnowledge', () => {
+  const course = (slug: string, technique: string) =>
+    ({
+      slug,
+      title: slug.toUpperCase(),
+      topics: [{ slug: 'core', subs: ['windows'], subTitles: { windows: 'Sliding windows' }, subTechniques: { windows: [technique] } }],
+    }) as unknown as Parameters<typeof cardKnowledge>[0][number];
+
+  it("links the primary module's subtopic naming the technique", () => {
+    const found = cardKnowledge([course('other', 'sliding-window'), course('py', 'sliding-window')], {
+      technique: 'sliding-window',
+      module: 'py',
+    });
+    expect(found?.subtopic.module).toBe('py');
+    expect(found?.label).toBe('Complexity and more: Sliding windows in Knowledge →');
+  });
+
+  it('offers no link when no subtopic names the technique', () => {
+    expect(cardKnowledge([course('py', 'hashing')], { technique: 'sliding-window', module: 'py' })).toBeNull();
   });
 });

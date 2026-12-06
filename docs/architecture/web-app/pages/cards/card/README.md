@@ -49,7 +49,7 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **A card not started shows no strip.** The page's act is the start, and a
   strip of four unmarked steps would read as progress not made.
 
-## Reading and continuing a card
+## The web's layout
 
 - **The web's card opens on its explanation as one panel.** The trigger,
   "When to reach for it", reads beside the brief's Out of scope, "When not
@@ -66,6 +66,16 @@ run. `../../../../content-repo/cards.md` gives the card, and
   by".** A rung covering two forms reads under both, and a form no rung
   practises reads as a gap. A reader then sees the problems for a form beside
   the form itself.
+- **"Before you solve" follows the forms**, with the brief's Mental model
+  beside its Decision axes in one panel, each in full. A column hides when
+  its section is absent, and the section hides when both are. The reader
+  meets them as reference for the solve, after the forms they describe.
+- **"Before you solve" links to the subtopic naming the card's technique**,
+  the primary module's first, as "Complexity and more: <subtopic> in
+  Knowledge →". `card-author` puts the complexity and the pitfalls in that
+  subtopic's concepts rather than in the brief. A subtopic a form cites is
+  the Python the code rests on, so the link does not take it. With no such
+  subtopic the link is left out.
 - **A form card's reveal and recall press sit at its foot**, so the form
   cards of one row line up. Revealing a form opens its code and notes under
   the press.
@@ -73,6 +83,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
   names**: Core idea, Mental model, Decision axes, Out of scope and Open.
   Text before the first heading reads with the Core idea. A section under
   another heading reads below the forms, so no authored text is dropped.
+
+## Reading and continuing a card
+
 - **On a desk the brief, the ladder, the probes and the templates read in
   the block, and the act in the right column.** The right column holds the
   start or the run's progress, the next rung with its press and the
