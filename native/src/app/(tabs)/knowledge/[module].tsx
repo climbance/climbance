@@ -38,7 +38,7 @@ import {
   MODULE_MISSING,
   moduleSummary,
   INCLUDE_IN_DAILY_STUDY,
-  STUDY, STUDY_MODULE, type StartScope,
+  STUDY_MODULE, STUDY_SUBTOPIC, type StartScope,
   QUIZ_YOURSELF, moduleCertLink,
   summary,
   OF,
@@ -388,7 +388,7 @@ function NodePanel(props: {
                 onPractice({ course: c.slug, topic, sub });
               }}
             >
-              {STUDY}
+              {STUDY_SUBTOPIC}
             </Button>
           </>
         )

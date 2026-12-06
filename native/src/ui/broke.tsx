@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BROKE_EXPLAINED, BROKE_TITLE, RELOAD } from '@climb/core';
+import { BROKE_EXPLAINED, BROKE_TITLE, RELOAD_SCREEN } from '@climb/core';
 import { reported, reportUncaught } from '@/lib/reported';
 import { useStore } from '@/lib/store';
 import { SendFeedback } from '@/ui/feedback';
@@ -60,7 +60,7 @@ function Fallback({ onReload }: { onReload: () => void }) {
         {BROKE_EXPLAINED}
       </Text>
       <Button mode="contained" style={{ alignSelf: 'flex-start' }} onPress={onReload}>
-        {RELOAD}
+        {RELOAD_SCREEN}
       </Button>
       <SendFeedback />
     </View>

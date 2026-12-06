@@ -57,6 +57,8 @@ export function connectedLine(accounts: Connected[], name: string | null): strin
   return `Signs in through ${listed}`;
 }
 export const STUDY = 'Study';
+export const STUDY_SUBTOPIC = 'Study this subtopic';
+export const studySubtopicLabel = (title: string) => `${STUDY_SUBTOPIC}, ${title}`;
 export const SETTING_LABEL: Record<SettingName, string> = {
   new_per_day: 'New questions per day',
   exam_size: 'Exam size',
@@ -65,7 +67,7 @@ export function settingRange(name: SettingName): string {
   const [low, high] = SETTING_RANGE[name];
   return `${low} to ${high}`;
 }
-export const SAVE = 'Save';
+export const SAVE = 'Save the settings';
 export const SAVED = 'Saved.';
 export const SYNC_NOW = 'Sync now';
 export const waitingToSend = (n: number) => `${n} ${n === 1 ? 'record waits' : 'records wait'} to be sent`;
@@ -91,7 +93,9 @@ export const CLOSE_UNSENT = 'Close without sending';
 export const FEEDBACK_SENT = 'Sent. Thank you.';
 export const BROKE_TITLE = 'Something broke';
 export const BROKE_EXPLAINED = 'The error was reported to the author. Reloading usually brings the page back.';
-export const RELOAD = 'Reload';
+// the web reloads the page, and the phone draws the screen again
+export const RELOAD = 'Reload the page';
+export const RELOAD_SCREEN = 'Reload the screen';
 export const YOUR_RECORD = 'Your record';
 export const EXPORT_RECORD = 'Export the record';
 export const EXPORT_NOTE = 'Every record of your practice, as one JSON file.';
@@ -106,7 +110,7 @@ export const KEEP_ACCOUNT = 'Keep the account';
 // the signed-in devices
 export const REVOKED_NOTE = 'A revoked device is signed out at its next request.';
 export const thisDevice = (here: ThisDevice) => `this ${here}`;
-export const REVOKE = 'Revoke';
+export const REVOKE = 'Sign this device out';
 
 // the login
 export const LOGIN_INTRO = 'Deliberate practice of algorithmic problem-solving.';

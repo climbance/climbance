@@ -8,7 +8,7 @@ import type { Stat } from '../practice';
 export const QUEUE_DONE = 'Done';
 export const QUEUE_STOP = 'Stop';
 export const QUEUE_RAISE = `Allow ${NEW_STEP} more new questions`;
-export const STUDY_RAISE = `${NEW_STEP} more new questions today`;
+export const STUDY_RAISE = `Allow ${NEW_STEP} more new questions today`;
 export const STUDY_LIMIT_REACHED = "You've reached today's limit for new questions.";
 export const STUDY_EMPTY = 'No questions are ready to study here.';
 export const BACK_TO_MODULE = 'Back to module';
@@ -31,7 +31,7 @@ export const baselineNote = (n: number) =>
 
 // a topic's placement: `core-package/knowledge/placement.md`
 export const PLACEMENT_NAME = 'Placement';
-export const PLACEMENT_PRESS = 'Place';
+export const PLACEMENT_PRESS = 'Take the placement';
 export const PLACED_NONE = 'Not placed';
 export const PLACEMENT_NONE_LEFT = 'Every subtopic of this topic was placed already.';
 export const PLACEMENT_KICKER = 'New module';

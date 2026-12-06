@@ -20,7 +20,7 @@ export function moduleMeta(topics: number, due: number, paused: boolean): string
 // the map tab
 export const MAP_LESSONS = 'Lessons';
 export const MAP_FIT = 'Fit the map';
-export const MAP_READ = 'Read';
+export const MAP_READ = 'Read the lesson';
 
 export const lessonNode = (state: string) => `lesson · ${state}`;
 export const lessonPanelSub = (state: string) => `Lesson · ${state}`;

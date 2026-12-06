@@ -4,7 +4,7 @@ import { Button, Text, useTheme, type MD3Theme } from 'react-native-paper';
 
 import {
   type Board,
-  STUDY, type StartScope,
+  STUDY_SUBTOPIC, type StartScope,
   CERT_TAKE_EXAM,
   CERT_TO_COVER,
   certConditions, knowledgeModuleSegment,
@@ -98,7 +98,7 @@ export function CertSheet(props: {
                 onPractice({ course: c.slug, topic: g.topic, sub: g.sub });
               }}
             >
-              {STUDY}
+              {STUDY_SUBTOPIC}
             </Button>
           </View>
         ))}

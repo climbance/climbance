@@ -195,7 +195,7 @@ export const KEY_NAMES = {
 } as const;
 export const nameKey = (name: string) => `Name ${name}`;
 export const KEY_SPACE = 'space';
-export const MAP_FIT_PRESS = 'Fit';
+export const MAP_FIT_PRESS = 'Fit the map';
 export const cardsOffered = (n: number) => (n === 1 ? 'Card:' : 'Cards:');
 export const NO_DIFFICULTY = 'no difficulty';
 
@@ -239,7 +239,7 @@ export const LOADING = 'Loading…';
 export const mapOf = (title: string) => `The prerequisite map of ${title}`;
 
 // what a screen reader reads for a press that names its record
-export const revokeLabel = (name: string) => `Revoke ${name}`;
+export const revokeLabel = (name: string) => `Sign ${name} out`;
 export const startLabel = (title: string) => `Start ${title}`;
 export const gradeLabel = (grade: string) => `Grade: ${grade}`;
 export const raiseLabel = (step: number) => `Allow ${step} more new questions`;

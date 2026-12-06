@@ -6,7 +6,7 @@ import { Button, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  QUESTIONS_PASSED, STUDY, topicTitle,
+  QUESTIONS_PASSED, STUDY_SUBTOPIC, studySubtopicLabel, topicTitle,
   lessonRow,
   lessonStats,
   OF,
@@ -60,9 +60,9 @@ export default function SubtopicScreen() {
                 <Panel padded>
                   <Stat value={`${view.progress.passed}/${view.progress.total}`} label={QUESTIONS_PASSED} />
                   <Progress value={view.progress.passed} total={view.progress.total} label={QUESTIONS_PASSED} />
-                  <Button mode="contained" icon="play" accessibilityLabel={`${STUDY} ${view.title}`}
+                  <Button mode="contained" icon="play" accessibilityLabel={studySubtopicLabel(view.title)}
                     onPress={() => study({ course: c.slug, topic: view.topic, sub })}>
-                    {STUDY}
+                    {STUDY_SUBTOPIC}
                   </Button>
                 </Panel>
                 {view.lessons.length ? (

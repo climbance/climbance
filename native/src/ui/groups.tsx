@@ -5,7 +5,7 @@ import { Button, Text } from 'react-native-paper';
 
 import {
   foundationsTopics,
-  STUDY, STUDY_TOPIC, type StartScope,
+  STUDY_SUBTOPIC, STUDY_TOPIC, studySubtopicLabel, type StartScope,
   type Board,
   type Course,
   MODULE_OPTIONAL_TOPICS,
@@ -86,10 +86,10 @@ export function ModuleGroups({
             </Text>
             <Text variant="bodySmall">{row.progress.line}</Text>
           </Pressable>
-          <Button compact icon="play" accessibilityLabel={`Study ${row.title}`}
+          <Button compact icon="play" accessibilityLabel={studySubtopicLabel(row.title)}
             contentStyle={{ minHeight: 48 }}
             onPress={() => onStart({ course: c.slug, topic: t.slug, sub: row.sub })}>
-            {STUDY}
+            {STUDY_SUBTOPIC}
           </Button>
         </View>
       ))}
