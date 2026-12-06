@@ -56,10 +56,10 @@ run. `../../../../content-repo/cards.md` gives the card, and
   start or the run's progress, the next rung with its press and the
   subtopics. It is short, so it stays in view while the
   brief scrolls.
-- **The ladder and the probes read as the problem table**, as the listing
-  draws it, with Covers and Need as the ladder's own columns. A problem then
-  reads as one row wherever it is listed. A status mark ticks a rung solved
-  since the run began.
+- **The ladder and the probes read as the listing's rows.** A rung reads
+  what it covers under its title and whether it is required at the right.
+  A problem then reads as one row wherever it is listed. A status mark ticks
+  a rung solved since the run began.
 - **The next rung's title reads on a line of its own, over its press.** A
   title inside the press ran past the right column.
 - **Under 72rem the right column's content reads under the header**, then

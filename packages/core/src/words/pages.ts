@@ -246,16 +246,6 @@ export const caseLabel = (index: number, outcome: string, elapsedMs?: number | n
   `case ${index + 1}: ${outcome}${elapsedMs == null ? '' : `, ${elapsedMs} ms`}`;
 /** A problem's techniques in one line, as its row and its page read them. */
 export const techniquesLine = (techniques: readonly string[]) => techniques.join(' / ');
-/** The column heads of a problem table, the listing's and a technique's. */
-export const PROBLEM_TABLE_HEADS = {
-  problem: 'Problem',
-  techniques: 'Technique',
-  difficulty: 'Difficulty',
-  status: 'Status',
-  covers: 'Covers',
-  need: 'Need',
-  probe: 'State',
-} as const;
 /** A rung's status mark, named for a screen reader and a hover. */
 export const rungRecordLabel = (solved: boolean) =>
   solved ? 'Solved since the run began' : 'Not solved since the run began';

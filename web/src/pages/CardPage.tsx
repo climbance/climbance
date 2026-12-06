@@ -19,7 +19,6 @@ import {
   PROBES_DRAWN,
   NEXT_RUNG,
   PICK_ACTION,
-  PROBLEM_TABLE_HEADS,
   rungRecordLabel,
   cardNote,
   cardProgress,
@@ -41,7 +40,7 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
-import { ProblemTable } from '@/components/ProblemRow'
+import { ProblemList } from '@/components/ProblemRow'
 import { Rail } from '@/components/PageFrame'
 import { Panel, Stat, Stats } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
@@ -249,8 +248,7 @@ function LadderView({ studied, slug }: { studied: Studied; slug: string }) {
       count={view.count}
     >
       <div className="space-y-stack">
-        <ProblemTable
-          heads={[PROBLEM_TABLE_HEADS.covers, PROBLEM_TABLE_HEADS.need]}
+        <ProblemList
           rows={view.rows.map((rung) => ({
             key: rung.problemId,
             to: rungPath(rung.problemId, slug),
@@ -260,7 +258,8 @@ function LadderView({ studied, slug }: { studied: Studied; slug: string }) {
               rung.solved === null
                 ? null
                 : { mark: rung.solved ? 'solved' : null, label: rungRecordLabel(rung.solved) },
-            cells: [rung.covered, rung.need],
+            note: rung.covered,
+            stats: [rung.need],
           }))}
         />
         {view.gaps.map((gap) => (
@@ -284,15 +283,14 @@ function ProbesView({ studied, slug }: { studied: Studied; slug: string }) {
       count={studied.probes.length}
       aside={PROBES_ASIDE}
     >
-      <ProblemTable
-        heads={[PROBLEM_TABLE_HEADS.probe]}
+      <ProblemList
         rows={studied.probes.map((one) => ({
           key: one.problem.id,
           to: rungPath(one.problem.id, slug),
           title: one.problem.title,
           difficulty: one.problem.difficulty ?? null,
           status: null,
-          cells: [probeState(one.attempted)],
+          note: probeState(one.attempted),
         }))}
       />
     </Section>

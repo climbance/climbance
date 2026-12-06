@@ -11,7 +11,6 @@ import {
   toggled,
   type ListingFilter,
   OF,
-  PROBLEM_TABLE_HEADS,
 } from '@climb/core'
 import { useSearchParams } from 'react-router'
 
@@ -25,7 +24,7 @@ import { Panel, Stat } from '@/components/Panel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { SectionHeading } from '@/components/SectionHeading'
 import { TechniqueFilter } from '@/components/TechniqueFilter'
-import { ProblemTable } from '@/components/ProblemRow'
+import { ProblemList } from '@/components/ProblemRow'
 import { listedLine } from '@/lib/problemLines'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Button } from '@/components/ui/button'
@@ -133,8 +132,7 @@ export function ProblemsPage() {
                   <p className="text-meta text-muted-foreground">{PROBLEMS_NONE_MATCH}</p>
                 ) : (
                   <>
-                    <ProblemTable
-                      heads={[PROBLEM_TABLE_HEADS.techniques]}
+                    <ProblemList
                       // the one tag the listing is filtered to is the technique
                       // the claim then ticks, as a pick from the board ticks its own
                       rows={view.rows.map((one) =>

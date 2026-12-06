@@ -16,6 +16,7 @@ export function listedLine(problem: Listed | Candidate, query: URLSearchParams):
       mark: problem.solved_count > 0 ? 'solved' : problem.attempt_count > 0 ? 'attempted' : null,
       label: problemRecordLabel(problem),
     },
-    cells: [techniquesLine(problem.techniques)],
+    note: techniquesLine(problem.techniques),
+    mono: true,
   }
 }

@@ -1,86 +1,46 @@
-import { PROBLEM_TABLE_HEADS } from '@climb/core'
 import { Check, Dot } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { Tag } from '@/components/Tag'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { cn } from '@/lib/utils'
 
-// one problem as one table row, wherever a list offers problems: the
-// listing, a technique's page, a card's ladder and its probes.
-// `web-app/areas.md`, Rows and panels
+// one problem as one pick, wherever a list offers problems: the listing, a
+// technique's page, a card's ladder and its probes. `web-app/areas.md`
 export type ProblemLine = {
   key: string
   to: string
   title: string
   difficulty: string | null
   status: { mark: 'solved' | 'attempted' | null; label: string } | null
-  // the columns between the title and the difficulty, as `heads` names them
-  cells: ReactNode[]
+  // under the title: the techniques, what a rung covers, or a probe's state
+  note?: ReactNode
+  // a note naming techniques reads in the code font
+  mono?: boolean
+  // right of the title, such as whether a rung is required
+  stats?: ReactNode[]
 }
 
-export function ProblemTable({ heads, rows }: { heads: string[]; rows: ProblemLine[] }) {
+export function ProblemList({ rows }: { rows: ProblemLine[] }) {
   return (
-    <div className="overflow-hidden rounded-lg bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="h-11 w-10 pr-0 pl-4">
-              <span className="sr-only">{PROBLEM_TABLE_HEADS.status}</span>
-            </TableHead>
-            <TableHead className="h-11 px-5">{PROBLEM_TABLE_HEADS.problem}</TableHead>
-            {heads.map((head, i) => (
-              <TableHead key={head} className={cn('h-11 px-5', i === 0 && 'hidden md:table-cell')}>
-                {head}
-              </TableHead>
-            ))}
-            <TableHead className="h-11 px-5">{PROBLEM_TABLE_HEADS.difficulty}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            // the whole row opens the problem: the title's link covers it
-            <TableRow key={row.key} className="relative state-layer">
-              <TableCell className="w-10 py-3 pr-0 pl-4">
-                <Status status={row.status} />
-              </TableCell>
-              <TableCell className="px-5 py-3 whitespace-normal">
-                <Link
-                  to={row.to}
-                  className="text-body font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-ring"
-                >
-                  {row.title}
-                </Link>
-                {/* the first column folds under the title on a narrow screen */}
-                <p className="text-meta text-muted-foreground md:hidden">{row.cells[0]}</p>
-              </TableCell>
-              {row.cells.map((cell, i) => (
-                <TableCell
-                  key={heads[i]}
-                  className={cn(
-                    'px-5 py-3 text-meta whitespace-normal text-muted-foreground',
-                    i === 0 && 'hidden md:table-cell',
-                  )}
-                >
-                  {cell}
-                </TableCell>
-              ))}
-              <TableCell className="px-5 py-3">
-                {row.difficulty && <Difficulty label={row.difficulty} />}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <PickPanel>
+      {rows.map((row) => (
+        <PickRow
+          key={row.key}
+          to={row.to}
+          title={row.title}
+          // a fixed slot, so the titles line up whether a row carries a mark
+          lead={
+            <span className="flex w-5 shrink-0 justify-center">
+              <Status status={row.status} />
+            </span>
+          }
+          badge={row.difficulty && <Difficulty label={row.difficulty} />}
+          note={row.note}
+          mono={row.mono}
+          stats={(row.stats ?? []).map((value) => ({ label: '', value }))}
+        />
+      ))}
+    </PickPanel>
   )
 }
 

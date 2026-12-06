@@ -8,7 +8,6 @@ import {
   OF,
   TECHNIQUE_NONE,
   TECHNIQUE_PROBLEMS,
-  PROBLEM_TABLE_HEADS,
 } from '@climb/core'
 
 import { api, candidates } from '@/api/client'
@@ -18,7 +17,7 @@ import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
-import { ProblemTable } from '@/components/ProblemRow'
+import { ProblemList } from '@/components/ProblemRow'
 import { listedLine } from '@/lib/problemLines'
 import { useListScroll } from '@/lib/listScroll'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -62,8 +61,7 @@ export function TechniquePage() {
           <div className="space-y-stack">
             {/* no statement in the list: the clock starts when it is served */}
             <SectionHeading title={TECHNIQUE_PROBLEMS} count={rows.length} />
-            <ProblemTable
-              heads={[PROBLEM_TABLE_HEADS.techniques]}
+            <ProblemList
               rows={rows.map((row) => listedLine(row, new URLSearchParams({ technique })))}
             />
           </div>
