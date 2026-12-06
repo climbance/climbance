@@ -30,9 +30,9 @@ export const Confirm = () => (
   <AlertDialog open>
     <AlertDialogContent onOpenAutoFocus={(event) => event.preventDefault()}>
       <AlertDialogHeader>
-        <AlertDialogTitle>End the cold sitting?</AlertDialogTitle>
+        <AlertDialogTitle>End the cold session?</AlertDialogTitle>
         <AlertDialogDescription>
-          Nothing has passed yet, so the sitting counts as not solved. The rating keeps that game.
+          Nothing has passed yet, so the session counts as not solved. The rating keeps that game.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -47,9 +47,9 @@ export const Small = () => (
   <AlertDialog open>
     <AlertDialogContent size="sm" onOpenAutoFocus={(event) => event.preventDefault()}>
       <AlertDialogHeader>
-        <AlertDialogTitle>End the cold sitting?</AlertDialogTitle>
+        <AlertDialogTitle>End the cold session?</AlertDialogTitle>
         <AlertDialogDescription>
-          The sitting counts as solved, and the page then shows the problem.
+          The session counts as solved, and the page then shows the problem.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

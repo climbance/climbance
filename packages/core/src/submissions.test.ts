@@ -17,7 +17,7 @@ describe('the submissions', () => {
       cases: 3, outcome: 'wrong' as const, time_to_solve_sec: 75, cold: false, timed: false, current: true, assistance: null, reviewed: false,
     };
     const [mine, cold] = submissionRows([row, { ...row, attempt_id: 'b', current: false, cold: true }], NOW);
-    expect([mine.title, mine.cases, mine.time, mine.marks]).toEqual(['Wrong answer', '1 / 3 cases passed', '1:15', ['this sitting']]);
+    expect([mine.title, mine.cases, mine.time, mine.marks]).toEqual(['Wrong answer', '1 / 3 cases passed', '1:15', ['this session']]);
     expect(cold.marks).toEqual(['cold']);
   });
 

@@ -182,7 +182,7 @@ claude.ai shows the tokens and the components, and changes only when
 ## Writing the interface
 
 - **A press says what happens, verb first, with its object named**: "Start
-  the sitting", "Export the record". The reader knows the result before
+  the timer", "Export the record". The reader knows the result before
   pressing. Inside a flow whose object is on screen, a press may be its verb
   alone, such as "Next", "Run" or "Retry", since the object is in view.
 - **No press reads "Cancel".** The way out of a confirmation names what the
@@ -190,10 +190,10 @@ claude.ai shows the tokens and the components, and changes only when
   so the reader rereads the question to learn what it cancels.
 - **A confirmation states its consequence in numbers**: "3 records did not
   reach the engine." A count lets the reader weigh the loss.
-- **The app's nouns mean one thing each**: problem, sitting, verdict, card,
-  technique and claim. `../concepts/terms/` defines each one: problem in
-  `corpus.md`, card and technique in `content.md`, and sitting, verdict and
-  claim in `log.md`. A noun used for a second thing has two meanings.
+- **The app's nouns mean one thing each**: problem, verdict, card, technique
+  and claim, each defined in `../concepts/terms/`. A reused noun misleads.
+- **The interface never says "sitting".** A line writes around it, or says
+  "session", since the engine's term for a stretch of work reads as jargon.
 - **A tag reads in lower case**: "optional", "medium", "gap". Lower case keeps
   a tag quieter than the title beside it.
 - **No text carries an exclamation mark.** A result is stated plainly, and an

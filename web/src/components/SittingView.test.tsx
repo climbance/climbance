@@ -67,7 +67,7 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
     const buttons = Array.from(host.querySelectorAll('button'))
     const submitButton = buttons.find(button => button.textContent === 'Submit')
     expect(submitButton?.disabled).toBe(false)
-    expect(host.textContent).not.toContain('This sitting has ended')
+    expect(host.textContent).not.toContain('This session has ended')
     const codePanel = host.querySelector('#pane-Code')
     await click('Code', host)
     expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-selected')).toBe('true')

@@ -70,8 +70,8 @@ describe('an AI sitting', () => {
   });
 
   it('counts the hidden gradings left', () => {
-    expect(hiddenLeftText(1)).toBe('1 hidden grading is left in this sitting.');
-    expect(hiddenLeftText(0)).toBe('No hidden grading is left in this sitting.');
+    expect(hiddenLeftText(1)).toBe('1 hidden grading is left in this session.');
+    expect(hiddenLeftText(0)).toBe('No hidden grading is left in this session.');
   });
 
   it('names each stage that did not earn its place', () => {

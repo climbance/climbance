@@ -67,8 +67,8 @@ describe('the rating line', () => {
 
   it('reads the rating, its deviation and the sittings, rounded', () => {
     /** The board's cold panel reads the replayed rating once a game exists. */
-    expect(ratingLine({ rating: 1579.6, deviation: 210.4, games: 3 })).toBe('Rating 1580 ± 210, from 3 sittings');
-    expect(ratingLine({ rating: 1400, deviation: 290, games: 1 })).toBe('Rating 1400 ± 290, from 1 sitting');
+    expect(ratingLine({ rating: 1579.6, deviation: 210.4, games: 3 })).toBe('Rating 1580 ± 210, from 3 sessions');
+    expect(ratingLine({ rating: 1400, deviation: 290, games: 1 })).toBe('Rating 1400 ± 290, from 1 session');
   });
 });
 

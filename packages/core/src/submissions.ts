@@ -35,7 +35,7 @@ const cases = (passed: number, total: number) => `${passed} / ${total} cases pas
 // what sets a submission apart from a plain one
 function marks(row: { current: boolean; timed: boolean; cold: boolean; assistance: string | null }) {
   return [
-    ...(row.current ? ['this sitting'] : []),
+    ...(row.current ? ['this session'] : []),
     ...(row.timed ? ['timed'] : []),
     ...(row.cold ? ['cold'] : []),
     ...(row.assistance ? [row.assistance] : []),

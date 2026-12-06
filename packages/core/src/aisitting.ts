@@ -20,9 +20,9 @@ export const AI_TASKS_NOTE = 'Write a retriever at the desk, graded on a hidden 
 export const AI_TASKS_NONE = 'No AI task is landed yet.';
 export const AI_RUN_VISIBLE = 'Run the visible set';
 export const AI_SUBMIT_HIDDEN = 'Grade on the hidden set';
-export const AI_END = 'End the sitting';
+export const AI_END = 'End the session';
 export const AI_GRADING = 'Grading. A hidden grading takes a few minutes; this page reads the result when it lands.';
-export const AI_ENDED = 'This sitting has ended. Opening the task again starts a new one.';
+export const AI_ENDED = 'This session has ended. Opening the task again starts a new one.';
 export const AI_REFERENCE = 'The reference component, on the hidden set';
 export const AI_DOCUMENTS = 'The documents';
 export const AI_VISIBLE = 'The visible cases';
@@ -80,8 +80,8 @@ export function aiTaskFacts(view: AISittingView): string {
 
 /** The hidden gradings the sitting has left, as a sentence. */
 export function hiddenLeftText(left: number): string {
-  if (left === 0) return 'No hidden grading is left in this sitting.';
-  return left === 1 ? '1 hidden grading is left in this sitting.' : `${left} hidden gradings are left in this sitting.`;
+  if (left === 0) return 'No hidden grading is left in this session.';
+  return left === 1 ? '1 hidden grading is left in this session.' : `${left} hidden gradings are left in this session.`;
 }
 
 export interface SliceRow {
@@ -166,7 +166,7 @@ export function ablationLine(one: AIAblation): string {
 /** The decision's title and its prompt, naming the stage. */
 export const decisionTitle = (stage: string) => `Keep ${stage}, or not`;
 export const decisionPrompt = (stage: string) =>
-  `Before the first hidden grading, decide whether a retriever for this corpus should keep \`${stage}\`. Predict each design's score and its model inputs per query: texts embedded plus documents reranked. Both designs are the reference component, with \`${stage}\` and without it, measured on the hidden set. The measured winner is shown when the sitting ends.`;
+  `Before the first hidden grading, decide whether a retriever for this corpus should keep \`${stage}\`. Predict each design's score and its model inputs per query: texts embedded plus documents reranked. Both designs are the reference component, with \`${stage}\` and without it, measured on the hidden set. The measured winner is shown when the session ends.`;
 export const DECISION_RULE =
   'The stage wins only when removing it drops the hidden score beyond the 95% paired interval. Otherwise the cheaper design wins.';
 
@@ -174,7 +174,7 @@ export const DECISION_RULE =
 export const designName = (stage: string, keep: boolean) => (keep ? stage : 'none');
 
 export const DECISION_TAKE = 'Take the decision';
-export const DECISION_WAITS = 'The measured winner is shown when the sitting ends.';
+export const DECISION_WAITS = 'The measured winner is shown when the session ends.';
 export const DECISION_HEADERS = ['Design', 'Score', 'Yours', 'Error', 'Inputs per query', 'Yours', 'Ratio'];
 export const decisionChoice = (stage: string, keep: boolean) => (keep ? `Keep ${stage}` : `None: remove ${stage}`);
 export const decisionChosen = (stage: string, keep: boolean) => `You chose ${designName(stage, keep)}.`;

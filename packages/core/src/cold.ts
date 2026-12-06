@@ -115,7 +115,7 @@ export function endCold(client: EngineClient, sittingId: string, now: () => numb
 // no game leaves Glicko-1's default, which says nothing about the user
 export function ratingLine(measured: Measured | null): string | null {
   if (!measured || measured.games === 0) return null;
-  const sittings = measured.games === 1 ? '1 sitting' : `${measured.games} sittings`;
+  const sittings = measured.games === 1 ? '1 session' : `${measured.games} sessions`;
   return `Rating ${Math.round(measured.rating)} ± ${Math.round(measured.deviation)}, from ${sittings}`;
 }
 
@@ -128,13 +128,13 @@ export function projectedLine(projected: Projected | null): string | null {
 
 export const COLD_TITLE = 'Cold problem';
 export const COLD_PANEL_NOTE = 'An unseen problem with nothing named, 60 minutes, no pause. It measures your rating.';
-export const COLD_START = 'Start a cold sitting';
+export const COLD_START = 'Start a cold session';
 export const COLD_SOLVED_VERDICT = 'Solved: every case passed';
 export const COLD_SOLVED_LINE = 'Solved. End shows the problem: its title, techniques and difficulty.';
-export const COLD_END_TITLE = 'End the cold sitting?';
+export const COLD_END_TITLE = 'End the cold session?';
 // an unsolved sitting ended is a game lost, and the rating keeps it
 export const coldEndNote = (solved: boolean) =>
   solved
-    ? 'The sitting counts as solved, and the page then shows the problem.'
-    : 'Nothing has passed yet, so the sitting counts as not solved. The rating keeps that game.';
+    ? 'The session counts as solved, and the page then shows the problem.'
+    : 'Nothing has passed yet, so the session counts as not solved. The rating keeps that game.';
 export const COLD_KEEP = 'Keep solving';

@@ -225,7 +225,7 @@ export function sittingBack(from: ProblemFrom): string {
 }
 export const CLOCK_RUNNING = 'The timer is running';
 export const CLOCK_PAUSED = 'paused';
-export const SITTING_ENDED = 'This sitting has ended';
+export const SITTING_ENDED = 'This session has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';
 export const CLOCK_PAUSE = 'Pause';
@@ -243,7 +243,7 @@ export const sittingRefused = (why: string) => `Refused: ${why}`;
 export const CLAIM_TITLE = 'The claim';
 // a first-time user meets the claim with nothing else saying what it is for
 export const CLAIM_NOTE =
-  'Your answer decides which techniques this attempt counts toward on your board. Each attempt of the sitting is asked in turn.';
+  'Your answer decides which techniques this attempt counts toward on your board. Each attempt of the session is asked in turn.';
 export const FAILURE_ARGS = 'Arguments';
 export const FAILURE_EXPECTED = 'Expected';
 export const FAILURE_RETURNED = 'Returned';

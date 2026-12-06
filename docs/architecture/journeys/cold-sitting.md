@@ -27,7 +27,7 @@ gives the page. Each component below is named by its id in `../model.toml`.
   does not pause.** The panel says so because a cold sitting measures the
   user, and nobody should start one expecting a drill.
 - **The panel reads the measured rating once a cold sitting has ended**, as
-  `Rating 1580 ± 210, from 3 sittings`. `rating` answers it at
+  `Rating 1580 ± 210, from 3 sessions`. `rating` answers it at
   `GET /api/rating`. With no game the panel shows no rating line.
 - **A refused rating read leaves its line out, and the press still works.**
 
