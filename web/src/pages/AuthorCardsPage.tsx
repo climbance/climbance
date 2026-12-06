@@ -5,6 +5,7 @@ import {
   CARD_BANK_NONE,
   CARD_BANK_NONE_MATCH,
   CARD_BANK_TITLE,
+  cardBankHeading,
   CARD_COLUMNS,
   CARD_FILTERS,
   CARD_SUBTOPICS,
@@ -139,7 +140,7 @@ function Shelf({
       </section>
       <section className="space-y-stack">
         <SectionHeading
-          title={CARD_BANK_TITLE}
+          title={cardBankHeading(view.filtered)}
           count={shown.length}
           aside={
             view.filtered && (

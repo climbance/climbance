@@ -14,6 +14,7 @@ import {
   PROBLEM_BANK_NONE,
   PROBLEM_BANK_NONE_MATCH,
   PROBLEM_BANK_TITLE,
+  listingHeading,
   PROBLEM_CLEARED,
   PROBLEM_COLUMNS,
   argsText,
@@ -152,7 +153,7 @@ function Shelf({
       </div>
       <section className="space-y-stack">
         <SectionHeading
-          title={PROBLEM_BANK_TITLE}
+          title={listingHeading(view.filtered)}
           count={shown.length}
           aside={
             view.filtered && (

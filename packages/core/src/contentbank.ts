@@ -18,6 +18,8 @@ export type AttentionFlag = components['schemas']['AttentionFlag'];
 
 export const CARD_BANK_TITLE = 'Cards';
 export const PROBLEM_BANK_TITLE = 'Problems';
+// the list's heading under the page's title, as the problem listing's
+export const cardBankHeading = (filtered: boolean) => (filtered ? 'Matching your filters' : 'Every card');
 export const CARD_BANK_NONE = 'No card is seeded.';
 export const CARD_BANK_NONE_MATCH = 'No card matches these filters.';
 export const PROBLEM_BANK_NONE = 'No problem is stored.';
