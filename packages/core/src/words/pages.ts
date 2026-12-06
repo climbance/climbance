@@ -62,7 +62,6 @@ export const OF = {
 } as const;
 
 // the presses a sheet or a dialog closes on
-export const CANCEL = 'Cancel';
 export const CLOSE = 'Close';
 export const COPY = 'Copy';
 
