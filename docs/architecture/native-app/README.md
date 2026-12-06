@@ -8,7 +8,8 @@ module's rules from `packages/core`, and syncs with the engine through the API.
   train or a plane.
 - **The app served the knowledge modules first, and the rest of the engine
   followed feature by feature.** The phone now holds every page but the
-  gallery, and `../core-package/screens.md` lists what each client holds.
+  deletion page, an AI task's sitting and the author pages.
+  `../core-package/screens.md` lists what each client holds.
 - **The app runs on Android first, and iOS follows from the same code.** It is
   installed directly from a build signed by a key kept out of git. A store
   release is deferred until someone other than the author installs it.

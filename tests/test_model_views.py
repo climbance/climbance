@@ -68,6 +68,6 @@ def test_a_screen_in_no_journey_fails() -> None:
     model = tomllib.loads(tool.MODEL.read_text())
     for j in model["journey"]:
         j["screens"] = [s for s in j["screens"] if s != "The cards"]
-    found = tool.journey_problems(model, [], ["The cards", "The gallery"], [])
+    found = tool.journey_problems(model, [], ["The cards", "The deletion page"], [])
     assert "`The cards` is in no journey and not apart" in found
-    assert "`The gallery` is in no journey and not apart" not in found
+    assert "`The deletion page` is in no journey and not apart" not in found

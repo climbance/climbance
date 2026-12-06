@@ -63,12 +63,6 @@ const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default:
 const DeletionPage = lazy(() =>
   import('@/pages/DeletionPage').then((m) => ({ default: m.DeletionPage })),
 )
-// the ternary folds in a production build, so the gallery and every example it
-// renders leave the bundle
-const GalleryPage = import.meta.env.DEV
-  ? lazy(() => import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })))
-  : null
-
 function LegacyKnowledgeRoute() {
   const { search, hash } = useLocation()
   const { module = '', sub } = useParams()
@@ -153,7 +147,6 @@ function App() {
               <Route path={PRIVACY} element={<PrivacyPage />} />
               <Route path={TERMS} element={<TermsPage />} />
               <Route path={DELETION} element={<DeletionPage />} />
-              {GalleryPage && <Route path="gallery" element={<GalleryPage />} />}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

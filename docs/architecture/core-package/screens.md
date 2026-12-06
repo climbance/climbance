@@ -70,7 +70,6 @@ inventory is the list both clients build to. A page's own file under
 | The privacy policy | `/privacy` | Privacy, from Login and Settings | same |
 | The terms of use | `/terms` | Terms, from Login and Settings | same |
 | The deletion page | `/delete-account` | none | web only |
-| The gallery | `/gallery`, in development | none | web only |
 | The author pages | `/author` and the pages under it | none | web only |
 | The error screen | in place of a page that threw | in place of a screen that threw | by platform |
 
@@ -140,7 +139,6 @@ inventory is the list both clients build to. A page's own file under
   page through the web's navigation also clears the error screen.
 - **The deletion page is web only.** The Play listing links the page, and a
   user on the phone deletes the account in Settings.
-- **The gallery is web only.** It is a tool for whoever styles the web.
 - **The author pages are web only.** The author reads them at a desk, beside
   the terminal the commands that act on them run in.
 

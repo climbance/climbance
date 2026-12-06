@@ -1303,7 +1303,7 @@ id = "web-design-system"
 kind = "component"
 container = "web-app"
 name = "Web design system"
-role = "The tokens, the shadcn components and the shared shapes every web page is built from, shown in the gallery."
+role = "The tokens, the shadcn components and the shared shapes every web page is built from."
 doc = "web-app/design-system.md"
 section = "Tokens and shapes"
 src = [
@@ -1322,7 +1322,6 @@ src = [
     "web/src/lib/utils.ts",
     "web/src/lib/verdicts.ts",
     "web/src/lib/columns.ts",
-    "web/src/pages/GalleryPage.tsx",
 ]
 
 [[element]]
@@ -2748,7 +2747,7 @@ steps = [
 # Journeys
 
 [journeys]
-apart = ["The gallery", "The deletion page"]
+apart = ["The deletion page"]
 
 [[journey]]
 id = "first-run"

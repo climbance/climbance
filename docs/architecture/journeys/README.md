@@ -20,8 +20,8 @@ lists its workflows near the top.
   `screens.md` then needs a journey that reaches it, or a decision that no
   user's path does.
 - **The `apart` list names what no user's path reaches**, such as the
-  gallery, built in development alone. The web's not-found page serves no row
-  of `screens.md`, and reaches no journey either.
+  deletion page, which the Play listing links. The web's not-found page
+  serves no row of `screens.md`, and reaches no journey either.
 - **Each journey has a page of its own in this folder**, named by its id and
   cited as its `doc`. The page follows the journey screen by screen on both
   clients, and ends on the questions its writer could not answer from the
@@ -45,6 +45,6 @@ lists its workflows near the top.
 | [The account on the web and the phone](account.md) | The account menu | Signed out, or the account deleted | The settings; The signed-in devices; The error screen | Set the daily limit and the exam size; Read the sync's state, and sync now; Sign out, naming unsent records; Send feedback; Revoke a signed-in device; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme; Set the device name or the reminder hour | none | `core-account`; `sign-in`; `app-tokens`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
 | [The author's review](author-review.md) | The author area's inbox, at `/author` | Each row under What waits answered by its command | The author pages | none | none | `author-reads`; `retirement-requests`; `feedback`; `run-faults`; `attempt-claims`; `classifier`; `matcher`; `exercise-items`; `diagnoser`; `seed`; `generation`; `difficulty` |
 
-The screens and acts in no journey: The gallery, The deletion page.
+The screens and acts in no journey: The deletion page.
 
 <!-- end of the generated journeys -->

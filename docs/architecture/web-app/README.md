@@ -40,8 +40,7 @@ The layout column names the shell around the page, one of the two layouts
 sidebar. `Workspace` is a sitting's full window under its own toolbar.
 Public pages use the page frame and open without a session. The author layout is
 the page frame with the author area's pages in the sidebar, and it requires
-an author account. The gallery uses the page frame in development. The last
-column describes each page's behavior in detail.
+an author account. The last column describes each page's behavior in detail.
 
 | URL | Representative state or action | Layout | Page behavior |
 |---|---|---|---|
@@ -75,7 +74,6 @@ column describes each page's behavior in detail.
 | `/terms` | reads the terms of use | Public | [`terms`](pages/terms/README.md) |
 | `/delete-account` | reads how to delete the account, and what is kept | Public | [`delete-account`](pages/delete-account/README.md) |
 | any other path | reads that no page is there | Page frame | [`not-found`](pages/not-found/README.md) |
-| `/gallery` | reads the design system, in development alone | Development gallery | [`gallery`](pages/gallery/README.md) |
 | `/author` | reads the by-hand passes, the requests, the feedback and the run faults | Author | [`author/inbox`](pages/author/inbox/README.md) |
 | `/author/questions` | reads one module's questions at once, each as answered | Author | [`author/questions`](pages/author/questions/README.md) |
 | `/author/lessons` | reads one module's lessons, each whole | Author | [`author/lessons`](pages/author/lessons/README.md) |

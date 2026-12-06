@@ -1,8 +1,10 @@
 # The design system
 
 The tokens and the shared shapes every page of both clients reads: colour,
-type, code, tables and diagrams. `areas.md` gives the parts of a page, and the
-gallery, `pages/gallery/README.md`, shows every token and component.
+type, code, tables and diagrams. `areas.md` gives the parts of a page. The
+Climbance design system on claude.ai shows the tokens and the shared
+components, as `.design-sync/NOTES.md` gives. It changes only when
+`/design-sync` runs again.
 
 ## Tokens and shapes
 

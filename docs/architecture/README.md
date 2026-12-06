@@ -99,7 +99,7 @@ flowchart TB
     subgraph web_app["Web app"]
         web_shell["Web shell<br/>The navigation, the account menu, the signed-in devices, the error screen, the settings and the pages under no section."]
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
-        web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from, shown in the gallery."]
+        web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
