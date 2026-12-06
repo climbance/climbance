@@ -37,11 +37,12 @@ paging the list keeps the same totals.
 
 ## Pages and rows
 
-- **The listing reads as rows of picks: the problem, its difficulty beside
-  the title, and its techniques under it.** A reader browses the listing to
-  pick one problem, and a row read as one pick needs no joining across
-  columns, as `../../../areas.md` gives. A technique's page lists its
-  problems in the same rows.
+- **The listing reads as rows of picks: the problem, its techniques under
+  it, and its difficulty at the row's right edge.** A reader browses the
+  listing to pick one problem, and a row read as one pick needs no joining
+  across columns, as `../../../areas.md` gives. The difficulty sits in a
+  slot of one width on every row, so a reader scans the difficulties down
+  one edge. A technique's page lists its problems in the same rows.
 - **A status mark opens the row: a check once solved, a dot once
   attempted, and nothing before.** The counts are the mark's label. Written
   out, "never attempted" took a column as wide as the techniques.

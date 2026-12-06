@@ -34,10 +34,11 @@ export function ProblemList({ rows }: { rows: ProblemLine[] }) {
               <Status status={row.status} />
             </span>
           }
-          badge={row.difficulty && <Difficulty label={row.difficulty} />}
           note={row.note}
           mono={row.mono}
           stats={(row.stats ?? []).map((value) => ({ label: '', value }))}
+          // a fixed slot at the right edge, so the difficulties read down one column
+          aside={<span className="w-22">{row.difficulty && <Difficulty label={row.difficulty} />}</span>}
         />
       ))}
     </PickPanel>
