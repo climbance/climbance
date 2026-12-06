@@ -1,8 +1,11 @@
 import {
   beforeRun,
   CASE_DETAILS,
+  compareLines,
+  DIFFERENT_APPROACH,
   FORM_LATER,
   HIDE_DETAILS,
+  linesDiffer,
   nextHint,
   NOT_YET,
   practiceLine,
@@ -28,13 +31,19 @@ import { Code2, FileText } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { api, type Hint, type Prompted, type RecallAttempt, type RecallPractice } from '@/api/client'
+import {
+  api,
+  type Hint,
+  type Prompted,
+  type RecallAttempt,
+  type RecallPractice,
+} from '@/api/client'
 import { CodeEditor } from '@/components/CodeEditor'
 import { WorkspacePane } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
-import { PythonCode } from '@/components/PythonCode'
 import { RecallCases } from '@/components/RecallCases'
 import { RecallPrompt } from '@/components/RecallPrompt'
+import { useMergedPanes } from '@/components/useMergedPanes'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -100,10 +109,21 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
   const editable = graded === null || practice !== null
   // the case details follow the latest run, graded or practice
   const shown = practice?.last ?? graded
+  // the graded code against the form, highlighted only where the two read as
+  // one form: a different approach would be all highlight
+  const compared =
+    graded && form !== null && practice === null ? compareLines(graded.code, form) : null
+  const merging = compared?.similar ?? false
+  const panes = useMergedPanes(merging ? graded!.code : null, merging ? form : null)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4">
-      <RecallPrompt trigger={prompt.trigger} taken={taken} offered={graded === null} onHint={hint} />
+      <RecallPrompt
+        trigger={prompt.trigger}
+        taken={taken}
+        offered={graded === null}
+        onHint={hint}
+      />
 
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
         <WorkspacePane
@@ -112,7 +132,12 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
           flush
           actions={
             verdict && (
-              <span className={cn('font-semibold', verdict.passed ? 'text-verdict-passed' : 'text-verdict-wrong')}>
+              <span
+                className={cn(
+                  'font-semibold',
+                  verdict.passed ? 'text-verdict-passed' : 'text-verdict-wrong',
+                )}
+              >
                 {verdict.text}
               </span>
             )
@@ -124,10 +149,19 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                   ? beforeRun(prompt.cases.length)
                   : practice !== null
                     ? practiceLine(practice.last?.results ?? null)
-                    : recallSummary(graded.results ?? [], hints)}
+                    : compared
+                      ? compared.similar
+                        ? linesDiffer(compared.differing)
+                        : DIFFERENT_APPROACH
+                      : recallSummary(graded.results ?? [], hints)}
               </span>
               {shown && (
-                <Button variant="ghost" size="sm" aria-expanded={details} onClick={() => setDetails(!details)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={details}
+                  onClick={() => setDetails(!details)}
+                >
                   {details ? HIDE_DETAILS : CASE_DETAILS}
                 </Button>
               )}
@@ -142,14 +176,18 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
           <div className="flex h-full flex-col">
             <div className="min-h-0 flex-1">
               {/* the code as it ran, unchangeable once graded until Try again */}
-              <CodeEditor
-                key={graded === null ? 'recall' : practice === null ? 'graded' : 'practice'}
-                initial={graded && practice === null ? graded.code : () => code.current}
-                onChange={(typed) => (code.current = typed)}
-                onSubmit={run}
-                readOnly={!editable}
-                autoFocus={editable}
-              />
+              {merging ? (
+                <div ref={panes.left} className="h-full" />
+              ) : (
+                <CodeEditor
+                  key={graded === null ? 'recall' : practice === null ? 'graded' : 'practice'}
+                  initial={graded && practice === null ? graded.code : () => code.current}
+                  onChange={(typed) => (code.current = typed)}
+                  onSubmit={run}
+                  readOnly={!editable}
+                  autoFocus={editable}
+                />
+              )}
             </div>
             {details && shown && (
               <div className="max-h-[50%] shrink-0 overflow-auto border-t">
@@ -162,26 +200,40 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
         <WorkspacePane
           label={RECALL_FORM}
           icon={<FileText />}
+          flush
           footer={
             <Footer>
               {graded && (
                 <>
                   <span className="min-w-0 flex-1 text-meta text-muted-foreground">
                     {recallConsequence(
-                      { created_at: graded.created_at, cold: verdict!.passed && hints.length === 0 },
+                      {
+                        created_at: graded.created_at,
+                        cold: verdict!.passed && hints.length === 0,
+                      },
                       prompt.check_opens,
                     )}
                   </span>
                   <Button asChild>
-                    <Link to={`/algorithms/cards/${encodeURIComponent(slug)}/recall`}>{RECALL_ANOTHER_FORM}</Link>
+                    <Link to={`/algorithms/cards/${encodeURIComponent(slug)}/recall`}>
+                      {RECALL_ANOTHER_FORM}
+                    </Link>
                   </Button>
                 </>
               )}
             </Footer>
           }
         >
-          {form !== null ? (
-            <PythonCode code={form} />
+          {form !== null && merging ? (
+            <div ref={panes.right} className="h-full" />
+          ) : form !== null ? (
+            <CodeEditor
+              initial={form}
+              onChange={() => {}}
+              onSubmit={() => {}}
+              readOnly
+              autoFocus={false}
+            />
           ) : (
             <Placeholder>
               {graded === null ? (
@@ -219,8 +271,10 @@ function Footer({ children }: { children: ReactNode }) {
 
 function Placeholder({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 rounded-md border border-dashed p-6 text-center text-meta text-muted-foreground">
-      {children}
+    <div className="h-full p-4">
+      <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 rounded-md border border-dashed p-6 text-center text-meta text-muted-foreground">
+        {children}
+      </div>
     </div>
   )
 }

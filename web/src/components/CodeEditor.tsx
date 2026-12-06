@@ -4,6 +4,8 @@ import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 
+import { editorLook, readOnlyLook } from '@/components/editorLook'
+
 // replacing the document is one transaction, so the editor's undo takes it back
 export type EditorHandle = { replace: (code: string) => void; insert: (code: string) => void }
 
@@ -26,6 +28,7 @@ const fitted = (narrow: boolean) => (narrow ? narrowIndent() : [])
 const locked = (readOnly: boolean) => [
   EditorState.readOnly.of(readOnly),
   EditorView.editable.of(!readOnly),
+  readOnly ? readOnlyLook : [],
 ]
 
 // the shared Python setup, with the web's own keymap and look
@@ -92,36 +95,7 @@ export function CodeEditor({
           EditorView.updateListener.of((update) => {
             if (update.docChanged) changed.current(update.state.doc.toString())
           }),
-          EditorView.theme({
-            '&': {
-              height: '100%',
-              fontSize: 'var(--text-code)',
-              backgroundColor: 'var(--color-card)',
-              color: 'var(--color-foreground)',
-            },
-            '.cm-scroller': { fontFamily: 'var(--font-mono)' },
-            // flush in its pane: the pane is the frame, so the editor draws
-            // none. The gutter takes no padding of its own: CodeMirror offsets
-            // the first gutter element by the content's, and a second one would
-            // drop every number below its line
-            '.cm-content': { padding: '0.75rem 0' },
-            '.cm-line': { padding: '0 0.75rem' },
-            '.cm-gutters': {
-              backgroundColor: 'var(--color-card)',
-              color: 'var(--color-muted-foreground)',
-              border: 'none',
-            },
-            '.cm-lineNumbers .cm-gutterElement': { padding: '0 0.5rem 0 0.75rem' },
-            '.cm-activeLine': { backgroundColor: 'var(--color-accent)' },
-            '.cm-activeLineGutter': {
-              backgroundColor: 'transparent',
-              color: 'var(--color-foreground)',
-            },
-            '.cm-cursor': { borderLeftColor: 'var(--color-foreground)' },
-            '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
-              backgroundColor: 'var(--color-code-selection)',
-            },
-          }),
+          editorLook,
         ],
       }),
     })

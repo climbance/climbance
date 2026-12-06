@@ -86,3 +86,19 @@ The web page keeps one layout in every state, so nothing moves after Run.
   its mark, the arguments, the expected value against the returned one, or
   the error. Colour is never the only signal, since a colour-blind user
   reads the words.
+
+## The comparison
+
+- **The form shown after a graded run is compared with the recall line by
+  line.** CodeMirror's merge view sets the two side by side, read-only,
+  each in its own pane. Spacers keep each line level with its counterpart,
+  and the panes scroll together.
+- **Changed lines are marked only when the two versions are alike.** The
+  similarity is twice the lines both share over the lines of both, as
+  Python's `difflib` counts it, with blank lines and trailing space left
+  out. At 0.6 or more, the left footer counts the lines that differ from
+  the form. Below 0.6, the two versions sit plainly side by side. The
+  footer then says that the recall takes a different approach, to compare
+  with the form. A different approach would mark nearly every line, and the
+  marks would carry no information.
+
