@@ -1,0 +1,166 @@
+{
+  "pkg": "climbance",
+  "globalName": "Climbance",
+  "shape": "package",
+  "buildCmd": "node .design-sync/build.mjs",
+  "entry": ".design-sync/.cache/pkg/dist/index.js",
+  "cssEntry": "dist/style.css",
+  "srcDir": "../../../web/src/components",
+  "provider": {
+    "component": "MemoryRouter"
+  },
+  "componentSrcMap": {
+    "AlertDialogAction": null,
+    "AlertDialogCancel": null,
+    "AlertDialogContent": null,
+    "AlertDialogDescription": null,
+    "AlertDialogFooter": null,
+    "AlertDialogHeader": null,
+    "AlertDialogMedia": null,
+    "AlertDialogOverlay": null,
+    "AlertDialogPortal": null,
+    "AlertDialogTitle": null,
+    "AlertDialogTrigger": null,
+    "DialogClose": null,
+    "DialogContent": null,
+    "DialogDescription": null,
+    "DialogFooter": null,
+    "DialogHeader": null,
+    "DialogOverlay": null,
+    "DialogPortal": null,
+    "DialogTitle": null,
+    "DialogTrigger": null,
+    "DropdownMenuCheckboxItem": null,
+    "DropdownMenuContent": null,
+    "DropdownMenuGroup": null,
+    "DropdownMenuItem": null,
+    "DropdownMenuLabel": null,
+    "DropdownMenuPortal": null,
+    "DropdownMenuRadioGroup": null,
+    "DropdownMenuRadioItem": null,
+    "DropdownMenuSeparator": null,
+    "DropdownMenuShortcut": null,
+    "DropdownMenuSub": null,
+    "DropdownMenuSubContent": null,
+    "DropdownMenuSubTrigger": null,
+    "DropdownMenuTrigger": null,
+    "RadioGroupItem": null,
+    "ResizableHandle": null,
+    "ResizablePanel": null,
+    "TableBody": null,
+    "TableCaption": null,
+    "TableCell": null,
+    "TableFooter": null,
+    "TableHead": null,
+    "TableHeader": null,
+    "TableRow": null,
+    "ToggleGroupItem": null,
+    "Stat": null,
+    "PanelFrame": null,
+    "PanelStrip": null,
+    "PickPanel": null,
+    "PickList": null,
+    "MemoryRouter": null
+  },
+  "docsMap": {
+    "Button": "../../docs/controls.md",
+    "Badge": "../../docs/controls.md",
+    "Checkbox": "../../docs/controls.md",
+    "Input": "../../docs/controls.md",
+    "Label": "../../docs/controls.md",
+    "RadioGroup": "../../docs/controls.md",
+    "Textarea": "../../docs/controls.md",
+    "Toggle": "../../docs/controls.md",
+    "ToggleGroup": "../../docs/controls.md",
+    "Chips": "../../docs/controls.md",
+    "FilterMenu": "../../docs/controls.md",
+    "JumpMenu": "../../docs/controls.md",
+    "Pager": "../../docs/controls.md",
+    "ThemeToggle": "../../docs/controls.md",
+    "BackLink": "../../docs/controls.md",
+    "AlertDialog": "../../docs/overlays.md",
+    "Dialog": "../../docs/overlays.md",
+    "DropdownMenu": "../../docs/overlays.md",
+    "RowDialog": "../../docs/overlays.md",
+    "PageHeader": "../../docs/layout.md",
+    "PageSection": "../../docs/layout.md",
+    "SectionHeading": "../../docs/layout.md",
+    "SectionBar": "../../docs/layout.md",
+    "Panel": "../../docs/layout.md",
+    "Hero": "../../docs/layout.md",
+    "Stats": "../../docs/layout.md",
+    "Choice": "../../docs/layout.md",
+    "ResizablePanelGroup": "../../docs/layout.md",
+    "Table": "../../docs/data.md",
+    "DataGrid": "../../docs/data.md",
+    "FigureTable": "../../docs/data.md",
+    "PickRow": "../../docs/data.md",
+    "ProgressBar": "../../docs/data.md",
+    "Tag": "../../docs/data.md",
+    "PythonCode": "../../docs/code-and-prose.md",
+    "PlainCode": "../../docs/code-and-prose.md",
+    "Markdown": "../../docs/code-and-prose.md",
+    "Inline": "../../docs/code-and-prose.md",
+    "Verdict": "../../docs/practice.md",
+    "CaseStrip": "../../docs/practice.md",
+    "ElapsedClock": "../../docs/practice.md",
+    "ErrorLine": "../../docs/practice.md"
+  },
+  "overrides": {
+    "Dialog": {
+      "cardMode": "single",
+      "viewport": "720x420"
+    },
+    "AlertDialog": {
+      "cardMode": "single",
+      "viewport": "720x420"
+    },
+    "DropdownMenu": {
+      "cardMode": "single",
+      "viewport": "520x360"
+    },
+    "RowDialog": {
+      "cardMode": "single",
+      "viewport": "760x480"
+    },
+    "PythonCode": {
+      "cardMode": "column"
+    },
+    "PickRow": {
+      "cardMode": "column"
+    },
+    "PageHeader": {
+      "cardMode": "column"
+    },
+    "PageSection": {
+      "cardMode": "column"
+    },
+    "Panel": {
+      "cardMode": "column"
+    },
+    "Table": {
+      "cardMode": "column"
+    },
+    "DataGrid": {
+      "cardMode": "column"
+    },
+    "FigureTable": {
+      "cardMode": "column"
+    },
+    "Verdict": {
+      "cardMode": "column"
+    },
+    "ResizablePanelGroup": {
+      "cardMode": "column"
+    },
+    "Hero": {
+      "cardMode": "column"
+    },
+    "Markdown": {
+      "cardMode": "column"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md",
+  "tokensPkg": "climbance-theme",
+  "tokensGlob": "theme.css"
+}

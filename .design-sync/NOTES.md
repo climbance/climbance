@@ -1,0 +1,93 @@
+# design-sync notes
+
+The design system is the web app's own components (`web/src/components/ui/` and
+the shared shapes in `web/src/components/`), synced to the Design System
+artifact named in `artifact.json`. `web/` is an app, not a package, so the sync
+builds a package of its own first.
+
+## The build
+
+- `node .design-sync/build.mjs` (`buildCmd`) writes `.design-sync/.cache/pkg/`:
+  - `dist/index.js` and `dist/style.css`, from `.design-sync/src/index.ts`, by
+    the repo's own Vite with `@vitejs/plugin-react` and `@tailwindcss/vite`,
+    rooted at `web/`. React and react-dom stay external.
+  - `dist/fonts/`: Vite's lib mode inlines every font as base64; the script
+    writes each out to a file and points the CSS at it.
+  - `types/`: `tsc -p .design-sync/tsconfig.dts.json`. tsc keeps the `@/`
+    alias in the emitted `.d.ts`; the script rewrites it to relative paths,
+    or the converter sees one component.
+  - `.cache/react/node_modules/`: copies of react (root), react-dom (`web/`'s)
+    and scheduler. The root holds react 19.3.0 beside react-dom 19.3.1, and
+    React 19 throws on the pair ("ReactDOM.createRoot is not a function" in
+    every preview). The folder must be named `node_modules`: esbuild walks up
+    through `node_modules` folders, and a plain folder let it reach the root's
+    mismatched copy. Pass this folder as `--node-modules`.
+  - `.cache/react/node_modules/climbance-theme/theme.css`, the token source
+    (`tokensPkg`, `tokensGlob`). The script reads `web/src/index.css`'s
+    `:root` block and splits each `light-dark()` into a light value on
+    `:root` and a dark one under `:root[data-theme='dark']`: the token pages
+    take only plain colours, and the theme's `color-scheme` follows
+    `data-theme`, so the two forms resolve alike. It then deletes those
+    declarations from the compiled `:root`, or the bundle's later copy wins
+    and the pages show no colour. It adds one Geist and one Geist Mono face
+    without `unicode-range`, since the pages list no face that has one.
+- `.design-sync/src/index.ts` is the export list. A component added to the
+  design system is a line there.
+- `.design-sync/src/styles.css` imports `web/src/index.css` and adds
+  `@source inline(...)` lists, so token utilities a design reaches for
+  (`bg-primary-container`, `text-meta`, `gap-stack`, …) are compiled even
+  where the app does not use them yet.
+- Render checks run in Playwright's cached headless shell:
+  `DS_CHROMIUM_PATH=$(ls -d ~/Library/Caches/ms-playwright/chromium_headless_shell-1223/*/chrome-headless-shell)`,
+  with `playwright` installed in `.ds-sync/`. No playwright release on this
+  machine pins build 1223, so the variable is required.
+
+## Components
+
+- Flat shadcn exports (`DialogContent`, `TableRow`, …) do not fold into their
+  parent: the converter folds only namespace compounds. They are excluded as
+  cards with `componentSrcMap: null` and stay on `window.Climbance`; each
+  parent's preview composes them. `MemoryRouter` is excluded the same way.
+- Groups come from the stub docs in `.design-sync/docs/<group>.md` (frontmatter
+  `category` only), mapped per component in `docsMap`.
+- `provider` is `MemoryRouter`: PageHeader, PickRow and BackLink render
+  react-router links.
+- Left out of the export list on purpose: data-bound views that read the API
+  or the knowledge store (PageFrame, TemplatePanel, GraphView, ProblemFacts,
+  SittingView, AccountMenu, CodeEditor and the rest of `web/src/components/`).
+- `lucide-react` is not on the global. The app's icons reach a design only
+  inside the components that render them.
+
+## Previews
+
+- The card page's body is white (`#fff`, fixed in the converter's emitter),
+  the same as `--card` in light. Panel, PickRow and PageSection wrap each cell
+  in `rounded-lg bg-background p-4`, the page ground a panel sits on in the
+  app; without it a panel shows no edge.
+- `src/styles.css` sources `.design-sync/previews`, so a class a preview uses
+  is compiled. Before that, `h-64`, `w-96` and `max-w-md` set nothing.
+- Overlays render open (`open`, `modal={false}` for DropdownMenu) on single
+  cards with a fixed viewport (`overrides`). AlertDialog's preview passes
+  `onOpenAutoFocus={(e) => e.preventDefault()}` and RowDialog's blurs the
+  active element after mount, or the capture shows a focus ring.
+- FilterMenu and JumpMenu own their dropdown root and take no `open` prop:
+  their cards show the closed trigger. DropdownMenu's card shows the open list.
+- ThemeToggle reads the scheme stored in the browser; its card shows light only.
+- Choice has no caller in `web/src` now; its card composes it with ToggleGroup
+  and RadioGroup as the old exam and filtered-queue pages did.
+- Prop types typed from `@climb/core` or the API schema (DataGrid, Verdict,
+  CaseStrip, RowDialog) are filled with plain object literals of that shape.
+
+## Re-sync risks
+
+- `build.mjs` copies React from `node_modules` and `web/node_modules`. When the
+  repo aligns react and react-dom, the copy step still works; when either moves
+  version, rebuild.
+- Prop types for Verdict, DataGrid and Chips come from the generated API schema
+  and `@climb/core`. A schema change moves their `.d.ts` and may stale a
+  preview's sample data.
+- `build.mjs` throws when a `:root` token is missing from the compiled block,
+  or the Geist latin file from the bundle's fonts: a Tailwind or fontsource
+  upgrade that renames either stops the build rather than drop the tokens.
+- The safelist in `src/styles.css` names token roles by hand. A token added to
+  `web/src/index.css` reaches designs only once added there too.

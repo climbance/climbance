@@ -1,0 +1,19 @@
+@import '../../web/src/index.css';
+
+@source '../../web/src';
+
+/* utilities a design built on the tokens reaches for, compiled whether or not
+   the web app uses each one yet */
+@source inline('{,hover:}{bg,text,border,ring,fill,stroke}-{background,foreground,card,card-foreground,popover,popover-foreground,primary,primary-foreground,primary-container,on-primary-container,secondary,secondary-foreground,muted,muted-foreground,accent,accent-foreground,destructive,border,input,ring,brand,brand-deep,brand-wash,verdict-passed,verdict-wrong,verdict-timeout,verdict-crashed,clock-running,code-keyword,code-name,code-string,code-number,code-comment}');
+@source inline('text-{display,headline,title,heading,body,meta,micro,code,code-inline}');
+@source inline('{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,gap-x,gap-y,space-y,space-x}-{0,0.5,1,1.5,2,2.5,3,4,5,6,8,10,12,16,gutter,section,stack}');
+@source inline('rounded-{none,sm,md,lg,xl,2xl,3xl,4xl,full}');
+@source inline('max-w-{reading,content,measure,form} grid-cols-{1,2,3,4} col-span-{1,2,3,4}');
+@source inline('font-{sans,mono,medium,semibold,bold} uppercase tracking-wide truncate tabular-nums');
+@source inline('{flex,inline-flex,grid,block,hidden,flex-col,flex-wrap,flex-1,shrink-0,items-center,items-start,items-end,justify-between,justify-center,justify-end,w-full,h-full,min-w-0}');
+@source inline('{w,h,min-w,min-h,max-h,size}-{4,5,6,8,10,12,16,20,24,32,40,48,56,64,72,80,96,full,fit,auto,screen}');
+@source inline('max-w-{xs,sm,md,lg,xl,2xl,3xl,4xl,full,none}');
+@source inline('{border,border-t,border-b,border-l,border-r,shadow,shadow-sm,shadow-md,overflow-hidden,overflow-auto,relative,absolute,sticky,text-center,text-right,leading-tight,whitespace-nowrap,divide-y,eyebrow}');
+
+/* classes a preview card uses, so each card renders as authored */
+@source '../previews';

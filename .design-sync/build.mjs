@@ -1,0 +1,150 @@
+// Builds the design-system package the sync reads: the entry under
+// .design-sync/src compiled by the web app's own Vite and Tailwind, plus .d.ts.
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { build } from 'vite'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const repo = resolve(here, '..')
+const web = join(repo, 'web')
+const pkg = join(here, '.cache', 'pkg')
+
+rmSync(pkg, { recursive: true, force: true })
+mkdirSync(pkg, { recursive: true })
+writeFileSync(join(pkg, 'package.json'), JSON.stringify({
+  name: 'climbance',
+  version: '0.0.0',
+  type: 'module',
+  module: 'dist/index.js',
+  types: 'types/.design-sync/src/index.d.ts',
+}, null, 2))
+
+await build({
+  configFile: false,
+  root: web,
+  logLevel: 'warn',
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': join(web, 'src') } },
+  define: { __BUILT__: JSON.stringify('design-sync') },
+  build: {
+    outDir: join(pkg, 'dist'),
+    emptyOutDir: true,
+    minify: false,
+    copyPublicDir: false,
+    cssCodeSplit: false,
+    assetsInlineLimit: 0,
+    lib: { entry: join(here, 'src', 'index.ts'), formats: ['es'], fileName: 'index', cssFileName: 'style' },
+    rollupOptions: { external: [/^react(\/.*)?$/, /^react-dom(\/.*)?$/] },
+  },
+})
+
+// lib mode inlines every font as base64; the sync ships fonts as files
+const css = join(pkg, 'dist', 'style.css')
+mkdirSync(join(pkg, 'dist', 'fonts'), { recursive: true })
+writeFileSync(css, readFileSync(css, 'utf8').replace(
+  /url\(["']?data:font\/([a-z0-9]+);base64,([A-Za-z0-9+/=]+)["']?\)/g,
+  (_, ext, b64) => {
+    const bytes = Buffer.from(b64, 'base64')
+    const name = `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${ext}`
+    writeFileSync(join(pkg, 'dist', 'fonts', name), bytes)
+    return `url(./fonts/${name})`
+  },
+))
+
+// a type error elsewhere in the workspace still emits every declaration; only a missing entry stops the build
+try {
+  execFileSync(join(web, 'node_modules', '.bin', 'tsc'), ['-p', join(here, 'tsconfig.dts.json')], { stdio: 'inherit' })
+} catch {
+  if (!existsSync(join(pkg, 'types', '.design-sync', 'src', 'index.d.ts'))) throw new Error('tsc emitted no declarations')
+  console.warn('! tsc reported type errors; declarations emitted anyway')
+}
+// tsc keeps the `@/` alias in what it emits, and the sync reads the .d.ts tree as plain paths
+const types = join(pkg, 'types')
+const webTypes = join(types, 'web', 'src')
+for (const entry of readdirSync(types, { recursive: true })) {
+  if (!entry.endsWith('.d.ts')) continue
+  const file = join(types, entry)
+  const text = readFileSync(file, 'utf8')
+  const fixed = text.replace(/(['"])@\/([^'"]+)\1/g, (_, q, rest) => {
+    const rel = relative(dirname(file), join(webTypes, rest))
+    return q + (rel.startsWith('.') ? rel : `./${rel}`) + q
+  })
+  if (fixed !== text) writeFileSync(file, fixed)
+}
+
+// the sync bundles React from here: one react-dom that matches react exactly.
+// The root holds react-dom 19.3.1 beside react 19.3.0, and React refuses the pair
+const nm = join(here, '.cache', 'react', 'node_modules')
+rmSync(nm, { recursive: true, force: true })
+for (const [name, from] of [['react', repo], ['react-dom', web], ['scheduler', repo]])
+  cpSync(join(from, 'node_modules', name), join(nm, name), { recursive: true, dereference: true })
+
+// The token pages read web/src/index.css, not the compiled copy: they take only plain
+// colours, so each light-dark() becomes a light value on :root and a dark one under
+// [data-theme='dark'], which is where index.css sets color-scheme
+const source = readFileSync(join(web, 'src', 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const rootBody = /^:root \{([\s\S]*?)^\}/m.exec(source)?.[1]
+if (!rootBody) throw new Error('no :root block in web/src/index.css')
+const topLevelSplit = (text) => {
+  const parts = []
+  let depth = 0, start = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++
+    else if (text[i] === ')') depth--
+    else if (text[i] === ',' && depth === 0) { parts.push(text.slice(start, i).trim()); start = i + 1 }
+  }
+  return [...parts, text.slice(start).trim()]
+}
+const light = [], dark = []
+for (const decl of rootBody.split(';')) {
+  const m = /^\s*(--[\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(decl)
+  if (!m) continue
+  const value = m[2].replace(/\s+/g, ' ')
+  const pair = /^light-dark\((.*)\)$/.exec(value)
+  if (!pair) { light.push([m[1], value]); continue }
+  const [l, d] = topLevelSplit(pair[1])
+  light.push([m[1], l])
+  dark.push([m[1], d])
+}
+const themeOnly = [...source.matchAll(/^\s*(--(?:font-sans|font-mono|spacing-[\w-]+))\s*:\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()])
+
+// Each Geist face in the bundle carries a unicode-range, which the token pages cannot
+// list; one face per family without it names the font there
+const faces = []
+for (const [family, file] of [
+  ['Geist Variable', '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'],
+  ['Geist Mono Variable', '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'],
+]) {
+  const name = `${createHash('sha256').update(readFileSync(join(repo, 'node_modules', file))).digest('hex').slice(0, 16)}.woff2`
+  if (!existsSync(join(pkg, 'dist', 'fonts', name))) throw new Error(`${file} is not among the bundle's fonts`)
+  faces.push(`@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-display: swap;\n  font-weight: 100 900;\n  src: url(../fonts/${name}) format('woff2-variations');\n}`)
+}
+const block = (selector, decls) => `${selector} {\n${decls.map(([n, v]) => `  ${n}: ${v};`).join('\n')}\n}`
+const themeDir = join(nm, 'climbance-theme')
+mkdirSync(themeDir, { recursive: true })
+writeFileSync(join(themeDir, 'package.json'), JSON.stringify({ name: 'climbance-theme', version: '0.0.0' }, null, 2))
+writeFileSync(join(themeDir, 'theme.css'), [
+  '/* generated by .design-sync/build.mjs from web/src/index.css */',
+  ...faces,
+  block(':root', [...themeOnly, ...light]),
+  block(":root[data-theme='dark']", dark),
+].join('\n\n') + '\n')
+
+// the compiled copy keeps color-scheme, and the theme sheet alone declares the tokens
+const compiled = readFileSync(css, 'utf8')
+const compiledRoot = [...compiled.matchAll(/^:root \{\n[\s\S]*?^\}/gm)].find((m) => m[0].includes('color-scheme: light'))
+if (!compiledRoot) throw new Error('no compiled :root block with color-scheme: light')
+let stripped = compiledRoot[0]
+for (const [name] of light) {
+  const next = stripped.replace(new RegExp(`^\\s*${name}:[^;]*;\\n`, 'm'), '')
+  if (next === stripped) throw new Error(`${name} is not in the compiled :root block`)
+  stripped = next
+}
+writeFileSync(css, compiled.replace(compiledRoot[0], stripped))
+
+console.log(`built ${pkg}`)
