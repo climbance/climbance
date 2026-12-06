@@ -161,6 +161,7 @@
     }
   },
   "readmeHeader": ".design-sync/conventions.md",
+  "guidelinesGlob": ["../../../docs/architecture/web-app/design-system.md"],
   "tokensPkg": "climbance-theme",
   "tokensGlob": "theme.css"
 }

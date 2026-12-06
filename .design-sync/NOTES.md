@@ -31,6 +31,9 @@ builds a package of its own first.
     declarations from the compiled `:root`, or the bundle's later copy wins
     and the pages show no colour. It adds one Geist and one Geist Mono face
     without `unicode-range`, since the pages list no face that has one.
+- `guidelinesGlob` publishes `docs/architecture/web-app/design-system.md` as
+  the artifact's one guideline, so the design agent reads the rules the repo
+  holds. The path is relative to `.design-sync/.cache/pkg`, as `docsMap`'s are.
 - `.design-sync/src/index.ts` is the export list. A component added to the
   design system is a line there.
 - `.design-sync/src/styles.css` imports `web/src/index.css` and adds
