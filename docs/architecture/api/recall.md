@@ -17,3 +17,23 @@ the recall attempt.
   recognising it unprompted, so recall fluency never stands in for mastery. The
   gap between recall fluency and solving fluency is the false fluency that
   blocked practice trains.
+
+## Practice after a recall
+
+- **A practice run is the form run again after its graded recall.** A
+  `RecallPractice` record stores one: the code and how the cases went,
+  keyed to a card and a template, with no hints. A learner who failed a
+  recall may type the form again and run it before reading the form.
+- **No schedule reads a practice run.** The recall attempt is the review,
+  and a second run after it would rate the same memory twice. A pass in
+  practice never changes the graded result, the card's marks or the spaced
+  check.
+- **A practice run is stored, not only run.** It starts a container as a
+  recall does, and the run caps count only stored records. The caps count
+  recall attempts and practice runs together.
+- **A recall's prompt carries the template's cases**, their arguments and
+  expected values in order. A run's results name each case by its position
+  in that list. The cases test the form and print none of it.
+- **A wrong case keeps what it returned**, so the result sets the returned
+  value beside the expected one.
+

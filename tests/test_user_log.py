@@ -150,6 +150,7 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
         "feedback": [],
         "run_faults": [],
         "test_runs": [],
+        "recall_practices": [],
         "ai_sittings": [],
         "ai_attempts": [],
         "ai_attempt_gradings": [],
@@ -191,6 +192,8 @@ def test_erasing_counts_what_left_each_table(practised):
         # the card runs and the recalls of a user who studied no card
         "recall_attempt_case_results": 0,
         "recall_attempts": 0,
+        "recall_practice_case_results": 0,
+        "recall_practices": 0,
         "judgements": 0,
         "fills": 0,
         "predictions": 0,

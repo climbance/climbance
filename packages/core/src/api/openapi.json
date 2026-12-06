@@ -552,6 +552,64 @@
         }
       }
     },
+    "/api/cards/{slug}/recall/{template_slug}/practice": {
+      "post": {
+        "summary": "Practised",
+        "operationId": "practised_api_cards__slug__recall__template_slug__practice_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "template_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Practice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecallPractice"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/problems/{problem_id}/sittings": {
       "post": {
         "summary": "Begun",
@@ -8673,6 +8731,21 @@
         "title": "Picked",
         "description": "The problem a user picked, before its statement is served. The statement\nis left out, as a candidate's is."
       },
+      "Practice": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 65536,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Practice",
+        "description": "A form run again after its graded recall."
+      },
       "Prediction": {
         "properties": {
           "id": {
@@ -9319,6 +9392,14 @@
               }
             ],
             "title": "Check Opens"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/ShownCase"
+            },
+            "type": "array",
+            "title": "Cases",
+            "default": []
           }
         },
         "type": "object",
@@ -9447,6 +9528,68 @@
         ],
         "title": "RecallMark",
         "description": "One template's last recall, as the cards list marks it."
+      },
+      "RecallPractice": {
+        "properties": {
+          "cap_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Cap Ms"
+          },
+          "runner": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Runner"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CaseResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "card_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Card Id"
+          },
+          "template_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Template Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cap_ms",
+          "runner",
+          "id",
+          "created_at",
+          "user_id",
+          "card_id",
+          "template_id",
+          "code"
+        ],
+        "title": "RecallPractice",
+        "description": "A form run again after a graded recall, to practise it. It counts toward\nthe run caps and is no review: `api/recall.md`."
       },
       "RecallReading": {
         "type": "string",
@@ -10206,6 +10349,25 @@
           "exam_size"
         ],
         "title": "SettingName"
+      },
+      "ShownCase": {
+        "properties": {
+          "args": {
+            "items": {},
+            "type": "array",
+            "title": "Args"
+          },
+          "expected": {
+            "title": "Expected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "args",
+          "expected"
+        ],
+        "title": "ShownCase",
+        "description": "One case a recall is checked against, as the result's details name it."
       },
       "SignedInDevice": {
         "properties": {
@@ -11927,6 +12089,14 @@
             },
             "type": "array",
             "title": "Test Runs",
+            "default": []
+          },
+          "recall_practices": {
+            "items": {
+              "$ref": "#/components/schemas/RecallPractice"
+            },
+            "type": "array",
+            "title": "Recall Practices",
             "default": []
           },
           "ai_sittings": {

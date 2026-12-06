@@ -209,6 +209,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/cards/{slug}/recall/{template_slug}/practice': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Practised */
+    post: operations['practised_api_cards__slug__recall__template_slug__practice_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/problems/{problem_id}/sittings': {
     parameters: {
       query?: never;
@@ -3342,6 +3359,14 @@ export interface components {
        */
       retired: boolean;
     };
+    /**
+     * Practice
+     * @description A form run again after its graded recall.
+     */
+    Practice: {
+      /** Code */
+      code: string;
+    };
     /** Prediction */
     Prediction: {
       /** Id */
@@ -3568,6 +3593,11 @@ export interface components {
       templates: components['schemas']['Named'][];
       /** Check Opens */
       check_opens?: string | null;
+      /**
+       * Cases
+       * @default []
+       */
+      cases: components['schemas']['ShownCase'][];
     };
     /**
      * Provider
@@ -3623,6 +3653,34 @@ export interface components {
       /** Title */
       title: string;
       reading: components['schemas']['RecallReading'];
+    };
+    /**
+     * RecallPractice
+     * @description A form run again after a graded recall, to practise it. It counts toward
+     *     the run caps and is no review: `api/recall.md`.
+     */
+    RecallPractice: {
+      /** Cap Ms */
+      cap_ms: number;
+      /** Runner */
+      runner: string;
+      /** Results */
+      results?: components['schemas']['CaseResult'][];
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Card Id */
+      card_id: string;
+      /** Template Id */
+      template_id: string;
+      /** Code */
+      code: string;
     };
     /**
      * RecallReading
@@ -3941,6 +3999,16 @@ export interface components {
      * @enum {string}
      */
     SettingName: 'new_per_day' | 'exam_size';
+    /**
+     * ShownCase
+     * @description One case a recall is checked against, as the result's details name it.
+     */
+    ShownCase: {
+      /** Args */
+      args: unknown[];
+      /** Expected */
+      expected: unknown;
+    };
     /**
      * SignedInDevice
      * @description A live session or app token as its owner sees it. The id is the token's
@@ -4576,6 +4644,11 @@ export interface components {
        */
       test_runs: components['schemas']['TestRun'][];
       /**
+       * Recall Practices
+       * @default []
+       */
+      recall_practices: components['schemas']['RecallPractice'][];
+      /**
        * Ai Sittings
        * @default []
        */
@@ -5081,6 +5154,42 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CardRun'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  practised_api_cards__slug__recall__template_slug__practice_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        template_slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Practice'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecallPractice'];
         };
       };
       /** @description Validation Error */

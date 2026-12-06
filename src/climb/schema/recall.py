@@ -50,3 +50,15 @@ class RecallAttempt(Execution):
         if tuple(self.hints) != LADDER[: len(self.hints)]:
             raise ValueError(f"the hints are taken in order: {', '.join(LADDER)}")
         return self
+
+
+class RecallPractice(Execution):
+    """A form run again after a graded recall, to practise it. It counts toward
+    the run caps and is no review: `api/recall.md`."""
+
+    id: str
+    created_at: datetime
+    user_id: str = Field(min_length=1)
+    card_id: str = Field(min_length=1)
+    template_id: str = Field(min_length=1)
+    code: str

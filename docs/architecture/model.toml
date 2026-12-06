@@ -629,10 +629,13 @@ src = [
     "src/climb/recall.py",
     "src/climb/api/prompts.py",
     "src/climb/log/recalls.py",
+    "src/climb/log/recall_practices.py",
+    "src/climb/log/recall_table.py",
     "src/climb/schema/recall.py",
 ]
 tables = [
     "recall_attempt_case_results", "recall_attempts",
+    "recall_practice_case_results", "recall_practices",
 ]
 
 [[element]]
@@ -1205,6 +1208,7 @@ role = "Draws the template a recall reproduces, and offers its hints in order."
 doc = "flows/recalling-a-template.md"
 src = [
     "packages/core/src/recall.*",
+    "packages/core/src/recallscreen.*",
 ]
 
 [[element]]
@@ -1392,6 +1396,8 @@ src = [
     "web/src/lib/listScroll.ts",
     "web/src/pages/CardPage.tsx",
     "web/src/pages/RecallPage.tsx",
+    "web/src/components/RecallPrompt.tsx",
+    "web/src/components/RecallScreen.tsx",
     "web/src/pages/JudgePage.tsx",
     "web/src/pages/FillPage.tsx",
     "web/src/components/CardGraph.tsx",

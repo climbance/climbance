@@ -41,6 +41,13 @@ from climb.log.fills import FillLog
 from climb.log.judgements import JudgementLog
 from climb.log.model_recordings import ModelRecordingLog
 from climb.log.predictions import PredictionLog
+from climb.log.recall_practices import RecallPracticeLog
+from climb.log.recall_table import (
+    recall_attempt_case_results,
+    recall_attempts,
+    recall_practice_case_results,
+    recall_practices,
+)
 from climb.log.recalls import RecallLog
 from climb.log.retirement_requests import RetirementRequestLog
 from climb.log.run_faults import RunFaultLog
@@ -62,8 +69,6 @@ from climb.log.table import (
     identities,
     judgements,
     predictions,
-    recall_attempt_case_results,
-    recall_attempts,
     retirement_requests,
     run_faults,
     self_labels,
@@ -102,6 +107,7 @@ from climb.schema import (
     ModuleStatusChange,
     Prediction,
     RecallAttempt,
+    RecallPractice,
     RetirementRequest,
     RunFault,
     SelfLabel,
@@ -154,6 +160,8 @@ class UserLog(BaseModel):
     run_faults: list[RunFault]
     # the runs a sitting's code made before submitting: `api/submission.md`
     test_runs: list[TestRun] = []
+    # the forms run again after a graded recall: `api/recall.md`
+    recall_practices: list[RecallPractice] = []
     # the AI sittings: `api/ai-sitting.md`
     ai_sittings: list[AISitting] = []
     ai_attempts: list[AIAttempt] = []
@@ -212,6 +220,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "predictions": PredictionLog(root).for_user(user_id),
             "card_runs": CardRunLog(root).all(user_id),
             "recall_attempts": RecallLog(root).all(user_id),
+            "recall_practices": RecallPracticeLog(root).all(user_id),
             "retirement_requests": RetirementRequestLog(root).for_user(user_id),
             "feedback": FeedbackLog(root).for_user(user_id),
             "run_faults": RunFaultLog(root).for_user(user_id),
@@ -273,6 +282,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     tested = select(test_runs.c.id).where(test_runs.c.user_id == user_id)
     timed = select(timers.c.id).where(timers.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
+    practised = select(recall_practices.c.id).where(recall_practices.c.user_id == user_id)
     submitted = select(ai_attempts.c.id).where(ai_attempts.c.user_id == user_id)
     graded = select(ai_attempt_gradings.c.id).where(
         ai_attempt_gradings.c.ai_attempt_id.in_(submitted)
@@ -331,6 +341,11 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
             recall_attempt_case_results.c.recall_attempt_id.in_(recalled),
         ),
         (recall_attempts, recall_attempts.c.user_id == user_id),
+        (
+            recall_practice_case_results,
+            recall_practice_case_results.c.recall_practice_id.in_(practised),
+        ),
+        (recall_practices, recall_practices.c.user_id == user_id),
         (judgements, judgements.c.user_id == user_id),
         (fills, fills.c.user_id == user_id),
         (predictions, predictions.c.user_id == user_id),

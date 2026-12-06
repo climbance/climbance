@@ -83,6 +83,7 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
+        core_recallscreen["recallscreen"]
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
@@ -229,6 +230,7 @@ flowchart LR
     core_queue --> core_settings
     core_reading --> core_practice
     core_recall --> core_sittingrun
+    core_recallscreen --> core_sittingrun
     core_records --> core_types
     core_reminder --> core_schedule
     core_reply --> core_types

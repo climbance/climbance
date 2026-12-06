@@ -41,6 +41,7 @@ class links to the file that specifies the record.
 | [Assistant turns, suggestions, events and custom run counts](../api/sitting.md#the-live-assistant) | user | private | append-only | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
 | [Recall attempts](../api/recall.md) | user | private | append-only | the store |
+| [Recall practice runs](../api/recall.md#practice-after-a-recall) | user | private | append-only | the store |
 | [Judgements](../api/short-exercises.md) | user | private | append-only | the store |
 | [Fills](../api/short-exercises.md) | user | private | append-only | the store |
 | [Predictions](../api/predictions.md) | user | private | append-only | the store |

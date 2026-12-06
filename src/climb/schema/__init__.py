@@ -102,7 +102,7 @@ from climb.schema.problem import (
 from climb.schema.problem_keep import ProblemKeep
 from climb.schema.provenance import MachineProvenance
 from climb.schema.rating import BANDS, DifficultyRating, RatingSource, band
-from climb.schema.recall import LADDER, Hint, RecallAttempt
+from climb.schema.recall import LADDER, Hint, RecallAttempt, RecallPractice
 from climb.schema.record import AttemptRecord
 from climb.schema.retirement_request import RetirementRequest
 from climb.schema.run_fault import RunFault, RunKind
@@ -220,6 +220,7 @@ __all__ = [
     "Rank",
     "RatingSource",
     "RecallAttempt",
+    "RecallPractice",
     "ReferenceOutcome",
     "Requirement",
     "RetirementReason",

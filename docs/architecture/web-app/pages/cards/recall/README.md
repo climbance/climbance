@@ -35,10 +35,24 @@ sends the browser to it.
   template's check as `check_opens` on the prompt, and `packages/core` writes
   the line for both clients.
 
-## Before and after a recall
+## The layout
 
-The trainer shows the signature and keeps the form hidden. Hints reveal
-the notes first and the form second. The trainer explains that a clean
-recall requires passing without hints. The control names the next hint,
-and each revealed hint stays visible. After Run, the result shows the case
-outcomes and the hints taken, so a pass with hints is visible as such.
+The web page keeps one layout in every state, so nothing moves after Run.
+
+- **The header names the way back and the form's place.** `Back to the card`
+  sits at the left. `Recall · Form N of M` sits at the right and opens the
+  menu of the card's templates. A drawn recall shows `Recall` alone, since
+  the number would name the form asked for.
+- **The form's title is the page's heading, in the title role.** A drawn
+  recall shows `Recall a form` instead, as the trainer withholds the title.
+- **A full-width block in the primary container holds the prompt.** The
+  template's trigger sits at the left under `When to reach for it`. The
+  hints sit at the right as small outlined presses, one per hint not yet
+  taken, offered in order. A taken hint stays in the block, so the user
+  still sees it after Run.
+- **Two equal panes sit below the block: `Your recall` and `The form`.**
+  Each pane has a header line, a body that scrolls on its own, and a footer
+  row the height of a press in every state. A footer that changes its
+  content keeps its height, so the editor never shifts.
+- **The form's pane holds a dashed placeholder before Run.** The form is
+  never in view while the user is recalling it.

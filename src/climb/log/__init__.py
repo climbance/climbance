@@ -10,6 +10,7 @@ from climb.log.latest import latest_by_attempt
 from climb.log.model_recordings import ModelRecordingLog
 from climb.log.owned import UserLog, account_deleted, erased, whole_log
 from climb.log.predictions import PredictionLog
+from climb.log.recall_practices import RecallPracticeLog
 from climb.log.recalls import RecallLog, latest_recalls
 from climb.log.retirement_requests import RetirementRequestLog
 from climb.log.run_faults import Faulted, RunFaultLog
@@ -37,6 +38,7 @@ __all__ = [
     "PredictionLog",
     "Provider",
     "RecallLog",
+    "RecallPracticeLog",
     "RetirementRequestLog",
     "RunFaultLog",
     "SignedInDevice",

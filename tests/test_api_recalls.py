@@ -3,7 +3,7 @@ from helpers import browsing
 from matching import card, seeded, template
 
 from climb.caps import RUNS_PER_MINUTE
-from climb.log import RecallLog, RunFaultLog
+from climb.log import RecallLog, RecallPracticeLog, RunFaultLog
 from climb.runner import RunnerError
 from climb.schema import RunKind
 
@@ -247,3 +247,40 @@ def test_a_faulted_recall_answers_503_and_counts(client, database, monkeypatch):
         RunKind.RECALL
     ] * RUNS_PER_MINUTE
     assert RecallLog(database).all(USER) == []
+
+
+def test_a_wrong_case_keeps_what_it_returned(client, database):
+    """The result sets what came back beside the expected value."""
+    client.post(recalls(client), json={"code": "def solve(xs, t):\n    return 0\n"})
+
+    assert [one.returned for one in RecallLog(database).all(USER)[0].results] == ["0", "0"]
+
+
+def test_a_practice_run_is_stored_apart_and_is_no_recall(client, database):
+    """A practice run after the graded recall changes neither the graded
+    result nor the schedule, which reads recall attempts alone."""
+    route = recalls(client)
+    client.post(route, json={"code": "def solve(xs, t):\n    return 0\n"})
+
+    practised = client.post(f"{route}/practice", json={"code": LOWER}).json()
+
+    assert [one["outcome"] for one in practised["results"]] == ["passed", "passed"]
+    assert len(RecallLog(database).all(USER)) == 1
+    assert not RecallLog(database).all(USER)[0].verified
+    assert [one.id for one in RecallPracticeLog(database).all(USER)] == [practised["id"]]
+
+
+def test_the_cap_counts_practice_runs_with_recalls(client, database):
+    """A practice run starts a container as a recall does."""
+    route = recalls(client)
+    for _ in range(RUNS_PER_MINUTE):
+        assert client.post(f"{route}/practice", json={"code": LOWER}).status_code == 200
+
+    assert client.post(route, json={"code": LOWER}).status_code == 429
+
+
+def test_the_prompt_carries_the_cases_in_order(client):
+    """The result's details name each case by its position in this list."""
+    prompt = client.get(f"{PROMPT}/longest-valid-window").json()
+
+    assert prompt["cases"] == CASES

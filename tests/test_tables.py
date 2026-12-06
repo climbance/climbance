@@ -72,6 +72,12 @@ from climb.log.ai_table import (
     model_recordings,
 )
 from climb.log.assistant.table import assistant_suggestions, assistant_turns, suggestion_events
+from climb.log.recall_table import (
+    recall_attempt_case_results,
+    recall_attempts,
+    recall_practice_case_results,
+    recall_practices,
+)
 from climb.log.table import (
     attempt_claims,
     attempt_verification_case_results,
@@ -85,8 +91,6 @@ from climb.log.table import (
     identities,
     judgements,
     predictions,
-    recall_attempt_case_results,
-    recall_attempts,
     retirement_requests,
     run_faults,
     self_labels,
@@ -164,6 +168,7 @@ from climb.schema import (
     ProblemKeep,
     Question,
     RecallAttempt,
+    RecallPractice,
     Requirement,
     RetirementRequest,
     RunFault,
@@ -277,6 +282,12 @@ STORED: list[Stored] = [
         CaseResult,
         recall_attempt_case_results,
         structural=frozenset({"recall_attempt_id", "position"}),
+    ),
+    Stored(RecallPractice, recall_practices, elsewhere=frozenset({"results"})),
+    Stored(
+        CaseResult,
+        recall_practice_case_results,
+        structural=frozenset({"recall_practice_id", "position"}),
     ),
     Stored(TestRun, test_runs, elsewhere=frozenset({"cases"})),
     Stored(
@@ -858,6 +869,7 @@ APPEND_ONLY = {
     "diagnoses",
     "card_runs",
     "recall_attempts",
+    "recall_practices",
     "judgements",
     "fills",
     "predictions",
@@ -901,6 +913,7 @@ CASE_RESULTS = {
     "verification_case_results",
     "attempt_verification_case_results",
     "recall_attempt_case_results",
+    "recall_practice_case_results",
     "test_run_cases",
     "card_run_probes",
     "difficulty_rating_draws",

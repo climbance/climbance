@@ -22,13 +22,14 @@ from climb.log import (
     AttemptLog,
     CardRunLog,
     RecallLog,
+    RecallPracticeLog,
     RetirementRequestLog,
     SittingStore,
     TestRunLog,
     TimerStore,
 )
 from climb.problems import ProblemStore
-from climb.recall import reproduce
+from climb.recall import practise, reproduce
 from climb.retirement import requested
 from climb.schema import (
     AttemptClaim,
@@ -38,6 +39,7 @@ from climb.schema import (
     FailureMode,
     Hint,
     RecallAttempt,
+    RecallPractice,
     RetirementReason,
     RetirementRequest,
     SelfLabel,
@@ -170,6 +172,23 @@ async def recalled(
         body.code,
         body.hints,
         user_id=user_id,
+    )
+
+
+class Practice(BaseModel):
+    """A form run again after its graded recall."""
+
+    code: Code
+
+
+# no hints and no review: the graded recall stands as it was, `api/recall.md`
+@router.post("/cards/{slug}/recall/{template_slug}/practice")
+async def practised(
+    root: Root, user_id: UserId, slug: str, template_slug: str, body: Practice
+) -> RecallPractice:
+    card = await run_in_threadpool(card_named, root, slug)
+    return await practise(
+        RecallPracticeLog(root), card.id, _template(card, template_slug), body.code, user_id=user_id
     )
 
 

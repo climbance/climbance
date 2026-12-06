@@ -64,6 +64,7 @@ export * from './learner';
 export * from './engine';
 export * from './listing';
 export * from './recall';
+export * from './recallscreen';
 export * from './sitting';
 export * from './testrun';
 export * from './submissions';

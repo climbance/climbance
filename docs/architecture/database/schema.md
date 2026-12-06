@@ -72,6 +72,8 @@ flowchart LR
         subgraph recall_tables["Recall"]
             recall_attempt_case_results
             recall_attempts
+            recall_practice_case_results
+            recall_practices
         end
         subgraph retirement_requests_tables["Retirement requests"]
             problem_keeps
@@ -240,6 +242,9 @@ flowchart LR
     recall_attempt_case_results --> recall_attempts
     recall_attempts --> card_templates
     recall_attempts --> cards
+    recall_practice_case_results --> recall_practices
+    recall_practices --> card_templates
+    recall_practices --> cards
     retirement_requests --> problems
     self_labels --> attempts
     site_outcomes --> card_templates
@@ -336,6 +341,8 @@ flowchart LR
 | `questions` | Seed | `module_id` → `modules`, `subtopic_id` → `subtopics` |
 | `recall_attempt_case_results` | Recall | `recall_attempt_id` → `recall_attempts` |
 | `recall_attempts` | Recall | `card_id` → `cards`, `template_id` → `card_templates`, `user_id` → `users` |
+| `recall_practice_case_results` | Recall | `recall_practice_id` → `recall_practices` |
+| `recall_practices` | Recall | `card_id` → `cards`, `template_id` → `card_templates`, `user_id` → `users` |
 | `retirement_requests` | Retirement requests | `problem_id` → `problems`, `user_id` → `users` |
 | `run_faults` | Run faults | `user_id` → `users` |
 | `self_labels` | Self-labels | `attempt_id` → `attempts` |

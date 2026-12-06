@@ -5,7 +5,10 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, insert, select
 
-from climb.log.table import recall_attempt_case_results, recall_attempts
+from climb.log.recall_table import (
+    recall_attempt_case_results,
+    recall_attempts,
+)
 from climb.log.users import known
 from climb.schema import RecallAttempt
 from climb.standing import latest_by

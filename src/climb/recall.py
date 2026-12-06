@@ -12,10 +12,12 @@ from starlette.concurrency import run_in_threadpool
 
 from climb import mint
 from climb.caps import capped
-from climb.log import RecallLog, RunFaultLog, latest_recalls
+from climb.ids import new_id
+from climb.log import RecallLog, RecallPracticeLog, RunFaultLog, latest_recalls
 from climb.runner import CaseRun, agrees, as_json, deciding_rule, run_async, runner
 from climb.schema import (
     LADDER,
+    RETURNED_KEPT,
     Card,
     CaseOutcome,
     CaseResult,
@@ -23,6 +25,7 @@ from climb.schema import (
     Hint,
     Json,
     RecallAttempt,
+    RecallPractice,
     RunKind,
     Template,
     TemplateCase,
@@ -54,6 +57,29 @@ async def reproduce(
     )
 
 
+async def practise(
+    log: RecallPracticeLog, card_id: str, template: Template, code: str, *, user_id: str
+) -> RecallPractice:
+    """One practice run after a graded recall: run and stored, and read by no
+    schedule. `api/recall.md`."""
+    at = await run_in_threadpool(admit, RecallLog(log.root), template, (), user_id=user_id)
+    ran = run_async(code, [case.args for case in template.cases], cap_ms=DRILL_CAP_MS)
+    execution = _execution(
+        template, await RunFaultLog(log.root).counted_async(user_id, RunKind.RECALL, at, ran)
+    )
+    record = RecallPractice(
+        id=new_id(),
+        created_at=datetime.now(UTC),
+        user_id=user_id,
+        card_id=card_id,
+        template_id=template.id,
+        code=code,
+        **execution.model_dump(),
+    )
+    await run_in_threadpool(log.append, record)
+    return record
+
+
 def admit(
     log: RecallLog,
     template: Template,
@@ -74,8 +100,10 @@ def admit(
     # submission past it does not
     faults = RunFaultLog(log.root)
     capped(
+        # a practice run starts a container as a recall does, so both count
         lambda since: (
             len(log.all(user_id, since=since))
+            + len(RecallPracticeLog(log.root).all(user_id, since=since))
             + len(faults.for_user(user_id, kind=RunKind.RECALL, since=since))
         ),
         at,
@@ -112,6 +140,7 @@ def _execution(template: Template, ran: list[CaseRun]) -> Execution:
                 outcome=outcome(one, case, unordered=template.unordered),
                 elapsed_ms=one.elapsed_ms,
                 error=one.error,
+                returned=_returned(one, case, unordered=template.unordered),
                 rule=deciding_rule(case.tolerance, unordered=template.unordered)
                 if one.returned
                 else None,
@@ -119,6 +148,14 @@ def _execution(template: Template, ran: list[CaseRun]) -> Execution:
             for position, (case, one) in enumerate(zip(template.cases, ran, strict=False))
         ],
     )
+
+
+# what a wrong case returned, so the page can set it beside the expected value
+def _returned(ran: CaseRun, case: TemplateCase, *, unordered: bool) -> str | None:
+    if outcome(ran, case, unordered=unordered) is not CaseOutcome.WRONG:
+        return None
+    shown = as_json(ran.value)
+    return shown if len(shown.encode()) <= RETURNED_KEPT else None
 
 
 def outcome(ran: CaseRun, case: TemplateCase, *, unordered: bool) -> CaseOutcome:

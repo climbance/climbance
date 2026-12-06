@@ -2,6 +2,7 @@
 check a recall before it opens moves. `api/recall.md`."""
 
 from datetime import datetime
+from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -34,6 +35,13 @@ class Named(BaseModel):
     recallable: bool
 
 
+class ShownCase(BaseModel):
+    """One case a recall is checked against, as the result's details name it."""
+
+    args: list[Any]
+    expected: Any
+
+
 class Prompted(BaseModel):
     """What the trainer shows: the template it asks for, its trigger, the
     signature its cases call and the card's templates to switch between. The
@@ -48,6 +56,9 @@ class Prompted(BaseModel):
     # the asked template's spaced check while the card waits for it, which a
     # recall before it opens moves: `web-app/pages/cards/recall/`
     check_opens: datetime | None = None
+    # in the order a run's results name them by position. The cases test the
+    # form and print none of it, so they are served with the prompt
+    cases: list[ShownCase] = []
 
 
 class Hinted(BaseModel):
@@ -118,6 +129,7 @@ def _prompted(card: Card, template: Template, check_opens: datetime | None) -> P
         title=template.title,
         trigger=template.trigger,
         signature=signature(template),
+        cases=[ShownCase(args=one.args, expected=one.expected) for one in template.cases],
         # the card's own order, and no form among them: a user practising one
         # form switches to another without reading the card again
         templates=[

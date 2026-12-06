@@ -1,6 +1,13 @@
 from sqlalchemy import exists, or_, select
 
-from climb.log.table import card_runs, fills, recall_attempts, sittings
+from climb.log.recall_table import (
+    recall_attempts,
+)
+from climb.log.table import (
+    card_runs,
+    fills,
+    sittings,
+)
 from climb.storage import Database
 
 

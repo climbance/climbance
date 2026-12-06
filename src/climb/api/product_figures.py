@@ -16,11 +16,13 @@ from sqlalchemy import (
 )
 
 from climb.knowledge.table import answers
+from climb.log.recall_table import (
+    recall_attempts,
+)
 from climb.log.table import (
     attempts,
     fills,
     judgements,
-    recall_attempts,
     sittings,
     users,
 )
