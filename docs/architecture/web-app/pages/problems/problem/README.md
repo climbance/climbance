@@ -109,10 +109,12 @@ failure label and retirement request.
   the listing or the board, and names that page. A solve stays on the page,
   and the press becomes the page's next act.
 - **A solving submission opens the solved panel over the results**, the code
-  still above it. The panel holds the next act and a second way on, which
-  `packages/core` picks: the card's next rung, then the way back, or the way
-  back, then the listing. The panel leaves at the next test run, and the
-  footer's press stands in for it. `../../../brand.md` gives its look.
+  still above it. `packages/core` picks its presses for both clients. With a
+  next rung, the rung is the main press and `Browse problems` the second.
+  Without one, `Browse problems` stands alone. The panel never offers the way
+  back, since the toolbar already holds it. The panel leaves at the next test
+  run, and the footer's press stands in for it. `../../../brand.md` gives its
+  look.
 - **A solve on a problem opened from a card offers the card's next rung as
   its next action.** On the web it sits in the solved panel, and later at the
   end of the editor's footer, beside Submit. The toolbar keeps its return

@@ -243,13 +243,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (user !== null) keepCases(user, problemId, next)
   }
 
-  const acts = solvedActs(after && card ? after.title : null, from)
+  const acts = solvedActs(after && card ? after.title : null)
   const actPath = (act: SolvedAct['act']) =>
     act === 'rung' && after && card
       ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
-      : act === 'problems'
-        ? '/algorithms/problems'
-        : back.to
+      : '/algorithms/problems'
   const nextAct = { to: actPath(acts.next.act), label: acts.next.label }
   const otherAct = acts.other && { to: actPath(acts.other.act), label: acts.other.label }
 

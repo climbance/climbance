@@ -23,21 +23,14 @@ describe('solvedView', () => {
 });
 
 describe('solvedActs', () => {
-  it('offers the next rung first, then the way back', () => {
-    const acts = solvedActs('Ferry Loading Order', { kind: 'card', slug: 'greedy', title: null });
-    expect(acts.next.act).toBe('rung');
-    expect(acts.other).toEqual({ act: 'back', label: 'Back to the card' });
-  });
-
-  it('offers the listing beside the way back to the board', () => {
-    expect(solvedActs(null, { kind: 'board' })).toEqual({
-      next: { act: 'back', label: 'Back to the board' },
+  it('offers the next rung first, then the listing', () => {
+    expect(solvedActs('Ferry Loading Order')).toEqual({
+      next: { act: 'rung', label: 'Next rung: Ferry Loading Order' },
       other: { act: 'problems', label: 'Browse problems' },
     });
   });
 
-  it('offers no second press where the way back is the listing', () => {
-    expect(solvedActs(null, { kind: 'listing' }).other).toBeNull();
+  it('offers the listing alone where no rung follows', () => {
+    expect(solvedActs(null)).toEqual({ next: { act: 'problems', label: 'Browse problems' }, other: null });
   });
 });
-

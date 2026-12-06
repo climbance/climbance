@@ -1,5 +1,5 @@
 import type { components } from './api/schema';
-import { duration, sittingBack, type ProblemFrom } from './sitting';
+import { duration } from './sitting';
 import { BROWSE_PROBLEMS, nextRung } from './words/pages';
 
 // the panel a solve opens in the results, for every platform: `web-app/brand.md`
@@ -26,14 +26,12 @@ export function solvedView(title: string, made: Pick<Submitted, 'attempt' | 'ver
   };
 }
 
-/** Where a press on the panel leads: the card's next rung, the page the problem
- * came from, or the listing. */
-export type SolvedAct = { act: 'rung' | 'back' | 'problems'; label: string };
+/** Where a press on the panel leads: the card's next rung, or the listing. */
+export type SolvedAct = { act: 'rung' | 'problems'; label: string };
 
-// the next rung where a card offers one, then the way back; the listing is the
-// second way on where the way back is not already the listing
-export function solvedActs(rung: string | null, from: ProblemFrom): { next: SolvedAct; other: SolvedAct | null } {
-  const back: SolvedAct = { act: 'back', label: sittingBack(from) };
-  if (rung !== null) return { next: { act: 'rung', label: nextRung(rung) }, other: back };
-  return { next: back, other: from.kind === 'listing' ? null : { act: 'problems', label: BROWSE_PROBLEMS } };
+// the next rung where a card offers one, then the listing. The way back is
+// left out: the toolbar holds it
+export function solvedActs(rung: string | null): { next: SolvedAct; other: SolvedAct | null } {
+  const problems: SolvedAct = { act: 'problems', label: BROWSE_PROBLEMS };
+  return rung !== null ? { next: { act: 'rung', label: nextRung(rung) }, other: problems } : { next: problems, other: null };
 }

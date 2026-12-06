@@ -26,7 +26,6 @@ import {
   RequestQueue,
   nextRung,
   nextRungAfter,
-  problemFrom,
   solvedActs,
   solvedView,
   type SolvedAct,
@@ -271,18 +270,14 @@ function SittingOn({
   const verdict = submitted;
   const solve = carry?.solved_code ?? null;
   // the phone's listing opens a problem with neither a card nor a technique
-  const acts = solvedActs(
-    after && card !== null ? after.title : null,
-    problemFrom(card !== null ? { slug: card, title: null } : null, drilled, card === null && drilled === null),
-  );
+  const acts = solvedActs(after && card !== null ? after.title : null);
   function act(to: SolvedAct['act']) {
     if (to === 'rung' && after && card !== null)
       router.replace({
         pathname: '/algorithms/problems/[problem]',
         params: { problem: after.problemId, card, ...(drilled ? { technique: drilled } : {}) },
       });
-    else if (to === 'problems') router.navigate('/algorithms/problems');
-    else router.back();
+    else router.navigate('/algorithms/problems');
   }
   // the user's own act: a solve is never carried, so it returns only here
   function restore() {

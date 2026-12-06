@@ -57,7 +57,9 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   `Solved` where it did not. The problem's name follows on one line, cut
   with an ellipsis, and a screen reader still reads the whole name. The
   count of cases passed reads in the passed verdict's colour. A long title
-  then cannot push the panel's presses out of the results pane.
+  then cannot push the panel's presses out of the results pane. The next
+  rung is the main press where a card offers one, and `Browse problems` the
+  second or the only one.
 - **The solved panel reads in the dark scheme's tokens in either scheme**:
   the dark `brand-wash` ground, the dark `brand-deep` text and the dark
   `brand` symbol. The panel then stands apart from the light results it

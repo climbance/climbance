@@ -55,7 +55,7 @@
       "press": [
         "Submit"
       ],
-      "shows": "a rung solved untimed from its card: Solved alone in the heading, the next rung as the act and Browse problems beside it"
+      "shows": "a rung solved untimed from its card: Solved alone in the heading, the next rung as the main press and Browse problems beside it"
     },
     {
       "name": "algorithms-problems-solved-rung-phone",
