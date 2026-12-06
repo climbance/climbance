@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react'
 
+import { BrandSymbol } from '@/components/Brand'
 import { cn } from '@/lib/utils'
 
 // a bordered block on the card surface: what a page holds beside its reading,
 // as the run's counts on a card and the press that starts a sitting
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('space-y-stack rounded-lg bg-card px-5 py-4', className)}>
-      {children}
-    </div>
+    <div className={cn('space-y-stack rounded-lg bg-card px-5 py-4', className)}>{children}</div>
   )
 }
 
@@ -47,8 +46,9 @@ export function Stats({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-8 gap-y-stack">{children}</div>
 }
 
-// the page's one act, set out on the tint: what to do next and the press
-// that does it, as the board's next pick
+// the page's one act, set out on the brand's wash: what to do next and the
+// press that does it, as the board's next pick. The press stays Ink, and the
+// symbol leaves when the text needs its room: `web-app/brand.md`
 export function Hero({
   label,
   title,
@@ -61,11 +61,14 @@ export function Hero({
   children: ReactNode
 }) {
   return (
-    <section className="space-y-4 rounded-lg bg-primary-container px-6 py-7 text-on-primary-container sm:px-9 sm:py-9">
-      <p className="eyebrow">{label}</p>
-      {title && <h2 className="text-headline">{title}</h2>}
-      {note && <p className="max-w-prose">{note}</p>}
-      <div className="flex flex-wrap gap-2 pt-2">{children}</div>
+    <section className="@container relative overflow-hidden rounded-lg bg-brand-wash text-brand-deep">
+      <div className="relative space-y-4 px-6 py-7 sm:px-9 sm:py-9 @2xl:pr-[18.5rem]">
+        <p className="eyebrow">{label}</p>
+        {title && <h2 className="text-headline">{title}</h2>}
+        {note && <p className="max-w-prose">{note}</p>}
+        <div className="flex flex-wrap gap-2 pt-2">{children}</div>
+      </div>
+      <BrandSymbol className="absolute right-6 -bottom-8 hidden size-[250px] text-brand @2xl:block" />
     </section>
   )
 }

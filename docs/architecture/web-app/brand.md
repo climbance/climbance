@@ -46,4 +46,8 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   `brand-wash`, a full square the platform rounds.** Android's adaptive icon
   keeps the symbol inside the launcher's safe circle, and its monochrome
   layer draws the symbol in white.
+- **The hero sits on `brand-wash`, its text in `brand-deep`.** The symbol
+  stands at its right at 250px in `brand`, cut off by the bottom edge, and
+  hides when the hero is narrower than 42rem. Its press stays Ink, since
+  the press is the page's act. No new page gains a hero for the brand's sake.
 

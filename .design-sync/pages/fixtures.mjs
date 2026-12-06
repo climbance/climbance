@@ -391,6 +391,21 @@ const passedRun = {
   results: [0, 1, 2].map((at) => ({ case_id: String(at), outcome: 'passed', returned: null, elapsed_ms: 1, rule: 'equal' })),
 };
 
+// Algorithms' overview after some practice: a spaced recall picked, and a rung
+// and a new card offered under it
+const pickOf = (rank, act, more) => ({
+  rank, act, probe: false, card_slug: 'sliding-window', card_title: 'Sliding window', technique: 'sliding-window',
+  template_slug: null, template_title: null, problem_id: null, problem_title: null, ...more,
+});
+const board = {
+  rows: [], ungrouped: 0, excluded: 0, acted: true, in_progress: [], next: [], more: 0,
+  pick: pickOf(3, 'recall', { template_slug: RECALLED, template_title: TEMPLATES[0].title }),
+  offers: [
+    pickOf(4, 'sitting', { problem_id: 'p-calm', problem_title: 'Longest Calm Stretch' }),
+    pickOf(5, 'start', { card_slug: 'two-pointers', card_title: 'Two pointers', technique: 'two-pointers' }),
+  ],
+};
+
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // answers one request, or returns null for one the fixtures do not hold
@@ -404,6 +419,7 @@ export function respond(method, path, body) {
   if (route === 'GET /api/problems') return listing;
   if (route === 'GET /api/cards') return [];
   if (route === 'GET /api/cards/sliding-window') return studied;
+  if (route === 'GET /api/board') return board;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(TYPED);
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}/practice`) {

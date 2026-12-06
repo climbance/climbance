@@ -92,9 +92,10 @@ act, the rows and panels, and the sections of a long page.
   card surface, with no border. The counts a card run reached and a
   submission's verdict are each one. Every panel carries the same radius and
   ground, so a reader tells a panel from the reading by its shape alone.
-- **A page's next act can sit in a hero**: a panel on the primary container
-  tint, holding an eyebrow, the headline and the act. The board's next pick
-  is one. A page holds one hero at most, since a hero marks the page's act.
+- **A page's next act can sit in a hero**: a panel on the brand's wash,
+  holding an eyebrow, the headline and the act. `brand.md` gives its look.
+  The board's next pick is one. A page holds one hero at most, since a hero
+  marks the page's act.
 - **A panel's header strip names a record, and opens it.** A strip that named
   a record and opened nothing would be a dead end.
 
