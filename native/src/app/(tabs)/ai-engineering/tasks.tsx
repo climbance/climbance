@@ -1,9 +1,9 @@
-import { Alert, Linking, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 
-import { AI_TASKS_NONE, AI_TASKS_NOTE, aiTaskPath, aiTaskTitle } from '@climb/core';
+import { AI_TASKS_NONE, AI_TASK_ON_WEB, aiTaskTitle } from '@climb/core';
 import { useEngine } from '@/lib/useEngine';
 import { useStore } from '@/lib/store';
-import { Loaded, styles } from '@/ui/common';
+import { Loaded, openTaskOnWeb, styles } from '@/ui/common';
 import { PickPanel, PickRow } from '@/ui/rows';
 import { usePullSync } from '@/ui/pull';
 
@@ -18,12 +18,8 @@ export default function AITasksScreen() {
           <PickPanel>
             {data.map((task) => (
               <PickRow key={`${task.id}:${task.variant_id ?? ''}`}
-                title={aiTaskTitle(task)} note="Continue on the web" stats={[]}
-                onPress={() => {
-                  const web = new URL(aiTaskPath(task), origin);
-                  if (__DEV__) web.port = '5173';
-                  void Linking.openURL(web.href).catch(() => Alert.alert('Could not open the task', AI_TASKS_NOTE));
-                }} />
+                title={aiTaskTitle(task)} note={AI_TASK_ON_WEB} stats={[]}
+                onPress={() => openTaskOnWeb(task, origin)} />
             ))}
           </PickPanel>
         )}

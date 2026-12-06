@@ -76,7 +76,6 @@ flowchart LR
         core_reminder["reminder"]
     end
     subgraph g1["Shared core: Web app"]
-        core_aioverview["aioverview"]
         core_author["author"]
         core_bank["bank"]
         core_cardpage["cardpage"]
@@ -88,6 +87,7 @@ flowchart LR
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
+        core_aioverview["aioverview"]
         core_aisitting["aisitting"]
         core_answer["answer"]
         core_api["api"]

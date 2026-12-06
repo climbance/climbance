@@ -21,6 +21,8 @@ export const AI_TODAY = 'Today';
 export const AI_BROWSE = 'Browse';
 export const AI_DRILLS_NOTE = "Short checks on a model's work, answered in a queue.";
 export const AI_HOLDING = 'Reading what is due';
+// the phone opens a task in the browser: a task sits at the desk
+export const AI_TASK_ON_WEB = 'Continue on the web';
 
 /** What the device's copy of the log says about the `ai-eng` module. */
 export interface AIKnowledge {

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { Appbar, Button, type ButtonProps, type MD3Theme, Text, useTheme } from 'react-native-paper';
 
 import { router } from 'expo-router';
@@ -16,6 +16,9 @@ import {
   syncErrorLabel,
   pageReading,
   copyReading,
+  aiTaskPath,
+  AI_TASKS_NOTE,
+  type AIListedTask,
 } from '@climb/core';
 import type { QueueSession, Session, SyncState } from '@/lib/store';
 import { BrandSymbol } from '@/ui/brand';
@@ -382,4 +385,11 @@ export function optionTile(on: boolean, theme: MD3Theme, mark?: 'passed' | 'wron
     borderColor: mark ? verdictColor(mark, theme) : on ? theme.colors.primary : theme.colors.outlineVariant,
     backgroundColor: on ? theme.colors.secondaryContainer : 'transparent',
   } as const;
+}
+
+/** Opens an AI task in the browser, where desk work happens; in development the web app is Vite's, on 5173. */
+export function openTaskOnWeb(task: AIListedTask, origin: string) {
+  const web = new URL(aiTaskPath(task), origin);
+  if (__DEV__) web.port = '5173';
+  void Linking.openURL(web.href).catch(() => Alert.alert('Could not open the task', AI_TASKS_NOTE));
 }
