@@ -4,6 +4,7 @@ import {
   beforeRun,
   caseRows,
   compareLines,
+  differingLines,
   linesDiffer,
   practiceLine,
   recallConsequence,
@@ -105,5 +106,11 @@ describe('practiceLine', () => {
     expect(practiceLine([result('passed'), result('wrong')])).toBe(
       'Practice: 1 of 2 cases passed · the graded result stands',
     );
+  });
+});
+
+describe('differingLines', () => {
+  it('names the lines outside the shared run by their numbers in the code', () => {
+    expect(differingLines('a\n\nx\nc\n', 'a\nb\nc\n')).toEqual({ yours: [3], form: [2] });
   });
 });

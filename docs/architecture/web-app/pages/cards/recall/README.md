@@ -102,3 +102,14 @@ The web page keeps one layout in every state, so nothing moves after Run.
   with the form. A different approach would mark nearly every line, and the
   marks would carry no information.
 
+## At a phone's width
+
+- **Below Tailwind's `lg`, the panes stack, `Your recall` above `The
+  form`.** Each pane keeps a height of its own, and the page scrolls.
+- **The prompt block wraps, with the hints under the trigger.** A row
+  beside the trigger would leave the trigger a few words a line.
+- **Stacked panes mark their differing lines without the merge view.** The
+  merge view levels its two editors by their offsets on the page, so
+  stacked panes would gain a spacer a whole pane tall. `packages/core`
+  names the differing lines, and each pane marks its own.
+

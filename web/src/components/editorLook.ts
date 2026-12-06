@@ -34,8 +34,8 @@ export const editorLook = EditorView.theme({
 
 // a read-only view has no caret, so the active line marks nothing
 export const readOnlyLook = EditorView.theme({
-  '.cm-activeLine': { backgroundColor: 'transparent' },
-  '.cm-activeLineGutter': { color: 'inherit' },
+  '& .cm-line.cm-activeLine': { backgroundColor: 'transparent' },
+  '& .cm-gutterElement.cm-activeLineGutter': { color: 'inherit' },
 })
 
 const tint = (token: string, share: number) => `color-mix(in oklab, var(${token}) ${share}%, transparent)`

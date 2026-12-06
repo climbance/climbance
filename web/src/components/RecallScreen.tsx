@@ -2,6 +2,7 @@ import {
   beforeRun,
   CASE_DETAILS,
   compareLines,
+  differingLines,
   DIFFERENT_APPROACH,
   FORM_LATER,
   HIDE_DETAILS,
@@ -43,9 +44,13 @@ import { WorkspacePane } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { RecallCases } from '@/components/RecallCases'
 import { RecallPrompt } from '@/components/RecallPrompt'
-import { useMergedPanes } from '@/components/useMergedPanes'
+import { markedLines, useMergedPanes } from '@/components/useMergedPanes'
 import { Button } from '@/components/ui/button'
+import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
+
+// Tailwind's lg, where the panes stand side by side
+const DESK = '(min-width: 64rem)'
 
 // one recall: the prompt, then the user's recall beside the form, in panes that
 // keep their place through every state. `web-app/pages/cards/recall/`
@@ -113,7 +118,10 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
   // one form: a different approach would be all highlight
   const compared =
     graded && form !== null && practice === null ? compareLines(graded.code, form) : null
-  const merging = compared?.similar ?? false
+  const desk = useMedia(DESK)
+  // aligned side by side on a desk; stacked on a phone, each pane marks its own lines
+  const merging = (compared?.similar ?? false) && desk
+  const marks = compared?.similar && !desk ? differingLines(graded!.code, form!) : null
   const panes = useMergedPanes(merging ? graded!.code : null, merging ? form : null)
 
   return (
@@ -125,7 +133,8 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
         onHint={hint}
       />
 
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
+      {/* stacked on a phone, your recall above the form, each tall enough to read */}
+      <div className="grid min-h-0 flex-1 gap-3 *:min-h-[28rem] lg:grid-cols-2 lg:*:min-h-0">
         <WorkspacePane
           label={RECALL_YOURS}
           icon={<Code2 />}
@@ -180,8 +189,17 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                 <div ref={panes.left} className="h-full" />
               ) : (
                 <CodeEditor
-                  key={graded === null ? 'recall' : practice === null ? 'graded' : 'practice'}
+                  key={
+                    graded === null
+                      ? 'recall'
+                      : practice !== null
+                        ? 'practice'
+                        : marks
+                          ? 'marked'
+                          : 'graded'
+                  }
                   initial={graded && practice === null ? graded.code : () => code.current}
+                  extensions={marks ? [markedLines(marks.yours, 'a')] : []}
                   onChange={(typed) => (code.current = typed)}
                   onSubmit={run}
                   readOnly={!editable}
@@ -228,7 +246,9 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
             <div ref={panes.right} className="h-full" />
           ) : form !== null ? (
             <CodeEditor
+              key={marks ? 'marked' : 'plain'}
               initial={form}
+              extensions={marks ? [markedLines(marks.form, 'b')] : []}
               onChange={() => {}}
               onSubmit={() => {}}
               readOnly

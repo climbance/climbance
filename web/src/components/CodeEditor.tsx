@@ -1,6 +1,6 @@
 import { narrowIndent, pythonEditing } from '@climb/editor'
 import { defaultKeymap, historyKeymap, indentWithTab } from '@codemirror/commands'
-import { Compartment, EditorState } from '@codemirror/state'
+import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 
@@ -18,6 +18,8 @@ type Props = {
   handle?: Ref<EditorHandle>
   autoFocus?: boolean
   readOnly?: boolean
+  // read once, at mount, as `initial` is
+  extensions?: Extension[]
 }
 
 // a phone's browser wraps a long line as the app does, where scrolling it
@@ -39,6 +41,7 @@ export function CodeEditor({
   handle,
   autoFocus = true,
   readOnly = false,
+  extensions = [],
 }: Props) {
   const lock = useRef(new Compartment())
   const fit = useRef(new Compartment())
@@ -96,6 +99,7 @@ export function CodeEditor({
             if (update.docChanged) changed.current(update.state.doc.toString())
           }),
           editorLook,
+          extensions,
         ],
       }),
     })

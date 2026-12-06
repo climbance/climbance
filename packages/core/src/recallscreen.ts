@@ -128,30 +128,48 @@ export interface LineComparison {
 
 const SIMILAR = 0.6;
 
-// trailing space and blank lines say nothing about the form
+// trailing space and blank lines say nothing about the form; each kept line
+// carries its 1-based number in the code
 const lines = (code: string) =>
   code
     .split('\n')
-    .map((one) => one.trimEnd())
-    .filter((one) => one.trim() !== '');
+    .map((text, at) => ({ text: text.trimEnd(), number: at + 1 }))
+    .filter((one) => one.text.trim() !== '');
+
+/** The lines of each version outside the longest run of lines both share,
+ * by their numbers in the code. */
+export function differingLines(yours: string, form: string): { yours: number[]; form: number[] } {
+  const a = lines(yours);
+  const b = lines(form);
+  const table = a.map(() => new Array<number>(b.length + 1).fill(0));
+  table.push(new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      table[i][j] = a[i].text === b[j].text ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+  const out = { yours: [] as number[], form: [] as number[] };
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i].text === b[j].text) [i, j] = [i + 1, j + 1];
+    else if (table[i + 1][j] >= table[i][j + 1]) out.yours.push(a[i++].number);
+    else out.form.push(b[j++].number);
+  }
+  out.yours.push(...a.slice(i).map((one) => one.number));
+  out.form.push(...b.slice(j).map((one) => one.number));
+  return out;
+}
 
 /** How far a recall is from the form, by the longest run of lines both share. */
 export function compareLines(yours: string, form: string): LineComparison {
-  const a = lines(yours);
-  const b = lines(form);
-  const row = new Array<number>(b.length + 1).fill(0);
-  for (const line of a) {
-    let diagonal = 0;
-    for (let j = 1; j <= b.length; j++) {
-      const above = row[j];
-      row[j] = line === b[j - 1] ? diagonal + 1 : Math.max(row[j], row[j - 1]);
-      diagonal = above;
-    }
-  }
-  const shared = row[b.length];
-  const total = a.length + b.length;
-  const similarity = total === 0 ? 1 : (2 * shared) / total;
-  return { similarity, similar: similarity >= SIMILAR, differing: Math.max(a.length, b.length) - shared };
+  const kept = lines(yours).length + lines(form).length;
+  const apart = differingLines(yours, form);
+  const shared = (kept - apart.yours.length - apart.form.length) / 2;
+  const similarity = kept === 0 ? 1 : (2 * shared) / kept;
+  return {
+    similarity,
+    similar: similarity >= SIMILAR,
+    differing: Math.max(apart.yours.length, apart.form.length),
+  };
 }
 
 export const linesDiffer = (n: number) =>

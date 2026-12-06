@@ -22,7 +22,7 @@ export function RecallPrompt({
   const open = HINTS.filter((one) => !taken.some((each) => each.hint === one))
   return (
     <section className="shrink-0 space-y-3 rounded-lg bg-primary-container px-4 py-3 text-on-primary-container">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <div className="min-w-0 flex-1 space-y-1">
           <p className="eyebrow">{RECALL_TRIGGER}</p>
           <p>{trigger}</p>

@@ -68,7 +68,8 @@ export function RecallPage() {
   )
 
   return (
-    <div className="flex h-dvh flex-none! flex-col">
+    // the desk fits the page to the window; a phone's page scrolls
+    <div className="flex min-h-dvh flex-none! flex-col lg:h-dvh">
       <WorkspaceHeader
         navigation={<BackToCard slug={slug} />}
         actions={prompt.data && <Place slug={slug} prompt={prompt.data} drawn={drawn} />}
