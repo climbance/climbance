@@ -91,7 +91,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **The web's card lists its forms as a grid of form cards, two to a row,**
   one per template in the authored order. A form card's strip names the
   form's number, its tags and how its recall went. Its body gives the form's
-  title, its trigger and the subtopics it cites. An optional form also reads
+  title in the heading role, its trigger and the subtopics it cites. The
+  heading role sits under the section's headline, so the form reads as a part
+  of the Forms section. An optional form also reads
   the brief's Open section, as the hard form it answers. With no optional
   form, the Open section reads below the forms.
 - **A form card lists the rungs that practise the form under "Practised
