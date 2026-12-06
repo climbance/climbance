@@ -43,10 +43,11 @@ overview's title is `Algorithms`.
 - **The hero is chosen once and kept for the visit.** A hero that changed
   under the reader's pointer would press the wrong act.
 - **Reviews due choose the hero at once**, since no task outranks them.
-  Otherwise the hero's space is held, on the wash and without text, until
-  the task listing loads. A listing that fails, or takes longer than two
-  seconds, is left out: the hero is chosen from the knowledge alone, and a
-  late listing changes nothing until the next visit.
+  Otherwise the hero holds its space until the task listing loads: the wash
+  and the symbol, with the text laid out unseen. A listing that fails, or
+  takes longer than two seconds, is left out. The hero is then chosen from
+  the knowledge alone, and a late listing changes nothing until the next
+  visit.
 - **The sections under the hero appear all at once**, when the listing
   loads or the two seconds pass. A section that arrived later would push the
   sections under it. Reviews due show the hero first, and the sections join

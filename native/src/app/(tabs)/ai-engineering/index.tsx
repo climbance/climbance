@@ -21,8 +21,7 @@ function useOverview() {
   const listed = useEngine('/api/ai-tasks');
   const [waitedMs, setWaitedMs] = useState(0);
   useEffect(() => {
-    const started = Date.now();
-    const tick = setTimeout(() => setWaitedMs(Date.now() - started), AI_TASKS_WAIT_MS);
+    const tick = setTimeout(() => setWaitedMs(AI_TASKS_WAIT_MS), AI_TASKS_WAIT_MS);
     return () => clearTimeout(tick);
   }, []);
   const knowledge = useMemo(

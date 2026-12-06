@@ -59,8 +59,7 @@ function useOverview() {
   const listed = useLoaded((signal) => api.GET('/api/ai-tasks', { signal }), 'ai-tasks')
   const [waitedMs, setWaitedMs] = useState(0)
   useEffect(() => {
-    const started = Date.now()
-    const tick = setTimeout(() => setWaitedMs(Date.now() - started), AI_TASKS_WAIT_MS)
+    const tick = setTimeout(() => setWaitedMs(AI_TASKS_WAIT_MS), AI_TASKS_WAIT_MS)
     return () => clearTimeout(tick)
   }, [])
   const sessions = useMemo(() => linesOf<SessionRecord>(k.records, 'session'), [k.records])
@@ -145,13 +144,15 @@ export function AIOverviewPage() {
   )
 }
 
-// the hero's space, held on the wash while the act is chosen, so the hero
-// lands without moving what is under it
+// the hero laid out with placeholder lines while the act is chosen, so the
+// hero lands in the space it holds
 function HeroHeld() {
   return (
-    <div role="status" aria-busy="true" className="min-h-60 rounded-lg bg-brand-wash">
-      <span className="sr-only">{AI_HOLDING}</span>
-    </div>
+    <Hero label={AI_HOLDING} title={AI_HOLDING} note={AI_HOLDING} held={AI_HOLDING}>
+      <Button size="lg" tabIndex={-1}>
+        {AI_HOLDING}
+      </Button>
+    </Hero>
   )
 }
 

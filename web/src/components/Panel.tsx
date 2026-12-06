@@ -54,15 +54,23 @@ export function Hero({
   title,
   note,
   children,
+  held,
 }: {
   label: string
   title?: ReactNode
   note?: ReactNode
   children: ReactNode
+  // the hero's space kept while its act is chosen: the content laid out but
+  // unseen, and `held` read out in its place
+  held?: string
 }) {
   return (
-    <section className="@container relative overflow-hidden rounded-lg bg-brand-wash text-brand-deep">
-      <div className="relative space-y-4 px-6 py-7 sm:px-9 sm:py-9 @2xl:pr-[18.5rem]">
+    <section
+      aria-busy={held ? true : undefined}
+      className="@container relative overflow-hidden rounded-lg bg-brand-wash text-brand-deep"
+    >
+      {held && <p role="status" className="sr-only">{held}</p>}
+      <div className={cn('relative space-y-4 px-6 py-7 sm:px-9 sm:py-9 @2xl:pr-[18.5rem]', held && 'invisible')}>
         <p className="eyebrow">{label}</p>
         {title && <h2 className="text-headline">{title}</h2>}
         {note && <p className="max-w-prose">{note}</p>}
