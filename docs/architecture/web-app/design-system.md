@@ -53,9 +53,9 @@ claude.ai shows the tokens and the components, and changes only when
 - **The primary blue marks the main act, progress and the current
   selection.** The act is the page's act and the wordmark's dot, and progress
   a progress bar's filled part. The selection is a selected tab's indicator, a
-  switch that is on and a resize handle dragged or focused, as M3 draws them.
-  A knowledge map marks its selected node in the primary container. Links,
-  hover colours and status dots never read in primary.
+  switch that is on and a resize handle dragged or focused, as M3 draws them,
+  and a picked answer or a map's selected node, in the primary container.
+  Links, hover colours and status dots never read in primary.
 - **A link reads in the content colour, and inside prose it is underlined.** A
   link that is a control, a text button or a nav item, carries no underline.
   Colour alone never marks a link, so a link in a lesson's text without the
