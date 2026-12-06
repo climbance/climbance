@@ -13,8 +13,9 @@ export function FigureTable({
   return (
     <div className="overflow-x-auto rounded-lg bg-card">
       <table className="w-full text-meta">
-        <thead>
-          <tr className="text-muted-foreground">
+        {/* the slots put the head on the tint index.css gives a table's head */}
+        <thead data-slot="table-header">
+          <tr data-slot="table-row" className="text-on-primary-container">
             {head.map((cell, i) => (
               <th
                 key={i}
