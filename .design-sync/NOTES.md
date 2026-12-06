@@ -122,6 +122,10 @@ file of its own because the driver refuses any key `config.json` does not know.
   patch mode: every picture as `project/assets/Pages/<file>`, and in `remove`
   each old picture the capture no longer makes. Send it over the version the
   sync just published. The next sync's plan starts from that version.
+- A page in `pages.json` may name `press`, the accessible names pressed in
+  order, each a button or a tab, and `width`, a phone's 390px. A phone's
+  sitting needs the Code tab pressed before Submit, since a hidden pane's
+  buttons cannot be pressed.
 - A page wider than 1280px shows so in its picture: the author grid's last
   column runs past the window.
 
