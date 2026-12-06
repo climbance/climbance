@@ -18,7 +18,7 @@ export const cardProgressLabels = {
   acquiring: inProgress,
   consolidating: inProgress,
   graduated: { label: 'Graduated', icon: Check, tone: 'size-4 text-verdict-passed' },
-  lapsed: { label: 'Due for review', icon: Clock3, tone: 'size-4 text-[var(--md-sys-color-tertiary)]' },
+  lapsed: { label: 'Due for review', icon: Clock3, tone: 'size-4 text-tertiary' },
 }
 
 export function catalogueEntries(cards: ListedCard[]) {

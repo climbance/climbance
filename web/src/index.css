@@ -76,6 +76,8 @@
   --color-verdict-timeout: var(--verdict-timeout);
   --color-verdict-crashed: var(--verdict-crashed);
 
+  /* the wordmark's letters, set tighter than any heading */
+  --tracking-wordmark: -0.06em;
   --container-reading: 56rem;
   /* The centre track's maximum reading width, including its gutters. */
   --container-content: 60rem;
@@ -108,6 +110,9 @@
   /* the tint a table's head and a panel's strip read in */
   --color-primary-container: var(--md-sys-color-primary-container);
   --color-on-primary-container: var(--md-sys-color-on-primary-container);
+  /* a lapsed card's mark, and the outline around the list and graph switch */
+  --color-tertiary: var(--md-sys-color-tertiary);
+  --color-outline: var(--md-sys-color-outline);
   /* a tag's warning and destructive tones */
   --color-tertiary-container: var(--md-sys-color-tertiary-container);
   --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
