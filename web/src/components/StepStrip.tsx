@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils'
 const fill = (mark: CardStepsView['steps'][number]['mark'], lapsed: boolean) =>
   mark === 'ahead' ? 'bg-muted' : mark === 'current' && lapsed ? 'bg-tertiary' : 'bg-brand'
 
-/** The four steps with their names, and the line saying what moves the card on. */
-export function StepStrip({ view }: { view: CardStepsView }) {
+/** The four steps with their names, and the line saying what moves the card on unless a panel says it. */
+export function StepStrip({ view, line = true }: { view: CardStepsView; line?: boolean }) {
   return (
     <div className="space-y-2">
       <ol aria-label={view.spoken} className="grid grid-cols-4 gap-1">
@@ -25,7 +25,7 @@ export function StepStrip({ view }: { view: CardStepsView }) {
           )
         })}
       </ol>
-      <p className="text-meta text-muted-foreground">{view.line}</p>
+      {line && <p className="text-meta text-muted-foreground">{view.line}</p>}
     </div>
   )
 }

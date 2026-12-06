@@ -1399,6 +1399,7 @@ src = [
     "web/src/components/ContinueStudying.tsx",
     "web/src/components/TemplatePanel.tsx",
     "web/src/components/FormCard.tsx",
+    "web/src/components/CardStagePanel.tsx",
     "web/src/lib/paths.ts",
 ]
 

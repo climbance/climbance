@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { components } from './api/schema';
-import { cardKnowledge, formCards } from './cardpage';
+import { cardKnowledge, cardPanel, formCards } from './cardpage';
 
 const NOW = Date.parse('2026-11-24T12:00:00Z');
 
@@ -84,5 +84,72 @@ describe('cardKnowledge', () => {
 
   it('offers no link when no subtopic names the technique', () => {
     expect(cardKnowledge([course('py', 'hashing')], { technique: 'sliding-window', module: 'py' })).toBeNull();
+  });
+});
+
+describe('cardPanel', () => {
+  const next = (template: string, opens: string) => ({ kind: 'check', template_id: template, opens, owed: null });
+  const at = (state: string, extra: Record<string, unknown> = {}, recalled: string[] = ['t1']) => {
+    const base = studied(true) as unknown as Record<string, unknown>;
+    return {
+      ...base,
+      recall: recalled.map((id) => ({ template_id: id, last_at: '2026-11-20T00:00:00Z', hints: [], verified: true })),
+      probes: [{ problem: { id: 'q1', title: 'Probe one' }, attempted: false }],
+      status: {
+        state,
+        started_at: '2026-11-01T00:00:00Z',
+        next: null,
+        ladder: { rungs: 3, solved: 1, required: 2, required_solved: 1, gaps: 1 },
+        recall: [],
+        last_at: null,
+        checks: [],
+        probe_left: true,
+        lapses: [],
+        ...extra,
+      },
+    } as unknown as components['schemas']['Studied'];
+  };
+
+  it('offers nothing before a run', () => {
+    expect(cardPanel(studied(false), NOW)).toBeNull();
+  });
+
+  it('counts the required rungs on Learn, and names the next rung', () => {
+    const panel = cardPanel(at('acquiring'), NOW)!;
+    expect(panel.bar).toMatchObject({ value: 1, total: 2, text: '1 of 2 required rungs solved' });
+    expect(panel.next).toMatchObject({ title: 'p2', label: 'Solve the problem', act: { kind: 'problem', problemId: 'p2' } });
+    expect(panel.secondary?.label).toBe('Recall a form');
+    expect(panel.counts).toBe('1 of 3 rungs solved · 1 of 3 forms recalled · 1 probe drawn');
+  });
+
+  it('gives Wait no bar and no press of its own, only the day the check opens', () => {
+    const panel = cardPanel(at('consolidating', { checks: [next('t1', '2026-11-27T12:00:00Z')] }), NOW)!;
+    expect(panel.bar).toBeNull();
+    expect(panel.next).toBeNull();
+    expect(panel.line).toMatch(/^Your first check opens on .+, in 3 days\. A recall before then moves it later\.$/);
+    expect(panel.secondary?.label).toBe('Recall a form anyway');
+  });
+
+  it('counts a form passed once recalled with no check waited for, and names the open check', () => {
+    const checks = [next('t2', '2026-11-20T00:00:00Z')];
+    const panel = cardPanel(at('consolidating', { checks }, ['t1', 't2']), NOW)!;
+    expect(panel.bar).toMatchObject({ value: 1, total: 2, text: '1 of 2 spaced checks passed' });
+    expect(panel.next).toMatchObject({ title: 't2', label: 'Recall this form', act: { kind: 'recall', template: 't2' } });
+    expect(panel.secondary).toEqual({ label: 'Solve a probe', act: { kind: 'problem', problemId: 'q1' } });
+  });
+
+  it('asks for a form never recalled, which has no check yet, and then the probe alone', () => {
+    expect(cardPanel(at('consolidating'), NOW)!.next?.title).toBe('t2');
+    const panel = cardPanel(at('consolidating', {}, ['t1', 't2']), NOW)!;
+    expect(panel.next).toMatchObject({ title: 'Probe one', label: 'Solve a probe' });
+    expect(panel.secondary).toBeNull();
+  });
+
+  it('reads a lapsed card as checked again, with the missed form named', () => {
+    const lapses = [{ title: 't1', at: '2026-11-22T00:00:00Z' }];
+    const panel = cardPanel(at('lapsed', { lapses, checks: [next('t1', '2026-11-23T00:00:00Z')], probe_left: false }, ['t1', 't2']), NOW)!;
+    expect(panel.goal).toBe('Recall the missed forms again');
+    expect(panel.line).toMatch(/^Missed t1 on /);
+    expect(panel.counts).toMatch(/· 1 lapse$/);
   });
 });

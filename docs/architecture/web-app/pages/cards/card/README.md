@@ -43,11 +43,42 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **`packages/core` computes the step and the line from the card's status.**
   `../../../../api/card-states.md` gives the status, which a card's page and
   a card's row both carry, so both clients show one step for one card.
-- **The card's page shows the strip with its line over the run's counts, and
-  a started card's row shows the strip with the step's name.** A row has no
-  room for the line, and the card's page is one press away.
+- **The web's card shows the strip in its panel, and a started card's row
+  shows the strip with the step's name.** A row has no room for the line,
+  and the card's page is one press away.
 - **A card not started shows no strip.** The page's act is the start, and a
   strip of four unmarked steps would read as progress not made.
+
+## The web's panel
+
+- **A started card's right column holds one panel**: the strip, the step's
+  goal, one next act and the counts. The goal reads as a heading with at most
+  one bar. One filled press names the next act, and one outlined press
+  offers the other way on. A muted line counts the rungs solved, the forms
+  recalled, the probes drawn and any lapse. The reader sees what the step
+  asks for before what the card holds.
+- **Learn's bar counts the required rungs solved, and its press opens the
+  next rung**, named above the press. The ladder names the rung, since the
+  status's `next` names a spaced check and never a rung. The outlined press
+  offers a recall.
+- **Wait has no bar and no filled press.** Its line gives the day the next
+  check opens and the days until then. A recall before that day is a review,
+  which moves the check later, so the line says so and the outlined press
+  reads "Recall a form anyway".
+- **Check's bar counts the spaced checks passed.** A form has passed once it
+  was recalled and no check of it is waited for. A pass needs a recall rated
+  Good, and any review gives the form a check.
+- **Check's press recalls the form whose check is open, else a form never
+  recalled, else solves a probe.** While a form and a probe both wait, the
+  outlined press offers the probe.
+- **A lapsed card's panel stands on Check.** Its goal asks for the missed
+  forms again, and its line names the form missed and the day.
+- **Kept has no bar and no filled press.** Its line gives the day the next
+  recall falls due, and the outlined press offers a recall.
+- **The probes read as rows at the panel's foot once a run drew them**, each
+  with its difficulty and whether it was attempted.
+- **`packages/core` computes the panel from the card's status**, as it
+  computes the step.
 
 ## The web's layout
 

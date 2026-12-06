@@ -4,7 +4,6 @@ import {
   ladderView,
   PROBES_ASIDE,
   PROBES_TITLE,
-  RECALL_TITLE,
   probeState,
   RUN_START_NOTE,
   runStartLabel,
@@ -14,6 +13,7 @@ import {
   cardBrief,
   CARD_FORMS,
   formCards,
+  cardPanel,
   type CardBrief,
   BRIEF_CORE_IDEA,
   BRIEF_MENTAL_MODEL,
@@ -24,19 +24,9 @@ import {
   CARD_TEMPLATES,
   BACK_CARDS,
   OF,
-  RUNGS_SOLVED,
-  FORMS_RECALLED,
-  PROBES_DRAWN,
-  NEXT_RUNG,
-  PICK_ACTION,
   rungRecordLabel,
   cardNote,
-  cardProgress,
-  cardSteps,
   startCardRun,
-  cardSubtopics,
-  CARD_SUBTOPICS,
-  subtopicLabel,
 } from '@climb/core'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router'
@@ -45,7 +35,7 @@ import { api, type Studied } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { useLearner } from '@/knowledge/learner'
 import { subtopicPath } from '@/knowledge/paths'
-import { SectionHeading } from '@/components/SectionHeading'
+import { CardStagePanel } from '@/components/CardStagePanel'
 import { ErrorLine } from '@/components/ErrorLine'
 import { FormCard } from '@/components/FormCard'
 import { Loaded } from '@/components/Loaded'
@@ -53,12 +43,10 @@ import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
 import { ProblemList } from '@/components/ProblemRow'
 import { Rail } from '@/components/PageFrame'
-import { Panel, PanelFrame, Stat, Stats } from '@/components/Panel'
+import { Panel, PanelFrame } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
 import { SectionBar } from '@/components/SectionBar'
 import { TemplatePanel } from '@/components/TemplatePanel'
-import { ProgressBar } from '@/components/ProgressBar'
-import { StepStrip } from '@/components/StepStrip'
 import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { useSections } from '@/lib/sections'
@@ -116,6 +104,7 @@ export function CardPage() {
           const recall = new Map(studied.recall.map((one) => [one.template_id, one]))
           const brief = cardBrief(studied.card.brief)
           const forms = formCards(studied, now)
+          const panel = cardPanel(studied, now)
 
           return (
             <div className="space-y-section">
@@ -131,17 +120,16 @@ export function CardPage() {
                 {/* what studying this card has reached, or the press that
                       starts measuring it: the ladder counts the attempts made
                       after it */}
-                {studied.run ? (
-                  <Progress studied={studied} now={now} />
-                ) : (
-                  <Start
-                    onStart={study}
-                    starting={starting}
-                    refused={refused}
+                {panel ? (
+                  <CardStagePanel
+                    panel={panel}
+                    probes={studied.probes}
+                    slug={slug}
+                    rungPath={(id) => rungPath(id, slug)}
                   />
+                ) : (
+                  <Start onStart={study} starting={starting} refused={refused} />
                 )}
-
-                <Subtopics card={studied.card} courses={catalog?.courses ?? []} />
               </Rail>
 
               <Explanation id="trigger" trigger={studied.card.trigger} brief={brief} />
@@ -195,45 +183,6 @@ export function CardPage() {
         }}
       </Loaded>
     </article>
-  )
-}
-
-// the three folds a run makes readable, as counts: the ladder's progress, the
-// forms recalled, and the probes the start drew
-function Progress({ studied, now }: { studied: Studied; now: number }) {
-  const { solved, rungs, recalled, forms, probes, next, recallable } = cardProgress(studied)
-  const steps = cardSteps(studied.status, now)
-
-  return (
-    <Panel>
-      {steps && <StepStrip view={steps} />}
-      <Stats>
-        <Stat value={`${solved}/${rungs}`} label={RUNGS_SOLVED} />
-        <Stat value={`${recalled}/${forms}`} label={FORMS_RECALLED} />
-        <Stat value={probes} label={PROBES_DRAWN} />
-        {/* a recall is offered where some form carries the cases that check it */}
-        {recallable && (
-          <Button variant="outline" size="sm" className="ml-auto" asChild>
-            <Link to={`/algorithms/cards/${encodeURIComponent(studied.card.slug)}/recall`}>
-              {RECALL_TITLE}
-            </Link>
-          </Button>
-        )}
-      </Stats>
-      {/* the ladder's progress, drawn as the cards list draws it */}
-      <ProgressBar value={solved} total={rungs} label={RUNGS_SOLVED} />
-      {/* the rung's title on a line of its own, so a long one cannot push
-          the press past the column */}
-      {next && (
-        <div className="space-y-2 pt-2">
-          <p className="eyebrow text-muted-foreground">{NEXT_RUNG}</p>
-          <p className="font-semibold">{next.title}</p>
-          <Button asChild className="w-full">
-            <Link to={rungPath(next.problemId, studied.card.slug)}>{PICK_ACTION.problem}</Link>
-          </Button>
-        </div>
-      )}
-    </Panel>
   )
 }
 
@@ -322,35 +271,6 @@ function ProbesView({ studied, slug }: { studied: Studied; slug: string }) {
         }))}
       />
     </Section>
-  )
-}
-
-// the subtopics holding the facts the card's forms rest on: `content-repo/cards-and-subtopics.md`,
-// Cards and subtopics
-function Subtopics({
-  card,
-  courses,
-}: {
-  card: Studied['card']
-  courses: Parameters<typeof cardSubtopics>[0]
-}) {
-  const found = cardSubtopics(courses, card)
-  if (found.length === 0) return null
-  return (
-    <section className="space-y-1">
-      <SectionHeading sub title={CARD_SUBTOPICS} />
-      <p className="flex flex-wrap gap-x-4">
-        {found.map((one) => (
-          <Link
-            key={`${one.module}/${one.sub}`}
-            to={subtopicPath(one.module, one.sub)}
-            className="font-medium underline-offset-4 hover:underline"
-          >
-            {subtopicLabel(one)}
-          </Link>
-        ))}
-      </p>
-    </section>
   )
 }
 

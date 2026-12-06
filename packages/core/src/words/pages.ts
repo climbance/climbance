@@ -122,6 +122,34 @@ export const FORM_NO_RUNG = 'No rung practises this form yet.';
 export const FORM_HARD = 'The hard form';
 export const RUNG_NEXT = 'The next rung';
 export const CARD_BEFORE_SOLVING = 'Before you solve';
+// the card's panel, a goal per step: `web-app/pages/cards/card/`
+export const GOAL_LEARN = 'Solve the required rungs';
+export const GOAL_WAIT = 'Let the forms settle';
+export const GOAL_CHECK = 'Pass the spaced checks';
+export const GOAL_CHECK_AGAIN = 'Recall the missed forms again';
+export const GOAL_KEPT = 'Every form is kept';
+export const BAR_REQUIRED = 'required rungs solved';
+export const BAR_CHECKS = 'spaced checks passed';
+export const waitLine = (date: string, days: number, first: boolean) =>
+  `Your ${first ? 'first' : 'next'} check opens on ${date}, in ${days === 1 ? '1 day' : `${days} days`}. A recall before then moves it later.`;
+export const NEXT_FORM = 'Next form';
+export const NEXT_PROBE = 'Next probe';
+export const SOLVE_THE_PROBLEM = 'Solve the problem';
+export const SOLVE_A_PROBE = 'Solve a probe';
+export const RECALL_A_FORM_ANYWAY = 'Recall a form anyway';
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const panelCounts = (
+  rungs: { solved: number; total: number },
+  forms: { recalled: number; total: number },
+  probes: number,
+  lapses: number,
+) =>
+  [
+    `${rungs.solved} of ${plural(rungs.total, 'rung', 'rungs')} solved`,
+    `${forms.recalled} of ${plural(forms.total, 'form', 'forms')} recalled`,
+    plural(probes, 'probe', 'probes') + ' drawn',
+    ...(lapses ? [plural(lapses, 'lapse', 'lapses')] : []),
+  ].join(' · ');
 export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in Knowledge →`;
 export const CARD_TEMPLATES = 'Templates';
 export const CARD_OPTIONAL = 'optional';

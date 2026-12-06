@@ -21,6 +21,8 @@ export type ProblemLine = {
 }
 
 export function ProblemList({ rows }: { rows: ProblemLine[] }) {
+  // a list with no difficulty, as a card's probes in the narrow right column, keeps no slot for one
+  const graded = rows.some((row) => row.difficulty !== null)
   return (
     <PickPanel>
       {rows.map((row) => (
@@ -38,7 +40,7 @@ export function ProblemList({ rows }: { rows: ProblemLine[] }) {
           mono={row.mono}
           stats={(row.stats ?? []).map((value) => ({ label: '', value }))}
           // a fixed slot at the right edge, so the difficulties read down one column
-          aside={<span className="w-22">{row.difficulty && <Difficulty label={row.difficulty} />}</span>}
+          aside={graded ? <span className="w-22">{row.difficulty && <Difficulty label={row.difficulty} />}</span> : undefined}
         />
       ))}
     </PickPanel>
