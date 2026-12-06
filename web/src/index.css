@@ -492,15 +492,16 @@ summary {
   }
 }
 
-/* the sizes are M3's: extra small 32px and small 40px for every press a page
-   lays out, medium 56px for a hero's act. The icon buttons keep their own */
+/* the sizes are M3's at density -2: 32px for every press a page lays out,
+   medium 56px for a hero's act. M3's extra small is its floor, so xs and sm
+   stay at 32px rather than drop to 24px */
 [data-slot='button']:is([data-size='xs'], [data-size='sm']) {
   height: 2rem;
   padding-inline: 0.75rem;
   font-size: 0.875rem;
 }
 [data-slot='button'][data-size='default'] {
-  height: 2.5rem;
+  height: 2rem;
   padding-inline: 1rem;
   font-size: 0.875rem;
   & svg:not([class*='size-']) {
@@ -523,8 +524,8 @@ summary {
   height: 2rem;
 }
 [data-slot='button']:is([data-size='icon'], [data-size='icon-lg']) {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
 }
 
 /* the colours of M3's outlined, text and icon buttons. A hover reads as the

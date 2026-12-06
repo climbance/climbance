@@ -41,7 +41,7 @@ export function SectionBar({
     <nav className="sticky top-0 z-10 border-y bg-background">
       <div
         ref={row}
-        className="relative flex gap-5 overflow-x-auto py-2.5 [scrollbar-width:none]"
+        className="relative flex gap-5 overflow-x-auto py-1.5 [scrollbar-width:none]"
         style={fade}
       >
         {items.map((item) => (

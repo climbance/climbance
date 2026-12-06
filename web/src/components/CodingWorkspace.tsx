@@ -80,7 +80,7 @@ export function WorkspacePane({
     >
       <div
         className={cn(
-          'h-10 shrink-0 items-center gap-2 border-b px-3 text-meta font-medium',
+          'h-8 shrink-0 items-center gap-2 border-b px-3 text-meta font-medium',
           deskHeader ? 'hidden lg:flex' : 'flex',
         )}
       >
@@ -130,7 +130,7 @@ export function TabbedPane({
       aria-label={label}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
-      <TabList label={label} className="h-10 shrink-0 overflow-x-auto border-b px-2 text-meta">
+      <TabList label={label} className="h-8 shrink-0 overflow-x-auto border-b px-2 text-meta">
         {tabs.map((tab) => (
           <Tab
             key={tab.id}
@@ -268,7 +268,7 @@ export function EditorWithResults({
       <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-outline focus-visible:ring-0 data-[separator=active]:bg-primary" />
       <ResizablePanel id="results" defaultSize="35" minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
-          <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-meta">
+          <div className="flex h-8 shrink-0 items-center gap-2 border-b px-3 text-meta">
             {testcase ? (
               <TabList label={RESULTS} className="h-full">
                 {tabs.map(([id, label]) => (

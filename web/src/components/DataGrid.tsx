@@ -52,7 +52,7 @@ export function DataGrid<R>({
                   key={column.id}
                   aria-sort={on === 'asc' ? 'ascending' : on === 'desc' ? 'descending' : undefined}
                   className={cn(
-                    'h-9 px-3',
+                    'h-7 px-3',
                     column.numeric && 'text-right',
                     cells[column.id]?.grow && 'w-full min-w-40',
                   )}
@@ -92,7 +92,7 @@ export function DataGrid<R>({
                   <TableCell
                     key={column.id}
                     className={cn(
-                      'px-3 py-1.5',
+                      'px-3 py-0.5',
                       column.numeric && 'text-right tabular-nums',
                       cells[column.id]?.grow && 'w-full max-w-0 min-w-40 truncate',
                       cells[column.id]?.className,

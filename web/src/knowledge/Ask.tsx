@@ -220,7 +220,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
             <Verdict r={result} />
           </div>
           <Disclosure
-            className="min-h-12 items-center justify-between border-y border-border px-4 text-meta font-medium sm:px-6"
+            className="min-h-10 items-center justify-between border-y border-border px-4 text-meta font-medium sm:px-6"
             summary={(open) => (
               <>
                 {ANSWER_DETAILS}

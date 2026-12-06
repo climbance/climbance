@@ -59,7 +59,7 @@ export function PickRow({
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 px-4 py-3',
+        'group relative flex items-center gap-3 px-4 py-2',
         (to || onOpen) && 'transition-colors hover:bg-accent',
         dim && 'opacity-70',
       )}
