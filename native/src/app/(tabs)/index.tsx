@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
 
 export default function Entry() {
-  return <Redirect href="/algorithms" />;
+  return <Redirect href="/ai-engineering" />;
 }
