@@ -7,8 +7,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
 `../../../../flows/starting-a-card-run.md` and
 `../../../../flows/solving-a-rung.md` the flows a card starts.
 
-- **The phone's card reads its ladder and its probes as the web's does.** A
-  rung and a probe each open the phone's Problem screen, named by the card,
+- **The phone's card reads its ladder and its probes as sections.** The web
+  reads each rung under the forms it practises and the probes in its panel.
+  A rung and a probe each open the phone's Problem screen, named by the card,
   and the sitting it opens returns to that card.
 - **The phone starts a card's run from the bar at the bottom of Card.** The
   run is the card's act until one is open, and the note above the press
@@ -97,6 +98,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
   by".** A rung covering two forms reads under both, and a form no rung
   practises reads as a gap. A reader then sees the problems for a form beside
   the form itself.
+- **A form card's reveal and recall press sit at its foot**, so the form
+  cards of one row line up. Revealing a form opens its code and notes under
+  the press.
 - **"Before you solve" follows the forms**, with the brief's Mental model
   beside its Decision axes in one panel, each in full. A column hides when
   its section is absent, and the section hides when both are. The reader
@@ -107,9 +111,6 @@ run. `../../../../content-repo/cards.md` gives the card, and
   subtopic's concepts rather than in the brief. A subtopic a form cites is
   the Python the code rests on, so the link does not take it. With no such
   subtopic the link is left out.
-- **A form card's reveal and recall press sit at its foot**, so the form
-  cards of one row line up. Revealing a form opens its code and notes under
-  the press.
 - **`packages/core` reads the brief by the five sections `card-author`
   names**: Core idea, Mental model, Decision axes, Out of scope and Open.
   Text before the first heading reads with the Core idea. A section under
@@ -117,30 +118,26 @@ run. `../../../../content-repo/cards.md` gives the card, and
 
 ## Reading and continuing a card
 
-- **On a desk the brief, the ladder, the probes and the templates read in
-  the block, and the act in the right column.** The right column holds the
-  start or the run's progress, the next rung with its press and the
-  subtopics. It is short, so it stays in view while the
-  brief scrolls.
-- **The ladder and the probes read as the listing's rows.** A rung reads
-  what it covers under its title and whether it is required at the right.
-  A problem then reads as one row wherever it is listed. A status mark ticks
-  a rung solved since the run began.
-- **The next rung's title reads on a line of its own, over its press.** A
+- **On a desk the explanation, the forms and the reference read in the
+  block, and the act in the right column.** The right column holds the start
+  or the panel. It is short, so it stays in view while the forms scroll.
+- **Under 72rem the panel reads under the explanation, above the forms**,
+  and the forms grid reads one form card to a row. The act then comes before
+  the forms it practises, after the trigger that says when to use them.
+- **A rung reads as the listing's row**, with whether it is required under
+  its title. A problem then reads as one row wherever it is listed. A status
+  mark ticks a rung solved since the run began, and an arrow marks the rung
+  next.
+- **The next act's object reads on a line of its own, over its press.** A
   title inside the press ran past the right column.
-- **Under 72rem the right column's content reads under the header**, then
-  the reading, so the act comes before it.
-- **On the web, a `SectionBar` sits below the title.** It jumps to
-  Explanation, Ladder & probes, and Templates, and each jump sets the URL's
-  hash, so a link can open the card at a section. The current section stays
-  marked through the smaller headings within its part of the card. Each
-  section stays expanded so readers can scroll through the whole card.
-
-- The trigger, brief and ladder are available before a run starts.
-  Templates show their trigger and the form's line count until Reveal
-  opens the form and notes. Each rung names the templates it covers, and
-  the card calls out core templates with no matching problem.
-- A run adds ladder, recall and probe progress. The next rung is the first
-  unsolved required rung, or the first unsolved rung if all required rungs
-  are solved. After every rung is solved, the action is hidden. Probes are
-  listed apart from the ladder and an attempted probe remains linked.
+- **The web's card has no section bar.** The page holds four parts, and the
+  panel stays in view, so a jump between parts saves no scrolling a reader
+  needs.
+- The explanation, the forms and their rungs are available before a run
+  starts. A form shows its trigger and the form's line count until its
+  reveal opens the form and notes. A form no problem practises is called
+  out as a gap.
+- A run adds the panel, the rungs' marks and the probes. The next rung is
+  the first unsolved required rung, or the first unsolved rung if all
+  required rungs are solved. After every rung is solved, Learn's press is
+  hidden.

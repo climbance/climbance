@@ -1,10 +1,4 @@
 import {
-  LADDER_GAP,
-  LADDER_TITLE,
-  ladderView,
-  PROBES_ASIDE,
-  PROBES_TITLE,
-  probeState,
   RUN_START_NOTE,
   runStartLabel,
   runStartRefused,
@@ -21,15 +15,13 @@ import {
   CARD_BEFORE_SOLVING,
   cardKnowledge,
   BRIEF_OPEN,
-  CARD_TEMPLATES,
   BACK_CARDS,
   OF,
-  rungRecordLabel,
   cardNote,
   startCardRun,
 } from '@climb/core'
-import { useEffect, useLayoutEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router'
+import { useLayoutEffect, useState } from 'react'
+import { Link, useNavigationType, useParams } from 'react-router'
 
 import { api, type Studied } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -41,21 +33,10 @@ import { FormCard } from '@/components/FormCard'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { PageHeader } from '@/components/PageHeader'
-import { ProblemList } from '@/components/ProblemRow'
 import { Rail } from '@/components/PageFrame'
 import { Panel, PanelFrame } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
-import { SectionBar } from '@/components/SectionBar'
-import { TemplatePanel } from '@/components/TemplatePanel'
-import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
-import { useSections } from '@/lib/sections'
-
-const CARD_LINKS = [
-  { id: 'trigger', label: 'Explanation' },
-  { id: 'ladder', label: 'Ladder & probes' },
-  { id: 'templates', label: CARD_TEMPLATES },
-]
 
 export function CardPage() {
   // the moment the page opened, which a run's age is read at
@@ -67,19 +48,11 @@ export function CardPage() {
   )
   const [starting, setStarting] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
-  const data = studied.data
   const { catalog } = useLearner()
-  const { hash, search } = useLocation()
-  const navigate = useNavigate()
   const navigation = useNavigationType()
   useLayoutEffect(() => {
-    if (!hash && navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [slug, hash, navigation])
-  const { current, jump } = useSections(data ? CARD_LINKS : [])
-  const destination = data && CARD_LINKS.find(({ id }) => hash === `#${id}`)
-  useEffect(() => {
-    if (destination) jump(destination.id)
-  }, [destination, jump])
+    if (navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [slug, navigation])
 
   // the ladder is measured from the start, so the press is what opens a run
   async function study() {
@@ -100,26 +73,17 @@ export function CardPage() {
       />
       <Loaded of={OF.card} state={studied}>
         {(studied) => {
-          // the recall of each form, read on the form itself
-          const recall = new Map(studied.recall.map((one) => [one.template_id, one]))
           const brief = cardBrief(studied.card.brief)
           const forms = formCards(studied, now)
           const panel = cardPanel(studied, now)
 
           return (
             <div className="space-y-section">
-              <SectionBar
-                items={CARD_LINKS}
-                current={current}
-                onJump={(id) => (hash === `#${id}` ? jump(id) : navigate({ search, hash: id }))}
-              />
+              <Explanation trigger={studied.card.trigger} brief={brief} />
 
-              {/* the act in the frame's right column, beside the reading:
-                  `web-app/pages/cards/card/` */}
+              {/* the frame's right column on a wide screen, and above the forms
+                  on a narrower one: `web-app/pages/cards/card/` */}
               <Rail>
-                {/* what studying this card has reached, or the press that
-                      starts measuring it: the ladder counts the attempts made
-                      after it */}
                 {panel ? (
                   <CardStagePanel
                     panel={panel}
@@ -131,8 +95,6 @@ export function CardPage() {
                   <Start onStart={study} starting={starting} refused={refused} />
                 )}
               </Rail>
-
-              <Explanation id="trigger" trigger={studied.card.trigger} brief={brief} />
 
               <Section id="forms" title={CARD_FORMS} count={forms.length} body="bare">
                 <div className="@container">
@@ -157,27 +119,6 @@ export function CardPage() {
                   <Markdown>{part.text}</Markdown>
                 </Section>
               ))}
-
-              <LadderView studied={studied} slug={slug} />
-              {studied.probes.length > 0 && <ProbesView studied={studied} slug={slug} />}
-
-              <Section
-                id="templates"
-                title={CARD_TEMPLATES}
-                count={studied.card.templates.length}
-                body="bare"
-              >
-                <div className="space-y-stack">
-                  {studied.card.templates.map((template) => (
-                    <TemplatePanel
-                      key={template.slug}
-                      template={template}
-                      card={studied.card.slug}
-                      recalled={recall.get(template.id)}
-                    />
-                  ))}
-                </div>
-              </Section>
             </div>
           )
         }}
@@ -212,73 +153,11 @@ function rungPath(problemId: string, slug: string) {
   return `/algorithms/problems/${encodeURIComponent(problemId)}?card=${encodeURIComponent(slug)}`
 }
 
-// the rungs, their progress and the forms nothing covers. `content-repo/cards.md`: a gap
-// is reported rather than filled with another problem
-function LadderView({ studied, slug }: { studied: Studied; slug: string }) {
-  const view = ladderView(studied)
-  return (
-    <Section
-      id="ladder"
-      body="bare"
-      title={LADDER_TITLE}
-      // the run's panel counts the rungs solved
-      count={view.count}
-    >
-      <div className="space-y-stack">
-        <ProblemList
-          rows={view.rows.map((rung) => ({
-            key: rung.problemId,
-            to: rungPath(rung.problemId, slug),
-            title: rung.title,
-            difficulty: rung.difficulty,
-            status:
-              rung.solved === null
-                ? null
-                : { mark: rung.solved ? 'solved' : null, label: rungRecordLabel(rung.solved) },
-            note: rung.covered,
-            stats: [rung.need],
-          }))}
-        />
-        {view.gaps.map((gap) => (
-          <p key={gap} className="flex items-baseline gap-3 text-meta text-muted-foreground">
-            {gap}
-            <Tag>{LADDER_GAP}</Tag>
-          </p>
-        ))}
-      </div>
-    </Section>
-  )
-}
-
-// drawn at the start and never from the ladder, so they read apart from it
-function ProbesView({ studied, slug }: { studied: Studied; slug: string }) {
-  return (
-    <Section
-      id="probes"
-      body="bare"
-      title={PROBES_TITLE}
-      count={studied.probes.length}
-      aside={PROBES_ASIDE}
-    >
-      <ProblemList
-        rows={studied.probes.map((one) => ({
-          key: one.problem.id,
-          to: rungPath(one.problem.id, slug),
-          title: one.problem.title,
-          difficulty: one.problem.difficulty ?? null,
-          status: null,
-          note: probeState(one.attempted),
-        }))}
-      />
-    </Section>
-  )
-}
-
 // the card's explanation as one panel: when to reach for the technique beside
 // when not to, then its core idea. `web-app/pages/cards/card/`
-function Explanation({ id, trigger, brief }: { id: string; trigger: string; brief: CardBrief }) {
+function Explanation({ trigger, brief }: { trigger: string; brief: CardBrief }) {
   return (
-    <section id={id} className="scroll-mt-16">
+    <section>
       <PanelFrame>
         <div className="@container divide-y">
           <div className={brief.outOfScope ? 'grid gap-gutter px-5 py-4 @xl:grid-cols-2' : 'px-5 py-4'}>

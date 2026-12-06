@@ -46,8 +46,9 @@ act, the rows and panels, and the sections of a long page.
   a line. A line of prose wider than that is hard to track back to the
   next line's start.
 - **Under 72rem the right column's content reads in the page, under its
-  header**, so the title still opens the page. Under 64rem the sidebar folds
-  into a row of underlined tabs under the main bar.
+  header**, so the title still opens the page. A card's panel reads under
+  its explanation instead, as `pages/cards/card/README.md` gives. Under
+  64rem the sidebar folds into a row of underlined tabs under the main bar.
 - **A sitting reads in the workspace**: the problem, cold and AI task
   sittings, and the recall. The workspace fills the window under one
   toolbar, and each panel scrolls on its own. A page where the user types
@@ -117,8 +118,8 @@ act, the rows and panels, and the sections of a long page.
 ## Sections
 
 - **Collapsible sections start open and close from their headings.** The
-  count beside a closed heading stays visible. On the web, card sections
-  stay open for continuous reading.
+  count beside a closed heading stays visible. On the web, a card's
+  sections stay open for continuous reading.
 - **Which sections a reader closed is not stored**, in the browser or
   anywhere else, so a reload opens every section again.
 - **A section of rows sits in a panel under its heading**, the rows edge to
@@ -127,7 +128,10 @@ act, the rows and panels, and the sections of a long page.
 - **A section of prose reads bare under its heading.** A code block inside it
   is then the only box on the page. A panel around the prose put a box inside
   a box and cost four characters of a phone's code width.
-- **A lesson and a card's brief are cut at their `##` headings**, each heading
-  a section of the page. Without a panel, a heading inside a section would
+  The web's card is the exception: its explanation and its reference read
+  in panels, as `pages/cards/card/README.md` gives, and hold no code block.
+- **A lesson and the phone's card brief are cut at their `##` headings**,
+  each heading a section of the page. The web's card reads its brief by its
+  five sections instead. Without a panel, a heading inside a section would
   read as a section of its own, so no section holds one. Text before the first
   heading reads under the brief's own title.
