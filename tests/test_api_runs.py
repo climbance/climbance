@@ -114,6 +114,23 @@ def test_the_card_reads_its_run_the_ladder_and_the_probes(client):
     ]
 
 
+def test_a_probe_reads_solved_only_when_solved_since_the_run_began(client, database):
+    """The card ticks a probe as graduation counts it, so a solve before the
+    start reads as attempted and nothing more."""
+    started = client.post("/api/cards/sliding-window/runs").json()
+    began = datetime.fromisoformat(started["started_at"])
+    probe = started["probes"][0]["problem_id"]
+    log = AttemptLog(database)
+    log.append_attempt(solved_attempt(probe, at=began - timedelta(days=1), id="a-before"))
+
+    before = client.get("/api/cards/sliding-window").json()["probes"][0]
+    log.append_attempt(solved_attempt(probe, at=began + timedelta(minutes=5), id="a-after"))
+    after = client.get("/api/cards/sliding-window").json()["probes"][0]
+
+    assert (before["attempted"], before["solved"]) == (True, False)
+    assert after["solved"] is True
+
+
 def test_retirement_hides_a_probe_from_the_card(client, database):
     """The card keeps the assignment in the run and only opens served probes."""
     started = client.post("/api/cards/sliding-window/runs").json()

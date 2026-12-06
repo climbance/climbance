@@ -8862,6 +8862,11 @@
           "attempted": {
             "type": "boolean",
             "title": "Attempted"
+          },
+          "solved": {
+            "type": "boolean",
+            "title": "Solved",
+            "default": false
           }
         },
         "type": "object",

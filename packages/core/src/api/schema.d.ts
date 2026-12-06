@@ -3409,6 +3409,11 @@ export interface components {
       assigned_at: string;
       /** Attempted */
       attempted: boolean;
+      /**
+       * Solved
+       * @default false
+       */
+      solved: boolean;
     };
     /** Problem */
     Problem: {

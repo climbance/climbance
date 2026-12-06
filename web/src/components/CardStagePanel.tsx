@@ -1,4 +1,4 @@
-import { PROBES_TITLE, probeState, type CardPanel, type PanelAct } from '@climb/core'
+import { PROBES_TITLE, rungRecordLabel, type CardPanel, type PanelAct } from '@climb/core'
 import { Link } from 'react-router'
 
 import type { Studied } from '@/api/client'
@@ -71,7 +71,8 @@ export function CardStagePanel({
               to: rungPath(one.problem.id),
               title: one.problem.title,
               difficulty: one.problem.difficulty ?? null,
-              status: one.attempted ? { mark: 'attempted', label: probeState(true) } : null,
+              // a check once solved, and no mark for an attempt: `web-app/pages/cards/card/`
+            status: one.solved ? { mark: 'solved', label: rungRecordLabel(true) } : null,
             }))}
           />
         </div>

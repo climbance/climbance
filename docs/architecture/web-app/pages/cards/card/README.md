@@ -77,7 +77,8 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **Kept has no bar and no filled press.** Its line gives the day the next
   recall falls due, and the outlined press offers a recall.
 - **The probes read as dense rows at the panel's foot once a run drew
-  them**, each with its difficulty, and a dot when attempted.
+  them**, each with its difficulty, and a check once solved unaided since the
+  run began. Graduation counts a probe by the same rule.
 - **`packages/core` computes the panel from the card's status**, as it
   computes the step.
 
@@ -135,8 +136,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **A rung and a probe read as a dense row**: one line holding a status
   mark, the title, then the tags at the right edge. A half-width form card
   and the right column have no room for the listing's note and counts. A
-  check marks a rung solved since the run began, an arrow the rung next, and
-  a dot a probe attempted. A row with no mark keeps no room for one, so its
+  check marks a rung or a probe solved since the run began, and an arrow the
+  rung next. An attempt alone carries no mark, since only a solve moves the
+  card on. A row with no mark keeps no room for one, so its
   title starts at the row's edge.
 - **A dense row's tags are an optional rung's tag and the difficulty.** A
   rung is required unless tagged, so required carries no tag. The title wraps

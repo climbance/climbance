@@ -187,8 +187,8 @@ const RUNGS = [
   rung('p-glacier', 'Glacier Melt Windows', 'hard', [T.fixed], false, false, true),
 ];
 
-const probe = (id, title, difficulty, techniques, attempted) => ({
-  problem: { ...head(id, title, difficulty, techniques), statement: STATEMENT }, assigned_at: '2026-11-02T09:00:00Z', attempted,
+const probe = (id, title, difficulty, techniques, attempted, solved = false) => ({
+  problem: { ...head(id, title, difficulty, techniques), statement: STATEMENT }, assigned_at: '2026-11-02T09:00:00Z', attempted, solved,
 });
 
 const studied = {
@@ -234,7 +234,8 @@ A condition that is not monotone in the window's size, such as a sum over negati
     { template_id: T.jump, last_at: null, hints: [], verified: false },
   ],
   probes: [
-    probe('p-orchard', 'Orchard Rows', 'easy', ['prefix-sum'], true),
+    // solved: the probe the card asks for is done, so none is left
+    probe('p-orchard', 'Orchard Rows', 'easy', ['prefix-sum'], true, true),
     probe('p-tiles', 'Matching Floor Tiles', 'medium', ['two-pointers', 'sorting'], false),
   ],
   waiting: [],
@@ -249,7 +250,7 @@ A condition that is not monotone in the window's size, such as a sum over negati
       { title: 'Jump the left edge past a repeat', reading: 'never' },
       { title: 'Count exactly k as at most k minus at most k − 1', reading: 'read' },
     ],
-    last_at: '2026-11-23T20:00:00Z', checks: [], probe_left: true, lapses: [],
+    last_at: '2026-11-23T20:00:00Z', checks: [], probe_left: false, lapses: [],
   },
 };
 

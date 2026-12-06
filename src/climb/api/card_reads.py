@@ -70,6 +70,8 @@ class Probed(BaseModel):
     problem: Problem
     assigned_at: datetime
     attempted: bool
+    # solved unaided since the run began, as graduation counts a probe
+    solved: bool = False
 
 
 class Waiting(BaseModel):
@@ -366,11 +368,17 @@ def _probes(run: CardRun | None, problems: list[Problem], attempts: list[Attempt
         return []
     by_id = {problem.id: problem for problem in problems if problem.served}
     tried = {attempt.problem_id for attempt in attempts}
+    solved = {
+        attempt.problem_id
+        for attempt in attempts
+        if attempt.solved_unaided and attempt.finished_at >= run.started_at
+    }
     return [
         Probed(
             problem=by_id[one.problem_id],
             assigned_at=one.assigned_at,
             attempted=one.problem_id in tried,
+            solved=one.problem_id in solved,
         )
         for one in run.probes
         if one.problem_id in by_id
