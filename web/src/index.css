@@ -407,6 +407,10 @@ summary {
   border-radius: var(--radius-sm);
   padding: 0.1em 0.35em;
 }
+/* in a heading, inline code takes the same step below the heading's own size */
+:is(h1, h2, h3) .code-inline {
+  font-size: 0.85em;
+}
 
 .prose :is(pre) {
   font-size: var(--text-code);

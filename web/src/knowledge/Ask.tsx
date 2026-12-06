@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useReducer, useState } from 'react'
+import { useEffect, useMemo, useReducer } from 'react'
 
 import {
   block,
@@ -45,6 +45,7 @@ import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Diagram } from '@/components/Diagram'
+import { Disclosure } from '@/components/Disclosure'
 import { FigureTable } from '@/components/FigureTable'
 import { Inline } from '@/components/Inline'
 import { Markdown } from '@/components/Markdown'
@@ -81,8 +82,6 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   // the answer's state and its one press, as core keeps them for every platform
   const [state, dispatch] = useReducer(askReducer, undefined, initialAsk)
   const { picked, text, revealed, recalled, fell, wrong, result } = state
-  const [details, setDetails] = useState(false)
-  const detailsId = useId()
   const multi = q.answer.length > 1
   const press = askAct(q, state, exam ?? null)
 
@@ -128,7 +127,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
     <article className="min-w-0 overflow-hidden rounded-2xl bg-card">
       <div className="space-y-stack p-4 sm:p-6">
         <p className="text-meta text-muted-foreground">{head}</p>
-        <h2 className="text-title font-medium text-pretty whitespace-pre-wrap [&_code]:text-[0.85em]">
+        <h2 className="text-title font-medium text-pretty whitespace-pre-wrap">
           <Inline text={block(q.prompt)} />
         </h2>
         {q.code && <PythonCode code={q.code} />}
@@ -216,19 +215,21 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
         )}
       </div>
       {result && (
-        <section className="border-t border-border bg-muted/35">
+        <section className="border-t border-border bg-background">
           <div className="px-4 py-5 sm:px-6" aria-live="polite">
             <Verdict r={result} />
           </div>
-          <button type="button" aria-expanded={details} aria-controls={detailsId}
-            onClick={() => setDetails(!details)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 border-y border-border px-4 text-left text-meta font-medium hover:bg-accent focus-visible:outline-primary focus-visible:-outline-offset-2 sm:px-6">
-            {ANSWER_DETAILS}
-            <ChevronDown aria-hidden className={cn('size-5 transition-transform motion-reduce:transition-none', details && 'rotate-180')} />
-          </button>
-          <div id={detailsId} hidden={!details}>
-            {details && <Details r={result} course={course} onLesson={onLesson} />}
-          </div>
+          <Disclosure
+            className="min-h-12 items-center justify-between border-y border-border px-4 text-meta font-medium sm:px-6"
+            summary={(open) => (
+              <>
+                {ANSWER_DETAILS}
+                <ChevronDown aria-hidden className={cn('size-5 transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
+              </>
+            )}
+          >
+            <Details r={result} course={course} onLesson={onLesson} />
+          </Disclosure>
         </section>
       )}
       <footer className={cn('flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6', !result && 'border-t border-border')}>
@@ -275,13 +276,7 @@ function Choices({
             aria-checked={on}
             disabled={disabled}
             onClick={() => onToggle?.(pos)}
-            className={cn(
-              'flex min-h-12 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left',
-              !disabled && 'hover:bg-accent',
-              on && !disabled && 'border-primary bg-primary-container/60',
-              mark?.tone === 'passed' && 'border-verdict-passed/50 bg-verdict-passed/10',
-              mark?.tone === 'wrong' && 'border-verdict-wrong/45 bg-verdict-wrong/5',
-            )}
+            className={cn(optionTile(on && !disabled, !disabled, mark?.tone), 'min-h-12 w-full items-center')}
           >
             <span className={cn(
               'grid size-7 shrink-0 place-items-center rounded-md bg-muted text-meta font-semibold',
