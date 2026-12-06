@@ -45,7 +45,7 @@ export function NavMenu() {
           to={AI_ENGINEERING_MENU[0].href}
           className={cn(
             'mr-1 flex shrink-0 items-center gap-2.5 whitespace-nowrap sm:mr-10',
-            'text-2xl font-bold tracking-wordmark',
+            'text-title font-bold tracking-wordmark',
           )}
         >
           {/* Only the wordmark's dot is visible at phone width. */}

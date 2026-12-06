@@ -25,7 +25,7 @@ export function FlawStated({
   return (
     <div className="space-y-2">
       <Panel className="overflow-hidden p-0">
-        <ol className="font-mono text-sm">
+        <ol className="font-mono text-meta">
           {flawLines(q, tapped, answered).map((line) => (
             <li key={line.n}>
               <button
@@ -53,7 +53,7 @@ export function FlawStated({
       {fix && (
         <div>
           <p className="text-meta text-muted-foreground">{fix.label}</p>
-          <pre className="font-mono text-sm whitespace-pre-wrap">{fix.code}</pre>
+          <pre className="font-mono text-meta whitespace-pre-wrap">{fix.code}</pre>
         </div>
       )}
     </div>

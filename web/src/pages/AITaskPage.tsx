@@ -306,7 +306,7 @@ function GradedRow({ one, view }: { one: AIGraded; view: AISittingView }) {
       {tokensText(view.task, grading) && (
         <div className="text-muted-foreground">{tokensText(view.task, grading)}</div>
       )}
-      {grading.error && <pre className="overflow-x-auto font-mono text-xs">{grading.error}</pre>}
+      {grading.error && <pre className="overflow-x-auto font-mono text-micro">{grading.error}</pre>}
       {grading.fault && <div className="text-muted-foreground">{grading.fault}</div>}
       {grading.ablations.length > 0 && (
         <ul className="space-y-1 text-muted-foreground">

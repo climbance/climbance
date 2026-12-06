@@ -37,7 +37,7 @@ export function TraceStated({
 function Steps({ rows, onTap }: { rows: TraceRow[]; onTap?: (step: number) => void }) {
   return (
     <Panel className="overflow-hidden p-0">
-      <ol className="text-sm">
+      <ol className="text-meta">
         {rows.map((row) => (
           <li key={row.n}>
             <button

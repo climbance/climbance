@@ -84,7 +84,7 @@ export function JudgePage() {
           <p className="text-meta text-muted-foreground">{item.asks}</p>
           <p className="font-mono text-meta">{judgeExample(item.example)}</p>
           <Panel className="overflow-hidden p-0">
-            <ol className="font-mono text-sm">
+            <ol className="font-mono text-meta">
               {item.lines.map((line, index) => {
                 const number = index + 1
                 const flawed = decided?.line === number
@@ -154,7 +154,7 @@ export function JudgePage() {
                   fix && (
                     <div>
                       <p className="text-meta text-muted-foreground">{fix.label}</p>
-                      <pre className="font-mono text-sm whitespace-pre-wrap">{fix.code.trim()}</pre>
+                      <pre className="font-mono text-meta whitespace-pre-wrap">{fix.code.trim()}</pre>
                     </div>
                   )
                 )

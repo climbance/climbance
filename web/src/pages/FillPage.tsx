@@ -81,7 +81,7 @@ export function FillPage() {
           <p className="text-meta text-muted-foreground">{item.asks}</p>
           <p className="font-mono text-meta">{judgeExample(item.example)}</p>
           <Panel className="overflow-hidden p-0">
-            <ol className="font-mono text-sm">
+            <ol className="font-mono text-meta">
               {item.lines.map((_, index) => {
                 const number = index + 1
                 const blank = inBlank(item, index)

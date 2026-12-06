@@ -72,7 +72,7 @@ export function GraphView(props: Props) {
             {drawing.clusters?.map((c) => (
               <div key={c.topic} className={cn('absolute rounded-2xl border bg-background/80', !on(`cluster:${c.topic}`) && 'opacity-40')}
                 style={{ left: c.x, top: c.y, width: c.w, height: c.h }}>
-                <span className="block truncate px-4 py-1.5 text-sm font-semibold text-muted-foreground">{c.title}</span>
+                <span className="block truncate px-4 py-1.5 text-meta font-semibold text-muted-foreground">{c.title}</span>
               </div>
             ))}
             <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
@@ -98,13 +98,13 @@ export function GraphView(props: Props) {
                 'aria-label': n.label,
                 'aria-description': n.description,
                 style: { left: n.x, top: n.y, width: MAP_DIMS.nodeW, height: MAP_DIMS.nodeH },
-                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-sm leading-4 hover:border-primary focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id && 'border-primary bg-secondary text-secondary-foreground'),
+                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-meta leading-4 hover:border-primary focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id && 'border-primary bg-secondary text-secondary-foreground'),
                 onMouseEnter: () => setHovered(n.id), onMouseLeave: () => setHovered(null),
                 onFocus: () => setFocused(n.id), onBlur: () => setFocused(null),
               }
               const content = <>
                 <span className="line-clamp-2 font-semibold">{n.title}</span>
-                {n.detail && <span className="truncate text-xs text-muted-foreground">{n.detail}</span>}
+                {n.detail && <span className="truncate text-micro text-muted-foreground">{n.detail}</span>}
               </>
               return n.href
                 ? <Link key={n.id} to={n.href} {...props}>{content}</Link>
