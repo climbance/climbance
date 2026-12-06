@@ -169,13 +169,16 @@ function touched(row: TechniqueRow, knowledge: (row: TechniqueRow) => Knowledge 
 }
 
 /** What the user has done on one problem, as the line above its statement reads. */
+const solvedTimes = (n: number) =>
+  n === 0 ? 'not solved yet' : n === 1 ? 'solved once' : n === 2 ? 'solved twice' : `solved ${n} times`;
+
 export function problemTried(
   picked: Pick<Picked, 'attempt_count' | 'solved_count' | 'last_attempt_at'>,
   now: number,
 ): string {
   if (picked.attempt_count === 0) return 'never attempted';
   const attempts = picked.attempt_count === 1 ? '1 attempt' : `${picked.attempt_count} attempts`;
-  return `${attempts}, ${share(picked.solved_count, picked.attempt_count)} solved, last ${lastAt(picked.last_attempt_at, now)}`;
+  return `${attempts} · ${solvedTimes(picked.solved_count)} · last tried ${lastAt(picked.last_attempt_at, now)}`;
 }
 
 /**

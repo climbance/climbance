@@ -11,8 +11,9 @@ screen show the statement, editor, submission history and retirement request.
   path serves the statement and stays, since serving mints nothing, as
   `../../../../api/sitting.md` gives. A retired problem's path reads as its
   record and serves nothing.
-- **The web workspace opens on the title, difficulty and statement.** Attempt
-  counts follow the statement. A disclosure holds the techniques and related
+- **The web workspace opens on the title, difficulty and statement.** The
+  difficulty and the attempt counts share the line under the title, as
+  `screen.md` gives. A disclosure holds the techniques and related
   cards so the learner can try the problem before revealing a hint. Wide
   screens give the editor three fifths of the workspace. Narrow screens open
   on Problem and keep the editor mounted when switching to and from Code.

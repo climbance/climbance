@@ -21,3 +21,13 @@ page's behaviour: its path, the timer, the runs and the submissions.
   session's. A test run mints no attempt, so the count leaves it out.
 - **On a phone the strip wraps to two lines**, so the card's title is never
   cut to fit the counts.
+
+## The Problem tab
+
+- **One line under the title holds the difficulty's `Tag` and the user's
+  record on the problem**, as `3 attempts · solved once · last tried 4 days
+  ago`. `packages/core` words the record for the web and the phone.
+- **A thin rule closes the statement.** Under it sit the `Techniques and
+  cards` disclosure and the `Report this problem` press, both lined up with
+  the statement's left edge. The press's state layer reaches past that edge,
+  as a text button's does.

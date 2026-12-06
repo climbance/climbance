@@ -156,7 +156,10 @@ describe("a problem's facts", () => {
 
   it('counts the attempts, the solved share and the last attempt', () => {
     expect(problemTried({ attempt_count: 1, solved_count: 1, last_attempt_at: '2026-11-09T12:00:00Z' }, NOW)).toBe(
-      '1 attempt, 1/1 solved, last yesterday',
+      '1 attempt · solved once · last tried yesterday',
+    );
+    expect(problemTried({ attempt_count: 3, solved_count: 0, last_attempt_at: '2026-11-06T12:00:00Z' }, NOW)).toBe(
+      '3 attempts · not solved yet · last tried 4 days ago',
     );
   });
 

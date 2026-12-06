@@ -61,7 +61,8 @@ export function ReportProblem({ problemId }: { problemId: string }) {
       <Button
         variant="link"
         size="sm"
-        className="px-0 text-muted-foreground"
+        // the text lines up with the statement; the state layer keeps its padding
+        className="-ms-3 text-muted-foreground"
         onClick={() => setOpen(true)}
       >
         <Flag />

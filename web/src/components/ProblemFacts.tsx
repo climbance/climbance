@@ -34,6 +34,7 @@ export function ProblemFacts({
   problemId,
   technique,
   submissions = 0,
+  footer,
   children,
 }: {
   problemId: string
@@ -41,6 +42,8 @@ export function ProblemFacts({
   // bumped per submission, so the counts follow the verdict
   submissions?: number
   children?: ReactNode
+  // a press under the rule, beside the disclosure: the retirement request
+  footer?: ReactNode
 }) {
   const picked = useLoaded(
     (signal) =>
@@ -55,34 +58,54 @@ export function ProblemFacts({
 
   // The statement remains readable while the optional facts load.
   const problem = picked.data
-  if (!problem) return children ?? null
+  if (!problem)
+    return (
+      <>
+        {children}
+        {footer}
+      </>
+    )
   const facts = problemFacts(problem, cards.data ?? [], technique)
+  const related = problem.techniques.length > 0 || facts.cardsLabel !== null
 
   return (
     <>
-      <Tag>{facts.difficulty}</Tag>
+      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <Tag>{facts.difficulty}</Tag>
+        <span className="text-meta text-muted-foreground">{facts.tried}</span>
+      </p>
       {children}
-      <p className="text-meta text-muted-foreground">{facts.tried}</p>
-      {(problem.techniques.length > 0 || facts.cardsLabel) && (
-        <details className="group/related text-meta">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 py-2 font-medium [&::-webkit-details-marker]:hidden">
-            <ChevronDown aria-hidden className="size-4 -rotate-90 group-open/related:rotate-0" />
-            Techniques and cards
-          </summary>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 ps-5">
-            <RelatedLinks
-              label="Techniques"
-              links={problem.techniques.map((name) => ({
-                title: techniqueLabel(name),
-                to: fromPath({ kind: 'technique', technique: name }),
-              }))}
-            />
-            <RelatedLinks
-              label="Cards"
-              links={facts.cards.map((card) => ({ title: card.title, to: cardPath(card.slug) }))}
-            />
-          </div>
-        </details>
+      {(related || footer) && (
+        <div className="space-y-1 border-t pt-2">
+          {related && (
+            <details className="group/related text-meta">
+              <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 py-2 font-medium [&::-webkit-details-marker]:hidden">
+                <ChevronDown
+                  aria-hidden
+                  className="size-4 -rotate-90 group-open/related:rotate-0"
+                />
+                Techniques and cards
+              </summary>
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 ps-5">
+                <RelatedLinks
+                  label="Techniques"
+                  links={problem.techniques.map((name) => ({
+                    title: techniqueLabel(name),
+                    to: fromPath({ kind: 'technique', technique: name }),
+                  }))}
+                />
+                <RelatedLinks
+                  label="Cards"
+                  links={facts.cards.map((card) => ({
+                    title: card.title,
+                    to: cardPath(card.slug),
+                  }))}
+                />
+              </div>
+            </details>
+          )}
+          {footer}
+        </div>
       )}
     </>
   )

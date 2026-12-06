@@ -206,7 +206,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     submissions,
   )
   const after =
-    settled && card !== null && !assisted && studied.data ? rungAfter(studied.data, problemId) : null
+    settled && card !== null && !assisted && studied.data
+      ? rungAfter(studied.data, problemId)
+      : null
 
   async function move(to: TimerMove) {
     setMoving(true)
@@ -440,10 +442,14 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             {side === 'problem' ? (
               <div className="space-y-3">
                 <h1 className="text-heading font-semibold">{served.title}</h1>
-                <ProblemFacts problemId={problemId} technique={drilled} submissions={submissions}>
+                <ProblemFacts
+                  problemId={problemId}
+                  technique={drilled}
+                  submissions={submissions}
+                  footer={<ReportProblem problemId={problemId} />}
+                >
                   <Markdown>{served.statement}</Markdown>
                 </ProblemFacts>
-                <ReportProblem problemId={problemId} />
               </div>
             ) : side === 'submissions' ? (
               <SubmissionList loaded={rows} onOpen={openSubmission} />
