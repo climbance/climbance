@@ -20,6 +20,7 @@ import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ClaimForm } from '@/components/ClaimPrompt'
 import { Loaded } from '@/components/Loaded'
+import { PickList, PickRow } from '@/components/PickRow'
 import { PythonCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
 import {
@@ -67,26 +68,23 @@ export function SubmissionList({
       {(rows) => {
         if (!rows.length) return <p className="text-meta text-muted-foreground">{NO_SUBMISSIONS}</p>
         return (
-          <ol className="-mx-4 -my-2 divide-y text-meta">
-            {submissionRows(rows, now).map((row) => (
-              <li key={row.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpen({ id: row.id, title: row.title, outcome: row.outcome })}
-                  className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 px-4 py-2 text-left hover:bg-accent"
-                >
-                  <span className={cn('font-medium', OUTCOME[row.outcome].text)}>{row.title}</span>
-                  <span className="text-muted-foreground tabular-nums">{row.cases}</span>
-                  <span className="text-muted-foreground">
-                    {[row.when, ...row.marks].join(' · ')}
-                  </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {[row.time, row.reviewed ? REVIEWED : null].filter(Boolean).join(' · ')}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <div className="-mx-4 -my-2">
+            <PickList>
+              {submissionRows(rows, now).map((row) => (
+                <PickRow
+                  key={row.id}
+                  onOpen={() => onOpen({ id: row.id, title: row.title, outcome: row.outcome })}
+                  lead={<span aria-hidden className={cn('size-2 shrink-0 rounded-full', OUTCOME[row.outcome].mark)} />}
+                  title={row.title}
+                  note={[row.when, ...row.marks, row.reviewed ? REVIEWED : null].filter(Boolean).join(' · ')}
+                  stats={[
+                    { label: '', value: row.cases },
+                    ...(row.time ? [{ label: '', value: row.time }] : []),
+                  ]}
+                />
+              ))}
+            </PickList>
+          </div>
         )
       }}
     </Loaded>

@@ -20,9 +20,8 @@ import type { components } from '@climb/core'
 import { ErrorLine } from '@/components/ErrorLine'
 import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
-import { WrappedText } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
-import { FlawCall } from '@/knowledge/FlawStated'
+import { FlawCall, FlawLines } from '@/knowledge/FlawStated'
 import { cn } from '@/lib/utils'
 import { exerciseBack } from '@/lib/paths'
 
@@ -83,40 +82,22 @@ export function JudgePage() {
         <div className="space-y-stack">
           <p className="text-meta text-muted-foreground">{item.asks}</p>
           <p className="font-mono text-meta">{judgeExample(item.example)}</p>
-          <Panel className="overflow-hidden p-0">
-            <ol className="font-mono text-meta">
-              {item.lines.map((line, index) => {
-                const number = index + 1
-                const flawed = decided?.line === number
-                return (
-                  <li key={number}>
-                    <button
-                      type="button"
-                      disabled={decided !== null}
-                      onClick={() => {
-                        setTapped(number)
-                        setClean(false)
-                      }}
-                      className={cn(
-                        'flex w-full gap-3 px-3 py-1 text-left disabled:cursor-default',
-                        !decided && 'hover:bg-accent',
-                        tapped === number && 'bg-accent',
-                        flawed && 'border-l-4 border-verdict-wrong',
-                      )}
-                    >
-                      <span className="w-6 shrink-0 text-right text-muted-foreground select-none">
-                        {number}
-                      </span>
-                      {/* a wrap continues under the line's own indent: `web-app/design-system.md` */}
-                      <span className="min-w-0 flex-1 whitespace-pre">
-                        <WrappedText code={line || ' '} />
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-          </Panel>
+          <FlawLines
+            lines={item.lines.map((text, index) => ({
+              n: index + 1,
+              text,
+              tapped: tapped === index + 1,
+              flawed: decided?.line === index + 1,
+            }))}
+            onTap={
+              decided
+                ? undefined
+                : (number) => {
+                    setTapped(number)
+                    setClean(false)
+                  }
+            }
+          />
 
           {!decided && (
             <>

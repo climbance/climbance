@@ -1319,6 +1319,7 @@ src = [
     "web/src/components/ui/**",
     "web/src/index.css",
     "web/src/components/Tag.tsx",
+    "web/src/components/Disclosure.tsx",
     "web/src/components/ProgressBar.tsx",
     "web/src/components/StepStrip.tsx",
     "web/src/components/Choice.tsx",

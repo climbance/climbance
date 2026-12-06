@@ -24,32 +24,7 @@ export function FlawStated({
   const fix = answered ? flawFixShown(q) : null
   return (
     <div className="space-y-2">
-      <Panel className="overflow-hidden p-0">
-        <ol className="font-mono text-meta">
-          {flawLines(q, tapped, answered).map((line) => (
-            <li key={line.n}>
-              <button
-                type="button"
-                disabled={!onTap}
-                onClick={() => onTap?.(line.n)}
-                className={cn(
-                  'flex w-full gap-3 px-3 py-1 text-left disabled:cursor-default',
-                  onTap && 'hover:bg-accent',
-                  line.tapped && 'bg-accent',
-                  line.flawed && 'border-l-4 border-verdict-wrong',
-                )}
-              >
-                <span className="w-6 shrink-0 text-right text-muted-foreground select-none">
-                  {line.n}
-                </span>
-                <span className="min-w-0 flex-1 whitespace-pre">
-                  <WrappedText code={line.text || ' '} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </Panel>
+      <FlawLines lines={flawLines(q, tapped, answered)} onTap={onTap} />
       {fix && (
         <div>
           <p className="text-meta text-muted-foreground">{fix.label}</p>
@@ -57,6 +32,44 @@ export function FlawStated({
         </div>
       )}
     </div>
+  )
+}
+
+/** Numbered code lines, each a tap target while `onTap` is given; the judging exercise's too. */
+export function FlawLines({
+  lines,
+  onTap,
+}: {
+  lines: { n: number; text: string; tapped: boolean; flawed: boolean }[]
+  onTap?: (line: number) => void
+}) {
+  return (
+    <Panel className="overflow-hidden p-0">
+      <ol className="font-mono text-meta">
+        {lines.map((line) => (
+          <li key={line.n}>
+            <button
+              type="button"
+              disabled={!onTap}
+              onClick={() => onTap?.(line.n)}
+              className={cn(
+                'flex w-full gap-3 px-3 py-1 text-left disabled:cursor-default',
+                onTap && 'hover:bg-accent',
+                line.tapped && 'bg-accent',
+                line.flawed && 'border-l-4 border-verdict-wrong',
+              )}
+            >
+              <span className="w-6 shrink-0 text-right text-muted-foreground select-none">
+                {line.n}
+              </span>
+              <span className="min-w-0 flex-1 whitespace-pre">
+                <WrappedText code={line.text || ' '} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </Panel>
   )
 }
 

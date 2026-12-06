@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel, Stat, Stats } from '@/components/Panel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
@@ -67,18 +68,13 @@ export function ModulePage() {
                     <p className="text-meta text-muted-foreground">{moduleSummary(retention)}</p>
                   )}
                 </Panel>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={!c.paused}
-                  onClick={() => void k.add('status', newRecord.status(module, c.paused ? 'active' : 'paused'))}
-                  className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-lg text-left text-meta font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
+                <label className="flex min-h-12 w-full items-center justify-between gap-3 text-meta font-medium">
                   {INCLUDE_IN_DAILY_STUDY}
-                  <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-input bg-muted px-0.5 group-aria-checked:border-primary group-aria-checked:bg-primary">
-                    <span className="size-4 rounded-full bg-muted-foreground motion-safe:transition-transform group-aria-checked:translate-x-5 group-aria-checked:bg-primary-foreground" />
-                  </span>
-                </button>
+                  <Switch
+                    checked={!c.paused}
+                    onCheckedChange={(on) => void k.add('status', newRecord.status(module, on ? 'active' : 'paused'))}
+                  />
+                </label>
               </Rail>
               {graph ? (
                 <ModuleMap key={module} c={c} b={b} />

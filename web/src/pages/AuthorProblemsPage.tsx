@@ -1,5 +1,4 @@
 import { Copy } from 'lucide-react'
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import {
@@ -53,6 +52,7 @@ import {
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { DataGrid, type GridCells } from '@/components/DataGrid'
+import { Disclosure } from '@/components/Disclosure'
 import { FilterMenu } from '@/components/FilterMenu'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
@@ -336,21 +336,21 @@ function Case({
   at: number
   one: AuthorProblem['cases'][number]
 }) {
-  const [whole, setWhole] = useState(false)
   return (
     <li>
-      <button
-        type="button"
-        onClick={() => setWhole(!whole)}
-        className="flex w-full items-baseline gap-3 text-left hover:bg-accent"
+      <Disclosure
+        summary={(whole) => (
+          <>
+            <span className="w-8 shrink-0 text-right tabular-nums text-muted-foreground">{at}</span>
+            <code className="min-w-0 flex-1 truncate">
+              {whole ? '' : `${cutLine(one.args)} → ${cutLine(one.expected, 24)}`}
+            </code>
+            <span className="shrink-0 text-muted-foreground">{caseNote(one)}</span>
+          </>
+        )}
       >
-        <span className="w-8 shrink-0 text-right tabular-nums text-muted-foreground">{at}</span>
-        <code className="min-w-0 flex-1 truncate">
-          {whole ? '' : `${cutLine(one.args)} → ${cutLine(one.expected, 24)}`}
-        </code>
-        <span className="shrink-0 text-muted-foreground">{caseNote(one)}</span>
-      </button>
-      {whole && <WholeCase problem={problem} id={one.id} />}
+        <WholeCase problem={problem} id={one.id} />
+      </Disclosure>
     </li>
   )
 }
