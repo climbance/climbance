@@ -167,13 +167,13 @@ claude.ai shows the tokens and the components, and changes only when
   heading built by hand on one page sits a few pixels off the next page's. A
   practice screen, the page of a problem's sitting, a cold sitting or a
   recall, opens on its sitting bar instead: the strip over its panes holding
-  the way back, the title and the presses. Its workspace gives its height to
-  the editor and the statement. The login page has no `PageHeader` either.
+  the way back, the title and the presses. The login page has none either.
+- **A card's explanation is one panel above its forms, and its reference sits
+  below them.** A reader meets when to use a technique before its forms.
 - **A labelled choice sits in a `Choice`.** One-word options read as a toggle
   group side by side, and options that need a sentence as radios, a line each.
-- **A filter shows its options while they fit**: up to six as `Chips`, and
-  more, or a list to search, in a `FilterMenu`. A chip shows its state without
-  a press.
+- **A filter shows its options while they fit**: up to six as `Chips`, and more,
+  or a list to search, in a `FilterMenu`. A chip shows its state unpressed.
 - **A page with up to six sections marks them in a `SectionBar`, and a longer
   page offers a `JumpMenu`.** Six sections fit on the bar at once.
 - **An irreversible act asks in an `AlertDialog`, and no other act asks.** A
