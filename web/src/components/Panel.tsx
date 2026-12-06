@@ -68,7 +68,10 @@ export function Hero({
         {note && <p className="max-w-prose">{note}</p>}
         <div className="flex flex-wrap gap-2 pt-2">{children}</div>
       </div>
-      <BrandSymbol className="absolute right-6 -bottom-8 hidden size-[250px] text-brand @2xl:block" />
+      {/* at most the hero's height, so a short hero cuts it at the bottom alone */}
+      <div className="absolute top-6 right-6 bottom-0 hidden items-end @2xl:flex">
+        <BrandSymbol className="aspect-square h-full max-h-[250px] w-auto translate-y-8 text-brand" />
+      </div>
     </section>
   )
 }

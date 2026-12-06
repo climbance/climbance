@@ -47,8 +47,9 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   keeps the symbol inside the launcher's safe circle, and its monochrome
   layer draws the symbol in white.
 - **The hero sits on `brand-wash`, its text in `brand-deep`.** The symbol
-  stands at its right at 250px in `brand`, cut off by the bottom edge, and
-  hides when the hero is narrower than 42rem. Its press stays Ink, since
+  stands at its right in `brand`, 250px or the hero's height if less, cut
+  off by the bottom edge. The symbol hides when the hero is narrower than
+  42rem. Its press stays Ink, since
   the press is the page's act. No new page gains a hero for the brand's sake.
 - **A solving submission opens the solved panel under the code**, on both
   clients. The panel names the problem as solved, counts the cases passed in
