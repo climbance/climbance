@@ -23,7 +23,7 @@ export const SHOW_THE_FORM = 'Show the form';
 export const RECALL_ANOTHER_FORM = 'Recall another form';
 export const CASE_DETAILS = 'Case details';
 export const HIDE_DETAILS = 'Hide details';
-export const PRACTISING = 'Practice: the graded result and the spaced check stay as they were.';
+export const PRACTISING = 'Practice: a run here never changes the graded result or the spaced check.';
 export const DIFFERENT_APPROACH = 'Your version takes a different approach; compare it with the form.';
 export const takeHintLabel = (hint: Hint) => `Show ${HINT_NAMES[hint]}`;
 export const hintShown = (hint: Hint) => (hint === 'notes' ? 'The notes' : 'The form');
@@ -63,9 +63,12 @@ export function recallSummary(results: CaseResult[], hints: Hint[]): string {
   return `${outcome[0].toUpperCase()}${outcome.slice(1)} · ${taken}`;
 }
 
-export function practiceSummary(results: CaseResult[]): string {
+/** The left footer's line while practising: the last practice run, and that
+ * the graded recall stands. */
+export function practiceLine(results: CaseResult[] | null): string {
+  if (results === null) return PRACTISING;
   const passed = results.filter((one) => one.outcome === 'passed').length;
-  return `Practice run: ${passed} of ${cases(results.length)} passed`;
+  return `Practice: ${passed} of ${cases(results.length)} passed · the graded result stands`;
 }
 
 // the check never opens within three days of the last review: `api/template-schedule.md`

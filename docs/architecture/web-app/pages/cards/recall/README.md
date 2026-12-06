@@ -28,12 +28,12 @@ sends the browser to it.
   as on the web. A menu switches between the card's templates, where the web's
   page holds the same menu.
 - **A recall before its template's spaced check opens says that it moved the
-  check.** The result reads `A recall before <date> moves the spaced check to
-  <date> or later.` The second date is the recall plus three days. A recall is
-  a review, and the check never opens within three days of the last review, as
-  `../../../../api/template-schedule.md` gives. The engine names the asked
-  template's check as `check_opens` on the prompt, and `packages/core` writes
-  the line for both clients.
+  check.** The phone's result reads `A recall before <date> moves the spaced
+  check to <date> or later.` The second date is the recall plus three days. A
+  recall is a review, and the check never opens within three days of the
+  last review, as `../../../../api/template-schedule.md` gives. The engine
+  names the asked template's check as `check_opens` on the prompt, and
+  `packages/core` writes the line for both clients.
 
 ## The layout
 
@@ -56,3 +56,33 @@ The web page keeps one layout in every state, so nothing moves after Run.
   content keeps its height, so the editor never shifts.
 - **The form's pane holds a dashed placeholder before Run.** The form is
   never in view while the user is recalling it.
+
+## The states
+
+- **Before Run, the left pane holds the editor.** Its footer reads `From
+  memory. Running checks it against N cases.` beside `Run the cases`.
+- **A graded run names its verdict in the left pane's header.** `Recalled:
+  N of N cases` is in the passed verdict colour, and `Not recalled: X of N
+  cases` in the wrong one. The editor turns read-only and holds the code as
+  it ran.
+- **A failed recall withholds the form until a press.** The form's pane
+  reads `Not quite yet. Try again as practice, or show the form to compare.`
+  with `Try again (practice)` and `Show the form`. A user who tries again
+  from memory first learns the form more than one who reads it at once.
+- **Try again makes the editor editable, and its run is a practice run.**
+  The press reads `Run (practice)`, and the footer says that a run here
+  never changes the graded result or the spaced check.
+  `../../../../api/recall.md` gives why no schedule reads a practice run.
+- **A passed recall shows the form at once.** The user recalled the form
+  already, and the comparison confirms it.
+- **The form's footer says what the graded run did to the spaced check.**
+  It reads `The check moves to <date> or later.` before the check opens or
+  after a run that was not a clean pass. A clean pass at an open check reads
+  `This recall passes the spaced check.` `Recall another form` sits beside
+  it. `../../../../api/template-schedule.md` gives the three-day floor the
+  date adds.
+- **After Run, the left footer summarises the run and offers `Case
+  details`.** The details list one row per case: the outcome in words beside
+  its mark, the arguments, the expected value against the returned one, or
+  the error. Colour is never the only signal, since a colour-blind user
+  reads the words.

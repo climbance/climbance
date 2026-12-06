@@ -5,6 +5,7 @@ import {
   caseRows,
   compareLines,
   linesDiffer,
+  practiceLine,
   recallConsequence,
   recallPlace,
   recallSummary,
@@ -95,5 +96,14 @@ describe('compareLines', () => {
 
   it('ignores blank lines and trailing space', () => {
     expect(compareLines('a\n\nb  \n', 'a\nb\n').differing).toBe(0);
+  });
+});
+
+describe('practiceLine', () => {
+  it('says a practice run leaves the graded result standing', () => {
+    expect(practiceLine(null)).toBe('Practice: a run here never changes the graded result or the spaced check.');
+    expect(practiceLine([result('passed'), result('wrong')])).toBe(
+      'Practice: 1 of 2 cases passed · the graded result stands',
+    );
   });
 });

@@ -1398,6 +1398,7 @@ src = [
     "web/src/pages/RecallPage.tsx",
     "web/src/components/RecallPrompt.tsx",
     "web/src/components/RecallScreen.tsx",
+    "web/src/components/RecallCases.tsx",
     "web/src/pages/JudgePage.tsx",
     "web/src/pages/FillPage.tsx",
     "web/src/components/CardGraph.tsx",
