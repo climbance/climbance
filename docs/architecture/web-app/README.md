@@ -13,6 +13,7 @@ page or journey that owns it.
 |---|---|
 | [`areas.md`](areas.md) | A page's areas: the header, the body, the act, rows, panels and sections |
 | [`design-system.md`](design-system.md) | The tokens, the colours, the type, code and tables |
+| [`brand.md`](brand.md) | The logo, the brand colour and the places the brand appears |
 | [`pages/shell/`](pages/shell/README.md) | Navigation, shared layout, account controls and loading states |
 | `pages/<section>/<page>/` | One page each, listed under `## The pages` |
 

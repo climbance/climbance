@@ -11,7 +11,7 @@ export function ProgressBar({ value, total, label }: Props) {
       aria-valuenow={value}
       className="h-1 w-full overflow-hidden rounded-full bg-muted"
     >
-      <div className="h-full rounded-full bg-brand" style={{ width: `${share * 100}%` }} />
+      <div className="h-full rounded-full bg-primary" style={{ width: `${share * 100}%` }} />
     </div>
   )
 }

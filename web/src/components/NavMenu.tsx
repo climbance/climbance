@@ -49,7 +49,7 @@ export function NavMenu() {
           )}
         >
           {/* Only the wordmark's dot is visible at phone width. */}
-          <span aria-hidden className="size-2.5 rounded-full bg-brand" />
+          <span aria-hidden className="size-2.5 rounded-full bg-primary" />
           <span className="sr-only sm:not-sr-only">Climbance</span>
         </Link>
         <div

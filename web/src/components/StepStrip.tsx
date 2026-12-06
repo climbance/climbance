@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 // `web-app/pages/cards/card/README.md`
 
 const fill = (mark: CardStepsView['steps'][number]['mark'], lapsed: boolean) =>
-  mark === 'ahead' ? 'bg-muted' : mark === 'current' && lapsed ? 'bg-tertiary' : 'bg-brand'
+  mark === 'ahead' ? 'bg-muted' : mark === 'current' && lapsed ? 'bg-tertiary' : 'bg-primary'
 
 /** The four steps with their names, and the line saying what moves the card on unless a panel says it. */
 export function StepStrip({ view, line = true }: { view: CardStepsView; line?: boolean }) {

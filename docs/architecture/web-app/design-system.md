@@ -51,8 +51,8 @@ claude.ai shows the tokens and the components, and changes only when
 
 - **The primary ink marks the main act, progress and the current selection.**
   Ink keeps the brand colour out of the way, so the verdict colours carry the
-  meaning. The act is the page's act and the wordmark's dot, and progress a
-  progress bar's filled part. The selection is a selected tab's indicator, a
+  meaning. The act is the page's act, and progress a progress bar's filled
+  part and a card's steps. The selection is a selected tab's indicator, a
   switch that is on and a resize handle dragged or focused, as M3 draws them,
   and a picked answer or a map's selected node, in the primary container.
   Links, hover colours and status dots never read in primary.
@@ -88,10 +88,10 @@ claude.ai shows the tokens and the components, and changes only when
   size by its role cannot choose a size no other page uses. M3's letter
   spacing is left out, since it is tuned for Roboto and the pages set Geist.
 - **A page's title reads in the display role, and a section's heading in the
-  headline role**, both heavy and set tight, as M3 Expressive's emphasised
-  type. The two are the page's landmarks, so they carry its weight. A practice
-  screen's pane headings read in the body or meta role instead, since its
-  workspace gives its height to the editor and the statement.
+  headline role**, both semibold and set tight. The two are the page's
+  landmarks, so they carry its weight. A practice screen's pane headings read
+  in the body or meta role instead, since its workspace gives its height to
+  the editor and the statement.
 - **An eyebrow names what a title or a column is filed under**: the breadcrumb
   over a detail page's title, a hero's label, a sidebar's heading and a
   table's column heads. It reads in the code font, in small capitals.

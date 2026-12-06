@@ -36,7 +36,7 @@ export function WorkspaceHeader({
             aria-label="Climbance"
             className="flex size-6 items-center justify-center"
           >
-            <span aria-hidden className="size-2.5 rounded-full bg-brand" />
+            <span aria-hidden className="size-2.5 rounded-full bg-primary" />
           </Link>
         )}
         {navigation}
