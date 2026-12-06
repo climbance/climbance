@@ -18,6 +18,37 @@ run. `../../../../content-repo/cards.md` gives the card, and
   run is open the bar holds the next rung, and the run's progress and its
   recall read at the top of the card, as on the web.
 
+## The steps of a run
+
+- **A started card shows its card step on a strip of four: Learn, Wait, Check
+  and Kept.** The strip marks the steps passed, the current step and the
+  steps ahead, and one line under the strip says what moves the card on. A
+  state name alone left a learner unable to tell why a card was not done.
+- **Learn is the acquiring card.** The line counts the required rungs solved,
+  since the solve of the last required rung ends the step.
+- **Wait is the consolidating card none of whose spaced checks has opened.**
+  The line gives the day the first check opens, since a recall before that
+  day graduates nothing.
+- **Check is the consolidating card with a spaced check open or owed, or with
+  nothing left but a probe.** The line counts the forms to recall, and names
+  the probe while none is solved.
+- **Kept is the graduated card.** The line gives the day the next recall
+  falls due, since a kept form is still reviewed.
+- **A lapsed card stands on Check, with Kept unmarked, and its row names the
+  step Check again.** The strip keeps its four names, since a longer name
+  wraps in the desk's right column. The line names the form the failed review
+  missed and the day of the failure, then the spaced check the failure
+  reopened. Without the cause, a card leaving Kept reads as an error of the
+  page.
+- **`packages/core` computes the step and the line from the card's status.**
+  `../../../../api/card-states.md` gives the status, which a card's page and
+  a card's row both carry, so both clients show one step for one card.
+- **The card's page shows the strip with its line over the run's counts, and
+  a started card's row shows the strip with the step's name.** A row has no
+  room for the line, and the card's page is one press away.
+- **A card not started shows no strip.** The page's act is the start, and a
+  strip of four unmarked steps would read as progress not made.
+
 ## Reading and continuing a card
 
 - **On a desk the brief, the ladder, the probes and the templates read in

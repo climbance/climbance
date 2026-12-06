@@ -136,6 +136,18 @@ Deferred, since only use answers each:
   core template being a gap.
 - A core template added by a re-seed to a card that already graduated.
 
+## The status a client reads
+
+- **A card's status carries what the card still waits for**: each spaced
+  check, whether a probe is left to solve, and each lapse with its form and
+  the day of the failed review. The two clients compute the card step from
+  the status, as `../web-app/pages/cards/card/README.md` gives. The card
+  state alone names where the card is and leaves out the event that moves the
+  card on.
+- **A card's page and a card's row carry the same status.** One function
+  folds the status for `/api/cards/{slug}` and for `/api/cards`, so the page
+  and the row cannot show two steps for one card.
+
 ## Prerequisite progress
 
 The board recommends a new card once the learner has met its prerequisites.

@@ -23,6 +23,7 @@ import {
   rungRecordLabel,
   cardNote,
   cardProgress,
+  cardSteps,
   startCardRun,
   cardSubtopics,
   CARD_SUBTOPICS,
@@ -46,6 +47,7 @@ import { Panel, Stat, Stats } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
 import { TemplatePanel } from '@/components/TemplatePanel'
 import { ProgressBar } from '@/components/ProgressBar'
+import { StepStrip } from '@/components/StepStrip'
 import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { useSections } from '@/lib/sections'
@@ -132,7 +134,7 @@ export function CardPage() {
                       starts measuring it: the ladder counts the attempts made
                       after it */}
                 {studied.run ? (
-                  <Progress studied={studied} />
+                  <Progress studied={studied} now={now} />
                 ) : (
                   <Start
                     onStart={study}
@@ -185,11 +187,13 @@ export function CardPage() {
 
 // the three folds a run makes readable, as counts: the ladder's progress, the
 // forms recalled, and the probes the start drew
-function Progress({ studied }: { studied: Studied }) {
+function Progress({ studied, now }: { studied: Studied; now: number }) {
   const { solved, rungs, recalled, forms, probes, next, recallable } = cardProgress(studied)
+  const steps = cardSteps(studied.status, now)
 
   return (
     <Panel>
+      {steps && <StepStrip view={steps} />}
       <Stats>
         <Stat value={`${solved}/${rungs}`} label={RUNGS_SOLVED} />
         <Stat value={`${recalled}/${forms}`} label={FORMS_RECALLED} />

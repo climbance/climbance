@@ -1,5 +1,5 @@
 import { BookCheck, BookOpen, BookX } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useNavigationType, useParams } from 'react-router'
 
 import {
@@ -49,6 +49,7 @@ export function LessonPage() {
 
   const minutes = c && x ? lessonMinutes(c, x) : 0
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
+  const [now] = useState(() => Date.now())
   return (
     <article className="space-y-section">
       <PageHeader breadcrumbs={breadcrumbs} title={title}
@@ -57,7 +58,7 @@ export function LessonPage() {
         blank={LESSON_MISSING} blankWhen={(page) => !page.x}>
         {({ c, x }) => {
           if (!c || !x) return null
-          const catalogue = catalogueEntries(listed.data ?? [])
+          const catalogue = catalogueEntries(listed.data ?? [], now)
           const cards = lessonCards(c, x, catalogue)
           return (
             <div className="space-y-section">

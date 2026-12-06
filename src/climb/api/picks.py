@@ -17,7 +17,7 @@ from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.diagnosing import measured_causes
 from climb.glicko import Rated
-from climb.graduation import Slip, failed_sittings, reading, slips
+from climb.graduation import Slip, failed_sittings, fold, slips
 from climb.grouping import DerivedSitting, derived
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
@@ -246,7 +246,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     for card in cards:
         run = runs.get(card.id)
         rungs = held[card.slug].rungs if card.slug in held else []
-        state, upcoming = reading(
+        state, waits, due = fold(
             card, run, rungs, attempts, by_id, recalls[card.id], slipped, ran=ran
         )
         readings.append(
@@ -257,8 +257,9 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
                 run=run,
                 rungs=rungs,
                 state=state,
-                next=upcoming,
+                next=waits.checks[0] if waits.checks else due,
                 ability=read[card.technique][0].rating if card.technique in read else None,
+                waits=waits,
             )
         )
     found_reviews = reviews(every, attempts, by_id, ran=ran) if picking else {}

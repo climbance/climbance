@@ -10,6 +10,7 @@ from climb.api.ai_sittings import router as ai_sittings
 from climb.api.apps import router as apps
 from climb.api.assistant import router as assistant
 from climb.api.author import router as author
+from climb.api.card_reads import router as card_reads
 from climb.api.cold import router as cold
 from climb.api.devlogin import router as dev_login_router
 from climb.api.feedback import router as feedback
@@ -71,6 +72,7 @@ def create_app(
     app.add_exception_handler(TooOften, _refused)
     app.add_exception_handler(Faulted, _refused)
     app.include_router(reads, prefix=PREFIX)
+    app.include_router(card_reads, prefix=PREFIX)
     app.include_router(listing, prefix=PREFIX)
     app.include_router(prompts, prefix=PREFIX)
     app.include_router(writes, prefix=PREFIX)

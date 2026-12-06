@@ -3,7 +3,10 @@ from helpers import T0, browsing
 from matching import card, seeded, template
 from sqlalchemy import event
 
-from climb.api.reads import Recalled, RecallReading, _marks
+from climb.api.card_reads import Recalled, RecallReading, _marks, _status
+from climb.graduation import Waits
+from climb.ladder import CardState
+from climb.pick import CardReading
 from climb.schema import Hint
 
 USER = "u-4f9c2a"
@@ -115,3 +118,25 @@ def test_a_rows_marks_read_each_template_once_one_was_recalled(database):
         recalled(4, True, True),
     ]
     assert [mark.reading for mark in _marks(held, rows)] == list(RecallReading)
+
+
+def test_a_status_names_each_lapsed_form_by_its_title(database):
+    """The row holds no template, so the lapse carries the title the card step
+    names, in the card's order."""
+    (held,) = seeded(database, card("c-a", templates=[template("one"), template("two")]))
+    first, second = held.templates
+    read = CardReading(
+        card=held,
+        depth=0,
+        locked=False,
+        run=None,
+        rungs=[],
+        state=CardState.LAPSED,
+        next=None,
+        waits=Waits(lapses={second.id: T0, first.id: T0}),
+    )
+
+    status = _status(read, None, [], [])
+
+    assert [(one.title, one.at) for one in status.lapses] == [("one", T0), ("two", T0)]
+    assert (status.checks, status.probe_left) == ([], False)

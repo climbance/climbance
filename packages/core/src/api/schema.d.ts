@@ -21,57 +21,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/cards': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Every Card */
-    get: operations['every_card_api_cards_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/cards/{slug}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Card */
-    get: operations['card_api_cards__slug__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/techniques/{technique}/cards': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Cards */
-    get: operations['cards_api_techniques__technique__cards_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/techniques/{technique}/candidates': {
     parameters: {
       query?: never;
@@ -115,6 +64,57 @@ export interface paths {
     };
     /** Sitting */
     get: operations['sitting_api_sittings__sitting_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cards': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every Card */
+    get: operations['every_card_api_cards_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cards/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Card */
+    get: operations['card_api_cards__slug__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/techniques/{technique}/cards': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cards */
+    get: operations['cards_api_techniques__technique__cards_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2294,6 +2294,21 @@ export interface components {
       recall: components['schemas']['RecallMark'][];
       /** Last At */
       last_at: string | null;
+      /**
+       * Checks
+       * @default []
+       */
+      checks: components['schemas']['Next'][];
+      /**
+       * Probe Left
+       * @default false
+       */
+      probe_left: boolean;
+      /**
+       * Lapses
+       * @default []
+       */
+      lapses: components['schemas']['Lapse'][];
     };
     /**
      * CardTopic
@@ -2962,6 +2977,19 @@ export interface components {
      */
     Label: {
       mode: components['schemas']['FailureMode'];
+    };
+    /**
+     * Lapse
+     * @description A form missed since the card graduated, and when the review failed.
+     */
+    Lapse: {
+      /** Title */
+      title: string;
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
     };
     /** LessonMark */
     LessonMark: {
@@ -4060,6 +4088,7 @@ export interface components {
       probes: components['schemas']['Probed'][];
       /** Waiting */
       waiting: components['schemas']['Waiting'][];
+      status: components['schemas']['CardStatus'];
     };
     /** Submission */
     Submission: {
@@ -4687,88 +4716,6 @@ export interface operations {
       };
     };
   };
-  every_card_api_cards_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ListedCard'][];
-        };
-      };
-    };
-  };
-  card_api_cards__slug__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Studied'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  cards_api_techniques__technique__cards_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        technique: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Card'][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
   offered_api_techniques__technique__candidates_get: {
     parameters: {
       query?: never;
@@ -4849,6 +4796,88 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Seated'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  every_card_api_cards_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListedCard'][];
+        };
+      };
+    };
+  };
+  card_api_cards__slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Studied'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cards_api_techniques__technique__cards_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        technique: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Card'][];
         };
       };
       /** @description Validation Error */

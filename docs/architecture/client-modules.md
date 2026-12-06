@@ -90,6 +90,7 @@ flowchart LR
         core_api["api"]
         core_ask["ask"]
         core_baseline["baseline"]
+        core_cardsteps["cardsteps"]
         core_certs["certs"]
         core_certview["certview"]
         core_claim["claim"]
@@ -168,6 +169,8 @@ flowchart LR
     core_bank --> core_answer
     core_bank --> core_grid
     core_baseline --> core_exam
+    core_cardsteps --> core_api
+    core_cardsteps --> core_words
     core_certs --> core_schedule
     core_certview --> core_order
     core_certview --> core_screens
@@ -216,6 +219,7 @@ flowchart LR
     core_placed --> core_types
     core_placement --> core_exam
     core_practice --> core_account
+    core_practice --> core_cardsteps
     core_practice --> core_lessontext
     core_practice --> core_schedule
     core_queue --> core_select

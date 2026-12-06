@@ -119,6 +119,7 @@ it('hides Algorithms short drills on the overview and a technique card', async (
       trigger: '', brief: '', templates: [], selector: { technique: slug, size: 0 },
     },
     run: null, rungs: [], gaps: [], recall: [], probes: [], waiting: [],
+    status: { started_at: null, state: 'not_started', next: null, ladder: null, recall: [], last_at: null, checks: [], probe_left: false, lapses: [] },
   }
   const cardLoad = vi.spyOn(loaded, 'useLoaded').mockReturnValue({
     key: `card:${slug}`, data: studied, retry: vi.fn(),

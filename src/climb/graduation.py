@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 
 from fsrs import Rating
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from climb.grouping import grouped
 from climb.knowledge.schedule import Review
@@ -46,6 +46,17 @@ class Next(BaseModel):
     owed: datetime | None = None
 
 
+class Waits(BaseModel):
+    """What a card past its ladder still waits for: `api/card-states.md`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    checks: list[Next] = []  # each spaced check, the earliest first
+    probe: bool = False  # no probe is solved, and none is waived
+    # each lapsed template's first failure that missed the form
+    lapses: dict[str, datetime] = {}
+
+
 def reading(
     card: Card,
     run: CardRun | None,
@@ -57,8 +68,8 @@ def reading(
     *,
     ran: Sequence[TestRunHead] = (),
 ) -> tuple[CardState, Next | None]:
-    state, checks, recall = _read(card, run, rungs, attempts, problems, recalls, slips, ran)
-    return state, checks[0] if checks else recall
+    state, waits, recall = fold(card, run, rungs, attempts, problems, recalls, slips, ran=ran)
+    return state, waits.checks[0] if waits.checks else recall
 
 
 def checks(
@@ -73,22 +84,25 @@ def checks(
     ran: Sequence[TestRunHead] = (),
 ) -> list[Next]:
     """Every spaced check the card waits for, the earliest first."""
-    return _read(card, run, rungs, attempts, problems, recalls, slips, ran)[1]
+    return fold(card, run, rungs, attempts, problems, recalls, slips, ran=ran)[1].checks
 
 
-def _read(
+def fold(
     card: Card,
     run: CardRun | None,
     rungs: Sequence[Rung],
     attempts: Sequence[Attempt],
     problems: Mapping[str, Problem | ProblemHead],
     recalls: Sequence[RecallAttempt],
-    slips: Collection[Slip],
-    ran: Sequence[TestRunHead],
-) -> tuple[CardState, list[Next], Next | None]:
+    slips: Collection[Slip] = frozenset(),
+    *,
+    ran: Sequence[TestRunHead] = (),
+) -> tuple[CardState, Waits, Next | None]:
+    """The card state, what the card waits for, and a graduated card's next
+    due recall."""
     state = card_state(run is not None, rungs)
     if run is None or state is CardState.NOT_STARTED:
-        return state, [], None
+        return state, Waits(), None
     required = sorted((one for one in rungs if one.required), key=_joined)
     # the ladder as it stood each time a rung joined, the earliest first: a
     # graduated card no longer reads the ladder, so a rung that joined after
@@ -107,7 +121,7 @@ def _read(
         )
         if not later or (graduated is not None and graduated < _joined(later[0])):
             return past, waits, recall
-    return CardState.ACQUIRING, [], None
+    return CardState.ACQUIRING, Waits(), None
 
 
 def _joined(rung: Rung) -> datetime:
@@ -124,9 +138,9 @@ def _past_ladder(
     recalls: Sequence[RecallAttempt],
     slips: Collection[Slip],
     ran: Sequence[TestRunHead],
-) -> tuple[CardState, list[Next], Next | None, datetime | None]:
+) -> tuple[CardState, Waits, Next | None, datetime | None]:
     """Consolidating, graduated or lapsed once every required rung is solved,
-    with the checks waited for, the due recall and when the card first
+    with what the card waits for, the due recall and when the card first
     graduated."""
     first: datetime | None = None
     found = reviews(recalls, attempts, problems, ran=ran)
@@ -144,14 +158,19 @@ def _past_ladder(
         if any(at is None for at in passed.values()) or needs_probe:
             waiting = [t for t, at in passed.items() if at is None]
             state = CardState.LAPSED if graduated else CardState.CONSOLIDATING
-            return state, _checks(waiting, found), None, first
+            waits = Waits(
+                checks=_checks(waiting, found),
+                probe=needs_probe,
+                lapses={t: pending[t] for t in waiting} if graduated else {},
+            )
+            return state, waits, None, first
         moments = [at for at in passed.values() if at is not None]
         moment = max(moments + ([probe] if probe else []), default=consolidated)
         graduated = True
         first = first or moment
         lapsed = _lapses(recallable, found, slips, after=moment)
         if not lapsed:
-            return CardState.GRADUATED, [], _next_recall(recallable, found), first
+            return CardState.GRADUATED, Waits(), _next_recall(recallable, found), first
         pending = lapsed
 
 

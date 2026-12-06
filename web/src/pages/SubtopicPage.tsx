@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 
 import {
@@ -42,6 +42,7 @@ export function SubtopicPage() {
   const { catalog, board } = useLearner()
   // the cards add to the page, so a failed list reads as none
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
+  const [now] = useState(() => Date.now())
   const page = useMemo(() => {
     const c = catalog?.courses.find((one) => one.slug === module)
     const b = board(null)
@@ -68,7 +69,7 @@ export function SubtopicPage() {
       >
         {({ c, view, b }) => {
           if (!c || !view) return null
-          const catalogue = catalogueEntries(listed.data ?? [])
+          const catalogue = catalogueEntries(listed.data ?? [], now)
           const cards = subtopicCards(c, sub, catalogue)
           const { passed, total } = view.progress
           const study = (

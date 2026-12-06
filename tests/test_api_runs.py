@@ -214,6 +214,17 @@ def test_the_cards_list_reads_where_each_card_stands(client, database):
     assert status["last_at"] == (began + timedelta(minutes=5)).isoformat().replace("+00:00", "Z")
 
 
+def test_a_card_s_page_carries_the_status_its_row_carries(client):
+    """One fold serves both, so the page and the row show one card step."""
+    for started in (False, True):
+        if started:
+            client.post("/api/cards/sliding-window/runs")
+        (row,) = client.get("/api/cards").json()
+        page = client.get("/api/cards/sliding-window").json()
+        assert page["status"] == row["status"]
+        assert (page["status"]["checks"], page["status"]["probe_left"]) == ([], False)
+
+
 def test_an_unstarted_card_reads_no_progress(client):
     (listed,) = client.get("/api/cards").json()
 

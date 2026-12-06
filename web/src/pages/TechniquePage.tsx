@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
 
 import {
@@ -37,8 +38,9 @@ export function TechniquePage() {
     `technique-cards:${technique}`,
   )
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
+  const [now] = useState(() => Date.now())
   useListScroll(!!listed.data && !!taught.data && !!rows.data)
-  const entries = catalogueEntries(listed.data ?? [])
+  const entries = catalogueEntries(listed.data ?? [], now)
   const cards = techniqueCards(entries, taught.data ?? [])
 
   return (

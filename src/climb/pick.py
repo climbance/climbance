@@ -2,12 +2,12 @@
 
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from pydantic import BaseModel
 
-from climb.graduation import Next, NextKind
+from climb.graduation import Next, NextKind, Waits
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung, next_rung
 from climb.schema import Act, Attempt, Card, CardRun, Problem, ProblemHead, Rank
@@ -38,6 +38,7 @@ class CardReading:
     state: CardState
     next: Next | None
     ability: float | None = None  # the card's technique's, absent with no game
+    waits: Waits = field(default_factory=Waits)
 
 
 def in_flight(reading: CardReading, now: datetime) -> bool:

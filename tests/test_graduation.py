@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import make_problem
 
-from climb.graduation import NextKind, checks, reading, slips
+from climb.graduation import NextKind, Waits, checks, fold, reading, slips
 from climb.ladder import CardState, Rung
 from climb.schema import (
     Attempt,
@@ -174,6 +174,22 @@ def test_a_self_label_stands_over_the_diagnosis():
     """The user's `gap` lapses the card though the machine said `slip`."""
     state = after_failure({FAILED.id: FailureMode.GAP}, {FAILED.id: Cause.SLIP})
     assert state is CardState.LAPSED
+
+
+def test_the_fold_names_what_a_consolidating_card_waits_for():
+    """The card step is read from these: a check per form, and the probe."""
+    _, waits, _ = fold(CARD, RUN, RUNGS, LADDER, PROBLEMS, [])
+    assert [one.template_id for one in waits.checks] == ["t1"]
+    assert waits.probe and waits.lapses == {}
+    assert not fold(CARD, RUN, RUNGS, PROBED, PROBLEMS, [])[1].probe
+
+
+def test_the_fold_names_the_form_a_lapse_missed_and_when():
+    """A lapsed card waits on no probe, and a graduated one on nothing."""
+    failed = recall(SOLVED + 10 * DAY, passed=False)
+    _, waits, _ = fold(CARD, RUN, RUNGS, PROBED, PROBLEMS, [CHECKED, failed])
+    assert waits.lapses == {"t1": failed.created_at} and not waits.probe
+    assert fold(CARD, RUN, RUNGS, PROBED, PROBLEMS, [CHECKED])[1] == Waits()
 
 
 def test_a_lapsed_card_graduates_again_on_a_spaced_recall():

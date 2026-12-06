@@ -98,8 +98,7 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 
 ## Card runs and the pick
 
-- **Card run**: the record that a card was started, and the probes it was
-  given.
+- **Card run**: the record that a card was started, and of its probes.
 - **Pick**: the one problem or recall the board serves, read from FSRS,
   mastery and the cards' states.
 - **Offer**: one act the pick's order holds for the user: a recall, a sitting
@@ -121,6 +120,8 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   A graduated card is done.
 - **Lapsed**: the card state of a graduated card one of whose templates has
   since had a review rated Again by a failure that missed the form.
+- **Card step**: a started card's place on the way to graduation, as both
+  clients show it: Learn, Wait, Check or Kept. Derived from the card's status.
 
 ## Recall and short exercises
 

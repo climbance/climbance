@@ -1,4 +1,5 @@
 import { CARDS_TITLE, OF, CARDS_NONE } from '@climb/core'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { api, type ListedCard } from '@/api/client'
@@ -37,7 +38,8 @@ export function CardsPage() {
 }
 
 function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
-  const entries = catalogueEntries(cards)
+  const [now] = useState(() => Date.now())
+  const entries = catalogueEntries(cards, now)
   if (graph) return <CardGraph cards={entries} />
   const names = catalogueNames(entries)
   const active = entries.filter((card) => card.status.state === 'acquiring' || card.status.state === 'consolidating')

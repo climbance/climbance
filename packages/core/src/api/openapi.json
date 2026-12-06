@@ -23,110 +23,6 @@
         }
       }
     },
-    "/api/cards": {
-      "get": {
-        "summary": "Every Card",
-        "operationId": "every_card_api_cards_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ListedCard"
-                  },
-                  "type": "array",
-                  "title": "Response Every Card Api Cards Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/cards/{slug}": {
-      "get": {
-        "summary": "Card",
-        "operationId": "card_api_cards__slug__get",
-        "parameters": [
-          {
-            "name": "slug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Slug"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Studied"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/techniques/{technique}/cards": {
-      "get": {
-        "summary": "Cards",
-        "operationId": "cards_api_techniques__technique__cards_get",
-        "parameters": [
-          {
-            "name": "technique",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Technique"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Card"
-                  },
-                  "title": "Response Cards Api Techniques  Technique  Cards Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/techniques/{technique}/candidates": {
       "get": {
         "summary": "Offered",
@@ -231,6 +127,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Seated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cards": {
+      "get": {
+        "summary": "Every Card",
+        "operationId": "every_card_api_cards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListedCard"
+                  },
+                  "type": "array",
+                  "title": "Response Every Card Api Cards Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cards/{slug}": {
+      "get": {
+        "summary": "Card",
+        "operationId": "card_api_cards__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Studied"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/techniques/{technique}/cards": {
+      "get": {
+        "summary": "Cards",
+        "operationId": "cards_api_techniques__technique__cards_get",
+        "parameters": [
+          {
+            "name": "technique",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Technique"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Card"
+                  },
+                  "title": "Response Cards Api Techniques  Technique  Cards Get"
                 }
               }
             }
@@ -6000,6 +6000,27 @@
               }
             ],
             "title": "Last At"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Next"
+            },
+            "type": "array",
+            "title": "Checks",
+            "default": []
+          },
+          "probe_left": {
+            "type": "boolean",
+            "title": "Probe Left",
+            "default": false
+          },
+          "lapses": {
+            "items": {
+              "$ref": "#/components/schemas/Lapse"
+            },
+            "type": "array",
+            "title": "Lapses",
+            "default": []
           }
         },
         "type": "object",
@@ -7733,6 +7754,26 @@
         ],
         "title": "Label",
         "description": "The one mode the solver picked. A skipped label sends no request."
+      },
+      "Lapse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "at"
+        ],
+        "title": "Lapse",
+        "description": "A form missed since the card graduated, and when the review failed."
       },
       "LessonMark": {
         "properties": {
@@ -10608,6 +10649,9 @@
             },
             "type": "array",
             "title": "Waiting"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CardStatus"
           }
         },
         "type": "object",
@@ -10618,7 +10662,8 @@
           "gaps",
           "recall",
           "probes",
-          "waiting"
+          "waiting",
+          "status"
         ],
         "title": "Studied",
         "description": "A card as its page reads it. The ladder, the progress and the recall\nstate are folds, and `content-repo/cards.md` gives why none is stored."

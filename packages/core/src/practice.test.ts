@@ -74,6 +74,9 @@ const card = (slug: string, extra: Partial<ListedCard> = {}, status: Partial<Lis
       ladder: null,
       recall: [],
       last_at: null,
+      checks: [],
+      probe_left: false,
+      lapses: [],
       ...status,
     },
   }) as ListedCard;
@@ -247,7 +250,7 @@ describe("a card's row", () => {
     const row = cardRow(started, null, NOW);
     expect(row.aside).toBe('today');
     expect(row.trigger).toBeNull();
-    expect(row.state).toMatch(/^acquiring · started .+ · ladder 2\/4, required 1\/3 · 1 form uncovered$/);
+    expect(row.state).toMatch(/^Learn · started .+ · ladder 2\/4, required 1\/3 · 1 form uncovered$/);
     expect(row.progress).toEqual({ solved: 2, rungs: 4 });
     expect(row.ability).toBeNull();
   });

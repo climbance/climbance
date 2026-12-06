@@ -1,5 +1,5 @@
-import { plain } from '@climb/core'
-import { Check, Circle, Clock3, Grid2X2, Layers, ListOrdered, ListTree, Network, TextCursorInput, type LucideIcon } from 'lucide-react'
+import { cardSteps, plain } from '@climb/core'
+import { Grid2X2, Layers, ListOrdered, ListTree, Network, TextCursorInput, type LucideIcon } from 'lucide-react'
 
 import type { ListedCard } from '@/api/client'
 
@@ -12,16 +12,7 @@ export const catalogueTopics = {
   other: { name: 'Other techniques', icon: ListTree },
 } satisfies Record<NonNullable<ListedCard['topic_id']>, { name: string; icon: LucideIcon }>
 
-const inProgress = { label: 'In progress', icon: Circle, tone: 'size-2 fill-primary text-primary' }
-export const cardProgressLabels = {
-  not_started: null,
-  acquiring: inProgress,
-  consolidating: inProgress,
-  graduated: { label: 'Graduated', icon: Check, tone: 'size-4 text-verdict-passed' },
-  lapsed: { label: 'Due for review', icon: Clock3, tone: 'size-4 text-tertiary' },
-}
-
-export function catalogueEntries(cards: ListedCard[]) {
+export function catalogueEntries(cards: ListedCard[], now: number) {
   // Several cards can share a title prefix, such as "DP". Keep those titles in full.
   const prefixes = new Map<string, number>()
   for (const card of cards) {
@@ -29,6 +20,7 @@ export function catalogueEntries(cards: ListedCard[]) {
     prefixes.set(prefix, (prefixes.get(prefix) ?? 0) + 1)
   }
   return cards.map((card) => {
+    const steps = cardSteps(card.status, now)
     const [prefix, ...rest] = card.title.split(': ')
     const subtitle = prefixes.get(prefix) === 1 ? rest.join(': ') : ''
     return {
@@ -37,7 +29,8 @@ export function catalogueEntries(cards: ListedCard[]) {
       summary: card.description ?? (subtitle
         ? subtitle.charAt(0).toUpperCase() + subtitle.slice(1)
         : plain(card.trigger).split(/(?<=[.!?])\s+/, 1)[0]),
-      statusLabel: cardProgressLabels[card.status.state]?.label ?? '',
+      steps,
+      statusLabel: steps?.current ?? '',
     }
   })
 }

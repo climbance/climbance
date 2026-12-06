@@ -74,8 +74,7 @@ export const BOARD_NOTE = 'Start or continue a card or a module, or pick a techn
 export const BOARD_STUDYING = 'Cards in progress';
 // a technique's ability with its deviation, on the contest scale: `api/mastery.md`
 export const ABILITY = 'ability';
-export const abilityReading = (rating: number, deviation: number) =>
-  `${Math.round(rating)} ± ${Math.round(deviation)}`;
+export const abilityReading = (rating: number, deviation: number) => `${Math.round(rating)} ± ${Math.round(deviation)}`;
 // above the offers listed under the pick: `api/pick.md`
 export const OFFERS_HEADING = 'Then';
 export const FLAWS_FOUND = 'flaws found';
@@ -121,6 +120,22 @@ export const checkOpen = (date: string) => `spaced check open, owed ${date}`;
 export const checkOwed = (date: string) => `spaced check owed since ${date}`;
 export const recallDue = (date: string) => `next recall due ${date}`;
 export const recallOverdue = (date: string) => `recall due since ${date}`;
+// a started card's steps, in order: `web-app/pages/cards/card/`
+export const CARD_STEPS = ['Learn', 'Wait', 'Check', 'Kept'] as const;
+export const STEP_CHECK_AGAIN = 'Check again';
+export const stepOf = (n: number, total: number, label: string) => `Step ${n} of ${total}: ${label}`;
+export const stepRungs = (solved: number, required: number) =>
+  `solve the required rungs: ${solved} of ${required} solved`;
+export const STEP_NO_RUNG = 'no required rung to solve yet';
+export const stepRecall = (forms: number) =>
+  forms === 1 ? 'recall 1 form from memory' : `recall ${forms} forms from memory`;
+export const STEP_RECALL_FORMS = 'recall the forms from memory';
+export const stepBy = (date: string) => ` by ${date}`;
+export const stepOwed = (date: string) => `, owed since ${date}`;
+export const STEP_PROBE = 'solve a probe';
+export const STEP_KEPT_LINE = 'every form is kept';
+export const stepMissed = (title: string, date: string) => `missed ${title} on ${date}`;
+export const stepMissedForms = (forms: number, date: string) => `missed ${forms} forms since ${date}`;
 export const HIDE_FORM = 'Hide the form';
 export const FORM_UNCHECKED = 'Read here and never recalled, since no case checks it.';
 

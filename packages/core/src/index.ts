@@ -47,6 +47,7 @@ export * from './grid';
 // the engine's API, generated from its OpenAPI schema by `just types`
 export type { components, paths } from './api/schema';
 export * from './screens';
+export * from './cardsteps';
 export * from './practice';
 export * from './pairing';
 export * from './words/home';

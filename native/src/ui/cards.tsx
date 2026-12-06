@@ -14,6 +14,7 @@ import {
 } from '@climb/core';
 import { tones } from '@/ui/common';
 import { Panel, PanelStrip, PickRow } from '@/ui/rows';
+import { StepMark } from '@/ui/steps';
 import { font } from '@/ui/tokens';
 
 type ListedCard = components['schemas']['ListedCard'];
@@ -40,7 +41,9 @@ export function CardPanel({
   return (
     <Panel>
       {technique ? (
-        <PanelStrip onPress={() => router.push({ pathname: '/algorithms/techniques/[technique]', params: { technique } })}>
+        <PanelStrip
+          onPress={() => router.push({ pathname: '/algorithms/techniques/[technique]', params: { technique } })}
+        >
           <Text variant="titleSmall" style={{ fontFamily: font.mono, flex: 1 }}>
             {technique}
           </Text>
@@ -68,6 +71,7 @@ export function CardPanel({
                   {needs}
                 </Text>
               ) : null}
+              {row.steps !== null ? <StepMark view={row.steps} /> : null}
               {row.next !== null ? (
                 <Text variant="bodySmall" style={muted}>
                   {row.next}

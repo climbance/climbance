@@ -216,6 +216,7 @@ src = [
     "src/climb/api/context.py",
     "src/climb/api/pages.py",
     "src/climb/api/reads.py",
+    "src/climb/api/card_reads.py",
     "src/climb/api/writes.py",
     "src/climb/api/knowledge.py",
 ]
@@ -1164,6 +1165,7 @@ role = "Computes what the board, the cards and the listing say, each page's read
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "packages/core/src/practice.*",
+    "packages/core/src/cardsteps.*",
     "packages/core/src/listing.*",
     "packages/core/src/reading.*",
     "packages/core/src/sections.*",
@@ -1318,6 +1320,7 @@ src = [
     "web/src/index.css",
     "web/src/components/Tag.tsx",
     "web/src/components/ProgressBar.tsx",
+    "web/src/components/StepStrip.tsx",
     "web/src/components/Choice.tsx",
     "web/src/components/Inline.tsx",
     "web/src/components/optionTile.ts",
@@ -1574,6 +1577,7 @@ src = [
     "native/src/app/(tabs)/algorithms/drills/judge.tsx",
     "native/src/app/(tabs)/algorithms/drills/fill.tsx",
     "native/src/ui/cards.tsx",
+    "native/src/ui/steps.tsx",
 ]
 
 [[element]]

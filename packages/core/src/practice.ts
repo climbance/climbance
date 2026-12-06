@@ -1,4 +1,5 @@
 import { lastAt } from './account';
+import { cardNextLine, cardSteps, type CardStepsView } from './cardsteps';
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
 import { lessonParts } from './lessontext';
@@ -15,9 +16,6 @@ import {
   cardsDepth,
   cardsOffered,
   cardWaits,
-  checkOpen,
-  checkOpens,
-  checkOwed,
   FORM_NO_CASES,
   FORM_UNCHECKED,
   NO_DIFFICULTY,
@@ -34,8 +32,6 @@ import {
   FALSE_ALARMS,
   FLAWS_FOUND,
   PROCEDURE,
-  recallDue,
-  recallOverdue,
   studyingSince,
   techniquesLine,
 } from './words/pages';
@@ -289,22 +285,12 @@ export function recallMarks(card: ListedCard): RecallMark[] {
 
 const day = (iso: string) => new Date(iso).toLocaleDateString();
 
-/** A started card's line: its card state, when it began, the ladder, and the forms no rung covers. */
-export function cardStateLine(status: ListedCard['status'], ladder: Progress): string {
+/** A started card's line: its card step, when it began, the ladder, and the forms no rung covers. */
+export function cardStateLine(status: ListedCard['status'], ladder: Progress, now: number): string {
   const started = status.started_at ? day(status.started_at) : '';
   const gaps =
     ladder.gaps === 0 ? '' : ` · ${ladder.gaps === 1 ? '1 form uncovered' : `${ladder.gaps} forms uncovered`}`;
-  return `${status.state} · started ${started} · ladder ${ladder.solved}/${ladder.rungs}, required ${ladder.required_solved}/${ladder.required}${gaps}`;
-}
-
-/** The spaced check a card waits for, or a graduated card's next due recall. */
-export function cardNextLine(next: ListedCard['status']['next'], now: number): string | null {
-  if (!next) return null;
-  const opens = Date.parse(next.opens);
-  if (next.kind === 'recall') return now < opens ? recallDue(day(next.opens)) : recallOverdue(day(next.opens));
-  if (now < opens) return checkOpens(day(next.opens));
-  const owed = next.owed ?? next.opens;
-  return now < Date.parse(owed) ? checkOpen(day(owed)) : checkOwed(day(owed));
+  return `${cardSteps(status, now)?.current ?? status.state} · started ${started} · ladder ${ladder.solved}/${ladder.rungs}, required ${ladder.required_solved}/${ladder.required}${gaps}`;
 }
 
 export interface CardRowView {
@@ -320,6 +306,8 @@ export interface CardRowView {
   state: string | null;
   // the spaced check the card waits for, or its next due recall
   next: string | null;
+  // a started card's steps, which the row draws as a strip
+  steps: CardStepsView | null;
   // a started card's technique's ability, once a sitting counted toward it
   ability: string | null;
   trigger: string | null;
@@ -341,8 +329,9 @@ export function cardRow(card: ListedCard, heading: string | null, now: number): 
     technique: card.technique === heading ? null : card.technique,
     aside: locked ? CARD_LOCKED : card.met ? CARD_MET : started ? lastAt(status.last_at, now) : CARD_NOT_STARTED,
     waits: locked ? cardWaits(waiting.map((one) => one.title)) : null,
-    state: ladder ? cardStateLine(status, ladder) : null,
+    state: ladder ? cardStateLine(status, ladder, now) : null,
     next: cardNextLine(status.next, now),
+    steps: cardSteps(status, now),
     ability: started ? abilityLine(card.ability) : null,
     trigger: started || locked ? null : plain(card.trigger),
     progress: ladder ? { solved: ladder.solved, rungs: ladder.rungs } : null,
@@ -483,7 +472,7 @@ export const probeState = (attempted: boolean) => (attempted ? 'attempted' : 'no
 // says what starting gives before the rule that solves count from it
 export const RUN_START_NOTE =
   "Starting gives you this card's ladder to solve, and a few probes testing the form on problems it was not studied on. Solves count from the moment you start.";
-export const runStartLabel = (starting: boolean) => starting ? 'Starting…' : 'Start studying this card';
+export const runStartLabel = (starting: boolean) => (starting ? 'Starting…' : 'Start studying this card');
 export const runStartRefused = (error: string) => `The card did not start: ${error}`;
 
 /** What a run has reached on a card: the rungs solved, the forms recalled, the probes drawn and the rung next. */

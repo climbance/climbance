@@ -30,6 +30,7 @@ import {
   HIDE_FORM,
   cardNote,
   cardProgress,
+  cardSteps,
   RUNGS_SOLVED,
   FORMS_RECALLED,
   PROBES_DRAWN,
@@ -46,6 +47,7 @@ import { BottomBar, CodeBlock, Loaded, styles, Press, ScreenHeader } from '@/ui/
 import { Markdown } from '@/ui/markdown';
 import { Badge, Heading, Panel, PickPanel, PickRow, Progress, Stat, Stats } from '@/ui/rows';
 import { PageSection, type Sections, SectionBar, useSections } from '@/ui/sections';
+import { StepStrip } from '@/ui/steps';
 import { usePullSync } from '@/ui/pull';
 import { space } from '@/ui/tokens';
 
@@ -177,7 +179,12 @@ function TemplateCard({
           mode="contained-tonal"
           icon="pencil-outline"
           style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push({ pathname: '/algorithms/cards/[slug]/recall', params: { slug: card, template: template.slug } })}
+          onPress={() =>
+            router.push({
+              pathname: '/algorithms/cards/[slug]/recall',
+              params: { slug: card, template: template.slug },
+            })
+          }
         >
           {RECALL_THIS}
         </Button>
@@ -220,8 +227,11 @@ const openProblem = (problem: string, technique: string, card: string) =>
 // carries cases to check it
 function RunProgress({ studied }: { studied: Studied }) {
   const p = cardProgress(studied);
+  const [now] = useState(() => Date.now());
+  const steps = cardSteps(studied.status, now);
   return (
     <Panel padded>
+      {steps ? <StepStrip view={steps} /> : null}
       <Stats>
         <Stat value={`${p.solved}/${p.rungs}`} label={RUNGS_SOLVED} />
         <Stat value={`${p.recalled}/${p.forms}`} label={FORMS_RECALLED} />
@@ -233,7 +243,9 @@ function RunProgress({ studied }: { studied: Studied }) {
           mode="outlined"
           icon="pencil-outline"
           style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push({ pathname: '/algorithms/cards/[slug]/recall', params: { slug: studied.card.slug } })}
+          onPress={() =>
+            router.push({ pathname: '/algorithms/cards/[slug]/recall', params: { slug: studied.card.slug } })
+          }
         >
           {RECALL_TITLE}
         </Button>
@@ -319,15 +331,7 @@ function Probes({ studied, of }: { studied: Studied; of: Sections }) {
 
 // the card's act before a run: the press opening one, in the bar at the
 // bottom with the note on what it measures. Starting draws the probes.
-function RunStart({
-  slug,
-  bottom,
-  onStarted,
-}: {
-  slug: string;
-  bottom: number;
-  onStarted: () => void;
-}) {
+function RunStart({ slug, bottom, onStarted }: { slug: string; bottom: number; onStarted: () => void }) {
   const theme = useTheme();
   const st = useStore();
   const [starting, setStarting] = useState(false);
