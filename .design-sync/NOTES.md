@@ -34,9 +34,13 @@ builds a package of its own first.
   - Type roles: the token pages list only font-size tokens, as sizes. The
     script adds `--font-size-<role>` to the theme sheet for the nine roles in
     `web/src/index.css`, taking a `clamp()` at its largest, so the "Font
-    sizes" group shows the roles. The page cannot carry a role's line height,
-    weight or family: every style takes the first family (sans), and
-    `tokens.css` gives each 400 and 1.4.
+    sizes" group shows the roles. The converter writes a style's size alone:
+    every style takes the first family (sans), and `tokens.css` gives each
+    400 and 1.4. So the script also lists `--line-height-<role>` and
+    `--font-weight-<role>` where the role sets one: display and headline in
+    their `--text-<role>--font-weight`, code-inline on `.code-inline`. The
+    token format takes a per-style line height, weight and family, but the
+    converter has no setting for them.
   - Tailwind's own `--text-*` and `--color-*` move from the compiled
     `:root, :host` theme block to `:root:root`, which the token reader skips
     (it unwraps `:where()`) and the browser still applies. The pages then show
