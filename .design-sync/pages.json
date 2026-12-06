@@ -23,7 +23,7 @@
       "name": "ai-review",
       "path": "/ai-engineering",
       "scenario": "ai-review",
-      "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next lesson wait under Then"
+      "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next group's questions wait under Then"
     },
     {
       "name": "ai-review-phone",
@@ -220,7 +220,7 @@
         "Later",
         "Skip"
       ],
-      "shows": "the next queue's first question, its baseline test skipped, with nothing answered yet"
+      "shows": "the next queue's first question, its new lesson put off with Later and its baseline test skipped, with nothing answered yet"
     },
     {
       "name": "author-problems",
