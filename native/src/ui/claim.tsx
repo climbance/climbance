@@ -21,8 +21,6 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
-  REVIEW_SUBMISSION,
-  REVIEW_SUBMISSION_NOTE,
   saveLabel,
   sendClaim,
   type components,
@@ -84,39 +82,6 @@ export function ClaimSheet({
           techniques={loaded.data.techniques}
           drilled={drilled}
           onClaimed={() => setAnswered(answered + 1)}
-        />
-      )}
-    </Sheet>
-  );
-}
-
-/** One submission's review, from its own read: the techniques it used and why it went as it did. */
-export function ReviewSheet({
-  attemptId,
-  drilled,
-  onDone,
-}: {
-  attemptId: string;
-  drilled: string | null;
-  // whether the claim was saved, so the submission reads again
-  onDone: (saved: boolean) => void;
-}) {
-  const loaded = useEngine('/api/attempts/{attempt_id}', { attempt_id: attemptId });
-  const read = loaded.data;
-  return (
-    <Sheet visible onDismiss={() => onDone(false)} title={REVIEW_SUBMISSION} note={REVIEW_SUBMISSION_NOTE}>
-      {!read ? (
-        <Loaded of={OF.claim} state={{ ...loaded, data: null }}>
-          {() => null}
-        </Loaded>
-      ) : (
-        <ClaimForm
-          asked={{ attempt: read.attempt, modes: read.modes ?? [] }}
-          position={null}
-          code={null}
-          techniques={read.techniques ?? []}
-          drilled={drilled}
-          onClaimed={() => onDone(true)}
         />
       )}
     </Sheet>

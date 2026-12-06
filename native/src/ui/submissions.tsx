@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import { Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import {
   CODE_HEADING,
@@ -9,13 +9,11 @@ import {
   FAILURE_RETURNED,
   NO_SUBMISSIONS,
   OF,
-  REVIEW_SUBMISSION,
   REVIEWED,
   submissionRead,
   submissionRows,
 } from '@climb/core';
 import { useEngine } from '@/lib/useEngine';
-import { ReviewSheet } from '@/ui/claim';
 import { CodeBlock, Loaded, styles } from '@/ui/common';
 import { space } from '@/ui/tokens';
 import { outcomeColor, Value } from '@/ui/verdict';
@@ -30,7 +28,7 @@ export function SubmissionList({
   onOpen,
 }: {
   problemId: string;
-  // bumped by a submission or a review, so the list reads again
+  // bumped by a submission, so the list reads again
   version: number;
   onOpen: (attemptId: string) => void;
 }) {
@@ -78,21 +76,16 @@ export function SubmissionList({
   );
 }
 
-/** One submission whole: its verdict, its first failing case, its code, and its review. */
+/** One submission whole: its verdict, its first failing case, and its code. */
 export function SubmissionDetail({
   attemptId,
   names,
-  drilled,
-  onReviewed,
 }: {
   attemptId: string;
   names: string[] | null;
-  drilled: string | null;
-  onReviewed: () => void;
 }) {
   const theme = useTheme();
   const loaded = useEngine('/api/attempts/{attempt_id}', { attempt_id: attemptId });
-  const [reviewing, setReviewing] = useState(false);
   const muted = { color: theme.colors.onSurfaceVariant };
   return (
     <Loaded of={OF.submission} state={loaded}>
@@ -106,16 +99,8 @@ export function SubmissionDetail({
             <Text variant="bodySmall" style={muted}>
               {[view.cases, view.submitted, view.time, ...view.marks].filter(Boolean).join(' · ')}
             </Text>
-            {read.attempt.assistance == null ? (
-              read.reviewed ? (
-                <Text variant="bodySmall" style={muted}>
-                  {REVIEWED}
-                </Text>
-              ) : (
-                <Button mode="outlined" compact style={{ alignSelf: 'flex-start' }} onPress={() => setReviewing(true)}>
-                  {REVIEW_SUBMISSION}
-                </Button>
-              )
+            {read.attempt.assistance == null && read.reviewed ? (
+              <Text variant="bodySmall" style={muted}>{REVIEWED}</Text>
             ) : null}
             {view.failure ? (
               <View style={{ gap: space[1] }}>
@@ -142,19 +127,6 @@ export function SubmissionDetail({
                 </Text>
                 <CodeBlock code={view.code} />
               </View>
-            ) : null}
-            {reviewing ? (
-              <ReviewSheet
-                attemptId={attemptId}
-                drilled={drilled}
-                onDone={(saved) => {
-                  setReviewing(false);
-                  if (saved) {
-                    loaded.reload();
-                    onReviewed();
-                  }
-                }}
-              />
             ) : null}
           </ScrollView>
         );

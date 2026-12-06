@@ -426,10 +426,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 key={side}
                 attemptId={side}
                 names={names}
-                drilled={drilled}
                 testcases={drafts.length}
                 onUseCase={useCase}
-                onReviewed={() => setSubmissions((one) => one + 1)}
               />
             )}
           </TabbedPane>

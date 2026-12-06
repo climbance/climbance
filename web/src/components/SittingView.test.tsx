@@ -80,13 +80,12 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
   }
 })
 
-it.each([false, true])('opens the submission in its tab, and reviews it there, solved=%s', async (solved) => {
+it.each([false, true])('shows the submitted code and verdict without a review action, solved=%s', async (solved) => {
   const submission = {
     attempt: { ...attempt, solved },
     verification: { results: [] },
     failure: null,
   }
-  let claimed = false
   api.GET.mockReset().mockImplementation(async (path: string) => {
     switch (path) {
       case '/api/problems/{problem_id}/statement':
@@ -95,7 +94,7 @@ it.each([false, true])('opens the submission in its tab, and reviews it there, s
         return { data: {} }
       case '/api/attempts/{attempt_id}':
         return { data: { attempt: submission.attempt, verification: submission.verification,
-          failure: null, cold: false, current: true, reviewed: claimed, techniques: ['heap'],
+          failure: null, cold: false, current: true, reviewed: false, techniques: ['heap'],
           modes: solved ? ['none'] : ['syntax'] } }
       default:
         return { error: 'No facts for this problem' }
@@ -105,9 +104,6 @@ it.each([false, true])('opens the submission in its tab, and reviews it there, s
     switch (path) {
       case submit:
         return { data: submission }
-      case claim:
-        claimed = true
-        return { data: {} }
       default:
         throw new Error(`Unexpected POST: ${path}`)
     }
@@ -131,15 +127,8 @@ it.each([false, true])('opens the submission in its tab, and reviews it there, s
     expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent)
       .toBe(solved ? 'Solved' : 'Not solved')
     expect(host.textContent).toContain(attempt.code)
-    await click('Review')
-    const review = document.querySelector('[role="dialog"]')!
-    await click('sure', review)
-    await click('Save', review)
-    expect(api.POST).toHaveBeenCalledWith(claim, expect.objectContaining({
-      body: { techniques: ['heap'], declined: false, confidence: 'sure' },
-    }))
-    expect(api.POST).not.toHaveBeenCalledWith('/api/attempts/{attempt_id}/labels', expect.anything())
-    expect(host.textContent).toContain('Reviewed')
+    expect(Array.from(host.querySelectorAll('button')).map((button) => button.textContent)).not.toContain('Review')
+    expect(api.POST).not.toHaveBeenCalledWith(claim, expect.anything())
   } finally {
     await act(async () => root.unmount())
     host.remove()

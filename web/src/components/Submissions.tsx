@@ -5,8 +5,6 @@ import {
   FAILURE_RETURNED,
   NO_SUBMISSIONS,
   OF,
-  REVIEW_SUBMISSION,
-  REVIEW_SUBMISSION_NOTE,
   REVIEWED,
   submissionRead,
   submissionRows,
@@ -18,19 +16,10 @@ import { useState } from 'react'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { ClaimForm } from '@/components/ClaimPrompt'
 import { Loaded } from '@/components/Loaded'
 import { PickList, PickRow } from '@/components/PickRow'
 import { PythonCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
 import { CaseStrip, Value } from '@/components/Verdict'
 import { cn } from '@/lib/utils'
 import { OUTCOME, type Outcome } from '@/lib/verdicts'
@@ -49,7 +38,7 @@ export function SubmissionList({
   onOpen,
 }: {
   problemId: string
-  // bumped by a submission or a review, so the list reads again
+  // bumped by a submission, so the list reads again
   version: number
   onOpen: (tab: OpenedSubmission) => void
 }) {
@@ -95,21 +84,15 @@ export function SubmissionList({
 export function SubmissionDetail({
   attemptId,
   names,
-  drilled,
   testcases,
   onUseCase,
-  onReviewed,
 }: {
   attemptId: string
   names: string[] | null
-  drilled: string | null
   // how many cases the Testcase tab holds, which bounds Use as testcase
   testcases: number
   onUseCase: (args: unknown[]) => void
-  onReviewed: () => void
 }) {
-  const [reviewing, setReviewing] = useState(false)
-  const [version, setVersion] = useState(0)
   const loaded = useLoaded(
     (signal) =>
       api.GET('/api/attempts/{attempt_id}', {
@@ -117,7 +100,6 @@ export function SubmissionDetail({
         signal,
       }),
     `submission:${attemptId}`,
-    version,
   )
   return (
     <Loaded of={OF.submission} state={loaded}>
@@ -138,41 +120,8 @@ export function SubmissionDetail({
                   {[view.submitted, view.time, ...view.marks].filter(Boolean).join(' · ')}
                 </p>
               </div>
-              {read.attempt.assistance == null && (
-                <div className="ml-auto">
-                  {read.reviewed ? (
-                    <span className="text-muted-foreground">{REVIEWED}</span>
-                  ) : (
-                    <Dialog open={reviewing} onOpenChange={setReviewing}>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm">
-                          {REVIEW_SUBMISSION}
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle>{REVIEW_SUBMISSION}</DialogTitle>
-                          <DialogDescription>{REVIEW_SUBMISSION_NOTE}</DialogDescription>
-                        </DialogHeader>
-                        {reviewing && (
-                          <ClaimForm
-                            attempt={read.attempt}
-                            modes={read.modes ?? []}
-                            position={null}
-                            code={null}
-                            techniques={read.techniques ?? []}
-                            drilled={drilled}
-                            onClaimed={() => {
-                              setReviewing(false)
-                              setVersion((one) => one + 1)
-                              onReviewed()
-                            }}
-                          />
-                        )}
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                </div>
+              {read.attempt.assistance == null && read.reviewed && (
+                <span className="ml-auto text-muted-foreground">{REVIEWED}</span>
               )}
             </div>
             <CaseStrip results={read.verification?.results ?? []} />

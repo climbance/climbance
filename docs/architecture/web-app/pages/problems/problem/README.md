@@ -1,8 +1,7 @@
 # A picked problem
 
 The page at `/algorithms/problems/:problem_id` and the phone's Problem
-screen show the problem and the practice on it. They also handle the claim,
-failure label and retirement request.
+screen show the statement, editor, submission history and retirement request.
 [Shared workspace](../../shell/README.md#coding-workspaces)
 
 ## The page and its path
@@ -24,9 +23,7 @@ failure label and retirement request.
   listing, which holds no record of its own to name. A listing filtered to one
   tag adds that tag as `?technique=`, since picking one tag is drilling for
   that technique as a pick from the board is. The problem's page keeps the
-  technique and the card: the way back returns where the pick came from, and
-  the claim answers for the card's own technique where a card offered the
-  problem.
+  technique and the card so the way back returns where the pick came from.
 - **The page's address names the problem alone.** A regular sitting is
   derived from the log and has no id to name, as
   `../../../../api/sitting.md` gives. An older address naming a regular
@@ -134,7 +131,7 @@ failure label and retirement request.
 - **The phone's Problem screen holds the statement, the editor and the
   submissions as three tabs**, under one bar holding the timer and its
   presses. The Submissions tab lists the rows the web lists, and a press
-  opens one submission whole, with its review. The editor stays
+  opens one submission with its code and verdict. The editor stays
   mounted under the statement, so a switch keeps what was typed. A timer
   started on the phone is named by the phone's device name. The phone keeps
   a problem's unsent code locally, and signing out deletes it with the rest
@@ -144,21 +141,10 @@ failure label and retirement request.
 
 ## The claim and the label
 
-- **On the web, Review sits on a submission's tab, and reviews that
-  submission alone.** The learner opens the review to correct technique
-  credit, and to label a failed attempt. The sitting has no End press, so a
-  failed attempt is reviewed while the sitting runs. A submission the user
-  claimed reads Reviewed, and an assisted one offers no review.
-- **On the phone, Review sits under the verdict and on an opened
-  submission, and reviews that submission alone.** The sheet asks the same
-  questions as the web's dialog.
-- The dialog preselects the technique used to pick the problem when one
-  is known. One Save records the claim with its confidence and any label
-  chosen. The attempt's verdict determines which labels are available.
-  When every case crashes the dialog asks for the claim alone. The review
-  can be dismissed at any point. The engine uses the standing claim or
-  falls back to the problem's techniques for attempts the learner skips.
-  [Failure labels](../../../../api/self-labels.md)
+Regular practice shows the submitted code, verdict and case results. Manual
+technique review is hidden on both clients. Previously claimed submissions
+still show Reviewed. The engine uses the standing claim or falls back to
+the problem's techniques. [Failure labels](../../../../api/self-labels.md)
 
 ## Retirement
 

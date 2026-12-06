@@ -186,11 +186,11 @@ sequenceDiagram
 
 ## 5. The claim and the label
 
-- **Each submission is reviewed on its own.** The web reviews the
-  submission whose tab is open. The phone reviews the submission under the
-  verdict, or the one opened from its Submissions tab. A submission that
-  failed on syntax and the one that passed are separate evidence, so a
-  learner claims and labels each.
+- Regular Algorithms submissions show the verdict and code on both clients.
+  The manual review action is hidden. Existing claims and failure labels
+  belong to individual attempts. The claim flow below applies to cold
+  sittings.
+
 - **The label and the claim are cheap only here.** The candidates are the
   problem's own two or three techniques, the drilled one is the default since
   selection picked the problem by it, and the attempt is minutes old. Two facts

@@ -1,10 +1,10 @@
 # A sitting
 
 A user picks a problem, solves it in the editor against its own cases, and
-says which techniques the code used and why the attempt went the way it did.
+reads the verdict alongside the submitted code.
 This page follows the `sitting` journey in `../model.toml`. It starts at the
 board's pick, a technique's problems, or the problem listing. It ends at a
-solved problem, or one the user left, with its claim and its label answered.
+solved problem or one the user left.
 
 `../flows/drill-loop.md` gives the rules of each step, and this page cites it
 rather than restating them. Each component below is named by its id in
@@ -87,17 +87,9 @@ rules.
 
 ## 5. The claim and the label
 
-- **Each submission is reviewed on its own, when the user asks.** The web
-  asks from the submission's tab in a dialog, and the phone from Review
-  attempts in a sheet.
-- **The claim comes first: which techniques the code used.** The candidates
-  are the problem's own techniques, the drilled one the default.
-  `attempt-claims` stores the claim, and a decline is a claim too.
-- **The label comes second: why the attempt went as it did**, as one failure
-  mode. A solved attempt takes `speed` or `none`, and an unsolved one takes
-  `gap`, `rust` or `syntax`. `self-labels` stores the label.
-- **One press stores both.** A skipped label stores nothing, and a skipped
-  claim leaves the fallback standing: the problem's own techniques.
+- Regular submissions show their code and verdict. The technique-credit
+  form is hidden on web and phone. The engine keeps existing claims and
+  credits the problem's own techniques when there is no claim.
 - **A problem opened from a card offers the card's next rung** beside the way
   back, once it is solved.
 

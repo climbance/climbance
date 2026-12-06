@@ -9,7 +9,6 @@ import {
   CLOCK_RUNNING,
   editorOpening,
   RESTORE_SOLVE,
-  REVIEW_SUBMISSION,
   ALL_SUBMISSIONS,
   SUBMISSIONS,
   sittingRefused,
@@ -49,7 +48,6 @@ import type { Key } from '@/lib/keys';
 import { KeyPad } from '@/ui/keys';
 import { Markdown } from '@/ui/markdown';
 import { ReportProblem } from '@/ui/report';
-import { ReviewSheet } from '@/ui/claim';
 import { SubmissionDetail, SubmissionList } from '@/ui/submissions';
 import { Badge } from '@/ui/rows';
 import { SolvedPanel } from '@/ui/solved';
@@ -167,7 +165,6 @@ function SittingOn({
 }: {
   problemId: string;
   card: string | null;
-  // the technique the claim answers for: the card's own, or the pick's
   drilled: string | null;
   facts: ReactNode;
   // reads the problem's counts again, so they follow the verdict
@@ -195,7 +192,6 @@ function SittingOn({
   // the submission open in the Submissions tab, none while the list shows
   const [openedId, setOpened] = useState<string | null>(null);
   const [keys, setKeys] = useState(true);
-  const [reviewOpen, setReviewOpen] = useState(false);
   const [submissions, setSubmissions] = useState(0);
   // set by the restore press, and kept with the draft so a reopened screen keeps it
   const restored = useRef<boolean | null>(null);
@@ -397,8 +393,6 @@ function SittingOn({
                 key={openedId}
                 attemptId={openedId}
                 names={names}
-                drilled={drilled}
-                onReviewed={() => setSubmissions((one) => one + 1)}
               />
             </>
           )}
@@ -443,28 +437,12 @@ function SittingOn({
             <SubmissionVerdict submitted={verdict} />
           </ScrollView>
         ) : null}
-        {verdict !== null ? (
-          <Button mode="text" compact style={{ alignSelf: 'flex-start', marginHorizontal: space[2] }}
-            disabled={running} onPress={() => setReviewOpen(true)}>
-            {REVIEW_SUBMISSION}
-          </Button>
-        ) : null}
         {keys ? (
           <View style={{ paddingHorizontal: space[2], paddingTop: space[1.5] }}>
             <KeyPad lines names={names} onKey={onKey} />
           </View>
         ) : null}
       </View>
-      {reviewOpen && verdict !== null ? (
-        <ReviewSheet
-          attemptId={verdict.attempt.id}
-          drilled={drilled}
-          onDone={(saved) => {
-            setReviewOpen(false);
-            if (saved) setSubmissions((one) => one + 1);
-          }}
-        />
-      ) : null}
     </View>
   );
 }
