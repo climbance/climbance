@@ -49,7 +49,7 @@ export function NavMenu() {
           className="mr-1 flex shrink-0 items-center sm:mr-10"
         >
           <BrandSymbol className="size-6 text-brand sm:hidden" />
-          <Logo className="hidden h-[30px] sm:block" />
+          <Logo className="hidden h-6 sm:block" />
         </Link>
         <div
           ref={sections}
