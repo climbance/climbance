@@ -138,7 +138,7 @@ it('hides Algorithms short drills on the overview and a technique card', async (
 
   expect(card).toContain('Binary Search')
   const overview = renderToStaticMarkup(<MemoryRouter initialEntries={['/algorithms']}><App /></MemoryRouter>)
-  expect(overview).toContain('>Overview</h1>')
+  expect(overview).toContain('>Algorithms</h1>')
   for (const markup of [overview, card]) {
     expect(markup).not.toContain('Short drills')
     expect(markup).not.toContain('/algorithms/drills/')
@@ -158,7 +158,7 @@ it.each([
 it.each([
   { path: '/ai-engineering', text: 'AI Engineering' },
   { path: '/ai-engineering/tasks', text: 'Tasks' },
-  { path: '/algorithms', text: 'Overview' },
+  { path: '/algorithms', text: 'Algorithms' },
   { path: '/algorithms/cards', text: 'Cards' },
   { path: '/algorithms/techniques/sorting', text: 'sorting' },
   { path: '/algorithms/problems', text: 'Problems' },

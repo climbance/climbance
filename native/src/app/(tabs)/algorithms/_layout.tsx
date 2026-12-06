@@ -16,7 +16,8 @@ export default function AlgorithmsLayout() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       {current && (
         <>
-          <ScreenHeader title={current.label} back={null} aside={<AccountMenu />} />
+          <ScreenHeader title={current.href === ALGORITHMS_MENU[0].href ? SECTION_ALGORITHMS : current.label}
+            back={null} aside={<AccountMenu />} />
           <View
             accessibilityLabel={SECTION_ALGORITHMS}
             style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8 }}

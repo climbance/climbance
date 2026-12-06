@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 
 import {
-  ALGORITHMS_MENU,
   BROWSE_PROBLEMS,
   PICK_ACTION,
+  SECTION_ALGORITHMS,
   OF,
   FOUNDATIONS,
   OFFERS_HEADING,
@@ -39,7 +39,7 @@ export function BoardPage() {
   }, [learnerBoard, now])
   return (
     <section className="space-y-section">
-      <PageHeader title={ALGORITHMS_MENU[0].label} />
+      <PageHeader title={SECTION_ALGORITHMS} />
       <Loaded of={OF.board} state={board}>
         {(data) => (
           <>
