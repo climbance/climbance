@@ -31,3 +31,19 @@ page's behaviour: its path, the timer, the runs and the submissions.
   cards` disclosure and the `Report this problem` press, both lined up with
   the statement's left edge. The press's state layer reaches past that edge,
   as a text button's does.
+
+## A submission's tab
+
+- **A submission's tab opens on its result**: `Solved in 19:07` where the
+  timer ran, else `Solved` or the first failing case's outcome, in the
+  verdict's colour. Under it read the cases passed, as `24 of 24 cases
+  passed`, and when it was submitted. The tab's label carries the outcome's
+  icon beside its word, so colour is never the only signal.
+- **The submitted code is a folded row, `Code · same as the editor`.** The
+  learner usually has the same code in the editor beside it, and a second
+  copy pushed the case strip and the failing case apart. The row opens by
+  itself and reads `differs from the editor` once the editor's text differs.
+  It opens too for a submission older than the latest, whose code the
+  learner has likely moved past.
+- **The tab offers no review press.** A submission claimed before the review
+  was hidden still reads `Reviewed`.

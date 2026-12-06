@@ -92,7 +92,8 @@ screen show the statement, editor, submission history and retirement request.
   A running cold sitting's attempts are absent until the sitting ends.
   `../../../../api/submission.md` gives the reads.
 - **A submission's tab shows the verdict, the case strip, the first failing
-  case and the code, read-only.** The failing case shows each argument under
+  case and the code, read-only**, laid out as `screen.md` gives. The failing
+  case shows each argument under
   its parameter's name, as the Testcase tab does, then Returned and Expected.
   Use as testcase adds the failing arguments to the Testcase tab while it
   holds fewer than eight cases, and shows the added case. A narrow screen

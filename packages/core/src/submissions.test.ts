@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { submissionRead, submissionRows, verdictTitle } from './submissions';
+import { codeAgainstEditor, submissionRead, submissionRows, verdictTitle } from './submissions';
 
 const NOW = new Date('2026-12-05T12:00:00Z').getTime();
 
@@ -33,12 +33,33 @@ describe('the submissions', () => {
       } as never,
       ['nums', 'target'],
     );
-    expect(view.cases).toBe('1 / 2 cases passed');
+    expect(view.cases).toBe('1 of 2 cases passed');
     expect(view.failure?.title).toBe('Case 2: wrong answer');
     expect(view.failure?.inputs).toEqual([
       { name: 'nums', text: '[3,2,4]' },
       { name: 'target', text: '6' },
     ]);
     expect([view.failure?.returnedText, view.failure?.expectedText]).toEqual(['[0,0]', '[1,2]']);
+  });
+
+  it('names a timed solve by its time, and leaves the session mark to the strip', () => {
+    const view = submissionRead(
+      {
+        attempt: { id: 'a', finished_at: '2026-12-05T11:00:00Z', solved: true, code: 'x', time_to_solve_sec: 1147 },
+        verification: { results: [{ case_id: 'c1', outcome: 'passed' }] },
+        failure: null,
+        cold: false,
+        current: true,
+        reviewed: false,
+      } as never,
+      null,
+    );
+    expect([view.title, view.cases, view.marks]).toEqual(['Solved in 19:07', '1 of 1 cases passed', []]);
+  });
+
+  it("opens the code where it differs from the editor's, or where a later submission stands", () => {
+    expect(codeAgainstEditor('x = 1\n', 'x = 1', true)).toEqual({ open: false, note: 'same as the editor' });
+    expect(codeAgainstEditor('x = 1', 'x = 2', true)).toEqual({ open: true, note: 'differs from the editor' });
+    expect(codeAgainstEditor('x = 1', 'x = 1', false).open).toBe(true);
   });
 });

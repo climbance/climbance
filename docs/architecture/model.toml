@@ -1448,6 +1448,7 @@ src = [
     "web/src/components/ReportProblem.tsx",
     "web/src/components/YourRecord.tsx",
     "web/src/lib/draft.ts",
+    "web/src/lib/watched.ts",
 ]
 
 [[element]]

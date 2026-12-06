@@ -97,7 +97,7 @@ export function SubmissionDetail({
               {view.title}
             </Text>
             <Text variant="bodySmall" style={muted}>
-              {[view.cases, view.submitted, view.time, ...view.marks].filter(Boolean).join(' · ')}
+              {[view.cases, view.submitted, ...view.marks].filter(Boolean).join(' · ')}
             </Text>
             {read.attempt.assistance == null && read.reviewed ? (
               <Text variant="bodySmall" style={muted}>{REVIEWED}</Text>

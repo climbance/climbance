@@ -20,6 +20,8 @@ export const REVIEW_SUBMISSION = 'Review';
 export const REVIEWED = 'Reviewed';
 export const REVIEW_SUBMISSION_NOTE = 'Choose which techniques this submission counts toward on your board.';
 export const CODE_HEADING = 'Code';
+export const CODE_SAME = 'same as the editor';
+export const CODE_DIFFERS = 'differs from the editor';
 export const closeSubmission = (title: string) => `Close ${title}`;
 export const TESTCASES_FULL = 'The Testcase tab holds eight cases already.';
 
@@ -68,11 +70,11 @@ export function submissionRows(rows: Row[], now: number): SubmissionRowView[] {
 }
 
 export interface SubmissionReadView {
+  // a solve names its time to solve where the timer ran
   title: string;
   outcome: Outcome;
   cases: string;
   submitted: string;
-  time: string | null;
   marks: string[];
   failure: {
     title: string;
@@ -93,18 +95,19 @@ export function submissionRead(read: Read, names: string[] | null): SubmissionRe
   const failure = read.failure;
   const index = failure ? results.findIndex((one) => one.case_id === failure.case_id) : -1;
   const title = verdictTitle(read.attempt.solved, failure?.outcome ?? null);
+  const time = read.attempt.time_to_solve_sec;
+  // the strip above names the session, so the detail leaves the mark out
   const row = {
-    current: read.current,
+    current: false,
     timed: read.attempt.timer_id != null,
     cold: read.cold,
     assistance: read.attempt.assistance ?? null,
   };
   return {
-    title,
+    title: read.attempt.solved && time != null ? `Solved in ${duration(time)}` : title,
     outcome: read.attempt.solved ? 'passed' : (failure?.outcome ?? 'wrong'),
-    cases: cases(passed, results.length),
+    cases: `${passed} of ${results.length} cases passed`,
     submitted: `Submitted ${new Date(read.attempt.finished_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`,
-    time: read.attempt.time_to_solve_sec == null ? null : `Time to solve ${duration(read.attempt.time_to_solve_sec)}`,
     marks: marks(row),
     failure: failure && {
       title: `Case ${index + 1}: ${OUTCOME_LABELS[failure.outcome]}`,
@@ -126,4 +129,13 @@ export function submissionRead(read: Read, names: string[] | null): SubmissionRe
     },
     code: read.attempt.code ?? '',
   };
+}
+
+/**
+ * The submission's code against the editor's: the row opens by itself where
+ * the two differ, or for a submission older than the latest.
+ */
+export function codeAgainstEditor(code: string, editor: string, latest: boolean): { open: boolean; note: string } {
+  const same = code.trimEnd() === editor.trimEnd();
+  return { open: !same || !latest, note: same ? CODE_SAME : CODE_DIFFERS };
 }

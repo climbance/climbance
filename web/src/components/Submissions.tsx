@@ -1,5 +1,6 @@
 import {
   CODE_HEADING,
+  codeAgainstEditor,
   FAILURE_ERROR,
   FAILURE_EXPECTED,
   FAILURE_RETURNED,
@@ -12,16 +13,19 @@ import {
   TESTCASES_FULL,
   USE_AS_TESTCASE,
 } from '@climb/core'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { api, type SubmissionRow } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Loaded } from '@/components/Loaded'
 import { PickList, PickRow } from '@/components/PickRow'
+import { Disclosure } from '@/components/Disclosure'
 import { PythonCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
 import { CaseStrip, Value } from '@/components/Verdict'
 import { cn } from '@/lib/utils'
+import { useWatched, type Watched } from '@/lib/watched'
 import { OUTCOME, type Outcome } from '@/lib/verdicts'
 
 // a submission open in a tab of its own, named by its verdict
@@ -75,13 +79,22 @@ export function SubmissionDetail({
   names,
   testcases,
   onUseCase,
+  editor,
+  initial,
+  latest,
 }: {
   attemptId: string
   names: string[] | null
   // how many cases the Testcase tab holds, which bounds Use as testcase
   testcases: number
   onUseCase: (args: unknown[]) => void
+  // the editor's text, which the code row is read against, and its text
+  // before the first keystroke
+  editor: Watched<string | null>
+  initial: string
+  latest: boolean
 }) {
+  const typed = useWatched(editor) ?? initial
   const loaded = useLoaded(
     (signal) =>
       api.GET('/api/attempts/{attempt_id}', {
@@ -96,17 +109,18 @@ export function SubmissionDetail({
         const view = submissionRead(read, names)
         const full = testcases >= TEST_RUN_CASES
         return (
-          <div className="space-y-section text-meta">
+          <div className="space-y-3.5 text-meta">
             <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-              <div className="min-w-0 space-y-0.5">
-                <p className="flex flex-wrap items-baseline gap-x-3">
-                  <span role="status" className={cn('text-heading font-semibold', OUTCOME[view.outcome].text)}>
-                    {view.title}
-                  </span>
-                  <span className="text-muted-foreground">{view.cases}</span>
+              <div className="min-w-0 space-y-1">
+                <p
+                  role="status"
+                  className={cn('text-heading font-semibold', OUTCOME[view.outcome].text)}
+                >
+                  {view.title}
                 </p>
+                <p>{view.cases}</p>
                 <p className="text-muted-foreground">
-                  {[view.submitted, view.time, ...view.marks].filter(Boolean).join(' · ')}
+                  {[view.submitted, ...view.marks].join(' · ')}
                 </p>
               </div>
               {read.attempt.assistance == null && read.reviewed && (
@@ -141,15 +155,36 @@ export function SubmissionDetail({
                 {view.failure.error && <Value label={FAILURE_ERROR} text={view.failure.error} />}
               </div>
             )}
-            {view.code && (
-              <div className="space-y-1">
-                <p className="text-muted-foreground">{CODE_HEADING}</p>
-                <PythonCode code={view.code} />
-              </div>
-            )}
+            {view.code && <CodeRow code={view.code} typed={typed} latest={latest} />}
           </div>
         )
       }}
     </Loaded>
+  )
+}
+
+// the submitted code, folded while the editor holds the same: it opens by
+// itself once they differ, so the remount on `open` is wanted
+function CodeRow({ code, typed, latest }: { code: string; typed: string; latest: boolean }) {
+  const against = codeAgainstEditor(code, typed, latest)
+  return (
+    <div className="overflow-hidden rounded-md border">
+      <Disclosure
+        key={String(against.open)}
+        defaultOpen={against.open}
+        className="items-center gap-2 px-3 py-2.5"
+        summary={(open) => (
+          <>
+            <ChevronRight aria-hidden className={cn('size-4 shrink-0', open && 'rotate-90')} />
+            <span className="font-medium">{CODE_HEADING}</span>
+            <span className="text-muted-foreground">· {against.note}</span>
+          </>
+        )}
+      >
+        <div className="border-t">
+          <PythonCode code={code} />
+        </div>
+      </Disclosure>
+    </div>
   )
 }

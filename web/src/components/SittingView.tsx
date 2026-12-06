@@ -59,6 +59,7 @@ import { BackLink } from '@/components/BackLink'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ContextStrip } from '@/components/ContextStrip'
 import { ElapsedClock } from '@/components/ElapsedClock'
+import { OutcomeIcon } from '@/components/Verdict'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
@@ -72,6 +73,7 @@ import { cn } from '@/lib/utils'
 import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
+import { Watched } from '@/lib/watched'
 import { fromPath } from '@/lib/paths'
 import { useKnowledge } from '@/knowledge/context'
 
@@ -143,6 +145,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     `carry:${problemId}:${card ?? ''}`,
   )
   const code = useRef<string | null>(null)
+  // the same text, for the panes that follow the editor as it is typed in
+  const [typed] = useState(() => new Watched<string | null>(null))
   const editor = useRef<EditorHandle>(null)
   // set by the restore press, and kept with the draft so a reload keeps it
   const restored = useRef<boolean | null>(null)
@@ -300,6 +304,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     ...openTabs.map((one) => ({
       id: one.id,
       label: one.title,
+      icon: <OutcomeIcon outcome={one.outcome} />,
       className: OUTCOME[one.outcome].text,
       onClose: () => closeTab(one.id),
       closeLabel: closeSubmission(one.title),
@@ -460,6 +465,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 names={names}
                 testcases={drafts.length}
                 onUseCase={useCase}
+                editor={typed}
+                initial={initial}
+                latest={side === (submitted?.attempt.id ?? rows.data?.[0]?.attempt_id)}
               />
             )}
           </TabbedPane>
@@ -541,9 +549,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   // new width; a first visit starts on the signature
                   autoFocus={false}
                   initial={() => code.current ?? initial}
-                  onChange={(typed) => {
-                    code.current = typed
-                    keepDraft(user, draftKey, sittingId, typed, restored.current ?? keptRestored)
+                  onChange={(text) => {
+                    code.current = text
+                    typed.set(text)
+                    keepDraft(user, draftKey, sittingId, text, restored.current ?? keptRestored)
                   }}
                   onSubmit={submit}
                   handle={editor}

@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 
 import {
   FAILURE_ARGS,
@@ -20,7 +20,7 @@ import type { CaseResult, Submitted } from '@/api/client'
 import { PlainCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { OUTCOME } from '@/lib/verdicts'
+import { OUTCOME, type Outcome } from '@/lib/verdicts'
 
 export function Verdict({ submitted }: { submitted: Submitted }) {
   const view = submissionView(submitted)
@@ -40,6 +40,11 @@ export function Verdict({ submitted }: { submitted: Submitted }) {
       </div>
     </details>
   )
+}
+
+// an outcome's icon, beside its word: colour is never the only signal
+export function OutcomeIcon({ outcome, className }: { outcome: Outcome; className?: string }) {
+  return createElement(OUTCOME[outcome].icon, { 'aria-hidden': true, className })
 }
 
 // one mark per case, in the order the problem carries them
