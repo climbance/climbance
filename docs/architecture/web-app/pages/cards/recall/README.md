@@ -101,6 +101,10 @@ The web page keeps one layout in every state, so nothing moves after Run.
   footer then says that the recall takes a different approach, to compare
   with the form. A different approach would mark nearly every line, and the
   marks would carry no information.
+- **A changed line reads in the primary container on both sides**, with a
+  bar in primary at its left edge and its changed characters a step darker.
+  A line that differs from the form is no verdict. The verdict colours mark
+  the result line in the left pane's header alone.
 
 ## At a phone's width
 
