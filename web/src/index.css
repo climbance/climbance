@@ -202,7 +202,7 @@
   --brand: var(--md-sys-color-primary);
   --brand-deep: var(--md-sys-color-on-primary-container);
   --brand-wash: var(--md-sys-color-primary-container);
-  --clock-running: light-dark(oklch(0.53 0.14 150), oklch(0.78 0.16 150));
+  --clock-running: light-dark(oklch(0.528 0.14 150), oklch(0.78 0.16 150));
   /* shadcn's roles read M3's: `secondary` is the tonal press, `muted` a
        press's hover, `accent` a picked row, and the ring M3's focus colour.
        The ground sits a step below the panels, which are white in light */
@@ -223,9 +223,9 @@
   --md-sys-state-hover-state-layer-opacity: 0.08;
   --md-sys-state-focus-state-layer-opacity: 0.1;
   --md-sys-state-pressed-state-layer-opacity: 0.1;
-  --verdict-passed: light-dark(oklch(0.53 0.14 150), oklch(0.78 0.16 150));
+  --verdict-passed: light-dark(oklch(0.528 0.14 150), oklch(0.78 0.16 150));
   --verdict-wrong: light-dark(oklch(0.55 0.21 27), oklch(0.72 0.19 25));
-  --verdict-timeout: light-dark(oklch(0.55 0.13 70), oklch(0.8 0.14 75));
+  --verdict-timeout: light-dark(oklch(0.549 0.13 70), oklch(0.8 0.14 75));
   --verdict-crashed: light-dark(oklch(0.52 0.22 320), oklch(0.75 0.2 320));
   --code-keyword: light-dark(oklch(0.48 0.16 290), oklch(0.78 0.13 290));
   --code-name: light-dark(oklch(0.48 0.13 250), oklch(0.8 0.1 250));
