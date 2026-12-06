@@ -1,4 +1,4 @@
-import { AI_DRILLS_NONE, AI_DRILL_KINDS, AI_ENGINEERING_FUNDAMENTALS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, OF, SECTION_AI_ENGINEERING, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
+import { AI_DRILLS_NONE, AI_DRILL_KINDS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, OF, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -7,7 +7,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
-import { modulePath } from '@/knowledge/paths'
 
 // the landed AI tasks, each opening its sitting: `web-app/pages/practice/ai-task/`
 export function AITasksPage() {
@@ -36,22 +35,6 @@ export function AITasksPage() {
           </PickPanel>
         )}
       </Loaded>
-    </section>
-  )
-}
-
-export function AIEngineeringPage() {
-  const { catalog } = useLearner()
-  return (
-    <section className="space-y-section">
-      <PageHeader title={SECTION_AI_ENGINEERING} />
-      <PickPanel>
-        <PickRow to={AI_ENGINEERING_MENU[1].href} title="Tasks" note={AI_TASKS_NOTE} stats={[]} />
-        <PickRow to={AI_ENGINEERING_MENU[2].href} title="Drills" stats={[]} />
-        {catalog?.courses.some((course) => course.slug === 'ai-eng') && (
-          <PickRow to={modulePath('ai-eng')} title={AI_ENGINEERING_FUNDAMENTALS} stats={[]} />
-        )}
-      </PickPanel>
     </section>
   )
 }

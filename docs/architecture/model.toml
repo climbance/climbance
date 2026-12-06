@@ -1164,10 +1164,11 @@ id = "practice-screens"
 kind = "component"
 container = "core-package"
 name = "Practice screens"
-role = "Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."
+role = "Computes what the board, the AI Engineering overview, the cards and the listing say, each page's readings and sections, and the author pages' labels."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "packages/core/src/practice.*",
+    "packages/core/src/aioverview.*",
     "packages/core/src/cardsteps.*",
     "packages/core/src/cardpage.*",
     "packages/core/src/listing.*",
@@ -1375,6 +1376,7 @@ role = "The board, a technique's problems and the problem listing."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "web/src/pages/BoardPage.tsx",
+    "web/src/pages/AIOverviewPage.tsx",
     "web/src/components/CodingWorkspace.tsx",
     "web/src/components/ColdPanel.tsx",
     "web/src/pages/TechniquePage.tsx",

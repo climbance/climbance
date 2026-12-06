@@ -50,7 +50,7 @@ an author account. The last column describes each page's behavior in detail.
 | `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
 | `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
 | `/algorithms/cold/:sittingId` | solves an unseen problem with nothing named, under a time limit | Workspace | [`practice/cold`](pages/practice/cold/README.md) |
-| `/ai-engineering` | opens Tasks, Drills or Foundations | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
+| `/ai-engineering` | sees the next AI Engineering act, and opens Tasks, Drills or Fundamentals | Page frame | [`practice/ai-overview`](pages/practice/ai-overview/README.md) |
 | `/ai-engineering/drills` | chooses a released drill kind | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
 | `/ai-engineering/drills/study` | answers a queue filtered to the selected drill kind | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/ai-engineering/tasks` | picks an AI task to sit at the desk | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |

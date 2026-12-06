@@ -22,7 +22,8 @@ import { ModulePage } from '@/pages/ModulePage'
 import { SubtopicPage } from '@/pages/SubtopicPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { AITaskPage } from '@/pages/AITaskPage'
-import { AIEngineeringPage, AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
+import { AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
+import { AIOverviewPage } from '@/pages/AIOverviewPage'
 import { ColdPage } from '@/pages/ColdPage'
 import { ProblemPage } from '@/pages/ProblemPage'
 import { ProblemsPage } from '@/pages/ProblemsPage'
@@ -111,7 +112,7 @@ function App() {
               <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
               <Route index element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
               <Route path="ai-engineering">
-                <Route index element={<AIEngineeringPage />} />
+                <Route index element={<AIOverviewPage />} />
                 <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
                 <Route path="/ai-engineering/drills" element={<AIDrillsPage />} />
               </Route>

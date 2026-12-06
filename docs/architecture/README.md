@@ -167,7 +167,7 @@ flowchart TB
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
-        practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
+        practice_screens["Practice screens<br/>Computes what the board, the AI Engineering overview, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label; and an AI sitting's requests and readings."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]

@@ -1,6 +1,7 @@
 # Algorithms Overview
 
-Algorithms Overview opens at `/algorithms`.
+Algorithms Overview opens at `/algorithms`. Its title is the subject's name,
+`Algorithms`, as AI Engineering Overview's is `AI Engineering`.
 
 - **Practise next** opens the pick for returning learners, as
   `../../../../api/pick.md` gives. A new learner sees the first problem in the
