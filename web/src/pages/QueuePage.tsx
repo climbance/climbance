@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 
 import {
   AI_DRILL_KINDS,
-  AI_ENGINEERING_MENU,
+  AI_DRILLS,
   BACK_KNOWLEDGE,
   NOT_FOUND,
   knowledgeModuleSegment,
@@ -70,7 +70,7 @@ export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
   const mode: QueueMode = segment || aiDrills ? 'drill' : named === 'review' ? 'review' : 'next'
   const learner = useLearner()
   const k = useKnowledge()
-  const back = aiDrills ? AI_ENGINEERING_MENU[2].href : HOME
+  const back = aiDrills ? AI_DRILLS.href : HOME
   const kind = params.get('kind')
   if (aiDrills && (
     named !== 'filtered' || params.get('module') !== 'ai-eng'

@@ -519,6 +519,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             <EditorWithResults
               tab={tab ?? 'testcase'}
               onTab={setTab}
+              grow={tested?.run.id ?? (solvedShown ? submitted?.attempt.id : undefined)}
               solved={
                 solvedShown &&
                 submitted && (

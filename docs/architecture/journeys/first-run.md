@@ -55,8 +55,8 @@ component below is named by its id in `../model.toml`.
 
 ## 3. The app entrance
 
-- **A signed-in learner lands on AI Engineering Overview.** Tasks, Drills
-  and AI Engineering Foundations open from that page.
+- **A signed-in learner lands on AI Engineering Overview.** Tasks and AI
+  Engineering Foundations open from that page.
 - **The main navigation opens Algorithms or Knowledge.** This journey
   continues from Start on the Knowledge home.
 

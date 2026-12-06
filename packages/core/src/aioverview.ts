@@ -5,7 +5,6 @@ import { drillQueue, NEW_STEP, type DrillScope } from './queue';
 import { aiTaskTitle, AI_TASKS_NOTE, scoreText } from './aisitting';
 import { counted } from './screens';
 import type { SessionRecord } from './types';
-import { AI_DRILL_KINDS } from './words/kinds';
 
 // the AI Engineering overview's next act, for both clients:
 // `web-app/pages/practice/ai-overview/README.md`
@@ -19,7 +18,6 @@ export const AI_REVIEW_SCOPE: DrillScope = { course: AI_COURSE, due: true };
 export const AI_PRACTISE_NEXT = 'Practise next';
 export const AI_TODAY = 'Today';
 export const AI_BROWSE = 'Browse';
-export const AI_DRILLS_NOTE = "Short checks on a model's work, answered in a queue.";
 export const AI_HOLDING = 'Reading what is due';
 // the phone opens a task in the browser: a task sits at the desk
 export const AI_TASK_ON_WEB = 'Continue on the web';
@@ -31,7 +29,6 @@ export interface AIKnowledge {
   blocked: boolean; // the day's limit alone leaves no new question
   newLimit: number;
   next: AINext | null;
-  drills: { total: number; due: number };
 }
 
 /** The group new questions come from next, or the lesson that opens it. */
@@ -49,7 +46,7 @@ export type AIAct =
   | { kind: 'lesson'; lesson: string }
   | { kind: 'questions' }
   | { kind: 'raise' }
-  | { kind: 'drills' };
+  | { kind: 'tasks' };
 
 export interface AIOffer {
   title: string;
@@ -83,7 +80,6 @@ export function aiKnowledge(
   const review = drillQueue(b, { ...AI_REVIEW_SCOPE, course }, newLimit);
   const counts = continueCounts(plan, now, sessions);
   const up = b.nextUp(c);
-  const drills = b.questions().filter((q) => q.course === course && AI_DRILL_KINDS.some((kind) => kind === q.kind));
   return {
     reviews: review.reviews(b, now).length + review.stepping(b, now).count,
     newLeft: counts.newLeft,
@@ -96,7 +92,6 @@ export function aiKnowledge(
       passed: b.nPassed(up.group),
       total: b.groupQuestions(up.group).length,
     },
-    drills: { total: drills.length, due: drills.filter((q) => b.toReview(q, now)).length },
   };
 }
 
@@ -183,7 +178,7 @@ function nothingLeft(k: AIKnowledge, tasks: readonly AIListedTask[] | null): AIH
     note: 'No new questions are ready.',
     ...(task
       ? { act: { kind: 'task', task }, label: 'Open a task' }
-      : { act: { kind: 'drills' }, label: 'Browse the drills' }),
+      : { act: { kind: 'tasks' }, label: 'Browse the tasks' }),
     tonal: false,
   };
 }
@@ -204,16 +199,12 @@ export const aiChooseNow = (o: Waiting): boolean => !!o.knowledge && (o.knowledg
 /** Whether Then and Browse can appear, all at once, so neither pushes the other. */
 export const aiListNow = (o: Waiting): boolean => !!o.knowledge && waited(o);
 
-/** The Browse section's counts: the tasks and how many passed, the drills and how many are due. */
-export function aiBrowse(k: AIKnowledge | null, tasks: readonly AIListedTask[] | null) {
+/** The Browse section's counts: the tasks and how many passed. */
+export function aiBrowse(tasks: readonly AIListedTask[] | null) {
   return {
     tasks: tasks && [
       { value: tasks.length, label: tasks.length === 1 ? 'task' : 'tasks' },
       { value: tasks.filter((one) => one.passed).length, label: 'passed' },
-    ],
-    drills: k && [
-      { value: k.drills.total, label: k.drills.total === 1 ? 'drill' : 'drills' },
-      { value: k.drills.due, label: 'due' },
     ],
   };
 }

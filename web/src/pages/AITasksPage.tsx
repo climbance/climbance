@@ -1,4 +1,4 @@
-import { AI_DRILLS_NONE, AI_DRILL_KINDS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, OF, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
+import { AI_DRILLS, AI_DRILLS_NONE, AI_DRILL_KINDS, AI_ENGINEERING_MENU, kindLabel, AI_TASKS_NONE, AI_TASKS_NOTE, OF, aiTaskPath, aiTaskTitle, scoreText } from '@climb/core'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
@@ -46,7 +46,7 @@ export function AIDrillsPage() {
   const kinds = catalog ? AI_DRILL_KINDS.filter((kind) => c?.kinds.includes(kind)) : undefined
   return (
     <section className="space-y-section">
-      <PageHeader title="Drills" />
+      <PageHeader title={AI_DRILLS.label} />
       <Loaded of={OF.aiDrills} state={loadedFrom(k, kinds)} blank={AI_DRILLS_NONE}>
         {(kinds) => (
           <PickPanel>

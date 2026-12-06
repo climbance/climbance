@@ -43,7 +43,6 @@ const knowing = (extra: Partial<AIKnowledge> = {}): AIKnowledge => ({
   blocked: false,
   newLimit: 10,
   next: { lesson: null, title: 'Chunking documents', topic: 'Retrieval', passed: 2, total: 6 },
-  drills: { total: 12, due: 2 },
   ...extra,
 });
 
@@ -110,8 +109,8 @@ describe('aiOverview', () => {
     expect(hero.title).toBe('Chunking documents');
     expect(then).toEqual([]);
     expect(aiOverview(knowing({ newLeft: 0, next: null }), null).hero).toMatchObject({
-      label: 'Browse the drills',
-      act: { kind: 'drills' },
+      label: 'Browse the tasks',
+      act: { kind: 'tasks' },
     });
   });
 
@@ -145,7 +144,7 @@ describe('aiOverview', () => {
     });
   });
 
-  it('says nothing is due, and offers a task not yet passed, else the drills', () => {
+  it('says nothing is due, and offers a task not yet passed, else the tasks', () => {
     const empty = knowing({ newLeft: 0, next: null });
     expect(aiOverview(empty, [task('Harbour')])).toEqual({
       hero: {
@@ -158,7 +157,7 @@ describe('aiOverview', () => {
       },
       then: [],
     });
-    expect(aiOverview(empty, [task('Harbour', { passed: true })]).hero.label).toBe('Browse the drills');
+    expect(aiOverview(empty, [task('Harbour', { passed: true })]).hero.label).toBe('Browse the tasks');
   });
 
   it('names a fix by its planted fault', () => {
@@ -187,18 +186,14 @@ describe('aiChooseNow', () => {
 });
 
 describe('aiBrowse', () => {
-  it('counts the tasks and the drills, in the singular for one', () => {
-    expect(aiBrowse(knowing({ drills: { total: 1, due: 0 } }), [task('Harbour', { passed: true })])).toEqual({
+  it('counts the tasks, in the singular for one', () => {
+    expect(aiBrowse([task('Harbour', { passed: true })])).toEqual({
       tasks: [
         { value: 1, label: 'task' },
         { value: 1, label: 'passed' },
       ],
-      drills: [
-        { value: 1, label: 'drill' },
-        { value: 0, label: 'due' },
-      ],
     });
-    expect(aiBrowse(null, null)).toEqual({ tasks: null, drills: null });
+    expect(aiBrowse(null)).toEqual({ tasks: null });
   });
 });
 

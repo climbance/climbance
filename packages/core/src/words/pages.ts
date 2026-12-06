@@ -9,8 +9,9 @@ export const SECTION_KNOWLEDGE = 'Fundamentals';
 export const AI_ENGINEERING_MENU = [
   { label: 'Overview', href: '/ai-engineering' },
   { label: 'Tasks', href: '/ai-engineering/tasks' },
-  { label: 'Drills', href: '/ai-engineering/drills' },
 ] as const;
+// in no menu and no Browse row: a saved link alone opens the drills
+export const AI_DRILLS = { label: 'Drills', href: '/ai-engineering/drills' } as const;
 export const AI_DRILLS_NONE = 'No AI Engineering drills available.';
 export const ALGORITHMS_PROBLEMS = { label: 'Problems', href: '/algorithms/problems' } as const;
 export const ALGORITHMS_MENU = [

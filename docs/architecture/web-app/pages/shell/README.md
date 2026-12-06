@@ -12,7 +12,7 @@ signed-in devices and the error screen that replaces a page that threw.
 - The main links are AI Engineering, Algorithms and Fundamentals, in that
   order. A section stays selected on its detail and activity pages.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
-  Overview, Tasks and Drills. Algorithms' are Overview, Problems
+  Overview and Tasks. Algorithms' are Overview, Problems
   and Cards. Fundamentals lists Overview, then the released modules in the
   shared order. A reader arriving from a saved link then sees where the page
   sits. [Fundamentals home](../knowledge/home/README.md)

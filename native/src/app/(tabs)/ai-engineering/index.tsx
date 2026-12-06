@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native';
 import { Button } from 'react-native-paper';
 
 import {
-  AI_BROWSE, AI_COURSE, AI_DRILLS_NOTE, AI_ENGINEERING_FUNDAMENTALS, AI_ENGINEERING_MENU, AI_REVIEW_SCOPE,
+  AI_BROWSE, AI_COURSE, AI_ENGINEERING_FUNDAMENTALS, AI_ENGINEERING_MENU, AI_REVIEW_SCOPE,
   AI_TASK_ON_WEB, AI_TASKS_NOTE, AI_TASKS_WAIT_MS, NEW_STEP, OFFERS_HEADING,
   aiBrowse, aiChooseNow, aiKnowledge, aiListNow, aiOverview, drillQueue, knowledgeModuleSegment,
   type AIAct, type AIHero, type AIOffer,
@@ -34,7 +34,7 @@ function useOverview() {
   const [below, setBelow] = useState<{ then: AIOffer[]; browse: ReturnType<typeof aiBrowse> } | null>(null);
   if (knowledge && !hero && aiChooseNow(waiting)) setHero(aiOverview(knowledge, tasks).hero);
   if (knowledge && !below && aiListNow(waiting))
-    setBelow({ then: aiOverview(knowledge, tasks).then, browse: aiBrowse(knowledge, tasks) });
+    setBelow({ then: aiOverview(knowledge, tasks).then, browse: aiBrowse(tasks) });
   return { hero, below };
 }
 
@@ -51,7 +51,7 @@ function useAct() {
     else if (act.kind === 'questions') queue(st.newLimit);
     else if (act.kind === 'lesson') router.push(lessonRoute(AI_COURSE, act.lesson));
     else if (act.kind === 'task') openTaskOnWeb(act.task, origin);
-    else if (act.kind === 'drills') router.navigate(AI_ENGINEERING_MENU[2].href);
+    else if (act.kind === 'tasks') router.navigate(AI_ENGINEERING_MENU[1].href);
     else {
       await st.raiseNew();
       queue(st.newLimit + NEW_STEP);
@@ -99,8 +99,6 @@ export default function AIEngineeringScreen() {
           <PickPanel>
             <PickRow title={AI_ENGINEERING_MENU[1].label} note={AI_TASKS_NOTE} stats={below.browse.tasks ?? []}
               onPress={() => router.navigate(AI_ENGINEERING_MENU[1].href)} />
-            <PickRow title={AI_ENGINEERING_MENU[2].label} note={AI_DRILLS_NOTE} stats={below.browse.drills ?? []}
-              onPress={() => router.navigate(AI_ENGINEERING_MENU[2].href)} />
             {catalog?.courses.some((course) => course.slug === AI_COURSE) && (
               <PickRow title={AI_ENGINEERING_FUNDAMENTALS} stats={[]}
                 onPress={() => router.push({ pathname: '/knowledge/[module]', params: { module: knowledgeModuleSegment(AI_COURSE) } })} />

@@ -36,7 +36,7 @@ inventory is the list both clients build to. A page's own file under
 | The landing page | AI Engineering Overview | AI Engineering Overview | same |
 | The board | `/algorithms` | Algorithms → Overview | same |
 | AI Engineering Overview | `/ai-engineering` | AI Engineering → Overview | same |
-| AI Engineering drills | `/ai-engineering/drills` | AI Engineering → Drills | same |
+| AI Engineering drills | `/ai-engineering/drills`, from a saved link alone | `/ai-engineering/drills`, from a link alone | same |
 | A technique's problems and cards | `/algorithms/techniques/:technique` | Technique | same |
 | The problem listing | `/algorithms/problems` | Algorithms → Problems | same |
 | A picked problem's record and statement | `/algorithms/problems/:problem_id` | Problem | same |

@@ -47,3 +47,15 @@ page's behaviour: its path, the timer, the runs and the submissions.
   learner has likely moved past.
 - **The tab offers no review press.** A submission claimed before the review
   was hidden still reads `Reviewed`.
+
+## The editor and the area under it
+
+- **The editor and the area under it share the pane's height, split by a
+  line with a grip on it.** The grip shows the line can be dragged, which a
+  bare 1px line did not. The browser keeps the split, as it keeps the panes'
+  widths.
+- **Before a run, the editor takes 72% of the height.** The cases under it
+  are a few lines each, and the code is the work.
+- **Each run and each solve grows the area under the editor to 45%** where
+  it was smaller, so the result reads without a drag. A split dragged larger
+  stays as dragged.

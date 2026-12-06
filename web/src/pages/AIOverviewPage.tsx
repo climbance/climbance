@@ -4,7 +4,6 @@ import { Link, useNavigate } from 'react-router'
 import {
   AI_BROWSE,
   AI_COURSE,
-  AI_DRILLS_NOTE,
   AI_ENGINEERING_FUNDAMENTALS,
   AI_ENGINEERING_MENU,
   AI_HOLDING,
@@ -48,7 +47,7 @@ function actPath(act: AIAct): string {
   if (act.kind === 'review') return studyPath(AI_REVIEW_SCOPE)
   if (act.kind === 'task') return aiTaskPath(act.task)
   if (act.kind === 'lesson') return lessonPath(AI_COURSE, act.lesson)
-  if (act.kind === 'drills') return AI_ENGINEERING_MENU[2].href
+  if (act.kind === 'tasks') return AI_ENGINEERING_MENU[1].href
   return studyPath({ course: AI_COURSE })
 }
 
@@ -80,7 +79,7 @@ function useOverview() {
   // draw one frame with the space still held
   if (knowledge && !hero && aiChooseNow(waiting)) setHero(aiOverview(knowledge, tasks).hero)
   if (knowledge && !below && aiListNow(waiting))
-    setBelow({ then: aiOverview(knowledge, tasks).then, browse: aiBrowse(knowledge, tasks) })
+    setBelow({ then: aiOverview(knowledge, tasks).then, browse: aiBrowse(tasks) })
   return { hero, below }
 }
 
@@ -121,12 +120,6 @@ export function AIOverviewPage() {
                 title={AI_ENGINEERING_MENU[1].label}
                 note={AI_TASKS_NOTE}
                 stats={below.browse.tasks ?? []}
-              />
-              <PickRow
-                to={AI_ENGINEERING_MENU[2].href}
-                title={AI_ENGINEERING_MENU[2].label}
-                note={AI_DRILLS_NOTE}
-                stats={below.browse.drills ?? []}
               />
               {fundamentals && (
                 <ModuleRow

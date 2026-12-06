@@ -1,7 +1,7 @@
 import { AI_ENGINEERING_MENU, BRAND_HOME, RESULTS, TESTCASE } from '@climb/core'
 import { Code2, FileText } from 'lucide-react'
-import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
-import { useDefaultLayout } from 'react-resizable-panels'
+import { Children, Fragment, isValidElement, useEffect, useState, type ReactNode } from 'react'
+import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
 import { Link } from 'react-router'
 
 import { AccountMenu } from '@/components/AccountMenu'
@@ -231,6 +231,11 @@ export function WorkspaceEditor({
 
 export type ResultsTab = 'testcase' | 'results'
 
+// the area under the editor before a run, and the least it grows to once a
+// result is there to read: `web-app/pages/problems/problem/screen.md`
+const RESULTS_START = 28
+const RESULTS_GROWN = 45
+
 // the editor over its results, the line between them dragged as the gap
 // between panes is, and the height kept with the widths. A sitting that runs
 // its own cases adds a Testcase tab beside the results
@@ -241,9 +246,12 @@ export function EditorWithResults({
   tab = 'results',
   onTab,
   solved,
+  grow,
   children,
 }: {
   editor: ReactNode
+  // a run or a solve's id: each new one grows the area under the editor
+  grow?: string
   // a solve's panel, over the strip while it stands
   solved?: ReactNode
   // the last result's one line, beside the strip's name
@@ -254,6 +262,12 @@ export function EditorWithResults({
   children: ReactNode
 }) {
   const layout = useDefaultLayout({ id: 'workspace-results', storage: localStorage })
+  const results = usePanelRef()
+  useEffect(() => {
+    const panel = results.current
+    if (grow === undefined || !panel) return
+    if (panel.getSize().asPercentage < RESULTS_GROWN) panel.resize(`${RESULTS_GROWN}%`)
+  }, [grow, results])
   const tabs: [ResultsTab, string][] = [
     ['testcase', TESTCASE],
     ['results', RESULTS],
@@ -265,11 +279,15 @@ export function EditorWithResults({
       defaultLayout={layout.defaultLayout}
       onLayoutChanged={layout.onLayoutChanged}
     >
-      <ResizablePanel id="editor" defaultSize="65" minSize="20">
+      <ResizablePanel id="editor" defaultSize={`${100 - RESULTS_START}`} minSize="20">
         {editor}
       </ResizablePanel>
-      <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-outline focus-visible:ring-0 data-[separator=active]:bg-primary" />
-      <ResizablePanel id="results" defaultSize="35" minSize="10">
+      {/* a grip on the line, so the split reads as one to drag */}
+      <ResizableHandle
+        withHandle
+        className="border-t bg-transparent after:h-2.5 focus-visible:ring-0 aria-[orientation=horizontal]:h-2.5 [&>div]:transition-colors hover:[&>div]:bg-outline data-[separator=active]:[&>div]:bg-primary"
+      />
+      <ResizablePanel id="results" panelRef={results} defaultSize={`${RESULTS_START}`} minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col overflow-auto">
           {solved && <div className="shrink-0 p-3">{solved}</div>}
           <div className="flex h-8 shrink-0 items-center gap-2 border-b px-3 text-meta">

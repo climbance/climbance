@@ -93,7 +93,7 @@ it('lists AI Engineering, Algorithms and Fundamentals in the main navigation', (
 it.each([
   { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Problems', 'Cards'] },
   { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Problems', 'Cards'] },
-  { path: '/ai-engineering/drills/study', marked: 'Drills', labels: ['Overview', 'Tasks', 'Drills'] },
+  { path: '/ai-engineering/drills/study', marked: 'Overview', labels: ['Overview', 'Tasks'] },
 ])('marks the sidebar entry $path sits under', ({ path, marked, labels }) => {
   const frame = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><PageFrame>{null}</PageFrame></MemoryRouter>)
   // the sidebar's list, the first of the two the frame draws

@@ -9,9 +9,11 @@ sitting in the browser. The sitting's back link returns to Tasks.
 
 ## Overview and Drills
 
-Overview links to Tasks, Drills and AI Engineering Foundations in
-Knowledge. Choosing a drill kind opens a queue of released AI Engineering
-Foundations items filtered to that kind.
+Overview links to Tasks and AI Engineering Foundations in Knowledge. The
+drills page has no link, and opens from a saved link alone, as
+[the overview](../ai-overview/README.md) gives. Choosing a drill kind there
+opens a queue of released AI Engineering Foundations items filtered to that
+kind.
 [Queue](../../knowledge/queue/README.md)
 
 ## The listing

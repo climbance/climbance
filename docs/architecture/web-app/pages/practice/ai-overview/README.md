@@ -35,7 +35,7 @@ overview's title is `Algorithms`.
   and its press is the tonal `Add 5 new questions`. Stopping there is fine,
   so the press is not the primary one. Otherwise the hero reads `Nothing due
   today` and `No new questions are ready.`, and offers a task not yet
-  passed, else the drills.
+  passed, else the Tasks listing under `Browse the tasks`.
 - **Counts read in the singular for one**, as `1 review due`.
 
 ## A hero that never moves
@@ -59,11 +59,13 @@ overview's title is `Algorithms`.
   same names and notes. A lesson's note opens with `Read next`. A task not
   yet started keeps its description as its note. With nothing left, no
   `Then` list is shown.
-- **`Browse` lists the ways in**: Tasks, Drills and AI Engineering
-  Fundamentals. Tasks reads the task description and counts the tasks and
-  those passed. Drills reads `Short checks on a model's work, answered in a
-  queue.` and counts the drills and those due. The Fundamentals row is the
-  module row Algorithms shows for its own module.
+- **`Browse` lists the ways in**: Tasks and AI Engineering Fundamentals.
+  Tasks reads the task description and counts the tasks and those passed.
+  The Fundamentals row is the module row Algorithms shows for its own
+  module.
+- **The drills have no row and no menu entry.** The module holds too few
+  drill items to offer a queue of them. The drills page still opens from a
+  saved link, and a drill item still arrives in the module's own queues.
 - **No count is invented.** A listing that failed leaves the Tasks row
   without counts, rather than showing zero.
 
