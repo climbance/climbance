@@ -53,8 +53,10 @@ try {
       await tab.clock.setFixedTime(new Date(NOW));
       await tab.goto(origin + page.path, { waitUntil: 'networkidle' });
       for (const name of page.press ?? []) {
-        // the first match: two forms of the same length share a reveal label
-        await tab.getByRole('button', { name, exact: true }).first().click();
+        // a button or a tab, the first match: two forms of the same length share a
+        // reveal label
+        const by = (role) => tab.getByRole(role, { name, exact: true });
+        await by('button').or(by('tab')).first().click();
         await tab.waitForLoadState('networkidle');
         await tab.waitForTimeout(300);
       }

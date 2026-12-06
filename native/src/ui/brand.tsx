@@ -37,12 +37,13 @@ export function Logo({ height, label }: { height: number; label: string }) {
 }
 
 /** The symbol alone in the brand's colour, decorative: 24 and up. */
-export function BrandSymbol({ size }: { size: number }) {
+// `dark` draws the dark scheme's brand in either scheme, as the solved panel does
+export function BrandSymbol({ size, dark }: { size: number; dark?: boolean }) {
   const theme = useTheme();
   return (
     <Svg viewBox={SYMBOL_VIEWBOX} width={size} height={size} accessible={false}>
       {SYMBOL_PATHS.map((d) => (
-        <Path key={d} d={d} fill={palette(theme.dark).brand} />
+        <Path key={d} d={d} fill={palette(dark ?? theme.dark).brand} />
       ))}
     </Svg>
   );

@@ -142,6 +142,7 @@ flowchart LR
         core_settings["settings"]
         core_sitting["sitting"]
         core_sittingrun["sittingrun"]
+        core_solved["solved"]
         core_stats["stats"]
         core_submissions["submissions"]
         core_sync["sync"]
@@ -258,6 +259,7 @@ flowchart LR
     core_sitting --> core_words
     core_sittingrun --> core_engine
     core_sittingrun --> core_sitting
+    core_solved --> core_sitting
     core_stats --> core_schedule
     core_submissions --> core_account
     core_submissions --> core_testrun

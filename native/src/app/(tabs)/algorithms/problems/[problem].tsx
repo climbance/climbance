@@ -26,6 +26,10 @@ import {
   RequestQueue,
   nextRung,
   nextRungAfter,
+  problemFrom,
+  solvedActs,
+  solvedView,
+  type SolvedAct,
   submitPractice,
   type Timed,
   type TimerMove,
@@ -49,6 +53,7 @@ import { ReportProblem } from '@/ui/report';
 import { ReviewSheet } from '@/ui/claim';
 import { SubmissionDetail, SubmissionList } from '@/ui/submissions';
 import { Badge } from '@/ui/rows';
+import { SolvedPanel } from '@/ui/solved';
 import { ElapsedClock, SubmissionVerdict } from '@/ui/verdict';
 
 type Served = components['schemas']['Served'];
@@ -265,6 +270,20 @@ function SittingOn({
   // this screen's own submission
   const verdict = submitted;
   const solve = carry?.solved_code ?? null;
+  // the phone's listing opens a problem with neither a card nor a technique
+  const acts = solvedActs(
+    after && card !== null ? after.title : null,
+    problemFrom(card !== null ? { slug: card, title: null } : null, drilled, card === null && drilled === null),
+  );
+  function act(to: SolvedAct['act']) {
+    if (to === 'rung' && after && card !== null)
+      router.replace({
+        pathname: '/algorithms/problems/[problem]',
+        params: { problem: after.problemId, card, ...(drilled ? { technique: drilled } : {}) },
+      });
+    else if (to === 'problems') router.navigate('/algorithms/problems');
+    else router.back();
+  }
   // the user's own act: a solve is never carried, so it returns only here
   function restore() {
     if (solve === null) return;
@@ -324,7 +343,7 @@ function SittingOn({
         ))}
       </View>
       {/* under the bar rather than in it: a rung's title does not fit beside the clock */}
-      {settled && after && card !== null ? (
+      {settled && after && card !== null && !solvedNow ? (
         <View style={{ paddingHorizontal: space[3], paddingBottom: space[1] }}>
           <Button
             mode="contained"
@@ -418,7 +437,11 @@ function SittingOn({
             onPress={toggleKeys}
           />
         </View>
-        {verdict ? (
+        {verdict && solvedNow ? (
+          <ScrollView style={{ flexGrow: 0, maxHeight: 260 }} contentContainerStyle={{ paddingHorizontal: space[3] }}>
+            <SolvedPanel view={solvedView(statement.title, verdict)} {...acts} onAct={act} />
+          </ScrollView>
+        ) : verdict ? (
           // the verdict sits under the editor: a failing case is read beside
           // the code that failed it
           <ScrollView style={{ flexGrow: 0, maxHeight: 220 }} contentContainerStyle={{ paddingHorizontal: space[3] }}>

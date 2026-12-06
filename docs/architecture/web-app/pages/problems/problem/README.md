@@ -108,10 +108,16 @@ failure label and retirement request.
   press returns to the page the problem came from: the card, the technique,
   the listing or the board, and names that page. A solve stays on the page,
   and the press becomes the page's next act.
+- **A solving submission opens the solved panel over the results**, the code
+  still above it. The panel holds the next act and a second way on, which
+  `packages/core` picks: the card's next rung, then the way back, or the way
+  back, then the listing. The panel leaves at the next test run, and the
+  footer's press stands in for it. `../../../brand.md` gives its look.
 - **A solve on a problem opened from a card offers the card's next rung as
-  its next action.** On the web it sits at the end of the editor's footer,
-  beside Submit, and the toolbar keeps its return link. The page reads the
-  card again after a solve so the latest result counts. The rung offered
+  its next action.** On the web it sits in the solved panel, and later at the
+  end of the editor's footer, beside Submit. The toolbar keeps its return
+  link. The page reads the card again after a solve so the latest result
+  counts. The rung offered
   excludes the current problem. Without the press, a user working down a
   ladder returned to the card between every two rungs. The phone shows the
   press under the bar, since a rung's title does not fit beside the clock.

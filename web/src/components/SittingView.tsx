@@ -22,7 +22,9 @@ import {
   type TimerMove,
   moveTimer,
   RequestQueue,
-  nextRung,
+  solvedActs,
+  solvedView,
+  type SolvedAct,
   nextRungAfter,
   submitPractice,
   timerControls,
@@ -58,6 +60,7 @@ import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
+import { SolvedPanel } from '@/components/SolvedPanel'
 import { TestRunResults } from '@/components/TestRunResults'
 import { Testcases } from '@/components/Testcases'
 import { Button } from '@/components/ui/button'
@@ -143,6 +146,8 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [running, setRunning] = useState(false)
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
+  // a solve's panel stands until the next test run
+  const [solvedShown, setSolvedShown] = useState(false)
   const [testing, setTesting] = useState(false)
   // the last test run
   const [tested, setTested] = useState<Tested | null>(null)
@@ -238,6 +243,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (user !== null) keepCases(user, problemId, next)
   }
 
+  const acts = solvedActs(after && card ? after.title : null, from)
+  const actPath = (act: SolvedAct['act']) =>
+    act === 'rung' && after && card
+      ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
+      : act === 'problems'
+        ? '/algorithms/problems'
+        : back.to
+  const nextAct = { to: actPath(acts.next.act), label: acts.next.label }
+  const otherAct = acts.other && { to: actPath(acts.other.act), label: acts.other.label }
+
   // the results strip's one line: the last test run. A verdict reads in its own tab
   const shown = tested ? testRunView(tested.cases) : null
   const status = shown
@@ -312,6 +327,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     const ran = await runTests(api, problemId, sittingId, code.current ?? initial, parsed.cases)
     if (ran.ok) {
       setTested(ran.value)
+      setSolvedShown(false)
       setTab('results')
     } else setRefused(ran.refused)
     setTesting(false)
@@ -334,7 +350,12 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         title: verdictTitle(made.attempt.solved, made.failure?.outcome ?? null),
         outcome: made.attempt.solved ? 'passed' : (made.failure?.outcome ?? 'wrong'),
       })
-      setShownAt((one) => ({ name: 'Problem', at: (one?.at ?? 0) + 1 }))
+      setSolvedShown(made.attempt.solved)
+      // a solve shows its panel under the code, a failure its verdict
+      setShownAt((one) => ({
+        name: made.attempt.solved ? 'Code' : 'Problem',
+        at: (one?.at ?? 0) + 1,
+      }))
     } else setRefused(sent.refused)
     setRunning(false)
   }
@@ -401,11 +422,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 <ReportProblem problemId={problemId} />
               </div>
             ) : side === 'submissions' ? (
-              <SubmissionList
-                problemId={problemId}
-                version={submissions}
-                onOpen={openSubmission}
-              />
+              <SubmissionList problemId={problemId} version={submissions} onOpen={openSubmission} />
             ) : (
               <SubmissionDetail
                 key={side}
@@ -451,16 +468,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                     </Button>
                   )}
                   {/* the page's next act once the sitting is settled */}
-                  {settled && (
+                  {settled && !solvedShown && (
                     <Button asChild size="sm">
-                      <Link
-                        to={
-                          after && card
-                            ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
-                            : back.to
-                        }
-                      >
-                        {after ? nextRung(after.title) : back.label}
+                      <Link to={nextAct.to}>
+                        {nextAct.label}
                         <ArrowRight />
                       </Link>
                     </Button>
@@ -472,6 +483,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
             <EditorWithResults
               tab={tab ?? 'testcase'}
               onTab={setTab}
+              solved={
+                solvedShown &&
+                submitted && (
+                  <SolvedPanel
+                    view={solvedView(served.title, submitted)}
+                    next={nextAct}
+                    other={otherAct}
+                  />
+                )
+              }
               testcase={
                 <Testcases
                   drafts={drafts}

@@ -240,9 +240,12 @@ export function EditorWithResults({
   testcase,
   tab = 'results',
   onTab,
+  solved,
   children,
 }: {
   editor: ReactNode
+  // a solve's panel, over the strip while it stands
+  solved?: ReactNode
   // the last result's one line, beside the strip's name
   status?: ReactNode
   testcase?: ReactNode
@@ -267,7 +270,8 @@ export function EditorWithResults({
       </ResizablePanel>
       <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-outline focus-visible:ring-0 data-[separator=active]:bg-primary" />
       <ResizablePanel id="results" defaultSize="35" minSize="10">
-        <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
+        <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col overflow-auto">
+          {solved && <div className="shrink-0 p-3">{solved}</div>}
           <div className="flex h-8 shrink-0 items-center gap-2 border-b px-3 text-meta">
             {testcase ? (
               <TabList label={RESULTS} className="h-full">
