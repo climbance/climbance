@@ -104,7 +104,7 @@ export function ProblemsPage() {
                       value={name}
                       onClick={() => go(toggled(filter, 'difficulties', name))}
                     >
-                      <span className="capitalize">{name}</span>
+                      <span>{name}</span>
                       <span className="min-w-[2ch] text-right text-muted-foreground tabular-nums">{count}</span>
                     </ToggleGroupItem>
                   ))}
