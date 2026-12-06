@@ -156,8 +156,9 @@ claude.ai shows the tokens and the components, and changes only when
 - **A number about a thing is a stat, not a label.** "2 attempts" sits in a
   row's stats, where it lines up with the same number on the next row.
 - **Not every control is a press.** A press is a `Button`. A tab, a row that
-  opens, a sortable column head and a map's node are each a shared component,
-  never a raw `<button>` or a `Button`. A tab drawn as a press reads as an act.
+  opens, a disclosure, which expands a row or a section in place, a sortable
+  column head and a map's node are each a shared component, never a raw
+  `<button>` or a `Button`. A tab drawn as a press reads as an act.
 - **A list to browse and pick from is `PickRow`s, and records to sort and
   compare are a `DataGrid`.** A small grid of counts is a `FigureTable`, and
   a page's headline numbers are `Stats`. `Table` is a part of those, and no
@@ -174,8 +175,7 @@ claude.ai shows the tokens and the components, and changes only when
   more, or a list to search, in a `FilterMenu`. A chip shows its state without
   a press.
 - **A page with up to six sections marks them in a `SectionBar`, and a longer
-  page offers a `JumpMenu`.** The bar shows every section at once while the
-  sections fit on it.
+  page offers a `JumpMenu`.** Six sections fit on the bar at once.
 - **An irreversible act asks in an `AlertDialog`, and no other act asks.** A
   confirmation on every act teaches the reader to press through it.
 
