@@ -122,6 +122,7 @@ def world(root) -> None:
         root,
         "predictions",
         id="pr1",
+        ability_settings="s1",
         user_id="u-4f9c2a",
         act="recall",
         card_id="c1",
@@ -379,6 +380,7 @@ BREAKS = {
         put(
             root,
             "predictions",
+            ability_settings="s1",
             user_id="u-4f9c2a",
             act="recall",
             card_id="c1",
@@ -399,6 +401,7 @@ BREAKS = {
     "prediction-without-act": lambda root: put(
         root,
         "predictions",
+        ability_settings="s1",
         user_id="u-4f9c2a",
         act="sitting",
         card_id="c1",

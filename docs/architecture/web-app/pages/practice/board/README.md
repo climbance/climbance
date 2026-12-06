@@ -2,12 +2,19 @@
 
 Algorithms Overview opens at `/algorithms`.
 
-- **Practise next** opens one action from the existing picker for returning
-  learners. A new learner sees the first problem in the listing and a
-  link to browse other problems.
+- **Practise next** opens the pick for returning learners, as
+  `../../../../api/pick.md` gives. A new learner sees the first problem in the
+  listing and a link to browse other problems.
+- **Up to three further offers are listed under the pick**, each named by its
+  act and its card, and each opening its act. The pick and the listed offers
+  are the learner's to-do, in the order the schedule serves them.
 - **Continue studying** shows active cards in the same rows as Cards. Each
   row adds the last study time and, when relevant, one review hint. An open
   check or due recall takes priority over a count of forms to revisit.
+- **A started card's row shows the ability of the card's technique**, as
+  `Ability 1480 ± 120`, once a sitting counted toward the ability.
+  `../../../../api/mastery.md` gives the reading. Two cards teaching one
+  technique show the same ability, since mastery is read per technique.
 - **Foundations** shows the Algorithms module row from Knowledge, with the
   next topic, progress and question counts. The row opens the module, whose
   back link returns to Overview.

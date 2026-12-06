@@ -2,7 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import make_problem
 
-from climb.board.execution import execution, score
+from climb.board.ability import practised
+from climb.board.execution import score
 from climb.schema import Attempt, FailureMode, ProblemStatus, RetirementReason, SelfLabel
 
 T0 = datetime(2026, 9, 1, 10, tzinfo=UTC)
@@ -29,6 +30,12 @@ def submitted(sitting: str, n: int, *, solved: bool, problem: str = "p1") -> Att
     )
 
 
+def scores(attempts: list[Attempt], labels: dict[str, SelfLabel] | None = None) -> list[float]:
+    """Each practice sitting's execution score, as the ability reads it."""
+    found = practised(attempts, PROBLEMS, {}, labels or {}, set(), T0 + 60 * MINUTE)
+    return [one.score for one in found]
+
+
 def labelled(attempt: Attempt, mode: FailureMode) -> SelfLabel:
     return SelfLabel(
         id=f"l-{attempt.id}", attempt_id=attempt.id, created_at=attempt.finished_at, mode=mode
@@ -51,23 +58,15 @@ def test_the_last_attempt_s_label_adjusts_the_sitting():
     assert score(failed, None) == 0.0
 
 
-def test_a_reading_waits_for_three_sittings():
-    """Two sittings count but show no number, and the third gives the mean."""
-    two = [submitted("a", 0, solved=True), submitted("b", 0, solved=False)]
-    assert execution(two, PROBLEMS, {}, {})["greedy"] == (2, None)
-    three = [*two, submitted("c", 0, solved=False), submitted("c", 1, solved=True)]
-    assert execution(three, PROBLEMS, {}, {})["greedy"] == (3, 0.5)
-
-
 def test_a_sitting_counts_once_however_many_attempts_it_holds():
     """Counting attempts would punish a user who submits often."""
     many = [submitted("a", n, solved=n == 3) for n in range(4)]
-    assert execution(many, PROBLEMS, {}, {})["greedy"][0] == 1
+    assert scores(many) == [0.5]
 
 
 def test_a_defective_problem_s_sittings_count_for_nothing():
     """Its verdict decides something other than the form."""
-    assert execution([submitted("a", 0, solved=True, problem="bad")], PROBLEMS, {}, {}) == {}
+    assert scores([submitted("a", 0, solved=True, problem="bad")]) == []
 
 
 def test_the_label_is_read_from_the_attempt_that_first_solved():
@@ -75,10 +74,7 @@ def test_the_label_is_read_from_the_attempt_that_first_solved():
     sitting = [submitted("a", 0, solved=False), submitted("a", 1, solved=True)]
     later = submitted("a", 2, solved=True)
     labels = {sitting[1].id: labelled(sitting[1], FailureMode.GAP)}
-    found = execution(
-        [*sitting, later, *(submitted(s, 0, solved=True) for s in "bc")], PROBLEMS, {}, labels
-    )
-    assert found["greedy"] == (3, 2 / 3)
+    assert scores([*sitting, later], labels) == [0.0]
 
 
 def test_an_attempt_after_the_first_solve_moves_nothing():
@@ -86,6 +82,4 @@ def test_an_attempt_after_the_first_solve_moves_nothing():
     `gap`, leaves the sitting a first-submission solve."""
     solve, after = submitted("s", 0, solved=True), submitted("s", 1, solved=False)
     labels = {after.id: labelled(after, FailureMode.GAP)}
-    assert execution([solve, after], PROBLEMS, {}, labels)["greedy"] == (1, None)
-    three = [solve, after, submitted("t", 0, solved=True), submitted("u", 0, solved=True)]
-    assert execution(three, PROBLEMS, {}, labels)["greedy"] == (3, 1.0)
+    assert scores([solve, after], labels) == [1.0]

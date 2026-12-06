@@ -1679,6 +1679,18 @@ export interface components {
       slice: string;
     };
     /**
+     * Ability
+     * @description A technique's reading, absent while the technique has no game.
+     */
+    Ability: {
+      /** Rating */
+      rating: number;
+      /** Deviation */
+      deviation: number;
+      /** Games */
+      games: number;
+    };
+    /**
      * Act
      * @enum {string}
      */
@@ -2111,10 +2123,15 @@ export interface components {
       /** More */
       more: number;
       pick: components['schemas']['BoardPick'] | null;
+      /**
+       * Offers
+       * @default []
+       */
+      offers: components['schemas']['BoardPick'][];
     };
     /**
      * BoardPick
-     * @description The pick, named as the board shows it.
+     * @description The pick or an offer under it, named as the board shows it.
      */
     BoardPick: {
       rank: components['schemas']['Rank'];
@@ -3041,6 +3058,7 @@ export interface components {
       /** Suggestion Rank */
       suggestion_rank?: number | null;
       status: components['schemas']['CardStatus'];
+      ability?: components['schemas']['Ability'] | null;
       /** Depth */
       depth: number;
       /** Met */
@@ -3322,10 +3340,16 @@ export interface components {
       recall_probability?: number | null;
       /** Fsrs Settings */
       fsrs_settings: string;
+      /** Ability */
+      ability?: number | null;
+      /** Ability Deviation */
+      ability_deviation?: number | null;
+      /** Ability Settings */
+      ability_settings?: string | null;
       /** Execution */
       execution?: number | null;
       /** Execution Settings */
-      execution_settings: string;
+      execution_settings?: string | null;
       arm?: components['schemas']['Arm'] | null;
     };
     /**
@@ -4231,8 +4255,7 @@ export interface components {
        * @default []
        */
       narrower: string[];
-      /** Execution */
-      execution?: number | null;
+      ability?: components['schemas']['Ability'] | null;
       judged?: components['schemas']['JudgementRates'] | null;
     };
     /**

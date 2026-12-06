@@ -12,6 +12,7 @@ from climb.api.context import Root, UserId
 from climb.api.picks import (
     BoardPick,
     Gathered,
+    board_offer,
     board_pick,
     gathered,
     ladders_corpus,
@@ -26,6 +27,7 @@ from climb.board import (
     stalest_first,
     ungrouped,
 )
+from climb.board.ability import Ability, ability
 from climb.board.candidates import NEVER
 from climb.board.judged import judgement_rates
 from climb.cards import CardStore
@@ -53,7 +55,7 @@ from climb.log import (
     acted_beyond_attempts,
     latest_recalls,
 )
-from climb.pick import CardReading
+from climb.pick import CardReading, listed
 from climb.problems import ProblemStore
 from climb.problems.views import served_codes
 from climb.schema import (
@@ -89,6 +91,7 @@ class Board(BaseModel):
     next: list[ListedCard]
     more: int  # the unlocked cards not yet started past `next`
     pick: BoardPick | None
+    offers: list[BoardPick] = []  # the offers under the pick: `api/pick.md`
 
 
 class Candidate(BaseModel):
@@ -163,7 +166,7 @@ def board(root: Root, user_id: UserId) -> Board:
     pick = board_pick(found)
     opened = _opened(found, pick.card_slug if pick else None)
     attempts = found.attempts
-    rows = per_technique(attempts, found.problems, found.claims, found.labels, ran=found.ran)
+    rows = per_technique(attempts, found.problems, found.claims)
     judgements = JudgementLog(root).for_user(user_id)
     # the items the user answered and their cards, read by id
     items = ItemStore(root).named({one.item_id for one in judgements}) if judgements else []
@@ -172,7 +175,12 @@ def board(root: Root, user_id: UserId) -> Board:
     return Board(
         acted=bool(attempts or judgements) or acted_beyond_attempts(root, user_id),
         rows=[
-            row.model_copy(update={"judged": rates.get(row.technique)})
+            row.model_copy(
+                update={
+                    "judged": rates.get(row.technique),
+                    "ability": ability(found.abilities, row.technique),
+                }
+            )
             for row in stalest_first(rows, with_ancestors(served_codes(root)))
         ],
         ungrouped=len(ungrouped(attempts, found.problems, found.claims)),
@@ -181,6 +189,7 @@ def board(root: Root, user_id: UserId) -> Board:
         next=_listed(found, opened[:NEXT_CARDS]),
         more=max(0, len(opened) - NEXT_CARDS),
         pick=pick,
+        offers=[board_offer(found, one) for one in listed(found.offers)],
     )
 
 
@@ -270,6 +279,8 @@ class ListedCard(BaseModel):
     topic_id: CardTopic = CardTopic.OTHER
     suggestion_rank: int | None = Field(default=None, ge=1, le=4)
     status: CardStatus
+    # the technique's, absent while it has no game: `api/mastery.md`
+    ability: Ability | None = None
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
     met: bool  # its dependents can be suggested: `api/card-states.md`
     waiting: list[Waiting]  # the required cards not yet met
@@ -328,6 +339,7 @@ def _listed(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
                 found.attempts,
                 found.recalls.get(one.card.id, []),
             ),
+            ability=ability(found.abilities, one.card.technique),
             depth=one.depth,
             met=one.card.slug in found.reached,
             waiting=[

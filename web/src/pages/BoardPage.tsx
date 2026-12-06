@@ -6,10 +6,13 @@ import {
   PICK_ACTION,
   OF,
   FOUNDATIONS,
+  OFFERS_HEADING,
   moduleRows,
+  offerViews,
   pickView,
   takePick,
   type PickTarget,
+  type PickView,
 } from '@climb/core'
 import { Link } from 'react-router'
 
@@ -19,7 +22,7 @@ import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
-import { PickPanel } from '@/components/PickRow'
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleRow } from '@/knowledge/ModuleRow'
 import { Hero } from '@/components/Panel'
@@ -40,7 +43,14 @@ export function BoardPage() {
       <Loaded of={OF.board} state={board}>
         {(data) => (
           <>
-            {data.acted && data.pick ? <BoardPick pick={data.pick} /> : <FirstProblem />}
+            {data.acted && data.pick ? (
+              <>
+                <BoardPick pick={data.pick} />
+                <Offers offers={offerViews(data)} />
+              </>
+            ) : (
+              <FirstProblem />
+            )}
             <ContinueStudying cards={data.in_progress} overviewTime={now} />
           </>
         )}
@@ -76,6 +86,27 @@ function pickPath(target: PickTarget): string {
   if (target.kind === 'problem')
     return `/algorithms/problems/${encodeURIComponent(target.problem)}?card=${card}`
   return `/algorithms/cards/${card}`
+}
+
+// the offers under the pick, each opening its act as the pick does: `api/pick.md`
+function Offers({ offers }: { offers: PickView[] }) {
+  if (!offers.length) return null
+  return (
+    <section className="space-y-stack">
+      <SectionHeading title={OFFERS_HEADING} count={offers.length} />
+      <PickPanel>
+        {offers.map((view) => (
+          <PickRow
+            key={pickPath(view.target)}
+            to={pickPath(view.target)}
+            title={view.title}
+            note={view.note}
+            stats={[]}
+          />
+        ))}
+      </PickPanel>
+    </section>
+  )
 }
 
 function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {

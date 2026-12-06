@@ -44,9 +44,14 @@ class Prediction(BaseModel):
     # FSRS's chance the template's form is recalled, absent with no template
     recall_probability: float | None = Field(default=None, ge=0, le=1)
     fsrs_settings: str = Field(min_length=1)  # the hash of the settings it read
-    # the technique's execution reading, absent while it reads unknown
+    # the technique's ability on the contest scale, absent with no game
+    ability: float | None = None
+    ability_deviation: float | None = Field(default=None, ge=0)
+    ability_settings: str | None = Field(default=None, min_length=1)
+    # the mean of the execution scores, on a prediction stored before the
+    # ability replaced it: `api/predictions.md`
     execution: float | None = Field(default=None, ge=0, le=1)
-    execution_settings: str = Field(min_length=1)
+    execution_settings: str | None = Field(default=None, min_length=1)
     arm: Arm | None = None  # absent while no comparison assigns arms
 
     @model_validator(mode="after")
@@ -57,6 +62,10 @@ class Prediction(BaseModel):
             raise ValueError("a sitting names its problem")
         if self.act is Act.START and (self.template_id or self.problem_id):
             raise ValueError("a new card names neither a template nor a problem")
+        if (self.ability is None) != (self.ability_deviation is None):
+            raise ValueError("an ability carries its deviation")
+        if self.ability_settings is None and self.execution_settings is None:
+            raise ValueError("a prediction names the settings of its second reading")
         return self
 
 

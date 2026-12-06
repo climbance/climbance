@@ -72,9 +72,12 @@ export const AUTHOR_TITLE = 'Author';
 // the board
 export const BOARD_NOTE = 'Start or continue a card or a module, or pick a technique.';
 export const BOARD_STUDYING = 'Cards in progress';
-export const EXECUTION = 'execution';
-export const RECOGNITION = 'recognition';
-export const UNKNOWN = 'unknown';
+// a technique's ability with its deviation, on the contest scale: `api/mastery.md`
+export const ABILITY = 'ability';
+export const abilityReading = (rating: number, deviation: number) =>
+  `${Math.round(rating)} ± ${Math.round(deviation)}`;
+// above the offers listed under the pick: `api/pick.md`
+export const OFFERS_HEADING = 'Then';
 export const FLAWS_FOUND = 'flaws found';
 export const FALSE_ALARMS = 'clean called flawed';
 export const PICK_HEADING = 'Next';

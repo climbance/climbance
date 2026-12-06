@@ -183,18 +183,18 @@ show 29 cards. That cost grows with every problem generation lands.
 
 ### Each route's reads
 
-`/api/board` answers the technique rows, the pick and the cards the board shows
-alone. The three read the same cards, log and started ladders, which `gathered`
-in `picks.py` reads once. On 2026-11-30 this cut their CPU from 15 ms to 7 for
-a fresh user, and from 58 to 36 for a log of 23 attempts. Sending the shown
-cards alone cut the answer from 33 KiB to 10 fresh, and from 34 KiB to 13 with
-the log. `/api/cards` stays whole for the screens showing every card. A failed
-pick fails the request.
+`/api/board` answers the technique rows, the pick, the offers under it and the
+cards the board shows alone. They read the same cards, log and started ladders,
+which `gathered` in `picks.py` reads once. On 2026-11-30 this cut their CPU
+from 15 ms to 7 for a fresh user, and from 58 to 36 for a log of 23 attempts.
+Sending the shown cards alone cut the answer from 33 KiB to 10 fresh, and from
+34 KiB to 13 with the log. `/api/cards` stays whole for the screens showing
+every card. A failed pick fails the request.
 
 | Route | Corpus rows read | User rows read |
 |---|---|---|
 | `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards; as `/api/cards`, and the problems written for a template due | attempts, claims, labels, judgements, and as `/api/cards` |
-| `/api/cards` | each started card's covering rows and cut fill | attempts, sittings, runs, recalls |
+| `/api/cards` | each started card's covering rows and cut fill; the standing score of each problem the log names | attempts, sittings, runs, recalls, claims, labels |
 | `POST /api/pick` | as `/api/board`'s pick | as `/api/board`'s pick |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |
 | `/api/projection` | the problems the log names, with their standing ratings | attempts, sittings, claims, labels |

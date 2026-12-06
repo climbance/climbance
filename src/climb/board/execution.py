@@ -1,30 +1,16 @@
-"""Each technique's execution reading, folded from its sittings:
-`api/mastery.md`."""
+"""One sitting's execution score: `api/mastery.md`."""
 
-from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 
-from climb.attempt_claims import resolve_techniques
 from climb.grouping import grouped
-from climb.ids import settings_hash
-from climb.schema import (
-    Attempt,
-    AttemptClaim,
-    FailureMode,
-    Problem,
-    ProblemHead,
-    SelfLabel,
-    TestRunHead,
-)
+from climb.schema import Attempt, FailureMode, TestRunHead
 
 # the starting values `api/mastery.md` gives, each moved only on what the log
 # measures
 FIRST_SOLVE = 1.0
 LATER_SOLVE = 0.5
 SYNTAX_FAILURE = 0.25
-EVIDENCE = 3  # sittings before the board shows a number rather than unknown
 MISSED = {FailureMode.GAP, FailureMode.RUST}
-SETTINGS_HASH = settings_hash([FIRST_SOLVE, LATER_SOLVE, SYNTAX_FAILURE, EVIDENCE, sorted(MISSED)])
 
 
 def score(attempts: Sequence[Attempt], label: FailureMode | None) -> float:
@@ -47,30 +33,3 @@ def through_first_solve(sitting: Sequence[Attempt]) -> Sequence[Attempt]:
     """The attempts a sitting's verdict reads: `flows/drill-loop.md`."""
     solve = next((n for n, one in enumerate(sitting) if one.solved_unaided), None)
     return sitting if solve is None else sitting[: solve + 1]
-
-
-def execution(
-    attempts: Iterable[Attempt],
-    problems: Mapping[str, Problem | ProblemHead],
-    claims: Mapping[str, AttemptClaim],
-    labels: Mapping[str, SelfLabel],
-    *,
-    ran: Iterable[TestRunHead] = (),
-) -> dict[str, tuple[int, float | None]]:
-    """Each technique's sittings counted, and its reading where enough of them
-    stand. A sitting counts for every technique its attempts resolve to."""
-    scores: dict[str, list[float]] = defaultdict(list)
-    for whole in sittings(attempts, ran):
-        problem = problems[whole[0].problem_id]
-        if problem.defective:
-            continue
-        sitting = through_first_solve(whole)
-        label = labels.get(sitting[-1].id)
-        value = score(sitting, label.mode if label else None)
-        techniques = {t for one in sitting for t in resolve_techniques(one, problem, claims)}
-        for technique in techniques:
-            scores[technique].append(value)
-    return {
-        technique: (len(found), sum(found) / len(found) if len(found) >= EVIDENCE else None)
-        for technique, found in scores.items()
-    }

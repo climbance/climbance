@@ -1,16 +1,79 @@
-from helpers import browsing
+from datetime import UTC, datetime
+
+import pytest
+from helpers import browsing, seed_problem
 from test_api_reads import a_card
+from test_chance_to_solve import rated
 
 from climb.cards import CardStore
-from climb.log import PredictionLog
-from climb.schema import Requirement
+from climb.log import AttemptLog, CardRunLog, PredictionLog
+from climb.schema import Attempt, CardRun, Requirement
 
 USER = "u-4f9c2a"
 
 
 def test_no_card_gives_no_pick(database):
     """With nothing to study, the board keeps its lists and serves no pick."""
-    assert browsing(database, USER).get("/api/board").json()["pick"] is None
+    board = browsing(database, USER).get("/api/board").json()
+    assert board["pick"] is None and board["offers"] == []
+
+
+def test_the_board_lists_the_next_offer_under_the_pick(database):
+    """Two cards in flight each offer a rung: one is the pick, and the other
+    is listed under it, named as the pick is."""
+    seed_problem(database, id="p-greedy", techniques=["greedy"])
+    seed_problem(database, id="p-sorting", techniques=["sorting"])
+    CardStore(database).put_all([a_card("greedy", "greedy"), a_card("sorting", "sorting")])
+    for slug in ("greedy", "sorting"):
+        CardRunLog(database).append(
+            CardRun(
+                id=f"r-{slug}",
+                user_id=USER,
+                card_id=f"minted-{slug}",
+                started_at=datetime(2026, 11, 1, tzinfo=UTC),
+            )
+        )
+
+    board = browsing(database, USER).get("/api/board").json()
+
+    assert (board["pick"]["card_slug"], board["pick"]["problem_id"]) == ("greedy", "p-greedy")
+    assert [(one["card_slug"], one["problem_id"]) for one in board["offers"]] == [
+        ("sorting", "p-sorting")
+    ]
+
+
+def test_a_card_s_row_and_the_prediction_carry_the_technique_s_ability(database):
+    """One solved sitting on a scored problem is one game: the card's row
+    shows the ability, and taking the pick stores it."""
+    CardStore(database).put(a_card("basic", "binary-search"))
+    rated(database, "p1", ["binary-search"])
+    AttemptLog(database).append_attempt(
+        Attempt(
+            id="a1",
+            user_id=USER,
+            problem_id="p1",
+            finished_at=datetime(2026, 9, 1, 10, tzinfo=UTC),
+            solved=True,
+        )
+    )
+    client = browsing(database, USER)
+
+    (row,) = client.get("/api/cards").json()
+    taken = client.post("/api/pick", json={"card_slug": "basic"}).json()
+
+    assert row["ability"]["games"] == 1 and row["ability"]["rating"] > 1500
+    assert (taken["ability"], taken["ability_deviation"]) == pytest.approx(
+        (row["ability"]["rating"], row["ability"]["deviation"])
+    )
+
+
+def test_a_card_whose_technique_has_no_game_shows_no_ability(database):
+    """The start is a prior, and says nothing about the technique."""
+    CardStore(database).put(a_card("basic", "binary-search"))
+
+    (row,) = browsing(database, USER).get("/api/cards").json()
+
+    assert row["ability"] is None
 
 
 def test_the_pick_starts_the_shallowest_unlocked_card(database):
@@ -36,8 +99,9 @@ def test_taking_the_pick_stores_its_prediction_once(database):
     again = client.post("/api/pick", json={"card_slug": "basic"}).json()
 
     assert first["id"] == again["id"]
-    assert (first["act"], first["rank"], first["execution"]) == ("start", 5, None)
-    assert first["fsrs_settings"] and first["execution_settings"]
+    assert (first["act"], first["rank"], first["ability"]) == ("start", 5, None)
+    assert first["fsrs_settings"] and first["ability_settings"]
+    assert first["execution_settings"] is None
     assert len(PredictionLog(database).for_user(USER)) == 1
 
 

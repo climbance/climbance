@@ -70,15 +70,15 @@ them. Each component below is named by its id in `../model.toml`.
   `gap` sitting does.
 - **`mastery` scores the sitting for execution.** An unsolved sitting scores
   0, or 0.25 where its last attempt is labelled `syntax`, as
-  `../api/mastery.md` gives. The same score enters the technique's ability.
-  Execution reads no diagnosis, so an unlabelled sitting scores by its verdict
-  alone.
+  `../api/mastery.md` gives. The score enters the technique's ability as a
+  game result. The score reads no diagnosis, so an unlabelled sitting scores
+  by its verdict alone.
 - **`card-states` reads the failure through the card.** An unsolved rung
   leaves an acquiring card acquiring. On a graduated card, a failure that
   missed the form lapses the card, as `../api/card-states.md` gives. A
   failure that held the form leaves the card graduated.
-- **Step 3 stores nothing.** The template's state, the execution reading and
-  the card state are each derived from the log on every read.
+- **Step 3 stores nothing.** The template's state, the technique's ability
+  and the card state are each derived from the log on every read.
 
 ## 4. The board's next pick
 
@@ -105,8 +105,8 @@ them. Each component below is named by its id in `../model.toml`.
   Recall action. The learner can choose a different activity.
   [Algorithms Overview](../web-app/pages/practice/board/README.md)
 - **`predictions` stores what the pick expected once the user opens its
-  act.** The record holds FSRS's recall probability and the execution
-  reading, as `../api/predictions.md` gives. A pick the board served and the
+  act.** The record holds FSRS's recall probability and the technique's
+  ability, as `../api/predictions.md` gives. A pick the board served and the
   user never opened stores nothing.
 
 ## 5. The recall the pick serves

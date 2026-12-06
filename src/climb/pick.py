@@ -1,5 +1,6 @@
 """The one act the board serves: `api/pick.md`."""
 
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -13,6 +14,7 @@ from climb.schema import Act, Attempt, Card, CardRun, Problem, ProblemHead, Rank
 from climb.template_schedule import recall_probability
 
 CAP = 2  # cards in flight
+LISTED = 3  # offers the board lists under the pick
 
 
 class Pick(BaseModel):
@@ -35,7 +37,7 @@ class CardReading:
     rungs: Sequence[Rung]
     state: CardState
     next: Next | None
-    execution: float | None = None  # the card's technique's, unknown while absent
+    ability: float | None = None  # the card's technique's, absent with no game
 
 
 def in_flight(reading: CardReading, now: datetime) -> bool:
@@ -53,6 +55,11 @@ def pick(
 ) -> Pick | None:
     found = offers(readings, reviews, problems, attempts, now)
     return found[0] if found else None
+
+
+def listed(found: Sequence[Pick]) -> list[Pick]:
+    """The offers under the pick, a new card left to the pick alone."""
+    return [one for one in found[1:] if one.rank is not Rank.NEW_CARD][:LISTED]
 
 
 def offers(
@@ -77,8 +84,8 @@ def offers(
     ) -> None:
         template = template_id
         chance = recall_probability(reviews.get(template, []), now) if template else None
-        # an unknown execution reading ranks first, as the least practised
-        known = -1.0 if reading.execution is None else reading.execution
+        # a technique with no game ranks first, as the least practised
+        known = -math.inf if reading.ability is None else reading.ability
         key = (rank, 1.0 if chance is None else chance, reading.depth, known, reading.card.slug)
         chosen = Pick(
             rank=rank,

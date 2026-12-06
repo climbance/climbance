@@ -29,12 +29,11 @@ import {
   PICK_REVIEW_SITTING,
   PICK_RUNG,
   PICK_START,
-  EXECUTION,
+  ABILITY,
+  abilityReading,
   FALSE_ALARMS,
   FLAWS_FOUND,
   PROCEDURE,
-  RECOGNITION,
-  UNKNOWN,
   recallDue,
   recallOverdue,
   studyingSince,
@@ -95,12 +94,13 @@ export function techniqueKnowledge(
 /**
  * A technique's counts, each beside its word. A row with no attempt reads as
  * `never` only while nothing else reads, since a row practised through its
- * questions or judgements is listed as practised. The knowledge reading
- * follows where a subtopic holds questions.
+ * questions or judgements is listed as practised. The ability follows once a
+ * sitting counted toward it, and the knowledge reading where a subtopic holds
+ * questions.
  */
 export function techniqueStats(
   row: Pick<TechniqueRow, 'attempt_count' | 'solved_count' | 'last_attempt_at'> &
-    Partial<Pick<TechniqueRow, 'execution' | 'judged'>>,
+    Partial<Pick<TechniqueRow, 'ability' | 'judged'>>,
   now: number,
   knowledge: Knowledge | null = null,
 ): Stat[] {
@@ -113,7 +113,7 @@ export function techniqueStats(
     { label: row.attempt_count === 1 ? 'attempt' : 'attempts', value: row.attempt_count },
     { label: 'solved', value: share(row.solved_count, row.attempt_count) },
     { label: '', value: lastAt(row.last_attempt_at, now) },
-    ...masteryStats(row.execution ?? null),
+    ...(row.ability ? [{ label: ABILITY, value: abilityReading(row.ability.rating, row.ability.deviation) }] : []),
     ...known,
   ];
 }
@@ -130,15 +130,9 @@ export function judgedStats(judged: TechniqueRow['judged'] | null): Stat[] {
   ];
 }
 
-/**
- * Execution beside recognition, kept apart: `api/mastery.md`. Recognition has
- * no evidence until the recognition drill is built, so it reads unknown.
- */
-export function masteryStats(execution: number | null): Stat[] {
-  return [
-    { label: EXECUTION, value: execution === null ? UNKNOWN : `${Math.round(execution * 100)}%` },
-    { label: RECOGNITION, value: UNKNOWN },
-  ];
+/** A technique's ability as a card's row reads it, or null while it has no game: `api/mastery.md`. */
+export function abilityLine(ability: ListedCard['ability']): string | null {
+  return ability ? `Ability ${abilityReading(ability.rating, ability.deviation)}` : null;
 }
 
 export interface BoardView {
@@ -326,6 +320,8 @@ export interface CardRowView {
   state: string | null;
   // the spaced check the card waits for, or its next due recall
   next: string | null;
+  // a started card's technique's ability, once a sitting counted toward it
+  ability: string | null;
   trigger: string | null;
   progress: { solved: number; rungs: number } | null;
   // empty until one of the card's forms was recalled
@@ -347,6 +343,7 @@ export function cardRow(card: ListedCard, heading: string | null, now: number): 
     waits: locked ? cardWaits(waiting.map((one) => one.title)) : null,
     state: ladder ? cardStateLine(status, ladder) : null,
     next: cardNextLine(status.next, now),
+    ability: started ? abilityLine(card.ability) : null,
     trigger: started || locked ? null : plain(card.trigger),
     progress: ladder ? { solved: ladder.solved, rungs: ladder.rungs } : null,
     // the server sends marks only once a form was recalled: `cards/cards/cards.md`
@@ -635,6 +632,11 @@ export function pickView(pick: BoardPick): PickView {
     note: title === pick.card_title ? note : `${note} · ${pick.card_title}`,
     target,
   };
+}
+
+/** The offers listed under the pick, each as the pick itself reads: `api/pick.md`. */
+export function offerViews(board: Pick<BoardReading, 'offers'>): PickView[] {
+  return board.offers.map(pickView);
 }
 
 /**

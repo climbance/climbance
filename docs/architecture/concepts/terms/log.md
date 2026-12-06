@@ -10,6 +10,9 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Attempt verification**: executing an attempt's code against its problem's
   cases. An `AttemptVerification` record stores one run, and is private to the
   user where a solution's `Verification` is product data.
+- **Verdict**: the result an attempt shows its user: solved or not solved,
+  with the count of cases passed. Its outcome is its severest case's: crashed,
+  then wrong, then timed out, then passed.
 - **Sitting**: one stretch of work on one problem, holding its submissions
   and test runs. A regular sitting is derived from the log, split by a gap or
   a timer start, as `../../api/sitting.md` gives. A cold or an assisted
@@ -99,6 +102,9 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   given.
 - **Pick**: the one problem or recall the board serves, read from FSRS,
   mastery and the cards' states.
+- **Offer**: one act the pick's order holds for the user: a recall, a sitting
+  or a card's start. The pick is the first offer, and the board lists the
+  next ones under it.
 - **Prediction**: what a pick expected as the user took it, from FSRS and from
   mastery, each with the settings that made it. A `Prediction` record stores
   one.
@@ -143,15 +149,15 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 
 - **Board**: the per-technique view of progress, derived from attempts and
   claims. Never stored.
-- **Mastery**: how well a user knows one technique, in three parts:
-  recognition, execution and knowledge. Computed from the log on every read,
-  never stored.
+- **Mastery**: how well a user knows one technique, read as the technique's
+  ability. Computed from the log on every read, never stored.
 - **Recognition**: seeing that a problem needs a technique when nobody named
-  it. Counted from recognition drills alone.
+  it. Counted from recognition drills alone, and no part of mastery.
 - **Execution**: writing a correct solution once the technique is known.
-  Counted from sittings.
+- **Execution score**: one sitting's result as a number from 0 to 1, which
+  the ability reads as a game result.
 - **Knowledge**: recalling the facts a technique rests on. Counted from
-  answers to the questions the technique carries.
+  answers to the questions the technique carries, and no part of mastery.
 - **Chance to solve** (chance): the probability that a user solves a problem
   of a given score in one technique under the conditions of a cold sitting.
   Read from the technique's ability on the contest scale, never stored.

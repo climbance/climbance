@@ -6,6 +6,7 @@ import {
   cardEdges,
   cardNeeds,
   cardNextLine,
+  offerViews,
   pickView,
   takePick,
   cardRow,
@@ -90,8 +91,6 @@ describe("a technique's row", () => {
         { label: 'attempt', value: 1 },
         { label: 'solved', value: '1/1' },
         { label: '', value: 'yesterday' },
-        { label: 'execution', value: 'unknown' },
-        { label: 'recognition', value: 'unknown' },
       ],
     );
   });
@@ -103,12 +102,10 @@ describe("a technique's row", () => {
     ]);
   });
 
-  it('reads execution as a share once it stands, and recognition unknown beside it', () => {
-    const row = { attempt_count: 3, solved_count: 2, last_attempt_at: '2026-11-09T12:00:00Z', execution: 2 / 3 };
-    expect(techniqueStats(row, NOW).slice(3)).toEqual([
-      { label: 'execution', value: '67%' },
-      { label: 'recognition', value: 'unknown' },
-    ]);
+  it('reads the ability with its deviation once a sitting counted toward it', () => {
+    const ability = { rating: 1478.6, deviation: 121.4, games: 3 };
+    const row = { attempt_count: 3, solved_count: 2, last_attempt_at: '2026-11-09T12:00:00Z', ability };
+    expect(techniqueStats(row, NOW).slice(3)).toEqual([{ label: 'ability', value: '1479 ± 121' }]);
   });
 });
 
@@ -252,6 +249,14 @@ describe("a card's row", () => {
     expect(row.trigger).toBeNull();
     expect(row.state).toMatch(/^acquiring · started .+ · ladder 2\/4, required 1\/3 · 1 form uncovered$/);
     expect(row.progress).toEqual({ solved: 2, rungs: 4 });
+    expect(row.ability).toBeNull();
+  });
+
+  it("reads the technique's ability on a started card alone", () => {
+    const ability = { rating: 1478.6, deviation: 121.4, games: 3 };
+    const started = card('a', { ability }, { started_at: '2026-11-01T00:00:00Z', state: 'acquiring' });
+    expect(cardRow(started, null, NOW).ability).toBe('Ability 1479 ± 121');
+    expect(cardRow(card('a', { ability }), null, NOW).ability).toBeNull();
   });
 
   it('names the spaced check a card waits for, by where now falls in it', () => {
@@ -524,6 +529,25 @@ describe('the pick', () => {
     ).toMatch(/^A probe/);
     const start = pickView({ ...base, rank: 5, act: 'start' });
     expect([start.title, start.note, start.target.kind]).toEqual(['Binary search', 'Start this card', 'card']);
+  });
+});
+
+describe('the offers under the pick', () => {
+  const offer = {
+    rank: 4 as const,
+    act: 'sitting' as const,
+    probe: false,
+    card_slug: 'bs',
+    card_title: 'Binary search',
+    technique: 'binary-search',
+    template_slug: null,
+    template_title: null,
+    problem_id: 'p1',
+    problem_title: 'Ships',
+  };
+
+  it('reads each offer as the pick reads', () => {
+    expect(offerViews({ offers: [offer] })).toEqual([pickView(offer)]);
   });
 });
 

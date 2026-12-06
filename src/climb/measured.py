@@ -140,7 +140,10 @@ def technique_chance(
 
 
 @dataclass(frozen=True)
-class _Read:
+class Logged:
+    """One user's log, and the problems it names with their standing scores,
+    as the abilities read them."""
+
     stands: Mapping[str, Scored]
     problems: Mapping[str, Problem | ProblemHead]
     attempts: list[Attempt]
@@ -155,9 +158,9 @@ def _read(
     user_id: str,
     stands: Mapping[str, DifficultyRating],
     problems: Mapping[str, Problem],
-) -> _Read:
+) -> Logged:
     log = AttemptLog(root)
-    return _Read(
+    return Logged(
         stands=stands,
         problems=problems,
         attempts=log.attempts(user_id),
@@ -169,7 +172,7 @@ def _read(
 
 
 def _chance(
-    read: _Read, techniques: Iterable[str], score: Rated, at: datetime, gap: float
+    read: Logged, techniques: Iterable[str], score: Rated, at: datetime, gap: float
 ) -> Chance | None:
     held, start = _abilities(read, at, gap)
     return weakest(held, start, techniques, score)
@@ -190,7 +193,7 @@ def technique_abilities(
     named = {one.problem_id for one in attempts} | {one.problem_id for one in sittings}
     heads, stands = named_heads(root, named)
     problems = {one.id: one for one in heads}
-    read = _Read(
+    read = Logged(
         stands=stands,
         problems=problems,
         attempts=attempts,
@@ -199,10 +202,17 @@ def technique_abilities(
         claims=standing_attempt_claims(log.claims(user_id)),
         labels=latest_by_attempt(log.self_labels(user_id)),
     )
+    return held_abilities(read, at)
+
+
+def held_abilities(read: Logged, at: datetime) -> tuple[dict[str, tuple[Rated, int]], Rated]:
+    """The abilities of a log already read, at the standing gap."""
     return _abilities(read, at, GAP)
 
 
-def _abilities(read: _Read, at: datetime, gap: float) -> tuple[dict[str, tuple[Rated, int]], Rated]:
+def _abilities(
+    read: Logged, at: datetime, gap: float
+) -> tuple[dict[str, tuple[Rated, int]], Rated]:
     cold = played(read.sittings, read.attempts, read.stands, at)
     general = replayed(cold, at)
     # a wide deviation, so the technique's own sittings soon outweigh the start

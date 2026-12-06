@@ -44,10 +44,10 @@ gives what each pick stores as the user takes it.
   `slip` on 78% [63–89%] of 37 slip mutants, and `form` on 90% [84–94%] of 125
   labelled mutants, over the local store.
 - **Ties break on the lowest recall probability, then the shallowest card,
-  then the lowest execution reading, then the slug.** Recall probability ranks
-  the form closest to being lost. Depth then serves a form other forms build
-  on before the forms above it. An unknown execution reading comes before
-  every number, since the technique has the least practice behind it.
+  then the lowest ability, then the slug.** Recall probability ranks the form
+  closest to being lost. Depth then serves a form other forms build on before
+  the forms above it. A technique with no game comes before every ability,
+  since the technique has the least practice behind it.
 - **The board offers everything beside the pick.** The cards in progress, the
   unlocked cards not started and every technique stay listed, as
   `../web-app/pages/practice/board/README.md` gives. The pick sits above them,
@@ -91,6 +91,18 @@ user's cards hold.
   owed check is study left unfinished, and a new card would split the days
   that finish it. An overdue review is decay risk on a form already kept, so
   it ranks by its recall probability and holds nothing back.
+
+## The offers under the pick
+
+- **The board lists up to three offers under the pick, in the pick's order.**
+  The pick alone shows one act, and a user with a check, a due review and a
+  rung open cannot see the second and third until the first is done.
+- **A new card is offered as the pick alone.** Starting a card is a choice
+  among cards, which the Cards page lists with its suggestions. The listed
+  offers are the acts the user's started cards hold.
+- **A listed offer opens its act as the pick does, and stores no
+  prediction.** `predictions.md` gives why a prediction concerns the pick
+  alone.
 
 ## The in-flight cap
 

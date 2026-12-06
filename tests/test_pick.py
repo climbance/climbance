@@ -6,7 +6,7 @@ from helpers import make_problem
 from climb.graduation import Next, NextKind
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung
-from climb.pick import Act, CardReading, Rank, offers, pick
+from climb.pick import Act, CardReading, Rank, listed, offers, pick
 from climb.schema import Attempt, Card, CardRun, Probe, Selector, Template
 
 NOW = datetime(2026, 3, 1, 9, tzinfo=UTC)
@@ -36,7 +36,7 @@ def reading(slug: str, state: CardState, **fields) -> CardReading:
         rungs=fields.pop("rungs", []),
         state=state,
         next=fields.pop("next", None),
-        execution=fields.pop("execution", None),
+        ability=fields.pop("ability", None),
     )
 
 
@@ -76,6 +76,20 @@ def test_each_rank_is_served_before_the_next():
         (Rank.DUE_REVIEW, "kept"),
         (Rank.RUNG, "learning"),
     ]
+
+
+def test_the_board_lists_three_offers_under_the_pick():
+    """The pick is left out, and the fourth offer under it is not listed."""
+    second = reading("second", CardState.LAPSED, next=check("second", NOW - DAY, NOW + DAY))
+    found = offered([LEARNING, KEPT, OPEN, OWED, second])
+    assert [one.card_slug for one in listed(found)] == ["open", "second", "kept"]
+
+
+def test_a_new_card_is_listed_under_no_pick():
+    """Starting a card is a choice among cards, offered as the pick alone."""
+    found = offered([LEARNING, FRESH])
+    assert [one.rank for one in found] == [Rank.RUNG, Rank.NEW_CARD]
+    assert listed(found) == []
 
 
 def test_a_check_is_served_as_a_recall():
@@ -172,10 +186,10 @@ def test_a_tie_breaks_on_the_lowest_recall_probability():
     assert offered([fresh, fading], reviews=reviews)[0].card_slug == "fading"
 
 
-def test_a_tie_then_breaks_on_the_lowest_execution_reading():
-    """At one depth the less practised technique comes first, unknown first."""
-    strong = reading("strong", CardState.NOT_STARTED, execution=0.9)
-    weak = reading("weak", CardState.NOT_STARTED, execution=0.2)
+def test_a_tie_then_breaks_on_the_lowest_ability():
+    """At one depth the weaker technique comes first, one with no game first."""
+    strong = reading("strong", CardState.NOT_STARTED, ability=1900.0)
+    weak = reading("weak", CardState.NOT_STARTED, ability=1200.0)
     unknown = reading("unknown", CardState.NOT_STARTED)
     assert [one.card_slug for one in offered([strong, weak, unknown])] == [
         "unknown",

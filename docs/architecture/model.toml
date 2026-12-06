@@ -471,7 +471,7 @@ id = "mastery"
 kind = "component"
 container = "api"
 name = "Mastery"
-role = "Computes each technique's recognition, execution and chance to solve from the log on every read."
+role = "Computes each technique's ability and chance to solve from the log on every read."
 doc = "api/mastery.md"
 src = [
     "src/climb/board/__init__.py",

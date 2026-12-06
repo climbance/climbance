@@ -69,7 +69,7 @@ def test_assistant_runs_beside_case_judging(database):
     rows = ok(client.get("/api/board"))["rows"]
     greedy = next(row for row in rows if row["technique"] == "greedy")
     assert greedy["solved_count"] == 0
-    assert greedy["execution"] is None
+    assert greedy["ability"] is None
 
     log = ok(client.get("/api/account/export"))
     assert log["assistant_turns"] == [turn]

@@ -131,9 +131,9 @@ exercise needs typing.
   that a problem needs a technique nobody named. A model-work item shows the
   approach in the code or the design it serves, so no technique is left to
   spot.
-- **The growth claim counts toward no part of mastery.** The board shows its
-  rate beside mastery, as it shows the judgement rates.
-- **A sitting with an assistance counts toward no execution and no ability.**
+- **The growth claim counts toward no ability.** The board shows its rate
+  beside mastery, as it shows the judgement rates.
+- **A sitting with an assistance scores nothing toward the ability.**
   The user did not write the solution alone. The template schedule, the card
   states and the rating read only sittings with no assistance, so an
   assisted solve neither reviews a template nor solves a rung.

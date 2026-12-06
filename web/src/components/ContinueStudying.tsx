@@ -1,4 +1,4 @@
-import { cardNextLine, lastAt, RUNGS_SOLVED } from '@climb/core'
+import { abilityLine, cardNextLine, lastAt, RUNGS_SOLVED } from '@climb/core'
 import { Link } from 'react-router'
 
 import type { ListedCard } from '@/api/client'
@@ -32,6 +32,7 @@ export function ContinueStudying({ cards, overviewTime }: { cards: ListedCard[];
           const { ladder } = card.status
           const last = activity(card)
           const hint = overviewTime !== undefined && reviewHint(card.status, overviewTime)
+          const ability = abilityLine(card.ability)
           return (
             <li key={card.slug} data-card={card.slug}
               className="relative grid min-w-0 gap-x-4 gap-y-1 px-4 py-3 first:rounded-t-lg last:rounded-b-lg hover:bg-accent sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -53,6 +54,7 @@ export function ContinueStudying({ cards, overviewTime }: { cards: ListedCard[];
                 </div>
               )}
               {hint && <p className="text-meta text-muted-foreground first-letter:uppercase sm:col-span-2">{hint}</p>}
+              {ability && <p className="text-meta tabular-nums text-muted-foreground sm:col-span-2">{ability}</p>}
             </li>
           )
         })}

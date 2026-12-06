@@ -9,7 +9,7 @@ from test_corpus_views import a_corpus
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import excluded, per_technique, stalest_first, ungrouped
 from climb.log import AttemptLog, SittingStore, latest_by_attempt
-from climb.measured import GAP, _abilities, _Read
+from climb.measured import GAP, Logged, _abilities
 from climb.mint import user_claim
 from climb.problems import ProblemStore
 from climb.projected import contest, project
@@ -47,13 +47,14 @@ def whole_corpus_board(database) -> dict:
     attempts = log.attempts(USER)
     problems = {one.id: one for one in load_problems(database)}
     claims = standing_attempt_claims(log.claims(USER))
-    rows = per_technique(attempts, problems, claims, latest_by_attempt(log.self_labels(USER)))
+    rows = per_technique(attempts, problems, claims)
     served = {
         code for problem in problems.values() if problem.served for code in problem.techniques
     }
     return {
         "rows": [
-            row.model_dump(mode="json", exclude={"judged"}) for row in stalest_first(rows, served)
+            row.model_dump(mode="json", exclude={"judged", "ability"})
+            for row in stalest_first(rows, served)
         ],
         "ungrouped": len(ungrouped(attempts, problems, claims)),
         "excluded": len(excluded(attempts, problems)),
@@ -63,7 +64,7 @@ def whole_corpus_board(database) -> dict:
 def whole_corpus_projection(database) -> dict:
     """The projection as it read before: every rating and every problem."""
     log = AttemptLog(database)
-    read = _Read(
+    read = Logged(
         stands=standing_ratings(RatingLog(database).ratings()),
         problems={one.id: one for one in load_problems(database)},
         attempts=log.attempts(USER),
@@ -85,7 +86,9 @@ def test_the_board_and_the_projection_read_as_from_the_whole_corpus(database):
     board = client.get("/api/board").json()
     projection = client.get("/api/projection").json()
 
-    rows = [{k: v for k, v in row.items() if k != "judged"} for row in board["rows"]]
+    rows = [
+        {k: v for k, v in row.items() if k not in ("judged", "ability")} for row in board["rows"]
+    ]
     assert {"rows": rows, "ungrouped": board["ungrouped"], "excluded": board["excluded"]} == (
         whole_corpus_board(database)
     )

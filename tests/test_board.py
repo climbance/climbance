@@ -68,13 +68,13 @@ GREEDY = make_problem("greedy-problem", ["greedy"])
 
 
 def test_an_empty_log_has_no_rows():
-    assert per_technique([], {}, {}, {}) == []
+    assert per_technique([], {}, {}) == []
 
 
 def test_a_row_counts_the_attempts_that_reached_it():
     attempts = [make_attempt("a1"), make_attempt("a2"), make_attempt("a3")]
 
-    (row,) = per_technique(attempts, index(GREEDY), {}, {})
+    (row,) = per_technique(attempts, index(GREEDY), {})
 
     assert row.technique == "greedy"
     assert row.attempt_count == 3
@@ -87,7 +87,7 @@ def test_a_row_splits_solved_from_unsolved():
         make_attempt("a3", solved=False),
     ]
 
-    (row,) = per_technique(attempts, index(GREEDY), {}, {})
+    (row,) = per_technique(attempts, index(GREEDY), {})
 
     assert (row.solved_count, row.unsolved_count) == (1, 2)
 
@@ -97,7 +97,7 @@ def test_a_restored_solve_counts_as_no_solve():
     attempt still counts on the row, and its verdict stands."""
     restored = make_attempt("a1").model_copy(update={"restored": True})
 
-    (row,) = per_technique([restored], index(GREEDY), {}, {})
+    (row,) = per_technique([restored], index(GREEDY), {})
 
     assert (row.attempt_count, row.solved_count) == (1, 0)
     assert restored.solved
@@ -110,7 +110,7 @@ def test_recency_is_the_latest_attempt():
         make_attempt("a2", finished_at=T0),
     ]
 
-    (row,) = per_technique(attempts, index(GREEDY), {}, {})
+    (row,) = per_technique(attempts, index(GREEDY), {})
 
     assert row.last_attempt_at == T0 + timedelta(days=2)
 
@@ -120,7 +120,7 @@ def test_an_attempt_counts_once_in_every_technique_it_names():
     is the known cost of fallback attribution, not a bug in the count."""
     problem = make_problem("two-codes", ["greedy", "sorting"])
 
-    rows = per_technique([make_attempt("a1", problem_id="two-codes")], index(problem), {}, {})
+    rows = per_technique([make_attempt("a1", problem_id="two-codes")], index(problem), {})
 
     assert [(row.technique, row.attempt_count) for row in rows] == [
         ("greedy", 1),
@@ -131,7 +131,7 @@ def test_an_attempt_counts_once_in_every_technique_it_names():
 def test_a_claim_moves_an_attempt_to_the_technique_it_claims():
     claims = standing_attempt_claims([make_claim(["two-pointers"])])
 
-    rows = per_technique([make_attempt("a1")], index(GREEDY), claims, {})
+    rows = per_technique([make_attempt("a1")], index(GREEDY), claims)
 
     assert [row.technique for row in rows] == ["two-pointers"]
 
@@ -141,7 +141,7 @@ def test_a_claimed_code_counts_toward_its_parent():
     counts it."""
     claims = standing_attempt_claims([make_claim(["knapsack"])])
 
-    rows = per_technique([make_attempt("a1")], index(GREEDY), claims, {})
+    rows = per_technique([make_attempt("a1")], index(GREEDY), claims)
 
     assert [row.technique for row in rows] == ["dynamic-programming", "knapsack"]
 
@@ -150,7 +150,7 @@ def test_an_attempt_resolving_to_no_technique_produces_no_row():
     """An unmapped tag blocks nothing and invents nothing."""
     problem = make_problem("unmapped", [])
 
-    assert per_technique([make_attempt("a1", problem_id="unmapped")], index(problem), {}, {}) == []
+    assert per_technique([make_attempt("a1", problem_id="unmapped")], index(problem), {}) == []
 
 
 def test_rows_are_ordered_by_technique_code():
@@ -158,7 +158,7 @@ def test_rows_are_ordered_by_technique_code():
     ordering belongs to scheduling, not to the view."""
     problem = make_problem("wide", ["backtracking", "greedy", "sorting"])
 
-    rows = per_technique([make_attempt("a1", problem_id="wide")], index(problem), {}, {})
+    rows = per_technique([make_attempt("a1", problem_id="wide")], index(problem), {})
 
     assert [row.technique for row in rows] == ["backtracking", "greedy", "sorting"]
 
@@ -169,7 +169,7 @@ def test_a_technique_only_a_claim_names_still_gets_a_row():
     claims = standing_attempt_claims([make_claim(["binary-search"], attempt_id="a2")])
     attempts = [make_attempt("a1"), make_attempt("a2")]
 
-    rows = per_technique(attempts, index(GREEDY), claims, {})
+    rows = per_technique(attempts, index(GREEDY), claims)
 
     assert [row.technique for row in rows] == ["binary-search", "greedy"]
 
@@ -178,7 +178,7 @@ def test_a_problem_reference_that_does_not_resolve_is_an_error():
     """Every reference on an append-only record is engine-minted and resolves;
     a board that quietly dropped one would under-count in silence."""
     with pytest.raises(KeyError):
-        per_technique([make_attempt("a1", problem_id="never-stored")], {}, {}, {})
+        per_technique([make_attempt("a1", problem_id="never-stored")], {}, {})
 
 
 def test_a_row_is_never_stored():
@@ -207,7 +207,7 @@ def test_ungrouped_and_the_rows_partition_nothing():
     problem = make_problem("two-codes", ["greedy", "sorting"])
     attempts = [make_attempt("a1", problem_id="two-codes")]
 
-    rows = per_technique(attempts, index(problem), {}, {})
+    rows = per_technique(attempts, index(problem), {})
 
     assert sum(row.attempt_count for row in rows) == 2
     assert ungrouped(attempts, index(problem), {}) == []
@@ -227,16 +227,13 @@ def test_a_defective_problem_s_attempts_count_nowhere_solved_or_not():
         ],
         index(GREEDY, BROKEN),
         {},
-        {},
     )
 
     assert [(row.attempt_count, row.solved_count) for row in rows] == [(1, 1)]
 
 
 def test_a_technique_only_a_defective_problem_reached_has_no_row():
-    assert (
-        per_technique([make_attempt("a1", problem_id="greedy-broken")], index(BROKEN), {}, {}) == []
-    )
+    assert per_technique([make_attempt("a1", problem_id="greedy-broken")], index(BROKEN), {}) == []
 
 
 def test_a_claim_does_not_bring_a_defective_problem_s_attempt_back():
@@ -245,8 +242,7 @@ def test_a_claim_does_not_bring_a_defective_problem_s_attempt_back():
     claims = {"a1": make_claim(["greedy"])}
 
     assert (
-        per_technique([make_attempt("a1", problem_id="greedy-broken")], index(BROKEN), claims, {})
-        == []
+        per_technique([make_attempt("a1", problem_id="greedy-broken")], index(BROKEN), claims) == []
     )
 
 
@@ -262,7 +258,7 @@ def test_an_excluded_attempt_is_not_also_grouped_nowhere():
 def test_a_technique_nobody_practised_leads_the_drill_board():
     """An empty log would otherwise open the loop on a board with nothing to
     pick."""
-    rows = per_technique([make_attempt("a1")], index(GREEDY), {}, {})
+    rows = per_technique([make_attempt("a1")], index(GREEDY), {})
 
     board = stalest_first(rows, {"greedy", "sorting"})
 
@@ -280,7 +276,7 @@ def test_the_least_recently_practised_row_comes_first():
     ]
     problems = index(GREEDY, make_problem("trie-problem", ["trie"]))
 
-    board = stalest_first(per_technique(attempts, problems, {}, {}), {"greedy", "trie"})
+    board = stalest_first(per_technique(attempts, problems, {}), {"greedy", "trie"})
 
     assert [row.technique for row in board] == ["trie", "greedy"]
 

@@ -3984,6 +3984,30 @@
         ],
         "title": "AIVisibleCase"
       },
+      "Ability": {
+        "properties": {
+          "rating": {
+            "type": "number",
+            "title": "Rating"
+          },
+          "deviation": {
+            "type": "number",
+            "title": "Deviation"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating",
+          "deviation",
+          "games"
+        ],
+        "title": "Ability",
+        "description": "A technique's reading, absent while the technique has no game."
+      },
       "Act": {
         "type": "string",
         "enum": [
@@ -5402,6 +5426,14 @@
                 "type": "null"
               }
             ]
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/BoardPick"
+            },
+            "type": "array",
+            "title": "Offers",
+            "default": []
           }
         },
         "type": "object",
@@ -5501,7 +5533,7 @@
           "problem_title"
         ],
         "title": "BoardPick",
-        "description": "The pick, named as the board shows it."
+        "description": "The pick or an offer under it, named as the board shows it."
       },
       "Call": {
         "properties": {
@@ -7929,6 +7961,16 @@
           "status": {
             "$ref": "#/components/schemas/CardStatus"
           },
+          "ability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "depth": {
             "type": "integer",
             "title": "Depth"
@@ -8657,6 +8699,41 @@
             "minLength": 1,
             "title": "Fsrs Settings"
           },
+          "ability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ability"
+          },
+          "ability_deviation": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ability Deviation"
+          },
+          "ability_settings": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ability Settings"
+          },
           "execution": {
             "anyOf": [
               {
@@ -8671,8 +8748,15 @@
             "title": "Execution"
           },
           "execution_settings": {
-            "type": "string",
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Execution Settings"
           },
           "arm": {
@@ -8694,8 +8778,7 @@
           "rank",
           "act",
           "card_id",
-          "fsrs_settings",
-          "execution_settings"
+          "fsrs_settings"
         ],
         "title": "Prediction"
       },
@@ -11027,16 +11110,15 @@
             "title": "Narrower",
             "default": []
           },
-          "execution": {
+          "ability": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/Ability"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Execution"
+            ]
           },
           "judged": {
             "anyOf": [

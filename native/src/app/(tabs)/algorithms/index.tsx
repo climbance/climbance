@@ -7,8 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ALGORITHMS_FOUNDATIONS, BOARD_STUDYING, BROWSE_PROBLEMS,
-  OF, PICK_ACTION, pickView,
-  takePick, type PickTarget,
+  OF, OFFERS_HEADING, PICK_ACTION, offerViews, pickView,
+  takePick, type PickTarget, type PickView,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { engine } from '@/lib/engine';
@@ -35,7 +35,14 @@ export default function OverviewScreen() {
         <Loaded of={OF.board} state={board}>
           {(data) => (
             <>
-              {data.acted && data.pick ? <BoardPick pick={data.pick} /> : <FirstProblem />}
+              {data.acted && data.pick ? (
+                <>
+                  <BoardPick pick={data.pick} />
+                  <Offers offers={offerViews(data)} />
+                </>
+              ) : (
+                <FirstProblem />
+              )}
               {data.in_progress.length > 0 && (
                 <>
                   <Heading title={BOARD_STUDYING} count={data.in_progress.length} />
@@ -88,6 +95,21 @@ function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
         <PickRow title={view.title} note={view.note} stats={[]} aside={
           <Button mode="contained" compact onPress={start}>{PICK_ACTION[view.target.kind]}</Button>
         } />
+      </PickPanel>
+    </>
+  );
+}
+
+// the offers under the pick, each opening its act as the pick does: `api/pick.md`
+function Offers({ offers }: { offers: PickView[] }) {
+  if (offers.length === 0) return null;
+  return (
+    <>
+      <Heading title={OFFERS_HEADING} count={offers.length} />
+      <PickPanel>
+        {offers.map((view, i) => (
+          <PickRow key={i} title={view.title} note={view.note} stats={[]} onPress={() => openPick(view.target)} />
+        ))}
       </PickPanel>
     </>
   );

@@ -9,13 +9,25 @@ from pydantic import BaseModel, ConfigDict
 
 from climb import glicko
 from climb.attempt_claims import resolve_techniques
-from climb.board.execution import score, sittings, through_first_solve
-from climb.glicko import Game, Rated, expected
+from climb.board.execution import (
+    FIRST_SOLVE,
+    LATER_SOLVE,
+    MISSED,
+    SYNTAX_FAILURE,
+    score,
+    sittings,
+    through_first_solve,
+)
+from climb.glicko import GROWTH, START, START_DEVIATION, Game, Rated, expected
+from climb.ids import settings_hash
 from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel, TestRunHead
 
 # points a practice sitting is easier than a cold one; a starting guess the
 # cold sittings' log-loss moves
 GAP = 200.0
+SETTINGS_HASH = settings_hash(
+    [FIRST_SOLVE, LATER_SOLVE, SYNTAX_FAILURE, sorted(MISSED), GAP, START, START_DEVIATION, GROWTH]
+)
 
 
 class Sat(BaseModel):
@@ -28,6 +40,23 @@ class Sat(BaseModel):
     techniques: frozenset[str]
     score: float
     cold: bool
+
+
+class Ability(BaseModel):
+    """A technique's reading, absent while the technique has no game."""
+
+    model_config = ConfigDict(frozen=True)
+
+    rating: float
+    deviation: float
+    games: int
+
+
+def ability(held: Mapping[str, tuple[Rated, int]], technique: str) -> Ability | None:
+    if technique not in held:
+        return None
+    rated, games = held[technique]
+    return Ability(rating=rated.rating, deviation=rated.deviation, games=games)
 
 
 class Chance(BaseModel):
@@ -49,8 +78,8 @@ def practised(
     *,
     ran: Iterable[TestRunHead] = (),
 ) -> list[Sat]:
-    """The practice sittings as execution reads them, from the attempts ended
-    by `at`. A cold sitting's attempts are left to the cold reading."""
+    """The practice sittings, each with its execution score, from the attempts
+    ended by `at`. A cold sitting's attempts are left to the cold reading."""
     found: list[Sat] = []
     shown = [one for one in attempts if one.finished_at <= at and one.sitting_id not in cold]
     for whole in sittings(shown, [one for one in ran if one.created_at <= at]):

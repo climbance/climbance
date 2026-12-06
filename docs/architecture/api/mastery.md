@@ -1,77 +1,75 @@
 # Mastery
 
-How well a user knows one technique, and the chance the user solves a problem
-in it under test conditions. The engine computes mastery from the log each
-time it is asked, and never stores it. So the rules below are the whole model
-of mastery.
+How well a user knows one technique, read as the technique's ability on the
+contest scale. The engine computes mastery from the log each time it is
+asked, and never stores it. So the rules below are the whole model of mastery.
 
-## The three parts
+## One reading
 
-- **Mastery has three parts per technique: recognition, execution and
-  knowledge.** Recognition means the user sees that a problem needs the
-  technique when nobody told them. Execution means the user writes a correct
-  solution once they know the technique. Knowledge means the user recalls the
-  facts the technique rests on.
-- **The three parts are kept separate.** A user who misses the technique needs
-  recognition drills. A user who sees it and cannot write it needs the card's
-  ladder and the recall trainer. A user who cannot state its facts needs the
-  questions. A single score would hide which of the three the user needs.
-- **The formula is code, so changing it changes no record.** Mastery is
-  recomputed on every read, so a new formula applies to every technique at
-  once.
+- **Mastery is one reading per technique: the ability, with its deviation and
+  the count of games behind it.** `## The chance to solve` gives the replay.
+  A card's row shows the ability of the card's technique, as
+  `../web-app/pages/practice/board/README.md` gives.
+- **The mean of a technique's execution scores is no reading.** The mean read
+  the same sittings as the ability and ignored each problem's score, so three
+  solved easy problems read as 1.0.
+- **A technique with no game has no reading.** The ability's start is a prior
+  and says nothing about the technique, so a card's row shows no ability
+  until a sitting counted.
+- **No count of sittings gates the reading, since the deviation says how
+  sure the reading is.** One game against a problem scored at the ability
+  leaves a deviation near 250 points, and the row shows it beside the ability.
+- **Mastery does not say which kind of practice a technique needs.** The card
+  state says it, as [`card-states.md`](card-states.md) gives: an acquiring
+  card needs its ladder, and a lapsed card needs a recall.
+- **The formula is code, so changing it changes no record.** A new formula
+  applies to every technique at the next read.
 - **Each pick stores the prediction the formula made before the attempt.**
-  That prediction is the only stored trace of mastery. It lets a later
-  formula be compared with what an earlier one predicted.
+  That prediction is the only stored trace of mastery, and a later formula is
+  compared with it.
 
-## Knowledge
+## Beside mastery
 
-- **Knowledge is counted from answers** to the questions the technique carries.
-  `../core-package/knowledge/schedule.md` gives the answer and the question
-  state it is replayed into.
+Knowledge is read apart from mastery and enters no ability. `## Recognition`
+gives the drill that would count recognition, which is not built.
+
+- **Knowledge is counted from answers** to the questions the technique
+  carries. `../core-package/knowledge/schedule.md` gives the answer and the
+  question state it is replayed into.
 - **A question carries the techniques its subtopic names**, as
   `../content-repo/modules.md` `## Techniques` gives. An answer counts toward
   each technique's parents as well, as a claim does, so an answer in `knapsack`
   counts toward `dynamic-programming`.
-- **Knowledge never stands in for recognition.** An answer recalls a fact the
-  question named, and recognition is spotting a technique nobody named. A
-  question answered correctly therefore raises no recognition reading.
 
-## Execution
+## The execution score
 
-- **Execution is counted per sitting.** One sitting can hold several
-  attempts, one per submission. Counting attempts would punish a user who
-  submits often, though they solved the same problem.
-- **A sitting with no submission counts for nothing.** A clock started and
-  never submitted against records that the user worked on the problem, not
-  that they tried a solution.
-- **An untimed sitting counts by its verdict alone.** It says whether the user
-  solved the problem and nothing about how long the solve took, so any reading
-  of speed comes from timed sittings.
-- **A sitting counts for every technique its attempts used.** Those techniques
+Execution is scored per sitting, and each score is one game the ability is
+replayed from.
+
+- **One sitting can hold several attempts, one per submission.** Scoring
+  attempts would punish a user who submits often, though they solved the same
+  problem.
+- **A sitting with no submission scores nothing**: the user tried no solution.
+- **An untimed sitting scores by its verdict alone.** It says nothing about
+  how long the solve took, so any reading of speed comes from timed sittings.
+- **A sitting scores for every technique its attempts used.** Those techniques
   come from the standing attempt claim, or from the problem's own techniques
   when no claim stands. [`attempt-claims.md`](attempt-claims.md) gives that
   rule.
-- **A sitting solved on the first submission counts more than one solved
-  later.** After a failed submission the user sees the failing case, which
-  helps them debug. The order of the attempts shows which submission passed.
-- **The self-label on the sitting's last attempt adjusts the count.** `speed`
-  marks a solve that took too long. `syntax` counts less as a failure, since
-  the user knew the form. `gap` and `rust` mean the user did not write the
-  form. An attempt without a label counts by its verdict alone.
-- **Execution starts as the mean of a score per sitting.** A solve on the first
-  submission scores 1, a solve after a failed submission 0.5, and an unsolved
-  sitting 0. The score reads the attempts through the first solve. An unsolved
-  sitting labelled `syntax` scores 0.25, and a sitting labelled `gap` or `rust`
-  scores 0 whatever its verdict. These are starting values, and each moves only
-  on what the stored predictions measure.
-- **Execution reads unknown until a technique holds three sittings.** A mean
-  over one or two sittings swings on a single solve, and a board showing it
-  would rank techniques on noise.
-- **Every sitting weighs the same, however old**, until fading is settled.
-- **A sitting with an assistance counts toward no execution and no ability**,
-  and a model-work item toward no recognition: `../concepts/working-with-ai.md`.
-- **A solve labelled `speed` counts as a full solve**, until the timed
-  sittings say how slow a solve has to be to count less.
+- **A solve on the first submission scores 1, a solve after a failed
+  submission 0.5, and an unsolved sitting 0.** After a failed submission the
+  user sees the failing case, which helps them debug. The score reads the
+  attempts through the first solve. These are starting values, and each moves
+  only on what the stored predictions measure.
+- **The self-label on the sitting's last attempt adjusts the score.** An
+  unsolved sitting labelled `syntax` scores 0.25, since the user knew the
+  form. A sitting labelled `gap` or `rust` scores 0 whatever its verdict,
+  since the user did not write the form. An attempt without a label scores by
+  its verdict alone.
+- **A sitting with an assistance scores nothing, and a model-work item counts
+  toward no recognition**: `../concepts/working-with-ai.md`.
+- **A solve labelled `speed` scores as a full solve**, until the timed
+  sittings say how slow a solve has to be to score less.
 
 ## The chance to solve
 
@@ -89,14 +87,15 @@ of mastery.
 - **The ability is replayed from the log on every read, and never stored.**
   The replay is Glicko-1 over the technique's sittings, a rating period per
   UTC day as `rating.md` gives for the measured rating. Each sitting is a game
-  against an opponent rated at its problem's standing score. Execution is
-  replayed the same way, so a new formula changes no record.
-- **A practice sitting scores as execution scores it.** It scores 1, 0.5,
-  0.25 or 0 by the rules under `## Execution`. Glicko accepts a fractional
-  game result, so the self-label and the failed submissions reach the ability.
+  against an opponent rated at its problem's standing score. Every game
+  weighs the same, however old, until fading is settled.
+- **A practice sitting's game result is its execution score.** It scores 1,
+  0.5, 0.25 or 0 by the rules under `## The execution score`. Glicko accepts a
+  fractional game result, so the self-label and the failed submissions reach
+  the ability.
 - **A sitting on a problem with no score counts for no ability.** A game
   needs an opponent rating, and a problem labelled by the generator alone has
-  none. Execution still counts the sitting.
+  none.
 - **A cold sitting counts for every technique its problem carries**, and for
   each technique's parents. Its result is solved or not solved, as `rating.md`
   gives. The user's claim is not read, since the user claims after the
@@ -150,16 +149,17 @@ of mastery.
 - **Measured on 2026-11-23: no score, over 0 cold sittings.** The local
   store and the server's store held no cold sitting yet.
 - **No record stores a chance.** The score replays each chance from the log
-  before its cold sitting. Whether a `Prediction` carries the chance waits
-  on scoring the projection, as [`projection.md`](projection.md) gives.
+  before its cold sitting. A `Prediction` carries the ability and its
+  deviation. Whether it carries the chance too waits on scoring the
+  projection, as [`projection.md`](projection.md) gives.
 
 ## Recognition
 
 - **Recognition is counted only from recognition drills.** The problem page
   lists the problem's techniques before the statement is served. So every
   sitting tells the user the technique, and no sitting tests recognition.
-  Until the recognition drill is built, recognition has no evidence and reads
-  as unknown.
+  Until the recognition drill is built, recognition has no evidence, and no
+  page shows a reading of it.
 - **A recognition drill counts for the techniques its problem carries.** The
   user describes the approach in words. The framing judge grades the
   description against the problem's canonicals, and that grade is the drill's
@@ -181,16 +181,16 @@ of mastery.
   a key line each come from a named template, so neither tests spotting the
   technique, and neither writes a solution. The board shows the judgement
   rates beside mastery, as [`short-exercises.md`](short-exercises.md) gives.
-- **Execution reads no diagnosis, even a measured one.** An unlabelled
-  sitting counts by its verdict alone. An untested diagnosis would put a guess
-  where the user's own answer belongs.
+- **The execution score reads no diagnosis, even a measured one.** An
+  unlabelled sitting scores by its verdict alone. An untested diagnosis would
+  put a guess where the user's own answer belongs.
 
 Deferred, since only use answers each:
 
 - How old evidence fades.
 - Whether the judgement rates enter mastery, once the stored predictions show
-  whether a technique's judgement rates predict its execution.
-- The scores and the evidence bound beyond their starting values.
+  whether a technique's judgement rates predict its ability.
+- The execution scores beyond their starting values.
 - Whether a solve labelled `speed` counts less than a full solve.
 - Whether a measured `slip` scores an unlabelled sitting as `syntax` does.
 - A gap per user, per technique, or per practice condition such as an

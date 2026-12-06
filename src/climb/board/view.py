@@ -5,10 +5,10 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from climb.attempt_claims import resolve_techniques
+from climb.board.ability import Ability
 from climb.board.candidates import NEVER
-from climb.board.execution import execution
 from climb.board.judged import JudgementRates
-from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead, SelfLabel, TestRunHead
+from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead
 from climb.techniques import narrower
 
 
@@ -22,9 +22,8 @@ class TechniqueRow(BaseModel):
     # the codes that are a kind of this one, whose questions count toward its
     # knowledge reading on the client: `api/mastery.md`
     narrower: list[str] = []
-    # execution's reading once enough sittings stand; recognition has no
-    # evidence yet and reads unknown: `api/mastery.md`
-    execution: float | None = None
+    # absent while the technique has no game: `api/mastery.md`
+    ability: Ability | None = None
     # shown beside mastery and counted in none of its parts: `api/mastery.md`
     judged: JudgementRates | None = None
 
@@ -37,19 +36,14 @@ def per_technique(
     attempts: Iterable[Attempt],
     problems: Mapping[str, Problem | ProblemHead],
     claims: Mapping[str, AttemptClaim],
-    labels: Mapping[str, SelfLabel],
-    *,
-    ran: Iterable[TestRunHead] = (),
 ) -> list[TechniqueRow]:
     """The drill board: one row per technique the log reaches, ordered by code.
 
     An attempt counts once in every technique it resolves to, and a defective
     problem's attempts count nowhere, solved or not. `problems` is keyed by
-    problem id, `claims` and `labels` by attempt id; a missing problem raises
-    rather than dropping the attempt.
+    problem id and `claims` by attempt id; a missing problem raises rather
+    than dropping the attempt.
     """
-    attempts = list(attempts)
-    read = execution(attempts, problems, claims, labels, ran=ran)
     grouped: dict[str, list[Attempt]] = defaultdict(list)
     for attempt in attempts:
         problem = problems[attempt.problem_id]
@@ -65,7 +59,6 @@ def per_technique(
             attempt_count=len(group),
             solved_count=sum(attempt.solved_unaided for attempt in group),
             last_attempt_at=max(attempt.finished_at for attempt in group),
-            execution=read.get(technique, (0, None))[1],
         )
         for technique, group in sorted(grouped.items())
     ]

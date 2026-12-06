@@ -73,6 +73,11 @@ export function CardPanel({
                   {row.next}
                 </Text>
               ) : null}
+              {row.ability !== null ? (
+                <Text variant="bodySmall" style={muted}>
+                  {row.ability}
+                </Text>
+              ) : null}
               {row.trigger !== null ? (
                 <Text variant="bodySmall" numberOfLines={2} style={muted}>
                   {row.trigger}

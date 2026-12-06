@@ -510,10 +510,21 @@ predictions = Table(
     Column("probe", Boolean, nullable=False),
     Column("recall_probability", Double),
     Column("fsrs_settings", Text, nullable=False),
+    Column("ability", Double),
+    Column("ability_deviation", Double),
+    Column("ability_settings", Text),
     Column("execution", Double),
-    Column("execution_settings", Text, nullable=False),
+    Column("execution_settings", Text),
     Column("arm", enumerated(Arm)),
     CheckConstraint("rank BETWEEN 1 AND 5", name="rank_known"),
     CheckConstraint("recall_probability BETWEEN 0 AND 1", name="recall_probability_a_share"),
     CheckConstraint("execution BETWEEN 0 AND 1", name="execution_a_share"),
+    CheckConstraint("ability_deviation >= 0", name="ability_deviation_counted"),
+    CheckConstraint(
+        "(ability IS NULL) = (ability_deviation IS NULL)", name="ability_with_its_deviation"
+    ),
+    CheckConstraint(
+        "ability_settings IS NOT NULL OR execution_settings IS NOT NULL",
+        name="second_reading_settings_named",
+    ),
 )

@@ -12,13 +12,13 @@ from pydantic import BaseModel
 from climb import template_schedule
 from climb.api.context import Root, UserId
 from climb.attempt_claims import standing_attempt_claims
-from climb.board import execution as executed
+from climb.board import ability as abilities
 from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.diagnosing import measured_causes
+from climb.glicko import Rated
 from climb.graduation import Slip, failed_sittings, reading, slips
-from climb.grouping import DerivedSitting
-from climb.grouping import held as held_sittings
+from climb.grouping import DerivedSitting, derived
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
 from climb.ladder import Corpus, Ladder, met, unmet
@@ -28,11 +28,15 @@ from climb.log import (
     CardRunLog,
     PredictionLog,
     RecallLog,
+    SittingStore,
     TestRunLog,
+    TimerStore,
     latest_by_attempt,
 )
-from climb.pick import CardReading, Pick, pick
+from climb.measured import Logged, held_abilities
+from climb.pick import CardReading, Pick, offers
 from climb.problems import ProblemStore
+from climb.ratings import Scored
 from climb.schema import (
     Act,
     Attempt,
@@ -55,7 +59,7 @@ router = APIRouter()
 
 
 class BoardPick(BaseModel):
-    """The pick, named as the board shows it."""
+    """The pick or an offer under it, named as the board shows it."""
 
     rank: Rank
     act: Act
@@ -83,6 +87,7 @@ class Gathered:
     the cards list and the pick."""
 
     chosen: Pick | None
+    offers: list[Pick]  # the pick first, then every other offer in its order
     cards: list[Card]
     readings: list[CardReading]  # in the cards' order
     ladders: dict[str, Ladder]  # by slug, a started card's alone
@@ -92,13 +97,13 @@ class Gathered:
     heads: dict[str, ProblemHead]
     attempts: list[Attempt]
     ran: list[TestRunHead]  # the test runs the sittings are derived with
-    claims: dict[str, AttemptClaim]  # standing, by attempt id; read when picking
+    claims: dict[str, AttemptClaim]  # standing, by attempt id
     labels: dict[str, SelfLabel]  # standing, by attempt id
     runs: dict[str, CardRun]  # the open run per card id
     recalls: dict[str, list[RecallAttempt]]  # by card id
     slipped: frozenset[Slip]
     reviews: dict[str, list[Review]]
-    execution: dict[str, tuple[int, float | None]]
+    abilities: dict[str, tuple[Rated, int]]  # by technique, with its games
     now: datetime
 
 
@@ -142,11 +147,20 @@ def logged_problems(
     sat: Sequence[DerivedSitting],
     runs: Iterable[CardRun],
 ) -> list[ProblemHead]:
+    return scored_problems(root, attempts, sat, runs)[0]
+
+
+def scored_problems(
+    root: Root,
+    attempts: list[Attempt],
+    sat: Sequence[DerivedSitting],
+    runs: Iterable[CardRun],
+) -> tuple[list[ProblemHead], dict[str, Scored]]:
     """The problems the user's attempts, sittings and runs' probes name, read
-    as heads by id."""
+    as heads by id, and each one's standing score where it has one."""
     named = {one.problem_id for one in attempts} | {one.problem_id for one in sat}
     named |= {probe.problem_id for run in runs for probe in run.probes}
-    return named_heads(root, named)[0]
+    return named_heads(root, named)
 
 
 def ladders_corpus(
@@ -196,7 +210,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     log = AttemptLog(root)
     attempts = log.attempts(user_id)
     labels = latest_by_attempt(log.self_labels(user_id))
-    claims = standing_attempt_claims(log.claims(user_id)) if picking else {}
+    claims = standing_attempt_claims(log.claims(user_id))
     cards = CardStore(root).headed()
     runs = CardRunLog(root).opened(user_id)
     every = RecallLog(root).all(user_id)
@@ -204,11 +218,23 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     for one in every:
         recalls[one.card_id].append(one)
     ran = TestRunLog(root).heads(user_id)
-    sat = held_sittings(root, user_id, attempts, ran)
-    problems = logged_problems(root, attempts, sat, runs.values())
+    stored = SittingStore(root).all(user_id)
+    sat = derived(attempts, ran, timers=TimerStore(root).all(user_id), stored=stored)
+    problems, stands = scored_problems(root, attempts, sat, runs.values())
     by_id = {one.id: one for one in problems}
     slipped = user_slips(root, user_id, by_id, attempts, cards, labels, ran)
-    read = executed.execution(attempts, by_id, claims, labels, ran=ran) if picking else {}
+    now = datetime.now(UTC)
+    # a card's row shows its technique's ability, so every read replays them
+    logged = Logged(
+        stands=stands,
+        problems=by_id,
+        attempts=attempts,
+        sittings=stored,
+        ran=ran,
+        claims=claims,
+        labels=labels,
+    )
+    read, _ = held_abilities(logged, now)
     corpus, held = started_ladders(root, cards, runs, attempts, sat, problems, written=picking)
     reached = {
         card.slug
@@ -232,15 +258,15 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
                 rungs=rungs,
                 state=state,
                 next=upcoming,
-                execution=read.get(card.technique, (0, None))[1],
+                ability=read[card.technique][0].rating if card.technique in read else None,
             )
         )
     found_reviews = reviews(every, attempts, by_id, ran=ran) if picking else {}
-    now = datetime.now(UTC)
     heads = {one.id: one for one in corpus.problems}
-    chosen = pick(readings, found_reviews, heads.values(), attempts, now) if picking else None
+    offered = offers(readings, found_reviews, heads.values(), attempts, now) if picking else []
     return Gathered(
-        chosen=chosen,
+        chosen=offered[0] if offered else None,
+        offers=offered,
         cards=cards,
         readings=readings,
         ladders=held,
@@ -255,22 +281,24 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
         recalls=recalls,
         slipped=slipped,
         reviews=found_reviews,
-        execution=read,
+        abilities=read,
         now=now,
     )
 
 
 def board_pick(found: Gathered) -> BoardPick | None:
     """The gathered pick, named as the board shows it."""
-    if found.chosen is None:
-        return None
-    card = next(one for one in found.cards if one.slug == found.chosen.card_slug)
-    template = next((one for one in card.templates if one.id == found.chosen.template_id), None)
-    problem = found.heads.get(found.chosen.problem_id) if found.chosen.problem_id else None
+    return board_offer(found, found.chosen) if found.chosen else None
+
+
+def board_offer(found: Gathered, offer: Pick) -> BoardPick:
+    card = next(one for one in found.cards if one.slug == offer.card_slug)
+    template = next((one for one in card.templates if one.id == offer.template_id), None)
+    problem = found.heads.get(offer.problem_id) if offer.problem_id else None
     return BoardPick(
-        rank=found.chosen.rank,
-        act=found.chosen.act,
-        probe=found.chosen.probe,
+        rank=offer.rank,
+        act=offer.act,
+        probe=offer.probe,
         card_slug=card.slug,
         card_title=card.title,
         technique=card.technique,
@@ -308,6 +336,7 @@ def taken(root: Root, user_id: UserId, body: Taken) -> Prediction:
     if pending is not None:
         return pending
     reviewed = found.reviews.get(chosen.template_id, []) if chosen.template_id else []
+    held = abilities.ability(found.abilities, card.technique)
     prediction = Prediction(
         id=new_id(),
         created_at=found.now,
@@ -320,8 +349,9 @@ def taken(root: Root, user_id: UserId, body: Taken) -> Prediction:
         probe=chosen.probe,
         recall_probability=recall_probability(reviewed, found.now) if reviewed else None,
         fsrs_settings=template_schedule.SETTINGS_HASH,
-        execution=found.execution.get(card.technique, (0, None))[1],
-        execution_settings=executed.SETTINGS_HASH,
+        ability=held.rating if held else None,
+        ability_deviation=held.deviation if held else None,
+        ability_settings=abilities.SETTINGS_HASH,
     )
     log.append(prediction)
     return prediction

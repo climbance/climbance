@@ -35,8 +35,8 @@ The subtopic says why the forms are correct and what they cost.
   its subtopic.
 - **A card and its subtopic gate each other in nothing.** A card run never
   waits on a subtopic, and a subtopic's questions never wait on a met card.
-  Mastery reads knowledge and execution apart, so a gate between the two
-  would hold one reading back until the other moved.
+  The knowledge reading and the ability are read apart, so a gate between
+  the two would hold one reading back until the other moved.
 - **A card's page links to every subtopic paired with the card, the primary
   module's first, and each lesson of a subtopic links to every card paired
   with the subtopic.** The primary module's subtopics support the card, and

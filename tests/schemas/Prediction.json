@@ -32,6 +32,44 @@
     }
   },
   "properties": {
+    "ability": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ability"
+    },
+    "ability_deviation": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ability Deviation"
+    },
+    "ability_settings": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ability Settings"
+    },
     "act": {
       "$ref": "#/$defs/Act"
     },
@@ -71,9 +109,17 @@
       "title": "Execution"
     },
     "execution_settings": {
-      "minLength": 1,
-      "title": "Execution Settings",
-      "type": "string"
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Settings"
     },
     "fsrs_settings": {
       "minLength": 1,
@@ -143,8 +189,7 @@
     "rank",
     "act",
     "card_id",
-    "fsrs_settings",
-    "execution_settings"
+    "fsrs_settings"
   ],
   "title": "Prediction",
   "type": "object"
