@@ -2,7 +2,10 @@
   "group": "Pages",
   "width": 1280,
   "height": 800,
-  "themes": ["light", "dark"],
+  "themes": [
+    "light",
+    "dark"
+  ],
   "out": ".design-sync/.cache/pages",
   "pages": [
     {
@@ -18,20 +21,70 @@
     {
       "name": "algorithms-problems-p-calm",
       "path": "/algorithms/problems/p-calm",
-      "press": ["Run"],
+      "press": [
+        "Run"
+      ],
       "shows": "a problem's sitting after Run: a draft whose cases come back wrong, wrong, crashed and passed"
     },
     {
       "name": "algorithms-cards-sliding-window",
       "path": "/algorithms/cards/sliding-window",
-      "press": ["Reveal the form · 8 lines"],
+      "press": [
+        "Reveal the form \u00b7 8 lines"
+      ],
       "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
     },
     {
-      "name": "algorithms-cards-sliding-window-recall-grow-and-shrink",
+      "name": "recall-before",
       "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "press": ["Run"],
-      "shows": "a recall of the card's first form after Run: one case passed, one wrong, one timed out and one crashed, with a hint taken, before the form's spaced check opens"
+      "shows": "a recall before Run: the trigger with both hints offered, the editor holding the signature, and the form's pane waiting"
+    },
+    {
+      "name": "recall-failed",
+      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+      "press": [
+        "Show the notes",
+        "Run the cases",
+        "Case details"
+      ],
+      "shows": "a recall after a failed Run with the notes taken: the notes kept in the prompt, one case passed, one wrong, one timed out and one crashed, the editor read-only, the case details open, and the form withheld until a press"
+    },
+    {
+      "name": "recall-practice",
+      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+      "press": [
+        "Run the cases",
+        "Try again (practice)",
+        "Run (practice)"
+      ],
+      "shows": "a failed recall tried again as practice: the editor editable, a practice run that leaves the graded result standing"
+    },
+    {
+      "name": "recall-form-shown",
+      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+      "press": [
+        "Run the cases",
+        "Show the form"
+      ],
+      "shows": "a failed recall with the form shown beside it: two lines differ, marked on both sides and kept level"
+    },
+    {
+      "name": "recall-passed",
+      "path": "/algorithms/cards/sliding-window/recall/jump-past-repeat",
+      "press": [
+        "Run the cases"
+      ],
+      "shows": "a recall of the card's fifth form after Run: every case passed with no hint after its spaced check opened, so the form is shown at once and the check is passed"
+    },
+    {
+      "name": "recall-phone",
+      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+      "width": 390,
+      "press": [
+        "Run the cases",
+        "Show the form"
+      ],
+      "shows": "the failed recall with the form shown, at a phone's 390px: the hints under the trigger, your recall stacked above the form"
     },
     {
       "name": "knowledge-py-lessons-slicing",
@@ -41,7 +94,9 @@
     {
       "name": "knowledge-queue",
       "path": "/knowledge/queue",
-      "press": ["Skip"],
+      "press": [
+        "Skip"
+      ],
       "shows": "the next queue's first question, its baseline test skipped, with nothing answered yet"
     },
     {

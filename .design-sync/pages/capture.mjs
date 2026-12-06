@@ -48,6 +48,8 @@ try {
     });
     for (const page of plan.pages) {
       const tab = await context.newPage();
+      // a page may name its own width, as a phone's
+      if (page.width) await tab.setViewportSize({ width: page.width, height: plan.height });
       await tab.clock.setFixedTime(new Date(NOW));
       await tab.goto(origin + page.path, { waitUntil: 'networkidle' });
       for (const name of page.press ?? []) {
@@ -75,7 +77,7 @@ try {
 const rows = plan.pages.map((p) => `| \`${p.path}\` | \`${p.name}-<theme>.png\` | ${p.shows} |`);
 writeFileSync(join(out, 'README.md'), `# ${plan.group}
 
-The app's key pages at ${plan.width}px wide, full page, in the light and the dark
+The app's key pages at ${plan.width}px wide unless a row names a phone's width, full page, in the light and the dark
 theme. The app is run on invented fixture data (\`.design-sync/pages/fixtures.mjs\`),
 so a picture shows the current components and layout, never real content. Every
 sync replaces these pictures.

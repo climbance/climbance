@@ -338,18 +338,58 @@ const prompted = {
   signature: 'def longest(items, ok):',
   templates: TEMPLATES.map(({ slug, title, optional, recallable }) => ({ slug, title, optional, recallable })),
   check_opens: '2026-11-27T12:00:00Z',
+  // the longest run of items `ok` accepts
+  cases: [
+    { args: [[1, 2, 3, 9, 4], 'x < 5'], expected: 3 },
+    { args: [[7, 1, 1, 7], 'x < 5'], expected: 2 },
+    { args: [[], 'x < 5'], expected: 0 },
+    { args: [[4, 4, 4], 'x < 5'], expected: 3 },
+  ],
 };
+// what the user typed: the form with its window's right edge left off, so the
+// comparison has two lines to mark. A press cannot type, so the run carries it
+const TYPED = `def longest(items, ok):
+    best = 0
+    left = 0
+    for right in range(len(items)):
+        while not ok(items[left:right]):
+            left += 1
+        best = max(best, right - left)
+    return best
+`;
 const recallRun = (code) => ({
   id: 'ra-1', created_at: NOW, user_id: USER, card_id: 'c-window', template_id: T.grow, code,
   cap_ms: 2000, runner: 'subprocess/cpython-3.15.2', hints: ['notes'],
   results: [
-    { case_id: 'c-0', outcome: 'passed', returned: '3', elapsed_ms: 1, rule: 'equal' },
-    { case_id: 'c-1', outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
-    { case_id: 'c-2', outcome: 'timeout', returned: null, elapsed_ms: 2000, rule: null },
-    { case_id: 'c-3', outcome: 'crashed', returned: null, elapsed_ms: null, rule: null,
+    { case_id: '0', outcome: 'passed', returned: null, elapsed_ms: 1, rule: 'equal' },
+    { case_id: '1', outcome: 'wrong', returned: '1', elapsed_ms: 1, rule: 'equal' },
+    { case_id: '2', outcome: 'timeout', returned: null, elapsed_ms: 2000, rule: null },
+    { case_id: '3', outcome: 'crashed', returned: null, elapsed_ms: null, rule: null,
       error: 'Traceback (most recent call last):\n  File "<recall>", line 5, in longest\nIndexError: list index out of range' },
   ],
 });
+
+// a recall of the fifth form that passes every case with no hint, after its
+// spaced check opened
+const PASSED = TEMPLATES[4];
+const passedPrompt = {
+  ...prompted,
+  template_slug: PASSED.slug,
+  title: PASSED.title,
+  trigger: PASSED.trigger,
+  signature: 'def longest_distinct(items):',
+  check_opens: '2026-11-20T12:00:00Z',
+  cases: [
+    { args: [[1, 2, 1, 3]], expected: 3 },
+    { args: [[]], expected: 0 },
+    { args: [[5, 5, 5]], expected: 1 },
+  ],
+};
+const passedRun = {
+  id: 'ra-2', created_at: NOW, user_id: USER, card_id: 'c-window', template_id: T.jump, code: PASSED.code,
+  cap_ms: 2000, runner: 'subprocess/cpython-3.15.2', hints: [],
+  results: [0, 1, 2].map((at) => ({ case_id: String(at), outcome: 'passed', returned: null, elapsed_ms: 1, rule: 'equal' })),
+};
 
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
@@ -365,7 +405,16 @@ export function respond(method, path, body) {
   if (route === 'GET /api/cards') return [];
   if (route === 'GET /api/cards/sliding-window') return studied;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
-  if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(body?.code ?? '');
+  if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(TYPED);
+  if (route === `POST /api/cards/sliding-window/recall/${RECALLED}/practice`) {
+    const { hints, ...run } = recallRun(body?.code ?? '');
+    return { ...run, id: 'rp-1' };
+  }
+  if (route === `GET /api/cards/sliding-window/recall/${PASSED.slug}`) return passedPrompt;
+  if (route === `POST /api/cards/sliding-window/recall/${PASSED.slug}`) return passedRun;
+  if (route === `GET /api/cards/sliding-window/recall/${PASSED.slug}/hints/form`) return { hint: 'form', text: PASSED.code };
+  if (route === `GET /api/cards/sliding-window/recall/${RECALLED}/hints/form`) return { hint: 'form', text: TEMPLATES[0].code };
+  if (route === `GET /api/cards/sliding-window/recall/${RECALLED}/hints/notes`) return { hint: 'notes', text: 'Grow `right` every step; shrink `left` only while the run breaks the condition.' };
   if (route === 'GET /api/author') return { groups: [['inbox'], ['questions', 'lessons', 'cards', 'problems'], ['product', 'generation', 'spend']], waiting: 2 };
   if (route === 'GET /api/author/problems') return author;
   const problem = /^\/api\/problems\/([^/]+)(\/[a-z-]+)?$/.exec(path);
