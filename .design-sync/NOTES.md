@@ -31,6 +31,19 @@ builds a package of its own first.
     declarations from the compiled `:root`, or the bundle's later copy wins
     and the pages show no colour. It adds one Geist and one Geist Mono face
     without `unicode-range`, since the pages list no face that has one.
+  - Type roles: the token pages list only font-size tokens, as sizes. The
+    script adds `--font-size-<role>` to the theme sheet for the nine roles in
+    `web/src/index.css`, taking a `clamp()` at its largest, so the "Font
+    sizes" group shows the roles. The page cannot carry a role's line height,
+    weight or family: every style takes the first family (sans), and
+    `tokens.css` gives each 400 and 1.4.
+  - Tailwind's own `--text-*` and `--color-*` move from the compiled
+    `:root, :host` theme block to `:root:root`, which the token reader skips
+    (it unwraps `:where()`) and the browser still applies. The pages then show
+    neither Tailwind's sizes nor the `color-*` aliases. `[THEME_SKIPPED]` for
+    `:root:root` is expected.
+  - Comments on variables cannot become usage notes: `tokens.json` has no
+    such field, and `config.json` refuses keys the converter does not know.
 - `guidelinesGlob` publishes `docs/architecture/web-app/design-system.md` as
   the artifact's one guideline, so the design agent reads the rules the repo
   holds. The path is relative to `.design-sync/.cache/pkg`, as `docsMap`'s are.
@@ -90,7 +103,10 @@ builds a package of its own first.
   and `@climb/core`. A schema change moves their `.d.ts` and may stale a
   preview's sample data.
 - `build.mjs` throws when a `:root` token is missing from the compiled block,
-  or the Geist latin file from the bundle's fonts: a Tailwind or fontsource
-  upgrade that renames either stops the build rather than drop the tokens.
+  a type role from `web/src/index.css`, the compiled `:root, :host` theme
+  block, or the Geist latin file from the bundle's fonts: a Tailwind or
+  fontsource upgrade that renames one stops the build rather than drop tokens.
+- The driver does not run `buildCmd`: run `node .design-sync/build.mjs` before
+  it whenever `web/` or `build.mjs` changed.
 - The safelist in `src/styles.css` names token roles by hand. A token added to
   `web/src/index.css` reaches designs only once added there too.
