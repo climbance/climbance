@@ -276,7 +276,7 @@ function LadderView({ studied, slug }: { studied: Studied; slug: string }) {
         {view.gaps.map((gap) => (
           <p key={gap} className="flex items-baseline gap-3 text-meta text-muted-foreground">
             {gap}
-            <Tag tone="warning">{LADDER_GAP}</Tag>
+            <Tag>{LADDER_GAP}</Tag>
           </p>
         ))}
       </div>

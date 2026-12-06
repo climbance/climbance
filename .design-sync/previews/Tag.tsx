@@ -14,7 +14,6 @@ export const Labels = () => (
 export const Tones = () => (
   <div className="flex flex-wrap items-center gap-2">
     <Tag>paused</Tag>
-    <Tag tone="warning">gap</Tag>
     <Tag tone="destructive">retired</Tag>
   </div>
 )

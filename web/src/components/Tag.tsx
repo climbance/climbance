@@ -2,11 +2,10 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-export type TagTone = 'neutral' | 'warning' | 'destructive'
+export type TagTone = 'neutral' | 'destructive'
 
 const tones: Record<TagTone, string> = {
   neutral: 'bg-secondary text-secondary-foreground',
-  warning: 'bg-tertiary-container text-on-tertiary-container',
   destructive: 'bg-error-container text-on-error-container',
 }
 

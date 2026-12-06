@@ -113,9 +113,7 @@
   /* a lapsed card's mark, and the outline around the list and graph switch */
   --color-tertiary: var(--md-sys-color-tertiary);
   --color-outline: var(--md-sys-color-outline);
-  /* a tag's warning and destructive tones */
-  --color-tertiary-container: var(--md-sys-color-tertiary-container);
-  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+  /* a tag's destructive tone */
   --color-error-container: var(--md-sys-color-error-container);
   --color-on-error-container: var(--md-sys-color-on-error-container);
   --color-popover-foreground: var(--popover-foreground);
