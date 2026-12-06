@@ -9,6 +9,7 @@ import {
 import { useState } from 'react'
 
 import { Value } from '@/components/Verdict'
+import { Tab, TabList } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { OUTCOME } from '@/lib/verdicts'
 
@@ -21,28 +22,27 @@ export function TestRunResults({ tested }: { tested: Tested }) {
 
   return (
     <div className="space-y-stack text-meta">
-      <div role="tablist" aria-label="Cases" className="flex flex-wrap gap-1">
+      <TabList label="Cases" className="h-8 flex-wrap">
         {view.cases.map((each, index) => (
-          <button
+          <Tab
             key={each.label}
-            type="button"
-            role="tab"
-            aria-selected={index === shown}
-            onClick={() => setShown(index)}
-            className="flex h-8 items-center gap-2 rounded-md px-3 font-medium hover:bg-accent aria-selected:bg-accent"
+            selected={index === shown}
+            onSelect={() => setShown(index)}
+            icon={
+              <span
+                aria-hidden
+                className={cn(
+                  'size-2 rounded-full',
+                  each.outcome ? OUTCOME[each.outcome].mark : 'bg-muted-foreground',
+                )}
+              />
+            }
           >
-            <span
-              aria-hidden
-              className={cn(
-                'size-2 rounded-full',
-                each.outcome ? OUTCOME[each.outcome].mark : 'bg-muted-foreground',
-              )}
-            />
             {each.label}
             <span className="sr-only">{each.outcomeLabel}</span>
-          </button>
+          </Tab>
         ))}
-      </div>
+      </TabList>
       <div role="tabpanel" className="space-y-2">
         <p
           className={cn(

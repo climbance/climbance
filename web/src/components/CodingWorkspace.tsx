@@ -1,5 +1,5 @@
 import { AI_ENGINEERING_MENU, RESULTS, TESTCASE } from '@climb/core'
-import { Code2, FileText, X } from 'lucide-react'
+import { Code2, FileText } from 'lucide-react'
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react'
 import { useDefaultLayout } from 'react-resizable-panels'
 import { Link } from 'react-router'
@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { AccountMenu } from '@/components/AccountMenu'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+import { Tab, TabList } from '@/components/ui/tabs'
 import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
 
@@ -129,45 +130,20 @@ export function TabbedPane({
       aria-label={label}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
-      <div
-        role="tablist"
-        aria-label={label}
-        className="flex h-10 shrink-0 items-stretch gap-1 overflow-x-auto border-b px-2 text-meta font-medium"
-      >
+      <TabList label={label} className="h-10 shrink-0 overflow-x-auto border-b px-2 text-meta">
         {tabs.map((tab) => (
-          <div
+          <Tab
             key={tab.id}
-            className={cn(
-              'flex shrink-0 items-center border-b-2 border-transparent',
-              tab.id === active && 'border-primary',
-            )}
+            selected={tab.id === active}
+            onSelect={() => onSelect(tab.id)}
+            icon={tab.icon}
+            tone={tab.className}
+            close={tab.onClose && { label: tab.closeLabel ?? '', onClose: tab.onClose }}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab.id === active}
-              onClick={() => onSelect(tab.id)}
-              className={cn(
-                'flex h-full items-center gap-2 px-2 text-muted-foreground aria-selected:text-foreground [&>svg]:size-4',
-                tab.className,
-              )}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-            {tab.onClose && (
-              <button
-                type="button"
-                aria-label={tab.closeLabel}
-                onClick={tab.onClose}
-                className="mr-1 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
-          </div>
+            {tab.label}
+          </Tab>
         ))}
-      </div>
+      </TabList>
       <div role="tabpanel" className="min-h-0 flex-1 overflow-auto p-4">
         {children}
       </div>
@@ -294,21 +270,13 @@ export function EditorWithResults({
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
           <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-meta">
             {testcase ? (
-              <div role="tablist" aria-label={RESULTS} className="flex h-full items-stretch gap-3">
+              <TabList label={RESULTS} className="h-full">
                 {tabs.map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === id}
-                    aria-controls={`results-${id}`}
-                    onClick={() => onTab?.(id)}
-                    className="border-b-2 border-transparent font-medium text-muted-foreground aria-selected:border-primary aria-selected:text-foreground"
-                  >
+                  <Tab key={id} selected={tab === id} onSelect={() => onTab?.(id)} controls={`results-${id}`}>
                     {label}
-                  </button>
+                  </Tab>
                 ))}
-              </div>
+              </TabList>
             ) : (
               <h2 className="font-medium">{RESULTS}</h2>
             )}
@@ -371,23 +339,16 @@ export function PracticePanes({
     )
   return (
     <>
-      <div role="group" aria-label="Workspace view" className="flex px-3">
+      <TabList label="Workspace view" className="min-h-11 px-3 text-meta">
         {panes.map(({ name }) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={name === active}
-            aria-controls={`pane-${name}`}
-            onClick={() => setActive(name)}
-            className="min-h-11 border-b-2 border-transparent px-4 text-meta font-medium aria-pressed:border-primary aria-pressed:text-primary"
-          >
+          <Tab key={name} selected={name === active} onSelect={() => setActive(name)} controls={`pane-${name}`}>
             {name}
-          </button>
+          </Tab>
         ))}
-      </div>
+      </TabList>
       <div className="min-h-0 flex-1 px-2 pb-2">
         {panes.map(({ name, content }) => (
-          <div key={name} id={`pane-${name}`} className={cn('h-full', name !== active && 'hidden')}>
+          <div key={name} id={`pane-${name}`} role="tabpanel" className={cn('h-full', name !== active && 'hidden')}>
             {content}
           </div>
         ))}

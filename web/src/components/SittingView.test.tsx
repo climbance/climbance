@@ -70,7 +70,7 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
     expect(host.textContent).not.toContain('This sitting has ended')
     const codePanel = host.querySelector('#pane-Code')
     await click('Code', host)
-    expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[aria-controls="pane-Code"]')?.getAttribute('aria-selected')).toBe('true')
     await click('Problem', host)
     expect(host.querySelector('#pane-Code')).toBe(codePanel)
     expect(buttons.some(button => button.textContent === 'Start assisted sitting')).toBe(false)

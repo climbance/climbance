@@ -8,11 +8,11 @@ import {
   removeCase,
   type CaseDraft,
 } from '@climb/core'
-import { Plus, RotateCcw, X } from 'lucide-react'
+import { Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Tab, TabList } from '@/components/ui/tabs'
 
 // the cases a test run takes, each argument a JSON field under its parameter's
 // name: the samples to start, edited, removed or added to
@@ -61,36 +61,18 @@ export function Testcases({
   return (
     <div className="space-y-stack text-meta">
       <div className="flex flex-wrap items-center gap-1">
-        <div role="tablist" aria-label="Cases" className="flex flex-wrap gap-1">
+        <TabList label="Cases" className="h-8 flex-wrap">
           {drafts.map((_, index) => (
-            <div
+            <Tab
               key={index}
-              className={cn(
-                'group flex h-8 items-center rounded-md hover:bg-accent',
-                index === at && 'bg-accent',
-              )}
+              selected={index === at}
+              onSelect={() => setShown(index)}
+              close={{ label: removeCase(caseName(index)), onClose: () => remove(index), disabled }}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={index === at}
-                onClick={() => setShown(index)}
-                className="h-full pl-3 pr-1 font-medium"
-              >
-                {caseName(index)}
-              </button>
-              <button
-                type="button"
-                aria-label={removeCase(caseName(index))}
-                onClick={() => remove(index)}
-                disabled={disabled}
-                className="mr-1 rounded p-0.5 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            </div>
+              {caseName(index)}
+            </Tab>
           ))}
-        </div>
+        </TabList>
         {drafts.length < TEST_RUN_CASES && (
           <Button variant="ghost" size="icon-sm" aria-label={ADD_CASE} title={ADD_CASE} onClick={add} disabled={disabled}>
             <Plus />
