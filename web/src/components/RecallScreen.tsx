@@ -134,8 +134,9 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
         onHint={hint}
       />
 
-      {/* stacked on a phone, your recall above the form, each tall enough to read */}
-      <div className="grid min-h-0 flex-1 gap-3 *:min-h-[28rem] lg:grid-cols-2 lg:*:min-h-0">
+      {/* stacked on a phone, your recall above the form, each pane as tall as
+          its content and the editor at least ten lines */}
+      <div className="grid gap-3 max-lg:[&_.cm-editor]:min-h-56 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
         <WorkspacePane
           label={RECALL_YOURS}
           icon={<Code2 />}

@@ -115,7 +115,9 @@ The web page keeps one layout in every state, so nothing moves after Run.
 ## At a phone's width
 
 - **Below Tailwind's `lg`, the panes stack, `Your recall` above `The
-  form`.** Each pane keeps a height of its own, and the page scrolls.
+  form`.** Each pane is as tall as its content, and the page scrolls. An
+  editor keeps at least ten lines, so a short recall still leaves room to
+  type.
 - **The prompt block wraps, with the hints under the trigger.** A row
   beside the trigger would leave the trigger a few words a line.
 - **Stacked panes mark their differing lines without the merge view.** The
