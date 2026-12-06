@@ -79,9 +79,9 @@ export function FillPage() {
       {item && (
         <div className="space-y-stack">
           <p className="text-meta text-muted-foreground">{item.asks}</p>
-          <p className="font-mono text-meta">{judgeExample(item.example)}</p>
+          <p className="font-mono text-code">{judgeExample(item.example)}</p>
           <Panel className="overflow-hidden p-0">
-            <ol className="font-mono text-meta">
+            <ol className="font-mono text-code">
               {item.lines.map((_, index) => {
                 const number = index + 1
                 const blank = inBlank(item, index)
@@ -140,7 +140,7 @@ export function FillPage() {
                 {decided.right ? FILL_RIGHT : FILL_WRONG}
               </p>
               {separatingLines(decided).map((line) => (
-                <p key={line} className="font-mono text-meta">
+                <p key={line} className="font-mono text-code">
                   {line}
                 </p>
               ))}

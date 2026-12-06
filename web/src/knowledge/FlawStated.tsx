@@ -28,7 +28,7 @@ export function FlawStated({
       {fix && (
         <div>
           <p className="text-meta text-muted-foreground">{fix.label}</p>
-          <pre className="font-mono text-meta whitespace-pre-wrap">{fix.code}</pre>
+          <pre className="font-mono text-code whitespace-pre-wrap">{fix.code}</pre>
         </div>
       )}
     </div>
@@ -45,7 +45,7 @@ export function FlawLines({
 }) {
   return (
     <Panel className="overflow-hidden p-0">
-      <ol className="font-mono text-meta">
+      <ol className="font-mono text-code">
         {lines.map((line) => (
           <li key={line.n}>
             <button

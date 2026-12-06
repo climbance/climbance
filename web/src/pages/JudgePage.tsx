@@ -81,7 +81,7 @@ export function JudgePage() {
       {item && (
         <div className="space-y-stack">
           <p className="text-meta text-muted-foreground">{item.asks}</p>
-          <p className="font-mono text-meta">{judgeExample(item.example)}</p>
+          <p className="font-mono text-code">{judgeExample(item.example)}</p>
           <FlawLines
             lines={item.lines.map((text, index) => ({
               n: index + 1,
@@ -135,13 +135,13 @@ export function JudgePage() {
                   fix && (
                     <div>
                       <p className="text-meta text-muted-foreground">{fix.label}</p>
-                      <pre className="font-mono text-meta whitespace-pre-wrap">{fix.code.trim()}</pre>
+                      <pre className="font-mono text-code whitespace-pre-wrap">{fix.code.trim()}</pre>
                     </div>
                   )
                 )
               })()}
               {separatingLines(decided).map((line) => (
-                <p key={line} className="font-mono text-meta">
+                <p key={line} className="font-mono text-code">
                   {line}
                 </p>
               ))}
