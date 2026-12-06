@@ -193,7 +193,7 @@ function Split({ id, sizes, children }: { id: string; sizes: number[]; children:
               className={cn(
                 'w-2 bg-transparent after:w-2',
                 'before:absolute before:inset-y-3 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:transition-colors',
-                'hover:before:bg-primary/50 focus-visible:ring-0 focus-visible:before:bg-primary data-[separator=active]:before:bg-primary',
+                'hover:before:bg-primary/50 focus-visible:ring-0 data-[separator=active]:before:bg-primary',
               )}
             />
           )}
@@ -289,7 +289,7 @@ export function EditorWithResults({
       <ResizablePanel id="editor" defaultSize="65" minSize="20">
         {editor}
       </ResizablePanel>
-      <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-primary/50 focus-visible:bg-primary focus-visible:ring-0 data-[separator=active]:bg-primary" />
+      <ResizableHandle className="bg-border transition-colors after:h-2 hover:bg-primary/50 focus-visible:ring-0 data-[separator=active]:bg-primary" />
       <ResizablePanel id="results" defaultSize="35" minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col">
           <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-meta">

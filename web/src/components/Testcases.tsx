@@ -118,7 +118,7 @@ export function Testcases({
                   onChange={(event) => edit(field, event.target.value)}
                   disabled={disabled}
                   aria-invalid={invalid?.[0] === at && invalid[1] === field}
-                  className="field-sizing-content block w-full resize-none rounded-md bg-muted px-3 py-2 font-mono text-body outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive"
+                  className="field-sizing-content block w-full resize-none rounded-md bg-muted px-3 py-2 font-mono text-body aria-invalid:ring-2 aria-invalid:ring-destructive"
                 />
               </div>
             )

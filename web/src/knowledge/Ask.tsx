@@ -275,7 +275,7 @@ function Choices({
             disabled={disabled}
             onClick={() => onToggle?.(pos)}
             className={cn(
-              'flex min-h-12 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left focus-visible:outline-primary',
+              'flex min-h-12 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left',
               !disabled && 'hover:bg-accent',
               on && !disabled && 'border-primary bg-primary-container/60',
               mark?.tone === 'passed' && 'border-verdict-passed/50 bg-verdict-passed/10',
