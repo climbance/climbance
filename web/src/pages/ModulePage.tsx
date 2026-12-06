@@ -57,8 +57,11 @@ export function ModulePage() {
                     {due > 0 && <Stat value={due} label="due for review" />}
                   </Stats>
                   <ProgressBar value={progress.passed} total={progress.total} label={QUESTIONS_PASSED} />
-                  {certLink && <Link to={certificationsPath(module, certLink.open)}
-                    className="block w-fit text-meta font-semibold text-primary underline-offset-4 hover:underline">{certLink.label}</Link>}
+                  {certLink && (
+                    <Button asChild variant="ghost" className="w-fit">
+                      <Link to={certificationsPath(module, certLink.open)}>{certLink.label}</Link>
+                    </Button>
+                  )}
                   <p className="font-semibold">{nextUpView(b, c).title}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <StudyLink scope={scope} title={c.title} />

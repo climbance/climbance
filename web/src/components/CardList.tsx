@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { StepMark } from '@/components/StepStrip'
+import { Button } from '@/components/ui/button'
 import { type CatalogueEntry } from '@/lib/cardCatalogue'
 import { cardPath } from '@/lib/paths'
 
@@ -23,10 +24,9 @@ export function CardList({ cards, names }: { cards: CatalogueEntry[]; names: Map
               <div className="flex flex-wrap items-center gap-x-1 px-4 pb-2 text-meta text-muted-foreground">
                 <span>Builds on</span>
                 {card.requires.map((slug) => (
-                  <Link key={slug} to={cardPath(slug)}
-                    className="inline-flex min-h-11 max-w-full items-center rounded-md px-2 py-1 text-primary underline underline-offset-2 hover:bg-accent">
-                    {names.get(slug) ?? slug}
-                  </Link>
+                  <Button key={slug} asChild variant="ghost" size="sm" className="max-w-full">
+                    <Link to={cardPath(slug)}>{names.get(slug) ?? slug}</Link>
+                  </Button>
                 ))}
               </div>
             )}
