@@ -65,12 +65,12 @@ export function GraphView(props: Props) {
         </>)}
       </div>
       <div ref={box} role="region" aria-label={label} tabIndex={desktop ? undefined : 0}
-        className="rounded-xl border bg-muted/40 max-lg:h-[60vh] max-lg:overflow-auto"
+        className="rounded-xl border bg-muted max-lg:h-[60vh] max-lg:overflow-auto"
         onClick={() => onSelect?.(null)}>
         <div className="relative mx-auto overflow-clip" style={{ width: drawing.width * scale, height: drawing.height * scale }}>
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: drawing.width, height: drawing.height, transform: `scale(${scale})` }}>
             {drawing.clusters?.map((c) => (
-              <div key={c.topic} className={cn('absolute rounded-2xl border bg-background/80', !on(`cluster:${c.topic}`) && 'opacity-40')}
+              <div key={c.topic} className={cn('absolute rounded-2xl border bg-background', !on(`cluster:${c.topic}`) && 'opacity-40')}
                 style={{ left: c.x, top: c.y, width: c.w, height: c.h }}>
                 <span className="block truncate px-4 py-1.5 text-meta font-semibold text-muted-foreground">{c.title}</span>
               </div>
@@ -88,7 +88,7 @@ export function GraphView(props: Props) {
                   <path key={`${edge.from}>${edge.to}`} d={d} fill="none" stroke="currentColor"
                     markerEnd={`url(#${marker})`} strokeWidth={highlight ? 2 : 1.5}
                     strokeDasharray={dash?.join(' ')}
-                    className={cn(highlight ? 'text-primary' : 'text-muted-foreground/70', !visible && 'opacity-20')} />
+                    className={cn(highlight ? 'text-muted-foreground' : 'text-outline', !visible && 'opacity-20')} />
                 )
               })}
             </svg>
@@ -98,7 +98,7 @@ export function GraphView(props: Props) {
                 'aria-label': n.label,
                 'aria-description': n.description,
                 style: { left: n.x, top: n.y, width: MAP_DIMS.nodeW, height: MAP_DIMS.nodeH },
-                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-meta leading-4 focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id ? 'border-primary bg-secondary text-secondary-foreground' : 'hover:bg-accent'),
+                className: cn('absolute flex cursor-pointer flex-col justify-center rounded-xl border bg-card px-3 text-left text-meta leading-4 focus-visible:z-10 focus-visible:border-primary', !on(n.id) && 'opacity-45', selected === n.id ? 'border-primary bg-primary-container text-on-primary-container' : 'hover:bg-accent'),
                 onMouseEnter: () => setHovered(n.id), onMouseLeave: () => setHovered(null),
                 onFocus: () => setFocused(n.id), onBlur: () => setFocused(null),
               }
