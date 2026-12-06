@@ -29,6 +29,11 @@ signed-in devices and the error screen that replaces a page that threw.
 - At phone width the wordmark shows its dot, and the main links scroll
   sideways when space runs out. The sidebar becomes a row of underlined
   tabs under the main bar. The native app uses bottom tabs.
+- **The wordmark's dot reads in primary, the ink.** It is the main act's
+  colour, so the name carries no second colour.
+- **Deferred: a single brand accent on the wordmark's dot.** One colour kept
+  for the name alone would set it apart from the ink. The decision waits on
+  a brand of its own, which the engine does not have yet.
 
 ## Coding workspaces
 
