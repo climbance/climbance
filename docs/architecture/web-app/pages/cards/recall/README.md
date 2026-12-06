@@ -71,7 +71,9 @@ The web page keeps one layout in every state, so nothing moves after Run.
   from memory first learns the form more than one who reads it at once.
 - **Try again makes the editor editable, and its run is a practice run.**
   The press reads `Run (practice)`, and the footer says that a run here
-  never changes the graded result or the spaced check.
+  never changes the graded result or the spaced check. The form's pane
+  then reads `Practising. The graded result stands. Show the form when you
+  want to compare.` with `Show the form` alone.
   `../../../../api/recall.md` gives why no schedule reads a practice run.
 - **A passed recall shows the form at once.** The user recalled the form
   already, and the comparison confirms it.

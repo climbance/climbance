@@ -9,6 +9,7 @@ import {
   linesDiffer,
   nextHint,
   NOT_YET,
+  PRACTISING_FORM,
   practiceLine,
   RECALL_ANOTHER_FORM,
   RECALL_FORM,
@@ -262,7 +263,7 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                 // a failed recall: the form waits for a press, so the user may
                 // try again from memory first
                 <>
-                  <p>{NOT_YET}</p>
+                  <p>{practice === null ? NOT_YET : PRACTISING_FORM}</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {practice === null && (
                       <Button variant="outline" size="sm" onClick={tryAgain}>
