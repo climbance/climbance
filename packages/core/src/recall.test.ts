@@ -35,7 +35,7 @@ describe('the recall trainer', () => {
   });
 
   it('offers the notes, then the form, then nothing', () => {
-    expect([nextHint([]), nextHint(['notes']), nextHint(['notes', 'form'])]).toEqual(['notes', 'form', null]);
+    expect([nextHint([]), nextHint(['notes'])]).toEqual(['notes', null]);
   });
 
   it('opens on the signature and an indented blank line', () => {

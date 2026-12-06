@@ -10,9 +10,9 @@ type CaseResult = components['schemas']['CaseResult'];
 type RecallAttempt = components['schemas']['RecallAttempt'];
 type Prompted = components['schemas']['Prompted'];
 
-// the order the trainer offers them, and each one answers more of the
-// question than the last
-export const HINTS: Hint[] = ['notes', 'form'];
+// the hints the trainer offers before a run: the form shows only after one,
+// in its own pane. `form` stays a Hint for the attempts that took it
+export const HINTS: Hint[] = ['notes'];
 export const HINT_NAMES: Record<Hint, string> = { notes: 'the notes', form: 'the form' };
 
 export const nextHint = (taken: Hint[]): Hint | null => HINTS[taken.length] ?? null;

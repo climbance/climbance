@@ -2,7 +2,7 @@
 
 A form reproduced from memory, typed into a blank file and run against the
 cases the template carries. Reading the form is not recalling it, so the
-trainer never prints the form until the user asks for it as a hint.
+trainer never prints the form before the file has run.
 
 <!-- generated from model.toml by `just model-views`, never edited: the flow -->
 
@@ -34,8 +34,7 @@ sequenceDiagram
 3. The template's trigger is shown, and its form is withheld. Its title is
    shown only on a recall the user opened by the template's slug.
 4. The signature the cases call is shown, and the file is otherwise blank.
-5. The user types the form, and asks for a hint where memory fails: the notes,
-   then the form itself.
+5. The user types the form, and asks for the notes where memory fails.
 6. The file runs against the template's cases, under the runner a submission
    runs under.
 7. A `RecallAttempt` is written, carrying the hints taken and how the cases
@@ -92,12 +91,12 @@ sequenceDiagram
 
 ## 5. The hints
 
-- **The hints are two, in one order: the notes, then the form.** Each answers
-  more of the question than the last, so a record of which hint was taken says
-  how far the memory reached. The title was the first hint until the page
-  started naming the template, and `Hint` carries the two that are left. A
-  drawn recall takes the same two, and its title is named by the result rather
-  than bought as a hint.
+- **The notes are the one hint before the run.** The form shows only after
+  the run, in its own pane, so the prompt holds hints alone and the form
+  has one place. The form was the second hint until the pane offered it, and
+  `Hint` keeps `form` for the attempts that took it. A drawn recall takes the
+  same hint, and its title is named by the result rather than bought as a
+  hint.
 
 ## 6. The run
 
@@ -112,9 +111,7 @@ sequenceDiagram
   a press rather than printed. A user who failed to recall a form learns which
   form it was, and decides whether to read it.
 - **A hinted pass is recorded as a pass with its hints**, which
-  `../api/recall.md` requires. Reading the form and typing it back is the last
-  hint rather than a separate outcome, and the record says which hints were
-  taken.
+  `../api/recall.md` requires. The record says which hints were taken.
 
 ## Deferred
 

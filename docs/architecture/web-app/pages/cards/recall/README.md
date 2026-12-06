@@ -48,7 +48,8 @@ The web page keeps one layout in every state, so nothing moves after Run.
 - **A full-width block in the primary container holds the prompt.** The
   template's trigger sits at the left under `When to reach for it`. The
   hints sit at the right as small outlined presses, one per hint not yet
-  taken, offered in order. A taken hint stays in the block, so the user
+  taken. The block holds hints alone, so the form is shown only in its own
+  pane. A taken hint stays in the block, so the user
   still sees it after Run.
 - **Two equal panes sit below the block: `Your recall` and `The form`.**
   Each pane has a header line, a body that scrolls on its own, and a footer

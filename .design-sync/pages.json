@@ -60,7 +60,7 @@
     {
       "name": "recall-before",
       "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "shows": "a recall before Run: the trigger with both hints offered, the editor holding the signature, and the form's pane waiting"
+      "shows": "a recall before Run: the trigger with the notes offered, the editor holding the signature, and the form's pane waiting"
     },
     {
       "name": "recall-failed",

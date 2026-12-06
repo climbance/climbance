@@ -111,8 +111,9 @@ card states. Each component below is named by its id in `../model.toml`.
   trigger and withholds the title.
 - **The file is blank but for the signature the cases call.** The editor
   proposes no library name, on either client.
-- **The hints are two, the notes and then the form.** `core-recall` offers
-  them in that order, and the recall attempt records which were taken.
+- **The notes are the one hint before the run.** `core-recall` offers them,
+  and the recall attempt records whether they were taken. The form shows
+  only after the run.
 - **`recall` runs the file against the template's cases**, under the runner a
   submission uses, and stores the recall attempt. A recall needs no open card
   run.

@@ -2,7 +2,6 @@ import { HINTS, hintShown, RECALL_TRIGGER, takeHintLabel } from '@climb/core'
 
 import type { Hint } from '@/api/client'
 import { Markdown } from '@/components/Markdown'
-import { PythonCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
 
 // the recall's prompt: when to reach for the form, the hints a press away, and
@@ -47,7 +46,7 @@ export function RecallPrompt({
       {taken.map((one) => (
         <div key={one.hint} className="space-y-1 border-t border-on-primary-container/15 pt-3">
           <p className="eyebrow">{hintShown(one.hint)}</p>
-          {one.hint === 'form' ? <PythonCode code={one.text} /> : <Markdown>{one.text}</Markdown>}
+          <Markdown>{one.text}</Markdown>
         </div>
       ))}
     </section>
