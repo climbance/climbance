@@ -28,6 +28,12 @@
       "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
     },
     {
+      "name": "algorithms-cards-sliding-window-recall-grow-and-shrink",
+      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+      "press": ["Run"],
+      "shows": "a recall of the card's first form after Run: one case passed, one wrong, one timed out and one crashed, with a hint taken, before the form's spaced check opens"
+    },
+    {
       "name": "knowledge-py-lessons-slicing",
       "path": "/knowledge/py/lessons/slicing",
       "shows": "a lesson: Lists and slices, with headings, a code block and a list"

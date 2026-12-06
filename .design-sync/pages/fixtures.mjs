@@ -327,6 +327,29 @@ print(xs[1:3])  # [20, 30]
   ],
 };
 
+// a recall of the first form, run with one case of each outcome and a hint taken, before its
+// spaced check opens
+const RECALLED = 'grow-and-shrink';
+const prompted = {
+  template_slug: RECALLED,
+  title: TEMPLATES[0].title,
+  trigger: TEMPLATES[0].trigger,
+  signature: 'def longest(items, ok):',
+  templates: TEMPLATES.map(({ slug, title, optional, recallable }) => ({ slug, title, optional, recallable })),
+  check_opens: '2026-11-27T12:00:00Z',
+};
+const recallRun = (code) => ({
+  id: 'ra-1', created_at: NOW, user_id: USER, card_id: 'c-window', template_id: T.grow, code,
+  cap_ms: 2000, runner: 'subprocess/cpython-3.15.2', hints: ['notes'],
+  results: [
+    { case_id: 'c-0', outcome: 'passed', returned: '3', elapsed_ms: 1, rule: 'equal' },
+    { case_id: 'c-1', outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
+    { case_id: 'c-2', outcome: 'timeout', returned: null, elapsed_ms: 2000, rule: null },
+    { case_id: 'c-3', outcome: 'crashed', returned: null, elapsed_ms: null, rule: null,
+      error: 'Traceback (most recent call last):\n  File "<recall>", line 5, in longest\nIndexError: list index out of range' },
+  ],
+});
+
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // answers one request, or returns null for one the fixtures do not hold
@@ -340,6 +363,8 @@ export function respond(method, path, body) {
   if (route === 'GET /api/problems') return listing;
   if (route === 'GET /api/cards') return [];
   if (route === 'GET /api/cards/sliding-window') return studied;
+  if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
+  if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(body?.code ?? '');
   if (route === 'GET /api/author') return { groups: [['inbox'], ['questions', 'lessons', 'cards', 'problems'], ['product', 'generation', 'spend']], waiting: 2 };
   if (route === 'GET /api/author/problems') return author;
   const problem = /^\/api\/problems\/([^/]+)(\/[a-z-]+)?$/.exec(path);
