@@ -160,7 +160,7 @@ claude.ai shows the tokens and the components, and changes only when
   column head and a map's node are each a shared component, never a raw
   `<button>` or a `Button`. A tab drawn as a press reads as an act.
 - **A list to browse and pick from is `PickRow`s, and records to sort and
-  compare are a `DataGrid`.** A small grid of counts is a `FigureTable`, and
+  compare are a `DataGrid`.** A small grid of figures is a `FigureTable`, and
   a page's headline numbers are `Stats`. `Table` is a part of those, and no
   page uses it directly, so every grid has one of those four shapes.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
