@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 export const optionTile = (picked: boolean, open = true, mark?: 'passed' | 'wrong') =>
   cn(
     'flex gap-3 rounded-xl border px-4 py-2.5 text-left',
-    picked ? 'border-foreground bg-muted' : open && 'hover:bg-muted/50',
+    picked ? 'border-foreground bg-muted' : open && 'state-layer',
     mark === 'passed' && 'border-verdict-passed',
     mark === 'wrong' && 'border-verdict-wrong',
   )

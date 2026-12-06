@@ -48,7 +48,7 @@ export function ProblemTable({ heads, rows }: { heads: string[]; rows: ProblemLi
         <TableBody>
           {rows.map((row) => (
             // the whole row opens the problem: the title's link covers it
-            <TableRow key={row.key} className="relative hover:bg-muted/60">
+            <TableRow key={row.key} className="relative state-layer">
               <TableCell className="w-10 py-3 pr-0 pl-4">
                 <Status status={row.status} />
               </TableCell>

@@ -601,6 +601,18 @@ summary {
   outline-offset: 2px;
 }
 
+/* M3's state layer on a hovered surface that is not a press: its content
+   colour at the hover opacity, over whatever the surface sits on */
+@utility state-layer {
+  &:hover {
+    background-color: color-mix(
+      in oklab,
+      currentColor calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+  }
+}
+
 /* the label over a page's title and a table's column: small capitals in the
    code font, so it reads as a name the page files the title under */
 @utility eyebrow {
