@@ -120,13 +120,9 @@ export function LessonBody({ c, x, body, read, onLesson, onDone }: {
           <section key={title} className="space-y-stack">
             <SectionHeading title={title} count={items.length} />
             <PickPanel>
-              {items.map((y) => onLesson ? (
-                <button key={y.slug} type="button" onClick={() => onLesson(y.slug)}
-                  className="block w-full px-4 py-3 text-left font-semibold hover:bg-accent hover:underline">
-                  {y.title}
-                </button>
-              ) : (
-                <PickRow key={y.slug} title={y.title} to={lessonPath(c.slug, y.slug)}
+              {items.map((y) => (
+                <PickRow key={y.slug} title={y.title}
+                  {...(onLesson ? { onOpen: () => onLesson(y.slug) } : { to: lessonPath(c.slug, y.slug) })}
                   stats={lessonMinutes(c, y) ? [{ label: '', value: aboutMinutes(lessonMinutes(c, y)) }] : []} />
               ))}
             </PickPanel>

@@ -8,6 +8,8 @@ type Props = {
   // where the row leads; a row naming a record it does not open, such as a
   // signed-in device, carries its presses in `aside` instead
   to?: string
+  // a row opened in place, such as into a dialog, rather than led away from
+  onOpen?: () => void
   title: string
   // before the title: a rung's solved mark
   lead?: ReactNode
@@ -36,6 +38,7 @@ type Props = {
 // title's link stretches over the row, so a press in `aside` stays its own
 export function PickRow({
   to,
+  onOpen,
   title,
   lead,
   badge,
@@ -57,7 +60,7 @@ export function PickRow({
     <div
       className={cn(
         'group relative flex items-center gap-3 px-4 py-3',
-        to && 'transition-colors hover:bg-accent',
+        (to || onOpen) && 'transition-colors hover:bg-accent',
         dim && 'opacity-70',
       )}
     >
@@ -71,6 +74,14 @@ export function PickRow({
             >
               {title}
             </Link>
+          ) : onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="text-left font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline"
+            >
+              {title}
+            </button>
           ) : (
             <span className="font-semibold">{title}</span>
           )}

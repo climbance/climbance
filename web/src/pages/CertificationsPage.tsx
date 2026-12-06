@@ -7,6 +7,7 @@ import {
 
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { CertDialog } from '@/knowledge/CertDialog'
 import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
@@ -34,17 +35,13 @@ export function CertificationsPage() {
           const rows = foundationsCertifications(c, states)
           return rows.length ? (
             <>
-              <ul className="divide-y divide-border overflow-hidden rounded-lg bg-card">
+              <PickPanel>
                 {rows.map((row) => (
-                  <li key={row.id}>
-                    <button type="button" onClick={() => setParams({ open: row.id }, { replace: true })}
-                      className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-accent">
-                      <span className="font-semibold">{row.title}</span>
-                      <span className="text-meta text-muted-foreground">{row.progress} · {row.coverage}</span>
-                    </button>
-                  </li>
+                  <PickRow key={row.id} title={row.title}
+                    onOpen={() => setParams({ open: row.id }, { replace: true })}
+                    stats={[{ label: '', value: `${row.progress} · ${row.coverage}` }]} />
                 ))}
-              </ul>
+              </PickPanel>
               <CertDialog open={id && rows.some((r) => r.id === id) ? { c, b, states, id } : null}
                 onClose={() => setParams({}, { replace: true })} />
             </>
