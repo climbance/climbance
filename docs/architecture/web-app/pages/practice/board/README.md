@@ -8,9 +8,15 @@ Algorithms Overview opens at `/algorithms`.
 - **Up to three further offers are listed under the pick**, each named by its
   act and its card, and each opening its act. The pick and the listed offers
   are the learner's to-do, in the order the schedule serves them.
-- **Continue studying** shows active cards in the same rows as Cards. Each
-  row adds the last study time and, when relevant, one review hint. An open
-  check or due recall takes priority over a count of forms to revisit.
+- **Continue studying** shows the cards in progress in the same rows as
+  Cards. Each row adds the last study time and, when relevant, one review
+  hint. An open check or due recall takes priority over a count of forms to
+  revisit.
+- **A card is in progress while acquiring, consolidating or lapsed.** The
+  engine marks each row `in_progress`, so the board and the Cards page list
+  the same cards. A lapsed card has a recall waiting, and listed among the
+  cards never started it was reachable through the pick alone. A graduated
+  card is left out, since the pick serves its due recall.
 - **A started card's row shows the ability of the card's technique**, as
   `Ability 1480 ± 120`, once a sitting counted toward the ability.
   `../../../../api/mastery.md` gives the reading. Two cards teaching one

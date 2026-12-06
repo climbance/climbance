@@ -3091,6 +3091,8 @@ export interface components {
       depth: number;
       /** Met */
       met: boolean;
+      /** In Progress */
+      in_progress: boolean;
       /** Waiting */
       waiting: components['schemas']['Waiting'][];
     };

@@ -42,7 +42,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
   const entries = catalogueEntries(cards, now)
   if (graph) return <CardGraph cards={entries} />
   const names = catalogueNames(entries)
-  const active = entries.filter((card) => card.status.state === 'acquiring' || card.status.state === 'consolidating')
+  const active = entries.filter((card) => card.in_progress)
   const shelf = entries.filter((card) => card.suggestion_rank != null)
     .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
   const featured = new Set([...active, ...shelf].map((card) => card.slug))

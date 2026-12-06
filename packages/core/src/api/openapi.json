@@ -8020,6 +8020,10 @@
             "type": "boolean",
             "title": "Met"
           },
+          "in_progress": {
+            "type": "boolean",
+            "title": "In Progress"
+          },
           "waiting": {
             "items": {
               "$ref": "#/components/schemas/Waiting"
@@ -8040,6 +8044,7 @@
           "status",
           "depth",
           "met",
+          "in_progress",
           "waiting"
         ],
         "title": "ListedCard",

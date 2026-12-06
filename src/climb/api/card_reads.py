@@ -169,7 +169,13 @@ class ListedCard(BaseModel):
     ability: Ability | None = None
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
     met: bool  # its dependents can be suggested: `api/card-states.md`
+    in_progress: bool  # listed under Continue studying
     waiting: list[Waiting]  # the required cards not yet met
+
+
+def in_progress(state: CardState) -> bool:
+    """A lapsed card has a recall waiting: `web-app/pages/practice/board/`."""
+    return state in (CardState.ACQUIRING, CardState.CONSOLIDATING, CardState.LAPSED)
 
 
 @router.get("/cards")
@@ -228,6 +234,7 @@ def card_rows(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
             ability=ability(found.abilities, one.card.technique),
             depth=one.depth,
             met=one.card.slug in found.reached,
+            in_progress=in_progress(one.state),
             waiting=[
                 Waiting(slug=slug, title=titles[slug]) for slug in unmet(one.card, found.reached)
             ],

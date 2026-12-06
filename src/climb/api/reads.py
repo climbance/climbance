@@ -31,7 +31,6 @@ from climb.cards import CardStore
 from climb.cases import CaseLog
 from climb.judgements import ItemStore
 from climb.ladder import (
-    CardState,
     unmet,
 )
 from climb.log import (
@@ -132,15 +131,14 @@ def board(root: Root, user_id: UserId) -> Board:
     )
 
 
-STUDYING = (CardState.ACQUIRING, CardState.CONSOLIDATING)
 NEXT_CARDS = 5
 
 
 def _in_progress(found: Gathered) -> list[ListedCard]:
-    """The cards acquiring or consolidating, the most recently active first."""
+    """The cards in progress, the most recently active first."""
     started = card_rows(found, [one for one in found.readings if one.run])
     return sorted(
-        (one for one in started if one.status.state in STUDYING),
+        (one for one in started if one.in_progress),
         key=lambda one: one.status.last_at or NEVER,
         reverse=True,
     )

@@ -3,7 +3,7 @@ from helpers import T0, browsing
 from matching import card, seeded, template
 from sqlalchemy import event
 
-from climb.api.card_reads import Recalled, RecallReading, _marks, _status
+from climb.api.card_reads import Recalled, RecallReading, _marks, _status, in_progress
 from climb.graduation import Waits
 from climb.ladder import CardState
 from climb.pick import CardReading
@@ -140,3 +140,12 @@ def test_a_status_names_each_lapsed_form_by_its_title(database):
 
     assert [(one.title, one.at) for one in status.lapses] == [("one", T0), ("two", T0)]
     assert (status.checks, status.probe_left) == ([], False)
+
+
+def test_a_lapsed_card_is_in_progress_and_a_graduated_one_is_not():
+    """A lapse leaves a recall waiting, and a kept card nothing to continue."""
+    assert [state.value for state in CardState if in_progress(state)] == [
+        "acquiring",
+        "consolidating",
+        "lapsed",
+    ]

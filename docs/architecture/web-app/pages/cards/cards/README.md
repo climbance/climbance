@@ -5,10 +5,11 @@ screen list every card. Learners can read and start any card.
 
 ## Web catalogue
 
-- Continue studying leads the list when the learner has active cards. Each
-  row links to its card and shows its card step, ladder progress and the
-  technique's ability. The most recently active card comes first. Overview uses
-  these rows with additional study details.
+- Continue studying leads the list when the learner has cards in progress,
+  as `../../practice/board/README.md` gives. Each row links to its card and
+  shows its card step, ladder progress and the technique's ability. The most
+  recently active card comes first. Overview uses these rows with additional
+  study details.
 - Suggested for you shows up to four unstarted cards. Cards that build on
   background the learner has met come first, followed by starting points.
   The API assigns each suggestion a `suggestion_rank` from 1 to 4, favouring
