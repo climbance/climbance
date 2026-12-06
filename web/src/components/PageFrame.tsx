@@ -148,7 +148,7 @@ function Tabs({
                 : cn(
                     'shrink-0 border-b-2 py-3',
                     on
-                      ? 'border-primary text-primary'
+                      ? 'border-primary text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground',
                   ),
             )}
