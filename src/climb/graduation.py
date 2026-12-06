@@ -2,7 +2,7 @@
 it waits for: `api/card-states.md` and The template schedule."""
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from fsrs import Rating
@@ -89,25 +89,30 @@ def _read(
     state = card_state(run is not None, rungs)
     if run is None or state is CardState.NOT_STARTED:
         return state, [], None
-    if state is CardState.CONSOLIDATING:
-        past, waits, recall, _ = _past_ladder(
-            card, run, rungs, attempts, problems, recalls, slips, ran
+    required = sorted((one for one in rungs if one.required), key=_joined)
+    # the ladder as it stood each time a rung joined, the earliest first: a
+    # graduated card no longer reads the ladder, so a rung that joined after
+    # the graduation is left out, solved or not: `api/card-states.md`
+    for n, last in enumerate(required, start=1):
+        held, later = required[:n], required[n:]
+        if not last.solved:
+            break
+        if later and _joined(later[0]) == _joined(last):
+            continue
+        # a card graduates no earlier than its ladder was solved
+        if later and _consolidated(run, held, attempts) >= _joined(later[0]):
+            continue
+        past, waits, recall, graduated = _past_ladder(
+            card, run, held, attempts, problems, recalls, slips, ran
         )
-        return past, waits, recall
-    # a graduated card no longer reads the ladder, so the rungs a later problem
-    # added are left out: `api/card-states.md`
-    unsolved = [rung for rung in rungs if rung.required and not rung.solved]
-    held = [rung for rung in rungs if rung not in unsolved]
-    if not any(rung.required for rung in held):
-        return state, [], None
-    past, waits, recall, graduated = _past_ladder(
-        card, run, held, attempts, problems, recalls, slips, ran
-    )
-    if graduated is None or any(
-        rung.joined is None or rung.joined <= graduated for rung in unsolved
-    ):
-        return state, [], None
-    return past, waits, recall
+        if not later or (graduated is not None and graduated < _joined(later[0])):
+            return past, waits, recall
+    return CardState.ACQUIRING, [], None
+
+
+def _joined(rung: Rung) -> datetime:
+    """A rung with no moment was on the ladder all along."""
+    return rung.joined or datetime.min.replace(tzinfo=UTC)
 
 
 def _past_ladder(

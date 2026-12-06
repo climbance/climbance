@@ -202,6 +202,16 @@ def test_a_rung_a_later_problem_added_leaves_a_graduated_card_graduated():
     assert state is CardState.GRADUATED
 
 
+def test_solving_a_rung_added_after_graduation_leaves_the_card_graduated():
+    """A graduated card no longer reads the ladder, so the later solve moves
+    no consolidation and asks for no new check."""
+    joined = CHECKED.created_at + DAY
+    added = Rung(problem=LATER, templates=["t1"], required=True, solved=True, joined=joined)
+    attempts = [*PROBED, solve("p2", joined + DAY)]
+    state, _ = reading(CARD, RUN, [*RUNGS, added], attempts, PROBLEMS | {"p2": LATER}, [CHECKED])
+    assert state is CardState.GRADUATED
+
+
 def test_a_rung_there_before_graduation_still_holds_the_card_acquiring():
     """A required rung the ladder held all along was never solved, so the card
     never graduated."""

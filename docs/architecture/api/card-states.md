@@ -80,7 +80,8 @@ lapsed.
   folded from, so the card state follows the ladder.
 - **A graduated card no longer reads the ladder.** Graduation asserts that the
   forms are kept, and a later generation run adds problems to a ladder rather
-  than forms. Only a lapse moves a graduated card.
+  than forms. Only a lapse moves a graduated card. A rung that joined after
+  the graduation is left out whether or not the user solves its problem.
 - **A rung carries when it joined the ladder**: the first template match
   placing it, which the generator writes at landing. No ladder is stored, so
   a card graduated under the rungs that joined before its graduation, and a
