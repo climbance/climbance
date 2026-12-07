@@ -208,3 +208,26 @@ export const refusal = (code: string) => REFUSALS[code] ?? REFUSALS.incomplete;
 export const PRIVACY_NOTE = 'The app stores what you attempt and what a model says about it.';
 export const PRIVACY_LINK = 'Privacy policy';
 export const TERMS_LINK = 'Terms of use';
+
+// the overview's module rows and its right column: `web-app/pages/knowledge/home/`
+export const nextSub = (sub: string) => `Next: ${sub}`;
+export const passedOf = (passed: number, total: number) => ({ value: `${passed} of ${total}`, label: 'passed' });
+export const dueStat = (n: number) => ({ value: n, label: 'due' });
+export const questionsStat = (n: number) => ({ value: n, label: n === 1 ? 'question' : 'questions' });
+/** A module nobody started reads as its first three topics: "Basics, Strings, Lists and 4 more". */
+export const topicsLine = (names: readonly string[]) =>
+  names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
+export const HOW_INTRO = 'Short questions, a few new ones each day.';
+// each line checked against the queue: `core-package/knowledge/queues.md`
+export const HOW_LINES: readonly { label: string; line: string }[] = [
+  { label: 'Answer', line: 'One short question at a time.' },
+  { label: 'Read', line: 'Some subtopics have a short lesson, offered before their new questions.' },
+  { label: 'Review', line: 'A question you pass comes back within minutes, then after days, then less often.' },
+];
+export const YOUR_PROGRESS = 'Your progress';
+export const PASSED_HEAD = 'Questions passed';
+export const DUE_TODAY = 'Due today';
+export const NEW_LEFT_TODAY = 'New left today';
+export const ANSWERED_TODAY = 'Answered today';
+export const NEXT_REVIEW = 'Next review';
+export const NO_REVIEW = 'None';

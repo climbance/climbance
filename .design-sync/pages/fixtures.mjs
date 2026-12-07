@@ -863,6 +863,38 @@ SCENARIOS['fund-done'] = {
   tasks: TASKS,
 };
 
+// one scenario per hero state with its own words: `web-app/pages/knowledge/home/`
+const stint = (minutes, more) => ({ kind: 'session', client_id: `f-${++line}`, device: 'web-fixture', t: ago(minutes), ...more });
+const skipped = (course, topic) => stint(9000, { mode: 'baseline', score: 0, n: 0, course, topic, level: 0 });
+const paused = (course) => ({ kind: 'status', client_id: `f-${++line}`, device: 'web-fixture', t: ago(9000), course, status: 'paused' });
+// Lists and slices kept, every baseline test skipped: a new question in Algorithms comes first
+SCENARIOS['fund-new'] = {
+  records: [pyRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), skipped('algo', 'basics'), skipped('py', 'core')],
+  tasks: TASKS,
+};
+// Algorithms left out of daily study, and the slicing lesson's one pretest
+// question answered: the lesson comes before the rest of its subtopic
+SCENARIOS['fund-lesson'] = { records: [paused('algo'), ...pyKept('py-seq-1')], tasks: TASKS };
+// Python's Core language baseline test taken 30 days ago, so the delayed test opens Continue
+const DELAYED = 30 * 24 * 60;
+SCENARIOS['fund-delayed'] = {
+  records: [
+    stint(DELAYED, { mode: 'baseline', score: 3, n: 4, course: 'py', topic: 'core', level: 0 }),
+    ...['py-seq-1', 'py-seq-2', 'py-fn-1', 'py-fn-2'].map((id, i) => ({ ...pyAnswer(id, DELAYED + 4 - i, i !== 3), measure: 'baseline' })),
+    ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept),
+  ],
+  tasks: TASKS,
+};
+// a limit of one new question a day, met five minutes ago: the question's
+// ten-minute step is all the queue holds
+SCENARIOS['fund-ahead'] = {
+  records: [
+    { kind: 'setting', client_id: 'f-limit', device: 'web-fixture', t: ago(9000), name: 'new_per_day', n: 1 },
+    skipped('py', 'core'), pyAnswer('py-seq-1', 5),
+  ],
+  tasks: TASKS,
+};
+
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // the snapshot a production build's pictures read: no AI Engineering module,

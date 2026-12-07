@@ -432,7 +432,7 @@
           "name": "knowledge-first",
           "path": "/knowledge",
           "scenario": "fund-first",
-          "shows": "the Fundamentals overview on a first visit: Start studying with 0 reviews and 10 new left today, then Algorithms and Python, neither started"
+          "shows": "the Fundamentals overview on a first visit: Start here on Algorithms' baseline test, Algorithms and Python not started, each naming its topics, and How it works in the right column"
         },
         {
           "name": "knowledge-first-phone",
@@ -445,7 +445,7 @@
           "name": "knowledge-underway",
           "path": "/knowledge",
           "scenario": "fund-underway",
-          "shows": "the Fundamentals overview underway: Continue studying with 3 reviews and 10 new questions left today; Python's row names the group next up, 3 due and its passed share, and Algorithms is not started. The queue's header and the Fundamentals row on /algorithms read the same counts"
+          "shows": "the Fundamentals overview underway: Review 3 questions, then up to 10 new questions in Algorithms; Python started with its next subtopic, Algorithms not started; Your progress in the right column"
         },
         {
           "name": "knowledge-underway-phone",
@@ -461,7 +461,7 @@
           "press": [
             "Continue studying"
           ],
-          "shows": "the Fundamentals overview with every review due today done and the day's limit of two new questions met: 0 reviews and 0 new left today; Continue studying, pressed, says nothing is ready and offers five more new questions for today"
+          "shows": "the Fundamentals overview with today's reviews done and the day's limit of two new questions met: Done for today, the next review in 2 days, and Add 5 new questions; Answered today and Next review in the right column"
         },
         {
           "name": "knowledge-nothing-due-phone",
@@ -470,6 +470,58 @@
           "press": [
             "Continue studying"
           ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-new",
+          "path": "/knowledge",
+          "scenario": "fund-new",
+          "shows": "the Fundamentals overview with no review due and every baseline test skipped: Study next on Correctness, 10 new questions left today in Algorithms"
+        },
+        {
+          "name": "knowledge-new-phone",
+          "path": "/knowledge",
+          "scenario": "fund-new",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-lesson",
+          "path": "/knowledge",
+          "scenario": "fund-lesson",
+          "shows": "the Fundamentals overview with the slicing lesson first: Lists and slices, a 3-minute lesson, then 8 new questions; Algorithms paused, so its row reads paused and no count covers it"
+        },
+        {
+          "name": "knowledge-lesson-phone",
+          "path": "/knowledge",
+          "scenario": "fund-lesson",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-delayed",
+          "path": "/knowledge",
+          "scenario": "fund-delayed",
+          "shows": "the Fundamentals overview 30 days after Core language's baseline test: Delayed test: Core language, the 4 questions of 25 Oct, and Take the test"
+        },
+        {
+          "name": "knowledge-delayed-phone",
+          "path": "/knowledge",
+          "scenario": "fund-delayed",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-ahead",
+          "path": "/knowledge",
+          "scenario": "fund-ahead",
+          "shows": "the Fundamentals overview with the day's one new question answered five minutes ago: Review 1 question, due again within 20 minutes"
+        },
+        {
+          "name": "knowledge-ahead-phone",
+          "path": "/knowledge",
+          "scenario": "fund-ahead",
           "width": 390,
           "shows": "the same at a phone's 390px"
         },

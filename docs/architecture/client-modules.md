@@ -80,8 +80,10 @@ flowchart LR
         core_cardpage["cardpage"]
         core_cardroute["cardroute"]
         core_deletion["deletion"]
+        core_fundamentals["fundamentals"]
         core_lessonbank["lessonbank"]
         core_recallscreen["recallscreen"]
+        core_studynext["studynext"]
     end
     subgraph g2["Shared core: Web app and Native app"]
         core_account["account"]
@@ -161,14 +163,11 @@ flowchart LR
         core_types["types"]
         core_words["words"]
     end
-    subgraph g3["Shared core: no client"]
-        core_studynext["studynext"]
-    end
-    subgraph g4["Shared editor: Native app"]
+    subgraph g3["Shared editor: Native app"]
         editor_keys["keys"]
         editor_names["names"]
     end
-    subgraph g5["Shared editor: Web app and Native app"]
+    subgraph g4["Shared editor: Web app and Native app"]
         editor_narrow["narrow"]
         editor_python["python"]
         editor_setup["setup"]
@@ -217,6 +216,8 @@ flowchart LR
     core_foundations --> core_types
     core_foundations --> core_words
     core_fsrs --> core_types
+    core_fundamentals --> core_practice
+    core_fundamentals --> core_studynext
     core_home --> core_delayed
     core_home --> core_screens
     core_judging --> core_sittingrun
