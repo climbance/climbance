@@ -59,3 +59,25 @@ page's behaviour: its path, the timer, the runs and the submissions.
 - **Each run and each solve grows the area under the editor to 45%** where
   it was smaller, so the result reads without a drag. A split dragged larger
   stays as dragged.
+
+## The tabs under the editor
+
+- **The area under the editor holds one tab strip in every state**: `Cases`
+  and `Results` before a solve, and `Solved`, `Cases` and `Results` after
+  one. A strip that changed shape with the state moved the tabs under the
+  learner's pointer.
+- **The strip's right end holds one neutral note.** Before a run it says
+  what Run takes, as `4 sample cases · Run checks them`. After a run it
+  summarises the run, as `1 of 4 passed · 2 wrong answers · 1 crashed`. The
+  rows below carry the verdict colours, so the note stays in the muted text
+  colour.
+- **The Cases tab lists one row per case**, its arguments in code type
+  under their parameters' names.
+- **The Results tab lists one row per case, failures first.** A row shows
+  the outcome as an icon and a word in its verdict colour, the case's name,
+  and a folded line: the two values, the error's last line, or a pass's
+  time. The first failure opens on its arguments, then the expected and the
+  returned value side by side.
+- **The recall screen's `Case details` are the same list**, one component
+  with the Results tab. `packages/core` builds the rows and the summary for
+  both, so a run reads alike wherever it ran.

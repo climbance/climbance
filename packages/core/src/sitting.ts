@@ -237,7 +237,7 @@ export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'S
 export const RESULTS = 'Results';
 // before the first run: what each press does, and that Run records no attempt
 export const RESULTS_EMPTY =
-  'Run tries your code on the cases in Testcase and records no attempt. Submit runs every case and records the attempt.';
+  'Run tries your code on the cases in Cases and records no attempt. Submit runs every case and records the attempt.';
 export const RESTORE_SOLVE = 'Restore my last solve';
 export const sittingRefused = (why: string) => `Refused: ${why}`;
 export const CLAIM_TITLE = 'The claim';

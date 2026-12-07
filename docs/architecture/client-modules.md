@@ -96,6 +96,7 @@ flowchart LR
         core_baseline["baseline"]
         core_brand["brand"]
         core_cardsteps["cardsteps"]
+        core_caselist["caselist"]
         core_certs["certs"]
         core_certview["certview"]
         core_claim["claim"]
@@ -181,6 +182,7 @@ flowchart LR
     core_cardpage --> core_practice
     core_cardsteps --> core_api
     core_cardsteps --> core_words
+    core_caselist --> core_api
     core_certs --> core_schedule
     core_certview --> core_order
     core_certview --> core_screens
@@ -237,6 +239,7 @@ flowchart LR
     core_queue --> core_settings
     core_reading --> core_practice
     core_recall --> core_sittingrun
+    core_recallscreen --> core_caselist
     core_recallscreen --> core_sittingrun
     core_records --> core_types
     core_reminder --> core_schedule
@@ -272,7 +275,7 @@ flowchart LR
     core_sync --> core_records
     core_sync --> core_synced
     core_terms --> core_privacy
-    core_testrun --> core_sitting
+    core_testrun --> core_caselist
     core_trace --> core_result
     core_types --> core_certs
     core_types --> core_diagram

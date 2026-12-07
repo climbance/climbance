@@ -68,18 +68,20 @@ describe('the recall screen', () => {
         { args: [[3]], expected: 0 },
       ],
     );
-    expect(rows[1]).toEqual({
+    expect(rows[0]).toEqual({
       label: 'Case 2',
-      passed: false,
-      outcome: 'wrong answer',
+      outcome: 'wrong',
+      word: 'wrong answer',
+      brief: 'expected 0, returned 2',
       args: '[3]',
       expected: '0',
       returned: '2',
       error: null,
+      note: null,
     });
   });
 
-  it('lists the passes first, then each failure in the summary order', () => {
+  it('lists the failures first, each outcome in the summary order', () => {
     const rows = caseRows(
       [result('crashed'), result('passed'), result('wrong'), result('timeout')].map((one, i) => ({
         ...one,
@@ -87,7 +89,7 @@ describe('the recall screen', () => {
       })),
       [],
     );
-    expect(rows.map((row) => row.label)).toEqual(['Case 2', 'Case 3', 'Case 4', 'Case 1']);
+    expect(rows.map((row) => row.label)).toEqual(['Case 3', 'Case 4', 'Case 1', 'Case 2']);
   });
 });
 

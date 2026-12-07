@@ -1,27 +1,27 @@
 import type { components } from './api/schema';
-import { OUTCOME_LABELS } from './recall';
-import { severest } from './sitting';
+import { argumentsLine, briefOf, failuresFirst, outcomeWord, runSummary, type CaseLine } from './caselist';
 
 // a test run, for every platform: the cases a learner edits and what a run
 // returned on them, `api/submission.md`, The test run
 
 type Tried = components['schemas']['Tried'];
-type Outcome = components['schemas']['CaseOutcome'];
 
 // the most cases a test run takes, as the engine bounds it
 export const TEST_RUN_CASES = 8;
 
-export const TESTCASE = 'Testcase';
+export const TESTCASE = 'Cases';
 export const ADD_CASE = 'Add a case';
 export const RESET_CASES = 'Reset to the samples';
 export const removeCase = (label: string) => `Remove ${label}`;
 export const caseName = (index: number) => `Case ${index + 1}`;
 export const ARGUMENTS = 'Arguments';
-export const NOT_CHECKED = 'not checked';
 export const REFERENCE_SILENT =
   'The reference solution gave no answer for these arguments, so nothing was compared. Check that they fit the statement.';
 export const notJson = (name: string) => `${name} is not a JSON value.`;
 export const NO_CASES = 'Add a case to run.';
+/** The note beside the tabs before a run: how many cases Run takes. */
+export const casesNote = (count: number, samples: boolean) =>
+  `${count === 1 ? '1' : count} ${samples ? 'sample ' : ''}${count === 1 ? 'case' : 'cases'} · Run checks them`;
 
 /** The parameters of `solve`, read from the statement's signature. Null where the
  * signature is missing or takes a form a field per name cannot hold, such as `*args`. */
@@ -88,43 +88,29 @@ export function parsedCases(drafts: CaseDraft[], names: string[] | null): Parsed
 
 export interface TestRunView {
   summary: string;
-  overall: Outcome | undefined;
-  cases: {
-    label: string;
-    outcome: Outcome | null;
-    outcomeLabel: string;
-    args: unknown[];
-    // null where the reference gave no answer
-    expectedText: string | null;
-    // what the code returned, where it returned anything
-    returnedText: string | null;
-    error: string | null;
-    note: string | null;
-  }[];
+  // failures first, the first of them what the list opens on
+  cases: CaseLine[];
 }
 
 /** A test run as the results show it: every case whole, passed or not. */
-export function testRunView(cases: Tried[]): TestRunView {
-  const passed = cases.filter((one) => one.outcome === 'passed').length;
-  const unchecked = cases.filter((one) => one.outcome === null).length;
-  const decided = cases.flatMap((one) => (one.outcome ? [{ outcome: one.outcome }] : []));
+export function testRunView(cases: Tried[], names: string[] | null = null): TestRunView {
   return {
-    summary: `${passed} of ${cases.length} cases passed${unchecked ? `, ${unchecked} ${NOT_CHECKED}` : ''}`,
-    overall: severest(decided),
-    cases: cases.map((one, index) => {
-      const answered = one.reference === null || one.reference === 'returned';
-      const returned = one.outcome === null || one.outcome === 'passed' || one.outcome === 'wrong';
-      return {
-        label: caseName(index),
-        outcome: one.outcome ?? null,
-        outcomeLabel: one.outcome ? OUTCOME_LABELS[one.outcome] : NOT_CHECKED,
-        args: one.args,
-        expectedText: answered ? JSON.stringify(one.expected) : null,
-        returnedText: returned ? JSON.stringify(one.returned) : null,
-        error: one.error ?? null,
-        note: answered ? null : REFERENCE_SILENT,
-      };
-    }),
+    summary: runSummary(cases.map((one) => one.outcome ?? null)),
+    cases: failuresFirst(
+      cases.map((one, index) => {
+        const answered = one.reference === null || one.reference === 'returned';
+        const returned = one.outcome === null || one.outcome === 'passed' || one.outcome === 'wrong';
+        const line = {
+          outcome: one.outcome ?? null,
+          args: argumentsLine(one.args, names),
+          expected: answered ? JSON.stringify(one.expected) : null,
+          returned: returned ? JSON.stringify(one.returned) : null,
+          error: one.error ?? null,
+          note: answered ? null : REFERENCE_SILENT,
+        };
+        return { ...line, label: caseName(index), word: outcomeWord(line.outcome), brief: briefOf(line, one.elapsed_ms) };
+      }),
+    ),
   };
 }
 

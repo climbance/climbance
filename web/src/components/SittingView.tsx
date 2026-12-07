@@ -6,6 +6,7 @@ import {
   runLabel,
   runTests,
   testRunView,
+  casesNote,
   type Tested,
   caseDraft,
   parameters,
@@ -65,11 +66,10 @@ import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
 import { SolvedPanel } from '@/components/SolvedPanel'
-import { TestRunResults } from '@/components/TestRunResults'
+import { CaseList } from '@/components/CaseList'
 import { Testcases } from '@/components/Testcases'
 import { Button } from '@/components/ui/button'
 import { SubmissionDetail, SubmissionList, type OpenedSubmission } from '@/components/Submissions'
-import { cn } from '@/lib/utils'
 import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
@@ -275,11 +275,11 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const nextAct = { to: actPath(acts.next.act), label: acts.next.label }
   const otherAct = acts.other && { to: actPath(acts.other.act), label: acts.other.label }
 
-  // the results strip's one line: the last test run. A verdict reads in its own tab
-  const shown = tested ? testRunView(tested.cases) : null
-  const status = shown
-    ? { text: shown.summary, className: shown.overall && OUTCOME[shown.overall].text }
-    : null
+  // the strip's note: what Run takes, then the last run in a neutral line. A
+  // verdict reads in its own tab
+  const shown = tested ? testRunView(tested.cases, names) : null
+  const samples = (edited === undefined ? casesOf(user, problemId) : edited) === null
+  const status = shown ? shown.summary : casesNote(drafts.length, samples)
 
   function openSubmission(one: OpenedSubmission) {
     setOpenTabs((was) => (was.some((each) => each.id === one.id) ? was : [one, ...was]))
@@ -541,9 +541,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   reveal={added}
                 />
               }
-              status={
-                status && <span className={cn('font-medium', status.className)}>{status.text}</span>
-              }
+              status={status}
               editor={
                 <CodeEditor
                   // what was typed survives a reload and a pane remounted at a
@@ -561,17 +559,19 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 />
               }
             >
-              {tested ? (
-                <TestRunResults key={tested.run.id} tested={tested} />
+              {shown && tested ? (
+                <CaseList key={tested.run.id} lines={shown.cases} />
               ) : (
-                <p className="text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
+                <p className="p-4 text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
               )}
               {assisted && sittingId !== null && !ended && (
-                <AssistedRun
-                  sittingId={sittingId}
-                  code={() => code.current ?? initial}
-                  disabled={inserting}
-                />
+                <div className="p-4">
+                  <AssistedRun
+                    sittingId={sittingId}
+                    code={() => code.current ?? initial}
+                    disabled={inserting}
+                  />
+                </div>
               )}
             </EditorWithResults>
           </WorkspacePane>

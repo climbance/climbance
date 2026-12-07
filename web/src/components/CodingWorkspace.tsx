@@ -254,7 +254,7 @@ export function EditorWithResults({
   grow?: string
   // a solve's panel, over the strip while it stands
   solved?: ReactNode
-  // the last result's one line, beside the strip's name
+  // the strip's right end: what Run takes, or the last run's summary
   status?: ReactNode
   testcase?: ReactNode
   tab?: ResultsTab
@@ -307,14 +307,16 @@ export function EditorWithResults({
             ) : (
               <h2 className="font-medium">{RESULTS}</h2>
             )}
-            {status && <div className="ml-auto min-w-0 truncate">{status}</div>}
+            {status && (
+              <div className="ml-auto min-w-0 truncate text-muted-foreground">{status}</div>
+            )}
           </div>
           {testcase && (
             <div
               id="results-testcase"
               role="tabpanel"
               hidden={tab !== 'testcase'}
-              className="min-h-0 flex-1 overflow-auto p-4"
+              className="min-h-0 flex-1 overflow-auto"
             >
               {testcase}
             </div>
@@ -323,7 +325,7 @@ export function EditorWithResults({
             id="results-results"
             role={testcase ? 'tabpanel' : undefined}
             hidden={Boolean(testcase) && tab !== 'results'}
-            className="min-h-0 flex-1 space-y-stack overflow-auto p-4"
+            className="min-h-0 flex-1 overflow-auto"
           >
             {children}
           </div>

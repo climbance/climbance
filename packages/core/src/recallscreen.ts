@@ -1,6 +1,7 @@
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
-import { HINT_NAMES, OUTCOME_LABELS } from './recall';
+import { argumentsLine, briefOf, failuresFirst, outcomeWord, runSummary, type CaseLine } from './caselist';
+import { HINT_NAMES } from './recall';
 import type { Outcome } from './sittingrun';
 
 // the recall screen's words and readings, for every platform:
@@ -55,19 +56,11 @@ export function recallVerdict(results: CaseResult[]): RecallVerdict {
   };
 }
 
-// the passes first, then each failure in one fixed order, in the footer and the
-// case details alike
-const ORDER = ['passed', 'wrong', 'timeout', 'crashed'] as const;
-
 /** The left footer's line after a run: the passes, each failure in words, and
  * the hints taken, since a pass with hints is a pass with hints. */
 export function recallSummary(results: CaseResult[], hints: Hint[]): string {
-  const count = (outcome: (typeof ORDER)[number]) => results.filter((one) => one.outcome === outcome).length;
-  const failed = ORDER.slice(1)
-    .filter((outcome) => count(outcome) > 0)
-    .map((outcome) => `${count(outcome)} ${OUTCOME_LABELS[outcome]}`);
   const taken = hints.length ? `with ${hints.map((one) => HINT_NAMES[one]).join(' and ')}` : 'no hint taken';
-  return [`${count('passed')} of ${results.length} passed`, ...failed, taken].join(' · ');
+  return `${runSummary(results.map((one) => one.outcome))} · ${taken}`;
 }
 
 /** The left footer's line while practising: the last practice run, and that
@@ -96,38 +89,22 @@ export function recallConsequence(
   return `The check moves to ${shortDay(at + CHECK_FLOOR_MS)} or later.`;
 }
 
-export interface CaseRow {
-  label: string;
-  passed: boolean;
-  // the outcome in words, so colour is never the only signal
-  outcome: string;
-  args: string | null;
-  expected: string | null;
-  returned: string | null;
-  error: string | null;
-}
-
-const shown = (value: unknown) => JSON.stringify(value);
-
-/** One row a case, joining a run's results to the prompt's cases by position,
- * in the summary's order: the passes, then each failure. */
-export function caseRows(results: CaseResult[], known: ShownCase[]): CaseRow[] {
-  const rank = (one: CaseResult) => ORDER.indexOf(one.outcome);
-  const rows = results.map((one, position) => {
-    const it = known[Number(one.case_id)] ?? known[position];
-    return {
-      label: `Case ${position + 1}`,
-      passed: one.outcome === 'passed',
-      outcome: OUTCOME_LABELS[one.outcome],
-      args: it ? it.args.map(shown).join(', ') : null,
-      expected: it ? shown(it.expected) : null,
-      returned: one.returned ?? null,
-      error: one.error ?? null,
-      rank: rank(one),
-    };
-  });
-  // a stable sort keeps the cases' own order within one outcome
-  return rows.sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...row }) => row);
+/** One line a case, joining a run's results to the prompt's cases by position, failures first. */
+export function caseRows(results: CaseResult[], known: ShownCase[]): CaseLine[] {
+  return failuresFirst(
+    results.map((one, position) => {
+      const it = known[Number(one.case_id)] ?? known[position];
+      const line = {
+        outcome: one.outcome,
+        args: it ? argumentsLine(it.args, null) : null,
+        expected: it && one.outcome !== 'passed' ? JSON.stringify(it.expected) : null,
+        returned: one.returned ?? null,
+        error: one.error ?? null,
+        note: null,
+      };
+      return { ...line, label: `Case ${position + 1}`, word: outcomeWord(one.outcome), brief: briefOf(line, one.elapsed_ms ?? null) };
+    }),
+  );
 }
 
 export interface LineComparison {

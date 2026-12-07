@@ -15,7 +15,7 @@ export const PROBLEM_TAB = 'Problem';
 export const SUBMISSIONS = 'Submissions';
 export const ALL_SUBMISSIONS = 'All submissions';
 export const NO_SUBMISSIONS = 'No submissions yet. Submit runs every case and records the attempt.';
-export const USE_AS_TESTCASE = 'Use as testcase';
+export const USE_AS_TESTCASE = 'Add to the cases';
 export const REVIEW_SUBMISSION = 'Review';
 export const REVIEWED = 'Reviewed';
 export const REVIEW_SUBMISSION_NOTE = 'Choose which techniques this submission counts toward on your board.';
@@ -23,7 +23,7 @@ export const CODE_HEADING = 'Code';
 export const CODE_SAME = 'same as the editor';
 export const CODE_DIFFERS = 'differs from the editor';
 export const closeSubmission = (title: string) => `Close ${title}`;
-export const TESTCASES_FULL = 'The Testcase tab holds eight cases already.';
+export const TESTCASES_FULL = 'The Cases tab holds eight cases already.';
 
 /** The verdict a submission is named by: Solved, or its first failing case's outcome. */
 export function verdictTitle(solved: boolean, outcome: Outcome | null): string {

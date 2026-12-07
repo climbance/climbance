@@ -54,29 +54,29 @@ screen show the statement, editor, submission history and retirement request.
 
 ## Run and its results
 
-- **Run sits beside Submit, and runs the code on the cases in the Testcase
+- **Run sits beside Submit, and runs the code on the cases in the Cases
   tab.** A test run mints no attempt, so a learner checks a draft without the
   check counting against the verdict. `../../../../api/submission.md` gives
   which cases it takes and where an own case's expected value comes from.
-- **Testcase and Results share the panel under the editor, the line between
-  the panel and the editor dragged to share the pane's height.** The strip
-  names the last result in one line. Run opens Results, and the Testcase
-  tab is open before the first run.
-- **The Testcase tab starts on the samples, a case per tab.** Each argument
-  is a JSON field under its parameter's name, read from the signature. A
+- **Cases and Results share the area under the editor**, under one tab
+  strip, as `screen.md` gives. Run opens Results, and the Cases tab is open
+  before the first run.
+- **The Cases tab starts on the samples, a row per case.** A row opens to
+  its fields. Each argument is a JSON field under its parameter's name,
+  read from the signature. A
   signature the page cannot read gives one field holding the argument list.
-  The learner edits a case, removes it, adds one copying the case shown, up
+  The learner edits a case, removes it, adds one copying the case open, up
   to eight, and resets to the samples. The browser keeps the edited cases
   per problem, as it keeps the draft code. A field that is not JSON is
   marked when Run is pressed, and nothing is sent.
-- **A test run shows each case whole, one at a time:** the arguments, the
+- **A test run lists every case, failures first:** the arguments, the
   expected value, the value returned and the error. A case the reference
   gave no value for reads not checked, with a note saying the arguments may
   not fit the statement. A submission's verdict opens in the left pane,
   and the Results tab holds test runs alone.
   [Submission verdicts](../../../../flows/drill-loop.md)
 - **Before the first run, the results say what each press does.** Run tries
-  the cases in Testcase and records no attempt. Submit runs every case and
+  the cases in Cases and records no attempt. Submit runs every case and
   records the attempt.
 
 ## Submissions
@@ -94,10 +94,10 @@ screen show the statement, editor, submission history and retirement request.
 - **A submission's tab shows the verdict, the case strip, the first failing
   case and the code, read-only**, laid out as `screen.md` gives. The failing
   case shows each argument under
-  its parameter's name, as the Testcase tab does, then Returned and Expected.
-  Use as testcase adds the failing arguments to the Testcase tab while it
+  its parameter's name, as the Cases tab does, then Returned and Expected.
+  Add to the cases adds the failing arguments to the Cases tab while it
   holds fewer than eight cases, and shows the added case. A narrow screen
-  switches to Code, where the Testcase tab is.
+  switches to Code, where the Cases tab is.
 - **The list shows no percentile and no chart.** The engine ranks the user
   against nobody, as `../../../../README.md` gives.
 

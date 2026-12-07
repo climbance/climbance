@@ -1,6 +1,7 @@
 import {
   beforeRun,
   CASE_DETAILS,
+  caseRows,
   compareLines,
   differingLines,
   DIFFERENT_APPROACH,
@@ -43,7 +44,7 @@ import {
 import { CodeEditor } from '@/components/CodeEditor'
 import { WorkspacePane } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
-import { RecallCases } from '@/components/RecallCases'
+import { CaseList } from '@/components/CaseList'
 import { RecallPrompt } from '@/components/RecallPrompt'
 import { markedLines, useMergedPanes } from '@/components/useMergedPanes'
 import { Button } from '@/components/ui/button'
@@ -211,7 +212,7 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
             </div>
             {details && shown && (
               <div className="max-h-[50%] shrink-0 overflow-auto border-t">
-                <RecallCases results={shown.results} cases={prompt.cases} />
+                <CaseList lines={caseRows(shown.results ?? [], prompt.cases)} />
               </div>
             )}
           </div>

@@ -166,14 +166,16 @@ it('runs the samples, then a case as the learner edited it', async () => {
         <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
-    expect(host.querySelector('label[for="case-0-0"]')?.textContent).toBe('nums =')
+    expect(host.textContent).toContain('nums = [2,7], target = 9')
     await click('Run')
     expect(api.POST).toHaveBeenLastCalledWith(testRuns, expect.objectContaining({
       body: expect.objectContaining({ cases: [[[2, 7], 9]] }),
     }))
-    expect(host.textContent).toContain('1 of 1 cases passed')
+    expect(host.textContent).toContain('1 of 1 passed')
 
-    await click('Testcase')
+    await click('Cases')
+    await click('Case 1nums = [2,7], target = 9')
+    expect(host.querySelector('label[for="case-0-0"]')?.textContent).toBe('nums =')
     const target = host.querySelector<HTMLTextAreaElement>('#case-0-1')!
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(target, '10')

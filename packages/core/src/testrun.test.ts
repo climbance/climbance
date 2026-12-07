@@ -37,12 +37,29 @@ describe('a test run', () => {
       { ...one, expected: null, reference: 'crashed', outcome: null, returned: -2 },
       { ...one, expected: 4, reference: 'returned', outcome: 'crashed', returned: null, error: 'IndexError' },
     ]);
-    expect(view.summary).toBe('1 of 3 cases passed, 1 not checked');
-    expect(view.overall).toBe('crashed');
-    expect(view.cases.map((each) => [each.outcomeLabel, each.expectedText, each.returnedText, each.note !== null])).toEqual([
-      ['passed', '2', '2', false],
-      ['not checked', null, '-2', true],
-      ['crashed', '4', null, false],
+    expect(view.summary).toBe('1 of 3 passed · 1 crashed · 1 not checked');
+    expect(view.cases.map((each) => [each.label, each.word, each.expected, each.returned, each.note !== null])).toEqual([
+      ['Case 3', 'crashed', '4', null, false],
+      ['Case 2', 'not checked', null, '-2', true],
+      ['Case 1', 'passed', '2', '2', false],
     ]);
+  });
+
+  it('names each argument and folds a row to one line', () => {
+    const one = { case_id: 'c', args: [[4, 6], 2], expected: 3, reference: null, elapsed_ms: 3 };
+    const view = testRunView(
+      [
+        { ...one, outcome: 'wrong', returned: 2, error: null },
+        { ...one, outcome: 'crashed', returned: null, error: 'Traceback:\n  line 3\nValueError: max() arg is an empty sequence\n' },
+        { ...one, outcome: 'passed', returned: 3, error: null },
+      ],
+      ['readings', 'k'],
+    );
+    expect(view.cases.map((each) => each.brief)).toEqual([
+      'expected 3, returned 2',
+      'ValueError: max() arg is an empty sequence',
+      '3 ms',
+    ]);
+    expect(view.cases[0].args).toBe('readings = [4,6], k = 2');
   });
 });

@@ -11,7 +11,7 @@ drill loop around it.
   chose.** It mints no attempt, so the verdict, mastery and the rating read
   nothing from it. A learner checks a draft without the check counting as a
   failed attempt.
-- **The Testcase tab starts on the samples, and the learner edits, removes
+- **The Cases tab starts on the samples, and the learner edits, removes
   and adds cases.** A reset returns to the samples. A learner tests the edge
   case the samples leave out, as on the contest platforms.
 - **A test run never covers the whole set.** A run of every case would let
