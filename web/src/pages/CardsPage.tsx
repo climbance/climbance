@@ -66,8 +66,10 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
             return (
               <section key={id} className="space-y-2">
                 <SectionHeading sub count={group.length} title={
-                  <span className="inline-flex items-center gap-2 font-semibold">
-                    <Icon aria-hidden className="size-5 text-muted-foreground" />
+                  // baseline, so the count beside it reads on the name's
+                  // baseline; centred, the icon's bottom edge set the baseline
+                  <span className="inline-flex items-baseline gap-2 font-semibold">
+                    <Icon aria-hidden className="size-5 self-center text-muted-foreground" />
                     {name}
                   </span>
                 } />
