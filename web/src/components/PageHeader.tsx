@@ -30,11 +30,11 @@ export function PageHeader({ back, breadcrumbs, title, note, aside, small = fals
     <header className="space-y-3 pb-2">
       {back && !backRepeatsTab(pathname, back.to) && <BackLink {...back} />}
       {crumbs && (
-        // one line: a long crumb is cut with an ellipsis, its full name kept
+        // one line: the last crumb is cut with an ellipsis, its full name kept
         // in the text for a screen reader and in the title for a hover
         <nav aria-label={BREADCRUMB} className="eyebrow flex min-w-0 gap-2 text-muted-foreground">
           {crumbs.map((crumb, i) => (
-            <span key={crumb.href} className="flex min-w-0 gap-2">
+            <span key={crumb.href} className={cn('flex gap-2', i === crumbs.length - 1 ? 'min-w-0' : 'shrink-0')}>
               {i > 0 && <span aria-hidden>/</span>}
               <Link
                 to={crumb.href}
