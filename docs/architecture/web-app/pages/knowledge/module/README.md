@@ -12,8 +12,6 @@ and the module's status.
   narrow screens.
 - The sidebar marks the module on its own page and on every page under it,
   by the longest path prefix.
-- Placement is hidden in this release. `placementNext` in `packages/core`
-  decides it, and the topic's placement press shows only where it opens.
 
 ## Core and optional topics
 

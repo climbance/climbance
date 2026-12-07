@@ -1015,18 +1015,6 @@ src = [
 ]
 
 [[element]]
-id = "placement"
-kind = "component"
-container = "core-package"
-name = "Placement"
-role = "Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."
-doc = "core-package/knowledge/placement.md"
-src = [
-    "packages/core/src/placed.*",
-    "packages/core/src/placement.*",
-]
-
-[[element]]
 id = "client-store"
 kind = "component"
 container = "core-package"
@@ -2129,24 +2117,6 @@ label = "samples the questions as an exam does"
 access = "reads"
 
 [[relation]]
-from = "placement"
-to = "exams"
-label = "samples the questions as an exam does"
-access = "reads"
-
-[[relation]]
-from = "gating"
-to = "placement"
-label = "reads which groups are placed"
-access = "reads"
-
-[[relation]]
-from = "answering"
-to = "placement"
-label = "runs a placement"
-access = "reads"
-
-[[relation]]
 from = "client-store"
 to = "queues"
 label = "reads module statuses and settings"
@@ -2397,12 +2367,11 @@ screens = [
     "The landing page",
     "The knowledge home",
     "A module",
-    "A placement a queue offers",
     "A baseline test a queue offers",
     "A lesson a queue offers",
 ]
 acts = ["Continue"]
-components = ["sign-in", "app-tokens", "practice-screens", "knowledge-screens", "snapshot", "placement", "baseline-tests", "gating", "queues", "answering", "client-store", "knowledge-sync"]
+components = ["sign-in", "app-tokens", "practice-screens", "knowledge-screens", "snapshot", "baseline-tests", "gating", "queues", "answering", "client-store", "knowledge-sync"]
 
 [[journey]]
 id = "knowledge-queue"
@@ -2410,21 +2379,20 @@ name = "The knowledge queue"
 doc = "journeys/knowledge-queue.md"
 starts = "The knowledge home's Continue"
 ends = "The queue's stop and its summary"
-screens = ["The knowledge home", "A queue", "A module", "A topic's placement", "A subtopic", "A lesson"]
+screens = ["The knowledge home", "A queue", "A module", "A subtopic", "A lesson"]
 acts = [
     "Continue",
     "Raise today's limit",
     "Start a filtered queue on a group",
     "Start a filtered queue on a subtopic",
     "Start a filtered queue on a topic or a module",
-    "Start a topic's placement",
     "Pause or resume a module",
     "Mark a lesson read or unread",
     "Type a `short` reply",
     "Type an estimate's number",
     "Call a solution correct, or tap its wrong line",
 ]
-components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "placement", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
+components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
 id = "sitting"

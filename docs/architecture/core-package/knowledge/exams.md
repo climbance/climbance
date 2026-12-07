@@ -20,6 +20,5 @@ reads its stint.
   stopped with nothing answered stores nothing.
 - **A level exam's stint names its level, and no module and no topic.** No
   rule reads the stint, and the export carries it.
-- **`exam.ts` also runs the three tests.** A baseline test, a delayed test
-  and a placement are each an exam plan with their own sample, as
-  `baseline-tests.md` and `placement.md` give.
+- **`exam.ts` also runs the two tests.** A baseline test and a delayed test
+  are each an exam plan with their own sample, as `baseline-tests.md` gives.

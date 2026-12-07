@@ -240,7 +240,7 @@ KNOWLEDGE = [
         _sql("""
             SELECT a.id, a.measure FROM answers a
             JOIN questions q ON q.id = a.question_id JOIN subtopics s ON s.id = q.subtopic_id
-            WHERE a.measure IN ('baseline', 'placement') AND a.created_at < :day
+            WHERE a.measure = 'baseline' AND a.created_at < :day
             AND NOT EXISTS (SELECT 1 FROM stints t WHERE t.user_id = a.user_id
                 AND t.mode::text = a.measure::text AND t.topic_id = s.topic_id)
         """),

@@ -34,8 +34,6 @@ right column that a narrow window reads last.
   review due today reads in minutes or hours, since a learning step returns
   within minutes. When the daily limit alone empties the queue, an outlined
   press adds five new questions for today and opens the queue.
-- The release offers no placement, so no hero names one.
-  `placementNext` in `packages/core` decides it.
 
 ## The modules
 

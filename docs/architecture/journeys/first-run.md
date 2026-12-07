@@ -1,7 +1,7 @@
 # First run and the baseline test
 
-A new user signs in, opens Knowledge, is offered a placement, takes a
-topic's baseline test, and reads the first lesson. This page
+A new user signs in, opens Knowledge, takes a topic's baseline test, and
+reads the first lesson. This page
 follows the `first-run` journey in `../model.toml`. It starts at the login
 page. It ends once the first lesson is read and its first questions are
 answered.
@@ -15,7 +15,7 @@ component below is named by its id in `../model.toml`.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session |
 
 ## 1. The login page
@@ -75,28 +75,11 @@ component below is named by its id in `../model.toml`.
   `../core-package/knowledge/gating.md` gives the prerequisite rules.
 - **Study starts a Foundations queue for the chosen module, topic or subtopic.**
   [Study on a module](../web-app/pages/knowledge/module/README.md#study)
-- **A filtered queue offers no placement, no baseline test and no lesson.**
+- **A filtered queue offers no baseline test and no lesson.**
   Its first answer on a topic forfeits that topic's baseline test, as
   `../core-package/knowledge/baseline-tests.md` gives.
 
-## 6. The placement
-
-- **The queue offers a placement before the first new question of a module
-  no answer and no stint names.** The placement covers that question's topic,
-  as `../core-package/knowledge/placement.md` gives.
-- **The placement opens as a stop naming the module beside the topic**, with
-  Place me and Start from the beginning. Place me replaces the queue with the
-  exam's screen.
-- **`placement` asks each subtopic from its highest written level down**, and
-  shows no feedback until the end. Each answer carries the measure
-  `placement`, and the schedule ignores it.
-- **Done returns to the queue**, and `gating` reads every placed group as
-  done. The queue's next new question then comes from above the placed
-  levels.
-- **Start from the beginning stores a placement stint that answered
-  nothing**, and the queue offers no placement on the module again.
-
-## 7. The baseline test
+## 6. The baseline test
 
 - **The queue offers a topic's baseline test before the topic's first new
   question.** `queues` picks the question, and `baseline-tests` samples the
@@ -115,7 +98,7 @@ component below is named by its id in `../model.toml`.
 - **Each test answer carries the measure `baseline`, and the schedule ignores
   it.** A question the test asked stays unseen, and the queues serve it last.
 
-## 8. The first lesson and its questions
+## 7. The first lesson and its questions
 
 - **A taken test spends the pretest of every lesson teaching the topic.** The
   topic's next new question is then held back by its lesson, as
@@ -139,8 +122,6 @@ component below is named by its id in `../model.toml`.
 | A first sign-in | a user, an identity and a session | every later request; the signed-in devices; `climb log prune`, from the session's last use |
 | A sign-in refused past a limit | nothing | the login page, through `?refused=` alone |
 | The device's first sync | the copy of the snapshot and the empty log | every queue on the device, which picks from the copy |
-| A placement answer | an answer measuring `placement` | `placement`, which reads the placed groups; `gating`, which reads them as done |
-| The placement's end, or its skip | a placement stint | `placement`, so the queue offers the module no placement again |
 | A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |
 | The test's stop, or its skip | a baseline stint | `baseline-tests`, so the topic's test is not offered again |
 | Mark read | a lesson mark | `queues`, which releases the held questions; the subtopic’s lesson rows; the Foundations progress |

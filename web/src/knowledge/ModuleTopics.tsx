@@ -4,7 +4,6 @@ import {
   MODULE_OPTIONAL_TOPICS,
   NEXT_TAG,
   passedShare,
-  placementOpen,
   topicSections,
   type Board,
   type Course,
@@ -13,15 +12,13 @@ import {
 } from '@climb/core'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 
 import { ItemRow } from '@/components/ItemRow'
 import { JumpMenu } from '@/components/JumpMenu'
 import { PageSection } from '@/components/PageSection'
 import { PickPanel } from '@/components/PickRow'
 import { Tag } from '@/components/Tag'
-import { Button } from '@/components/ui/button'
-import { placementPath, subtopicPath } from '@/knowledge/paths'
+import { subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
 
 type Props = {
@@ -54,11 +51,6 @@ export function ModuleTopics({ b, c, now, fromBoard }: Props) {
               {passedShare(topic.passed, topic.total)}
             </span>
             <StudyLink scope={scope} title={topic.title} />
-            {placementOpen(b, c.slug, topic.slug) && (
-              <Button asChild variant="ghost" size="sm">
-                <Link to={placementPath(c.slug, topic.slug)}>Take placement test</Link>
-              </Button>
-            )}
           </div>
         </div>
         <PickPanel>

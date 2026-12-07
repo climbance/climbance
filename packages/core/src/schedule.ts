@@ -1,7 +1,6 @@
 import { courseGroups, DEFAULT_RULES, groupKey, levelName, qkey, subTitle, topicOf, type Catalog } from './courses';
 import { AGAIN, GOOD, HARD, replay, type Memory } from './fsrs';
 import type { Lesson } from './graph';
-import { placedGroups, placementAnswers, type Asked } from './placed';
 import type { Attempt, AttemptRecord, Course, Group, Question, Rules, Status } from './types';
 
 export type History = Map<string, Attempt[]>;
@@ -93,9 +92,7 @@ export class Board {
   readonly hist: History;
   readonly explicit: boolean; // one course was selected by the learner
   readonly tested: ReadonlySet<string>; // `course:topic` of each baseline test taken
-  readonly measured: ReadonlySet<string>; // qkey of each question a baseline test or a placement asked
-  readonly baselineAsked: ReadonlySet<string>;
-  readonly placementAnswers: ReadonlyMap<string, Asked>;
+  readonly baselineAsked: ReadonlySet<string>; // qkey of each question a baseline test asked
 
   constructor(
     catalog: Catalog,
@@ -112,8 +109,6 @@ export class Board {
     this.catalog = catalog;
     this.tested = tested;
     this.baselineAsked = new Set(records.filter((r) => r.measure === 'baseline').map(qkey));
-    this.placementAnswers = placementAnswers(records);
-    this.measured = new Set([...this.baselineAsked, ...this.placementAnswers.keys()]);
     this.courses = courses;
     this.explicit = explicit;
     const slugs = new Set(courses.map((c) => c.slug));
@@ -131,9 +126,9 @@ export class Board {
     return new Board(catalog, courses, buildHistory(records), !!only, testedTopics(catalog, records), records);
   }
 
-  /** The new questions a queue serves first: those no baseline test or placement asked, while any is left. */
+  /** The new questions a queue serves first: those no baseline test asked, while any is left. */
   untested(qs: Question[]): Question[] {
-    const rest = qs.filter((q) => !this.measured.has(qkey(q)));
+    const rest = qs.filter((q) => !this.baselineAsked.has(qkey(q)));
     return rest.length ? rest : qs;
   }
 
@@ -203,16 +198,7 @@ export class Board {
     return this.groupQuestions(g).filter((q) => passed(this.attempts(q))).length;
   }
 
-  private placedMemo: Set<string> | null = null;
-
-  /** Placed by a placement: `core-package/knowledge/placement.md`. Gating reads it as done. */
-  placed(g: Group): boolean {
-    this.placedMemo ??= placedGroups(this);
-    return this.placedMemo.has(groupKey(g));
-  }
-
   done(g: Group): boolean {
-    if (this.placed(g)) return true;
     const qs = this.groupQuestions(g);
     return qs.length > 0 && this.nPassed(g) / qs.length >= this.ratio(g);
   }

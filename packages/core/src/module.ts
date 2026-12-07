@@ -1,5 +1,4 @@
 import { subsByDepth, subTitle } from './courses';
-import { placementOpen } from './placement';
 import { drillQueue, type DrillScope, type Queue } from './queue';
 import { foundationsProgress } from './foundations';
 import type { Board } from './schedule';
@@ -9,7 +8,6 @@ import type { Course } from './types';
 export function foundationsTopics(b: Board, c: Course) {
   return c.topics.map((t) => ({
     ...t,
-    placeable: placementOpen(b, c.slug, t.slug),
     progress: foundationsProgress(b, c, t.slug),
     rows: subsByDepth(c, t).map((sub) => ({
       sub,

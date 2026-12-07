@@ -84,23 +84,15 @@ def test_a_baseline_test_round_trips_with_its_measured_answers(database, tmp_pat
     }
 
 
-def test_a_placement_round_trips_naming_its_topic_and_no_level(database, tmp_path):
-    """Gating reads the placed groups from these answers."""
+def test_a_placement_s_lines_are_refused(database, tmp_path):
+    """A browser's copy older than the cut may still hold them in its outbox."""
     session = {"kind": "session", "client_id": "s1", "t": T, "mode": "placement", "score": 1,
                "n": 1, "course": "python", "topic": "core"}  # fmt: skip
-    answer = attempt("c1", measure="placement")
 
-    result = synced(database, tmp_path, [session, answer])
+    result = synced(database, tmp_path, [session, attempt("c1", measure="placement")])
 
-    assert result["refused"] == []
-    back = {line["kind"]: line for line in result["records"]}
-    assert back["attempt"]["measure"] == "placement"
-    assert {k: back["session"].get(k) for k in ("mode", "course", "topic", "level")} == {
-        "mode": "placement",
-        "course": "python",
-        "topic": "core",
-        "level": None,
-    }
+    assert [one["client_id"] for one in result["refused"]] == ["s1", "c1"]
+    assert result["records"] == []
 
 
 def test_a_baseline_test_naming_no_topic_is_refused(database, tmp_path):

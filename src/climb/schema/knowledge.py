@@ -45,12 +45,10 @@ class QuestionFormat(StrEnum):
 
 class Measure(StrEnum):
     """The test an answer was given in:
-    `core-package/knowledge/baseline-tests.md` and
-    `core-package/knowledge/placement.md`."""
+    `core-package/knowledge/baseline-tests.md`."""
 
     BASELINE = "baseline"
     DELAYED = "delayed"
-    PLACEMENT = "placement"
 
 
 class OpenGrade(StrEnum):
@@ -69,7 +67,6 @@ class StintMode(StrEnum):
     EXAM = "exam"
     BASELINE = "baseline"
     DELAYED = "delayed"
-    PLACEMENT = "placement"
 
 
 class SettingName(StrEnum):
@@ -252,7 +249,7 @@ class Answer(KnowledgeRecord):
 
 
 LEVELLED = (StintMode.EXAM, StintMode.BASELINE, StintMode.DELAYED)
-TOPICAL = (StintMode.BASELINE, StintMode.DELAYED, StintMode.PLACEMENT)
+TOPICAL = (StintMode.BASELINE, StintMode.DELAYED)
 
 
 class Stint(KnowledgeRecord):
@@ -270,7 +267,7 @@ class Stint(KnowledgeRecord):
             raise ValueError("an exam or a test names its level, and no queue does")
         tested = self.mode in TOPICAL
         if tested != (self.module_id is not None and self.topic_id is not None):
-            raise ValueError("a test or a placement names its module and topic alone")
+            raise ValueError("a test names its module and topic alone")
         return self
 
 

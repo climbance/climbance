@@ -7870,11 +7870,10 @@
         "type": "string",
         "enum": [
           "baseline",
-          "delayed",
-          "placement"
+          "delayed"
         ],
         "title": "Measure",
-        "description": "The test an answer was given in:\n`core-package/knowledge/baseline-tests.md` and\n`core-package/knowledge/placement.md`."
+        "description": "The test an answer was given in:\n`core-package/knowledge/baseline-tests.md`."
       },
       "Message": {
         "properties": {
@@ -10284,8 +10283,7 @@
           "filtered",
           "exam",
           "baseline",
-          "delayed",
-          "placement"
+          "delayed"
         ],
         "title": "StintMode"
       },

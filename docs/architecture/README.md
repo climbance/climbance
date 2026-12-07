@@ -127,7 +127,6 @@ flowchart TB
         queues["Queues<br/>Picks each queue's next question under the daily limit and module availability."]
         exams["Exams<br/>Samples a level exam from one module's open groups, and scores it by topic once it ends."]
         baseline_tests["Baseline tests<br/>Samples a topic's baseline test, and asks its questions again as the delayed test."]
-        placement["Placement<br/>Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."]
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic and the lessons say."]
@@ -144,9 +143,6 @@ flowchart TB
     exams -.->|"reads which groups are open"| knowledge_schedule
     exams -.->|"reads each topic's title"| gating
     baseline_tests -.->|"samples the questions as an exam does"| exams
-    placement -.->|"samples the questions as an exam does"| exams
-    gating -.->|"reads which groups are placed"| placement
-    answering -.->|"runs a placement"| placement
     client_store -.->|"reads module statuses and settings"| queues
     answering -.->|"draws the next question"| queues
     answering -.->|"runs a baseline or a delayed test"| baseline_tests

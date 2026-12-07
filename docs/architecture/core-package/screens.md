@@ -38,8 +38,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A module | `/knowledge/:module` |
 | A queue | `/knowledge/queue`, `/knowledge/:module/study` |
 | A lesson a queue offers | a stop opening the lesson over the queue |
-| A topic's placement | `/knowledge/:module/exam?topic=:topic` |
-| A placement a queue offers | a stop, then the exam's screen in the queue's place |
 | A baseline test a queue offers | a stop, then the exam's screen in the queue's place |
 | A level exam's choices | `/knowledge/:module/exam` |
 | An exam and its results | `/knowledge/:module/exam` |
@@ -63,7 +61,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Start a filtered queue on a group | a module page cell |
 | Start a filtered queue on a subtopic | the module page |
 | Start a filtered queue on a topic or a module | the module page |
-| Start a topic's placement | the module page |
 | Pause or resume a module | the module page |
 | Mark a lesson read or unread | the subtopic page, and a lesson over a queue |
 | Open a subtopic naming a card's technique | the card page |

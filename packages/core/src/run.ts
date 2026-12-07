@@ -3,20 +3,18 @@ import { delayedOffer, delayedPlan, type DelayedItem } from './delayed';
 import { topicKey, type Catalog } from './courses';
 import { examOutcome, examTitle, type ExamOutcome, type ExamPlan } from './exam';
 import { isLessonItem, NEW_STEP, type LessonItem, type Queue } from './queue';
-import { placementBefore, placementPlan, skipPlacement, type PlacementItem } from './placement';
 import { isoNow, makeAttempt } from './records';
 import type { Result } from './result';
 import { Board } from './schedule';
 import { queueLine, type QueueCounts } from './screens';
 import { newRecord } from './sync';
-import { BASELINE_NAME, DELAYED_NAME, PLACEMENT_NAME } from './words/queue';
+import { BASELINE_NAME, DELAYED_NAME } from './words/queue';
 import type { AttemptRecord, Course, Question, RaiseRecord, SessionRecord, Status } from './types';
 
 export type QueueItem =
   | { q: Question; tag: Status; fresh: boolean; early: boolean }
   | { lesson: LessonItem }
   | { baseline: BaselineItem }
-  | { placement: PlacementItem }
   | { delayed: DelayedItem };
 
 /** What a client's copy holds when the run reads it: the catalog and every attempt stored so far. */
@@ -94,12 +92,6 @@ export class QueueRun {
       this.shown--;
       return this.pick(src, now);
     }
-    const place = test && this.placementBefore(b, picked, src);
-    if (place) {
-      // the topic's baseline test follows the placement in this run
-      this.testsOffered.delete(topicKey(picked.course, picked.topic));
-      return { placement: place };
-    }
     if (test) {
       // sampled at the offer, so the stop counts the questions the test asks
       this.testPlan = baselinePlan(b, test);
@@ -148,20 +140,6 @@ export class QueueRun {
     return item;
   }
 
-  // a fresh module's first new question waits for a placement offer, once per module in a run:
-  // `core-package/knowledge/placement.md`
-  private placementsOffered = new Set<string>();
-
-  private placementBefore(b: Board, q: Question, src: QueueSource): PlacementItem | null {
-    if (this.placementsOffered.has(q.course)) return null;
-    const item = placementBefore(b, q, src.sessions ?? []);
-    const plan = item && placementPlan(b, item.course, item.topic);
-    if (!item || !plan) return null;
-    this.placementsOffered.add(q.course);
-    this.testPlan = plan;
-    return item;
-  }
-
   private testPlan: ExamPlan | null = null;
 
   /** The current stop's delayed test. */
@@ -172,17 +150,6 @@ export class QueueRun {
   /** The current stop's baseline test. */
   get baselinePlan(): ExamPlan | null {
     return this.current && 'baseline' in this.current ? this.testPlan : null;
-  }
-
-  /** The current stop's placement. */
-  get placementPlan(): ExamPlan | null {
-    return this.current && 'placement' in this.current ? this.testPlan : null;
-  }
-
-  /** Skips the current stop's placement. Returns the stint to store, before `next`. */
-  skipPlacement(): SessionRecord | null {
-    if (!this.current || !('placement' in this.current)) return null;
-    return skipPlacement(this.current.placement, isoNow());
   }
 
   /** Skips the current stop's baseline test. Returns the stint to store, before `next`. */
@@ -271,36 +238,26 @@ export class ExamRun {
 
   readonly plan: ExamPlan;
   private readonly courses: Course[];
-  // a placement's questions grow one at a time, each picked after the answer before it
-  private readonly asked: Question[];
-  private ended = false;
 
   constructor(plan: ExamPlan, courses: Course[]) {
     this.plan = plan;
     this.courses = courses;
-    this.asked = [...plan.questions];
   }
 
   get total(): number {
-    return this.asked.length;
+    return this.plan.questions.length;
   }
 
   get question(): Question | undefined {
-    return this.phase === 'ask' ? this.asked[this.index] : undefined;
+    return this.phase === 'ask' ? this.plan.questions[this.index] : undefined;
   }
 
-  /** The last question: known before the answer for a fixed sample, after it for a placement. */
   get last(): boolean {
-    if (this.plan.follow) return this.ended;
     return this.index + 1 === this.total;
   }
 
   answer(r: Result): void {
     this.results = [...this.results, r];
-    if (!this.plan.follow) return;
-    const q = this.plan.follow(this.results);
-    if (q) this.asked.push(q);
-    else this.ended = true;
   }
 
   /** The next question, or the end after the last. */
@@ -360,16 +317,7 @@ export class ExamRun {
 
   get title(): string {
     const measure = this.plan.test?.measure;
-    const name =
-      measure === 'baseline'
-        ? BASELINE_NAME
-        : measure === 'delayed'
-          ? DELAYED_NAME
-          : measure === 'placement'
-            ? PLACEMENT_NAME
-            : undefined;
-    // a placement's length is not known ahead, so its title counts the question alone
-    if (this.plan.follow && this.phase === 'ask') return `${name ?? ''} · ${this.index + 1}`;
+    const name = measure === 'baseline' ? BASELINE_NAME : measure === 'delayed' ? DELAYED_NAME : undefined;
     return examTitle(this.phase, this.index, this.total, this.reviewAt, this.outcome.missed.length, name);
   }
 }
@@ -378,5 +326,5 @@ export class ExamRun {
 function testStint(s: SessionRecord, plan: ExamPlan): SessionRecord {
   if (!plan.test) return s;
   const { course, topic, level } = plan.test;
-  return level === undefined ? { ...s, course, topic } : { ...s, course, topic, level };
+  return { ...s, course, topic, level };
 }

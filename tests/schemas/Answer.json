@@ -1,11 +1,10 @@
 {
   "$defs": {
     "Measure": {
-      "description": "The test an answer was given in: `core-package/knowledge/baseline-tests.md`\nand `core-package/knowledge/placement.md`.",
+      "description": "The test an answer was given in:\n`core-package/knowledge/baseline-tests.md`.",
       "enum": [
         "baseline",
-        "delayed",
-        "placement"
+        "delayed"
       ],
       "title": "Measure",
       "type": "string"
@@ -27,6 +26,18 @@
       "title": "At",
       "type": "string"
     },
+    "called_clean": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Called Clean"
+    },
     "client_id": {
       "minLength": 1,
       "title": "Client Id",
@@ -45,6 +56,18 @@
       "minLength": 1,
       "title": "Device",
       "type": "string"
+    },
+    "estimate": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimate"
     },
     "grade": {
       "anyOf": [
@@ -65,6 +88,18 @@
     "id": {
       "title": "Id",
       "type": "string"
+    },
+    "located": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Located"
     },
     "measure": {
       "anyOf": [
@@ -87,6 +122,19 @@
     "question_id": {
       "title": "Question Id",
       "type": "string"
+    },
+    "tapped": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tapped"
     },
     "traps": {
       "items": {

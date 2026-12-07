@@ -24,10 +24,14 @@ engine translates them at its edge, so the store keeps this project's names.
   Each recorded an exam taken for a certificate on a topic, a feature removed
   on 2026-12-08. An app installed before that date may still hold either line
   in its outbox, and a refused line leaves the outbox.
+- **A `session` line of mode `placement` and an `attempt` line of measure
+  `placement` are refused.** Each recorded a test placing a user above the
+  levels the user already held, a feature removed on 2026-12-08. A
+  browser's copy older than that date may still hold either line in its
+  outbox.
 - **A test's lines carry its topic.** A `session` line whose mode is
-  `baseline` or `delayed` names its `course`, its `topic` and its `level`. A
-  `session` line whose mode is `placement` names its `course` and its
-  `topic`. An `attempt` line given in a test carries its `measure`.
+  `baseline` or `delayed` names its `course`, its `topic` and its `level`.
+  An `attempt` line given in a test carries its `measure`.
 - **A line naming content the store does not hold is refused alone.** The
   rest of the upload is stored, and the reply names each refused line.
 - **A sync returns the user's records since a cursor**, one append order per

@@ -11,9 +11,8 @@ A lesson's pretest is a different thing, as
 - **A topic gets one baseline test, offered before its first new question.**
   When the next queue would serve the first new question of a
   topic the user has answered nothing in, it offers the baseline test first.
-  The test samples the topic's subtopics at that question's level. On a
-  module no answer and no stint names, a placement is offered first, as
-  `placement.md` gives. A lesson is offered only once its pretest is spent,
+  The test samples the topic's subtopics at that question's level. A
+  lesson is offered only once its pretest is spent,
   so a test waiting for the first lesson would follow practice answers. A
   taken test then spends that pretest, as `../../content-repo/lessons.md`
   gives.
@@ -22,11 +21,10 @@ A lesson's pretest is a different thing, as
   offers that topic's test. Two modules' tests in a row asked a new user 28
   questions before any practice. A withheld topic keeps no answer from this
   run, so its test is still offered later.
-- **A filtered queue offers no baseline test, no placement and no lesson.**
+- **A filtered queue offers no baseline test and no lesson.**
   The user scoped the filtered queue to what to answer, and an offer would
   interrupt that scope. Its first answer on a topic forfeits that topic's
-  baseline test, and its first answer in a module forfeits the module's
-  placement. The next queue on the Knowledge home can offer both.
+  baseline test.
 - **One test per topic, rather than per subtopic or per module.** A test per
   subtopic would interrupt every lesson, and a test per module would ask
   about topics the user may never open.
@@ -65,9 +63,6 @@ A lesson's pretest is a different thing, as
   Most baseline answers are wrong, on questions the user has not studied. As
   ordinary answers they would make those questions weak, and the review
   queue would serve them before their lesson is read.
-- **A placement answer carries the measure `placement`**, and the schedule
-  ignores it as well. The baseline test samples none of the questions a
-  placement asked, as `placement.md` gives.
 - **The rule exists in Python and in `packages/core`**, held together by the
   shared fixtures, as `../README.md` gives for the schedule.
 - **The queues order the tested questions last.** A question the test asked

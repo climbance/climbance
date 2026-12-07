@@ -13,11 +13,8 @@ import { EXAM_CHOOSE_MODULE } from './words/queue';
 export interface ExamPlan {
   mode: string; // `exam-L<level>`: the stint's mode
   questions: Question[];
-  // a test: its answers carry the measure, its stint the topic, and a baseline's or a delayed's the level
-  test?: { measure: Measure; course: string; topic: string; level?: number };
-  // a placement picks each question after the last answer, and sums up per subtopic
-  follow?: (results: readonly Result[]) => Question | null;
-  rows?: (results: readonly Result[]) => { topic: string; title: string; value: string }[];
+  // a test: its answers carry the measure, and its stint the topic and the level
+  test?: { measure: Measure; course: string; topic: string; level: number };
 }
 
 /** A level exam samples one module's open groups at the chosen level. */
@@ -101,9 +98,7 @@ export function examOutcome(plan: ExamPlan, results: Result[], t: string, course
     score,
     n: results.length,
     percent: results.length ? Math.round((100 * score) / results.length) : 0,
-    byTopic: plan.rows
-      ? plan.rows(results).map((row) => ({ ...row, score: 0, n: 0 }))
-      : [...topics.values()].map((e) => ({ ...e, value: `${e.score}/${e.n}` })),
+    byTopic: [...topics.values()].map((e) => ({ ...e, value: `${e.score}/${e.n}` })),
     missed: results.filter((r) => !r.correct),
     // an exam stores its answers together at its end, at one moment
     attempts: results.map((r) =>

@@ -39,8 +39,6 @@ export const startingWith = (perDay: number, sub: string) =>
 export const baselineFirst = (q: number, n: number) =>
   `Starts with a ${q}-question test of what you already know, with the answers shown at the end.` +
   (n ? ` Then up to ${newQuestions(n)}.` : '');
-export const placementFirst = (n: number) =>
-  `Starts with a short check of what you already know in this topic, then up to ${newQuestions(n)}.`;
 export const delayedTitle = (topic: string) => `Delayed test: ${topic}`;
 export const delayedFirst = (q: number, since: string) =>
   `The ${questions(q)} of your baseline test on ${since}, asked again to show what you gained.`;

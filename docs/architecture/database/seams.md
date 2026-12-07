@@ -87,7 +87,7 @@ Written by `knowledge-sync` into `knowledge-log`, and by the seed, in
 
 | Rule | Rows that break it | Reader that misreads them |
 |---|---|---|
-| `test-without-stint` | An answer measuring `baseline` or `placement` older than a day, with no stint of that test on its topic by the same user | `baseline-tests` and `placement`, which offer the test again |
+| `test-without-stint` | An answer measuring `baseline` older than a day, with no baseline stint on its topic by the same user | `baseline-tests`, which offers the test again |
 | `delayed-without-baseline` | An answer measuring `delayed` on a topic where the same user holds no baseline answer | `baseline-tests`, which has no score to take the learning gain from |
 | `question-lesson-missing` | A live question naming a lesson that no live lesson of its module is | `queues`, which holds the question until a lesson nobody can read is marked read |
 | `order-unknown-module` | A user's latest module order naming a module id the store does not hold, or holds retired | the historical order record in sync and export |

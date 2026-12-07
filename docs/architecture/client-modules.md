@@ -106,8 +106,6 @@ flowchart LR
         core_order["order"]
         core_overview["overview"]
         core_pairing["pairing"]
-        core_placed["placed"]
-        core_placement["placement"]
         core_practice["practice"]
         core_privacy["privacy"]
         core_problemscreen["problemscreen"]
@@ -213,7 +211,6 @@ flowchart LR
     core_metric --> core_courses
     core_metric --> core_words
     core_modes --> core_select
-    core_module --> core_placement
     core_module --> core_screens
     core_modulepage --> core_pairing
     core_order --> core_schedule
@@ -223,8 +220,6 @@ flowchart LR
     core_pairing --> core_api
     core_pairing --> core_foundations
     core_pairing --> core_lessons
-    core_placed --> core_courses
-    core_placement --> core_exam
     core_practice --> core_account
     core_practice --> core_cardsteps
     core_practice --> core_lessontext
@@ -249,10 +244,9 @@ flowchart LR
     core_retirement --> core_sittingrun
     core_run --> core_baseline
     core_run --> core_delayed
-    core_run --> core_placement
     core_run --> core_screens
     core_run --> core_sync
-    core_schedule --> core_placed
+    core_schedule --> core_courses
     core_screens --> core_foundations
     core_screens --> core_queue
     core_select --> core_schedule

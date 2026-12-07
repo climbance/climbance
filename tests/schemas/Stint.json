@@ -7,8 +7,7 @@
         "filtered",
         "exam",
         "baseline",
-        "delayed",
-        "placement"
+        "delayed"
       ],
       "title": "StintMode",
       "type": "string"

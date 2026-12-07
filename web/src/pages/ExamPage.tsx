@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import {
   block,
@@ -32,9 +32,6 @@ import {
   newRecord,
   BACK_KNOWLEDGE,
   OF,
-  placementPlan,
-  PLACEMENT_NAME,
-  PLACEMENT_NONE_LEFT,
   offersChoices,
   optionMarks,
 } from '@climb/core'
@@ -60,20 +57,17 @@ export function ExamPage() {
   const k = useKnowledge()
   const { catalog } = useLearner()
   const { module = '' } = useParams()
-  const [params] = useSearchParams()
   const course = catalog?.courses.find((c) => c.slug === knowledgeModuleSlug(module))
   return (
     <Loaded of={OF.exam} state={loadedFrom(k, catalog ? { catalog, course } : undefined)}
       blank={MODULE_MISSING} blankWhen={(page) => !page.course}>
-      {({ catalog, course }) => course && <ModuleExam key={`${course.slug}?${params}`} c={course}
-        catalog={catalog} topic={params.get('topic')} />}
+      {({ catalog, course }) => course && <ModuleExam key={course.slug} c={course} catalog={catalog} />}
     </Loaded>
   )
 }
 
-function ModuleExam({ c, catalog, topic }: { c: Course; catalog: Catalog; topic: string | null }) {
+function ModuleExam({ c, catalog }: { c: Course; catalog: Catalog }) {
   const [plan, setPlan] = useState<ExamPlan | null>(null)
-  if (topic) return <PlacementRunning module={c.slug} topic={topic} catalog={catalog} />
   if (plan) return <ExamRunning plan={plan} catalog={catalog} back={modulePath(c.slug)} />
   const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }, { href: modulePath(c.slug), label: c.title }]
   return (
@@ -140,32 +134,6 @@ function LevelChoice({ course, catalog, onStart }: { course: string; catalog: Ca
       </div>
     </section>
   )
-}
-
-// a topic's placement, drawn once from the board as the page opens; its Done returns to the module
-function PlacementRunning({
-  module,
-  topic,
-  catalog,
-}: {
-  module: string
-  topic: string
-  catalog: Catalog
-}) {
-  const { board } = useLearner()
-  const [plan] = useState(() => {
-    const b = board(module)
-    const c = b?.courses[0]
-    return b && c ? placementPlan(b, c, topic) : null
-  })
-  if (!plan)
-    return (
-      <section className="space-y-section">
-        <PageHeader back={{ to: modulePath(module), label: catalog.courses.find((c) => c.slug === module)?.title ?? module }} title={PLACEMENT_NAME} />
-        <p className="text-meta text-muted-foreground">{PLACEMENT_NONE_LEFT}</p>
-      </section>
-    )
-  return <ExamRunning plan={plan} catalog={catalog} back={modulePath(module)} />
 }
 
 // a queue's baseline test runs here too, and its Done returns to the queue

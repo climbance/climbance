@@ -409,7 +409,7 @@ BREAKS = {
             "answers",
             client_id="an3",
             question_id="q2",
-            measure="placement",
+            measure="baseline",
             created_at=at(2),
         ),
     ),

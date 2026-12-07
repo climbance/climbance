@@ -15,7 +15,7 @@ in `packages/core`.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The knowledge home
 
@@ -81,8 +81,8 @@ in `packages/core`.
 - **Stopping stores a stint**: the queue's mode, the questions answered and
   the score. `client-store` sends the stint at once.
 - **A practice stint is read by the summary and the export alone.** The stint
-  names no module and no topic. The queues read only a test's or a
-  placement's stint, which names its topic.
+  names no module and no topic. The queues read only a test's stint, which
+  names its topic.
 - **The summary lists every answer of the queue**, with Back to Knowledge and
   Continue again.
   [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
@@ -117,13 +117,7 @@ in `packages/core`.
   `knowledge-sync` stores its stint as the filtered queue, translating the
   wire's `drill`, as `../api/knowledge-sync.md` gives.
 
-## 6. A topic's placement
-
-- **Place beside a topic's heading starts the topic's placement** on the
-  exam's screen, as `../core-package/knowledge/placement.md` gives. `gating`
-  reads a placed group as done, so the next queue starts above it.
-
-## 7. Lessons and subtopics outside a queue
+## 6. Lessons and subtopics outside a queue
 
 - **A module's topics lead to its lessons.** Each subtopic's page holds the
   lessons that teach it. A lesson can appear under more than one subtopic. A
@@ -138,13 +132,13 @@ in `packages/core`.
 ## What each step stores, and what reads it
 
 `knowledge-sync` stores each line `client-store` sends, and `knowledge-log`
-holds it in one of nine append-only tables, as `../api/knowledge-log.md`
+holds it in one of eight append-only tables, as `../api/knowledge-log.md`
 gives.
 
 | Step | Stores | Read later by |
 |---|---|---|
 | Each answer | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; `queues`, for today's new questions; `projections` |
-| A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; `placement`, for the placed groups; the schedule ignores it |
+| A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; the schedule ignores it |
 | The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |

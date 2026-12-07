@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   foundationsProgress, foundationsTopics, learnerLog, learnerView,
-  layoutClusters, levelExam, loadSnapshot, MAP_DIMS, moduleRows, placementPlan, queueStart,
+  layoutClusters, levelExam, loadSnapshot, MAP_DIMS, moduleRows, queueStart,
   type Snapshot,
 } from './index';
 
@@ -32,7 +32,7 @@ describe('the Foundations release', () => {
     expect(learner.catalog!.questions[0].lesson).toBe('intro#reading');
   });
 
-  it('scopes Continue, review, drill, placement and assessments at selection', () => {
+  it('scopes Continue, review, drill and assessments at selection', () => {
     const learner = learnerView(raw, learnerLog([attempt('a1', false), attempt('f0', false)]));
     const board = learner.board('mixed')!;
     const c = board.courses[0];
@@ -43,8 +43,6 @@ describe('the Foundations release', () => {
     expect(ids(review.reviews(learner.board()!, NOW))).toEqual(['f0']);
     expect(ids(queueStart('drill', { course: 'mixed' }, start)!.queue.scope)).toEqual(['f0']);
     expect(queueStart('drill', { course: 'mixed', level: 1 }, start)!.queue.scope).toEqual([]);
-    expect(foundationsTopics(board, c)[0].placeable).toBe(false);
-    expect(placementPlan(board, c, 'core')).toBeNull();
     expect(ids(levelExam(board, 0, 10).questions)).toEqual(['f0']);
   });
 

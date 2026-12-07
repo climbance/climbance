@@ -42,9 +42,8 @@ const catalog = (extra: object = {}) =>
 const NOW = Date.UTC(2026, 10, 10, 12);
 const iso = (ms: number) => new Date(ms).toISOString();
 const DAY = 86_400_000;
-// the placement and the baseline test already skipped, so a new question comes first
+// the baseline test already skipped, so a new question comes first
 const SKIPPED: SessionRecord[] = [
-  { t: iso(NOW - 2 * DAY), mode: 'placement', score: 0, n: 0, course: 'c', topic: 't' },
   { t: iso(NOW - 2 * DAY), mode: 'baseline', score: 0, n: 0, course: 'c', topic: 't', level: 0 },
 ];
 
@@ -71,28 +70,11 @@ const hero = (p: StudyNext, acted = true) => studyHero(p, { acted, perDay: 10, n
 const answer = (id: string, at: number, ok = true): AttemptRecord => ({ t: iso(at), course: 'c', id, ok });
 
 describe("the overview's hero", () => {
-  it('offers the placement before a fresh module’s first new question', () => {
-    /** The queue checks what a new learner knows before teaching, so the hero says so. */
+  it('starts a new learner with the baseline test', () => {
+    /** The topic's baseline test comes before its first new question. */
     const p = pick({ sessions: [] });
-    expect(p.kind).toBe('placement');
-    expect(hero(p, false)).toMatchObject({
-      label: 'Start here',
-      title: 'Python: Basics',
-      press: 'Start studying',
-    });
-  });
-
-  it('offers no placement in the release, so a new learner starts with the baseline test', () => {
-    /** The release decides placement in `placementNext` alone, and Continue follows it. */
-    const p = pick({ sessions: [], released: true });
     expect(p).toMatchObject({ kind: 'baseline', questions: 3 });
     expect(hero(p, false)).toMatchObject({ label: 'Start here', title: 'Python: Basics', press: 'Start studying' });
-  });
-
-  it('offers the baseline test once the placement is skipped', () => {
-    /** The topic's baseline test comes before its first new question. */
-    const p = pick({ sessions: SKIPPED.slice(0, 1) });
-    expect(p).toMatchObject({ kind: 'baseline', questions: 3 });
     expect(hero(p, false).note).toBe(
       'Starts with a 3-question test of what you already know, with the answers shown at the end. ' +
         'Then up to 3 new questions.',

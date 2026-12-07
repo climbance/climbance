@@ -7,10 +7,6 @@ export function examPath(module: string): string {
   return `${modulePath(module)}/exam`
 }
 
-export function placementPath(module: string, topic: string): string {
-  return `${examPath(module)}?${new URLSearchParams({ topic })}`
-}
-
 /** A lesson's page, at one of its sections where `part` names one. */
 export function lessonPath(module: string, slug: string, part = ''): string {
   return `${modulePath(module)}/lessons/${encodeURIComponent(slug)}${part ? `#${part}` : ''}`

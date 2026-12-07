@@ -26,11 +26,10 @@ trigger, as `../database/README.md` requires.
   `called_clean` and `tapped`, `tapped` alone on a trace, or `estimate`, as
   `../content-repo/ai-drills.md` gives. A flawed spot-the-flaw item's answer
   also stores `located`, whether the tapped line lies in the flawed span. A
-  test answer also names its measure, `baseline`, `delayed` or `placement`.
+  test answer also names its measure, `baseline` or `delayed`.
 - **`stints`**: the mode, the score, the number of questions answered, and
   for an exam the level it was taken at. A `baseline` or `delayed` stint
-  names its module, its topic and its level. A `placement` stint names its
-  module and its topic.
+  names its module, its topic and its level.
 - **`module_status_changes`**: the module and its status.
 - **`focuses`**: historical study preferences kept for sync and export. Current
   clients ignore these records when building the learner’s queues.

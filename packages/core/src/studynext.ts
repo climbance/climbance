@@ -8,7 +8,7 @@ import type { Board } from './schedule';
 import type { Course, Question } from './types';
 import {
   addNew, AHEAD_NOTE, baselineFirst, continueLabel, delayedFirst, delayedTitle, DONE_FOR_TODAY, doneToday,
-  lessonFirst, moduleTopic, newLeftIn, nextReview, NOTHING_DUE, placementFirst, REVIEW_NOTE, reviewTitle,
+  lessonFirst, moduleTopic, newLeftIn, nextReview, NOTHING_DUE, REVIEW_NOTE, reviewTitle,
   START_THE_REVIEW, startingWith, STUDY_NEXT, thenNew,
 } from './words/home';
 import { START_HERE } from './words/pages';
@@ -30,7 +30,6 @@ export type StudyNext =
   | { kind: 'lesson'; c: Course; sub: string; minutes: number; newLeft: number }
   | { kind: 'new'; c: Course; topic: string; sub: string; newLeft: number }
   | { kind: 'baseline'; c: Course; topic: string; questions: number; newLeft: number }
-  | { kind: 'placement'; c: Course; topic: string; newLeft: number }
   | { kind: 'delayed'; c: Course; topic: string; questions: number; since: string }
   | { kind: 'done'; next: number | null; reviewsToday: number; newToday: number; raise: boolean };
 
@@ -61,9 +60,6 @@ export function studyNext({ board, limit, src, now }: StudyNextInput): StudyNext
   if ('baseline' in first) {
     const questions = started.baselinePlan?.questions.length ?? 0;
     return { kind: 'baseline', c: first.baseline.course, topic: first.baseline.topic, questions, newLeft };
-  }
-  if ('placement' in first) {
-    return { kind: 'placement', c: first.placement.course, topic: first.placement.topic, newLeft };
   }
   if ('lesson' in first) {
     const { course: c, lesson } = first.lesson;
@@ -161,11 +157,6 @@ export function studyHero(pick: StudyNext, o: { acted: boolean; perDay: number; 
       return {
         label, title: moduleTopic(pick.c.title, topicTitle(pick.c, pick.topic)),
         note: baselineFirst(pick.questions, pick.newLeft), press: go, act: 'queue',
-      };
-    case 'placement':
-      return {
-        label, title: moduleTopic(pick.c.title, topicTitle(pick.c, pick.topic)),
-        note: placementFirst(pick.newLeft), press: go, act: 'queue',
       };
     case 'delayed':
       return {
