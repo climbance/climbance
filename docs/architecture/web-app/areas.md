@@ -9,7 +9,10 @@ act, the rows and panels, and the sections of a long page.
 - **A page carries a header and a body.** The header holds the title and the
   one line that identifies what the title names, such as the technique a card
   teaches. A detail page's header adds a breadcrumb over the title, naming
-  its section and the sidebar entry it sits under, each a link.
+  its section and the sidebar entry it sits under, each a link. The
+  breadcrumb stays on one line. A long crumb is cut with an ellipsis, and its
+  full name stays in the link's text for a screen reader and in its title for
+  a hover.
 - **A page's back link is left out where it would name the sidebar's marked
   entry.** The sidebar already offers that way back, one press away.
 - **The header reads in every reading of the page**, loading and failed

@@ -1225,6 +1225,7 @@ role = "The header, the body, the act, the panels and the section bar a web page
 doc = "web-app/areas.md"
 src = [
     "web/src/components/PageHeader.tsx",
+    "web/src/components/PageHeader.test.tsx",
     "web/src/components/PageSection.tsx",
     "web/src/components/SectionHeading.tsx",
     "web/src/components/Pager.tsx",
