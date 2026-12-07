@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -9,8 +10,10 @@ import {
   ACCOUNT,
   connectedLine,
   FEEDBACK,
-  meLine,
-  named,
+  addressOf,
+  COPY,
+  EMAIL_LABEL,
+  USER_ID_FOR_SUPPORT,
   SAVE,
   SAVED,
   SETTING_LABEL,
@@ -131,18 +134,36 @@ export default function SettingsScreen() {
         <Heading title={ACCOUNT} />
         <View style={styles.row}>
           {st.hasToken ? (
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyLarge">{named(me)}</Text>
-              <Text
-                variant="bodySmall"
-                style={[{ color: theme.colors.onSurfaceVariant }, me?.email ? { fontFamily: font.mono } : null]}
-              >
-                {meLine(me)}
-              </Text>
-              {me && connectedLine(me.accounts, me.email) ? (
+            <View style={{ flex: 1, minWidth: 0, gap: space[3] }}>
+              <View>
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {connectedLine(me.accounts, me.email)}
+                  {EMAIL_LABEL}
                 </Text>
+                <Text variant="bodyLarge">{addressOf(me)}</Text>
+                {me && connectedLine(me.accounts, me.email) ? (
+                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                    {connectedLine(me.accounts, me.email)}
+                  </Text>
+                ) : null}
+              </View>
+              {me ? (
+                <View style={{ gap: space[1] }}>
+                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                    {USER_ID_FOR_SUPPORT}
+                  </Text>
+                  <View style={[styles.row, { minWidth: 0 }]}>
+                    <Text
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                      style={{ flexShrink: 1, fontFamily: font.mono, fontSize: 12 }}
+                    >
+                      {me.user_id}
+                    </Text>
+                    <Button mode="outlined" compact onPress={() => void Clipboard.setStringAsync(me.user_id)}>
+                      {COPY}
+                    </Button>
+                  </View>
+                </View>
               ) : null}
             </View>
           ) : (

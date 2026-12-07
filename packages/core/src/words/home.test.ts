@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { connectedLine, initial, menuName, BRAND_LINE, LOGIN_INTRO, meLine, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { connectedLine, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -54,21 +54,15 @@ describe('home words', () => {
   });
 
   it("heads the menu with the address alone, never the engine's id", () => {
-    expect(menuName({ email: 'dev@example.invalid' })).toBe('dev@example.invalid');
-    expect(menuName({ email: null })).toBe('Signed in with no provider linked');
-    expect(menuName(undefined)).toBe('Reading the session…');
+    expect(addressOf({ email: 'dev@example.invalid' })).toBe('dev@example.invalid');
+    expect(addressOf({ email: null })).toBe('Signed in with no provider linked');
+    expect(addressOf(undefined)).toBe('Reading the session…');
   });
 
   it("draws the menu's avatar from the address, or the id where there is none", () => {
     expect(initial({ email: 'dev@example.invalid', user_id: 'u-4f9c2a' })).toBe('D');
     expect(initial({ email: null, user_id: 'u-4f9c2a' })).toBe('U');
     expect(initial(undefined)).toBe('');
-  });
-
-  it('reads the engine id under an address, and why there is none without one', () => {
-    expect(meLine({ email: 'a@example.invalid', user_id: 'u-4f9c2a' })).toBe('u-4f9c2a');
-    expect(meLine({ email: null, user_id: 'u-4f9c2a' })).toBe('Signed in with no provider linked');
-    expect(meLine(undefined)).toBe('Reading the session…');
   });
 
   it('says the sign-in needs a connection when the network is down', () => {

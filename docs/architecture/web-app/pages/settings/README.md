@@ -14,6 +14,10 @@ The account menu opens it, as `../shell/README.md` gives.
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the
   phone's screen alone.
+- **The account shows the address under `Email`, and the engine's id under
+  `User ID · for support`.** The id is set in code type, cut by an ellipsis
+  where it does not fit, with an outline Copy press beside it. Support finds
+  a user's records by the id, and nobody types a 32-character id by hand.
 - The web syncs study progress automatically. The phone also shows sync
   status and a manual Sync now button in Settings.
 

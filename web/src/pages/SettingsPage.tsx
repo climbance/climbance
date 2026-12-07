@@ -5,8 +5,10 @@ import {
   ACCOUNT,
   connectedLine,
   FEEDBACK,
-  meLine,
-  named,
+  addressOf,
+  COPY,
+  EMAIL_LABEL,
+  USER_ID_FOR_SUPPORT,
   SAVE,
   SAVED,
   setting,
@@ -38,7 +40,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
-import { cn } from '@/lib/utils'
 
 const STUDY = STUDY_SETTINGS.map((name) => ({ name, label: SETTING_LABEL[name] }))
 
@@ -82,15 +83,26 @@ function Account({ me }: { me: Me | undefined }) {
       <SectionHeading title={ACCOUNT} />
       <Panel>
         <div className="flex flex-wrap items-center gap-stack">
-          <div className="flex-1">
-            <p className="font-medium">{named(me)}</p>
-            <p className={cn('text-meta text-muted-foreground', me?.email && 'font-mono')}>
-              {meLine(me)}
-            </p>
-            {me && connectedLine(me.accounts, me.email) && (
-              <p className="text-meta text-muted-foreground">{connectedLine(me.accounts, me.email)}</p>
+          <dl className="min-w-0 grow basis-56 space-y-stack">
+            <div className="space-y-0.5">
+              <dt className="text-meta text-muted-foreground">{EMAIL_LABEL}</dt>
+              <dd>{addressOf(me)}</dd>
+              {me && connectedLine(me.accounts, me.email) && (
+                <dd className="text-meta text-muted-foreground">{connectedLine(me.accounts, me.email)}</dd>
+              )}
+            </div>
+            {me && (
+              <div className="space-y-1">
+                <dt className="text-meta text-muted-foreground">{USER_ID_FOR_SUPPORT}</dt>
+                <dd className="flex min-w-0 items-center gap-2">
+                  <code className="code-inline truncate font-mono">{me.user_id}</code>
+                  <Button variant="outline" size="sm" onClick={() => void navigator.clipboard.writeText(me.user_id)}>
+                    {COPY}
+                  </Button>
+                </dd>
+              </div>
             )}
-          </div>
+          </dl>
           <Button variant="outline" onClick={() => setApps(true)}>
             <Smartphone />
             {SIGNED_IN_DEVICES}

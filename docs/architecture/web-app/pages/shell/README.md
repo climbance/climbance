@@ -93,7 +93,8 @@ read found.
 - **The menu's rows are the standard menu rows, 32px tall at density -2.**
   The menu is 240px wide. Settings, the author pages for an author and the
   signed-in devices come first. A rule then sets Sign out apart, in the
-  neutral text colour, since signing out loses nothing the outbox holds.
+  neutral text colour. Signing in again undoes a sign-out, and unsent
+  records get a warning before anything is lost.
 - **The menu leaves the engine's own id to the settings.** The id is needed
   only when the user writes to support, and the settings show it with a copy
   press.

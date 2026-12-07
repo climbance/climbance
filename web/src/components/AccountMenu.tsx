@@ -6,7 +6,7 @@ import {
   ACCOUNT,
   AUTHOR_LINK,
   initial,
-  menuName,
+  addressOf,
   SETTINGS,
   SIGN_OUT,
   SIGNED_IN,
@@ -52,7 +52,7 @@ export function AccountMenu() {
                   {initial(me.data)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-body">{menuName(me.data)}</p>
+                  <p className="truncate text-body">{addressOf(me.data)}</p>
                   <p className="text-meta text-muted-foreground">{SIGNED_IN}</p>
                 </div>
               </div>

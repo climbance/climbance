@@ -7,7 +7,7 @@ import {
   ACCOUNT,
   type components,
   initial,
-  menuName,
+  addressOf,
   SETTINGS,
   SIGN_OUT,
   SIGNED_IN,
@@ -99,7 +99,7 @@ export function AccountMenu() {
           />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text variant="bodyMedium" numberOfLines={1} ellipsizeMode="tail">
-              {menuName(me)}
+              {addressOf(me)}
             </Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {SIGNED_IN}
