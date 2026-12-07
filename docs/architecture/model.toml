@@ -1281,6 +1281,7 @@ src = [
     "web/src/components/SettingsRows.tsx",
     "web/src/pages/SettingsPage.test.tsx",
     "web/src/pages/LoginPage.tsx",
+    "web/src/pages/LoginPage.test.tsx",
     "web/src/components/ProviderIcon.tsx",
     "web/src/pages/PrivacyPage.tsx",
     "web/src/pages/TermsPage.tsx",

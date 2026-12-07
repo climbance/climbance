@@ -1,6 +1,7 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 
 import {
+  APP_HOME,
   BRAND_NAME,
   continueWith,
   devLoginAs,
@@ -29,6 +30,12 @@ export function LoginPage() {
   const [search] = useSearchParams()
   const refused = search.get('refused')
   const providers = offered.data?.providers.length ?? 0
+  // a 401 here is the expected answer, and the client leaves this page be
+  const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
+
+  if (me.data) return <Navigate replace to={APP_HOME} />
+  // the form waits for the session's answer, so a signed-in user never sees it
+  const form = me.error === undefined ? { retry: offered.retry } : offered
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
@@ -60,7 +67,7 @@ export function LoginPage() {
 
           <Loaded
             of={OF.signIn}
-            state={offered}
+            state={form}
             blank={NO_SIGN_IN}
             blankWhen={(one) => one.providers.length === 0 && one.dev_login === null}
           >

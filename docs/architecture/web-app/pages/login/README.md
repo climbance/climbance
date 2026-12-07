@@ -8,6 +8,10 @@ without a session. `../../../api/sign-in.md` gives the sign-in flow.
   every section behind the menu answers 401 to a request carrying none. The
   policy, the terms and the deletion page name the login as their way back,
   since the login is the page each is reached from.
+- **The web login sends a browser holding a session to the board.** The
+  page asks `/api/me` as it opens, and the form waits for the answer. The
+  website's Sign in link points at `/login`, so a signed-in user who follows
+  it would otherwise be asked to sign in again.
 - The web offers a provider only when its client is configured and says
   when there is no sign-in option. It separates the development login
   from provider buttons when both are available.
