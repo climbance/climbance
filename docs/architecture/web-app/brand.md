@@ -74,8 +74,12 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   its blades on the bottom edge. The symbol shrinks in a short window, so it
   never reaches the line.
 - **Under 768px the brand side becomes a band over the form**, holding the
-  logo and the line at the headline size. The symbol is left out, since it
-  would push the sign-in buttons below the fold on a phone.
+  logo and the line. The symbol is left out, since it would push the sign-in
+  buttons below the fold on a phone.
+- **In the band the line reads in the body role at medium weight**, 8px under
+  the logo. The form's title is the page's heading, so the line steps down
+  under it, as on the phone app's login. At the headline size the logo, the
+  line and the title read as three bold lines of one size, and none led.
 - **A solving submission opens the solved panel under the code**, on both
   clients. The heading reads `Solved in <time>` where the timer ran, and
   `Solved` where it did not. The lines under it say what the solve earned,

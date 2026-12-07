@@ -41,8 +41,9 @@ export function LoginPage() {
     <div className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
       <div className="flex flex-col bg-brand-wash px-gutter py-6 md:px-10 md:pt-10 md:pb-0">
         <Logo className="h-7 self-start" label={BRAND_NAME} />
-        {/* not a heading: the form's title is the page's h1 */}
-        <p className="mt-4 text-headline text-brand-deep md:mt-14 md:text-[clamp(2rem,3.4vw,3rem)] md:leading-[1.05] md:tracking-[-0.035em]">
+        {/* not a heading: the form's title is the page's h1, so on a phone
+            the line steps down to the body role */}
+        <p className="mt-2 text-body font-medium text-brand-deep md:mt-14 md:text-[clamp(2rem,3.4vw,3rem)] md:leading-[1.05] md:font-semibold md:tracking-[-0.035em]">
           {BRAND_LINE}
         </p>
         {/* absolute, so a short window shrinks the symbol under the line
