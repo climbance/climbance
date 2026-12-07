@@ -32,8 +32,8 @@ copy-corpus` names the deployed store through the tunnel in
 - **A problem is copied with every product record naming it.** These are its
   cases, its solutions with their verification runs, solution claims and
   template matches, the site outcomes of the writing that landed it, its
-  difficulty draws and ratings, its trials, and the calls those records
-  name. A writing that never landed stays local.
+  difficulty draws and ratings, and the calls those records name. A writing
+  that never landed stays local.
 - **A problem the deployed store already holds brings nothing.** The deployed
   store writes solution claims and difficulty ratings of its own, under its own
   ids. A local copy of one of them would be a second record on the same

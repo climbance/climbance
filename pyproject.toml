@@ -128,7 +128,6 @@ modules = [
     "climb.verifications",
     "climb.cards",
     "climb.ratings",
-    "climb.trials",
     "climb.judgements",
     "climb.keylines",
 ]
@@ -142,7 +141,7 @@ layers = [
     "climb.graduation",
     "climb.generation : climb.ladder : climb.recall : climb.judging : climb.retirement : climb.feedback : climb.difficulty",
     "climb.attempt_claims : climb.solution_claims : climb.matches : climb.board : climb.cards : climb.sitting : climb.template_schedule",
-    "climb.classifier : climb.mint : climb.log : climb.knowledge : climb.outcomes : climb.problems : climb.solutions : climb.cases : climb.drafts : climb.ratings : climb.trials : climb.judgements : climb.keylines : climb.verifications : climb.techniques : climb.mutation : climb.calls : climb.runs : climb.scorer : climb.glicko",
+    "climb.classifier : climb.mint : climb.log : climb.knowledge : climb.outcomes : climb.problems : climb.solutions : climb.cases : climb.drafts : climb.ratings : climb.judgements : climb.keylines : climb.verifications : climb.techniques : climb.mutation : climb.calls : climb.runs : climb.scorer : climb.glicko",
     "climb.runner",
     "climb.schema : climb.ids : climb.storage : climb.standing : climb.statement : climb.caps",
 ]
@@ -167,8 +166,7 @@ source_modules = [
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.trials",
-    "climb.verifications",
+    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.api"]
 allow_indirect_imports = true
@@ -189,8 +187,7 @@ source_modules = [
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.trials",
-    "climb.verifications",
+    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.broker"]
 allow_indirect_imports = true
@@ -211,8 +208,7 @@ source_modules = [
     "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.trials",
-    "climb.verifications",
+    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.runner.child"]
 allow_indirect_imports = true
@@ -233,8 +229,7 @@ source_modules = [
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.trials",
-    "climb.verifications",
+    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.cli"]
 allow_indirect_imports = true

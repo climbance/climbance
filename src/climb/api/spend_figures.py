@@ -13,7 +13,6 @@ from climb.outcomes.table import site_outcomes
 from climb.ratings.table import difficulty_draws
 from climb.solution_claims.table import solution_claims
 from climb.storage import Database
-from climb.trials.table import trials
 
 PERIOD_DAYS = 30
 UNCITED = "uncited"
@@ -37,7 +36,6 @@ def spend_figures(root: Database, now: datetime) -> SpendFigures:
     cited = union_all(
         select(site_outcomes.c.call_id, ("generation · " + site_outcomes.c.site).label("part")),
         select(difficulty_draws.c.call_id, literal("difficulty · judge")),
-        select(trials.c.call_id, literal("difficulty · panel")),
         select(attempt_claims.c.call_id, literal("classifier")),
         select(solution_claims.c.call_id, literal("classifier")),
         select(template_matches.c.call_id, literal("matcher")),

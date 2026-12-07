@@ -111,7 +111,6 @@ from climb.schema.solution_claim import ClaimHead, SolutionClaim
 from climb.schema.technique import Kind, Technique
 from climb.schema.test_run import ReferenceOutcome, TestRun, TestRunCase, TestRunHead
 from climb.schema.timer import Timer, Untimed
-from climb.schema.trial import Trial
 from climb.schema.verification import AttemptVerification, Execution, Verification
 
 __all__ = [
@@ -246,7 +245,6 @@ __all__ = [
     "Timer",
     "Tolerance",
     "Topic",
-    "Trial",
     "Untimed",
     "Verification",
     "WritingState",

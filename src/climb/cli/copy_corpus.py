@@ -32,7 +32,6 @@ from climb.ratings.table import (
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import Database
-from climb.trials.table import trials
 from climb.verifications.table import verification_case_results, verifications
 
 # the order a foreign key needs: every row after the rows it names
@@ -50,7 +49,6 @@ ORDER: tuple[Table, ...] = (
     difficulty_draws,
     difficulty_ratings,
     difficulty_rating_draws,
-    trials,
     ai_tasks,
     ai_task_cases,
     ai_gradings,
@@ -153,7 +151,6 @@ def planned(source: Connection, target: Connection, kinds: Iterable[str] = KINDS
     rows[difficulty_corrections] = read(
         source, difficulty_corrections, difficulty_corrections.c.id.in_(corrected)
     )
-    rows[trials] = read(source, trials, trials.c.problem_id.in_(ids))
     if "ai-tasks" in kinds:
         ai_planned(source, target, rows)
     named = {row["call_id"] for one in rows.values() for row in one if row.get("call_id")}

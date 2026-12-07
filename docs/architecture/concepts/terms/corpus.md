@@ -105,17 +105,6 @@ without redefining them.
 - **Anchor set**: the fixed list of anchors a correction is fitted on, named
   by its hash. Some of its anchors are held out of the line.
 
-## The panel
-
-- **Panel**: the model configurations whose trials are stored, ranging from
-  weak to strong. Each configuration is a **member**. The trials check the
-  judge on the corpus, and no score is read from them.
-- **Trial**: one member's solution to one problem, with its verdict. A `Trial`
-  record stores one. An attempt is a different thing: a user's solution.
-- **Difficulty fit** (fit): one item response fit over the panel's trials,
-  linked to the contest scale on the anchors. The first fit failed its metric,
-  so no fit is stored and no record holds one.
-
 ## The calibration corpus
 
 - **Calibration corpus**: the platform problems and attempts under

@@ -95,7 +95,6 @@ flowchart LR
         climb_statement["statement"]
         climb_storage["storage"]
         climb_techniques["techniques"]
-        climb_trials["trials"]
         climb_verifications["verifications"]
     end
     subgraph g4["API, Sandbox and Command line"]
@@ -121,7 +120,6 @@ flowchart LR
     climb_api --> climb_solution_claims
     climb_api --> climb_submissions
     climb_api --> climb_suggestion_fate
-    climb_api --> climb_trials
     climb_api --> climb_verifications
     climb_assistant --> climb_assistant_reply
     climb_assistant --> climb_sitting
@@ -148,8 +146,7 @@ flowchart LR
     climb_cli --> climb_keylines
     climb_cli --> climb_retirement
     climb_cli --> climb_solution_claims
-    climb_cli --> climb_trials
-    climb_difficulty --> climb_sitting
+    climb_difficulty --> climb_calls
     climb_feedback --> climb_log
     climb_generation --> climb_drafts
     climb_generation --> climb_matches

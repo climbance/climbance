@@ -183,14 +183,12 @@ from climb.schema import (
     TestRunCase,
     Timer,
     Topic,
-    Trial,
     Verification,
 )
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
-from climb.trials.table import trials
 from climb.verifications.table import verification_case_results, verifications
 
 # every stored record and its table. Each store adds its own as its tables land
@@ -259,7 +257,6 @@ STORED: list[Stored] = [
     Stored(DifficultyRating, difficulty_ratings, elsewhere=frozenset({"draw_ids"})),
     Stored(DifficultyCorrection, difficulty_corrections),
     Stored(DifficultyDraw, difficulty_draws, through_call=True, required=frozenset({"call_id"})),
-    Stored(Trial, trials, through_call=True, required=frozenset({"call_id"})),
     Stored(TemplateMatch, template_matches, through_call=True),
     Stored(SiteOutcome, site_outcomes, through_call=True, required=frozenset({"call_id"})),
     Stored(AssistantTurn, assistant_turns),
@@ -848,7 +845,6 @@ APPEND_ONLY = {
     "difficulty_ratings",
     "difficulty_corrections",
     "difficulty_draws",
-    "trials",
     "template_matches",
     "verifications",
     "site_outcomes",

@@ -132,7 +132,6 @@ flowchart LR
             difficulty_draws
             difficulty_rating_draws
             difficulty_ratings
-            trials
         end
         subgraph exercise_items_tables["Exercise items"]
             judgement_items
@@ -260,7 +259,6 @@ flowchart LR
     timer_pauses --> timers
     timers --> problems
     topics --> modules
-    trials --> problems
     verification_case_results --> test_cases
     verification_case_results --> verifications
     verifications --> solutions
@@ -352,7 +350,6 @@ flowchart LR
 | `timer_pauses` | Sitting | `timer_id` → `timers` |
 | `timers` | Sitting | `problem_id` → `problems`, `user_id` → `users` |
 | `topics` | Seed | `module_id` → `modules` |
-| `trials` | Difficulty | `call_id` → `calls`, `problem_id` → `problems` |
 | `users` | Sign-in |  |
 | `verification_case_results` | Generation | `case_id` → `test_cases`, `verification_id` → `verifications` |
 | `verifications` | Generation | `solution_id` → `solutions` |

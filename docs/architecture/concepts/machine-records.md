@@ -1,8 +1,8 @@
 # Machine records
 
 The fields every record written by a model carries. Claims, template matches,
-solution claims, canonical solutions, trials and the arguments of a test case
-are written by a model. Each of them carries the same fields to stay
+solution claims, canonical solutions and the arguments of a test case are
+written by a model. Each of them carries the same fields to stay
 comparable, and those fields are stated here once. `../cli/calls.md` gives the
 call log the records cite.
 

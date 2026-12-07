@@ -8,8 +8,6 @@ scores through `climb difficulty judge`. A `user` rating is written by hand.
 | File | Holds |
 |---|---|
 | [`judge.md`](judge.md) | The difficulty judge: its draws, the correction to the contest scale, the records and the run |
-| [`fits.md`](fits.md) | The panel, the anchors, the first fit's result, and what the trials are for now |
-| [`trials.md`](trials.md) | A panel member's solution to one problem |
 | [`criteria.md`](criteria.md) | What easy, medium and hard mean |
 | [`easy-templates.md`](easy-templates.md) | The templates that admit an easy problem |
 
@@ -88,9 +86,6 @@ scores through `climb difficulty judge`. A `user` rating is written by hand.
 - **A problem landed after the latest judge run has no score until the next
   run rates it.** The judge rates each problem from its own statement, so the
   new score needs no other problem rated again.
-- **The `fit` source is removed with the `DifficultyFit` record.** No fit was
-  ever stored, so no rating names one, and the removal deletes no row.
-  [`fits.md`](fits.md) gives why the panel's fit is not the score's source.
 - **Every reader of a label reads the standing difficulty.** These readers are
   the badge, the listing's filter and a card's selector.
 - **A loaded problem carries the label of its standing score in

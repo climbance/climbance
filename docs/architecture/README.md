@@ -280,7 +280,7 @@ flowchart TB
         eval_set["Eval set<br/>Holds the hand-claimed attempts adjudicated against a frontier model, and scores each classifier configuration against them."]
         generation["Generation<br/>Writes each problem through its six call sites, and lands it with its cases and its solutions."]
         ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."]
-        difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."]
+        difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, and stores each problem's rating."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
         matcher["Matcher<br/>Reads a canonical beside its statement and names the card templates it displays."]
@@ -302,7 +302,7 @@ flowchart TB
     ai_task_generation -->|"revises the AI drafts and lands each AI task"| database
     ai_task_generation -->|"has the server grade both components [SSH, forced command]"| api
     difficulty -->|"asks the judge for each draw, and each panel member for a solution"| calls
-    difficulty -->|"appends the draws, the corrections, the ratings and the trials"| database
+    difficulty -->|"appends the draws, the corrections and the ratings"| database
     seed -->|"asks each panel model for a claim's model witness"| calls
     seam_checks -.->|"reads the rows breaking each seam rule"| database
     calls -.->|"sends each request, pinned to one endpoint"| model_router

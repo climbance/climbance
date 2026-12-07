@@ -20,7 +20,6 @@ from climb.cli.flags import (
 )
 from climb.cli.seams import SHOWN
 from climb.cli.seed import BadLine
-from climb.difficulty import TRIES
 from climb.schema import CallSite, ProblemDifficulty, RetirementReason
 from climb.scorer.spot import SAMPLE as SPOT_SAMPLE
 from climb.scorer.spot import SEED as SPOT_SEED
@@ -230,22 +229,8 @@ def main() -> None:
 
     ai_task_arguments(sub)
 
-    difficulty_parser = command(
-        sub, "difficulty", "the panel's trials, and the judge's correction and ratings"
-    )
+    difficulty_parser = command(sub, "difficulty", "the judge's correction and ratings")
     difficulty_action = difficulty_parser.add_subparsers(dest="action", required=True)
-    trials_parser = difficulty_action.add_parser(
-        "trials",
-        help="every panel member's tries on every served problem",
-        formatter_class=Defaults,
-    )
-    trials_parser.add_argument(
-        "--tries", type=int, default=TRIES, help="tries per member per problem"
-    )
-    trials_parser.add_argument("--workers", type=int, default=6, help="calls in flight at once")
-    trials_parser.add_argument(
-        "--budget", type=float, default=10.0, help="dollars, then no new call"
-    )
     correct_parser = difficulty_action.add_parser(
         "correct",
         help="fit the judge's line to the contest scale on the anchors' draws",

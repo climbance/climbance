@@ -1,7 +1,7 @@
-"""The panel's trials, the judge's correction, and the judge's ratings.
+"""The judge's correction and the judge's ratings.
 
-`cli/difficulty/judge.md` and `trials.md` give the design. The anchors and
-their draws are read from files outside every repository, and never stored.
+`cli/difficulty/judge.md` gives the design. The anchors and their draws are
+read from files outside every repository, and never stored.
 """
 
 import argparse
@@ -15,87 +15,20 @@ from pathlib import Path
 
 from climb.calls import CallLog, Transport
 from climb.cli.transport import transport
-from climb.difficulty import (
-    PANEL,
-    Anchor,
-    Member,
-    correct,
-    draw,
-    rating,
-    standing_correction,
-    trial,
-)
+from climb.difficulty import Anchor, correct, draw, rating, standing_correction
 from climb.difficulty.judge import current
 from climb.generation import Corpus
 from climb.ratings import CorrectionLog, DrawLog, RatingLog
-from climb.schema import DifficultyDraw, Problem, Trial, band
+from climb.schema import DifficultyDraw, Problem, band
 from climb.storage import Database
-from climb.trials import TrialLog
 
 HASH_LENGTH = 12
 
 
 def difficulty(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
-    if args.action == "trials":
-        return trials(args, parser, root)
     if args.action == "correct":
         return corrected(args, parser, root)
     return judged(args, parser, root)
-
-
-def trials(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
-    """Every member's tries on every served problem, skipping those stored."""
-    corpus = Corpus.at(root)
-    served = [one for one in corpus.problems.all() if one.served]
-    log, calls = TrialLog(root), CallLog(root)
-    done = {(one.problem_id, member_of(one), one.try_number) for one in log.all()}
-    jobs = [
-        (problem, member, n)
-        for n in range(1, args.tries + 1)
-        for member in PANEL
-        for problem in served
-        if (problem.id, key(member), n) not in done
-    ]
-    print(f"difficulty: {len(jobs)} trial(s) to run over {len(served)} problem(s)")
-    sender = transport(args, parser)
-    lock, spent, judging = threading.Lock(), [0.0], threading.Semaphore(1)
-
-    def one(job: tuple[Problem, Member, int]) -> None:
-        problem, member, n = job
-        with lock:
-            if spent[0] >= args.budget:
-                return
-        cases = corpus.cases.for_problem(problem.id)
-        try:
-            made = trial(problem, cases, member, n, transport=sender, calls=calls, judging=judging)
-        except Exception as exc:  # the call is logged; the trial is retried on the next run
-            sys.stderr.write(f"{problem.id[:8]} {label(key(member))} try {n}: {exc}\n")
-            return
-        log.append(made)
-        with lock:
-            spent[0] += made.cost or 0
-            print(
-                f"{problem.id[:8]} {label(key(member)):<34} {made.outcome}"
-                f" {made.cases_passed}/{made.cases_run} ${spent[0]:.3f}",
-                flush=True,
-            )
-
-    with ThreadPoolExecutor(args.workers) as pool:
-        list(pool.map(one, jobs))
-    print(f"difficulty: spent ${spent[0]:.3f}")
-
-
-def member_of(one: Trial) -> tuple[str, str, str]:
-    return (one.model or "", one.effort or "", one.pin or "")
-
-
-def key(member: Member) -> tuple[str, str, str]:
-    c = member.configuration
-    return (c.model, c.effort, c.pin)
-
-
-def label(member: tuple[str, str, str]) -> str:
-    return f"{member[0].split('/')[-1]}/{member[1]}"
 
 
 def corrected(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:

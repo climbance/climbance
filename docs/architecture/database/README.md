@@ -22,7 +22,6 @@ class links to the file that specifies the record.
 | [Difficulty ratings](../cli/difficulty/README.md) | product | global | append-only | the store |
 | [Difficulty corrections](../cli/difficulty/judge.md) | product | global | append-only | the store |
 | [Difficulty draws](../cli/difficulty/judge.md) | product | global | append-only | the store, or beside the anchors for an anchor's draw |
-| [Trials](../cli/difficulty/trials.md) | product | global | append-only | the store, or beside the anchors for an anchor's trial |
 | [Verification runs](../cli/generation/verification-runs.md) | product | global | append-only | the store |
 | [Template matches](../cli/matcher.md) | product | global | append-only | the store |
 | [Judgement items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |

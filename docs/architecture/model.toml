@@ -214,7 +214,7 @@ runs = [
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
     "climb.statement", "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate", "climb.techniques", "climb.timer",
-    "climb.template_schedule", "climb.trials", "climb.verifications",
+    "climb.template_schedule", "climb.verifications",
 ]
 
 [[element]]
@@ -298,7 +298,7 @@ runs = [
     "climb.mutation", "climb.outcomes", "climb.problems",
     "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
-    "climb.storage", "climb.techniques", "climb.trials", "climb.verifications",
+    "climb.storage", "climb.techniques", "climb.verifications",
 ]
 
 # Components of the API: the core loop, from an attempt arriving to the next
@@ -829,20 +829,18 @@ id = "difficulty"
 kind = "component"
 container = "cli"
 name = "Difficulty"
-role = "Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."
+role = "Judges each statement's rating, corrects it to the contest scale on the anchors, and stores each problem's rating."
 doc = "cli/difficulty/README.md"
 src = [
     "src/climb/difficulty/**",
     "src/climb/ratings/**",
-    "src/climb/trials/**",
     "src/climb/cli/difficulty.py",
     "src/climb/schema/judged.py",
     "src/climb/schema/rating.py",
-    "src/climb/schema/trial.py",
 ]
 tables = [
     "difficulty_corrections", "difficulty_draws", "difficulty_rating_draws",
-    "difficulty_ratings", "trials",
+    "difficulty_ratings",
 ]
 
 [[element]]
@@ -1921,7 +1919,7 @@ access = "writes"
 [[relation]]
 from = "difficulty"
 to = "database"
-label = "appends the draws, the corrections, the ratings and the trials"
+label = "appends the draws, the corrections and the ratings"
 access = "writes"
 
 [[relation]]

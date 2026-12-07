@@ -62,7 +62,6 @@ from climb.schema import (
     TestRun,
     Timer,
     Topic,
-    Trial,
     Verification,
 )
 
@@ -80,7 +79,6 @@ RECORDS: list[type[BaseModel]] = [
     DifficultyRating,
     DifficultyCorrection,
     DifficultyDraw,
-    Trial,
     JudgementItem,
     Judgement,
     KeyLineItem,

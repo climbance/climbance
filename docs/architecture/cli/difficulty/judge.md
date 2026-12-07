@@ -18,6 +18,13 @@ anchors. `climb difficulty judge` writes the scores.
   ratings, and its score on the anchors then measures memory as well as
   judgement. A stronger judge with a later cutoff is not chosen on a score the
   anchors cannot check.
+- **A fit over models' solve rates was tried first and set aside.** Five
+  model configurations, from weak to strong, each solved the anchors three
+  times, and an item response model read each anchor's difficulty from the
+  outcomes. The fitted difficulty ranked the 132 anchors at a Spearman
+  correlation of 0.33 with their rating, against the judge's 0.75. Its
+  log-loss on the 42 held-out anchors, 0.480, was within noise of the 0.491
+  of a baseline predicting each configuration's mean solve rate.
 - **A draw is one judge call on one statement, and the rating it answered.**
   The judge is sampled at the endpoint's default temperature, unlike the
   greedy answering sites in `../../concepts/machine-records.md`. Draws of one
@@ -48,9 +55,8 @@ anchors. `climb difficulty judge` writes the scores.
   fitted to that judge's habits.
 - **A correction names the anchor set by its hash, and names no anchor.** The
   anchors' draws and their calls are kept beside the anchors, outside every
-  repository, as `trials.md` gives for the anchors' trials. Their prompts hold
-  third-party statements. The command fitting a correction reads those draws
-  from a file named on the command line.
+  repository. Their prompts hold third-party statements. The command fitting
+  a correction reads those draws from a file named on the command line.
 - **A correction's deviation is the standard deviation of the held-out
   anchors' residuals**, each the anchor's contest rating minus its corrected
   score. The held-out anchors play no part in the line, so their residuals
@@ -68,8 +74,8 @@ anchors. `climb difficulty judge` writes the scores.
   0.75.
 - **The transfer from anchors to the corpus is not measured.** An anchor reads
   standard input, and a corpus problem's statement carries the signature of
-  `solve`. No corpus problem has a contest rating. `fits.md` gives the one
-  check the store can make on the corpus.
+  `solve`. No corpus problem has a contest rating, so the judge's error on
+  the corpus cannot be measured.
 
 ## The records
 
