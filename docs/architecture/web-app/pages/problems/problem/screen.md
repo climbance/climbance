@@ -11,6 +11,9 @@ page's behaviour: its path, the timer, the runs and the submissions.
   the ladder as `Rung 3 of 4`, a progress bar of the required rungs, and
   `2 of 3 required solved`. The page reads the card again after each
   submission, so a solve moves the count at once.
+- **The card's title in the strip is a link to the card's page**, underlined
+  under the pointer. A learner on a rung reaches the card's reading from the
+  card's name, as well as from `Back to the card` in the toolbar.
 - **A problem opened outside a card reads `From the board`**, `From the
   problems` or `From` and the technique. The board and the listing add
   `Practice outside a card. The technique shows after you solve.` The page

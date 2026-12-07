@@ -25,6 +25,7 @@ describe('the strip under the toolbar', () => {
   it('names the card, the rung and the required rungs solved', () => {
     expect(problemContext(card, studied(false), 'p3', { made: 0, solvedOn: null })).toEqual({
       title: 'Sliding window',
+      card: 'sliding-window',
       rung: 'Rung 3 of 4',
       required: { solved: 2, total: 3, text: '2 of 3 required solved' },
       note: null,
@@ -43,6 +44,7 @@ describe('the strip under the toolbar', () => {
   it('says the board hides the technique until the solve', () => {
     expect(problemContext({ kind: 'board' }, null, 'p1', { made: 1, solvedOn: null })).toMatchObject({
       title: 'From the board',
+      card: null,
       note: 'Practice outside a card. The technique shows after you solve.',
       attempt: '2nd try this session',
     });

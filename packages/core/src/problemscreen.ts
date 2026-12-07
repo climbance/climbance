@@ -13,6 +13,8 @@ export const REQUIRED_RUNGS = 'required rungs solved';
 
 export interface ProblemContext {
   title: string;
+  // the card the problem is a rung of, whose page the title opens
+  card: string | null;
   // the problem's place on the card's ladder, where it is a rung
   rung: string | null;
   required: { solved: number; total: number; text: string } | null;
@@ -55,7 +57,7 @@ export function problemContext(
   if (from.kind !== 'card') {
     // a technique pick already names the technique
     const note = from.kind === 'technique' ? OUTSIDE_A_CARD : `${OUTSIDE_A_CARD} ${TECHNIQUE_AFTER}`;
-    return { title: fromTitle(from), rung: null, required: null, note, attempt };
+    return { title: fromTitle(from), card: null, rung: null, required: null, note, attempt };
   }
   const title = studied?.card.title ?? from.title ?? from.slug;
   const rungs = studied?.rungs ?? [];
@@ -64,6 +66,7 @@ export function problemContext(
   const solved = required.filter((one) => one.solved).length;
   return {
     title,
+    card: from.slug,
     rung: at === -1 ? null : `Rung ${at + 1} of ${rungs.length}`,
     required: required.length
       ? { solved, total: required.length, text: `${solved} of ${required.length} required solved` }
