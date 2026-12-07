@@ -131,7 +131,7 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 120 }]}
         keyboardShouldPersistTaps="handled"
       >
-        <Heading title={ACCOUNT} />
+        <Heading sub title={ACCOUNT} />
         <View style={styles.row}>
           {st.hasToken ? (
             <View style={{ flex: 1, minWidth: 0, gap: space[3] }}>
@@ -213,7 +213,7 @@ export default function SettingsScreen() {
           onValueChange={(v) => scheme.choose(v as typeof scheme.choice)}
           buttons={SCHEME_CHOICES.map((x) => ({ value: x.value, label: x.label }))}
         />
-        <Heading title={STUDY} />
+        <Heading sub title={STUDY} />
         {/* the study settings in the order core lists them, as the web's page reads them */}
         {STUDY_SETTINGS.map((name) => (
           <Fragment key={name}>
@@ -236,7 +236,7 @@ export default function SettingsScreen() {
         ) : null}
         {st.hasToken ? (
           <>
-            <Heading title={FEEDBACK} />
+            <Heading sub title={FEEDBACK} />
             <SendFeedback />
           </>
         ) : null}

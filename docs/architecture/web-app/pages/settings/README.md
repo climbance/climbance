@@ -10,6 +10,11 @@ The account menu opens it, as `../shell/README.md` gives.
   Feedback comes before the record. The record's export and the account's
   deletion come last on both clients, since the deletion is the one act there
   that cannot be undone.
+- **The page is one centred column, at most 720px wide.** The title takes
+  the title role, below the display a reading page takes, and its lead line
+  is meta in the muted colour. Each section's heading is the small section
+  heading. A page of standing choices is scanned for one row, and a display
+  title would push the rows below the fold.
 - **A study setting is a record of the user's log**, so a change on one client
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the

@@ -65,7 +65,7 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <section className="space-y-stack">
-      <SectionHeading title={YOUR_RECORD} />
+      <SectionHeading small title={YOUR_RECORD} />
       <Panel>
         <div className="flex flex-wrap items-center gap-stack">
           <p className="flex-1 text-meta text-muted-foreground">{EXPORT_NOTE}</p>

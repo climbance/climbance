@@ -74,7 +74,7 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <>
-      <Heading title={YOUR_RECORD} />
+      <Heading sub title={YOUR_RECORD} />
       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
         {EXPORT_NOTE}
       </Text>

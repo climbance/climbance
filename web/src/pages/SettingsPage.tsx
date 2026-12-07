@@ -56,8 +56,9 @@ export function SettingsPage() {
   const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
 
   return (
-    <section className="space-y-section">
-      <PageHeader title={SETTINGS} note={SETTINGS_NOTE} />
+    // one centred column: a page of standing choices reads down, not across
+    <section className="mx-auto w-full max-w-180 space-y-section">
+      <PageHeader small title={SETTINGS} note={SETTINGS_NOTE} />
       <Account me={me.data} />
       <Loaded of={OF.settings} state={loadedFrom(k, values)}>
         {/* a value another device set reaches the fields at its sync */}
@@ -66,7 +67,7 @@ export function SettingsPage() {
         )}
       </Loaded>
       <section className="space-y-stack">
-        <SectionHeading title={FEEDBACK} />
+        <SectionHeading small title={FEEDBACK} />
         <SendFeedback />
       </section>
       {/* last: the one act on the page that cannot be undone */}
@@ -80,7 +81,7 @@ function Account({ me }: { me: Me | undefined }) {
 
   return (
     <section className="space-y-stack">
-      <SectionHeading title={ACCOUNT} />
+      <SectionHeading small title={ACCOUNT} />
       <Panel>
         <div className="flex flex-wrap items-center gap-stack">
           <dl className="min-w-0 grow basis-56 space-y-stack">
@@ -141,7 +142,7 @@ function Study({ stored, said, onSaid: setSaid }: StudyProps) {
 
   return (
     <section className="space-y-stack">
-      <SectionHeading title={STUDY_HEADING} />
+      <SectionHeading small title={STUDY_HEADING} />
       <Panel>
         {STUDY.map(({ name, label }) => (
           <div key={name} className="flex flex-wrap items-center gap-stack">
