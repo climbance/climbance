@@ -1,24 +1,35 @@
 // the brand's marks as path data, drawn by both clients: `web-app/brand.md`.
 // The letters are outlines, so no font change can move them
 
-/** Three blades, each taller and broader than the last, on a 64 by 64 box. */
+/** Three blades, each taller and broader than the last, on a 64 by 64 box: 48px and up. */
 export const SYMBOL_PATHS = [
   'M3 19C4.7 34.0 8.5 45.4 14 49V58H3Z',
   'M18 12C20.2 22.5 25.5 30.5 33 33V58H18Z',
   'M37 5C40.6 11.0 49.0 15.6 61 17V58H37Z',
 ];
 
-/** Two blades, for a mark drawn under 24px. */
+/** The three blades for 20px to 47px: a thicker first blade and wider, even gaps. */
+export const SYMBOL_MEDIUM_PATHS = [
+  'M2 18C4.0 33.5 8.5 45.3 15 49V58H2Z',
+  'M20 11C22.4 22.5 28.0 31.2 36 34V58H20Z',
+  'M41 5C44.1 12.0 51.5 17.3 62 19V58H41Z',
+];
+
+/** Two blades, for a mark drawn under 20px. */
 export const SYMBOL_SMALL_PATHS = [
   'M4 15C6.8 28.5 13.5 38.8 23 42V58H4Z',
   'M29 5C33.6 12.0 44.5 17.3 60 19V58H29Z',
 ];
 
+/** The blades a symbol drawn `px` high takes. */
+export const symbolPaths = (px: number) =>
+  px < 20 ? SYMBOL_SMALL_PATHS : px < 48 ? SYMBOL_MEDIUM_PATHS : SYMBOL_PATHS;
+
 export const SYMBOL_VIEWBOX = '0 0 64 64';
 // cropped at the blades' feet, so a symbol at a bottom edge stands on it
 export const SYMBOL_STANDING_VIEWBOX = '0 0 64 58';
 
-// the wordmark's letters, and where the symbol stands beside them
+// the wordmark's letters, and where the medium symbol stands beside them
 export const LOGO_VIEWBOX = '-10 -800 5853 825';
 export const LOGO_SYMBOL_TRANSFORM = 'translate(-43 -826) scale(14.25)';
 export const LOGO_WORD_TRANSFORM = 'translate(960 0)';

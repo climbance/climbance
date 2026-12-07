@@ -28,7 +28,14 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
 - **`packages/core` holds the marks as path data, and both clients draw
   them.** The web draws the symbol in `brand` and the word in the text
   colour. The phone draws the same paths through `react-native-svg`.
-- **Under 24px the symbol drops to two blades.** The favicon draws the two
+- **The symbol is drawn in three versions, picked by its height.** At 48px
+  and up the symbol is the large one. From 20px to 47px the medium symbol
+  has a thicker first blade, wider and even gaps and slightly deeper curves.
+  At 24px the large symbol's first blade was a sliver and its curves were
+  lost. `symbolPaths` in `packages/core` picks the version.
+- **The logo always draws the medium symbol.** Every place shows the logo
+  under 48px high.
+- **Under 20px the symbol drops to two blades.** The favicon draws the two
   blades in the dark `brand` on the dark `brand-wash`. Three blades blur
   together at 16px.
 

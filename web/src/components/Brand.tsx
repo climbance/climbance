@@ -3,8 +3,9 @@ import {
   LOGO_VIEWBOX,
   LOGO_WORD_PATH,
   LOGO_WORD_TRANSFORM,
-  SYMBOL_PATHS,
+  SYMBOL_MEDIUM_PATHS,
   SYMBOL_VIEWBOX,
+  symbolPaths,
 } from '@climb/core'
 
 import { cn } from '@/lib/utils'
@@ -16,7 +17,7 @@ export function Logo({ className, label }: { className?: string; label?: string 
   return (
     <svg viewBox={LOGO_VIEWBOX} {...named} className={cn('w-auto', className)}>
       <g transform={LOGO_SYMBOL_TRANSFORM} className="text-brand">
-        {SYMBOL_PATHS.map((d) => (
+        {SYMBOL_MEDIUM_PATHS.map((d) => (
           <path key={d} d={d} fill="currentColor" />
         ))}
       </g>
@@ -25,19 +26,22 @@ export function Logo({ className, label }: { className?: string; label?: string 
   )
 }
 
-// the symbol alone, in the colour around it: 24px and up
+// the symbol alone, in the colour around it. `px` is the height the class
+// draws it at, which picks the blades: the large ones where it is left out
 export function BrandSymbol({
   className,
+  px = Infinity,
   viewBox = SYMBOL_VIEWBOX,
   preserve,
 }: {
   className?: string
+  px?: number
   viewBox?: string
   preserve?: string
 }) {
   return (
     <svg viewBox={viewBox} preserveAspectRatio={preserve} aria-hidden className={className}>
-      {SYMBOL_PATHS.map((d) => (
+      {symbolPaths(px).map((d) => (
         <path key={d} d={d} fill="currentColor" />
       ))}
     </svg>

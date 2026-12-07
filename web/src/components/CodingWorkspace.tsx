@@ -37,7 +37,7 @@ export function WorkspaceHeader({
           aria-label={BRAND_HOME}
           className="flex size-6 items-center"
         >
-          <BrandSymbol className="size-6 text-brand" />
+          <BrandSymbol px={24} className="size-6 text-brand" />
         </Link>
         {navigation}
         {title && <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>}

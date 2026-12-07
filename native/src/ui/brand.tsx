@@ -3,8 +3,9 @@ import {
   LOGO_VIEWBOX,
   LOGO_WORD_PATH,
   LOGO_WORD_TRANSFORM,
-  SYMBOL_PATHS,
+  SYMBOL_MEDIUM_PATHS,
   SYMBOL_VIEWBOX,
+  symbolPaths,
 } from '@climb/core';
 import Svg, { G, Path } from 'react-native-svg';
 import { useTheme } from 'react-native-paper';
@@ -27,7 +28,7 @@ export function Logo({ height, label }: { height: number; label: string }) {
       accessibilityLabel={label}
     >
       <G transform={LOGO_SYMBOL_TRANSFORM}>
-        {SYMBOL_PATHS.map((d) => (
+        {SYMBOL_MEDIUM_PATHS.map((d) => (
           <Path key={d} d={d} fill={palette(theme.dark).brand} />
         ))}
       </G>
@@ -36,13 +37,13 @@ export function Logo({ height, label }: { height: number; label: string }) {
   );
 }
 
-/** The symbol alone in the brand's colour, decorative: 24 and up. */
+/** The symbol alone in the brand's colour, decorative; its size picks the blades. */
 // `dark` draws the dark scheme's brand in either scheme, as the solved panel does
 export function BrandSymbol({ size, dark }: { size: number; dark?: boolean }) {
   const theme = useTheme();
   return (
     <Svg viewBox={SYMBOL_VIEWBOX} width={size} height={size} accessible={false}>
-      {SYMBOL_PATHS.map((d) => (
+      {symbolPaths(size).map((d) => (
         <Path key={d} d={d} fill={palette(dark ?? theme.dark).brand} />
       ))}
     </Svg>

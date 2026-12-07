@@ -48,7 +48,7 @@ export function NavMenu() {
           aria-label={BRAND_HOME}
           className="mr-1 flex shrink-0 items-center sm:mr-10"
         >
-          <BrandSymbol className="size-6 text-brand sm:hidden" />
+          <BrandSymbol px={24} className="size-6 text-brand sm:hidden" />
           <Logo className="hidden h-6 sm:block" />
         </Link>
         <div
