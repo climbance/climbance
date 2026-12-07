@@ -77,7 +77,6 @@ export const AUTHOR_TITLE = 'Author';
 
 // the board
 export const BOARD_NOTE = 'Start or continue a card or a module, or pick a technique.';
-export const BOARD_STUDYING = 'Cards in progress';
 // a technique's ability with its deviation, on the contest scale: `api/mastery.md`
 export const ABILITY = 'ability';
 export const abilityReading = (rating: number, deviation: number) => `${Math.round(rating)} ± ${Math.round(deviation)}`;
@@ -143,7 +142,6 @@ export const CARD_LOCKED = 'locked';
 export const CARD_MET = 'met';
 export const CARD_NOT_STARTED = 'not started';
 export const cardWaits = (titles: string[]) => `waits on ${titles.join(', ')}`;
-export const cardsCounted = (n: number) => (n === 1 ? '1 card' : `${n} cards`);
 export const CARD_TRIGGER = 'When to reach for it';
 export const CARD_BRIEF = 'The brief';
 // the brief's five sections, as `card-author` names them, and the labels the card's page reads them under
@@ -300,7 +298,6 @@ export const FINISH = 'Finish';
 export const keyboardToggle = (shown: boolean) => (shown ? 'Hide the keyboard' : 'Show the keyboard');
 export const mapLessonsToggle = (shown: boolean) => (shown ? 'Hide lessons' : 'Show lessons');
 export const NOT_SIGNED_IN = 'Not signed in.';
-export const RECALL_MARKS = 'recall';
 
 // the rest the pages typed inline
 export const studyingSince = (when: string) => `studying since ${when}`;

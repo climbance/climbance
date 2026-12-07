@@ -414,6 +414,21 @@ print(xs[1:3])  # [20, 30]
   ],
 };
 
+// the Algorithms module Overview's Fundamentals row reads, in its two scenarios alone
+const ALGO_IDS = ['algo-inv-1', 'algo-inv-2', 'algo-inv-3', 'algo-cost-1', 'algo-cost-2', 'algo-cost-3', 'algo-ds-1', 'algo-ds-2'];
+const algoCourse = {
+  slug: 'algo',
+  definition: {
+    title: 'Algorithms', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
+    topic: [{ slug: 'basics', title: 'Basics', subs: ['correctness', 'cost', 'structures'], sub_titles: { correctness: 'Correctness', cost: 'Cost', structures: 'Data structures' } }],
+  },
+  questions: ALGO_IDS.map((id, n) =>
+    question(id, 'basics', ['correctness', 'cost', 'structures'][Math.min(2, Math.floor(n / 3))], `Invented question ${n + 1}?`, ['The right answer.', 'A wrong answer.', 'Another wrong answer.'], ['A'])),
+  graph: { format: 2, needs: {}, match_up_to: 1, lesson: {} },
+  lesson_bodies: {},
+};
+const withAlgo = (one) => ({ ...one, courses: [...one.courses, algoCourse] });
+
 // a recall of the first form, run with one case of each outcome and a hint taken, before its
 // spaced check opens
 const RECALLED = 'grow-and-shrink';
@@ -492,6 +507,83 @@ const board = {
   ],
 };
 
+// Algorithms' overview at a first visit and with two cards underway: an
+// invented catalogue, each card's row as the engine lists it
+const LISTED = [
+  ['hashing', 'Hashing: one lookup instead of a scan', 'data-structures', [], 'Keep what you have seen in a set or a map, so each check is one lookup.'],
+  ['two-pointers', 'Two pointers: close in from both ends', 'searching-ordering', [], 'Move two indexes toward each other across a sorted list.'],
+  ['prefix-sum', 'Prefix sums: the total of any range', 'sequences-strings', [], 'Store running totals once, then read any range in one step.'],
+  ['breadth-first-search', 'Breadth-first search', 'graphs-trees', [], 'Visit a graph level by level from a start, nearest first.'],
+  ['binary-search', 'Binary search: halve the range', 'searching-ordering', [], 'Halve a sorted range until one candidate is left.'],
+  ['stack', 'Stack: last in, first out', 'data-structures', [], 'Hold open items so the latest is answered first.'],
+  ['sliding-window', 'Sliding window', 'sequences-strings', ['hashing'], 'A window kept valid as it slides.'],
+  ['monotonic-stack', 'Monotonic stack', 'data-structures', ['stack'], 'Keep a stack sorted to find the next larger item in one pass.'],
+  ['heap', 'Heap: the smallest on top', 'data-structures', [], 'Take the smallest item again and again as items arrive.'],
+  ['depth-first-search', 'Depth-first search', 'graphs-trees', [], 'Follow one path to its end before trying the next.'],
+  ['dp-1d-linear', 'DP: one dimension', 'dynamic-programming', [], 'Build each answer from the answers just before it.'],
+  ['dp-knapsack-01', 'DP: take it or leave it', 'dynamic-programming', ['dp-1d-linear'], 'Choose items under a budget, each taken once or not at all.'],
+  ['union-find', 'Union-find', 'graphs-trees', [], 'Merge groups and ask whether two items share one.'],
+  ['greedy', 'Greedy: the best choice now', 'other', [], 'Take the locally best choice when it never needs undoing.'],
+];
+const unstarted = { started_at: null, state: 'not_started', next: null, ladder: null, recall: [], last_at: null, checks: [], probe_left: false, lapses: [] };
+const listedCard = ([slug, title, topic_id, requires, description], more = {}) => ({
+  slug, technique: slug, module: 'algo', title, description, trigger: description, requires, family: slug, topic_id,
+  suggestion_rank: null, status: unstarted, ability: null, depth: requires.length, met: false, in_progress: false,
+  waiting: [], next_step: null, next_step_order: null, continue_studying: false, ...more,
+});
+const ranked = (cards, slugs) => cards.map((card) => ({ ...card, suggestion_rank: slugs.includes(card.slug) ? slugs.indexOf(card.slug) + 1 : null }));
+const firstCards = ranked(
+  LISTED.map((one) => listedCard(one, one[3].length ? { waiting: one[3].map((slug) => ({ slug, title: slug })) } : {})),
+  ['hashing', 'two-pointers', 'prefix-sum', 'breadth-first-search'],
+);
+const windowStep = pickOf(4, 'sitting', { problem_id: 'p-harbour', problem_title: 'Harbour Crane Shifts' });
+const underwayCards = ranked(
+  LISTED.map((one) => {
+    if (one[0] === 'sliding-window')
+      return listedCard(one, {
+        status: { ...studied.status, ladder: { rungs: 7, solved: 3, required: 4, required_solved: 3, gaps: 1 } },
+        in_progress: true, continue_studying: true, next_step: windowStep, next_step_order: 0, met: false,
+      });
+    if (one[0] === 'two-pointers')
+      return listedCard(one, {
+        status: {
+          ...unstarted, started_at: '2026-11-10T09:00:00Z', state: 'consolidating', last_at: '2026-11-21T09:00:00Z',
+          ladder: { rungs: 6, solved: 6, required: 4, required_solved: 4, gaps: 0 },
+          checks: [{ kind: 'check', template_id: 't-close', opens: '2026-11-30T09:00:00Z', owed: '2026-12-04T09:00:00Z' }],
+        },
+        in_progress: true, continue_studying: true, met: true,
+      });
+    if (one[0] === 'hashing')
+      return listedCard(one, {
+        status: {
+          ...unstarted, started_at: '2026-10-01T09:00:00Z', state: 'graduated', last_at: '2026-11-01T09:00:00Z',
+          ladder: { rungs: 5, solved: 5, required: 3, required_solved: 3, gaps: 0 },
+          next: { kind: 'recall', template_id: 't-seen', opens: '2026-12-20T09:00:00Z', owed: null },
+        },
+        met: true,
+      });
+    return listedCard(one, one[3].length && one[3][0] !== 'hashing' ? { waiting: one[3].map((slug) => ({ slug, title: slug })) } : {});
+  }),
+  ['prefix-sum', 'binary-search', 'breadth-first-search', 'stack'],
+);
+const boards = {
+  'first-visit': { ...board, acted: false, pick: pickOf(5, 'start', { card_slug: 'two-pointers', card_title: LISTED[1][1], technique: 'two-pointers' }), offers: [], cards: firstCards },
+  underway: { ...board, pick: windowStep, offers: [], cards: underwayCards },
+};
+// the hero's card at a first visit: a ladder opening on two easy rungs
+const hashingRung = (id, title, difficulty) => rung(id, title, difficulty, [], true, false);
+const studiedHashing = {
+  ...studied,
+  card: { ...studied.card, id: 'c-hashing', slug: 'hashing', technique: 'hashing', title: LISTED[0][1], description: LISTED[0][4], templates: [] },
+  run: null,
+  rungs: [
+    hashingRung('p-ledger', 'Duplicate Ledger Entries', 'easy'),
+    hashingRung('p-badge', 'Two Badges That Sum to the Gate Code', 'easy'),
+    hashingRung('p-anagram', 'Anagram Shelves', 'medium'),
+  ],
+  gaps: [], recall: [], probes: [], status: unstarted,
+};
+
 // AI Engineering's overview, one state per picture: the device's copy of the
 // log and the task listing each scenario serves
 const TASK = (setting, more) => ({
@@ -525,6 +617,8 @@ const SCENARIOS = {
     tasks: [TASK('Saltmarsh Ferries', { passed: true, best_hidden: 0.78 }), ...TASKS.slice(1)],
   },
   'ai-loading': { records: [], tasks: TASKS },
+  // two of the module's questions answered, one of them due again
+  underway: { records: [{ ...answer('algo-inv-1', 3000), course: 'algo' }, { ...answer('algo-cost-1', 2000, false), course: 'algo' }], tasks: TASKS },
 };
 
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
@@ -544,13 +638,15 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   if (route === 'GET /api/devices') return [];
   // both providers configured and no dev login, as a deployed engine offers
   if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };
-  if (route === 'GET /api/knowledge/snapshot') return dev ? snapshot : launched;
+  const served = dev ? snapshot : launched;
+  if (route === 'GET /api/knowledge/snapshot') return boards[scenario] ? withAlgo(served) : served;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing;
-  if (route === 'GET /api/cards') return scenario === 'practised' ? [listedWindow] : [];
+  if (route === 'GET /api/cards') return boards[scenario]?.cards ?? (scenario === 'practised' ? [listedWindow] : []);
+  if (route === 'GET /api/cards/hashing') return studiedHashing;
   if (route === 'GET /api/cards/sliding-window') return scenario === 'rung' ? studiedRung(Boolean(memory.solved)) : studied;
-  if (route === 'GET /api/board') return board;
+  if (route === 'GET /api/board') return boards[scenario] ?? board;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(TYPED);
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}/practice`) {

@@ -5,22 +5,20 @@ screen list every card. Learners can read and start any card.
 
 ## Web catalogue
 
-- Continue studying leads the list when the learner has cards in progress,
-  as `../../practice/board/README.md` gives. Each row links to its card and
-  shows its card step, ladder progress and the technique's ability. The most
-  recently active card comes first. Overview uses these rows with additional
-  study details.
+- Continue studying leads the list when a card carries `continue_studying`,
+  as `../../practice/board/README.md` gives. Its rows are Overview's rows, in
+  the pick's order. Every card row on this page is the one card row
+  component that page describes. The card lists on a lesson, a subtopic and
+  a technique use the same rows.
 - Suggested for you shows up to four unstarted cards. Cards that build on
   background the learner has met come first, followed by starting points.
   The API assigns each suggestion a `suggestion_rank` from 1 to 4, favouring
   different topics within each group. Other cards have a null rank.
 - Explore more groups the remaining cards by API `topic_id` and sorts by
-  name. The title and description open the card. Each topic below them has
-  its own Builds on link. A started card's row carries the strip of its card
-  step, as `../card/README.md` gives, in place of a label per card state.
-- Each row shows the card's authored description. Older cards fall back to
-  the subtitle or the first sentence of the trigger. A unique title prefix
-  can stand alone as the name.
+  name. The name opens the card, and each card it builds on has its own link.
+- A card not started shows the card's authored description. Older cards fall
+  back to the subtitle or the first sentence of the trigger. A unique title
+  prefix can stand alone as the name.
 - List opens by default. Graph view draws each prerequisite as an arrow
   from one card to another. Focusing or hovering over a node highlights
   its connections. Each node opens its card. Standalone cards appear in the
@@ -28,8 +26,7 @@ screen list every card. Learners can read and start any card.
 
 ## Native list
 
-The phone groups cards by depth and names the cards a locked card waits on.
-Started rows show the card step and its strip, progress, the next spaced
-check or recall, and the ability of the card's technique. After the
-first attempted recall, marks distinguish a clean recall, a pass with hints,
-a failed attempt, a form never recalled and a form without cases.
+The phone groups cards by depth. Each row is the web's card row, built from
+the same view in `packages/core`. A card not started names the cards it
+builds on in its text, since the phone's row has no room for a link per
+card.

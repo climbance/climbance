@@ -24,9 +24,30 @@
           "shows": "the login at a phone's 390px: the brand band over the form, with no symbol"
         },
         {
+          "name": "algorithms-first",
+          "path": "/algorithms",
+          "scenario": "first-visit",
+          "shows": "Algorithms' overview, where / leads, on a first visit: Start here on Hashing with its easy problems, three suggested cards, the Fundamentals refresher, and How it works in the right column"
+        },
+        {
+          "name": "algorithms-first-phone",
+          "path": "/algorithms",
+          "scenario": "first-visit",
+          "width": 390,
+          "shows": "the same first visit at a phone's 390px: How it works as the last section"
+        },
+        {
           "name": "algorithms",
           "path": "/algorithms",
-          "shows": "Algorithms' overview, where / leads: the next pick in the hero on the brand's wash, and the two offers under it"
+          "scenario": "underway",
+          "shows": "the overview with two cards underway: the next rung in the hero, Continue studying with a card in Learn and one in Wait, the suggestions, and the card counts in the right column"
+        },
+        {
+          "name": "algorithms-phone",
+          "path": "/algorithms",
+          "scenario": "underway",
+          "width": 390,
+          "shows": "the same overview at a phone's 390px: the card counts as the last section"
         },
         {
           "name": "algorithms-problems",

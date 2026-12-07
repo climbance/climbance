@@ -61,7 +61,8 @@
     "PickPanel": null,
     "PickList": null,
     "MemoryRouter": null,
-    "TabList": null
+    "TabList": null,
+    "StepMark": null
   },
   "docsMap": {
     "Button": "../../docs/controls.md",
@@ -108,7 +109,9 @@
     "ErrorLine": "../../docs/practice.md",
     "Tab": "../../docs/controls.md",
     "Switch": "../../docs/controls.md",
-    "Disclosure": "../../docs/controls.md"
+    "Disclosure": "../../docs/controls.md",
+    "CardItems": "../../docs/practice.md",
+    "StepStrip": "../../docs/practice.md"
   },
   "overrides": {
     "Dialog": {
@@ -161,6 +164,9 @@
       "cardMode": "column"
     },
     "Markdown": {
+      "cardMode": "column"
+    },
+    "CardItems": {
       "cardMode": "column"
     }
   },

@@ -244,21 +244,6 @@ export function cardEdges(cards: Pick<ListedCard, 'slug' | 'requires'>[]): CardE
   return out;
 }
 
-/** The phone's line naming a card's required cards, a tick on each met. Null on a root. */
-export function cardNeeds(
-  card: Pick<ListedCard, 'requires'>,
-  cards: Pick<ListedCard, 'slug' | 'title' | 'met'>[],
-): string | null {
-  const bySlug = new Map(cards.map((one) => [one.slug, one]));
-  const required = [...new Set(card.requires)];
-  if (required.length === 0) return null;
-  const named = required.map((slug) => {
-    const one = bySlug.get(slug);
-    return one ? `${one.title}${one.met ? ' ✓' : ''}` : slug;
-  });
-  return `needs ${named.join(', ')}`;
-}
-
 /** Markdown with its marks dropped, for a preview too short to render it. */
 export function plain(markdown: string): string {
   return markdown
@@ -275,9 +260,6 @@ export interface RecallMark {
   // the verdict colour a mark reads in, or null for grey
   tone: 'passed' | 'wrong' | null;
 }
-
-/** A recall mark in words, as its hover and its spoken label name it. */
-export const recallMarkLabel = (one: Pick<RecallMark, 'title' | 'reading'>) => `${one.title}: ${one.reading}`;
 
 const MARKS: Record<ListedCard['status']['recall'][number]['reading'], Omit<RecallMark, 'title'>> = {
   read: { mark: '-', reading: 'read, not recalled', tone: null },
@@ -672,11 +654,6 @@ export function pickView(pick: BoardPick): PickView {
     note: title === pick.card_title || rung ? note : `${note} · ${pick.card_title}`,
     target,
   };
-}
-
-/** The offers listed under the pick, each as the pick itself reads: `api/pick.md`. */
-export function offerViews(board: Pick<BoardReading, 'offers'>): PickView[] {
-  return board.offers.map(pickView);
 }
 
 /**

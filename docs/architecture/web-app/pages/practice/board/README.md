@@ -4,28 +4,87 @@ Algorithms Overview opens at `/algorithms`, and `/` leads to it. The phone's
 Algorithms tab is the same screen, and the phone opens on it. Its title is the
 subject's name, `Algorithms`, as AI Engineering Overview's is `AI Engineering`.
 
-- **Practise next** opens the pick for returning learners, as
-  `../../../../api/pick.md` gives. A new learner sees the first problem in the
-  listing and a link to browse other problems.
-- **Up to three further offers are listed under the pick**, each named by its
-  act and its card, and each opening its act. The pick and the listed offers
-  are the learner's to-do, in the order the schedule serves them.
-- **Continue studying** shows the cards in progress in the same rows as
-  Cards. Each row adds the last study time and, when relevant, one review
-  hint. An open check or due recall takes priority over a count of forms to
-  revisit.
-- **A card is in progress while acquiring, consolidating or lapsed.** The
-  engine marks each row `in_progress`, so the board and the Cards page list
-  the same cards. A lapsed card has a recall waiting, and listed among the
-  cards never started it was reachable through the pick alone. A graduated
-  card is left out, since the pick serves its due recall.
+## The first visit
+
+A first visit is a log in which no card is started. A solved problem does not
+end the first visit, since solving a problem starts no card.
+
+- **The header notes that study goes one card at a time.** The note shows on
+  the first visit alone.
+- **The hero starts on Hashing**, named in `FIRST_CARD` in `packages/core`.
+  If Hashing is not listed or waits on another card, the hero starts on the
+  first suggested card. A learner new to the subject needs one place to
+  begin, and Hashing requires no other card.
+- **The hero shows the card's full title, its description and how many
+  problems open its ladder easy.** The press opens the card's page and
+  starts nothing, since the card's page holds the start.
+- **The hero is held until the card's ladder answers.** The easy-problems
+  sentence then lands without moving the press. A failed read shows the hero
+  without that sentence.
+
+## A returning learner
+
+- **Practise next opens the pick**, as `../../../../api/pick.md` gives. A
+  rung's note reads `The next problem in <card>.`, and its press reads
+  `Solve the problem`.
+- **No offer is listed under the pick.** Each offer a started card holds is
+  that card's next step, which its row in Continue studying names.
+- **Continue studying lists the cards in progress and the graduated cards
+  with a review due.** The engine marks each listed card with
+  `continue_studying`, and Overview and Cards read the same mark. The rows
+  follow the pick's order, and a card with nothing to do now comes last.
+- **A card is in progress while acquiring, consolidating or lapsed.** A
+  graduated card with a review due stays graduated. The card counts as Kept
+  in its row, in the counts and on its page.
+
+## Every visit
+
+- **Suggested for you lists up to three of the Cards page's suggestions.**
+  The hero's card and the started cards are left out. The heading links to
+  every card, as `Browse all N cards →`. With no suggestion left the section
+  is hidden.
+- **Fundamentals shows the Algorithms module's row**, titled `Algorithms
+  Fundamentals`. Before the module's first answer the row offers a
+  refresher: one sentence and the question count, with no due count and no
+  bar. After it the row shows the next topic, the progress and the counts,
+  and the due count only while it is above 0.
+- **The board is read before anything below the header is drawn.** A held
+  hero keeps its space while the board loads, so the first visit and the
+  pick never replace each other on screen.
+
+## The card rows
+
+Overview and Cards draw each card in one row component, `CardItem` on the
+web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
+
+- **A card not started shows its name, its description and the cards it
+  builds on.** The description is clamped to two lines.
+- **A started card shows its name, when it was last studied, its stage
+  marks with the stage's name, a progress line and its rung bar.** The line
+  reads `3 of 7 rungs solved · Next: Harbour Crane Shifts`.
+- **The next part names the card's next step.** A step that can be done now
+  is named before a wait. A card with no step and every check unopened shows
+  `Check opens <day>`. A card with neither leaves the part out.
+- **A graduated card shows its review instead of its rungs.** The row shows
+  the stage marks with `Kept`, then `Review due: <form>`. It has no rung count
+  and no bar.
 - **A started card's row shows the ability of the card's technique**, as
   `Ability 1480 ± 120`, once a sitting counted toward the ability.
   `../../../../api/mastery.md` gives the reading. Two cards teaching one
   technique show the same ability, since mastery is read per technique.
-- **Foundations** shows the Algorithms module row from Knowledge, with the
-  next topic, progress and question counts. The row opens the module, whose
-  back link returns to Overview.
+
+## The right column
+
+The right column is the Rail and Panel that Problems uses for its progress.
+In a narrow window it follows the main content. The phone shows it as the
+last section.
+
+- **On the first visit the column explains the four stages.** Each stage's
+  row shows the stage marks filled up to it, its name and one line.
+- **After the first visit it counts the cards.** It shows the cards kept out
+  of the total, a bar, then the counts Learning, Waiting, Ready to check and
+  Not started. A lapsed card counts as Ready to check. Every card counts at
+  one stage, so the counts and the kept cards add up to the total.
 
 Problems at `/algorithms/problems` keeps the technique and difficulty
 filters, and offers the timed challenge. Cards at `/algorithms/cards`

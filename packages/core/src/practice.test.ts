@@ -4,9 +4,7 @@ import {
   Board,
   boardView,
   cardEdges,
-  cardNeeds,
   cardNextLine,
-  offerViews,
   pickView,
   takePick,
   cardRow,
@@ -205,12 +203,6 @@ describe('the card graph', () => {
       { from: 'a', to: 'b' },
       { from: 'b', to: 'c' },
     ]);
-  });
-
-  it("names a card's required cards with a tick on each met, and nothing on a root", () => {
-    const cards = [card('a', { met: true }), card('b'), needs('c', 'a', 'b')];
-    expect(cardNeeds(cards[2], cards)).toBe('needs a ✓, b');
-    expect(cardNeeds(cards[0], cards)).toBeNull();
   });
 });
 
@@ -566,25 +558,6 @@ describe('the pick', () => {
   it('names a rung as the next problem in its card', () => {
     const rung = pickView({ ...base, rank: 4, act: 'sitting', problem_id: 'p3', problem_title: 'Harbour Crane Shifts' });
     expect([rung.title, rung.note]).toEqual(['Harbour Crane Shifts', 'The next problem in Binary search.']);
-  });
-});
-
-describe('the offers under the pick', () => {
-  const offer = {
-    rank: 4 as const,
-    act: 'sitting' as const,
-    probe: false,
-    card_slug: 'bs',
-    card_title: 'Binary search',
-    technique: 'binary-search',
-    template_slug: null,
-    template_title: null,
-    problem_id: 'p1',
-    problem_title: 'Ships',
-  };
-
-  it('reads each offer as the pick reads', () => {
-    expect(offerViews({ offers: [offer] })).toEqual([pickView(offer)]);
   });
 });
 

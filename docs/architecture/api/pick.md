@@ -48,8 +48,8 @@ gives what each pick stores as the user takes it.
   closest to being lost. Depth then serves a form other forms build on before
   the forms above it. A technique with no game comes before every ability,
   since the technique has the least practice behind it.
-- **The board offers everything beside the pick.** The cards in progress, the
-  unlocked cards not started and every technique stay listed, as
+- **The board offers everything beside the pick.** The cards to continue,
+  the suggested cards and the Algorithms module stay listed, as
   `../web-app/pages/practice/board/README.md` gives. The pick sits above them,
   so a user who declines it picks as before.
 - **A technique with no template keeps the board's staleness order.** No
@@ -92,17 +92,27 @@ user's cards hold.
   that finish it. An overdue review is decay risk on a form already kept, so
   it ranks by its recall probability and holds nothing back.
 
-## The offers under the pick
+## Each card's next step
 
-- **The board lists up to three offers under the pick, in the pick's order.**
-  The pick alone shows one act, and a user with a check, a due review and a
-  rung open cannot see the second and third until the first is done.
-- **A new card is offered as the pick alone.** Starting a card is a choice
-  among cards, which the Cards page lists with its suggestions. The listed
-  offers are the acts the user's started cards hold.
-- **A listed offer opens its act as the pick does, and stores no
-  prediction.** `predictions.md` gives why a prediction concerns the pick
-  alone.
+- **Each started card's next step is the card's first offer in the pick's
+  order.** The engine sends it on the listed card as `next_step`, with its
+  place among every offer as `next_step_order`. Overview and Cards read the
+  same field, so a card's row and the pick never disagree.
+- **A step that can be done now comes before a wait.** A consolidating card
+  waiting for its check still offers its probe, and its row names the probe.
+  A card with no offer has no step, and its row says when its check opens.
+- **A new card's start is no step.** Starting a card is a choice among cards,
+  which Suggested for you offers.
+- **`continue_studying` marks a card in progress, or a graduated card whose
+  next step is a due review.** Continue studying lists the marked cards, on
+  Overview and on Cards. The mark leaves the card state unchanged, so a
+  graduated card with a review due still counts as graduated.
+- **Continue studying orders its rows by `next_step_order`**, the order the
+  pick would serve them. A card with no step comes last, the most recently
+  studied first.
+- **The board still sends the up to three offers under the pick as
+  `offers`**, for phone builds that list them. No current client lists them:
+  each one is a started card's next step, or a later offer on the same card.
 
 ## The in-flight cap
 
