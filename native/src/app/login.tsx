@@ -8,7 +8,7 @@ import {
   APP_HOME,
   continueWith,
   devLoginAs,
-  LOGIN_LINE,
+  BRAND_LINE,
   NO_DEV_LOGIN,
   NO_SIGN_IN,
   SIGN_IN_LOADING,
@@ -99,7 +99,7 @@ export default function LoginScreen() {
       }}
     >
       <Logo height={36} label={APP_NAME} />
-      <Text variant="bodyLarge">{__DEV__ ? DEV_LOGIN_INTRO : LOGIN_LINE}</Text>
+      <Text variant="bodyLarge">{__DEV__ ? DEV_LOGIN_INTRO : BRAND_LINE}</Text>
       {!originOk ? (
         <Text variant="bodyMedium">{NO_SIGN_IN}</Text>
       ) : unread !== null ? (

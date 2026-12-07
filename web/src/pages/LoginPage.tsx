@@ -4,8 +4,8 @@ import {
   BRAND_NAME,
   continueWith,
   devLoginAs,
-  LOGIN_LINE_PARTS,
-  loginIntro,
+  BRAND_LINE,
+  LOGIN_INTRO,
   NO_SIGN_IN,
   refusal,
   PRIVACY_LINK,
@@ -36,8 +36,7 @@ export function LoginPage() {
         <Logo className="h-7 self-start" label={BRAND_NAME} />
         {/* not a heading: the form's title is the page's h1 */}
         <p className="mt-4 text-headline text-brand-deep md:mt-14 md:text-[clamp(2rem,3.4vw,3rem)] md:leading-[1.05] md:tracking-[-0.035em]">
-          {LOGIN_LINE_PARTS[0]}
-          <br className="hidden lg:inline" /> {LOGIN_LINE_PARTS[1]}
+          {BRAND_LINE}
         </p>
         {/* absolute, so a short window shrinks the symbol under the line
             rather than pushing the column taller */}
@@ -54,7 +53,7 @@ export function LoginPage() {
         <main className="w-full max-w-form space-y-6">
           <div className="space-y-2">
             <h1 className="text-headline">{SIGN_IN_TITLE}</h1>
-            {providers > 0 && <p className="text-body text-muted-foreground">{loginIntro(providers)}</p>}
+            {providers > 0 && <p className="text-body text-muted-foreground">{LOGIN_INTRO}</p>}
           </div>
 
           {refused !== null && <ErrorLine>{refusal(refused)}</ErrorLine>}
@@ -71,8 +70,15 @@ export function LoginPage() {
                   <div className="space-y-3">
                     {/* plain links, not the router's: each leaves the app for
                         the API, which answers with a redirect */}
+                    {/* on the card colour, so each stands off the page */}
                     {offered.providers.map((provider) => (
-                      <Button key={provider} variant="outline" size="lg" className="w-full gap-2.5" asChild>
+                      <Button
+                        key={provider}
+                        variant="outline"
+                        size="lg"
+                        className="w-full gap-2.5 [--outline-fill:var(--card)]"
+                        asChild
+                      >
                         <a href={`/api/auth/${provider}`}>
                           <ProviderIcon provider={provider} />
                           {continueWith(provider)}

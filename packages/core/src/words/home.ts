@@ -113,11 +113,9 @@ export const thisDevice = (here: ThisDevice) => `this ${here}`;
 export const REVOKE = 'Sign this device out';
 
 // the login
-// the web breaks the line after its first part on a wide screen
-export const LOGIN_LINE_PARTS = ['Get better at algorithms,', 'one technique at a time.'] as const;
-export const LOGIN_LINE = LOGIN_LINE_PARTS.join(' ');
-export const loginIntro = (providers: number) =>
-  providers === 1 ? 'New here? The same button creates your account.' : 'New here? Either button creates your account.';
+// the brand's line, which the login shows beside the logo: `web-app/brand.md`
+export const BRAND_LINE = 'Practice that compounds.';
+export const LOGIN_INTRO = 'Your first sign-in creates your account.';
 export const continueWith = (provider: keyof typeof PROVIDER_NAMES) => `Continue with ${PROVIDER_NAMES[provider]}`;
 export const devLoginAs = (user: string) => `Dev login as ${user}`;
 export const SIGN_IN_LOADING = 'Reading the sign-in…';

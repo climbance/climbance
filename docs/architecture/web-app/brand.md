@@ -32,6 +32,15 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   blades in the dark `brand` on the dark `brand-wash`. Three blades blur
   together at 16px.
 
+## The line
+
+- **The brand's line is `Practice that compounds.`** It names what the
+  engine offers: practice whose gains build on the gains before them. The
+  line belongs to the brand, so any page that shows the brand beside words
+  uses this line. `packages/core` holds it as `BRAND_LINE` for both clients.
+- **The line is always a paragraph, never a heading.** A page that shows it
+  has its own title as the heading.
+
 ## Where the brand appears
 
 - **The main bar shows the logo at 24px high.** At 30px the word competed
@@ -40,9 +49,9 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   alone at 24px, since the bar has no room for the word.
 - **A sitting's toolbar opens with the symbol at 24px**, before the link
   back. No other brand appears while the reader is working.
-- **The phone's login screen shows the logo, and a sitting's bar the
-  symbol.** The phone has no main bar, so its name appears on the login
-  screen.
+- **The phone's login screen shows the logo and the brand's line, and a
+  sitting's bar the symbol.** The phone has no main bar, so its name
+  appears on the login screen.
 - **The phone's icon is the symbol in the dark `brand` on the dark
   `brand-wash`, a full square the platform rounds.** Android's adaptive icon
   keeps the symbol inside the launcher's safe circle, and its monochrome
@@ -53,12 +62,10 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   42rem. Its press stays Ink, since
   the press is the page's act. No new page gains a hero for the brand's sake.
 - **The web login's left half is the brand side**, on `brand-wash`. It
-  holds the logo at 28px high, named `Climbance`, and the line `Get better
-  at algorithms, one technique at a time.` in `brand-deep`. The line is a
-  paragraph, since the form's title is the page's heading. From 1024px it
-  breaks after the comma. At its foot stands the symbol in `brand`, up to
-  400px high, its blades on the bottom edge. The symbol shrinks in a short
-  window, so it never reaches the line.
+  holds the logo at 28px high, named `Climbance`, and the brand's line in
+  `brand-deep`. At its foot stands the symbol in `brand`, up to 400px high,
+  its blades on the bottom edge. The symbol shrinks in a short window, so it
+  never reaches the line.
 - **Under 768px the brand side becomes a band over the form**, holding the
   logo and the line at the headline size. The symbol is left out, since it
   would push the sign-in buttons below the fold on a phone.

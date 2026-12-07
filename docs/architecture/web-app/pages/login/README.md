@@ -27,12 +27,13 @@ without a session. `../../../api/sign-in.md` gives the sign-in flow.
 - **The form reads, top to bottom: the title, the intro, a refusal, the
   provider buttons, the dev login and the privacy note.** The title is
   `Sign in or sign up`, since a first sign-in creates the account. The
-  intro says so in words, and names `the same button` when one provider is
-  configured.
+  intro, `Your first sign-in creates your account.`, says so in words. The
+  intro shows only when a provider is configured.
 - **Each provider is an outlined button of the same size, carrying the
   provider's own mark.** The page has no main act among the providers: a
   user signs in with the account they already hold, so a filled button
-  would steer them to one provider. Each button stays a plain link to
+  would steer them to one provider. The buttons sit on the card colour, so
+  they stand off the page. Each stays a plain link to
   `/api/auth/<provider>`, since the API answers it with a redirect.
 - **The dev login follows the providers after `or`, outlined at the default
   size.** It answers a loopback request alone, so it is never the act the
