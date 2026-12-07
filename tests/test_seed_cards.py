@@ -252,8 +252,8 @@ def test_a_file_that_is_not_json_never_reaches_the_engine(database, tmp_path, mo
 def test_the_authored_cards_seed(database):
     """The content in this repo is what the path exists to load, so it is
     seeded rather than described."""
-    for module in sorted(MODULE_CONTENT.iterdir()):
-        assert not seed_module(read_module(module), root=database).refused
+    for course in sorted(MODULE_CONTENT.glob("*/course.toml")):
+        assert not seed_module(read_module(course.parent), root=database).refused
     store = CardStore(database)
     result = seed_cards(
         [json.loads(path.read_text()) for path in sorted(CONTENT.glob("*.json"))],
