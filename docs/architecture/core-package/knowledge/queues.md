@@ -45,8 +45,15 @@ left to serve.
 
 ## The three queues
 
-- **The next queue serves core reviews, then the frontier's new questions.**
-  Active modules take turns supplying new questions.
+- **The next queue serves core reviews, then each module's next up.**
+  Active modules take turns supplying new material, a lesson or a new
+  question, starting after the module served last. A module whose next up
+  has nothing to serve in this run, its lesson already offered and its
+  questions held back, gives its turn to the next module.
+- **A topic whose baseline test waits for a later run gives no new question
+  in this run.** One run offers one test, so the module gives its turn to
+  the next one. The next run offers that test, so no module is held back for
+  longer than a run.
 - **The review queue serves weak and due core questions**, at every level,
   locked or not. It serves no new question.
 - **The filtered queue serves chosen questions from one module**: by topic,
@@ -100,8 +107,8 @@ left to serve.
 - **Knowledge lists released modules in this order:** AI Engineering,
   System Design, Algorithms and Python. Any other released modules follow
   in published order.
-- **The order breaks ties between ready lessons and certification exams.**
-  Queue rotation, review scheduling and prerequisites keep their
-  own rules.
+- **The order breaks ties between certification exams.** A queue's lessons
+  follow its rotation between modules, and review scheduling and
+  prerequisites keep their own rules.
 - **Sync and export keep historical order records.** The learner's view
   uses the shared default for every account.

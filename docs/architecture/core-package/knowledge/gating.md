@@ -25,11 +25,17 @@ reviewed whatever gates it.
 - **The frontier is the open core groups that are not done**, ordered by
   the length of the prerequisite chain below each subtopic, then by listing
   order.
-- **A new question comes from the first frontier group with an unseen
-  question no lesson holds.** A group stays on the frontier until enough of it
-  is passed, so the first group can hold no new question at all.
-- **A module names that same group as next up**, with its passed share. A
-  module whose open groups all wait for a lesson names that lesson instead.
-  Continue and the module then point at one place.
+- **A module's next up is the first open, not-done group with an unseen
+  question**, in frontier order, with the lesson holding one of its questions
+  back where one does. A group stays open until enough of it is passed, so a
+  group whose questions are all seen is passed over.
+- **Continue introduces each module's new material from its next up.** It
+  offers the named lesson first, then the group's questions no lesson holds.
+  `Board.nextUp` reads both, so Continue and the module page point at one
+  place, and `nextup.test.ts` holds them to it. Next up once passed over a
+  group a lesson held back, and named a later subtopic while Continue
+  offered the lesson.
+- **The frontier leaves out a group a lesson holds back whole.** The count of
+  other open groups beside next up reads the frontier.
 - **A graph that fails its own check opens everything.** A cycle or an
   unknown slug would otherwise lock questions nobody can unlock.

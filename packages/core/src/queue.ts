@@ -3,7 +3,7 @@ import type { Board } from './schedule';
 import { ranked, type Rng } from './select';
 import type { Lesson } from './graph';
 import { setting, SETTING_DEFAULT, type SettingRecord } from './settings';
-import type { Course, Question, RaiseRecord, Status } from './types';
+import type { Course, Group, Question, RaiseRecord, Status } from './types';
 
 const DAY = 86_400_000;
 export const NEW_PER_DAY = SETTING_DEFAULT.new_per_day;
@@ -59,6 +59,14 @@ export const isLessonItem = (x: unknown): x is LessonItem =>
   typeof x === 'object' && x !== null && (x as LessonItem).kind === 'lesson';
 
 export type QueueKind = 'mix' | 'review' | 'drill';
+
+interface Material {
+  k: number;
+  c: Course;
+  group: Group;
+  lesson: Lesson | null;
+  unseen: Question[];
+}
 
 /**
  * Picks the next question on demand from what is ready now (`core-package/knowledge/queues.md`). The board
@@ -158,24 +166,42 @@ export class Queue {
       const g = unseen.length ? groupKey(unseen[0]) : null;
       return b.untested(unseen.filter((q) => groupKey(q) === g))[0] ?? null;
     }
-    // Frontier order per course, courses round-robin so none starves the others.
+    const m = this.material(b, now, false);
+    if (!m || m.lesson) return null;
+    if (take) this.lastCourse = m.k;
+    // a question the topic's baseline test asked comes last: `core-package/knowledge/queues.md`
+    const pool = b.untested(m.unseen);
+    return pool[Math.floor(rng() * pool.length)];
+  }
+
+  /**
+   * Where Continue's new material comes from next: each served module's next up, the modules
+   * in turn from the one after the last served, so none starves the others. A module offers
+   * the lesson its next up names first, where `lessons` allows one, then the group's questions.
+   */
+  private material(b: Board, now: number, lessons: boolean): Material | null {
+    if (this.kind !== 'mix' || !this.newLeft(b, now)) return null;
+    const subs = new Set(this.scope.map((q) => `${q.course}:${q.sub}`));
     const cs = b.served;
     for (let i = 1; i <= cs.length; i++) {
       const k = (this.lastCourse + i) % cs.length;
-      // the same group a module card names as next up: one rule for both
-      const g = b.nextNew(cs[k]);
-      if (g) {
-        const unseen = (b.byGroup.get(groupKey(g)) ?? []).filter(
-          (q) => !b.attempts(q).length && !b.held(q) && !this.withholds(q),
-        );
-        if (!unseen.length) continue;
-        if (take) this.lastCourse = k;
-        // a question the topic's baseline test asked comes last: `core-package/knowledge/queues.md`
-        const pool = b.untested(unseen);
-        return pool[Math.floor(rng() * pool.length)];
-      }
+      const c = cs[k];
+      const up = b.nextUp(c);
+      if (!up || !subs.has(`${c.slug}:${up.group.sub}`)) continue;
+      const x = up.lesson;
+      if (lessons && x && !this.offered.has(`${c.slug}:${x.slug}`)) return { k, c, group: up.group, lesson: x, unseen: [] };
+      const unseen = (b.byGroup.get(groupKey(up.group)) ?? []).filter(
+        (q) => !b.attempts(q).length && !b.held(q) && !this.withholds(q),
+      );
+      if (unseen.length) return { k, c, group: up.group, lesson: null, unseen };
     }
     return null;
+  }
+
+  /** The module, group and lesson Continue's next new material comes from, taking nothing. */
+  nextMaterial(b: Board, now: number): { c: Course; group: Group; lesson: Lesson | null } | null {
+    const m = this.material(b, now, true);
+    return m && { c: m.c, group: m.group, lesson: m.lesson };
   }
 
   /** Learn ahead: the earliest (re)learning step due within 20 minutes. */
@@ -192,26 +218,13 @@ export class Queue {
     return best;
   }
 
-  /** A lesson due to be read whose levels are in scope, at the slot of a new question. */
+  /**
+   * The lesson a module's next up names, at the slot of a new question. The lesson leads into
+   * new questions, so none is offered once today's are spent.
+   */
   private lessonItem(b: Board, now: number): LessonItem | null {
-    if (this.kind !== 'mix') return null;
-    // the lesson leads into new questions, and none follows once today's are spent
-    if (!this.newLeft(b, now)) return null;
-    const subs = new Set(this.scope.map((q) => `${q.course}:${q.sub}`));
-    const scope = new Set(this.scope.map(qkey));
-    for (const c of b.courses) {
-      for (const x of b.lessons(c)) {
-        const key = `${c.slug}:${x.slug}`;
-        if (
-          !this.offered.has(key) &&
-          x.teaches.some(([s]) => subs.has(`${c.slug}:${s}`)) &&
-          b.lessonReady(c, x, (q) => scope.has(qkey(q)))
-        ) {
-          return { kind: 'lesson', course: c, lesson: x };
-        }
-      }
-    }
-    return null;
+    const m = this.material(b, now, true);
+    return m?.lesson ? { kind: 'lesson', course: m.c, lesson: m.lesson } : null;
   }
 
   pick(b: Board, now: number, rng: Rng = Math.random): Question | LessonItem | null {

@@ -22,8 +22,10 @@ questions.
 - **A question names its lesson, or takes the lessons teaching its group.** A
   question with several lessons waits while any one holds it.
 - **A queue offers a lesson where it would serve a new question**, after the
-  reviews, and each lesson at most once per queue. Once today's new questions
-  are spent, no lesson is offered, since no new question could follow it.
+  reviews, and each lesson at most once per queue. The lesson is the one a
+  module's next up names, as `../core-package/knowledge/gating.md` gives.
+  Once today's new questions are spent, no lesson is offered, since no new
+  question could follow it.
 - **A question comes between two lessons wherever one is left to serve.** Two
   lesson stops in a row break the queue's flow. A queue with nothing but
   lessons left still offers them one after another.

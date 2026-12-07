@@ -253,11 +253,11 @@ export class Board {
     return this.blocker(g) === null;
   }
 
-  /** Unlocked groups with new work, shallow prerequisites first, then listing order. */
-  frontier(c: Course, topic: string | null = null): Group[] {
+  /** Unlocked groups not done, shallow prerequisites first, then listing order. */
+  private openGroups(c: Course, topic: string | null = null): Group[] {
     const topics = c.topics.filter((t) => !t.optional || t.slug === topic);
     const open = courseGroups(c, this.rules, topics).filter(
-      (g) => this.groupQuestions(g).length > 0 && this.unlocked(g) && !this.done(g) && !this.groupGate(g),
+      (g) => this.groupQuestions(g).length > 0 && this.unlocked(g) && !this.done(g),
     );
     const depth = (g: Group) => c.graph?.depth(g.sub) ?? 0;
     return open
@@ -266,25 +266,22 @@ export class Board {
       .map((x) => x.g);
   }
 
-  /** The first frontier group with a new question to serve: where Continue introduces next. */
-  nextNew(c: Course): Group | null {
-    return (
-      this.frontier(c).find((g) => this.groupQuestions(g).some((q) => !this.attempts(q).length && !this.held(q))) ??
-      null
-    );
+  /** Open groups with new work that no lesson holds back whole. */
+  frontier(c: Course, topic: string | null = null): Group[] {
+    return this.openGroups(c, topic).filter((g) => !this.groupGate(g));
   }
 
   /**
-   * What a module's next step is: the group Continue introduces from, or, where every open
-   * group's new questions wait for a lesson, that lesson. `null` once every open group is done.
+   * A module's next step, where Continue introduces from: the first open core group with an
+   * unseen question, and the lesson read first where one holds a question of it back.
+   * `null` once no open group has an unseen question: `core-package/knowledge/gating.md`.
    */
-  nextUp(c: Course): { group: Group; lesson: null } | { group: Group; lesson: Lesson } | null {
-    const group = this.nextNew(c);
-    if (group) return { group, lesson: null };
-    for (const g of courseGroups(c, this.rules, c.topics.filter((t) => !t.optional))) {
-      if (!this.groupQuestions(g).length || !this.unlocked(g) || this.done(g)) continue;
-      const lesson = this.groupGate(g);
-      if (lesson) return { group: g, lesson };
+  nextUp(c: Course): { group: Group; lesson: Lesson | null } | null {
+    for (const g of this.openGroups(c)) {
+      const unseen = this.groupQuestions(g).filter((q) => !this.attempts(q).length);
+      if (!unseen.length) continue;
+      const held = unseen.find((q) => this.held(q));
+      return { group: g, lesson: held ? this.holders(held)[0] : null };
     }
     return null;
   }
