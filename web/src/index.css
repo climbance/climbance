@@ -137,6 +137,13 @@
 :root {
   --frame-side: clamp(14rem, 20vw, 20rem);
   color-scheme: light;
+}
+
+/* the colour roles, declared again where a subtree sets its own scheme: the
+     build lowers light-dark() to variables, which a custom property resolves
+     where it is declared, so a role declared on :root alone kept the page's */
+:root,
+.scheme-dark {
   /* M3's colour roles. The neutrals and error are a tonal-spot scheme from
        @material/material-color-utilities 0.4.0, at slate #64748b's hue and
        chroma 6, spec 2021. The accents are ink: tonal palettes from 0.3.0 at
