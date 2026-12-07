@@ -193,7 +193,15 @@
             "Skip"
           ],
           "shows": "the next queue's first Python question, its baseline test skipped, with nothing answered yet"
-        },
+        }
+      ]
+    },
+    {
+      "group": "Author",
+      "out": ".design-sync/.cache/pages-author",
+      "dev": false,
+      "mode": "a production build, with dev mode off, signed in as the author. The author's pages hold for both modes: dev mode changes only the main bar, which then also links AI Engineering",
+      "pages": [
         {
           "name": "author-problems",
           "path": "/author/problems",

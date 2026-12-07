@@ -100,7 +100,7 @@ builds a package of its own first.
 
 ## Pages
 
-The artifact's Assets view holds two groups of page screenshots,
+The artifact's Assets view holds three groups of page screenshots,
 `<name>-<theme>.png`, each beside a `README.md` naming each route, what its
 fixture shows, and the mode it was captured in. `pages.json` lists the groups,
 the width and the themes. It is a file of its own because the driver refuses
@@ -110,6 +110,10 @@ any key `config.json` does not know.
   the web app for production and serves it with `vite preview`, so the
   navigation leaves out AI Engineering. The fixtures then serve the knowledge
   snapshot without the `ai-eng` module, so no picture names AI Engineering.
+- **Author** holds the author's pages, which a learner never sees. The
+  author uses them in both modes, and dev mode changes only the main bar's
+  AI Engineering link. The production build captures them, so no picture
+  shows an unlaunched link.
 - **Pages in development** holds the AI Engineering pages under the
   development server, with dev mode on. Its README says the pages must not be
   used for the website or any public material, since the section is not
