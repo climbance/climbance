@@ -18,8 +18,7 @@ import {
 
 import { api, type Me } from '@/api/client'
 import { ErrorLine } from '@/components/ErrorLine'
-import { Panel } from '@/components/Panel'
-import { SectionHeading } from '@/components/SectionHeading'
+import { SettingsRow, SettingsSection } from '@/components/SettingsRows'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -64,15 +63,15 @@ export function YourRecord({ me }: { me: Me | undefined }) {
   }
 
   return (
-    <section className="space-y-stack">
-      <SectionHeading small title={YOUR_RECORD} />
-      <Panel>
-        <div className="flex flex-wrap items-center gap-stack">
-          <p className="flex-1 text-meta text-muted-foreground">{EXPORT_NOTE}</p>
+    <>
+      <SettingsSection title={YOUR_RECORD}>
+        <SettingsRow label={EXPORT_RECORD} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
           <Button variant="outline" onClick={() => void exported()}>
             <Download />
             {EXPORT_RECORD}
           </Button>
+        </SettingsRow>
+        <SettingsRow label={DELETE_ACCOUNT}>
           <Button
             variant="outline"
             disabled={!me}
@@ -84,9 +83,8 @@ export function YourRecord({ me }: { me: Me | undefined }) {
             <Trash2 />
             {DELETE_ACCOUNT}
           </Button>
-        </div>
-        {failed && <ErrorLine>{failed}</ErrorLine>}
-      </Panel>
+        </SettingsRow>
+      </SettingsSection>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -112,6 +110,6 @@ export function YourRecord({ me }: { me: Me | undefined }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </>
   )
 }

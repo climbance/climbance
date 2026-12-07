@@ -246,6 +246,8 @@ export const LESSON_FALLBACK = 'Lesson';
 export const KNOWLEDGE_NOTE = 'Answer the questions due, then the new ones.';
 export const SETTINGS_NOTE = 'Your settings follow you to every device.';
 export const SYNC_HEADING = 'Sync';
+// the phone's own settings, which reach no other device
+export const THIS_PHONE = 'This phone';
 export const SUBTOPIC_COLUMN = 'Subtopic';
 export const SCOPE_COLUMN = 'Scope';
 export const GRAPH_VIEW = 'Graph view';

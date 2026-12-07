@@ -15,6 +15,14 @@ The account menu opens it, as `../shell/README.md` gives.
   is meta in the muted colour. Each section's heading is the small section
   heading. A page of standing choices is scanned for one row, and a display
   title would push the rows below the fold.
+- **Every section is a card of rows**, `SettingsRows` on the web and
+  `settingRows` on the phone. A row holds its label and an optional muted
+  line at the left, and its control at the right. A thin rule separates two
+  rows, and on a phone the control wraps under the label. No press or line
+  sits outside a card, so each choice reads at the same place in its row.
+- **The phone adds a This phone card**, holding the device name and the
+  colour scheme. These two settings are about one phone and reach no other
+  device.
 - **A study setting is a record of the user's log**, so a change on one client
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the

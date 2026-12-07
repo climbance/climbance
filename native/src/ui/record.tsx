@@ -1,8 +1,7 @@
 import { Directory } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Button, Text, TextInput, useTheme } from 'react-native-paper';
+import { Button, TextInput, useTheme } from 'react-native-paper';
 
 import {
   type components,
@@ -23,8 +22,8 @@ import {
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
-import { ErrorLine, styles } from '@/ui/common';
-import { Heading } from '@/ui/rows';
+import { ErrorLine } from '@/ui/common';
+import { SettingsRow, SettingsSection } from '@/ui/settingRows';
 import { Sheet } from '@/ui/sheet';
 
 type Me = components['schemas']['Me'];
@@ -74,28 +73,30 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <>
-      <Heading sub title={YOUR_RECORD} />
-      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-        {EXPORT_NOTE}
-      </Text>
-      <View style={styles.row}>
-        <Button mode="outlined" icon="download" onPress={() => void exported()}>
-          {EXPORT_RECORD}
-        </Button>
-        <Button
-          mode="outlined"
-          icon="delete-outline"
-          disabled={!me}
-          onPress={() => {
-            setTyped('');
-            setAsking(true);
-          }}
+      <SettingsSection title={YOUR_RECORD}>
+        <SettingsRow
+          label={EXPORT_RECORD}
+          sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}
         >
-          {DELETE_ACCOUNT}
-        </Button>
-      </View>
-      {said ? <Text variant="bodySmall">{said}</Text> : null}
-      {failed ? <ErrorLine>{failed}</ErrorLine> : null}
+          <Button mode="outlined" compact icon="download" onPress={() => void exported()}>
+            {EXPORT_RECORD}
+          </Button>
+        </SettingsRow>
+        <SettingsRow label={DELETE_ACCOUNT}>
+          <Button
+            mode="outlined"
+            compact
+            icon="delete-outline"
+            disabled={!me}
+            onPress={() => {
+              setTyped('');
+              setAsking(true);
+            }}
+          >
+            {DELETE_ACCOUNT}
+          </Button>
+        </SettingsRow>
+      </SettingsSection>
       <Sheet
         visible={asking}
         onDismiss={() => setAsking(false)}

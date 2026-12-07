@@ -10,9 +10,11 @@ import {
   ACCOUNT,
   connectedLine,
   FEEDBACK,
+  SEND_FEEDBACK,
+  SYNC_HEADING,
+  THIS_PHONE,
   addressOf,
   COPY,
-  EMAIL_LABEL,
   USER_ID_FOR_SUPPORT,
   SAVE,
   SAVED,
@@ -47,7 +49,7 @@ import { useMe } from '@/ui/account';
 import { BottomBar, styles, SyncLine, Press, ScreenHeader } from '@/ui/common';
 import { SendFeedback } from '@/ui/feedback';
 import { YourRecord } from '@/ui/record';
-import { Heading } from '@/ui/rows';
+import { SettingsRow, SettingsRowButton, SettingsSection } from '@/ui/settingRows';
 import { useSignOut } from '@/ui/signout';
 import { font, space } from '@/ui/tokens';
 
@@ -107,9 +109,12 @@ export default function SettingsScreen() {
   };
 
   const field = (key: keyof typeof form, label: string, numeric = false) => (
+    // the row names the field, so the field carries its label for a screen reader alone
     <TextInput
       mode="outlined"
-      label={label}
+      dense
+      accessibilityLabel={label}
+      style={{ width: numeric ? 88 : 160 }}
       value={form[key]}
       onChangeText={(v) => {
         setSaved(false);
@@ -131,115 +136,80 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 120 }]}
         keyboardShouldPersistTaps="handled"
       >
-        <Heading sub title={ACCOUNT} />
-        <View style={styles.row}>
+        <SettingsSection title={ACCOUNT}>
           {st.hasToken ? (
-            <View style={{ flex: 1, minWidth: 0, gap: space[3] }}>
-              <View>
-                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {EMAIL_LABEL}
-                </Text>
-                <Text variant="bodyLarge">{addressOf(me)}</Text>
-                {me && connectedLine(me.accounts, me.email) ? (
-                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                    {connectedLine(me.accounts, me.email)}
-                  </Text>
-                ) : null}
-              </View>
-              {me ? (
-                <View style={{ gap: space[1] }}>
-                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                    {USER_ID_FOR_SUPPORT}
-                  </Text>
-                  <View style={[styles.row, { minWidth: 0 }]}>
-                    <Text
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                      style={{ flexShrink: 1, fontFamily: font.mono, fontSize: 12 }}
-                    >
-                      {me.user_id}
-                    </Text>
-                    <Button mode="outlined" compact onPress={() => void Clipboard.setStringAsync(me.user_id)}>
-                      {COPY}
-                    </Button>
-                  </View>
-                </View>
-              ) : null}
-            </View>
+            <SettingsRow label={addressOf(me)} sub={me ? (connectedLine(me.accounts, me.email) ?? undefined) : undefined} />
           ) : (
-            <Text variant="bodyMedium" style={{ flex: 1 }}>
-              {NOT_SIGNED_IN}
-            </Text>
+            <SettingsRow label={NOT_SIGNED_IN} />
           )}
-          {st.hasToken ? (
-            <Button mode="outlined" icon="logout" disabled={signOut.signing} onPress={signOut.start}>
-              {SIGN_OUT}
-            </Button>
+          {me ? (
+            <SettingsRow label={USER_ID_FOR_SUPPORT}>
+              <Text numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1, fontFamily: font.mono, fontSize: 12 }}>
+                {me.user_id}
+              </Text>
+              <Button mode="outlined" compact onPress={() => void Clipboard.setStringAsync(me.user_id)}>
+                {COPY}
+              </Button>
+            </SettingsRow>
           ) : null}
-        </View>
-        {/* the account's devices, offered where the web's Settings page offers them */}
-        {st.hasToken ? (
-          <Button
-            mode="outlined"
-            icon="cellphone-link"
-            style={{ alignSelf: 'flex-start' }}
-            onPress={() => router.push('/devices')}
+          {st.hasToken ? <SettingsRowButton label={SIGNED_IN_DEVICES} onPress={() => router.push('/devices')} /> : null}
+          {st.hasToken ? (
+            <SettingsRowButton label={SIGN_OUT} icon="logout" disabled={signOut.signing} onPress={signOut.start} />
+          ) : null}
+        </SettingsSection>
+        <SettingsSection title={THIS_PHONE}>
+          <SettingsRow label={DEVICE_NAME} sub={!deviceOk ? <HelperText type="error">{DEVICE_NAME_RULE}</HelperText> : undefined}>
+            {field('device', DEVICE_NAME)}
+          </SettingsRow>
+          {/* applied at once and kept apart from Save, as the web's switch is */}
+          <SettingsRow label={COLOUR_SCHEME}>
+            <SegmentedButtons
+              value={scheme.choice}
+              onValueChange={(v) => scheme.choose(v as typeof scheme.choice)}
+              buttons={SCHEME_CHOICES.map((x) => ({ value: x.value, label: x.label }))}
+            />
+          </SettingsRow>
+        </SettingsSection>
+        <SettingsSection title={STUDY}>
+          {/* the study settings in the order core lists them, as the web's page reads them */}
+          {STUDY_SETTINGS.map((name) => (
+            <SettingsRow
+              key={name}
+              label={SETTING_LABEL[name]}
+              sub={!study.ok[name] ? <HelperText type="error">{settingRange(name)}</HelperText> : settingRange(name)}
+            >
+              {field(name, SETTING_LABEL[name], true)}
+            </SettingsRow>
+          ))}
+          <SettingsRow
+            label={REMINDER_HOUR}
+            sub={!hourOk ? <HelperText type="error">{REMINDER_HOUR_RULE}</HelperText> : undefined}
           >
-            {SIGNED_IN_DEVICES}
-          </Button>
-        ) : null}
-        <Button
-          mode="text"
-          icon="shield-account-outline"
-          style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push('/privacy')}
-        >
-          {PRIVACY_LINK}
-        </Button>
-        <Button
-          mode="text"
-          icon="file-document-outline"
-          style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push('/terms')}
-        >
-          {TERMS_LINK}
-        </Button>
-        {field('device', DEVICE_NAME)}
-        {!deviceOk ? <HelperText type="error">{DEVICE_NAME_RULE}</HelperText> : null}
-        {/* applied at once and kept apart from Save, as the web's switch is */}
-        <Text variant="labelLarge">{COLOUR_SCHEME}</Text>
-        <SegmentedButtons
-          value={scheme.choice}
-          onValueChange={(v) => scheme.choose(v as typeof scheme.choice)}
-          buttons={SCHEME_CHOICES.map((x) => ({ value: x.value, label: x.label }))}
-        />
-        <Heading sub title={STUDY} />
-        {/* the study settings in the order core lists them, as the web's page reads them */}
-        {STUDY_SETTINGS.map((name) => (
-          <Fragment key={name}>
-            {field(name, SETTING_LABEL[name], true)}
-            {!study.ok[name] ? <HelperText type="error">{settingRange(name)}</HelperText> : null}
-          </Fragment>
-        ))}
-        {field('reminderHour', REMINDER_HOUR, true)}
-        {!hourOk ? <HelperText type="error">{REMINDER_HOUR_RULE}</HelperText> : null}
-        <View style={styles.row}>
-          <Button mode="outlined" icon="sync" disabled={st.sync.running} onPress={() => st.requestSync(0)}>
-            {SYNC_NOW}
-          </Button>
-        </View>
-        <SyncLine sync={st.sync} />
-        {waiting ? (
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {waitingToSend(waiting)}
-          </Text>
-        ) : null}
+            {field('reminderHour', REMINDER_HOUR, true)}
+          </SettingsRow>
+        </SettingsSection>
+        <SettingsSection title={SYNC_HEADING}>
+          <SettingsRow label={SYNC_NOW} sub={<SyncLine sync={st.sync} />}>
+            <Button mode="outlined" compact icon="sync" disabled={st.sync.running} onPress={() => st.requestSync(0)}>
+              {SYNC_NOW}
+            </Button>
+          </SettingsRow>
+          {waiting ? <SettingsRow label={waitingToSend(waiting)} /> : null}
+        </SettingsSection>
         {st.hasToken ? (
-          <>
-            <Heading sub title={FEEDBACK} />
-            <SendFeedback />
-          </>
-        ) : null}
+          <SettingsSection title={FEEDBACK}>
+            <SettingsRow label={SEND_FEEDBACK}>
+              <SendFeedback />
+            </SettingsRow>
+            <SettingsRowButton label={PRIVACY_LINK} onPress={() => router.push('/privacy')} />
+            <SettingsRowButton label={TERMS_LINK} onPress={() => router.push('/terms')} />
+          </SettingsSection>
+        ) : (
+          <SettingsSection title={FEEDBACK}>
+            <SettingsRowButton label={PRIVACY_LINK} onPress={() => router.push('/privacy')} />
+            <SettingsRowButton label={TERMS_LINK} onPress={() => router.push('/terms')} />
+          </SettingsSection>
+        )}
         {/* last: the one act on the screen that cannot be undone */}
         {st.hasToken ? <YourRecord me={me} /> : null}
       </KeyboardAwareScrollView>
