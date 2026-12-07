@@ -107,6 +107,8 @@ export const checkOpensOn = (date: string) => `Check opens ${date}`;
 export const OVERVIEW_FIRST_NOTE = 'Study one card at a time. Each covers a technique, or one part of a bigger one.';
 export const START_HERE = 'Start here';
 export const OPEN_THE_CARD = 'Open the card';
+export const SUGGESTED_FOR_YOU = 'Suggested for you';
+export const browseAllCards = (n: number) => `Browse all ${n} cards →`;
 const COUNTED = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 export const easyOpening = (n: number) =>
   n === 1 ? 'The first problem is easy.' : `The first ${COUNTED[n] ?? n} problems are easy.`;

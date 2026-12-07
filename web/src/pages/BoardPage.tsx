@@ -10,7 +10,10 @@ import {
   OPEN_THE_CARD,
   OVERVIEW_FIRST_NOTE,
   START_HERE,
+  SUGGESTED_FOR_YOU,
   LOADING,
+  browseAllCards,
+  overviewSuggestions,
   easyLine,
   firstCard,
   firstVisit,
@@ -25,6 +28,7 @@ import { Link } from 'react-router'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { CardList } from '@/components/CardList'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
@@ -32,7 +36,7 @@ import { SectionHeading } from '@/components/SectionHeading'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
 import { catalogueEntries, catalogueNames, type CatalogueEntry } from '@/lib/cardCatalogue'
-import { cardPath } from '@/lib/paths'
+import { CARDS_PATH, cardPath } from '@/lib/paths'
 import { ModuleRow } from '@/knowledge/ModuleRow'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
@@ -69,6 +73,10 @@ export function BoardPage() {
                 <FirstProblem />
               )}
               <ContinueStudying entries={entries} names={catalogueNames(entries)} />
+              <Suggested
+                entries={entries}
+                hero={starting ? starting.slug : (data.pick?.card_slug ?? null)}
+              />
             </>
           )
         }}
@@ -81,6 +89,25 @@ export function BoardPage() {
           </PickPanel>
         </section>
       )}
+    </section>
+  )
+}
+
+// the Cards page's suggestions, without the hero's card: the hero already offers it
+function Suggested({ entries, hero }: { entries: CatalogueEntry[]; hero: string | null }) {
+  const shelf = overviewSuggestions(entries, hero)
+  if (!shelf.length) return null
+  return (
+    <section className="space-y-stack">
+      <SectionHeading
+        title={SUGGESTED_FOR_YOU}
+        aside={
+          <Button asChild variant="ghost" size="sm">
+            <Link to={CARDS_PATH}>{browseAllCards(entries.length)}</Link>
+          </Button>
+        }
+      />
+      <CardList cards={shelf} names={catalogueNames(entries)} />
     </section>
   )
 }

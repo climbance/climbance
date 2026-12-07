@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardItems, continuing, easyLine, firstCard, firstVisit, nextPart, type components } from './index';
+import { cardItems, continuing, easyLine, firstCard, firstVisit, nextPart, overviewSuggestions, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -138,5 +138,17 @@ describe('a first visit', () => {
     expect(easyLine([rung('easy'), rung('hard')])).toBe('The first problem is easy.');
     expect(easyLine([rung('medium'), rung('easy')])).toBeNull();
     expect(easyLine([])).toBeNull();
+  });
+});
+
+describe("Overview's suggestions", () => {
+  it("lists the Cards page's first three, without the hero's card", () => {
+    const cards = [1, 2, 3, 4].map((rank) => card(`s${rank}`, { suggestion_rank: rank }));
+    expect(overviewSuggestions([card('started'), ...cards], 's1').map((one) => one.slug)).toEqual(['s2', 's3', 's4']);
+    expect(overviewSuggestions(cards, null).map((one) => one.slug)).toEqual(['s1', 's2', 's3']);
+  });
+
+  it('is empty once no suggestion is left', () => {
+    expect(overviewSuggestions([card('hashing', { suggestion_rank: 1 })], 'hashing')).toEqual([]);
   });
 });

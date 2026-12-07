@@ -1,6 +1,7 @@
 import { ALGORITHMS_MENU, BACK_BOARD, type ProblemFrom } from '@climb/core'
 
-export const cardPath = (slug: string) => `/algorithms/cards/${encodeURIComponent(slug)}`
+export const CARDS_PATH = ALGORITHMS_MENU[2].href
+export const cardPath = (slug: string) => `${CARDS_PATH}/${encodeURIComponent(slug)}`
 
 // a short exercise's way back: the card it was opened from with `?card=`, else
 // the board, where both exercises are offered

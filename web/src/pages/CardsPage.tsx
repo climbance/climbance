@@ -1,4 +1,4 @@
-import { CARDS_TITLE, OF, CARDS_NONE, continuing } from '@climb/core'
+import { CARDS_TITLE, OF, CARDS_NONE, SUGGESTED_FOR_YOU, continuing } from '@climb/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
@@ -53,7 +53,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
       <ContinueStudying entries={entries} names={names} />
       {shelf.length > 0 && (
         <section className="space-y-stack">
-          <SectionHeading title="Suggested for you" />
+          <SectionHeading title={SUGGESTED_FOR_YOU} />
           <CardList cards={shelf} names={names} />
         </section>
       )}

@@ -129,3 +129,14 @@ export function easyLine(rungs: Pick<Rung, 'problem'>[]): string | null {
   const easy = lead === -1 ? rungs.length : lead;
   return easy > 0 ? easyOpening(easy) : null;
 }
+
+/** The Cards page's suggestions, at most three, without the hero's card. */
+export function overviewSuggestions<C extends Pick<ListedCard, 'slug' | 'suggestion_rank'>>(
+  cards: C[],
+  hero: string | null,
+): C[] {
+  return cards
+    .filter((one) => one.suggestion_rank != null && one.slug !== hero)
+    .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
+    .slice(0, 3);
+}
