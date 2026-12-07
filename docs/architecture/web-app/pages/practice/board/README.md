@@ -69,29 +69,31 @@ end the first visit, since solving a problem starts no card.
 Overview and Cards draw each card in one row component, `CardItem` on the
 web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
 
-- **A card not started shows its name, its description and the cards it
-  builds on.** The description is clamped to two lines.
-- **A started card shows its name, when it was last studied, its stage
-  marks with the stage's name and a progress line.** The line reads `3 of 7
-  rungs solved · Next: Harbour Crane Shifts`.
-- **The rung bar shows in Learn alone.** Later stages keep the rung count in
-  the line, as `6 of 6 rungs solved`, without the bar. Past Learn the rungs
-  no longer move the card, and a full bar would draw the eye to finished
-  work.
+- **Every row is two lines on two columns**: the text on the left and a
+  right-aligned slot on the right. A long name wraps under itself and keeps
+  the slot on the row, at phone width too. A reader scans the counts down one
+  edge, as on the problem listing.
+- **A card not started reads its name and `7 problems` on line 1, and its
+  description on line 2 across both columns.** The count is the size of the
+  ladder a start would draw, as `../../../../api/pick.md` gives. A card that
+  builds on others ends line 2 on `· Builds on <name>`, each name in medium
+  weight and opening its own card. Line 2 wraps and is never cut off.
+- **A started card reads its name and its stage marks with the stage's name
+  on line 1.** Line 2 holds what happens next, and the rungs solved on the
+  right, as `Next: Harbour Crane Shifts` beside `3 of 7 rungs`.
 - **The next part names the card's next step.** A step that can be done now
   is named before a wait. A card with no step and every check unopened shows
-  `Check opens <when>`. A card with neither leaves the part out.
+  `Check opens <when>`. A card with neither leaves line 2's text blank.
 - **The day a check opens is counted in calendar days**, as `in 2 days`,
   `tomorrow` or `today`. A check more than two weeks away shows its date,
   as `14 Dec`. A learner reads a near wait faster as a count than as a date,
   and a count past two weeks is harder to place than the date.
-- **A graduated card shows its review instead of its rungs.** The row shows
-  the stage marks with `Kept`, then `Review due: <form>`. It has no rung count
-  and no bar.
-- **A started card's row shows the ability of the card's technique**, as
-  `Ability 1480 ± 120`, once a sitting counted toward the ability.
-  `../../../../api/mastery.md` gives the reading. Two cards teaching one
-  technique show the same ability, since mastery is read per technique.
+- **A kept card shows no rung count.** Its line 2 reads `Review due: <form>`
+  while a review is due, and `Last studied <when>` otherwise. The rungs no
+  longer move a kept card.
+- **The row draws no progress bar and no ability.** The rung count already
+  reads as text on the right. The technique's ability reads on the phone's
+  technique screen, as `../../../../api/mastery.md` gives.
 
 ## The right column
 

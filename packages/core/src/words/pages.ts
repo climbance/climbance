@@ -98,7 +98,7 @@ export const CONTINUE_STUDYING = 'Continue studying';
 export const KEPT_CARDS = 'Kept';
 export const BUILDS_ON = 'Builds on';
 export const lastStudied = (when: string) => `Last studied ${when}`;
-export const rungsSolved = (solved: number, rungs: number) => `${solved} of ${rungs} rungs solved`;
+export const rungsOf = (solved: number, rungs: number) => `${solved} of ${rungs} rungs`;
 export const nextStep = (what: string) => `Next: ${what}`;
 export const recallForm = (form: string) => `recall ${form}`;
 export const reviewDue = (form: string) => `Review due: ${form}`;

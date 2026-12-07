@@ -135,3 +135,18 @@ The in-flight cap bounds when the pick offers a new card.
   it.
 - **The cap bounds the pick, and a start by hand stays open.** The card's page
   starts a run whatever the cap reads, since the user chose that card.
+
+## A card's rung count
+
+- **A card not started carries `rungs`, the size of the ladder a start would
+  draw.** The row of a card not started reads it as "7 problems". A started
+  card carries no `rungs`, since its status's ladder holds its own count.
+- **The count is taken once per `corpus_version`, as a learner with no log
+  draws the ladder.** The API process keeps it until the version moves. So
+  every user shares one count, and a request reads no ladder rows for it.
+  Building each user's ladders for the cards not started cost 13–16 ms per
+  request, as `README.md` `## Corpus reads` gives.
+- **A user's own ladder can differ from the shared count by a rung.** The
+  user's attempts choose which problem holds each form's rung. Two forms whose
+  chosen problems are the same share a rung. A form's chosen problem being
+  easy decides whether the easy rung is added.

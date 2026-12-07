@@ -3139,6 +3139,8 @@ export interface components {
       /** Suggestion Rank */
       suggestion_rank?: number | null;
       status: components['schemas']['CardStatus'];
+      /** Rungs */
+      rungs?: number | null;
       ability?: components['schemas']['Ability'] | null;
       /** Depth */
       depth: number;

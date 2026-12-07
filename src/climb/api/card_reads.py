@@ -169,6 +169,9 @@ class ListedCard(BaseModel):
     topic_id: CardTopic = CardTopic.OTHER
     suggestion_rank: int | None = Field(default=None, ge=1, le=4)
     status: CardStatus
+    # a card not started: how many rungs a start would draw, the same for
+    # every user. A started card's own count is in its status's ladder
+    rungs: int | None = None
     # the technique's, absent while it has no game: `api/mastery.md`
     ability: Ability | None = None
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
@@ -245,6 +248,7 @@ def card_rows(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
                 found.attempts,
                 found.recalls.get(one.card.id, []),
             ),
+            rungs=None if one.run else found.sizes.get(one.card.slug),
             ability=ability(found.abilities, one.card.technique),
             depth=one.depth,
             met=one.card.slug in found.reached,

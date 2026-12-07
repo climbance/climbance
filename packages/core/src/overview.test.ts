@@ -60,35 +60,71 @@ const learning = (extra: Partial<ListedCard> = {}) =>
   card('learning', extra, { started_at: STARTED, state: 'acquiring', ladder });
 
 describe("a card's row", () => {
-  it('reads a card not started by its name, its summary and what it builds on', () => {
-    const [item] = cardItems([card('a', { title: 'Hashing: lookup by key', requires: ['b'] })], NOW);
-    expect(item).toMatchObject({ name: 'Hashing', summary: 'Lookup by key', requires: ['b'], started: null });
+  const check = (opens: string) => ({ kind: 'check' as const, template_id: 't', opens, owed: null });
+  const done = { ...ladder, solved: 6, rungs: 6, required_solved: 3 };
+
+  it('reads a card not started by its name, its problems, its summary and what it builds on', () => {
+    const [item] = cardItems([card('a', { title: 'Hashing: lookup by key', requires: ['b'], rungs: 7 })], NOW);
+    expect(item).toMatchObject({ name: 'Hashing', problems: '7 problems', summary: 'Lookup by key', requires: ['b'], started: null });
   });
 
-  it('adds the next rung to the rungs line', () => {
-    const [item] = cardItems([learning({ next_step: step({ problem_title: 'One Required Trade' }) })], NOW);
-    expect(item.started?.line).toBe('0 of 8 rungs solved · Next: One Required Trade');
-    expect(item.started?.progress).toEqual({ solved: 0, rungs: 8 });
+  it('counts no problems on a card not started whose ladder holds none', () => {
+    expect(cardItems([card('a', { rungs: 0 })], NOW)[0].problems).toBeNull();
   });
 
-  it('leaves the next step out when the card has none', () => {
-    expect(cardItems([learning()], NOW)[0].started?.line).toBe('0 of 8 rungs solved');
+  it('reads a card in Learn by its next rung, with the rungs solved on the right', () => {
+    const [item] = cardItems([learning({ next_step: step({ problem_title: 'One Required Trade' }), rungs: 9 })], NOW);
+    expect(item.started).toMatchObject({ line: 'Next: One Required Trade', count: '0 of 8 rungs' });
+    expect(item.problems).toBeNull();
   });
 
-  it('says when the check opens while nothing can be done now', () => {
-    const waiting = card('w', {}, {
-      started_at: STARTED,
-      state: 'consolidating',
-      ladder: { ...ladder, solved: 8, required_solved: 3 },
-      checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
-    });
-    expect(cardItems([waiting], NOW)[0].started?.line).toBe('8 of 8 rungs solved · Check opens in 4 days');
-    expect(cardItems([waiting], NOW)[0].started?.progress).toBeNull();
+  it('leaves line 2 blank on a card in Learn with no next step, and keeps the count', () => {
+    expect(cardItems([learning()], NOW)[0].started).toMatchObject({ line: null, count: '0 of 8 rungs' });
+  });
+
+  it('reads a card in Wait by the day its check opens', () => {
+    const waiting = card('w', {}, { started_at: STARTED, state: 'consolidating', ladder: done, checks: [check('2026-11-16T09:00:00Z')] });
+    const [item] = cardItems([waiting], NOW);
+    expect(item.started).toMatchObject({ line: 'Check opens in 6 days', count: '6 of 6 rungs' });
+    expect(item.started?.steps.current).toBe('Wait');
+  });
+
+  it('reads a card in Check by its open check, with the rungs solved', () => {
+    const open = card('c', { next_step: step({ rank: 1, act: 'recall', template_title: 'Two-sum map' }) },
+      { started_at: STARTED, state: 'consolidating', ladder: { ...done, rungs: 5, solved: 5 }, checks: [check(STARTED)] });
+    const [item] = cardItems([open], NOW);
+    expect(item.started).toMatchObject({ line: 'Next: recall Two-sum map', count: '5 of 5 rungs' });
+    expect(item.started?.steps.current).toBe('Check');
+  });
+
+  it('reads a lapsed card as a card in Check', () => {
+    const lapsed = card('l', { next_step: step({ rank: 1, act: 'recall', template_title: 'Two-sum map' }) },
+      { started_at: STARTED, state: 'lapsed', ladder: { ...done, rungs: 5, solved: 5 }, checks: [check(STARTED)] });
+    expect(cardItems([lapsed], NOW)[0].started).toMatchObject({ line: 'Next: recall Two-sum map', count: '5 of 5 rungs' });
+  });
+
+  it('reads a kept card with nothing due by when it was last studied, with no count', () => {
+    const kept = card('k', {}, { started_at: STARTED, state: 'graduated', ladder: done, last_at: '2026-11-07T12:00:00Z' });
+    const [item] = cardItems([kept], NOW);
+    expect(item.started).toMatchObject({ line: 'Last studied 3 days ago', count: null });
+    expect(item.started?.steps.current).toBe('Kept');
+  });
+
+  it('reads a kept card with a review due by its review alone', () => {
+    const kept = card('k', { next_step: step({ rank: 3, act: 'recall', template_title: 'Two-sum map' }) },
+      { started_at: STARTED, state: 'graduated', ladder: done });
+    expect(cardItems([kept], NOW)[0].started).toMatchObject({ line: 'Review due: Two-sum map', count: null });
+  });
+
+  it('keeps a long name whole beside what it builds on', () => {
+    const title = 'Monotonic stack with a sentinel over a circular array: next greater';
+    const [item] = cardItems([card('m', { title, requires: ['a', 'b'], rungs: 12 })], NOW);
+    expect(item).toMatchObject({ name: 'Monotonic stack with a sentinel over a circular array', problems: '12 problems', requires: ['a', 'b'] });
   });
 
   it('counts the days to the check, and gives its date past two weeks', () => {
     const opening = (opens: string) =>
-      nextPart(card('w', {}, { started_at: STARTED, state: 'consolidating', checks: [{ kind: 'check', template_id: 't', opens, owed: null }] }), NOW);
+      nextPart(card('w', {}, { started_at: STARTED, state: 'consolidating', checks: [check(opens)] }), NOW);
     expect(opening('2026-11-10T18:00:00Z')).toBe('Check opens today');
     expect(opening('2026-11-11T12:00:00Z')).toBe('Check opens tomorrow');
     expect(opening('2026-11-24T12:00:00Z')).toBe('Check opens in 14 days');
@@ -96,23 +132,9 @@ describe("a card's row", () => {
   });
 
   it('prefers a new problem a card in Wait offers to the day its check opens', () => {
-    const waiting = card('w', { next_step: step({ probe: true, problem_title: 'Harbour Lights' }) }, {
-      started_at: STARTED,
-      state: 'consolidating',
-      checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
-    });
+    const waiting = card('w', { next_step: step({ probe: true, problem_title: 'Harbour Lights' }) },
+      { started_at: STARTED, state: 'consolidating', checks: [check('2026-11-14T09:00:00Z')] });
     expect(nextPart(waiting, NOW)).toBe('Next: Harbour Lights');
-  });
-
-  it('reads a kept card with a review due by its review alone', () => {
-    const kept = card('k', { next_step: step({ rank: 3, act: 'recall', template_title: 'Two-sum map' }) }, {
-      started_at: STARTED,
-      state: 'graduated',
-      ladder: { ...ladder, solved: 8, required_solved: 3 },
-    });
-    const [item] = cardItems([kept], NOW);
-    expect(item.started).toMatchObject({ line: 'Review due: Two-sum map', progress: null });
-    expect(item.started?.steps.current).toBe('Kept');
   });
 });
 

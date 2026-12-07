@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from weakref import WeakKeyDictionary
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -53,6 +54,7 @@ from climb.schema import (
     TestRunHead,
 )
 from climb.solution_claims import named_heads
+from climb.storage import Database, version_of
 from climb.template_schedule import recall_probability, reviews
 
 router = APIRouter()
@@ -91,6 +93,8 @@ class Gathered:
     cards: list[Card]
     readings: list[CardReading]  # in the cards' order
     ladders: dict[str, Ladder]  # by slug, a started card's alone
+    # by slug: how many rungs a start would draw, shared by every user
+    sizes: dict[str, int]
     reached: set[str]  # the slugs of the cards met
     # the problems the user's log names, whole, and every head a ladder read
     problems: dict[str, ProblemHead]
@@ -204,6 +208,24 @@ def started_ladders(
     }
 
 
+# per handle, since a test's handle empties the store it reads
+_SIZES: WeakKeyDictionary[Database, tuple[int, dict[str, int]]] = WeakKeyDictionary()
+
+
+def ladder_sizes(root: Root, cards: list[Card]) -> dict[str, int]:
+    """Each card's rung count as a learner with no log draws it, counted once
+    per corpus version: `api/README.md`, Corpus reads."""
+    with root.connect() as conn:
+        version = version_of(conn)
+    kept = _SIZES.get(root)
+    if kept and kept[0] == version:
+        return kept[1]
+    corpus = ladders_corpus(root, cards, [], [], [])
+    sizes = {card.slug: len(corpus.ladder(card, []).rungs) for card in cards}
+    _SIZES[root] = (version, sizes)
+    return sizes
+
+
 def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     """Everything the cards list reads, and the pick where `picking`: the
     board reads both from one gathering, `api/README.md`."""
@@ -271,6 +293,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
         cards=cards,
         readings=readings,
         ladders=held,
+        sizes=ladder_sizes(root, cards),
         reached=reached,
         problems=by_id,
         heads=heads,

@@ -3,7 +3,8 @@ import { moduleRowNote, type ModuleRow } from './home';
 import type { Board } from './schedule';
 import type { components } from './api/schema';
 import { cardSteps, opensWhen, type CardStepsView } from './cardsteps';
-import { abilityLine, plain, type Stat } from './practice';
+import { problemsCount } from './listing';
+import { plain, type Stat } from './practice';
 import { moduleStats } from './words/home';
 import {
   ALGORITHMS_FOUNDATIONS,
@@ -17,7 +18,7 @@ import {
   nextStep,
   recallForm,
   reviewDue,
-  rungsSolved,
+  rungsOf,
 } from './words/pages';
 
 // what Algorithms Overview and Cards say about a card, for both clients:
@@ -26,14 +27,13 @@ import {
 type ListedCard = components['schemas']['ListedCard'];
 type Rung = components['schemas']['Rung'];
 
-/** A started card's part of its row. */
+/** A started card's part of its row: line 1 holds the name and `steps`, line 2 `line` and `count`. */
 export interface StartedItem {
-  last: string | null;
   steps: CardStepsView;
-  // the rungs and the next step, or a kept card's review alone
+  // what happens next, or when a kept card with nothing due was last studied
   line: string | null;
-  progress: { solved: number; rungs: number } | null;
-  ability: string | null;
+  // the rungs solved, right of `line`; none on a kept card
+  count: string | null;
 }
 
 /** One card as its row reads, the same on Overview and Cards. */
@@ -44,6 +44,8 @@ export interface CardItemView {
   summary: string;
   requires: string[];
   started: StartedItem | null;
+  // a card not started: the problems its ladder would hold, right of the name
+  problems: string | null;
 }
 
 // the pick's rank of a graduated form's due review: `api/pick.md`
@@ -67,18 +69,14 @@ function startedItem(card: ListedCard, now: number): StartedItem | null {
   const steps = cardSteps(card.status, now);
   if (!steps) return null;
   const { status } = card;
-  const last = status.last_at ?? status.started_at;
   const ladder = status.ladder;
   const kept = status.state === 'graduated';
-  const rungs = !kept && ladder && ladder.rungs > 0 ? ladder : null;
-  const line = [rungs && rungsSolved(rungs.solved, rungs.rungs), nextPart(card, now)].filter(Boolean).join(' · ');
+  const next = nextPart(card, now);
+  const last = status.last_at ?? status.started_at;
   return {
-    last: last ? lastStudied(lastAt(last, now)) : null,
     steps,
-    line: line || null,
-    // past Learn the rungs are done with, so their count stays as text alone
-    progress: rungs && steps.current === CARD_STEPS[0] ? { solved: rungs.solved, rungs: rungs.rungs } : null,
-    ability: abilityLine(card.ability),
+    line: next ?? (kept && last ? lastStudied(lastAt(last, now)) : null),
+    count: !kept && ladder && ladder.rungs > 0 ? rungsOf(ladder.solved, ladder.rungs) : null,
   };
 }
 
@@ -101,6 +99,7 @@ export function cardItems(cards: ListedCard[], now: number): CardItemView[] {
         (subtitle ? subtitle.charAt(0).toUpperCase() + subtitle.slice(1) : plain(card.trigger).split(/(?<=[.!?])\s+/, 1)[0]),
       requires: card.requires,
       started: startedItem(card, now),
+      problems: !card.status.started_at && card.rungs ? problemsCount(card.rungs) : null,
     };
   });
 }

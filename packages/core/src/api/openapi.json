@@ -8186,6 +8186,17 @@
           "status": {
             "$ref": "#/components/schemas/CardStatus"
           },
+          "rungs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rungs"
+          },
           "ability": {
             "anyOf": [
               {

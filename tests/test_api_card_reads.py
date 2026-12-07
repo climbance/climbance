@@ -1,6 +1,6 @@
 import pytest
 from helpers import T0, browsing
-from matching import card, seeded, template
+from matching import card, problem, seeded, stored, template
 from sqlalchemy import event
 
 from climb.api.card_reads import Recalled, RecallReading, _marks, _status
@@ -53,9 +53,9 @@ def test_a_read_sends_as_many_queries_for_three_cards_as_for_one(database, path)
 
 
 @pytest.mark.parametrize("path", ["/api/cards", "/api/board"])
-def test_only_a_started_cards_ladder_is_read(database, path):
-    """A card with no run is not started and not met whatever its ladder
-    holds, so a user who started none reads no ladder rows."""
+def test_a_cards_not_started_are_counted_once_per_corpus_version(database, path):
+    """A card not started is counted once per corpus version, shared by every
+    user, so a user who started none reads no ladder rows past the first."""
     seeded(database, *cards(2))
     client = browsing(database, USER)
 
@@ -64,9 +64,25 @@ def test_only_a_started_cards_ladder_is_read(database, path):
         # the ladders' queries alone read their specs as a recordset
         return sum("jsonb_to_recordset" in one for one in sent)
 
+    assert ladder_reads() > 0
     assert ladder_reads() == 0
     assert client.post("/api/cards/card-1/runs").status_code == 200
     assert ladder_reads() > 0
+
+
+def test_a_card_not_started_carries_the_rungs_a_start_draws(database):
+    """The row of a card not started names its ladder's size, and a started
+    card's count is its status's ladder alone."""
+    seeded(database, *cards(2))
+    stored(database, *(problem(f"p-{n}", techniques=["sliding-window"]) for n in range(3)))
+    client = browsing(database, USER)
+    assert client.post("/api/cards/card-1/runs").status_code == 200
+
+    listed = {one["slug"]: one for one in client.get("/api/cards").json()}
+
+    assert listed["card-0"]["rungs"] == 3
+    assert listed["card-1"]["rungs"] is None
+    assert listed["card-1"]["status"]["ladder"]["rungs"] == 3
 
 
 def test_a_start_and_a_recall_reach_the_next_cards_read(database):

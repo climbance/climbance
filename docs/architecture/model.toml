@@ -1419,6 +1419,7 @@ src = [
     "web/src/components/CardGraph.tsx",
     "web/src/components/CardList.tsx",
     "web/src/components/CardItem.tsx",
+    "web/src/components/CardItem.test.tsx",
     "web/src/components/ContinueStudying.tsx",
     "web/src/components/TemplatePanel.tsx",
     "web/src/components/FormCard.tsx",

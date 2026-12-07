@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Fragment, useState } from 'react';
-import { Divider, Text, useTheme } from 'react-native-paper';
+import { Fragment, type ReactNode, useState } from 'react';
+import { Divider, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { View } from 'react-native';
 
@@ -9,10 +9,10 @@ import {
   cardItems,
   type CardItemView,
   type components,
-  RUNGS_SOLVED,
 } from '@climb/core';
-import { Panel, PickRow, Progress, ROW_BAR_WIDTH } from '@/ui/rows';
+import { Panel } from '@/ui/rows';
 import { StepMark } from '@/ui/steps';
+import { space } from '@/ui/tokens';
 
 type ListedCard = components['schemas']['ListedCard'];
 
@@ -35,42 +35,58 @@ export function CardPanel({ cards, graph }: { cards: ListedCard[]; graph?: Liste
   );
 }
 
+// two lines on two columns, as the web's row: the text, and a right slot that
+// a long name wraps beside rather than pushes off the row
 function CardItem({ item, names }: { item: CardItemView; names: Map<string, string> }) {
   const theme = useTheme();
   const muted = { color: theme.colors.onSurfaceVariant };
+  const right = [muted, { textAlign: 'right' as const, fontVariant: ['tabular-nums' as const] }];
   const open = () => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: item.slug } });
   const { started } = item;
-  if (started)
-    return (
-      <PickRow title={item.name} stats={started.last ? [{ label: '', value: started.last }] : []} onPress={open}>
-        <StepMark view={started.steps} named />
-        {started.line ? (
-          <Text variant="bodySmall" style={muted}>
-            {started.line}
-          </Text>
-        ) : null}
-        {started.progress ? (
-          <View style={{ maxWidth: ROW_BAR_WIDTH }}>
-            <Progress value={started.progress.solved} total={started.progress.rungs} label={RUNGS_SOLVED} />
-          </View>
-        ) : null}
-        {started.ability ? (
-          <Text variant="bodySmall" style={muted}>
-            {started.ability}
-          </Text>
-        ) : null}
-      </PickRow>
-    );
+  const line = (left: ReactNode, aside: ReactNode) => (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space[4] }}>
+      <View style={{ flex: 1, minWidth: 0 }}>{left}</View>
+      {aside}
+    </View>
+  );
   return (
-    <PickRow title={item.name} stats={[]} onPress={open}>
-      <Text variant="bodySmall" numberOfLines={2} style={muted}>
-        {item.summary}
-      </Text>
-      {item.requires.length > 0 ? (
-        <Text variant="bodySmall" style={muted}>
-          {`${BUILDS_ON} ${item.requires.map((slug) => names.get(slug) ?? slug).join(', ')}`}
-        </Text>
-      ) : null}
-    </PickRow>
+    <TouchableRipple onPress={open} accessibilityRole="link" accessibilityLabel={item.name}>
+      <View style={{ paddingHorizontal: space[4], paddingVertical: space[3], gap: space[1] }}>
+        {line(
+          <Text variant="titleMedium">{item.name}</Text>,
+          started ? (
+            <StepMark view={started.steps} named />
+          ) : item.problems ? (
+            <Text variant="bodySmall" style={right}>
+              {item.problems}
+            </Text>
+          ) : null,
+        )}
+        {started ? (
+          line(
+            <Text variant="bodySmall" style={muted}>
+              {started.line ?? ''}
+            </Text>,
+            started.count ? (
+              <Text variant="bodySmall" style={right}>
+                {started.count}
+              </Text>
+            ) : null,
+          )
+        ) : (
+          <Text variant="bodySmall" style={muted}>
+            {item.summary}
+            {item.requires.length > 0 ? (
+              <>
+                {` · ${BUILDS_ON} `}
+                <Text variant="bodySmall" style={{ fontWeight: '500' }}>
+                  {item.requires.map((slug) => names.get(slug) ?? slug).join(', ')}
+                </Text>
+              </>
+            ) : null}
+          </Text>
+        )}
+      </View>
+    </TouchableRipple>
   );
 }

@@ -170,8 +170,8 @@ show 29 cards. That cost grows with every problem generation lands.
 - **Only a started card's ladder is built.** A card with no run is not
   started and not met, whatever its ladder holds, and its row on the cards
   list shows nothing of the ladder. So `/api/cards` and `/api/pick` read
-  ladder rows for the started cards alone, and a user who started none reads
-  none. On 2026-11-30 this took each route from 21–24 ms to 8 ms for a fresh
+  ladder rows for the started cards alone, beside a count `pick.md` keeps.
+  On 2026-11-30 this took each route from 21–24 ms to 8 ms for a fresh
   user, under load. The status of a card not started carries no `ladder`.
 - **The cards list sends each card's row and nothing more.** A row carries
   no brief, no form and no case, since the card's own page shows those. Each
