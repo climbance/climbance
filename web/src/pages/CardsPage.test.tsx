@@ -133,3 +133,23 @@ it('draws the graph without the search or the topic', async () => {
   expect(host.querySelector('input[type="search"]')).toBeNull()
   expect(host.textContent).not.toContain('Your card progress')
 })
+
+it('fades every card but the focused one and its lineage, and says in the strip what it leads to', async () => {
+  /** Keyboard focus points at a card as a hover does. */
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000)
+  const host = await render(
+    [card('root'), card('middle', { requires: ['root'] }), card('leaf', { requires: ['middle'] }), card('apart'),
+      card('other'), card('beside', { requires: ['other'] })],
+    '/algorithms/cards?view=graph',
+  )
+  // focus reaches an element in the document alone
+  document.body.append(host)
+  const link = (slug: string) => host.querySelector<HTMLElement>(`a[href="/algorithms/cards/${slug}"]`)!
+  await act(async () => link('middle').focus())
+  const faded = Array.from(host.querySelectorAll('[data-faded]')).map((one) => one.getAttribute('href'))
+  expect(faded.sort()).toEqual(['/algorithms/cards/apart', '/algorithms/cards/beside', '/algorithms/cards/other'])
+  expect(host.textContent).toContain('leads to 1 card')
+  expect(link('leaf').getAttribute('aria-label')).toBe('leaf, builds on middle')
+  host.remove()
+  vi.restoreAllMocks()
+})

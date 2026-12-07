@@ -73,3 +73,24 @@ cards. `README.md` gives the List view.
   started, `suggested` when suggested, and the cards it builds on**, as in
   `Tree DP, builds on DP: the framing procedure and Breadth-first search`.
   A screen reader does not announce the arrows one by one.
+
+## Pointing at a card
+
+- **A card is pointed at while the mouse is over it or it holds keyboard
+  focus.** The card, every card it builds on and every card building on it,
+  each through any chain of links, stay as they are. `pointedCards` in
+  `packages/core` names them.
+- **Every other card fades to 30%, and every other arrow to 25%.** An arrow
+  stays when both its cards stay. The pointed card's border turns to the
+  foreground colour and 2px wide, drawn inside so the name does not move.
+- **A strip takes the caption's place, at the same fixed height**, so the
+  graph does not move. On the card surface it holds the card's name, its
+  summary, its counts and the link "Open the card".
+- **The counts read `8 problems · leads to 6 cards`.** The second count is
+  the cards building on the card directly, and is left out at zero.
+- **The strip stays for a quarter of a second after the mouse leaves a
+  card**, and while the mouse is over the strip. The mouse then reaches the
+  strip's link across the gap above the graph.
+- **A click or Enter opens the pointed card.** Tab moves through the cards in
+  reading order: each group column by column, top to bottom, then the cards
+  with no links.

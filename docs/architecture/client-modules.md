@@ -186,6 +186,7 @@ flowchart LR
     core_cardfilter --> core_overview
     core_cardgraph --> core_cardroute
     core_cardgraph --> core_layout
+    core_cardgraph --> core_listing
     core_cardpage --> core_pairing
     core_cardpage --> core_practice
     core_cardroute --> core_cardgraph

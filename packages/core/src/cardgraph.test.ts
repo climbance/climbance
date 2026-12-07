@@ -7,6 +7,7 @@ import {
   graphLinks,
   planCardGraph,
   pointedCards,
+  pointedCounts,
   type CardGraphLayout,
   type GraphCard,
 } from './cardgraph';
@@ -167,6 +168,12 @@ describe('pointing at a card', () => {
       'dp-tree',
     ]);
     expect([...pointedCards(links, 'dp-tree')].sort()).toEqual(['bfs', 'dp-framing', 'dp-linear', 'dp-tree']);
+  });
+
+  it('counts the problems and the cards building on it directly', () => {
+    /** The strip's counts: the part on cards is left out when none builds on it. */
+    expect(pointedCounts(8, links, 'dp-framing')).toBe('8 problems · leads to 6 cards');
+    expect(pointedCounts(1, links, 'dp-tree')).toBe('1 problem');
   });
 
   it('keeps a card with no links alone', () => {

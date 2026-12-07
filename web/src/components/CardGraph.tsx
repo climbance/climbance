@@ -4,11 +4,24 @@ import {
   graphCardLabel,
   CARDS_GRAPH_CAPTION,
   cardGraphLayout,
+  graphLinks,
+  OPEN_THE_CARD,
+  pointedCards,
+  pointedCounts,
   planCardGraph,
   type CardGraphLayout,
   type GraphArrow,
 } from '@climb/core'
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+} from 'react'
 import { Link } from 'react-router'
 
 import type { CatalogueEntry } from '@/lib/cardCatalogue'
@@ -49,24 +62,102 @@ function arrowPath(arrow: GraphArrow) {
 }
 
 export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
-  const plan = useMemo(
-    () => planCardGraph(cards.map((card) => ({ id: card.slug, name: card.name, parents: card.requires }))),
-    [cards],
-  )
+  const graph = useMemo(() => cards.map((card) => ({ id: card.slug, name: card.name, parents: card.requires })), [cards])
+  const plan = useMemo(() => planCardGraph(graph), [graph])
+  const links = useMemo(() => graphLinks(graph), [graph])
   const { ref, width } = useWidth()
   const layout = useMemo(() => (width ? cardGraphLayout(plan, width) : null), [plan, width])
+  const pointing = usePointing()
+  const bySlug = new Map(cards.map((card) => [card.slug, card]))
+  const pointed = pointing.id ? bySlug.get(pointing.id) : undefined
   return (
-    <div className="space-y-section">
-      <p className="text-meta text-muted-foreground">{CARDS_GRAPH_CAPTION}</p>
-      <div ref={ref}>{layout && <Drawing layout={layout} cards={cards} />}</div>
+    <div className="space-y-section" onBlur={pointing.blur}>
+      {/* the strip takes the caption's place at its height, so the graph stays put */}
+      <div className="h-13" {...pointing.keep}>
+        {pointed ? (
+          <Strip card={pointed} counts={pointedCounts(problemsOf(pointed), links, pointed.slug)} />
+        ) : (
+          <p className="text-meta text-muted-foreground">{CARDS_GRAPH_CAPTION}</p>
+        )}
+      </div>
+      <div ref={ref}>
+        {layout && (
+          <Drawing
+            layout={layout}
+            cards={bySlug}
+            kept={pointing.id ? pointedCards(links, pointing.id) : null}
+            pointed={pointing.id}
+            point={pointing.card}
+          />
+        )}
+      </div>
     </div>
   )
 }
 
-function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueEntry[] }) {
+const problemsOf = (card: CatalogueEntry) => card.rungs ?? card.status.ladder?.rungs ?? null
+
+// a card is pointed at while hovered or focused; leaving it keeps the strip a
+// moment, so the pointer can reach the strip's link
+function usePointing() {
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [focused, setFocused] = useState<string | null>(null)
+  const timer = useRef<number>(undefined)
+  const stay = () => window.clearTimeout(timer.current)
+  const go = () => {
+    stay()
+    timer.current = window.setTimeout(() => setHovered(null), 250)
+  }
+  useEffect(() => stay, [])
+  return {
+    id: hovered ?? focused,
+    keep: { onPointerEnter: stay, onPointerLeave: go },
+    card: (id: string) => ({
+      onPointerEnter: () => {
+        stay()
+        setHovered(id)
+      },
+      onPointerLeave: go,
+      onFocus: () => setFocused(id),
+    }),
+    blur: (event: FocusEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null)
+    },
+  }
+}
+
+function Strip({ card, counts }: { card: CatalogueEntry; counts: string }) {
+  return (
+    <div className="flex h-full items-center gap-4 rounded-xl bg-card px-4">
+      <p className="shrink-0 text-meta font-semibold">{card.name}</p>
+      <p className="min-w-0 flex-1 truncate text-meta text-muted-foreground">{card.item.summary}</p>
+      {counts && <p className="shrink-0 text-meta text-muted-foreground tabular-nums">{counts}</p>}
+      <Link to={cardPath(card.slug)} className="shrink-0 text-meta font-semibold underline underline-offset-4">
+        {OPEN_THE_CARD}
+      </Link>
+    </div>
+  )
+}
+
+function Drawing({
+  layout,
+  cards,
+  kept,
+  pointed,
+  point,
+}: {
+  layout: CardGraphLayout
+  cards: Map<string, CatalogueEntry>
+  // the pointed card's lineage, every other card and arrow fading
+  kept: Set<string> | null
+  pointed: string | null
+  point: ReturnType<typeof usePointing>['card']
+}) {
   const marker = useId()
-  const bySlug = new Map(cards.map((card) => [card.slug, card]))
-  const names = new Map(cards.map((card) => [card.slug, card.name]))
+  const names = new Map([...cards.values()].map((card) => [card.slug, card.name]))
+  const lit = (arrow: GraphArrow) => !kept || (kept.has(arrow.from) && kept.has(arrow.to))
+  // the faded arrows first, so a kept arrow sharing a trunk is drawn over them
+  const arrows = [...layout.arrows.filter((arrow) => !lit(arrow)), ...layout.arrows.filter(lit)]
   return (
     <div className="relative" style={{ width: layout.width, height: layout.height }}>
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible text-outline">
@@ -75,7 +166,7 @@ function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueE
             <path d="M0 0 L8 4 L0 8 Z" fill="context-stroke" />
           </marker>
         </defs>
-        {layout.arrows.map((arrow) => (
+        {arrows.map((arrow) => (
           <path
             key={`${arrow.from}>${arrow.to}`}
             d={arrowPath(arrow)}
@@ -84,6 +175,7 @@ function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueE
             strokeWidth={1.5}
             strokeLinejoin="round"
             markerEnd={`url(#${marker})`}
+            className={cn('transition-opacity', !lit(arrow) && 'opacity-25')}
           />
         ))}
       </svg>
@@ -95,8 +187,11 @@ function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueE
       {layout.cards.map((placed) => (
         <GraphCardBox
           key={placed.id}
-          card={bySlug.get(placed.id)!}
+          card={cards.get(placed.id)!}
           names={names}
+          faded={!!kept && !kept.has(placed.id)}
+          pointed={pointed === placed.id}
+          handlers={point(placed.id)}
           style={{ left: placed.x, top: placed.y, width: layout.cardW, height: layout.cardH }}
         />
       ))}
@@ -108,10 +203,16 @@ function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueE
 function GraphCardBox({
   card,
   names,
+  faded,
+  pointed,
+  handlers,
   style,
 }: {
   card: CatalogueEntry
   names: Map<string, string>
+  faded: boolean
+  pointed: boolean
+  handlers: ReturnType<ReturnType<typeof usePointing>['card']>
   style: CSSProperties
 }) {
   const started = card.item.started
@@ -121,12 +222,17 @@ function GraphCardBox({
     <Link
       to={cardPath(card.slug)}
       aria-label={graphCardLabel(card.name, started?.steps.current ?? null, suggested, buildsOn)}
+      data-faded={faded || undefined}
       className={cn(
-        'absolute flex flex-col justify-center rounded-lg border px-2 py-1',
+        'absolute flex flex-col justify-center rounded-lg border px-2 py-1 transition-opacity',
         'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
         started && 'bg-card',
+        // a 2px edge drawn inside, so the name does not move
+        pointed && 'border-foreground ring-1 ring-foreground ring-inset',
+        faded && 'opacity-30',
       )}
       style={style}
+      {...handlers}
     >
       <span
         className={cn('text-meta leading-tight font-semibold', started || suggested ? 'line-clamp-2' : 'line-clamp-3')}

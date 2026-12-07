@@ -1,4 +1,6 @@
 import { orderedLayers } from './layout';
+import { problemsCount } from './listing';
+import { leadsToCards } from './words/pages';
 import { CARD_GRAPH, drawGroup, type Drawn, type GroupPlan } from './cardroute';
 
 export { CARD_GRAPH };
@@ -83,6 +85,12 @@ export function pointedCards(links: GraphLink[], id: string): Set<string> {
   walk(id, true);
   walk(id, false);
   return out;
+}
+
+/** The pointed card's counts: its problems, and the cards building on it directly when any do. */
+export function pointedCounts(problems: number | null, links: GraphLink[], id: string): string {
+  const leads = links.filter((link) => link.from === id).length;
+  return [problems != null && problemsCount(problems), leads > 0 && leadsToCards(leads)].filter(Boolean).join(' · ');
 }
 
 // the longest chain of cards each card builds on

@@ -154,6 +154,7 @@ export const CARDS_GRAPH_CAPTION =
   'An arrow points from a card to the cards that build on it. White cards are the ones you have started.';
 export const CARDS_NO_LINKS = 'Cards with no links';
 export const CARD_SUGGESTED = 'Suggested';
+export const leadsToCards = (n: number) => (n === 1 ? 'leads to 1 card' : `leads to ${n} cards`);
 // a graph card's accessible name: the arrows are not announced one by one
 export const graphCardLabel = (name: string, stage: string | null, suggested: boolean, buildsOn: string[]) =>
   [
