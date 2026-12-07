@@ -247,7 +247,7 @@
           ],
           "stall": "/api/problems/p-calm/test-runs",
           "until": "[aria-busy=\"true\"]",
-          "shows": "a problem's sitting while Run runs: Run keeps its label and width under a spinner, Submit is disabled, Results is open, and the strip's note reads Running 3 cases…"
+          "shows": "a problem's sitting while its first Run runs: Run keeps its label and width under a spinner, Submit is disabled, and Results holds a pending row per case, Case 1 to Case 3, each with a small spinner and running…, where the explanation stood; the strip's note reads Running 3 cases…"
         },
         {
           "name": "algorithms-problems-p-calm-running-phone",
@@ -260,6 +260,32 @@
           "stall": "/api/problems/p-calm/test-runs",
           "until": "[aria-busy=\"true\"]",
           "shows": "the same run at a phone's 390px"
+        },
+        {
+          "name": "algorithms-problems-p-calm-rerunning",
+          "path": "/algorithms/problems/p-calm",
+          "press": [
+            "Run",
+            "Run"
+          ],
+          "stall": "/api/problems/p-calm/test-runs",
+          "stallAfter": 1,
+          "until": "[aria-busy=\"true\"]",
+          "shows": "a problem's sitting while Run runs again: the first run's results stay in Results, dimmed and out of reach, until the new ones replace them"
+        },
+        {
+          "name": "algorithms-problems-p-calm-rerunning-phone",
+          "path": "/algorithms/problems/p-calm",
+          "width": 390,
+          "press": [
+            "Code",
+            "Run",
+            "Run"
+          ],
+          "stall": "/api/problems/p-calm/test-runs",
+          "stallAfter": 1,
+          "until": "[aria-busy=\"true\"]",
+          "shows": "the same run again at a phone's 390px"
         },
         {
           "name": "algorithms-problems-solved",

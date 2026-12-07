@@ -69,12 +69,14 @@ async function capture(page, theme, origin, out, dev) {
   const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block', hasTouch: !!page.tap });
   // what the page submitted, read back by its later requests
   const memory = {};
+  let stalls = 0;
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
     if (!url.pathname.startsWith('/api/')) return route.continue();
-    // a stalled request is never answered, as a listing that is slow to load
-    if (url.pathname === page.stall) return;
+    // a stalled request is never answered, as a listing that is slow to load;
+    // `stallAfter` answers that many first, so a second run can stall
+    if (url.pathname === page.stall && (stalls += 1) > (page.stallAfter ?? 0)) return;
     // a signed-out page: /login sends a session on to the board
     if (page.signedOut && url.pathname === '/api/me') return route.fulfill({ status: 401, json: { detail: 'not signed in' } });
     const body = route.request().postDataJSON?.() ?? null;
