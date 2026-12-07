@@ -7,9 +7,9 @@ The account menu opens it, as `../shell/README.md` gives.
   page reads as the phone's Settings screen does: the account first, then
   the Study settings, the daily limit on new questions and the quiz size.
   A reader of either client then finds a standing choice in the same place.
-  Feedback comes before the record. The record's export and the account's
-  deletion come last on both clients, since the deletion is the one act there
-  that cannot be undone.
+  Feedback comes before the Your data card, which holds the record's export.
+  The account's deletion is a card of its own, last on both clients, since
+  the deletion is the one act there that cannot be undone.
 - **The page is one centred column, at most 720px wide.** The title takes
   the title role, below the display a reading page takes, and its lead line
   is meta in the muted colour. Each section's heading is the small section
@@ -37,8 +37,12 @@ The account menu opens it, as `../shell/README.md` gives.
 - **Signed-in devices is a row with the device count and a chevron**, and
   Sign out is a quiet row with its icon. The card then holds one press, the
   Copy press, and every other act is a whole row.
-- The web syncs study progress automatically. The phone also shows sync
-  status and a manual Sync now button in Settings.
+- **The web syncs study progress automatically.** The phone's Your data card
+  leads with the sync's status and a Sync now press, since the phone keeps a
+  copy of the log that a sync sends.
+- **The export row and its press both read `Export`.** The row's line names
+  the object, every record of the practice as one JSON file, so the press
+  needs only its verb.
 
 - **Each field saves itself as the user leaves it**, or presses Enter. A
   field saves only a valid value that differs from the stored one, and then

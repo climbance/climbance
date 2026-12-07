@@ -118,8 +118,9 @@ export const BROKE_EXPLAINED = 'The error was reported to the author. Reloading 
 // the web reloads the page, and the phone draws the screen again
 export const RELOAD = 'Reload the page';
 export const RELOAD_SCREEN = 'Reload the screen';
-export const YOUR_RECORD = 'Your record';
-export const EXPORT_RECORD = 'Export the record';
+export const YOUR_DATA = 'Your data';
+// the row and its press share the word: the row's line names the object
+export const EXPORT = 'Export';
 export const EXPORT_NOTE = 'Every record of your practice, as one JSON file.';
 export const RECORD_FILE = 'climbance-record.json';
 export const recordSaved = (where: string) => `Saved to ${where}.`;

@@ -14,12 +14,12 @@ is kept afterwards. Climbance is run by Maksim Lunochkin.
 1. Sign in to Climbance, on the phone app or at
    [app.climbance.com](https://app.climbance.com).
 2. Open **Settings** from the account menu.
-3. Under **Your record**, press **Delete the account**.
+3. At the bottom of the page, press **Delete the account**.
 4. Type the email address the dialog names, and press **Delete the account**
    again.
 
-The account is deleted at once. **Export the record**, beside the same button,
-saves a copy of your record as a JSON file first, if you want one.
+The account is deleted at once. **Export**, under **Your data** on the same
+page, saves a copy of your record as a JSON file first, if you want one.
 
 ## Ask by email
 

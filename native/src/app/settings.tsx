@@ -17,7 +17,7 @@ import {
   USER_ID_NOTE,
   FEEDBACK,
   SEND_FEEDBACK,
-  SYNC_HEADING,
+  YOUR_DATA,
   THIS_PHONE,
   COPY,
   SAVED,
@@ -147,6 +147,16 @@ export default function SettingsScreen() {
       </Text>
     ) : null;
 
+  // the phone's copy of the log, which leads the Your data card
+  const syncRows = [
+    <SettingsRow key="sync" label={SYNC_NOW} sub={<SyncLine sync={st.sync} />}>
+      <Button mode="outlined" compact icon="sync" disabled={st.sync.running} onPress={() => st.requestSync(0)}>
+        {SYNC_NOW}
+      </Button>
+    </SettingsRow>,
+    waiting ? <SettingsRow key="waiting" label={waitingToSend(waiting)} /> : null,
+  ];
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader title={SETTINGS} note={[SETTINGS_NOTE]} />
@@ -208,14 +218,6 @@ export default function SettingsScreen() {
             {underError(field('reminderHour', REMINDER_HOUR, true), hourOk ? null : REMINDER_HOUR_RULE)}
           </SettingsRow>
         </SettingsSection>
-        <SettingsSection title={SYNC_HEADING}>
-          <SettingsRow label={SYNC_NOW} sub={<SyncLine sync={st.sync} />}>
-            <Button mode="outlined" compact icon="sync" disabled={st.sync.running} onPress={() => st.requestSync(0)}>
-              {SYNC_NOW}
-            </Button>
-          </SettingsRow>
-          {waiting ? <SettingsRow label={waitingToSend(waiting)} /> : null}
-        </SettingsSection>
         {st.hasToken ? (
           <SettingsSection title={FEEDBACK}>
             <SettingsRow label={SEND_FEEDBACK}>
@@ -231,7 +233,11 @@ export default function SettingsScreen() {
           </SettingsSection>
         )}
         {/* last: the one act on the screen that cannot be undone */}
-        {st.hasToken ? <YourRecord me={me} /> : null}
+        {st.hasToken ? (
+          <YourRecord me={me} sync={syncRows} />
+        ) : (
+          <SettingsSection title={YOUR_DATA}>{syncRows}</SettingsSection>
+        )}
       </KeyboardAwareScrollView>
       {signOut.dialog}
     </View>

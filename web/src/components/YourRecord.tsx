@@ -8,17 +8,17 @@ import {
   deleteAccount,
   deleteAccountWarning,
   EXPORT_NOTE,
-  EXPORT_RECORD,
+  EXPORT,
   exportedRecord,
   KEEP_ACCOUNT,
   named,
   RECORD_FILE,
-  YOUR_RECORD,
+  YOUR_DATA,
 } from '@climb/core'
 
 import { api, type Me } from '@/api/client'
 import { ErrorLine } from '@/components/ErrorLine'
-import { SettingsRow, SettingsSection } from '@/components/SettingsRows'
+import { SettingsCard, SettingsRow, SettingsSection } from '@/components/SettingsRows'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -64,13 +64,16 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <>
-      <SettingsSection title={YOUR_RECORD}>
-        <SettingsRow label={EXPORT_RECORD} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
-          <Button variant="outline" onClick={() => void exported()}>
+      <SettingsSection title={YOUR_DATA}>
+        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
+          <Button variant="outline" size="sm" onClick={() => void exported()}>
             <Download />
-            {EXPORT_RECORD}
+            {EXPORT}
           </Button>
         </SettingsRow>
+      </SettingsSection>
+      {/* set apart below every section: the one act here that cannot be undone */}
+      <SettingsCard>
         <SettingsRow label={DELETE_ACCOUNT}>
           <Button
             variant="outline"
@@ -84,7 +87,7 @@ export function YourRecord({ me }: { me: Me | undefined }) {
             {DELETE_ACCOUNT}
           </Button>
         </SettingsRow>
-      </SettingsSection>
+      </SettingsCard>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>

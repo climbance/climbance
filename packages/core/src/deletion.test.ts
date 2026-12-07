@@ -9,8 +9,8 @@ describe('the account deletion page', () => {
   });
 
   it('names the settings labels a user presses', async () => {
-    const { DELETE_ACCOUNT, SETTINGS, YOUR_RECORD, EXPORT_RECORD } = await import('./index');
-    for (const label of [DELETE_ACCOUNT, SETTINGS, YOUR_RECORD, EXPORT_RECORD]) {
+    const { DELETE_ACCOUNT, SETTINGS, YOUR_DATA, EXPORT } = await import('./index');
+    for (const label of [DELETE_ACCOUNT, SETTINGS, YOUR_DATA, EXPORT]) {
       expect(accountDeletion().body).toContain(`**${label}**`);
     }
   });

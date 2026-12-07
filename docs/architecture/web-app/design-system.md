@@ -182,7 +182,7 @@ claude.ai shows the tokens and the components, and changes only when
 ## Writing the interface
 
 - **A press says what happens, verb first, with its object named**: "Start
-  the timer", "Export the record". The reader knows the result before
+  the timer", "Send feedback". The reader knows the result before
   pressing. Inside a flow whose object is on screen, a press may be its verb
   alone, such as "Next", "Run" or "Retry", since the object is in view.
 - **No press reads "Cancel".** The way out of a confirmation names what the

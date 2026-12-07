@@ -1,6 +1,6 @@
 import { Directory } from 'expo-file-system';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button, TextInput, useTheme } from 'react-native-paper';
 
 import {
@@ -11,25 +11,25 @@ import {
   deleteAccount,
   deleteAccountWarning,
   EXPORT_NOTE,
-  EXPORT_RECORD,
+  EXPORT,
   exportedRecord,
   KEEP_ACCOUNT,
   named,
   RECORD_FILE,
   recordSaved,
-  YOUR_RECORD,
+  YOUR_DATA,
 } from '@climb/core';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { ErrorLine } from '@/ui/common';
-import { SettingsRow, SettingsSection } from '@/ui/settingRows';
+import { SettingsCard, SettingsRow, SettingsSection } from '@/ui/settingRows';
 import { Sheet } from '@/ui/sheet';
 
 type Me = components['schemas']['Me'];
 
-/** The record exported as a file, and the account deleted with it, as the web's Settings page holds them. */
-export function YourRecord({ me }: { me: Me | undefined }) {
+/** The record exported as a file, and the account deleted with it, as the web's Settings page holds them. `sync` leads the card on the phone. */
+export function YourRecord({ me, sync }: { me: Me | undefined; sync?: ReactNode }) {
   const st = useStore();
   const theme = useTheme();
   const [said, setSaid] = useState<string | null>(null);
@@ -73,15 +73,16 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <>
-      <SettingsSection title={YOUR_RECORD}>
-        <SettingsRow
-          label={EXPORT_RECORD}
-          sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}
-        >
+      <SettingsSection title={YOUR_DATA}>
+        {sync}
+        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}>
           <Button mode="outlined" compact icon="download" onPress={() => void exported()}>
-            {EXPORT_RECORD}
+            {EXPORT}
           </Button>
         </SettingsRow>
+      </SettingsSection>
+      {/* set apart below every section: the one act here that cannot be undone */}
+      <SettingsCard>
         <SettingsRow label={DELETE_ACCOUNT}>
           <Button
             mode="outlined"
@@ -96,7 +97,7 @@ export function YourRecord({ me }: { me: Me | undefined }) {
             {DELETE_ACCOUNT}
           </Button>
         </SettingsRow>
-      </SettingsSection>
+      </SettingsCard>
       <Sheet
         visible={asking}
         onDismiss={() => setAsking(false)}
