@@ -88,7 +88,11 @@ for (const [name, from] of [['react', repo], ['react-dom', web], ['scheduler', r
 // colours, so each light-dark() becomes a light value on :root and a dark one under
 // [data-theme='dark'], which is where index.css sets color-scheme
 const source = readFileSync(join(web, 'src', 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const rootBody = /^:root \{([\s\S]*?)^\}/m.exec(source)?.[1]
+// every top-level rule whose selector list names :root, as `:root, .scheme-dark`
+const rootBody = [...source.matchAll(/^([^{}\s@][^{}]*)\{([\s\S]*?)^\}/gm)]
+  .filter((m) => m[1].split(',').some((one) => one.trim() === ':root'))
+  .map((m) => m[2])
+  .join(';')
 if (!rootBody) throw new Error('no :root block in web/src/index.css')
 const topLevelSplit = (text) => {
   const parts = []
@@ -156,15 +160,17 @@ writeFileSync(join(themeDir, 'theme.css'), [
 
 // the compiled copy keeps color-scheme, and the theme sheet alone declares the tokens
 const compiled = readFileSync(css, 'utf8')
-const compiledRoot = [...compiled.matchAll(/^:root \{\n[\s\S]*?^\}/gm)].find((m) => m[0].includes('color-scheme: light'))
-if (!compiledRoot) throw new Error('no compiled :root block with color-scheme: light')
-let stripped = compiledRoot[0]
+const compiledRoots = [...compiled.matchAll(/^([^{}\s@][^{}]*)\{\n[\s\S]*?^\}/gm)]
+  .filter((m) => m[1].split(',').some((one) => one.trim() === ':root'))
+  .map((m) => m[0])
+if (!compiledRoots.some((one) => one.includes('color-scheme: light'))) throw new Error('no compiled :root block with color-scheme: light')
+const strippedRoots = [...compiledRoots]
 for (const [name] of light) {
-  const next = stripped.replace(new RegExp(`^\\s*${name}:[^;]*;\\n`, 'm'), '')
-  if (next === stripped) throw new Error(`${name} is not in the compiled :root block`)
-  stripped = next
+  const at = strippedRoots.findIndex((one) => new RegExp(`^\\s*${name}:`, 'm').test(one))
+  if (at < 0) throw new Error(`${name} is not in a compiled :root block`)
+  strippedRoots[at] = strippedRoots[at].replace(new RegExp(`^\\s*${name}:[^;]*;\\n`, 'm'), '')
 }
-let sheet = compiled.replace(compiledRoot[0], stripped)
+let sheet = compiledRoots.reduce((text, one, i) => text.replace(one, strippedRoots[i]), compiled)
 
 // Tailwind's own --text-* and --color-* would list as tokens beside the roles. The
 // reader skips :root:root, which still matches the root, so they move there
