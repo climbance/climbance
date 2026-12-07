@@ -69,6 +69,25 @@
           "shows": "the same menu at a phone's 390px, its long address cut by an ellipsis"
         },
         {
+          "name": "settings",
+          "path": "/settings",
+          "shows": "the settings as one centred column of cards: Account with the provider, the User ID cut in the middle beside Copy, the device count and a quiet Sign out; Study with a number field per setting; Your data, Help, and the deletion set apart under a faint destructive border"
+        },
+        {
+          "name": "settings-phone",
+          "path": "/settings",
+          "width": 390,
+          "shows": "the same settings at a phone's 390px: each row's press beside its label, the deletion's line wrapping"
+        },
+        {
+          "name": "settings-delete",
+          "path": "/settings",
+          "press": [
+            "Delete…"
+          ],
+          "shows": "the deletion's confirmation, opened by Delete…: the address to type back, Keep the account, and Delete the account disabled until the address matches"
+        },
+        {
           "name": "algorithms-problems",
           "path": "/algorithms/problems",
           "shows": "the problem listing: ten invented problems, two solved and two attempted"
