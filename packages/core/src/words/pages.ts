@@ -95,6 +95,7 @@ export const PICK_START = 'Start this card';
 export const BOARD_NEXT = 'Cards to start';
 // a card's row on Overview and Cards: `web-app/pages/cards/cards/`
 export const CONTINUE_STUDYING = 'Continue studying';
+export const KEPT_CARDS = 'Kept';
 export const BUILDS_ON = 'Builds on';
 export const lastStudied = (when: string) => `Last studied ${when}`;
 export const rungsSolved = (solved: number, rungs: number) => `${solved} of ${rungs} rungs solved`;

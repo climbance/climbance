@@ -1,4 +1,4 @@
-import { CARDS_TITLE, OF, CARDS_NONE, SUGGESTED_FOR_YOU, continuing } from '@climb/core'
+import { CARDS_TITLE, OF, CARDS_NONE, KEPT_CARDS, SUGGESTED_FOR_YOU, keptCards } from '@climb/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
@@ -9,6 +9,7 @@ import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { ContinueStudying } from '@/components/ContinueStudying'
+import { CardItems } from '@/components/CardItem'
 import { CardList } from '@/components/CardList'
 import { SectionHeading } from '@/components/SectionHeading'
 import { catalogueEntries, catalogueNames, catalogueTopics } from '@/lib/cardCatalogue'
@@ -42,19 +43,25 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
   const entries = catalogueEntries(cards, now)
   if (graph) return <CardGraph cards={entries} />
   const names = catalogueNames(entries)
-  const active = continuing(entries)
+  const kept = keptCards(entries)
   const shelf = entries.filter((card) => card.suggestion_rank != null)
     .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
-  const featured = new Set([...active, ...shelf].map((card) => card.slug))
-  const remaining = entries.filter((card) => !featured.has(card.slug))
+  const suggested = new Set(shelf.map((card) => card.slug))
+  const remaining = entries.filter((card) => !card.status.started_at && !suggested.has(card.slug))
     .sort((a, b) => a.name.localeCompare(b.name))
   return (
     <div className="space-y-section">
-      <ContinueStudying entries={entries} names={names} />
+      <ContinueStudying entries={entries} names={names} kept={false} />
       {shelf.length > 0 && (
         <section className="space-y-stack">
           <SectionHeading title={SUGGESTED_FOR_YOU} />
           <CardList cards={shelf} names={names} />
+        </section>
+      )}
+      {kept.length > 0 && (
+        <section className="space-y-stack">
+          <SectionHeading title={KEPT_CARDS} count={kept.length} />
+          <CardItems items={kept.map((one) => one.item)} names={names} />
         </section>
       )}
       {remaining.length > 0 && (

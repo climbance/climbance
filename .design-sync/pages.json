@@ -68,7 +68,7 @@
           "name": "algorithms-cards",
           "path": "/algorithms/cards",
           "scenario": "underway",
-          "shows": "the Cards list with started and not started cards: Continue studying with a card in Learn, its rungs bar, and one in Wait counting the days to its check; the suggestions; then Explore more by group, with a kept card among the not started ones"
+          "shows": "the Cards list with started and not started cards: Continue studying with a card in Learn, its rungs bar, and one in Wait counting the days to its check; the suggestions; Kept with Hashing; then Explore more by group, holding the cards not started alone"
         },
         {
           "name": "algorithms-cards-phone",

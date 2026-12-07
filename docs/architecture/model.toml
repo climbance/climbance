@@ -1405,6 +1405,7 @@ name = "Web card pages"
 role = "The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."
 doc = "web-app/pages/cards/card/README.md"
 src = [
+    "web/src/pages/CardsPage.test.tsx",
     "web/src/pages/CardsPage.tsx",
     "web/src/lib/cardCatalogue.ts",
     "web/src/lib/listScroll.ts",

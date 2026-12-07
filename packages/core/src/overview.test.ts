@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardCounts, cardItems, continuing, stageRows, easyLine, heroNote, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
+import { cardCounts, cardItems, continuing, keptCards, stageRows, easyLine, heroNote, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -126,6 +126,14 @@ describe('Continue studying', () => {
       card('fresh'),
     ];
     expect(continuing(cards).map((one) => one.slug)).toEqual(['kept', 'second', 'idle', 'older']);
+  });
+});
+
+describe('Kept', () => {
+  it('lists the kept cards alone, a review due first, the rest by title', () => {
+    const kept = (slug: string, extra: Partial<ListedCard> = {}) => card(slug, extra, { started_at: STARTED, state: 'graduated' });
+    const cards = [kept('zeta'), learning(), kept('alpha'), card('fresh'), kept('due', { next_step_order: 0 })];
+    expect(keptCards(cards).map((one) => one.slug)).toEqual(['due', 'alpha', 'zeta']);
   });
 });
 

@@ -37,7 +37,8 @@ end the first visit, since solving a problem starts no card.
   that card's next step, which its row in Continue studying names.
 - **Continue studying lists the cards in progress and the graduated cards
   with a review due.** The engine marks each listed card with
-  `continue_studying`, and Overview and Cards read the same mark. The rows
+  `continue_studying`, and Overview and Cards read the same mark. Cards
+  lists a kept card under Kept instead. The rows
   follow the pick's order, and a card with nothing to do now comes last.
 - **A card is in progress while acquiring, consolidating or lapsed.** A
   graduated card with a review due stays graduated. The card counts as Kept
