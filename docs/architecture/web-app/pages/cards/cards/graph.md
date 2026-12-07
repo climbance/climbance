@@ -94,3 +94,25 @@ cards. `README.md` gives the List view.
 - **A click or Enter opens the pointed card.** Tab moves through the cards in
   reading order: each group column by column, top to bottom, then the cards
   with no links.
+
+## A phone's width
+
+- **The phone's layout takes over when the largest group's columns are wider
+  than the content.** It draws two columns, each half the width less the gap,
+  and never scrolls sideways.
+- **The left column holds the cards other cards build on, and the right
+  column the cards building on them.** A link between two left-hand cards
+  runs straight down the column, from the first card's foot to the second's
+  head.
+- **The groups stack down the page, then "Cards with no links" in two
+  columns.** No arrow crosses a card or another arrow, and the order may
+  differ from the desktop's.
+- **The first tap on a card points at it, and does not open it.** A touch has
+  no hover. The strip's content then shows in a bar fixed to the foot of the
+  screen, on the card surface with a border and a shadow.
+- **A second tap on the same card, or "Open the card", opens it.** A tap
+  anywhere outside the cards and the bar lets the card go.
+- **The page keeps the bar's height free under the graph**, so the bar never
+  covers the last cards once the page is scrolled to its end.
+- **A tap on a card at any width points at it first**, and the strip shows
+  at the caption's place on a wide page.

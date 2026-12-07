@@ -21,6 +21,8 @@ import {
   useState,
   type CSSProperties,
   type FocusEvent,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Link } from 'react-router'
 
@@ -70,12 +72,15 @@ export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
   const pointing = usePointing()
   const bySlug = new Map(cards.map((card) => [card.slug, card]))
   const pointed = pointing.id ? bySlug.get(pointing.id) : undefined
+  const counts = pointed ? pointedCounts(problemsOf(pointed), links, pointed.slug) : ''
+  const narrow = !!layout?.narrow
   return (
-    <div className="space-y-section" onBlur={pointing.blur}>
+    // at a phone's width the bar's room is kept under the graph, so it never covers the last cards
+    <div className={cn('space-y-section', narrow && 'pb-36')} onBlur={pointing.blur}>
       {/* the strip takes the caption's place at its height, so the graph stays put */}
-      <div className="h-13" {...pointing.keep}>
-        {pointed ? (
-          <Strip card={pointed} counts={pointedCounts(problemsOf(pointed), links, pointed.slug)} />
+      <div className={cn(!narrow && 'h-13')} {...pointing.keep}>
+        {pointed && !narrow ? (
+          <Strip card={pointed} counts={counts} />
         ) : (
           <p className="text-meta text-muted-foreground">{CARDS_GRAPH_CAPTION}</p>
         )}
@@ -91,34 +96,58 @@ export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
           />
         )}
       </div>
+      {pointed && narrow && <Bar card={pointed} counts={counts} />}
     </div>
   )
 }
 
 const problemsOf = (card: CatalogueEntry) => card.rungs ?? card.status.ladder?.rungs ?? null
 
-// a card is pointed at while hovered or focused; leaving it keeps the strip a
-// moment, so the pointer can reach the strip's link
+// A card is pointed at while the mouse is over it, a tap chose it, or it holds
+// focus. Leaving it keeps the strip a moment, so the mouse can reach the
+// strip's link. A tap on a card not chosen chooses it rather than opening it
 function usePointing() {
   const [hovered, setHovered] = useState<string | null>(null)
+  const [tapped, setTapped] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const timer = useRef<number>(undefined)
+  const touch = useRef(false)
   const stay = () => window.clearTimeout(timer.current)
   const go = () => {
     stay()
     timer.current = window.setTimeout(() => setHovered(null), 250)
   }
   useEffect(() => stay, [])
+  // a tap anywhere but a card or the bar lets the chosen card go
+  useEffect(() => {
+    if (!tapped) return
+    const clear = (event: PointerEvent) => {
+      if (!(event.target as Element).closest?.('[data-graph-card], [data-graph-bar]')) setTapped(null)
+    }
+    document.addEventListener('pointerdown', clear)
+    return () => document.removeEventListener('pointerdown', clear)
+  }, [tapped])
   return {
-    id: hovered ?? focused,
+    id: hovered ?? tapped ?? focused,
     keep: { onPointerEnter: stay, onPointerLeave: go },
     card: (id: string) => ({
-      onPointerEnter: () => {
+      onPointerDown: (event: ReactPointerEvent) => {
+        touch.current = event.pointerType !== 'mouse'
+      },
+      onPointerEnter: (event: ReactPointerEvent) => {
+        if (event.pointerType !== 'mouse') return
         stay()
         setHovered(id)
       },
-      onPointerLeave: go,
+      onPointerLeave: (event: ReactPointerEvent) => {
+        if (event.pointerType === 'mouse') go()
+      },
       onFocus: () => setFocused(id),
+      onClick: (event: MouseEvent) => {
+        if (!touch.current || tapped === id) return
+        event.preventDefault()
+        setTapped(id)
+      },
     }),
     blur: (event: FocusEvent) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null)
@@ -135,6 +164,25 @@ function Strip({ card, counts }: { card: CatalogueEntry; counts: string }) {
       <Link to={cardPath(card.slug)} className="shrink-0 text-meta font-semibold underline underline-offset-4">
         {OPEN_THE_CARD}
       </Link>
+    </div>
+  )
+}
+
+// the strip's reading at a phone's width, fixed to the foot of the screen
+function Bar({ card, counts }: { card: CatalogueEntry; counts: string }) {
+  return (
+    <div
+      data-graph-bar
+      className="fixed inset-x-gutter bottom-4 z-10 space-y-1 rounded-xl border bg-card px-4 py-3 shadow-lg"
+    >
+      <p className="text-meta font-semibold">{card.name}</p>
+      <p className="line-clamp-2 text-meta text-muted-foreground">{card.item.summary}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-meta text-muted-foreground tabular-nums">{counts}</p>
+        <Link to={cardPath(card.slug)} className="text-meta font-semibold underline underline-offset-4">
+          {OPEN_THE_CARD}
+        </Link>
+      </div>
     </div>
   )
 }
@@ -222,6 +270,7 @@ function GraphCardBox({
     <Link
       to={cardPath(card.slug)}
       aria-label={graphCardLabel(card.name, started?.steps.current ?? null, suggested, buildsOn)}
+      data-graph-card
       data-faded={faded || undefined}
       className={cn(
         'absolute flex flex-col justify-center rounded-lg border px-2 py-1 transition-opacity',

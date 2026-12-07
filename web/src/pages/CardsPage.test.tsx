@@ -153,3 +153,23 @@ it('fades every card but the focused one and its lineage, and says in the strip 
   host.remove()
   vi.restoreAllMocks()
 })
+
+it("chooses a card on a phone's first tap rather than opening it, and shows its bar", async () => {
+  /** A touch has no hover, so the first tap does what pointing does. */
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
+  // three columns are wider than a phone, so the graph takes the phone's layout
+  const host = await render(
+    [card('root'), card('middle', { requires: ['root'] }), card('leaf', { requires: ['middle'] }), card('apart')],
+    '/algorithms/cards?view=graph',
+  )
+  const leaf = host.querySelector<HTMLElement>('a[href="/algorithms/cards/leaf"]')!
+  const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+  await act(async () => {
+    leaf.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    leaf.dispatchEvent(click)
+  })
+  expect(click.defaultPrevented).toBe(true)
+  expect(host.querySelector('[data-graph-bar]')?.textContent).toContain('Open the card')
+  expect(host.querySelector('[data-faded]')?.getAttribute('href')).toBe('/algorithms/cards/apart')
+  vi.restoreAllMocks()
+})
