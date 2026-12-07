@@ -67,8 +67,10 @@ export function Testcases({
   }
 
   return (
-    <div className="text-meta">
-      <ol className="divide-y border-b">
+    // the list scrolls and the row of presses under it stays in view, however
+    // short the area under the editor is dragged
+    <div className="flex max-h-full min-h-0 flex-col text-meta">
+      <ol className="min-h-0 divide-y overflow-auto border-b">
         {drafts.map((draft, at) => {
           const labels = fieldNames(draft, names)
           const line =
@@ -127,7 +129,7 @@ export function Testcases({
           )
         })}
       </ol>
-      <div className="flex flex-wrap items-center gap-1 px-2 py-1">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 px-2 py-1">
         {drafts.length < TEST_RUN_CASES && (
           <Button variant="ghost" size="sm" onClick={add} disabled={disabled}>
             <Plus />

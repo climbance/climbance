@@ -74,7 +74,9 @@ page's behaviour: its path, the timer, the runs and the submissions.
   rows below carry the verdict colours, so the note stays in the muted text
   colour.
 - **The Cases tab lists one row per case**, its arguments in code type
-  under their parameters' names.
+  under their parameters' names. `Add a case` and `Reset to the samples` sit
+  under the rows and stay in view: the rows scroll when the area is short.
+  A press pushed out of view under three samples would hide how to add one.
 - **The Results tab lists one row per case, failures first.** A row shows
   the outcome as an icon and a word in its verdict colour, the case's name,
   and a folded line: the two values, the error's last line, or a pass's

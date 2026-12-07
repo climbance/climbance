@@ -338,7 +338,7 @@ export function EditorWithResults({
               id="results-testcase"
               role="tabpanel"
               hidden={tab !== 'testcase'}
-              className="min-h-0 flex-1 overflow-auto"
+              className="flex min-h-0 flex-1 flex-col"
             >
               {testcase}
             </div>
