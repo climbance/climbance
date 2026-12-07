@@ -7,8 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BROWSE_PROBLEMS,
-  CARD_COUNTS,
-  CARDS_KEPT,
   CONTINUE_STUDYING,
   FOUNDATIONS,
   FOUR_STAGES,
@@ -20,9 +18,7 @@ import {
   QUESTIONS_PASSED,
   START_HERE,
   SUGGESTED_FOR_YOU,
-  YOUR_CARD_PROGRESS,
   allCards,
-  cardCounts,
   cardItems,
   continuing,
   heroNote,
@@ -41,9 +37,9 @@ import { useStore } from '@/lib/store';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useEngine } from '@/lib/useEngine';
-import { CardPanel } from '@/ui/cards';
+import { CardPanel, CardProgress } from '@/ui/cards';
 import { Loaded, styles } from '@/ui/common';
-import { Heading, Panel, PickPanel, PickRow, Progress, Stat } from '@/ui/rows';
+import { Heading, Panel, PickPanel, PickRow } from '@/ui/rows';
 import { StepMark } from '@/ui/steps';
 import { usePullSync } from '@/ui/pull';
 import { space } from '@/ui/tokens';
@@ -224,32 +220,6 @@ function HowItWorks() {
           <Text variant="bodySmall" style={muted}>
             {row.line}
           </Text>
-        </View>
-      ))}
-    </Panel>
-  );
-}
-
-function CardProgress({ cards, now }: { cards: ListedCard[]; now: number }) {
-  const theme = useTheme();
-  const counts = cardCounts(cards, now);
-  const rows: [string, number][] = [
-    [CARD_COUNTS.learning, counts.learning],
-    [CARD_COUNTS.waiting, counts.waiting],
-    [CARD_COUNTS.checking, counts.checking],
-    [CARD_COUNTS.notStarted, counts.notStarted],
-  ];
-  return (
-    <Panel padded>
-      <Text variant="titleMedium">{YOUR_CARD_PROGRESS}</Text>
-      <Stat value={`${counts.kept} / ${counts.total}`} label={CARDS_KEPT} />
-      {counts.total > 0 ? <Progress value={counts.kept} total={counts.total} label={CARDS_KEPT} /> : null}
-      {rows.map(([label, n]) => (
-        <View key={label} style={[styles.row, { justifyContent: 'space-between' }]}>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {label}
-          </Text>
-          <Text variant="labelLarge">{n}</Text>
         </View>
       ))}
     </Panel>

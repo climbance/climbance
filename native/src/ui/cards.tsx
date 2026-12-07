@@ -8,9 +8,14 @@ import {
   BUILDS_ON,
   cardItems,
   type CardItemView,
+  CARD_COUNTS,
+  CARDS_KEPT,
+  cardCounts,
   type components,
+  YOUR_CARD_PROGRESS,
 } from '@climb/core';
-import { Panel } from '@/ui/rows';
+import { styles } from '@/ui/common';
+import { Panel, Progress, Stat } from '@/ui/rows';
 import { StepMark } from '@/ui/steps';
 import { space } from '@/ui/tokens';
 
@@ -88,5 +93,32 @@ function CardItem({ item, names }: { item: CardItemView; names: Map<string, stri
         )}
       </View>
     </TouchableRipple>
+  );
+}
+
+/** Your card progress, the same on Overview and Cards: every card, whatever a filter shows. */
+export function CardProgress({ cards, now }: { cards: ListedCard[]; now: number }) {
+  const theme = useTheme();
+  const counts = cardCounts(cards, now);
+  const rows: [string, number][] = [
+    [CARD_COUNTS.learning, counts.learning],
+    [CARD_COUNTS.waiting, counts.waiting],
+    [CARD_COUNTS.checking, counts.checking],
+    [CARD_COUNTS.notStarted, counts.notStarted],
+  ];
+  return (
+    <Panel padded>
+      <Text variant="titleMedium">{YOUR_CARD_PROGRESS}</Text>
+      <Stat value={`${counts.kept} / ${counts.total}`} label={CARDS_KEPT} />
+      {counts.total > 0 ? <Progress value={counts.kept} total={counts.total} label={CARDS_KEPT} /> : null}
+      {rows.map(([label, n]) => (
+        <View key={label} style={[styles.row, { justifyContent: 'space-between' }]}>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {label}
+          </Text>
+          <Text variant="labelLarge">{n}</Text>
+        </View>
+      ))}
+    </Panel>
   );
 }
