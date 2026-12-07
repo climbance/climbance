@@ -49,8 +49,8 @@ and the module's status.
   follows when a question is due, then Next with the subtopic Continue starts
   in.
 - Study this module and Take a test follow, with a line on how the two differ.
-  Under a rule, Include in daily study has its switch and a line on what it
-  does.
+  Under a rule, Include in daily study has the small switch and a line on
+  what it does. The label stays on one line beside the switch.
 - **Study this module starts the filtered queue across the module.** Study
   this topic starts it within the topic, and the subtopic's page within the
   subtopic. The filtered queue ignores gating and lesson holds, so every press

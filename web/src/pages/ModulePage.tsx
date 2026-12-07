@@ -81,8 +81,9 @@ export function ModulePage() {
                   <p className="text-meta text-muted-foreground">{STUDY_OR_TEST}</p>
                   <div className="space-y-1 border-t pt-3">
                     <label className="flex min-h-12 w-full items-center justify-between gap-3 text-meta font-medium">
-                      {INCLUDE_IN_DAILY_STUDY}
+                      <span className="whitespace-nowrap">{INCLUDE_IN_DAILY_STUDY}</span>
                       <Switch
+                        size="sm"
                         checked={!c.paused}
                         onCheckedChange={(on) => void k.add('status', newRecord.status(module, on ? 'active' : 'paused'))}
                       />
