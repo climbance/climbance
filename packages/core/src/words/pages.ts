@@ -107,7 +107,7 @@ export const OVERVIEW_FIRST_NOTE = 'Study one card at a time. Each covers a tech
 export const START_HERE = 'Start here';
 export const OPEN_THE_CARD = 'Open the card';
 export const SUGGESTED_FOR_YOU = 'Suggested for you';
-export const browseAllCards = (n: number) => `Browse all ${n} cards →`;
+export const allCards = (n: number) => `All ${n} cards →`;
 // the right column of Algorithms Overview: how a card moves, then where the cards stand
 export const HOW_IT_WORKS = 'How it works';
 export const FOUR_STAGES = 'Every card goes through four stages.';

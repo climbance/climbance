@@ -1,7 +1,7 @@
 import { knowledgeModuleSegment } from '@climb/core';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,7 +21,7 @@ import {
   START_HERE,
   SUGGESTED_FOR_YOU,
   YOUR_CARD_PROGRESS,
-  browseAllCards,
+  allCards,
   cardCounts,
   cardItems,
   continuing,
@@ -104,9 +104,16 @@ export default function OverviewScreen() {
                     <Heading
                       title={SUGGESTED_FOR_YOU}
                       aside={
-                        <Button mode="text" compact onPress={() => router.navigate('/algorithms/cards')}>
-                          {browseAllCards(cards.length)}
-                        </Button>
+                        // a text link, unpadded, so it ends at the list's right edge
+                        <Pressable
+                          accessibilityRole="link"
+                          hitSlop={12}
+                          onPress={() => router.navigate('/algorithms/cards')}
+                        >
+                          <Text variant="labelLarge" numberOfLines={1} style={{ color: theme.colors.primary }}>
+                            {allCards(cards.length)}
+                          </Text>
+                        </Pressable>
                       }
                     />
                     <CardPanel cards={shelf} graph={cards} />

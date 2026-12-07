@@ -43,8 +43,10 @@ end the first visit, since solving a problem starts no card.
 
 - **Suggested for you lists up to three of the Cards page's suggestions.**
   The hero's card and the started cards are left out. The heading links to
-  every card, as `Browse all N cards →`. With no suggestion left the section
-  is hidden.
+  every card, as `All N cards →` with the count of cards listed. The link is
+  unpadded text on the heading's line, ending at the list's right edge. Its
+  height stays within the heading's line, so the gap above the list is the
+  same as under any heading. With no suggestion left the section is hidden.
 - **Fundamentals shows the Algorithms module's row**, titled `Algorithms
   Fundamentals`. Before the module's first answer the row offers a
   refresher: one sentence and the question count, with no due count and no

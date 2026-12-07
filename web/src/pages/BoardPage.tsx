@@ -11,7 +11,7 @@ import {
   START_HERE,
   SUGGESTED_FOR_YOU,
   LOADING,
-  browseAllCards,
+  allCards,
   overviewSuggestions,
   heroNote,
   firstCard,
@@ -122,9 +122,14 @@ function Suggested({ entries, hero }: { entries: CatalogueEntry[]; hero: string 
       <SectionHeading
         title={SUGGESTED_FOR_YOU}
         aside={
-          <Button asChild variant="ghost" size="sm">
-            <Link to={CARDS_PATH}>{browseAllCards(entries.length)}</Link>
-          </Button>
+          // plain text, not a Button: a press's padding and 32px height would
+          // pull it in from the list's edge and push the list down
+          <Link
+            to={CARDS_PATH}
+            className="font-medium whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+          >
+            {allCards(entries.length)}
+          </Link>
         }
       />
       <CardList cards={shelf} names={catalogueNames(entries)} />
