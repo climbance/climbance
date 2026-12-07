@@ -80,17 +80,19 @@ const DRAFT = `def solve(readings, k):
 
 // one case of each outcome, so the results strip shows them all
 const RUN_CASES = [
-  { args: [[4, 6, 5, 9, 8, 8], 2], expected: 3, outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
-  { args: [[1, 1, 1], 0], expected: 3, outcome: 'wrong', returned: '2', elapsed_ms: 1, rule: 'equal' },
+  { args: [[4, 6, 5, 9, 8, 8], 2], expected: 3, outcome: 'wrong', returned: 2, elapsed_ms: 1, rule: 'equal' },
+  { args: [[1, 1, 1], 0], expected: 3, outcome: 'wrong', returned: 2, elapsed_ms: 1, rule: 'equal' },
   { args: [[], 5], expected: 0, outcome: 'crashed', returned: null, elapsed_ms: null, rule: null,
     error: 'Traceback (most recent call last):\n  File "<solution>", line 6, in solve\nValueError: max() iterable argument is empty' },
-  { args: [[7], 0], expected: 1, outcome: 'passed', returned: '1', elapsed_ms: 1, rule: 'equal' },
+  { args: [[7], 0], expected: 1, outcome: 'passed', returned: 1, elapsed_ms: 1, rule: 'equal' },
 ].map((one, i) => ({ case_id: `c-${i}`, reference: null, reference_error: null, error: null, ...one }));
 
 const testRun = (code) => ({
   run: {
     id: 'r-1', created_at: AT, user_id: USER, problem_id: 'p-calm', sitting_id: null, timer_id: null,
-    code, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2', cases: RUN_CASES,
+    code, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
+    // stored as JSON text, served whole in `cases` below
+    cases: RUN_CASES.map((one) => ({ ...one, returned: one.outcome === 'wrong' ? JSON.stringify(one.returned) : null })),
   },
   cases: RUN_CASES,
 });

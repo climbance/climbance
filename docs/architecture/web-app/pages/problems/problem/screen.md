@@ -78,6 +78,9 @@ page's behaviour: its path, the timer, the runs and the submissions.
   and a folded line: the two values, the error's last line, or a pass's
   time. The first failure opens on its arguments, then the expected and the
   returned value side by side.
+- **The expected and the returned value read in one JSON form**, compact and
+  unspaced. The server stores a returned value as Python's spaced JSON text,
+  and `[1, 2]` beside `[1,2]` would look like a difference.
 - **The recall screen's `Case details` are the same list**, one component
   with the Results tab. `packages/core` builds the rows and the summary for
   both, so a run reads alike wherever it ran.

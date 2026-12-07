@@ -81,6 +81,12 @@ describe('the recall screen', () => {
     });
   });
 
+  it("writes the returned value in the expected value's form, not the server's spacing", () => {
+    const [row] = caseRows([{ ...result('wrong', { returned: '[1, 2]' }), case_id: '0' }], [{ args: [[1]], expected: [2, 1] }]);
+    expect([row.expected, row.returned]).toEqual(['[2,1]', '[1,2]']);
+    expect(caseRows([{ ...result('wrong', { returned: 'NaN' }), case_id: '0' }], [])[0].returned).toBe('NaN');
+  });
+
   it('lists the failures first, each outcome in the summary order', () => {
     const rows = caseRows(
       [result('crashed'), result('passed'), result('wrong'), result('timeout')].map((one, i) => ({

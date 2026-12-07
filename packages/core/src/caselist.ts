@@ -50,6 +50,17 @@ export function argumentsLine(args: readonly unknown[], names: readonly string[]
     : args.map((one) => JSON.stringify(one)).join(', ');
 }
 
+// the server stores a returned value as Python's JSON text, spaced after each
+// comma; re-encoded, it reads in the same form as the expected value beside it
+export function jsonText(stored: string): string {
+  try {
+    return JSON.stringify(JSON.parse(stored));
+  } catch {
+    // Python's NaN and Infinity are not JSON
+    return stored;
+  }
+}
+
 /** The folded row's line: the time of a pass, the error's last line, or the two values. */
 export function briefOf(line: Omit<CaseLine, 'brief' | 'label' | 'word'>, elapsedMs: number | null): string {
   if (line.outcome === 'passed') return elapsedMs == null ? '' : `${elapsedMs} ms`;

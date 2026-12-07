@@ -1,6 +1,6 @@
 import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
-import { argumentsLine, briefOf, failuresFirst, outcomeWord, runSummary, type CaseLine } from './caselist';
+import { argumentsLine, briefOf, failuresFirst, jsonText, outcomeWord, runSummary, type CaseLine } from './caselist';
 import { HINT_NAMES } from './recall';
 import type { Outcome } from './sittingrun';
 
@@ -98,7 +98,7 @@ export function caseRows(results: CaseResult[], known: ShownCase[]): CaseLine[] 
         outcome: one.outcome,
         args: it ? argumentsLine(it.args, null) : null,
         expected: it && one.outcome !== 'passed' ? JSON.stringify(it.expected) : null,
-        returned: one.returned ?? null,
+        returned: one.returned == null ? null : jsonText(one.returned),
         error: one.error ?? null,
         note: null,
       };
