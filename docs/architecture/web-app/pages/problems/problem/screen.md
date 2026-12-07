@@ -109,7 +109,8 @@ page's behaviour: its path, the timer, the runs and the submissions.
   technique would give the approach away.
 - **With Cases or Results selected after a solve, the strip's right end
   reads the next step**, as `Solved · Next rung: Harbour Crane Shifts →`. The
-  next step stays one click away from either tab.
+  next step stays one click away from either tab. Only the press's label is
+  the link and carries the underline, since `Solved` is a state, not an act.
 
 ## On a phone
 

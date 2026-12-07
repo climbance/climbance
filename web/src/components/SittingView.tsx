@@ -324,9 +324,12 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   // after a solve, the strip's right end keeps the next step one click away
   const status =
     solvedTab && resultsTab !== 'solved' ? (
-      <Link to={nextAct.to} className="text-foreground underline underline-offset-4">
-        {solvedSummary.heading} · {nextAct.label} →
-      </Link>
+      <span className="text-foreground">
+        {solvedSummary.heading} ·{' '}
+        <Link to={nextAct.to} className="underline underline-offset-4">
+          {nextAct.label} →
+        </Link>
+      </span>
     ) : solvedTab ? null : shown ? (
       shown.summary
     ) : (
