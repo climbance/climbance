@@ -798,6 +798,71 @@ const SCENARIOS = {
 // the review-due overview reads the module's answers as the underway one does
 SCENARIOS['review-due'] = SCENARIOS.underway;
 
+// the Fundamentals pictures: Algorithms and a fuller Python, three topics and
+// two lessons, served to the `fund-` scenarios alone so the other pictures keep
+// their snapshot
+const choose = (right, ...wrong) => [right, ...wrong];
+const pyFull = {
+  slug: 'py',
+  definition: {
+    title: 'Python', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
+    topic: [
+      { slug: 'core', title: 'Core language', subs: ['sequences', 'functions'], sub_titles: { sequences: 'Lists and slices', functions: 'Functions and scope' } },
+      { slug: 'lookup', title: 'Dictionaries, sets and what a lookup costs as the collection grows', subs: ['dicts', 'sets'], sub_titles: { dicts: 'Dictionaries', sets: 'Sets' } },
+      { slug: 'errors', title: 'Errors', subs: ['exceptions'], sub_titles: { exceptions: 'Raising and catching' } },
+    ],
+  },
+  questions: [
+    question('py-seq-1', 'core', 'sequences', 'What does `[1, 2, 3, 4][1:3]` return?', choose('`[2, 3]`', '`[2, 3, 4]`', '`[1, 2, 3]`'), ['A']),
+    question('py-seq-2', 'core', 'sequences', 'Which expression copies a list `xs` into a new list?', choose('`xs[:]`', '`xs`', '`xs[0]`'), ['A']),
+    question('py-seq-3', 'core', 'sequences', 'What does `xs[-1]` name?', choose('The last item.', 'The first item.', 'An error.'), ['A']),
+    question('py-fn-1', 'core', 'functions', 'A function assigns to `total` without `global`. Where does `total` live?', choose("In the function's own scope.", "In the module's scope.", "In the caller's scope."), ['A']),
+    question('py-fn-2', 'core', 'functions', 'When is a default argument such as `items=[]` evaluated?', choose('Once, when the function is defined.', 'On every call.', 'Never.'), ['A']),
+    question('py-fn-3', 'core', 'functions', 'What does a function with no `return` statement return?', choose('`None`', '`0`', 'Its last value.'), ['A']),
+    question('py-dict-1', 'lookup', 'dicts', 'How long does looking up a key in a dictionary take on average?', choose('Constant time.', 'Time linear in its size.', 'Logarithmic time.'), ['A']),
+    question('py-dict-2', 'lookup', 'dicts', 'Which value can be a dictionary key?', choose('A tuple of numbers.', 'A list.', 'A dictionary.'), ['A']),
+    question('py-set-1', 'lookup', 'sets', 'What does `len({1, 1, 2})` return?', choose('`2`', '`3`', '`1`'), ['A']),
+    question('py-set-2', 'lookup', 'sets', 'Which test is faster on a large collection?', choose('`x in a_set`', '`x in a_list`', 'Both take the same time.'), ['A']),
+    question('py-exc-1', 'errors', 'exceptions', 'Which clause runs whether or not an exception was raised?', choose('`finally`', '`else`', '`except`'), ['A']),
+    question('py-exc-2', 'errors', 'exceptions', 'What does a bare `raise` inside `except` do?', choose('Raises the caught exception again.', 'Raises a new `Exception`.', 'Does nothing.'), ['A']),
+  ],
+  graph: {
+    format: 2, needs: { functions: ['sequences'] }, match_up_to: 1,
+    lesson: {
+      slicing: { title: 'Lists and slices', file: 'lessons/slicing.md', minutes: 3, teaches: ['sequences@0'], needs: [], pretest: 1 },
+      lookups: { title: 'What a lookup costs', file: 'lessons/lookups.md', minutes: 4, teaches: ['dicts@0', 'sets@0'], needs: [], pretest: 0 },
+    },
+  },
+  lesson_bodies: {
+    slicing: snapshot.courses.find((one) => one.slug === 'py').lesson_bodies.slicing,
+    lookups: 'A dictionary finds a key by its hash, so a lookup does not read the other keys.',
+  },
+};
+const fundamentals = { ...snapshot, courses: [algoCourse, pyFull] };
+const pyAnswer = (id, minutes, ok = true) => ({ ...answer(id, minutes, ok), course: 'py' });
+const pyHeld = (id, minutes) => [pyAnswer(id, minutes + 10), pyAnswer(id, minutes)];
+// answered twice three weeks ago and again ten days later: held for weeks, so not due
+const pyKept = (id) => [pyAnswer(id, 30000), pyAnswer(id, 29990), pyAnswer(id, 15000)];
+const pyRead = { kind: 'lesson', client_id: 'f-slicing', device: 'web-fixture', t: ago(6000), course: 'py', lesson: 'slicing', status: 'done' };
+// Lists and slices passed and its lesson read, Functions and scope answered
+// and due, Algorithms not started
+SCENARIOS['fund-first'] = { records: [], tasks: TASKS };
+SCENARIOS['fund-underway'] = {
+  records: [pyRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), ...pyHeld('py-fn-1', 3000), pyAnswer('py-fn-2', 1500, false), pyAnswer('py-fn-3', 2000)],
+  tasks: TASKS,
+};
+// the day's two reviews answered again this morning, and the day's limit of
+// two new questions met by two answered today
+SCENARIOS['fund-done'] = {
+  records: [
+    { kind: 'setting', client_id: 'f-limit', device: 'web-fixture', t: ago(9000), name: 'new_per_day', n: 2 },
+    pyRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept),
+    pyAnswer('py-fn-1', 3000), pyAnswer('py-fn-1', 200), pyAnswer('py-fn-2', 2900), pyAnswer('py-fn-2', 190),
+    ...pyHeld('py-fn-3', 160), ...pyHeld('py-exc-1', 140),
+  ],
+  tasks: TASKS,
+};
+
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
 // the snapshot a production build's pictures read: no AI Engineering module,
@@ -820,6 +885,7 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   // both providers configured and no dev login, as a deployed engine offers
   if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };
   const served = dev ? snapshot : launched;
+  if (route === 'GET /api/knowledge/snapshot' && scenario?.startsWith('fund-')) return fundamentals;
   if (route === 'GET /api/knowledge/snapshot') return boards[scenario] ? withAlgo(served) : served;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
