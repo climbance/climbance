@@ -48,19 +48,6 @@ uses them without redefining them.
 - **Decision measure**: both designs graded on the hidden set, and the
   **measured winner** read from them. An `AIDecisionMeasure` stores one.
 
-## The readiness bar
-
-- **Readiness bar**: the measured state of having learned AI engineering:
-  every step of its version held. `../ai-activities/readiness-bar.md` gives
-  it. A task's bar is a different thing: the threshold one task's metric must
-  clear.
-- **Readiness sitting**: a desk task served fresh, under a time limit, for one
-  step of the readiness bar, its hidden set grading one final submission.
-- **Readiness retest**: a readiness sitting of a step already passed, due 28
-  days after the pass, on another fresh task.
-- **Held step**: a step of the readiness bar with a pass and a passed
-  readiness retest 28 days or more apart.
-
 ## AI tasks and their grading
 
 - **AI task**: the record a desk task is served from: its statement, its
@@ -71,7 +58,6 @@ uses them without redefining them.
 - **Visible set** / **hidden set**: an AI task's cases the learner runs, and
   the cases that grade the submission and are never served.
 - **Bar**: the score an AI task's metric must reach on the hidden set.
-  Distinct from the readiness bar.
 - **Slice**: a named group of an AI task's cases testing one difficulty.
   Its **floor** is the score the metric must reach on its cases alone.
 - **Token budget**: the most tokens a submission may spend per case.

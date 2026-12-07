@@ -62,5 +62,3 @@ reference scored 0.940 at 21 inputs per query, and 0.976 at 1 input without
   factor.
 - The stated budget per query the designs are chosen under. It waits for a
   task landed with a token budget, since the three landed tasks name none.
-- The readiness sitting of spine step 8, which fails on a wrong winner. It
-  waits for the readiness sitting itself.

@@ -137,11 +137,6 @@ exercise needs typing.
   The user did not write the solution alone. The template schedule, the card
   states and the rating read only sittings with no assistance, so an
   assisted solve neither reviews a template nor solves a rung.
-- **The fix on AI engineering counts toward the readiness bar.** Step 6 of the
-  bar is fixing a planted fault, so the fix sitting is the skill the step
-  names. `ai-activities/readiness-bar.md` gives the bar.
-- **No readiness sitting has an assistant.** A readiness sitting measures
-  what the user does alone.
 - **The board shows each sitting kind's own rate**: fixes passed, instructions
   passed, assisted solves, and seeded flaws caught. Whether a rate enters
   mastery is measured by the stored predictions, as for the judgement rates.

@@ -115,5 +115,3 @@ page.
 - A queue for AI gradings apart from the problems' runs. A hidden grading holds
   the broker for minutes, and the first sittings measure how often that delays
   a problem's run.
-- The readiness sitting, which allows one hidden grading under a time limit,
-  as `../concepts/ai-activities/readiness-bar.md` gives.

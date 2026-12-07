@@ -64,7 +64,7 @@ as a problem's does.
   serves every task of its kind.** After the learner's final grading, the
   reference's slice scores and its declared stages are shown beside the
   learner's. A learner who read the code once could paste it into every later
-  task of the kind, readiness retests included.
+  task of the kind.
 - **The fixed components are kept in the private content repository**, in
   `content/ai-tasks/<kind>/`, since the engine's repository is public.
 
@@ -92,9 +92,8 @@ as a problem's does.
   case.** Per-case results on the hidden set would let a learner fit the
   hidden set by trial. The visible set reports each case's answer, expected
   answer and tokens.
-- **Each sitting allows a stated number of hidden gradings.** A readiness
-  sitting allows one, as `ai-activities/readiness-bar.md` gives, and a
-  practice sitting the number in `../api/ai-sitting.md`.
+- **Each sitting allows a stated number of hidden gradings.**
+  `../api/ai-sitting.md` gives the number.
 
 ## A regrade gives the same score
 

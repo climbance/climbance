@@ -24,10 +24,9 @@ record that stores a fault, and how a fix is served and graded.
   sits whole in no chunk, so the variant fails `split`. This is spine step 6
   in [`patterns.md`](patterns.md).
 - **The fixed working component passes every task of its kind.** A learner
-  who fixed it holds a passing retriever for the build task, spine step 7,
-  and for that step's readiness retests. The kind carries this, since any fix
-  serves a system one change from passing. The readiness sitting that serves
-  a build decides whether a retest refuses a component this file served.
+  who fixed it holds a passing retriever for the build task, spine step 7.
+  The kind carries this, since any fix serves a system one change from
+  passing.
 
 ## The variant record
 
@@ -61,8 +60,7 @@ record that stores a fault, and how a fix is served and graded.
   answered.** Named before, the slice would tell the learner where to look.
   The page shows the variant's score on that slice beside the learner's.
 - **A fix passes as the task's build does**: the hidden score reaches the
-  bar, and every slice reaches its floor. Step 6 of the readiness bar reads
-  that pass, since the fault's slice is one of the floors.
+  bar, and every slice reaches its floor.
 - **The working component declares no stage.** A hidden grading of a fix
   would otherwise name a stage the learner was handed as not earning its
   place. A fix asks no design decision for the same reason: the learner did

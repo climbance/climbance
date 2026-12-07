@@ -403,7 +403,7 @@ and each component is a file named by its id.
 | [`concepts/log-records.md`](concepts/log-records.md) | What every log record carries, one user's log, export and erasure |
 | [`concepts/working-with-ai.md`](concepts/working-with-ai.md) | Checking and steering a model's work on every track: the catalogue of exercises, their records, the mastery rule and the assistant in a sitting |
 | [`concepts/techniques.md`](concepts/techniques.md) | The technique vocabulary and how a technique is claimed |
-| [`concepts/ai-activities/`](concepts/ai-activities/README.md) | The AI engineering module's drills and desk tasks per pattern, how each key is proven by a run, simplicity graded by ablation, the spine, and the readiness bar a learner holds |
+| [`concepts/ai-activities/`](concepts/ai-activities/README.md) | The AI engineering module's drills and desk tasks per pattern, how each key is proven by a run, simplicity graded by ablation, and the spine |
 | [`concepts/ai-task-grading.md`](concepts/ai-task-grading.md) | The AI task record, how the harness grades a submission on the hidden set, why a regrade gives the same score, and the harness's boundary with the sandbox |
 | [`concepts/ai-task-kinds.md`](concepts/ai-task-kinds.md) | Each AI task kind's interface, metric, slices, fixed components and token budget: retrieval and extraction |
 | [`concepts/ai-task-budget.md`](concepts/ai-task-budget.md) | How an AI task's tokens are counted outside the sandbox, the budget per case and per indexing pass, and the tokens each fixed retrieval component spends |

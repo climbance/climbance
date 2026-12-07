@@ -47,9 +47,8 @@ retrieval, the first task kind, and `extraction.md` on the second.
   the fixed component then moves no landed task's grading.
 - **AI tasks of one kind are written one at a time.** The corpus site is shown
   the earlier tasks' settings, and two AI drafts in flight would be shown the
-  same list. A readiness retest needs a task the learner has not met, as
-  `../../concepts/ai-activities/readiness-bar.md` gives, and a task set in an
-  earlier task's setting differs from it in its id alone.
+  same list. A task set in an earlier task's setting differs from the earlier
+  task in its id alone.
 - **Every model call goes through `../calls.md`**, and each site leaves a site
   outcome as a problem's sites do. `states.md` gives what an AI draft reuses
   from a problem's writing.
