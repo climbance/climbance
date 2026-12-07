@@ -331,6 +331,17 @@ summary {
 [data-slot='switch'][data-size='default']:active:not([data-disabled]) [data-slot='switch-thumb'][data-state='checked'] {
   translate: 21px 0;
 }
+/* off, M3's unselected switch: the highest surface container inside a 2px
+   outline, and a thumb in the outline colour. The inset shadow adds the
+   second pixel, so the thumb's offsets above still count from 1px */
+[data-slot='switch'][data-state='unchecked'] {
+  background-color: var(--md-sys-color-surface-container-highest);
+  border-color: var(--md-sys-color-outline);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+  & [data-slot='switch-thumb'] {
+    background-color: var(--md-sys-color-outline);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-slot='switch-thumb'] {
     transition-property: translate, width, height;
