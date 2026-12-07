@@ -97,6 +97,16 @@
           "shows": "the same menu at a phone's 390px, its long address cut by an ellipsis"
         },
         {
+          "name": "account-menu-learner",
+          "path": "/algorithms",
+          "scenario": "underway",
+          "learner": true,
+          "press": [
+            "Account"
+          ],
+          "shows": "the account menu as a learner who is not the author sees it: Settings and Signed-in devices, with no Author pages"
+        },
+        {
           "name": "settings",
           "path": "/settings",
           "shows": "the settings as one centred column of cards: Account with the provider, the User ID cut in the middle beside Copy, the device count and a quiet Sign out; Study with a number field per setting; Your data, Help, and the deletion set apart under a faint destructive border"

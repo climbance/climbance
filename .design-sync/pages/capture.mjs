@@ -78,6 +78,8 @@ async function capture(page, theme, origin, out, dev) {
     if (page.signedOut && url.pathname === '/api/me') return route.fulfill({ status: 401, json: { detail: 'not signed in' } });
     const body = route.request().postDataJSON?.() ?? null;
     const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null, memory, { dev });
+    // the fixture user is the author; a learner's page is answered as anyone else
+    if (page.learner && url.pathname === '/api/me' && json) json.author = false;
     if (json === null) {
       missing.add(`${route.request().method()} ${url.pathname}`);
       return route.fulfill({ status: 404, json: { detail: 'no fixture' } });
