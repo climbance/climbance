@@ -149,6 +149,11 @@ any key `config.json` does not know.
 - A page may also name `stall`, an API path the capture never answers, and
   `until`, a selector awaited after the last press. The running pictures
   stall the test run so Run is captured mid-run.
+- A page may name `hover`, a link's accessible name the mouse rests on when
+  the picture is taken, or `tap`, one a touch taps first. A tapped page runs
+  with touch, as a phone does, and its picture stops at the viewport: a full
+  page would leave the bar fixed to the screen's foot in the page's middle.
+  The Graph view's pointed pictures use them.
 - A page wider than 1280px shows so in its picture: the author grid's last
   column runs past the window.
 

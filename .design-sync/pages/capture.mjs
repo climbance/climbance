@@ -65,7 +65,8 @@ try {
 async function capture(page, theme, origin, out, dev) {
   // a context per page: the knowledge store keeps the log in the page's
   // IndexedDB, and each page names its own scenario of it
-  const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block' });
+  // a tapped page runs with touch, as a phone does
+  const context = await browser.newContext({ viewport: { width: plan.width, height: plan.height }, colorScheme: theme, serviceWorkers: 'block', hasTouch: !!page.tap });
   // what the page submitted, read back by its later requests
   const memory = {};
   await context.route('**/*', async (route) => {
@@ -107,15 +108,22 @@ async function capture(page, theme, origin, out, dev) {
     await tab.waitForLoadState('networkidle');
     await tab.waitForTimeout(300);
   }
-  // the pointer leaves no hover behind, a press's scroll is undone so the sticky
-  // bars sit in place, and the fonts and transitions settle
-  await tab.mouse.move(0, plan.height - 1);
+  // a link pointed at by the mouse or a tap, by its accessible name
+  const link = (name) => tab.getByRole('link', { name }).first();
+  if (page.tap) await link(page.tap).tap();
+  // the pointer leaves no hover behind but the one a page names, a press's
+  // scroll is undone so the sticky bars sit in place, and the fonts and
+  // transitions settle
+  if (page.hover) await link(page.hover).hover();
+  else await tab.mouse.move(0, plan.height - 1);
   await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await tab.evaluate(() => document.fonts.ready);
   if (!page.until) await tab.waitForTimeout(600);
-  // an open dialog's overlay covers the viewport alone, so its picture stops there
+  // an open dialog's overlay covers the viewport alone, and a tapped card's bar
+  // is fixed to the screen's foot, so either picture stops at the viewport
   const modal = await tab.locator('[role="dialog"], [role="alertdialog"]').count();
-  await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: modal === 0, animations: 'disabled' });
+  const full = modal === 0 && !page.tap;
+  await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: full, animations: 'disabled' });
   await context.close();
 }
 
@@ -127,8 +135,8 @@ function readme(group) {
 ${warning}Captured from ${group.mode}.
 
 The app's pages at ${plan.width}px wide unless a row names a phone's width, full
-page, in the light and the dark theme. A picture with a dialog open stops at
-the ${plan.height}px viewport. The app is run on invented fixture data
+page, in the light and the dark theme. A picture with a dialog open, or a tapped
+card's bar, stops at the ${plan.height}px viewport. The app is run on invented fixture data
 (\`.design-sync/pages/fixtures.mjs\`), so a picture shows the current components
 and layout, never real content. Every sync replaces these pictures.
 

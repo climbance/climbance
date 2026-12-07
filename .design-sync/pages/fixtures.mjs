@@ -641,10 +641,103 @@ const reviewCards = underwayCards.map((card) =>
     : card.slug === 'greedy' ? { ...card, met: true, status: { ...underwayCards.find((one) => one.slug === 'hashing').status, started_at: '2026-09-01T09:00:00Z', last_at: '2026-10-20T09:00:00Z' } }
     : card,
 );
+// the Graph view's catalogue: four linked groups, one card building on two
+// cards a column apart, seven cards with no links, a card at each stage and
+// two suggestions
+const GRAPH_SUMMARIES = {
+  'dp-1d-linear': 'Build each answer from the last few answers',
+  'dp-framing': 'Name the state, the choice and the order before writing code',
+  'monotonic-stack': 'Find the next larger or smaller element for every element',
+  'bitmask-dp': 'Carry a set of chosen items as the bits of one number',
+  'digit-dp': 'Count the numbers up to a bound, one digit at a time',
+  'dp-knapsack-01': 'Choose items to hit a target or get the most from a budget',
+  'interval-dp': 'Solve each range from the ranges inside it',
+  'sequence-dp': 'Compare two sequences prefix by prefix',
+  'tree-dp': "Combine each subtree's answers at its root",
+  'breadth-first-search': 'Find the fewest steps between nodes in an unweighted graph',
+  'depth-first-search': 'Reach everything you can, one branch at a time',
+  'bellman-ford': 'Find shortest paths when an edge may be negative or weigh 0 or 1',
+  'topological-sort': 'Order tasks so each comes after everything it depends on',
+  sorting: 'Put the items in order first, so the rest is a scan',
+  backtracking: 'Try each choice, and undo it when it leads nowhere',
+  greedy: 'Take the best choice now, when it never hurts later',
+  'union-find': 'Merge groups and check whether two items are connected',
+  heap: 'Get the smallest or largest item while the set changes',
+  dijkstra: 'Find shortest paths when every edge weighs zero or more',
+  prim: 'Join every node at the least total edge weight',
+  'tree-traversal': 'Visit every node of a tree in a chosen order',
+  'binary-search-tree': 'Keep keys in order under inserts and lookups',
+  'binary-search': 'Find the point where a condition turns from false to true',
+  hashing: 'Replace a repeated scan with one lookup in a set or map',
+  'linked-list': 'Relink nodes in place instead of copying',
+  'prefix-sum': "Get any range's total by subtracting two running totals",
+  'sliding-window': 'Find the longest or shortest run that meets a condition',
+  stack: 'Match each item with the most recent one still open',
+  'two-pointers': 'Move two indexes by comparing the items they point to',
+};
+const GRAPH_LISTED = [
+  ['dp-1d-linear', 'DP: 1-D linear and rolling', 'dynamic-programming', []],
+  ['dp-framing', 'DP: the framing procedure', 'dynamic-programming', ['dp-1d-linear']],
+  ['monotonic-stack', 'Monotonic stack', 'data-structures', ['dp-1d-linear']],
+  ['bitmask-dp', 'Bitmask DP', 'dynamic-programming', ['dp-framing']],
+  ['digit-dp', 'Digit DP', 'dynamic-programming', ['dp-framing']],
+  ['dp-knapsack-01', 'DP: knapsack, 0/1 and unbounded', 'dynamic-programming', ['dp-framing']],
+  ['interval-dp', 'Interval DP', 'dynamic-programming', ['dp-framing']],
+  ['sequence-dp', 'Sequence DP', 'dynamic-programming', ['dp-framing']],
+  ['tree-dp', 'Tree DP', 'dynamic-programming', ['dp-framing', 'breadth-first-search']],
+  ['breadth-first-search', 'Breadth-first search', 'graphs-trees', []],
+  ['depth-first-search', 'Depth-first search', 'graphs-trees', []],
+  ['bellman-ford', 'Bellman-Ford and 0-1 BFS', 'graphs-trees', ['breadth-first-search']],
+  ['topological-sort', 'Topological sort', 'graphs-trees', ['breadth-first-search', 'depth-first-search']],
+  ['sorting', 'Sorting', 'searching-ordering', []],
+  ['backtracking', 'Backtracking', 'other', ['sorting']],
+  ['greedy', 'Greedy', 'other', ['sorting']],
+  ['union-find', 'Union-find (DSU)', 'graphs-trees', ['sorting']],
+  ['heap', 'Heap', 'data-structures', []],
+  ['dijkstra', 'Dijkstra', 'graphs-trees', ['heap']],
+  ['prim', 'Prim', 'graphs-trees', ['heap']],
+  ['tree-traversal', 'Tree traversal', 'graphs-trees', []],
+  ['binary-search-tree', 'Binary search tree', 'data-structures', ['tree-traversal']],
+  ['binary-search', 'Binary search', 'searching-ordering', []],
+  ['hashing', 'Hashing', 'data-structures', []],
+  ['linked-list', 'Linked list', 'data-structures', []],
+  ['prefix-sum', 'Prefix sums', 'sequences-strings', []],
+  ['sliding-window', 'Sliding window', 'sequences-strings', []],
+  ['stack', 'Stack', 'data-structures', []],
+  ['two-pointers', 'Two pointers', 'searching-ordering', []],
+].map(([slug, title, topic, requires]) => [slug, title, topic, requires, GRAPH_SUMMARIES[slug]]);
+const ladder = (solved) => ({ rungs: 6, solved, required: 4, required_solved: Math.min(4, solved), gaps: 0 });
+const GRAPH_STATUS = {
+  // Learn, Wait, Check, Kept, and a kept card whose form slipped
+  'breadth-first-search': { ...unstarted, started_at: '2026-11-18T09:00:00Z', state: 'acquiring', last_at: '2026-11-23T09:00:00Z', ladder: ladder(2) },
+  'dp-1d-linear': {
+    ...unstarted, started_at: '2026-11-08T09:00:00Z', state: 'consolidating', last_at: '2026-11-20T09:00:00Z', ladder: ladder(6),
+    checks: [{ kind: 'check', template_id: 't-roll', opens: '2026-11-28T09:00:00Z', owed: '2026-12-02T09:00:00Z' }],
+  },
+  sorting: {
+    ...unstarted, started_at: '2026-11-01T09:00:00Z', state: 'consolidating', last_at: '2026-11-12T09:00:00Z', ladder: ladder(6),
+    checks: [{ kind: 'check', template_id: 't-merge', opens: '2026-11-22T09:00:00Z', owed: '2026-11-27T09:00:00Z' }],
+  },
+  hashing: {
+    ...unstarted, started_at: '2026-10-01T09:00:00Z', state: 'graduated', last_at: '2026-11-01T09:00:00Z', ladder: ladder(6),
+    next: { kind: 'recall', template_id: 't-seen', opens: '2026-12-20T09:00:00Z', owed: null },
+  },
+  heap: {
+    ...unstarted, started_at: '2026-09-20T09:00:00Z', state: 'lapsed', last_at: '2026-11-21T09:00:00Z', ladder: ladder(6),
+    lapses: [{ title: 'Push, then pop the smallest', at: '2026-11-21T09:00:00Z' }],
+  },
+};
+const graphCards = ranked(
+  GRAPH_LISTED.map((one) =>
+    GRAPH_STATUS[one[0]] ? listedCard(one, { status: GRAPH_STATUS[one[0]], in_progress: true, met: true }) : listedCard(one),
+  ),
+  ['two-pointers', 'depth-first-search'],
+);
 const boards = {
   'review-due': { ...board, pick: hashingReview, offers: [], cards: reviewCards },
   'first-visit': { ...board, acted: false, pick: pickOf(5, 'start', { card_slug: 'two-pointers', card_title: LISTED[1][1], technique: 'two-pointers' }), offers: [], cards: firstCards },
   underway: { ...board, pick: windowStep, offers: [], cards: underwayCards },
+  'card-graph': { ...board, pick: windowStep, offers: [], cards: graphCards },
 };
 // the same card before it is started: no run, no rung solved
 const unstartedWindow = {

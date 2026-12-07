@@ -104,6 +104,34 @@
           "shows": "the same review due at a phone's 390px"
         },
         {
+          "name": "algorithms-cards-graph",
+          "path": "/algorithms/cards?view=graph",
+          "scenario": "card-graph",
+          "shows": "the Cards Graph view at the full content width, with no right column: the caption under the title; the largest group on the left by depth, with one trunk per card, Tree DP entered at two points and its link from Breadth-first search over the top; the three smaller groups stacked to its right; Cards with no links in a grid; started cards filled with their step (Learn, Wait, Check, Kept, and Heap's Check again), two cards reading Suggested, and the rest as outlines"
+        },
+        {
+          "name": "algorithms-cards-graph-pointed",
+          "path": "/algorithms/cards?view=graph",
+          "scenario": "card-graph",
+          "hover": "DP: the framing procedure",
+          "shows": "the Graph view with the mouse on DP: the framing procedure: the card's border in the foreground colour, the card it builds on and the six building on it as they were, every other card and arrow faded, and the strip in the caption's place reading its summary, 5 problems · leads to 6 cards, and Open the card"
+        },
+        {
+          "name": "algorithms-cards-graph-phone",
+          "path": "/algorithms/cards?view=graph",
+          "scenario": "card-graph",
+          "width": 390,
+          "shows": "the Graph view at a phone's 390px: two columns, the cards built on at the left and the cards building on them at the right, DP: 1-D linear's link to DP: the framing procedure straight down the left column, the groups stacked, then Cards with no links in two columns"
+        },
+        {
+          "name": "algorithms-cards-graph-phone-tapped",
+          "path": "/algorithms/cards?view=graph",
+          "scenario": "card-graph",
+          "width": 390,
+          "tap": "DP: the framing procedure",
+          "shows": "the phone's Graph view after one tap on DP: the framing procedure: its lineage kept, the rest faded, and the bar fixed to the foot of the screen with the summary, the counts and Open the card"
+        },
+        {
           "name": "algorithms-cards-sliding-window-unstarted",
           "path": "/algorithms/cards/sliding-window",
           "scenario": "unstarted",
