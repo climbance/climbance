@@ -11,7 +11,7 @@ cards. `README.md` gives the List view.
   Graph view has no right column, no toolbar and no progress panel. The List
   and Graph view switch stays at the title's right.
 - **A caption under the title reads: "An arrow points from a card to the
-  cards that build on it. White cards are the ones you have started."** The
+  cards that build on it. Filled cards are the ones you have started."** The
   graph sits on the page's background, with no box around it.
 
 ## The layout
@@ -59,8 +59,10 @@ cards. `README.md` gives the List view.
 - **A started card is filled with the card surface, and shows the step mark
   under its name**: the four stage marks and the stage's name, as a card row
   shows them. A lapsed card shows `Check again`, as its row does.
-- **A card not started is an outline with no fill.** In light mode the
-  started cards then read as white among outlines, as the caption says.
+- **A card not started is an outline with no fill.** The started cards then
+  read as filled among outlines, as the caption says. The card surface is
+  lighter than the page's background in both themes, so the caption holds in
+  the dark theme too.
 - **A suggested card reads `Suggested` under its name, in the muted meta
   style.** A suggested card is one the API ranks in `suggestion_rank`.
 - **The step's name sits at the micro size inside a graph card.** At the meta
