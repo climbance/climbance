@@ -57,8 +57,8 @@ export interface AIOffer {
 
 export interface AIHero extends AIOffer {
   eyebrow: string;
-  // tonal where stopping is fine: the day's limit reached
-  tonal: boolean;
+  // outlined where stopping is fine: the day's limit reached
+  outlined: boolean;
 }
 
 export interface AIOverview {
@@ -142,7 +142,7 @@ export function aiOverview(k: AIKnowledge, tasks: readonly AIListedTask[] | null
     ...(tasks ?? []).filter(untried).map(taskOffer),
   ];
   const pick = (hero: AIOffer): AIOverview => ({
-    hero: { ...hero, eyebrow: AI_PRACTISE_NEXT, tonal: false },
+    hero: { ...hero, eyebrow: AI_PRACTISE_NEXT, outlined: false },
     then: acts
       .filter((one) => one !== hero)
       .slice(0, 2)
@@ -169,7 +169,7 @@ function nothingLeft(k: AIKnowledge, tasks: readonly AIListedTask[] | null): AIH
       note: `Today's ${counted(k.newLimit, 'new question')} ${k.newLimit === 1 ? 'is' : 'are'} done.`,
       act: { kind: 'raise' },
       label: `Add ${NEW_STEP} new questions`,
-      tonal: true,
+      outlined: true,
     };
   const task = (tasks ?? []).find(untried);
   return {
@@ -179,7 +179,7 @@ function nothingLeft(k: AIKnowledge, tasks: readonly AIListedTask[] | null): AIH
     ...(task
       ? { act: { kind: 'task', task }, label: 'Open a task' }
       : { act: { kind: 'tasks' }, label: 'Browse the tasks' }),
-    tonal: false,
+    outlined: false,
   };
 }
 

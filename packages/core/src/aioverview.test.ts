@@ -136,14 +136,14 @@ describe('aiOverview', () => {
     expect(then).toEqual([]);
   });
 
-  it('says the day is done where the limit alone stopped the questions, in the tonal press', () => {
+  it('says the day is done where the limit alone stopped the questions, in the outlined press', () => {
     expect(aiOverview(knowing({ newLeft: 0, blocked: true }), [task('Harbour')]).hero).toEqual({
       eyebrow: 'Today',
       title: 'Done for today',
       note: "Today's 10 new questions are done.",
       act: { kind: 'raise' },
       label: 'Add 5 new questions',
-      tonal: true,
+      outlined: true,
     });
   });
 
@@ -156,7 +156,7 @@ describe('aiOverview', () => {
         note: 'No new questions are ready.',
         act: { kind: 'task', task: task('Harbour') },
         label: 'Open a task',
-        tonal: false,
+        outlined: false,
       },
       then: [],
     });

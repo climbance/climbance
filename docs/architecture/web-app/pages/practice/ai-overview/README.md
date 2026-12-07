@@ -34,8 +34,9 @@ overview's title is `Algorithms`.
 - **With nothing left, the hero says so and offers one act.** The hero
   reads `Done for today` under `Today` when the day's limit alone stopped
   the new questions. Its note reads `Today's 10 new questions are done.`,
-  and its press is the tonal `Add 5 new questions`. Stopping there is fine,
-  so the press is not the primary one. Otherwise the hero reads `Nothing due
+  and its press is the outlined `Add 5 new questions`. Stopping there is fine,
+  so the press is not the primary one. A tonal press nearly vanished on the
+  hero in the light scheme. Otherwise the hero reads `Nothing due
   today` and `No new questions are ready.`, and offers a task not yet
   passed, else the Tasks listing under `Browse the tasks`.
 - **Counts read in the singular for one**, as `1 review due`.

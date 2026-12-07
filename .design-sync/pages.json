@@ -49,7 +49,7 @@
       "name": "ai-done",
       "path": "/ai-engineering",
       "scenario": "ai-done",
-      "shows": "the day's limit reached: Done for today under Today, with the tonal press adding five new questions, and no Then"
+      "shows": "the day's limit reached: Done for today under Today, with the outlined press adding five new questions, and no Then"
     },
     {
       "name": "ai-done-phone",

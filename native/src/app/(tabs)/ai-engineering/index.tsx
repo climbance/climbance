@@ -75,7 +75,7 @@ export default function AIEngineeringScreen() {
           <Heading title={hero.eyebrow} />
           <PickPanel>
             <PickRow title={hero.title} note={hero.note ?? undefined} stats={[]} aside={
-              <Button mode={hero.tonal ? 'contained-tonal' : 'contained'} compact onPress={() => void act(hero.act)}>
+              <Button mode={hero.outlined ? 'outlined' : 'contained'} compact onPress={() => void act(hero.act)}>
                 {pressLabel(hero)}
               </Button>
             } />

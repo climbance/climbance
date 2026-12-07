@@ -152,7 +152,7 @@ function HeroHeld() {
 function OverviewHero({ hero }: { hero: AIHero }) {
   const k = useKnowledge()
   const navigate = useNavigate()
-  const variant = hero.tonal ? 'secondary' : 'default'
+  const variant = hero.outlined ? 'outline' : 'default'
   if (hero.act.kind === 'raise') {
     const raise = async () => {
       await k.add('raise', newRecord.raise())
