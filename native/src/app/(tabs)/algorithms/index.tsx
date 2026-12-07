@@ -89,7 +89,7 @@ export default function OverviewScreen() {
                 {starting ? (
                   <StartHere card={starting} now={shown} />
                 ) : data.pick ? (
-                  <BoardPick pick={data.pick} />
+                  <BoardPick pick={data.pick} name={cardItems(cards, shown).find((one) => one.slug === data.pick?.card_slug)?.name} />
                 ) : (
                   <FirstProblem />
                 )}
@@ -190,8 +190,8 @@ function FirstProblem() {
   );
 }
 
-function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
-  const view = pickView(pick);
+function BoardPick({ pick, name }: { pick: Parameters<typeof pickView>[0]; name?: string }) {
+  const view = pickView(pick, name);
   const { origin } = useStore().settings;
   const start = () => {
     void getToken().then((token) => takePick(engine(origin, token), pick));

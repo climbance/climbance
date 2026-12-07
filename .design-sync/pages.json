@@ -55,7 +55,7 @@
           "name": "algorithms-review-due",
           "path": "/algorithms",
           "scenario": "review-due",
-          "shows": "the overview once a kept card has a review due: the hero recalls Hashing's form, Continue studying lists Hashing first with Kept and Review due, then the cards in Learn and Wait"
+          "shows": "the overview once a kept card has a review due: the hero titled Hashing, its note naming the form to recall, Continue studying lists Hashing first with Kept and Review due, then the cards in Learn and Wait"
         },
         {
           "name": "algorithms-review-due-phone",

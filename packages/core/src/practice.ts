@@ -24,8 +24,8 @@ import {
   PICK_CHECK_OWED,
   PICK_HEADING,
   PICK_PROBE,
-  PICK_REVIEW_RECALL,
   PICK_REVIEW_SITTING,
+  pickReviewRecall,
   pickRung,
   PICK_START,
   ABILITY,
@@ -624,8 +624,11 @@ export interface PickView {
 
 const PICK_NOTES: Record<number, string> = { 1: PICK_CHECK_OWED, 2: PICK_CHECK_OPEN };
 
-/** The board's pick as both clients show it, above the lists: `api/pick.md`. */
-export function pickView(pick: BoardPick): PickView {
+/**
+ * The board's pick as both clients show it, above the lists: `api/pick.md`.
+ * `name` is the card's name as its row reads it.
+ */
+export function pickView(pick: BoardPick, name: string = pick.card_title): PickView {
   const card = pick.card_slug;
   const target: PickTarget =
     pick.act === 'recall' && pick.template_slug
@@ -635,12 +638,13 @@ export function pickView(pick: BoardPick): PickView {
         : { kind: 'card', card };
   // a rung names its card in its own sentence
   const rung = pick.rank === 4 && !pick.probe;
+  // a kept card's recall is titled by the card, its note naming the form
+  if (pick.rank === 3 && pick.act === 'recall' && pick.template_title)
+    return { heading: PICK_HEADING, title: name, note: pickReviewRecall(pick.template_title), target };
   const note =
     PICK_NOTES[pick.rank] ??
     (pick.rank === 3
-      ? pick.act === 'sitting'
-        ? PICK_REVIEW_SITTING
-        : PICK_REVIEW_RECALL
+      ? PICK_REVIEW_SITTING
       : pick.rank === 4
         ? pick.probe
           ? PICK_PROBE

@@ -29,6 +29,10 @@ end the first visit, since solving a problem starts no card.
 - **Practise next opens the pick**, as `../../../../api/pick.md` gives. A
   rung's note reads `The next problem in <card>.`, and its press reads
   `Solve the problem`.
+- **A kept card's due recall is titled by the card's name**, the name its
+  row shows. Its note reads `Review due: recall “<form>” from memory.`, and
+  its press reads `Recall the form`. The card's name in the title tells the
+  learner which card the review keeps.
 - **No offer is listed under the pick.** Each offer a started card holds is
   that card's next step, which its row in Continue studying names.
 - **Continue studying lists the cards in progress and the graduated cards

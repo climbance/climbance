@@ -547,6 +547,15 @@ describe('the pick', () => {
     expect(view.note).toMatch(/^Review due: a problem written for this form/);
   });
 
+  it("titles a kept card's due recall by the card, and names the form in the note", () => {
+    const view = pickView(
+      { ...base, card_title: 'Hashing: lookup by key', rank: 3, act: 'recall', template_slug: 'seen', template_title: 'A partner already seen' },
+      'Hashing',
+    );
+    expect([view.title, view.note]).toEqual(['Hashing', 'Review due: recall “A partner already seen” from memory.']);
+    expect(view.target).toEqual({ kind: 'recall', card: 'bs', template: 'seen' });
+  });
+
   it('names a probe apart from a rung, and a new card by its title alone', () => {
     expect(
       pickView({ ...base, rank: 4, act: 'sitting', probe: true, problem_id: 'p2', problem_title: 'X' }).note,

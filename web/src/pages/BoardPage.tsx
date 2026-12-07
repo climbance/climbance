@@ -73,7 +73,7 @@ export function BoardPage() {
                 {starting ? (
                   <StartHere entry={starting} />
                 ) : data.pick ? (
-                  <BoardPick pick={data.pick} />
+                  <BoardPick pick={data.pick} name={catalogueNames(entries).get(data.pick.card_slug)} />
                 ) : (
                   <FirstProblem />
                 )}
@@ -207,8 +207,8 @@ function pickPath(target: PickTarget): string {
   return `/algorithms/cards/${card}`
 }
 
-function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
-  const view = pickView(pick)
+function BoardPick({ pick, name }: { pick: Parameters<typeof pickView>[0]; name?: string }) {
+  const view = pickView(pick, name)
   return (
     <Hero label="Practise next" title={view.title} note={view.note}>
       <Button asChild size="lg">
