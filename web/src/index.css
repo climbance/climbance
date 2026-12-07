@@ -642,6 +642,12 @@ summary {
   background-color: transparent;
 }
 
+/* a small toggle is 32px, as every press a page lays out, so a row of chips
+   lines up with the search, a menu and a switch beside it */
+:is([data-slot='toggle'], [data-slot='toggle-group-item'])[data-size='sm'] {
+  height: 2rem;
+}
+
 /* M3's filter chip, on every outlined toggle. Hover is the state layer, laid
    on ::after so ::before can carry the check. Pressed, the chip fills with the
    secondary container, drops its border and leads with a check: the label
