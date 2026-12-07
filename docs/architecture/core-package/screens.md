@@ -21,6 +21,10 @@ inventory is the list both clients build to. A page's own file under
 - **A planned screen counts as held.** A screen a page file gives and the web
   does not serve yet is listed on the web, so the phone is compared with what
   the web will offer.
+- **The phone column records the native app as frozen.**
+  `../native-app/README.md` gives the freeze. A screen added to the web
+  during the freeze is listed `web for now`, its trigger the end of the
+  freeze.
 - **`tests/test_pages_inventory.py` holds the screens table to the code.**
   Each web route and phone screen file names its row there, and a row's phone
   column reads `none` exactly where no phone screen holds it. A screen added

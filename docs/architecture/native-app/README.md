@@ -2,6 +2,7 @@
 
 The native app schedules the knowledge queues offline. It runs the knowledge
 module's rules from `packages/core`, and syncs with the engine through the API.
+The app is frozen, as `## The freeze` gives.
 
 - **The app answers questions with no network.** A queue picks each question at
   the moment it is needed, so a round trip per pick would stall practice on a
@@ -21,6 +22,28 @@ module's rules from `packages/core`, and syncs with the engine through the API.
   the freeze, from a value read outside it.
   `ui/frozen.test.tsx` freezes a memoized screen, changes the store and thaws
   it.
+
+## The freeze
+
+The native app is frozen at commit `3abedf78`, of 2026-12-07. The web app is
+the one client developed until the freeze ends.
+
+- **A change to the web app or to `packages/core` is not mirrored in
+  `native/`.** The web app's pages are being redesigned, and each mirrored
+  change ported the phone to a layout the web app later replaced.
+- **This file and the phone column of `../core-package/screens.md` describe
+  the phone as it stood at that commit.** A difference between that record
+  and the web app is expected during the freeze. The rule that a doc wins
+  over the code does not apply to `native/` until the freeze ends.
+- **No check compiles or tests `native/` on a commit or in CI.** `just
+  native-test` runs its type check and its tests by hand. A changed export of
+  `packages/core` can therefore break the frozen app without failing a check.
+- **Shared logic and words still go in `packages/core`.** The phone then
+  needs its screens ported when the freeze ends, and its rules come with the
+  package.
+- **The freeze ends in one pass porting the phone to the web app as the web
+  app then stands.** The pass starts once the web app's redesign is applied
+  and a store release is scheduled.
 
 ## The reminder
 
