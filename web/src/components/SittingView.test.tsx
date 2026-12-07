@@ -18,11 +18,11 @@ const submit = '/api/problems/{problem_id}/submissions'
 const claim = '/api/attempts/{attempt_id}/claims'
 
 // a press's own words, without the shortcut it shows
-const words = (button: Element) =>
-  Array.from(button.childNodes)
-    .filter((one) => one.nodeName !== 'KBD')
-    .map((one) => one.textContent)
-    .join('')
+function words(button: Element) {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('kbd').forEach((one) => one.remove())
+  return copy.textContent
+}
 
 function click(label: string, area: ParentNode = document.body) {
   const button = Array.from(area.querySelectorAll('button')).find((one) => words(one) === label)
@@ -246,6 +246,64 @@ it('runs the timer only on its press, and stops it back to Start', async () => {
     expect(items().map((one) => one.textContent)).toEqual(['Pause timer', 'Stop timer'])
     await act(async () => (items()[1] as HTMLElement).click())
     expect(labels()).toContain('Start timer')
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it.each(['Run', 'Submit'])('keeps %s labelled while it runs, and says in the strip what runs', async (pressed) => {
+  let answer: (value: unknown) => void = () => {}
+  // the cases an earlier test edited, which the browser keeps per problem
+  localStorage.clear()
+  api.GET.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/problems/{problem_id}/statement':
+        return { data: { title: 'A problem', statement: 'The statement', timer: null, elapsed_sec: null,
+          samples: [[1], [2], [3]], cases: 24 } }
+      case '/api/problems/{problem_id}/carry':
+        return { data: {} }
+      default:
+        return { error: 'No facts for this problem' }
+    }
+  })
+  api.POST.mockReset().mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const press = (label: string) =>
+    Array.from(host.querySelectorAll('button')).find((one) => words(one) === label)!
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/']}>
+        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+      </MemoryRouter>,
+    ))
+    const label = press(pressed).textContent
+    await click(pressed, host)
+
+    expect(press(pressed).getAttribute('aria-busy')).toBe('true')
+    expect(press(pressed).textContent).toBe(label)
+    expect([press('Run').disabled, press('Submit').disabled]).toEqual([true, true])
+    expect(host.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      pressed === 'Run' ? 'Running 3 cases…' : 'Submitting… running all 24 cases',
+    )
+
+    await act(async () =>
+      answer(
+        pressed === 'Run'
+          ? { data: { run: { id: 'run' }, cases: [{ args: [1], expected: 2, returned: 2, outcome: 'passed', reference: null }] } }
+          : { data: { attempt: { ...attempt, solved: false }, failure: null,
+              verification: { results: [{ case_id: 'a', outcome: 'passed' }, { case_id: 'b', outcome: 'wrong' }] } } },
+      ),
+    )
+    expect(press(pressed).hasAttribute('aria-busy')).toBe(false)
+    expect(host.querySelector('[aria-live="polite"]')?.textContent).toContain(
+      pressed === 'Run' ? '1 of 1 passed' : 'Not solved: 1 of 2 cases passed',
+    )
   } finally {
     await act(async () => root.unmount())
     host.remove()

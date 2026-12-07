@@ -94,6 +94,7 @@ class _Statement(BaseModel):
     signature: str | None  # the `def solve(...)` line; none where a statement ends on prose
     # each sample's arguments, which a test run starts from: `api/submission.md`
     samples: list[list[Any]] = []
+    cases: int = 0  # how many cases a submission runs
     elapsed_sec: float | None  # none while no clock runs
 
 

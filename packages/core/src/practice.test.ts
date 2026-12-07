@@ -14,7 +14,6 @@ import {
   cardNote,
   cardProgress,
   rungAfter,
-  runStartLabel,
   ladderView,
   depthSections,
   problemCards,
@@ -451,11 +450,6 @@ describe("a card's sections and its run", () => {
     const starting = { POST: () => Promise.resolve({ data: {} }) } as unknown as Parameters<typeof startCardRun>[0];
     expect(await startCardRun(starting, 'dp')).toEqual({ ok: true, value: null });
   });
-});
-
-it('shows when a card start is in flight', () => {
-  expect(runStartLabel(false)).toBe('Start studying this card');
-  expect(runStartLabel(true)).toBe('Starting…');
 });
 
 describe("a technique's knowledge reading", () => {

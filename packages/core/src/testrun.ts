@@ -19,6 +19,8 @@ export const REFERENCE_SILENT =
   'The reference solution gave no answer for these arguments, so nothing was compared. Check that they fit the statement.';
 export const notJson = (name: string) => `${name} is not a JSON value.`;
 export const NO_CASES = 'Add a case to run.';
+/** The note beside the tabs while a run runs. */
+export const runningNote = (count: number) => `Running ${count === 1 ? '1 case' : `${count} cases`}…`;
 /** The note beside the tabs before a run: how many cases Run takes. */
 export const casesNote = (count: number, samples: boolean) =>
   `${count === 1 ? '1' : count} ${samples ? 'sample ' : ''}${count === 1 ? 'case' : 'cases'} · Run checks them`;

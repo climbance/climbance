@@ -339,9 +339,10 @@ export function EditorWithResults({
             ) : (
               <h2 className="font-medium">{RESULTS}</h2>
             )}
-            {status && (
-              <div className="ml-auto min-w-0 truncate text-muted-foreground">{status}</div>
-            )}
+            {/* read aloud, so a run's progress and its summary are heard */}
+            <div aria-live="polite" className="ml-auto min-w-0 truncate text-muted-foreground">
+              {status}
+            </div>
           </div>
           {solved && (
             <div

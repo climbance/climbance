@@ -2,8 +2,9 @@ import {
   editorOpening,
   RESTORE_SOLVE,
   RESULTS_EMPTY,
-  runLabel,
+  RUN,
   runTests,
+  runningNote,
   testRunView,
   casesNote,
   type Tested,
@@ -15,6 +16,8 @@ import {
   type ProblemFrom,
   sittingRefused,
   submitLabel,
+  submittingNote,
+  submissionView,
   OF,
   type Timed,
   type TimerMove,
@@ -44,6 +47,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
 import { AssistedRun } from '@/components/AssistedRun'
+import { BusyButton } from '@/components/BusyButton'
 import { api, type Studied, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
@@ -164,7 +168,10 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const [before, setBefore] = useState<Studied | null>(null)
   // the card's step is read at the page's opening, as the card page reads it
   const [openedAt] = useState(() => Date.now())
-  const [testing, setTesting] = useState(false)
+  // how many cases the test run under way takes
+  const [testing, setTesting] = useState<number | null>(null)
+  // which press ran last, so the strip's note summarises that run
+  const [latest, setLatest] = useState<'run' | 'submit' | null>(null)
   // the last test run
   const [tested, setTested] = useState<Tested | null>(null)
   // the cases as edited here, none while the samples stand
@@ -330,14 +337,20 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const samples = (edited === undefined ? casesOf(user, problemId) : edited) === null
   // after a solve, the strip's right end keeps the next step one click away
   const status =
-    solvedTab && resultsTab !== 'solved' ? (
+    testing !== null ? (
+      runningNote(testing)
+    ) : running ? (
+      submittingNote(served.cases ?? null)
+    ) : solvedTab && resultsTab !== 'solved' ? (
       <span className="text-foreground">
         {solvedSummary.heading} ·{' '}
         <Link to={nextAct.to} className="underline underline-offset-4">
           {nextAct.label} →
         </Link>
       </span>
-    ) : solvedTab ? null : shown ? (
+    ) : solvedTab ? null : latest === 'submit' && submitted ? (
+      submissionView(submitted).verdict
+    ) : shown ? (
       <>
         <span className="sm:hidden">{shown.passed}</span>
         <span className="hidden sm:inline">{shown.summary}</span>
@@ -402,7 +415,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   }
 
   async function test() {
-    if (running || testing || inserting || ended) return
+    if (running || testing !== null || inserting || ended) return
     setRefused(null)
     const parsed = parsedCases(drafts, names)
     if (!parsed.ok) {
@@ -411,19 +424,20 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
       setRefused(parsed.error)
       return
     }
-    setTesting(true)
+    setTesting(parsed.cases.length)
+    setTab('results')
     const ran = await runTests(api, problemId, sittingId, code.current ?? initial, parsed.cases)
     if (ran.ok) {
       setTested(ran.value)
-      setTab('results')
+      setLatest('run')
     } else setRefused(ran.refused)
-    setTesting(false)
+    setTesting(null)
   }
 
   async function submit() {
     // the shortcut reaches here with the press disabled: an ended sitting
     // takes no submission, as on the phone
-    if (running || testing || inserting || ended) return
+    if (running || testing !== null || inserting || ended) return
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
@@ -432,6 +446,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
     if (sent.ok) {
       const made = sent.value
       setSubmitted(made)
+      setLatest('submit')
       // a solve stopped the timer: the clock holds the time to solve
       const clocked = timedAfter(made, now())
       if (clocked) setTimed(clocked)
@@ -525,22 +540,24 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
             deskHeader
             footer={
               <>
-                <Button
+                <BusyButton
                   variant="outline"
                   onClick={test}
-                  disabled={running || testing || inserting || ended}
+                  busy={testing !== null}
+                  disabled={running || inserting || ended}
                 >
-                  {runLabel(testing)}
-                </Button>
-                <Button
+                  {RUN}
+                </BusyButton>
+                <BusyButton
                   variant={settled ? 'outline' : 'default'}
                   onClick={submit}
                   aria-keyshortcuts="Meta+Enter Control+Enter"
-                  disabled={running || testing || inserting || ended}
+                  busy={running}
+                  disabled={testing !== null || inserting || ended}
                 >
-                  {submitLabel(running, solvedTab)}
+                  {submitLabel(solvedTab)}
                   <SubmitShortcut />
-                </Button>
+                </BusyButton>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                   {solve !== null && !ended && (
                     <Button variant="ghost" size="sm" onClick={restore}>

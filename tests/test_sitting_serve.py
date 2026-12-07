@@ -119,6 +119,7 @@ def test_nothing_the_problem_was_written_from_is_served():
         "statement",
         "signature",
         "samples",
+        "cases",
         "timer",
         "elapsed_sec",
     }

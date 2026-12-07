@@ -15,6 +15,7 @@ import {
   sittingRefused,
   type Draft,
   submitLabel,
+  submittingNote,
   type components,
   OF,
   PROBLEM_FALLBACK,
@@ -48,6 +49,7 @@ import { getToken } from '@/lib/settings';
 import { draftOf, keepDraft } from '@/lib/sitting';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
+import { BusyButton, BusyNote } from '@/ui/busy';
 import { ErrorLine, Loaded, styles, ScreenHeader } from '@/ui/common';
 import { palette, radius, space } from '@/ui/tokens';
 import { CodeEditor, type EditorHandle } from '@/ui/editor';
@@ -467,9 +469,10 @@ function SittingOn({
           }}
         />
         <View style={[styles.row, { paddingHorizontal: space[2], paddingVertical: space[1.5], gap: space[2] }]}>
-          <Button mode={settled ? 'outlined' : 'contained'} onPress={() => void submit()} disabled={running}>
-            {submitLabel(running, settled)}
-          </Button>
+          <BusyButton mode={settled ? 'outlined' : 'contained'} onPress={() => void submit()} busy={running}>
+            {submitLabel(settled)}
+          </BusyButton>
+          {running ? <BusyNote>{submittingNote(statement.cases ?? null)}</BusyNote> : null}
           {/* quiet, and marked on the attempt: a solve typed over a restored
               one is not an independent solve */}
           {solve !== null ? (

@@ -10252,6 +10252,11 @@
             "title": "Samples",
             "default": []
           },
+          "cases": {
+            "type": "integer",
+            "title": "Cases",
+            "default": 0
+          },
           "elapsed_sec": {
             "anyOf": [
               {
@@ -10426,6 +10431,11 @@
             "type": "array",
             "title": "Samples",
             "default": []
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases",
+            "default": 0
           },
           "elapsed_sec": {
             "anyOf": [

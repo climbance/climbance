@@ -15,6 +15,7 @@ import {
 } from '@climb/core'
 
 import { api } from '@/api/client'
+import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import {
@@ -84,9 +85,9 @@ export function SendFeedback({ size }: { size?: 'sm' }) {
           <DialogClose asChild>
             <Button variant="outline">{CLOSE_UNSENT}</Button>
           </DialogClose>
-          <Button disabled={!sendableNote(note) || sending} onClick={() => void send()}>
+          <BusyButton busy={sending} disabled={!sendableNote(note)} onClick={() => void send()}>
             {FEEDBACK_SEND}
-          </Button>
+          </BusyButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

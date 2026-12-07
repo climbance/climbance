@@ -104,7 +104,7 @@ export const RECALL_OPTIONAL = 'optional';
 export const RECALL_NO_CASES = 'no cases';
 export const hintTaken = (hint: Hint) => `Hint taken: ${HINT_NAMES[hint]}`;
 export const takeHint = (hint: Hint) => `Take: ${HINT_NAMES[hint]}`;
-export const runLabel = (running: boolean) => (running ? 'Running…' : 'Run');
+export const RUN = 'Run';
 export const recallRefused = (why: string) => `The recall did not run: ${why}`;
 export const RECALL_FORM = 'The form';
 export const REVEAL_FORM = 'Reveal the form';

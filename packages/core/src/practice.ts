@@ -468,7 +468,7 @@ export const probeState = (attempted: boolean) => (attempted ? 'attempted' : 'no
 
 export const RUN_START_NOTE =
   "Solve this card's problems, then check a few days later that it stuck. Only problems you solve after starting count.";
-export const runStartLabel = (starting: boolean) => (starting ? 'Starting…' : 'Start studying this card');
+export const RUN_START = 'Start studying this card';
 export const runStartRefused = (error: string) => `The card did not start: ${error}`;
 
 /** What a run has reached on a card: the rungs solved, the forms recalled, the probes drawn and the rung next. */

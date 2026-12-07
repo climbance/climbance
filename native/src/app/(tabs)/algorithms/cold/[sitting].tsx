@@ -29,6 +29,7 @@ import {
   sittingRefused,
   submitCold,
   submitLabel,
+  submittingNote,
   timeLeft,
   TOUCH_MS,
 } from '@climb/core';
@@ -39,6 +40,7 @@ import { draftOf, keepDraft } from '@/lib/sitting';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
 import { ClaimSheet } from '@/ui/claim';
+import { BusyButton, BusyNote } from '@/ui/busy';
 import { ErrorLine, Loaded, ScreenHeader, styles } from '@/ui/common';
 import { CodeEditor, type EditorHandle } from '@/ui/editor';
 import { KeyPad } from '@/ui/keys';
@@ -254,9 +256,10 @@ export default function ColdScreen() {
         )}
         {ended ? null : (
           <View style={[styles.row, { paddingHorizontal: space[2], paddingVertical: space[1.5], gap: space[2] }]}>
-            <Button mode="contained" onPress={() => void submit()} disabled={running}>
-              {submitLabel(running)}
-            </Button>
+            <BusyButton mode="contained" onPress={() => void submit()} busy={running}>
+              {submitLabel()}
+            </BusyButton>
+            {running ? <BusyNote>{submittingNote(null)}</BusyNote> : null}
             <IconButton
               icon={keys ? 'keyboard-close' : 'keyboard'}
               accessibilityLabel={keyboardToggle(keys)}

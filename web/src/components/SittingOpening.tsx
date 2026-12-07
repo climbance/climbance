@@ -3,7 +3,7 @@ import {
   OF,
   PROBLEM_TAB,
   type ProblemFrom,
-  runLabel,
+  RUN,
   sittingBack,
   SUBMISSIONS,
   submitLabel,
@@ -106,10 +106,10 @@ export function OpeningPanes({ children }: { children?: ReactNode }) {
               footer={
                 <>
                   <Button variant="outline" disabled>
-                    {runLabel(false)}
+                    {RUN}
                   </Button>
                   <Button disabled>
-                    {submitLabel(false, false)}
+                    {submitLabel()}
                     <SubmitShortcut />
                   </Button>
                 </>

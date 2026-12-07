@@ -10,6 +10,7 @@ import {
   deleteAccount,
   deleteAccountWarning,
   EXPORT_NOTE,
+  EXPORTING,
   EXPORT,
   exportedRecord,
   KEEP_ACCOUNT,
@@ -19,6 +20,7 @@ import {
 } from '@climb/core'
 
 import { api, type Me } from '@/api/client'
+import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { SettingsCard, SettingsRow, SettingsSection } from '@/components/SettingsRows'
 import {
@@ -37,10 +39,13 @@ import { useKnowledge } from '@/knowledge/context'
 // the record exported as a file, and the account deleted with it: `concepts/log-records.md`
 export function YourData() {
   const [failed, setFailed] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
 
   async function exported() {
     setFailed(null)
+    setExporting(true)
     const record = await exportedRecord(api)
+    setExporting(false)
     if (!record.ok) return setFailed(record.refused)
     const url = URL.createObjectURL(new Blob([record.value], { type: 'application/json' }))
     const link = Object.assign(document.createElement('a'), { href: url, download: RECORD_FILE })
@@ -50,11 +55,14 @@ export function YourData() {
 
   return (
     <SettingsSection title={YOUR_DATA}>
-      <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
-        <Button variant="outline" size="sm" onClick={() => void exported()}>
+      <SettingsRow
+        label={EXPORT}
+        sub={failed ? <ErrorLine>{failed}</ErrorLine> : exporting ? EXPORTING : EXPORT_NOTE}
+      >
+        <BusyButton variant="outline" size="sm" busy={exporting} onClick={() => void exported()}>
           <Download />
           {EXPORT}
-        </Button>
+        </BusyButton>
       </SettingsRow>
     </SettingsSection>
   )

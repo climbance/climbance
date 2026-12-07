@@ -13,6 +13,7 @@ import {
   deleteAccount,
   deleteAccountWarning,
   EXPORT_NOTE,
+  EXPORTING,
   EXPORT,
   exportedRecord,
   KEEP_ACCOUNT,
@@ -24,6 +25,7 @@ import {
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
+import { BusyButton } from '@/ui/busy';
 import { ErrorLine } from '@/ui/common';
 import { SettingsCard, SettingsRow, SettingsSection } from '@/ui/settingRows';
 import { Sheet } from '@/ui/sheet';
@@ -40,11 +42,14 @@ export function YourData({ sync, signedIn }: { sync?: ReactNode; signedIn: boole
   const client = useClient();
   const [said, setSaid] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const exported = async () => {
     setSaid(null);
     setFailed(null);
+    setExporting(true);
     const record = await exportedRecord(await client());
+    setExporting(false);
     if (!record.ok) return setFailed(record.refused);
     let folder: Directory;
     try {
@@ -65,10 +70,13 @@ export function YourData({ sync, signedIn }: { sync?: ReactNode; signedIn: boole
     <SettingsSection title={YOUR_DATA}>
       {sync}
       {signedIn ? (
-        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}>
-          <Button mode="outlined" compact icon="download" onPress={() => void exported()}>
+        <SettingsRow
+          label={EXPORT}
+          sub={failed ? <ErrorLine>{failed}</ErrorLine> : exporting ? EXPORTING : (said ?? EXPORT_NOTE)}
+        >
+          <BusyButton mode="outlined" compact icon="download" busy={exporting} onPress={() => void exported()}>
             {EXPORT}
-          </Button>
+          </BusyButton>
         </SettingsRow>
       ) : null}
     </SettingsSection>

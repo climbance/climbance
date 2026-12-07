@@ -24,7 +24,7 @@ import {
   revealForm,
   RUN_CASES,
   RUN_PRACTICE,
-  RUNNING,
+  runningNote,
   runPractice,
   runRecall,
   SHOW_THE_FORM,
@@ -41,6 +41,7 @@ import {
   type RecallAttempt,
   type RecallPractice,
 } from '@/api/client'
+import { BusyButton } from '@/components/BusyButton'
 import { CodeEditor } from '@/components/CodeEditor'
 import { WorkspacePane } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -156,16 +157,18 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
           }
           footer={
             <Footer>
-              <span className="min-w-0 flex-1 text-meta text-muted-foreground">
-                {graded === null
-                  ? beforeRun(prompt.cases.length)
-                  : practice !== null
-                    ? practiceLine(practice.last?.results ?? null)
-                    : compared
-                      ? compared.similar
-                        ? linesDiffer(compared.differing)
-                        : DIFFERENT_APPROACH
-                      : recallSummary(graded.results ?? [], hints)}
+              <span aria-live="polite" className="min-w-0 flex-1 text-meta text-muted-foreground">
+                {running
+                  ? runningNote(prompt.cases.length)
+                  : graded === null
+                    ? beforeRun(prompt.cases.length)
+                    : practice !== null
+                      ? practiceLine(practice.last?.results ?? null)
+                      : compared
+                        ? compared.similar
+                          ? linesDiffer(compared.differing)
+                          : DIFFERENT_APPROACH
+                        : recallSummary(graded.results ?? [], hints)}
               </span>
               {shown && (
                 <Button
@@ -178,9 +181,9 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                 </Button>
               )}
               {editable && (
-                <Button onClick={run} disabled={running}>
-                  {running ? RUNNING : graded === null ? RUN_CASES : RUN_PRACTICE}
-                </Button>
+                <BusyButton onClick={run} busy={running}>
+                  {graded === null ? RUN_CASES : RUN_PRACTICE}
+                </BusyButton>
               )}
             </Footer>
           }

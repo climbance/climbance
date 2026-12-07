@@ -21,7 +21,7 @@ import {
   PROBES_TITLE,
   probeState,
   RUN_START_NOTE,
-  runStartLabel,
+  RUN_START,
   runStartRefused,
   OF,
   CARD_TRIGGER,
@@ -43,6 +43,7 @@ import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
+import { BusyButton } from '@/ui/busy';
 import { BottomBar, CodeBlock, Loaded, styles, Press, ScreenHeader } from '@/ui/common';
 import { Markdown } from '@/ui/markdown';
 import { Badge, Heading, Panel, PickPanel, PickRow, Progress, Stat, Stats } from '@/ui/rows';
@@ -354,9 +355,9 @@ function RunStart({ slug, bottom, onStarted }: { slug: string; bottom: number; o
         </Text>
       }
     >
-      <Press onPress={() => void start()} disabled={starting}>
-        {runStartLabel(starting)}
-      </Press>
+      <BusyButton mode="contained" contentStyle={{ paddingVertical: space[2] }} onPress={() => void start()} busy={starting}>
+        {RUN_START}
+      </BusyButton>
     </BottomBar>
   );
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   submitLabel,
+  submittingNote,
+  runningNote,
   submitShortcut,
   backLabel,
   caseLabel,
@@ -176,9 +178,16 @@ describe('the way back from a problem', () => {
 
 describe('the submit press', () => {
   it('reads Submit again after a solve, and its shortcut in the platform keys', () => {
-    expect(submitLabel(false, true)).toBe('Submit again');
-    expect(submitLabel(true, true)).toBe('Submitting…');
+    expect(submitLabel()).toBe('Submit');
+    expect(submitLabel(true)).toBe('Submit again');
     expect([submitShortcut(true), submitShortcut(false)]).toEqual(['⌘↵', 'Ctrl ↵']);
+  });
+
+  it('says beside the presses how many cases a busy press runs', () => {
+    expect(submittingNote(24)).toBe('Submitting… running all 24 cases');
+    expect(submittingNote(null)).toBe('Submitting…');
+    expect(runningNote(1)).toBe('Running 1 case…');
+    expect(runningNote(3)).toBe('Running 3 cases…');
   });
 });
 

@@ -1,8 +1,9 @@
 # The design system
 
 The tokens, the shared components and the copy every page of both clients
-follows. `areas.md` gives the parts of a page. The Climbance design system on
-claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
+follows. `areas.md` gives the parts of a page, and `diagrams.md` how a
+diagram and a table read. The Climbance design system on claude.ai shows
+them. `.design-sync/NOTES.md` gives how a sync updates it.
 
 ## Tokens and shapes
 
@@ -42,6 +43,11 @@ claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
   container at 8%, 10% and 10%. Disabled, its container is at 10% and its
   label at 38% of the surface's content colour. shadcn's fades, to 80% on
   hover and to half when disabled, read as the opposite state.
+- **A busy press keeps its label and width.** A spinner covers the label
+  while the act runs, and the press reads `aria-busy` under its own name.
+  The presses beside it are disabled until the act ends. An act taking
+  seconds has a line beside the presses saying what runs, as `Running 3
+  cases…`. A label that turned into `Running…` moved the press beside it.
 - **Keyboard focus is M3's indicator**: a 3px outline in the `ring` colour, 2px
   off the element. shadcn's ring at half strength nearly vanished on the M3
   surface. Menu items and options show focus by their highlight instead.
@@ -123,27 +129,6 @@ claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **A link in authored prose that leaves the app carries a `↗`**, on both
   clients, so a reader pressing a link to the Python docs is not taken out of
   a lesson unwarned. The web opens it in a new tab, the phone in the browser.
-
-## Diagrams and tables
-
-- **A diagram keeps its lines whole and scrolls sideways.** A detail's diagram
-  and a fence naming `text` or no language may be drawn in characters, and
-  wrapping would break the drawing. A program's output is fenced `output`, so
-  its long lines wrap as code does. A detail's diagram that is one markdown
-  table alone reads as a table, since a phone shows a third of a drawn
-  table's columns at a time.
-- **A Mermaid diagram reads as the drawing the seed made, in the page's
-  scheme**, scaled to the reading width and never wider than drawn, as
-  `../content-repo/modules.md` `## Diagrams` gives. A source with no drawing
-  reads as its text, since drawing on the device takes a second or more.
-- **A markdown table reads as a grid where its columns fit the reading width,
-  and as one block per row where they do not**, on both clients. A block
-  opens on the row's first cell, which usually names the row, and gives every
-  other cell under its header. A squeezed grid wraps each cell to a few words
-  a line, and a grid scrolled sideways hides its last columns.
-- **`packages/core` decides a table's shape** from its cells' lengths and a
-  column count each client measures, so a table reads the same on the phone
-  and in a narrow window.
 
 ## Choosing a component
 

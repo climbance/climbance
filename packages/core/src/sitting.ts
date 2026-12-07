@@ -248,9 +248,12 @@ export const CLOCK_STOP = 'Stop';
 // a cold sitting's own press: `api/sitting.md`, The stored sitting
 export const SITTING_END = 'End';
 export const timerLabel = (press: string) => `${press} timer`;
-// after a solve the press reads as a repeat, so the next step stays the solve's
-export const submitLabel = (running: boolean, again = false) =>
-  running ? 'Submitting…' : again ? 'Submit again' : 'Submit';
+// after a solve the press reads as a repeat, so the next step stays the solve's.
+// A busy press keeps its label: `web-app/design-system.md`
+export const submitLabel = (again = false) => (again ? 'Submit again' : 'Submit');
+/** The note beside the presses while a submission runs, naming the cases where known. */
+export const submittingNote = (cases: number | null) =>
+  cases ? `Submitting… running all ${cases === 1 ? '1 case' : `${cases} cases`}` : 'Submitting…';
 // the shortcut inside the press, in the platform's own key names
 export const submitShortcut = (mac: boolean) => (mac ? '⌘↵' : 'Ctrl ↵');
 export const RESULTS = 'Results';

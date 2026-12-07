@@ -124,6 +124,7 @@ export const YOUR_DATA = 'Your data';
 // the row and its press share the word: the row's line names the object
 export const EXPORT = 'Export';
 export const EXPORT_NOTE = 'Every record of your practice, as one JSON file.';
+export const EXPORTING = 'Gathering every record of your practice…';
 export const RECORD_FILE = 'climbance-record.json';
 export const recordSaved = (where: string) => `Saved to ${where}.`;
 export const DELETE_ACCOUNT = 'Delete the account';

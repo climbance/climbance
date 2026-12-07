@@ -45,6 +45,11 @@ def test_the_statement_serves_the_samples_arguments(client):
     assert client.get("/api/problems/p1/statement").json()["samples"] == SAMPLE_ARGS
 
 
+def test_the_statement_counts_the_cases_a_submission_runs(client):
+    """The note beside Submit names the count while the run is under way."""
+    assert client.get("/api/problems/p1/statement").json()["cases"] == SAMPLES + 2
+
+
 def test_a_test_run_shows_each_sample_whole_and_mints_no_attempt(client, root):
     """A run before submitting leaves the verdict, mastery and the rating as
     they were, and is kept in the log for mastery to read later."""

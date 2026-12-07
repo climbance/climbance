@@ -26,7 +26,10 @@ class Starting(BaseModel):
 @router.get("/problems/{problem_id}/statement")
 def statement(root: Root, user_id: UserId, problem_id: str) -> Served:
     served = serve(ProblemStore(root), TimerStore(root), problem_id, user_id=user_id)
-    return served.model_copy(update={"samples": samples(CaseLog(root), problem_id)})
+    cases = CaseLog(root)
+    return served.model_copy(
+        update={"samples": samples(cases, problem_id), "cases": cases.count(problem_id)}
+    )
 
 
 # `card` names the card the problem was opened from: its open run bounds what

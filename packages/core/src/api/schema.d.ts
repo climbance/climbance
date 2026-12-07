@@ -3946,6 +3946,11 @@ export interface components {
        * @default []
        */
       samples: unknown[][];
+      /**
+       * Cases
+       * @default 0
+       */
+      cases: number;
       /** Elapsed Sec */
       elapsed_sec: number | null;
       sitting: components['schemas']['Sitting'];
@@ -4011,6 +4016,11 @@ export interface components {
        * @default []
        */
       samples: unknown[][];
+      /**
+       * Cases
+       * @default 0
+       */
+      cases: number;
       /** Elapsed Sec */
       elapsed_sec: number | null;
       timer: components['schemas']['Timer'] | null;

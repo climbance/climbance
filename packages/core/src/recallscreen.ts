@@ -16,7 +16,6 @@ type RecallPractice = components['schemas']['RecallPractice'];
 export const RECALL_YOURS = 'Your recall';
 export const RUN_CASES = 'Run the cases';
 export const RUN_PRACTICE = 'Run (practice)';
-export const RUNNING = 'Running…';
 export const FORM_LATER = 'The form appears here after you run.';
 export const NOT_YET = 'Not quite yet. Try again as practice, or show the form to compare.';
 export const PRACTISING_FORM = 'Practising. The graded result stands. Show the form when you want to compare.';

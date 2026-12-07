@@ -21,6 +21,7 @@ import {
   sittingRefused,
   submitCold,
   submitLabel,
+  submittingNote,
   timeLeft,
   TOUCH_MS,
   cardsOffered,
@@ -31,6 +32,7 @@ import { Link } from 'react-router'
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { BackLink } from '@/components/BackLink'
+import { BusyButton } from '@/components/BusyButton'
 import { ClaimPrompt } from '@/components/ClaimPrompt'
 import { CodeEditor } from '@/components/CodeEditor'
 import { WorkspaceColumns, WorkspaceEditor, WorkspaceHeader } from '@/components/CodingWorkspace'
@@ -243,11 +245,14 @@ export function ColdSittingView({ sittingId }: { sittingId: string }) {
           }
           footer={
             <>
-              <Button onClick={submit} disabled={running || ended}>
-                {submitLabel(running)}
-              </Button>
-              <span className="hidden text-meta text-muted-foreground sm:inline">
-                {SUBMIT_HINT}
+              <BusyButton onClick={submit} busy={running} disabled={ended}>
+                {submitLabel()}
+              </BusyButton>
+              <span
+                aria-live="polite"
+                className={cn('text-meta text-muted-foreground', !running && 'hidden sm:inline')}
+              >
+                {running ? submittingNote(null) : SUBMIT_HINT}
               </span>
             </>
           }

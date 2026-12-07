@@ -1,6 +1,6 @@
 import {
   RUN_START_NOTE,
-  runStartLabel,
+  RUN_START,
   runStartRefused,
   CARD_TRIGGER,
   CARD_WHEN_NOT,
@@ -28,6 +28,7 @@ import { useLoaded } from '@/api/useLoaded'
 import { useLearner } from '@/knowledge/learner'
 import { subtopicPath } from '@/knowledge/paths'
 import { CardStagePanel } from '@/components/CardStagePanel'
+import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { FormCard } from '@/components/FormCard'
 import { Loaded } from '@/components/Loaded'
@@ -36,7 +37,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { Rail } from '@/components/PageFrame'
 import { Panel, PanelFrame } from '@/components/Panel'
 import { PageSection as Section } from '@/components/PageSection'
-import { Button } from '@/components/ui/button'
 
 export function CardPage() {
   // the moment the page opened, which a run's age is read at
@@ -141,9 +141,9 @@ function Start({
     <Panel>
       <div className="flex flex-wrap items-center gap-stack">
         <p className="text-meta text-muted-foreground">{RUN_START_NOTE}</p>
-        <Button onClick={onStart} disabled={starting}>
-          {runStartLabel(starting)}
-        </Button>
+        <BusyButton onClick={onStart} busy={starting}>
+          {RUN_START}
+        </BusyButton>
       </div>
       {refused && <ErrorLine>{runStartRefused(refused)}</ErrorLine>}
     </Panel>

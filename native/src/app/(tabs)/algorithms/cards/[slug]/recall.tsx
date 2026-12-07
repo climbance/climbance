@@ -22,7 +22,8 @@ import {
   recallRefused,
   recallView,
   REVEAL_FORM,
-  runLabel,
+  RUN,
+  runningNote,
   takeHint,
   type components,
   OF,
@@ -36,6 +37,7 @@ import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
+import { BusyButton, BusyNote } from '@/ui/busy';
 import { BottomBar, CodeBlock, ErrorLine, Loaded, styles, tones, Press, ScreenHeader } from '@/ui/common';
 import { Heading } from '@/ui/rows';
 import { CodeEditor, type EditorHandle } from '@/ui/editor';
@@ -179,10 +181,12 @@ function Trainer({ slug, prompt, drawn, bottom }: { slug: string; prompt: Prompt
         ))}
       </View>
       <View style={[styles.row, { paddingHorizontal: space[2], paddingVertical: space[1.5], gap: space[2] }]}>
-        <Button mode="contained" onPress={run} disabled={running}>
-          {runLabel(running)}
-        </Button>
-        {next !== null ? (
+        <BusyButton mode="contained" onPress={run} busy={running}>
+          {RUN}
+        </BusyButton>
+        {running ? (
+          <BusyNote>{runningNote(prompt.cases.length)}</BusyNote>
+        ) : next !== null ? (
           <Button mode="outlined" onPress={hint}>
             {takeHint(next)}
           </Button>

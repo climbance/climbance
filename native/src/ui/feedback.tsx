@@ -17,6 +17,7 @@ import {
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
+import { BusyButton } from '@/ui/busy';
 import { ErrorLine } from '@/ui/common';
 import { Sheet } from '@/ui/sheet';
 import { space } from '@/ui/tokens';
@@ -72,9 +73,9 @@ export function SendFeedback() {
         actions={
           <>
             <Button onPress={() => setOpen(false)}>{CLOSE_UNSENT}</Button>
-            <Button mode="contained" disabled={!sendableNote(note) || sending} onPress={() => void send()}>
+            <BusyButton mode="contained" busy={sending} disabled={!sendableNote(note)} onPress={() => void send()}>
               {FEEDBACK_SEND}
-            </Button>
+            </BusyButton>
           </>
         }
       >

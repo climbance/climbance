@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, RadioButton, Text, useTheme } from 'react-native-paper';
+import { Checkbox, RadioButton, Text, useTheme } from 'react-native-paper';
 
 import {
   attemptCode,
@@ -21,7 +21,7 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
-  saveLabel,
+  SAVE,
   sendClaim,
   type components,
   OF,
@@ -30,6 +30,7 @@ import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { useEngine } from '@/lib/useEngine';
+import { BusyButton } from '@/ui/busy';
 import { CodeBlock, ErrorLine, Loaded } from '@/ui/common';
 import { Sheet } from '@/ui/sheet';
 import { Toggle, Toggles } from '@/ui/toggle';
@@ -198,13 +199,9 @@ function ClaimForm({
           {missing}
         </Text>
       ) : null}
-      <Button
-        mode="contained"
-        onPress={() => void send()}
-        disabled={missing !== null || sending}
-      >
-        {saveLabel(sending)}
-      </Button>
+      <BusyButton mode="contained" onPress={() => void send()} busy={sending} disabled={missing !== null}>
+        {SAVE}
+      </BusyButton>
     </View>
   );
 }

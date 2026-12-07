@@ -61,7 +61,7 @@ export const LABEL_OPTIONAL = 'This question is optional, and skipping it leaves
 export const CLAIM_NEEDS_TECHNIQUE = 'Tick a technique, or None of these, to save.';
 export const CLAIM_NEEDS_CONFIDENCE = 'Pick how sure you are to save.';
 export const claimRefused = (why: string) => `The answer was refused: ${why}`;
-export const saveLabel = (sending: boolean) => (sending ? 'Saving…' : 'Save');
+export const SAVE = 'Save';
 
 /** A decline clears the ticks rather than hiding them, so undoing it starts from nothing. */
 export function claimDeclined(declined: boolean, chosen: string[]): { declined: boolean; chosen: string[] } {

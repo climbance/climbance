@@ -23,6 +23,11 @@ class CaseLog(Log[TestCase]):
         with self.root.connect() as conn:
             return {problem_id: n for problem_id, n in conn.execute(query)}
 
+    def count(self, problem_id: str) -> int:
+        query = select(func.count()).where(test_cases.c.problem_id == problem_id)
+        with self.root.connect() as conn:
+            return conn.execute(query).scalar_one()
+
     def for_problem(self, problem_id: str) -> list[TestCase]:
         return self.where(test_cases.c.problem_id == problem_id)
 

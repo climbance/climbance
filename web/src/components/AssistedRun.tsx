@@ -3,8 +3,8 @@ import { type FormEvent, useState } from 'react'
 import type { components } from '@climb/core'
 import { api } from '@/api/client'
 import { described } from '@/api/useLoaded'
+import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 export function AssistedRun({
@@ -64,9 +64,14 @@ export function AssistedRun({
           onChange={(event) => setArgs(event.target.value)}
           placeholder="[]"
         />
-        <Button type="submit" variant="outline" disabled={running || disabled || !args.trim()}>
-          {running ? 'Running…' : 'Run'}
-        </Button>
+        <BusyButton
+          type="submit"
+          variant="outline"
+          busy={running}
+          disabled={disabled || !args.trim()}
+        >
+          Run
+        </BusyButton>
       </div>
       {refused && <ErrorLine>{refused}</ErrorLine>}
       {result && (

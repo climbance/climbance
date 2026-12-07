@@ -75,6 +75,12 @@ page's behaviour: its path, the timer, the runs and the submissions.
   summarises the run, as `1 of 4 passed · 2 wrong answers · 1 crashed`. The
   rows below carry the verdict colours, so the note stays in the muted text
   colour.
+- **While a press runs, the note says what runs**: `Running 3 cases…` for
+  Run, and `Submitting… running all 24 cases` for Submit, counting the cases
+  the statement is served with. Run and Submit keep their labels, and both
+  are disabled until the run ends, as `../../../design-system.md` gives. Run
+  opens Results as it starts. A failed submission's note then reads its
+  verdict, as `Not solved: 20 of 24 cases passed`.
 - **The Cases tab lists one row per case**, its arguments in code type
   under their parameters' names. `Add a case` and `Reset to the samples` sit
   under the rows and stay in view: the rows scroll when the area is short.

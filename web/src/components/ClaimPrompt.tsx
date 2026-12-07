@@ -14,7 +14,7 @@ import {
   LABEL_OPTIONAL,
   LABEL_QUESTION,
   MODE_GLOSS,
-  saveLabel,
+  SAVE,
   OF,
   claimDeclined,
   sendClaim,
@@ -23,10 +23,10 @@ import { useEffect, useState } from 'react'
 
 import { api, type Attempt, type FailureMode } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { PythonCode } from '@/components/PythonCode'
-import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -196,9 +196,9 @@ export function ClaimForm({ attempt, modes, position, code, techniques, drilled,
         {missing && (
           <p className="text-meta text-muted-foreground">{missing}</p>
         )}
-        <Button onClick={send} disabled={missing !== null || sending}>
-          {saveLabel(sending)}
-        </Button>
+        <BusyButton onClick={send} busy={sending} disabled={missing !== null}>
+          {SAVE}
+        </BusyButton>
       </DialogFooter>
     </div>
   )

@@ -211,4 +211,10 @@ def sitting(root: Root, user_id: UserId, sitting_id: str) -> Seated:
 def _read_back(root: Database, read: Seated, problem_id: str) -> Seated:
     cases = CaseLog(root)
     last = last_submitted(AttemptLog(root), cases, read.sitting)
-    return read.model_copy(update={"last": last, "samples": samples(cases, problem_id)})
+    return read.model_copy(
+        update={
+            "last": last,
+            "samples": samples(cases, problem_id),
+            "cases": cases.count(problem_id),
+        }
+    )
