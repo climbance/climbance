@@ -1,3 +1,4 @@
+import { techniqueLabel } from '@climb/core'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -5,7 +6,7 @@ import { Link } from 'react-router'
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Tag } from '@/components/Tag'
-import { problemFacts, techniqueLabel } from '@/lib/format'
+import { problemFacts } from '@/lib/format'
 import { cardPath, fromPath } from '@/lib/paths'
 
 function RelatedLinks({ label, links }: { label: string; links: { title: string; to: string }[] }) {

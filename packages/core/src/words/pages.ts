@@ -291,6 +291,11 @@ export const caseLabel = (index: number, outcome: string, elapsedMs?: number | n
   `case ${index + 1}: ${outcome}${elapsedMs == null ? '' : `, ${elapsedMs} ms`}`;
 /** A problem's techniques in one line, as its row and its page read them. */
 export const techniquesLine = (techniques: readonly string[]) => techniques.join(' / ');
+/** A technique's slug in words, as a link or a line names it. */
+export function techniqueLabel(name: string): string {
+  const words = name.replaceAll('-', ' ').replace(/\bdp\b/g, 'DP');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 /** A rung's status mark, named for a screen reader and a hover. */
 export const rungRecordLabel = (solved: boolean) =>
   solved ? 'Solved since the run began' : 'Not solved since the run began';

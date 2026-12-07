@@ -54,14 +54,13 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   the press is the page's act. No new page gains a hero for the brand's sake.
 - **A solving submission opens the solved panel under the code**, on both
   clients. The heading reads `Solved in <time>` where the timer ran, and
-  `Solved` where it did not. The problem's name follows on one line, cut
-  with an ellipsis, and a screen reader still reads the whole name. The
-  count of cases passed reads in the passed verdict's colour. A long title
-  then cannot push the panel's presses out of the results pane. The next
-  rung is the main press where a card offers one, and `Browse problems` the
-  second or the only one.
+  `Solved` where it did not. The lines under it say what the solve earned,
+  and the presses follow. `../pages/problems/problem/screen.md` gives the
+  lines and the presses. The problem's name and the count of cases passed
+  live in the submission's tab, so the panel stays short in the area under
+  the editor.
 - **The solved panel reads in the dark scheme's tokens in either scheme**:
   the dark `brand-wash` ground, the dark `brand-deep` text and the dark
-  `brand` symbol. The panel then stands apart from the light results it
-  replaces, and its count keeps a verdict colour that holds AA on the ground.
+  `brand` symbol. The panel then stands apart from the light rows of the
+  Cases and Results tabs beside it.
 

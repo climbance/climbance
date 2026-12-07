@@ -267,6 +267,7 @@ flowchart LR
     core_sitting --> core_words
     core_sittingrun --> core_engine
     core_sittingrun --> core_sitting
+    core_solved --> core_cardsteps
     core_solved --> core_sitting
     core_stats --> core_schedule
     core_submissions --> core_account

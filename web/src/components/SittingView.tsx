@@ -26,6 +26,10 @@ import {
   solvedActs,
   solvedView,
   type SolvedAct,
+  boardEarned,
+  problemCards,
+  rungEarned,
+  techniqueLabel,
   rungAfter,
   problemContext,
   sessionAttempts,
@@ -38,13 +42,13 @@ import {
   PROBLEM_TAB,
   SUBMISSIONS,
 } from '@climb/core'
-import { ArrowRight, Code2, FileText, History, Sparkles } from 'lucide-react'
+import { Code2, FileText, History, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
 import { AssistedRun } from '@/components/AssistedRun'
-import { api, type Submitted } from '@/api/client'
+import { api, type Studied, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -74,7 +78,7 @@ import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
 import { Watched } from '@/lib/watched'
-import { fromPath } from '@/lib/paths'
+import { cardPath, fromPath } from '@/lib/paths'
 import { useKnowledge } from '@/knowledge/context'
 
 type Props = {
@@ -153,8 +157,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const [running, setRunning] = useState(false)
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
-  // a solve's panel stands until the next test run
-  const [solvedShown, setSolvedShown] = useState(false)
+  // the card as read before the last submission, so the solve says what moved
+  const [before, setBefore] = useState<Studied | null>(null)
+  // the card's step is read at the page's opening, as the card page reads it
+  const [openedAt] = useState(() => Date.now())
   const [testing, setTesting] = useState(false)
   // the last test run
   const [tested, setTested] = useState<Tested | null>(null)
@@ -213,6 +219,26 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     settled && card !== null && !assisted && studied.data
       ? rungAfter(studied.data, problemId)
       : null
+  // the solve this page holds, and whether it knows of one at all: a reload
+  // inside the solving sitting has the carry's word and no submission
+  const made = submitted?.attempt.solved ? submitted : last?.attempt.solved ? last : null
+  const solvedTab = !assisted && (made !== null || carried.data?.solving_open === true)
+  // outside a card, the technique is named only once solved
+  const practisedWanted = solvedTab && card === null
+  const practised = useLoaded(async (signal) => {
+    if (!practisedWanted) return { data: null }
+    const [record, cards] = await Promise.all([
+      api.GET('/api/problems/{problem_id}', {
+        params: { path: { problem_id: problemId } },
+        signal,
+      }),
+      api.GET('/api/cards', { signal }),
+    ])
+    if (!record.data) return { error: record.error }
+    const technique = drilled ?? record.data.techniques[0] ?? null
+    const found = problemCards(cards.data ?? [], record.data.techniques, drilled)[0] ?? null
+    return { data: { technique, card: found } }
+  }, `practised:${problemId}:${practisedWanted}`)
 
   async function move(to: TimerMove) {
     setMoving(true)
@@ -267,19 +293,48 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (user !== null) keepCases(user, problemId, next)
   }
 
-  const acts = solvedActs(after && card ? after.title : null)
+  const practises = practised.data ?? null
+  const acts = solvedActs({
+    fromCard: card !== null,
+    rung: after?.title ?? null,
+    practises: practises?.card?.title ?? null,
+  })
   const actPath = (act: SolvedAct['act']) =>
     act === 'rung' && after && card
       ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
-      : '/algorithms/problems'
+      : act === 'card' && card
+        ? cardPath(card)
+        : act === 'card' && practises?.card
+          ? cardPath(practises.card.slug)
+          : '/algorithms/problems'
   const nextAct = { to: actPath(acts.next.act), label: acts.next.label }
   const otherAct = acts.other && { to: actPath(acts.other.act), label: acts.other.label }
+  const earned =
+    card !== null
+      ? studied.data
+        ? rungEarned(before, studied.data, problemId, openedAt)
+        : []
+      : practises
+        ? boardEarned(practises.card, practises.technique && techniqueLabel(practises.technique))
+        : []
+  const solvedSummary = solvedView(made, earned)
+  const resultsTab = tab ?? (solvedTab ? 'solved' : 'testcase')
 
   // the strip's note: what Run takes, then the last run in a neutral line. A
   // verdict reads in its own tab
   const shown = tested ? testRunView(tested.cases, names) : null
   const samples = (edited === undefined ? casesOf(user, problemId) : edited) === null
-  const status = shown ? shown.summary : casesNote(drafts.length, samples)
+  // after a solve, the strip's right end keeps the next step one click away
+  const status =
+    solvedTab && resultsTab !== 'solved' ? (
+      <Link to={nextAct.to} className="text-foreground underline underline-offset-4">
+        {solvedSummary.heading} · {nextAct.label} →
+      </Link>
+    ) : solvedTab ? null : shown ? (
+      shown.summary
+    ) : (
+      casesNote(drafts.length, samples)
+    )
 
   function openSubmission(one: OpenedSubmission) {
     setOpenTabs((was) => (was.some((each) => each.id === one.id) ? was : [one, ...was]))
@@ -350,7 +405,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     const ran = await runTests(api, problemId, sittingId, code.current ?? initial, parsed.cases)
     if (ran.ok) {
       setTested(ran.value)
-      setSolvedShown(false)
       setTab('results')
     } else setRefused(ran.refused)
     setTesting(false)
@@ -363,6 +417,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
+    setBefore(studied.data ?? null)
     const sent = await submitPractice(api, problemId, sittingId, body)
     if (sent.ok) {
       const made = sent.value
@@ -373,7 +428,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         title: verdictTitle(made.attempt.solved, made.failure?.outcome ?? null),
         outcome: made.attempt.solved ? 'passed' : (made.failure?.outcome ?? 'wrong'),
       })
-      setSolvedShown(made.attempt.solved)
+      if (made.attempt.solved) setTab('solved')
       // a solve shows its panel under the code, a failure its verdict
       setShownAt((one) => ({
         name: made.attempt.solved ? 'Code' : 'Problem',
@@ -503,32 +558,16 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                       {RESTORE_SOLVE}
                     </Button>
                   )}
-                  {/* the page's next act once the sitting is settled */}
-                  {settled && !solvedShown && (
-                    <Button asChild size="sm">
-                      <Link to={nextAct.to}>
-                        {nextAct.label}
-                        <ArrowRight />
-                      </Link>
-                    </Button>
-                  )}
                 </div>
               </>
             }
           >
             <EditorWithResults
-              tab={tab ?? 'testcase'}
+              tab={resultsTab}
               onTab={setTab}
-              grow={tested?.run.id ?? (solvedShown ? submitted?.attempt.id : undefined)}
+              grow={tested?.run.id ?? (made ? made.attempt.id : undefined)}
               solved={
-                solvedShown &&
-                submitted && (
-                  <SolvedPanel
-                    view={solvedView(served.title, submitted)}
-                    next={nextAct}
-                    other={otherAct}
-                  />
-                )
+                solvedTab && <SolvedPanel view={solvedSummary} next={nextAct} other={otherAct} />
               }
               testcase={
                 <Testcases

@@ -24,7 +24,11 @@ import {
   moveTimer,
   RequestQueue,
   nextRung,
-  nextRungAfter,
+  boardEarned,
+  problemCards,
+  rungAfter,
+  rungEarned,
+  techniqueLabel,
   solvedActs,
   solvedView,
   type SolvedAct,
@@ -56,6 +60,8 @@ import { ElapsedClock, SubmissionVerdict } from '@/ui/verdict';
 type Served = components['schemas']['Served'];
 type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
+type Studied = components['schemas']['Studied'];
+type ListedCard = components['schemas']['ListedCard'];
 
 /**
  * A problem's record and its statement, and the practice on it: the
@@ -145,6 +151,14 @@ export default function ProblemScreen() {
           key={problem}
           problemId={problem}
           card={card ?? null}
+          practises={
+            card
+              ? null
+              : {
+                  technique: technique ?? record.techniques[0] ?? null,
+                  card: problemCards(listed.data ?? [], record.techniques, technique ?? null)[0] ?? null,
+                }
+          }
           drilled={technique ?? null}
           facts={facts}
           onSubmitted={picked.reload}
@@ -158,6 +172,7 @@ export default function ProblemScreen() {
 function SittingOn({
   problemId,
   card,
+  practises,
   drilled,
   facts,
   onSubmitted,
@@ -165,6 +180,8 @@ function SittingOn({
 }: {
   problemId: string;
   card: string | null;
+  // outside a card: the technique and the card a solve names at last
+  practises: { technique: string | null; card: ListedCard | null } | null;
   drilled: string | null;
   facts: ReactNode;
   // reads the problem's counts again, so they follow the verdict
@@ -233,11 +250,24 @@ function SittingOn({
   // a solve ends nothing: the screen offers its next act while the solving
   // sitting is open, `api/sitting.md`
   const settled = solvedNow || carry?.solving_open === true;
-  const [after, setAfter] = useState<{ problemId: string; title: string } | null>(null);
+  // the card, read again after each submission, and as it was before the last
+  const [studied, setStudied] = useState<Studied | null>(null);
+  const [before, setBefore] = useState<Studied | null>(null);
+  const [openedAt] = useState(() => Date.now());
   useEffect(() => {
-    if (!settled || card === null) return;
-    void (async () => setAfter(await nextRungAfter(engine(origin, await getToken()), card, problemId)))();
-  }, [settled, card, problemId, origin]);
+    if (card === null) return;
+    let live = true;
+    void (async () => {
+      const { data } = await engine(origin, await getToken()).GET('/api/cards/{slug}', {
+        params: { path: { slug: card } },
+      });
+      if (live) setStudied(data ?? null);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [card, origin, submissions]);
+  const after = settled && studied ? rungAfter(studied, problemId) : null;
 
   const client = useCallback(async () => engine(origin, await getToken()), [origin]);
 
@@ -265,14 +295,27 @@ function SittingOn({
   // this screen's own submission
   const verdict = submitted;
   const solve = carry?.solved_code ?? null;
-  // the phone's listing opens a problem with neither a card nor a technique
-  const acts = solvedActs(after && card !== null ? after.title : null);
+  const acts = solvedActs({
+    fromCard: card !== null,
+    rung: after?.title ?? null,
+    practises: practises?.card?.title ?? null,
+  });
+  const earned =
+    card !== null
+      ? studied
+        ? rungEarned(before, studied, problemId, openedAt)
+        : []
+      : practises
+        ? boardEarned(practises.card, practises.technique && techniqueLabel(practises.technique))
+        : [];
   function act(to: SolvedAct['act']) {
+    const slug = card ?? practises?.card?.slug ?? null;
     if (to === 'rung' && after && card !== null)
       router.replace({
         pathname: '/algorithms/problems/[problem]',
         params: { problem: after.problemId, card, ...(drilled ? { technique: drilled } : {}) },
       });
+    else if (to === 'card' && slug !== null) router.navigate({ pathname: '/algorithms/cards/[slug]', params: { slug } });
     else router.navigate('/algorithms/problems');
   }
   // the user's own act: a solve is never carried, so it returns only here
@@ -287,6 +330,7 @@ function SittingOn({
     setRunning(true);
     setRefused(null);
     const body = { code: code.current ?? opened.code, restored: restored.current ?? opened.restored };
+    setBefore(studied);
     const sent = await submitPractice(await client(), problemId, null, body);
     if (sent.ok) {
       setSubmitted(sent.value);
@@ -428,7 +472,7 @@ function SittingOn({
         </View>
         {verdict && solvedNow ? (
           <ScrollView style={{ flexGrow: 0, maxHeight: 260 }} contentContainerStyle={{ paddingHorizontal: space[3] }}>
-            <SolvedPanel view={solvedView(statement.title, verdict)} {...acts} onAct={act} />
+            <SolvedPanel view={solvedView(verdict, earned)} {...acts} onAct={act} />
           </ScrollView>
         ) : verdict ? (
           // the verdict sits under the editor: a failing case is read beside

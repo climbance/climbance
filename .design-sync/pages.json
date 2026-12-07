@@ -109,20 +109,22 @@
     {
       "name": "algorithms-problems-solved",
       "path": "/algorithms/problems/p-spread",
+      "scenario": "practised",
       "press": [
         "Submit"
       ],
-      "shows": "a sitting just solved with the timer running: the solved panel under the code, its heading carrying the time, a long title cut to one line, and Browse problems alone"
+      "shows": "a problem from the board just solved with the timer running: the Solved tab under the code, its heading carrying the time, the card it practises named at last, Browse problems, then Open the Sliding window card"
     },
     {
       "name": "algorithms-problems-solved-phone",
       "path": "/algorithms/problems/p-spread",
+      "scenario": "practised",
       "width": 390,
       "press": [
         "Code",
         "Submit"
       ],
-      "shows": "the same solve at a phone's 390px: the Code pane opened on the solved panel"
+      "shows": "the same solve at a phone's 390px: the Code pane opened on the Solved tab"
     },
     {
       "name": "algorithms-problems-solved-rung",

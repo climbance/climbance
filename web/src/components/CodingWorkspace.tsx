@@ -1,5 +1,5 @@
-import { AI_ENGINEERING_MENU, BRAND_HOME, RESULTS, TESTCASE } from '@climb/core'
-import { Code2, FileText } from 'lucide-react'
+import { AI_ENGINEERING_MENU, BRAND_HOME, RESULTS, SOLVED_TAB, TESTCASE } from '@climb/core'
+import { Check, Code2, FileText } from 'lucide-react'
 import { Children, Fragment, isValidElement, useEffect, useState, type ReactNode } from 'react'
 import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
 import { Link } from 'react-router'
@@ -229,7 +229,7 @@ export function WorkspaceEditor({
   )
 }
 
-export type ResultsTab = 'testcase' | 'results'
+export type ResultsTab = 'solved' | 'testcase' | 'results'
 
 // the area under the editor before a run, and the least it grows to once a
 // result is there to read: `web-app/pages/problems/problem/screen.md`
@@ -252,7 +252,7 @@ export function EditorWithResults({
   editor: ReactNode
   // a run or a solve's id: each new one grows the area under the editor
   grow?: string
-  // a solve's panel, over the strip while it stands
+  // a solve's panel: the strip's first tab once there is one
   solved?: ReactNode
   // the strip's right end: what Run takes, or the last run's summary
   status?: ReactNode
@@ -268,9 +268,18 @@ export function EditorWithResults({
     if (grow === undefined || !panel) return
     if (panel.getSize().asPercentage < RESULTS_GROWN) panel.resize(`${RESULTS_GROWN}%`)
   }, [grow, results])
-  const tabs: [ResultsTab, string][] = [
-    ['testcase', TESTCASE],
-    ['results', RESULTS],
+  const tabs: { id: ResultsTab; label: string; icon?: ReactNode }[] = [
+    ...(solved
+      ? [
+          {
+            id: 'solved' as const,
+            label: SOLVED_TAB,
+            icon: <Check className="text-verdict-passed" />,
+          },
+        ]
+      : []),
+    { id: 'testcase', label: TESTCASE },
+    { id: 'results', label: RESULTS },
   ]
   return (
     <ResizablePanelGroup
@@ -289,16 +298,16 @@ export function EditorWithResults({
       />
       <ResizablePanel id="results" panelRef={results} defaultSize={`${RESULTS_START}`} minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col overflow-auto">
-          {solved && <div className="shrink-0 p-3">{solved}</div>}
           <div className="flex h-8 shrink-0 items-center gap-2 border-b px-3 text-meta">
             {testcase ? (
               <TabList label={RESULTS} className="h-full">
-                {tabs.map(([id, label]) => (
+                {tabs.map(({ id, label, icon }) => (
                   <Tab
                     key={id}
                     selected={tab === id}
                     onSelect={() => onTab?.(id)}
                     controls={`results-${id}`}
+                    icon={icon}
                   >
                     {label}
                   </Tab>
@@ -311,6 +320,16 @@ export function EditorWithResults({
               <div className="ml-auto min-w-0 truncate text-muted-foreground">{status}</div>
             )}
           </div>
+          {solved && (
+            <div
+              id="results-solved"
+              role="tabpanel"
+              hidden={tab !== 'solved'}
+              className="min-h-0 flex-1 overflow-auto p-3"
+            >
+              {solved}
+            </div>
+          )}
           {testcase && (
             <div
               id="results-testcase"

@@ -1,4 +1,4 @@
-import type { ListingView } from '@climb/core'
+import { techniqueLabel, type ListingView } from '@climb/core'
 import { ChevronDown, Search, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useState } from 'react'
@@ -6,7 +6,6 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { techniqueLabel } from '@/lib/format'
 
 export function TechniqueFilter({
   tags,

@@ -107,20 +107,15 @@ screen show the statement, editor, submission history and retirement request.
   nothing: the timer is the user's to run, and the unsent code is kept. The
   press returns to the page the problem came from: the card, the technique,
   the listing or the board, and names that page. A solve stays on the page,
-  and the press becomes the page's next act.
-- **A solving submission opens the solved panel over the results**, the code
-  still above it. `packages/core` picks its presses for both clients. With a
-  next rung, the rung is the main press and `Browse problems` the second.
-  Without one, `Browse problems` stands alone. The panel never offers the way
-  back, since the toolbar already holds it. The panel leaves at the next test
-  run, and the footer's press stands in for it. `../../../brand.md` gives its
-  look.
+  and the Solved tab offers the next act.
+- **A solving submission opens the Solved tab under the editor**, the code
+  still above it. `packages/core` picks its lines and presses for both
+  clients, as `screen.md` gives. `../../../brand.md` gives its look.
 - **A solve on a problem opened from a card offers the card's next rung as
-  its next action.** On the web it sits in the solved panel, and later at the
-  end of the editor's footer, beside Submit. The toolbar keeps its return
-  link. The page reads the card again after a solve so the latest result
-  counts. The rung offered
-  excludes the current problem. Without the press, a user working down a
+  its next action.** On the web it is the Solved tab's main press. The
+  toolbar keeps its return link. The page reads the card again after a solve
+  so the latest result counts. The rung offered excludes the current
+  problem. Without the press, a user working down a
   ladder returned to the card between every two rungs. The phone shows the
   press under the bar, since a rung's title does not fit beside the clock.
 - **The editor stays editable after a solve.** A later solve in the same

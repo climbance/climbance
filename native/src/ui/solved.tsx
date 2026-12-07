@@ -39,14 +39,11 @@ export function SolvedPanel({
       <Text variant="titleLarge" accessibilityRole="header" style={{ color: tones.brandDeep, fontWeight: '600', paddingRight: 96 }}>
         {view.heading}
       </Text>
-      {/* cut to one line on screen; a screen reader reads the whole name */}
-      <Text variant="bodyMedium" numberOfLines={1} accessibilityLabel={view.name}
-        style={{ color: tones.brandDeep, paddingRight: 96 }}>
-        {view.name}
-      </Text>
-      <Text variant="bodyMedium" style={{ color: tones.passed, fontWeight: '500' }}>
-        {view.count}
-      </Text>
+      {view.earned.map((line) => (
+        <Text key={line} variant="bodyMedium" style={{ color: tones.brandDeep, paddingRight: 96 }}>
+          {line}
+        </Text>
+      ))}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2], paddingTop: space[1] }}>
         <Button mode="contained" theme={dark} icon="arrow-right" contentStyle={{ flexDirection: 'row-reverse' }}
           onPress={() => onAct(next.act)}>

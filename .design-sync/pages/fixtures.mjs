@@ -310,6 +310,15 @@ const studiedRung = (solved) => ({
     : { ...studied.status, ladder: { rungs: 4, solved: 2, required: 3, required_solved: 2, gaps: 0 } },
 });
 
+// the card list as a board solve reads it: the problem's card, not started
+const listedWindow = {
+  slug: 'sliding-window', technique: 'sliding-window', module: 'py', title: 'Sliding window',
+  description: 'A window kept valid as it slides.', trigger: studied.card.trigger, requires: [],
+  family: 'sliding-window', topic_id: 'other', suggestion_rank: null,
+  status: { ...studied.status, state: 'not_started', started_at: null, ladder: null, checks: [] },
+  ability: null, depth: 0, met: true, in_progress: false, waiting: [],
+};
+
 // a submission as the problem's list reads it back
 const submissionRow = (made) => ({
   attempt_id: made.attempt.id, finished_at: made.attempt.finished_at ?? AT, solved: made.attempt.solved,
@@ -528,7 +537,7 @@ export function respond(method, path, body, scenario = null, memory = {}) {
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing;
-  if (route === 'GET /api/cards') return [];
+  if (route === 'GET /api/cards') return scenario === 'practised' ? [listedWindow] : [];
   if (route === 'GET /api/cards/sliding-window') return scenario === 'rung' ? studiedRung(Boolean(memory.solved)) : studied;
   if (route === 'GET /api/board') return board;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;

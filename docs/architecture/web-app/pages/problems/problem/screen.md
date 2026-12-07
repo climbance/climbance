@@ -81,3 +81,22 @@ page's behaviour: its path, the timer, the runs and the submissions.
 - **The recall screen's `Case details` are the same list**, one component
   with the Results tab. `packages/core` builds the rows and the summary for
   both, so a run reads alike wherever it ran.
+
+## The Solved tab
+
+- **The Solved tab holds the solved panel**: the heading, then what the
+  solve earned, then two presses. A test run moves the selection to
+  Results, and the tab stays, so the solve stays one press away.
+- **From a card, the panel names the rung and the card's step**, as `Rung 3
+  of 4 done. Every required rung of Sliding window is solved.` and `The card
+  moves to Wait. Its first spaced check opens 14 Dec.` The page reads the
+  card before the submission and after it, so the line says the step moved.
+  The main press is `Next rung: <title>`, and the second `Back to the card`.
+- **From the board, the panel names the technique only now**, as `This one
+  practises Sliding window: a window kept valid as it slides.` A second line
+  says whether the card is started. The main press is `Browse problems`, and
+  the second `Open the Sliding window card`. Before the solve, naming the
+  technique would give the approach away.
+- **With Cases or Results selected after a solve, the strip's right end
+  reads the next step**, as `Solved · Next rung: Harbour Crane Shifts →`. The
+  next step stays one click away from either tab.

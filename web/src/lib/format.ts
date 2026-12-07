@@ -26,7 +26,3 @@ export function problemFacts<C extends Parameters<typeof problemFactsAt>[1][numb
   return problemFactsAt(picked, cards, technique, Date.now())
 }
 
-export function techniqueLabel(name: string) {
-  const words = name.replaceAll('-', ' ').replace(/\bdp\b/g, 'DP')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
