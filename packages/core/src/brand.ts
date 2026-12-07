@@ -15,6 +15,8 @@ export const SYMBOL_SMALL_PATHS = [
 ];
 
 export const SYMBOL_VIEWBOX = '0 0 64 64';
+// cropped at the blades' feet, so a symbol at a bottom edge stands on it
+export const SYMBOL_STANDING_VIEWBOX = '0 0 64 58';
 
 // the wordmark's letters, and where the symbol stands beside them
 export const LOGO_VIEWBOX = '-10 -800 5853 825';

@@ -10,10 +10,11 @@ import {
 import { cn } from '@/lib/utils'
 
 // the logo: the word in the text colour, the symbol in the brand's.
-// Decorative here, since the link around it carries the name
-export function Logo({ className }: { className?: string }) {
+// Decorative unless labelled, since a link around it carries the name
+export function Logo({ className, label }: { className?: string; label?: string }) {
+  const named = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
   return (
-    <svg viewBox={LOGO_VIEWBOX} aria-hidden className={cn('w-auto', className)}>
+    <svg viewBox={LOGO_VIEWBOX} {...named} className={cn('w-auto', className)}>
       <g transform={LOGO_SYMBOL_TRANSFORM} className="text-brand">
         {SYMBOL_PATHS.map((d) => (
           <path key={d} d={d} fill="currentColor" />
@@ -25,9 +26,17 @@ export function Logo({ className }: { className?: string }) {
 }
 
 // the symbol alone, in the colour around it: 24px and up
-export function BrandSymbol({ className }: { className?: string }) {
+export function BrandSymbol({
+  className,
+  viewBox = SYMBOL_VIEWBOX,
+  preserve,
+}: {
+  className?: string
+  viewBox?: string
+  preserve?: string
+}) {
   return (
-    <svg viewBox={SYMBOL_VIEWBOX} aria-hidden className={className}>
+    <svg viewBox={viewBox} preserveAspectRatio={preserve} aria-hidden className={className}>
       {SYMBOL_PATHS.map((d) => (
         <path key={d} d={d} fill="currentColor" />
       ))}

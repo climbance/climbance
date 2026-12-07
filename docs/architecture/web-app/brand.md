@@ -52,6 +52,16 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   off by the bottom edge. The symbol hides when the hero is narrower than
   42rem. Its press stays Ink, since
   the press is the page's act. No new page gains a hero for the brand's sake.
+- **The web login's left half is the brand side**, on `brand-wash`. It
+  holds the logo at 28px high, named `Climbance`, and the line `Get better
+  at algorithms, one technique at a time.` in `brand-deep`. The line is a
+  paragraph, since the form's title is the page's heading. From 1024px it
+  breaks after the comma. At its foot stands the symbol in `brand`, up to
+  400px high, its blades on the bottom edge. The symbol shrinks in a short
+  window, so it never reaches the line.
+- **Under 768px the brand side becomes a band over the form**, holding the
+  logo and the line at the headline size. The symbol is left out, since it
+  would push the sign-in buttons below the fold on a phone.
 - **A solving submission opens the solved panel under the code**, on both
   clients. The heading reads `Solved in <time>` where the timer ran, and
   `Solved` where it did not. The lines under it say what the solve earned,

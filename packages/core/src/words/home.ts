@@ -113,7 +113,11 @@ export const thisDevice = (here: ThisDevice) => `this ${here}`;
 export const REVOKE = 'Sign this device out';
 
 // the login
-export const LOGIN_INTRO = 'Deliberate practice of algorithmic problem-solving.';
+// the web breaks the line after its first part on a wide screen
+export const LOGIN_LINE_PARTS = ['Get better at algorithms,', 'one technique at a time.'] as const;
+export const LOGIN_LINE = LOGIN_LINE_PARTS.join(' ');
+export const loginIntro = (providers: number) =>
+  providers === 1 ? 'New here? The same button creates your account.' : 'New here? Either button creates your account.';
 export const continueWith = (provider: keyof typeof PROVIDER_NAMES) => `Continue with ${PROVIDER_NAMES[provider]}`;
 export const devLoginAs = (user: string) => `Dev login as ${user}`;
 export const SIGN_IN_LOADING = 'Reading the sign-in…';
@@ -130,7 +134,7 @@ export function signInUnread(error: string): string {
 // address, so a refusal names none
 const REFUSALS: Record<string, string> = {
   incomplete: 'That sign-in did not complete. Try again.',
-  'no-email': 'That account has no verified email address, which signs nobody in.',
+  'no-email': 'That account has no verified email address. Verify one there, or use your other account.',
   full: "Today's places are taken. Try again on a later day.",
 };
 export const refusal = (code: string) => REFUSALS[code] ?? REFUSALS.incomplete;

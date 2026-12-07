@@ -1278,6 +1278,7 @@ src = [
     "web/src/components/SendFeedback.tsx",
     "web/src/pages/SettingsPage.tsx",
     "web/src/pages/LoginPage.tsx",
+    "web/src/components/ProviderIcon.tsx",
     "web/src/pages/PrivacyPage.tsx",
     "web/src/pages/TermsPage.tsx",
     "web/src/pages/DeletionPage.tsx",

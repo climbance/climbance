@@ -93,7 +93,7 @@ function App() {
   return (
     <Session>
       {workspace ? null : !open && <NavMenu />}
-      <Frame workspace={workspace}>
+      <Frame workspace={workspace} bare={signingIn}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>
             <Routes>
@@ -160,11 +160,15 @@ function App() {
 // All sitting routes share the full-height editor workspace.
 function Frame({
   workspace,
+  bare,
   children,
 }: {
   workspace: boolean
+  bare: boolean
   children: ReactNode
 }) {
+  // the login fills the window with its own two columns: `web-app/pages/login/`
+  if (bare) return <>{children}</>
   if (workspace)
     return (
       <main className="flex flex-col lg:h-dvh *:flex *:min-h-0 *:flex-1 *:flex-col">

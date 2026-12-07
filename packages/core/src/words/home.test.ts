@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { connectedLine, meLine, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { connectedLine, LOGIN_LINE, loginIntro, meLine, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -32,6 +32,18 @@ describe('home words', () => {
       'Signs in through Google and GitHub (b@example.invalid)',
     );
     expect(connectedLine([], null)).toBeNull();
+  });
+
+  it('says either button creates the account when two providers are offered', () => {
+    expect(loginIntro(2)).toBe('New here? Either button creates your account.');
+  });
+
+  it('says the same button creates the account when one provider is offered', () => {
+    expect(loginIntro(1)).toBe('New here? The same button creates your account.');
+  });
+
+  it('joins the login line from its two parts', () => {
+    expect(LOGIN_LINE).toBe('Get better at algorithms, one technique at a time.');
   });
 
   it('reads an unknown refusal as an incomplete sign-in', () => {

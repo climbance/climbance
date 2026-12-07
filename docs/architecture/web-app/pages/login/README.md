@@ -16,3 +16,24 @@ without a session. `../../../api/sign-in.md` gives the sign-in flow.
   explains it. `?refused=` carries a code rather than a sentence, since a
   sentence names the address that was refused and a URL is kept in the
   browser's history.
+
+## The web layout
+
+- **The login fills the window, outside the frame's centred column.** From
+  768px it is two equal columns at least the window's height: the brand
+  side, which `../../brand.md` gives, and the form, centred both ways in the
+  right half. Under 768px the brand side is a band, and the form starts
+  32px below it.
+- **The form reads, top to bottom: the title, the intro, a refusal, the
+  provider buttons, the dev login and the privacy note.** The title is
+  `Sign in or sign up`, since a first sign-in creates the account. The
+  intro says so in words, and names `the same button` when one provider is
+  configured.
+- **Each provider is an outlined button of the same size, carrying the
+  provider's own mark.** The page has no main act among the providers: a
+  user signs in with the account they already hold, so a filled button
+  would steer them to one provider. Each button stays a plain link to
+  `/api/auth/<provider>`, since the API answers it with a redirect.
+- **The dev login follows the providers after `or`, outlined at the default
+  size.** It answers a loopback request alone, so it is never the act the
+  page asks for.

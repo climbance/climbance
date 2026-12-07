@@ -212,7 +212,7 @@ export const CASES_IN_ORDER = 'Cases, in order';
 
 // the rest
 export const NOT_FOUND = 'No page here';
-export const SIGN_IN_TITLE = 'Sign in';
+export const SIGN_IN_TITLE = 'Sign in or sign up';
 export const LESSON_FALLBACK = 'Lesson';
 export const KNOWLEDGE_NOTE = 'Answer the questions due, then the new ones.';
 export const SETTINGS_NOTE = 'The study settings hold on every device you sign in on.';
