@@ -2152,6 +2152,11 @@ export interface components {
        * @default []
        */
       offers: components['schemas']['BoardPick'][];
+      /**
+       * Cards
+       * @default []
+       */
+      cards: components['schemas']['ListedCard'][];
     };
     /**
      * BoardPick
@@ -3119,6 +3124,14 @@ export interface components {
       in_progress: boolean;
       /** Waiting */
       waiting: components['schemas']['Waiting'][];
+      next_step?: components['schemas']['BoardPick'] | null;
+      /** Next Step Order */
+      next_step_order?: number | null;
+      /**
+       * Continue Studying
+       * @default false
+       */
+      continue_studying: boolean;
     };
     /** Listing */
     Listing: {

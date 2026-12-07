@@ -6,7 +6,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from climb.api.card_reads import ListedCard, card_rows
+from climb.api.card_reads import ListedCard, card_rows, listed_cards
 from climb.api.context import Root, UserId
 from climb.api.picks import (
     BoardPick,
@@ -69,6 +69,8 @@ class Board(BaseModel):
     more: int  # the unlocked cards not yet started past `next`
     pick: BoardPick | None
     offers: list[BoardPick] = []  # the offers under the pick: `api/pick.md`
+    # every card as the cards list reads it, so Overview needs no second read
+    cards: list[ListedCard] = []
 
 
 class Candidate(BaseModel):
@@ -128,6 +130,7 @@ def board(root: Root, user_id: UserId) -> Board:
         more=max(0, len(opened) - NEXT_CARDS),
         pick=pick,
         offers=[board_offer(found, one) for one in listed(found.offers)],
+        cards=listed_cards(found),
     )
 
 

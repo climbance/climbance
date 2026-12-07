@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
   BROWSE_PROBLEMS,
@@ -16,7 +16,7 @@ import {
 } from '@climb/core'
 import { Link } from 'react-router'
 
-import { api } from '@/api/client'
+import { api, type ListedCard } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
@@ -24,6 +24,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
+import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 import { ModuleRow } from '@/knowledge/ModuleRow'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
@@ -51,7 +52,7 @@ export function BoardPage() {
             ) : (
               <FirstProblem />
             )}
-            <ContinueStudying cards={data.in_progress} overviewTime={now} />
+            <Studying cards={data.cards ?? []} />
           </>
         )}
       </Loaded>
@@ -65,6 +66,12 @@ export function BoardPage() {
       )}
     </section>
   )
+}
+
+function Studying({ cards }: { cards: ListedCard[] }) {
+  const [now] = useState(() => Date.now())
+  const entries = catalogueEntries(cards, now)
+  return <ContinueStudying entries={entries} names={catalogueNames(entries)} />
 }
 
 function FirstProblem() {

@@ -6,7 +6,7 @@ from helpers import make_problem
 from climb.graduation import Next, NextKind
 from climb.knowledge.schedule import Review
 from climb.ladder import CardState, Rung
-from climb.pick import Act, CardReading, Rank, listed, offers, pick
+from climb.pick import Act, CardReading, Rank, continues, listed, next_steps, offers, pick
 from climb.schema import Attempt, Card, CardRun, Probe, Selector, Template
 
 NOW = datetime(2026, 3, 1, 9, tzinfo=UTC)
@@ -196,3 +196,37 @@ def test_a_tie_then_breaks_on_the_lowest_ability():
         "weak",
         "strong",
     ]
+
+
+def test_a_kept_card_with_a_due_review_is_continued_and_stays_kept():
+    """The review lists the card under Continue studying, and the card's state
+    still reads graduated, so every count of kept cards still holds it."""
+    (_, step) = next_steps(offered([KEPT]))["kept"]
+    assert step.rank is Rank.DUE_REVIEW and continues(KEPT.state, step)
+    assert KEPT.state is CardState.GRADUATED
+    assert not continues(CardState.GRADUATED, None)
+
+
+def test_a_card_in_wait_offers_its_probe_as_its_next_step():
+    """A check not yet open leaves a probe to do now, which the row shows in
+    place of the day the check opens."""
+    probe = make_problem("probe-1")
+    run = CardRun(
+        id="r1",
+        user_id="u-4f9c2a",
+        card_id="c-waiting",
+        started_at=NOW - 9 * DAY,
+        probes=[Probe(problem_id="probe-1", assigned_at=NOW - 9 * DAY)],
+    )
+    waiting = reading(
+        "waiting", CardState.CONSOLIDATING, run=run, next=check("waiting", NOW + DAY, NOW + 3 * DAY)
+    )
+    (_, step) = next_steps(offers([waiting], {}, [probe], [], NOW))["waiting"]
+    assert (step.probe, step.problem_id) == (True, "probe-1")
+
+
+def test_the_next_steps_follow_the_pick_s_order():
+    """Continue studying orders its rows by the pick's own order, and a new
+    card's start is no card's step."""
+    steps = next_steps(offered([FRESH, LEARNING, KEPT, OPEN, OWED]))
+    assert sorted(steps, key=lambda slug: steps[slug][0]) == ["owed", "open", "kept", "learning"]

@@ -5502,6 +5502,14 @@
             "type": "array",
             "title": "Offers",
             "default": []
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ListedCard"
+            },
+            "type": "array",
+            "title": "Cards",
+            "default": []
           }
         },
         "type": "object",
@@ -8098,6 +8106,32 @@
             },
             "type": "array",
             "title": "Waiting"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_step_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step Order"
+          },
+          "continue_studying": {
+            "type": "boolean",
+            "title": "Continue Studying",
+            "default": false
           }
         },
         "type": "object",

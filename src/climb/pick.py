@@ -63,6 +63,26 @@ def listed(found: Sequence[Pick]) -> list[Pick]:
     return [one for one in found[1:] if one.rank is not Rank.NEW_CARD][:LISTED]
 
 
+def next_steps(found: Sequence[Pick]) -> dict[str, tuple[int, Pick]]:
+    """Each card's first offer and its place among every offer, by slug. A new
+    card's start is no step, since the card's row is the start."""
+    steps: dict[str, tuple[int, Pick]] = {}
+    for order, one in enumerate(found):
+        if one.rank is not Rank.NEW_CARD and one.card_slug not in steps:
+            steps[one.card_slug] = (order, one)
+    return steps
+
+
+def in_progress(state: CardState) -> bool:
+    """A lapsed card has a recall waiting: `web-app/pages/practice/board/`."""
+    return state in (CardState.ACQUIRING, CardState.CONSOLIDATING, CardState.LAPSED)
+
+
+def continues(state: CardState, step: Pick | None) -> bool:
+    """Under Continue studying: in progress, or graduated with a review due."""
+    return in_progress(state) or (step is not None and step.rank is Rank.DUE_REVIEW)
+
+
 def offers(
     readings: Iterable[CardReading],
     reviews: Mapping[str, Sequence[Review]],

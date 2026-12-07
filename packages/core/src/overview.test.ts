@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+
+import { cardItems, continuing, nextPart, type components } from './index';
+
+type ListedCard = components['schemas']['ListedCard'];
+type BoardPick = components['schemas']['BoardPick'];
+
+const NOW = Date.parse('2026-11-10T12:00:00Z');
+const STARTED = '2026-11-01T09:00:00Z';
+
+const step = (extra: Partial<BoardPick>): BoardPick =>
+  ({
+    rank: 4,
+    act: 'sitting',
+    probe: false,
+    card_slug: 'a',
+    card_title: 'a',
+    technique: 'a',
+    template_slug: null,
+    template_title: null,
+    problem_id: null,
+    problem_title: null,
+    ...extra,
+  }) as BoardPick;
+
+const card = (slug: string, extra: Partial<ListedCard> = {}, status: Partial<ListedCard['status']> = {}): ListedCard =>
+  ({
+    slug,
+    technique: slug,
+    module: 'algo',
+    title: slug,
+    description: null,
+    trigger: 'When **sorted**. Then more.',
+    family: slug,
+    requires: [],
+    depth: 0,
+    met: false,
+    in_progress: false,
+    waiting: [],
+    next_step: null,
+    next_step_order: null,
+    continue_studying: false,
+    ...extra,
+    status: {
+      started_at: null,
+      state: 'not_started',
+      next: null,
+      ladder: null,
+      recall: [],
+      last_at: null,
+      checks: [],
+      probe_left: false,
+      lapses: [],
+      ...status,
+    },
+  }) as ListedCard;
+
+const ladder = { rungs: 8, solved: 0, required: 3, required_solved: 0, gaps: 0 };
+const learning = (extra: Partial<ListedCard> = {}) =>
+  card('learning', extra, { started_at: STARTED, state: 'acquiring', ladder });
+
+describe("a card's row", () => {
+  it('reads a card not started by its name, its summary and what it builds on', () => {
+    const [item] = cardItems([card('a', { title: 'Hashing: lookup by key', requires: ['b'] })], NOW);
+    expect(item).toMatchObject({ name: 'Hashing', summary: 'Lookup by key', requires: ['b'], started: null });
+  });
+
+  it('adds the next rung to the rungs line', () => {
+    const [item] = cardItems([learning({ next_step: step({ problem_title: 'One Required Trade' }) })], NOW);
+    expect(item.started?.line).toBe('0 of 8 rungs solved · Next: One Required Trade');
+    expect(item.started?.progress).toEqual({ solved: 0, rungs: 8 });
+  });
+
+  it('leaves the next step out when the card has none', () => {
+    expect(cardItems([learning()], NOW)[0].started?.line).toBe('0 of 8 rungs solved');
+  });
+
+  it('says when the check opens while nothing can be done now', () => {
+    const waiting = card('w', {}, {
+      started_at: STARTED,
+      state: 'consolidating',
+      ladder: { ...ladder, solved: 8, required_solved: 3 },
+      checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
+    });
+    expect(cardItems([waiting], NOW)[0].started?.line).toBe('8 of 8 rungs solved · Check opens 14 Nov');
+  });
+
+  it('prefers a new problem a card in Wait offers to the day its check opens', () => {
+    const waiting = card('w', { next_step: step({ probe: true, problem_title: 'Harbour Lights' }) }, {
+      started_at: STARTED,
+      state: 'consolidating',
+      checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
+    });
+    expect(nextPart(waiting, NOW)).toBe('Next: Harbour Lights');
+  });
+
+  it('reads a kept card with a review due by its review alone', () => {
+    const kept = card('k', { next_step: step({ rank: 3, act: 'recall', template_title: 'Two-sum map' }) }, {
+      started_at: STARTED,
+      state: 'graduated',
+      ladder: { ...ladder, solved: 8, required_solved: 3 },
+    });
+    const [item] = cardItems([kept], NOW);
+    expect(item.started).toMatchObject({ line: 'Review due: Two-sum map', progress: null });
+    expect(item.started?.steps.current).toBe('Kept');
+  });
+});
+
+describe('Continue studying', () => {
+  it('lists the flagged cards in the pick\'s order, those with nothing to do last', () => {
+    const cards = [
+      card('idle', { continue_studying: true }, { last_at: '2026-11-09T09:00:00Z' }),
+      card('second', { continue_studying: true, next_step_order: 2 }),
+      card('kept', { continue_studying: true, next_step_order: 0 }),
+      card('older', { continue_studying: true }, { last_at: '2026-11-02T09:00:00Z' }),
+      card('fresh'),
+    ];
+    expect(continuing(cards).map((one) => one.slug)).toEqual(['kept', 'second', 'idle', 'older']);
+  });
+});

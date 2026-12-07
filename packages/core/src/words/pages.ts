@@ -94,6 +94,15 @@ export const PICK_RUNG = 'The next rung of the ladder';
 export const PICK_PROBE = 'A probe: a problem the ladder did not teach';
 export const PICK_START = 'Start this card';
 export const BOARD_NEXT = 'Cards to start';
+// a card's row on Overview and Cards: `web-app/pages/cards/cards/`
+export const CONTINUE_STUDYING = 'Continue studying';
+export const BUILDS_ON = 'Builds on';
+export const lastStudied = (when: string) => `Last studied ${when}`;
+export const rungsSolved = (solved: number, rungs: number) => `${solved} of ${rungs} rungs solved`;
+export const nextStep = (what: string) => `Next: ${what}`;
+export const recallForm = (form: string) => `recall ${form}`;
+export const reviewDue = (form: string) => `Review due: ${form}`;
+export const checkOpensOn = (date: string) => `Check opens ${date}`;
 export const boardMoreCards = (n: number) => `${n} more on the cards list`;
 
 // a technique's page

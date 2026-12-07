@@ -83,6 +83,7 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
+        core_overview["overview"]
         core_problemscreen["problemscreen"]
         core_recallscreen["recallscreen"]
     end
@@ -225,6 +226,7 @@ flowchart LR
     core_module --> core_placement
     core_module --> core_screens
     core_order --> core_types
+    core_overview --> core_practice
     core_pairing --> core_api
     core_pairing --> core_foundations
     core_pairing --> core_lessons

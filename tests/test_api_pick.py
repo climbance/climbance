@@ -5,6 +5,7 @@ from helpers import browsing, seed_problem
 from test_api_reads import a_card
 from test_chance_to_solve import rated
 
+from climb.api.card_reads import ListedCard
 from climb.cards import CardStore
 from climb.log import AttemptLog, CardRunLog, PredictionLog
 from climb.schema import Attempt, CardRun, Requirement
@@ -113,3 +114,30 @@ def test_a_pick_the_board_no_longer_shows_is_refused(database):
 
     assert taken.status_code == 409
     assert PredictionLog(database).for_user(USER) == []
+
+
+def test_each_started_card_s_row_carries_its_next_step_in_the_pick_s_order(database):
+    """The cards list and the board's cards name each card's first offer and
+    its place, and list both cards under Continue studying."""
+    seed_problem(database, id="p-greedy", techniques=["greedy"])
+    seed_problem(database, id="p-sorting", techniques=["sorting"])
+    CardStore(database).put_all([a_card("greedy", "greedy"), a_card("sorting", "sorting")])
+    for slug in ("greedy", "sorting"):
+        CardRunLog(database).append(
+            CardRun(
+                id=f"r-{slug}",
+                user_id=USER,
+                card_id=f"minted-{slug}",
+                started_at=datetime(2026, 11, 1, tzinfo=UTC),
+            )
+        )
+    client = browsing(database, USER)
+
+    for read in (client.get("/api/cards").json(), client.get("/api/board").json()["cards"]):
+        rows = [ListedCard.model_validate(one) for one in read]
+        steps = {
+            one.slug: (one.next_step_order, one.next_step and one.next_step.problem_id)
+            for one in rows
+            if one.continue_studying
+        }
+        assert steps == {"greedy": (0, "p-greedy"), "sorting": (1, "p-sorting")}

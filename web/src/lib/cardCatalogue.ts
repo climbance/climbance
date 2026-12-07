@@ -1,4 +1,4 @@
-import { cardSteps, plain } from '@climb/core'
+import { cardItems } from '@climb/core'
 import { Grid2X2, Layers, ListOrdered, ListTree, Network, TextCursorInput, type LucideIcon } from 'lucide-react'
 
 import type { ListedCard } from '@/api/client'
@@ -12,27 +12,15 @@ export const catalogueTopics = {
   other: { name: 'Other techniques', icon: ListTree },
 } satisfies Record<NonNullable<ListedCard['topic_id']>, { name: string; icon: LucideIcon }>
 
+// each card with its row, read once over the whole list so a name is unique
 export function catalogueEntries(cards: ListedCard[], now: number) {
-  // Several cards can share a title prefix, such as "DP". Keep those titles in full.
-  const prefixes = new Map<string, number>()
-  for (const card of cards) {
-    const [prefix] = card.title.split(': ')
-    prefixes.set(prefix, (prefixes.get(prefix) ?? 0) + 1)
-  }
-  return cards.map((card) => {
-    const steps = cardSteps(card.status, now)
-    const [prefix, ...rest] = card.title.split(': ')
-    const subtitle = prefixes.get(prefix) === 1 ? rest.join(': ') : ''
-    return {
-      ...card,
-      name: subtitle ? prefix : card.title,
-      summary: card.description ?? (subtitle
-        ? subtitle.charAt(0).toUpperCase() + subtitle.slice(1)
-        : plain(card.trigger).split(/(?<=[.!?])\s+/, 1)[0]),
-      steps,
-      statusLabel: steps?.current ?? '',
-    }
-  })
+  const items = cardItems(cards, now)
+  return cards.map((card, i) => ({
+    ...card,
+    item: items[i],
+    name: items[i].name,
+    statusLabel: items[i].started?.steps.current ?? '',
+  }))
 }
 
 export type CatalogueEntry = ReturnType<typeof catalogueEntries>[number]

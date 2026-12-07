@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 
 from climb.api.context import Root, UserId
 from climb.api.picks import (
+    BoardPick,
     Gathered,
+    board_offer,
     gathered,
     ladders_corpus,
     logged_problems,
@@ -37,7 +39,7 @@ from climb.log import (
     TestRunLog,
     latest_recalls,
 )
-from climb.pick import CardReading
+from climb.pick import CardReading, continues, in_progress, next_steps
 from climb.schema import (
     Attempt,
     Card,
@@ -171,18 +173,26 @@ class ListedCard(BaseModel):
     ability: Ability | None = None
     depth: int  # the longest chain of requirements below it: `content-repo/card-graph.md`
     met: bool  # its dependents can be suggested: `api/card-states.md`
-    in_progress: bool  # listed under Continue studying
+    in_progress: bool  # acquiring, consolidating or lapsed
     waiting: list[Waiting]  # the required cards not yet met
-
-
-def in_progress(state: CardState) -> bool:
-    """A lapsed card has a recall waiting: `web-app/pages/practice/board/`."""
-    return state in (CardState.ACQUIRING, CardState.CONSOLIDATING, CardState.LAPSED)
+    # the card's first act in the pick's order, absent with nothing to do now:
+    # `api/pick.md`. A new card's start is no step, since its row starts it
+    next_step: BoardPick | None = None
+    # that act's place among every offer, so Continue studying lists the cards
+    # as the pick serves them
+    next_step_order: int | None = None
+    # in progress, or graduated with a review due: `api/pick.md`
+    continue_studying: bool = False
 
 
 @router.get("/cards")
 def every_card(root: Root, user_id: UserId) -> list[ListedCard]:
-    found = gathered(root, user_id, picking=False)
+    # picking: each row's next step is read from the pick's offers
+    return listed_cards(gathered(root, user_id, picking=True))
+
+
+def listed_cards(found: Gathered) -> list[ListedCard]:
+    """Every card as its row reads, with the suggestions ranked."""
     cards = card_rows(found, found.readings)
     for rank, card in enumerate(_suggested(cards), start=1):
         card.suggestion_rank = rank
@@ -214,9 +224,11 @@ def _suggested(cards: list[ListedCard]) -> list[ListedCard]:
 
 def card_rows(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
     titles = {card.slug: card.title for card in found.cards}
+    steps = next_steps(found.offers)
     listed: list[ListedCard] = []
     for one in readings:
         technique_family = family(one.card.technique)
+        order, step = steps.get(one.card.slug, (None, None))
         row = ListedCard(
             slug=one.card.slug,
             technique=one.card.technique,
@@ -237,6 +249,9 @@ def card_rows(found: Gathered, readings: list[CardReading]) -> list[ListedCard]:
             depth=one.depth,
             met=one.card.slug in found.reached,
             in_progress=in_progress(one.state),
+            next_step=board_offer(found, step) if step else None,
+            next_step_order=order,
+            continue_studying=continues(one.state, step),
             waiting=[
                 Waiting(slug=slug, title=titles[slug]) for slug in unmet(one.card, found.reached)
             ],

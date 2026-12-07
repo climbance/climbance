@@ -1,4 +1,4 @@
-import { CARDS_TITLE, OF, CARDS_NONE } from '@climb/core'
+import { CARDS_TITLE, OF, CARDS_NONE, continuing } from '@climb/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
@@ -42,7 +42,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
   const entries = catalogueEntries(cards, now)
   if (graph) return <CardGraph cards={entries} />
   const names = catalogueNames(entries)
-  const active = entries.filter((card) => card.in_progress)
+  const active = continuing(entries)
   const shelf = entries.filter((card) => card.suggestion_rank != null)
     .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
   const featured = new Set([...active, ...shelf].map((card) => card.slug))
@@ -50,7 +50,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
     .sort((a, b) => a.name.localeCompare(b.name))
   return (
     <div className="space-y-section">
-      <ContinueStudying cards={active} />
+      <ContinueStudying entries={entries} names={names} />
       {shelf.length > 0 && (
         <section className="space-y-stack">
           <SectionHeading title="Suggested for you" />
