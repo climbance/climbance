@@ -1,5 +1,5 @@
 import type { components } from './api/schema';
-import { argumentsLine, briefOf, failuresFirst, outcomeWord, runSummary, type CaseLine } from './caselist';
+import { argumentsLine, briefOf, failuresFirst, outcomeWord, passedLine, runSummary, type CaseLine } from './caselist';
 
 // a test run, for every platform: the cases a learner edits and what a run
 // returned on them, `api/submission.md`, The test run
@@ -88,6 +88,8 @@ export function parsedCases(drafts: CaseDraft[], names: string[] | null): Parsed
 
 export interface TestRunView {
   summary: string;
+  // the passes alone, where a phone's strip has no room for the failures
+  passed: string;
   // failures first, the first of them what the list opens on
   cases: CaseLine[];
 }
@@ -96,6 +98,7 @@ export interface TestRunView {
 export function testRunView(cases: Tried[], names: string[] | null = null): TestRunView {
   return {
     summary: runSummary(cases.map((one) => one.outcome ?? null)),
+    passed: passedLine(cases.map((one) => one.outcome ?? null)),
     cases: failuresFirst(
       cases.map((one, index) => {
         const answered = one.reference === null || one.reference === 'returned';

@@ -331,7 +331,10 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         </Link>
       </span>
     ) : solvedTab ? null : shown ? (
-      shown.summary
+      <>
+        <span className="sm:hidden">{shown.passed}</span>
+        <span className="hidden sm:inline">{shown.summary}</span>
+      </>
     ) : (
       casesNote(drafts.length, samples)
     )

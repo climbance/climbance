@@ -115,8 +115,11 @@ page's behaviour: its path, the timer, the runs and the submissions.
 ## On a phone
 
 - **The context strip takes two lines on a phone**: the origin and the
-  attempt, then the rung or the note. The second line is cut with an
-  ellipsis, so the strip never pushes the editor further down.
+  attempt, then the rung or the note. The note wraps whole. Cut with an
+  ellipsis, it hid when the technique shows, its one fact a reader needs.
+- **The strip over the results reads only the passes on a phone**, as
+  `1 of 4 passed`. The failures' counts did not fit, and each row under the
+  strip names its own outcome.
 - **The area under the editor keeps its tab strip on a phone**, as on a
   desktop. A result grows it to 60% of the Code pane, not 45%. At 45% the
   solved panel's second press fell below the pane's edge.

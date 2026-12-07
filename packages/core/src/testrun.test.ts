@@ -38,6 +38,7 @@ describe('a test run', () => {
       { ...one, expected: 4, reference: 'returned', outcome: 'crashed', returned: null, error: 'IndexError' },
     ]);
     expect(view.summary).toBe('1 of 3 passed · 1 crashed · 1 not checked');
+    expect(view.passed).toBe('1 of 3 passed');
     expect(view.cases.map((each) => [each.label, each.word, each.expected, each.returned, each.note !== null])).toEqual([
       ['Case 3', 'crashed', '4', null, false],
       ['Case 2', 'not checked', null, '-2', true],

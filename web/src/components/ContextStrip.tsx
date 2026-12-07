@@ -3,8 +3,7 @@ import { REQUIRED_RUNGS, type ProblemContext } from '@climb/core'
 import { ProgressBar } from '@/components/ProgressBar'
 
 // where the problem was opened from, under the toolbar. On a phone it takes
-// two lines: the origin and the attempt, then the rung or the note, cut to
-// one line rather than pushing the editor down
+// two lines or more: the origin and the attempt, then the rung or the note
 export function ContextStrip({ context }: { context: ProblemContext }) {
   return (
     <div className="mx-2 mb-2 flex min-h-9 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-0.5 rounded-md bg-card px-3.5 py-1.5 text-meta">
@@ -24,7 +23,8 @@ export function ContextStrip({ context }: { context: ProblemContext }) {
           </>
         )}
         {context.note && (
-          <span className="truncate" title={context.note}>
+          // a phone wraps it whole, a wider strip cuts it to one line
+          <span className="min-w-0 sm:truncate" title={context.note}>
             {context.note}
           </span>
         )}

@@ -33,6 +33,9 @@ const FAILURES = ['wrong', 'timeout', 'crashed'] as const;
 
 export const outcomeWord = (outcome: Outcome | null) => (outcome ? WORDS[outcome][0] : NOT_CHECKED);
 
+export const passedLine = (outcomes: readonly (Outcome | null)[]) =>
+  `${outcomes.filter((one) => one === 'passed').length} of ${outcomes.length} passed`;
+
 /** A run's outcomes in one line: the passes, each failure in a fixed order, then the cases not checked. */
 export function runSummary(outcomes: readonly (Outcome | null)[]): string {
   const count = (outcome: Outcome | null) => outcomes.filter((one) => one === outcome).length;
@@ -40,7 +43,7 @@ export function runSummary(outcomes: readonly (Outcome | null)[]): string {
     (one) => `${count(one)} ${WORDS[one][count(one) === 1 ? 0 : 1]}`,
   );
   const unchecked = count(null) ? [`${count(null)} ${NOT_CHECKED}`] : [];
-  return [`${count('passed')} of ${outcomes.length} passed`, ...failed, ...unchecked].join(' · ');
+  return [passedLine(outcomes), ...failed, ...unchecked].join(' · ');
 }
 
 /** The arguments in one line, each under its parameter's name where the names are known. */
