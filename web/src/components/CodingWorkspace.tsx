@@ -232,9 +232,11 @@ export function WorkspaceEditor({
 export type ResultsTab = 'solved' | 'testcase' | 'results'
 
 // the area under the editor before a run, and the least it grows to once a
-// result is there to read: `web-app/pages/problems/problem/screen.md`
+// result is there to read, more on a phone so the solved panel's presses
+// fit: `web-app/pages/problems/problem/screen.md`
 const RESULTS_START = 28
 const RESULTS_GROWN = 45
+const RESULTS_GROWN_PHONE = 60
 
 // the editor over its results, the line between them dragged as the gap
 // between panes is, and the height kept with the widths. A sitting that runs
@@ -266,7 +268,8 @@ export function EditorWithResults({
   useEffect(() => {
     const panel = results.current
     if (grow === undefined || !panel) return
-    if (panel.getSize().asPercentage < RESULTS_GROWN) panel.resize(`${RESULTS_GROWN}%`)
+    const grown = matchMedia('(max-width: 40rem)').matches ? RESULTS_GROWN_PHONE : RESULTS_GROWN
+    if (panel.getSize().asPercentage < grown) panel.resize(`${grown}%`)
   }, [grow, results])
   const tabs: { id: ResultsTab; label: string; icon?: ReactNode }[] = [
     ...(solved

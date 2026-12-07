@@ -100,3 +100,12 @@ page's behaviour: its path, the timer, the runs and the submissions.
 - **With Cases or Results selected after a solve, the strip's right end
   reads the next step**, as `Solved · Next rung: Harbour Crane Shifts →`. The
   next step stays one click away from either tab.
+
+## On a phone
+
+- **The context strip takes two lines on a phone**: the origin and the
+  attempt, then the rung or the note. The second line is cut with an
+  ellipsis, so the strip never pushes the editor further down.
+- **The area under the editor keeps its tab strip on a phone**, as on a
+  desktop. A result grows it to 60% of the Code pane, not 45%. At 45% the
+  solved panel's second press fell below the pane's edge.
