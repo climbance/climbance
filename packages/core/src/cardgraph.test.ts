@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { graphCardLabel } from './words/pages';
+
 import {
   cardGraphLayout,
   graphLinks,
@@ -170,5 +172,16 @@ describe('pointing at a card', () => {
   it('keeps a card with no links alone', () => {
     /** Pointing at it fades the whole graph but the card. */
     expect([...pointedCards(links, 'hashing')]).toEqual(['hashing']);
+  });
+});
+
+describe("a graph card's accessible name", () => {
+  it('gives the name, the stage, the suggestion and what the card builds on', () => {
+    /** The arrows are not announced, so the name carries the links. */
+    expect(graphCardLabel('Tree DP', null, false, ['DP: the framing procedure', 'Breadth-first search'])).toBe(
+      'Tree DP, builds on DP: the framing procedure and Breadth-first search',
+    );
+    expect(graphCardLabel('Heap', 'Check again', false, [])).toBe('Heap, stage Check again');
+    expect(graphCardLabel('Two pointers', null, true, [])).toBe('Two pointers, suggested');
   });
 });

@@ -153,6 +153,17 @@ export const cardsDepth = (depth: number) => (depth === 0 ? 'Depth 0, roots' : `
 export const CARDS_GRAPH_CAPTION =
   'An arrow points from a card to the cards that build on it. White cards are the ones you have started.';
 export const CARDS_NO_LINKS = 'Cards with no links';
+export const CARD_SUGGESTED = 'Suggested';
+// a graph card's accessible name: the arrows are not announced one by one
+export const graphCardLabel = (name: string, stage: string | null, suggested: boolean, buildsOn: string[]) =>
+  [
+    name,
+    stage && `stage ${stage}`,
+    suggested && 'suggested',
+    buildsOn.length > 0 && `builds on ${buildsOn.join(' and ')}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 export const CARD_LOCKED = 'locked';
 export const CARD_MET = 'met';
 export const CARD_NOT_STARTED = 'not started';

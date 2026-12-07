@@ -1,16 +1,19 @@
 import {
+  CARD_SUGGESTED,
   CARDS_NO_LINKS,
+  graphCardLabel,
   CARDS_GRAPH_CAPTION,
   cardGraphLayout,
   planCardGraph,
   type CardGraphLayout,
   type GraphArrow,
 } from '@climb/core'
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 
 import type { CatalogueEntry } from '@/lib/cardCatalogue'
 import { SectionHeading } from '@/components/SectionHeading'
+import { StepMark } from '@/components/StepStrip'
 import { cardPath } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
@@ -63,6 +66,7 @@ export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
 function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueEntry[] }) {
   const marker = useId()
   const bySlug = new Map(cards.map((card) => [card.slug, card]))
+  const names = new Map(cards.map((card) => [card.slug, card.name]))
   return (
     <div className="relative" style={{ width: layout.width, height: layout.height }}>
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible text-outline">
@@ -88,24 +92,49 @@ function Drawing({ layout, cards }: { layout: CardGraphLayout; cards: CatalogueE
           <SectionHeading title={CARDS_NO_LINKS} count={layout.cards.length - layout.cardsLinked} />
         </div>
       )}
-      {layout.cards.map((placed) => {
-        const card = bySlug.get(placed.id)!
-        return (
-          <Link
-            key={placed.id}
-            to={cardPath(placed.id)}
-            className={cn(
-              'absolute flex flex-col justify-center rounded-lg border px-2.5 py-1.5 text-meta leading-tight font-semibold',
-              'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
-            )}
-            style={{ left: placed.x, top: placed.y, width: layout.cardW, height: layout.cardH }}
-          >
-            <span className="line-clamp-3">
-              <Name text={card.name} />
-            </span>
-          </Link>
-        )
-      })}
+      {layout.cards.map((placed) => (
+        <GraphCardBox
+          key={placed.id}
+          card={bySlug.get(placed.id)!}
+          names={names}
+          style={{ left: placed.x, top: placed.y, width: layout.cardW, height: layout.cardH }}
+        />
+      ))}
     </div>
+  )
+}
+
+// started cards are filled and show their step; the rest are outlines
+function GraphCardBox({
+  card,
+  names,
+  style,
+}: {
+  card: CatalogueEntry
+  names: Map<string, string>
+  style: CSSProperties
+}) {
+  const started = card.item.started
+  const suggested = !started && card.suggestion_rank != null
+  const buildsOn = [...new Set(card.requires)].flatMap((slug) => names.get(slug) ?? [])
+  return (
+    <Link
+      to={cardPath(card.slug)}
+      aria-label={graphCardLabel(card.name, started?.steps.current ?? null, suggested, buildsOn)}
+      className={cn(
+        'absolute flex flex-col justify-center rounded-lg border px-2 py-1',
+        'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        started && 'bg-card',
+      )}
+      style={style}
+    >
+      <span
+        className={cn('text-meta leading-tight font-semibold', started || suggested ? 'line-clamp-2' : 'line-clamp-3')}
+      >
+        <Name text={card.name} />
+      </span>
+      {started && <StepMark view={started.steps} className="gap-1.5 pt-1 text-micro whitespace-nowrap" />}
+      {suggested && <span className="text-meta text-muted-foreground">{CARD_SUGGESTED}</span>}
+    </Link>
   )
 }

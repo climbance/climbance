@@ -53,3 +53,23 @@ cards. `README.md` gives the List view.
 - **When the links make a crossing unavoidable, the layout keeps the fewest
   and names the crossing pairs** in `crossings`. The seeded links have none,
   at 1280px and at a phone's 390px.
+
+## The cards
+
+- **A started card is filled with the card surface, and shows the step mark
+  under its name**: the four stage marks and the stage's name, as a card row
+  shows them. A lapsed card shows `Check again`, as its row does.
+- **A card not started is an outline with no fill.** In light mode the
+  started cards then read as white among outlines, as the caption says.
+- **A suggested card reads `Suggested` under its name, in the muted meta
+  style.** A suggested card is one the API ranks in `suggestion_rank`.
+- **The step's name sits at the micro size inside a graph card.** At the meta
+  size, `Check again` wraps and overflows the 64px card.
+- **A started or suggested card shows two lines of its name, and any other
+  card three.** The step mark or `Suggested` takes the third line's room.
+- **The colours are the design system's existing tokens**: the card surface,
+  the border, the muted text and the outline for arrows.
+- **Each card is a link whose accessible name gives its name, its stage when
+  started, `suggested` when suggested, and the cards it builds on**, as in
+  `Tree DP, builds on DP: the framing procedure and Breadth-first search`.
+  A screen reader does not announce the arrows one by one.
