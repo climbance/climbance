@@ -9,6 +9,7 @@ import {
   knowledgeModuleSlug,
   LESSON_IS_READ,
   LESSON_MARK_READ,
+  LESSON_MARK_UNREAD,
   LESSON_NO_TEXT,
   lessonAnchor,
   lessonLanding,
@@ -48,6 +49,7 @@ import { LessonText } from '@/knowledge/LessonText'
 import { modulePath, subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
 import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
+import { cn } from '@/lib/utils'
 
 // a subtopic's page, where its lessons are read: `web-app/pages/knowledge/subtopic/`
 export function SubtopicPage() {
@@ -110,11 +112,12 @@ export function SubtopicPage() {
                   )}
                   <StudyLink primary scope={{ course: c.slug, topic: view.topic, sub }} title={view.title} />
                   {lessons.length > 1 && <LessonList lessons={lessons} />}
-                  <Around c={c} prev={around.prev} next={around.next} to={to} />
+                  {/* beside the lessons on a wide screen; at the page's end on a narrow one */}
+                  <Around c={c} prev={around.prev} next={around.next} to={to} className="hidden frame:block" />
                 </Panel>
               </Rail>
               {lessons.length ? (
-                lessons.map((x) => <InlineLesson key={x.slug} c={c} x={x} />)
+                lessons.map((x, i) => <InlineLesson key={x.slug} c={c} x={x} after={i > 0} />)
               ) : (
                 <p className="text-meta text-muted-foreground">{NO_LESSON}</p>
               )}
@@ -124,6 +127,7 @@ export function SubtopicPage() {
                   <CardList cards={cards} names={catalogueNames(catalogue)} />
                 </section>
               )}
+              <Around c={c} prev={around.prev} next={around.next} to={to} className="frame:hidden" />
             </div>
           )
         }}
@@ -134,10 +138,12 @@ export function SubtopicPage() {
 
 // one lesson in the page's flow: its title and minutes, its text, and the mark
 // at its end. A lone lesson named as its subtopic is reads under the page's title
-function InlineLesson({ c, x }: { c: Course; x: PageLesson }) {
+function InlineLesson({ c, x, after }: { c: Course; x: PageLesson; after: boolean }) {
   const k = useKnowledge()
+  const mark = (status: 'done' | 'undone') => void k.add('lesson', newRecord.lesson(c.slug, x.slug, status))
   return (
-    <section id={lessonAnchor(x.slug)} tabIndex={-1} className="scroll-mt-20 space-y-stack">
+    <section id={lessonAnchor(x.slug)} tabIndex={-1}
+      className={cn('scroll-mt-20 space-y-stack', after && 'border-t pt-section')}>
       {x.heading ? (
         <div className="space-y-1">
           <h2 className="text-headline">{x.title}</h2>
@@ -151,17 +157,24 @@ function InlineLesson({ c, x }: { c: Course; x: PageLesson }) {
       ) : (
         <p className="text-meta text-muted-foreground">{LESSON_NO_TEXT}</p>
       )}
-      {x.read ? (
-        <p className="flex items-center gap-1.5 text-meta font-medium text-muted-foreground">
-          <Check aria-hidden className="size-4" />
-          {LESSON_IS_READ}
-        </p>
-      ) : (
-        <Button variant="outline" size="sm"
-          onClick={() => void k.add('lesson', newRecord.lesson(c.slug, x.slug, 'done'))}>
-          {LESSON_MARK_READ}
-        </Button>
-      )}
+      {/* read marks order the queue, so a mark pressed by mistake is undone here */}
+      <div className="flex items-center gap-stack pt-stack">
+        {x.read ? (
+          <>
+            <p className="flex items-center gap-1.5 text-meta font-medium text-muted-foreground">
+              <Check aria-hidden className="size-4" />
+              {LESSON_IS_READ}
+            </p>
+            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => mark('undone')}>
+              {LESSON_MARK_UNREAD}
+            </Button>
+          </>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => mark('done')}>
+            {LESSON_MARK_READ}
+          </Button>
+        )}
+      </div>
     </section>
   )
 }
@@ -191,11 +204,12 @@ function LessonList({ lessons }: { lessons: PageLesson[] }) {
   )
 }
 
-function Around({ c, prev, next, to }: {
+function Around({ c, prev, next, to, className }: {
   c: Course
   prev: string | null
   next: string | null
   to: (path: string) => string
+  className: string
 }) {
   if (!prev && !next) return null
   const one = (label: string, sub: string) => (
@@ -205,7 +219,7 @@ function Around({ c, prev, next, to }: {
     </Link>
   )
   return (
-    <nav aria-label="Subtopics" className="space-y-3 border-t pt-3">
+    <nav aria-label="Subtopics" className={cn('space-y-3 border-t pt-3', className)}>
       {prev && one(PREVIOUS_SUBTOPIC, prev)}
       {next && one(NEXT_SUBTOPIC, next)}
     </nav>

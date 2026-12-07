@@ -10,7 +10,7 @@ export function StudyLink({ scope, title, primary = !scope.topic && !scope.sub }
   const label = scope.sub ? STUDY_SUBTOPIC : scope.topic ? STUDY_TOPIC : STUDY_MODULE
   return (
     <Button asChild variant={primary ? 'default' : 'ghost'} size={primary ? 'default' : 'sm'}
-      className={primary && (scope.topic || scope.sub) ? 'w-full' : 'min-h-11 shrink-0'}>
+      className="min-h-11 shrink-0">
       <Link to={studyPath(scope)} state={{ studyOrigin: pathname + search + hash }}
         aria-label={`${label}, ${title}`}>
         <Play aria-hidden />{label}
