@@ -7,7 +7,7 @@ browser pages.
 
 - **The lessons are read from the snapshot**, as the questions page reads its
   questions. The lessons page then draws each lesson with the component the
-  learner's lesson page uses, from the same record. An opened lesson makes no
+  learner's subtopic page uses, from the same record. An opened lesson makes no
   request, since the snapshot already holds its text.
 - **The page reads one module at a time**, named by `?module=`, and filters by
   topic and subtopic as `?topic=` and `?sub=`. A lesson teaches one or more

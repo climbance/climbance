@@ -13,16 +13,21 @@ import { CodeFence, ProseLink, ProseTable } from '@/components/Markdown'
 
 // a lesson's Markdown: its `lesson:` links stay in the app, and each heading
 // carries the anchor a link names, as the core reads them. `onLesson` opens a
-// linked lesson in place, where leaving the page would end a queue
+// linked lesson in place, where leaving the page would end a queue. `under`
+// sets the headings a level lower, for a lesson under its own title
 export function LessonText({
   module,
   text,
   onLesson,
+  under = false,
 }: {
   module: string
   text: string
   onLesson?: (slug: string, part: string) => void
+  under?: boolean
 }) {
+  const H2 = under ? 'h3' : 'h2'
+  const H3 = under ? 'h4' : 'h3'
   return (
     <div className="prose max-w-measure [&_p]:max-w-prose">
       <ReactMarkdown
@@ -32,8 +37,8 @@ export function LessonText({
         components={{
           pre: (props) => <CodeFence {...props} highlightPython />,
           table: ProseTable,
-          h2: ({ children }) => <h2 id={anchor(plain(children))}>{children}</h2>,
-          h3: ({ children }) => <h3 id={anchor(plain(children))}>{children}</h3>,
+          h2: ({ children }) => <H2 id={anchor(plain(children))}>{children}</H2>,
+          h3: ({ children }) => <H3 id={anchor(plain(children))}>{children}</H3>,
           a: ({ href = '', children }) => {
             if (!href.startsWith('lesson:')) return <ProseLink href={href}>{children}</ProseLink>
             const [slug, part = ''] = href.slice('lesson:'.length).split('#')

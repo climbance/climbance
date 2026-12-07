@@ -831,11 +831,13 @@ const pyFull = {
     lesson: {
       slicing: { title: 'Lists and slices', file: 'lessons/slicing.md', minutes: 3, teaches: ['sequences@0'], needs: [], pretest: 1 },
       lookups: { title: 'What a lookup costs', file: 'lessons/lookups.md', minutes: 4, teaches: ['dicts@0', 'sets@0'], needs: [], pretest: 0 },
+      keys: { title: 'What can be a key', file: 'lessons/keys.md', minutes: 2, teaches: ['dicts@0'], needs: ['lesson:lookups'], pretest: 0 },
     },
   },
   lesson_bodies: {
     slicing: snapshot.courses.find((one) => one.slug === 'py').lesson_bodies.slicing,
-    lookups: 'A dictionary finds a key by its hash, so a lookup does not read the other keys.',
+    lookups: 'A dictionary finds a key by its hash, so a lookup does not read the other keys.\n\nA list has no hash to go by. Testing `x in a_list` reads the items one by one, so the time grows with the list.',
+    keys: 'A key must keep its hash for as long as it sits in the dictionary.\n\n## Hashable values\n\nNumbers, strings and tuples of them never change, so each keeps its hash. A list can change after it is stored, so Python refuses it as a key.',
   },
 };
 const fundamentals = { ...snapshot, courses: [algoCourse, pyFull] };
@@ -844,11 +846,12 @@ const pyHeld = (id, minutes) => [pyAnswer(id, minutes + 10), pyAnswer(id, minute
 // answered twice three weeks ago and again ten days later: held for weeks, so not due
 const pyKept = (id) => [pyAnswer(id, 30000), pyAnswer(id, 29990), pyAnswer(id, 15000)];
 const pyRead = { kind: 'lesson', client_id: 'f-slicing', device: 'web-fixture', t: ago(6000), course: 'py', lesson: 'slicing', status: 'done' };
+const lookupsRead = { kind: 'lesson', client_id: 'f-lookups', device: 'web-fixture', t: ago(1000), course: 'py', lesson: 'lookups', status: 'done' };
 // Lists and slices passed and its lesson read, Functions and scope answered
-// and due, Algorithms not started
+// and due, Dictionaries' first lesson read, Algorithms not started
 SCENARIOS['fund-first'] = { records: [], tasks: TASKS };
 SCENARIOS['fund-underway'] = {
-  records: [pyRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), ...pyHeld('py-fn-1', 3000), pyAnswer('py-fn-2', 1500, false), pyAnswer('py-fn-3', 2000)],
+  records: [pyRead, lookupsRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), ...pyHeld('py-fn-1', 3000), pyAnswer('py-fn-2', 1500, false), pyAnswer('py-fn-3', 2000)],
   tasks: TASKS,
 };
 // the day's two reviews answered again this morning, and the day's limit of

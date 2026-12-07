@@ -19,7 +19,7 @@ import { JudgePage } from '@/pages/JudgePage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ModulePage } from '@/pages/ModulePage'
-import { SubtopicPage } from '@/pages/SubtopicPage'
+import { LessonLanding, SubtopicPage } from '@/pages/SubtopicPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { AITaskPage } from '@/pages/AITaskPage'
 import { AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
@@ -34,7 +34,6 @@ import { TechniquePage } from '@/pages/TechniquePage'
 const CardPage = lazy(() => import('@/pages/CardPage').then((m) => ({ default: m.CardPage })))
 // lazy, as the card is: a lesson the queue offers reads through the Markdown renderer
 const QueuePage = lazy(() => import('@/pages/QueuePage').then((m) => ({ default: m.QueuePage })))
-const LessonPage = lazy(() => import('@/pages/LessonPage').then((m) => ({ default: m.LessonPage })))
 const ExamPage = lazy(() => import('@/pages/ExamPage').then((m) => ({ default: m.ExamPage })))
 const CertificationsPage = lazy(() =>
   import('@/pages/CertificationsPage').then((m) => ({ default: m.CertificationsPage })),
@@ -124,7 +123,7 @@ function App() {
               <Route path="knowledge/modules/:module" element={<LegacyKnowledgeRoute />} />
               <Route path="knowledge/modules/:module/:sub" element={<LegacyKnowledgeRoute />} />
               <Route path="knowledge/queue" element={<QueuePage />} />
-              <Route path="knowledge/:module/lessons/:lesson" element={<LessonPage />} />
+              <Route path="knowledge/:module/lessons/:lesson" element={<LessonLanding />} />
               <Route path="knowledge/:module/certifications" element={<CertificationsPage />} />
               <Route path="knowledge/:module/exam" element={<ExamPage />} />
               <Route path="start" element={<Navigate to={APP_HOME} replace />} />

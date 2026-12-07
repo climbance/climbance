@@ -42,6 +42,14 @@ export const STUDY_OR_TEST =
   'A test is a fixed set, scored at the end.';
 export const DAILY_STUDY_LINE = 'Its reviews and new questions join Continue studying on the overview.';
 
+// a subtopic's page: its lessons inline, and its panel's way to the next
+// subtopic: `web-app/pages/knowledge/subtopic/`
+export const NO_LESSON = 'This subtopic has no lesson.';
+export const LESSON_IS_READ = 'Read';
+export const minutesRead = (n: number) => `~${n} min read`;
+export const PREVIOUS_SUBTOPIC = 'Previous subtopic';
+export const NEXT_SUBTOPIC = 'Next subtopic';
+
 // the map tab
 export const MAP_LESSONS = 'Lessons';
 export const MAP_FIT = 'Fit the map';

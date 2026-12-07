@@ -416,11 +416,6 @@
           "shows": "the failed recall with the form shown, at a phone's 390px: the trigger alone in the prompt, your recall stacked above the form, each pane as tall as its content"
         },
         {
-          "name": "knowledge-py-lessons-slicing",
-          "path": "/knowledge/py/lessons/slicing",
-          "shows": "a lesson: Lists and slices, with headings, a code block and a list"
-        },
-        {
           "name": "knowledge-queue",
           "path": "/knowledge/queue",
           "press": [
@@ -487,13 +482,13 @@
           "shows": "the same at a phone's 390px"
         },
         {
-          "name": "knowledge-lesson",
+          "name": "knowledge-lesson-first",
           "path": "/knowledge",
           "scenario": "fund-lesson",
           "shows": "the Fundamentals overview with the slicing lesson first: Lists and slices, a 3-minute lesson, then 8 new questions; Algorithms paused, so its row reads paused and no count covers it"
         },
         {
-          "name": "knowledge-lesson-phone",
+          "name": "knowledge-lesson-first-phone",
           "path": "/knowledge",
           "scenario": "fund-lesson",
           "width": 390,
@@ -550,6 +545,45 @@
           "scenario": "fund-underway",
           "width": 390,
           "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-py-sequences",
+          "path": "/knowledge/py/sequences",
+          "scenario": "fund-first",
+          "shows": "a subtopic with one unread lesson named as the subtopic is: no lesson heading, ~3 min read, the lesson's text with its sections and code, and Mark read at its end; the panel with Study this subtopic and Next subtopic"
+        },
+        {
+          "name": "knowledge-py-sequences-phone",
+          "path": "/knowledge/py/sequences",
+          "scenario": "fund-first",
+          "width": 390,
+          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
+        },
+        {
+          "name": "knowledge-py-dicts",
+          "path": "/knowledge/py/dicts",
+          "scenario": "fund-underway",
+          "shows": "a subtopic with two lessons, the first read: each lesson's title and minutes, Read under the first and Mark read under the second; the panel lists both, then Previous and Next subtopic"
+        },
+        {
+          "name": "knowledge-py-dicts-phone",
+          "path": "/knowledge/py/dicts",
+          "scenario": "fund-underway",
+          "width": 390,
+          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
+        },
+        {
+          "name": "knowledge-py-functions",
+          "path": "/knowledge/py/functions",
+          "scenario": "fund-underway",
+          "shows": "a subtopic no lesson teaches: This subtopic has no lesson, and the panel with 3 due for review"
+        },
+        {
+          "name": "knowledge-py-functions-phone",
+          "path": "/knowledge/py/functions",
+          "scenario": "fund-underway",
+          "width": 390,
+          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
         }
       ]
     },

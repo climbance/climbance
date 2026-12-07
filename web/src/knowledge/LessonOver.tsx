@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useLearner } from '@/knowledge/learner'
-import { LessonBody } from '@/pages/LessonPage'
+import { LessonBody } from '@/knowledge/LessonBody'
 
 export type Reading = { course: string; slug: string; anchor?: string } | null
 

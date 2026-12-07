@@ -17,7 +17,7 @@ traces, goes unseen. `README.md` gives the author area these pages sit in.
   The cards and the problems come from `/api/author/`. `just app-prod` then
   shows prod's content and `just app` shows the local store's.
 - **Each item is drawn with the component a learner's page draws it with.** A
-  question uses the queue's answered question, a lesson the lesson page's, a
+  question uses the queue's answered question, a lesson the subtopic page's, a
   card the card page's, and a statement the sitting's. A component of the
   browser's own could show an item differently from what a learner reads.
 - **The browser only reads.** A change to a question, a lesson or a card is an

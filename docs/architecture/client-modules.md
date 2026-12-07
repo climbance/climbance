@@ -50,10 +50,9 @@ flowchart LR
     web_api --> core
     web_components --> editor
     web_components --> web_pages
-    web_knowledge --> web_pages
+    web_knowledge --> web_components
     web_lib --> web_api
     web_main --> web_App
-    web_pages --> web_components
     web_pages --> web_knowledge
     web_pages --> web_lib
 ```
@@ -237,8 +236,7 @@ flowchart LR
     core_modes --> core_select
     core_module --> core_placement
     core_module --> core_screens
-    core_modulepage --> core_foundations
-    core_modulepage --> core_lessons
+    core_modulepage --> core_pairing
     core_order --> core_types
     core_overview --> core_home
     core_overview --> core_listing

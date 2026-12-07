@@ -130,17 +130,15 @@ in `packages/core`, on the web and on the phone alike.
 
 ## 7. Lessons and subtopics outside a queue
 
-- **A module's topics lead to its lessons.** Each subtopic lists the lessons
-  that teach it. A lesson can appear under more than one subtopic. Its reader
-  has one address within the module.
+- **A module's topics lead to its lessons.** Each subtopic's page holds the
+  lessons that teach it. A lesson can appear under more than one subtopic. A
+  link to it lands on the first of them.
 - **A learner can open a lesson early.** The queue still follows its
   prerequisites when it selects new work.
-- **A lesson's page reads its text, and Mark read is the act.** Mark read
-  returns to the page the lesson was opened from. A read lesson offers Mark
-  unread, which stays on the page.
-- **A subtopic's page shows Foundations progress, released lessons and cards.**
-  The module page offers practice at subtopic scope. `cards-and-recall.md`
-  follows a card opened from it.
+- **A subtopic's page holds its lessons' text, each ending on Mark read.** A
+  link to a lesson lands there, at the lesson. The page also shows Foundations
+  progress and the related cards, and its panel starts practice at subtopic
+  scope. `cards-and-recall.md` follows a card opened from it.
 
 ## Where the web and the phone differ
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { Board, learnerCatalog, loadSnapshot, subNeighbours, topicSections } from './index';
+import {
+  Board, learnerCatalog, lessonLanding, loadSnapshot, pageLessons, subNeighbours, topicSections,
+} from './index';
 import type { AttemptRecord, LessonRecord } from './types';
 
 const mk = (id: string, topic: string, sub: string) => ({
@@ -27,7 +29,7 @@ const raw = loadSnapshot({
     graph: {
       format: 2,
       lesson: {
-        l1: lesson('l1', 3, ['one@0']),
+        l1: lesson('One', 3, ['one@0']),
         l2: lesson('l2', 2, ['two@0']),
         l3: lesson('l3', 4, ['two@0']),
       },
@@ -89,5 +91,33 @@ describe('a subtopic page’s neighbours', () => {
     expect(subNeighbours(c, 'more')).toEqual({ prev: 'none', next: 'opt' });
     expect(subNeighbours(c, 'one')).toEqual({ prev: null, next: 'two' });
     expect(subNeighbours(c, 'opt')).toEqual({ prev: 'more', next: null });
+  });
+});
+
+describe("a subtopic page's lessons", () => {
+  const page = (sub: string, lessons: LessonRecord[] = []) => {
+    const cat = learnerCatalog(raw, { statuses: [], lessons, certs: [] });
+    const b = Board.build(cat, []);
+    return pageLessons(b, b.courses[0], sub);
+  };
+
+  it('drops the heading of a lone lesson named as its subtopic is', () => {
+    /** The page title already names the lesson, so only its reading time shows. */
+    expect(page('one')).toMatchObject([{ slug: 'l1', heading: false, minutes: 3, read: false }]);
+    expect(page('two').map((x) => [x.slug, x.heading])).toEqual([['l2', true], ['l3', true]]);
+    expect(page('none')).toEqual([]);
+  });
+
+  it('reads a lesson as read once it is marked', () => {
+    /** The page's Read mark follows the learner's lesson record. */
+    expect(page('two', [read('l3')]).map((x) => x.read)).toEqual([false, true]);
+  });
+
+  it('lands an old lesson link on its subtopic, at the lesson or the section it names', () => {
+    /** The lesson page is gone: `/lessons/<slug>` redirects here. */
+    const c = Board.build(raw, []).courses[0];
+    expect(lessonLanding(c, 'l3')).toEqual({ sub: 'two', hash: 'lesson-l3' });
+    expect(lessonLanding(c, 'l3', 'a-part')).toEqual({ sub: 'two', hash: 'a-part' });
+    expect(lessonLanding(c, 'gone')).toBeNull();
   });
 });

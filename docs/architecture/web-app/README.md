@@ -65,11 +65,11 @@ an author account. The last column describes each page's behavior in detail.
 | `/algorithms/cards/:slug/recall/:template` | reproduces one template from memory | Workspace | [`cards/recall`](pages/cards/recall/README.md) |
 | `/knowledge` | continues the next queue, or picks another way in | Page frame | [`knowledge/home`](pages/knowledge/home/README.md) |
 | `/knowledge/:module` | reads the topics, map and Foundations progress, and starts a filtered queue | Page frame | [`knowledge/module`](pages/knowledge/module/README.md) |
-| `/knowledge/:module/:sub` | reads a subtopic's Foundations progress, lessons and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
+| `/knowledge/:module/:sub` | reads a subtopic's lessons and marks each read, with its Foundations progress and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/:module/study` | studies the module, topic or subtopic | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/queue` | continues or reviews across active modules | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/:module/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
-| `/knowledge/:module/lessons/:lesson` | reads a lesson and marks it read | Page frame | [`knowledge/lesson`](pages/knowledge/lesson/README.md) |
+| `/knowledge/:module/lessons/:lesson` | redirects to the lesson's subtopic, at the lesson | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/:module/certifications` | reads where each certification stands | Page frame | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |

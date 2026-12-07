@@ -126,12 +126,12 @@ it.each([
 it.each([
   ['algorithms', 'Algorithms'],
   ['python', 'Python'],
-])('opens the module’s own lesson when %s shares its slug with another module', async (segment, title) => {
-  const path = `/knowledge/${segment}/lessons/reading`
-  expect(await render(`/knowledge/${segment}/intro`)).toContain(`href="${path}"`)
-  const lesson = await render(path)
-  expect(lesson).toContain(`>Reading for ${title}</h1>`)
-  expect(lesson).toMatch(new RegExp(`aria-current="page"[^>]*>${title}</a>`))
+])('reads the module’s own lesson when %s shares its slug with another module', async (segment, title) => {
+  const page = await render(`/knowledge/${segment}/intro`)
+  expect(page).toContain(`>Reading for ${title}</h2>`)
+  expect(page).toMatch(new RegExp(`aria-current="page"[^>]*>${title}</a>`))
+  const old = await render(`/knowledge/${segment}/lessons/reading`)
+  expect(old).toContain(`data-redirect="/knowledge/${segment}/intro#lesson-reading"`)
 })
 
 it.each(['/knowledge/queue?mode=filtered&module=algo', '/knowledge/missing/study'])(

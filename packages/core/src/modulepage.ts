@@ -1,6 +1,7 @@
 import { subsByDepth, subTitle } from './courses';
 import { foundationsProgress } from './foundations';
 import { lessonMinutes } from './lessons';
+import { subtopicView } from './pairing';
 import type { Board } from './schedule';
 import type { Lesson } from './graph';
 import type { Course, Topic } from './types';
@@ -31,9 +32,9 @@ export interface TopicSection {
   rows: SubRow[];
 }
 
-/** The lessons teaching a subtopic, in the module's lesson order. */
+/** The lessons teaching a subtopic, in the order the subtopic page shows them. */
 export function subLessons(b: Board, c: Course, sub: string): Lesson[] {
-  return b.lessons(c).filter((x) => x.teaches.some(([s]) => s === sub));
+  return subtopicView(b, c, sub)?.lessons ?? [];
 }
 
 /** A subtopic's lessons in one phrase: read, to read with the minutes, or how many of them are read. */
@@ -88,4 +89,38 @@ export function subNeighbours(c: Course, sub: string): { prev: string | null; ne
   const at = subs.indexOf(sub);
   if (at < 0) return { prev: null, next: null };
   return { prev: subs[at - 1] ?? null, next: subs[at + 1] ?? null };
+}
+
+/** A lesson on its subtopic's page. `heading` is false for a subtopic's one lesson named as the subtopic is. */
+export interface PageLesson {
+  slug: string;
+  title: string;
+  minutes: number;
+  read: boolean;
+  body: string;
+  heading: boolean;
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export function pageLessons(b: Board, c: Course, sub: string): PageLesson[] {
+  const lessons = subLessons(b, c, sub);
+  return lessons.map((x) => ({
+    slug: x.slug,
+    title: x.title,
+    minutes: lessonMinutes(c, x),
+    read: b.lessonDone(c, x),
+    body: c.lessonBodies[x.slug] ?? '',
+    heading: !(lessons.length === 1 && sameName(x.title, subTitle(c, sub))),
+  }));
+}
+
+/** The id a lesson's place on its subtopic's page carries, which a lesson link scrolls to. */
+export const lessonAnchor = (slug: string) => `lesson-${slug}`;
+
+/** Where a lesson link lands: the first listed subtopic the lesson teaches, at the lesson or its section. */
+export function lessonLanding(c: Course, slug: string, part = ''): { sub: string; hash: string } | null {
+  const listed = new Set(c.topics.flatMap((t) => t.subs));
+  const sub = c.graph?.lesson(slug)?.teaches.map(([s]) => s).find((s) => listed.has(s));
+  return sub ? { sub, hash: part || lessonAnchor(slug) } : null;
 }
