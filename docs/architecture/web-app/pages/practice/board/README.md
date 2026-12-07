@@ -68,7 +68,11 @@ web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
   reads `3 of 7 rungs solved · Next: Harbour Crane Shifts`.
 - **The next part names the card's next step.** A step that can be done now
   is named before a wait. A card with no step and every check unopened shows
-  `Check opens <day>`. A card with neither leaves the part out.
+  `Check opens <when>`. A card with neither leaves the part out.
+- **The day a check opens is counted in calendar days**, as `in 2 days`,
+  `tomorrow` or `today`. A check more than two weeks away shows its date,
+  as `14 Dec`. A learner reads a near wait faster as a count than as a date,
+  and a count past two weeks is harder to place than the date.
 - **A graduated card shows its review instead of its rungs.** The row shows
   the stage marks with `Kept`, then `Review due: <form>`. It has no rung count
   and no bar.

@@ -2,7 +2,7 @@ import { lastAt } from './account';
 import { moduleRowNote, type ModuleRow } from './home';
 import type { Board } from './schedule';
 import type { components } from './api/schema';
-import { cardSteps, type CardStepsView } from './cardsteps';
+import { cardSteps, opensWhen, type CardStepsView } from './cardsteps';
 import { abilityLine, plain, type Stat } from './practice';
 import { moduleStats } from './words/home';
 import {
@@ -49,9 +49,6 @@ export interface CardItemView {
 // the pick's rank of a graduated form's due review: `api/pick.md`
 const DUE_REVIEW = 3;
 
-const shortDay = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
 /** The card's next act now, else the day its check opens, else null. */
 export function nextPart(card: Pick<ListedCard, 'next_step' | 'status'>, now: number): string | null {
   const step = card.next_step;
@@ -63,7 +60,7 @@ export function nextPart(card: Pick<ListedCard, 'next_step' | 'status'>, now: nu
   }
   const checks = card.status.checks ?? [];
   const waiting = checks.length > 0 && checks.every((one) => now < Date.parse(one.opens));
-  return waiting ? checkOpensOn(shortDay(checks[0].opens)) : null;
+  return waiting ? checkOpensOn(opensWhen(checks[0].opens, now)) : null;
 }
 
 function startedItem(card: ListedCard, now: number): StartedItem | null {

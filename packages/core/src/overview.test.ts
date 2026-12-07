@@ -82,7 +82,16 @@ describe("a card's row", () => {
       ladder: { ...ladder, solved: 8, required_solved: 3 },
       checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
     });
-    expect(cardItems([waiting], NOW)[0].started?.line).toBe('8 of 8 rungs solved · Check opens 14 Nov');
+    expect(cardItems([waiting], NOW)[0].started?.line).toBe('8 of 8 rungs solved · Check opens in 4 days');
+  });
+
+  it('counts the days to the check, and gives its date past two weeks', () => {
+    const opening = (opens: string) =>
+      nextPart(card('w', {}, { started_at: STARTED, state: 'consolidating', checks: [{ kind: 'check', template_id: 't', opens, owed: null }] }), NOW);
+    expect(opening('2026-11-10T18:00:00Z')).toBe('Check opens today');
+    expect(opening('2026-11-11T12:00:00Z')).toBe('Check opens tomorrow');
+    expect(opening('2026-11-24T12:00:00Z')).toBe('Check opens in 14 days');
+    expect(opening('2026-11-25T12:00:00Z')).toBe('Check opens 25 Nov');
   });
 
   it('prefers a new problem a card in Wait offers to the day its check opens', () => {

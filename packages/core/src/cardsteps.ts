@@ -2,6 +2,7 @@ import type { components } from './api/schema';
 import {
   CARD_STEPS,
   checkOpens,
+  opensIn,
   recallDue,
   recallOverdue,
   STEP_CHECK_AGAIN,
@@ -25,6 +26,22 @@ import {
 type CardStatus = components['schemas']['CardStatus'];
 
 const day = (iso: string) => new Date(iso).toLocaleDateString();
+
+const DAY = 86_400_000;
+// past two weeks a count of days reads worse than the date
+const COUNTED_DAYS = 14;
+const calendarDay = (at: number) => {
+  const d = new Date(at);
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;
+};
+
+/** When a check opens, counted in calendar days from now: today, tomorrow, in 5 days, or its date past two weeks. */
+export function opensWhen(iso: string, now: number): string {
+  const days = calendarDay(Date.parse(iso)) - calendarDay(now);
+  return days > COUNTED_DAYS
+    ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    : opensIn(days);
+}
 
 /** The spaced check a card waits for, or a graduated card's next due recall. */
 export function cardNextLine(next: CardStatus['next'], now: number): string | null {
@@ -72,7 +89,7 @@ function recallPart(status: CardStatus, now: number): string | null {
   if (open.length === 0) {
     // a form never reviewed has no check until its first recall
     if (checks.length === 0) return status.probe_left ? null : STEP_RECALL_FORMS;
-    return checkOpens(day(checks[0].opens));
+    return checkOpens(opensWhen(checks[0].opens, now));
   }
   const owed = open[0].owed ?? open[0].opens;
   return stepRecall(open.length) + (now < Date.parse(owed) ? stepBy(day(owed)) : stepOwed(day(owed)));

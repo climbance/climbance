@@ -28,8 +28,9 @@ run. `../../../../content-repo/cards.md` gives the card, and
 - **Learn is the acquiring card.** The line counts the required rungs solved,
   since the solve of the last required rung ends the step.
 - **Wait is the consolidating card none of whose spaced checks has opened.**
-  The line gives the day the first check opens, since a recall before that
-  day graduates nothing.
+  The line says when the first check opens, since a recall before that day
+  graduates nothing. It counts the days as the card rows do, and
+  `../../practice/board/README.md` gives the wording.
 - **Check is the consolidating card with a spaced check open or owed, or with
   nothing left but a probe.** The line counts the forms to recall, and names
   the probe while none is solved.

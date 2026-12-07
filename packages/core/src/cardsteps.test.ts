@@ -45,7 +45,7 @@ describe("a card's steps", () => {
     const view = cardSteps(waiting, NOW);
     expect(view?.current).toBe('Wait');
     expect(marks(waiting)).toEqual(['done', 'current', 'ahead', 'ahead']);
-    expect(view?.line).toBe(`Spaced check opens ${day(AFTER)} · solve a probe`);
+    expect(view?.line).toBe(`Spaced check opens in 2 days · solve a probe`);
   });
 
   it('reads an open check as Check, counting the forms to recall', () => {
@@ -81,7 +81,7 @@ describe("a card's steps", () => {
     const view = cardSteps(lapsed, NOW);
     expect(view).toMatchObject({ current: 'Check again', lapsed: true });
     expect(marks(lapsed)).toEqual(['done', 'done', 'current', 'ahead']);
-    expect(view?.line).toBe(`Missed Lower bound on ${day(BEFORE)} · spaced check opens ${day(AFTER)}`);
+    expect(view?.line).toBe(`Missed Lower bound on ${day(BEFORE)} · spaced check opens in 2 days`);
   });
 
   it('counts the forms where a lapse missed several', () => {

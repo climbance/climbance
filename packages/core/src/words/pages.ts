@@ -101,7 +101,9 @@ export const rungsSolved = (solved: number, rungs: number) => `${solved} of ${ru
 export const nextStep = (what: string) => `Next: ${what}`;
 export const recallForm = (form: string) => `recall ${form}`;
 export const reviewDue = (form: string) => `Review due: ${form}`;
-export const checkOpensOn = (date: string) => `Check opens ${date}`;
+export const checkOpensOn = (when: string) => `Check opens ${when}`;
+// a day near enough to count to, else its date
+export const opensIn = (days: number) => (days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`);
 // Algorithms Overview before any card is started: `web-app/pages/practice/board/`
 export const OVERVIEW_FIRST_NOTE = 'Study one card at a time. Each covers a technique, or one part of a bigger one.';
 export const START_HERE = 'Start here';
