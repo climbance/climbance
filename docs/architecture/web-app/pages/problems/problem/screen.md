@@ -16,9 +16,11 @@ page's behaviour: its path, the timer, the runs and the submissions.
   `Practice outside a card. The technique shows after you solve.` The page
   names no technique before the solve, so the strip says when it will.
 - **The strip's right end counts the current session's submissions**: it
-  reads `Attempt 2` before the second, and `Solved on attempt 2` once one
-  solved. The count reads the rows the submission list marks as the current
-  session's. A test run mints no attempt, so the count leaves it out.
+  reads `2nd try this session` before the second, and
+  `Solved on the 2nd try this session` once one solved. The meta under the
+  title counts every attempt, so the strip names its narrower count. The
+  count reads the rows the submission list marks as the current session's.
+  A test run mints no attempt, so the count leaves it out.
 - **On a phone the strip wraps to two lines**, so the card's title is never
   cut to fit the counts.
 

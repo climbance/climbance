@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { components } from './api/schema';
-import { problemContext, sessionAttempts } from './problemscreen';
+import { attemptNote, ordinal, problemContext, sessionAttempts } from './problemscreen';
 
 type Row = components['schemas']['SubmissionRow'];
 
@@ -28,7 +28,7 @@ describe('the strip under the toolbar', () => {
       rung: 'Rung 3 of 4',
       required: { solved: 2, total: 3, text: '2 of 3 required solved' },
       note: null,
-      attempt: 'Attempt 1',
+      attempt: '1st try this session',
     });
     expect(problemContext(card, studied(true), 'p3', { made: 2, solvedOn: 2 }).required?.text).toBe(
       '3 of 3 required solved',
@@ -44,7 +44,7 @@ describe('the strip under the toolbar', () => {
     expect(problemContext({ kind: 'board' }, null, 'p1', { made: 1, solvedOn: null })).toMatchObject({
       title: 'From the board',
       note: 'Practice outside a card. The technique shows after you solve.',
-      attempt: 'Attempt 2',
+      attempt: '2nd try this session',
     });
     expect(problemContext({ kind: 'technique', technique: 'bfs' }, null, 'p1', { made: 0, solvedOn: null }).note).toBe(
       'Practice outside a card.',
@@ -56,5 +56,11 @@ describe("the session's attempts", () => {
   it("counts the current session's rows, oldest first, and the first that solved", () => {
     expect(sessionAttempts([row(true), row(true), row(false), row(true, false)])).toEqual({ made: 3, solvedOn: 2 });
     expect(sessionAttempts([row(false, false)])).toEqual({ made: 0, solvedOn: null });
+  });
+
+  it('says the try in words, since the meta under the title counts every attempt', () => {
+    expect(attemptNote({ made: 2, solvedOn: null })).toBe('3rd try this session');
+    expect(attemptNote({ made: 3, solvedOn: 1 })).toBe('Solved on the 1st try this session');
+    expect([4, 11, 12, 13, 21, 22, 103, 111].map(ordinal)).toEqual(['4th', '11th', '12th', '13th', '21st', '22nd', '103rd', '111th']);
   });
 });

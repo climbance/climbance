@@ -27,8 +27,17 @@ export function sessionAttempts(rows: readonly SubmissionRow[]): { made: number;
   return { made: mine.length, solvedOn: first === -1 ? null : first + 1 };
 }
 
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+}
+
+// "this session", since the meta under the title counts every attempt
 export const attemptNote = (a: { made: number; solvedOn: number | null }) =>
-  a.solvedOn !== null ? `Solved on attempt ${a.solvedOn}` : `Attempt ${a.made + 1}`;
+  a.solvedOn !== null
+    ? `Solved on the ${ordinal(a.solvedOn)} try this session`
+    : `${ordinal(a.made + 1)} try this session`;
 
 function fromTitle(from: Exclude<ProblemFrom, { kind: 'card' }>): string {
   if (from.kind === 'technique') return `From ${from.technique}`;
