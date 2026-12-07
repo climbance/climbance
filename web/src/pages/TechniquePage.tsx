@@ -8,6 +8,7 @@ import {
   OF,
   TECHNIQUE_NONE,
   TECHNIQUE_PROBLEMS,
+  techniqueProblemRows,
 } from '@climb/core'
 
 import { api, candidates } from '@/api/client'
@@ -17,8 +18,7 @@ import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { PickPanel, PickRow } from '@/components/PickRow'
-import { ProblemList } from '@/components/ProblemRow'
-import { listedLine } from '@/lib/problemLines'
+import { ListedProblems } from '@/components/ProblemRow'
 import { useListScroll } from '@/lib/listScroll'
 import { SectionHeading } from '@/components/SectionHeading'
 import { useLearner } from '@/knowledge/learner'
@@ -61,8 +61,10 @@ export function TechniquePage() {
           <div className="space-y-stack">
             {/* no statement in the list: the clock starts when it is served */}
             <SectionHeading title={TECHNIQUE_PROBLEMS} count={rows.length} />
-            <ProblemList
-              rows={rows.map((row) => listedLine(row, new URLSearchParams({ technique })))}
+            {/* the listing's rows: `web-app/pages/practice/technique/` */}
+            <ListedProblems
+              rows={techniqueProblemRows(rows)}
+              to={(id) => `/algorithms/problems/${encodeURIComponent(id)}?${new URLSearchParams({ technique })}`}
             />
           </div>
         )}

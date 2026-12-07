@@ -1,5 +1,6 @@
 import type { components } from './api/schema';
 import { OUTSIDE_A_CARD, TECHNIQUE_AFTER } from './problemscreen';
+import { techniqueLabel } from './words/pages';
 
 // the problem listing, for every platform: `web-app/pages/problems/listing/`. The
 // engine filters, counts, orders and pages it, `api/problems.md`, and the page
@@ -130,6 +131,10 @@ export function listingRow(row: Listed, every: boolean, labels: ReadonlyMap<stri
         : null,
   };
 }
+
+/** A technique's problems as the listing's rows, each technique named by its label once solved. */
+export const techniqueProblemRows = (rows: Listed[]): ListingRow[] =>
+  rows.map((row) => listingRow(row, false, new Map(row.techniques.map((one) => [one, techniqueLabel(one)]))));
 
 export const techniqueLabels = (listing: Listing) => new Map(listing.tags.map((one) => [one.name, one.label]));
 

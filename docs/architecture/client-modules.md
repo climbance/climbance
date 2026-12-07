@@ -51,9 +51,9 @@ flowchart LR
     web_components --> editor
     web_components --> web_pages
     web_knowledge --> web_pages
-    web_lib --> web_components
+    web_lib --> web_api
     web_main --> web_App
-    web_pages --> web_api
+    web_pages --> web_components
     web_pages --> web_knowledge
     web_pages --> web_lib
 ```

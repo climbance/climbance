@@ -11,6 +11,7 @@ import {
   pickQuery,
   searched,
   techniqueMenuLabel,
+  techniqueProblemRows,
   toggled,
   type components,
 } from './index';
@@ -111,5 +112,19 @@ describe("a listing's row", () => {
     expect(techniqueMenuLabel(listing, [])).toBe('Technique');
     expect(techniqueMenuLabel(listing, ['sliding-window'])).toBe('Sliding window');
     expect(techniqueMenuLabel(listing, ['sliding-window', 'hashing'])).toBe('2 techniques');
+  });
+});
+
+describe("a technique's problems", () => {
+  it('read as the listing reads them, the techniques shown once solved', () => {
+    /** One problem reads as one row wherever it is listed. */
+    const rows = techniqueProblemRows([
+      { ...listed(2, 1), techniques: ['sliding-window', 'two-pointers'] },
+      listed(3, 0),
+    ]);
+    expect(rows.map(({ record, note }) => ({ record, note }))).toEqual([
+      { record: { kind: 'solved' }, note: 'Sliding window · Two pointers' },
+      { record: { kind: 'attempted', attempts: 3 }, note: null },
+    ]);
   });
 });

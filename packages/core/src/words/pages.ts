@@ -360,13 +360,6 @@ export function techniqueLabel(name: string): string {
 /** A rung's status mark, named for a screen reader and a hover. */
 export const rungRecordLabel = (solved: boolean) =>
   solved ? 'Solved since the run began' : 'Not solved since the run began';
-/** A problem table's status mark, named for a screen reader and a hover. */
-export const problemRecordLabel = (row: { attempt_count: number; solved_count: number }) =>
-  row.solved_count > 0
-    ? `Solved, ${row.solved_count} of ${row.attempt_count} attempts`
-    : row.attempt_count > 0
-      ? `Attempted ${row.attempt_count === 1 ? 'once' : `${row.attempt_count} times`}, not solved`
-      : 'Never attempted';
 export const syncErrorLabel = (summary: string) => `Sync error: ${summary}. Tap for details.`;
 
 // the phone's sign-in, said where a dev build and a refused flow need it
