@@ -17,8 +17,15 @@ const unclaimed = '/api/sittings/{sitting_id}/unclaimed'
 const submit = '/api/problems/{problem_id}/submissions'
 const claim = '/api/attempts/{attempt_id}/claims'
 
+// a press's own words, without the shortcut it shows
+const words = (button: Element) =>
+  Array.from(button.childNodes)
+    .filter((one) => one.nodeName !== 'KBD')
+    .map((one) => one.textContent)
+    .join('')
+
 function click(label: string, area: ParentNode = document.body) {
-  const button = Array.from(area.querySelectorAll('button')).find((one) => one.textContent === label)
+  const button = Array.from(area.querySelectorAll('button')).find((one) => words(one) === label)
   if (!button) throw new Error(`Missing button: ${label}`)
   return act(async () => button.click())
 }
@@ -65,7 +72,7 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
     ])
     expect(host.querySelector('details a[href="/algorithms/cards/binary-search"]')).toBeTruthy()
     const buttons = Array.from(host.querySelectorAll('button'))
-    const submitButton = buttons.find(button => button.textContent === 'Submit')
+    const submitButton = buttons.find(button => words(button) === 'Submit')
     expect(submitButton?.disabled).toBe(false)
     expect(host.textContent).not.toContain('This session has ended')
     const codePanel = host.querySelector('#pane-Code')
@@ -228,11 +235,17 @@ it('runs the timer only on its press, and stops it back to Start', async () => {
     expect(api.POST).not.toHaveBeenCalled()
     expect(labels()).toContain('Start timer')
     await click('Start timer', host)
-    expect(labels()).toEqual(expect.arrayContaining(['Pause timer', 'Stop timer']))
-    expect(host.querySelector('[aria-label="The timer is running"]')).toBeTruthy()
-    await click('Stop timer', host)
+    expect(labels()).not.toContain('Start timer')
+    const clock = host.querySelector<HTMLButtonElement>('button[aria-label="The timer is running"]')!
+    expect(clock).toBeTruthy()
+    // the clock's menu holds the timer's other presses
+    await act(async () => {
+      clock.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    const items = () => Array.from(document.querySelectorAll('[role="menuitem"]'))
+    expect(items().map((one) => one.textContent)).toEqual(['Pause timer', 'Stop timer'])
+    await act(async () => (items()[1] as HTMLElement).click())
     expect(labels()).toContain('Start timer')
-    expect(labels()).not.toContain('Stop timer')
   } finally {
     await act(async () => root.unmount())
     host.remove()

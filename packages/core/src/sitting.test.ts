@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  submitLabel,
+  submitShortcut,
   backLabel,
   caseLabel,
   cutValue,
@@ -168,5 +170,13 @@ describe('the way back from a problem', () => {
     expect(sittingBack(from)).toBe('Back to heap');
     expect(sittingBack(problemFrom(null, null, true))).toBe('Back to the problems');
     expect(backLabel(problemFrom({ slug: 'dp', title: null }, null, false))).toBe('dp');
+  });
+});
+
+describe('the submit press', () => {
+  it('reads Submit again after a solve, and its shortcut in the platform keys', () => {
+    expect(submitLabel(false, true)).toBe('Submit again');
+    expect(submitLabel(true, true)).toBe('Submitting…');
+    expect([submitShortcut(true), submitShortcut(false)]).toEqual(['⌘↵', 'Ctrl ↵']);
   });
 });

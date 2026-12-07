@@ -453,8 +453,8 @@ function SittingOn({
           }}
         />
         <View style={[styles.row, { paddingHorizontal: space[2], paddingVertical: space[1.5], gap: space[2] }]}>
-          <Button mode="contained" onPress={() => void submit()} disabled={running}>
-            {submitLabel(running)}
+          <Button mode={settled ? 'outlined' : 'contained'} onPress={() => void submit()} disabled={running}>
+            {submitLabel(running, settled)}
           </Button>
           {/* quiet, and marked on the attempt: a solve typed over a restored
               one is not an independent solve */}

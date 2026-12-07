@@ -569,5 +569,8 @@ export function respond(method, path, body, scenario = null, memory = {}) {
   if (one && route.endsWith('/carry'))
     return { code: solved ? SOLVED_CODE : DRAFT, at: AT, solved_at: null, solving_open: false, solved_closes_at: null, solved_code: null, run_started_at: null };
   if (one && method === 'POST' && problem[2] === '/test-runs') return testRun(body?.code ?? DRAFT);
+  // a timer started on the page, 19 minutes in so the clock reads as one that ran
+  if (one && method === 'POST' && problem[2] === '/timer')
+    return { timer: { id: 't-1', user_id: USER, problem_id: one[0], started_at: AT, stopped_at: null, pauses: [] }, elapsed_sec: 19 * 60 + 7 };
   return null;
 }

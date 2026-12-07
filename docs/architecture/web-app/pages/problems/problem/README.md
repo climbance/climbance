@@ -42,15 +42,20 @@ screen show the statement, editor, submission history and retirement request.
 - **The page offers Start timer, and shows no clock until it is pressed.**
   Untimed practice is the default, and Start timer alone says no timer runs.
   A label such as `untimed` read as a missing value.
-- **A running timer shows its time with Pause and Stop**, and a paused one
-  with Resume and Stop. Pausing freezes the time, and the statement, the
-  editor and Submit stay usable. Stop ends the timer, and the page offers
-  Start timer again.
+- **A running timer shows its clock in place of Start timer**, in the
+  clock-running colour and the code type. The clock is a press whose menu
+  holds Pause and Stop, and a paused clock reads `paused` with Resume and
+  Stop. The toolbar then holds one item for the timer in every state.
+  Pausing freezes the time, and the statement, the editor and Submit stay
+  usable. Stop ends the timer, and the page offers Start timer again.
 - **The page has no End press and no ended state.** A gap or a timer start
   begins the next sitting without a press, and nothing on the page closes.
-- **The editor starts with the signature on a first visit.** The shortcut
-  hint hides at narrow widths, and Restore my last solve stays beside Submit
-  when a prior solve is available.
+- **The editor starts with the signature on a first visit.** Restore my last
+  solve stays beside Submit when a prior solve is available.
+- **Submit carries its shortcut inside the press**, as `Submit ⌘↵` on a Mac
+  and `Submit Ctrl ↵` elsewhere. The shortcut hides at narrow widths. After
+  a solve the press reads `Submit again` and is outlined, since the Solved
+  tab holds the next step.
 
 ## Run and its results
 

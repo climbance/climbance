@@ -1437,6 +1437,7 @@ src = [
     "web/src/pages/ColdPage.tsx",
     "web/src/components/ColdSittingView.tsx",
     "web/src/components/ElapsedClock.tsx",
+    "web/src/components/TimerPress.tsx",
     "web/src/components/CodeEditor.tsx",
     "web/src/components/editorLook.ts",
     "web/src/components/ClaimPrompt.tsx",

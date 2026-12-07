@@ -225,6 +225,7 @@ export function sittingBack(from: ProblemFrom): string {
 }
 export const CLOCK_RUNNING = 'The timer is running';
 export const CLOCK_PAUSED = 'paused';
+export const CLOCK_IS_PAUSED = 'The timer is paused';
 export const SITTING_ENDED = 'This session has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';
@@ -233,7 +234,11 @@ export const CLOCK_STOP = 'Stop';
 // a cold sitting's own press: `api/sitting.md`, The stored sitting
 export const SITTING_END = 'End';
 export const timerLabel = (press: string) => `${press} timer`;
-export const submitLabel = (running: boolean) => (running ? 'Submitting…' : 'Submit');
+// after a solve the press reads as a repeat, so the next step stays the solve's
+export const submitLabel = (running: boolean, again = false) =>
+  running ? 'Submitting…' : again ? 'Submit again' : 'Submit';
+// the shortcut inside the press, in the platform's own key names
+export const submitShortcut = (mac: boolean) => (mac ? '⌘↵' : 'Ctrl ↵');
 export const RESULTS = 'Results';
 // before the first run: what each press does, and that Run records no attempt
 export const RESULTS_EMPTY =

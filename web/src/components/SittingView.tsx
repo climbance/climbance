@@ -1,5 +1,4 @@
 import {
-  CLOCK_RUNNING,
   editorOpening,
   RESTORE_SOLVE,
   RESULTS_EMPTY,
@@ -18,7 +17,7 @@ import {
   sittingRefused,
   submitLabel,
   OF,
-  SUBMIT_KEYS,
+  submitShortcut,
   type Timed,
   type TimerMove,
   moveTimer,
@@ -34,9 +33,6 @@ import {
   problemContext,
   sessionAttempts,
   submitPractice,
-  timerControls,
-  timerLabel,
-  timerState,
   verdictTitle,
   closeSubmission,
   PROBLEM_TAB,
@@ -63,7 +59,7 @@ import {
 import { BackLink } from '@/components/BackLink'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ContextStrip } from '@/components/ContextStrip'
-import { ElapsedClock } from '@/components/ElapsedClock'
+import { TimerPress } from '@/components/TimerPress'
 import { OutcomeIcon } from '@/components/Verdict'
 import { Loaded } from '@/components/Loaded'
 import { Markdown } from '@/components/Markdown'
@@ -94,6 +90,8 @@ type Props = {
 // an assisted one reopened from its link: `web-app/pages/problems/problem/`
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
+// the shortcut's keys are named as the platform names them
+const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 
 export function SittingView({ problemId, drilled, card, from }: Props) {
   const [search, setSearch] = useSearchParams()
@@ -189,7 +187,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   const sittingId = current?.id ?? null
   const ended = current?.ended_at != null
   const timer = timed ? timed.timer : reading && 'timer' in reading ? (reading.timer ?? null) : null
-  const clockNow = timerState(timer)
   const last = reading && 'last' in reading ? (reading.last ?? null) : null
   const solvedNow = (submitted ?? last)?.attempt.solved === true
   // a solve ends nothing: the page offers its next act while the solving
@@ -444,40 +441,17 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
         navigation={<BackLink to={back.to} label={back.label} />}
         actions={
           <>
-            {/* a dot while the clock runs: the label on the press alone left
-                running and stopped looking alike */}
-            {clockNow.running && (
-              <span
-                role="img"
-                aria-label={CLOCK_RUNNING}
-                className="size-2 rounded-full bg-clock-running"
-              />
-            )}
-            {/* untimed practice shows no clock: Start timer says it */}
-            {!clockNow.none && (
-              <ElapsedClock
-                elapsedSec={clock.elapsedSec}
-                receivedAt={clock.at}
-                running={clockNow.running}
-              />
-            )}
             {ended ? (
               <span className="text-meta text-muted-foreground">{SITTING_ENDED}</span>
             ) : (
-              sittingId === null &&
-              // the timer's presses, as core picks them: controls rather
-              // than the page's act
-              timerControls(timer).map((one) => (
-                <Button
-                  key={one.to}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void move(one.to)}
+              sittingId === null && (
+                <TimerPress
+                  timer={timer}
+                  clock={clock}
+                  onMove={(to) => void move(to)}
                   disabled={moving || inserting}
-                >
-                  {timerLabel(one.label)}
-                </Button>
-              ))
+                />
+              )
             )}
           </>
         }
@@ -545,13 +519,14 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 <Button
                   variant={settled ? 'outline' : 'default'}
                   onClick={submit}
+                  aria-keyshortcuts="Meta+Enter Control+Enter"
                   disabled={running || testing || inserting || ended}
                 >
-                  {submitLabel(running)}
+                  {submitLabel(running, solvedTab)}
+                  <kbd aria-hidden className="hidden font-mono text-[11px] opacity-70 sm:inline">
+                    {submitShortcut(MAC)}
+                  </kbd>
                 </Button>
-                <kbd className="hidden font-mono text-meta text-muted-foreground sm:inline">
-                  {SUBMIT_KEYS}
-                </kbd>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                   {solve !== null && !ended && (
                     <Button variant="ghost" size="sm" onClick={restore}>

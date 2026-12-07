@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react'
 
 import { duration, shownSeconds, ELAPSED_TIME } from '@climb/core'
 
+import { cn } from '@/lib/utils'
+
 type Props = {
   // the engine's reading, none while the clock has not run, and the moment
   // the page received it
   elapsedSec: number | null
   receivedAt: number
   running: boolean
+  className?: string
 }
 
 // its own component: it re-renders every second, and the editor beside it
 // must not
-export function ElapsedClock({ elapsedSec, receivedAt, running: asked }: Props) {
+export function ElapsedClock({ elapsedSec, receivedAt, running: asked, className }: Props) {
   const [now, setNow] = useState(() => performance.now())
   // a clock that has not started has nothing to count on from
   const running = asked && elapsedSec !== null
@@ -28,7 +31,7 @@ export function ElapsedClock({ elapsedSec, receivedAt, running: asked }: Props) 
   const shown = shownSeconds(elapsedSec, receivedAt, now, running)
 
   return (
-    <span className="font-mono text-heading tabular-nums" aria-label={ELAPSED_TIME}>
+    <span className={cn('font-mono text-heading tabular-nums', className)} aria-label={ELAPSED_TIME}>
       {duration(shown)}
     </span>
   )
