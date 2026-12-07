@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 export const NEW_PER_DAY = SETTING_DEFAULT.new_per_day;
 export const NEW_STEP = 5; // "+5 new": a raise of today's limit, from Home or a queue
 const ROLLOVER_HOUR = 4; // local time, as Anki
-const LEARN_AHEAD = 20 * 60_000;
+export const LEARN_AHEAD = 20 * 60_000;
 
 /** Start of the learning day containing `now`: 04:00 local time (offset in minutes east of UTC). */
 export function dayStart(now: number, offsetMinutes = -new Date(now).getTimezoneOffset()): number {

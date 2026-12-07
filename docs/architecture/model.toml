@@ -1126,6 +1126,7 @@ src = [
     "packages/core/src/lessontext.*",
     "packages/core/src/pairing.*",
     "packages/core/src/nextup.*",
+    "packages/core/src/studynext.*",
     "packages/core/src/words/home.*",
     "packages/core/src/words/module.*",
     "packages/core/src/words/kinds.*",

@@ -22,6 +22,7 @@ export * from './order';
 export * from './settings';
 export * from './result';
 export * from './home';
+export * from './studynext';
 export * from './module';
 export * from './mapview';
 export * from './cardgraph';

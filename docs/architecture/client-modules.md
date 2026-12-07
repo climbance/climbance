@@ -161,11 +161,14 @@ flowchart LR
         core_types["types"]
         core_words["words"]
     end
-    subgraph g3["Shared editor: Native app"]
+    subgraph g3["Shared core: no client"]
+        core_studynext["studynext"]
+    end
+    subgraph g4["Shared editor: Native app"]
         editor_keys["keys"]
         editor_names["names"]
     end
-    subgraph g4["Shared editor: Web app and Native app"]
+    subgraph g5["Shared editor: Web app and Native app"]
         editor_narrow["narrow"]
         editor_python["python"]
         editor_setup["setup"]
@@ -281,6 +284,9 @@ flowchart LR
     core_solved --> core_cardsteps
     core_solved --> core_sitting
     core_stats --> core_schedule
+    core_studynext --> core_home
+    core_studynext --> core_lessons
+    core_studynext --> core_run
     core_submissions --> core_account
     core_submissions --> core_testrun
     core_sync --> core_queue

@@ -52,11 +52,12 @@ export class QueueRun {
     mode: SessionRecord['mode'],
     course: string | null,
     src: QueueSource,
+    now = Date.now(),
   ) {
     this.queue = queue;
     this.mode = mode;
     this.course = course;
-    this.current = this.pick(src);
+    this.current = this.pick(src, now);
     this.done = !this.current;
   }
 

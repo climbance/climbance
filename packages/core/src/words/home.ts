@@ -18,6 +18,43 @@ export const EXAM_LINK = 'Exam';
 export const PAUSED = 'paused';
 export const MODULES_HEADING = 'Modules';
 
+// the overview's hero: what Continue serves first, as `studyHero` reads it:
+// `web-app/pages/knowledge/home/`
+const questions = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`;
+const newQuestions = (n: number) => `${n} new ${n === 1 ? 'question' : 'questions'}`;
+export const STUDY_NEXT = 'Study next';
+export const DONE_FOR_TODAY = 'Done for today';
+export const START_THE_REVIEW = 'Start the review';
+export const addNew = (n: number) => `Add ${n} new questions`;
+export const reviewTitle = (n: number) => `Review ${questions(n)}`;
+export const REVIEW_NOTE = 'Questions you answered before that are due again.';
+export const AHEAD_NOTE = 'Questions you answered a few minutes ago, due again within 20 minutes.';
+export const thenNew = (n: number, sub: string, module: string) =>
+  `Then up to ${newQuestions(n)}, starting with ${sub} in ${module}.`;
+export const lessonFirst = (minutes: number, n: number) =>
+  `Starts with ${minutes ? `a ${minutes}-minute lesson` : 'a lesson'}, then ${newQuestions(n)}.`;
+export const newLeftIn = (n: number, module: string) => `${newQuestions(n)} left today, in ${module}.`;
+export const moduleTopic = (module: string, topic: string) => `${module}: ${topic}`;
+export const startingWith = (perDay: number, sub: string) =>
+  `Up to ${newQuestions(perDay)} a day, starting with ${sub}.`;
+export const baselineFirst = (q: number, n: number) =>
+  `Starts with a short test of what you already know: ${questions(q)}, with the answers shown at the end. ` +
+  `Then up to ${newQuestions(n)}.`;
+export const placementFirst = (n: number) =>
+  `Starts with a short check of what you already know in this topic, then up to ${newQuestions(n)}.`;
+export const delayedTitle = (topic: string) => `Delayed test: ${topic}`;
+export const delayedFirst = (q: number, since: string) =>
+  `The ${questions(q)} of your baseline test on ${since}, asked again to show what you gained.`;
+export const NOTHING_DUE = 'Nothing due';
+export const nextReview = (when: string) => `Next review ${when}`;
+export function doneToday(reviews: number, fresh: number): string | null {
+  const parts = [
+    reviews ? `${reviews} ${reviews === 1 ? 'review' : 'reviews'}` : '',
+    fresh ? newQuestions(fresh) : '',
+  ].filter(Boolean);
+  return parts.length ? `Today's ${parts.join(' and ')} ${reviews + fresh === 1 ? 'is' : 'are'} done.` : null;
+}
+
 
 /** A module row's counts: what it owes now, then how much it holds. */
 export const moduleStats = (due: number, total: number): Stat[] => [
