@@ -122,12 +122,14 @@ def solve(readings, k):
         best = max(best, right - left + 1)
     return best
 `;
-// solved with the timer running, so the heading carries the time to solve
+// solved with the timer running, so the heading carries the time to solve,
+// and the solve stopped the timer
 const solvedRead = (id, problem_id, time_to_solve_sec) => ({
   attempt: {
-    id, user_id: USER, problem_id, sitting_id: null, timer_id: null, started_at: AT,
+    id, user_id: USER, problem_id, sitting_id: null, timer_id: time_to_solve_sec === null ? null : 't-1', started_at: AT,
     finished_at: AT, language: 'python', time_to_solve_sec, solved: true, code: SOLVED_CODE, restored: false,
   },
+  timer: time_to_solve_sec === null ? null : { id: 't-1', user_id: USER, problem_id, started_at: AT, stopped_at: AT, pauses: [] },
   verification: {
     id: `v-${id}`, created_at: AT, attempt_id: id, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
     results: Array.from({ length: 24 }, (_, i) => ({ case_id: `c-${i}`, outcome: 'passed', elapsed_ms: 1, rule: 'equal' })),
@@ -573,8 +575,8 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   const opened = Object.values(SOLVES).find((each) => route === `GET /api/attempts/${each.attempt.id}`);
   if (opened) return { ...opened, cold: false, current: true, reviewed: false };
   if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };
-  // the board's solve was timed, so its clock runs in the toolbar beside the
-  // heading's 19:07
+  // the board's solve was timed: its clock runs until the solve stops it at
+  // the heading's 19:07
   const timed = one?.[0] === SOLVED[0];
   if (one && route.endsWith('/statement'))
     return {

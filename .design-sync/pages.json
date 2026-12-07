@@ -71,7 +71,7 @@
           "press": [
             "Submit"
           ],
-          "shows": "a problem from the board just solved with the timer running: the Solved tab under the code, its heading carrying the time, the card it practises named at last, Browse problems, then Open the Sliding window card"
+          "shows": "a problem from the board just solved with the timer running: the solve stopped the clock, which holds the heading's 19:07; the Solved tab under the code, the card it practises named at last, Browse problems, then Open the Sliding window card"
         },
         {
           "name": "algorithms-problems-solved-phone",
