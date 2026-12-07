@@ -145,3 +145,6 @@ file of its own because the driver refuses any key `config.json` does not know.
   it whenever `web/` or `build.mjs` changed.
 - The safelist in `src/styles.css` names token roles by hand. A token added to
   `web/src/index.css` reaches designs only once added there too.
+- The driver warns `GRID_OVERFLOW` on Disclosure's Closed and Open stories.
+  The component is unchanged since it was verified, and its card renders
+  whole, so the warning is known and needs no `cardMode` override.
