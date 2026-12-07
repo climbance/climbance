@@ -94,6 +94,9 @@ page's behaviour: its path, the timer, the runs and the submissions.
 - **The Solved tab holds the solved panel**: the heading, then what the
   solve earned, then two presses. A test run moves the selection to
   Results, and the tab stays, so the solve stays one press away.
+- **The panel's lines run to 560px**, beside a 128px symbol. Under the 172px
+  symbol of the first build a line wrapped near 400px and left its last word
+  alone on a line.
 - **From a card, the panel names the rung and the card's step**, as `Rung 3
   of 4 done. Every required rung of Sliding window is solved.` and `The card
   moves to Wait. Its first spaced check opens 14 Dec.` The page reads the

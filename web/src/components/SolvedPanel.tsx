@@ -21,10 +21,11 @@ export function SolvedPanel({
       aria-label={view.heading}
       className="@container relative overflow-hidden rounded-lg bg-brand-wash text-brand-deep scheme-dark"
     >
-      <div className="relative space-y-2 px-5 py-3 @lg:space-y-3 @lg:px-6 @lg:py-5 @lg:pr-56">
+      <div className="relative space-y-2 px-5 py-3 @lg:space-y-3 @lg:px-6 @lg:py-5 @lg:pr-40">
         <h2 className="text-heading font-semibold @lg:text-headline">{view.heading}</h2>
         {view.earned.length > 0 && (
-          <div className="space-y-0.5">
+          // 560px, so a sentence does not leave its last word alone on a line
+          <div className="max-w-140 space-y-0.5">
             {view.earned.map((line) => (
               <p key={line}>{line}</p>
             ))}
@@ -44,7 +45,7 @@ export function SolvedPanel({
           )}
         </div>
       </div>
-      <BrandSymbol className="absolute right-6 -bottom-6 hidden size-[172px] text-brand @lg:block" />
+      <BrandSymbol className="absolute right-5 -bottom-5 hidden size-32 text-brand @lg:block" />
     </section>
   )
 }
