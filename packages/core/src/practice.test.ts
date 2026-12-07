@@ -562,6 +562,11 @@ describe('the pick', () => {
     const start = pickView({ ...base, rank: 5, act: 'start' });
     expect([start.title, start.note, start.target.kind]).toEqual(['Binary search', 'Start this card', 'card']);
   });
+
+  it('names a rung as the next problem in its card', () => {
+    const rung = pickView({ ...base, rank: 4, act: 'sitting', problem_id: 'p3', problem_title: 'Harbour Crane Shifts' });
+    expect([rung.title, rung.note]).toEqual(['Harbour Crane Shifts', 'The next problem in Binary search.']);
+  });
 });
 
 describe('the offers under the pick', () => {

@@ -32,7 +32,7 @@ export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as c
 export const ALGORITHMS_FOUNDATIONS = `${SECTION_ALGORITHMS} ${SECTION_KNOWLEDGE}`;
 export const AI_ENGINEERING_FUNDAMENTALS = `${SECTION_AI_ENGINEERING} ${SECTION_KNOWLEDGE}`;
 export const BROWSE_PROBLEMS = 'Browse problems';
-export const PICK_ACTION = { problem: 'Solve problem', recall: 'Recall the form', card: 'Continue technique' } as const;
+export const PICK_ACTION = { problem: 'Solve the problem', recall: 'Recall the form', card: 'Continue technique' } as const;
 
 // the way back, named by the page it returns to
 export const BACK_BOARD = 'Board';
@@ -90,7 +90,7 @@ export const PICK_CHECK_OWED = 'Spaced check owed: recall the form from memory';
 export const PICK_CHECK_OPEN = 'Spaced check open: recall the form from memory';
 export const PICK_REVIEW_SITTING = 'Review due: a problem written for this form';
 export const PICK_REVIEW_RECALL = 'Review due: recall the form from memory';
-export const PICK_RUNG = 'The next rung of the ladder';
+export const pickRung = (card: string) => `The next problem in ${card}.`;
 export const PICK_PROBE = 'A probe: a problem the ladder did not teach';
 export const PICK_START = 'Start this card';
 export const BOARD_NEXT = 'Cards to start';

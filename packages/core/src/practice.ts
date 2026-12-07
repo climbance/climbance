@@ -26,7 +26,7 @@ import {
   PICK_PROBE,
   PICK_REVIEW_RECALL,
   PICK_REVIEW_SITTING,
-  PICK_RUNG,
+  pickRung,
   PICK_START,
   ABILITY,
   abilityReading,
@@ -652,6 +652,8 @@ export function pickView(pick: BoardPick): PickView {
       : pick.act === 'sitting' && pick.problem_id
         ? { kind: 'problem', card, problem: pick.problem_id, technique: pick.technique }
         : { kind: 'card', card };
+  // a rung names its card in its own sentence
+  const rung = pick.rank === 4 && !pick.probe;
   const note =
     PICK_NOTES[pick.rank] ??
     (pick.rank === 3
@@ -661,13 +663,13 @@ export function pickView(pick: BoardPick): PickView {
       : pick.rank === 4
         ? pick.probe
           ? PICK_PROBE
-          : PICK_RUNG
+          : pickRung(pick.card_title)
         : PICK_START);
   const title = pick.problem_title ?? pick.template_title ?? pick.card_title;
   return {
     heading: PICK_HEADING,
     title,
-    note: title === pick.card_title ? note : `${note} · ${pick.card_title}`,
+    note: title === pick.card_title || rung ? note : `${note} · ${pick.card_title}`,
     target,
   };
 }
