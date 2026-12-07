@@ -7,9 +7,11 @@ The account menu opens it, as `../shell/README.md` gives.
   page reads as the phone's Settings screen does: the account first, then
   the Study settings, the daily limit on new questions and the quiz size.
   A reader of either client then finds a standing choice in the same place.
-  Feedback comes before the Your data card, which holds the record's export.
-  The account's deletion is a card of its own, last on both clients, since
-  the deletion is the one act there that cannot be undone.
+  The Your data card follows, holding the record's export, and then the Help
+  card, holding the feedback press. The phone's Help card also links the
+  privacy policy and the terms of use. The account's deletion is a card of
+  its own, last on both clients, since the deletion is the one act there
+  that cannot be undone.
 - **The page is one centred column, at most 720px wide.** The title takes
   the title role, below the display a reading page takes, and its lead line
   is meta in the muted colour. Each section's heading is the small section

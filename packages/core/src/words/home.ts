@@ -104,6 +104,8 @@ export const STAY_SIGNED_IN = 'Stay signed in';
 
 // the export and the deletion
 export const FEEDBACK = 'Feedback';
+export const HELP = 'Help';
+export const FEEDBACK_NOTE = 'Something off, or missing? Tell us.';
 export const SEND_FEEDBACK = 'Send feedback';
 export const FEEDBACK_TITLE = 'Send feedback to the author';
 export const FEEDBACK_EXPLAINED =

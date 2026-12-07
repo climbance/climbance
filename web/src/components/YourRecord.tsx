@@ -33,12 +33,8 @@ import { Input } from '@/components/ui/input'
 import { useKnowledge } from '@/knowledge/context'
 
 // the record exported as a file, and the account deleted with it: `concepts/log-records.md`
-export function YourRecord({ me }: { me: Me | undefined }) {
-  const { leave } = useKnowledge()
+export function YourData() {
   const [failed, setFailed] = useState<string | null>(null)
-  const [asking, setAsking] = useState(false)
-  const [typed, setTyped] = useState('')
-  const [deleting, setDeleting] = useState(false)
 
   async function exported() {
     setFailed(null)
@@ -49,6 +45,25 @@ export function YourRecord({ me }: { me: Me | undefined }) {
     link.click()
     URL.revokeObjectURL(url)
   }
+
+  return (
+    <SettingsSection title={YOUR_DATA}>
+      <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
+        <Button variant="outline" size="sm" onClick={() => void exported()}>
+          <Download />
+          {EXPORT}
+        </Button>
+      </SettingsRow>
+    </SettingsSection>
+  )
+}
+
+export function DeleteAccount({ me }: { me: Me | undefined }) {
+  const { leave } = useKnowledge()
+  const [failed, setFailed] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   async function deleted() {
     setDeleting(true)
@@ -64,17 +79,9 @@ export function YourRecord({ me }: { me: Me | undefined }) {
 
   return (
     <>
-      <SettingsSection title={YOUR_DATA}>
-        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : EXPORT_NOTE}>
-          <Button variant="outline" size="sm" onClick={() => void exported()}>
-            <Download />
-            {EXPORT}
-          </Button>
-        </SettingsRow>
-      </SettingsSection>
       {/* set apart below every section: the one act here that cannot be undone */}
       <SettingsCard>
-        <SettingsRow label={DELETE_ACCOUNT}>
+        <SettingsRow label={DELETE_ACCOUNT} sub={failed && <ErrorLine>{failed}</ErrorLine>}>
           <Button
             variant="outline"
             disabled={!me}

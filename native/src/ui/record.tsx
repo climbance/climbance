@@ -28,17 +28,16 @@ import { Sheet } from '@/ui/sheet';
 
 type Me = components['schemas']['Me'];
 
-/** The record exported as a file, and the account deleted with it, as the web's Settings page holds them. `sync` leads the card on the phone. */
-export function YourRecord({ me, sync }: { me: Me | undefined; sync?: ReactNode }) {
+const useClient = () => {
   const st = useStore();
-  const theme = useTheme();
+  return async () => engine(st.settings.origin, await getToken());
+};
+
+/** The record exported as a file, and the account deleted with it, as the web's Settings page holds them. `sync` leads the card on the phone. */
+export function YourData({ sync, signedIn }: { sync?: ReactNode; signedIn: boolean }) {
+  const client = useClient();
   const [said, setSaid] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
-  const [typed, setTyped] = useState('');
-  const [deleting, setDeleting] = useState(false);
-
-  const client = async () => engine(st.settings.origin, await getToken());
 
   const exported = async () => {
     setSaid(null);
@@ -60,6 +59,29 @@ export function YourRecord({ me, sync }: { me: Me | undefined; sync?: ReactNode 
     }
   };
 
+  return (
+    <SettingsSection title={YOUR_DATA}>
+      {sync}
+      {signedIn ? (
+        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}>
+          <Button mode="outlined" compact icon="download" onPress={() => void exported()}>
+            {EXPORT}
+          </Button>
+        </SettingsRow>
+      ) : null}
+    </SettingsSection>
+  );
+}
+
+export function DeleteAccount({ me }: { me: Me | undefined }) {
+  const st = useStore();
+  const theme = useTheme();
+  const client = useClient();
+  const [failed, setFailed] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
   const deleted = async () => {
     setDeleting(true);
     const gone = await deleteAccount(await client(), typed);
@@ -73,17 +95,9 @@ export function YourRecord({ me, sync }: { me: Me | undefined; sync?: ReactNode 
 
   return (
     <>
-      <SettingsSection title={YOUR_DATA}>
-        {sync}
-        <SettingsRow label={EXPORT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : (said ?? EXPORT_NOTE)}>
-          <Button mode="outlined" compact icon="download" onPress={() => void exported()}>
-            {EXPORT}
-          </Button>
-        </SettingsRow>
-      </SettingsSection>
       {/* set apart below every section: the one act here that cannot be undone */}
       <SettingsCard>
-        <SettingsRow label={DELETE_ACCOUNT}>
+        <SettingsRow label={DELETE_ACCOUNT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : undefined}>
           <Button
             mode="outlined"
             compact

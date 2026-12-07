@@ -30,7 +30,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
 // a note the author reads with `climb feedback`: `api/feedback.md`
-export function SendFeedback() {
+// small in a settings row, beside the other rows' presses
+export function SendFeedback({ size }: { size?: 'sm' }) {
   const page = useLocation().pathname
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -58,7 +59,7 @@ export function SendFeedback() {
       }}
     >
       <div className="flex items-center gap-stack">
-        <Button variant="outline" onClick={() => setOpen(true)}>
+        <Button variant="outline" size={size} onClick={() => setOpen(true)}>
           <MessageSquare />
           {SEND_FEEDBACK}
         </Button>

@@ -11,7 +11,8 @@ import {
   USER_ID,
   USER_ID_NOTE,
   FEEDBACK,
-  SEND_FEEDBACK,
+  FEEDBACK_NOTE,
+  HELP,
   COPY,
   SAVED,
   SAVED_MS,
@@ -40,7 +41,7 @@ import { SettingsRow, SettingsRowButton, SettingsSection } from '@/components/Se
 import { SignedInDevices } from '@/components/SignedInDevices'
 import { SendFeedback } from '@/components/SendFeedback'
 import { SignOut } from '@/components/SignOut'
-import { YourRecord } from '@/components/YourRecord'
+import { DeleteAccount, YourData } from '@/components/YourRecord'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
@@ -67,13 +68,14 @@ export function SettingsPage() {
       <Loaded of={OF.settings} state={loadedFrom(k, values)}>
         {(values) => <Study stored={values} />}
       </Loaded>
-      <SettingsSection title={FEEDBACK}>
-        <SettingsRow label={SEND_FEEDBACK}>
-          <SendFeedback />
+      <YourData />
+      <SettingsSection title={HELP}>
+        <SettingsRow label={FEEDBACK} sub={FEEDBACK_NOTE}>
+          <SendFeedback size="sm" />
         </SettingsRow>
       </SettingsSection>
       {/* last: the one act on the page that cannot be undone */}
-      <YourRecord me={me.data} />
+      <DeleteAccount me={me.data} />
     </section>
   )
 }

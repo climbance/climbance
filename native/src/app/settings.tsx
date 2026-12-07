@@ -16,8 +16,8 @@ import {
   USER_ID,
   USER_ID_NOTE,
   FEEDBACK,
-  SEND_FEEDBACK,
-  YOUR_DATA,
+  FEEDBACK_NOTE,
+  HELP,
   THIS_PHONE,
   COPY,
   SAVED,
@@ -55,7 +55,7 @@ import { useStore } from '@/lib/store';
 import { useMe } from '@/ui/account';
 import { styles, SyncLine, ScreenHeader, tones } from '@/ui/common';
 import { SendFeedback } from '@/ui/feedback';
-import { YourRecord } from '@/ui/record';
+import { DeleteAccount, YourData } from '@/ui/record';
 import { SettingsRow, SettingsRowButton, SettingsSection } from '@/ui/settingRows';
 import { useSignOut } from '@/ui/signout';
 import { font, space } from '@/ui/tokens';
@@ -218,26 +218,18 @@ export default function SettingsScreen() {
             {underError(field('reminderHour', REMINDER_HOUR, true), hourOk ? null : REMINDER_HOUR_RULE)}
           </SettingsRow>
         </SettingsSection>
-        {st.hasToken ? (
-          <SettingsSection title={FEEDBACK}>
-            <SettingsRow label={SEND_FEEDBACK}>
+        <YourData sync={syncRows} signedIn={st.hasToken} />
+        <SettingsSection title={HELP}>
+          {st.hasToken ? (
+            <SettingsRow label={FEEDBACK} sub={FEEDBACK_NOTE}>
               <SendFeedback />
             </SettingsRow>
-            <SettingsRowButton label={PRIVACY_LINK} onPress={() => router.push('/privacy')} />
-            <SettingsRowButton label={TERMS_LINK} onPress={() => router.push('/terms')} />
-          </SettingsSection>
-        ) : (
-          <SettingsSection title={FEEDBACK}>
-            <SettingsRowButton label={PRIVACY_LINK} onPress={() => router.push('/privacy')} />
-            <SettingsRowButton label={TERMS_LINK} onPress={() => router.push('/terms')} />
-          </SettingsSection>
-        )}
+          ) : null}
+          <SettingsRowButton label={PRIVACY_LINK} onPress={() => router.push('/privacy')} />
+          <SettingsRowButton label={TERMS_LINK} onPress={() => router.push('/terms')} />
+        </SettingsSection>
         {/* last: the one act on the screen that cannot be undone */}
-        {st.hasToken ? (
-          <YourRecord me={me} sync={syncRows} />
-        ) : (
-          <SettingsSection title={YOUR_DATA}>{syncRows}</SettingsSection>
-        )}
+        {st.hasToken ? <DeleteAccount me={me} /> : null}
       </KeyboardAwareScrollView>
       {signOut.dialog}
     </View>
