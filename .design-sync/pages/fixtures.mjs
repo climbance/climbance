@@ -566,8 +566,15 @@ export function respond(method, path, body, scenario = null, memory = {}) {
   const opened = Object.values(SOLVES).find((each) => route === `GET /api/attempts/${each.attempt.id}`);
   if (opened) return { ...opened, cold: false, current: true, reviewed: false };
   if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };
+  // the board's solve was timed, so its clock runs in the toolbar beside the
+  // heading's 19:07
+  const timed = one?.[0] === SOLVED[0];
   if (one && route.endsWith('/statement'))
-    return { title: one[1], statement: STATEMENT, signature: 'def solve(readings, k):', samples: SAMPLES.map(([args]) => args), elapsed_sec: null, timer: null };
+    return {
+      title: one[1], statement: STATEMENT, signature: 'def solve(readings, k):', samples: SAMPLES.map(([args]) => args),
+      elapsed_sec: timed ? 1147 : null,
+      timer: timed ? { id: 't-1', user_id: USER, problem_id: one[0], started_at: AT, stopped_at: null, pauses: [] } : null,
+    };
   if (one && route.endsWith('/carry'))
     return { code: solved ? SOLVED_CODE : DRAFT, at: AT, solved_at: null, solving_open: false, solved_closes_at: null, solved_code: null, run_started_at: null };
   if (one && method === 'POST' && problem[2] === '/test-runs') return testRun(body?.code ?? DRAFT);
