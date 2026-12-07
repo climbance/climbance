@@ -83,7 +83,7 @@ export function settingRange(name: SettingName): string {
   return `${low} to ${high}`;
 }
 const SETTING_NOTE: Record<SettingName, string> = {
-  new_per_day: 'AI Engineering reviews add up to this many new questions a day.',
+  new_per_day: 'Questions you see for the first time each day. Reviews have no limit.',
   exam_size: 'Questions in one quiz.',
 };
 // a study setting's line under its label, ending on the range it takes
