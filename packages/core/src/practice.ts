@@ -24,8 +24,8 @@ import {
   PICK_CHECK_OWED,
   PICK_HEADING,
   PICK_PROBE,
-  PICK_REVIEW_SITTING,
   pickReviewRecall,
+  pickReviewSitting,
   pickRung,
   PICK_START,
   ABILITY,
@@ -641,11 +641,12 @@ export function pickView(pick: BoardPick, name: string = pick.card_title): PickV
   // a kept card's recall is titled by the card, its note naming the form
   if (pick.rank === 3 && pick.act === 'recall' && pick.template_title)
     return { heading: PICK_HEADING, title: name, note: pickReviewRecall(pick.template_title), target };
+  // a kept card's sitting is titled by the problem, its note naming the card
+  if (pick.rank === 3)
+    return { heading: PICK_HEADING, title: pick.problem_title ?? name, note: pickReviewSitting(name), target };
   const note =
     PICK_NOTES[pick.rank] ??
-    (pick.rank === 3
-      ? PICK_REVIEW_SITTING
-      : pick.rank === 4
+    (pick.rank === 4
         ? pick.probe
           ? PICK_PROBE
           : pickRung(pick.card_title)

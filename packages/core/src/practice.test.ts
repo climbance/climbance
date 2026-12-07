@@ -542,9 +542,9 @@ describe('the pick', () => {
   });
 
   it("opens a due review's sitting on the problem, drilled for the card's technique", () => {
-    const view = pickView({ ...base, rank: 3, act: 'sitting', problem_id: 'p1', problem_title: 'Ships' });
+    const view = pickView({ ...base, rank: 3, act: 'sitting', problem_id: 'p1', problem_title: 'Ships' }, 'Binary search');
     expect(view.target).toEqual({ kind: 'problem', card: 'bs', problem: 'p1', technique: 'binary-search' });
-    expect(view.note).toMatch(/^Review due: a problem written for this form/);
+    expect([view.title, view.note]).toEqual(['Ships', 'Review due: a new problem for Binary search.']);
   });
 
   it("titles a kept card's due recall by the card, and names the form in the note", () => {

@@ -87,7 +87,7 @@ export const FALSE_ALARMS = 'clean called flawed';
 export const PICK_HEADING = 'Next';
 export const PICK_CHECK_OWED = 'Spaced check owed: recall the form from memory';
 export const PICK_CHECK_OPEN = 'Spaced check open: recall the form from memory';
-export const PICK_REVIEW_SITTING = 'Review due: a problem written for this form';
+export const pickReviewSitting = (card: string) => `Review due: a new problem for ${card}.`;
 export const pickReviewRecall = (form: string) => `Review due: recall “${form}” from memory.`;
 export const pickRung = (card: string) => `The next problem in ${card}.`;
 export const PICK_PROBE = 'A probe: a problem the ladder did not teach';

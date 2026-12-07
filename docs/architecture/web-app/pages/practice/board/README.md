@@ -33,6 +33,9 @@ end the first visit, since solving a problem starts no card.
   row shows. Its note reads `Review due: recall “<form>” from memory.`, and
   its press reads `Recall the form`. The card's name in the title tells the
   learner which card the review keeps.
+- **A kept card's due review served as a problem is titled by the problem.**
+  Its note reads `Review due: a new problem for <card>.`, naming the card as
+  its row does. The pick serves a problem the learner has not attempted.
 - **No offer is listed under the pick.** Each offer a started card holds is
   that card's next step, which its row in Continue studying names.
 - **Continue studying lists the cards in progress and the graduated cards
