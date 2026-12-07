@@ -45,8 +45,12 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
   engine offers: practice whose gains build on the gains before them. The
   line belongs to the brand, so any page that shows the brand beside words
   uses this line. `packages/core` holds it as `BRAND_LINE` for both clients.
-- **The line is always a paragraph, never a heading.** A page that shows it
-  has its own title as the heading.
+- **Inside the app the line is a paragraph, never a heading.** A page of the
+  app that shows the line has its own title as the heading, as the login has
+  `Sign in or sign up`.
+- **On the website's opening the line is the headline.** The opening has no
+  other title, and the line names what the product offers before the lead
+  sentence says what it is.
 
 ## Where the brand appears
 
