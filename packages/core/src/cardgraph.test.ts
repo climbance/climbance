@@ -149,6 +149,15 @@ describe('the card graph layout', () => {
     const down = layout.arrows.find((a) => a.from === 'dp-linear' && a.to === 'dp-framing')!;
     expect(down.points).toHaveLength(2);
     expect(down.points[0][0]).toBe(down.points[1][0]);
+    expect(down.points[0][1]).toBeLessThan(down.points[1][1]);
+  });
+
+  it('sets the lower of two left-hand cards level with the first card building on it', () => {
+    /** Centred on the cards building on it, the lower card sat far below, under a long arrow. */
+    const layout = cardGraphLayout(plan, PHONE);
+    const y = new Map(layout.cards.map((c) => [c.id, c.y]));
+    const builders = ['dp-bitmask', 'dp-digit', 'dp-knapsack', 'dp-interval', 'dp-sequence', 'dp-tree'];
+    expect(y.get('dp-framing')).toBe(Math.min(...builders.map((id) => y.get(id)!)));
   });
 });
 

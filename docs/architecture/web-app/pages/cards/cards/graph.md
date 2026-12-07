@@ -105,7 +105,11 @@ cards. `README.md` gives the List view.
 - **The left column holds the cards other cards build on, and the right
   column the cards building on them.** A link between two left-hand cards
   runs straight down the column, from the first card's foot to the second's
-  head.
+  head. The search ranks an order drawing such a link up the column after the
+  crossings and before the length.
+- **The lower of two linked left-hand cards sits level with the first card
+  building on it**, or as high as the card above allows. Centred on the cards
+  building on it, the lower card sat far below the first, under a long arrow.
 - **The groups stack down the page, then "Cards with no links" in two
   columns.** No arrow crosses a card or another arrow, and the order may
   differ from the desktop's.

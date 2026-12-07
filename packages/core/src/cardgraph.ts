@@ -139,7 +139,7 @@ function groupsOf(ids: string[], links: GraphLink[], order: (a: string, b: strin
 const NARROW_W = 147;
 
 function score(drawn: Drawn): number[] {
-  return [drawn.hits, drawn.crossings.length, drawn.length];
+  return [drawn.hits, drawn.crossings.length, drawn.upward, drawn.length];
 }
 function better(a: number[], b: number[]): boolean {
   for (let i = 0; i < a.length; i++) {
@@ -183,7 +183,7 @@ function firstColumnStarts(order: string[][], links: GraphLink[]): string[][][] 
 }
 
 // Rows by barycentre, then single moves and side flips while any lowers
-// (card hits, crossings, wire length). Deterministic: ties keep the order held.
+// (card hits, crossings, links up a column, wire length). Deterministic: ties keep the order held.
 function planGroup(ids: string[], links: GraphLink[], colOf: Map<string, number>, cardW: number): GroupPlan {
   const inGroup = new Set(ids);
   const own = links.filter((l) => inGroup.has(l.from));

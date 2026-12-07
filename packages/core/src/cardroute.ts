@@ -16,6 +16,8 @@ export interface Drawn {
   arrows: GraphArrow[];
   crossings: [GraphLink, GraphLink][];
   hits: number;
+  // links inside one column drawn up it, from the lower card's head
+  upward: number;
   length: number;
   width: number;
   height: number;
@@ -95,6 +97,15 @@ function placeTops(plan: GroupPlan): Map<string, number> {
       });
       isotonic(want).forEach((z, i) => top.set(col[i], z + offsets[c][i]));
     }
+  }
+  // the lower card of a link inside one column rises level with its first
+  // neighbour, so the arrow down to it is short
+  for (const col of order) {
+    col.forEach((id, i) => {
+      if (i === 0 || !linked.has(`${col[i - 1]}>${id}`) || !near.get(id)!.length) return;
+      const first = Math.min(...near.get(id)!.map((n) => top.get(n)!));
+      top.set(id, Math.max(top.get(col[i - 1])! + H + LINKED_GAP, Math.min(top.get(id)!, first)));
+    });
   }
   const least = Math.min(...top.values());
   for (const [id, y] of top) top.set(id, Math.round(y - least));
@@ -329,6 +340,7 @@ export function drawGroup(plan: GroupPlan, w: number): Drawn {
     arrows: arrows.map((a) => ({ ...a, points: a.points.map(([x, y]) => [x, y - roof] as Point) })),
     crossings,
     hits,
+    upward: links.filter((l) => col(l.to) === col(l.from) && top.get(l.from)! > top.get(l.to)!).length,
     length,
     width: columns * w + (columns - 1) * COL_GAP,
     height: floor - roof,
