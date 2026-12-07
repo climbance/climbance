@@ -241,7 +241,7 @@ const probe = (id, title, difficulty, techniques, attempted, solved = false) => 
 const studied = {
   card: {
     id: 'c-window', slug: 'sliding-window', technique: 'sliding-window', module: 'py', title: 'Sliding window',
-    description: null,
+    description: 'Find the longest or shortest run that meets a condition',
     trigger: 'A **contiguous** run of a list or a string, scored by a condition you can keep up to date as one item enters and one leaves. It replaces trying every start and end, O(n²). If the condition can turn true again as the run grows, as a sum over negative numbers can, use prefix sums instead.',
     brief: `## Core idea
 
@@ -319,7 +319,7 @@ const studiedRung = (solved) => ({
 // the card list as a board solve reads it: the problem's card, not started
 const listedWindow = {
   slug: 'sliding-window', technique: 'sliding-window', module: 'py', title: 'Sliding window',
-  description: 'A window kept valid as it slides.', trigger: studied.card.trigger, requires: [],
+  description: 'Find the longest or shortest run that meets a condition', trigger: studied.card.trigger, requires: [],
   family: 'sliding-window', topic_id: 'other', suggestion_rank: null,
   status: { ...studied.status, state: 'not_started', started_at: null, ladder: null, checks: [] },
   ability: null, depth: 0, met: true, in_progress: false, waiting: [],
@@ -505,27 +505,27 @@ const board = {
   pick: pickOf(3, 'recall', { template_slug: RECALLED, template_title: TEMPLATES[0].title }),
   offers: [
     pickOf(4, 'sitting', { problem_id: 'p-calm', problem_title: 'Longest Calm Stretch' }),
-    pickOf(5, 'start', { card_slug: 'two-pointers', card_title: 'Two pointers', technique: 'two-pointers' }),
+    pickOf(5, 'start', { card_slug: 'two-pointers', card_title: 'Two pointers: indices moved by comparison', technique: 'two-pointers' }),
   ],
 };
 
 // Algorithms' overview at a first visit and with two cards underway: an
 // invented catalogue, each card's row as the engine lists it
 const LISTED = [
-  ['hashing', 'Hashing: one lookup instead of a scan', 'data-structures', [], 'Keep what you have seen in a set or a map, so each check is one lookup.'],
-  ['two-pointers', 'Two pointers: close in from both ends', 'searching-ordering', [], 'Move two indexes toward each other across a sorted list.'],
-  ['prefix-sum', 'Prefix sums: the total of any range', 'sequences-strings', [], 'Store running totals once, then read any range in one step.'],
-  ['breadth-first-search', 'Breadth-first search', 'graphs-trees', [], 'Visit a graph level by level from a start, nearest first.'],
-  ['binary-search', 'Binary search: halve the range', 'searching-ordering', [], 'Halve a sorted range until one candidate is left.'],
-  ['stack', 'Stack: last in, first out', 'data-structures', [], 'Hold open items so the latest is answered first.'],
-  ['sliding-window', 'Sliding window', 'sequences-strings', ['hashing'], 'A window kept valid as it slides.'],
-  ['monotonic-stack', 'Monotonic stack', 'data-structures', ['stack'], 'Keep a stack sorted to find the next larger item in one pass.'],
-  ['heap', 'Heap: the smallest on top', 'data-structures', [], 'Take the smallest item again and again as items arrive.'],
-  ['depth-first-search', 'Depth-first search', 'graphs-trees', [], 'Follow one path to its end before trying the next.'],
-  ['dp-1d-linear', 'DP: one dimension', 'dynamic-programming', [], 'Build each answer from the answers just before it.'],
-  ['dp-knapsack-01', 'DP: take it or leave it', 'dynamic-programming', ['dp-1d-linear'], 'Choose items under a budget, each taken once or not at all.'],
-  ['union-find', 'Union-find', 'graphs-trees', [], 'Merge groups and ask whether two items share one.'],
-  ['greedy', 'Greedy: the best choice now', 'other', [], 'Take the locally best choice when it never needs undoing.'],
+  ['hashing', 'Hashing: lookup by key', 'data-structures', [], 'Replace a repeated scan with one lookup in a set or map'],
+  ['two-pointers', 'Two pointers: indices moved by comparison', 'searching-ordering', [], 'Move two indexes by comparing the items they point to'],
+  ['prefix-sum', 'Prefix sums: ranges as differences of totals', 'sequences-strings', [], "Get any range's total by subtracting two running totals"],
+  ['breadth-first-search', 'Breadth-first search: distance in edges', 'graphs-trees', [], 'Find the fewest steps between nodes in an unweighted graph'],
+  ['binary-search', 'Binary search', 'searching-ordering', [], 'Find the point where a condition turns from false to true'],
+  ['stack', 'Stack: the most recent open item', 'data-structures', [], 'Match each item with the most recent one still open'],
+  ['sliding-window', 'Sliding window', 'sequences-strings', ['hashing'], 'Find the longest or shortest run that meets a condition'],
+  ['monotonic-stack', 'Monotonic stack', 'data-structures', ['stack'], 'Find the next larger or smaller element for every element'],
+  ['heap', 'Heap: the extreme of a changing set', 'data-structures', [], 'Get the smallest or largest item while the set changes'],
+  ['depth-first-search', 'Depth-first search: reach everything, one branch at a time', 'graphs-trees', [], 'Reach everything you can, one branch at a time'],
+  ['dp-1d-linear', 'DP: 1-D linear and rolling', 'dynamic-programming', [], 'Build each answer from the last few answers'],
+  ['dp-knapsack-01', 'DP: knapsack, 0/1 and unbounded', 'dynamic-programming', ['dp-1d-linear'], 'Choose items to hit a target or get the most from a budget'],
+  ['union-find', 'Union-find (DSU)', 'graphs-trees', [], 'Merge groups and check whether two items are connected'],
+  ['greedy', 'Greedy: commit to the safe choice', 'other', [], 'Take the best choice now, when it never hurts later'],
 ];
 const unstarted = { started_at: null, state: 'not_started', next: null, ladder: null, recall: [], last_at: null, checks: [], probe_left: false, lapses: [] };
 const listedCard = ([slug, title, topic_id, requires, description], more = {}) => ({
