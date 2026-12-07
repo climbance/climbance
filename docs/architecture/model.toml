@@ -1224,6 +1224,7 @@ src = [
     "web/src/components/NavMenu.tsx",
     "web/src/components/PageFrame.tsx",
     "web/src/lib/navSections.ts",
+    "web/src/lib/navSections.test.ts",
     "web/src/components/AccountMenu.tsx",
     "web/src/components/SignOut.tsx",
     "web/src/components/SignedInDevices.tsx",

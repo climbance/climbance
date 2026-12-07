@@ -453,18 +453,12 @@
           "name": "knowledge-nothing-due",
           "path": "/knowledge",
           "scenario": "fund-done",
-          "press": [
-            "Continue studying"
-          ],
           "shows": "the Fundamentals overview with today's reviews done and the day's limit of two new questions met: Done for today, the next review in 2 days, and Add 5 new questions; Answered today and Next review in the right column"
         },
         {
           "name": "knowledge-nothing-due-phone",
           "path": "/knowledge",
           "scenario": "fund-done",
-          "press": [
-            "Continue studying"
-          ],
           "width": 390,
           "shows": "the same at a phone's 390px"
         },

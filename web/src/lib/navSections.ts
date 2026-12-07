@@ -1,5 +1,7 @@
 import {
   AI_ENGINEERING_MENU,
+  knowledgeModuleSegment,
+  knowledgeModuleSlug,
   ALGORITHMS_MENU,
   SECTION_AI_ENGINEERING,
   SECTION_ALGORITHMS,
@@ -46,12 +48,21 @@ export function sectionOf(pathname: string) {
 // the tab a page sits under: the longest tab path the page's path starts with,
 // so a card marks Cards and a drill its section's Overview
 export function markedTab(pathname: string, tabs: readonly Tab[]): Tab | undefined {
+  const path = moduleSpelled(pathname)
   return tabs
-    .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
+    .filter(({ href }) => path === href || path.startsWith(`${href}/`))
     .reduce<Tab | undefined>(
       (best, tab) => (best && best.href.length >= tab.href.length ? best : tab),
       undefined,
     )
+}
+
+// a module named by its slug, as `/knowledge/py`, spelled as its tab links it,
+// `/knowledge/python`, so its pages mark the module and not the Overview
+function moduleSpelled(pathname: string): string {
+  const [, root, segment, ...rest] = pathname.split('/')
+  if (root !== 'knowledge' || !segment) return pathname
+  return ['', root, knowledgeModuleSegment(knowledgeModuleSlug(segment)), ...rest].join('/')
 }
 
 // the breadcrumb over a detail page's title: its section and the tab it sits
