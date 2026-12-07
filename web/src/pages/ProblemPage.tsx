@@ -4,9 +4,8 @@ import {
   PROBLEM_FALLBACK,
   OF,
   PROBLEM_RETIRED,
-  PROBLEM_OPENING,
 } from '@climb/core'
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
@@ -15,16 +14,18 @@ import { Loaded } from '@/components/Loaded'
 import { BackLink } from '@/components/BackLink'
 import { WorkspaceHeader } from '@/components/CodingWorkspace'
 import { ProblemFacts } from '@/components/ProblemFacts'
+import { SittingOpening } from '@/components/SittingOpening'
 import { fromPath } from '@/lib/paths'
 
-// the editor is the bulk of the bundle, and a retired problem needs none
+// the editor is the bulk of the bundle, loaded when a problem first opens
 const SittingView = lazy(() =>
   import('@/components/SittingView').then((m) => ({ default: m.SittingView })),
 )
 
 // opening a problem serves its statement and mints nothing, so no press
-// stands between the pick and the statement. A retired problem serves
-// nothing and reads as its record. `?technique=` or `?card=` names the page
+// stands between the pick and the statement. The sitting mounts beside the
+// record's read, so its own reads start with the page's. A retired problem
+// serves nothing and reads as its record. `?technique=` or `?card=` names the page
 // the pick came from
 export function ProblemPage() {
   const { problemId = '' } = useParams()
@@ -52,7 +53,8 @@ export function ProblemPage() {
     `problem:${problemId}`,
   )
 
-  const served = picked.data !== undefined && !picked.data.retired
+  // a record that failed or a retired problem's reads as the page below
+  const sitting = picked.error === undefined && picked.data?.retired !== true
   const carded = slug === null || card.data !== undefined
   const from = problemFrom(
     slug === null ? null : { slug, title: card.data?.card.title ?? null },
@@ -60,16 +62,19 @@ export function ProblemPage() {
     listing,
   )
   // the claim answers for the card's own technique where a card offered it
-  if (served && carded)
+  if (sitting)
     return (
-      <SittingView
-        // the next rung's press opens another problem on this route
-        key={`${problemId}:${search.get('assisted') ?? ''}`}
-        problemId={problemId}
-        drilled={card.data?.card.technique ?? technique}
-        card={slug}
-        from={from}
-      />
+      <Suspense fallback={<SittingOpening from={from} timed={!search.has('sitting')} />}>
+        <SittingView
+          // the next rung's press opens another problem on this route
+          key={`${problemId}:${search.get('assisted') ?? ''}`}
+          problemId={problemId}
+          drilled={card.data?.card.technique ?? technique}
+          card={slug}
+          from={from}
+          held={picked.data === undefined || !carded}
+        />
+      </Suspense>
     )
 
   return (
@@ -80,18 +85,14 @@ export function ProblemPage() {
       />
       <div className="p-4">
         <Loaded of={OF.problem} state={picked}>
-          {(picked) =>
-            picked.retired ? (
-              // a retired problem reads its facts as a served one does, then why
-              // nothing is served: `web-app/pages/problems/problem/`
-              <div className="space-y-stack">
-                <ProblemFacts problemId={problemId} technique={technique} />
-                <p className="text-meta text-muted-foreground">{PROBLEM_RETIRED}</p>
-              </div>
-            ) : (
-              <p className="text-meta text-muted-foreground">{PROBLEM_OPENING}</p>
-            )
-          }
+          {() => (
+            // a retired problem reads its facts as a served one does, then why
+            // nothing is served: `web-app/pages/problems/problem/`
+            <div className="space-y-stack">
+              <ProblemFacts problemId={problemId} technique={technique} />
+              <p className="text-meta text-muted-foreground">{PROBLEM_RETIRED}</p>
+            </div>
+          )}
         </Loaded>
       </div>
     </section>

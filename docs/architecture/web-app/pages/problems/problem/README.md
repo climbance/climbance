@@ -17,6 +17,14 @@ screen show the statement, editor, submission history and retirement request.
   cards so the learner can try the problem before revealing a hint. Wide
   screens give the editor three fifths of the workspace. Narrow screens open
   on Problem and keep the editor mounted when switching to and from Code.
+- **The web page draws the workspace's frame before the statement arrives.**
+  The toolbar, the pane tabs and the editor's presses show at once, with
+  nothing to press. The page asks for the record, the statement, the
+  submissions and the code the editor opens on together, so the wait is one
+  round trip. Grey bars stand in the Problem pane once the reads have taken
+  200ms, and a quicker read draws none. A statement that fails to load says
+  so in the Problem pane, with Retry. The frame keeps every pane's place, so
+  the page does not move when the statement fills it.
 - **A query parameter names where the user came from.** The picked problem is
   `/algorithms/problems/:problem_id` whichever page offered it, since a
   card's ladder

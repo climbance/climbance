@@ -12,12 +12,10 @@ import {
   parsedCases,
   type CaseDraft,
   SITTING_ENDED,
-  sittingBack,
   type ProblemFrom,
   sittingRefused,
   submitLabel,
   OF,
-  submitShortcut,
   type Timed,
   type TimerMove,
   moveTimer,
@@ -55,15 +53,20 @@ import {
   type ResultsTab,
   PracticePanes,
   TabbedPane,
-  WorkspaceHeader,
+  WorkspaceFrame,
   WorkspacePane,
 } from '@/components/CodingWorkspace'
-import { BackLink } from '@/components/BackLink'
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ContextStrip } from '@/components/ContextStrip'
 import { TimerPress } from '@/components/TimerPress'
 import { OutcomeIcon } from '@/components/Verdict'
 import { Loaded } from '@/components/Loaded'
+import {
+  OpeningPanes,
+  OpeningTimer,
+  SittingBack,
+  SubmitShortcut,
+} from '@/components/SittingOpening'
 import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
@@ -76,7 +79,7 @@ import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
 import { Watched } from '@/lib/watched'
-import { cardPath, fromPath } from '@/lib/paths'
+import { cardPath } from '@/lib/paths'
 import { useKnowledge } from '@/knowledge/context'
 
 type Props = {
@@ -85,6 +88,8 @@ type Props = {
   drilled: string | null
   card: string | null
   from: ProblemFrom
+  // the page still reads the problem's record or the card it came from
+  held?: boolean
 }
 
 // the problem's page once its statement is served. Serving mints nothing, and
@@ -92,16 +97,14 @@ type Props = {
 // an assisted one reopened from its link: `web-app/pages/problems/problem/`
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
-// the shortcut's keys are named as the platform names them
-const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 
-export function SittingView({ problemId, drilled, card, from }: Props) {
+export function SittingView({ problemId, drilled, card, from, held = false }: Props) {
   const [search, setSearch] = useSearchParams()
   const { user } = useKnowledge()
   const [named] = useState(() => search.get('sitting'))
   // the way back: the page the problem came from. An ended sitting stays on
   // the page, so the solve reads back
-  const back = { to: fromPath(from), label: sittingBack(from) }
+  const back = <SittingBack from={from} />
   const loaded = useLoaded(
     async (signal) => {
       const stored =
@@ -250,24 +253,26 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     setMoving(false)
   }
 
-  // the three readings; the page starts once the statement has loaded
-  if (loaded.data === undefined)
-    return (
-      <Loaded of={OF.problem} state={loaded}>
-        {() => null}
-      </Loaded>
-    )
+  const served = loaded.data
   // the editor seeds once, so it waits for the carry. A carry that failed
   // opens the editor on the signature rather than holding the sitting
-  // a draft is keyed to its user, so the editor waits for the session to name one
-  if ((carried.data === undefined && carried.error === undefined) || user === null)
+  const carrying = carried.data === undefined && carried.error === undefined
+  // the page starts once the statement has loaded. A draft is keyed to its
+  // user, so the editor waits for the session to name one
+  if (held || served === undefined || carrying || user === null)
     return (
-      <Loaded of={OF.problem} state={{ ...carried, data: undefined }}>
-        {() => null}
-      </Loaded>
+      <WorkspaceFrame navigation={back} actions={named === null && <OpeningTimer />}>
+        <OpeningPanes>
+          {/* a retired problem's statement is refused before its record says so */}
+          {!held && loaded.error !== undefined && (
+            <Loaded of={OF.problem} state={loaded}>
+              {() => null}
+            </Loaded>
+          )}
+        </OpeningPanes>
+      </WorkspaceFrame>
     )
 
-  const served = loaded.data
   const clock = timed ?? { elapsedSec: served.elapsed_sec, at: served.receivedAt }
   // a stored sitting restores what was typed in it, and practice on the
   // problem opens on the work in progress `flows/drill-loop.md` carries
@@ -447,27 +452,26 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
   }
 
   return (
-    <div className="flex h-dvh flex-none! flex-col">
-      <WorkspaceHeader
-        navigation={<BackLink to={back.to} label={back.label} />}
-        actions={
-          <>
-            {ended ? (
-              <span className="text-meta text-muted-foreground">{SITTING_ENDED}</span>
-            ) : (
-              sittingId === null && (
-                <TimerPress
-                  timer={timer}
-                  clock={clock}
-                  solvedSec={solveClock(timer, made)}
-                  onMove={(to) => void move(to)}
-                  disabled={moving || inserting}
-                />
-              )
-            )}
-          </>
-        }
-      />
+    <WorkspaceFrame
+      navigation={back}
+      actions={
+        <>
+          {ended ? (
+            <span className="text-meta text-muted-foreground">{SITTING_ENDED}</span>
+          ) : (
+            sittingId === null && (
+              <TimerPress
+                timer={timer}
+                clock={clock}
+                solvedSec={solveClock(timer, made)}
+                onMove={(to) => void move(to)}
+                disabled={moving || inserting}
+              />
+            )
+          )}
+        </>
+      }
+    >
       <ContextStrip
         context={problemContext(
           from,
@@ -535,9 +539,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                   disabled={running || testing || inserting || ended}
                 >
                   {submitLabel(running, solvedTab)}
-                  <kbd aria-hidden className="hidden font-mono text-[11px] opacity-70 sm:inline">
-                    {submitShortcut(MAC)}
-                  </kbd>
+                  <SubmitShortcut />
                 </Button>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                   {solve !== null && !ended && (
@@ -622,6 +624,6 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
           )
         }
       />
-    </div>
+    </WorkspaceFrame>
   )
 }

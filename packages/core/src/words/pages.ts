@@ -229,7 +229,6 @@ export const FORM_UNCHECKED = 'Read here and never recalled, since no case check
 
 // a problem's page and its sitting
 export const PROBLEM_FALLBACK = 'The problem';
-export const PROBLEM_OPENING = 'Opening the problem…';
 export const PROBLEM_RETIRED =
   'This problem was retired: its statement asked for something its cases do not decide. It is served to nobody, and your attempts on it stay in your log.';
 

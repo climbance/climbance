@@ -52,6 +52,25 @@ export function WorkspaceHeader({
   )
 }
 
+// a sitting's window: the toolbar over what fills the rest. One component for
+// a sitting that is opening and one that is open, so the toolbar stays mounted
+export function WorkspaceFrame({
+  navigation,
+  actions,
+  children,
+}: {
+  navigation: ReactNode
+  actions?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="flex h-dvh flex-none! flex-col">
+      <WorkspaceHeader navigation={navigation} actions={actions} />
+      {children}
+    </div>
+  )
+}
+
 // one panel of a workspace: a strip naming it, a body that scrolls on its
 // own, and the panel's presses in a footer that stays in view
 export function WorkspacePane({
