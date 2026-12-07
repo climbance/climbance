@@ -529,7 +529,7 @@
           "name": "knowledge-py-first",
           "path": "/knowledge/py",
           "scenario": "fund-first",
-          "shows": "the Python module before any answer: three topics, one with a long title, every subtopic at 0 passed, and Study this module in the right column"
+          "shows": "the Python module before any answer: three topics, one with a long title that wraps beside its share and Study this topic; Lists and slices marked next with its 3-minute lesson to read, Questions only where no lesson teaches; the panel with Next, Study this module, Take a test and Include in daily study"
         },
         {
           "name": "knowledge-py-first-phone",
@@ -542,7 +542,7 @@
           "name": "knowledge-py-underway",
           "path": "/knowledge/py",
           "scenario": "fund-underway",
-          "shows": "the Python module underway: Lists and slices 3 of 3 passed with its lesson read, Functions and scope 2 of 3, the lookup topic's lesson not yet read, and the panel at 5 of 12 passed and 3 due for review"
+          "shows": "the Python module underway: Lists and slices 3 of 3 passed with the passed check and its lesson read, Functions and scope 2 of 3 with 3 due, Dictionaries marked next; Due for review 3 in the panel"
         },
         {
           "name": "knowledge-py-underway-phone",

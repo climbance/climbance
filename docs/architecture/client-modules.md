@@ -74,6 +74,7 @@ is reached by no client's code, and only its tests run it.
 flowchart LR
     subgraph g0["Shared core: Native app"]
         core_reminder["reminder"]
+        core_stats["stats"]
     end
     subgraph g1["Shared core: Web app"]
         core_cardgraph["cardgraph"]
@@ -82,6 +83,7 @@ flowchart LR
         core_deletion["deletion"]
         core_fundamentals["fundamentals"]
         core_lessonbank["lessonbank"]
+        core_modulepage["modulepage"]
         core_recallscreen["recallscreen"]
         core_studynext["studynext"]
     end
@@ -151,7 +153,6 @@ flowchart LR
         core_sitting["sitting"]
         core_sittingrun["sittingrun"]
         core_solved["solved"]
-        core_stats["stats"]
         core_submissions["submissions"]
         core_sync["sync"]
         core_synced["synced"]
@@ -236,6 +237,8 @@ flowchart LR
     core_modes --> core_select
     core_module --> core_placement
     core_module --> core_screens
+    core_modulepage --> core_foundations
+    core_modulepage --> core_lessons
     core_order --> core_types
     core_overview --> core_home
     core_overview --> core_listing

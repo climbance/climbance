@@ -98,6 +98,7 @@
     "DataGrid": "../../docs/data.md",
     "FigureTable": "../../docs/data.md",
     "PickRow": "../../docs/data.md",
+    "ItemRow": "../../docs/data.md",
     "ProgressBar": "../../docs/data.md",
     "Tag": "../../docs/data.md",
     "PythonCode": "../../docs/code-and-prose.md",
@@ -135,6 +136,9 @@
       "cardMode": "column"
     },
     "PickRow": {
+      "cardMode": "column"
+    },
+    "ItemRow": {
       "cardMode": "column"
     },
     "PageHeader": {

@@ -5,13 +5,15 @@ module's groups and its map, scoped study and the module's status.
 
 - **A module's page lists the released subtopics with Foundations progress.**
   The map shows the same subtopics and can include their released lessons.
-- On the web, Topics and Graph view share the Cards view switch. The
-  study panel shows progress and opens practice at module scope. It sits
-  in the right column on desktop and below the title on narrow screens.
-- Foundations topics offer direct study. Placement is hidden in this release.
-  A subtopic's name opens its detail page. Study opens its first question.
-  The Include in daily study switch sits below the study panel. Turning it
-  off pauses the module in the daily queue and keeps its progress.
+- The header holds the breadcrumb, the title, and the Topics and Graph view
+  switch the Cards page uses. It carries no note, since no module has a
+  description field.
+- The study panel sits in the right column on desktop and below the title on
+  narrow screens.
+- The sidebar and the phone's tabs mark the module on its own page and on
+  every page under it, by the longest path prefix.
+- Placement is hidden in this release. `placementNext` in `packages/core`
+  decides it, and the topic's placement press shows only where it opens.
 
 ## Core and optional topics
 
@@ -20,22 +22,50 @@ module's groups and its map, scoped study and the module's status.
   and serving topics, with ties broken by `course.toml` order. The
   [module format](../../../../content-repo/modules.md) sets
   `optional = true` on optional topics and defaults to core.
-- The Topics heading counts all released topics, including optional ones.
-- On the web, each topic is an expanded section. Jump to topic appears
-  for five or more visible topic sections. It lists headings in page order
-  and moves focus to the selected heading. Opening Optional topics adds
-  its headings to this count.
+- Each topic is a section. Its heading wraps, and its passed share and Study
+  this topic stay at the top right. On a phone they read on a line under the
+  heading.
+- Jump to topic appears for five or more visible topic sections. It lists
+  headings in page order and moves focus to the selected heading. Opening
+  Optional topics adds its headings to this count.
 - **Module progress counts Level 0 questions in core topics.** Optional topics
   show their own Foundations progress.
-- Expand Optional topics to start practice on a topic or subtopic.
+
+## Subtopic rows
+
+- **A subtopic reads as the shared two-line row the card list uses.** The
+  whole row opens the subtopic's page.
+- Line 1 holds the title and the passed share. The tag next marks the
+  subtopic `Board.nextUp` names, where Continue starts the module's new
+  questions. The passed check, in the passed verdict colour, shows only once
+  every question passed.
+- Line 2 names the lessons: Lesson read, Lesson to read with its minutes, or
+  how many of two or more are read. Two unread lessons read "2 lessons to read",
+  since no row shows a zero count. A subtopic no lesson teaches reads
+  Questions only.
+- The count due shows on line 2's right only when a question is due.
+
+## The panel
+
+- **The panel opens on the questions passed over the bar.** Due for review
+  follows when a question is due, then Next with the subtopic Continue starts
+  in.
+- Study this module and Take a test follow, with a line on how the two differ.
+  Under a rule, Include in daily study has its switch and a line on what it
+  does.
+- **Study this module starts the filtered queue across the module.** Study
+  this topic starts it within the topic, and the subtopic's page within the
+  subtopic. The filtered queue ignores gating and lesson holds, so every press
+  starts.
+- Take a test opens the module's Foundations practice exam: a set of
+  questions sampled once, scored at the end, with no answer shown before it.
+  The Foundations catalog omits certifications from the panel.
+- Include in daily study, switched off, pauses the module: Continue serves
+  none of its questions and the overview's counts leave it out. Its progress
+  stays.
 
 ## Study
 
-- **Study module starts practice across the module.** Study topic beside a
-  heading starts practice within that topic. Each subtopic row has a Study
-  action beside its detail link. The map offers Study for a selected subtopic.
-- Quiz yourself opens the module's Foundations practice exam. The Foundations
-  catalog omits certifications from the module and its progress panel.
 - **The session heading names the selected module, topic or subtopic.** When
   today's new-question limit is the only reason the queue is empty, the
   learner can add five new questions for today and continue in the same scope.

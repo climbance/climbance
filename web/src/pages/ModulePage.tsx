@@ -1,7 +1,7 @@
 import {
-  BACK_KNOWLEDGE, QUIZ_YOURSELF, moduleCertLink, dueCount, foundationsProgress,
-  knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY,
-  moduleSummary, newRecord, nextUpView, OF, QUESTIONS_PASSED, summary,
+  BACK_KNOWLEDGE, DAILY_STUDY_LINE, DUE_FOR_REVIEW, TAKE_A_TEST, moduleCertLink, dueCount, foundationsProgress,
+  knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY, NEXT_HEAD,
+  newRecord, nextUpView, OF, QUESTIONS_PASSED, QUESTIONS_PASSED_ONE, STUDY_OR_TEST, subTitle,
 } from '@climb/core'
 import { Link, useParams, useSearchParams } from 'react-router'
 
@@ -9,7 +9,7 @@ import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
 import { Rail } from '@/components/PageFrame'
 import { PageHeader } from '@/components/PageHeader'
-import { Panel, Stat, Stats } from '@/components/Panel'
+import { Panel, Stat } from '@/components/Panel'
 import { ProgressBar } from '@/components/ProgressBar'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -17,7 +17,7 @@ import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
 import { ModuleTopics } from '@/knowledge/ModuleTopics'
-import { certificationsPath, examPath, modulePath } from '@/knowledge/paths'
+import { certificationsPath, examPath, modulePath, subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
 
 export function ModulePage() {
@@ -47,42 +47,60 @@ export function ModulePage() {
           const certLink = moduleCertLink(b, c, certExams)
           const due = dueCount(b, now)
           const scope = { course: module, topic: null, sub: null }
-          const retention = summary(b, now)
+          const next = b.nextUp(c)
           return (
             <>
+              {/* top to bottom as `web-app/pages/knowledge/module/` gives the panel */}
               <Rail>
                 <Panel>
-                  <Stats>
-                    <Stat value={`${progress.passed} of ${progress.total}`} label={progress.total === 1 ? 'question passed' : QUESTIONS_PASSED} />
-                    {due > 0 && <Stat value={due} label="due for review" />}
-                  </Stats>
+                  <Stat value={`${progress.passed} of ${progress.total}`} label={progress.total === 1 ? QUESTIONS_PASSED_ONE : QUESTIONS_PASSED} />
                   <ProgressBar value={progress.passed} total={progress.total} label={QUESTIONS_PASSED} />
+                  <dl className="space-y-2 text-meta">
+                    {due > 0 && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground">{DUE_FOR_REVIEW}</dt>
+                        <dd className="font-semibold tabular-nums">{due}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">{NEXT_HEAD}</dt>
+                      <dd className="text-right font-semibold">
+                        {next ? (
+                          <Link to={subtopicPath(module, next.group.sub)} className="underline-offset-4 hover:underline">
+                            {subTitle(c, next.group.sub)}
+                          </Link>
+                        ) : (
+                          nextUpView(b, c).title
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
                   {certLink && (
                     <Button asChild variant="ghost" className="w-fit">
                       <Link to={certificationsPath(module, certLink.open)}>{certLink.label}</Link>
                     </Button>
                   )}
-                  <p className="font-semibold">{nextUpView(b, c).title}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <StudyLink scope={scope} title={c.title} />
-                    <Button asChild variant="outline"><Link to={examPath(module)}>{QUIZ_YOURSELF}</Link></Button>
+                    <Button asChild variant="outline"><Link to={examPath(module)}>{TAKE_A_TEST}</Link></Button>
                   </div>
-                  {(retention.weak > 0 || retention.soon > 0 || retention.retained > 0) && (
-                    <p className="text-meta text-muted-foreground">{moduleSummary(retention)}</p>
-                  )}
+                  <p className="text-meta text-muted-foreground">{STUDY_OR_TEST}</p>
+                  <div className="space-y-1 border-t pt-3">
+                    <label className="flex min-h-12 w-full items-center justify-between gap-3 text-meta font-medium">
+                      {INCLUDE_IN_DAILY_STUDY}
+                      <Switch
+                        checked={!c.paused}
+                        onCheckedChange={(on) => void k.add('status', newRecord.status(module, on ? 'active' : 'paused'))}
+                      />
+                    </label>
+                    <p className="text-meta text-muted-foreground">{DAILY_STUDY_LINE}</p>
+                  </div>
                 </Panel>
-                <label className="flex min-h-12 w-full items-center justify-between gap-3 text-meta font-medium">
-                  {INCLUDE_IN_DAILY_STUDY}
-                  <Switch
-                    checked={!c.paused}
-                    onCheckedChange={(on) => void k.add('status', newRecord.status(module, on ? 'active' : 'paused'))}
-                  />
-                </label>
               </Rail>
               {graph ? (
                 <ModuleMap key={module} c={c} b={b} />
               ) : (
-                <ModuleTopics key={module} c={c} b={b} fromBoard={fromBoard} />
+                <ModuleTopics key={module} c={c} b={b} now={now} fromBoard={fromBoard} />
               )}
             </>
           )

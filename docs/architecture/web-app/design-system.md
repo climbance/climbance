@@ -146,6 +146,9 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   compare are a `DataGrid`.** A small grid of figures is a `FigureTable`, and
   a page's headline numbers are `Stats`. `Table` is a part of those, and no
   page uses it directly, so every grid has one of those four shapes.
+- **An item with a state to read at a glance is an `ItemRow`:** two lines on
+  two columns, the title and its share, then a line and its count. The card
+  list and a module's subtopics share it, so a card and a subtopic read alike.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
   heading built by hand on one page sits a few pixels off the next page's. A
   practice screen, the page of a problem's sitting or a recall, opens on its

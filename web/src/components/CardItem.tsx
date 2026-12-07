@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { BUILDS_ON, type CardItemView } from '@climb/core'
 import { Link } from 'react-router'
 
+import { ItemRow } from '@/components/ItemRow'
 import { PickPanel } from '@/components/PickRow'
 import { StepMark } from '@/components/StepStrip'
 import { cardPath } from '@/lib/paths'
@@ -17,50 +18,47 @@ export function CardItems({ items, names }: { items: CardItemView[]; names: Map<
   )
 }
 
-// two lines on two columns: the text, and a right slot that a long name wraps
-// beside rather than pushes off the row
+// a card on the shared two-line row: a started card's steps and count, or
+// what a card not started holds
 export function CardItem({ item, names }: { item: CardItemView; names: Map<string, string> }) {
   const { started } = item
-  const right = 'justify-self-end text-right text-meta text-muted-foreground tabular-nums'
-  return (
-    <div className="group relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-accent">
-      <Link
+  if (started)
+    return (
+      <ItemRow
         to={cardPath(item.slug)}
-        className="font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-ring"
-      >
-        {item.name}
-      </Link>
-      {started ? (
+        title={item.name}
+        top={<StepMark view={started.steps} />}
+        line={started.line}
+        bottom={started.count}
+      />
+    )
+  return (
+    <ItemRow
+      to={cardPath(item.slug)}
+      title={item.name}
+      top={item.problems}
+      line={
         <>
-          <StepMark view={started.steps} className="justify-self-end" />
-          <p className="text-meta text-muted-foreground">{started.line}</p>
-          <span className={right}>{started.count}</span>
+          {item.summary}
+          {item.requires.length > 0 && (
+            <>
+              {` · ${BUILDS_ON} `}
+              {item.requires.map((slug, i) => (
+                <Fragment key={slug}>
+                  {i > 0 && ', '}
+                  {/* over the row's stretched link, so each name opens its own card */}
+                  <Link
+                    to={cardPath(slug)}
+                    className="relative font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    {names.get(slug) ?? slug}
+                  </Link>
+                </Fragment>
+              ))}
+            </>
+          )}
         </>
-      ) : (
-        <>
-          <span className={right}>{item.problems}</span>
-          <p className="col-span-2 text-meta text-muted-foreground">
-            {item.summary}
-            {item.requires.length > 0 && (
-              <>
-                {` · ${BUILDS_ON} `}
-                {item.requires.map((slug, i) => (
-                  <Fragment key={slug}>
-                    {i > 0 && ', '}
-                    {/* over the row's stretched link, so each name opens its own card */}
-                    <Link
-                      to={cardPath(slug)}
-                      className="relative font-medium text-foreground underline-offset-4 hover:underline"
-                    >
-                      {names.get(slug) ?? slug}
-                    </Link>
-                  </Fragment>
-                ))}
-              </>
-            )}
-          </p>
-        </>
-      )}
-    </div>
+      }
+    />
   )
 }

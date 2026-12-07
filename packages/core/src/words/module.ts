@@ -7,7 +7,9 @@ import type { Course } from '../types';
 // a module's page
 export const MODULE_MISSING = 'This module is unavailable.';
 export const STUDY_MODULE = 'Study this module';
-export const QUIZ_YOURSELF = 'Quiz yourself';
+export const TAKE_A_TEST = 'Take a test';
+// the frozen native app's import of the same word: `native-app/README.md`
+export const QUIZ_YOURSELF = TAKE_A_TEST;
 export const STUDY_TOPIC = 'Study this topic';
 export const INCLUDE_IN_DAILY_STUDY = 'Include in daily study';
 export const MODULE_GROUPS_TAB = 'Topics';
@@ -16,6 +18,29 @@ export const MODULE_OPTIONAL_TOPICS = 'Optional topics';
 export function moduleMeta(topics: number, due: number, paused: boolean): string {
   return `${counted(topics, 'topic')} · ${due} due · ${paused ? 'paused' : 'active'}`;
 }
+
+// the module page's topic sections and subtopic rows, and its panel:
+// `web-app/pages/knowledge/module/`
+export const passedShare = (passed: number, total: number) => `${passed} of ${total} passed`;
+export const dueShort = (n: number) => `${n} due`;
+export const NEXT_TAG = 'next';
+export const ALL_PASSED = 'all passed';
+export const LESSON_READ = 'Lesson read';
+export const LESSONS_READ = 'Lessons read';
+export const QUESTIONS_ONLY = 'Questions only';
+const minutesOf = (m: number) => (m ? ` · ${m} min` : '');
+export const lessonToRead = (minutes: number) => `Lesson to read${minutesOf(minutes)}`;
+export const lessonsToRead = (n: number, minutes: number) => `${n} lessons to read${minutesOf(minutes)}`;
+export const lessonsRead = (read: number, n: number) => `${read} of ${n} lessons read`;
+export const QUESTIONS_PASSED_ONE = 'question passed';
+export const DUE_FOR_REVIEW = 'Due for review';
+export const NEXT_HEAD = 'Next';
+// written from the queues: a study serves until the learner stops, an exam is
+// sampled once and scored at its end: `core-package/knowledge/queues.md`
+export const STUDY_OR_TEST =
+  'Studying asks one question after another and shows each answer, until you stop. ' +
+  'A test is a fixed set, scored at the end.';
+export const DAILY_STUDY_LINE = 'Its reviews and new questions join Continue studying on the overview.';
 
 // the map tab
 export const MAP_LESSONS = 'Lessons';

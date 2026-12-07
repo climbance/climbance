@@ -3,7 +3,7 @@
 A user takes a Foundations practice exam in one knowledge module, or a
 certification's exam once its other conditions hold, and reads the result.
 This page follows the `exam-and-certification` journey in `../model.toml`. It
-starts at a module's Quiz yourself or Certifications link. It ends with a
+starts at a module's Take a test or Certifications link. It ends with a
 practice exam score or the result of a certification's conditions.
 
 `../core-package/knowledge/certifications.md` gives the rules of a
@@ -20,7 +20,7 @@ alike.
 
 ## 1. The ways in
 
-- Quiz yourself opens the module's practice exam setup.
+- Take a test opens the module's practice exam setup.
 - Foundations exposes only the practice exam. In the full catalog,
   Certifications opens the module's certification list. When exactly one exam is
   ready, the link opens that certification's conditions directly.

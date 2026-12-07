@@ -1107,6 +1107,7 @@ src = [
     "packages/core/src/nextup.*",
     "packages/core/src/studynext.*",
     "packages/core/src/fundamentals.*",
+    "packages/core/src/modulepage.*",
     "packages/core/src/words/home.*",
     "packages/core/src/words/module.*",
     "packages/core/src/words/kinds.*",
@@ -1346,6 +1347,7 @@ src = [
     "web/src/pages/ProblemsPage.tsx",
     "web/src/pages/ProblemsPage.test.tsx",
     "web/src/components/PickRow.tsx",
+    "web/src/components/ItemRow.tsx",
     "web/src/components/ProblemRow.tsx",
     "web/src/components/ProblemFacts.tsx",
 ]
@@ -2809,7 +2811,7 @@ components = ["core-sitting", "ai-sitting", "runner"]
 id = "exam-and-certification"
 name = "A level exam and a certification"
 doc = "journeys/exam-and-certification.md"
-starts = "A Knowledge module’s Quiz yourself or Certifications link"
+starts = "A Knowledge module’s Take a test or Certifications link"
 ends = "A certification earned, or its conditions read as not yet met"
 screens = [
     "The certifications",
