@@ -1,8 +1,10 @@
-"""The problems listing filtered, counted and paged in SQL over the corpus
-views: `api/problems.md`, The listing."""
+"""The problems listing filtered, counted, ordered and paged in SQL over the
+corpus views: `api/problems.md`, The listing."""
 
-from collections.abc import Collection, Iterable
+from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
 from functools import cache
 
 from sqlalchemy import text
@@ -11,34 +13,47 @@ from climb.problems.views import LABEL, refreshed
 from climb.storage import Database
 from climb.techniques import codes, with_ancestors
 
-PER_PAGE = 20
+PER_PAGE = 25
+
+
+class Status(StrEnum):
+    """A user's record on a problem: an unaided solve, any attempt, or none."""
+
+    NOT_STARTED = "not-started"
+    ATTEMPTED = "attempted"
+    SOLVED = "solved"
 
 
 @dataclass(frozen=True)
 class Wanted:
-    """The listing's two filters. A problem shows where it carries any
-    technique picked, at any difficulty picked; an empty filter passes all."""
+    """The listing's filters. A problem shows where it carries any technique
+    picked, at any difficulty picked, in any status picked, and its title
+    holds the search; an empty filter passes all."""
 
     techniques: tuple[str, ...] = ()
     difficulties: tuple[str, ...] = ()
+    statuses: tuple[str, ...] = ()
+    search: str = ""
 
 
 @dataclass(frozen=True)
-class ProblemProgress:
-    total: int
-    attempted: int
-    solved: int
+class Record:
+    """The user's history the listing reads: each status but not started, by
+    problem, and each problem's latest attempt."""
+
+    status: Mapping[str, Status]
+    latest: Mapping[str, datetime]
 
 
 @dataclass(frozen=True)
 class Counted:
     # every technique a served problem carries, with how many carry it, and how
-    # many of those pass the difficulty filter
+    # many of those pass the other filters
     tags: list[tuple[str, int, int]]
-    # per difficulty, the problems passing the technique filter
+    # per difficulty and per status, the problems passing the other filters
     difficulties: dict[str, int]
-    shown: int  # the problems passing both
-    progress: ProblemProgress
+    statuses: dict[str, int]
+    shown: int  # the problems passing every filter
 
 
 # a served problem's techniques are its codes and every code above them, as
@@ -51,22 +66,39 @@ _FLAGS = f"""
         UNION
         SELECT spc.problem_id, above.tag
         FROM served_problem_codes spc JOIN above ON above.code = spc.code
-    ), flags AS (
+    ), record AS (
+        SELECT * FROM unnest(
+            CAST(:ids AS text[]), CAST(:statuses_of AS text[]), CAST(:latest AS timestamptz[])
+        ) AS r(id, status, latest)
+    ), base AS (
         SELECT
             sp.id,
             ({LABEL}) AS label,
+            p.title,
+            coalesce(r.status, '{Status.NOT_STARTED}') AS status,
+            r.latest
+        FROM served_problems sp
+        JOIN problems p ON p.id = sp.id
+        LEFT JOIN record r ON r.id = sp.id
+    ), flags AS (
+        SELECT
+            b.*,
             (cardinality(CAST(:techniques AS text[])) = 0 OR EXISTS (
                 SELECT 1 FROM tagged t
-                WHERE t.problem_id = sp.id AND t.tag = ANY(CAST(:techniques AS text[]))
+                WHERE t.problem_id = b.id AND t.tag = ANY(CAST(:techniques AS text[]))
             )) AS by_tag,
             (cardinality(CAST(:difficulties AS text[])) = 0
-                OR ({LABEL}) = ANY(CAST(:difficulties AS text[]))) IS TRUE AS by_difficulty
-        FROM served_problems sp
+                OR b.label = ANY(CAST(:difficulties AS text[]))) IS TRUE AS by_difficulty,
+            (cardinality(CAST(:statuses AS text[])) = 0
+                OR b.status = ANY(CAST(:statuses AS text[]))) AS by_status,
+            (CAST(:search AS text) = '' OR b.title ILIKE :pattern ESCAPE '\\') AS by_title
+        FROM base b
     )
 """
 
 TAGS = text(f"""{_FLAGS}
-    SELECT t.tag, count(*) AS total, count(*) FILTER (WHERE f.by_difficulty) AS counted
+    SELECT t.tag, count(*) AS total,
+        count(*) FILTER (WHERE f.by_difficulty AND f.by_status AND f.by_title) AS counted
     FROM tagged t JOIN flags f ON f.id = t.problem_id
     GROUP BY t.tag
 """)
@@ -74,27 +106,37 @@ TAGS = text(f"""{_FLAGS}
 LABELS = text(f"""{_FLAGS}
     SELECT
         label,
-        count(*) FILTER (WHERE by_tag) AS counted,
-        count(*) FILTER (WHERE by_tag AND by_difficulty) AS shown,
-        count(*) AS total,
-        count(*) FILTER (WHERE id = ANY(CAST(:attempted AS text[]))) AS attempted,
-        count(*) FILTER (WHERE id = ANY(CAST(:solved AS text[]))) AS solved
+        count(*) FILTER (WHERE by_tag AND by_status AND by_title) AS counted,
+        count(*) FILTER (WHERE by_tag AND by_difficulty AND by_status AND by_title) AS shown
     FROM flags
     GROUP BY label
 """)
 
-TRIED = text(f"""{_FLAGS}
-    SELECT id FROM flags
-    WHERE by_tag AND by_difficulty AND id = ANY(CAST(:tried AS text[]))
+STATUSES = text(f"""{_FLAGS}
+    SELECT status, count(*) FILTER (WHERE by_tag AND by_difficulty AND by_title) AS counted
+    FROM flags
+    GROUP BY status
 """)
 
-# `every` ranks a problem never attempted by its id alone, ahead of every
-# attempted one, and Python sorts ids as the "C" collation does
-UNTRIED = text(f"""{_FLAGS}
+# attempted first, the latest attempt first; then never attempted, by id, as
+# Python sorts ids under the "C" collation; then solved, the latest first
+PAGE = text(f"""{_FLAGS}
     SELECT id FROM flags
-    WHERE by_tag AND by_difficulty AND NOT id = ANY(CAST(:tried AS text[]))
-    ORDER BY id COLLATE "C"
+    WHERE by_tag AND by_difficulty AND by_status AND by_title
+    ORDER BY
+        CASE status WHEN '{Status.ATTEMPTED}' THEN 0 WHEN '{Status.NOT_STARTED}' THEN 1 ELSE 2 END,
+        latest DESC NULLS LAST,
+        id COLLATE "C"
     OFFSET :start LIMIT :count
+""")
+
+# a solved problem is offered only where the user asked for solved ones
+RANDOM = text(f"""{_FLAGS}
+    SELECT id FROM flags
+    WHERE by_tag AND by_difficulty AND by_status AND by_title
+        AND (cardinality(CAST(:statuses AS text[])) > 0 OR status <> '{Status.SOLVED}')
+    ORDER BY random()
+    LIMIT 1
 """)
 
 
@@ -104,53 +146,53 @@ def _above() -> tuple[tuple[str, ...], tuple[str, ...]]:
     return tuple(one for one, _ in pairs), tuple(up for _, up in pairs)
 
 
-def _bound(wanted: Wanted, **more: object) -> dict[str, object]:
+def _pattern(search: str) -> str:
+    escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _bound(wanted: Wanted, record: Record, **more: object) -> dict[str, object]:
     below, above = _above()
+    ids = sorted(record.status)
     return {
         "below": list(below),
         "above": list(above),
+        "ids": ids,
+        "statuses_of": [str(record.status[one]) for one in ids],
+        "latest": [record.latest.get(one) for one in ids],
         "techniques": list(wanted.techniques),
         "difficulties": list(wanted.difficulties),
+        "statuses": list(wanted.statuses),
+        "search": wanted.search.strip(),
+        "pattern": _pattern(wanted.search.strip()),
         **more,
     }
 
 
-def counted(
-    root: Database, wanted: Wanted, attempted: Collection[str], solved: set[str]
-) -> Counted:
+def counted(root: Database, wanted: Wanted, record: Record) -> Counted:
     refreshed(root)
+    bound = _bound(wanted, record)
     with root.connect() as conn:
-        tags = conn.execute(TAGS, _bound(wanted)).all()
-        labels = conn.execute(
-            LABELS, _bound(wanted, attempted=list(attempted), solved=list(solved))
-        ).all()
+        tags = conn.execute(TAGS, bound).all()
+        labels = conn.execute(LABELS, bound).all()
+        statuses = conn.execute(STATUSES, bound).all()
     return Counted(
         tags=[(tag, total, count) for tag, total, count in tags],
         difficulties={row.label: row.counted for row in labels if row.label is not None},
+        statuses={row.status: row.counted for row in statuses},
         shown=sum(row.shown for row in labels),
-        progress=ProblemProgress(
-            total=sum(row.total for row in labels),
-            attempted=sum(row.attempted for row in labels),
-            solved=sum(row.solved for row in labels),
-        ),
     )
 
 
-def tried_shown(root: Database, wanted: Wanted, tried: Collection[str]) -> set[str]:
-    """The problems among `tried` that pass both filters."""
-    if not tried:
-        return set()
+def page_ids(root: Database, wanted: Wanted, record: Record, start: int, count: int) -> list[str]:
+    """The problems passing every filter, in the listing's order."""
     with root.connect() as conn:
-        return set(conn.execute(TRIED, _bound(wanted, tried=list(tried))).scalars())
+        return list(conn.execute(PAGE, _bound(wanted, record, start=start, count=count)).scalars())
 
 
-def untried_page(
-    root: Database, wanted: Wanted, tried: Iterable[str], start: int, count: int
-) -> list[str]:
-    """The problems never attempted that pass both filters, by id, from
-    `start`."""
-    if count <= 0:
-        return []
-    bound = _bound(wanted, tried=list(tried), start=start, count=count)
+def random_id(root: Database, wanted: Wanted, record: Record) -> str | None:
+    """One problem passing every filter, at random; a solved one only where
+    the status filter names solved problems."""
+    refreshed(root)
     with root.connect() as conn:
-        return list(conn.execute(UNTRIED, bound).scalars())
+        return conn.execute(RANDOM, _bound(wanted, record)).scalar_one_or_none()

@@ -7,8 +7,8 @@ cards and the knowledge modules.
 
 ## Claiming a code
 
-- **A code carries the criterion for claiming it**, not only its name: its
-  kind, what earns it, and the near miss it is confused with. The near miss
+- **A code carries the criterion for claiming it**: its kind, what earns it,
+  and the near miss it is confused with. The near miss
   decides cases, because disputes are about boundaries rather than definitions.
   The codes are four kinds of thing, and one question is answered differently
   for each.
@@ -64,6 +64,10 @@ cards and the knowledge modules.
 
 - **Versioned as code, not stored as data.** A file shipped with the package,
   not a datastore the engine writes.
+- **A code carries a display name, such as "Sliding window", which the learner
+  reads wherever the code is named.** The name never reaches a prompt, so
+  renaming a technique leaves every prompt hash unchanged. A retired code reads
+  as itself.
 - **A code is never deleted**, because records carrying it outlive it.
   Retirement means an entry in an alias map, applied when grouping. The map is
   deferred until a code is first retired, since none has been.

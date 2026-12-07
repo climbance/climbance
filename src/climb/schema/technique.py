@@ -32,6 +32,7 @@ class Technique(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     code: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
+    name: str = Field(min_length=1)  # as a learner reads it: "Sliding window"
     kind: Kind
     earns: str = Field(min_length=1)
     near_miss: str = Field(min_length=1)  # the code it is confused with, which decides cases

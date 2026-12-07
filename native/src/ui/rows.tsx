@@ -135,12 +135,15 @@ export function Stats({ children }: { children: ReactNode }) {
   );
 }
 
-/** A small outlined label, sized to the meta line it sits in. */
-export function Badge({ label }: { label: string }) {
+/** A small outlined label, sized to the meta line it sits in. `icon` sits before the label, as a difficulty's band. */
+export function Badge({ label, icon }: { label: string; icon?: ReactNode }) {
   const theme = useTheme();
   return (
     <View
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[1],
         borderWidth: 1,
         borderColor: theme.colors.outline,
         borderRadius: radius(theme).md,
@@ -148,6 +151,7 @@ export function Badge({ label }: { label: string }) {
         paddingVertical: space.px,
       }}
     >
+      {icon}
       <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
         {label}
       </Text>

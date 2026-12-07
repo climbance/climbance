@@ -25,7 +25,7 @@ from climb.schema import (
 def entry(code: str) -> Technique:
     """A vocabulary entry with the criterion fields filled in, so a test about
     the code says only that."""
-    return Technique(code=code, kind=Kind.PROCEDURE, earns="e", near_miss="n")
+    return Technique(code=code, name="N", kind=Kind.PROCEDURE, earns="e", near_miss="n")
 
 
 def make_attempt(id: str) -> Attempt:

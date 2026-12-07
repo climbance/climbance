@@ -8,33 +8,35 @@ export function Chips(props: {
   chips: BankChip[]
   counted: boolean
   onPress: (value: string | number) => void
+  // several chips on at once, each widening the filter, as the problem listing's
+  multiple?: boolean
+  // the label read by a screen reader alone, where the chips name themselves
+  unlabelled?: boolean
 }) {
+  const group = { variant: 'outline', size: 'sm', className: 'w-auto flex-wrap', 'aria-label': props.label } as const
+  const on = props.chips.filter((chip) => chip.on).map((chip) => String(chip.value))
+  const items = props.chips.map((chip) => (
+    <ToggleGroupItem key={chip.value} value={String(chip.value)} onClick={() => props.onPress(chip.value)}>
+      {chip.label}
+      {props.counted && (
+        <span className="inline-block min-w-[2ch] text-right text-muted-foreground tabular-nums">
+          {chip.count}
+        </span>
+      )}
+    </ToggleGroupItem>
+  ))
   return (
     <div className="flex items-baseline gap-3">
-      <span className="w-20 shrink-0 text-meta text-muted-foreground">{props.label}</span>
-      {/* the filters are toggles, drawn as the problem listing's are */}
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        className="w-auto flex-wrap"
-        value={String(props.chips.find((chip) => chip.on)?.value ?? '')}
-      >
-        {props.chips.map((chip) => (
-          <ToggleGroupItem
-            key={chip.value}
-            value={String(chip.value)}
-            onClick={() => props.onPress(chip.value)}
-          >
-            {chip.label}
-            {props.counted && (
-              <span className="inline-block min-w-[2ch] text-right text-muted-foreground tabular-nums">
-                {chip.count}
-              </span>
-            )}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      {!props.unlabelled && <span className="w-20 shrink-0 text-meta text-muted-foreground">{props.label}</span>}
+      {props.multiple ? (
+        <ToggleGroup type="multiple" {...group} value={on}>
+          {items}
+        </ToggleGroup>
+      ) : (
+        <ToggleGroup type="single" {...group} value={on[0] ?? ''}>
+          {items}
+        </ToggleGroup>
+      )}
     </div>
   )
 }

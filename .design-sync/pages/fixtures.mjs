@@ -8,7 +8,7 @@ const AT = '2026-11-20T10:00:00Z';
 // the clock the pages are captured at, so a relative date reads the same every sync
 export const NOW = '2026-11-24T12:00:00Z';
 
-const PROBLEMS = [
+const FIRST = [
   ['p-calm', 'Longest Calm Stretch', 'medium', ['sliding-window'], 3, 1],
   ['p-ledger', 'Settle the Ledger', 'easy', ['hashing'], 1, 1],
   ['p-ferry', 'Ferry Loading Order', 'medium', ['greedy', 'sorting'], 2, 0],
@@ -21,25 +21,83 @@ const PROBLEMS = [
   ['p-mosaic', 'Mosaic Colour Runs', 'hard', ['dynamic-programming', 'prefix-sum'], 0, 0],
 ];
 
-const row = ([problem_id, title, difficulty, techniques, attempt_count, solved_count]) => ({
-  problem_id, title, difficulty, techniques, attempt_count, solved_count,
-  last_attempt_at: attempt_count ? AT : null,
-});
-
-const count = (names) => names.map((name) => ({ name, count: PROBLEMS.filter((p) => p[2] === name || p[3].includes(name)).length, on: false }));
-
-const listing = {
-  rows: PROBLEMS.map(row),
-  difficulties: count(['easy', 'medium', 'hard']),
-  tags: count([...new Set(PROBLEMS.flatMap((p) => p[3]))].sort()),
-  shown: PROBLEMS.length,
-  page: 1,
-  pages: 1,
-  progress: { total: PROBLEMS.length, attempted: 4, solved: 2 },
+// fifty more, so the listing pages: a technique, a difficulty and a record
+// cycled by index, attempted on every third and solved on every fifth
+const MORE = [
+  'Tidal Gauge Peaks', 'Lantern Street Pairs', 'Quarry Block Stacks', 'Signal Fire Chain', 'Granary Shelf Order',
+  'Kite String Knots', 'Beacon Hill Paths', 'Mill Wheel Turns', 'Spice Market Scales', 'Harbour Crane Shifts',
+  'Glacier Melt Days', 'Copper Wire Splices', 'Ballot Box Tally', 'Vineyard Terrace Rows', 'Pilgrim Route Inns',
+  'Clock Gear Teeth', 'Fishing Net Mesh', 'Library Return Slots', 'Weather Vane Turns', 'Bakery Oven Queue',
+  'Salt Flat Crossing', 'Paper Crane Folds', 'Night Market Stalls', 'Aqueduct Arch Spans', 'Choir Seat Plan',
+  'Lighthouse Keeper Rota', 'Marble Run Drops', 'Ferris Wheel Cabins', 'Archive Box Labels', 'Train Yard Shunts',
+  'River Delta Channels', 'Puzzle Box Locks', 'Tea Leaf Grades', 'Dune Buggy Laps', 'Postal Sorting Bins',
+  'Bridge Toll Counts', 'Garden Hose Kinks', 'Bee Hive Frames', 'Opera Ticket Rows', 'Bicycle Gear Ratios',
+  'Cave Survey Lines', 'Mint Coin Stacks', 'Kayak Rental Slots', 'Rope Ladder Rungs', 'Sundial Shadow Marks',
+  'Pottery Kiln Loads', 'Theatre Light Cues', 'Mountain Hut Bunks', 'Sail Loft Patterns', 'Weaver Loom Threads',
+];
+const CODES = ['sliding-window', 'hashing', 'greedy', 'binary-search', 'prefix-sum', 'two-pointers', 'heap', 'breadth-first-search', 'dynamic-programming', 'stack'];
+const BANDS = ['easy', 'medium', 'hard'];
+const PROBLEMS = [
+  ...FIRST,
+  ...MORE.map((title, i) => {
+    const attempts = i % 5 === 0 ? 1 + (i % 3) : i % 3 === 0 ? 1 + (i % 4) : 0;
+    return [`p-${title.toLowerCase().split(' ')[0]}-${i}`, title, BANDS[(i + Math.floor(i / 3)) % 3], [CODES[(i + Math.floor(i / 5)) % CODES.length]], attempts, i % 5 === 0 ? 1 : 0];
+  }),
+];
+// as the vocabulary names each technique
+const NAMES = {
+  'sliding-window': 'Sliding window', hashing: 'Hashing', greedy: 'Greedy', sorting: 'Sorting',
+  'dynamic-programming': 'Dynamic programming', 'binary-search': 'Binary search', 'prefix-sum': 'Prefix sums',
+  graphs: 'Graphs', 'breadth-first-search': 'Breadth-first search', 'two-pointers': 'Two pointers', math: 'Math',
+  heap: 'Heap', stack: 'Stack',
 };
 
+// each problem's latest attempt, a day apart down the list, so the order reads
+const attemptedAt = (i) => new Date(Date.parse(AT) - i * 86_400_000).toISOString();
+const row = ([problem_id, title, difficulty, techniques, attempt_count, solved_count], i = 0) => ({
+  problem_id, title, difficulty, techniques, attempt_count, solved_count,
+  last_attempt_at: attempt_count ? attemptedAt(i) : null,
+});
+const statusOf = (p) => (p[5] > 0 ? 'solved' : p[4] > 0 ? 'attempted' : 'not-started');
+
+// the listing as the engine answers it, `api/problems.md`: every filter in
+// the query, each chip counting what the other filters leave, 25 a page
+function listing(query = new URLSearchParams()) {
+  const q = (query.get('q') ?? '').trim().toLowerCase();
+  const wanted = { difficulty: query.getAll('difficulty'), technique: query.getAll('technique'), status: query.getAll('status') };
+  const passes = (p, skip) =>
+    (skip === 'difficulty' || !wanted.difficulty.length || wanted.difficulty.includes(p[2])) &&
+    (skip === 'technique' || !wanted.technique.length || p[3].some((one) => wanted.technique.includes(one))) &&
+    (skip === 'status' || !wanted.status.length || wanted.status.includes(statusOf(p))) &&
+    (!q || p[1].toLowerCase().includes(q));
+  const indexed = PROBLEMS.map((p, i) => [p, i]);
+  const rank = { attempted: 0, 'not-started': 1, solved: 2 };
+  const shown = indexed
+    .filter(([p]) => passes(p))
+    .sort(([a, i], [b, j]) => rank[statusOf(a)] - rank[statusOf(b)] || (statusOf(a) === 'not-started' ? (a[0] < b[0] ? -1 : 1) : i - j));
+  const chips = (kind, names, label = (one) => one) =>
+    names.map((name) => ({
+      name, label: label(name), on: wanted[kind].includes(name),
+      count: PROBLEMS.filter((p) => passes(p, kind) && (kind === 'difficulty' ? p[2] === name : kind === 'status' ? statusOf(p) === name : p[3].includes(name))).length,
+    }));
+  const pages = Math.max(1, Math.ceil(shown.length / 25));
+  const page = Math.min(pages, Math.max(1, Number(query.get('page') ?? 1) || 1));
+  const tagged = [...new Set(PROBLEMS.flatMap((p) => p[3]))];
+  const carried = (name) => PROBLEMS.filter((p) => p[3].includes(name)).length;
+  return {
+    rows: shown.slice((page - 1) * 25, page * 25).map(([p, i]) => row(p, i)),
+    difficulties: chips('difficulty', BANDS),
+    tags: chips('technique', tagged.sort((a, b) => carried(b) - carried(a) || (a < b ? -1 : 1)), (one) => NAMES[one] ?? one),
+    statuses: chips('status', ['not-started', 'attempted', 'solved']),
+    shown: shown.length,
+    pickable: wanted.status.length ? shown.length : shown.filter(([p]) => statusOf(p) !== 'solved').length,
+    page,
+    pages,
+  };
+}
+
 const author = {
-  problems: PROBLEMS.map(([problem_id, title, difficulty, techniques], i) => ({
+  problems: FIRST.map(([problem_id, title, difficulty, techniques], i) => ({
     problem_id, title, difficulty, techniques,
     target_template: i % 3 === 0 ? null : `${techniques[0]}-core`,
     target_technique: i % 3 === 0 ? techniques[0] : null,
@@ -654,7 +712,7 @@ const launched = { ...snapshot, courses: snapshot.courses.filter((one) => one.sl
 // answers one request, or returns null for one the fixtures do not hold
 // `memory` is the page's own: a submission made on it is read back. `dev` is
 // the build's dev mode
-export function respond(method, path, body, scenario = null, memory = {}, { dev = true } = {}) {
+export function respond(method, path, body, scenario = null, memory = {}, { dev = true, query } = {}) {
   const route = `${method} ${path}`;
   const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
   if (route === 'GET /api/ai-tasks') return state.tasks;
@@ -670,7 +728,11 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   if (route === 'GET /api/knowledge/snapshot') return boards[scenario] ? withAlgo(served) : served;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
-  if (route === 'GET /api/problems') return listing;
+  if (route === 'GET /api/problems') return listing(query);
+  if (route === 'GET /api/random-problem') {
+    const [first] = listing(query).rows.filter((one) => query?.getAll('status').length || one.solved_count === 0);
+    return { problem_id: first?.problem_id ?? null };
+  }
   if (route === 'GET /api/cards') return boards[scenario]?.cards ?? (scenario === 'practised' ? [listedWindow] : []);
   if (route === 'GET /api/cards/hashing') return studiedHashing;
   if (route === 'GET /api/cards/sliding-window')

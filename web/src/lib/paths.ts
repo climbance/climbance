@@ -17,7 +17,7 @@ export function fromPath(from: ProblemFrom): string {
     case 'card':
       return cardPath(from.slug)
     case 'listing':
-      return '/algorithms/problems'
+      return from.query ? `/algorithms/problems?${from.query}` : '/algorithms/problems'
     case 'technique':
       return `/algorithms/techniques/${encodeURIComponent(from.technique)}`
     case 'board':

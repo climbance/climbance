@@ -32,8 +32,8 @@ export function ProblemPage() {
   const technique = search.get('technique')
   const slug = search.get('card')
   // the listing is the third page a pick comes from, beside a technique and a
-  // card, and it names no record of its own
-  const listing = search.get('from') === 'problems'
+  // card. It names no record of its own, and `?list=` carries its filters
+  const listing = search.get('from') === 'problems' ? (search.get('list') ?? '') : null
   // read only where the pick came from a card: the sitting returns to it, and
   // the claim answers for that card's technique
   const card = useLoaded(

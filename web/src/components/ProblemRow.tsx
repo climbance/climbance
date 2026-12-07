@@ -1,3 +1,4 @@
+import { attemptsLabel, type ListingRow } from '@climb/core'
 import { ArrowRight, Check, Dot } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -68,6 +69,41 @@ export function ProblemList({ rows, dense }: { rows: ProblemLine[]; dense?: bool
           stats={(row.stats ?? []).map((value) => ({ label: '', value }))}
           // a fixed slot at the right edge, so the difficulties read down one column
           aside={graded ? <span className="w-22">{row.difficulty && <Difficulty label={row.difficulty} />}</span> : undefined}
+        />
+      ))}
+    </PickPanel>
+  )
+}
+
+// the problems listing's rows: no lead, the record before the difficulty,
+// and the techniques under the title where the row shows them.
+// `web-app/pages/problems/listing/`
+export function ListedProblems({ rows, to }: { rows: ListingRow[]; to: (id: string) => string }) {
+  return (
+    <PickPanel>
+      {rows.map((row) => (
+        <PickRow
+          key={row.id}
+          to={to(row.id)}
+          title={row.title}
+          note={row.note ?? undefined}
+          stats={
+            row.record?.kind === 'attempted'
+              ? [{ label: attemptsLabel(row.record.attempts), value: row.record.attempts }]
+              : []
+          }
+          aside={
+            <>
+              {row.record?.kind === 'solved' && (
+                <span className="flex items-center">
+                  <Check role="img" aria-label="solved" className="size-4 text-verdict-passed">
+                    <title>solved</title>
+                  </Check>
+                </span>
+              )}
+              <span className="ml-2 w-22">{row.difficulty && <Difficulty label={row.difficulty} />}</span>
+            </>
+          }
         />
       ))}
     </PickPanel>

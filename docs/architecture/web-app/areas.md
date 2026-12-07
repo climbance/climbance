@@ -40,7 +40,7 @@ act, the rows and panels, and the sections of a long page.
   The main column is centred in the window and spans at most 60rem
   including its gutters. Equal outer columns keep it centred when empty.
 - **Each page supplies its own context.** A card shows its study actions
-  and progress. The problems listing offers a cold problem. The right
+  and progress. The problems listing has no right column. The right
   column stays in view while the main column scrolls.
 - **Prose stops at 52rem inside the content column**, about 100 characters
   a line. A line of prose wider than that is hard to track back to the

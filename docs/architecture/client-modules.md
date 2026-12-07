@@ -83,7 +83,6 @@ flowchart LR
         core_deletion["deletion"]
         core_grid["grid"]
         core_lessonbank["lessonbank"]
-        core_problemscreen["problemscreen"]
         core_recallscreen["recallscreen"]
     end
     subgraph g2["Shared core: Web app and Native app"]
@@ -131,6 +130,7 @@ flowchart LR
         core_placement["placement"]
         core_practice["practice"]
         core_privacy["privacy"]
+        core_problemscreen["problemscreen"]
         core_queue["queue"]
         core_reading["reading"]
         core_recall["recall"]
@@ -218,7 +218,7 @@ flowchart LR
     core_lessons --> core_order
     core_lessons --> core_words
     core_lessontext --> core_graph
-    core_listing --> core_api
+    core_listing --> core_problemscreen
     core_mapview --> core_layout
     core_metric --> core_types
     core_metric --> core_words

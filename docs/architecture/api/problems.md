@@ -30,23 +30,28 @@ and retiring one hold to.
 
 ## The listing
 
-- **`/api/problems` answers one page of twenty rows, each filter's chip counts
-  and the page count.** The request names the techniques, the difficulties and
-  the page. On 2026-11-30 the whole listing of 1,033 problems was 227 KB and
-  cost about 30 ms of CPU, and both clients showed twenty rows of it.
+- **`/api/problems` answers one page of twenty-five rows, each filter's chip
+  counts and the page count.** The request names the techniques, the
+  difficulties, the statuses, the title search `q` and the page. On 2026-11-30
+  the whole listing of 1,033 problems was 227 KB and cost about 30 ms of CPU.
 - **The rows and the counts are read in SQL over the corpus views.**
-  `served_problems` gives each problem's label, and `served_problem_codes` its
-  codes. A problem carries each code above its own as well, from pairs the
-  vocabulary passes in the query, as `lineage` gives on a row.
-  `src/climb/problems/listing.py` holds the queries.
-- **The page keeps the order `every` gives.** A problem never attempted sorts
-  by id, ahead of every attempted one. So the query cuts the page from the
-  problems never attempted, by id, and the attempted ones passing the filters
-  are read by id and sorted after them.
-- **Each chip counts what pressing it would leave.** A difficulty's count holds
-  the technique filter, and a technique's count holds the difficulty filter.
-  The techniques keep the order of their counts over every served problem, so
-  no chip moves as a count does.
-- The listing's `progress` counts all served problems and how many distinct
-  problems the signed-in user has attempted and solved unaided. These totals
-  include every difficulty and technique on every page.
+  `served_problems` gives each problem's label, `served_problem_codes` its
+  codes and the problems table its title. A problem carries each code above
+  its own as well, from pairs the vocabulary passes in the query, as `lineage`
+  gives on a row. `src/climb/problems/listing.py` holds the queries.
+- **The user's status on each problem is passed into the query.** The API
+  reads the user's attempts and passes each attempted problem's status and
+  latest attempt as arrays. An unaided solve makes a problem solved, as the
+  row's solved count reads it, and any other attempt makes it attempted.
+- **The page orders attempted problems first, then those not started, then
+  solved ones.** Attempted and solved problems each read the latest attempt
+  first. Problems not started read by id under the "C" collation, so the order
+  is stable across pages.
+- **Each chip counts what pressing it would leave.** Each filter's counts hold
+  every other filter and the search. A technique chip carries the technique's
+  display name as `label`. The techniques keep the order of their counts over
+  every served problem, so no chip moves as a count does.
+- **`/api/random-problem` names one problem of the filtered set, picked in
+  SQL.** It takes the listing's filters without the page. With no status
+  filter it leaves solved problems out. The listing's `pickable` counts the
+  problems the pick draws from, and the page hides its button at zero.

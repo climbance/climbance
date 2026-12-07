@@ -10,18 +10,19 @@ from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
 from climb.board import problem_row
-from climb.board.candidates import stalest
 from climb.log import AttemptLog
 from climb.problems.listing import (
     PER_PAGE,
-    ProblemProgress,
+    Record,
+    Status,
     Wanted,
     counted,
-    tried_shown,
-    untried_page,
+    page_ids,
+    random_id,
 )
 from climb.schema import Attempt, ProblemDifficulty
 from climb.solution_claims import named_heads
+from climb.techniques import display_name
 
 router = APIRouter()
 
@@ -41,9 +42,11 @@ class Listed(BaseModel):
 
 class Chip(BaseModel):
     """One filter's press, counting what pressing it would leave:
-    `web-app/pages/problems/listing/`."""
+    `web-app/pages/problems/listing/`. `label` is a technique's display name,
+    and the name itself for the other filters."""
 
     name: str
+    label: str
     count: int
     on: bool
 
@@ -54,39 +57,57 @@ class Listing(BaseModel):
     # every technique a served problem carries, the most carried first, so no
     # chip moves as a count does
     tags: list[Chip]
+    statuses: list[Chip]  # not started, attempted, solved
     shown: int
+    # the problems a random pick draws from: solved ones only where asked for
+    pickable: int
     page: int
     pages: int
-    progress: ProblemProgress
+
+
+class RandomProblem(BaseModel):
+    problem_id: str | None
+
+
+Techniques = Annotated[list[str], Query(alias="technique")]
+Difficulties = Annotated[list[str], Query(alias="difficulty")]
+Statuses = Annotated[list[Status], Query(alias="status")]
+
+
+def _record(attempts: list[Attempt]) -> tuple[Record, dict[str, list[Attempt]]]:
+    by_problem: dict[str, list[Attempt]] = defaultdict(list)
+    for attempt in attempts:
+        by_problem[attempt.problem_id].append(attempt)
+    return Record(
+        status={
+            one: Status.SOLVED if any(a.solved_unaided for a in tried) else Status.ATTEMPTED
+            for one, tried in by_problem.items()
+        },
+        latest={one: max(a.finished_at for a in tried) for one, tried in by_problem.items()},
+    ), by_problem
 
 
 @router.get("/problems")
 def listing(
     root: Root,
     user_id: UserId,
-    technique: Annotated[list[str], Query()] = [],  # noqa: B006
-    difficulty: Annotated[list[str], Query()] = [],  # noqa: B006
+    technique: Techniques = [],  # noqa: B006
+    difficulty: Difficulties = [],  # noqa: B006
+    status: Statuses = [],  # noqa: B006
+    q: str = "",
     page: int = 1,
 ) -> Listing:
-    wanted = Wanted(tuple(technique), tuple(difficulty))
-    attempts = AttemptLog(root).attempts(user_id)
-    by_problem: dict[str, list[Attempt]] = defaultdict(list)
-    for attempt in attempts:
-        by_problem[attempt.problem_id].append(attempt)
-    solved = {attempt.problem_id for attempt in attempts if attempt.solved_unaided}
-    found = counted(root, wanted, by_problem, solved)
+    wanted = Wanted(tuple(technique), tuple(difficulty), tuple(status), q)
+    record, by_problem = _record(AttemptLog(root).attempts(user_id))
+    found = counted(root, wanted, record)
     pages = max(1, ceil(found.shown / PER_PAGE))
     page = min(max(1, page), pages)
-    start, stop = (page - 1) * PER_PAGE, page * PER_PAGE
-
-    # every problem never attempted sorts ahead of every attempted one
-    tried = named_heads(root, tried_shown(root, wanted, by_problem))[0]
-    untried = found.shown - len(tried)
-    ids = untried_page(root, wanted, by_problem, start, min(stop, untried) - start)
-    heads = {one.id: one for one in [*named_heads(root, ids)[0], *tried]}
-    ids += [one.id for one in stalest(tried, attempts)][max(0, start - untried) : stop - untried]
-
+    ids = page_ids(root, wanted, record, (page - 1) * PER_PAGE, PER_PAGE)
+    heads = {one.id: one for one in named_heads(root, ids)[0]}
     rows = [problem_row(heads[one], by_problem[one]) for one in ids]
+    by_status = {one: found.statuses.get(one, 0) for one in Status}
+    unsolved = by_status[Status.NOT_STARTED] + by_status[Status.ATTEMPTED]
+    pickable = found.shown if status else unsolved
     return Listing(
         rows=[
             Listed(
@@ -101,15 +122,35 @@ def listing(
             for row in rows
         ],
         difficulties=[
-            Chip(name=one, count=found.difficulties.get(one, 0), on=one in difficulty)
+            Chip(name=one, label=one, count=found.difficulties.get(one, 0), on=one in difficulty)
             for one in ProblemDifficulty
         ],
         tags=[
-            Chip(name=name, count=count, on=name in technique)
+            Chip(name=name, label=display_name(name), count=count, on=name in technique)
             for name, _, count in sorted(found.tags, key=lambda one: (-one[1], one[0]))
         ],
+        statuses=[
+            Chip(name=one, label=one, count=count, on=one in status)
+            for one, count in by_status.items()
+        ],
         shown=found.shown,
+        pickable=pickable,
         page=page,
         pages=pages,
-        progress=found.progress,
     )
+
+
+@router.get("/random-problem")
+def random_problem(
+    root: Root,
+    user_id: UserId,
+    technique: Techniques = [],  # noqa: B006
+    difficulty: Difficulties = [],  # noqa: B006
+    status: Statuses = [],  # noqa: B006
+    q: str = "",
+) -> RandomProblem:
+    """One problem from the listing's filtered set, as Open a random problem
+    opens it."""
+    wanted = Wanted(tuple(technique), tuple(difficulty), tuple(status), q)
+    record, _ = _record(AttemptLog(root).attempts(user_id))
+    return RandomProblem(problem_id=random_id(root, wanted, record))

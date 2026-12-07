@@ -140,6 +140,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/random-problem': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Random Problem
+     * @description One problem from the listing's filtered set, as Open a random problem
+     *     opens it.
+     */
+    get: operations['random_problem_api_random_problem_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/cards/{slug}/recall': {
     parameters: {
       query?: never;
@@ -2436,11 +2457,14 @@ export interface components {
     /**
      * Chip
      * @description One filter's press, counting what pressing it would leave:
-     *     `web-app/pages/problems/listing/`.
+     *     `web-app/pages/problems/listing/`. `label` is a technique's display name,
+     *     and the name itself for the other filters.
      */
     Chip: {
       /** Name */
       name: string;
+      /** Label */
+      label: string;
       /** Count */
       count: number;
       /** On */
@@ -3141,13 +3165,16 @@ export interface components {
       difficulties: components['schemas']['Chip'][];
       /** Tags */
       tags: components['schemas']['Chip'][];
+      /** Statuses */
+      statuses: components['schemas']['Chip'][];
       /** Shown */
       shown: number;
+      /** Pickable */
+      pickable: number;
       /** Page */
       page: number;
       /** Pages */
       pages: number;
-      progress: components['schemas']['ProblemProgress'];
     };
     /**
      * Me
@@ -3523,15 +3550,6 @@ export interface components {
       status: components['schemas']['ProblemStatus'];
       retired_reason?: components['schemas']['RetirementReason'] | null;
     };
-    /** ProblemProgress */
-    ProblemProgress: {
-      /** Total */
-      total: number;
-      /** Attempted */
-      attempted: number;
-      /** Solved */
-      solved: number;
-    };
     /**
      * ProblemStatus
      * @enum {string}
@@ -3625,6 +3643,11 @@ export interface components {
      * @enum {string}
      */
     Provider: 'google' | 'github';
+    /** RandomProblem */
+    RandomProblem: {
+      /** Problem Id */
+      problem_id: string | null;
+    };
     /**
      * Rank
      * @description The order the pick offers in: `api/pick.md`.
@@ -4114,6 +4137,12 @@ export interface components {
       /** Device */
       device?: string | null;
     };
+    /**
+     * Status
+     * @description A user's record on a problem: an unaided solve, any attempt, or none.
+     * @enum {string}
+     */
+    Status: 'not-started' | 'attempted' | 'solved';
     /** Stint */
     Stint: {
       /** Id */
@@ -4996,6 +5025,8 @@ export interface operations {
       query?: {
         technique?: string[];
         difficulty?: string[];
+        status?: components['schemas']['Status'][];
+        q?: string;
         page?: number;
       };
       header?: never;
@@ -5011,6 +5042,40 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Listing'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  random_problem_api_random_problem_get: {
+    parameters: {
+      query?: {
+        technique?: string[];
+        difficulty?: string[];
+        status?: components['schemas']['Status'][];
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RandomProblem'];
         };
       };
       /** @description Validation Error */

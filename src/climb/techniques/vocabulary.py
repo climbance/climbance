@@ -32,6 +32,13 @@ def criterion(code: str) -> list[str]:
     ]
 
 
+def display_name(code: str) -> str:
+    """A code as a learner reads it. A retired code has no entry, so it reads
+    as itself."""
+    entry = criteria().get(code)
+    return entry.name if entry is not None else code
+
+
 @cache
 def codes() -> frozenset[str]:
     return frozenset(criteria())

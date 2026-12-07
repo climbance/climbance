@@ -154,7 +154,18 @@
         {
           "name": "algorithms-problems",
           "path": "/algorithms/problems",
-          "shows": "the problem listing: ten invented problems, two solved and two attempted"
+          "shows": "the problem listing's first page of 60 invented problems: the attempted ones first with their attempts, then those not started, no technique named on either, and Open a random problem above the list"
+        },
+        {
+          "name": "algorithms-problems-filtered-solved",
+          "path": "/algorithms/problems?status=solved",
+          "shows": "the problem listing filtered to solved problems: each row's check and its techniques by name, 12 problems and Clear the filters"
+        },
+        {
+          "name": "algorithms-problems-phone",
+          "path": "/algorithms/problems",
+          "width": 390,
+          "shows": "the problem listing at phone width: the filters wrapping, and each row's attempts under its title"
         },
         {
           "name": "algorithms-problems-card",

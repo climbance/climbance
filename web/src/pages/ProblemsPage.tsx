@@ -1,84 +1,88 @@
 import {
-  clearFilters,
-  listingHeading,
+  ALGORITHMS_PROBLEMS,
+  CLEAR_THE_FILTERS,
+  cleared,
+  listingFilter,
+  listingParams,
   listingQuery,
+  listingRow,
   listingView,
-  NO_FILTER,
+  OF,
+  OPEN_RANDOM_PROBLEM,
+  pickQuery,
   PROBLEMS_NONE,
   PROBLEMS_NONE_MATCH,
   PROBLEMS_NOTE,
-  ALGORITHMS_PROBLEMS,
+  problemsCount,
+  SEARCH_BY_TITLE,
+  searched,
+  SHOW_EVERY_TECHNIQUE,
+  STATUS_LABELS,
+  techniqueLabels,
+  techniqueMenuLabel,
   toggled,
   type ListingFilter,
-  OF,
 } from '@climb/core'
-import { useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { Chips } from '@/components/Chips'
+import { FilterMenu } from '@/components/FilterMenu'
 import { Loaded } from '@/components/Loaded'
-import { Rail } from '@/components/PageFrame'
 import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
-import { Panel, Stat } from '@/components/Panel'
-import { ProgressBar } from '@/components/ProgressBar'
-import { SectionHeading } from '@/components/SectionHeading'
-import { TechniqueFilter } from '@/components/TechniqueFilter'
-import { ProblemList } from '@/components/ProblemRow'
-import { listedLine } from '@/lib/problemLines'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ListedProblems } from '@/components/ProblemRow'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 
 // every served problem, one page at a time, where the board reaches them one
-// technique at a time. The engine filters, counts and pages: `api/problems.md`
+// technique at a time. The engine filters, counts, orders and pages:
+// `api/problems.md`, and `web-app/pages/problems/listing/` gives the page
 export function ProblemsPage() {
-  // the filters and the page in the URL, so a filtered listing is a link the user can keep
-  const [search, setSearch] = useSearchParams()
-  const filter: ListingFilter = {
-    techniques: search.getAll('technique'),
-    difficulties: search.getAll('difficulty'),
-    page: Math.max(1, Number(search.get('page') ?? 1) || 1),
-  }
+  // every filter, the search and the page in the URL, so the way back from a
+  // problem returns to the same list
+  const [params, setParams] = useSearchParams()
+  const filter = listingFilter(params)
+  const navigate = useNavigate()
+  const [typed, setTyped] = useState(filter.search)
   // a new filter keeps the last page shown until its own arrives
   const listed = useLoaded(
     (signal) => api.GET('/api/problems', { signal, params: { query: listingQuery(filter) } }),
     'problems',
-    search.toString(),
+    listingParams({ ...filter, every: false }).toString(),
   )
-  const progress = listed.data?.progress
 
-  function go(next: ListingFilter) {
-    const params = new URLSearchParams()
-    for (const one of next.techniques) params.append('technique', one)
-    for (const one of next.difficulties) params.append('difficulty', one)
-    if (next.page > 1) params.set('page', String(next.page))
-    setSearch(params)
+  function go(next: ListingFilter, replace = false) {
+    setParams(listingParams(next), { replace })
+  }
+
+  // the search asks the engine once typing pauses, and each pause replaces
+  // the address rather than adding a step to the way back
+  useEffect(() => {
+    if (typed === filter.search) return
+    const wait = setTimeout(() => go(searched(filter, typed), true), 250)
+    return () => clearTimeout(wait)
+  })
+
+  function opened(id: string, drilled: string | null) {
+    const query = new URLSearchParams({ from: 'problems', list: listingParams(filter).toString() })
+    // the one tag the listing is filtered to is the technique the claim then
+    // ticks, as a pick from the board ticks its own
+    if (drilled !== null) query.set('technique', drilled)
+    return `/algorithms/problems/${encodeURIComponent(id)}?${query.toString()}`
+  }
+
+  async function openRandom(drilled: string | null) {
+    const { data } = await api.GET('/api/random-problem', { params: { query: pickQuery(filter) } })
+    if (data?.problem_id) navigate(opened(data.problem_id, drilled))
   }
 
   return (
     <section className="space-y-section">
       <PageHeader title={ALGORITHMS_PROBLEMS.label} note={PROBLEMS_NOTE} />
-      {progress && (
-        <Rail>
-          <Panel>
-            <h2 className="text-headline">Your problem progress</h2>
-            <Stat value={`${progress.solved} / ${progress.total}`} label="Problems solved" />
-            {progress.total > 0 && (
-              <ProgressBar value={progress.solved} total={progress.total} label="Problems solved" />
-            )}
-            <dl className="space-y-2 border-t pt-3 text-meta">
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Attempted, unsolved</dt>
-                <dd className="font-semibold tabular-nums">{progress.attempted - progress.solved}</dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Unattempted</dt>
-                <dd className="font-semibold tabular-nums">{progress.total - progress.attempted}</dd>
-              </div>
-            </dl>
-          </Panel>
-        </Rail>
-      )}
       <Loaded
         of={OF.problems}
         state={listed}
@@ -87,73 +91,84 @@ export function ProblemsPage() {
       >
         {(listed) => {
           const view = listingView(listed, filter)
+          const labels = techniqueLabels(view)
           return (
-            <div className="space-y-section">
-              <section aria-label="Problem filters" className="flex flex-wrap items-center gap-2">
-                <ToggleGroup
-                  type="multiple"
-                  variant="outline"
-                  size="sm"
-                  aria-label="Difficulty"
-                  className="flex-wrap"
-                  value={filter.difficulties}
-                >
-                  {view.difficulties.map(({ name, count }) => (
-                    <ToggleGroupItem
-                      key={name}
-                      value={name}
-                      onClick={() => go(toggled(filter, 'difficulties', name))}
-                    >
-                      <span>{name}</span>
-                      <span className="min-w-[2ch] text-right text-muted-foreground tabular-nums">{count}</span>
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <TechniqueFilter
-                  tags={view.tags}
-                  selected={filter.techniques}
-                  onToggle={(name) => go(toggled(filter, 'techniques', name))}
-                />
+            <div className="space-y-stack">
+              <section aria-label="Problem filters" className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    type="search"
+                    aria-label={SEARCH_BY_TITLE}
+                    placeholder={SEARCH_BY_TITLE}
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    className="h-8 w-full sm:w-56"
+                  />
+                  <Chips
+                    label="Difficulty"
+                    unlabelled
+                    multiple
+                    counted
+                    chips={view.difficulties.map((one) => ({ value: one.name, ...one }))}
+                    onPress={(name) => go(toggled(filter, 'difficulties', String(name)))}
+                  />
+                  <FilterMenu
+                    label={techniqueMenuLabel(view, filter.techniques)}
+                    options={view.tags.map((one) => ({ value: one.name, ...one }))}
+                    counted
+                    search
+                    multiple
+                    onPick={(name) => name !== null && go(toggled(filter, 'techniques', name))}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Chips
+                    label="Status"
+                    unlabelled
+                    multiple
+                    counted
+                    chips={view.statuses.map((one) => ({ value: one.name, ...one, label: STATUS_LABELS[one.name] }))}
+                    onPress={(name) => go(toggled(filter, 'statuses', String(name)))}
+                  />
+                  <label className="flex items-center gap-2 text-meta">
+                    <Switch checked={filter.every} onCheckedChange={(every) => go({ ...filter, every }, true)} />
+                    {SHOW_EVERY_TECHNIQUE}
+                  </label>
+                </div>
               </section>
 
-              <section className="space-y-stack">
-                <SectionHeading
-                  title={listingHeading(view.filtered)}
-                  count={view.shown}
-                  aside={
-                    view.filtered && (
-                      <Button variant="ghost" size="sm" onClick={() => go(NO_FILTER)}>
-                        {clearFilters(filter)}
-                      </Button>
-                    )
-                  }
-                />
-                {view.shown === 0 ? (
-                  <p className="text-meta text-muted-foreground">{PROBLEMS_NONE_MATCH}</p>
-                ) : (
-                  <>
-                    <ProblemList
-                      // the one tag the listing is filtered to is the technique
-                      // the claim then ticks, as a pick from the board ticks its own
-                      rows={view.rows.map((one) =>
-                        listedLine(
-                          one,
-                          new URLSearchParams(
-                            view.drilled === null
-                              ? { from: 'problems' }
-                              : { from: 'problems', technique: view.drilled },
-                          ),
-                        ),
-                      )}
-                    />
-                    <Pager
-                      page={view.page}
-                      pages={view.pages}
-                      onPage={(page) => go({ ...filter, page })}
-                    />
-                  </>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="text-meta font-medium tabular-nums">{problemsCount(view.shown)}</p>
+                {view.filtered && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setTyped('')
+                      go(cleared(filter))
+                    }}
+                  >
+                    {CLEAR_THE_FILTERS}
+                  </Button>
                 )}
-              </section>
+                {view.pickable > 0 && (
+                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => void openRandom(view.drilled)}>
+                    {OPEN_RANDOM_PROBLEM}
+                  </Button>
+                )}
+              </div>
+
+              {view.shown === 0 ? (
+                <p className="text-meta text-muted-foreground">{PROBLEMS_NONE_MATCH}</p>
+              ) : (
+                <>
+                  <ListedProblems
+                    rows={view.rows.map((one) => listingRow(one, filter.every, labels))}
+                    to={(id) => opened(id, view.drilled)}
+                  />
+                  <Pager page={view.page} pages={view.pages} onPage={(page) => go({ ...filter, page })} />
+                </>
+              )}
             </div>
           )
         }}

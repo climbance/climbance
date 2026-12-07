@@ -191,7 +191,8 @@ export function submissionView(submitted: Submitted): SubmissionView {
 /** The page a problem was opened from: the way back from it returns there, `web-app/README.md`, The structure. */
 export type ProblemFrom =
   | { kind: 'card'; slug: string; title: string | null }
-  | { kind: 'listing' }
+  // `query` is the listing's own, so the way back returns to the same list
+  | { kind: 'listing'; query: string }
   | { kind: 'technique'; technique: string }
   | { kind: 'board' };
 
@@ -200,10 +201,10 @@ export type ProblemFrom =
 export function problemFrom(
   card: { slug: string; title: string | null } | null,
   technique: string | null,
-  listing: boolean,
+  listing: string | null,
 ): ProblemFrom {
   if (card !== null) return { kind: 'card', ...card };
-  if (listing) return { kind: 'listing' };
+  if (listing !== null) return { kind: 'listing', query: listing };
   if (technique !== null) return { kind: 'technique', technique };
   return { kind: 'board' };
 }

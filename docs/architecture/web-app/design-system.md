@@ -2,8 +2,7 @@
 
 The tokens, the shared components and the copy every page of both clients
 follows. `areas.md` gives the parts of a page. The Climbance design system on
-claude.ai shows the tokens and the components, and changes only when
-`/design-sync` runs again, as `.design-sync/NOTES.md` gives.
+claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
 
 ## Tokens and shapes
 
@@ -156,9 +155,8 @@ claude.ai shows the tokens and the components, and changes only when
 - **A number about a thing is a stat, not a label.** "2 attempts" sits in a
   row's stats, where it lines up with the same number on the next row.
 - **Not every control is a press.** A press is a `Button`. A tab, a row that
-  opens, a disclosure, which expands a row or a section in place, a sortable
-  column head and a map's node are each a shared component, never a raw
-  `<button>` or a `Button`. A tab drawn as a press reads as an act.
+  opens, a disclosure, a sortable column head and a map's node are each a
+  shared component, never a raw `<button>`. A tab drawn as a press reads as one.
 - **A list to browse and pick from is `PickRow`s, and records to sort and
   compare are a `DataGrid`.** A small grid of figures is a `FigureTable`, and
   a page's headline numbers are `Stats`. `Table` is a part of those, and no
@@ -194,7 +192,9 @@ claude.ai shows the tokens and the components, and changes only when
   and claim, each defined in `../concepts/terms/`. A reused noun misleads.
 - **The interface never says "sitting".** A line writes around it, or says
   "session", since the engine's term for a stretch of work reads as jargon.
-- **A tag reads in lower case**: "optional", "medium", "gap". Lower case keeps
-  a tag quieter than the title beside it.
+- **An unsolved problem names no technique the learner did not pick.** A
+  technique named beside it gives away the step the problem tests.
+- **A tag reads in lower case**, such as "optional" or "medium", so a tag reads
+  quieter than the title beside it.
 - **No text carries an exclamation mark.** A result is stated plainly, and an
   exclamation mark adds praise or alarm the result does not carry.

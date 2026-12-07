@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 
 import { type MenuOption, MENU_SEARCH } from '@climb/core'
@@ -17,6 +18,8 @@ export function FilterMenu(props: {
   options: MenuOption[]
   counted: boolean
   search?: boolean
+  // several options on at once: the menu stays open on a pick, and marks each one on
+  multiple?: boolean
   onPick: (value: string | null) => void
 }) {
   const [query, setQuery] = useState('')
@@ -45,13 +48,19 @@ export function FilterMenu(props: {
         {shown.map((one) => (
           <DropdownMenuItem
             key={one.value ?? ''}
-            onSelect={() => props.onPick(one.value)}
+            onSelect={(event) => {
+              if (props.multiple) event.preventDefault()
+              props.onPick(one.value)
+            }}
             // an option leaving no row stays pickable, greyed
             className={`justify-between gap-4 ${one.on ? 'font-medium' : ''} ${
               props.counted && one.count === 0 ? 'text-muted-foreground' : ''
             }`}
           >
-            <span>{one.label}</span>
+            <span className="flex items-center gap-2">
+              {props.multiple && <Check aria-hidden className={`size-4 ${one.on ? '' : 'invisible'}`} />}
+              {one.label}
+            </span>
             {props.counted && <span className="tabular-nums text-muted-foreground">{one.count}</span>}
           </DropdownMenuItem>
         ))}

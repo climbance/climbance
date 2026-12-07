@@ -280,6 +280,29 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Status"
+              },
+              "default": [],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -297,6 +320,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/random-problem": {
+      "get": {
+        "summary": "Random Problem",
+        "description": "One problem from the listing's filtered set, as Open a random problem\nopens it.",
+        "operationId": "random_problem_api_random_problem_get",
+        "parameters": [
+          {
+            "name": "technique",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Technique"
+            }
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Difficulty"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Status"
+              },
+              "default": [],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RandomProblem"
                 }
               }
             }
@@ -6393,6 +6496,10 @@
             "type": "string",
             "title": "Name"
           },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
           "count": {
             "type": "integer",
             "title": "Count"
@@ -6405,11 +6512,12 @@
         "type": "object",
         "required": [
           "name",
+          "label",
           "count",
           "on"
         ],
         "title": "Chip",
-        "description": "One filter's press, counting what pressing it would leave:\n`web-app/pages/problems/listing/`."
+        "description": "One filter's press, counting what pressing it would leave:\n`web-app/pages/problems/listing/`. `label` is a technique's display name,\nand the name itself for the other filters."
       },
       "Claim": {
         "properties": {
@@ -8175,9 +8283,20 @@
             "type": "array",
             "title": "Tags"
           },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/Chip"
+            },
+            "type": "array",
+            "title": "Statuses"
+          },
           "shown": {
             "type": "integer",
             "title": "Shown"
+          },
+          "pickable": {
+            "type": "integer",
+            "title": "Pickable"
           },
           "page": {
             "type": "integer",
@@ -8186,9 +8305,6 @@
           "pages": {
             "type": "integer",
             "title": "Pages"
-          },
-          "progress": {
-            "$ref": "#/components/schemas/ProblemProgress"
           }
         },
         "type": "object",
@@ -8196,10 +8312,11 @@
           "rows",
           "difficulties",
           "tags",
+          "statuses",
           "shown",
+          "pickable",
           "page",
-          "pages",
-          "progress"
+          "pages"
         ],
         "title": "Listing"
       },
@@ -9234,29 +9351,6 @@
         "title": "ProblemHead",
         "description": "A problem as a ladder and the pick read it, without its statement and\nprovenance: a request reads a head per candidate, and the rows a page\nshows alone whole. Validated from a `Problem` by its attributes."
       },
-      "ProblemProgress": {
-        "properties": {
-          "total": {
-            "type": "integer",
-            "title": "Total"
-          },
-          "attempted": {
-            "type": "integer",
-            "title": "Attempted"
-          },
-          "solved": {
-            "type": "integer",
-            "title": "Solved"
-          }
-        },
-        "type": "object",
-        "required": [
-          "total",
-          "attempted",
-          "solved"
-        ],
-        "title": "ProblemProgress"
-      },
       "ProblemStatus": {
         "type": "string",
         "enum": [
@@ -9465,6 +9559,26 @@
         ],
         "title": "Provider",
         "description": "Who holds an identity and its login: `api/sign-in.md`."
+      },
+      "RandomProblem": {
+        "properties": {
+          "problem_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "problem_id"
+        ],
+        "title": "RandomProblem"
       },
       "Rank": {
         "type": "integer",
@@ -10649,6 +10763,16 @@
         },
         "type": "object",
         "title": "Starting"
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "not-started",
+          "attempted",
+          "solved"
+        ],
+        "title": "Status",
+        "description": "A user's record on a problem: an unaided solve, any attempt, or none."
       },
       "Stint": {
         "properties": {

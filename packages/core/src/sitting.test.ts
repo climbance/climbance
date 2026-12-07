@@ -159,18 +159,18 @@ describe('a submission read back', () => {
 describe('the way back from a problem', () => {
   it('names the page the problem came from, a card first', () => {
     const card = { slug: 'two-pointers', title: 'Two pointers' };
-    expect(problemFrom(card, 'two-pointers', false)).toEqual({ kind: 'card', ...card });
-    expect(problemFrom(null, 'heap', true)).toEqual({ kind: 'listing' });
-    expect(problemFrom(null, 'heap', false)).toEqual({ kind: 'technique', technique: 'heap' });
-    expect(problemFrom(null, null, false)).toEqual({ kind: 'board' });
+    expect(problemFrom(card, 'two-pointers', null)).toEqual({ kind: 'card', ...card });
+    expect(problemFrom(null, 'heap', 'status=solved')).toEqual({ kind: 'listing', query: 'status=solved' });
+    expect(problemFrom(null, 'heap', null)).toEqual({ kind: 'technique', technique: 'heap' });
+    expect(problemFrom(null, null, null)).toEqual({ kind: 'board' });
   });
 
   it('labels the header link and the sitting press by that page', () => {
-    const from = problemFrom(null, 'heap', false);
+    const from = problemFrom(null, 'heap', null);
     expect(backLabel(from)).toBe('heap');
     expect(sittingBack(from)).toBe('Back to heap');
-    expect(sittingBack(problemFrom(null, null, true))).toBe('Back to the problems');
-    expect(backLabel(problemFrom({ slug: 'dp', title: null }, null, false))).toBe('dp');
+    expect(sittingBack(problemFrom(null, null, ''))).toBe('Back to the problems');
+    expect(backLabel(problemFrom({ slug: 'dp', title: null }, null, null))).toBe('dp');
   });
 });
 
