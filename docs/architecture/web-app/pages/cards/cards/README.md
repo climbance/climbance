@@ -33,8 +33,10 @@ screen list every card. Learners can read and start any card.
 ## Search and topic
 
 - **A toolbar under the title row holds a search, "Search cards", and a Topic
-  menu.** The toolbar shows in List view alone, and wraps in a narrow window.
-  The search is up to 320px wide.
+  menu.** The toolbar shows in List view alone. The search is up to 320px
+  wide, and narrows to share its row with the menu down to 8rem. The menu
+  wraps under it only when a long label, such as `Topic: Dynamic
+  programming`, leaves the search less room than that.
 - **The search finds a card by its name or its summary, case-blind, as the
   reader types.** Each letter replaces the URL rather than adding a step, so
   the browser's back button skips the letters typed.
@@ -62,8 +64,9 @@ screen list every card. Learners can read and start any card.
   in `packages/core`.
 - **A card not started names the cards it builds on in its text.** The
   phone's row has no room for a link per card.
-- **The phone has the web's search, Topic menu, count line and no-match
-  line**, from the same filter in `packages/core`. The filter lives in the
+- **The phone has the web's search and Topic menu, sharing one row as on
+  the web, and its count line and no-match line**, from the same filter in
+  `packages/core`. The filter lives in the
   tab while it is open, since the phone has no URL to keep it in.
 - **Your card progress is the screen's last section**, the panel the phone's
   Overview shows, counting every card whatever the filter.

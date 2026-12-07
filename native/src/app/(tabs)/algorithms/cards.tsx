@@ -75,7 +75,8 @@ function Listing({ cards }: { cards: ListedCard[] }) {
           value={filter.search}
           onChangeText={(search) => setFilter({ ...filter, search })}
           left={<TextInput.Icon icon="magnify" />}
-          style={{ flexGrow: 1, flexBasis: 180, maxWidth: 320 }}
+          // shares the row with the menu down to 128, then the menu wraps
+          style={{ flexGrow: 1, flexShrink: 1, flexBasis: 128, minWidth: 128, maxWidth: 320 }}
         />
         <Menu
           visible={open}

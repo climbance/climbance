@@ -95,7 +95,8 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
               placeholder={SEARCH_CARDS}
               value={typed}
               onChange={(event) => search(event.target.value)}
-              className="h-8 w-full sm:w-80"
+              // shares the row with the menu down to 8rem, then the menu wraps
+              className="h-8 min-w-32 max-w-80 flex-[1_1_8rem]"
             />
             <FilterMenu
               label={topicMenuLabel(filter.topic)}
