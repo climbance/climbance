@@ -60,29 +60,35 @@ export function BoardPage() {
   return (
     <section className="space-y-section">
       <PageHeader title={SECTION_ALGORITHMS} note={first ? OVERVIEW_FIRST_NOTE : undefined} />
-      <Loaded of={OF.board} state={board}>
-        {(data) => {
-          const entries = catalogueEntries(data.cards ?? [], shown)
-          const starting = first ? firstCard(entries) : null
-          return (
-            <>
-              {starting ? (
-                <StartHere entry={starting} />
-              ) : data.pick ? (
-                <BoardPick pick={data.pick} />
-              ) : (
-                <FirstProblem />
-              )}
-              <ContinueStudying entries={entries} names={catalogueNames(entries)} />
-              <Suggested
-                entries={entries}
-                hero={starting ? starting.slug : (data.pick?.card_slug ?? null)}
-              />
-            </>
-          )
-        }}
-      </Loaded>
-      {algorithms && (
+      {/* held, so neither the first visit nor the pick lands over the other */}
+      {!board.data && !board.error ? (
+        <HeroHeld />
+      ) : (
+        <Loaded of={OF.board} state={board}>
+          {(data) => {
+            const entries = catalogueEntries(data.cards ?? [], shown)
+            const starting = first ? firstCard(entries) : null
+            return (
+              <>
+                {starting ? (
+                  <StartHere entry={starting} />
+                ) : data.pick ? (
+                  <BoardPick pick={data.pick} />
+                ) : (
+                  <FirstProblem />
+                )}
+                <ContinueStudying entries={entries} names={catalogueNames(entries)} />
+                <Suggested
+                  entries={entries}
+                  hero={starting ? starting.slug : (data.pick?.card_slug ?? null)}
+                />
+              </>
+            )
+          }}
+        </Loaded>
+      )}
+      {/* after the board, so the lists above never push it down */}
+      {board.data && algorithms && (
         <section className="space-y-stack">
           <SectionHeading title={FOUNDATIONS} />
           <PickPanel>
@@ -92,7 +98,9 @@ export function BoardPage() {
               badge={algorithms.row.c.paused && <Tag>{PAUSED}</Tag>}
               note={algorithms.view.note}
               stats={algorithms.view.stats}
-              progress={algorithms.view.progress && { ...algorithms.view.progress, label: QUESTIONS_PASSED }}
+              progress={
+                algorithms.view.progress && { ...algorithms.view.progress, label: QUESTIONS_PASSED }
+              }
             />
           </PickPanel>
         </section>
@@ -121,6 +129,17 @@ function Suggested({ entries, hero }: { entries: CatalogueEntry[]; hero: string 
       />
       <CardList cards={shelf} names={catalogueNames(entries)} />
     </section>
+  )
+}
+
+// the hero's space while the board loads: `web-app/pages/practice/board/`
+function HeroHeld() {
+  return (
+    <Hero label={LOADING} title={LOADING} note={LOADING} held={LOADING}>
+      <Button size="lg" tabIndex={-1}>
+        {LOADING}
+      </Button>
+    </Hero>
   )
 }
 
@@ -156,8 +175,16 @@ function FirstProblem() {
   const first = listed.data?.rows[0]
   return (
     <Hero label="Practise next" title={first?.title}>
-      {first && <Button asChild size="lg"><Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>{PICK_ACTION.problem}</Link></Button>}
-      <Button asChild size="lg" variant={first ? 'outline' : 'default'}><Link to="/algorithms/problems">{BROWSE_PROBLEMS}</Link></Button>
+      {first && (
+        <Button asChild size="lg">
+          <Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>
+            {PICK_ACTION.problem}
+          </Link>
+        </Button>
+      )}
+      <Button asChild size="lg" variant={first ? 'outline' : 'default'}>
+        <Link to="/algorithms/problems">{BROWSE_PROBLEMS}</Link>
+      </Button>
     </Hero>
   )
 }
