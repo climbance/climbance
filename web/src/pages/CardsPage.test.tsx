@@ -29,7 +29,7 @@ const review = (slug: string) => ({
   template_slug: 'seen', template_title: 'Seen set', problem_id: null, problem_title: null,
 })
 
-async function render(cards: object[]) {
+async function render(cards: object[], path = '/algorithms/cards') {
   api.GET.mockReset().mockImplementation(async (path: string) =>
     path === '/api/cards' ? { data: cards } : { error: `Unexpected GET: ${path}` },
   )
@@ -37,7 +37,7 @@ async function render(cards: object[]) {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   const host = document.createElement('div')
   const root = createRoot(host)
-  await act(async () => root.render(<MemoryRouter><CardsPage /></MemoryRouter>))
+  await act(async () => root.render(<MemoryRouter initialEntries={[path]}><CardsPage /></MemoryRouter>))
   cleanup = () => act(async () => root.unmount())
   return host
 }
@@ -72,4 +72,64 @@ it('hides Kept when every kept card has a review due', async () => {
   expect(Array.from(host.querySelectorAll('h2')).map((one) => one.textContent)).not.toContainEqual(
     expect.stringMatching(/^Kept/),
   )
+})
+
+const headings = (host: HTMLElement) => Array.from(host.querySelectorAll('h2, h3')).map((one) => one.textContent)
+
+// a started card in Continue studying, a kept card, and two cards not started in two topics
+function shelf() {
+  return [
+    card('window', { continue_studying: true, next_step_order: 1, topic_id: 'sequences-strings', description: 'A run of a list.' },
+      { started_at: STARTED, state: 'acquiring', last_at: STARTED }),
+    kept('stack', { topic_id: 'data-structures', description: 'Last in, first out.' }),
+    card('heap', { topic_id: 'data-structures', description: 'The smallest first.' }),
+    card('bfs', { topic_id: 'graphs-trees', description: 'Layer by layer.' }),
+  ]
+}
+
+it('shows the cards a search finds in their sections, with the count and a way to clear', async () => {
+  const host = await render(shelf(), '/algorithms/cards?q=FIRST')
+  expect(rowNames(host, 'Kept')).toEqual(['stack'])
+  expect(rowNames(host, 'Explore more')).toEqual(['heap'])
+  expect(headings(host)).not.toContainEqual(expect.stringMatching(/^Continue studying/))
+  expect(host.textContent).toContain('2 cards')
+  expect(Array.from(host.querySelectorAll('button')).map((one) => one.textContent)).toContain('Clear the filter')
+})
+
+it('shows only a topic\'s cards, and leaves out each section and group with none', async () => {
+  const host = await render(shelf(), '/algorithms/cards?topic=graphs-trees')
+  expect(rowNames(host, 'Explore more')).toEqual(['bfs'])
+  expect(headings(host).filter((one) => !one?.startsWith('Your card progress'))).toEqual(['Explore more', 'Graphs & trees1'])
+  expect(host.textContent).toContain('1 card')
+  expect(host.textContent).toContain('Topic: Graphs & trees')
+})
+
+it('narrows a topic by the search', async () => {
+  const host = await render(shelf(), '/algorithms/cards?q=smallest&topic=data-structures')
+  expect(rowNames(host, 'Explore more')).toEqual(['heap'])
+  expect(rowNames(host, 'Kept')).toEqual([])
+  expect(host.textContent).toContain('1 card')
+})
+
+it('says no card matches, with no section, while the progress still counts every card', async () => {
+  const host = await render(shelf(), '/algorithms/cards?q=nothing')
+  expect(host.textContent).toContain('0 cards')
+  expect(host.textContent).toContain('No card matches. Change the search or the topic.')
+  expect(headings(host)).toEqual(['Your card progress'])
+  expect(host.textContent).toContain('1 / 4')
+})
+
+it('clears the search and the topic together', async () => {
+  const host = await render(shelf(), '/algorithms/cards?q=first&topic=data-structures')
+  const clear = Array.from(host.querySelectorAll('button')).find((one) => one.textContent === 'Clear the filter')!
+  await act(async () => clear.click())
+  expect(rowNames(host, 'Explore more')).toEqual(['heap', 'bfs'])
+  expect(host.textContent).not.toContain('Clear the filter')
+  expect(host.querySelector('input')?.value).toBe('')
+})
+
+it('draws the graph without the search or the topic', async () => {
+  const host = await render(shelf(), '/algorithms/cards?view=graph')
+  expect(host.querySelector('input[type="search"]')).toBeNull()
+  expect(host.textContent).not.toContain('Your card progress')
 })

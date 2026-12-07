@@ -50,6 +50,7 @@ export * from './screens';
 export * from './cardsteps';
 export * from './practice';
 export * from './overview';
+export * from './cardfilter';
 export * from './cardpage';
 export * from './pairing';
 export * from './words/home';

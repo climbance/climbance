@@ -97,6 +97,14 @@ export const BOARD_NEXT = 'Cards to start';
 export const CONTINUE_STUDYING = 'Continue studying';
 export const KEPT_CARDS = 'Kept';
 export const BUILDS_ON = 'Builds on';
+// the Cards page's search and topic: `web-app/pages/cards/cards/`
+export const SEARCH_CARDS = 'Search cards';
+export const TOPIC = 'Topic';
+export const topicPicked = (name: string) => `Topic: ${name}`;
+export const TOPIC_ANY = 'any';
+export const CLEAR_THE_FILTER = 'Clear the filter';
+export const CARDS_NONE_MATCH = 'No card matches. Change the search or the topic.';
+export const cardsCount = (n: number) => (n === 1 ? '1 card' : `${n} cards`);
 export const lastStudied = (when: string) => `Last studied ${when}`;
 export const rungsOf = (solved: number, rungs: number) => `${solved} of ${rungs} rungs`;
 export const nextStep = (what: string) => `Next: ${what}`;

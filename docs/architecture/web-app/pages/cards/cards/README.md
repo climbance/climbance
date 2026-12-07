@@ -20,6 +20,8 @@ screen list every card. Learners can read and start any card.
 - Explore more groups the cards not started and not suggested by API
   `topic_id`, and sorts by name. The name opens the card, and each card it
   builds on has its own link.
+- Every card has a topic, its `topic_id`, and a card with none falls under
+  Other techniques. `CARD_TOPICS` in `packages/core` names each topic.
 - A card not started shows the card's authored description. Older cards fall
   back to the subtitle or the first sentence of the trigger. A unique title
   prefix can stand alone as the name.
@@ -27,6 +29,30 @@ screen list every card. Learners can read and start any card.
   from one card to another. Focusing or hovering over a node highlights
   its connections. Each node opens its card. Standalone cards appear in the
   graph without arrows. On desktop the full graph scrolls with the page.
+
+## Search and topic
+
+- **A toolbar under the title row holds a search, "Search cards", and a Topic
+  menu.** The toolbar shows in List view alone, and wraps in a narrow window.
+  The search is up to 320px wide.
+- **The search finds a card by its name or its summary, case-blind, as the
+  reader types.** Each letter replaces the URL rather than adding a step, so
+  the browser's back button skips the letters typed.
+- **The Topic menu offers `any`, then each topic, and one pick at a time.**
+  Its label reads `Topic`, or `Topic: <name>` once a topic is picked. Each
+  option counts the cards the search leaves in it, as the problem listing's
+  filters count, so no option offers a topic the search has emptied.
+- **The URL carries the search and the topic**, as `?q=` and `?topic=`.
+- **A search or a topic keeps every section in its order, each holding only
+  the matching cards.** A section or a topic group with no match is left
+  out, and each heading's count counts the matching cards.
+- **A line above the sections counts the matching cards, as `2 cards`.** A
+  ghost button "Clear the filter" beside it clears the search and the topic.
+  With no match, the line reads `0 cards`, followed by "No card matches.
+  Change the search or the topic." and no section.
+- **The right column holds Your card progress, Overview's panel**, counting
+  every card whatever the filter. In a narrow window it follows the main
+  content. `../../practice/board/README.md` gives the panel.
 
 ## Native list
 

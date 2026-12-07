@@ -1,16 +1,22 @@
-import { cardItems } from '@climb/core'
+import { CARD_TOPICS, cardItems, type CardTopic } from '@climb/core'
 import { Grid2X2, Layers, ListOrdered, ListTree, Network, TextCursorInput, type LucideIcon } from 'lucide-react'
 
 import type { ListedCard } from '@/api/client'
 
-export const catalogueTopics = {
-  'searching-ordering': { name: 'Searching & ordering', icon: ListOrdered },
-  'data-structures': { name: 'Data structures', icon: Layers },
-  'graphs-trees': { name: 'Graphs & trees', icon: Network },
-  'dynamic-programming': { name: 'Dynamic programming', icon: Grid2X2 },
-  'sequences-strings': { name: 'Sequences & strings', icon: TextCursorInput },
-  other: { name: 'Other techniques', icon: ListTree },
-} satisfies Record<NonNullable<ListedCard['topic_id']>, { name: string; icon: LucideIcon }>
+// each topic's icon beside its name from `CARD_TOPICS`, in its order
+const icons: Record<CardTopic, LucideIcon> = {
+  'searching-ordering': ListOrdered,
+  'data-structures': Layers,
+  'graphs-trees': Network,
+  'dynamic-programming': Grid2X2,
+  'sequences-strings': TextCursorInput,
+  other: ListTree,
+}
+export const catalogueTopics = (Object.keys(CARD_TOPICS) as CardTopic[]).map((id) => ({
+  id,
+  name: CARD_TOPICS[id],
+  icon: icons[id],
+}))
 
 // each card with its row, read once over the whole list so a name is unique
 export function catalogueEntries(cards: ListedCard[], now: number) {

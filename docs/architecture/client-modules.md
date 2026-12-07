@@ -78,6 +78,7 @@ flowchart LR
     subgraph g1["Shared core: Web app"]
         core_author["author"]
         core_bank["bank"]
+        core_cardfilter["cardfilter"]
         core_cardpage["cardpage"]
         core_contentbank["contentbank"]
         core_deletion["deletion"]
@@ -179,6 +180,8 @@ flowchart LR
     core_bank --> core_answer
     core_bank --> core_grid
     core_baseline --> core_exam
+    core_cardfilter --> core_contentbank
+    core_cardfilter --> core_overview
     core_cardpage --> core_pairing
     core_cardpage --> core_practice
     core_cardsteps --> core_api

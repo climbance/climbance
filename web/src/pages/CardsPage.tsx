@@ -1,18 +1,44 @@
-import { CARDS_TITLE, OF, CARDS_NONE, KEPT_CARDS, SUGGESTED_FOR_YOU, keptCards } from '@climb/core'
+import {
+  CARDS_NONE,
+  CARDS_NONE_MATCH,
+  CARDS_TITLE,
+  CLEAR_THE_FILTER,
+  KEPT_CARDS,
+  NO_CARD_FILTER,
+  OF,
+  SEARCH_CARDS,
+  SUGGESTED_FOR_YOU,
+  cardFilterOf,
+  cardFilterParams,
+  cardFiltered,
+  cardTopic,
+  cardsCount,
+  keptCards,
+  matchingCards,
+  topicMenuLabel,
+  topicOptions,
+  type CardTopic,
+  type CardsFilter,
+} from '@climb/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { api, type ListedCard } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { CardGraph } from '@/components/CardGraph'
+import { FilterMenu } from '@/components/FilterMenu'
 import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
+import { CardProgress } from '@/components/OverviewRail'
 import { PageHeader } from '@/components/PageHeader'
+import { Rail } from '@/components/PageFrame'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { CardItems } from '@/components/CardItem'
 import { CardList } from '@/components/CardList'
 import { SectionHeading } from '@/components/SectionHeading'
-import { catalogueEntries, catalogueNames, catalogueTopics } from '@/lib/cardCatalogue'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { catalogueEntries, catalogueNames, catalogueTopics, type CatalogueEntry } from '@/lib/cardCatalogue'
 import { useListScroll } from '@/lib/listScroll'
 
 export function CardsPage() {
@@ -40,9 +66,74 @@ export function CardsPage() {
 
 function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
   const [now] = useState(() => Date.now())
+  // the search and the topic in the URL, as Problems keeps its filters
+  const [params, setParams] = useSearchParams()
+  const filter = cardFilterOf(params)
+  const [typed, setTyped] = useState(filter.search)
   const entries = catalogueEntries(cards, now)
   if (graph) return <CardGraph cards={entries} />
   const names = catalogueNames(entries)
+
+  function go(next: CardsFilter, replace = false) {
+    setParams(cardFilterParams(next, params), { replace })
+  }
+  // each letter replaces the address, so the way back skips the letters typed
+  function search(value: string) {
+    setTyped(value)
+    go({ ...filter, search: value }, true)
+  }
+
+  const shown = matchingCards(entries, filter, now)
+  return (
+    <>
+      <div className="space-y-section">
+        <div className="space-y-stack">
+          <div role="search" className="flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              aria-label={SEARCH_CARDS}
+              placeholder={SEARCH_CARDS}
+              value={typed}
+              onChange={(event) => search(event.target.value)}
+              className="h-8 w-full sm:w-80"
+            />
+            <FilterMenu
+              label={topicMenuLabel(filter.topic)}
+              options={topicOptions(cards, filter, now)}
+              counted
+              onPick={(topic) => go({ ...filter, topic: topic as CardTopic | null })}
+            />
+          </div>
+          {cardFiltered(filter) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="text-meta font-medium tabular-nums">{cardsCount(shown.length)}</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setTyped('')
+                  go(NO_CARD_FILTER)
+                }}
+              >
+                {CLEAR_THE_FILTER}
+              </Button>
+            </div>
+          )}
+          {shown.length === 0 && <p className="text-meta text-muted-foreground">{CARDS_NONE_MATCH}</p>}
+        </div>
+        {shown.length > 0 && <Sections entries={shown} names={names} />}
+      </div>
+      {/* every card, whatever the filter, as Overview counts them */}
+      <Rail>
+        <CardProgress cards={cards} now={now} />
+      </Rail>
+    </>
+  )
+}
+
+// the sections in their order, each holding only the cards given, and none
+// rendered that holds no card
+function Sections({ entries, names }: { entries: CatalogueEntry[]; names: Map<string, string> }) {
   const kept = keptCards(entries)
   const shelf = entries.filter((card) => card.suggestion_rank != null)
     .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
@@ -67,8 +158,8 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
       {remaining.length > 0 && (
         <section className="space-y-6">
           <SectionHeading title="Explore more" />
-          {Object.entries(catalogueTopics).map(([id, { name, icon: Icon }]) => {
-            const group = remaining.filter((card) => (card.topic_id ?? 'other') === id)
+          {catalogueTopics.map(({ id, name, icon: Icon }) => {
+            const group = remaining.filter((card) => cardTopic(card) === id)
             if (!group.length) return null
             return (
               <section key={id} className="space-y-2">

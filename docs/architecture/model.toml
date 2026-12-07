@@ -1171,6 +1171,7 @@ src = [
     "packages/core/src/aioverview.*",
     "packages/core/src/cardsteps.*",
     "packages/core/src/overview.*",
+    "packages/core/src/cardfilter.*",
     "packages/core/src/cardpage.*",
     "packages/core/src/listing.*",
     "packages/core/src/reading.*",
