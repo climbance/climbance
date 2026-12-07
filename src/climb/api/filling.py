@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from climb.api.context import Root, UserId
+from climb.api.context import Feature, Root, UserId, switched_on
 from climb.api.judging import JudgeExample, SeparatingCase, drawn, first_sentence, owners
 from climb.cards import CardStore
 from climb.ids import new_id
@@ -16,7 +16,7 @@ from climb.keylines import KeyLineStore
 from climb.log import FillLog
 from climb.schema import Fill
 
-router = APIRouter(prefix="/filling")
+router = APIRouter(prefix="/filling", dependencies=[switched_on(Feature.KEY_LINE)])
 
 
 class FillChoice(BaseModel):

@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 
-from climb.api.context import Root, UserId
+from climb.api.context import Feature, Root, UserId, allowed
 from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
 from climb.cases import CaseLog
@@ -213,6 +213,8 @@ def begun(
     root: Root, user_id: UserId, problem_id: str, request: Request, body: Begin | None = None
 ) -> Timed:
     assisted = body is not None and body.assistance == "assisted"
+    if assisted:
+        allowed(request, user_id, Feature.ASSISTANT)
     if assisted and request.app.state.ai_transport is None:
         raise HTTPException(503, "The assistant is unavailable.")
     with root.transaction(), root.begin() as conn:

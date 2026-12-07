@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from climb.api.context import Root, UserId
+from climb.api.context import Feature, Root, UserId, switched_on
 from climb.cards import CardStore
 from climb.ids import new_id
 from climb.judgements import ItemStore
@@ -15,7 +15,7 @@ from climb.judging import Place, Verdict, next_item, places, verdict
 from climb.log import CardRunLog, JudgementLog
 from climb.schema import Card, CaseOutcome, Judgement, Template
 
-router = APIRouter(prefix="/judging")
+router = APIRouter(prefix="/judging", dependencies=[switched_on(Feature.JUDGING)])
 
 
 class JudgeExample(BaseModel):

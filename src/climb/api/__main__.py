@@ -15,6 +15,7 @@ from fastapi import FastAPI
 
 from climb.ai_sitting import Grader, graders
 from climb.api.app import create_app
+from climb.api.context import features_named
 from climb.api.signin import SignIn
 from climb.calls import BASE_URL, OpenRouter, Transport
 from climb.runner.ai import through_broker
@@ -35,6 +36,7 @@ def app() -> FastAPI:
         pages=Path(pages) if (pages := os.environ.get("CLIMB_PAGES")) else None,
         ai_grader=_ai_grader(),
         ai_transport=_ai_transport(),
+        features=features_named(os.environ.get("CLIMB_FEATURES")),
     )
 
 

@@ -6,7 +6,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, JsonValue, StringConstraints
 from sqlalchemy import text
 
-from climb.api.context import Root, UserId
+from climb.api.context import Feature, Root, UserId, switched_on
 from climb.assistant import answer
 from climb.log import AttemptLog, Faulted, SittingStore
 from climb.log.assistant import (
@@ -28,7 +28,7 @@ from climb.statement import signed
 from climb.storage import Database
 from climb.suggestion_fate import fate
 
-router = APIRouter()
+router = APIRouter(dependencies=[switched_on(Feature.ASSISTANT)])
 
 
 class Message(BaseModel):

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from climb.ai_sitting import GradingQueue
 from climb.api import create_app
-from climb.api.context import SESSION_COOKIE
+from climb.api.context import SESSION_COOKIE, Feature
 from climb.calls import CallLog, Reply
 from climb.cards import CardStore
 from climb.classifier import PIN, TEMPERATURE
@@ -362,13 +362,14 @@ class Inline(GradingQueue):
         job()
 
 
-def browsing(database, user_id: str, **options) -> TestClient:
+def browsing(database, user_id: str, features=tuple(Feature), **options) -> TestClient:
     """The app, from a browser signed in as the user: a session opened for it,
-    its token in the cookie a sign-in sets."""
+    its token in the cookie a sign-in sets. Every feature is on unless named."""
     named(database, user_id)
     # as the pages send every request: the API refuses a write that is not JSON
     headers = {"content-type": "application/json"}
-    client = TestClient(create_app(database, grading=Inline()), headers=headers, **options)
+    app = create_app(database, grading=Inline(), features=features)
+    client = TestClient(app, headers=headers, **options)
     client.cookies.set(SESSION_COOKIE, opened(database, user_id))
     return client
 

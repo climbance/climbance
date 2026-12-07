@@ -1,4 +1,4 @@
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Collection
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -11,6 +11,7 @@ from climb.api.apps import router as apps
 from climb.api.assistant import router as assistant
 from climb.api.author import router as author
 from climb.api.card_reads import router as card_reads
+from climb.api.context import Feature
 from climb.api.devlogin import router as dev_login_router
 from climb.api.feedback import router as feedback
 from climb.api.filling import router as filling
@@ -47,6 +48,7 @@ def create_app(
     ai_grader: Grader | None = None,
     ai_transport: Transport | None = None,
     grading: GradingQueue | None = None,
+    features: Collection[Feature] = (),
 ) -> FastAPI:
     # a deployed engine signs its users in through a provider, so a client
     # beside the dev login is a deployment the flag would open
@@ -58,6 +60,8 @@ def create_app(
     app.state.providers = []
     app.state.dev_user = dev_login
     app.state.hosted_author = hosted_author
+    # the features answering every user: `api/sign-in.md`
+    app.state.features = frozenset(features)
     # none where no model server is named: an AI task's submission is refused
     app.state.ai_grader = ai_grader
     # none where no router key is set: a task naming a hosted model is refused

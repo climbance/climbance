@@ -26,7 +26,7 @@ from climb.ai_sitting import (
 from climb.ai_tasks import AITaskStore
 from climb.ai_tasks.decision import DECISIONS
 from climb.ai_tasks.served import harness_task
-from climb.api.context import Root, UserId
+from climb.api.context import Feature, Root, UserId, switched_on
 from climb.calls import Transport
 from climb.log import AISittingStore
 from climb.schema import (
@@ -42,7 +42,7 @@ from climb.schema import (
 )
 from climb.storage import Database
 
-router = APIRouter()
+router = APIRouter(dependencies=[switched_on(Feature.AI_TASKS)])
 
 
 def _now() -> datetime:

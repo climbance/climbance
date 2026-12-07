@@ -1,6 +1,7 @@
+from enum import StrEnum
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, params
 
 from climb.log import app_user_of, user_of
 from climb.storage import Database
@@ -58,3 +59,31 @@ def author_id(request: Request, user_id: UserId) -> str:
     if not author(request, user_id):
         raise HTTPException(403, "author access is required")
     return user_id
+
+
+class Feature(StrEnum):
+    """A part of the engine off until a deployment names it: `api/sign-in.md`,
+    Features a deployment switches on."""
+
+    ASSISTANT = "assistant"
+    JUDGING = "judging"
+    KEY_LINE = "key-line"
+    AI_TASKS = "ai-tasks"
+
+
+def features_named(value: str | None) -> frozenset[Feature]:
+    # an unknown name raises, so a mistyped feature fails the start
+    return frozenset(Feature(name.strip()) for name in (value or "").split(",") if name.strip())
+
+
+def allowed(request: Request, user_id: str, feature: Feature) -> None:
+    """Answers 404 for a feature that is off, as for a route the API lacks."""
+    if feature not in request.app.state.features and not author(request, user_id):
+        raise HTTPException(404, "Not Found")
+
+
+def switched_on(feature: Feature) -> params.Depends:
+    def checked(request: Request, user_id: UserId) -> None:
+        allowed(request, user_id, feature)
+
+    return Depends(checked)

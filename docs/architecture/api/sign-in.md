@@ -66,6 +66,32 @@ credential handling is the engine's own.
   own log. A separate account for authoring would split that log from the
   pages reading it, and would duplicate the sign-in.
 
+## Features a deployment switches on
+
+- **Four features answer every user only where the deployment names them in
+  `CLIMB_FEATURES`**, a list separated by commas: `assistant`, `judging`,
+  `key-line` and `ai-tasks`. A deployment naming none serves the practice
+  loop, the cards and the knowledge modules.
+- **A route of a feature that is off answers 404, as a path naming no route
+  does.** A page the web app links from nowhere still leaves its routes open
+  to a request sent by hand. Each turn on an `assistant` route calls a hosted
+  model, so that route open to every user spends the deployment's money.
+- **Each feature is a set of routes.** `assistant` holds the conversation,
+  the suggestions and the runs under `/api/sittings/{sitting_id}`, and the
+  minting of an assisted sitting. `judging` holds `/api/judging`, `key-line`
+  holds `/api/filling`, and `ai-tasks` holds `/api/ai-tasks` and
+  `/api/ai-sittings`.
+- **The author reaches every feature, on or off.** `## Author access` gives
+  who the author is. The author checks a feature on the deployed engine
+  before the deployment names it.
+- **A name the engine does not know stops the API at its start.** A mistyped
+  name skipped without an error would leave its feature off.
+- **The setting is read once, at the start.** Switching a feature on restarts
+  the API, as a deploy does.
+- **The pages do not read the setting.** A saved link to a page of a feature
+  that is off shows that page's failure state. Telling the pages which
+  features are on is deferred until a page hides a link by it.
+
 ## Sessions
 
 - **The engine keeps each session in Postgres for 30 days, and sets the
