@@ -171,7 +171,8 @@ claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **A labelled choice sits in a `Choice`.** One-word options read as a toggle
   group side by side, and options that need a sentence as radios, a line each.
 - **A filter shows its options while they fit**: up to six as `Chips`, and more,
-  or a list to search, in a `FilterMenu`. A chip shows its state unpressed.
+  or a list to search, in a `FilterMenu`. A chip shows its state unpressed. A
+  pressed chip reads on the secondary container with a check.
 - **A page with up to six sections marks them in a `SectionBar`, and a longer
   page offers a `JumpMenu`.** Six sections fit on the bar at once.
 - **An irreversible act asks in an `AlertDialog`, and no other act asks.** A
@@ -194,7 +195,6 @@ claude.ai shows them. `.design-sync/NOTES.md` gives how a sync updates it.
   "session", since the engine's term for a stretch of work reads as jargon.
 - **An unsolved problem names no technique the learner did not pick.** A
   technique named beside it gives away the step the problem tests.
-- **A tag reads in lower case**, such as "optional" or "medium", so a tag reads
-  quieter than the title beside it.
+- **A tag reads in lower case**, such as "medium", quieter than the title.
 - **No text carries an exclamation mark.** A result is stated plainly, and an
   exclamation mark adds praise or alarm the result does not carry.

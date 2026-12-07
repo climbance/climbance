@@ -631,6 +631,51 @@ summary {
   background-color: transparent;
 }
 
+/* M3's filter chip, on every outlined toggle. Hover is the state layer, laid
+   on ::after so ::before can carry the check. Pressed, the chip fills with the
+   secondary container, drops its border and leads with a check: the label
+   reads 10.9:1 on it in both schemes, and the count 10.9:1 light, 6.0:1 dark */
+:is([data-slot='toggle'], [data-slot='toggle-group-item'])[data-variant='outline'] {
+  position: relative;
+  isolation: isolate;
+  &:hover {
+    background-color: transparent;
+    color: inherit;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  &:not(:disabled):hover::after {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+  &:active::after {
+    opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  }
+  &[data-state='on'] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: transparent;
+    padding-inline-start: 0.5rem;
+    &::before {
+      content: '';
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+}
+
 /* M3's focus indicator: a 3px outline in `ring`, 2px off the element. shadcn's
    own ring is `ring` at half strength, which fades out on the M3 surface. Menu
    items and options show focus by their highlight, and the editor by its caret */

@@ -5,8 +5,8 @@ import { Chip } from 'react-native-paper';
 import { styles } from '@/ui/common';
 
 /**
- * Every selectable chip the phone draws: a filter or a choice in a sheet. On reads filled and off reads outlined, with no check, as
- * the web's toggle groups read. A chip that opens a page is a link instead.
+ * Every selectable chip the phone draws: a filter or a choice in a sheet. On reads filled with a check and off reads outlined,
+ * as the web's toggle groups read. A chip that opens a page is a link instead.
  */
 export function Toggle(props: {
   on: boolean;
@@ -20,7 +20,6 @@ export function Toggle(props: {
       compact
       mode={props.on ? 'flat' : 'outlined'}
       selected={props.on}
-      showSelectedCheck={false}
       icon={props.icon}
       onPress={props.onPress}
       accessibilityLabel={props.accessibilityLabel}
