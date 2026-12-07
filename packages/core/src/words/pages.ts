@@ -109,6 +109,18 @@ export const START_HERE = 'Start here';
 export const OPEN_THE_CARD = 'Open the card';
 export const SUGGESTED_FOR_YOU = 'Suggested for you';
 export const browseAllCards = (n: number) => `Browse all ${n} cards →`;
+// the right column of Algorithms Overview: how a card moves, then where the cards stand
+export const HOW_IT_WORKS = 'How it works';
+export const FOUR_STAGES = 'Every card goes through four stages.';
+export const STAGE_LINES = [
+  'Read the card, then solve its problems.',
+  'Let a few days pass before the check.',
+  'Write the code again from memory, and solve one new problem.',
+  'It stuck. A short review comes back now and then.',
+] as const;
+export const YOUR_CARD_PROGRESS = 'Your card progress';
+export const CARDS_KEPT = 'Cards kept';
+export const CARD_COUNTS = { learning: 'Learning', waiting: 'Waiting', checking: 'Ready to check', notStarted: 'Not started' } as const;
 export const FUNDAMENTALS_REFRESHER = 'Short questions on correctness, cost and data structures, if you want a refresher.';
 const COUNTED = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 export const easyOpening = (n: number) =>

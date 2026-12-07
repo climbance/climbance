@@ -31,6 +31,8 @@ import { useLoaded } from '@/api/useLoaded'
 import { CardList } from '@/components/CardList'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
+import { CardProgress, HowItWorks } from '@/components/OverviewRail'
+import { Rail } from '@/components/PageFrame'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PickPanel, PickRow } from '@/components/PickRow'
@@ -94,6 +96,10 @@ export function BoardPage() {
             />
           </PickPanel>
         </section>
+      )}
+      {board.data && (
+        // last, so a narrow window reads it under the page
+        <Rail>{first ? <HowItWorks /> : <CardProgress cards={cards} now={shown} />}</Rail>
       )}
     </section>
   )

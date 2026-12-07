@@ -7,6 +7,9 @@ import { abilityLine, plain, type Stat } from './practice';
 import { moduleStats } from './words/home';
 import {
   ALGORITHMS_FOUNDATIONS,
+  CARD_STEPS,
+  STAGE_LINES,
+  stepOf,
   FUNDAMENTALS_REFRESHER,
   checkOpensOn,
   easyOpening,
@@ -165,4 +168,37 @@ export function fundamentalsRow(b: Pick<Board, 'coreQuestions' | 'attempts'>, ro
     stats,
     progress: begun ? { value: row.passed, total: row.total } : null,
   };
+}
+
+/** One stage as How it works explains it: the marks filled up to it, its name and its line. */
+export interface StageRow {
+  steps: CardStepsView;
+  line: string;
+}
+
+export function stageRows(): StageRow[] {
+  return CARD_STEPS.map((label, at) => ({
+    steps: {
+      steps: CARD_STEPS.map((one, n) => ({ label: one, mark: n < at ? 'done' : n === at ? 'current' : 'ahead' })),
+      current: label,
+      spoken: stepOf(at + 1, CARD_STEPS.length, label),
+      lapsed: false,
+      line: STAGE_LINES[at],
+    },
+    line: STAGE_LINES[at],
+  }));
+}
+
+/** How many cards stand at each stage: every card counts once, so the counts add up to the total. */
+export function cardCounts(cards: Pick<ListedCard, 'status'>[], now: number) {
+  const counts = { total: cards.length, kept: 0, learning: 0, waiting: 0, checking: 0, notStarted: 0 };
+  for (const card of cards) {
+    const at = cardSteps(card.status, now);
+    if (!at) counts.notStarted += 1;
+    else if (at.lapsed || at.current === CARD_STEPS[2]) counts.checking += 1;
+    else if (at.current === CARD_STEPS[0]) counts.learning += 1;
+    else if (at.current === CARD_STEPS[1]) counts.waiting += 1;
+    else counts.kept += 1;
+  }
+  return counts;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardItems, continuing, easyLine, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
+import { cardCounts, cardItems, continuing, stageRows, easyLine, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -176,5 +176,34 @@ describe("Overview's Fundamentals row", () => {
     ]);
     const due = fundamentalsRow(board(true), { ...(row as object), toReview: 2 } as never);
     expect(due.stats).toEqual([{ value: 2, label: 'due' }, { value: 8, label: 'questions' }]);
+  });
+});
+
+describe('the right column', () => {
+  it('explains the four stages, each with the marks filled up to it', () => {
+    const rows = stageRows();
+    expect(rows.map((one) => one.steps.current)).toEqual(['Learn', 'Wait', 'Check', 'Kept']);
+    expect(rows.map((one) => one.steps.steps.filter((step) => step.mark !== 'ahead').length)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('counts each card at its stage, a kept card with a review due among the kept', () => {
+    const check = { kind: 'check' as const, template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null };
+    const cards = [
+      card('fresh'),
+      learning(),
+      card('waiting', {}, { started_at: STARTED, state: 'consolidating', checks: [check] }),
+      card('open', {}, { started_at: STARTED, state: 'consolidating', checks: [{ ...check, opens: STARTED }] }),
+      card('lapsed', {}, { started_at: STARTED, state: 'lapsed', checks: [check] }),
+      card('kept', { continue_studying: true, next_step: step({ rank: 3 }) }, { started_at: STARTED, state: 'graduated' }),
+    ];
+    const counts = cardCounts(cards, NOW);
+    expect(counts).toEqual({ total: 6, kept: 1, learning: 1, waiting: 1, checking: 2, notStarted: 1 });
+    expect(counts.kept + counts.learning + counts.waiting + counts.checking + counts.notStarted).toBe(counts.total);
+  });
+
+  it('counts every card in Wait as waiting', () => {
+    const check = { kind: 'check' as const, template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null };
+    const waiting = ['a', 'b'].map((slug) => card(slug, {}, { started_at: STARTED, state: 'consolidating', checks: [check] }));
+    expect(cardCounts(waiting, NOW)).toMatchObject({ waiting: 2, learning: 0, checking: 0, kept: 0, notStarted: 0 });
   });
 });
