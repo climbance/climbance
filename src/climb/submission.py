@@ -124,8 +124,9 @@ async def practice_async(
     # to solve: `api/sitting.md`
     try:
         timed = await run_in_threadpool(stop, timers, ready.held.id, user_id=user_id, now=ready.at)
-    except Refused:  # stopped in another tab while the code ran
-        return submitted
+    except Refused:  # stopped in another tab while the code ran: that stop stands
+        stood = await run_in_threadpool(timers.get, ready.held.id)
+        return submitted.model_copy(update={"timer": stood})
     return submitted.model_copy(update={"timer": timed.timer})
 
 

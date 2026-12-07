@@ -1,8 +1,12 @@
 import pytest
 from helpers import PROVENANCE, browsing, seed_problem
+from starlette.concurrency import run_in_threadpool
 
+from climb import submission
 from climb.cases import CaseLog
+from climb.log import TimerStore
 from climb.mint import case
+from climb.timer import stop
 
 USER = "u-4f9c2a"
 STATEMENT = "Double `n`.\n\n```python\ndef solve(n: int) -> int:\n```"
@@ -117,3 +121,21 @@ def test_a_solve_stops_the_timer_at_its_time_to_solve(client):
 
     assert solved["timer"]["id"] == timer["id"]
     assert solved["timer"]["stopped_at"] == solved["attempt"]["finished_at"]
+
+
+def test_a_solve_after_the_timer_stopped_elsewhere_still_lands(client, database, monkeypatch):
+    """A timer stopped in another tab while the code ran leaves the solve
+    recorded, and the stop stays where the other tab put it."""
+    timer = ok(client.post("/api/problems/p1/timer"))["timer"]
+    judged = submission.judge_async
+
+    async def stopped_meanwhile(*args, **kwargs):
+        await run_in_threadpool(stop, TimerStore(database), timer["id"], user_id=USER)
+        return await judged(*args, **kwargs)
+
+    monkeypatch.setattr(submission, "judge_async", stopped_meanwhile)
+    solved = ok(client.post("/api/problems/p1/submissions", json={"code": DOUBLE}))
+
+    assert solved["attempt"]["solved"] is True
+    assert solved["timer"]["stopped_at"] is not None
+    assert solved["timer"]["stopped_at"] != solved["attempt"]["finished_at"]
