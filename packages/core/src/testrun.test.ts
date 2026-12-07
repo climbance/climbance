@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { blankDraft, caseDraft, parameters, parsedCases, testRunView } from './testrun';
+import { blankDraft, caseDraft, parameters, parsedCases, pendingCases, resultsShow, testRunView } from './testrun';
 
 describe('the testcase drafts', () => {
   it('reads the parameters from the signature, nested types and defaults included', () => {
@@ -62,5 +62,24 @@ describe('a test run', () => {
       '3 ms',
     ]);
     expect(view.cases[0].args).toBe('readings = [4,6], k = 2');
+  });
+});
+
+describe('the Results tab mid-run', () => {
+  it('shows its explanation only before any run, with nothing running', () => {
+    /** A running first run replaces the explanation with a pending row per case. */
+    expect(resultsShow(null, false)).toBe('empty');
+    expect(resultsShow(3, false)).toBe('pending');
+  });
+
+  it('keeps the last run, dimmed, while the next one runs', () => {
+    /** The previous results stay readable until the new ones replace them. */
+    expect(resultsShow(3, true)).toBe('stale');
+    expect(resultsShow(null, true)).toBe('run');
+  });
+
+  it('labels a pending row per case, as the results label them', () => {
+    /** Each row is replaced in place by its case's result. */
+    expect(pendingCases(3)).toEqual(['Case 1', 'Case 2', 'Case 3']);
   });
 });

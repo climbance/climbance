@@ -14,6 +14,17 @@ export const ADD_CASE = 'Add a case';
 export const RESET_CASES = 'Reset to the samples';
 export const removeCase = (label: string) => `Remove ${label}`;
 export const caseName = (index: number) => `Case ${index + 1}`;
+// a case of a run still running, in its row's outcome place
+export const CASE_RUNNING = 'running…';
+
+// what the Results tab holds mid-run: `web-app/pages/problems/problem/screen.md`
+export function resultsShow(running: number | null, ran: boolean): 'empty' | 'pending' | 'stale' | 'run' {
+  if (running === null) return ran ? 'run' : 'empty';
+  return ran ? 'stale' : 'pending';
+}
+
+/** The labels of a running run's pending rows, one per case. */
+export const pendingCases = (count: number) => Array.from({ length: count }, (_, index) => caseName(index));
 export const ARGUMENTS = 'Arguments';
 export const REFERENCE_SILENT =
   'The reference solution gave no answer for these arguments, so nothing was compared. Check that they fit the statement.';

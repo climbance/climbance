@@ -1,11 +1,12 @@
 import {
+  CASE_RUNNING,
   FAILURE_ARGS,
   FAILURE_ERROR,
   FAILURE_EXPECTED,
   FAILURE_RETURNED,
   type CaseLine,
 } from '@climb/core'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Disclosure } from '@/components/Disclosure'
@@ -62,6 +63,24 @@ export function CaseList({ lines }: { lines: CaseLine[] }) {
               )}
             </div>
           </Disclosure>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// a running run's cases before any result, a row each in a result's columns, so
+// each result replaces its row in place
+export function PendingCaseList({ labels }: { labels: string[] }) {
+  return (
+    <ol aria-busy className="divide-y text-meta">
+      {labels.map((label) => (
+        <li key={label} className="flex items-center gap-2.5 px-4 py-2">
+          <span className="flex w-32 shrink-0 items-center gap-1.5 text-muted-foreground">
+            <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
+            {CASE_RUNNING}
+          </span>
+          <span className="w-14 shrink-0">{label}</span>
         </li>
       ))}
     </ol>

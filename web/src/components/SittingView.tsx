@@ -6,6 +6,8 @@ import {
   runTests,
   runningNote,
   testRunView,
+  pendingCases,
+  resultsShow,
   casesNote,
   type Tested,
   caseDraft,
@@ -75,7 +77,7 @@ import { Markdown } from '@/components/Markdown'
 import { ProblemFacts } from '@/components/ProblemFacts'
 import { ReportProblem } from '@/components/ReportProblem'
 import { SolvedPanel } from '@/components/SolvedPanel'
-import { CaseList } from '@/components/CaseList'
+import { CaseList, PendingCaseList } from '@/components/CaseList'
 import { Testcases } from '@/components/Testcases'
 import { Button } from '@/components/ui/button'
 import { SubmissionDetail, SubmissionList, type OpenedSubmission } from '@/components/Submissions'
@@ -84,6 +86,7 @@ import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
 import { Watched } from '@/lib/watched'
 import { cardPath } from '@/lib/paths'
+import { cn } from '@/lib/utils'
 import { useKnowledge } from '@/knowledge/context'
 
 type Props = {
@@ -334,6 +337,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   // the strip's note: what Run takes, then the last run in a neutral line. A
   // verdict reads in its own tab
   const shown = tested ? testRunView(tested.cases, names) : null
+  const results = resultsShow(testing, tested !== null)
   const samples = (edited === undefined ? casesOf(user, problemId) : edited) === null
   // after a solve, the strip's right end keeps the next step one click away
   const status =
@@ -604,8 +608,13 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
                 />
               }
             >
-              {shown && tested ? (
-                <CaseList key={tested.run.id} lines={shown.cases} />
+              {results === 'pending' ? (
+                <PendingCaseList labels={pendingCases(testing ?? 0)} />
+              ) : shown && tested ? (
+                // the last run stays readable, dimmed and out of reach, until the next replaces it
+                <div inert={results === 'stale'} className={cn(results === 'stale' && 'opacity-50')}>
+                  <CaseList key={tested.run.id} lines={shown.cases} />
+                </div>
               ) : (
                 <p className="p-4 text-meta text-muted-foreground">{RESULTS_EMPTY}</p>
               )}

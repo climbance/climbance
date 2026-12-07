@@ -90,6 +90,15 @@ page's behaviour: its path, the timer, the runs and the submissions.
   and a folded line: the two values, the error's last line, or a pass's
   time. The first failure opens on its arguments, then the expected and the
   returned value side by side.
+- **While Run runs, the Results tab shows the run, never its explanation.**
+  The explanation of Run and Submit shows only before any run and while
+  nothing runs. A first run shows one pending row per case: the case's name
+  and a small spinner beside `running…`, in the result's columns. The run
+  returns every case at once, so the results replace the pending rows
+  together, each in its row's place.
+- **A second Run keeps the last run's results in view, dimmed and inert,
+  until the new results replace them.** An empty tab between two runs would
+  hide the results the user is comparing against.
 - **The expected and the returned value read in one JSON form**, compact and
   unspaced. The server stores a returned value as Python's spaced JSON text,
   and `[1, 2]` beside `[1,2]` would look like a difference.

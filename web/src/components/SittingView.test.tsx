@@ -199,6 +199,60 @@ it('runs the samples, then a case as the learner edited it', async () => {
   }
 })
 
+it('shows a pending row per case on a first run, and keeps the last run dimmed on the next', async () => {
+  /** The explanation never stands in for a running run, and a re-run hides no result it will replace. */
+  const testRuns = '/api/problems/{problem_id}/test-runs'
+  api.GET.mockReset().mockImplementation(async (path: string) => {
+    switch (path) {
+      case '/api/problems/{problem_id}/statement':
+        return { data: { timer: null, elapsed_sec: null, title: 'A problem', statement: 'The statement',
+          signature: 'def solve(nums: list[int]) -> int:', samples: [[[1]], [[2]]] } }
+      case '/api/problems/{problem_id}/carry':
+        return { data: {} }
+      default:
+        return { error: 'No facts for this problem' }
+    }
+  })
+  let answer: () => void = () => {}
+  api.POST.mockReset().mockImplementation((path: string, init: { body: { cases: unknown[][] } }) => {
+    if (path !== testRuns) throw new Error(`Unexpected POST: ${path}`)
+    const data = { run: { id: `r${api.POST.mock.calls.length}` }, cases: init.body.cases.map((args) => ({
+      case_id: null, args, expected: 1, reference: 'returned', outcome: 'passed', returned: 1,
+      error: null, elapsed_ms: 1 })) }
+    return new Promise((resolve) => { answer = () => resolve({ data }) })
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  localStorage.clear()
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/']}>
+        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+      </MemoryRouter>,
+    ))
+    await click('Run')
+    const pending = host.querySelector('ol[aria-busy]')
+    expect(pending?.textContent).toBe('running…Case 1running…Case 2')
+    expect(host.textContent).not.toContain('Run tries your code')
+    await act(async () => answer())
+    expect(host.querySelector('ol[aria-busy]')).toBeNull()
+    expect(host.querySelector('[inert]')).toBeNull()
+
+    await click('Run')
+    const stale = host.querySelector('[inert]')
+    expect(stale?.textContent).toContain('Case 2')
+    expect(host.querySelector('ol[aria-busy]')).toBeNull()
+    await act(async () => answer())
+    expect(host.querySelector('[inert]')).toBeNull()
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
 it('runs the timer only on its press, and stops it back to Start', async () => {
   const timer = { id: 't1', problem_id: 'problem', started_at: '2026-12-06T10:00:00Z', stopped_at: null, pauses: [] }
   api.GET.mockReset().mockImplementation(async (path: string) => {
