@@ -56,8 +56,10 @@ page's behaviour: its path, the timer, the runs and the submissions.
   line with a grip on it.** The grip shows the line can be dragged, which a
   bare 1px line did not. The browser keeps the split, as it keeps the panes'
   widths.
-- **Before a run, the editor takes 72% of the height.** The cases under it
-  are a few lines each, and the code is the work.
+- **Before a run, the area under the editor fits the tab strip, three case
+  rows and the presses under them**, 11.5rem at any window height. A
+  share of the height cut the third row in half at an 800px window. The
+  editor takes the rest, since the code is the work.
 - **Each run and each solve grows the area under the editor to 45%** where
   it was smaller, so the result reads without a drag. A split dragged larger
   stays as dragged.

@@ -231,10 +231,11 @@ export function WorkspaceEditor({
 
 export type ResultsTab = 'solved' | 'testcase' | 'results'
 
-// the area under the editor before a run, and the least it grows to once a
-// result is there to read, more on a phone so the solved panel's presses
-// fit: `web-app/pages/problems/problem/screen.md`
-const RESULTS_START = 28
+// the area under the editor before a run: the strip, three case rows and the
+// presses under them. Then the least it grows to once a result is there to
+// read, more on a phone so the solved panel's presses fit:
+// `web-app/pages/problems/problem/screen.md`
+const RESULTS_START = '11.5rem'
 const RESULTS_GROWN = 45
 const RESULTS_GROWN_PHONE = 60
 
@@ -291,7 +292,7 @@ export function EditorWithResults({
       defaultLayout={layout.defaultLayout}
       onLayoutChanged={layout.onLayoutChanged}
     >
-      <ResizablePanel id="editor" defaultSize={`${100 - RESULTS_START}`} minSize="20">
+      <ResizablePanel id="editor" minSize="20">
         {editor}
       </ResizablePanel>
       {/* a grip on the line, so the split reads as one to drag */}
@@ -299,7 +300,7 @@ export function EditorWithResults({
         withHandle
         className="border-t bg-transparent after:h-2.5 focus-visible:ring-0 aria-[orientation=horizontal]:h-2.5 [&>div]:transition-colors hover:[&>div]:bg-outline data-[separator=active]:[&>div]:bg-primary"
       />
-      <ResizablePanel id="results" panelRef={results} defaultSize={`${RESULTS_START}`} minSize="10">
+      <ResizablePanel id="results" panelRef={results} defaultSize={RESULTS_START} minSize="10">
         <section aria-label={RESULTS} className="flex h-full min-h-0 flex-col overflow-auto">
           <div className="flex h-8 shrink-0 items-center gap-2 border-b px-3 text-meta">
             {testcase ? (
