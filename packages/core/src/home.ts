@@ -88,7 +88,8 @@ export function continueCounts(
   return {
     reviews: queue.reviews(b, now).length,
     learning: queue.stepping(b, now).count,
-    newLeft: queue.newLeft(b, now),
+    // the day's allowance, never more than the questions there are to get
+    newLeft: Math.min(queue.newLeft(b, now), queue.unseenOpen(b)),
     ...(delayed ? { empty: false, blocked: false } : queue.availability(b, now)),
   };
 }

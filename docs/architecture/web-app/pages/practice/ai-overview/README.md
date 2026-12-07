@@ -14,7 +14,9 @@ overview's title is `Algorithms`.
 - **The reviews are the `ai-eng` module's weak and due questions**, drills
   included, with the learning steps the queue serves early. The title counts
   them, as `3 reviews due`. The note counts the new questions left today, as
-  `4 new questions left today`, and is left out at none. `Review now` opens
+  `4 new questions left today`, and is left out at none. The count is the
+  smaller of the day's allowance left and the unseen questions in open
+  groups, the number Continue's header reads. `Review now` opens
   the module's filtered queue of due questions, and the queue's end returns
   to this page.
 - **A task is unfinished when it is not passed and the learner worked on

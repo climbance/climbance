@@ -8,6 +8,8 @@ The study action and today's queue counts appear above the list of modules.
 - **Start studying opens the next queue across active modules.** After the
   learner answers a question or marks a lesson, it reads Continue studying.
 - The counts beside the action show reviews due and new questions left today.
+  New questions left are never more than the unseen questions in open
+  groups, so the count promises nothing a queue cannot serve.
   When the daily limit is the only reason the queue is empty, the learner
   can add five new questions for today.
 

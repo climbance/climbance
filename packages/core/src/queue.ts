@@ -1,4 +1,4 @@
-import { groupKey, qkey, topicKey } from './courses';
+import { courseGroups, groupKey, qkey, topicKey } from './courses';
 import type { Board } from './schedule';
 import { ranked, type Rng } from './select';
 import type { Lesson } from './graph';
@@ -99,6 +99,21 @@ export class Queue {
 
   newLeft(b: Board, now: number): number {
     return Math.max(0, this.limit - newToday(b, now, this.offsetMinutes));
+  }
+
+  /**
+   * The unseen questions open to this queue now: in a group unlocked and not
+   * done, those a lesson still holds included, since reading it serves them.
+   */
+  unseenOpen(b: Board): number {
+    const unseen = (q: Question) => !b.attempts(q).length && !this.withholds(q);
+    if (this.kind !== 'mix') return this.scope.filter(unseen).length;
+    const scope = new Set(this.scope.map(qkey));
+    return b.served
+      .flatMap((c) => courseGroups(c, b.rules, c.topics.filter((t) => !t.optional)))
+      .filter((g) => b.unlocked(g) && !b.done(g))
+      .flatMap((g) => b.groupQuestions(g))
+      .filter((q) => scope.has(qkey(q)) && unseen(q)).length;
   }
 
   private wanted(b: Board, q: Question, now: number): boolean {

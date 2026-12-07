@@ -8,6 +8,9 @@ import {
   aiListNow,
   aiKnowledge,
   aiOverview,
+  continueCounts,
+  continueLine,
+  continuePlan,
   learnerLog,
   learnerView,
   loadSnapshot,
@@ -210,6 +213,14 @@ describe('aiKnowledge', () => {
     const k = aiKnowledge(learner.board, 10, NOW, [], 'mixed')!;
     expect(k.reviews).toBe(0);
     expect(k.next).not.toBeNull();
+  });
+
+  it('offers no more new questions than the module has unseen, here and in Continue', () => {
+    const learner = learnerView(raw, learnerLog([]));
+    expect(learner.board('mixed')!.questions()).toHaveLength(1);
+    expect(aiKnowledge(learner.board, 10, NOW, [], 'mixed')!.newLeft).toBe(1);
+    const counts = continueCounts(continuePlan(learner.board, 'mixed', 10)!, NOW);
+    expect(continueLine(counts)).toContain('1 new left today');
   });
 
   it('counts a failed answer as a review', () => {
