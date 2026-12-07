@@ -68,14 +68,6 @@ export const Rungs = () => (
         badge={<Tag>required</Tag>}
         stats={[{ label: 'attempts', value: 0 }]}
       />
-      <PickRow
-        to="/knowledge/py/lessons/descriptors"
-        lead={<span className="w-4" />}
-        title="Descriptors"
-        note="Opens once Classes is done"
-        dim
-        stats={[]}
-      />
     </PickPanel>
   </div>
 )

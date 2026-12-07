@@ -10,7 +10,6 @@ import {
   lessonsAround,
   lessonStopNote,
   loadSnapshot,
-  readyLesson,
   withLessons,
 } from './index';
 
@@ -70,15 +69,13 @@ describe('the lessons', () => {
   it("names a lesson's minutes, what it teaches and what it waits for", () => {
     const b = Board.build(catalog, []);
     expect(lessonRow(b, c, c.graph!.lesson('first')!)).toMatchObject({
-      state: 'available',
+      state: 'unread',
       minutes: 3,
       teaches: 'Teaches Ints',
       status: 'Ready to read',
     });
-    // the lesson waits for the lesson it needs, and for the group its own group needs done
-    expect(lessonRow(b, c, c.graph!.lesson('second')!)).toMatchObject({
-      status: 'Locked',
-    });
+    // a lesson whose needs are unmet reads as any unread lesson: no lesson is locked
+    expect(lessonRow(b, c, c.graph!.lesson('second')!).state).toBe('unread');
   });
 
   it('reads a lesson read once its mark says so', () => {
@@ -89,10 +86,6 @@ describe('the lessons', () => {
 
   it('offers the lessons that need this one, after its text', () => {
     expect(lessonsAround(c, 'first').next.map((x) => x.title)).toEqual(['second']);
-  });
-
-  it('names the first lesson ready to read, with its minutes', () => {
-    expect(readyLesson(Board.build(catalog, []))?.line).toBe('Ready to read: first · ~3 min');
   });
 
   it('says why a queue stops on a lesson', () => {

@@ -4,8 +4,10 @@ A lesson is a short text teaching one or more groups, read before their new
 questions.
 
 - **A lesson names the groups it teaches and what it needs**: a group done, or
-  another lesson read. A lesson unlocks once its needs hold and every group
-  it teaches is open.
+  another lesson read. Every lesson can be read at any time. Its needs order
+  the queue alone: a lesson holds no question back until its needs hold and
+  every group it teaches is open. `lessonNeedsMet` in `packages/core` reads
+  this.
 - **A lesson is read or not, by the user's latest mark.** A mark can reset a
   read lesson.
 - **A lesson holds its new questions back once its pretest is spent.** The

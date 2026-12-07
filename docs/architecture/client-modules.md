@@ -222,7 +222,7 @@ flowchart LR
     core_lessonbank --> core_bank
     core_lessonbank --> core_lessons
     core_lessons --> core_lessontext
-    core_lessons --> core_order
+    core_lessons --> core_types
     core_lessons --> core_words
     core_lessontext --> core_graph
     core_listing --> core_problemscreen

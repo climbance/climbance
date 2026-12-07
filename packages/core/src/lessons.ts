@@ -1,7 +1,6 @@
 import { subTitle, type Catalog } from './courses';
 import type { Lesson } from './graph';
 import { minutesOf } from './lessontext';
-import { byKnowledgeOrder } from './order';
 import type { Board } from './schedule';
 import type { Course } from './types';
 import { LESSON_FALLBACK } from './words/pages';
@@ -36,7 +35,7 @@ export function inGraphOrder(c: Course, lessons: Lesson[]): Lesson[] {
 
 /** One lesson's row: its state, its minutes, the first group it teaches, and its status in words. */
 export interface LessonRow {
-  state: 'done' | 'available' | 'locked';
+  state: 'read' | 'unread';
   minutes: number; // 0 where the snapshot holds no text yet
   teaches: string;
   status: string;
@@ -80,13 +79,11 @@ export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
   const sub = x.teaches[0]?.[0] ?? '';
   const more = x.teaches.length > 1 ? ` +${x.teaches.length - 1}` : '';
   const status =
-    state === 'done'
+    state === 'read'
       ? 'Read'
-      : state === 'locked'
-        ? 'Locked'
-        : b.lessonReady(c, x)
-          ? 'Ready to read'
-          : `Pretest ${Math.min(b.tried(c, x), x.pretest)}/${x.pretest}`;
+      : b.lessonReady(c, x)
+        ? 'Ready to read'
+        : `Pretest ${Math.min(b.tried(c, x), x.pretest)}/${x.pretest}`;
   return {
     state,
     minutes: lessonMinutes(c, x),
@@ -104,18 +101,6 @@ export function lessonsAround(c: Course, slug: string): { next: Lesson[]; relate
   const subs = new Set(me.teaches.map(([s]) => s));
   const related = all.filter((x) => x.slug !== slug && !next.includes(x) && x.teaches.some(([s]) => subs.has(s)));
   return { next, related };
-}
-
-/** The first lesson ready to read, in Knowledge order, and the home's line naming it. */
-export function readyLesson(b: Board): { c: Course; lesson: Lesson; line: string } | null {
-  for (const c of byKnowledgeOrder(b.courses, (x) => x.slug)) {
-    for (const x of b.lessons(c)) {
-      if (!b.lessonReady(c, x, (q) => b.isCore(q))) continue;
-      const minutes = lessonMinutes(c, x);
-      return { c, lesson: x, line: `Ready to read: ${x.title}${minutes ? ` · ${aboutMinutes(minutes)}` : ''}` };
-    }
-  }
-  return null;
 }
 
 /** Why a queue stops on a lesson, before and after it is read. */

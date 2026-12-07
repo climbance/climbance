@@ -94,7 +94,6 @@ export function SubtopicPage() {
                           to={lessonPath(c.slug, x.slug)}
                           title={x.title}
                           stats={lessonStats(row.status, row.minutes)}
-                          dim={row.state === 'locked'}
                         />
                       )
                     })}

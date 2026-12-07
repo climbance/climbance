@@ -318,7 +318,8 @@ export class Board {
     return out;
   }
 
-  lessonUnlocked(c: Course, x: Lesson): boolean {
+  /** Its needs met and the levels it teaches open: until then a lesson holds nothing back. */
+  lessonNeedsMet(c: Course, x: Lesson): boolean {
     return this.unmetNeeds(c, x).length === 0;
   }
 
@@ -359,12 +360,12 @@ export class Board {
     return this.tried(c, x) >= x.pretest || this.pretestByTest(c, x);
   }
 
-  /** Unlocked, not-done lessons of `q` whose pretest is used: they hold `q` while unseen. */
+  /** Unread lessons of `q` whose needs are met and pretest used: they hold `q` while unseen. */
   holders(q: Question): Lesson[] {
     const c = this.course(q.course);
     if (!c) return [];
     return this.lessonsOf(c, q).filter(
-      (x) => !this.lessonDone(c, x) && this.lessonUnlocked(c, x) && this.pretestSpent(c, x),
+      (x) => !this.lessonDone(c, x) && this.lessonNeedsMet(c, x) && this.pretestSpent(c, x),
     );
   }
 
@@ -381,7 +382,7 @@ export class Board {
 
   /** Due to be read: some unseen question in an open group is held by this lesson alone. */
   lessonReady(c: Course, x: Lesson, inScope: (q: Question) => boolean = () => true): boolean {
-    if (this.lessonDone(c, x) || !this.lessonUnlocked(c, x) || !this.pretestSpent(c, x)) return false;
+    if (this.lessonDone(c, x) || !this.lessonNeedsMet(c, x) || !this.pretestSpent(c, x)) return false;
     return this.members(c, x).some((q) => {
       if (!inScope(q) || this.attempts(q).length || !this.unlocked(q) || this.done(q)) return false;
       const h = this.holders(q);
@@ -389,8 +390,8 @@ export class Board {
     });
   }
 
-  lessonState(c: Course, x: Lesson): 'done' | 'available' | 'locked' {
-    return this.lessonDone(c, x) ? 'done' : this.lessonUnlocked(c, x) ? 'available' : 'locked';
+  lessonState(c: Course, x: Lesson): 'read' | 'unread' {
+    return this.lessonDone(c, x) ? 'read' : 'unread';
   }
 
   /** For a locked group with questions: "needs generators · Associate 3/8", else "". */

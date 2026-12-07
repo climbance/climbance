@@ -21,8 +21,6 @@ type Props = {
   note?: ReactNode
   // a note naming techniques reads in the code font
   mono?: boolean
-  // a row the user cannot act on yet, such as a locked lesson
-  dim?: boolean
   // presses beside the counts, such as a module's order
   aside?: ReactNode
   // how far a study has got, as one bar on every row that carries one: a
@@ -48,7 +46,6 @@ export function PickRow({
   stats,
   note,
   mono,
-  dim,
   aside,
   progress,
   children,
@@ -66,7 +63,6 @@ export function PickRow({
       className={cn(
         'group relative flex items-center gap-3 px-4 py-2',
         (to || onOpen) && 'transition-colors hover:bg-accent',
-        dim && 'opacity-70',
       )}
     >
       {lead}

@@ -114,7 +114,12 @@ describe('gating', () => {
             .lessons(course)
             .map((x) => [
               x.slug,
-              { state: b.lessonState(course, x), tried: b.tried(course, x), ready: b.lessonReady(course, x) },
+              {
+                read: b.lessonDone(course, x),
+                needs_met: b.lessonNeedsMet(course, x),
+                tried: b.tried(course, x),
+                ready: b.lessonReady(course, x),
+              },
             ]),
         ),
       );

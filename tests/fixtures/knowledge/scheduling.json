@@ -1734,12 +1734,14 @@
     },
     "lessons": {
      "ma": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      },
      "mb": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      }
@@ -2195,12 +2197,14 @@
     },
     "lessons": {
      "ma": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 1,
       "ready": true
      },
      "mb": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      }
@@ -2663,12 +2667,14 @@
     },
     "lessons": {
      "ma": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 1,
       "ready": true
      },
      "mb": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 1,
       "ready": true
      }
@@ -3142,12 +3148,14 @@
     },
     "lessons": {
      "ma": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 1,
       "ready": false
      },
      "mb": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 1,
       "ready": true
      }
@@ -3595,7 +3603,7 @@
    }
   },
   {
-   "name": "lessons: pretest open; a locked lesson does not gate",
+   "name": "lessons: pretest open; a lesson whose needs are unmet does not gate",
    "now": "2026-01-15T09:00:00+00:00",
    "courses": [
     {
@@ -4189,22 +4197,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      },
      "gen2": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hl": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      }
@@ -4818,22 +4830,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 2,
       "ready": true
      },
      "gen2": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 2,
       "ready": false
      },
      "hl": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      }
@@ -5458,22 +5474,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 2,
       "ready": false
      },
      "gen2": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 2,
       "ready": true
      },
      "hl": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      }
@@ -6106,22 +6126,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 2,
       "ready": false
      },
      "gen2": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 2,
       "ready": false
      },
      "hl": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      }
@@ -6749,22 +6773,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 2,
       "ready": true
      },
      "gen2": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 2,
       "ready": false
      },
      "hl": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "locked",
+      "read": false,
+      "needs_met": false,
       "tried": 0,
       "ready": false
      }
@@ -7397,22 +7425,26 @@
     },
     "lessons": {
      "gen": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 4,
       "ready": false
      },
      "gen2": {
-      "state": "done",
+      "read": true,
+      "needs_met": true,
       "tried": 4,
       "ready": false
      },
      "hl": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      },
      "hp": {
-      "state": "available",
+      "read": false,
+      "needs_met": true,
       "tried": 0,
       "ready": false
      }

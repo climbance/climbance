@@ -83,7 +83,7 @@ export function lessonView(b: Board, c: Course, slug: string): LessonView | null
     state,
     teaches: `Teaches: ${x.teaches.map(([sub]) => subTitle(c, sub)).join(', ')}`,
     pretest:
-      state === 'done' || b.pretestByTest(c, x)
+      state === 'read' || b.pretestByTest(c, x)
         ? null
         : `Pretest: ${Math.min(b.tried(c, x), x.pretest)}/${x.pretest} questions tried`,
   };
