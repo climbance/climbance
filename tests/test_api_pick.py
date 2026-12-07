@@ -2,8 +2,8 @@ from datetime import UTC, datetime
 
 import pytest
 from helpers import browsing, seed_problem
+from test_ability import rated
 from test_api_reads import a_card
-from test_chance_to_solve import rated
 
 from climb.api.card_reads import ListedCard
 from climb.cards import CardStore

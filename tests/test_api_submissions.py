@@ -1,15 +1,8 @@
-import random
-from datetime import UTC, datetime, timedelta
-
 import pytest
 from helpers import PROVENANCE, browsing, seed_problem
 
 from climb.cases import CaseLog
-from climb.cold import serve_cold
-from climb.log import SittingStore
-from climb.mint import case, user_rating
-from climb.ratings import RatingLog
-from climb.sitting import end
+from climb.mint import case
 
 USER = "u-4f9c2a"
 OTHER = "u-9e1d7b"
@@ -77,17 +70,3 @@ def test_another_user_s_submission_reads_as_missing(client, root):
 
     assert browsing(root, OTHER).get(f"/api/attempts/{attempt}").status_code == 404
     assert browsing(root, OTHER).get("/api/problems/p1/submissions").json() == []
-
-
-def test_a_running_cold_sitting_s_submissions_stay_out_until_it_ends(client, root):
-    """A running cold sitting shows its failing case by number alone."""
-    RatingLog(root).append(user_rating("p1", 1500.0))
-    served = serve_cold(root, user_id=USER, draw=random.Random(0))
-    sitting = served.sitting.id
-    client.post(f"/api/cold-sittings/{sitting}/submissions", json={"code": WRONG})
-
-    assert client.get("/api/problems/p1/submissions").json() == []
-
-    end(SittingStore(root), sitting, user_id=USER, now=datetime.now(UTC) + timedelta(seconds=1))
-    (row,) = client.get("/api/problems/p1/submissions").json()
-    assert row["cold"]

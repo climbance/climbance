@@ -45,7 +45,6 @@ inventory is the list both clients build to. A page's own file under
 | The problem listing | `/algorithms/problems` | Algorithms → Problems | same |
 | A picked problem's record and statement | `/algorithms/problems/:problem_id` | Problem | same |
 | A sitting | `/algorithms/problems/:problem_id` | Problem, its Code tab | by platform |
-| A cold sitting, running and ended | `/algorithms/cold/:sitting_id` | Cold | same |
 | The AI tasks | `/ai-engineering/tasks`, from a saved link alone | `/ai-engineering/tasks`, from a link alone, opens the task on web | by platform |
 | An AI task's sitting | `/ai-engineering/tasks/:task_id` | none | web only |
 | The cards | `/algorithms/cards` | Algorithms → Cards | same |
@@ -100,8 +99,6 @@ inventory is the list both clients build to. A page's own file under
 | Type an estimate's number | the browser's keyboard | the app's keyboard | by platform |
 | Read the sync's state, and sync now | Hidden at launch | Settings, and Home's footer | Phone |
 | Sign out, naming unsent records | the account menu and the settings page | the account menu and Settings | same |
-| Start a cold sitting, or return to the one running | the board's cold panel | the Practice tab's cold panel | same |
-| End a cold sitting before it is solved, confirmed | a dialog from End | a sheet from End | same |
 | Ask for a problem's retirement | a dialog from under the statement | a sheet from under the statement | same |
 | Send feedback | a dialog from the settings page and the error screen | a sheet from Settings and the error screen | same |
 | Revoke a signed-in device | the signed-in devices | the signed-in devices | same |

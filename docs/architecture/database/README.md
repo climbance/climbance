@@ -36,7 +36,7 @@ class links to the file that specifies the record.
 | [AI decision measures](../concepts/ai-activities/README.md) | product | global | append-only | the store |
 | [AI task variants](../concepts/ai-activities/planted-faults.md) | product | global | append-only | the store |
 | [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
-| [Stored sittings: cold, assisted, and regular before the derived rule](../api/sitting.md) | user | private | revised in place | the store |
+| [Stored sittings: assisted, and regular before the derived rule](../api/sitting.md) | user | private | revised in place | the store |
 | [Timers](../api/sitting.md#the-timer) | user | private | revised in place | the store |
 | [Assistant turns, suggestions, events and custom run counts](../api/sitting.md#the-live-assistant) | user | private | append-only | the store |
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |

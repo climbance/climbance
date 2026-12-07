@@ -41,9 +41,8 @@ drill loop around it.
   read later. A run weighs a few kilobytes. Pruning old runs waits until
   the table's size shows a need.
 - **A test run passes the submission's checks.** The first test run mints
-  the sitting where none runs, as a first submission does. An ended or cold
-  sitting takes no test run. A cold sitting measures the rating, and its
-  first submission has to be made without a check.
+  the sitting where none runs, as a first submission does. An ended sitting
+  takes no test run.
 - **A case's arguments weigh at most 16 KiB as JSON.** A typed input is a
   check of an edge case. A stress input belongs to the cases a submission
   runs.
@@ -58,10 +57,6 @@ drill loop around it.
 - **`GET /api/attempts/{attempt_id}` reads one attempt whole:** its code, its
   attempt verification and its first failing case with the value it
   returned. Another user's attempt reads as missing.
-- **A running cold sitting's attempts are absent from both reads until the
-  sitting ends.** A cold sitting shows a failing case by its number alone
-  while it runs, as `rating.md` gives. The two reads would otherwise show the
-  case's arguments and its expected value.
 
 ## The run caps
 
@@ -86,9 +81,6 @@ drill loop around it.
 - **A run the sandbox answers no result for is stored as a run fault, and the
   caps count it.** A solution can end its own container, and the run held the
   broker as long as a judged one. `run-faults.md` gives the record.
-- **A cold submission counts against the same caps.** The cold route submits
-  through the drill loop's `submit`, and its attempts are the user's attempts.
-  A separate count would let a cold sitting run code past the bounds.
 - **A cap on the sandbox time a user takes in an hour is deferred until real
   use shows one user filling the broker's queue under the counted caps.** It
   would sum the case times each run already stores, a timed-out case counted at

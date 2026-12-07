@@ -42,9 +42,8 @@ signed-in devices and the error screen that replaces a page that threw.
 ## Coding workspaces
 
 - **A sitting fills the window under one toolbar, in place of the main
-  bar.** The problem, cold and AI task sittings and the recall share it. The
-  editor needs the height, and a cold sitting must not name the section's
-  pages.
+  bar.** The problem and AI task sittings and the recall share it. The
+  editor needs the height.
 - **The toolbar links back to the source.** Regular practice puts the
   problem title above its statement. Other workspaces show their title in
   the toolbar. Every toolbar opens with the brand's symbol at 24px, before

@@ -48,8 +48,8 @@ def test_ctrl_c_ends_the_command_rather_than_reporting_it(monkeypatch, capsys):
     """Every command appends as it goes, so a stopped run keeps what landed.
     The traceback would name the line the prompt was waiting on, which is
     where the user was rather than what went wrong."""
-    monkeypatch.setitem(COMMANDS, "chance-loss", _interrupted)
-    monkeypatch.setattr("sys.argv", ["climb", "chance-loss"])
+    monkeypatch.setitem(COMMANDS, "seams", _interrupted)
+    monkeypatch.setattr("sys.argv", ["climb", "seams"])
 
     with pytest.raises(SystemExit) as exit_info:
         cli.main()

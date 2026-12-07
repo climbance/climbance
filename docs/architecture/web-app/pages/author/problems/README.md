@@ -71,8 +71,8 @@ the author decides, and no flag retires a problem.
   with case ignored, such as `Sliding Window` for `sliding-window`. The
   listing shows the title, so the title names the approach before the
   statement does.
-- **`unrated`**: the problem's standing difficulty carries no score. A cold
-  sitting cannot serve it, as `../../../../api/rating.md` gives.
+- **`unrated`**: the problem's standing difficulty carries no score. A
+  sitting on it counts for no ability, as `../../../../api/mastery.md` gives.
 - **`off-band`**: the standing score lies more than its deviation outside the
   band of the generator's `difficulty`. A `user` rating stores no deviation,
   and is read as deviation zero. The generator aimed at one label and the

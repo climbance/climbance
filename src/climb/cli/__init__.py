@@ -317,8 +317,6 @@ def main() -> None:
         "--dry-run", action="store_true", help="count what would be copied, writing nothing"
     )
 
-    command(sub, "chance-loss", "the chance to solve scored by log-loss on the cold sittings")
-
     diagnose_parser = command(sub, "diagnose", "where a failed solution's fault lies")
     diagnosed = diagnose_parser.add_subparsers(dest="subject", required=True)
     on_attempts = diagnosed.add_parser("attempts", help="the failed attempts with code")

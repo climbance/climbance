@@ -106,8 +106,7 @@ screen show the statement, editor, submission history and retirement request.
 - **Submissions lists the user's attempts on the problem, newest first,
   across every sitting.** Each row shows the verdict, the cases passed, when
   it was submitted and the time to solve where the timer ran. A row of the
-  current sitting, a timed one, a cold sitting or an assisted one says so.
-  A running cold sitting's attempts are absent until the sitting ends.
+  current sitting, a timed one or an assisted one says so.
   `../../../../api/submission.md` gives the reads.
 - **A submission's tab shows the verdict, the case strip, the first failing
   case and the code, read-only**, laid out as `screen.md` gives. The failing

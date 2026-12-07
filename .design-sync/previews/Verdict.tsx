@@ -13,7 +13,6 @@ const SITTING = {
   user_id: 'u-4f9c2a',
   problem_id: 'p-8b21d0f4',
   started_at: '2026-09-18T08:40:00Z',
-  cold: false,
 }
 
 const VERIFICATION = {

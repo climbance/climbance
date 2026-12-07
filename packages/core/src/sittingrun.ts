@@ -37,10 +37,6 @@ export class RequestQueue {
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; refused: string };
 
-// a cold sitting's page reads it again, well under the 45 minutes an
-// untouched cold sitting is ended at: `api/sitting.md`
-export const TOUCH_MS = 10 * 60 * 1000;
-
 export type TimerMove = 'start' | 'pause' | 'resume' | 'stop';
 
 /** The timer's presses: Start where none runs, else Pause or Resume, and Stop. */

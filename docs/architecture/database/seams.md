@@ -29,7 +29,7 @@ The rules read the store alone and write nothing, so they can run on prod.
 ## The sitting
 
 Written by `sitting`, `submission`, `attempt-log`, `attempt-claims` and
-`self-labels`, in `../journeys/sitting.md` and `../journeys/cold-sitting.md`.
+`self-labels`, in `../journeys/sitting.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
 |---|---|---|
@@ -39,8 +39,6 @@ Written by `sitting`, `submission`, `attempt-log`, `attempt-claims` and
 | `solved-against-cases` | An attempt whose `solved` disagrees with its verification: solved with a case not passed, or unsolved with every case passed | `mastery`, `template-schedule` and `card-states`, which read `solved` alone |
 | `label-against-verdict` | A self-label of `speed` or `none` on an unsolved attempt, or of `gap`, `rust` or `syntax` on a solved one | `card-states`, for a lapse; `mastery`, for the execution score |
 | `claim-outside-vocabulary` | An attempt claim naming a technique the vocabulary lacks | the board and `mastery`, which credit only the vocabulary's techniques |
-| `cold-on-seen-problem` | A cold sitting on a problem the same user held a sitting or an attempt on before it | `rating`, which reads each cold game as the user's first meeting with the problem |
-| `cold-paused` | A pause on a cold sitting | `rating` and `mastery`, which read a cold sitting's time as unpaused |
 | `unclaimed-attempt` | An attempt with code and no attempt claim, past the grace period | `mastery`, which falls back to the problem's techniques where `climb claim attempts` should have read the code |
 
 ## The failure and the next pick
@@ -89,7 +87,7 @@ Written by `climb generate`, the difficulty judge and `climb problem`, in
 |---|---|---|
 | `problem-incomplete` | A served problem missing a canonical, a reference, a test case, or a verification of its canonical | `runner`, which judges against the cases; the ladder, which reads the canonical's matches |
 | `canonical-unmatched` | A served problem's canonical with no template match, by the generator, the matcher or by hand | the ladder, which leaves the problem off every card |
-| `problem-unrated` | A served problem with no difficulty rating, past the grace period | `rating` and `mastery`, which read the standing score; the cold panel, which serves rated problems alone |
+| `problem-unrated` | A served problem with no difficulty rating, past the grace period | `mastery`, which reads the standing score |
 | `request-unanswered` | A retirement request on a served problem with no keep after it, past the grace period | the author inbox, which lists the request as waiting |
 
 ## The knowledge log
@@ -143,9 +141,8 @@ These hand-offs cross two features, and the store cannot show them broken.
   opening section gives. The rules over their inputs are
   `label-against-verdict`, `diagnosis-unmeasured`, `failure-undiagnosed` and
   `core-template-without-rung`.
-- **A cold sitting's time limit, a problem's target and a retirement's reason
-  are held by check constraints.** A cold sitting carries a limit and no
-  other sitting does. A problem names one target. A retired problem names its
+- **A problem's target and a retirement's reason are held by check
+  constraints.** A problem names one target. A retired problem names its
   reason.
 - **A signed-out or deleted account leaves no row to read.** The foreign keys
   to `users` refuse a row of a deleted user.

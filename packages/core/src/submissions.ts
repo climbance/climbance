@@ -35,11 +35,10 @@ export function verdictTitle(solved: boolean, outcome: Outcome | null): string {
 const cases = (passed: number, total: number) => `${passed} / ${total} cases passed`;
 
 // what sets a submission apart from a plain one
-function marks(row: { current: boolean; timed: boolean; cold: boolean; assistance: string | null }) {
+function marks(row: { current: boolean; timed: boolean; assistance: string | null }) {
   return [
     ...(row.current ? ['this session'] : []),
     ...(row.timed ? ['timed'] : []),
-    ...(row.cold ? ['cold'] : []),
     ...(row.assistance ? [row.assistance] : []),
   ];
 }
@@ -100,7 +99,6 @@ export function submissionRead(read: Read, names: string[] | null): SubmissionRe
   const row = {
     current: false,
     timed: read.attempt.timer_id != null,
-    cold: read.cold,
     assistance: read.attempt.assistance ?? null,
   };
   return {

@@ -24,7 +24,6 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { AITaskPage } from '@/pages/AITaskPage'
 import { AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
 import { AIOverviewPage } from '@/pages/AIOverviewPage'
-import { ColdPage } from '@/pages/ColdPage'
 import { ProblemPage } from '@/pages/ProblemPage'
 import { ProblemsPage } from '@/pages/ProblemsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -74,11 +73,10 @@ function LegacyKnowledgeRoute() {
 
 function App() {
   const sitting = useMatch('/algorithms/problems/:problemId') !== null
-  const cold = useMatch('/algorithms/cold/:sittingId') !== null
   const aiTask = useMatch('/ai-engineering/tasks/:taskId') !== null
   const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
   // a sitting fills the window under its own toolbar: `web-app/pages/shell/`
-  const workspace = sitting || cold || aiTask || recall
+  const workspace = sitting || aiTask || recall
   // nothing in the menu is reachable before signing in, and the three pages
   // open without a session
   const signingIn = useMatch(LOGIN) !== null
@@ -109,7 +107,6 @@ function App() {
               <Route path="algorithms/cards/:slug/recall/:template" element={<RecallPage />} />
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
               <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
-              <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
               <Route index element={<Navigate to={APP_HOME} replace />} />
               <Route path="ai-engineering">
                 <Route index element={<AIOverviewPage />} />

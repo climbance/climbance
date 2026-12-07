@@ -2,8 +2,8 @@
 
 A sitting is one stretch of work on one problem. A regular sitting is derived
 from the user's submissions and test runs on the problem. A timer times a
-regular sitting where the user asks for timing. A cold sitting and an assisted
-sitting keep a stored record of their own.
+regular sitting where the user asks for timing. An assisted sitting keeps a
+stored record of its own.
 
 ## The derived sitting
 
@@ -26,9 +26,9 @@ sitting keep a stored record of their own.
   running timer, so a timed sitting ends at its solve. Mastery and the template
   schedule read a sitting's verdict through its first solve, as
   `../flows/drill-loop.md` gives.
-- **An act carrying a stored sitting's id belongs to that sitting.** A cold
-  sitting, an assisted sitting, and every sitting minted before the derived
-  rule keep the boundaries their record stored. Grouping those acts again by
+- **An act carrying a stored sitting's id belongs to that sitting.** An
+  assisted sitting and every sitting minted before the derived rule keep the
+  boundaries their record stored. Grouping those acts again by
   the gap would move readings the user has already seen.
 - **The grouping is a rule about the log, not a guess stored with it.** The
   rejected alternative was a stored record ended by an idle bound. That bound
@@ -72,17 +72,13 @@ sitting keep a stored record of their own.
 
 ## The stored sitting
 
-- **A cold sitting is stored, minted as its statement is served.** Its clock
-  starts then. The rating reads its limit and its end.
-  `rating.md` gives its rules.
 - **A stored sitting idle longer than 45 minutes is ended at its
   `last_active_at`.** The ending happens on the next read or action, so the
-  end is the same whenever a request reaches it. A cold sitting also ends at
-  its limit.
+  end is the same whenever a request reaches it.
 - **A stored sitting records the device it was minted on**, as `device`, and
   when it was last touched, as `last_active_at`. Each submission and each
   read of a running stored sitting sets `last_active_at`.
-- **Pressing a cold sitting's End does not touch `last_active_at`.** A sitting
+- **Ending a stored sitting does not touch `last_active_at`.** A sitting
   the user ended carries an `ended_at` later than its last activity, and one
   the bound ended carries the two equal.
 - **The stored sittings of regular practice minted before the derived rule

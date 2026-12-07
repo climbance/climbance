@@ -50,8 +50,8 @@ different things, and this file names the first in full each time.
 - **The hidden set grades one final submission.** The learner runs the
   visible set as often as the budget allows. Grading the hidden set on every
   run would let a learner fit the hidden set by trial.
-- **A readiness sitting runs under a time limit and no pause**, as a cold
-  sitting does. The limit per step is deferred to the durations the first
+- **A readiness sitting runs under a time limit and no pause.** The limit
+  per step is deferred to the durations the first
   retrieval sittings measure.
 - **A readiness sitting is opened by the learner**, from the bar's page. The
   pick never serves one unasked, since a readiness sitting spends a fresh

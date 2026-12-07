@@ -32,7 +32,7 @@ def submitted(sitting: str, n: int, *, solved: bool, problem: str = "p1") -> Att
 
 def scores(attempts: list[Attempt], labels: dict[str, SelfLabel] | None = None) -> list[float]:
     """Each practice sitting's execution score, as the ability reads it."""
-    found = practised(attempts, PROBLEMS, {}, labels or {}, set(), T0 + 60 * MINUTE)
+    found = practised(attempts, PROBLEMS, {}, labels or {}, T0 + 60 * MINUTE)
     return [one.score for one in found]
 
 

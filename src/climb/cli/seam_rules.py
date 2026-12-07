@@ -117,24 +117,6 @@ SITTING = [
         """),
     ),
     Seam(
-        "cold-on-seen-problem",
-        _sql("""
-            SELECT s.id, s.problem_id FROM sittings s WHERE s.cold AND (
-                EXISTS (SELECT 1 FROM sittings o WHERE o.user_id = s.user_id
-                    AND o.problem_id = s.problem_id AND o.started_at < s.started_at)
-                OR EXISTS (SELECT 1 FROM attempts a WHERE a.user_id = s.user_id
-                    AND a.problem_id = s.problem_id AND a.finished_at < s.started_at)
-            )
-        """),
-    ),
-    Seam(
-        "cold-paused",
-        _sql("""
-            SELECT DISTINCT s.id FROM sittings s JOIN sitting_pauses p ON p.sitting_id = s.id
-            WHERE s.cold
-        """),
-    ),
-    Seam(
         "unclaimed-attempt",
         _sql("""
             SELECT a.id FROM attempts a WHERE a.code IS NOT NULL AND a.finished_at < :grace

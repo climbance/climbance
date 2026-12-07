@@ -140,8 +140,8 @@ exercise needs typing.
 - **The fix on AI engineering counts toward the readiness bar.** Step 6 of the
   bar is fixing a planted fault, so the fix sitting is the skill the step
   names. `ai-activities/readiness-bar.md` gives the bar.
-- **No readiness sitting and no cold sitting has an assistant.** Each one
-  measures what the user does alone.
+- **No readiness sitting has an assistant.** A readiness sitting measures
+  what the user does alone.
 - **The board shows each sitting kind's own rate**: fixes passed, instructions
   passed, assisted solves, and seeded flaws caught. Whether a rate enters
   mastery is measured by the stored predictions, as for the judgement rates.

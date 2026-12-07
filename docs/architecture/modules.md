@@ -39,13 +39,13 @@ flowchart LR
         climb_api["api"]
         climb_assistant["assistant"]
         climb_assistant_reply["assistant_reply"]
-        climb_cold["cold"]
+        climb_board["board"]
         climb_feedback["feedback"]
+        climb_glicko["glicko"]
         climb_graduation["graduation"]
         climb_ladder["ladder"]
         climb_ladder_rows["ladder_rows"]
         climb_pick["pick"]
-        climb_projected["projected"]
         climb_recall["recall"]
         climb_submission["submission"]
         climb_submissions["submissions"]
@@ -64,7 +64,6 @@ flowchart LR
         climb_ai_recordings["ai_recordings"]
         climb_ai_tasks["ai_tasks"]
         climb_attempt_claims["attempt_claims"]
-        climb_board["board"]
         climb_calls["calls"]
         climb_caps["caps"]
         climb_cards["cards"]
@@ -74,7 +73,6 @@ flowchart LR
         climb_diagnosing["diagnosing"]
         climb_difficulty["difficulty"]
         climb_drafts["drafts"]
-        climb_glicko["glicko"]
         climb_grouping["grouping"]
         climb_ids["ids"]
         climb_judgements["judgements"]
@@ -83,7 +81,6 @@ flowchart LR
         climb_knowledge["knowledge"]
         climb_log["log"]
         climb_matches["matches"]
-        climb_measured["measured"]
         climb_mint["mint"]
         climb_mutant_diagnoses["mutant_diagnoses"]
         climb_mutation["mutation"]
@@ -113,7 +110,6 @@ flowchart LR
     climb_api --> climb_ai_sitting
     climb_api --> climb_ai_tasks
     climb_api --> climb_assistant
-    climb_api --> climb_cold
     climb_api --> climb_diagnosing
     climb_api --> climb_difficulty
     climb_api --> climb_drafts
@@ -123,9 +119,9 @@ flowchart LR
     climb_api --> climb_ladder_rows
     climb_api --> climb_outcomes
     climb_api --> climb_pick
-    climb_api --> climb_projected
     climb_api --> climb_recall
     climb_api --> climb_retirement
+    climb_api --> climb_solution_claims
     climb_api --> climb_submissions
     climb_api --> climb_suggestion_fate
     climb_api --> climb_trials
@@ -140,22 +136,22 @@ flowchart LR
     climb_board --> climb_attempt_claims
     climb_board --> climb_glicko
     climb_board --> climb_grouping
+    climb_board --> climb_ratings
     climb_calls --> climb_caps
     climb_cards --> climb_mutation
     climb_cards --> climb_techniques
     climb_classifier --> climb_calls
     climb_classifier --> climb_techniques
     climb_cli --> climb_ai_tasks
+    climb_cli --> climb_attempt_claims
     climb_cli --> climb_diagnosing
     climb_cli --> climb_difficulty
     climb_cli --> climb_generation
     climb_cli --> climb_judgements
     climb_cli --> climb_keylines
-    climb_cli --> climb_measured
     climb_cli --> climb_retirement
+    climb_cli --> climb_solution_claims
     climb_cli --> climb_trials
-    climb_cold --> climb_solution_claims
-    climb_cold --> climb_submission
     climb_diagnoser --> climb_calls
     climb_diagnosing --> climb_diagnoser
     climb_diagnosing --> climb_judging
@@ -187,14 +183,10 @@ flowchart LR
     climb_matches --> climb_calls
     climb_matches --> climb_mint
     climb_matches --> climb_runs
-    climb_measured --> climb_board
-    climb_measured --> climb_sitting
-    climb_measured --> climb_solution_claims
     climb_mint --> climb_techniques
     climb_mutation --> climb_runner
     climb_pick --> climb_graduation
     climb_problems --> climb_techniques
-    climb_projected --> climb_measured
     climb_recall --> climb_sitting
     climb_retirement --> climb_sitting
     climb_sitting --> climb_cases

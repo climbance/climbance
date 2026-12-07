@@ -11,14 +11,17 @@ describe('the submissions', () => {
     expect(verdictTitle(false, 'timeout')).toBe('Timed out');
   });
 
-  it('marks the rows of the current sitting, a cold one and an assisted one', () => {
+  it('marks the rows of the current sitting, a timed one and an assisted one', () => {
     const row = {
       attempt_id: 'a', finished_at: '2026-12-05T11:00:00Z', solved: false, passed: 1,
-      cases: 3, outcome: 'wrong' as const, time_to_solve_sec: 75, cold: false, timed: false, current: true, assistance: null, reviewed: false,
+      cases: 3, outcome: 'wrong' as const, time_to_solve_sec: 75, timed: false, current: true, assistance: null, reviewed: false,
     };
-    const [mine, cold] = submissionRows([row, { ...row, attempt_id: 'b', current: false, cold: true }], NOW);
+    const [mine, other] = submissionRows(
+      [row, { ...row, attempt_id: 'b', current: false, timed: true, assistance: 'assisted' as const }],
+      NOW,
+    );
     expect([mine.title, mine.cases, mine.time, mine.marks]).toEqual(['Wrong answer', '1 / 3 cases passed', '1:15', ['this session']]);
-    expect(cold.marks).toEqual(['cold']);
+    expect(other.marks).toEqual(['timed', 'assisted']);
   });
 
   it('shows the failing case under the parameter names', () => {
@@ -27,7 +30,6 @@ describe('the submissions', () => {
         attempt: { id: 'a', user_id: 'u', problem_id: 'p', finished_at: '2026-12-05T11:00:00Z', solved: false, code: 'x', sitting_id: 's1' },
         verification: { results: [{ case_id: 'c1', outcome: 'passed' }, { case_id: 'c2', outcome: 'wrong' }] },
         failure: { case_id: 'c2', outcome: 'wrong', args: [[3, 2, 4], 6], expected: [1, 2], returned: [0, 0], error: null },
-        cold: false,
         current: false,
         reviewed: false,
       } as never,
@@ -48,7 +50,6 @@ describe('the submissions', () => {
         attempt: { id: 'a', finished_at: '2026-12-05T11:00:00Z', solved: true, code: 'x', time_to_solve_sec: 1147 },
         verification: { results: [{ case_id: 'c1', outcome: 'passed' }] },
         failure: null,
-        cold: false,
         current: true,
         reviewed: false,
       } as never,

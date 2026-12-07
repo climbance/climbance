@@ -117,8 +117,7 @@ sequenceDiagram
   have meant as practice, and a second rule about the clock was one more
   thing to learn.
 - **A regular sitting has nothing to end.** A gap or a timer start begins the
-  next one, as `../api/sitting.md` gives. A cold sitting ends at its End
-  press or its limit.
+  next one, as `../api/sitting.md` gives.
 
 ### The editor
 
@@ -172,8 +171,6 @@ sequenceDiagram
   arguments, the expected value, and the value the submission returned or the
   exception it raised. An outcome on an input the solver cannot see is debugged
   by guessing, and guessing at an input is not the skill a sitting measures.
-- **A cold sitting shows the number of the first failing case, and not its
-  input**, as `../api/rating.md` gives.
 - **The first case is first in the order the problem carries its cases.** The
   cases written with the statement come before the mutation loop's and the
   separating case, so a small example is shown where one fails.
@@ -188,8 +185,8 @@ sequenceDiagram
 
 - Regular Algorithms submissions show the verdict and code on both clients.
   The manual review action is hidden. Existing claims and failure labels
-  belong to individual attempts. The claim flow below applies to cold
-  sittings.
+  belong to individual attempts. No page asks for the claim or the label,
+  and the flow below gives what the prompt asked while a page showed it.
 
 - **The label and the claim are cheap only here.** The candidates are the
   problem's own two or three techniques, the drilled one is the default since

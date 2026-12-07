@@ -15,20 +15,13 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   then wrong, then timed out, then passed.
 - **Sitting**: one stretch of work on one problem, holding its submissions
   and test runs. A regular sitting is derived from the log, split by a gap or
-  a timer start, as `../../api/sitting.md` gives. A cold or an assisted
-  sitting is a stored record, and its attempts carry its id.
+  a timer start, as `../../api/sitting.md` gives. An assisted sitting
+  is a stored record, and its attempts carry its id.
 - **Timer**: the stored record of timed practice on one problem, started and
   stopped by the user. A submission while it runs carries its id and the
   time to solve.
 - **Pause**: an interval a timer is stopped for. The elapsed time a timer
   reports excludes every pause.
-- **Cold sitting**: a sitting served with no title, technique, card or
-  difficulty shown, under a time limit and with no pause. Its outcome is
-  solved or not solved, and the measured rating reads it, as
-  `../../api/rating.md` gives.
-- **Time limit**: the longest a cold sitting runs, from serving. Stored as
-  `time_limit_sec` on the sitting. Distinct from the cap, which limits a
-  case's `solve` calls.
 - **Drill loop**: the practice flow: pick a technique and a problem, read the
   card, solve, then answer the claim and the label.
 ## Test runs
@@ -159,13 +152,10 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   the ability reads as a game result.
 - **Knowledge**: recalling the facts a technique rests on. Counted from
   answers to the questions the technique carries, and no part of mastery.
-- **Chance to solve** (chance): the probability that a user solves a problem
-  of a given score in one technique under the conditions of a cold sitting.
-  Read from the technique's ability on the contest scale, never stored.
 - **Ability**: a user's skill in one technique as a rating on the contest
   scale, with its deviation, replayed from the user's sittings.
-- **Practice gap** (gap): how much easier a practice sitting is than a cold
-  sitting, in points on the contest scale. Fitted on cold sittings.
+- **Practice gap** (gap): how much easier a practice sitting is than a
+  contest, in points on the contest scale. `../../api/mastery.md` gives it.
 - **Recognition drill**: a problem shown without its technique, where the user
   describes the approach in words and runs no code.
 - **Framing judge**: the model call grading a recognition drill's description

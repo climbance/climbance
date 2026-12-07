@@ -101,7 +101,6 @@ flowchart LR
         core_certview["certview"]
         core_claim["claim"]
         core_code["code"]
-        core_cold["cold"]
         core_contentbank["contentbank"]
         core_courses["courses"]
         core_delayed["delayed"]
@@ -197,7 +196,6 @@ flowchart LR
     core_certview --> core_order
     core_certview --> core_screens
     core_claim --> core_sitting
-    core_cold --> core_sittingrun
     core_contentbank --> core_author
     core_contentbank --> core_bank
     core_contentbank --> core_listing

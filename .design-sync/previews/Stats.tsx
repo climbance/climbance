@@ -10,13 +10,12 @@ export const Corpus = () => (
   </Panel>
 )
 
-export const Rating = () => (
+export const Ability = () => (
   <Panel>
     <Stats>
-      <Stat value={1540} label="rating" />
+      <Stat value={1540} label="ability" />
       <Stat value="±110" label="deviation" />
-      <Stat value="62%" label="chance to solve" />
-      <Stat value={23} label="cold sittings" />
+      <Stat value={23} label="sittings" />
       <Stat value="4d" label="since last" />
     </Stats>
   </Panel>

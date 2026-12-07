@@ -22,7 +22,7 @@ class Attempt(BaseModel):
     id: str
     user_id: str
     problem_id: str
-    # a stored sitting's: cold, assisted, or regular before the derived rule
+    # a stored sitting's: assisted, or one stored before the derived rule
     sitting_id: str | None = None
     timer_id: str | None = None  # the timer that ran as it was submitted
     started_at: datetime | None = None  # absent where nothing timed the sitting

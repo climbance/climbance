@@ -1,18 +1,16 @@
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from random import Random
 
 import pytest
 from helpers import browsing, seed_problem
-from test_chance_to_solve import T0, cold_solve, rated
+from test_ability import T0, rated
 from test_corpus_views import a_corpus
 
 from climb.attempt_claims import standing_attempt_claims
 from climb.board import excluded, per_technique, stalest_first, ungrouped
-from climb.log import AttemptLog, SittingStore, latest_by_attempt
-from climb.measured import GAP, Logged, _abilities
+from climb.log import AttemptLog
 from climb.mint import user_claim
 from climb.problems import ProblemStore
-from climb.projected import contest, project
 from climb.ratings import RatingLog, standing_ratings
 from climb.schema import Attempt, FailureMode, RetirementReason, SelfLabel
 from climb.solution_claims import load_problems, named_heads, named_problems
@@ -21,14 +19,12 @@ USER = "u-4f9c2a"
 
 
 def a_log(database) -> None:
-    """Rated problems the user sat cold, practised problems with a claim and a
-    label, a retired one, and served problems the log never names."""
+    """Rated problems, practised problems with a claim and a label, a retired
+    one, and served problems the log never names."""
     rated(database, "p1", ["knapsack"], score=1700.0)
     rated(database, "p2", ["greedy"], score=1300.0)
     for id, codes in (("p3", ["sorting"]), ("p4", ["math"]), ("p5", ["two-pointers"])):
         seed_problem(database, id=id, techniques=codes)
-    for day in range(2):
-        cold_solve(database, T0 + timedelta(days=day))
     ProblemStore(database).retire("p4", RetirementReason.DEFECTIVE)
     log = AttemptLog(database)
     for n, problem_id in enumerate(("p3", "p3", "p4", "p2")):
@@ -61,30 +57,13 @@ def whole_corpus_board(database) -> dict:
     }
 
 
-def whole_corpus_projection(database) -> dict:
-    """The projection as it read before: every rating and every problem."""
-    log = AttemptLog(database)
-    read = Logged(
-        stands=standing_ratings(RatingLog(database).ratings()),
-        problems={one.id: one for one in load_problems(database)},
-        attempts=log.attempts(USER),
-        sittings=SittingStore(database).all(USER),
-        ran=[],
-        claims=standing_attempt_claims(log.claims(USER)),
-        labels=latest_by_attempt(log.self_labels(USER)),
-    )
-    held, start = _abilities(read, datetime.now(UTC), GAP)
-    return project({key: one for key, (one, _) in held.items()}, start, contest()).model_dump()
-
-
-def test_the_board_and_the_projection_read_as_from_the_whole_corpus(database):
-    """Each reads the problems the user's log names by id, and the served
+def test_the_board_reads_as_from_the_whole_corpus(database):
+    """The board reads the problems the user's log names by id, and the served
     techniques from the view, and answers as the reads of every problem did."""
     a_log(database)
     client = browsing(database, USER)
 
     board = client.get("/api/board").json()
-    projection = client.get("/api/projection").json()
 
     rows = [
         {k: v for k, v in row.items() if k not in ("judged", "ability")} for row in board["rows"]
@@ -93,8 +72,6 @@ def test_the_board_and_the_projection_read_as_from_the_whole_corpus(database):
         whole_corpus_board(database)
     )
     assert board["excluded"] == 1 and len(rows) > 4
-    assert projection == pytest.approx(whole_corpus_projection(database), abs=1e-6)
-    assert projection["techniques"] > 0
 
 
 @pytest.mark.parametrize("seed", range(3))

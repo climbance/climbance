@@ -103,7 +103,7 @@ flowchart TB
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
-        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."]
+        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; and an AI task's sitting and the AI tasks' listing."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
@@ -134,7 +134,7 @@ flowchart TB
         native_editor["Phone editor<br/>The CodeMirror page in its WebView, and the app's own keyboard typing into it."]
         native_practice["Phone practice screens<br/>The Algorithms overview, problems and technique details, and the AI Engineering tab."]
         native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
-        native_sitting["Phone sitting<br/>A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request; and a cold sitting's screen."]
+        native_sitting["Phone sitting<br/>A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request."]
         native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
         native_knowledge_store["Phone knowledge store<br/>Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."]
     end
@@ -223,7 +223,7 @@ flowchart TB
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     subgraph api["API"]
-        sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the cold and assisted sittings' records."]
+        sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt; reads the user's submissions back."]
         runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."]
         run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
@@ -232,10 +232,8 @@ flowchart TB
         self_labels["Self-labels<br/>Stores the user's verdict on why an attempt went the way it did, as a failure mode."]
         template_schedule["Template schedule<br/>Replays each template's FSRS state from its reviews: recall attempts and sittings on problems written for it."]
         card_states["Card states<br/>Derives each card's state, from not started to graduated or lapsed, from the log on every read."]
-        mastery["Mastery<br/>Computes each technique's ability and chance to solve from the log on every read."]
+        mastery["Mastery<br/>Replays each technique's ability by Glicko-1 from the log on every read."]
         pick["Pick<br/>Names the next item: a template and the act that reviews it, read from the three folds."]
-        rating["Rating<br/>Replays a user's cold sittings by Glicko-1 into the chance to solve a problem, and the rating with its deviation."]
-        projection["Projection<br/>Projects a user's contest rating and its deviation from each technique's chance to solve over a representative contest."]
         predictions["Predictions<br/>Stores what each pick expected, from FSRS and from mastery, before the user acts on it."]
         snapshot["Snapshot<br/>Serves the seeded content to both clients as one document, revalidated by its ETag."]
         knowledge_sync["Knowledge sync<br/>Stores a client's sync lines, refusing each line that names unknown content, and returns the user's records since a cursor."]
@@ -274,9 +272,6 @@ flowchart TB
     mastery -.->|"credits the techniques an attempt used"| attempt_claims
     mastery -.->|"reads the failure mode"| self_labels
     mastery -.->|"reads each problem's standing score"| problems
-    mastery -.->|"reads which sittings were cold"| sitting
-    mastery -.->|"starts each ability at the measured rating"| rating
-    projection -.->|"reads each technique's ability and its deviation"| mastery
     web_app -->|"asks for the next item"| pick
     pick -.->|"reads each template's FSRS state"| template_schedule
     pick -.->|"reads each card's state and next check"| card_states
@@ -322,9 +317,6 @@ flowchart TB
     app_tokens -->|"passes the same provider callback"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database
     app_tokens -->|"stores each one-time code and app token"| database
-    rating -.->|"reads each cold sitting and its time limit"| sitting
-    rating -.->|"reads whether a submission passed within the limit"| attempt_log
-    rating -.->|"reads each problem's standing score"| problems
 ```
 
 The Command line's components, and what each reads and writes.

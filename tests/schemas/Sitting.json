@@ -1,5 +1,15 @@
 {
   "$defs": {
+    "Assistance": {
+      "enum": [
+        "fix",
+        "instruction",
+        "assisted",
+        "seeded"
+      ],
+      "title": "Assistance",
+      "type": "string"
+    },
     "Pause": {
       "properties": {
         "at": {
@@ -29,6 +39,17 @@
     }
   },
   "properties": {
+    "assistance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Assistance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "clock_started_at": {
       "anyOf": [
         {
@@ -41,11 +62,6 @@
       ],
       "default": null,
       "title": "Clock Started At"
-    },
-    "cold": {
-      "default": false,
-      "title": "Cold",
-      "type": "boolean"
     },
     "device": {
       "anyOf": [
@@ -106,19 +122,6 @@
       "format": "date-time",
       "title": "Started At",
       "type": "string"
-    },
-    "time_limit_sec": {
-      "anyOf": [
-        {
-          "exclusiveMinimum": 0,
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Time Limit Sec"
     },
     "user_id": {
       "minLength": 1,

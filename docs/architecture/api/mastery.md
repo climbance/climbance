@@ -7,7 +7,7 @@ asked, and never stores it. So the rules below are the whole model of mastery.
 ## One reading
 
 - **Mastery is one reading per technique: the ability, with its deviation and
-  the count of games behind it.** `## The chance to solve` gives the replay.
+  the count of games behind it.** `## The ability` gives the replay.
   A card's row shows the ability of the card's technique, as
   `../web-app/pages/practice/board/README.md` gives.
 - **The mean of a technique's execution scores is no reading.** The mean read
@@ -71,87 +71,66 @@ replayed from.
 - **A solve labelled `speed` scores as a full solve**, until the timed
   sittings say how slow a solve has to be to score less.
 
-## The chance to solve
+## The ability
 
-- **Mastery gives, per technique, the chance to solve a problem of a given
-  score under the conditions of a cold sitting.** The contest projection is
-  built from these chances, one per technique and score.
-  `rating.md` gives the conditions.
-- **The chance is a logistic curve on the contest scale.** The chance is
-  `1 / (1 + 10^((score - ability) / 400))`, where `ability` is the user's
-  ability in the technique on the contest scale. The measured rating reads a
-  cold sitting on the same curve, so the two readings share one scale.
+- **The ability is a rating on the contest scale.** A problem's score is the
+  contest rating at which a contestant solves the problem half the time. A
+  sitting is read as a game against an opponent rated from the problem's
+  score, so the ability and the score share one scale.
 - **Each ability carries a deviation on the contest scale**, as a problem's
-  score does. A reader of the chance needs to know how sure it is, and a
-  technique with two sittings is far less sure than one with forty.
+  score does. A technique with two sittings is far less sure than one with
+  forty, and a card's row shows the deviation beside the ability.
 - **The ability is replayed from the log on every read, and never stored.**
-  The replay is Glicko-1 over the technique's sittings, a rating period per
-  UTC day as `rating.md` gives for the measured rating. Each sitting is a game
-  against an opponent rated at its problem's standing score. Every game
+  The replay is Glicko-1 over the technique's sittings. Each sitting is a
+  game against an opponent rated at its problem's standing score minus the
+  practice gap, with the score's deviation as the opponent's. Every game
   weighs the same, however old, until fading is settled.
-- **A practice sitting's game result is its execution score.** It scores 1,
-  0.5, 0.25 or 0 by the rules under `## The execution score`. Glicko accepts a
+- **A rating period is one UTC calendar day.** Glicko-1 updates every game of
+  a period from the rating at the period's start. A user holds a few sittings
+  a day, and a shorter period changes little.
+- **The ability at a moment reads every sitting ended by that moment.** The
+  moment's own day counts as a period so far, so a solve moves the ability
+  the user reads at once.
+- **A sitting's game result is its execution score.** It scores 1, 0.5, 0.25
+  or 0 by the rules under `## The execution score`. Glicko accepts a
   fractional game result, so the self-label and the failed submissions reach
   the ability.
 - **A sitting on a problem with no score counts for no ability.** A game
   needs an opponent rating, and a problem labelled by the generator alone has
   none.
-- **A cold sitting counts for every technique its problem carries**, and for
-  each technique's parents. Its result is solved or not solved, as `rating.md`
-  gives. The user's claim is not read, since the user claims after the
-  sitting ends and has then seen the techniques.
-- **An ability starts at the user's measured rating, with deviation 350.**
-  A user's skill in an unpractised technique is better guessed from the
-  user's general rating than from nothing. With no cold sitting, the start is
-  Glicko-1's default of 1500. The cold sittings then count twice, once in the
-  start and once as the technique's games. The wide deviation keeps the start
-  a weak prior.
-- **A problem's chance is the chance of its weakest technique.** A solver
-  missing one technique a problem needs fails the problem. The product of the
-  chances, which treats each technique as a separate hurdle, is the
-  alternative the log-loss compares.
-- **The chance combines the ability's deviation with the score's**, by
-  Glicko's predictive formula, as the measured rating's chance does. The
-  engine returns the chance, the ability, its deviation and the count of
-  games behind it.
+- **A score with no deviation is read as deviation zero.** A by-hand rating
+  carries none, as `../cli/difficulty/README.md` gives, and its deviation is
+  deferred there.
+- **An ability starts at Glicko-1's defaults, 1500 with deviation 350.** The
+  wide deviation keeps the start a weak prior, so the technique's own
+  sittings soon outweigh it.
+- **The deviation grows by a constant per period without a game**, so an
+  unused ability widens again. The constant lets a deviation of 50 return to
+  350 over a year of days.
+- **A replay reads each problem's standing score now, not the score that
+  stood when the sitting was held.** A problem is never edited, so a later
+  rating of the same problem corrects an error in the earlier one. A
+  recalibration therefore moves a user's past ability, and that cost is
+  accepted.
 - **Recalls and short exercises do not enter the ability**, for the reasons
   under `## What counts for nothing`. Whether a template's recall probability
-  adds to the chance is measured by the pick's predictions, as
-  [`predictions.md`](predictions.md) gives.
+  predicts a sitting better than the ability does is measured by the pick's
+  predictions, as [`predictions.md`](predictions.md) gives.
 
 ## The practice gap
 
-- **A practice sitting is easier than a cold sitting.** The page names the
+- **A practice sitting is easier than a contest.** The page names the
   technique before the statement, so recognition is given for free. A failed
-  submission shows the failing case whole, and the clock pauses. Each of these
-  raises the chance to solve above the chance a contest gives.
-- **The practice gap is a number of points on the contest scale.** A practice
-  sitting is read as a game against an opponent rated at the problem's score
-  minus the gap. A cold sitting is read against the score itself. The
-  ability is then the ability under cold conditions, learned from both kinds
-  of sitting.
-- **The gap is fitted on cold sittings alone.** For each cold sitting, the
-  replay computes the chance from the log before the sitting began, at a
-  candidate gap. The gap kept is the one with the lowest log-loss over every
-  cold sitting. Practice sittings cannot measure the gap, since every one of
-  them carries it.
-- **The gap is one number for every user and every technique at first.** One
-  user's cold sittings are a few a week, spread over many techniques. A gap per
-  user or per technique would be fitted on a handful of games each.
-- **The gap starts at 200 points and moves only on the cold sittings'
-  log-loss.** The candidates run from 0 to 500 in steps of 50, and a tie
-  keeps the candidate nearest 200. The value 200 is a starting guess, since no
-  cold sitting existed to fit it.
-- **The chance's log-loss is read held out**, in nats, by `climb
-  chance-loss`. Each cold sitting is scored at the gap fitted on the other
-  cold sittings. A score read on the sittings the gap was fitted to would
-  understate the error.
-- **Measured on 2026-11-23: no score, over 0 cold sittings.** The local
-  store and the server's store held no cold sitting yet.
-- **No record stores a chance.** The score replays each chance from the log
-  before its cold sitting. A `Prediction` carries the ability and its
-  deviation. Whether it carries the chance too waits on scoring the
-  projection, as [`projection.md`](projection.md) gives.
+  submission shows the failing case whole, and the timer pauses. Each of
+  these raises the chance of a solve above the chance the problem's score
+  describes.
+- **The practice gap is a number of points on the contest scale.** A sitting
+  is read as a game against an opponent rated at the problem's score minus
+  the gap. The ability then estimates the user's rating under a contest's
+  conditions.
+- **The gap is 200 points, for every user and every technique.** The value is
+  a guess. Fitting the gap needs sittings held under a contest's conditions,
+  and the engine holds none.
 
 ## Recognition
 
@@ -193,8 +172,7 @@ Deferred, since only use answers each:
 - The execution scores beyond their starting values.
 - Whether a solve labelled `speed` counts less than a full solve.
 - Whether a measured `slip` scores an unlabelled sitting as `syntax` does.
-- A gap per user, per technique, or per practice condition such as an
-  untimed sitting, once the cold sittings are enough to fit each one.
+- Fitting the gap, which needs sittings held under a contest's conditions.
 - Whether recognition drills narrow the gap for the techniques they test.
 - How a module outside the technique vocabulary, such as Python, enters
   mastery. Its questions carry no technique for a reading to be kept on.

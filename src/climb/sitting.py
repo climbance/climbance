@@ -76,7 +76,7 @@ class Submitted(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     attempt: Attempt
-    sitting: Sitting | None = None  # a cold or an assisted sitting's
+    sitting: Sitting | None = None  # an assisted sitting's
     timer: Timer | None = None
     verification: AttemptVerification
     failure: Failure | None  # none on a submission that passed every case
@@ -276,14 +276,13 @@ def admit(
     sitting_id: str,
     *,
     user_id: str,
-    cold: bool = False,
     now: datetime | None = None,
     caps: Callable[[AttemptLog, str, datetime], None] = submissions_capped,
 ) -> Admitted:
     # taken before the run: judging takes seconds the solver did not spend
     # a paused clock stops the timing, not the practice: the attempt carries
     # the time the clock ran, which excludes the open pause
-    with _changing(sittings, sitting_id, user_id, now, cold=cold) as (one, at):
+    with _changing(sittings, sitting_id, user_id, now) as (one, at):
         caps(log, user_id, at)
         one = sittings.touch(one, at)
     return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
@@ -436,8 +435,6 @@ def pause(
     with _changing(store, sitting_id, user_id, now) as (one, at):
         if one.clock_started_at is None:
             raise Refused(f"sitting {sitting_id}'s clock has not started")
-        if one.cold:
-            raise Refused(f"sitting {sitting_id} is cold, and a cold clock does not stop")
         if one.paused:
             raise Refused(f"sitting {sitting_id} is already paused")
         return _stored(store, one, pauses=[*one.pauses, Pause(at=at)], last_active_at=at)
@@ -473,23 +470,18 @@ def _changing(
     sitting_id: str,
     user_id: str,
     now: datetime | None,
-    *,
-    cold: bool | None = None,
 ) -> Generator[tuple[Sitting, datetime]]:
     with store.root.transaction():
         one = _owned(store, sitting_id, user_id)
         if one.ended_at is not None:
             raise Refused(f"sitting {sitting_id} has ended")
-        if cold is not None and one.cold != cold:
-            raise Refused(f"sitting {sitting_id} is {'' if one.cold else 'not '}cold")
         at = max(now or _clock(), _active(one))
         one = _expire(store, one, at)
         if one.ended_at is None:
             yield one, at
             return
     # Commit the expiry before refusing the action.
-    why = "reached its time limit" if one.ended_at == one.limit_at else "was left idle"
-    raise Refused(f"sitting {sitting_id} {why} and has ended")
+    raise Refused(f"sitting {sitting_id} was left idle and has ended")
 
 
 def _active(one: Sitting) -> datetime:
@@ -503,12 +495,8 @@ def over(one: Sitting, at: datetime) -> bool:
 
 
 def lapsed(one: Sitting, at: datetime) -> datetime | None:
-    """Where the idle bound or a cold sitting's limit ended the sitting by
-    `at`, rather than where a reader happened to find it."""
-    ends = [_active(one)] if at - _active(one) > timedelta(minutes=IDLE_MINUTES) else []
-    if one.limit_at is not None and at > one.limit_at:
-        ends.append(one.limit_at)
-    return min(ends, default=None)
+    """Where the idle bound ended the sitting, not where a read found it."""
+    return _active(one) if at - _active(one) > timedelta(minutes=IDLE_MINUTES) else None
 
 
 def _ended(store: SittingStore, one: Sitting, at: datetime) -> Sitting:

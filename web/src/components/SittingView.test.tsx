@@ -101,7 +101,7 @@ it.each([false, true])('shows the submitted code and verdict without a review ac
         return { data: {} }
       case '/api/attempts/{attempt_id}':
         return { data: { attempt: submission.attempt, verification: submission.verification,
-          failure: null, cold: false, current: true, reviewed: false, techniques: ['heap'],
+          failure: null, current: true, reviewed: false, techniques: ['heap'],
           modes: solved ? ['none'] : ['syntax'] } }
       default:
         return { error: 'No facts for this problem' }

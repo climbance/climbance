@@ -133,4 +133,4 @@ reasons.
 | The retirement press | a retirement request | the author's inbox, through `author-reads` |
 
 `failure-diagnosed.md` follows the stored attempt and label into the next
-pick, and `cold-sitting.md` follows a cold sitting into the rating.
+pick.

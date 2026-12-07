@@ -1,6 +1,6 @@
 import pytest
 
-from climb.glicko import GROWTH, START_DEVIATION, Game, Rated, expected, grown, updated
+from climb.glicko import GROWTH, START_DEVIATION, Game, Rated, grown, updated
 
 
 def rated(rating: float, deviation: float) -> Rated:
@@ -30,11 +30,3 @@ def test_the_deviation_grows_by_the_constant_and_stops_at_the_start():
     assert grown(rated(1500, 50), 1).deviation == pytest.approx((50**2 + GROWTH**2) ** 0.5)
     assert grown(rated(1500, 50), 365).deviation == pytest.approx(START_DEVIATION)
     assert grown(rated(1500, 50), 10_000).deviation == START_DEVIATION
-
-
-def test_an_even_match_is_a_coin_flip_and_a_wide_deviation_pulls_to_one_half():
-    """The chance combines both deviations."""
-    assert expected(rated(1500, 50), rated(1500, 50)) == pytest.approx(0.5)
-    sure = expected(rated(1900, 30), rated(1500, 0))
-    unsure = expected(rated(1900, 350), rated(1500, 0))
-    assert 0.5 < unsure < sure

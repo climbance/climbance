@@ -36,8 +36,13 @@ the one client developed until the freeze ends.
   and the web app is expected during the freeze. The rule that a doc wins
   over the code does not apply to `native/` until the freeze ends.
 - **No check compiles or tests `native/` on a commit or in CI.** `just
-  native-test` runs its type check and its tests by hand. A changed export of
-  `packages/core` can therefore break the frozen app without failing a check.
+  native-test` runs its type check and its tests by hand. A changed
+  signature in `packages/core` can therefore break the frozen app without
+  failing a check.
+- **A phone file importing an export removed from `packages/core` is deleted
+  with the export.** The client graph check resolves every imported name, so
+  the import would fail the commit. The cold sitting's screen and panel left
+  the phone this way on 2026-12-07.
 - **Shared logic and words still go in `packages/core`.** The phone then
   needs its screens ported when the freeze ends, and its rules come with the
   package.

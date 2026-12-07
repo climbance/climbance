@@ -41,7 +41,7 @@ type Props = {
   onDone: () => void
 }
 
-// every unclaimed attempt of a stored sitting in turn, a cold one's at its end
+// every unclaimed attempt of a stored sitting in turn
 export function ClaimPrompt({ sittingId, drilled, onDone }: Props) {
   const loaded = useLoaded(
     (signal) =>

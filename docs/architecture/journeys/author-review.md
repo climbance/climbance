@@ -168,7 +168,7 @@ them run. The phone offers no author screen and no entry to one.
 | Opening any author page | nothing | none |
 | `claim --by-hand` | an attempt claim with `source` `user`, on the author's attempt | `mastery`, crediting the techniques; the eval set |
 | `match --by-hand` | a template match with `source` `user` | the ladder, in `cards-and-recall.md` |
-| `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `rating` and `mastery`, for the standing score; a cold sitting, in `cold-sitting.md` |
+| `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `mastery`, for the standing score |
 | `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md`; `diagnoser`, as labelled mutants |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |

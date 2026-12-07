@@ -438,57 +438,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/cold-sittings': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Served */
-    post: operations['served_api_cold_sittings_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/cold-sittings/{sitting_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Seated */
-    get: operations['seated_api_cold_sittings__sitting_id__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/cold-sittings/{sitting_id}/submissions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Submitted */
-    post: operations['submitted_api_cold_sittings__sitting_id__submissions_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/problems/{problem_id}/submissions': {
     parameters: {
       query?: never;
@@ -637,40 +586,6 @@ export interface paths {
     put?: never;
     /** Tested */
     post: operations['tested_api_problems__problem_id__test_runs_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/rating': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Rating */
-    get: operations['rating_api_rating_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/projection': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Projection */
-    get: operations['projection_api_projection_get'];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2495,33 +2410,6 @@ export interface components {
      */
     Client: 'web' | 'native';
     /**
-     * ColdFailure
-     * @description The first case a cold submission failed, by its number alone.
-     */
-    ColdFailure: {
-      /** Number */
-      number: number;
-      outcome: components['schemas']['CaseOutcome'];
-    };
-    /** ColdSeated */
-    ColdSeated: {
-      /** Statement */
-      statement: string;
-      /** Signature */
-      signature: string | null;
-      sitting: components['schemas']['Sitting'];
-      /** Elapsed Sec */
-      elapsed_sec: number | null;
-      last: components['schemas']['ColdSubmitted'] | null;
-      revealed: components['schemas']['Revealed'] | null;
-    };
-    /** ColdSubmitted */
-    ColdSubmitted: {
-      attempt: components['schemas']['Attempt'];
-      sitting: components['schemas']['Sitting'];
-      failure: components['schemas']['ColdFailure'] | null;
-    };
-    /**
      * Concept
      * @description A concept as the content browser reads it: `cli/seed.md`. Replaced
      *     whole on each seed, so it carries no retirement.
@@ -3201,15 +3089,6 @@ export interface components {
      * @enum {string}
      */
     Measure: 'baseline' | 'delayed' | 'placement';
-    /** Measured */
-    Measured: {
-      /** Rating */
-      rating: number;
-      /** Deviation */
-      deviation: number;
-      /** Games */
-      games: number;
-    };
     /** Message */
     Message: {
       /** Message */
@@ -3604,15 +3483,6 @@ export interface components {
       /** Gaps */
       gaps: number;
     };
-    /** Projected */
-    Projected: {
-      /** Rating */
-      rating: number;
-      /** Deviation */
-      deviation: number;
-      /** Techniques */
-      techniques: number;
-    };
     /**
      * Prompted
      * @description What the trainer shows: the template it asks for, its trigger, the
@@ -3854,19 +3724,6 @@ export interface components {
       reason: components['schemas']['RetirementReason'];
       /** Note */
       note: string;
-    };
-    /**
-     * Revealed
-     * @description What the page withheld while the sitting ran.
-     */
-    Revealed: {
-      /** Title */
-      title: string;
-      /** Techniques */
-      techniques: string[];
-      difficulty: components['schemas']['ProblemDifficulty'] | null;
-      /** Score */
-      score: number | null;
     };
     /**
      * RunFault
@@ -4112,13 +3969,6 @@ export interface components {
       /** Pauses */
       pauses?: components['schemas']['Pause'][];
       assistance?: components['schemas']['Assistance'] | null;
-      /**
-       * Cold
-       * @default false
-       */
-      cold: boolean;
-      /** Time Limit Sec */
-      time_limit_sec?: number | null;
     };
     /**
      * SolutionRole
@@ -4244,8 +4094,6 @@ export interface components {
       attempt: components['schemas']['Attempt'];
       verification: components['schemas']['AttemptVerification'] | null;
       failure: components['schemas']['Failure'] | null;
-      /** Cold */
-      cold: boolean;
       /** Current */
       current: boolean;
       /** Reviewed */
@@ -4282,8 +4130,6 @@ export interface components {
       outcome: components['schemas']['CaseOutcome'] | null;
       /** Time To Solve Sec */
       time_to_solve_sec: number | null;
-      /** Cold */
-      cold: boolean;
       /** Timed */
       timed: boolean;
       /** Current */
@@ -5665,105 +5511,6 @@ export interface operations {
       };
     };
   };
-  served_api_cold_sittings_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['Begin'] | null;
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ColdSeated'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  seated_api_cold_sittings__sitting_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        sitting_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ColdSeated'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  submitted_api_cold_sittings__sitting_id__submissions_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        sitting_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Submission'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ColdSubmitted'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
   listed_api_problems__problem_id__submissions_get: {
     parameters: {
       query?: never;
@@ -6084,46 +5831,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  rating_api_rating_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Measured'];
-        };
-      };
-    };
-  };
-  projection_api_projection_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Projected'];
         };
       };
     };

@@ -34,7 +34,6 @@ from climb.log import (
     TimerStore,
     latest_by_attempt,
 )
-from climb.measured import Logged, held_abilities
 from climb.pick import CardReading, Pick, offers
 from climb.problems import ProblemStore
 from climb.ratings import Scored
@@ -247,16 +246,15 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     slipped = user_slips(root, user_id, by_id, attempts, cards, labels, ran)
     now = datetime.now(UTC)
     # a card's row shows its technique's ability, so every read replays them
-    logged = Logged(
+    logged = abilities.Logged(
         stands=stands,
         problems=by_id,
         attempts=attempts,
-        sittings=stored,
         ran=ran,
         claims=claims,
         labels=labels,
     )
-    read, _ = held_abilities(logged, now)
+    read = abilities.held_abilities(logged, now)
     corpus, held = started_ladders(root, cards, runs, attempts, sat, problems, written=picking)
     reached = {
         card.slug

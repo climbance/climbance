@@ -5,7 +5,6 @@ from collections.abc import Callable
 
 from climb.cli.ai_task import ai_task
 from climb.cli.card import card
-from climb.cli.chance_loss import chance_loss_printed
 from climb.cli.claim import claim
 from climb.cli.claim_solutions import claim_solutions
 from climb.cli.classify import classify
@@ -51,7 +50,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     ),
     "library": lambda args, parser, _root: library(args, parser),
     "copy-corpus": copy_corpus,
-    "chance-loss": lambda _args, _parser, root: chance_loss_printed(root),
     "diagnose": diagnose,
     "spot": lambda args, parser, _root: spot(args, parser),
     "seams": seams,

@@ -11,7 +11,6 @@ from climb.api.apps import router as apps
 from climb.api.assistant import router as assistant
 from climb.api.author import router as author
 from climb.api.card_reads import router as card_reads
-from climb.api.cold import router as cold
 from climb.api.devlogin import router as dev_login_router
 from climb.api.feedback import router as feedback
 from climb.api.filling import router as filling
@@ -21,9 +20,7 @@ from climb.api.listing import router as listing
 from climb.api.pages import Pages
 from climb.api.picks import router as picks
 from climb.api.practice import router as practice
-from climb.api.projection import router as projection
 from climb.api.prompts import router as prompts
-from climb.api.rating import router as rating
 from climb.api.reads import router as reads
 from climb.api.signin import SignIn, install
 from climb.api.submissions import router as submissions
@@ -76,11 +73,8 @@ def create_app(
     app.include_router(listing, prefix=PREFIX)
     app.include_router(prompts, prefix=PREFIX)
     app.include_router(writes, prefix=PREFIX)
-    app.include_router(cold, prefix=PREFIX)
     app.include_router(submissions, prefix=PREFIX)
     app.include_router(practice, prefix=PREFIX)
-    app.include_router(rating, prefix=PREFIX)
-    app.include_router(projection, prefix=PREFIX)
     app.include_router(account, prefix=PREFIX)
     app.include_router(knowledge, prefix=PREFIX)
     app.include_router(judging, prefix=PREFIX)

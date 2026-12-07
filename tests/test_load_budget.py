@@ -9,7 +9,7 @@ from climb.api.context import SESSION_COOKIE
 
 # `api/server-load.md`: 33 ms of prod's server work per board load, over 3.2
 BUDGET = 0.010
-GETS = ("/api/me", "/api/board", "/api/rating", "/api/projection")
+GETS = ("/api/me", "/api/board")
 SNAPSHOT = "/api/knowledge/snapshot"
 SYNC = "/api/knowledge/sync"
 

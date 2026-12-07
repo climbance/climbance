@@ -30,14 +30,14 @@ export const Confirm = () => (
   <AlertDialog open>
     <AlertDialogContent onOpenAutoFocus={(event) => event.preventDefault()}>
       <AlertDialogHeader>
-        <AlertDialogTitle>End the cold session?</AlertDialogTitle>
+        <AlertDialogTitle>Reset the editor?</AlertDialogTitle>
         <AlertDialogDescription>
-          Nothing has passed yet, so the session counts as not solved. The rating keeps that game.
+          The starter replaces the code you typed. Your submissions stay as they are.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>Keep solving</AlertDialogCancel>
-        <AlertDialogAction>End</AlertDialogAction>
+        <AlertDialogCancel>Keep my code</AlertDialogCancel>
+        <AlertDialogAction>Reset</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
@@ -47,14 +47,14 @@ export const Small = () => (
   <AlertDialog open>
     <AlertDialogContent size="sm" onOpenAutoFocus={(event) => event.preventDefault()}>
       <AlertDialogHeader>
-        <AlertDialogTitle>End the cold session?</AlertDialogTitle>
+        <AlertDialogTitle>Reset to the samples?</AlertDialogTitle>
         <AlertDialogDescription>
-          The session counts as solved, and the page then shows the problem.
+          Your own cases are removed, and the three samples return.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>Keep solving</AlertDialogCancel>
-        <AlertDialogAction>End</AlertDialogAction>
+        <AlertDialogCancel>Keep my cases</AlertDialogCancel>
+        <AlertDialogAction>Reset</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>

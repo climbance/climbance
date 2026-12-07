@@ -72,7 +72,6 @@ export * from './sitting';
 export * from './testrun';
 export * from './submissions';
 export * from './sittingrun';
-export * from './cold';
 export * from './claim';
 export * from './baseline';
 export * from './delayed';

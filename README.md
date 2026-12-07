@@ -62,8 +62,8 @@ calls for a different kind of practice:
   gets the module's questions.
 
 Execution is read as an **ability** on the contest scale, the rating scale of
-public programming contests. From the ability and a problem's difficulty score,
-the engine reads the user's chance to solve that problem.
+public programming contests. Each sitting is replayed with Glicko-1 as a game
+against the problem's difficulty score.
 
 ### Reviews are scheduled per template
 
@@ -123,18 +123,6 @@ phone app therefore runs its queues offline and syncs later.
 
 Each mutant is checked by execution before it is served, so a flawed item is
 known to fail.
-
-### Ratings are read from cold sittings
-
-A **cold sitting** serves an unseen problem with no title, technique, card or
-difficulty shown, under a time limit and with no pause. Those are the
-conditions a problem's difficulty score assumes. The engine replays the user's
-cold sittings with Glicko-1 into a measured rating and its deviation.
-
-A **projected rating** reads every sitting instead, through each technique's
-ability. It predicts the rating the user would reach on a contest made of one
-year of rated public contest problems. Only that contest's aggregate is stored:
-each problem's rating and needed techniques, and no statement.
 
 ## How a problem is written
 
@@ -217,7 +205,7 @@ The invariants the rest depends on:
 - **Every reference in the log is minted by the engine**, so the log stays
   readable without anything outside the engine.
 - **Aggregates are derived on read**: the board, a card's ladder and state,
-  mastery and both ratings.
+  and mastery.
 - **No third-party problem statement or test case is in git**, in any
   repository.
 

@@ -223,10 +223,10 @@ src = [
 code = ["climb.api", "climb.api.__main__"]
 runs = [
     "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
-    "climb.cards", "climb.cases", "climb.classifier", "climb.cold", "climb.diagnoser",
+    "climb.cards", "climb.cases", "climb.classifier", "climb.diagnoser",
     "climb.diagnosing", "climb.difficulty", "climb.drafts",
     "climb.feedback",
-    "climb.glicko", "climb.measured", "climb.projected",
+    "climb.glicko",
     "climb.graduation", "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
     "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
     "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
@@ -310,11 +310,11 @@ src = [
 ]
 code = ["climb.cli"]
 runs = [
-    "climb.ai_recordings", "climb.ai_tasks", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps", "climb.cards",
+    "climb.ai_recordings", "climb.ai_tasks", "climb.attempt_claims", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.diagnoser",
-    "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.generation", "climb.glicko", "climb.grouping",
+    "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.generation", "climb.grouping",
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.log", "climb.matches", "climb.measured", "climb.mint",
+    "climb.knowledge", "climb.log", "climb.matches", "climb.mint",
     "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.problems",
     "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
@@ -329,7 +329,7 @@ id = "sitting"
 kind = "component"
 container = "api"
 name = "Sitting"
-role = "Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the cold and assisted sittings' records."
+role = "Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."
 doc = "api/sitting.md"
 src = [
     "src/climb/sitting.py",
@@ -338,9 +338,7 @@ src = [
     "src/climb/timer.py",
     "src/climb/schema/timer.py",
     "src/climb/log/timers.py",
-    "src/climb/cold.py",
     "src/climb/statement.py",
-    "src/climb/api/cold.py",
     "src/climb/log/sittings.py",
     "src/climb/schema/sitting.py",
     "src/climb/schema/assistant.py",
@@ -479,7 +477,7 @@ id = "mastery"
 kind = "component"
 container = "api"
 name = "Mastery"
-role = "Computes each technique's ability and chance to solve from the log on every read."
+role = "Replays each technique's ability by Glicko-1 from the log on every read."
 doc = "api/mastery.md"
 src = [
     "src/climb/board/__init__.py",
@@ -487,7 +485,7 @@ src = [
     "src/climb/board/execution.py",
     "src/climb/board/judged.py",
     "src/climb/board/view.py",
-    "src/climb/cli/chance_loss.py",
+    "src/climb/glicko.py",
     "src/climb/log/acted.py",
 ]
 
@@ -502,32 +500,6 @@ src = [
     "src/climb/pick.py",
     "src/climb/api/picks.py",
     "src/climb/board/candidates.py",
-]
-
-[[element]]
-id = "rating"
-kind = "component"
-container = "api"
-name = "Rating"
-role = "Replays a user's cold sittings by Glicko-1 into the chance to solve a problem, and the rating with its deviation."
-doc = "api/rating.md"
-src = [
-    "src/climb/glicko.py",
-    "src/climb/measured.py",
-    "src/climb/api/rating.py",
-]
-
-[[element]]
-id = "projection"
-kind = "component"
-container = "api"
-name = "Projection"
-role = "Projects a user's contest rating and its deviation from each technique's chance to solve over a representative contest."
-doc = "api/projection.md"
-src = [
-    "src/climb/contest.json",
-    "src/climb/projected.py",
-    "src/climb/api/projection.py",
 ]
 
 [[element]]
@@ -1203,7 +1175,6 @@ src = [
     "packages/core/src/caselist.*",
     "packages/core/src/testrun.*",
     "packages/core/src/submissions.*",
-    "packages/core/src/cold.*",
     "packages/core/src/claim.*",
 ]
 
@@ -1390,7 +1361,6 @@ src = [
     "web/src/pages/BoardPage.test.tsx",
     "web/src/pages/AIOverviewPage.tsx",
     "web/src/components/CodingWorkspace.tsx",
-    "web/src/components/ColdPanel.tsx",
     "web/src/pages/TechniquePage.tsx",
     "web/src/pages/ProblemsPage.tsx",
     "web/src/pages/ProblemsPage.test.tsx",
@@ -1434,7 +1404,7 @@ id = "web-sitting"
 kind = "component"
 container = "web-app"
 name = "Web sitting"
-role = "A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; a cold sitting's page; and an AI task's sitting and the AI tasks' listing."
+role = "A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; and an AI task's sitting and the AI tasks' listing."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
     "web/src/components/AIDecisionPanel.tsx",
@@ -1448,8 +1418,6 @@ src = [
     "web/src/components/SittingView.test.tsx",
     "web/src/components/AssistantPanel.tsx",
     "web/src/components/AssistedRun.tsx",
-    "web/src/pages/ColdPage.tsx",
-    "web/src/components/ColdSittingView.tsx",
     "web/src/components/ElapsedClock.tsx",
     "web/src/components/TimerPress.tsx",
     "web/src/components/CodeEditor.tsx",
@@ -1600,7 +1568,6 @@ src = [
     "native/src/app/(tabs)/algorithms/_layout.tsx",
     "native/src/app/(tabs)/ai-engineering/*.tsx",
     "native/src/app/(tabs)/index.tsx",
-    "native/src/ui/cold-panel.tsx",
     "native/src/app/(tabs)/algorithms/problems.tsx",
     "native/src/app/(tabs)/algorithms/techniques/*.tsx",
 ]
@@ -1627,11 +1594,10 @@ id = "native-sitting"
 kind = "component"
 container = "native-app"
 name = "Phone sitting"
-role = "A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request; and a cold sitting's screen."
+role = "A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
     "native/src/app/(tabs)/algorithms/problems/*.tsx",
-    "native/src/app/(tabs)/algorithms/cold/*.tsx",
     "native/src/ui/claim.tsx",
     "native/src/ui/submissions.tsx",
     "native/src/ui/report.tsx",
@@ -1993,24 +1959,6 @@ access = "reads"
 from = "mastery"
 to = "problems"
 label = "reads each problem's standing score"
-access = "reads"
-
-[[relation]]
-from = "mastery"
-to = "sitting"
-label = "reads which sittings were cold"
-access = "reads"
-
-[[relation]]
-from = "mastery"
-to = "rating"
-label = "starts each ability at the measured rating"
-access = "reads"
-
-[[relation]]
-from = "projection"
-to = "mastery"
-label = "reads each technique's ability and its deviation"
 access = "reads"
 
 [[relation]]
@@ -2695,24 +2643,6 @@ to = "drawing"
 label = "reads how code wraps, and the shape of each table and diagram"
 access = "reads"
 
-[[relation]]
-from = "rating"
-to = "sitting"
-label = "reads each cold sitting and its time limit"
-access = "reads"
-
-[[relation]]
-from = "rating"
-to = "attempt-log"
-label = "reads whether a submission passed within the limit"
-access = "reads"
-
-[[relation]]
-from = "rating"
-to = "problems"
-label = "reads each problem's standing score"
-access = "reads"
-
 # Flows
 
 [[flow]]
@@ -2916,19 +2846,6 @@ acts = [
 ]
 flows = ["starting-a-card-run", "solving-a-rung", "recalling-a-template"]
 components = ["practice-screens", "pick", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]
-
-[[journey]]
-id = "cold-sitting"
-name = "A cold sitting and the rating"
-doc = "journeys/cold-sitting.md"
-starts = "The timed challenge on Algorithms Problems"
-ends = "The cold panel showing the measured rating"
-screens = ["The problem listing", "A cold sitting, running and ended"]
-acts = [
-    "Start a cold sitting, or return to the one running",
-    "End a cold sitting before it is solved, confirmed",
-]
-components = ["practice-screens", "core-sitting", "sitting", "submission", "runner", "attempt-log", "attempt-claims", "self-labels", "rating", "mastery"]
 
 [[journey]]
 id = "ai-task-sitting"

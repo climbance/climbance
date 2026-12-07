@@ -331,29 +331,6 @@ BREAKS = {
         source="user",
         informed_by=[],
     ),
-    "cold-on-seen-problem": lambda root: put(
-        root,
-        "sittings",
-        user_id="u-4f9c2a",
-        problem_id="p1",
-        started_at=at(5),
-        cold=True,
-        time_limit_sec=1800,
-    ),
-    "cold-paused": lambda root: (
-        problem(root, "p2"),
-        put(
-            root,
-            "sittings",
-            id="si2",
-            user_id="u-4f9c2a",
-            problem_id="p2",
-            started_at=at(5),
-            cold=True,
-            time_limit_sec=1800,
-        ),
-        put(root, "sitting_pauses", sitting_id="si2", position=0, at=at(5)),
-    ),
     "unclaimed-attempt": lambda root: (
         put(
             root,

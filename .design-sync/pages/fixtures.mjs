@@ -388,7 +388,7 @@ const submissionRow = (made) => ({
   attempt_id: made.attempt.id, finished_at: made.attempt.finished_at ?? AT, solved: made.attempt.solved,
   passed: (made.verification.results ?? []).filter((one) => one.outcome === 'passed').length,
   cases: (made.verification.results ?? []).length, outcome: null,
-  time_to_solve_sec: made.attempt.time_to_solve_sec ?? null, cold: false, timed: made.attempt.time_to_solve_sec != null,
+  time_to_solve_sec: made.attempt.time_to_solve_sec ?? null, timed: made.attempt.time_to_solve_sec != null,
   current: true, assistance: null, reviewed: false,
 });
 
@@ -921,7 +921,7 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   }
   if (one && method === 'GET' && problem[2] === '/submissions') return memory.solved ? [submissionRow(solved)] : [];
   const opened = Object.values(SOLVES).find((each) => route === `GET /api/attempts/${each.attempt.id}`);
-  if (opened) return { ...opened, cold: false, current: true, reviewed: false };
+  if (opened) return { ...opened, current: true, reviewed: false };
   if (one && method === 'GET' && !problem[2]) return { ...row(one), retired: false };
   // the board's solve was timed: its clock runs until the solve stops it at
   // the heading's 19:07

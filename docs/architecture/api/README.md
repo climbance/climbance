@@ -64,7 +64,7 @@ anyio's thread pool.
   one process reaches its CPU ceiling with about 5 requests in flight. `async
   def` would not raise that ceiling, since the board's reads are bound by CPU.
   `server-load.md` gives the budget of server work per board load.
-- **The submission, the cold submission and the recall are `async def` routes,
+- **The submission and the recall are `async def` routes,
   and wait for the broker through an async httpx client.** On 2026-11-30 a
   submission of 40 cases cost about 12 ms of CPU in-process. A run holds the
   broker up to about 20 s, and the broker queues a run up to 30 s before
@@ -197,4 +197,3 @@ every card. A failed pick fails the request.
 | `/api/cards` | each started card's covering rows and cut fill; the standing score of each problem the log names | attempts, sittings, runs, recalls, claims, labels |
 | `POST /api/pick` | as `/api/board`'s pick | as `/api/board`'s pick |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |
-| `/api/projection` | the problems the log names, with their standing ratings | attempts, sittings, claims, labels |

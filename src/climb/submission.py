@@ -62,10 +62,9 @@ def submit(
     *,
     user_id: str,
     restored: bool = False,
-    cold: bool = False,
     now: datetime | None = None,
 ) -> Submitted:
-    ready = admit(sittings, cases, log, sitting_id, user_id=user_id, cold=cold, now=now)
+    ready = admit(sittings, cases, log, sitting_id, user_id=user_id, now=now)
     runs = RunFaultLog(log.root).counted(
         user_id,
         RunKind.SUBMISSION,
@@ -84,11 +83,8 @@ async def submit_async(
     *,
     user_id: str,
     restored: bool = False,
-    cold: bool = False,
 ) -> Submitted:
-    ready = await run_in_threadpool(
-        admit, sittings, cases, log, sitting_id, user_id=user_id, cold=cold
-    )
+    ready = await run_in_threadpool(admit, sittings, cases, log, sitting_id, user_id=user_id)
     runs = await RunFaultLog(log.root).counted_async(
         user_id, RunKind.SUBMISSION, ready.at, judge_async(code, ready.cases, cap_ms=DRILL_CAP_MS)
     )

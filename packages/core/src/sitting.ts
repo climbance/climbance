@@ -245,8 +245,6 @@ export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';
 export const CLOCK_PAUSE = 'Pause';
 export const CLOCK_STOP = 'Stop';
-// a cold sitting's own press: `api/sitting.md`, The stored sitting
-export const SITTING_END = 'End';
 export const timerLabel = (press: string) => `${press} timer`;
 // after a solve the press reads as a repeat, so the next step stays the solve's.
 // A busy press keeps its label: `web-app/design-system.md`

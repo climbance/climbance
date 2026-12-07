@@ -124,7 +124,7 @@ attempts = Table(
     # the board and the candidates read one user's attempts
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
     Column("problem_id", Text, ForeignKey("problems.id"), nullable=False),
-    # a stored sitting's id: cold, assisted, or regular before the derived rule
+    # a stored sitting's id: assisted, or one stored before the derived rule
     Column("sitting_id", Text, ForeignKey("sittings.id"), index=True),
     Column("timer_id", Text, ForeignKey("timers.id")),
     Column("started_at", timestamp()),
@@ -151,12 +151,7 @@ sittings = Table(
     Column("last_active_at", timestamp()),
     Column("device", Text),
     Column("assistance", enumerated(Assistance)),
-    Column("cold", Boolean, nullable=False, server_default=text("false")),
-    Column("time_limit_sec", Integer),
     CheckConstraint("ended_at >= started_at", name="ends_after_it_starts"),
-    CheckConstraint("NOT cold OR assistance IS NULL", name="cold_unassisted"),
-    CheckConstraint("cold = (time_limit_sec IS NOT NULL)", name="limit_on_cold"),
-    CheckConstraint("time_limit_sec > 0", name="limit_positive"),
     CheckConstraint("device <> ''", name="device_named"),
     CheckConstraint("clock_started_at >= started_at", name="clock_after_serving"),
     # one clock running on a problem for a user: a second serve reaches it

@@ -77,8 +77,7 @@ def test_a_timed_act_breaks_the_untimed_chain():
 
 
 def test_a_stored_sitting_groups_by_its_id():
-    """A cold, an assisted or a legacy attempt keeps the sitting it was
-    submitted in."""
+    """An assisted or a legacy attempt keeps the sitting it was submitted in."""
     found = grouped(
         [attempt("a1", 0, sitting_id="s1"), attempt("a2", 5), attempt("a3", 200, sitting_id="s1")],
         [],

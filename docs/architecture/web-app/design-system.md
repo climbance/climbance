@@ -148,9 +148,9 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   page uses it directly, so every grid has one of those four shapes.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
   heading built by hand on one page sits a few pixels off the next page's. A
-  practice screen, the page of a problem's sitting, a cold sitting or a
-  recall, opens on its sitting bar instead: the strip over its panes holding
-  the way back, the title and the presses. The login page has none either.
+  practice screen, the page of a problem's sitting or a recall, opens on its
+  sitting bar instead: the strip over its panes holding the way back, the
+  title and the presses. The login page has none either.
 - **A card's explanation is one panel above its forms, and its reference sits
   below them.** A reader meets when to use a technique before its forms.
 - **A labelled choice sits in a `Choice`.** One-word options read as a toggle

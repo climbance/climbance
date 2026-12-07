@@ -1,5 +1,5 @@
 """Glicko-1 on the contest scale, from Glickman, *The Glicko system* (1995).
-`api/rating.md` gives the periods, the start and why the deviations combine."""
+`api/mastery.md` gives the periods and the start."""
 
 import math
 from collections import defaultdict
@@ -26,17 +26,11 @@ class Game(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     opponent: Rated
-    score: float  # 1 solved, 0 not
+    score: float  # an execution score, from 0 to 1
 
 
 def _g(deviation: float) -> float:
     return 1 / math.sqrt(1 + 3 * Q**2 * deviation**2 / math.pi**2)
-
-
-def expected(player: Rated, opponent: Rated) -> float:
-    """The chance the player beats the opponent, both deviations combined."""
-    spread = math.hypot(player.deviation, opponent.deviation)
-    return 1 / (1 + 10 ** (-_g(spread) * (player.rating - opponent.rating) / 400))
 
 
 def grown(player: Rated, periods: int) -> Rated:

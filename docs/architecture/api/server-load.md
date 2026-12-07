@@ -10,8 +10,9 @@ How much server work one board load may cost, and how it is measured.
   broker and the model server, so a second process would not double the rate.
 - **The budget is 33 ms of server work per board load in prod.** A board load
   is every request the board page sends: `/api/me`, `/api/board`,
-  `/api/rating`, `/api/projection`, the snapshot answering 304, and one sync
-  with an empty outbox.
+  the snapshot answering 304, and one sync with an empty outbox. Until
+  2026-12-07 a load also read `/api/rating` and `/api/projection`, two routes
+  since removed, and each run below counts them.
 - **Prod's server does the same work 3.2 times slower than the author's
   machine, so the budget is 10 ms there.** On 2026-11-30 each of the board's
   requests was sent one at a time, in prod and locally, over corpora of nearly
