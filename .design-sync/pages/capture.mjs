@@ -103,7 +103,9 @@ async function capture(page, theme, origin, out, dev) {
   await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await tab.evaluate(() => document.fonts.ready);
   if (!page.until) await tab.waitForTimeout(600);
-  await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: true, animations: 'disabled' });
+  // an open dialog's overlay covers the viewport alone, so its picture stops there
+  const modal = await tab.locator('[role="dialog"], [role="alertdialog"]').count();
+  await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: modal === 0, animations: 'disabled' });
   await context.close();
 }
 
@@ -115,7 +117,8 @@ function readme(group) {
 ${warning}Captured from ${group.mode}.
 
 The app's pages at ${plan.width}px wide unless a row names a phone's width, full
-page, in the light and the dark theme. The app is run on invented fixture data
+page, in the light and the dark theme. A picture with a dialog open stops at
+the ${plan.height}px viewport. The app is run on invented fixture data
 (\`.design-sync/pages/fixtures.mjs\`), so a picture shows the current components
 and layout, never real content. Every sync replaces these pictures.
 
