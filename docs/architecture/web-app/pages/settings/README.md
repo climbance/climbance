@@ -29,6 +29,17 @@ The account menu opens it, as `../shell/README.md` gives.
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the
   phone's screen alone.
+- **Each field saves itself as the user leaves it**, or presses Enter. A
+  field saves only a valid value that differs from the stored one, and then
+  shows `Saved ✓` beside it for two seconds. An out-of-range value stays
+  unsaved and shows its range as an error under the field. The page has no
+  Save press, since a choice the user made and left should not wait for a
+  second press to count.
+- **A value another device set reaches every field at the next sync**, except
+  the field the user is typing in.
+
+## The cards
+
 - **The Account card names the address and the providers it signs in
   through**, as `Signed in with Google`. An account with no provider reads
   `No sign-in provider linked yet`.
@@ -45,15 +56,11 @@ The account menu opens it, as `../shell/README.md` gives.
 - **The export row and its press both read `Export`.** The row's line names
   the object, every record of the practice as one JSON file, so the press
   needs only its verb.
-
-- **Each field saves itself as the user leaves it**, or presses Enter. A
-  field saves only a valid value that differs from the stored one, and then
-  shows `Saved ✓` beside it for two seconds. An out-of-range value stays
-  unsaved and shows its range as an error under the field. The page has no
-  Save press, since a choice the user made and left should not wait for a
-  second press to count.
-- **A value another device set reaches every field at the next sync**, except
-  the field the user is typing in.
+- **The deletion card has a faint destructive border**, its label in the
+  destructive colour and a line saying what goes. Its destructive `Delete…`
+  press only opens the confirmation. The confirmation's own press reads
+  `Delete the account`, and stays disabled until the user types the
+  account's address back. One mistaken press then deletes nothing.
 
 Connected accounts are listed oldest first. An address is displayed
 separately when it differs from the address that names the signed-in user.

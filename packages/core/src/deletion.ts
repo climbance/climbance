@@ -14,7 +14,8 @@ is kept afterwards. Climbance is run by Maksim Lunochkin.
 1. Sign in to Climbance, on the phone app or at
    [app.climbance.com](https://app.climbance.com).
 2. Open **Settings** from the account menu.
-3. At the bottom of the page, press **Delete the account**.
+3. At the bottom of the page, under **Delete the account**, press
+   **Delete…**.
 4. Type the email address the dialog names, and press **Delete the account**
    again.
 

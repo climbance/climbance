@@ -8,6 +8,8 @@ import {
   confirmsDeletion,
   DELETE_ACCOUNT,
   DELETE_ACCOUNT_TITLE,
+  DELETE_NOTE,
+  DELETE_OPEN,
   deleteAccount,
   deleteAccountWarning,
   EXPORT_NOTE,
@@ -96,19 +98,24 @@ export function DeleteAccount({ me }: { me: Me | undefined }) {
   return (
     <>
       {/* set apart below every section: the one act here that cannot be undone */}
-      <SettingsCard>
-        <SettingsRow label={DELETE_ACCOUNT} sub={failed ? <ErrorLine>{failed}</ErrorLine> : undefined}>
+      <SettingsCard danger>
+        <SettingsRow
+          label={DELETE_ACCOUNT}
+          tone="destructive"
+          sub={failed ? <ErrorLine>{failed}</ErrorLine> : DELETE_NOTE}
+        >
           <Button
-            mode="outlined"
+            mode="contained"
             compact
-            icon="delete-outline"
+            buttonColor={theme.colors.error}
+            textColor={theme.colors.onError}
             disabled={!me}
             onPress={() => {
               setTyped('');
               setAsking(true);
             }}
           >
-            {DELETE_ACCOUNT}
+            {DELETE_OPEN}
           </Button>
         </SettingsRow>
       </SettingsCard>

@@ -127,6 +127,10 @@ export const EXPORT_NOTE = 'Every record of your practice, as one JSON file.';
 export const RECORD_FILE = 'climbance-record.json';
 export const recordSaved = (where: string) => `Saved to ${where}.`;
 export const DELETE_ACCOUNT = 'Delete the account';
+// the row's press only opens the confirmation, which names the act in full
+export const DELETE_OPEN = 'Delete…';
+export const DELETE_NOTE =
+  "Deletes your account and every record of your practice. Export first if you want to keep them. This can't be undone.";
 export const DELETE_ACCOUNT_TITLE = 'Delete the account and its record?';
 export const deleteAccountWarning = (name: string) =>
   `Your whole record and your sign-in are deleted, and this cannot be undone. Signing in again starts a new account. Type ${name} to confirm.`;

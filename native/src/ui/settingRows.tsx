@@ -22,7 +22,8 @@ export function SettingsCard({ children, danger = false }: { children: ReactNode
   const theme = useTheme();
   const rows = Children.toArray(children).filter(Boolean);
   return (
-    <Panel style={danger ? { borderColor: theme.colors.error } : undefined}>
+    // faint: the label and the press carry the warning, the border only sets the card apart
+    <Panel style={danger ? { borderColor: theme.colors.errorContainer } : undefined}>
       {rows.map((row, i) => (
         <Fragment key={i}>
           {i > 0 ? <Divider /> : null}
