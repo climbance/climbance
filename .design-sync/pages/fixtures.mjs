@@ -568,7 +568,19 @@ const underwayCards = ranked(
   }),
   ['prefix-sum', 'binary-search', 'breadth-first-search', 'stack'],
 );
+// the same catalogue once Hashing, kept, has a review due: the pick serves it,
+// and Continue studying lists it first
+const hashingReview = pickOf(3, 'recall', {
+  card_slug: 'hashing', card_title: LISTED[0][1], technique: 'hashing',
+  template_slug: 'complement-lookup', template_title: 'A partner already seen',
+});
+const reviewCards = underwayCards.map((card) =>
+  card.slug === 'hashing'
+    ? { ...card, status: { ...card.status, next: { ...card.status.next, opens: '2026-11-22T09:00:00Z' } }, continue_studying: true, next_step: hashingReview, next_step_order: 0 }
+    : card.slug === 'sliding-window' ? { ...card, next_step_order: 1 } : card,
+);
 const boards = {
+  'review-due': { ...board, pick: hashingReview, offers: [], cards: reviewCards },
   'first-visit': { ...board, acted: false, pick: pickOf(5, 'start', { card_slug: 'two-pointers', card_title: LISTED[1][1], technique: 'two-pointers' }), offers: [], cards: firstCards },
   underway: { ...board, pick: windowStep, offers: [], cards: underwayCards },
 };
@@ -622,6 +634,9 @@ const SCENARIOS = {
   // two of the module's questions answered, one of them due again
   underway: { records: [{ ...answer('algo-inv-1', 3000), course: 'algo' }, { ...answer('algo-cost-1', 2000, false), course: 'algo' }], tasks: TASKS },
 };
+
+// the review-due overview reads the module's answers as the underway one does
+SCENARIOS['review-due'] = SCENARIOS.underway;
 
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 

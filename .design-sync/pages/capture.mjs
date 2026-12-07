@@ -74,6 +74,8 @@ async function capture(page, theme, origin, out, dev) {
     if (!url.pathname.startsWith('/api/')) return route.continue();
     // a stalled request is never answered, as a listing that is slow to load
     if (url.pathname === page.stall) return;
+    // a signed-out page: /login sends a session on to the board
+    if (page.signedOut && url.pathname === '/api/me') return route.fulfill({ status: 401, json: { detail: 'not signed in' } });
     const body = route.request().postDataJSON?.() ?? null;
     const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null, memory, { dev });
     if (json === null) {

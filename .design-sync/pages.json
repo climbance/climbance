@@ -15,11 +15,13 @@
         {
           "name": "login",
           "path": "/login",
+          "signedOut": true,
           "shows": "the login with Google and GitHub configured and no dev login: the brand side, and the form centred in the right half"
         },
         {
           "name": "login-phone",
           "path": "/login",
+          "signedOut": true,
           "width": 390,
           "shows": "the login at a phone's 390px: the brand band over the form, with no symbol"
         },
@@ -48,6 +50,32 @@
           "scenario": "underway",
           "width": 390,
           "shows": "the same overview at a phone's 390px: the card counts as the last section"
+        },
+        {
+          "name": "algorithms-review-due",
+          "path": "/algorithms",
+          "scenario": "review-due",
+          "shows": "the overview once a kept card has a review due: the hero recalls Hashing's form, Continue studying lists Hashing first with Kept and Review due, then the cards in Learn and Wait"
+        },
+        {
+          "name": "algorithms-review-due-phone",
+          "path": "/algorithms",
+          "scenario": "review-due",
+          "width": 390,
+          "shows": "the same review due at a phone's 390px"
+        },
+        {
+          "name": "algorithms-cards",
+          "path": "/algorithms/cards",
+          "scenario": "underway",
+          "shows": "the Cards list with started and not started cards: Continue studying with a card in Learn, its rungs bar, and one in Wait counting the days to its check; the suggestions; then Explore more by group, with a kept card among the not started ones"
+        },
+        {
+          "name": "algorithms-cards-phone",
+          "path": "/algorithms/cards",
+          "scenario": "underway",
+          "width": 390,
+          "shows": "the same Cards list at a phone's 390px"
         },
         {
           "name": "account-menu",
