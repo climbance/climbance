@@ -86,11 +86,15 @@ export function delayedPlan(
   };
 }
 
+/** The day a baseline test was taken, as both the queue and the overview name it: "10 Nov". */
+export const takenOn = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
 /** The stop a queue shows for the delayed test: the topic, and when the baseline was taken. */
 export function delayedStop(item: DelayedItem, size: number): { kicker: string; title: string; note: string } {
   return {
     kicker: DELAYED_KICKER,
     title: moduleTopicTitle(item.course, item.topic),
-    note: delayedNote(size, item.since.slice(0, 10)),
+    note: delayedNote(size, takenOn(item.since)),
   };
 }

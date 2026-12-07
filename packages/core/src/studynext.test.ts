@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Board, loadSnapshot, reviewWhen, studyHero, studyNext, type StudyNext } from './index';
+import { Board, foundationsCatalog, loadSnapshot, reviewWhen, studyHero, studyNext, type StudyNext } from './index';
 import type { AttemptRecord, SessionRecord } from './types';
 
 const mk = (id: string, sub: string) => ({
@@ -48,8 +48,17 @@ const SKIPPED: SessionRecord[] = [
   { t: iso(NOW - 2 * DAY), mode: 'baseline', score: 0, n: 0, course: 'c', topic: 't', level: 0 },
 ];
 
-function pick(o: { extra?: object; attempts?: AttemptRecord[]; sessions?: SessionRecord[]; limit?: number; now?: number }) {
-  const cat = catalog(o.extra);
+interface PickOf {
+  extra?: object;
+  attempts?: AttemptRecord[];
+  sessions?: SessionRecord[];
+  limit?: number;
+  now?: number;
+  released?: boolean;
+}
+
+function pick(o: PickOf) {
+  const cat = o.released ? foundationsCatalog(catalog(o.extra)) : catalog(o.extra);
   const attempts = o.attempts ?? [];
   return studyNext({
     board: () => Board.build(cat, attempts),
@@ -73,11 +82,21 @@ describe("the overview's hero", () => {
     });
   });
 
+  it('offers no placement in the release, so a new learner starts with the baseline test', () => {
+    /** The release decides placement in `placementNext` alone, and Continue follows it. */
+    const p = pick({ sessions: [], released: true });
+    expect(p).toMatchObject({ kind: 'baseline', questions: 3 });
+    expect(hero(p, false)).toMatchObject({ label: 'Start here', title: 'Python: Basics', press: 'Start studying' });
+  });
+
   it('offers the baseline test once the placement is skipped', () => {
     /** The topic's baseline test comes before its first new question. */
     const p = pick({ sessions: SKIPPED.slice(0, 1) });
     expect(p).toMatchObject({ kind: 'baseline', questions: 3 });
-    expect(hero(p, false).note).toMatch(/^Starts with a short test of what you already know: 3 questions/);
+    expect(hero(p, false).note).toBe(
+      'Starts with a 3-question test of what you already know, with the answers shown at the end. ' +
+        'Then up to 3 new questions.',
+    );
   });
 
   it('offers the delayed test four weeks after the baseline test', () => {
@@ -89,7 +108,7 @@ describe("the overview's hero", () => {
     expect(p).toMatchObject({ kind: 'delayed', questions: 3 });
     expect(hero(p)).toMatchObject({
       title: 'Delayed test: Basics',
-      note: `The 3 questions of your baseline test on ${iso(t).slice(0, 10)}, asked again to show what you gained.`,
+      note: `The 3 questions of your baseline test on 11 Oct, asked again to show what you gained.`,
       press: 'Take the test',
     });
   });

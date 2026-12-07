@@ -1,4 +1,5 @@
 import { subTitle, topicTitle } from './courses';
+import { takenOn } from './delayed';
 import { lessonMinutes } from './lessons';
 import { continuePlan, type BoardOf } from './home';
 import { dayStart, LEARN_AHEAD, NEW_STEP, type Queue } from './queue';
@@ -169,7 +170,7 @@ export function studyHero(pick: StudyNext, o: { acted: boolean; perDay: number; 
     case 'delayed':
       return {
         label, title: delayedTitle(topicTitle(pick.c, pick.topic)),
-        note: delayedFirst(pick.questions, pick.since.slice(0, 10)), press: BASELINE_TAKE, act: 'queue',
+        note: delayedFirst(pick.questions, takenOn(pick.since)), press: BASELINE_TAKE, act: 'queue',
       };
     case 'done':
       return {

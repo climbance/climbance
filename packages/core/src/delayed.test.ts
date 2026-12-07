@@ -69,6 +69,6 @@ describe('the delayed test', () => {
   it('names the module, the topic and the day of the baseline test', () => {
     const item = delayedDue(catalog, [baseline], at(30))!;
     expect(delayedStop(item, 2)).toMatchObject({ title: 'C · T' });
-    expect(delayedStop(item, 2).note).toMatch(/^The 2 questions of your baseline test on 2026-10-01/);
+    expect(delayedStop(item, 2).note).toMatch(/^The 2 questions of your baseline test on 1 Oct,/);
   });
 });

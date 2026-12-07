@@ -38,8 +38,8 @@ export const moduleTopic = (module: string, topic: string) => `${module}: ${topi
 export const startingWith = (perDay: number, sub: string) =>
   `Up to ${newQuestions(perDay)} a day, starting with ${sub}.`;
 export const baselineFirst = (q: number, n: number) =>
-  `Starts with a short test of what you already know: ${questions(q)}, with the answers shown at the end. ` +
-  `Then up to ${newQuestions(n)}.`;
+  `Starts with a ${q}-question test of what you already know, with the answers shown at the end.` +
+  (n ? ` Then up to ${newQuestions(n)}.` : '');
 export const placementFirst = (n: number) =>
   `Starts with a short check of what you already know in this topic, then up to ${newQuestions(n)}.`;
 export const delayedTitle = (topic: string) => `Delayed test: ${topic}`;
