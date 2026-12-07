@@ -15,6 +15,7 @@ import {
   opening,
   problemFrom,
   shownSeconds,
+  solveClock,
   sittingBack,
   timerState,
   submissionView,
@@ -178,5 +179,19 @@ describe('the submit press', () => {
     expect(submitLabel(false, true)).toBe('Submit again');
     expect(submitLabel(true, true)).toBe('Submitting…');
     expect([submitShortcut(true), submitShortcut(false)]).toEqual(['⌘↵', 'Ctrl ↵']);
+  });
+});
+
+describe('solveClock', () => {
+  const made = (over = {}) => ({ attempt: { solved: true, timer_id: 't1', time_to_solve_sec: 1147, ...over } }) as never;
+
+  it('holds the time to solve once the solve stopped the timer', () => {
+    expect(solveClock(timer({ stopped_at: '2026-11-11T10:19:07Z' }), made())).toBe(1147);
+  });
+
+  it('shows nothing over a running timer, an unsolved attempt or another timer', () => {
+    expect(solveClock(timer(), made())).toBeNull();
+    expect(solveClock(timer({ stopped_at: '2026-11-11T10:19:07Z' }), made({ solved: false }))).toBeNull();
+    expect(solveClock(timer({ stopped_at: '2026-11-11T10:19:07Z' }), made({ timer_id: 't2' }))).toBeNull();
   });
 });

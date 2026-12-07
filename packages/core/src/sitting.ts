@@ -24,6 +24,18 @@ export function timerState(timer: Timer | null): TimerState {
 }
 
 /**
+ * The time to solve a stopped clock holds, where the solve the page shows
+ * stopped the timer: `api/sitting.md`. Null where the clock shows nothing.
+ */
+export function solveClock(
+  timer: Timer | null,
+  made: Pick<Submitted, 'attempt'> | null,
+): number | null {
+  if (timer?.stopped_at == null || !made?.attempt.solved || made.attempt.timer_id !== timer.id) return null;
+  return made.attempt.time_to_solve_sec ?? null;
+}
+
+/**
  * The seconds a clock shows: the engine's reading, counted on by the
  * platform's monotonic clock since the reading arrived, so a device clock set
  * wrong moves nothing.
@@ -226,6 +238,7 @@ export function sittingBack(from: ProblemFrom): string {
 export const CLOCK_RUNNING = 'The timer is running';
 export const CLOCK_PAUSED = 'paused';
 export const CLOCK_IS_PAUSED = 'The timer is paused';
+export const CLOCK_SOLVED = 'The timer stopped at the solve';
 export const SITTING_ENDED = 'This session has ended';
 export const CLOCK_START = 'Start';
 export const CLOCK_RESUME = 'Resume';

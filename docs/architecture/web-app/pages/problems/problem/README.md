@@ -48,6 +48,11 @@ screen show the statement, editor, submission history and retirement request.
   Stop. The toolbar then holds one item for the timer in every state.
   Pausing freezes the time, and the statement, the editor and Submit stay
   usable. Stop ends the timer, and the page offers Start timer again.
+- **A solve stops the timer, and the clock then holds the time to solve**,
+  in the muted colour, matching `Solved in <time>`. Its menu offers Start
+  timer. `packages/core` decides when the clock holds a solve's time, for
+  the web and the phone. A reload reads the timer as stopped and offers Start
+  timer, since the timed sitting ended at the solve.
 - **The page has no End press and no ended state.** A gap or a timer start
   begins the next sitting without a press, and nothing on the page closes.
 - **The editor starts with the signature on a first visit.** Restore my last

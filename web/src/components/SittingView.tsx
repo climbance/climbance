@@ -21,6 +21,8 @@ import {
   type Timed,
   type TimerMove,
   moveTimer,
+  solveClock,
+  timedAfter,
   RequestQueue,
   solvedActs,
   solvedView,
@@ -425,6 +427,9 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
     if (sent.ok) {
       const made = sent.value
       setSubmitted(made)
+      // a solve stopped the timer: the clock holds the time to solve
+      const clocked = timedAfter(made, now())
+      if (clocked) setTimed(clocked)
       setSubmissions((one) => one + 1)
       openSubmission({
         id: made.attempt.id,
@@ -454,6 +459,7 @@ export function SittingView({ problemId, drilled, card, from }: Props) {
                 <TimerPress
                   timer={timer}
                   clock={clock}
+                  solvedSec={solveClock(timer, made)}
                   onMove={(to) => void move(to)}
                   disabled={moving || inserting}
                 />

@@ -18,6 +18,12 @@ export interface Timed {
   at: number;
 }
 
+/** The timer a submission was made on, as the engine returned it: stopped where the submission solved. */
+export function timedAfter(submitted: Submitted, at: number): Timed | null {
+  if (!submitted.timer) return null;
+  return { timer: submitted.timer, elapsedSec: submitted.attempt.time_to_solve_sec ?? null, at };
+}
+
 /** Orders timer requests, so a quick second press waits on the first. */
 export class RequestQueue {
   private pending = Promise.resolve();

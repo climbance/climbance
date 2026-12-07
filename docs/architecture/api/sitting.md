@@ -21,8 +21,9 @@ sitting keep a stored record of their own.
 - **A timer's acts are one sitting, whatever the gaps between them.** Starting
   a timer starts a new sitting, and an untimed act after the timer starts the
   next one.
-- **A solve does not end a sitting.** A further submission, such as the better
-  form after a brute force, joins the sitting. Mastery and the template
+- **A solve does not end an untimed sitting.** A further submission, such as
+  the better form after a brute force, joins the sitting. A solve stops a
+  running timer, so a timed sitting ends at its solve. Mastery and the template
   schedule read a sitting's verdict through its first solve, as
   `../flows/drill-loop.md` gives.
 - **An act carrying a stored sitting's id belongs to that sitting.** A cold
@@ -43,7 +44,10 @@ sitting keep a stored record of their own.
   the problem, the start, the pauses, the stop and the device it started on.
   Untimed practice is legitimate and leaves no record but its acts.
 - **The user starts the timer with Start timer**, and pauses, resumes and
-  stops it. A timer runs until the user stops it. Starting a timer on a
+  stops it. A timer runs until the user stops it or a submission solves the
+  problem. The solve stops the timer at the submission, so its elapsed time
+  equals the attempt's time to solve. A clock left running after the solve
+  disagreed with `Solved in <time>`. Starting a timer on a
   problem whose timer runs reaches the running one, so a second tab shows the
   same clock.
 - **A timer has no idle bound.** The timer is the user's, and returning to the

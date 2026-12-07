@@ -39,10 +39,18 @@ from climb.schema import (
     Tolerance,
     Untimed,
 )
-from climb.sitting import DRILL_CAP_MS, Failure, Missing, Submitted, admit, test_runs_capped
+from climb.sitting import (
+    DRILL_CAP_MS,
+    Failure,
+    Missing,
+    Refused,
+    Submitted,
+    admit,
+    test_runs_capped,
+)
 from climb.solutions import SolutionLog
 from climb.storage import Database
-from climb.timer import Practice, practised
+from climb.timer import Practice, practised, stop
 
 
 def submit(
@@ -107,9 +115,18 @@ async def practice_async(
     runs = await RunFaultLog(log.root).counted_async(
         user_id, RunKind.SUBMISSION, ready.at, judge_async(code, ready.cases, cap_ms=DRILL_CAP_MS)
     )
-    return await run_in_threadpool(
+    submitted = await run_in_threadpool(
         record, log, ready.held, ready.cases, ready.at, code, runs, restored=restored
     )
+    if not (submitted.attempt.solved and isinstance(ready.held, Timer)):
+        return submitted
+    # a solve stops its timer at the submission, so the clock reads the time
+    # to solve: `api/sitting.md`
+    try:
+        timed = await run_in_threadpool(stop, timers, ready.held.id, user_id=user_id, now=ready.at)
+    except Refused:  # stopped in another tab while the code ran
+        return submitted
+    return submitted.model_copy(update={"timer": timed.timer})
 
 
 # the samples a test run starts from, the most cases it takes, and the most a

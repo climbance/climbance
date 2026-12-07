@@ -82,8 +82,10 @@ rules.
   user is answered 503, and the fault still counts against the caps. Each
   client shows the refusal under the editor: the sandbox failed on this run,
   and the run still counts. The editor keeps the code.
-- **A solve does not end the sitting.** The user may submit a better form in
-  the same sitting, and the verdict is read through the first solve.
+- **A solve does not end an untimed sitting.** The user may submit a better
+  form in the same sitting, and the verdict is read through the first solve.
+  A solve stops a running timer, and the toolbar's clock then holds the time
+  to solve.
 
 ## 5. The claim and the label
 

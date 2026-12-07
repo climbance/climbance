@@ -85,7 +85,8 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
     assert ok(client.get(f"/api/attempts/{passing['attempt']['id']}"))["reviewed"] is True
 
     # the timer is the user's own press: a reload reaches it, pausing and
-    # resuming leave it open, and a submission while it runs carries it
+    # resuming leave it open, and a submission while it runs carries it. A
+    # solve stops it at the time to solve
     timer = ok(client.post("/api/problems/p1/timer"))["timer"]
     assert ok(client.get("/api/problems/p1/statement"))["timer"]["id"] == timer["id"]
     assert (
@@ -95,8 +96,7 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
     timed = ok(client.post(submissions, json={"code": DOUBLE}))
     assert timed["attempt"]["timer_id"] == timer["id"]
     assert timed["attempt"]["time_to_solve_sec"] is not None
-    stopped = ok(client.post(f"/api/timers/{timer['id']}/stop"))["timer"]
-    assert stopped["stopped_at"] is not None
+    assert timed["timer"]["stopped_at"] is not None
     assert ok(client.get("/api/problems/p1/statement"))["timer"] is None
 
     # the board counts what the claims resolved: the decline falls back to the
@@ -105,3 +105,15 @@ def test_one_sitting_runs_through_the_api_as_the_page_calls_it(client):
     rows = {row["technique"]: row for row in ok(client.get("/api/board"))["rows"]}
     assert (rows["greedy"]["attempt_count"], rows["greedy"]["solved_count"]) == (3, 2)
     assert (rows["sorting"]["attempt_count"], rows["sorting"]["solved_count"]) == (2, 1)
+
+
+def test_a_solve_stops_the_timer_at_its_time_to_solve(client):
+    """The toolbar's clock then reads the time the solved panel names."""
+    timer = ok(client.post("/api/problems/p1/timer"))["timer"]
+    failed = ok(client.post("/api/problems/p1/submissions", json={"code": TRIPLE}))
+    assert failed["timer"]["stopped_at"] is None
+
+    solved = ok(client.post("/api/problems/p1/submissions", json={"code": DOUBLE}))
+
+    assert solved["timer"]["id"] == timer["id"]
+    assert solved["timer"]["stopped_at"] == solved["attempt"]["finished_at"]

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CLOCK_PAUSED,
   CLOCK_RUNNING,
+  CLOCK_SOLVED,
   editorOpening,
   RESTORE_SOLVE,
   ALL_SUBMISSIONS,
@@ -22,6 +23,8 @@ import {
   keyboardToggle,
   PROBLEM_RETIRED,
   moveTimer,
+  solveClock,
+  timedAfter,
   RequestQueue,
   nextRung,
   boardEarned,
@@ -247,6 +250,7 @@ function SittingOn({
   const clock = timerState(timer);
   const reading = timed ?? { elapsedSec: statement?.elapsed_sec ?? null, at: arrived };
   const solvedNow = submitted?.attempt.solved === true;
+  const held = solveClock(timer, submitted);
   // a solve ends nothing: the screen offers its next act while the solving
   // sitting is open, `api/sitting.md`
   const settled = solvedNow || carry?.solving_open === true;
@@ -334,6 +338,9 @@ function SittingOn({
     const sent = await submitPractice(await client(), problemId, null, body);
     if (sent.ok) {
       setSubmitted(sent.value);
+      // a solve stopped the timer: the clock holds the time to solve
+      const clocked = timedAfter(sent.value, now());
+      if (clocked) setTimed(clocked);
       setSubmissions((one) => one + 1);
       onSubmitted();
     } else setRefused(sent.refused);
@@ -360,8 +367,15 @@ function SittingOn({
             }}
           />
         ) : null}
-        {/* untimed practice shows no clock: Start timer says it */}
-        {clock.none ? null : (
+        {/* untimed practice shows no clock: Start timer says it. A solve
+            that stopped the timer leaves its time to solve */}
+        {clock.none ? (
+          held === null ? null : (
+            <View accessibilityLabel={CLOCK_SOLVED}>
+              <ElapsedClock elapsedSec={held} receivedAt={reading.at} running={false} />
+            </View>
+          )
+        ) : (
           <ElapsedClock elapsedSec={reading.elapsedSec} receivedAt={reading.at} running={clock.running} />
         )}
         {clock.paused ? (

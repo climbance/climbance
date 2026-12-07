@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { moveTimer, runTests, submitPractice, timerControls, type components, type EngineClient } from './index';
+import { moveTimer, runTests, submitPractice, timedAfter, timerControls, type components, type EngineClient } from './index';
 
 type Timer = components['schemas']['Timer'];
 
@@ -70,5 +70,17 @@ describe('the practice requests', () => {
     const client = { POST: () => Promise.reject(thrown) } as unknown as EngineClient;
     const sent = await submitPractice(client, 'p1', null, { code: 'x', restored: false });
     expect(sent).toEqual({ ok: false, refused: 'the sandbox failed on this run' });
+  });
+});
+
+describe('timedAfter', () => {
+  it("takes the submission's timer, its clock at the time to solve", () => {
+    const stopped = timer({ stopped_at: '2026-11-11T10:19:07Z' });
+    const submitted = { attempt: { time_to_solve_sec: 1147 }, timer: stopped } as never;
+    expect(timedAfter(submitted, 5)).toEqual({ timer: stopped, elapsedSec: 1147, at: 5 });
+  });
+
+  it('reads an untimed submission as no reading', () => {
+    expect(timedAfter({ attempt: { time_to_solve_sec: null }, timer: null } as never, 5)).toBeNull();
   });
 });
