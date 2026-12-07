@@ -54,7 +54,6 @@ flowchart LR
         end
         subgraph knowledge_log_tables["Knowledge log"]
             answers
-            certification_exams
             focuses
             lesson_marks
             limit_raises
@@ -201,8 +200,6 @@ flowchart LR
     card_run_probes --> problems
     card_runs --> cards
     card_templates --> cards
-    certification_exams --> modules
-    certification_exams --> topics
     concepts --> modules
     difficulty_draws --> problems
     difficulty_rating_draws --> difficulty_draws
@@ -300,7 +297,6 @@ flowchart LR
 | `card_runs` | Card runs | `card_id` → `cards`, `user_id` → `users` |
 | `card_templates` | Seed | `card_id` → `cards` |
 | `cards` | Seed |  |
-| `certification_exams` | Knowledge log | `module_id` → `modules`, `topic_id` → `topics`, `user_id` → `users` |
 | `concepts` | Seed | `module_id` → `modules` |
 | `corpus_version` | Snapshot |  |
 | `corpus_view_builds` | Problems |  |

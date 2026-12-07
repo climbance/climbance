@@ -21,20 +21,12 @@ export function statusPath(device: string, t: string): string {
   return `progress/${device}/status/${monthOf(t)}.jsonl`;
 }
 
-export function certPath(device: string, t: string): string {
-  return `progress/${device}/certs/${monthOf(t)}.jsonl`;
-}
-
 export function settingPath(device: string, t: string): string {
   return `progress/${device}/settings/${monthOf(t)}.jsonl`;
 }
 
 export function raisePath(device: string, t: string): string {
   return `progress/${device}/raises/${monthOf(t)}.jsonl`;
-}
-
-export function isCertFile(path: string): boolean {
-  return /^progress\/[^/]+\/certs\/[^/]+\.jsonl$/.test(path);
 }
 
 export function lessonPath(device: string, t: string): string {

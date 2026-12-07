@@ -1,6 +1,5 @@
 import type { Drawing } from './diagram';
 import { DEFAULT_FSRS } from './fsrs';
-import { parseCerts, type CertRecord } from './certs';
 import { parseGraph, type Graph, type RawGraph } from './graph';
 import type {
   Course,
@@ -150,7 +149,6 @@ export interface Catalog {
   rules: Rules;
   foundations?: true;
   lessonsDone?: Set<string>; // "course:lesson", from lesson records (learner state)
-  certExams?: CertRecord[]; // certificate exam results, by time
   courses: Course[]; // sorted by (order, slug)
   questions: Question[]; // curriculum order: course, topic, subtopic
   diagrams: Record<string, Drawing>; // each Mermaid source's drawing
@@ -178,23 +176,11 @@ export function loadSnapshot(snap: Snapshot): Catalog {
         paused: false,
         ...graph,
         lessonBodies: c.lesson_bodies ?? {},
-        certs: null,
-        certsErrors: [],
         passRatio: d.pass_ratio,
         kinds: [...d.kinds],
         codeLang: d.code_lang ?? '',
         topics: curriculumTopics(topics, graph.graph),
       };
-      if (c.certs) {
-        // Never throw on bad content: certificates are dropped with their errors kept.
-        try {
-          const { certs, errors } = parseCerts(c.certs, course);
-          course.certs = certs;
-          course.certsErrors = errors;
-        } catch (e) {
-          course.certsErrors = [String(e)];
-        }
-      }
       return { course, raws: [...c.questions, ...(c.drills ?? [])] };
     })
     .sort((a, b) =>
@@ -314,10 +300,6 @@ export function withLessons(cat: Catalog, records: LessonRecord[]): Catalog {
   return { ...cat, lessonsDone: new Set([...latest].filter(([, v]) => v === 'done').map(([k]) => k)) };
 }
 
-/** Certificate exam results (learner state), sorted by time. */
-export function withCertExams(cat: Catalog, records: CertRecord[]): Catalog {
-  return { ...cat, certExams: [...records].sort((a, b) => cmp(a.t, b.t)) };
-}
 
 /** A subtopic's title, or its slug where the module gives none. */
 export function subTitle(c: Course | undefined, sub: string): string {

@@ -38,7 +38,6 @@ modules = Table(
     Column("code_kinds", ARRAY(Text), nullable=False),
     Column("code_lang", Text),
     Column("graph", JSONB),
-    Column("certifications", JSONB),
     CheckConstraint(f"slug ~ {SLUG}", name="slug_spelled"),
     CheckConstraint("pass_ratio > 0 AND pass_ratio <= 1", name="pass_ratio_a_share"),
 )
@@ -192,7 +191,6 @@ stints = _logged(
     Column("level", Integer),
     Column("score", Integer, nullable=False),
     Column("answered", Integer, nullable=False),
-    Column("certification", Text),
     Column("module_id", Text, ForeignKey("modules.id")),
     Column("topic_id", Text, ForeignKey("topics.id")),
     CheckConstraint(
@@ -203,10 +201,6 @@ stints = _logged(
         "(mode IN ('baseline', 'delayed', 'placement'))"
         " = (module_id IS NOT NULL AND topic_id IS NOT NULL)",
         name="a_test_names_its_topic",
-    ),
-    CheckConstraint(
-        "certification IS NULL OR (mode = 'exam' AND certification <> '')",
-        name="a_certification_names_an_exam",
     ),
     CheckConstraint(f"level {LEVEL}", name="level_in_range"),
     CheckConstraint("score BETWEEN 0 AND answered", name="scored"),
@@ -223,15 +217,9 @@ focuses = _logged(
     Column("module_id", Text, ForeignKey("modules.id")),
     Column("topic_id", Text, ForeignKey("topics.id")),
     Column("subtopic_id", Text, ForeignKey("subtopics.id")),
-    Column("certification_level", Integer),
     Column("strict", Boolean, nullable=False),
     CheckConstraint("topic_id IS NULL OR module_id IS NOT NULL", name="topic_within_module"),
     CheckConstraint("subtopic_id IS NULL OR topic_id IS NOT NULL", name="subtopic_within_topic"),
-    CheckConstraint(
-        "certification_level IS NULL OR (module_id IS NOT NULL AND subtopic_id IS NULL)",
-        name="certification_a_module_or_topic",
-    ),
-    CheckConstraint(f"certification_level {LEVEL}", name="level_in_range"),
 )
 
 lesson_marks = _logged(
@@ -261,16 +249,4 @@ limit_raises = _logged(
 module_orders = _logged(
     "module_orders",
     Column("module_ids", ARRAY(Text), nullable=False),
-)
-
-certification_exams = _logged(
-    "certification_exams",
-    Column("module_id", Text, ForeignKey("modules.id"), nullable=False),
-    Column("topic_id", Text, ForeignKey("topics.id")),
-    Column("level", Integer, nullable=False),
-    Column("score", Integer, nullable=False),
-    Column("answered", Integer, nullable=False),
-    Column("passed", Boolean, nullable=False),
-    CheckConstraint(f"level {LEVEL}", name="level_in_range"),
-    CheckConstraint("score BETWEEN 0 AND answered", name="scored"),
 )

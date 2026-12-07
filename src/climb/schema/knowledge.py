@@ -18,7 +18,6 @@ from pydantic import (
 from climb.schema.authored import (
     Authored,
     Body,
-    CertificationSettings,
     ChoiceBody,
     EstimateBody,
     GraphSettings,
@@ -109,9 +108,8 @@ class Module(Seeded):
     code_lang: str | None = None
     # content edited without a migration: `core-package/knowledge/gating.md`
     graph: GraphSettings | None = None
-    certifications: CertificationSettings | None = None
 
-    @field_serializer("graph", "certifications")
+    @field_serializer("graph")
     def _as_authored(self, value: Authored | None) -> dict[str, Any] | None:
         return _authored(value)
 
@@ -262,8 +260,6 @@ class Stint(KnowledgeRecord):
     level: int | None = Field(default=None, ge=0, le=3)  # an exam's alone
     score: int = Field(ge=0)  # the answers that were correct
     answered: int = Field(ge=0)
-    # a certification's exam, by its wire id: `api/knowledge-sync.md`
-    certification: str | None = Field(default=None, min_length=1)
     # a test's topic; a baseline or delayed test's level is above
     module_id: str | None = None
     topic_id: str | None = None
@@ -275,8 +271,6 @@ class Stint(KnowledgeRecord):
         tested = self.mode in TOPICAL
         if tested != (self.module_id is not None and self.topic_id is not None):
             raise ValueError("a test or a placement names its module and topic alone")
-        if self.certification is not None and self.mode is not StintMode.EXAM:
-            raise ValueError("a certification names an exam, and no queue")
         return self
 
 
@@ -286,13 +280,11 @@ class ModuleStatusChange(KnowledgeRecord):
 
 
 class Focus(KnowledgeRecord):
-    """No module clears the focus. A certification is its module, its topic
-    or none for the whole module, and its level."""
+    """No module clears the focus."""
 
     module_id: str | None = None
     topic_id: str | None = None
     subtopic_id: str | None = None
-    certification_level: int | None = Field(default=None, ge=0, le=3)
     strict: bool = False
 
     @model_validator(mode="after")
@@ -301,10 +293,6 @@ class Focus(KnowledgeRecord):
             raise ValueError("a topic is focused within its module")
         if self.subtopic_id is not None and self.topic_id is None:
             raise ValueError("a subtopic is focused within its topic")
-        if self.certification_level is not None and (
-            self.module_id is None or self.subtopic_id is not None
-        ):
-            raise ValueError("a certification is a module or a topic at a level")
         return self
 
 
@@ -332,12 +320,3 @@ class LimitRaise(KnowledgeRecord):
 class ModuleOrder(KnowledgeRecord):
     # first to last; a module it leaves out follows in the seed's order
     module_ids: list[str]
-
-
-class CertificationExam(KnowledgeRecord):
-    module_id: str
-    topic_id: str | None = None  # none for the whole module
-    level: int = Field(ge=0, le=3)
-    score: int = Field(ge=0)  # the answers that were correct
-    answered: int = Field(ge=0)
-    passed: bool

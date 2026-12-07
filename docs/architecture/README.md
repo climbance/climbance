@@ -103,7 +103,7 @@ flowchart TB
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; and an AI task's sitting and the AI tasks' listing."]
-        web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."]
+        web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam and the lessons."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
     web_author -.->|"reads each author page's figures"| api
@@ -134,7 +134,7 @@ flowchart TB
         native_practice["Phone practice screens<br/>The Algorithms overview, problems and technique details, and the AI Engineering tab."]
         native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
         native_sitting["Phone sitting<br/>A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request."]
-        native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."]
+        native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam and the lessons."]
         native_knowledge_store["Phone knowledge store<br/>Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."]
     end
     native_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
@@ -160,12 +160,12 @@ flowchart TB
         knowledge_schedule["Schedule<br/>Replays FSRS over a user's answers, rates each one, and reads each question's state."]
         gating["Gating<br/>Reads the levels, the groups and the prerequisite graph from the snapshot, and opens each group's new questions."]
         queues["Queues<br/>Picks each queue's next question under the daily limit and module availability."]
-        certifications["Certifications<br/>Decides each certification's state, and samples a level exam or a certification's."]
+        exams["Exams<br/>Samples a level exam from one module's open groups, and scores it by topic once it ends."]
         baseline_tests["Baseline tests<br/>Samples a topic's baseline test, and asks its questions again as the delayed test."]
         placement["Placement<br/>Asks a topic's subtopics highest level first, and reads which groups the user's answers placed."]
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
-        knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."]
+        knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic and the lessons say."]
         practice_screens["Practice screens<br/>Computes what the board, the AI Engineering overview, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label; and an AI sitting's requests and readings."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
@@ -176,19 +176,18 @@ flowchart TB
     web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
     queues -.->|"reads each question's state"| knowledge_schedule
     queues -.->|"reads the open groups"| gating
-    certifications -.->|"reads which questions are retained"| knowledge_schedule
-    certifications -.->|"reads the groups a certification covers"| gating
-    baseline_tests -.->|"samples the questions as an exam does"| certifications
-    placement -.->|"samples the questions as an exam does"| certifications
+    exams -.->|"reads which groups are open"| knowledge_schedule
+    exams -.->|"reads each topic's title"| gating
+    baseline_tests -.->|"samples the questions as an exam does"| exams
+    placement -.->|"samples the questions as an exam does"| exams
     gating -.->|"reads which groups are placed"| placement
     answering -.->|"runs a placement"| placement
     client_store -.->|"reads module statuses and settings"| queues
     answering -.->|"draws the next question"| queues
     answering -.->|"runs a baseline or a delayed test"| baseline_tests
-    answering -.->|"runs an exam"| certifications
+    answering -.->|"runs an exam"| exams
     answering -->|"appends each answer to the outbox"| client_store
     knowledge_screens -.->|"counts what each queue serves"| queues
-    knowledge_screens -.->|"reads each certification's state"| certifications
     knowledge_screens -.->|"reads the groups and the prerequisite graph"| gating
     practice_screens -.->|"reads the account the navigation names"| core_account
     web_app -.->|"draws what each knowledge screen says"| knowledge_screens
@@ -235,7 +234,7 @@ flowchart TB
         predictions["Predictions<br/>Stores what each pick expected, from FSRS and from mastery, before the user acts on it."]
         snapshot["Snapshot<br/>Serves the seeded content to both clients as one document, revalidated by its ETag."]
         knowledge_sync["Knowledge sync<br/>Stores a client's sync lines, refusing each line that names unknown content, and returns the user's records since a cursor."]
-        knowledge_log["Knowledge log<br/>The nine append-only tables of the user's knowledge log: answers, stints, focuses and the rest."]
+        knowledge_log["Knowledge log<br/>The eight append-only tables of the user's knowledge log: answers, stints, focuses and the rest."]
         problems["Problems<br/>Reads a problem from the corpus: its statement, its templates and its test cases."]
         card_runs["Card runs<br/>Stores that a card was started, and the probes the start gave it."]
         recall["Recall<br/>Runs a template typed from memory against the template's cases, and stores the recall attempt."]

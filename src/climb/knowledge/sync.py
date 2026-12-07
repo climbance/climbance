@@ -11,7 +11,6 @@ from sqlalchemy.dialects.postgresql import insert
 from climb.ids import new_id
 from climb.knowledge.table import (
     answers,
-    certification_exams,
     focuses,
     lesson_marks,
     lessons,
@@ -28,14 +27,11 @@ from climb.knowledge.table import (
 from climb.knowledge.wire import (
     Unknown,
     answer_out,
-    certification_in,
-    certification_out,
     mode_in,
     mode_out,
 )
 from climb.schema import (
     Answer,
-    CertificationExam,
     Focus,
     KnowledgeRecord,
     LessonMark,
@@ -54,7 +50,6 @@ KINDS: dict[str, tuple[Table, type[KnowledgeRecord]]] = {
     "status": (module_status_changes, ModuleStatusChange),
     "focus": (focuses, Focus),
     "lesson": (lesson_marks, LessonMark),
-    "cert": (certification_exams, CertificationExam),
     # the engine's own three kinds: `api/knowledge-sync.md`
     "setting": (setting_changes, SettingChange),
     "raise": (limit_raises, LimitRaise),
@@ -199,24 +194,14 @@ def _record(names: _Names, line: dict[str, Any]) -> tuple[Table, dict[str, Any]]
         return table, {"question_id": question, "correct": line["ok"], **ticks}
     if kind == "status":
         return table, {"module_id": module_id, "status": line["status"]}
-    if kind == "lesson":
-        lesson = names.lessons.get((module_id, line["lesson"]))
-        if lesson is None:
-            raise Unknown(f"unknown lesson {module}/{line['lesson']}")
-        return table, {"lesson_id": lesson, "read": line["status"] == "done"}
-    topic, level = certification_in(module, line["cert"])
-    return table, {
-        "module_id": module_id,
-        "topic_id": _topic(names, module_id, topic),
-        "level": level,
-        "score": line["score"],
-        "answered": line["n"],
-        "passed": line["passed"],
-    }
+    lesson = names.lessons.get((module_id, line["lesson"]))
+    if lesson is None:
+        raise Unknown(f"unknown lesson {module}/{line['lesson']}")
+    return table, {"lesson_id": lesson, "read": line["status"] == "done"}
 
 
 def _session(names: _Names, line: dict[str, Any]) -> dict[str, Any]:
-    mode, level, certification = mode_in(line["mode"])
+    mode, level = mode_in(line["mode"])
     values = {"mode": mode, "level": level, "score": line["score"], "answered": line["n"]}
     if mode in TESTS:
         module_id = names.module(line["course"])
@@ -224,7 +209,7 @@ def _session(names: _Names, line: dict[str, Any]) -> dict[str, Any]:
         values |= {"module_id": module_id, "topic_id": topic}
         if mode in LEVELLED_TESTS:
             values["level"] = line["level"]
-    return values | {"certification": certification}
+    return values
 
 
 def _slugs(value: object) -> list[str]:
@@ -241,11 +226,7 @@ def _focus(names: _Names, line: dict[str, Any]) -> dict[str, Any]:
     module_id = names.module(line["course"])
     topic = _topic(names, module_id, line.get("topic"))
     sub = _subtopic(names, module_id, line.get("sub"))
-    values: dict[str, Any] = {"module_id": module_id, "topic_id": topic, "subtopic_id": sub}
-    if certification := line.get("cert"):
-        scope, level = certification_in(line["course"], certification)
-        values |= {"topic_id": _topic(names, module_id, scope), "subtopic_id": None}
-        values["certification_level"] = level
+    values = {"module_id": module_id, "topic_id": topic, "subtopic_id": sub}
     return values | {"strict": bool(line.get("strict"))}
 
 
@@ -289,7 +270,7 @@ def _line(kind: str, row: dict[str, Any], names: _Names) -> dict[str, Any]:
         module, question = names.owned[row["question_id"]]
         return line | answer_out({**row, "module": module, "question": question})
     if kind == "session":
-        mode = mode_out(row["mode"], row["level"], row["certification"])
+        mode = mode_out(row["mode"], row["level"])
         line |= {"mode": mode, "score": row["score"], "n": row["answered"]}
         if row["mode"] in TESTS:
             topic = names.slug[row["topic_id"]]
@@ -311,21 +292,8 @@ def _line(kind: str, row: dict[str, Any], names: _Names) -> dict[str, Any]:
     topic = names.slug.get(row.get("topic_id") or "")
     if kind == "status":
         return line | {"course": module, "status": row["status"]}
-    if kind == "focus":
-        sub = names.slug.get(row["subtopic_id"] or "")
-        line |= {"course": module, "topic": topic, "sub": sub, "strict": row["strict"]}
-        if row["certification_level"] is not None:
-            line["cert"] = certification_out(module or "", topic, row["certification_level"])
-        return line
-    certification = certification_out(module or "", topic, row["level"])
-    return (
-        line
-        | {"course": module, "cert": certification, "score": row["score"]}
-        | {
-            "n": row["answered"],
-            "passed": row["passed"],
-        }
-    )
+    sub = names.slug.get(row["subtopic_id"] or "")
+    return line | {"course": module, "topic": topic, "sub": sub, "strict": row["strict"]}
 
 
 def _reason(error: Exception) -> str:

@@ -9,7 +9,6 @@ export type ThisDevice = 'browser' | 'phone';
 // the home
 export const MODULES_OF = 'the modules';
 export const NO_MODULES = 'No module is seeded yet.';
-export const CERTIFICATIONS_LINK = 'Certifications';
 export const CONTINUE = 'Continue';
 // a log with no answer and no lesson mark has nothing to continue: `web-app/pages/knowledge/home/`
 export const START = 'Start';

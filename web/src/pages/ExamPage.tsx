@@ -1,14 +1,13 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import {
   block,
   type Catalog,
   ExamRun,
   type ExamRecords,
-  certStates, knowledgeModuleSlug, MODULE_MISSING, type Course,
-  certExam,
+  knowledgeModuleSlug, MODULE_MISSING, type Course,
   examChoice,
   examLines,
   FOUNDATIONS,
@@ -31,10 +30,6 @@ import {
   examReviewNext,
   QUEUE_STOP,
   newRecord,
-  certExamRule,
-  CERT_EXAM_MISSING,
-  CERT_EXAM_START,
-  BACK_CERTIFICATIONS,
   BACK_KNOWLEDGE,
   OF,
   placementPlan,
@@ -57,7 +52,7 @@ import { Label } from '@/components/ui/label'
 import { Ask, Details, Verdict } from '@/knowledge/Ask'
 import { linesOf, loadedFrom, useKnowledge, type Knowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
-import { certificationsPath, KNOWLEDGE, modulePath } from '@/knowledge/paths'
+import { KNOWLEDGE, modulePath } from '@/knowledge/paths'
 
 // an exam's choices, the exam itself and its results, on one page: the sample
 // is drawn at the start, so a reload returns to the choices. `web-app/pages/knowledge/exam/`
@@ -71,23 +66,20 @@ export function ExamPage() {
     <Loaded of={OF.exam} state={loadedFrom(k, catalog ? { catalog, course } : undefined)}
       blank={MODULE_MISSING} blankWhen={(page) => !page.course}>
       {({ catalog, course }) => course && <ModuleExam key={`${course.slug}?${params}`} c={course}
-        catalog={catalog} cert={params.get('cert')} topic={params.get('topic')} />}
+        catalog={catalog} topic={params.get('topic')} />}
     </Loaded>
   )
 }
 
-function ModuleExam({ c, catalog, cert, topic }: { c: Course; catalog: Catalog; cert: string | null; topic: string | null }) {
+function ModuleExam({ c, catalog, topic }: { c: Course; catalog: Catalog; topic: string | null }) {
   const [plan, setPlan] = useState<ExamPlan | null>(null)
-  if (cert && catalog.foundations) return <Navigate to={modulePath(c.slug)} replace />
   if (topic) return <PlacementRunning module={c.slug} topic={topic} catalog={catalog} />
-  if (plan) return <ExamRunning plan={plan} catalog={catalog} back={cert ? certificationsPath(c.slug) : modulePath(c.slug)} />
+  if (plan) return <ExamRunning plan={plan} catalog={catalog} back={modulePath(c.slug)} />
   const breadcrumbs = [{ href: KNOWLEDGE, label: BACK_KNOWLEDGE }, { href: modulePath(c.slug), label: c.title }]
-  if (cert) breadcrumbs.push({ href: certificationsPath(c.slug), label: BACK_CERTIFICATIONS })
   return (
     <section className="space-y-section">
-      <PageHeader breadcrumbs={breadcrumbs} title={(cert && c.certs?.get(cert)?.title) || `${FOUNDATIONS} exam`} note={EXAM_NOTE} />
-      {cert ? <CertChoice id={cert} c={c} onStart={setPlan} />
-        : <LevelChoice course={c.slug} catalog={catalog} onStart={setPlan} />}
+      <PageHeader breadcrumbs={breadcrumbs} title={`${FOUNDATIONS} exam`} note={EXAM_NOTE} />
+      <LevelChoice course={c.slug} catalog={catalog} onStart={setPlan} />
     </section>
   )
 }
@@ -146,34 +138,6 @@ function LevelChoice({ course, catalog, onStart }: { course: string; catalog: Ca
           {choice.label}
         </Button>
       </div>
-    </section>
-  )
-}
-
-function CertChoice({ id, c, onStart }: { id: string; c: Course; onStart: (p: ExamPlan) => void }) {
-  const { board, certExams } = useLearner()
-  const b = board(c.slug)
-  const cert = c.certs?.get(id)
-  const ready = b && certStates(b, c, certExams).get(id)?.state === 'ready'
-  return (
-    <section className="space-y-section">
-      {cert && b && ready ? (
-        <Panel>
-          <p>{certExamRule(cert.rule.size, cert.rule.passShare)}</p>
-          <div>
-            <Button
-              onClick={() => {
-                const p = certExam(b, c, id)
-                if (p) onStart(p)
-              }}
-            >
-              {CERT_EXAM_START}
-            </Button>
-          </div>
-        </Panel>
-      ) : (
-        <p className="text-meta text-muted-foreground">{CERT_EXAM_MISSING}</p>
-      )}
     </section>
   )
 }
@@ -304,7 +268,7 @@ export function ExamRunning({
   )
 }
 
-// the answers, the stint and a certification's record are stored together at the end
+// the answers and the stint are stored together at the end
 function store(add: Knowledge['add'], records: ExamRecords | null) {
   for (const line of examLines(records)) void add(line.kind, line.record)
 }

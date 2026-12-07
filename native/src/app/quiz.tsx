@@ -113,9 +113,9 @@ export default function Quiz() {
   const [s] = useState(st.session);
   if (s && st.catalog) {
     if ('queue' in s) return <QueueQuiz s={s} />;
-    const course = s.cert?.course ?? (s.mode.startsWith('exam-L') ? s.questions[0]?.course : null);
+    const course = s.mode.startsWith('exam-L') ? s.questions[0]?.course : null;
     const onDone = course ? () => router.dismissTo({
-      pathname: s.cert ? '/knowledge/[module]/certifications' : '/knowledge/[module]',
+      pathname: '/knowledge/[module]',
       params: { module: knowledgeModuleSegment(course) },
     }) : undefined;
     return <ExamQuiz s={s} onDone={onDone} />;
@@ -406,13 +406,12 @@ function ExamQuiz({ s, onDone }: { s: ExamSession; onDone?: () => void }) {
   const changed = () => rerender((x) => x + 1);
   const phase = run.phase;
 
-  // the answers, the stint and a certification's record are stored together at the end
+  // the answers and the stint are stored together at the end
   const store = useCallback(
     async (records: ExamRecords | null) => {
       for (const line of examLines(records)) {
         if (line.kind === 'attempt') await st.record(line.record);
-        else if (line.kind === 'session') await st.finishSession(line.record);
-        else await st.recordCertExam(line.record);
+        else await st.finishSession(line.record);
       }
     },
     [st],

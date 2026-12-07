@@ -47,7 +47,7 @@ describe("the learner's view", () => {
   });
 
   it.each([
-    { strict: false }, { strict: true }, { cert: 'a-t-associate' },
+    { strict: false }, { strict: true },
   ])('ignores a historical focus when starting practice (%o)', (preference) => {
     const history = learnerLog([
       { kind: 'focus', line: { t: T, course: 'a', topic: 't', sub: 's1', ...preference } },

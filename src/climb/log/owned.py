@@ -10,7 +10,6 @@ from sqlalchemy import Connection, Table, delete, or_, select, text
 from climb.calls.table import calls
 from climb.knowledge.table import (
     answers,
-    certification_exams,
     focuses,
     lesson_marks,
     limit_raises,
@@ -93,7 +92,6 @@ from climb.schema import (
     AttemptVerification,
     Call,
     CardRun,
-    CertificationExam,
     Feedback,
     Fill,
     Focus,
@@ -125,7 +123,6 @@ KNOWLEDGE: dict[str, Table] = {
     "module_status_changes": module_status_changes,
     "focuses": focuses,
     "lesson_marks": lesson_marks,
-    "certification_exams": certification_exams,
     "limit_raises": limit_raises,
     "module_orders": module_orders,
     "setting_changes": setting_changes,
@@ -173,7 +170,6 @@ class UserLog(BaseModel):
     module_status_changes: list[ModuleStatusChange]
     focuses: list[Focus]
     lesson_marks: list[LessonMark]
-    certification_exams: list[CertificationExam]
     limit_raises: list[LimitRaise]
     module_orders: list[ModuleOrder]
     setting_changes: list[SettingChange]

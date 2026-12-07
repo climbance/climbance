@@ -1,5 +1,5 @@
 import {
-  BACK_KNOWLEDGE, DAILY_STUDY_LINE, DUE_FOR_REVIEW, TAKE_A_TEST, moduleCertLink, dueCount, foundationsProgress,
+  BACK_KNOWLEDGE, DAILY_STUDY_LINE, DUE_FOR_REVIEW, TAKE_A_TEST, dueCount, foundationsProgress,
   knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY, NEXT_HEAD,
   newRecord, nextUpView, OF, QUESTIONS_PASSED, QUESTIONS_PASSED_ONE, STUDY_OR_TEST, subTitle,
 } from '@climb/core'
@@ -17,7 +17,7 @@ import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
 import { ModuleTopics } from '@/knowledge/ModuleTopics'
-import { certificationsPath, examPath, modulePath, subtopicPath } from '@/knowledge/paths'
+import { examPath, modulePath, subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
 
 export function ModulePage() {
@@ -29,7 +29,7 @@ export function ModulePage() {
   const graphTo = listTo + (fromBoard ? '&' : '?') + 'tab=map'
   const graph = params.get('tab') === 'map'
   const k = useKnowledge()
-  const { board, now, certExams } = useLearner()
+  const { board, now } = useLearner()
   const b = board(module)
   const c = b?.courses[0]
   return (
@@ -44,7 +44,6 @@ export function ModulePage() {
         {({ b, c }) => {
           if (!c) return null
           const progress = foundationsProgress(b, c)
-          const certLink = moduleCertLink(b, c, certExams)
           const due = dueCount(b, now)
           const scope = { course: module, topic: null, sub: null }
           const next = b.nextUp(c)
@@ -75,11 +74,6 @@ export function ModulePage() {
                       </dd>
                     </div>
                   </dl>
-                  {certLink && (
-                    <Button asChild variant="ghost" className="w-fit">
-                      <Link to={certificationsPath(module, certLink.open)}>{certLink.label}</Link>
-                    </Button>
-                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <StudyLink scope={scope} title={c.title} />
                     <Button asChild variant="outline"><Link to={examPath(module)}>{TAKE_A_TEST}</Link></Button>

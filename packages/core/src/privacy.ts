@@ -74,8 +74,7 @@ The app stores what you do in it, so that it can show your progress:
   the server's message;
 - each answer to a knowledge question, each round of questions, and your
   study choices: each module's status and order, the lessons you
-  marked read, certification exams, your daily limit and its raises, and the
-  exam size. Each of these names the device it was made on.
+  marked read, your daily limit and its raises, and the exam size. Each of these names the device it was made on.
 
 This record is private to you, and no other user can see it. Maksim Lunochkin
 can read it through the database.

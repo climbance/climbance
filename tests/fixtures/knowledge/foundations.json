@@ -26,8 +26,7 @@
           "advanced": { "title": "Advanced reading", "file": "lessons/advanced.md", "teaches": ["ready@1"], "needs": [], "pretest": 0 }
         }
       },
-      "lesson_bodies": { "intro": "# Released lesson", "advanced": "# Unreleased lesson" },
-      "certs": { "defaults": { "retention": { "share": 0 }, "require_exam": false } }
+      "lesson_bodies": { "intro": "# Released lesson", "advanced": "# Unreleased lesson" }
     }
   ]
 }

@@ -102,8 +102,6 @@ def _course(conn: Connection, module: dict[str, Any], *, foundations: bool) -> d
         }
     if authored:
         course["lesson_bodies"] = {slug: row["text"] for slug, row in authored.items()}
-    if module["certifications"]:
-        course["certs"] = module["certifications"]
     return course
 
 

@@ -6229,89 +6229,6 @@
         "title": "CaseRule",
         "description": "Which comparison decided a returned value: `api/runner.md`."
       },
-      "CertificationExam": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "client_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Client Id"
-          },
-          "user_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "User Id"
-          },
-          "device": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Device"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "At"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "module_id": {
-            "type": "string",
-            "title": "Module Id"
-          },
-          "topic_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Topic Id"
-          },
-          "level": {
-            "type": "integer",
-            "maximum": 3.0,
-            "minimum": 0.0,
-            "title": "Level"
-          },
-          "score": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Score"
-          },
-          "answered": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Answered"
-          },
-          "passed": {
-            "type": "boolean",
-            "title": "Passed"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "client_id",
-          "user_id",
-          "device",
-          "at",
-          "created_at",
-          "module_id",
-          "level",
-          "score",
-          "answered",
-          "passed"
-        ],
-        "title": "CertificationExam"
-      },
       "Chip": {
         "properties": {
           "name": {
@@ -7029,19 +6946,6 @@
             ],
             "title": "Subtopic Id"
           },
-          "certification_level": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 3.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Certification Level"
-          },
           "strict": {
             "type": "boolean",
             "title": "Strict",
@@ -7058,7 +6962,7 @@
           "created_at"
         ],
         "title": "Focus",
-        "description": "No module clears the focus. A certification is its module, its topic\nor none for the whole module, and its level."
+        "description": "No module clears the focus."
       },
       "Gap": {
         "properties": {
@@ -10335,18 +10239,6 @@
             "minimum": 0.0,
             "title": "Answered"
           },
-          "certification": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Certification"
-          },
           "module_id": {
             "anyOf": [
               {
@@ -11836,13 +11728,6 @@
             "type": "array",
             "title": "Lesson Marks"
           },
-          "certification_exams": {
-            "items": {
-              "$ref": "#/components/schemas/CertificationExam"
-            },
-            "type": "array",
-            "title": "Certification Exams"
-          },
           "limit_raises": {
             "items": {
               "$ref": "#/components/schemas/LimitRaise"
@@ -11887,7 +11772,6 @@
           "module_status_changes",
           "focuses",
           "lesson_marks",
-          "certification_exams",
           "limit_raises",
           "module_orders",
           "setting_changes"

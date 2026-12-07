@@ -55,7 +55,7 @@ The web queue and the phone's quiz screen serve one question at a time.
   of the answers given. Leaving the queue through the navigation stops it the
   same way. A closed tab stores no stint, and the answers given stay.
   The summary omits the score when there are zero answers. An exam shows
-  its verdict in the summary, with the certification name when applicable.
+  its score in the summary.
 
 ## Lessons inside the queue
 

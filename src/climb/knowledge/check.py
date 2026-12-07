@@ -1,6 +1,6 @@
-"""The format check over questions and lessons. The graph and the certification
-settings are stored as authored: a client ignores a graph that fails its own
-check, as `core-package/knowledge/gating.md` gives."""
+"""The format check over questions and lessons. The graph is stored as
+authored: a client ignores a graph that fails its own check, as
+`core-package/knowledge/gating.md` gives."""
 
 import re
 from collections.abc import Mapping
@@ -10,8 +10,8 @@ from pydantic import ValidationError
 
 from climb.knowledge.concepts import stored
 from climb.knowledge.files import ModuleSource
-from climb.schema import BODIES, CertificationSettings, GraphSettings, QuestionFormat
-from climb.schema.authored import LEVEL_NAMES, LEVELS
+from climb.schema import BODIES, GraphSettings, QuestionFormat
+from climb.schema.authored import LEVELS
 from climb.techniques import codes
 
 FORMATS = ("choice", "short", "card", "estimate", "metric", "judge", "trace")
@@ -120,8 +120,7 @@ def _concepts(source: ModuleSource) -> list[str]:
 
 
 def _settings(source: ModuleSource) -> list[str]:
-    """The graph and the certification settings, typed, and every slug and id
-    they name resolved."""
+    """The graph's settings, typed, and every slug they name resolved."""
     topics = source.course.get("topic", [])
     subs = {sub for topic in topics for sub in topic.get("subs", [])}
     found: list[str] = []
@@ -135,24 +134,7 @@ def _settings(source: ModuleSource) -> list[str]:
             found.append(f"{name}: optional must be a boolean")
         elif optional:
             optional_subs.update(topic.get("subs", []))
-    found += _graph_refusals(source.graph or {}, subs, optional_subs)
-    if source.certifications is None:
-        return found
-    try:
-        settings = CertificationSettings.model_validate(source.certifications)
-    except ValidationError as error:
-        return found + [f"certs: {_message(one)}" for one in error.errors()]
-    scopes = [topic["slug"] for topic in topics] + ["all"]
-    found += [f"unknown scope {one!r}" for one in settings.scope if one not in scopes]
-    ids = {f"{source.slug}-{scope}-{level}" for scope in scopes for level in LEVEL_NAMES}
-    for name, edges in (("edge", settings.edge), ("unedge", settings.unedge)):
-        for edge in edges:
-            found += [
-                f"{name}: unknown certificate {one!r}"
-                for one in (edge.needs, edge.to)
-                if one not in ids
-            ]
-    return found
+    return found + _graph_refusals(source.graph or {}, subs, optional_subs)
 
 
 def _graph_refusals(raw: dict[str, Any], subs: set[str], optional_subs: set[str]) -> list[str]:

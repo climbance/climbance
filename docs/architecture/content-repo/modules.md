@@ -37,8 +37,8 @@ and system design. A user answers its questions from memory.
   in `course.toml`. Different subtopics can create a cycle between topics.
   Topics in a cycle follow `course.toml` order and keep their prerequisites
   outside the cycle.
-- **Only core topics count toward module progress, the frontier,
-  certification coverage and Continue at module scope.** New topics can
+- **Only core topics count toward module progress, the frontier and
+  Continue at module scope.** New topics can
   deepen the module without growing the core a learner is expected to finish.
 - **The module page puts optional topics in a collapsed section after the
   core.** Start opens a filtered queue for the selected topic or subtopic.

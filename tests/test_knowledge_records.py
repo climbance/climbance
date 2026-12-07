@@ -52,8 +52,6 @@ def test_an_exam_and_only_an_exam_names_its_level(mode, level):
     [
         {"topic_id": "t1"},
         {"module_id": "m1", "subtopic_id": "s1"},
-        {"certification_level": 1},
-        {"module_id": "m1", "topic_id": "t1", "subtopic_id": "s1", "certification_level": 1},
     ],
 )
 def test_a_focus_narrows_only_within_what_it_names(narrowed):

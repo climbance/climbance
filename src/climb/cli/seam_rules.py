@@ -278,13 +278,6 @@ KNOWLEDGE = [
                 WHERE m.id = named.id AND m.retired_at IS NULL)
         """),
     ),
-    Seam(
-        "exam-outside-module",
-        _sql("""
-            SELECT e.id FROM certification_exams e JOIN topics t ON t.id = e.topic_id
-            WHERE t.module_id <> e.module_id
-        """),
-    ),
 ]
 
 

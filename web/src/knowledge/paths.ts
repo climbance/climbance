@@ -3,12 +3,8 @@ import { knowledgeModuleSegment } from '@climb/core'
 // the knowledge pages' paths, as `web-app/README.md` gives them
 
 export const KNOWLEDGE = '/knowledge'
-export function certificationsPath(module: string, open?: string): string {
-  return `${modulePath(module)}/certifications${open ? '?' + new URLSearchParams({ open }) : ''}`
-}
-
-export function examPath(module: string, cert?: string): string {
-  return `${modulePath(module)}/exam${cert ? '?' + new URLSearchParams({ cert }) : ''}`
+export function examPath(module: string): string {
+  return `${modulePath(module)}/exam`
 }
 
 export function placementPath(module: string, topic: string): string {

@@ -4,7 +4,6 @@ import * as SQLite from 'expo-sqlite';
 import {
   pyJson,
   type AttemptRecord,
-  type CertRecord,
   type LessonRecord,
   type RaiseRecord,
   type SettingRecord,
@@ -78,7 +77,6 @@ async function lines<T>(table: Table): Promise<T[]> {
 export const allAttempts = () => lines<AttemptRecord>('attempts');
 export const allSessions = () => lines<SessionRecord>('sessions');
 export const allStatuses = () => lines<StatusRecord>('statuses');
-export const allCerts = () => lines<CertRecord>('certs');
 export const allLessons = () => lines<LessonRecord>('lessons');
 export const allSettings = () => lines<SettingRecord>('setting_changes');
 export const allRaises = () => lines<RaiseRecord>('raises');
@@ -113,7 +111,6 @@ export async function addLocal(
     | SessionRecord
     | StatusRecord
     | LessonRecord
-    | CertRecord
     | SettingRecord
     | RaiseRecord,
 ) {

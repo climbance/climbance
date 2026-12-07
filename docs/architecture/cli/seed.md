@@ -8,7 +8,7 @@ already made.
   holds for a module, a topic, a subtopic, a question and a lesson. A deleted
   row would leave its answers and marks pointing at nothing.
 - **A retired question is never served and never counted.** It leaves its
-  group, its coverage and its certification, and its answers stay readable.
+  group and its coverage, and its answers stay readable.
 - **A question's slug names one question for good.** A fixed typo or a
   clearer wording keeps the slug, and the seed refreshes the row.
 - **A question asking something new takes a new slug.** The old answers

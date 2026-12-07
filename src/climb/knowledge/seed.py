@@ -105,7 +105,6 @@ def _module(conn: Connection, source: ModuleSource) -> str:
             "code_kinds": course.get("code_kinds", []),
             "code_lang": course.get("code_lang"),
             "graph": graph or None,
-            "certifications": source.certifications,
         }
     )
     return _stored(conn, modules, found, module)

@@ -169,17 +169,6 @@ def world(root) -> None:
         root, "focuses", id="f1", client_id="f1", module_id="m1", topic_id="t1", subtopic_id="st1"
     )
     logged(root, "module_orders", id="o1", client_id="o1", module_ids=["m1"])
-    logged(
-        root,
-        "certification_exams",
-        id="ce1",
-        client_id="ce1",
-        module_id="m1",
-        topic_id="t1",
-        level=0,
-        score=1,
-        answered=1,
-    )
     ai_world(root)
 
 
@@ -435,19 +424,6 @@ BREAKS = {
     ),
     "order-unknown-module": lambda root: logged(
         root, "module_orders", client_id="o2", module_ids=["m1", "m9"], at=at(1)
-    ),
-    "exam-outside-module": lambda root: (
-        put(root, "modules", id="m2", slug="py"),
-        logged(
-            root,
-            "certification_exams",
-            client_id="ce2",
-            module_id="m2",
-            topic_id="t1",
-            level=0,
-            score=0,
-            answered=1,
-        ),
     ),
     "ai-attempt-ungraded": lambda root: put(
         root,

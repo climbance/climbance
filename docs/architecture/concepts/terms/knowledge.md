@@ -84,8 +84,6 @@ without redefining them.
 - **Placed**: a group a placement step passed, or a lower group of the same
   subtopic. Gating reads a placed group as done.
 - **Module status**: active or paused, set by the user.
-- **Certification**: one scope, a topic or a whole module, at one level. Earned
-  on coverage, retention, an exam and its prerequisites.
 
 ## Sync
 

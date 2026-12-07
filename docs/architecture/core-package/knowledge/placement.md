@@ -81,10 +81,8 @@ progress. The entry points below describe the full catalog.
   filtered queue still serves a placed group's questions.
 - **A placed group reads placed on the module's page**, until its passed
   share reaches the pass ratio and it reads covered.
-- **A placed group is not covered.** A certification's coverage is the passed
-  share of each group, as `certifications.md` gives, and a placement passes no
-  question. A certification rests on retention measured over weeks, and three
-  answers in one sitting measure none.
+- **A placed group is not covered.** A group is covered once its passed
+  share reaches the pass ratio, and a placement passes no question.
 - **Each group is placed once.** A missed placement step is not asked again,
   and the user reaches the group by studying the level below. A repeated
   placement step would let a guess place a group on a later try.

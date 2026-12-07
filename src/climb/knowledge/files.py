@@ -21,7 +21,6 @@ class ModuleSource(BaseModel):
     course: dict[str, Any]
     banks: list[Bank]
     graph: dict[str, Any] | None
-    certifications: dict[str, Any] | None
     lesson_texts: dict[str, str]  # lesson slug to its Markdown, for the files found
     concepts: dict[str, dict[str, Any]]  # by slug, as authored
     # what reading alone could already tell is wrong: a bank the course does
@@ -63,7 +62,6 @@ def read_module(base: Path) -> ModuleSource:
         course=course,
         banks=banks,
         graph=graph,
-        certifications=_optional(base / "certs.toml"),
         lesson_texts=texts,
         concepts=concepts,
         unread=unread,

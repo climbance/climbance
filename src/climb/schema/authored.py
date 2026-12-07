@@ -7,7 +7,6 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 LETTERS = "ABCDEFGH"
 LEVELS = (0, 1, 2, 3)
-LEVEL_NAMES = ("foundation", "associate", "professional", "expert")
 
 Text = Annotated[str, StringConstraints(strip_whitespace=False, min_length=1, pattern=r"\S")]
 
@@ -298,47 +297,3 @@ class GraphSettings(Authored):
         return [(f, to, 0) for f, tos in self.needs.items() for to in tos] + [
             (one.needs, one.to, one.offset) for one in self.edge
         ]
-
-
-class Exam(Authored):
-    size: int | None = Field(default=None, ge=1)
-    share: float | None = Field(default=None, alias="pass", gt=0, le=1)
-
-
-class Retention(Authored):
-    stability_days: float | None = Field(default=None, gt=0)
-    share: float | None = Field(default=None, gt=0, le=1)
-
-
-class CertificationRule(Authored):
-    """Every field optional: a scope's rule overrides only what it names."""
-
-    exam: Exam | None = None
-    retention: Retention | None = None
-    coverage_ratio: float | None = Field(default=None, gt=0, le=1)
-    levels: list[Literal[0, 1, 2, 3]] | None = None
-    min_pool_ratio: float | None = Field(default=None, ge=0)
-    require_exam: bool | None = None
-    lapse: bool | None = None
-
-
-class ScopeRule(CertificationRule):
-    """A scope's rule, and its rule per level, keyed by level name."""
-
-    foundation: CertificationRule | None = None
-    associate: CertificationRule | None = None
-    professional: CertificationRule | None = None
-    expert: CertificationRule | None = None
-
-
-class CertificationEdge(Authored):
-    needs: str = Field(alias="from")
-    to: str
-
-
-class CertificationSettings(Authored):
-    format: Literal[1] = 1
-    defaults: CertificationRule = Field(default_factory=CertificationRule)
-    scope: dict[str, ScopeRule] = Field(default_factory=dict[str, ScopeRule])
-    edge: list[CertificationEdge] = Field(default_factory=list[CertificationEdge])
-    unedge: list[CertificationEdge] = Field(default_factory=list[CertificationEdge])

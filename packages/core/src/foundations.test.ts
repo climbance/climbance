@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  certById, certExam, moduleCertLink, readyCert, foundationsProgress, foundationsTopics, learnerLog, learnerView,
+  foundationsProgress, foundationsTopics, learnerLog, learnerView,
   layoutClusters, levelExam, loadSnapshot, MAP_DIMS, moduleRows, placementPlan, queueStart,
   type Snapshot,
 } from './index';
@@ -16,7 +16,7 @@ const attempt = (id: string, ok: boolean) => ({ kind: 'attempt', line: {
 } });
 
 describe('the Foundations release', () => {
-  it('keeps authoring metadata and releases Foundations topics and lessons with certifications hidden', () => {
+  it('keeps authoring metadata and releases Foundations topics and lessons', () => {
     const learner = learnerView(raw, learnerLog([]));
     const c = learner.catalog!.courses[0];
     const board = learner.board(c.slug)!;
@@ -30,10 +30,6 @@ describe('the Foundations release', () => {
     expect(c.graph?.lesson('intro')?.needs).toEqual([]);
     expect(c.lessonBodies).toEqual({ intro: '# Released lesson' });
     expect(learner.catalog!.questions[0].lesson).toBe('intro#reading');
-    expect(certById(learner.catalog, 'mixed-core-associate')).toBeNull();
-    expect(certById(raw, 'mixed-core-foundation')).toBeTruthy();
-    expect(moduleCertLink(board, c, [])).toBeNull();
-    expect(readyCert(board, [])).toBeNull();
   });
 
   it('scopes Continue, review, drill, placement and assessments at selection', () => {
@@ -50,8 +46,6 @@ describe('the Foundations release', () => {
     expect(foundationsTopics(board, c)[0].placeable).toBe(false);
     expect(placementPlan(board, c, 'core')).toBeNull();
     expect(ids(levelExam(board, 0, 10).questions)).toEqual(['f0']);
-    expect(certExam(board, c, 'mixed-core-associate')).toBeNull();
-    expect(certExam(board, c, 'mixed-core-foundation')).toBeNull();
   });
 
   it('bases progress, completion and daily limits on released attempts', () => {

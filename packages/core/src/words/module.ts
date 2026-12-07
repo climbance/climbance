@@ -62,12 +62,6 @@ export function startTitle(c: Course, scope: { topic?: string | null; sub?: stri
   return scope.sub ? subTitle(c, scope.sub) : scope.topic ? topicTitle(c, scope.topic) : c.title;
 }
 
-// the certifications page and a certification's conditions
-export const CERTS_TITLE = 'Certifications';
-export const CERTS_NONE = 'This module has no certifications yet.';
-export const CERT_TO_COVER = 'To cover';
-export const CERT_TAKE_EXAM = 'Take exam';
-
 // the line under a module's title: what its questions hold now and soon
 export const moduleSummary = (s: { retained: number; weak: number; soon: number }) =>
   `${s.retained} retained · ${s.weak} weak · ${s.soon} more due within 7 days`;

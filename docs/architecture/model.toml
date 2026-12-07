@@ -544,14 +544,14 @@ id = "knowledge-log"
 kind = "component"
 container = "api"
 name = "Knowledge log"
-role = "The nine append-only tables of the user's knowledge log: answers, stints, focuses and the rest."
+role = "The eight append-only tables of the user's knowledge log: answers, stints, focuses and the rest."
 doc = "api/knowledge-log.md"
 src = [
     "src/climb/knowledge/schedule.py",
     "src/climb/schema/knowledge.py",
 ]
 tables = [
-    "answers", "certification_exams", "focuses", "lesson_marks", "limit_raises",
+    "answers", "focuses", "lesson_marks", "limit_raises",
     "module_orders", "module_status_changes", "setting_changes", "stints",
 ]
 
@@ -1011,14 +1011,13 @@ src = [
 ]
 
 [[element]]
-id = "certifications"
+id = "exams"
 kind = "component"
 container = "core-package"
-name = "Certifications"
-role = "Decides each certification's state, and samples a level exam or a certification's."
-doc = "core-package/knowledge/certifications.md"
+name = "Exams"
+role = "Samples a level exam from one module's open groups, and scores it by topic once it ends."
+doc = "core-package/knowledge/exams.md"
 src = [
-    "packages/core/src/certs.*",
     "packages/core/src/exam.*",
     "packages/core/src/modes.*",
 ]
@@ -1091,7 +1090,7 @@ id = "knowledge-screens"
 kind = "component"
 container = "core-package"
 name = "Knowledge screens"
-role = "Computes what the knowledge home, a module, its map, a subtopic, the lessons and the certifications say."
+role = "Computes what the knowledge home, a module, its map, a subtopic and the lessons say."
 doc = "core-package/screens.md"
 section = "Screens"
 src = [
@@ -1100,7 +1099,6 @@ src = [
     "packages/core/src/mapview.*",
     "packages/core/src/layout.*",
     "packages/core/src/screens.*",
-    "packages/core/src/certview.*",
     "packages/core/src/lessons.*",
     "packages/core/src/lessontext.*",
     "packages/core/src/pairing.*",
@@ -1422,7 +1420,7 @@ id = "web-knowledge"
 kind = "component"
 container = "web-app"
 name = "Web knowledge pages"
-role = "The knowledge home, a module, a subtopic, a queue, an exam, the lessons and the certifications."
+role = "The knowledge home, a module, a subtopic, a queue, an exam and the lessons."
 doc = "web-app/pages/knowledge/home/README.md"
 src = [
     "web/src/pages/KnowledgePage.tsx",
@@ -1431,11 +1429,9 @@ src = [
     "web/src/pages/SubtopicPage.tsx",
     "web/src/pages/QueuePage.tsx",
     "web/src/pages/ExamPage.tsx",
-    "web/src/pages/CertificationsPage.tsx",
     "web/src/knowledge/Ask.tsx",
     "web/src/knowledge/FlawStated.tsx",
     "web/src/knowledge/TraceStated.tsx",
-    "web/src/knowledge/CertDialog.tsx",
     "web/src/knowledge/KnowledgeHero.tsx",
     "web/src/knowledge/KnowledgeRail.tsx",
     "web/src/knowledge/studyNext.ts",
@@ -1594,7 +1590,7 @@ id = "native-knowledge"
 kind = "component"
 container = "native-app"
 name = "Phone knowledge screens"
-role = "The Knowledge tab, a module, a subtopic, the quiz screen, an exam, the lessons and the certifications."
+role = "The Knowledge tab, a module, a subtopic, the quiz screen, an exam and the lessons."
 doc = "web-app/pages/knowledge/home/README.md"
 src = [
     "native/src/app/(tabs)/knowledge/**/*.tsx",
@@ -1604,7 +1600,6 @@ src = [
     "native/src/ui/flaw.tsx",
     "native/src/ui/trace.tsx",
     "native/src/lib/lessonRoutes.ts",
-    "native/src/ui/certs.tsx",
     "native/src/ui/continue.tsx",
     "native/src/ui/groups.tsx",
     "native/src/ui/mapcanvas.tsx",
@@ -2341,26 +2336,26 @@ label = "reads the open groups"
 access = "reads"
 
 [[relation]]
-from = "certifications"
+from = "exams"
 to = "knowledge-schedule"
-label = "reads which questions are retained"
+label = "reads which groups are open"
 access = "reads"
 
 [[relation]]
-from = "certifications"
+from = "exams"
 to = "gating"
-label = "reads the groups a certification covers"
+label = "reads each topic's title"
 access = "reads"
 
 [[relation]]
 from = "baseline-tests"
-to = "certifications"
+to = "exams"
 label = "samples the questions as an exam does"
 access = "reads"
 
 [[relation]]
 from = "placement"
-to = "certifications"
+to = "exams"
 label = "samples the questions as an exam does"
 access = "reads"
 
@@ -2396,7 +2391,7 @@ access = "reads"
 
 [[relation]]
 from = "answering"
-to = "certifications"
+to = "exams"
 label = "runs an exam"
 access = "reads"
 
@@ -2410,12 +2405,6 @@ access = "writes"
 from = "knowledge-screens"
 to = "queues"
 label = "counts what each queue serves"
-access = "reads"
-
-[[relation]]
-from = "knowledge-screens"
-to = "certifications"
-label = "reads each certification's state"
 access = "reads"
 
 [[relation]]
@@ -2745,7 +2734,6 @@ acts = [
     "Start a filtered queue on a topic or a module",
     "Start a topic's placement",
     "Pause or resume a module",
-    "Open a module’s certification conditions",
     "Mark a lesson read or unread",
     "Type a `short` reply",
     "Type an estimate's number",
@@ -2808,22 +2796,19 @@ acts = []
 components = ["core-sitting", "ai-sitting", "runner"]
 
 [[journey]]
-id = "exam-and-certification"
-name = "A level exam and a certification"
-doc = "journeys/exam-and-certification.md"
-starts = "A Knowledge module’s Take a test or Certifications link"
-ends = "A certification earned, or its conditions read as not yet met"
+id = "level-exam"
+name = "A level exam"
+doc = "journeys/level-exam.md"
+starts = "A Knowledge module’s Take a test"
+ends = "The exam's results, and its missed answers read back"
 screens = [
-    "The certifications",
-    "A certification's conditions",
     "A level exam's choices",
     "An exam and its results",
 ]
 acts = [
     "Set the exam size on the exam page",
-    "Open a module’s certification conditions",
 ]
-components = ["certifications", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
+components = ["exams", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
 id = "phone-offline"

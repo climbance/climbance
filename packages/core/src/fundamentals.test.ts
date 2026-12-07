@@ -33,7 +33,7 @@ const answer = (c: string, id: string, at: number, ok = true): AttemptRecord => 
 const graduated = (c: string, id: string) =>
   [0, 2, 15].map((m) => answer(c, id, NOW - 2 * HOUR + m * 60_000));
 const boardOf = (attempts: AttemptRecord[], statuses: StatusRecord[] = []) => {
-  const cat = learnerCatalog(raw, { statuses, lessons: [], certs: [] });
+  const cat = learnerCatalog(raw, { statuses, lessons: [] });
   return (only: string | null) => Board.build(cat, attempts, only);
 };
 const done: StudyNext = { kind: 'done', next: null, reviewsToday: 2, newToday: 1, raise: false };

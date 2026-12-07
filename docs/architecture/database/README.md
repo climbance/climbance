@@ -62,7 +62,7 @@ class links to the file that specifies the record.
 | [Sessions and app tokens](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
 | [App codes](../api/app-tokens.md) | user | private | revised in place: redeemed once | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
-| [Answers, stints, module statuses, focuses, lesson marks, certification exams, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |
+| [Answers, stints, module statuses, focuses, lesson marks, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |
 
 ## Declaring the tables
 
@@ -85,9 +85,9 @@ class links to the file that specifies the record.
 - **JSONB holds a value only where the value is JSON of any shape by design, as
   a test case's arguments and its expected value are.**
 - **A seeded content row may also hold its authored structure as JSONB: a
-  question's format fields and detail, a module's graph and certification
-  settings.** The seed validates each against a typed record before storing it,
-  and no query reads inside it.
+  question's format fields and detail, and a module's graph.** The seed
+  validates each against a typed record before storing it, and no query
+  reads inside it.
 - **The exception covers content the seed refreshes, never the log.** A log
   record cannot be rewritten, so only its columns let the database refuse a bad
   record.

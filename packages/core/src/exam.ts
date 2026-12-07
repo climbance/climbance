@@ -1,4 +1,3 @@
-import { certQuestions, type Cert, type CertRecord } from './certs';
 import { levelName, moduleTopicTitle, topicTitle, type Catalog } from './courses';
 import { byKnowledgeOrder } from './order';
 import { examPool, selectExam } from './modes';
@@ -6,15 +5,14 @@ import { makeAttempt } from './records';
 import { validSetting } from './settings';
 import type { Result } from './result';
 import type { Board } from './schedule';
-import { shuffle, type Rng } from './select';
+import type { Rng } from './select';
 import type { AttemptRecord, Course, Measure, Question, Rules } from './types';
 import { EXAM_CHOOSE_MODULE } from './words/queue';
 
-/** An exam as both clients run it: a fixed sample, and for a certification's exam its bar. */
+/** An exam as both clients run it: a fixed sample. */
 export interface ExamPlan {
-  mode: string; // `exam-L<level>`, or `cert-<id>`: the stint's mode
+  mode: string; // `exam-L<level>`: the stint's mode
   questions: Question[];
-  cert?: { course: string; id: string; passShare: number };
   // a test: its answers carry the measure, its stint the topic, and a baseline's or a delayed's the level
   test?: { measure: Measure; course: string; topic: string; level?: number };
   // a placement picks each question after the last answer, and sums up per subtopic
@@ -25,18 +23,6 @@ export interface ExamPlan {
 /** A level exam samples one module's open groups at the chosen level. */
 export function levelExam(b: Board, level: number, n: number, rng: Rng = Math.random): ExamPlan {
   return { mode: `exam-L${level}`, questions: selectExam(b, level, n, rng) };
-}
-
-/** A certification's exam: a sample of its scope at its level, at the size its rule sets. */
-export function certExam(b: Board, c: Course, id: string, rng: Rng = Math.random): ExamPlan | null {
-  const x = c.certs?.get(id);
-  if (!x) return null;
-  const pool = certQuestions(b, c, x).filter((q) => q.format !== 'card');
-  return {
-    mode: `cert-${id}`,
-    questions: shuffle(pool, rng).slice(0, x.rule.size),
-    cert: { course: c.slug, id, passShare: x.rule.passShare },
-  };
 }
 
 /** Keeps an explicitly named module, or defaults to the first active one. */
@@ -74,19 +60,6 @@ export function sizeToSave(sizeText: string, stored: number): number | null {
   return validSetting('exam_size', n) && n !== stored ? n : null;
 }
 
-/** A certification by its id, with the module that holds it. */
-export function certById(
-  catalog: Catalog | null | undefined,
-  id: string | null | undefined,
-): { c: Course; x: Cert } | null {
-  if (!catalog || !id) return null;
-  for (const c of catalog.courses) {
-    const x = c.certs?.get(id);
-    if (x) return { c, x };
-  }
-  return null;
-}
-
 /** An exam's title while it runs, while its misses are reviewed, and once it is done. */
 export function examTitle(
   phase: 'ask' | 'review' | 'done',
@@ -101,7 +74,7 @@ export function examTitle(
   return 'Done';
 }
 
-/** What an exam leaves once it ends: its answers, stored together, its stint, and a certification's record. */
+/** What an exam leaves once it ends: its answers, stored together, and its stint. */
 export interface ExamOutcome {
   score: number;
   n: number;
@@ -109,7 +82,6 @@ export interface ExamOutcome {
   byTopic: { topic: string; title: string; score: number; n: number; value: string }[];
   missed: Result[];
   attempts: AttemptRecord[];
-  cert: Omit<CertRecord, 't'> | null;
 }
 
 export function examOutcome(plan: ExamPlan, results: Result[], t: string, courses: Course[]): ExamOutcome {
@@ -125,18 +97,6 @@ export function examOutcome(plan: ExamPlan, results: Result[], t: string, course
     e.n += 1;
     topics.set(key, e);
   }
-  const n = plan.questions.length;
-  // a certification's exam passes only where every question was answered and the score reaches the bar
-  const cert =
-    plan.cert && results.length
-      ? {
-          course: plan.cert.course,
-          cert: plan.cert.id,
-          score,
-          n,
-          passed: results.length === n && score >= plan.cert.passShare * n,
-        }
-      : null;
   return {
     score,
     n: results.length,
@@ -149,6 +109,5 @@ export function examOutcome(plan: ExamPlan, results: Result[], t: string, course
     attempts: results.map((r) =>
       makeAttempt(t, r.q.course, r.q.id, r.correct, r.guess, undefined, undefined, plan.test?.measure, r.drill),
     ),
-    cert,
   };
 }

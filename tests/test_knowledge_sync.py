@@ -1,12 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 from helpers import browsing
-from sqlalchemy import event, select
+from sqlalchemy import event
 from test_seed_knowledge import authored
 
 from climb.api.app import create_app
 from climb.knowledge import read_module, seed_module
-from climb.knowledge.table import stints
 from climb.log import whole_log
 
 USER = "u-4f9c2a"
@@ -66,26 +65,6 @@ def test_the_wire_s_drill_and_level_exam_map_to_the_store_s_names(database, tmp_
     assert [one["mode"] for one in back] == ["drill", "exam-L2"]
 
 
-def test_a_certification_exam_s_session_is_stored_and_reads_back_whole(database, tmp_path):
-    """The client writes `cert-<id>` when a certification's exam ends. Refused,
-    the line left the outbox and the exam left no stint."""
-    session = {"kind": "session", "client_id": "s1", "t": T,
-               "mode": "cert-python-core-associate", "score": 8, "n": 10}  # fmt: skip
-
-    result = synced(database, tmp_path, [session])
-
-    assert result["refused"] == []
-    (back,) = result["records"]
-    assert back["mode"] == "cert-python-core-associate"
-    with database.connect() as conn:
-        (row,) = conn.execute(select(stints)).mappings()
-    assert (row["mode"], row["level"], row["certification"]) == (
-        "exam",
-        1,
-        "python-core-associate",
-    )
-
-
 def test_a_baseline_test_round_trips_with_its_measured_answers(database, tmp_path):
     """The delayed test is read from these answers four weeks on, by topic."""
     session = {"kind": "session", "client_id": "s1", "t": T, "mode": "baseline", "score": 1,
@@ -133,23 +112,21 @@ def test_a_baseline_test_naming_no_topic_is_refused(database, tmp_path):
     assert "nowhere" in str(refused)
 
 
-def test_a_certification_focus_names_its_topic_and_level(database, tmp_path):
-    focus = {"kind": "focus", "client_id": "f1", "t": T, "course": "python", "topic": "core",
-             "sub": None, "strict": True, "cert": "python-core-associate"}  # fmt: skip
+def test_a_certification_s_lines_are_refused(database, tmp_path):
+    """An installed app older than the cut still sends them: each is refused,
+    so it leaves the outbox, and the lines beside it are stored."""
+    lines = [
+        {"kind": "cert", "client_id": "x1", "t": T, "course": "python",
+         "cert": "python-all-expert", "score": 28, "n": 30, "passed": False},
+        {"kind": "session", "client_id": "s1", "t": T,
+         "mode": "cert-python-core-associate", "score": 8, "n": 10},
+        {"kind": "session", "client_id": "s2", "t": T, "mode": "exam-L1", "score": 8, "n": 10},
+    ]  # fmt: skip
 
-    (back,) = synced(database, tmp_path, [focus])["records"]
+    result = synced(database, tmp_path, lines)
 
-    assert back["cert"] == "python-core-associate"
-    assert back["strict"] is True
-
-
-def test_a_whole_module_certification_names_no_topic(database, tmp_path):
-    cert = {"kind": "cert", "client_id": "x1", "t": T, "course": "python",
-            "cert": "python-all-expert", "score": 28, "n": 30, "passed": False}  # fmt: skip
-
-    (back,) = synced(database, tmp_path, [cert])["records"]
-
-    assert back["cert"] == "python-all-expert"
+    assert [one["client_id"] for one in result["refused"]] == ["x1", "s1"]
+    assert [one["mode"] for one in result["records"]] == ["exam-L1"]
 
 
 @pytest.mark.parametrize("status", ["paused", "archived"])

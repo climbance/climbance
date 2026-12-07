@@ -65,8 +65,6 @@ inventory is the list both clients build to. A page's own file under
 | An exam and its results | `/knowledge/:module/exam` | the quiz screen | by platform |
 | A subtopic | `/knowledge/:module/:sub` | Subtopic | same |
 | A lesson | inline on its subtopic's page, where `/knowledge/:module/lessons/:lesson` redirects | Lesson | same |
-| The certifications | `/knowledge/:module/certifications` | Certifications | same |
-| A certification's conditions | a dialog on the certifications and the map | a sheet on Certifications and Map | same |
 | The settings | `/settings` | Settings | same |
 | The signed-in devices | a dialog from the account menu | a screen from the account menu | same |
 | The login | `/login` | Login | same |
@@ -87,7 +85,6 @@ inventory is the list both clients build to. A page's own file under
 | Start a filtered queue on a topic or a module | the module page | Module | same |
 | Start a topic's placement | the module page | Module | same |
 | Pause or resume a module | the module page | Module | same |
-| Open a module’s certification conditions | the module | Module | same |
 | Mark a lesson read or unread | the subtopic page, and a lesson over a queue | Lesson | same |
 | Open a subtopic naming a card's technique | the card page | Card | same |
 | Open a card a lesson's subtopic pairs with | the subtopic page | Lesson | same |

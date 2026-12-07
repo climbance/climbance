@@ -100,8 +100,6 @@ flowchart LR
         core_cardfilter["cardfilter"]
         core_cardsteps["cardsteps"]
         core_caselist["caselist"]
-        core_certs["certs"]
-        core_certview["certview"]
         core_claim["claim"]
         core_code["code"]
         core_contentbank["contentbank"]
@@ -194,14 +192,11 @@ flowchart LR
     core_cardsteps --> core_api
     core_cardsteps --> core_words
     core_caselist --> core_api
-    core_certs --> core_schedule
-    core_certview --> core_order
-    core_certview --> core_screens
     core_claim --> core_sitting
     core_contentbank --> core_author
     core_contentbank --> core_bank
     core_contentbank --> core_listing
-    core_courses --> core_types
+    core_courses --> core_fsrs
     core_delayed --> core_exam
     core_delayed --> core_queue
     core_deletion --> core_privacy
@@ -213,7 +208,7 @@ flowchart LR
     core_feedback --> core_sittingrun
     core_filling --> core_sittingrun
     core_flaw --> core_result
-    core_foundations --> core_types
+    core_foundations --> core_schedule
     core_foundations --> core_words
     core_fsrs --> core_types
     core_fundamentals --> core_practice
@@ -226,25 +221,26 @@ flowchart LR
     core_lessonbank --> core_bank
     core_lessonbank --> core_lessons
     core_lessons --> core_lessontext
-    core_lessons --> core_types
+    core_lessons --> core_schedule
     core_lessons --> core_words
     core_lessontext --> core_graph
     core_listing --> core_problemscreen
     core_mapview --> core_layout
-    core_metric --> core_types
+    core_mapview --> core_schedule
+    core_metric --> core_courses
     core_metric --> core_words
     core_modes --> core_select
     core_module --> core_placement
     core_module --> core_screens
     core_modulepage --> core_pairing
-    core_order --> core_types
+    core_order --> core_schedule
     core_overview --> core_home
     core_overview --> core_listing
     core_overview --> core_practice
     core_pairing --> core_api
     core_pairing --> core_foundations
     core_pairing --> core_lessons
-    core_placed --> core_types
+    core_placed --> core_courses
     core_placement --> core_exam
     core_practice --> core_account
     core_practice --> core_cardsteps
@@ -259,7 +255,7 @@ flowchart LR
     core_recallscreen --> core_sittingrun
     core_records --> core_types
     core_reminder --> core_schedule
-    core_reply --> core_types
+    core_reply --> core_courses
     core_result --> core_flaw
     core_result --> core_lessontext
     core_result --> core_metric
@@ -273,12 +269,10 @@ flowchart LR
     core_run --> core_placement
     core_run --> core_screens
     core_run --> core_sync
-    core_schedule --> core_courses
-    core_schedule --> core_fsrs
     core_schedule --> core_placed
     core_screens --> core_foundations
     core_screens --> core_queue
-    core_select --> core_types
+    core_select --> core_schedule
     core_sitting --> core_recall
     core_sitting --> core_words
     core_sittingrun --> core_engine
@@ -297,7 +291,6 @@ flowchart LR
     core_terms --> core_privacy
     core_testrun --> core_caselist
     core_trace --> core_result
-    core_types --> core_certs
     core_types --> core_diagram
     core_types --> core_graph
     editor_keys --> editor_names

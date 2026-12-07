@@ -15,7 +15,7 @@ in `packages/core`, on the web and on the phone alike.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Take a certification exam (ready exam offer)<br>Derive knowledge progress<br>Persist and reconcile study records |
+| [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Select the next study item<br>Change study scope or availability<br>Set study limits<br>Place a learner in a topic<br>Measure baseline and delayed retention<br>Read and mark a lesson<br>Grade a study answer and update review state<br>Derive knowledge progress<br>Persist and reconcile study records |
 
 ## 1. The knowledge home
 
@@ -155,7 +155,7 @@ gives.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| Each answer | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; `queues`, for today's new questions; `projections`; `certifications`, for coverage and retention |
+| Each answer | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; `queues`, for today's new questions; `projections` |
 | A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; `placement`, for the placed groups; the schedule ignores it |
 | The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |

@@ -83,7 +83,7 @@ Written by `climb generate`, the difficulty judge and `climb problem`, in
 
 Written by `knowledge-sync` into `knowledge-log`, and by the seed, in
 `../journeys/first-run.md`, `../journeys/knowledge-queue.md` and
-`../journeys/exam-and-certification.md`.
+`../journeys/level-exam.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
 |---|---|---|
@@ -91,7 +91,6 @@ Written by `knowledge-sync` into `knowledge-log`, and by the seed, in
 | `delayed-without-baseline` | An answer measuring `delayed` on a topic where the same user holds no baseline answer | `baseline-tests`, which has no score to take the learning gain from |
 | `question-lesson-missing` | A live question naming a lesson that no live lesson of its module is | `queues`, which holds the question until a lesson nobody can read is marked read |
 | `order-unknown-module` | A user's latest module order naming a module id the store does not hold, or holds retired | the historical order record in sync and export |
-| `exam-outside-module` | A certification exam naming a topic of another module than the exam's | `certifications`, which reads the exam condition by its module and its topic |
 
 ## The AI task and the account
 

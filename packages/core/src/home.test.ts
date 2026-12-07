@@ -3,10 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   Board,
   QueueRun,
-  certId,
-  certQuestions,
-  certScope,
-  certStates,
   continueCounts,
   continueLabel,
   continueOffered,
@@ -45,7 +41,7 @@ const module = (slug: string) => ({
 const snapshot = loadSnapshot({ format: 6, courses: [module('a'), module('b')] } as never);
 const T = '2026-11-10T08:00:00.000Z';
 const NOW = Date.parse('2026-11-10T12:00:00.000Z');
-const none = { statuses: [], lessons: [], certs: [] };
+const none = { statuses: [], lessons: [] };
 const boardOf =
   (cat: Catalog, attempts: AttemptRecord[] = []) =>
   (only: string | null) =>
@@ -75,7 +71,6 @@ function withOptional({ core = true, lesson = false, needs = {} } = {}): Catalog
             : {},
         },
         lesson_bodies: lesson ? { extra: '# Extra' } : {},
-        certs: { defaults: { require_exam: false, retention: { share: 0 } } },
       },
     ],
   });
@@ -104,19 +99,6 @@ describe('optional topics', () => {
     expect(b.frontier(c)).toEqual(base.frontier(base.courses[0]));
     expect(foundationsProgress(b, c)).toEqual(foundationsProgress(base, base.courses[0]));
     expect(foundationsProgress(b, c, 'extra')).toMatchObject({ passed: 1, total: 2 });
-  });
-
-  it('keeps optional questions, exams and prerequisites out of the module certification', () => {
-    /** An untouched optional topic leaves the completed core certification earned. */
-    const b = Board.build(withOptional(), ['a1', 'a2', 'a3'].map((id) => ({ t: T, course: 'a', id, ok: true })));
-    const [c] = b.courses;
-    const all = c.certs!.get(certId('a', 'all', 0))!;
-    const extra = c.certs!.get(certId('a', 'extra', 0))!;
-    const states = certStates(b, c, []);
-    expect(states.get(all.id)).toMatchObject({ state: 'earned', questions: 3, coverage: 1, short: [], pool: 3 });
-    expect(states.get(extra.id)).toMatchObject({ questions: 2, coverage: 0 });
-    expect(certScope(c, all)).toEqual(new Set(['s1@0', 's2@0']));
-    expect(certQuestions(b, c, all).map((q) => q.id)).toEqual(['a1', 'a2', 'a3']);
   });
 
   it.each([

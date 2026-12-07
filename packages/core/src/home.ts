@@ -1,5 +1,4 @@
-import type { CertRecord } from './certs';
-import { withCertExams, withLessons, withStatuses, type Catalog } from './courses';
+import { withLessons, withStatuses, type Catalog } from './courses';
 import { delayedOffer } from './delayed';
 import { foundationsProgress } from './foundations';
 import {
@@ -17,15 +16,14 @@ import type { Course, LessonRecord, SessionRecord, Status, StatusRecord } from '
 export interface LearnerRecords {
   statuses: StatusRecord[];
   lessons: LessonRecord[];
-  certs: CertRecord[];
 }
 
 /**
  * The catalog as one user reads it: the snapshot with the user's module
- * statuses, lesson marks and certification exams applied.
+ * statuses and lesson marks applied.
  */
 export function learnerCatalog(raw: Catalog, r: LearnerRecords): Catalog {
-  return withCertExams(withLessons(withStatuses(raw, r.statuses), r.lessons), r.certs);
+  return withLessons(withStatuses(raw, r.statuses), r.lessons);
 }
 
 /** Builds a board over one module, or across active modules. */

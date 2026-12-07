@@ -165,7 +165,7 @@ differences lie in how each client signs in and starts.
 | A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |
 | The test's stop, or its skip | a baseline stint | `baseline-tests`, so the topic's test is not offered again |
 | Mark read | a lesson mark | `queues`, which releases the held questions; the subtopic’s lesson rows; the Foundations progress |
-| A practice answer | an answer | `knowledge-schedule`, `gating`, `queues` and `certifications`, as `knowledge-queue.md` gives |
+| A practice answer | an answer | `knowledge-schedule`, `gating` and `queues`, as `knowledge-queue.md` gives |
 
-`exam-and-certification.md` follows the answers into a certification, and
-`phone-offline.md` follows the outbox with no connection.
+`level-exam.md` follows a practice exam, and `phone-offline.md` follows the
+outbox with no connection.

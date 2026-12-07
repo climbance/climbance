@@ -176,7 +176,7 @@ export interface ClusterDims {
 export interface PlacedNode {
   sub: string; // subtopic slug or "lesson:<slug>"
   kind: 'quiz' | 'lesson';
-  topic: string; // the cluster's topic; "all" for the course certificate node
+  topic: string; // the cluster's topic
   x: number;
   y: number;
 }

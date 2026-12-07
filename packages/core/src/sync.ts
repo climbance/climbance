@@ -1,4 +1,3 @@
-import type { CertRecord } from './certs';
 import { NEW_STEP } from './queue';
 import { isoNow } from './records';
 import type { SettingName, SettingRecord } from './settings';
@@ -182,7 +181,6 @@ export const newRecord = {
     lesson,
     status,
   }),
-  cert: (rec: Omit<CertRecord, 't'>): CertRecord => ({ t: isoNow(), ...rec }),
   session: (mode: SessionRecord['mode'], score: number, n: number): SessionRecord => ({ t: isoNow(), mode, score, n }),
   raise: (): RaiseRecord => ({ t: isoNow(), n: NEW_STEP }),
   setting: (name: SettingName, n: number): SettingRecord => ({ t: isoNow(), name, n }),

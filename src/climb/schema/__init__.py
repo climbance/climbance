@@ -33,7 +33,7 @@ from climb.schema.attempt import (
     FailureMode,
     SelfLabel,
 )
-from climb.schema.authored import CertificationSettings, GraphSettings
+from climb.schema.authored import GraphSettings
 from climb.schema.call import Call
 from climb.schema.card import (
     Card,
@@ -64,7 +64,6 @@ from climb.schema.keyline import Fill, KeyLineChoice, KeyLineItem
 from climb.schema.knowledge import (
     BODIES,
     Answer,
-    CertificationExam,
     Concept,
     Diagram,
     Focus,
@@ -155,8 +154,6 @@ __all__ = [
     "CaseOutcome",
     "CaseResult",
     "CaseRule",
-    "CertificationExam",
-    "CertificationSettings",
     "ClaimHead",
     "ClaimSource",
     "Client",

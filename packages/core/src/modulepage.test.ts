@@ -42,7 +42,7 @@ const NOW = Date.UTC(2026, 10, 10, 12);
 const iso = (ms: number) => new Date(ms).toISOString();
 const read = (slug: string): LessonRecord => ({ t: iso(NOW - 60_000), course: 'c', lesson: slug, status: 'done' });
 const rows = (lessons: LessonRecord[] = [], attempts: AttemptRecord[] = []) => {
-  const cat = learnerCatalog(raw, { statuses: [], lessons, certs: [] });
+  const cat = learnerCatalog(raw, { statuses: [], lessons });
   const b = Board.build(cat, attempts);
   return topicSections(b, b.courses[0], NOW).flatMap((t) => t.rows);
 };
@@ -96,7 +96,7 @@ describe('a subtopic page’s neighbours', () => {
 
 describe("a subtopic page's lessons", () => {
   const page = (sub: string, lessons: LessonRecord[] = []) => {
-    const cat = learnerCatalog(raw, { statuses: [], lessons, certs: [] });
+    const cat = learnerCatalog(raw, { statuses: [], lessons });
     const b = Board.build(cat, []);
     return pageLessons(b, b.courses[0], sub);
   };

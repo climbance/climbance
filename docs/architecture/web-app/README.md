@@ -27,8 +27,8 @@ page or journey that owns it.
   its launch, as [the shell](pages/shell/README.md) gives, so a saved link
   alone opens its pages.
 - **Knowledge** opens at `/knowledge`. Its home leads to released modules
-  and the daily queue. Each module houses its lessons, exams and
-  certifications. The module URLs are
+  and the daily queue. Each module houses its lessons and its exam.
+  The module URLs are
   `/knowledge/ai-engineering`, `/knowledge/system-design`,
   `/knowledge/algorithms` and `/knowledge/python`.
 - The account menu opens account controls and gives eligible users access
@@ -68,9 +68,8 @@ an author account. The last column describes each page's behavior in detail.
 | `/knowledge/:module/:sub` | reads a subtopic's lessons and marks each read, with its Foundations progress and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/:module/study` | studies the module, topic or subtopic | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/queue` | continues or reviews across active modules | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/knowledge/:module/exam` | takes a Foundations or certification exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
+| `/knowledge/:module/exam` | takes a Foundations practice exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
 | `/knowledge/:module/lessons/:lesson` | redirects to the lesson's subtopic, at the lesson | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
-| `/knowledge/:module/certifications` | reads where each certification stands | Page frame | [`knowledge/certifications`](pages/knowledge/certifications/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |

@@ -69,8 +69,8 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   verdict's four outcomes has a token: passed, wrong, timed out and crashed.
   One `destructive` token cannot separate a wrong answer from a timeout, and
   the drill loop shows that difference on every failure.
-- **A state that asks for an act reads neutral.** A certification ready for
-  its exam or a refresh, and a lesson ready to read, are states, not progress.
+- **A state that asks for an act reads neutral.** A lesson ready to read is
+  a state, not progress.
 - **A recall's pass and fail read in the verdict's colours**, since they are
   the same outcomes: a clean recall in passed, a failed one in wrong. A hinted
   pass and a form never recalled stay grey.

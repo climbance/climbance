@@ -1,5 +1,4 @@
-import { COURSE_SCOPE, STATE_LABEL, type CertStatus } from './certs';
-import { qkey, topicTitle, type Catalog } from './courses';
+import { qkey, type Catalog } from './courses';
 import { Graph } from './graph';
 import type { Board } from './schedule';
 import type { Course } from './types';
@@ -32,19 +31,6 @@ export function foundationsProgress(b: Board, c: Course, topic?: string, sub?: s
     line = topic ? (sub ? 'Subtopic complete' : 'Topic complete') : `${c.title} fundamentals complete`;
   }
   return { passed, total, complete, line };
-}
-
-export function foundationsCertifications(c: Course, states: Map<string, CertStatus>) {
-  return (c.certs?.certs ?? []).flatMap((x) => {
-    const status = states.get(x.id);
-    if (!status || status.state === 'empty') return [];
-    return [{
-      id: x.id,
-      title: x.scope === COURSE_SCOPE ? 'Whole module' : topicTitle(c, x.scope),
-      progress: status.state === 'earned' ? FOUNDATIONS_COMPLETE : STATE_LABEL[status.state],
-      coverage: `${status.passed}/${status.questions} passed`,
-    }];
-  });
 }
 
 /** The learner's release view, also applied to snapshots cached before launch. */
@@ -85,7 +71,6 @@ export function foundationsCatalog(raw: Catalog): Catalog {
       kinds: c.kinds.filter((kind) => mine.some((q) => q.kind === kind)),
       graph,
       lessonBodies: Object.fromEntries(lessons.map((x) => [x.slug, c.lessonBodies[x.slug]])),
-      certs: null,
     }];
   });
   const lessonRefs = new Set(courses.flatMap((c) => Object.keys(c.lessonBodies).map((slug) => `${c.slug}:${slug}`)));

@@ -1,6 +1,6 @@
 # Knowledge log
 
-Nine append-only tables hold the user's knowledge log, one per kind of event.
+Eight append-only tables hold the user's knowledge log, one per kind of event.
 Each is private to the user, and each refuses an update and a delete by a
 trigger, as `../database/README.md` requires.
 
@@ -15,10 +15,10 @@ trigger, as `../database/README.md` requires.
 - **The schedule reads the moment the user acted, never `created_at`.** A
   record uploaded a day late was still answered when the user answered it.
 - **The content tables are refreshed by the seed.** Their columns follow the
-  authoring format and may change with a migration. The nine tables above are
+  authoring format and may change with a migration. The eight tables above are
   the part that cannot.
 
-## The nine tables
+## The eight tables
 
 - **`answers`**: the question, whether the reply was correct, the guess flag,
   and for an open question the grade, the points missed, the traps fallen
@@ -28,20 +28,14 @@ trigger, as `../database/README.md` requires.
   also stores `located`, whether the tapped line lies in the flawed span. A
   test answer also names its measure, `baseline`, `delayed` or `placement`.
 - **`stints`**: the mode, the score, the number of questions answered, and
-  for an exam the level it was taken at. A certification's exam also names
-  the certification, by its wire id. A `baseline` or `delayed` stint names
-  its module, its topic and its level. A `placement` stint names its module
-  and its topic.
+  for an exam the level it was taken at. A `baseline` or `delayed` stint
+  names its module, its topic and its level. A `placement` stint names its
+  module and its topic.
 - **`module_status_changes`**: the module and its status.
 - **`focuses`**: historical study preferences kept for sync and export. Current
   clients ignore these records when building the learner’s queues.
 - **`lesson_marks`**: the lesson, and whether it was read or reset.
-- **`certification_exams`**: the certification, the score, the number of
-  questions and whether the exam passed.
 - **`setting_changes`**: the setting's name and its new value.
 - **`limit_raises`**: how many new questions the raise adds to today's limit.
 - **`module_orders`**: the historical module order, first to last. Sync and
   export keep these records for older clients.
-- **A certification is referenced by its module, its topic and its level.** A
-  certification is derived rather than stored, so no table holds it, and the
-  three minted parts name it.

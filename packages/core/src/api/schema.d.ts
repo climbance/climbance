@@ -2330,39 +2330,6 @@ export interface components {
      * @enum {string}
      */
     CaseRule: 'equal' | 'close' | 'unordered' | 'unordered_close';
-    /** CertificationExam */
-    CertificationExam: {
-      /** Id */
-      id: string;
-      /** Client Id */
-      client_id: string;
-      /** User Id */
-      user_id: string;
-      /** Device */
-      device: string;
-      /**
-       * At
-       * Format: date-time
-       */
-      at: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Module Id */
-      module_id: string;
-      /** Topic Id */
-      topic_id?: string | null;
-      /** Level */
-      level: number;
-      /** Score */
-      score: number;
-      /** Answered */
-      answered: number;
-      /** Passed */
-      passed: boolean;
-    };
     /**
      * Chip
      * @description One filter's press, counting what pressing it would leave:
@@ -2647,8 +2614,7 @@ export interface components {
     };
     /**
      * Focus
-     * @description No module clears the focus. A certification is its module, its topic
-     *     or none for the whole module, and its level.
+     * @description No module clears the focus.
      */
     Focus: {
       /** Id */
@@ -2675,8 +2641,6 @@ export interface components {
       topic_id?: string | null;
       /** Subtopic Id */
       subtopic_id?: string | null;
-      /** Certification Level */
-      certification_level?: number | null;
       /**
        * Strict
        * @default false
@@ -3990,8 +3954,6 @@ export interface components {
       score: number;
       /** Answered */
       answered: number;
-      /** Certification */
-      certification?: string | null;
       /** Module Id */
       module_id?: string | null;
       /** Topic Id */
@@ -4548,8 +4510,6 @@ export interface components {
       focuses: components['schemas']['Focus'][];
       /** Lesson Marks */
       lesson_marks: components['schemas']['LessonMark'][];
-      /** Certification Exams */
-      certification_exams: components['schemas']['CertificationExam'][];
       /** Limit Raises */
       limit_raises: components['schemas']['LimitRaise'][];
       /** Module Orders */

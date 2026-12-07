@@ -13,7 +13,6 @@ import {
   parseTime,
   passed,
   qkey,
-  certStates,
   headings,
   minutesOf,
   lessonRefError,
@@ -361,31 +360,3 @@ describe('lesson text', () => {
   }
 });
 
-describe('certificate DAG', () => {
-  for (const c of data.cert_dag) {
-    it(c.name, () => {
-      const [course] = loadSnapshot({ format: 6, courses: c.courses } as Snapshot).courses;
-      expect({
-        errors: course.certsErrors,
-        edges: course.certs ? course.certs.edges.map((e) => [...e]).sort() : null,
-        titles: course.certs ? Object.fromEntries(course.certs.certs.slice(0, 2).map((x) => [x.id, x.title])) : null,
-      }).toEqual(c.expected);
-    });
-  }
-});
-
-describe('certificate states', () => {
-  for (const c of data.cert_states) {
-    it(c.name, () => {
-      const cat = loadSnapshot({ format: 6, courses: c.courses } as Snapshot);
-      const b = Board.build(cat, c.records);
-      const st = certStates(b, cat.courses[0], c.exams ?? []);
-      const round = (x: number) => Math.round(x * 1e6) / 1e6;
-      expect({
-        states: Object.fromEntries(
-          [...st].map(([k, v]) => [k, [v.state, round(v.coverage), round(v.retention), v.pool]]),
-        ),
-      }).toEqual(c.expected);
-    });
-  }
-});

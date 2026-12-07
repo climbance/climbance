@@ -39,7 +39,6 @@ export const BACK_BOARD = 'Board';
 export const BACK_PROBLEMS = 'Problems';
 export const BACK_CARDS = 'Cards';
 export const BACK_KNOWLEDGE = SECTION_KNOWLEDGE;
-export const BACK_CERTIFICATIONS = 'Certifications';
 export const BACK_SIGN_IN = 'Sign in';
 
 // what a page loads, as its loading and failed readings name it
@@ -62,7 +61,6 @@ export const OF = {
   module: 'the module',
   lesson: 'the lesson',
   subtopic: 'the subtopic',
-  certifications: 'the certifications',
   exam: 'the exam',
   queue: 'the queue',
   author: 'the author pages',

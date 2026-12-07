@@ -21,10 +21,9 @@ what order", and each record's own section says who wins.
   verification, attempt claim and self-label keyed to that user**,
   and the calls a model made about the user's code or for the user's request.
 - **The knowledge log is part of it**: the user's answers, stints, module status
-  changes, focuses, lesson marks, certification exams, setting changes,
-  limit raises and module orders, as `../api/knowledge-log.md`
-  gives them. An erasure removes them with the rest, and the user's
-  signed-in devices stay as the sign-in does.
+  changes, focuses, lesson marks, setting changes, limit raises and module
+  orders, as `../api/knowledge-log.md` gives them. An erasure removes them
+  with the rest, and the user's signed-in devices stay as the sign-in does.
 - **A reader given a user reads that user's records in its query.** No command
   loads every user's log to filter it, so the author's log, which every eval
   reads, never mixes with another user's.

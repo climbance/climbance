@@ -1,5 +1,4 @@
 import { baselineBefore, baselinePlan, baselineTopics, skipBaseline, type BaselineItem } from './baseline';
-import type { CertRecord } from './certs';
 import { delayedOffer, delayedPlan, type DelayedItem } from './delayed';
 import { topicKey, type Catalog } from './courses';
 import { examOutcome, examTitle, type ExamOutcome, type ExamPlan } from './exam';
@@ -247,21 +246,18 @@ export type ExamPhase = 'ask' | 'done' | 'review';
 export interface ExamRecords {
   attempts: AttemptRecord[];
   session: SessionRecord;
-  cert: CertRecord | null;
 }
 
-/** An exam's records as the lines a client stores, in order: the answers, the stint, then the certification's. */
+/** An exam's records as the lines a client stores, in order: the answers, then the stint. */
 export type ExamLine =
   | { kind: 'attempt'; record: AttemptRecord }
-  | { kind: 'session'; record: SessionRecord }
-  | { kind: 'cert'; record: CertRecord };
+  | { kind: 'session'; record: SessionRecord };
 
 export function examLines(r: ExamRecords | null): ExamLine[] {
   if (!r) return [];
   return [
     ...r.attempts.map((record) => ({ kind: 'attempt' as const, record })),
     { kind: 'session' as const, record: r.session },
-    ...(r.cert ? [{ kind: 'cert' as const, record: r.cert }] : []),
   ];
 }
 
@@ -330,7 +326,6 @@ export class ExamRun {
     return {
       attempts: out.attempts,
       session: testStint(newRecord.session(this.plan.mode, out.score, out.n), this.plan),
-      cert: out.cert ? newRecord.cert(out.cert) : null,
     };
   }
 

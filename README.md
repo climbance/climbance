@@ -105,8 +105,8 @@ recalled. FSRS schedules every question.
   the prerequisite subtopics are done.
 - **Lessons** are short texts read before a group's new questions. A pretest
   lets a few questions be met before the lesson.
-- **Certifications** cover a topic or a whole module at one level. Each is
-  earned on coverage, on retention over weeks and on an exam.
+- **A level exam** samples one module's questions at one level, with no
+  feedback until the end.
 - **A baseline test** samples a topic's questions before its first lesson. The
   same questions come back as a delayed test four weeks or more later. The
   difference in score is the measured learning gain.

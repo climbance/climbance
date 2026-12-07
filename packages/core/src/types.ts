@@ -1,5 +1,4 @@
 import type { Drawing } from './diagram';
-import type { Certs, RawCerts } from './certs';
 import type { Graph, RawGraph } from './graph';
 
 export type Format = 'choice' | 'short' | 'card' | 'estimate' | 'metric' | 'judge' | 'trace';
@@ -122,7 +121,6 @@ export interface Snapshot {
     questions: RawQuestion[];
     graph?: RawGraph;
     lesson_bodies?: Record<string, string>; // format 5
-    certs?: RawCerts; // format 6
     drills?: RawQuestion[]; // apart from questions, which an installed app reads whole
   }[];
   diagrams?: Record<string, Drawing>; // the engine's own, beside format 6
@@ -145,8 +143,6 @@ export interface Course {
   graph: Graph | null; // prerequisites; null when absent or invalid
   graphErrors: string[]; // why a published graph is ignored
   lessonBodies: Record<string, string>; // Markdown by lesson slug; empty before format 5
-  certs: Certs | null; // certifications; null when absent or invalid
-  certsErrors: string[];
   passRatio: number;
   kinds: string[];
   codeLang: string;

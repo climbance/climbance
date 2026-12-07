@@ -35,9 +35,6 @@ const CardPage = lazy(() => import('@/pages/CardPage').then((m) => ({ default: m
 // lazy, as the card is: a lesson the queue offers reads through the Markdown renderer
 const QueuePage = lazy(() => import('@/pages/QueuePage').then((m) => ({ default: m.QueuePage })))
 const ExamPage = lazy(() => import('@/pages/ExamPage').then((m) => ({ default: m.ExamPage })))
-const CertificationsPage = lazy(() =>
-  import('@/pages/CertificationsPage').then((m) => ({ default: m.CertificationsPage })),
-)
 const RecallPage = lazy(() => import('@/pages/RecallPage').then((m) => ({ default: m.RecallPage })))
 const DrawnRecallPage = lazy(() =>
   import('@/pages/RecallPage').then((m) => ({ default: m.DrawnRecallPage })),
@@ -124,7 +121,6 @@ function App() {
               <Route path="knowledge/modules/:module/:sub" element={<LegacyKnowledgeRoute />} />
               <Route path="knowledge/queue" element={<QueuePage />} />
               <Route path="knowledge/:module/lessons/:lesson" element={<LessonLanding />} />
-              <Route path="knowledge/:module/certifications" element={<CertificationsPage />} />
               <Route path="knowledge/:module/exam" element={<ExamPage />} />
               <Route path="start" element={<Navigate to={APP_HOME} replace />} />
               <Route path="settings" element={<SettingsPage />} />

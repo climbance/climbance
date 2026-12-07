@@ -88,7 +88,6 @@ def authored(
     types: str = CHOICE + OPEN,
     flow: str = SHORT,
     graph: str = GRAPH,
-    certs: str | None = None,
     course: str = COURSE,
 ) -> Path:
     base = tmp_path / "python"
@@ -96,8 +95,6 @@ def authored(
     (base / "lessons").mkdir()
     (base / "course.toml").write_text(course)
     (base / "graph.toml").write_text(graph)
-    if certs is not None:
-        (base / "certs.toml").write_text(certs)
     (base / "lessons" / "names.md").write_text("# Names\n\n## Binding\n\nA name points.\n")
     (base / "banks" / "core" / "types.toml").write_text(types)
     (base / "banks" / "core" / "flow.toml").write_text(flow)
@@ -284,12 +281,6 @@ def _top(line: str) -> str:
             },
             "more -> types: an optional subtopic may only need core subtopics",
         ),
-        ({"certs": "format = 1\n[scope.nowhere]\nlapse = false\n"}, "unknown scope 'nowhere'"),
-        ({"certs": "format = 1\n[defaults]\nexam = { size = 0 }\n"}, "certs: defaults.exam.size"),
-        (
-            {"certs": 'format = 1\n[[edge]]\nfrom = "python-core-expert"\nto = "x"\n'},
-            "edge: unknown certificate 'x'",
-        ),
     ],
 )
 def test_the_seed_refuses_malformed_authored_structure(tmp_path, files, refusal):
@@ -298,21 +289,6 @@ def test_the_seed_refuses_malformed_authored_structure(tmp_path, files, refusal)
     found = refusals(read_module(authored(tmp_path, **files)))
 
     assert any(refusal in one for one in found), found
-
-
-def test_certification_settings_seed_as_authored(database, tmp_path):
-    settings = (
-        "format = 1\n[defaults]\nexam = { size = 20, pass = 0.8 }\n"
-        "[scope.all]\nexam = { size = 40 }\n"
-    )
-    seed_module(read_module(authored(tmp_path, certs=settings)), root=database)
-
-    (module,) = rows(database, modules)
-    assert module["certifications"] == {
-        "format": 1,
-        "defaults": {"exam": {"size": 20, "pass": 0.8}},
-        "scope": {"all": {"exam": {"size": 40}}},
-    }
 
 
 TITLED = COURSE.replace(

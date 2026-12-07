@@ -4,9 +4,9 @@ Both clients read the snapshot and write sync lines through
 `packages/core`. The wire keeps some names the store does not use, and the
 engine translates them at its edge, so the store keeps this project's names.
 
-- **A client syncs sync lines**: `attempt`, `session`, `status`, `focus`,
-  `lesson` and `cert`. Each line carries a `client_id` and names its content
-  by slug. Older clients can still sync focus records. Current clients
+- **A client syncs sync lines**: `attempt`, `session`, `status`, `focus`
+  and `lesson`. Each line carries a `client_id` and names its content by
+  slug. Older clients can still sync focus records. Current clients
   ignore them when selecting study material.
 - **Three line kinds are the engine's own**: `setting`, `raise` and `order`.
   The settings, the raise and the module order were kept on the device before
@@ -16,12 +16,14 @@ engine translates them at its edge, so the store keeps this project's names.
   a module the store does not hold is refused, as any line naming unknown
   content is. Sync still accepts and returns order lines from older clients,
   and export keeps them. Current clients use the shared Knowledge order.
-- **Four names change at the edge.** The wire's `card` format is stored as
+- **Three names change at the edge.** The wire's `card` format is stored as
   an open question, and its `drill` queue as the filtered queue. Its
-  `exam-L<n>` session is stored as an `exam` stint at level `n`. Its
-  `cert-<id>` session is stored as an `exam` stint at the certification's
-  level, naming the certification. A line read
+  `exam-L<n>` session is stored as an `exam` stint at level `n`. A line read
   back carries the wire's names again.
+- **A `cert` line and a `session` line of mode `cert-<id>` are refused.**
+  Each recorded an exam taken for a certificate on a topic, a feature removed
+  on 2026-12-08. An app installed before that date may still hold either line
+  in its outbox, and a refused line leaves the outbox.
 - **A test's lines carry its topic.** A `session` line whose mode is
   `baseline` or `delayed` names its `course`, its `topic` and its `level`. A
   `session` line whose mode is `placement` names its `course` and its

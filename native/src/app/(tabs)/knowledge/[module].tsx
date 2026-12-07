@@ -39,7 +39,7 @@ import {
   moduleSummary,
   INCLUDE_IN_DAILY_STUDY,
   STUDY_MODULE, STUDY_SUBTOPIC, type StartScope,
-  QUIZ_YOURSELF, moduleCertLink,
+  QUIZ_YOURSELF,
   summary,
   OF,
   mapLessonsToggle,
@@ -98,7 +98,6 @@ export default function ModuleScreen() {
   }
   const due = dueCount(b, now);
   const progress = foundationsProgress(b, c);
-  const certLink = moduleCertLink(b, c, st.catalog?.certExams ?? []);
 
 
   return (
@@ -109,10 +108,6 @@ export default function ModuleScreen() {
       <View style={{ paddingHorizontal: space[4], gap: space[2], paddingBottom: space[2] }}>
         <Text variant="bodySmall">{progress.line}</Text>
         <Progress value={progress.passed} total={progress.total} label={progress.line} />
-        {certLink && <Button compact style={{ alignSelf: 'flex-start' }}
-          onPress={() => router.push({ pathname: '/knowledge/[module]/certifications', params: {
-            module: p.module, ...(certLink.open && { open: certLink.open }),
-          } })}>{certLink.label}</Button>}
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel={INCLUDE_IN_DAILY_STUDY}

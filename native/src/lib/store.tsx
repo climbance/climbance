@@ -6,8 +6,6 @@ import {
   type AttemptRecord,
   Board,
   type Catalog,
-  certPath,
-  type CertRecord,
   type Course,
   type CourseStatus,
   type ExamPlan,
@@ -91,7 +89,6 @@ interface Store {
   finishSession: (rec: SessionRecord | null) => Promise<void>;
   setCourseStatus: (course: string, status: CourseStatus) => Promise<void>;
   setLessonState: (course: string, lesson: string, status: LessonRecord['status']) => Promise<void>;
-  recordCertExam: (rec: CertRecord) => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -110,7 +107,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [rawCatalog, setCatalog] = useState<Catalog | null>(null);
   const [statuses, setStatuses] = useState<StatusRecord[]>([]);
   const [lessonRecords, setLessonRecords] = useState<LessonRecord[]>([]);
-  const [certRecords, setCertRecords] = useState<CertRecord[]>([]);
   const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
@@ -122,11 +118,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         attempts,
         statuses,
         lessons: lessonRecords,
-        certs: certRecords,
         settings: settingRecords,
         raises,
       }),
-    [rawCatalog, attempts, statuses, lessonRecords, certRecords, settingRecords, raises],
+    [rawCatalog, attempts, statuses, lessonRecords, settingRecords, raises],
   );
   const { catalog, board } = learner;
   const [hasToken, setHasToken] = useState(false);
@@ -146,10 +141,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       DB.allLessons().then((ls) => {
         setLessonRecords(ls);
         return ls;
-      }),
-      DB.allCerts().then((cs) => {
-        setCertRecords(cs);
-        return cs;
       }),
       DB.allSettings().then(setSettingRecords),
       DB.allRaises().then(setRaises),
@@ -321,15 +312,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [requestSync],
   );
 
-  const recordCertExam = useCallback(
-    async (rec: CertRecord) => {
-      await DB.addLocal('certs', certPath(settingsRef.current.device, rec.t), rec);
-      setCertRecords((xs) => [...xs, rec]);
-      requestSync(0);
-    },
-    [requestSync],
-  );
-
   const finishSession = useCallback(
     async (rec: SessionRecord | null) => {
       setSession(null);
@@ -396,7 +378,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       finishSession,
       setCourseStatus,
       setLessonState,
-      recordCertExam,
     }),
     [
       ready,
@@ -421,7 +402,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       finishSession,
       setCourseStatus,
       setLessonState,
-      recordCertExam,
     ],
   );
 

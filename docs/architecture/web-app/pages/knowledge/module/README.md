@@ -59,7 +59,6 @@ module's groups and its map, scoped study and the module's status.
   starts.
 - Take a test opens the module's Foundations practice exam: a set of
   questions sampled once, scored at the end, with no answer shown before it.
-  The Foundations catalog omits certifications from the panel.
 - Include in daily study, switched off, pauses the module: Continue serves
   none of its questions and the overview's counts leave it out. Its progress
   stays.

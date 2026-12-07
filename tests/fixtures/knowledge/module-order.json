@@ -6,40 +6,35 @@
       "definition": {"title": "Python", "pass_ratio": 1, "kinds": ["concept"], "topic": [{"slug": "core", "title": "Core", "subs": ["intro"]}]},
       "questions": [{"id": "first", "topic": "core", "sub": "intro", "level": 0, "kind": "concept", "prompt": "Which is correct?", "choices": ["One", "Two"], "answer": ["A"]}],
       "graph": {"format": 2, "lesson": {"reading": {"title": "Reading for Python", "file": "lessons/reading.md", "teaches": ["intro@0"], "pretest": 0}}},
-      "lesson_bodies": {"reading": "# Reading"},
-      "certs": {"defaults": {"min_pool_ratio": 1, "retention": {"share": 0}, "exam": {"size": 1}}}
+      "lesson_bodies": {"reading": "# Reading"}
     },
     {
       "slug": "ai-eng",
       "definition": {"title": "AI Engineering", "pass_ratio": 1, "kinds": ["concept"], "topic": [{"slug": "core", "title": "Core", "subs": ["intro"]}]},
       "questions": [{"id": "first", "topic": "core", "sub": "intro", "level": 0, "kind": "concept", "prompt": "Which is correct?", "choices": ["One", "Two"], "answer": ["A"]}],
       "graph": {"format": 2, "lesson": {"reading": {"title": "Reading for AI Engineering", "file": "lessons/reading.md", "teaches": ["intro@0"], "pretest": 0}}},
-      "lesson_bodies": {"reading": "# Reading"},
-      "certs": {"defaults": {"min_pool_ratio": 1, "retention": {"share": 0}, "exam": {"size": 1}}}
+      "lesson_bodies": {"reading": "# Reading"}
     },
     {
       "slug": "algo",
       "definition": {"title": "Algorithms", "pass_ratio": 1, "kinds": ["concept"], "topic": [{"slug": "core", "title": "Core", "subs": ["intro"]}]},
       "questions": [{"id": "first", "topic": "core", "sub": "intro", "level": 0, "kind": "concept", "prompt": "Which is correct?", "choices": ["One", "Two"], "answer": ["A"]}],
       "graph": {"format": 2, "lesson": {"reading": {"title": "Reading for Algorithms", "file": "lessons/reading.md", "teaches": ["intro@0"], "pretest": 0}}},
-      "lesson_bodies": {"reading": "# Reading"},
-      "certs": {"defaults": {"min_pool_ratio": 1, "retention": {"share": 0}, "exam": {"size": 1}}}
+      "lesson_bodies": {"reading": "# Reading"}
     },
     {
       "slug": "unreleased",
       "definition": {"title": "Unreleased", "pass_ratio": 1, "kinds": ["concept"], "topic": [{"slug": "core", "title": "Core", "subs": ["intro"]}]},
       "questions": [{"id": "first", "topic": "core", "sub": "intro", "level": 1, "kind": "concept", "prompt": "Which is correct?", "choices": ["One", "Two"], "answer": ["A"]}],
       "graph": {"format": 2, "lesson": {"reading": {"title": "Reading for Unreleased", "file": "lessons/reading.md", "teaches": ["intro@1"], "pretest": 0}}},
-      "lesson_bodies": {"reading": "# Reading"},
-      "certs": {"defaults": {"min_pool_ratio": 1, "retention": {"share": 0}, "exam": {"size": 1}}}
+      "lesson_bodies": {"reading": "# Reading"}
     },
     {
       "slug": "sys-design",
       "definition": {"title": "System Design", "pass_ratio": 1, "kinds": ["concept"], "topic": [{"slug": "core", "title": "Core", "subs": ["intro"]}]},
       "questions": [{"id": "first", "topic": "core", "sub": "intro", "level": 0, "kind": "concept", "prompt": "Which is correct?", "choices": ["One", "Two"], "answer": ["A"]}],
       "graph": {"format": 2, "lesson": {"reading": {"title": "Reading for System Design", "file": "lessons/reading.md", "teaches": ["intro@0"], "pretest": 0}}},
-      "lesson_bodies": {"reading": "# Reading"},
-      "certs": {"defaults": {"min_pool_ratio": 1, "retention": {"share": 0}, "exam": {"size": 1}}}
+      "lesson_bodies": {"reading": "# Reading"}
     }
   ]
 }

@@ -330,7 +330,6 @@ describe('an exam run', () => {
     expect(r.phase).toBe('done');
     expect(out?.attempts).toHaveLength(3);
     expect(out?.session).toMatchObject({ mode: 'exam-L0', score: 2, n: 3 });
-    expect(out?.cert).toBeNull();
     expect(r.end()).toBeNull();
   });
 
@@ -339,12 +338,6 @@ describe('an exam run', () => {
     expect(r.stop()).toBeNull();
     expect(r.phase).toBe('done');
     expect(r.title).toBe('Done');
-  });
-
-  it('stores a certification exam stopped early as not passed', () => {
-    const r = new ExamRun({ ...plan, mode: 'cert-x', cert: { course: 'c', id: 'x', passShare: 0.5 } }, catalog.courses);
-    r.answer(result(q('a'), true));
-    expect(r.stop()?.cert).toMatchObject({ course: 'c', cert: 'x', passed: false });
   });
 
   it('steps through the missed questions, then returns to the summary', () => {

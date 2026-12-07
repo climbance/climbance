@@ -147,19 +147,6 @@ precedence over this file.
 - **A topic marked `optional = true` in `course.toml` may need only core
   subtopics.** A topic with no `optional` field is core. The module check
   enforces the rule in [the content rules](rules.md).
-- **The certifications live in `certs.toml`**, holding only the defaults and
-  the exceptions. The defaults are the exam size, the pass share, the
-  retention and the coverage. The exceptions are `[scope.<topic>]`,
-  `[[edge]]` and `[[unedge]]`.
-- **Every certification is implicit**: every topic and `all`, at every level.
-  Their prerequisite graph is derived from `graph.toml`, the seed validates
-  the file, and the Certifications page of either client shows the matrix.
-- **The certified levels are `levels = [0, 1, 2]`, and Expert is practice
-  alone.** A topic's Expert level is enabled with `[scope.<topic>] levels =
-  [0, 1, 2, 3]` once two things hold. Its Expert pool holds at least 1.5
-  times the exam size in questions other than open ones, and its L3 concepts
-  are covered. A certified level with too few questions shows "not enough
-  questions yet".
 - **A coverage map lists each subtopic's concepts**, in
   `coverage/<topic>.toml`, each with its level, its source and the questions
   covering it.

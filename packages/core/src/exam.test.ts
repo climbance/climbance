@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Board,
-  certById,
   examChoice,
   examLines,
   DEFAULT_RULES,
@@ -100,18 +99,13 @@ describe("a level exam's choice", () => {
     expect(sizeToSave('40', 40)).toBeNull();
     expect(sizeToSave('x', 40)).toBeNull();
   });
-
-  it('finds no certification where no module holds the id', () => {
-    expect(certById(catalog, 'nope')).toBeNull();
-    expect(certById(null, 'nope')).toBeNull();
-  });
 });
 
 describe("an exam's records", () => {
-  it('stores the answers, then the stint, then a certification', () => {
+  it('stores the answers, then the stint', () => {
     const session = { t: 'x', mode: 'exam-L0', score: 1, n: 1 } as never;
-    const lines = examLines({ attempts: [{ id: 'a' } as never], session, cert: { id: 'c' } as never });
-    expect(lines.map((l) => l.kind)).toEqual(['attempt', 'session', 'cert']);
+    const lines = examLines({ attempts: [{ id: 'a' } as never], session });
+    expect(lines.map((l) => l.kind)).toEqual(['attempt', 'session']);
     expect(examLines(null)).toEqual([]);
   });
 });
@@ -140,21 +134,6 @@ describe("an exam's outcome", () => {
 
   it('stores every answer at the one moment the exam ended', () => {
     expect(new Set(outcome.attempts.map((a) => a.t))).toEqual(new Set(['2026-11-10T10:00:00Z']));
-  });
-
-  it('writes no certification record for a level exam', () => {
-    expect(outcome.cert).toBeNull();
-  });
-
-  it("passes a certification's exam only where every question was answered", () => {
-    const certPlan = { ...plan, cert: { course: 'm', id: 'm-t-foundation', passShare: 0.5 } };
-    const stopped = examOutcome(
-      certPlan,
-      [result(qa, true), result(qb, true)],
-      '2026-11-10T10:00:00Z',
-      catalog.courses,
-    );
-    expect(stopped.cert).toMatchObject({ score: 2, n: 3, passed: false });
   });
 });
 

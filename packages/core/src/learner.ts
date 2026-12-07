@@ -1,4 +1,3 @@
-import type { CertRecord } from './certs';
 import { qkey, type Catalog } from './courses';
 import { foundationsCatalog } from './foundations';
 import { learnerCatalog } from './home';
@@ -12,7 +11,6 @@ export interface LearnerLog {
   attempts: AttemptRecord[];
   statuses: StatusRecord[];
   lessons: LessonRecord[];
-  certs: CertRecord[];
   settings: SettingRecord[];
   raises: RaiseRecord[];
 }
@@ -24,7 +22,6 @@ export interface Learner {
   examSize: number;
   /** Today's new-question limit at `now`: a raise ends at the day's rollover. */
   limitAt: (now: number) => number;
-  certExams: CertRecord[];
   /** Whether the device's copy holds an answer or a lesson mark: `web-app/pages/practice/board/`. */
   acted: boolean;
 }
@@ -33,7 +30,6 @@ const KINDS: Record<string, keyof LearnerLog> = {
   attempt: 'attempts',
   status: 'statuses',
   lesson: 'lessons',
-  cert: 'certs',
   setting: 'settings',
   raise: 'raises',
 };
@@ -44,7 +40,6 @@ export function learnerLog(lines: readonly { kind: string; line: unknown }[]): L
     attempts: [],
     statuses: [],
     lessons: [],
-    certs: [],
     settings: [],
     raises: [],
   };
@@ -76,7 +71,6 @@ export function learnerView(raw: Catalog | null, log: LearnerLog): Learner {
     newPerDay: newPerDay(log.settings),
     examSize: setting(log.settings, 'exam_size'),
     limitAt: (now) => todayLimit(log.settings, log.raises, now),
-    certExams: log.certs,
     acted: attempts.length > 0 || log.lessons.some((r) => !!lessons.get(r.course)?.[r.lesson]),
   };
 }

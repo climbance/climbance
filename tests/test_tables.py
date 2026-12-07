@@ -46,7 +46,6 @@ from climb.judgements.table import judgement_items
 from climb.keylines.table import key_line_choices, key_line_items
 from climb.knowledge.table import (
     answers,
-    certification_exams,
     concepts,
     diagrams,
     focuses,
@@ -133,7 +132,6 @@ from climb.schema import (
     Card,
     CardRun,
     CaseResult,
-    CertificationExam,
     ClaimSource,
     Concept,
     Diagram,
@@ -310,7 +308,6 @@ STORED: list[Stored] = [
     Stored(ModuleStatusChange, module_status_changes),
     Stored(Focus, focuses),
     Stored(LessonMark, lesson_marks),
-    Stored(CertificationExam, certification_exams),
     Stored(LimitRaise, limit_raises),
     Stored(ModuleOrder, module_orders),
     Stored(SettingChange, setting_changes),
@@ -875,7 +872,6 @@ APPEND_ONLY = {
     "module_status_changes",
     "focuses",
     "lesson_marks",
-    "certification_exams",
     "limit_raises",
     "module_orders",
     "setting_changes",

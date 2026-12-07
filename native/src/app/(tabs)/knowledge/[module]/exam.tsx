@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Text, TextInput, useTheme } from 'react-native-paper';
@@ -7,12 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   type Catalog,
-  certStates, knowledgeModuleSlug, type Course, MODULE_MISSING,
-  certExam,
+  knowledgeModuleSlug, type Course, MODULE_MISSING,
   examChoice,
-  certExamRule,
-  CERT_EXAM_MISSING,
-  CERT_EXAM_START,
   FOUNDATIONS,
   FOUNDATIONS_LEVEL,
   levelExam,
@@ -29,11 +25,10 @@ import { space } from '@/ui/tokens';
 export default function Exam() {
   const st = useStore();
   const theme = useTheme();
-  const { module, cert } = useLocalSearchParams<{ module: string; cert?: string }>();
+  const { module } = useLocalSearchParams<{ module: string }>();
   const catalog = st.ready ? st.catalog : null;
-  if (cert && catalog?.foundations) return <Redirect href={{ pathname: '/knowledge/[module]', params: { module } }} />;
   const c = catalog?.courses.find((c) => c.slug === knowledgeModuleSlug(module));
-  if (c && catalog) return cert ? <CertChoice id={cert} c={c} /> : <Choices catalog={catalog} c={c} />;
+  if (c && catalog) return <Choices catalog={catalog} c={c} />;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader statusBarHeight={0} title={`${FOUNDATIONS} exam`} />
@@ -42,46 +37,6 @@ export default function Exam() {
           {() => null}
         </Loaded>
       </View>
-    </View>
-  );
-}
-
-// a certification exam's choices are its rule alone, read before the sample is drawn
-function CertChoice({ id, c }: { id: string; c: Course }) {
-  const st = useStore();
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const cert = c.certs?.get(id);
-  const b = st.board(c.slug);
-  const ready = b && certStates(b, c, st.catalog?.certExams ?? []).get(id)?.state === 'ready';
-  return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScreenHeader statusBarHeight={0} title={cert?.title ?? FOUNDATIONS} />
-      <View style={styles.page}>
-        {cert && b && ready ? (
-          <>
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {EXAM_NOTE}
-            </Text>
-            <Text variant="bodyLarge">{certExamRule(cert.rule.size, cert.rule.passShare)}</Text>
-          </>
-        ) : (
-          <Text variant="bodyMedium">{CERT_EXAM_MISSING}</Text>
-        )}
-      </View>
-      {cert && b && ready ? (
-        <BottomBar bottom={insets.bottom}>
-          <Press
-            icon="play"
-            onPress={() => {
-              const plan = certExam(b, c, id);
-              if (plan) startExam(st, plan);
-            }}
-          >
-            {CERT_EXAM_START}
-          </Press>
-        </BottomBar>
-      ) : null}
     </View>
   );
 }
