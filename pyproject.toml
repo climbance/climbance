@@ -8,23 +8,23 @@ requires-python = ">=3.15.2"
 authors = [{ name = "Maksim Lunochkin" }]
 dependencies = [
     "alembic>=1.19.2",
-    "authlib>=1.9.10",
+    "authlib>=1.9.11",
     "climb-harness",
-    "fastapi>=0.165.0",
-    "fsrs==6.3.3",
+    "fastapi>=0.165.1",
+    "fsrs==6.3.4",
     "httpx>=0.29.0",
     "itsdangerous>=2.2.0",
     "joserfc>=1.7.5",
-    "markdown-it-py>=4.0",
-    "openai>=3.60.0",
+    "markdown-it-py>=4.3.0",
+    "openai>=3.63.0",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
     "python-dotenv>=1.0",
     "rich>=15.0.0",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy>=2.1.10",
     "starlette>=1.6.0",
     "textual>=8.2.8",
-    "uvicorn>=0.52.4",
+    "uvicorn>=0.55.0",
     "websockets>=15",
 ]
 
@@ -33,7 +33,7 @@ climb = "climb.cli:main"
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.170.17",
+    "hypothesis>=6.170.28",
     "import-linter>=2.17",
     "mypy>=2.4.1",
     "pyright>=1.1.411",
