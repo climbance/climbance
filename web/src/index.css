@@ -498,6 +498,11 @@ summary {
    what the copied button sets per variant and size, and the component stays
    as shadcn ships it */
 
+/* a menu row is M3's menu item at density -2, as tall as a press */
+[data-slot='dropdown-menu-item'] {
+  min-height: 2rem;
+}
+
 /* a Button under a Radix trigger's asChild carries the trigger's data-slot,
    which the Button's own props spread over; its data-variant survives */
 

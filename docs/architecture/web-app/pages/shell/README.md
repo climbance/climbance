@@ -90,6 +90,10 @@ read found.
   under it. A long address ends in an ellipsis. A user no provider linked
   reads `Signed in with no provider linked`, since the dev login mints no
   identity to carry an address.
+- **The menu's rows are the standard menu rows, 32px tall at density -2.**
+  The menu is 240px wide. Settings, the author pages for an author and the
+  signed-in devices come first. A rule then sets Sign out apart, in the
+  neutral text colour, since signing out loses nothing the outbox holds.
 - **The menu leaves the engine's own id to the settings.** The id is needed
   only when the user writes to support, and the settings show it with a copy
   press.

@@ -43,7 +43,7 @@ export function AccountMenu() {
                 {initial(me.data)}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuContent align="end" className="w-60">
               <div className="flex items-center gap-2.5 px-2 py-1.5">
                 <span
                   aria-hidden
@@ -75,6 +75,7 @@ export function AccountMenu() {
                 <Smartphone />
                 {SIGNED_IN_DEVICES}
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={start}>
                 <LogOut />
                 {SIGN_OUT}

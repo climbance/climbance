@@ -58,6 +58,7 @@ export function AccountMenu() {
     <>
       <Menu
         visible={open}
+        contentStyle={{ width: MENU_WIDTH }}
         onDismiss={() => setOpen(false)}
         anchor={
           // the account's initial in Ink, as the web's trigger: `web-app/pages/shell/`
@@ -85,7 +86,6 @@ export function AccountMenu() {
             gap: space[2.5],
             paddingHorizontal: space[4],
             paddingVertical: space[2],
-            maxWidth: MENU_WIDTH,
           }}
         >
           <Avatar.Text
@@ -108,6 +108,7 @@ export function AccountMenu() {
         </View>
         <Divider />
         <Menu.Item
+          dense
           leadingIcon="cog-outline"
           title={SETTINGS}
           onPress={() => {
@@ -116,6 +117,7 @@ export function AccountMenu() {
           }}
         />
         <Menu.Item
+          dense
           leadingIcon="cellphone-link"
           title={SIGNED_IN_DEVICES}
           onPress={() => {
@@ -123,7 +125,9 @@ export function AccountMenu() {
             router.push('/devices');
           }}
         />
+        <Divider />
         <Menu.Item
+          dense
           leadingIcon="logout"
           title={SIGN_OUT}
           disabled={signOut.signing}
