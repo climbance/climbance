@@ -68,14 +68,27 @@
           "name": "algorithms-cards",
           "path": "/algorithms/cards",
           "scenario": "underway",
-          "shows": "the Cards list with started and not started cards: Continue studying with a card in Learn, its rungs bar, and one in Wait counting the days to its check; the suggestions; Kept with Hashing; then Explore more by group, holding the cards not started alone"
+          "shows": "the Cards list with started and not started cards: the search and the Topic menu; Continue studying with a card in Learn and one in Wait, each counting its rungs on the right; the suggestions and the cards not started, each counting its problems; Kept with Hashing; Explore more by group; and Your card progress in the right column"
         },
         {
           "name": "algorithms-cards-phone",
           "path": "/algorithms/cards",
           "scenario": "underway",
           "width": 390,
-          "shows": "the same Cards list at a phone's 390px"
+          "shows": "the same Cards list at a phone's 390px: the search over the Topic menu, and Your card progress as the last section"
+        },
+        {
+          "name": "algorithms-cards-topic",
+          "path": "/algorithms/cards?topic=data-structures",
+          "scenario": "underway",
+          "shows": "the Cards list with the topic Data structures picked: the menu reads Topic: Data structures, the line counts 4 cards beside Clear the filter, and only Suggested, Kept and Explore more's Data structures group show, Monotonic stack ending on Builds on Stack; Your card progress still counts every card"
+        },
+        {
+          "name": "algorithms-cards-topic-phone",
+          "path": "/algorithms/cards?topic=data-structures",
+          "scenario": "underway",
+          "width": 390,
+          "shows": "the same topic picked at a phone's 390px"
         },
         {
           "name": "algorithms-cards-review-due",

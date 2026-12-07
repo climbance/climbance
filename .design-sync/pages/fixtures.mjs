@@ -589,7 +589,9 @@ const unstarted = { started_at: null, state: 'not_started', next: null, ladder: 
 const listedCard = ([slug, title, topic_id, requires, description], more = {}) => ({
   slug, technique: slug, module: 'algo', title, description, trigger: description, requires, family: slug, topic_id,
   suggestion_rank: null, status: unstarted, ability: null, depth: requires.length, met: false, in_progress: false,
-  waiting: [], next_step: null, next_step_order: null, continue_studying: false, ...more,
+  waiting: [], next_step: null, next_step_order: null, continue_studying: false,
+  // the ladder a start would draw, on a card not started alone
+  rungs: more.status?.started_at ? null : 5 + (slug.length % 5), ...more,
 });
 const ranked = (cards, slugs) => cards.map((card) => ({ ...card, suggestion_rank: slugs.includes(card.slug) ? slugs.indexOf(card.slug) + 1 : null }));
 const firstCards = ranked(
