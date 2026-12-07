@@ -569,7 +569,7 @@ const underwayCards = ranked(
   ['prefix-sum', 'binary-search', 'breadth-first-search', 'stack'],
 );
 // the same catalogue once Hashing, kept, has a review due: the pick serves it,
-// and Continue studying lists it first
+// and Continue studying lists it first. Greedy is kept with nothing due
 const hashingReview = pickOf(3, 'recall', {
   card_slug: 'hashing', card_title: LISTED[0][1], technique: 'hashing',
   template_slug: 'complement-lookup', template_title: 'A partner already seen',
@@ -577,12 +577,19 @@ const hashingReview = pickOf(3, 'recall', {
 const reviewCards = underwayCards.map((card) =>
   card.slug === 'hashing'
     ? { ...card, status: { ...card.status, next: { ...card.status.next, opens: '2026-11-22T09:00:00Z' } }, continue_studying: true, next_step: hashingReview, next_step_order: 0 }
-    : card.slug === 'sliding-window' ? { ...card, next_step_order: 1 } : card,
+    : card.slug === 'sliding-window' ? { ...card, next_step_order: 1 }
+    : card.slug === 'greedy' ? { ...card, met: true, status: { ...underwayCards.find((one) => one.slug === 'hashing').status, started_at: '2026-09-01T09:00:00Z', last_at: '2026-10-20T09:00:00Z' } }
+    : card,
 );
 const boards = {
   'review-due': { ...board, pick: hashingReview, offers: [], cards: reviewCards },
   'first-visit': { ...board, acted: false, pick: pickOf(5, 'start', { card_slug: 'two-pointers', card_title: LISTED[1][1], technique: 'two-pointers' }), offers: [], cards: firstCards },
   underway: { ...board, pick: windowStep, offers: [], cards: underwayCards },
+};
+// the same card before it is started: no run, no rung solved
+const unstartedWindow = {
+  ...studied, run: null, gaps: [], recall: [], probes: [], status: unstarted,
+  rungs: RUNGS.map((one) => ({ ...one, solved: false, skipped: false })),
 };
 // the hero's card at a first visit: a ladder opening on two easy rungs
 const hashingRung = (id, title, difficulty) => rung(id, title, difficulty, [], true, false);
@@ -666,7 +673,8 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   if (route === 'GET /api/problems') return listing;
   if (route === 'GET /api/cards') return boards[scenario]?.cards ?? (scenario === 'practised' ? [listedWindow] : []);
   if (route === 'GET /api/cards/hashing') return studiedHashing;
-  if (route === 'GET /api/cards/sliding-window') return scenario === 'rung' ? studiedRung(Boolean(memory.solved)) : studied;
+  if (route === 'GET /api/cards/sliding-window')
+    return scenario === 'rung' ? studiedRung(Boolean(memory.solved)) : scenario === 'unstarted' ? unstartedWindow : studied;
   if (route === 'GET /api/board') return boards[scenario] ?? board;
   if (route === `GET /api/cards/sliding-window/recall/${RECALLED}`) return prompted;
   if (route === `POST /api/cards/sliding-window/recall/${RECALLED}`) return recallRun(TYPED);

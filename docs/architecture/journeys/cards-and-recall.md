@@ -21,9 +21,10 @@ card states. Each component below is named by its id in `../model.toml`.
 
 ## 1. The cards list
 
-- **The cards list reads the card graph by depth.** The root cards come
-  first, and each depth is a section under its own heading.
-  `../web-app/pages/cards/cards/README.md` gives the page, and
+- **The cards list opens with Continue studying, then the kept cards.** The
+  phone then lays out the cards not started by depth in the card graph, the
+  root cards first, each depth under its own heading. The web groups them by
+  topic. `../web-app/pages/cards/cards/README.md` gives the page, and
   `../content-repo/card-graph.md` gives depth.
 - **A row names its card's technique, its card state, and the required cards
   a locked card waits on.** `card-states` derives each card state and each

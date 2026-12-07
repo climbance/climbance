@@ -51,7 +51,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
     .sort((a, b) => a.name.localeCompare(b.name))
   return (
     <div className="space-y-section">
-      <ContinueStudying entries={entries} names={names} kept={false} />
+      <ContinueStudying entries={entries} names={names} />
       {shelf.length > 0 && (
         <section className="space-y-stack">
           <SectionHeading title={SUGGESTED_FOR_YOU} />

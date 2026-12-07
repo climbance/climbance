@@ -130,10 +130,12 @@ describe('Continue studying', () => {
 });
 
 describe('Kept', () => {
-  it('lists the kept cards alone, a review due first, the rest by title', () => {
+  it('lists the kept cards with nothing due, by title; a due one is left to Continue studying', () => {
     const kept = (slug: string, extra: Partial<ListedCard> = {}) => card(slug, extra, { started_at: STARTED, state: 'graduated' });
-    const cards = [kept('zeta'), learning(), kept('alpha'), card('fresh'), kept('due', { next_step_order: 0 })];
-    expect(keptCards(cards).map((one) => one.slug)).toEqual(['due', 'alpha', 'zeta']);
+    const due = kept('due', { continue_studying: true, next_step_order: 0 });
+    const cards = [kept('zeta'), learning(), kept('alpha'), card('fresh'), due];
+    expect(keptCards(cards).map((one) => one.slug)).toEqual(['alpha', 'zeta']);
+    expect(continuing(cards).map((one) => one.slug)).toContain('due');
   });
 });
 

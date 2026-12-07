@@ -54,11 +54,22 @@ const rowNames = (host: HTMLElement, heading: string) => {
   )
 }
 
-it('lists the kept cards in Kept, a review due first, and Explore more the cards not started', async () => {
+it('lists a due kept card in Continue studying, as Overview does, and the other kept cards in Kept', async () => {
+  const learning = card('window', { continue_studying: true, next_step_order: 1 },
+    { started_at: STARTED, state: 'acquiring', last_at: STARTED })
   const due = kept('hashing', { continue_studying: true, next_step: review('hashing'), next_step_order: 0 })
-  const host = await render([kept('stack'), card('heap'), due])
-  expect(rowNames(host, 'Kept')).toEqual(['hashing', 'stack'])
+  const host = await render([kept('stack'), card('heap'), learning, due])
+  expect(rowNames(host, 'Continue studying')).toEqual(['hashing', 'window'])
   expect(host.textContent).toContain('Review due: Seen set')
+  expect(rowNames(host, 'Kept')).toEqual(['stack'])
   expect(rowNames(host, 'Explore more')).toEqual(['heap'])
-  expect(rowNames(host, 'Continue studying')).toEqual([])
+})
+
+it('hides Kept when every kept card has a review due', async () => {
+  const due = kept('hashing', { continue_studying: true, next_step: review('hashing'), next_step_order: 0 })
+  const host = await render([card('heap'), due])
+  expect(rowNames(host, 'Continue studying')).toEqual(['hashing'])
+  expect(Array.from(host.querySelectorAll('h2')).map((one) => one.textContent)).not.toContainEqual(
+    expect.stringMatching(/^Kept/),
+  )
 })

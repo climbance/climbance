@@ -121,12 +121,11 @@ export function continuing<C extends Pick<ListedCard, 'continue_studying' | 'nex
     .sort((a, b) => order(a) - order(b) || activity(b) - activity(a));
 }
 
-/** The kept cards Cards lists in Kept: those with a review due first, in the pick's order, then by title. */
-export function keptCards<C extends Pick<ListedCard, 'title' | 'next_step_order' | 'status'>>(cards: C[]): C[] {
-  const order = (one: C) => one.next_step_order ?? Infinity;
+/** The kept cards Cards lists in Kept, by title: those Continue studying leaves out, with nothing due. */
+export function keptCards<C extends Pick<ListedCard, 'title' | 'continue_studying' | 'status'>>(cards: C[]): C[] {
   return cards
-    .filter((one) => one.status.state === 'graduated')
-    .sort((a, b) => order(a) - order(b) || a.title.localeCompare(b.title));
+    .filter((one) => one.status.state === 'graduated' && !one.continue_studying)
+    .sort((a, b) => a.title.localeCompare(b.title));
 }
 
 /** A first visit: no card started, whatever problems were solved. */
