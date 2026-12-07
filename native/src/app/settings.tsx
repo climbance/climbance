@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, HelperText, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
@@ -20,8 +20,9 @@ import {
   SYNC_HEADING,
   THIS_PHONE,
   COPY,
-  SAVE,
   SAVED,
+  SAVED_MS,
+  settingNote,
   SETTING_LABEL,
   SETTINGS,
   SETTINGS_NOTE,
@@ -52,7 +53,7 @@ import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { useMe } from '@/ui/account';
-import { BottomBar, styles, SyncLine, Press, ScreenHeader } from '@/ui/common';
+import { styles, SyncLine, ScreenHeader, tones } from '@/ui/common';
 import { SendFeedback } from '@/ui/feedback';
 import { YourRecord } from '@/ui/record';
 import { SettingsRow, SettingsRowButton, SettingsSection } from '@/ui/settingRows';
@@ -72,7 +73,7 @@ export default function SettingsScreen() {
     exam_size: String(st.examSize),
     reminderHour: String(st.settings.reminderHour),
   });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<keyof typeof form | null>(null);
   const me = useMe();
   const devices = useDeviceCount();
   // the outbox, counted again whenever a sync moves it
@@ -100,20 +101,27 @@ export default function SettingsScreen() {
   const hour = Number(form.reminderHour);
   const hourOk = validReminderHour(hour);
   const deviceOk = validDeviceName(form.device);
-  const valid = study.valid && hourOk && deviceOk;
-  const changed = form.device !== st.settings.device || hour !== st.settings.reminderHour || study.changed.length > 0;
 
-  const save = async () => {
-    if (!valid) return;
-    await st.updateSettings({
-      ...st.settings,
-      device: form.device,
-      reminderHour: hour,
-    });
-    for (const name of study.changed) await st.setSetting(name, study.values[name]);
-    setSaved(true);
-    st.requestSync(0);
+  // each field saves itself on leaving it, valid values alone, as the web's do
+  const save = async (key: keyof typeof form) => {
+    if (key === 'device') {
+      if (!deviceOk || form.device === st.settings.device) return;
+      await st.updateSettings({ ...st.settings, device: form.device });
+    } else if (key === 'reminderHour') {
+      if (!hourOk || hour === st.settings.reminderHour) return;
+      await st.updateSettings({ ...st.settings, reminderHour: hour });
+    } else {
+      if (!study.ok[key] || !study.changed.includes(key)) return;
+      await st.setSetting(key, study.values[key]);
+      st.requestSync(0);
+    }
+    setSaved(key);
   };
+  useEffect(() => {
+    if (!saved) return;
+    const done = setTimeout(() => setSaved(null), SAVED_MS);
+    return () => clearTimeout(done);
+  }, [saved]);
 
   const field = (key: keyof typeof form, label: string, numeric = false) => (
     // the row names the field, so the field carries its label for a screen reader alone
@@ -123,24 +131,29 @@ export default function SettingsScreen() {
       accessibilityLabel={label}
       style={{ width: numeric ? 88 : 160 }}
       value={form[key]}
-      onChangeText={(v) => {
-        setSaved(false);
-        setForm({ ...form, [key]: v });
-      }}
+      onChangeText={(v) => setForm({ ...form, [key]: v })}
+      onBlur={() => void save(key)}
+      onSubmitEditing={() => void save(key)}
       autoCapitalize="none"
       autoCorrect={false}
       keyboardType={numeric ? 'number-pad' : 'default'}
     />
   );
 
+  const savedMark = (key: keyof typeof form) =>
+    saved === key ? (
+      <Text variant="bodySmall" accessibilityLiveRegion="polite" style={{ color: tones(theme.dark).done }}>
+        {`${SAVED} ✓`}
+      </Text>
+    ) : null;
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScreenHeader title={SETTINGS} note={[SETTINGS_NOTE]} />
       <KeyboardAwareScrollView
         // a focused field stays above the bar as well as the keyboard
-        bottomOffset={120}
-        // room under the last setting for the bar over it
-        contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 120 }]}
+        bottomOffset={24}
+        contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 32 }]}
         keyboardShouldPersistTaps="handled"
       >
         <SettingsSection title={ACCOUNT}>
@@ -165,8 +178,9 @@ export default function SettingsScreen() {
           ) : null}
         </SettingsSection>
         <SettingsSection title={THIS_PHONE}>
-          <SettingsRow label={DEVICE_NAME} sub={!deviceOk ? <HelperText type="error">{DEVICE_NAME_RULE}</HelperText> : undefined}>
-            {field('device', DEVICE_NAME)}
+          <SettingsRow label={DEVICE_NAME}>
+            {savedMark('device')}
+            {underError(field('device', DEVICE_NAME), deviceOk ? null : DEVICE_NAME_RULE)}
           </SettingsRow>
           {/* applied at once and kept apart from Save, as the web's switch is */}
           <SettingsRow label={COLOUR_SCHEME}>
@@ -183,16 +197,15 @@ export default function SettingsScreen() {
             <SettingsRow
               key={name}
               label={SETTING_LABEL[name]}
-              sub={!study.ok[name] ? <HelperText type="error">{settingRange(name)}</HelperText> : settingRange(name)}
+              sub={settingNote(name)}
             >
-              {field(name, SETTING_LABEL[name], true)}
+              {savedMark(name)}
+              {underError(field(name, SETTING_LABEL[name], true), study.ok[name] ? null : settingRange(name))}
             </SettingsRow>
           ))}
-          <SettingsRow
-            label={REMINDER_HOUR}
-            sub={!hourOk ? <HelperText type="error">{REMINDER_HOUR_RULE}</HelperText> : undefined}
-          >
-            {field('reminderHour', REMINDER_HOUR, true)}
+          <SettingsRow label={REMINDER_HOUR}>
+            {savedMark('reminderHour')}
+            {underError(field('reminderHour', REMINDER_HOUR, true), hourOk ? null : REMINDER_HOUR_RULE)}
           </SettingsRow>
         </SettingsSection>
         <SettingsSection title={SYNC_HEADING}>
@@ -220,12 +233,6 @@ export default function SettingsScreen() {
         {/* last: the one act on the screen that cannot be undone */}
         {st.hasToken ? <YourRecord me={me} /> : null}
       </KeyboardAwareScrollView>
-      {/* the screen's act, saving what the fields hold */}
-      <BottomBar bottom={insets.bottom} above={saved ? <Text variant="bodySmall">{SAVED}</Text> : undefined}>
-        <Press onPress={save} disabled={!valid || !changed}>
-          {SAVE}
-        </Press>
-      </BottomBar>
       {signOut.dialog}
     </View>
   );
@@ -270,4 +277,18 @@ function useDeviceCount(): number | null {
     }, [hasToken, settings.origin]),
   );
   return count;
+}
+
+// a field with the rule it breaks under it, as the web's field shows its range
+function underError(field: ReactNode, error: string | null) {
+  return (
+    <View style={{ alignItems: 'flex-end', maxWidth: 200 }}>
+      {field}
+      {error ? (
+        <HelperText type="error" padding="none" style={{ textAlign: 'right' }}>
+          {error}
+        </HelperText>
+      ) : null}
+    </View>
+  );
 }

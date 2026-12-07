@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react'
+import { Check, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import {
@@ -13,8 +13,9 @@ import {
   FEEDBACK,
   SEND_FEEDBACK,
   COPY,
-  SAVE,
   SAVED,
+  SAVED_MS,
+  settingNote,
   setting,
   SETTING_LABEL,
   settingRange,
@@ -32,6 +33,7 @@ import {
 
 import { api, type Me } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SettingsRow, SettingsRowButton, SettingsSection } from '@/components/SettingsRows'
@@ -55,8 +57,6 @@ export function SettingsPage() {
   const values = Object.fromEntries(
     STUDY.map(({ name }) => [name, setting(records, name)]),
   ) as Values
-  // held here: a save remounts the fields, and the line saying so outlives them
-  const [said, setSaid] = useState<string | null>(null)
   const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
 
   return (
@@ -65,10 +65,7 @@ export function SettingsPage() {
       <PageHeader small title={SETTINGS} note={SETTINGS_NOTE} />
       <Account me={me.data} />
       <Loaded of={OF.settings} state={loadedFrom(k, values)}>
-        {/* a value another device set reaches the fields at its sync */}
-        {(values) => (
-          <Study key={JSON.stringify(values)} stored={values} said={said} onSaid={setSaid} />
-        )}
+        {(values) => <Study stored={values} />}
       </Loaded>
       <SettingsSection title={FEEDBACK}>
         <SettingsRow label={SEND_FEEDBACK}>
@@ -131,45 +128,63 @@ function CopyButton({ text }: { text: string }) {
   )
 }
 
-type StudyProps = {
-  stored: Values
-  said: string | null
-  onSaid: (said: string | null) => void
-}
-
-function Study({ stored, said, onSaid: setSaid }: StudyProps) {
+// each field saves itself on leaving it, valid values alone: `web-app/pages/settings/`
+function Study({ stored }: { stored: Values }) {
   const { add } = useKnowledge()
   const [typed, setTyped] = useState(() => texts(stored))
+  const [editing, setEditing] = useState<SettingName | null>(null)
+  const [saved, setSaved] = useState<SettingName | null>(null)
+  const { values, ok, changed } = studyForm(typed, stored)
 
-  const { values, ok, valid, changed } = studyForm(typed, stored)
+  // a value another device set reaches every field but the one being typed in
+  const seen = JSON.stringify(stored)
+  const [synced, setSynced] = useState(seen)
+  if (synced !== seen) {
+    setSynced(seen)
+    setTyped({ ...texts(stored), ...(editing ? { [editing]: typed[editing] } : {}) })
+  }
+  useEffect(() => {
+    if (!saved) return
+    const done = setTimeout(() => setSaved(null), SAVED_MS)
+    return () => clearTimeout(done)
+  }, [saved])
 
-  async function save() {
-    for (const name of changed) await add('setting', { name, n: values[name] })
-    setSaid(SAVED)
+  async function save(name: SettingName) {
+    setEditing(null)
+    if (!ok[name] || !changed.includes(name)) return
+    await add('setting', { name, n: values[name] })
+    setSaved(name)
   }
 
   return (
     <SettingsSection title={STUDY_HEADING}>
       {STUDY.map(({ name, label }) => (
-        <SettingsRow key={name} label={label} sub={settingRange(name)} htmlFor={name}>
-          <Input
-            id={name}
-            inputMode="numeric"
-            className="w-24 tabular-nums"
-            value={typed[name]}
-            aria-invalid={!ok[name]}
-            onChange={(event) => {
-              setTyped({ ...typed, [name]: event.target.value })
-              setSaid(null)
-            }}
-          />
+        <SettingsRow key={name} label={label} sub={settingNote(name)} htmlFor={name}>
+          {saved === name && (
+            <span role="status" className="flex items-center gap-1 text-meta text-verdict-passed">
+              {SAVED}
+              <Check className="size-3.5" aria-hidden />
+            </span>
+          )}
+          <div className="flex flex-col items-end gap-1">
+            <Input
+              id={name}
+              inputMode="numeric"
+              className="w-20 tabular-nums"
+              value={typed[name]}
+              aria-invalid={!ok[name]}
+              aria-describedby={ok[name] ? undefined : `${name}-range`}
+              onFocus={() => setEditing(name)}
+              onChange={(event) => setTyped({ ...typed, [name]: event.target.value })}
+              onBlur={() => void save(name)}
+              onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+            />
+            {!ok[name] && (
+              <ErrorLine id={`${name}-range`}>{settingRange(name)}</ErrorLine>
+            )}
+          </div>
         </SettingsRow>
       ))}
-      <SettingsRow label={said ?? ''}>
-        <Button disabled={!valid || changed.length === 0} onClick={() => void save()}>
-          {SAVE}
-        </Button>
-      </SettingsRow>
     </SettingsSection>
   )
 }

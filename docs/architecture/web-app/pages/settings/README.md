@@ -40,7 +40,14 @@ The account menu opens it, as `../shell/README.md` gives.
 - The web syncs study progress automatically. The phone also shows sync
   status and a manual Sync now button in Settings.
 
-Save becomes available when the daily limit and quiz size are both valid
-and at least one value has changed. Connected accounts are listed oldest
-first. An address is displayed separately when it differs from the
-address that names the signed-in user.
+- **Each field saves itself as the user leaves it**, or presses Enter. A
+  field saves only a valid value that differs from the stored one, and then
+  shows `Saved ✓` beside it for two seconds. An out-of-range value stays
+  unsaved and shows its range as an error under the field. The page has no
+  Save press, since a choice the user made and left should not wait for a
+  second press to count.
+- **A value another device set reaches every field at the next sync**, except
+  the field the user is typing in.
+
+Connected accounts are listed oldest first. An address is displayed
+separately when it differs from the address that names the signed-in user.

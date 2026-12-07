@@ -82,8 +82,15 @@ export function settingRange(name: SettingName): string {
   const [low, high] = SETTING_RANGE[name];
   return `${low} to ${high}`;
 }
-export const SAVE = 'Save the settings';
-export const SAVED = 'Saved.';
+const SETTING_NOTE: Record<SettingName, string> = {
+  new_per_day: 'AI Engineering reviews add up to this many new questions a day.',
+  exam_size: 'Questions in one quiz.',
+};
+// a study setting's line under its label, ending on the range it takes
+export const settingNote = (name: SettingName) => `${SETTING_NOTE[name]} ${settingRange(name)}.`;
+// shown beside a field for a moment after it saved itself
+export const SAVED = 'Saved';
+export const SAVED_MS = 2000;
 export const SYNC_NOW = 'Sync now';
 export const waitingToSend = (n: number) => `${n} ${n === 1 ? 'record waits' : 'records wait'} to be sent`;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { settingNote, accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -42,6 +42,10 @@ describe('home words', () => {
   it("cuts a long id in the middle, keeping both ends to compare", () => {
     expect(middleCut('a34694720f05405a9a9ec67a5141c880')).toBe('a3469472…5141c880');
     expect(middleCut('u-4f9c2a')).toBe('u-4f9c2a');
+  });
+
+  it("ends a study setting's line on the range it takes", () => {
+    expect(settingNote('exam_size')).toBe('Questions in one quiz. 1 to 500.');
   });
 
   it('counts the signed-in devices', () => {
