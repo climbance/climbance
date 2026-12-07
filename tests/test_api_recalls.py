@@ -1,11 +1,15 @@
+from datetime import datetime, timedelta
+
 import pytest
-from helpers import browsing
+from helpers import T0, browsing, seed_problem
 from matching import card, seeded, template
 
 from climb.caps import RUNS_PER_MINUTE
-from climb.log import RecallLog, RecallPracticeLog, RunFaultLog
+from climb.cards import CardStore
+from climb.log import AttemptLog, RecallLog, RecallPracticeLog, RunFaultLog
+from climb.matches import MatchLog
 from climb.runner import RunnerError
-from climb.schema import RunKind
+from climb.schema import Attempt, MatchSource, RunKind, TemplateMatch
 
 USER = "u-4f9c2a"
 TECHNIQUE = "sliding-window"
@@ -163,6 +167,40 @@ def test_a_card_not_started_waits_for_no_check(client):
     asked = client.get(f"{PROMPT}/longest-valid-window").json()
 
     assert asked["check_opens"] is None
+
+
+def test_a_consolidating_card_s_prompt_names_the_check_its_page_names(client, database):
+    """The prompt reads the card's ladder bounded by the card, as the page
+    does, so both name one opening for the asked template's spaced check."""
+    form = CardStore(database).by_slug("sliding-window").templates[0]
+    # written for the form, so its sitting is the review the check is read from
+    seed_problem(
+        database,
+        id="p-1",
+        techniques=[TECHNIQUE],
+        target_technique=None,
+        target_template_id=form.id,
+    )
+    MatchLog(database).append(
+        TemplateMatch(
+            id="m-1",
+            created_at=T0,
+            template_id=form.id,
+            solution_id="p-1-canonical",
+            matched=True,
+            source=MatchSource.USER,
+        )
+    )
+    run = client.post("/api/cards/sliding-window/runs").json()
+    solved = datetime.fromisoformat(run["started_at"]) + timedelta(minutes=5)
+    AttemptLog(database).append_attempt(
+        Attempt(id="a-1", user_id=USER, problem_id="p-1", finished_at=solved, solved=True)
+    )
+
+    asked = client.get(f"{PROMPT}/longest-valid-window").json()
+
+    (check,) = client.get("/api/cards/sliding-window").json()["status"]["checks"]
+    assert asked["check_opens"] == check["opens"] is not None
 
 
 def test_a_hint_is_given_one_at_a_time(client):

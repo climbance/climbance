@@ -8,17 +8,13 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
-from climb.api.picks import user_slips
+from climb.api.picks import ladders_corpus, logged_problems, user_slips
 from climb.cards import CardStore
 from climb.graduation import checks
 from climb.grouping import held
-from climb.ladder import ladder
 from climb.log import AttemptLog, CardRunLog, RecallLog, TestRunLog
-from climb.matches import MatchLog
 from climb.recall import drawn, reveal, signature
 from climb.schema import Card, Hint, Template
-from climb.solution_claims import load_problems
-from climb.solutions import SolutionLog
 from climb.storage import Database
 
 router = APIRouter()
@@ -89,19 +85,14 @@ def _check_opens(root: Database, user_id: str, card: Card, template: Template) -
     run = CardRunLog(root).started(user_id, card.id)
     if run is None:
         return None
-    problems = load_problems(root)
     attempts = AttemptLog(root).attempts(user_id)
     ran = TestRunLog(root).heads(user_id)
+    sat = held(root, user_id, attempts, ran)
+    problems = logged_problems(root, attempts, sat, [run])
     by_id = {one.id: one for one in problems}
-    resolved = ladder(
-        card,
-        problems,
-        SolutionLog(root).solutions(),
-        MatchLog(root).matches(),
-        attempts,
-        since=run.started_at,
-        held=held(root, user_id, attempts, ran),
-    )
+    # bounded by the card, as the card's own page reads it
+    corpus = ladders_corpus(root, [card], attempts, sat, problems)
+    resolved = corpus.ladder(card, attempts, since=run.started_at, held=sat)
     waited = checks(
         card,
         run,
