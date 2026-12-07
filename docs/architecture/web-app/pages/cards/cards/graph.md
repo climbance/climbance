@@ -85,12 +85,12 @@ cards. `README.md` gives the List view.
   foreground colour and 2px wide, drawn inside so the name does not move.
 - **A strip takes the caption's place, at the same fixed height**, so the
   graph does not move. On the card surface it holds the card's name, its
-  summary, its counts and the link "Open the card".
+  summary and its counts.
+- **The strip holds no link.** The strip sits above the graph, so the mouse
+  crosses other cards on the way to it and points at them instead. The card
+  under the mouse is itself the link to the card.
 - **The counts read `8 problems · leads to 6 cards`.** The second count is
   the cards building on the card directly, and is left out at zero.
-- **The strip stays for a quarter of a second after the mouse leaves a
-  card**, and while the mouse is over the strip. The mouse then reaches the
-  strip's link across the gap above the graph.
 - **A click or Enter opens the pointed card.** Tab moves through the cards in
   reading order: each group column by column, top to bottom, then the cards
   with no links.
@@ -115,4 +115,4 @@ cards. `README.md` gives the List view.
 - **The page keeps the bar's height free under the graph**, so the bar never
   covers the last cards once the page is scrolled to its end.
 - **A tap on a card at any width points at it first**, and the strip shows
-  at the caption's place on a wide page.
+  at the caption's place on a wide page. A second tap opens the card.

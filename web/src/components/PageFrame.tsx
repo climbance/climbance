@@ -40,7 +40,7 @@ export function PageFrame({ children }: { children: ReactNode }) {
             'mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10',
             // over the right column too, its left edge where the centred column's is
             wide &&
-              'frame:col-end-4 frame:mr-0 frame:ml-[max(0px,calc((100%-var(--frame-side)-var(--container-content))/2))] frame:max-w-none',
+              'frame:col-end-4 frame:mr-0 frame:ml-[max(0px,calc((100%-var(--frame-side)-var(--container-content))/2))] frame:w-auto frame:max-w-none',
           )}
         >
           {children}

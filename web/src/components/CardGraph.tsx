@@ -78,7 +78,7 @@ export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
     // at a phone's width the bar's room is kept under the graph, so it never covers the last cards
     <div className={cn('space-y-section', narrow && 'pb-36')} onBlur={pointing.blur}>
       {/* the strip takes the caption's place at its height, so the graph stays put */}
-      <div className={cn(!narrow && 'h-13')} {...pointing.keep}>
+      <div className={cn(!narrow && 'h-13')}>
         {pointed && !narrow ? (
           <Strip card={pointed} counts={counts} />
         ) : (
@@ -104,20 +104,12 @@ export function CardGraph({ cards }: { cards: CatalogueEntry[] }) {
 const problemsOf = (card: CatalogueEntry) => card.rungs ?? card.status.ladder?.rungs ?? null
 
 // A card is pointed at while the mouse is over it, a tap chose it, or it holds
-// focus. Leaving it keeps the strip a moment, so the mouse can reach the
-// strip's link. A tap on a card not chosen chooses it rather than opening it
+// focus. A tap on a card not chosen chooses it rather than opening it
 function usePointing() {
   const [hovered, setHovered] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
-  const timer = useRef<number>(undefined)
   const touch = useRef(false)
-  const stay = () => window.clearTimeout(timer.current)
-  const go = () => {
-    stay()
-    timer.current = window.setTimeout(() => setHovered(null), 250)
-  }
-  useEffect(() => stay, [])
   // a tap anywhere but a card or the bar lets the chosen card go
   useEffect(() => {
     if (!tapped) return
@@ -129,18 +121,15 @@ function usePointing() {
   }, [tapped])
   return {
     id: hovered ?? tapped ?? focused,
-    keep: { onPointerEnter: stay, onPointerLeave: go },
     card: (id: string) => ({
       onPointerDown: (event: ReactPointerEvent) => {
         touch.current = event.pointerType !== 'mouse'
       },
       onPointerEnter: (event: ReactPointerEvent) => {
-        if (event.pointerType !== 'mouse') return
-        stay()
-        setHovered(id)
+        if (event.pointerType === 'mouse') setHovered(id)
       },
       onPointerLeave: (event: ReactPointerEvent) => {
-        if (event.pointerType === 'mouse') go()
+        if (event.pointerType === 'mouse') setHovered((one) => (one === id ? null : one))
       },
       onFocus: () => setFocused(id),
       onClick: (event: MouseEvent) => {
@@ -155,15 +144,14 @@ function usePointing() {
   }
 }
 
+// the pointed card's reading, with no link: the mouse cannot reach it across
+// the cards, and the card itself opens it
 function Strip({ card, counts }: { card: CatalogueEntry; counts: string }) {
   return (
     <div className="flex h-full items-center gap-4 rounded-xl bg-card px-4">
       <p className="shrink-0 text-meta font-semibold">{card.name}</p>
       <p className="min-w-0 flex-1 truncate text-meta text-muted-foreground">{card.item.summary}</p>
       {counts && <p className="shrink-0 text-meta text-muted-foreground tabular-nums">{counts}</p>}
-      <Link to={cardPath(card.slug)} className="shrink-0 text-meta font-semibold underline underline-offset-4">
-        {OPEN_THE_CARD}
-      </Link>
     </div>
   )
 }
