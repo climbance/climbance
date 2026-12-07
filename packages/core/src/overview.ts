@@ -146,6 +146,16 @@ export function easyLine(rungs: Pick<Rung, 'problem'>[]): string | null {
   return easy > 0 ? easyOpening(easy) : null;
 }
 
+/**
+ * The first visit's hero note, a line each: the card's description, ended with
+ * a full stop only where the easy-problems sentence follows it.
+ */
+export function heroNote(summary: string, rungs: Pick<Rung, 'problem'>[] | null): string[] {
+  const easy = rungs ? easyLine(rungs) : null;
+  if (!easy) return [summary];
+  return [/[.!?]$/.test(summary) ? summary : `${summary}.`, easy];
+}
+
 /** The Cards page's suggestions, at most three, without the hero's card. */
 export function overviewSuggestions<C extends Pick<ListedCard, 'slug' | 'suggestion_rank'>>(
   cards: C[],

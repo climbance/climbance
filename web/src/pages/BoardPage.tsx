@@ -13,7 +13,7 @@ import {
   LOADING,
   browseAllCards,
   overviewSuggestions,
-  easyLine,
+  heroNote,
   firstCard,
   firstVisit,
   moduleRows,
@@ -150,7 +150,7 @@ function StartHere({ entry }: { entry: CatalogueEntry }) {
     (signal) => api.GET('/api/cards/{slug}', { signal, params: { path: { slug: entry.slug } } }),
     `first-card:${entry.slug}`,
   )
-  const easy = studied.data ? easyLine(studied.data.rungs) : null
+  const note = heroNote(entry.item.summary, studied.data?.rungs ?? null)
   return (
     <Hero
       label={START_HERE}
@@ -158,8 +158,11 @@ function StartHere({ entry }: { entry: CatalogueEntry }) {
       held={!studied.data && !studied.error ? LOADING : undefined}
       note={
         <>
-          <span className="block">{entry.item.summary}</span>
-          {easy && <span className="block">{easy}</span>}
+          {note.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
         </>
       }
     >

@@ -16,8 +16,10 @@ end the first visit, since solving a problem starts no card.
   first suggested card. A learner new to the subject needs one place to
   begin, and Hashing requires no other card.
 - **The hero shows the card's full title, its description and how many
-  problems open its ladder easy.** The press opens the card's page and
-  starts nothing, since the card's page holds the start.
+  problems open its ladder easy.** A description has no full stop, as every
+  card list shows it. Before the easy-problems sentence the hero ends the
+  description with one, so the two sentences read apart. The press opens the
+  card's page and starts nothing, since the card's page holds the start.
 - **The hero is held until the card's ladder answers.** The easy-problems
   sentence then lands without moving the press. A failed read shows the hero
   without that sentence.

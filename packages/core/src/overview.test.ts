@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardCounts, cardItems, continuing, stageRows, easyLine, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
+import { cardCounts, cardItems, continuing, stageRows, easyLine, heroNote, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -138,6 +138,20 @@ describe('a first visit', () => {
     expect(easyLine([rung('easy'), rung('hard')])).toBe('The first problem is easy.');
     expect(easyLine([rung('medium'), rung('easy')])).toBeNull();
     expect(easyLine([])).toBeNull();
+  });
+});
+
+describe("the first visit's hero note", () => {
+  const rung = (difficulty: string) => ({ problem: { difficulty } }) as never;
+
+  it('ends the description with a full stop only before the easy sentence', () => {
+    expect(heroNote('Count and look up in constant time', [rung('easy')])).toEqual([
+      'Count and look up in constant time.',
+      'The first problem is easy.',
+    ]);
+    expect(heroNote('Count and look up in constant time', [rung('hard')])).toEqual(['Count and look up in constant time']);
+    expect(heroNote('Count and look up in constant time', null)).toEqual(['Count and look up in constant time']);
+    expect(heroNote('Ends already.', [rung('easy')])[0]).toBe('Ends already.');
   });
 });
 

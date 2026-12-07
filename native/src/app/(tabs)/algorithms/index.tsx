@@ -25,7 +25,7 @@ import {
   cardCounts,
   cardItems,
   continuing,
-  easyLine,
+  heroNote,
   firstCard,
   firstVisit,
   fundamentalsRow,
@@ -145,7 +145,6 @@ export default function OverviewScreen() {
 function StartHere({ card, now }: { card: ListedCard; now: number }) {
   const studied = useEngine('/api/cards/{slug}', { slug: card.slug });
   const [item] = cardItems([card], now);
-  const easy = studied.data ? easyLine(studied.data.rungs) : null;
   const open = () => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } });
   return (
     <>
@@ -153,7 +152,7 @@ function StartHere({ card, now }: { card: ListedCard; now: number }) {
       <PickPanel>
         <PickRow
           title={card.title}
-          note={[item.summary, easy].filter(Boolean).join('\n')}
+          note={heroNote(item.summary, studied.data?.rungs ?? null).join('\n')}
           stats={[]}
           aside={
             <Button mode="contained" compact onPress={open}>
