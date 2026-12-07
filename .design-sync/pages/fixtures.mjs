@@ -2,6 +2,8 @@
 // and a lesson, so a capture needs no server, no database and no private content.
 
 const USER = 'u-4f9c2a';
+// an invented address, which the account menu and the settings name the user by
+const ME_EMAIL = 'river.okafor@example.invalid';
 const AT = '2026-11-20T10:00:00Z';
 // the clock the pages are captured at, so a relative date reads the same every sync
 export const NOW = '2026-11-24T12:00:00Z';
@@ -634,7 +636,7 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   const route = `${method} ${path}`;
   const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
   if (route === 'GET /api/ai-tasks') return state.tasks;
-  if (route === 'GET /api/me') return { user_id: USER, email: null, author: true, accounts: [] };
+  if (route === 'GET /api/me') return { user_id: USER, email: ME_EMAIL, author: true, accounts: [{ provider: 'google', email: ME_EMAIL }] };
   if (route === 'GET /api/devices') return [];
   // both providers configured and no dev login, as a deployed engine offers
   if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };

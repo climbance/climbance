@@ -50,6 +50,25 @@
           "shows": "the same overview at a phone's 390px: the card counts as the last section"
         },
         {
+          "name": "account-menu",
+          "path": "/algorithms",
+          "scenario": "underway",
+          "press": [
+            "Account"
+          ],
+          "shows": "the account menu open from the avatar: the initial in Ink, the address under a 28px avatar with Signed in, the rows, and Sign out set apart by a rule"
+        },
+        {
+          "name": "account-menu-phone",
+          "path": "/algorithms",
+          "scenario": "underway",
+          "width": 390,
+          "press": [
+            "Account"
+          ],
+          "shows": "the same menu at a phone's 390px, its long address cut by an ellipsis"
+        },
+        {
           "name": "algorithms-problems",
           "path": "/algorithms/problems",
           "shows": "the problem listing: ten invented problems, two solved and two attempted"
