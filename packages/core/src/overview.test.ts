@@ -83,6 +83,7 @@ describe("a card's row", () => {
       checks: [{ kind: 'check', template_id: 't', opens: '2026-11-14T09:00:00Z', owed: null }],
     });
     expect(cardItems([waiting], NOW)[0].started?.line).toBe('8 of 8 rungs solved · Check opens in 4 days');
+    expect(cardItems([waiting], NOW)[0].started?.progress).toBeNull();
   });
 
   it('counts the days to the check, and gives its date past two weeks', () => {

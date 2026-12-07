@@ -64,8 +64,12 @@ web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
 - **A card not started shows its name, its description and the cards it
   builds on.** The description is clamped to two lines.
 - **A started card shows its name, when it was last studied, its stage
-  marks with the stage's name, a progress line and its rung bar.** The line
-  reads `3 of 7 rungs solved · Next: Harbour Crane Shifts`.
+  marks with the stage's name and a progress line.** The line reads `3 of 7
+  rungs solved · Next: Harbour Crane Shifts`.
+- **The rung bar shows in Learn alone.** Later stages keep the rung count in
+  the line, as `6 of 6 rungs solved`, without the bar. Past Learn the rungs
+  no longer move the card, and a full bar would draw the eye to finished
+  work.
 - **The next part names the card's next step.** A step that can be done now
   is named before a wait. A card with no step and every check unopened shows
   `Check opens <when>`. A card with neither leaves the part out.

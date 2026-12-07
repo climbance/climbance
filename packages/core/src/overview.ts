@@ -76,7 +76,8 @@ function startedItem(card: ListedCard, now: number): StartedItem | null {
     last: last ? lastStudied(lastAt(last, now)) : null,
     steps,
     line: line || null,
-    progress: rungs && { solved: rungs.solved, rungs: rungs.rungs },
+    // past Learn the rungs are done with, so their count stays as text alone
+    progress: rungs && steps.current === CARD_STEPS[0] ? { solved: rungs.solved, rungs: rungs.rungs } : null,
     ability: abilityLine(card.ability),
   };
 }
