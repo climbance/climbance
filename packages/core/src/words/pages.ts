@@ -19,6 +19,12 @@ export const ALGORITHMS_MENU = [
   ALGORITHMS_PROBLEMS,
   { label: 'Cards', href: '/algorithms/cards' },
 ] as const;
+// a section before its launch is in no navigation but a development build's:
+// a saved link alone opens its pages
+const UNLAUNCHED: readonly string[] = [SECTION_AI_ENGINEERING];
+export const sectionLinked = (section: string, dev: boolean) => dev || !UNLAUNCHED.includes(section);
+// where the app opens, and where the logo leads
+export const APP_HOME = ALGORITHMS_MENU[0].href;
 // the trail over a detail page's title, named for a screen reader
 export const BREADCRUMB = 'Breadcrumb';
 // the Knowledge section's first tab, before its modules

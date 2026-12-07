@@ -73,9 +73,14 @@ it.each([
   if (formerlyArchived) expect(markup).toContain(`<article data-badge="${PAUSED}">Python</article>`);
 });
 
-it('lists AI Engineering, Algorithms and Fundamentals in the main navigation', () => {
-  expect(renderToStaticMarkup(<Tabs />))
-    .toBe('<nav><span>AI Engineering</span><span>Algorithms</span><span>Fundamentals</span></nav>');
+it.each([
+  { dev: false, tabs: ['Algorithms', 'Fundamentals'] },
+  { dev: true, tabs: ['AI Engineering', 'Algorithms', 'Fundamentals'] },
+])('shows the AI Engineering tab in a development build alone (dev: $dev)', ({ dev, tabs }) => {
+  vi.stubGlobal('__DEV__', dev);
+  const markup = renderToStaticMarkup(<Tabs />);
+  vi.unstubAllGlobals();
+  expect(markup).toBe(`<nav>${tabs.map((tab) => `<span>${tab}</span>`).join('')}</nav>`);
 });
 
 it.each([

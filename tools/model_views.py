@@ -11,6 +11,7 @@ and check them.
 import re
 import subprocess
 import sys
+import textwrap
 import tomllib
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
@@ -383,7 +384,9 @@ def journeys(model: dict) -> str:
         block.append("| " + " | ".join(row) + " |")
     apart = model.get("journeys", {}).get("apart", [])
     unreached = ", ".join(apart) or "none"
-    block += ["", f"The screens and acts in no journey: {unreached}.", "", JOURNEYS_END]
+    # wrapped: the list grows past the docs' prose width
+    line = textwrap.fill(f"The screens and acts in no journey: {unreached}.", 79)
+    block += ["", line, "", JOURNEYS_END]
     return "\n".join(block)
 
 

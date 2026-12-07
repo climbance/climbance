@@ -6,11 +6,18 @@ signed-in devices and the error screen that replaces a page that threw.
 ## Navigation
 
 - The main bar spans the window on every signed-in web page but a
-  sitting, its logo over the sidebar. The logo opens AI Engineering
+  sitting, its logo over the sidebar. The logo opens Algorithms
   Overview, and its link reads `Climbance home`. The scheme switch and
   account menu sit at the right.
-- The main links are AI Engineering, Algorithms and Fundamentals, in that
-  order. A section stays selected on its detail and activity pages.
+- The main links are Algorithms and Fundamentals, in that order. A section
+  stays selected on its detail and activity pages.
+- **AI Engineering is in no main link and no phone tab until its launch.**
+  The section's activities are still changing, so the app opens on
+  Algorithms. A saved link still opens each AI Engineering page, with the
+  section's sidebar. A development build links the section first, so the
+  author reaches the section while building it. `sectionLinked` and
+  `APP_HOME` in `packages/core` name the linked sections and the page the
+  app opens on, for both clients.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
   Overview and Tasks. Algorithms' are Overview, Problems
   and Cards. Fundamentals lists Overview, then the released modules in the

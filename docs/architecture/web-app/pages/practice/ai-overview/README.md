@@ -1,7 +1,8 @@
 # AI Engineering Overview
 
-AI Engineering Overview opens at `/ai-engineering`, and `/` leads to it. The
-phone's AI Engineering tab is the same screen, and the phone opens on it.
+AI Engineering Overview opens at `/ai-engineering`. The phone's AI
+Engineering screen is the same screen. A saved link alone opens the page
+until the section's launch, as `../../shell/README.md` gives.
 The page's title is the subject's name, `AI Engineering`, as the Algorithms
 overview's title is `Algorithms`.
 

@@ -1,7 +1,7 @@
 import { Fragment, lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
-import { AI_ENGINEERING_MENU, LOADING, knowledgeModuleSegment } from '@climb/core'
+import { APP_HOME, LOADING, knowledgeModuleSegment } from '@climb/core'
 import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
@@ -110,7 +110,7 @@ function App() {
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
               <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
               <Route path="algorithms/cold/:sittingId" element={<ColdPage />} />
-              <Route index element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
+              <Route index element={<Navigate to={APP_HOME} replace />} />
               <Route path="ai-engineering">
                 <Route index element={<AIOverviewPage />} />
                 <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
@@ -130,7 +130,7 @@ function App() {
               <Route path="knowledge/:module/lessons/:lesson" element={<LessonPage />} />
               <Route path="knowledge/:module/certifications" element={<CertificationsPage />} />
               <Route path="knowledge/:module/exam" element={<ExamPage />} />
-              <Route path="start" element={<Navigate to={AI_ENGINEERING_MENU[0].href} replace />} />
+              <Route path="start" element={<Navigate to={APP_HOME} replace />} />
               <Route path="settings" element={<SettingsPage />} />
               {/* one layout, so the navigation's column stays mounted between author pages */}
               <Route element={<AuthorLayout />}>

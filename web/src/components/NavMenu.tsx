@@ -1,4 +1,4 @@
-import { AI_ENGINEERING_MENU, BRAND_HOME } from '@climb/core'
+import { APP_HOME, BRAND_HOME } from '@climb/core'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 
@@ -7,7 +7,7 @@ import { BrandSymbol, Logo } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { useEdgeFade } from '@/lib/overflow'
-import { SECTIONS } from '@/lib/navSections'
+import { navLinks } from '@/lib/navSections'
 import { cn } from '@/lib/utils'
 
 const FADE = '1rem'
@@ -44,7 +44,7 @@ export function NavMenu() {
         {/* the logo reaches the board, as a site's own name does. A phone's
             width leaves room for the symbol alone */}
         <Link
-          to={AI_ENGINEERING_MENU[0].href}
+          to={APP_HOME}
           aria-label={BRAND_HOME}
           className="mr-1 flex shrink-0 items-center sm:mr-10"
         >
@@ -58,7 +58,7 @@ export function NavMenu() {
           className="-my-2 flex min-w-0 items-center gap-0 overflow-x-auto py-2 [scrollbar-width:none] sm:gap-1"
           style={fade}
         >
-          {SECTIONS.map(({ label, to, owns }) => {
+          {navLinks().map(({ label, to, owns }) => {
             const current = owns(pathname)
             return (
               <Button

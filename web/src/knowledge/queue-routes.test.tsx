@@ -48,6 +48,10 @@ async function render(path: string, copy = knowledge) {
   return new Response(stream).text()
 }
 
+it.each(['/', '/start'])('opens the app on Algorithms from %s', async (path) => {
+  expect(await render(path)).toContain('data-redirect="/algorithms"')
+})
+
 const study = '/ai-engineering/drills/study'
 const filtered = '?mode=filtered&module=ai-eng'
 

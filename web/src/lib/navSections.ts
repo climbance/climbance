@@ -4,6 +4,7 @@ import {
   SECTION_AI_ENGINEERING,
   SECTION_ALGORITHMS,
   SECTION_KNOWLEDGE,
+  sectionLinked,
 } from '@climb/core'
 
 export type Tab = { label: string; href: string }
@@ -34,6 +35,9 @@ export const SECTIONS: {
     owns: (path) => path === '/knowledge' || path.startsWith('/knowledge/'),
   },
 ]
+
+// the sections the main bar links to
+export const navLinks = () => SECTIONS.filter(({ label }) => sectionLinked(label, import.meta.env.DEV))
 
 export function sectionOf(pathname: string) {
   return SECTIONS.find(({ owns }) => owns(pathname))

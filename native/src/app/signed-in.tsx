@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 
+import { APP_HOME } from '@climb/core';
+
 /**
  * The engine's redirect after a sign-in, `climbance://signed-in`. The browser
  * sheet takes the code from it, and Android also hands the link to the router,
@@ -9,7 +11,7 @@ import { useEffect } from 'react';
 export default function SignedIn() {
   useEffect(() => {
     if (router.canGoBack()) router.back();
-    else router.replace('/ai-engineering');
+    else router.replace(APP_HOME);
   }, []);
   return null;
 }

@@ -33,16 +33,16 @@ inventory is the list both clients build to. A page's own file under
 
 | Screen | Web | Phone | Status |
 |---|---|---|---|
-| The landing page | AI Engineering Overview | AI Engineering Overview | same |
+| The landing page | The board | The board | same |
 | The board | `/algorithms` | Algorithms → Overview | same |
-| AI Engineering Overview | `/ai-engineering` | AI Engineering → Overview | same |
+| AI Engineering Overview | `/ai-engineering`, from a saved link alone | `/ai-engineering`, from a link alone | same |
 | AI Engineering drills | `/ai-engineering/drills`, from a saved link alone | `/ai-engineering/drills`, from a link alone | same |
 | A technique's problems and cards | `/algorithms/techniques/:technique` | Technique | same |
 | The problem listing | `/algorithms/problems` | Algorithms → Problems | same |
 | A picked problem's record and statement | `/algorithms/problems/:problem_id` | Problem | same |
 | A sitting | `/algorithms/problems/:problem_id` | Problem, its Code tab | by platform |
 | A cold sitting, running and ended | `/algorithms/cold/:sitting_id` | Cold | same |
-| The AI tasks | `/ai-engineering/tasks` | AI Engineering → Tasks, opens the task on web | by platform |
+| The AI tasks | `/ai-engineering/tasks`, from a saved link alone | `/ai-engineering/tasks`, from a link alone, opens the task on web | by platform |
 | An AI task's sitting | `/ai-engineering/tasks/:task_id` | none | web only |
 | The cards | `/algorithms/cards` | Algorithms → Cards | same |
 | A card's trigger, brief and templates | `/algorithms/cards/:slug` | Card | same |

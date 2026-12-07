@@ -2800,7 +2800,7 @@ transitions = [
 # Journeys
 
 [journeys]
-apart = ["The deletion page"]
+apart = ["The deletion page", "AI Engineering Overview", "AI Engineering drills"]
 
 [[journey]]
 id = "first-run"
@@ -2813,8 +2813,6 @@ screens = [
     "The privacy policy",
     "The terms of use",
     "The landing page",
-    "AI Engineering Overview",
-    "AI Engineering drills",
     "The knowledge home",
     "A module",
     "A placement a queue offers",

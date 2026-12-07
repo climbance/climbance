@@ -5,6 +5,7 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  APP_HOME,
   continueWith,
   devLoginAs,
   LOGIN_INTRO,
@@ -77,7 +78,7 @@ export default function LoginScreen() {
       const { token, user } = await signIn(origin.trim(), provider, st.settings.device);
       await st.signedIn(token, user);
       st.requestSync(0);
-      router.replace('/ai-engineering');
+      router.replace(APP_HOME);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

@@ -35,7 +35,7 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
 ## Where the brand appears
 
 - **The main bar shows the logo at 24px high.** At 30px the word competed
-  with the page's title. It links to AI Engineering Overview with the name
+  with the page's title. It links to Algorithms Overview with the name
   `Climbance home`. At phone width the symbol stands
   alone at 24px, since the bar has no room for the word.
 - **A sitting's toolbar opens with the symbol at 24px**, before the link

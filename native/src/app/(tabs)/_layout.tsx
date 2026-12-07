@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { ALGORITHMS_MENU, SECTION_AI_ENGINEERING, SECTION_ALGORITHMS, SECTION_KNOWLEDGE } from '@climb/core';
+import { ALGORITHMS_MENU, APP_HOME, SECTION_AI_ENGINEERING, SECTION_ALGORITHMS, SECTION_KNOWLEDGE, sectionLinked } from '@climb/core';
 import { Frozen } from '@/ui/frozen';
 
 const SECTIONS = [
@@ -11,7 +11,7 @@ const SECTIONS = [
   { name: 'knowledge', title: SECTION_KNOWLEDGE, icon: 'brain' },
 ] as const;
 
-export const unstable_settings = { anchor: 'ai-engineering' };
+export const unstable_settings = { anchor: APP_HOME.slice(1) };
 
 export default function TabsLayout() {
   const pathname = usePathname();
@@ -32,6 +32,7 @@ export default function TabsLayout() {
           options={{
             title: s.title,
             tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={s.icon} color={String(color)} size={size} />,
+            ...(sectionLinked(s.title, __DEV__) ? {} : { href: null }),
           }}
         />
       ))}

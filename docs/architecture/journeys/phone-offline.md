@@ -22,9 +22,8 @@ below is named by its id in `../model.toml`.
 - **The phone starts with no connection, and the web does not.** The browser
   fetches the page's own files from the engine on each load. A service worker
   serving them offline is deferred, as `store.md` gives under Offline.
-- **The app opens on the AI Engineering tab.** The board's knowledge part
-  serves from
-  the phone's copy, so the first screen works offline.
+- **The app opens on the Algorithms tab.** The board's knowledge part
+  serves from the phone's copy, so the first screen works offline.
   `../web-app/pages/practice/board/README.md` gives the landing.
 - **The rest of the board and the Cards screen say there is no connection.** The
   phone reads the board and the cards from the engine and keeps no copy of

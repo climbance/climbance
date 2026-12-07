@@ -19,10 +19,12 @@ page or journey that owns it.
 
 ## The structure
 
+- **Algorithms** opens at `/algorithms`, and the app opens on it. Overview,
+  Problems and Cards lead to the problem, drill and recall activities.
 - **AI Engineering** opens at `/ai-engineering`. Overview leads to Tasks
-  and AI Engineering Foundations.
-- **Algorithms** opens at `/algorithms`. Overview, Problems and
-  Cards lead to the problem, drill and recall activities.
+  and AI Engineering Foundations. No navigation links to the section until
+  its launch, as [the shell](pages/shell/README.md) gives, so a saved link
+  alone opens its pages.
 - **Knowledge** opens at `/knowledge`. Its home leads to released modules
   and the daily queue. Each module houses its lessons, exams and
   certifications. The module URLs are
@@ -88,7 +90,7 @@ an author account. The last column describes each page's behavior in detail.
 
 | Old or entry URL | Destination |
 |---|---|
-| `/`, `/start` | `/ai-engineering` |
+| `/`, `/start` | `/algorithms` |
 | `/author/workflow` | `/author` |
 | `/knowledge/modules/:module` | `/knowledge/:module` |
 | `/knowledge/modules/:module/:sub` | `/knowledge/:module/:sub` |

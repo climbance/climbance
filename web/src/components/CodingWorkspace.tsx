@@ -1,4 +1,4 @@
-import { AI_ENGINEERING_MENU, BRAND_HOME, RESULTS, SOLVED_TAB, TESTCASE } from '@climb/core'
+import { APP_HOME, BRAND_HOME, RESULTS, SOLVED_TAB, TESTCASE } from '@climb/core'
 import { Check, Code2, FileText } from 'lucide-react'
 import { Children, Fragment, isValidElement, useEffect, useState, type ReactNode } from 'react'
 import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
@@ -33,7 +33,7 @@ export function WorkspaceHeader({
         {/* the symbol alone: the sitting needs the room, and no other brand
             stands here while the reader works */}
         <Link
-          to={AI_ENGINEERING_MENU[0].href}
+          to={APP_HOME}
           aria-label={BRAND_HOME}
           className="flex size-6 items-center"
         >

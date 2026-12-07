@@ -2,7 +2,7 @@ import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { AI_DRILLS_NONE, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
+import { AI_DRILLS_NONE, BRAND_HOME, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
 import type { Studied } from '@/api/client'
@@ -84,10 +84,16 @@ it.each([
   expect(markup.includes('>Retry</button>')).toBe(error !== null)
 })
 
-it('lists AI Engineering, Algorithms and Fundamentals in the main navigation', () => {
+it.each([
+  { dev: false, links: ['Algorithms', 'Fundamentals'] },
+  { dev: true, links: ['AI Engineering', 'Algorithms', 'Fundamentals'] },
+])('links AI Engineering in the main navigation of a development build alone (dev: $dev)', ({ dev, links }) => {
+  vi.stubEnv('DEV', dev)
   const markup = renderToStaticMarkup(<MemoryRouter><NavMenu /></MemoryRouter>)
+  vi.unstubAllEnvs()
   expect(Array.from(markup.matchAll(/>(AI Engineering|Algorithms|Fundamentals|Cards)<\/a>/g), (m) => m[1]))
-    .toEqual(['AI Engineering', 'Algorithms', 'Fundamentals'])
+    .toEqual(links)
+  expect(markup.match(new RegExp(`<a [^>]*aria-label="${BRAND_HOME}"[^>]*>`))?.[0]).toContain('href="/algorithms"')
 })
 
 it.each([
