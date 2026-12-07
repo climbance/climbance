@@ -1,6 +1,5 @@
 """The metric harness: imports no engine code, so it is published on its own."""
 
-from climb_harness.evals import EvalCase, EvalGrading, EvalSet, grade_eval
 from climb_harness.gateway import Gateway, Generated, Generator, Models
 from climb_harness.grade import (
     Ablation,
@@ -22,9 +21,6 @@ __all__ = [
     "Answer",
     "Case",
     "CaseResult",
-    "EvalCase",
-    "EvalGrading",
-    "EvalSet",
     "Gateway",
     "Generated",
     "Generator",
@@ -36,7 +32,6 @@ __all__ = [
     "Recording",
     "exchange",
     "grade",
-    "grade_eval",
     "launch_locally",
     "load_task",
     "task_from",
