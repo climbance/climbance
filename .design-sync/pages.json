@@ -13,6 +13,17 @@
       "mode": "a production build, with dev mode off: the navigation links Algorithms and Fundamentals alone, and the fixtures hold no AI Engineering content",
       "pages": [
         {
+          "name": "login",
+          "path": "/login",
+          "shows": "the login with Google and GitHub configured and no dev login: the brand side, and the form centred in the right half"
+        },
+        {
+          "name": "login-phone",
+          "path": "/login",
+          "width": 390,
+          "shows": "the login at a phone's 390px: the brand band over the form, with no symbol"
+        },
+        {
           "name": "algorithms",
           "path": "/algorithms",
           "shows": "Algorithms' overview, where / leads: the next pick in the hero on the brand's wash, and the two offers under it"

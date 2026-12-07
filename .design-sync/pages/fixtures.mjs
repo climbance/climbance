@@ -540,6 +540,8 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   if (route === 'GET /api/ai-tasks') return state.tasks;
   if (route === 'GET /api/me') return { user_id: USER, email: null, author: true, accounts: [] };
   if (route === 'GET /api/devices') return [];
+  // both providers configured and no dev login, as a deployed engine offers
+  if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };
   if (route === 'GET /api/knowledge/snapshot') return dev ? snapshot : launched;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
