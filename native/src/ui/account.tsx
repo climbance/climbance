@@ -7,10 +7,10 @@ import {
   ACCOUNT,
   type components,
   initial,
-  meLine,
-  named,
+  menuName,
   SETTINGS,
   SIGN_OUT,
+  SIGNED_IN,
   SIGNED_IN_DEVICES,
 } from '@climb/core';
 import { engine } from '@/lib/engine';
@@ -44,6 +44,8 @@ export function useMe(): Me | undefined {
 }
 
 const AVATAR = 32;
+const HEADER_AVATAR = 28;
+const MENU_WIDTH = 240;
 
 // Account sits apart from the sections, as the web's account menu does:
 // `web-app/README.md`, The structure
@@ -76,12 +78,33 @@ export function AccountMenu() {
           </TouchableRipple>
         }
       >
-        {/* text rather than items: a menu item holds one line, and the id runs longer */}
-        <View style={{ paddingHorizontal: space[4], paddingVertical: space[2], maxWidth: 200, gap: space[0.5] }}>
-          <Text variant="titleSmall">{named(me)}</Text>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {meLine(me)}
-          </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space[2.5],
+            paddingHorizontal: space[4],
+            paddingVertical: space[2],
+            maxWidth: MENU_WIDTH,
+          }}
+        >
+          <Avatar.Text
+            size={HEADER_AVATAR}
+            label={initial(me)}
+            color={theme.colors.onPrimary}
+            style={{ backgroundColor: theme.colors.primary }}
+            labelStyle={{ fontSize: 13, fontWeight: '600' }}
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+          />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text variant="bodyMedium" numberOfLines={1} ellipsizeMode="tail">
+              {menuName(me)}
+            </Text>
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {SIGNED_IN}
+            </Text>
+          </View>
         </View>
         <Divider />
         <Menu.Item

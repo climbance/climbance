@@ -85,10 +85,14 @@ read found.
   on primary. A user no provider linked shows the first letter of the
   engine's id. The avatar is labelled `Account` for a screen reader.
 - **The account menu names who the session signs in as**, and holds the
-  link to the settings, the signed-in devices and the sign-out. The address the
-  provider verified names the user, with the engine's own id under it. A user
-  no provider linked is named by that id instead, since the dev login mints
-  no identity to carry an address.
+  link to the settings, the signed-in devices and the sign-out. The header
+  shows a 28px avatar, the address the provider verified and `Signed in`
+  under it. A long address ends in an ellipsis. A user no provider linked
+  reads `Signed in with no provider linked`, since the dev login mints no
+  identity to carry an address.
+- **The menu leaves the engine's own id to the settings.** The id is needed
+  only when the user writes to support, and the settings show it with a copy
+  press.
 
 ## The signed-in devices
 

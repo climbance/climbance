@@ -6,10 +6,10 @@ import {
   ACCOUNT,
   AUTHOR_LINK,
   initial,
-  meLine,
-  named,
+  menuName,
   SETTINGS,
   SIGN_OUT,
+  SIGNED_IN,
   SIGNED_IN_DEVICES,
 } from '@climb/core'
 
@@ -25,7 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
 
 // The account menu holds the session identity, settings, devices and sign-out.
 export function AccountMenu() {
@@ -45,15 +44,17 @@ export function AccountMenu() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
-              <div className="space-y-0.5 px-2 py-1.5">
-                <p className={cn('font-medium', !me.data?.email && 'font-mono')}>
-                  {named(me.data)}
-                </p>
-                {/* the engine's own id, which every private record of theirs
-                carries, and what the address is missing for where it is */}
-                <p className={cn('text-meta break-all text-muted-foreground', me.data?.email && 'font-mono')}>
-                  {meLine(me.data)}
-                </p>
+              <div className="flex items-center gap-2.5 px-2 py-1.5">
+                <span
+                  aria-hidden
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-meta font-semibold text-primary-foreground"
+                >
+                  {initial(me.data)}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-body">{menuName(me.data)}</p>
+                  <p className="text-meta text-muted-foreground">{SIGNED_IN}</p>
+                </div>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
