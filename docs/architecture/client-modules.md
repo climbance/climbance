@@ -226,6 +226,7 @@ flowchart LR
     core_module --> core_placement
     core_module --> core_screens
     core_order --> core_types
+    core_overview --> core_home
     core_overview --> core_practice
     core_pairing --> core_api
     core_pairing --> core_foundations

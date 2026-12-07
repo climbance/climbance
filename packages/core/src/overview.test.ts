@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardItems, continuing, easyLine, firstCard, firstVisit, nextPart, overviewSuggestions, type components } from './index';
+import { cardItems, continuing, easyLine, firstCard, firstVisit, fundamentalsRow, nextPart, overviewSuggestions, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -150,5 +150,31 @@ describe("Overview's suggestions", () => {
 
   it('is empty once no suggestion is left', () => {
     expect(overviewSuggestions([card('hashing', { suggestion_rank: 1 })], 'hashing')).toEqual([]);
+  });
+});
+
+describe("Overview's Fundamentals row", () => {
+  const row = { c: { slug: 'algo' }, view: { title: 'Next up: Cost', detail: '0/3 passed' }, total: 8, toReview: 0, passed: 0 } as never;
+  const board = (answered: boolean) =>
+    ({ coreQuestions: () => [{ course: 'algo' }], attempts: () => (answered ? [{}] : []) }) as never;
+
+  it('offers a refresher before the first answer: the question count alone, no bar', () => {
+    expect(fundamentalsRow(board(false), row)).toEqual({
+      title: 'Algorithms Fundamentals',
+      note: 'Short questions on correctness, cost and data structures, if you want a refresher.',
+      stats: [{ value: 8, label: 'questions' }],
+      progress: null,
+    });
+  });
+
+  it('shows the progress once answered, and due only when some are due', () => {
+    const begun = fundamentalsRow(board(true), row);
+    expect([begun.note, begun.stats, begun.progress]).toEqual([
+      'Next up: Cost · 0/3 passed',
+      [{ value: 8, label: 'questions' }],
+      { value: 0, total: 8 },
+    ]);
+    const due = fundamentalsRow(board(true), { ...(row as object), toReview: 2 } as never);
+    expect(due.stats).toEqual([{ value: 2, label: 'due' }, { value: 8, label: 'questions' }]);
   });
 });

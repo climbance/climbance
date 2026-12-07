@@ -17,6 +17,9 @@ import {
   firstCard,
   firstVisit,
   moduleRows,
+  fundamentalsRow,
+  PAUSED,
+  QUESTIONS_PASSED,
   pickView,
   takePick,
   type PickTarget,
@@ -30,11 +33,12 @@ import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
-import { PickPanel } from '@/components/PickRow'
+import { PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
 import { catalogueEntries, catalogueNames, type CatalogueEntry } from '@/lib/cardCatalogue'
 import { CARDS_PATH, cardPath } from '@/lib/paths'
-import { ModuleRow } from '@/knowledge/ModuleRow'
+import { modulePath } from '@/knowledge/paths'
+import { Tag } from '@/components/Tag'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { useListScroll } from '@/lib/listScroll'
@@ -45,7 +49,8 @@ export function BoardPage() {
   const { board: learnerBoard, now } = useLearner()
   const algorithms = useMemo(() => {
     const all = learnerBoard(null)
-    return all && moduleRows(all, now).find((row) => row.c.slug === 'algo')
+    const row = all && moduleRows(all, now).find((one) => one.c.slug === 'algo')
+    return all && row ? { row, view: fundamentalsRow(all, row) } : null
   }, [learnerBoard, now])
   const [shown] = useState(() => Date.now())
   const cards = board.data?.cards ?? []
@@ -79,7 +84,14 @@ export function BoardPage() {
         <section className="space-y-stack">
           <SectionHeading title={FOUNDATIONS} />
           <PickPanel>
-            <ModuleRow row={algorithms} from="board" />
+            <PickRow
+              to={modulePath(algorithms.row.c.slug, 'board')}
+              title={algorithms.view.title}
+              badge={algorithms.row.c.paused && <Tag>{PAUSED}</Tag>}
+              note={algorithms.view.note}
+              stats={algorithms.view.stats}
+              progress={algorithms.view.progress && { ...algorithms.view.progress, label: QUESTIONS_PASSED }}
+            />
           </PickPanel>
         </section>
       )}

@@ -1,8 +1,21 @@
 import { lastAt } from './account';
+import { moduleRowNote, type ModuleRow } from './home';
+import type { Board } from './schedule';
 import type { components } from './api/schema';
 import { cardSteps, type CardStepsView } from './cardsteps';
-import { abilityLine, plain } from './practice';
-import { checkOpensOn, easyOpening, lastStudied, nextStep, recallForm, reviewDue, rungsSolved } from './words/pages';
+import { abilityLine, plain, type Stat } from './practice';
+import { moduleStats } from './words/home';
+import {
+  ALGORITHMS_FOUNDATIONS,
+  FUNDAMENTALS_REFRESHER,
+  checkOpensOn,
+  easyOpening,
+  lastStudied,
+  nextStep,
+  recallForm,
+  reviewDue,
+  rungsSolved,
+} from './words/pages';
 
 // what Algorithms Overview and Cards say about a card, for both clients:
 // `web-app/pages/practice/board/` and `web-app/pages/cards/cards/`
@@ -139,4 +152,17 @@ export function overviewSuggestions<C extends Pick<ListedCard, 'slug' | 'suggest
     .filter((one) => one.suggestion_rank != null && one.slug !== hero)
     .sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)
     .slice(0, 3);
+}
+
+/** Overview's Fundamentals row: an offer before the module's first answer, its progress after. */
+export function fundamentalsRow(b: Pick<Board, 'coreQuestions' | 'attempts'>, row: ModuleRow) {
+  const begun = b.coreQuestions().some((q) => q.course === row.c.slug && b.attempts(q).length > 0);
+  const [due, held] = moduleStats(row.toReview, row.total);
+  const stats: Stat[] = begun ? (row.toReview > 0 ? [due, held] : [held]) : [held];
+  return {
+    title: ALGORITHMS_FOUNDATIONS,
+    note: begun ? moduleRowNote(row) : FUNDAMENTALS_REFRESHER,
+    stats,
+    progress: begun ? { value: row.passed, total: row.total } : null,
+  };
 }

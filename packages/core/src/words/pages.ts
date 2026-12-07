@@ -109,6 +109,7 @@ export const START_HERE = 'Start here';
 export const OPEN_THE_CARD = 'Open the card';
 export const SUGGESTED_FOR_YOU = 'Suggested for you';
 export const browseAllCards = (n: number) => `Browse all ${n} cards →`;
+export const FUNDAMENTALS_REFRESHER = 'Short questions on correctness, cost and data structures, if you want a refresher.';
 const COUNTED = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 export const easyOpening = (n: number) =>
   n === 1 ? 'The first problem is easy.' : `The first ${COUNTED[n] ?? n} problems are easy.`;
