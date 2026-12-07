@@ -43,8 +43,7 @@ without redefining them.
 - **Served mutant**: a mutant whose code and separating case are stored
   before serving. A judgement item stores the shown code. A key-line item
   yields the shown code by filling its blank with the stored wrong choice.
-  Each item carries the template ID and form digest. The diagnoser uses the
-  template ID, form digest and shown code to identify a mutant across items.
+  Each item carries the template ID and form digest.
 - **A problem's served mutant is named by its canonical solution ID and the
   full SHA-256 digest of its stored runnable code, encoded as UTF-8.** The
   canonical solution ID identifies the source and its problem. Store the

@@ -12,6 +12,5 @@ paths:
 Read the file in `docs/architecture/api/` for the component this code serves,
 such as `sitting.md`, `attempt-claims.md`, `card-states.md` or `mastery.md`,
 before changing it. `docs/architecture/concepts/log-records.md` gives what
-every log record follows, and `docs/architecture/cli/diagnoser.md` and
-`cli/classifier.md` the machine's verdicts. They win over the code on any
-difference.
+every log record follows, and `docs/architecture/cli/classifier.md` the
+machine's claims. They win over the code on any difference.

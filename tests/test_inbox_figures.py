@@ -44,7 +44,6 @@ def test_an_empty_store_waits_on_nothing(database):
         Pass.DIFFICULTY: None,
         Pass.JUDGE: 0,
         Pass.FILL: 0,
-        Pass.DIAGNOSE: 0,
     }
     assert read.waiting_requests == read.answered_requests == read.feedback == read.faults == []
     assert read.attention == 0
@@ -67,26 +66,6 @@ def test_a_template_with_no_items_waits_for_both_builds(database):
     read = waiting(inbox_figures(database, AUTHOR, NOW))
 
     assert (read[Pass.JUDGE], read[Pass.FILL]) == (1, 1)
-
-
-def test_the_diagnosis_pass_counts_every_users_failed_attempts(database):
-    """A solved attempt and one with no code wait for no diagnosis."""
-    seed_problem(database, id="p1", techniques=["greedy"])
-    log = AttemptLog(database)
-    for id, user_id, solved, code in (
-        ("a1", AUTHOR, False, "def solve(): pass"),
-        ("a2", LEARNER, False, "def solve(): return 1"),
-        ("a3", LEARNER, True, "def solve(): return 2"),
-        ("a4", LEARNER, False, None),
-    ):
-        named(database, user_id)
-        log.append_attempt(
-            attempt(id, "p1").model_copy(
-                update={"user_id": user_id, "solved": solved, "code": code}
-            )
-        )
-
-    assert waiting(inbox_figures(database, AUTHOR, NOW))[Pass.DIAGNOSE] == 2
 
 
 def test_a_request_waits_while_its_problem_is_served(database):

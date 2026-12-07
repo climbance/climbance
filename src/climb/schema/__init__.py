@@ -56,7 +56,6 @@ from climb.schema.case import (
     severest,
 )
 from climb.schema.configuration import Configuration
-from climb.schema.diagnosis import IMPLIED, Cause, Diagnosis, MutantDiagnosis
 from climb.schema.draft import Draft, DraftCase, SettledCase, WritingState
 from climb.schema.feedback import Client, Feedback
 from climb.schema.judged import DifficultyCorrection, DifficultyDraw
@@ -119,7 +118,6 @@ from climb.schema.verification import AttemptVerification, Execution, Verificati
 __all__ = [
     "BANDS",
     "BODIES",
-    "IMPLIED",
     "LADDER",
     "RETURNED_KEPT",
     "AIAblation",
@@ -157,7 +155,6 @@ __all__ = [
     "CaseOutcome",
     "CaseResult",
     "CaseRule",
-    "Cause",
     "CertificationExam",
     "CertificationSettings",
     "ClaimHead",
@@ -167,7 +164,6 @@ __all__ = [
     "Concept",
     "Confidence",
     "Configuration",
-    "Diagnosis",
     "Diagram",
     "DifficultyCorrection",
     "DifficultyDraw",
@@ -204,7 +200,6 @@ __all__ = [
     "ModuleOrder",
     "ModuleStatus",
     "ModuleStatusChange",
-    "MutantDiagnosis",
     "OpenGrade",
     "Pause",
     "PlantedFact",

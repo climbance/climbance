@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from climb.api.context import Root, UserId
-from climb.api.picks import ladders_corpus, logged_problems, user_slips
+from climb.api.picks import ladders_corpus, logged_problems
 from climb.cards import CardStore
 from climb.graduation import checks
 from climb.grouping import held
@@ -100,7 +100,6 @@ def _check_opens(root: Database, user_id: str, card: Card, template: Template) -
         attempts,
         by_id,
         RecallLog(root).for_card(user_id, card.id),
-        user_slips(root, user_id, by_id, attempts, ran=ran),
         ran=ran,
     )
     return next((one.opens for one in waited if one.template_id == template.id), None)

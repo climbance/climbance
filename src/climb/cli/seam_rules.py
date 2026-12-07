@@ -1,7 +1,6 @@
 """The seam rules, each the rows breaking one hand-off between two features:
 `database/seams.md`."""
 
-from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -9,11 +8,8 @@ from typing import Any
 
 from sqlalchemy import text
 
-from climb.cards import CardStore
-from climb.diagnosing import measured_causes
 from climb.judging import digest
-from climb.log import AttemptLog, idle_users
-from climb.problems import ProblemStore
+from climb.log import idle_users
 from climb.storage import Database
 from climb.techniques import codes
 
@@ -126,80 +122,6 @@ SITTING = [
 ]
 
 
-def _unmeasured(root: Database, now: datetime) -> Found:
-    """Each unlabelled failed attempt whose diagnoses the pick reads none of,
-    read as the pick reads them: `climb.api.picks`."""
-    with root.connect() as conn:
-        found = conn.execute(
-            text(f"""
-                SELECT DISTINCT a.user_id, a.id FROM attempts a
-                JOIN diagnoses d ON d.attempt_id = a.id
-                WHERE NOT a.solved AND NOT EXISTS (
-                    SELECT 1 FROM ({_LABEL}) l WHERE l.attempt_id = a.id)
-            """)
-        ).all()
-    if not found:
-        return []
-    named: defaultdict[str, set[str]] = defaultdict(set)
-    for user_id, attempt_id in found:
-        named[user_id].add(attempt_id)
-    log = AttemptLog(root)
-    templates = {one.id: one for card in CardStore(root).all() for one in card.templates}
-    unread: Found = []
-    for user_id, ids in sorted(named.items()):
-        attempts = [one for one in log.attempts(user_id) if one.id in ids]
-        problems = {
-            one.id: one for one in ProblemStore(root).named({a.problem_id for a in attempts})
-        }
-        causes = measured_causes(problems, templates, attempts, log.diagnosed(ids))
-        unread += [(one,) for one in sorted(ids - causes.keys())]
-    return unread
-
-
-FAILURE = [
-    Seam(
-        "failure-undiagnosed",
-        _sql("""
-            SELECT a.id FROM attempts a
-            WHERE NOT a.solved AND a.code IS NOT NULL AND a.finished_at < :grace
-            AND NOT EXISTS (SELECT 1 FROM diagnoses d WHERE d.attempt_id = a.id)
-        """),
-    ),
-    Seam("diagnosis-unmeasured", _unmeasured),
-    Seam(
-        "diagnosis-after-pick",
-        _sql(f"""
-            SELECT d.id, p.id FROM diagnoses d
-            JOIN attempts a ON a.id = d.attempt_id
-            JOIN problems pr ON pr.id = a.problem_id
-            JOIN predictions p ON p.user_id = a.user_id
-                AND p.template_id = pr.target_template_id
-                AND p.created_at > a.finished_at AND p.created_at < d.created_at
-            WHERE d.cause = 'slip' AND NOT a.solved
-            AND NOT EXISTS (SELECT 1 FROM ({_LABEL}) l WHERE l.attempt_id = a.id)
-            AND NOT EXISTS (SELECT 1 FROM diagnoses e
-                WHERE e.attempt_id = a.id AND e.created_at <= p.created_at)
-        """),
-    ),
-    Seam(
-        "prediction-without-act",
-        _sql("""
-            SELECT p.id, p.act FROM predictions p WHERE p.created_at < :day AND NOT CASE p.act
-                WHEN 'recall' THEN EXISTS (SELECT 1 FROM recall_attempts r
-                    WHERE r.user_id = p.user_id AND r.template_id = p.template_id
-                    AND r.created_at >= p.created_at)
-                WHEN 'sitting' THEN EXISTS (SELECT 1 FROM sittings s
-                    WHERE s.user_id = p.user_id AND s.problem_id = p.problem_id
-                    AND s.started_at >= p.created_at)
-                ELSE EXISTS (SELECT 1 FROM card_runs r
-                    WHERE r.user_id = p.user_id AND r.card_id = p.card_id
-                    AND r.started_at >= p.created_at)
-            END
-        """),
-    ),
-]
-
-
 def _stale_items(root: Database, _now: datetime) -> Found:
     with root.connect() as conn:
         held = conn.execute(
@@ -251,6 +173,22 @@ CARDS = [
         """),
     ),
     Seam("item-stale-form", _stale_items),
+    Seam(
+        "prediction-without-act",
+        _sql("""
+            SELECT p.id, p.act FROM predictions p WHERE p.created_at < :day AND NOT CASE p.act
+                WHEN 'recall' THEN EXISTS (SELECT 1 FROM recall_attempts r
+                    WHERE r.user_id = p.user_id AND r.template_id = p.template_id
+                    AND r.created_at >= p.created_at)
+                WHEN 'sitting' THEN EXISTS (SELECT 1 FROM sittings s
+                    WHERE s.user_id = p.user_id AND s.problem_id = p.problem_id
+                    AND s.started_at >= p.created_at)
+                ELSE EXISTS (SELECT 1 FROM card_runs r
+                    WHERE r.user_id = p.user_id AND r.card_id = p.card_id
+                    AND r.started_at >= p.created_at)
+            END
+        """),
+    ),
 ]
 
 CORPUS = [
@@ -385,4 +323,4 @@ AI_AND_ACCOUNT = [
     Seam("account-unpruned", _unpruned),
 ]
 
-SEAMS = [*SITTING, *FAILURE, *CARDS, *CORPUS, *KNOWLEDGE, *AI_AND_ACCOUNT]
+SEAMS = [*SITTING, *CARDS, *CORPUS, *KNOWLEDGE, *AI_AND_ACCOUNT]

@@ -59,11 +59,9 @@ fixed here rather than by whatever executed it.
 
 - **A crashed case carries what raised it**, as a traceback prints it over the
   solution's own lines. The runner's frames are left out, since they name no
-  line the solver wrote. The solver reads which line raised, and a diagnosis
-  reads a compile error the outcome alone would lose.
-- **The error is stored on the case result**, not only shown.
-  `../cli/diagnoser.md` has a diagnosis read a compile error months after the
-  attempt, when only the record is left.
+  line the solver wrote. The solver reads which line raised.
+- **The error is stored on the case result**, not only shown. The
+  Submissions tab reads the traceback of an earlier attempt from the record.
 - **A case result names the rule that decided it**, as `rule`: `equal`,
   `close`, `unordered` or `unordered_close`. A stored verdict is re-read
   against the rule it was decided by, not the rule the runner applies later.

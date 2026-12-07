@@ -5,7 +5,7 @@ from sqlalchemy import insert, text
 
 from climb.api.spend_figures import UNCITED, spend_figures
 from climb.calls import CallLog
-from climb.log.table import diagnoses
+from climb.log.table import attempt_claims
 from climb.ratings.table import difficulty_draws
 
 NOW = datetime(2026, 11, 23, 12, tzinfo=UTC)
@@ -30,7 +30,7 @@ def test_spend_reads_by_the_part_citing_each_call(database):
     """An uncited call reads as uncited, and a call with no cost is counted."""
     calls = CallLog(database)
     at = NOW - timedelta(days=1)
-    for id, cost in (("c-judge", 0.5), ("c-judge-2", 0.25), ("c-diag", None), ("c-lost", 0.08)):
+    for id, cost in (("c-judge", 0.5), ("c-judge-2", 0.25), ("c-claim", None), ("c-lost", 0.08)):
         calls.append(a_call(id, created_at=at, cost=cost))
     draw = {"created_at": at, "problem_id": "p", "judged": 1500}
     replica(
@@ -38,14 +38,16 @@ def test_spend_reads_by_the_part_citing_each_call(database):
         (difficulty_draws, draw | {"id": "d1", "call_id": "c-judge"}),
         (difficulty_draws, draw | {"id": "d2", "call_id": "c-judge-2"}),
         (
-            diagnoses,
+            attempt_claims,
             {
                 "id": "g1",
                 "created_at": at,
                 "attempt_id": "a",
-                "cause": "slip",
-                "evidence": "e",
-                "call_id": "c-diag",
+                "techniques": ["greedy"],
+                "declined": False,
+                "source": "classifier",
+                "informed_by": [],
+                "call_id": "c-claim",
             },
         ),
     )
@@ -54,7 +56,7 @@ def test_spend_reads_by_the_part_citing_each_call(database):
 
     assert [(one.part, one.calls, one.cost) for one in read.spend] == [
         ("difficulty · judge", 2, 0.75),
-        ("diagnoser", 1, 0.0),
+        ("classifier", 1, 0.0),
         (UNCITED, 1, 0.08),
     ]
     assert read.uncosted == 1

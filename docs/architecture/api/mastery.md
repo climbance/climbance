@@ -160,9 +160,6 @@ replayed from.
   a key line each come from a named template, so neither tests spotting the
   technique, and neither writes a solution. The board shows the judgement
   rates beside mastery, as [`short-exercises.md`](short-exercises.md) gives.
-- **The execution score reads no diagnosis, even a measured one.** An
-  unlabelled sitting scores by its verdict alone. An untested diagnosis would
-  put a guess where the user's own answer belongs.
 
 Deferred, since only use answers each:
 

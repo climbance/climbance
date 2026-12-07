@@ -16,7 +16,7 @@ card states. Each component below is named by its id in `../model.toml`.
 | Workflow area | Workflows this journey uses |
 |---|---|
 | [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Read and mark a lesson |
-| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Diagnose a failure and select the next rep<br>Start and advance a card run<br>Recall a template<br>Judge a solution or fill a key line<br>Execute untrusted learner code |
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Start and advance a card run<br>Recall a template<br>Judge a solution or fill a key line<br>Execute untrusted learner code |
 | [Author and publish content](workflows.md#author-and-publish-content) | Publish cards<br>Match solutions to card templates<br>Build short exercise items |
 
 ## 1. The cards list
@@ -189,5 +189,3 @@ differences are in layout and input.
 | A recall | a recall attempt, with its hints and its cases' outcome | `template-schedule`, as a review; `card-states`, for graduation and a lapse; `core-recall`, for the next draw; the cards list's recall marks |
 | A judgement | a judgement | the board's two rates per technique; the next item's draw |
 | A fill | a fill | the next item's draw |
-
-`failure-diagnosed.md` follows a failed sitting into a recall the pick serves.

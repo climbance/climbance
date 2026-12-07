@@ -15,13 +15,12 @@ from climb.api.picks import (
     gathered,
     ladders_corpus,
     logged_problems,
-    user_slips,
 )
 from climb.board.ability import Ability, ability
 from climb.cards import CardStore
 from climb.cards.catalogue import CardTopic, catalogue_topic
 from climb.cards.graph import depths
-from climb.graduation import Next, Slip, fold
+from climb.graduation import Next, fold
 from climb.grouping import held
 from climb.ladder import (
     CardState,
@@ -285,11 +284,7 @@ def card(root: Root, user_id: UserId, slug: str) -> Studied:
     waiting = [] if run else locked_by(found, cards, runs, corpus, attempts, user_id=user_id)
     recalls = RecallLog(root).for_card(user_id, found.id)
     by_id = {one.id: one for one in problems}
-    # a card not started reads no slip, since no state past its ladder is read
-    slipped: frozenset[Slip] = frozenset()
-    if run:
-        slipped = user_slips(root, user_id, by_id, attempts, cards, ran=ran)
-    state, waits, due = fold(found, run, resolved.rungs, attempts, by_id, recalls, slipped, ran=ran)
+    state, waits, due = fold(found, run, resolved.rungs, attempts, by_id, recalls, ran=ran)
     folded = CardReading(
         card=found,
         depth=depths(cards)[found.slug],

@@ -6229,15 +6229,6 @@
         "title": "CaseRule",
         "description": "Which comparison decided a returned value: `api/runner.md`."
       },
-      "Cause": {
-        "type": "string",
-        "enum": [
-          "slip",
-          "form"
-        ],
-        "title": "Cause",
-        "description": "The two-way verdict a diagnosis names: `cli/diagnoser.md`."
-      },
       "CertificationExam": {
         "properties": {
           "id": {
@@ -6556,128 +6547,6 @@
           "app"
         ],
         "title": "DeviceKind"
-      },
-      "Diagnosis": {
-        "properties": {
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "effort": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Effort"
-          },
-          "prompt_hash": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prompt Hash"
-          },
-          "call_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Call Id"
-          },
-          "pin": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pin"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          },
-          "temperature": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Temperature"
-          },
-          "cost": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cost"
-          },
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "attempt_id": {
-            "type": "string",
-            "title": "Attempt Id"
-          },
-          "cause": {
-            "$ref": "#/components/schemas/Cause"
-          },
-          "evidence": {
-            "type": "string",
-            "title": "Evidence"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "attempt_id",
-          "cause",
-          "evidence"
-        ],
-        "title": "Diagnosis",
-        "description": "Why an attempt failed, inferred. The machine counterpart of\n`SelfLabel`."
       },
       "DraftCount": {
         "properties": {
@@ -8505,8 +8374,7 @@
           "match --by-hand",
           "difficulty judge",
           "judge build",
-          "fill build",
-          "diagnose attempts"
+          "fill build"
         ],
         "title": "Pass",
         "description": "The command that clears what waits, as the author runs it."
@@ -11814,13 +11682,6 @@
             "type": "array",
             "title": "Self Labels"
           },
-          "diagnoses": {
-            "items": {
-              "$ref": "#/components/schemas/Diagnosis"
-            },
-            "type": "array",
-            "title": "Diagnoses"
-          },
           "judgements": {
             "items": {
               "$ref": "#/components/schemas/Judgement"
@@ -12012,7 +11873,6 @@
           "verifications",
           "claims",
           "self_labels",
-          "diagnoses",
           "judgements",
           "fills",
           "predictions",

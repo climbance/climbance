@@ -1,7 +1,7 @@
 # Journey and workflow map
 
 Each row names an operation with an outcome, an entry point, and the paths
-that use it. The [journey index](README.md) describes the ten journeys
+that use it. The [journey index](README.md) describes the nine journeys
 in the architecture model. The links in the last column let a reader find
 all the workflows for one journey or all the consumers of one workflow.
 
@@ -20,7 +20,7 @@ from commands, scripts, and automation.
 | Module authoring | A person or agent writes, checks, and reviews a knowledge module before publication. | [Concept-author instructions](../../../.claude/skills/concept-author/SKILL.md), [solver instructions](../../../.claude/skills/solver/SKILL.md), [module CLI](../../../src/climb/cli/module.py) |
 | Card authoring | A person or agent writes and checks a card before publication. | [Card-author instructions](../../../.claude/skills/card-author/SKILL.md), [card CLI](../../../src/climb/cli/card.py) |
 | Corpus production | An author or operator produces and maintains verified practice content. | [CLI dispatch](../../../src/climb/cli/commands.py), [author review](author-review.md) |
-| Evaluation | An author or operator measures generation, classifiers, diagnosis, and learning signals. | [CLI dispatch](../../../src/climb/cli/commands.py), [author figures](../../../src/climb/api/author.py) |
+| Evaluation | An author or operator measures generation, classifiers, and learning signals. | [CLI dispatch](../../../src/climb/cli/commands.py), [author figures](../../../src/climb/api/author.py) |
 | Operations | A maintainer manages access, deploys clients and services, and maintains the store. | [Recipes](../../../justfile), [deployment](../concepts/deployment.md) |
 
 ## Learn and review
@@ -50,20 +50,19 @@ cases and results the learner can see.
 
 | Workflow | Entry point and outcome | Journeys and other consumers |
 |---|---|---|
-| Browse and pick an algorithm problem | The board, technique view, list, and pick endpoints offer a problem from the corpus. [API reads](../../../src/climb/api/reads.py), [Picking](../api/pick.md) | [Sitting](sitting.md), [Failure and next pick](failure-diagnosed.md), [Cards and recall](cards-and-recall.md), Assisted solving |
+| Browse and pick an algorithm problem | The board, technique view, list, and pick endpoints offer a problem from the corpus. [API reads](../../../src/climb/api/reads.py), [Picking](../api/pick.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Open a statement and recover editor work | The problem, statement, and carry reads give the editor its context. The clients keep unsent edits, and ordinary practice can restore a previous solve. [Sitting journey](sitting.md), [Sitting view](../../../web/src/components/SittingView.tsx) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Run a practice clock | Start begins timing on the user's press. App visibility can pause and resume the clock, and the idle bound closes inactive sittings. [Practice clock](../api/sitting.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
-| Grade an algorithm submission | The practice submission endpoint judges the code and records the attempt. [Submission](../api/submission.md) | [Sitting](sitting.md), [Failure and next pick](failure-diagnosed.md), [Cards and recall](cards-and-recall.md), Assisted solving |
-| Record a technique claim and failure label | The post-attempt prompts let learners describe their technique and the cause of failure. [Claims](../api/attempt-claims.md), [Labels](../api/self-labels.md) | [Sitting](sitting.md), [Failure and next pick](failure-diagnosed.md), [Cards and recall](cards-and-recall.md), Evaluation |
-| Diagnose a failure and select the next rep | Stored attempts, labels, and measured diagnoses update mastery and guide the next pick. [Failure and next pick](failure-diagnosed.md), [Picking](../api/pick.md) | [Failure and next pick](failure-diagnosed.md), [Sitting](sitting.md), [Cards and recall](cards-and-recall.md) |
-| Start and advance a card run | The card's start entry creates a run and selects probes. Attempts and recall advance the ladder and can graduate the card. [Card runs](../api/card-runs.md), [Card states](../api/card-states.md) | [Cards and recall](cards-and-recall.md), [Failure and next pick](failure-diagnosed.md) |
-| Recall a template | The recall prompt and its hints guide a recall attempt. The engine runs the typed form and records a review. [Recall](../api/recall.md) | [Cards and recall](cards-and-recall.md), [Failure and next pick](failure-diagnosed.md) |
+| Grade an algorithm submission | The practice submission endpoint judges the code and records the attempt. [Submission](../api/submission.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
+| Record a technique claim and failure label | The post-attempt prompts let learners describe their technique and the cause of failure. [Claims](../api/attempt-claims.md), [Labels](../api/self-labels.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Evaluation |
+| Start and advance a card run | The card's start entry creates a run and selects probes. Attempts and recall advance the ladder and can graduate the card. [Card runs](../api/card-runs.md), [Card states](../api/card-states.md) | [Cards and recall](cards-and-recall.md) |
+| Recall a template | The recall prompt and its hints guide a recall attempt. The engine runs the typed form and records a review. [Recall](../api/recall.md) | [Cards and recall](cards-and-recall.md) |
 | Judge a solution or fill a key line | The next-item and submission routes draw and score the short exercises. [Short exercises](../api/short-exercises.md) | [Cards and recall](cards-and-recall.md), [Author review](author-review.md) (item supply and activity) |
 | Report a problem and decide whether to keep it | A problem report reaches the author inbox. `climb problem --keep` or `--retire` records the decision. [Retirement requests](../api/retirement-requests.md), [Problem CLI](../../../src/climb/cli/problem.py) | [Sitting](sitting.md), [Author review](author-review.md), Corpus production |
 | Ask the in-editor assistant and record suggestion use | Assistant turns return suggestions. The editor can insert code, and the engine derives the suggestion's fate from recorded events and submissions. [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving |
 | Run custom cases in an assisted sitting | The assisted editor sends code and custom inputs to the execution service and displays the result. [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving |
 | Open and grade an AI task | AI task routes open a sitting, grade the component on hidden data, accept a decision where offered, and reveal slice or reference results. [AI sitting](../api/ai-sitting.md) | [AI task](ai-task-sitting.md), Evaluation (task grading) |
-| Execute untrusted learner code | The runner and broker execute a submission under the sandbox limits. [Runner](../api/runner.md) | [Sitting](sitting.md), [Failure and next pick](failure-diagnosed.md), [Cards and recall](cards-and-recall.md), [AI task](ai-task-sitting.md), Assisted solving |
+| Execute untrusted learner code | The runner and broker execute a submission under the sandbox limits. [Runner](../api/runner.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), [AI task](ai-task-sitting.md), Assisted solving |
 
 ## Account and support
 
@@ -107,7 +106,6 @@ Operational workflows support the deployed service and installed clients.
 | Workflow | Entry point and outcome | Journeys and other consumers |
 |---|---|---|
 | Score classifiers | `climb score` compares classifier claims against the hand-labelled eval set. [Eval set](../cli/eval-set.md) | Evaluation, [Author review](author-review.md) |
-| Evaluate or run diagnosis | `climb diagnose` scores diagnosis or applies it to stored attempts. [Diagnoser](../cli/diagnoser.md) | Evaluation, [Author review](author-review.md), [Failure and next pick](failure-diagnosed.md) |
 | Audit generated solutions and verdicts | `climb generate --replay` revisits generation call sites. `climb spot draw` and `read` sample and score verdicts for review. [Generation replay](../cli/generation/replay.md), [CLI dispatch](../../../src/climb/cli/commands.py) | Evaluation, Corpus production |
 | Dispatch and record model calls | Generation, evaluation, and assistance send calls through configured transports and keep call records for review. [Model calls](../cli/calls.md), [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving, Module authoring (reverification), Corpus production, Evaluation, [Author review](author-review.md) |
 | Check consistency and migrate the store | `climb seams` reports broken hand-offs. Alembic recipes apply schema changes. [Seam checks](../cli/seam-checks.md), [Recipes](../../../justfile) | Operations, Corpus production |

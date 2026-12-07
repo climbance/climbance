@@ -2330,12 +2330,6 @@ export interface components {
      * @enum {string}
      */
     CaseRule: 'equal' | 'close' | 'unordered' | 'unordered_close';
-    /**
-     * Cause
-     * @description The two-way verdict a diagnosis names: `cli/diagnoser.md`.
-     * @enum {string}
-     */
-    Cause: 'slip' | 'form';
     /** CertificationExam */
     CertificationExam: {
       /** Id */
@@ -2479,41 +2473,6 @@ export interface components {
      * @enum {string}
      */
     DeviceKind: 'browser' | 'app';
-    /**
-     * Diagnosis
-     * @description Why an attempt failed, inferred. The machine counterpart of
-     *     `SelfLabel`.
-     */
-    Diagnosis: {
-      /** Model */
-      model?: string | null;
-      /** Effort */
-      effort?: string | null;
-      /** Prompt Hash */
-      prompt_hash?: string | null;
-      /** Call Id */
-      call_id?: string | null;
-      /** Pin */
-      pin?: string | null;
-      /** Provider */
-      provider?: string | null;
-      /** Temperature */
-      temperature?: number | null;
-      /** Cost */
-      cost?: number | null;
-      /** Id */
-      id: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Attempt Id */
-      attempt_id: string;
-      cause: components['schemas']['Cause'];
-      /** Evidence */
-      evidence: string;
-    };
     /** DraftCount */
     DraftCount: {
       state: components['schemas']['WritingState'];
@@ -3250,8 +3209,7 @@ export interface components {
      * @description The command that clears what waits, as the author runs it.
      * @enum {string}
      */
-    Pass:
-      'claim --by-hand' | 'match --by-hand' | 'difficulty judge' | 'judge build' | 'fill build' | 'diagnose attempts';
+    Pass: 'claim --by-hand' | 'match --by-hand' | 'difficulty judge' | 'judge build' | 'fill build';
     /** Pause */
     Pause: {
       /**
@@ -4527,8 +4485,6 @@ export interface components {
       claims: components['schemas']['AttemptClaim'][];
       /** Self Labels */
       self_labels: components['schemas']['SelfLabel'][];
-      /** Diagnoses */
-      diagnoses: components['schemas']['Diagnosis'][];
       /** Judgements */
       judgements: components['schemas']['Judgement'][];
       /** Fills */

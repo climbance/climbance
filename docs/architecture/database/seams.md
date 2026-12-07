@@ -14,8 +14,8 @@ The rules read the store alone and write nothing, so they can run on prod.
 - **Each rule has an id**, the first column of its table. `climb seams`
   lists the breaking rows under each id, as `../cli/seam-checks.md` gives.
 - **A rule on work the author runs by hand waits for the grace period, seven
-  days.** `climb diagnose attempts`, `climb claim attempts`, `climb match` and
-  `difficulty judge` run on no schedule. A row younger than the grace period
+  days.** `climb claim attempts`, `climb match` and `difficulty judge` run on no
+  schedule. A row younger than the grace period
   is not yet late.
 - **A rule names a derived reading only through the fold the engine already
   runs.** A card state, mastery and a question state are derived from the log
@@ -37,26 +37,14 @@ Written by `sitting`, `submission`, `attempt-log`, `attempt-claims` and
 | `attempt-after-end` | An attempt finished after its sitting's `ended_at` | `rating`, which counts an ended sitting as one game |
 | `attempt-unverified` | An attempt with code and no attempt verification | `card-states`, for solved rungs; the board's counts |
 | `solved-against-cases` | An attempt whose `solved` disagrees with its verification: solved with a case not passed, or unsolved with every case passed | `mastery`, `template-schedule` and `card-states`, which read `solved` alone |
-| `label-against-verdict` | A self-label of `speed` or `none` on an unsolved attempt, or of `gap`, `rust` or `syntax` on a solved one | `card-states`, for a lapse; `mastery`, for the execution score |
+| `label-against-verdict` | A self-label of `speed` or `none` on an unsolved attempt, or of `gap`, `rust` or `syntax` on a solved one | `mastery`, for the execution score |
 | `claim-outside-vocabulary` | An attempt claim naming a technique the vocabulary lacks | the board and `mastery`, which credit only the vocabulary's techniques |
 | `unclaimed-attempt` | An attempt with code and no attempt claim, past the grace period | `mastery`, which falls back to the problem's techniques where `climb claim attempts` should have read the code |
 
-## The failure and the next pick
-
-Written by `self-labels`, `diagnoser` and `predictions`, in
-`../journeys/failure-diagnosed.md`.
-
-| Rule | Rows that break it | Reader that misreads them |
-|---|---|---|
-| `failure-undiagnosed` | A failed attempt with code and no diagnosis, past the grace period | `card-states`, which lapses the card where no label stands; `climb diagnose score` |
-| `diagnosis-unmeasured` | An unlabelled failed attempt with diagnoses, none written at the baseline prompt by a configuration `MEASURED` in `climb.diagnoser` names | `card-states`, which ignores the diagnosis and lapses the card as if none were written |
-| `diagnosis-after-pick` | A `slip` diagnosis on an unlabelled failed attempt, where the user opened a pick on the problem's target template between the attempt and the diagnosis | `pick`, which aimed a recall at a form the diagnosis says the user held |
-| `prediction-without-act` | A prediction older than a day with no act of its kind after it: no recall attempt of its template, no sitting on its problem, no card run of its card | the calibration of each prediction against its act's outcome |
-
 ## Cards and recall
 
-Written by `card-runs`, `recall`, `short-exercises`, the seed, the matcher
-and `climb judge build` and `climb fill build`, in
+Written by `card-runs`, `recall`, `predictions`, `short-exercises`, the seed,
+the matcher and `climb judge build` and `climb fill build`, in
 `../journeys/cards-and-recall.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
@@ -65,7 +53,8 @@ and `climb judge build` and `climb fill build`, in
 | `technique-without-questions` | A card whose technique's live subtopics hold no live question | mastery's knowledge part, which no queue's answer can move |
 | `core-template-without-rung` | A core code template no live problem's solution has a template match for | the ladder, which then asks no rung of that form, so the card consolidates without it |
 | `probe-retired` | A card run's historical probe assignment on a retired problem | `pick` skips the problem and `card-states` applies the retirement rule in [`card-runs.md`](../api/card-runs.md). The count retains these assignments. |
-| `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds; the diagnoser's labelled mutants |
+| `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds |
+| `prediction-without-act` | A prediction older than a day with no act of its kind after it: no recall attempt of its template, no sitting on its problem, no card run of its card | the calibration of each prediction against its act's outcome |
 
 The released `algo` module covers 13 subtopics. Its knowledge coverage
 omits `backtracking`, `bellman-ford`, `binary-search-tree`, `bitmask-dp`,
@@ -139,8 +128,7 @@ These hand-offs cross two features, and the store cannot show them broken.
   their rules.** A seam rule would repeat those checks.
 - **A card state, a met card and mastery have no stored value**, as the
   opening section gives. The rules over their inputs are
-  `label-against-verdict`, `diagnosis-unmeasured`, `failure-undiagnosed` and
-  `core-template-without-rung`.
+  `label-against-verdict` and `core-template-without-rung`.
 - **A problem's target and a retirement's reason are held by check
   constraints.** A problem names one target. A retired problem names its
   reason.

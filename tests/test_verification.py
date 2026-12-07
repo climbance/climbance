@@ -63,8 +63,8 @@ def test_a_result_is_per_case_and_says_how_it_went():
 
 
 def test_the_outcomes_are_the_four_a_failure_mode_reads_apart():
-    """Only one of the three failures is evidence of slowness, so a bare
-    pass-or-fail would collapse the distinction a diagnosis needs."""
+    """Only one of the three failures is evidence of slowness, and a bare
+    pass-or-fail would not say which."""
     assert set(CaseOutcome) == {
         CaseOutcome.PASSED,
         CaseOutcome.WRONG,

@@ -22,10 +22,6 @@ and the navigation that opens every other author page from it.
   - `judge build`: the templates whose judgement items are not served at the
     template's current code, which are the templates the build would rebuild.
   - `fill build`: the same count for the key-line items.
-  - `diagnose attempts`: every user's failed attempts with code that carry no
-    diagnosis at the default configuration and prompt hash, which are the
-    attempts the command would read. The pick reads a diagnosis where no
-    self-label stands, so an undiagnosed attempt aims the pick at the form.
 - **The problems needing attention read as one row**, counting the served
   problems that carry an attention flag. The row links to the problems page
   filtered by `?flag=any`, and `../problems/README.md` gives the flags.

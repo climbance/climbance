@@ -116,7 +116,7 @@ opened item reads in.
 ## What stays a command
 
 - **Every command that writes stays a command**: `generate`, `seed`, `claim`,
-  `match`, `difficulty`, `diagnose`, `judge`, `fill` and `log erase`.
+  `match`, `difficulty`, `judge`, `fill` and `log erase`.
   A page earns one of these actions only after the author has used the page
   that shows what the action would change.
 - **A command that makes model calls to measure stays a command**: `score`.

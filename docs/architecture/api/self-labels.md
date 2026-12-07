@@ -4,22 +4,16 @@ The user's own verdict on why an attempt went the way it did. A self-label is
 reported, not inferred. It is its own record rather than a field on the
 attempt, for the same reason a claim is.
 
-- **A self-label is only ever the user's.** A machine answering the same
-  question produces a `Diagnosis`. Self-label and diagnosis are separate
-  records because the eval scores one against the other, and a shared record
-  read latest-first would let the machine supersede the evidence it is measured
-  against.
+- **A self-label is only ever the user's.** No model call writes one.
 - **One label per attempt**, and the latest wins on read.
 - **The sitting review offers the optional label beside the technique claim.**
   The technique claim draws on the submitted code. The label relies on the
-  learner remembering why the attempt went the way it did. A `Diagnosis`
-  can use evidence that persists, such as a timeout or a compile error.
+  learner remembering why the attempt went the way it did.
 
 ## What each mode selects
 
 `FailureMode` is the vocabulary a self-label names a mode from. A mode says why
-the attempt went the way it did. A diagnosis names a cause instead, as
-`../cli/diagnoser.md` gives.
+the attempt went the way it did.
 
 ### The modes
 

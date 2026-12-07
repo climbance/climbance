@@ -15,7 +15,7 @@ rules.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Diagnose a failure and select the next rep<br>Report a problem and decide whether to keep it<br>Execute untrusted learner code |
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Report a problem and decide whether to keep it<br>Execute untrusted learner code |
 | [Account and support](workflows.md#account-and-support) | Send feedback and surface client or runner faults |
 
 ## 1. Choosing a problem
@@ -26,8 +26,7 @@ rules.
   phone, the Algorithms tab opens the board.
   `../web-app/pages/practice/board/README.md` gives the board.
 - **The board serves one pick above its lists.** The pick is the schedule's
-  offer, read by `pick` from the three folds. `failure-diagnosed.md` follows
-  how a failed sitting moves the next pick.
+  offer, read by `pick` from the three folds.
 - **`practice-screens` in the shared core computes what each of the three
   pages says**, so both clients name the same rows in the same order.
 - **Choosing stores nothing.** A candidate is listed without its statement, as
@@ -126,11 +125,8 @@ reasons.
 | Step | Stores | Read later by |
 |---|---|---|
 | Start timer, and each pause, resume and stop | the timer, revised in place | `card-states`, for skipped rungs |
-| Each submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs; the diagnoser, for a failed attempt |
+| Each submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs |
 | A submission the sandbox did not answer | a run fault | `submission`, against the caps; the author's inbox |
 | The claim | an attempt claim | `mastery`, crediting the techniques; the board's counts |
-| The label | a self-label | `mastery`, for the failure mode; the diagnoser, scored against it |
+| The label | a self-label | `mastery`, for the failure mode |
 | The retirement press | a retirement request | the author's inbox, through `author-reads` |
-
-`failure-diagnosed.md` follows the stored attempt and label into the next
-pick.

@@ -2,15 +2,14 @@
 
 Properties the system holds at all times.
 
-- Attempts, attempt claims, self-labels and diagnoses are append-only: no
+- Attempts, attempt claims and self-labels are append-only: no
   record is ever revised or removed in place. Erasing one user's whole log is
   a different act, and `log-records.md` gives how it is taken.
 - Every record keyed to an attempt carries an engine-minted `id`, its
   `attempt_id` and `created_at`.
 - The user's own record stands over the machine's answer to the same question,
-  whichever was written later: a attempt claim resolves user-first, and a
-  diagnosis never supersedes a self-label. The machine's record is kept and
-  scored, never deleted and never promoted.
+  whichever was written later: an attempt claim resolves user-first. The
+  machine's record is kept and scored, never deleted and never promoted.
 - Every reference in an append-only record is engine-minted, so the log stays
   readable without anything outside the engine.
 - Aggregates are derived views, never stored truth.

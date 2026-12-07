@@ -230,7 +230,7 @@ def test_a_record_keyed_to_an_attempt_carries_what_the_log_needs():
         for _, cls in inspect.getmembers(schema, inspect.isclass)
         if issubclass(cls, BaseModel) and "attempt_id" in cls.model_fields
     ]
-    assert {cls.__name__ for cls in keyed} >= {"AttemptClaim", "SelfLabel", "Diagnosis"}
+    assert {cls.__name__ for cls in keyed} >= {"AttemptClaim", "SelfLabel"}
     lacking = [
         f"{cls.__name__}.{field}"
         for cls in keyed

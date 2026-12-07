@@ -24,17 +24,17 @@ stateDiagram-v2
     acquiring --> graduated: the last required rung is solved, with no form to recall and a probe solved
     consolidating --> acquiring: a required rung joins the ladder unsolved
     consolidating --> graduated: every form is recalled after its spaced check opened, and a probe is solved
-    graduated --> lapsed: a recall fails, or a sitting fails and missed the form
-    lapsed --> graduated: every lapsed form is recalled after its spaced check opened, or the failed sitting is solved or read as holding the form
+    graduated --> lapsed: a recall fails, or a sitting on a problem written for the form fails
+    lapsed --> graduated: every lapsed form is recalled after its spaced check opened, or the failed sitting is solved
 ```
 
 <!-- end of the generated states -->
 
 - **The fold makes no change of state the diagram lacks.**
   `tests/test_card_state_machine.py` holds one log per arrow, and replays
-  generated logs of runs, attempts, recalls, labels, diagnoses and a rung
-  joining. A change of state outside the machine fails the test. A rung or a
-  probe leaving the ladder is not replayed.
+  generated logs of runs, attempts, recalls and a rung joining. A change of
+  state outside the machine fails the test. A rung or a probe leaving the
+  ladder is not replayed.
 - **A card state is one user's.** The card is global and the log is private,
   so two users studying one card read two card states.
 - **A card state is derived on every read and never stored.** The card run
@@ -61,18 +61,16 @@ stateDiagram-v2
   [`template-schedule.md`](template-schedule.md) gives the check. A card is
   done once it graduates.
 - **Lapsed: a graduated card one of whose templates has had a review rated
-  Again since graduation, by a failure that missed the form.** A form can be
-  lost after the card graduated, and a card left graduated on a lost form is
-  never offered again.
-- **A failed sitting that held the form leaves the card graduated.** The
-  sitting's last attempt is labelled `syntax` or `speed`, or carries no label
-  and a measured diagnosis of `slip`. A self-label stands over a diagnosis. A
-  slip is not a lost form, so a recall would ask for what the solver holds.
-  The Again still enters FSRS, as `template-schedule.md` gives.
-- **A failed recall, a `gap` or `rust` label, and an unlabelled undiagnosed
-  failure each lapse the card.** With no evidence, the failure reads as a
-  missed form. A label or a diagnosis given later can move the card from
-  lapsed back to graduated, since the state is derived on every read.
+  Again since graduation.** A form can be lost after the card graduated, and
+  a card left graduated on a lost form is never offered again.
+- **A failed recall lapses the card, and so does a failed sitting on a
+  problem written for the template.** Each is a review rated Again, as
+  `template-schedule.md` gives. No record says whether a failed sitting lost
+  the form or slipped in code outside the form. A slip therefore lapses the
+  card too, and costs one recall of a form the solver holds.
+- **A failed sitting solved later no longer lapses the card.** The sitting's
+  rating is read from its attempts on every read, so a solve in the same
+  sitting replaces the Again.
 
 ## Graduating
 

@@ -161,8 +161,8 @@ stored with the corpus or in git.
 ## Where models sit, and the rules over them
 
 Models write problems, read which techniques a solution used, match solutions
-to card templates, judge difficulty and name why a failed solution failed. No
-model is trained or fine-tuned anywhere in the engine.
+to card templates and judge difficulty. No model is trained or fine-tuned
+anywhere in the engine.
 
 - **The user's record stands over the machine's**, whichever was written
   later. A machine reading of an attempt the user already claimed is kept and
@@ -175,9 +175,8 @@ model is trained or fine-tuned anywhere in the engine.
   and its timings. The call log is domain-free, so a new kind of reading
   reuses it unchanged.
 - **Each reader is scored against a hand-made reference.** The classifier is
-  scored against hand-claimed attempts, the matcher against a hand pass, and
-  the diagnosis call against labelled mutants. Configurations are compared
-  over the items every one of them read.
+  scored against hand-claimed attempts, and the matcher against a hand pass.
+  Configurations are compared over the items every one of them read.
 
 ## Architecture
 

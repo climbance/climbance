@@ -9,17 +9,16 @@ from climb.log.table import (
     attempt_verification_case_results,
     attempt_verifications,
     attempts,
-    diagnoses,
     self_labels,
 )
 from climb.log.users import known
-from climb.schema import Attempt, AttemptClaim, AttemptVerification, Diagnosis, SelfLabel
-from climb.storage import Database, Log, among
+from climb.schema import Attempt, AttemptClaim, AttemptVerification, SelfLabel
+from climb.storage import Database, Log
 
 
 class AttemptLog:
-    """The private log: attempts, their verifications, claims, self-labels and
-    diagnoses, one append-only table each. A reader given a user reads that
+    """The private log: attempts, their verifications, claims and self-labels,
+    one append-only table each. A reader given a user reads that
     user's records alone, in the query."""
 
     def __init__(self, root: Database) -> None:
@@ -27,7 +26,6 @@ class AttemptLog:
         self._attempts = Log(root, attempts, Attempt)
         self._claims = Log(root, attempt_claims, AttemptClaim)
         self._self_labels = Log(root, self_labels, SelfLabel)
-        self._diagnoses = Log(root, diagnoses, Diagnosis)
 
     def append_attempt(self, attempt: Attempt) -> None:
         with self.root.transaction():
@@ -55,9 +53,6 @@ class AttemptLog:
 
     def append_self_label(self, label: SelfLabel) -> None:
         self._self_labels.append(label)
-
-    def append_diagnosis(self, diagnosis: Diagnosis) -> None:
-        self._diagnoses.append(diagnosis)
 
     def attempts(
         self,
@@ -124,15 +119,6 @@ class AttemptLog:
 
     def self_labels(self, user_id: str | None = None) -> list[SelfLabel]:
         return self._self_labels.where(*theirs(self_labels, user_id))
-
-    def diagnoses(self, user_id: str | None = None) -> list[Diagnosis]:
-        return self._diagnoses.where(*theirs(diagnoses, user_id))
-
-    def diagnosed(self, attempt_ids: Collection[str]) -> list[Diagnosis]:
-        """The diagnoses of the attempts named; no query where none is."""
-        if not attempt_ids:
-            return []
-        return self._diagnoses.where(among(diagnoses.c.attempt_id, attempt_ids))
 
 
 def theirs(table: Table, user_id: str | None) -> list[ColumnElement[bool]]:

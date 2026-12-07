@@ -44,14 +44,13 @@ the classifier the set scores.
 
 The shared scorer is `climb.scorer`: the code scoring a model's verdicts against
 labels, an item at a time and a category per row. The classifier's score runs
-through it, an attempt per item and a technique per category. The diagnosis
-call's score runs through it too, an attempt or a labelled mutant per item and
-the implied cause per category. The matcher is to run through it next.
+through it, an attempt per item and a technique per category. The matcher is
+to run through it next.
 
 - **One scorer serves every model eval.** A score written per eval reports its
   own shares over its own denominators, and two such scores cannot be compared.
 - **The scorer knows items, categories and labels, and no domain record.** It
-  sits under every package it serves, so the diagnosis call can use it without
+  sits under every package it serves, so a second eval can use it without
   importing the classifier's code.
 - **Each row reports both directions.** `missed` counts a labelled category the
   model did not name, and `over` counts a category the model named without the
@@ -74,8 +73,8 @@ draws the sample and reads the author's marks back.
   spot check free of any domain record, so a judge outside the engine is
   checked by the same command.
 - **A text of one line prints beside its mark, and a longer one prints
-  indented below it.** A diagnosis's text is a statement and code, and code
-  joined onto one line cannot be read. `climb spot read` reads only unindented
+  indented below it.** A verdict's text can hold code, and code joined onto
+  one line cannot be read. `climb spot read` reads only unindented
   lines, so a text line never counts as a mark or a heading.
 - **The draw is per verdict kind, 20 of each by default.** A judge naming one
   kind thirteen times as often as the other would leave the rare kind a

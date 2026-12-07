@@ -148,7 +148,6 @@ const WAITING_WHAT: Record<WaitingPass['command'], [string, string]> = {
     "template's key-line items are not at its current code",
     "templates' key-line items are not at their current code",
   ],
-  'diagnose attempts': ['failed attempt carries no diagnosis', 'failed attempts carry no diagnosis'],
 };
 
 export function waitingLine(one: WaitingPass): string {

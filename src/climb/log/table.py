@@ -20,7 +20,6 @@ from climb.schema import (
     Arm,
     CaseOutcome,
     CaseRule,
-    Cause,
     ClaimSource,
     Client,
     Confidence,
@@ -277,19 +276,6 @@ self_labels = Table(
     Column("created_at", timestamp(), nullable=False),
     Column("attempt_id", Text, ForeignKey("attempts.id"), nullable=False, index=True),
     Column("mode", enumerated(FailureMode), nullable=False),
-)
-
-diagnoses = Table(
-    "diagnoses",
-    metadata,
-    Column("id", Text, primary_key=True),
-    appended_column(),
-    Column("created_at", timestamp(), nullable=False),
-    Column("attempt_id", Text, ForeignKey("attempts.id"), nullable=False, index=True),
-    Column("cause", enumerated(Cause), nullable=False),
-    Column("evidence", Text, nullable=False),
-    # a model wrote every diagnosis
-    call_column(nullable=False),
 )
 
 

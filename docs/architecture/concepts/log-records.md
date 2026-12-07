@@ -7,11 +7,10 @@ append-only apart from the sitting, which is revised while the sitting runs.
 
 ## Every record keyed to an attempt
 
-Claims, self-labels and diagnoses share a base: an engine-minted `id`, the
-`attempt_id` they assert about, and `created_at`. One reader orders all three,
-latest first, with append order breaking a tie. The `id` lets a record be
-cited, by an eval naming the diagnosis it scored or by a user correcting a
-claim.
+Claims and self-labels share a base: an engine-minted `id`, the `attempt_id`
+they assert about, and `created_at`. One reader orders both, latest first,
+with append order breaking a tie. The `id` lets a record be cited, as by a
+user correcting a claim.
 
 Ordering does not decide which record stands. The shared reader answers "in
 what order", and each record's own section says who wins.
@@ -19,7 +18,7 @@ what order", and each record's own section says who wins.
 ## One user's log
 
 - **One user's log is every sitting, test run, attempt, attempt
-  verification, attempt claim, self-label and diagnosis keyed to that user**,
+  verification, attempt claim and self-label keyed to that user**,
   and the calls a model made about the user's code or for the user's request.
 - **The knowledge log is part of it**: the user's answers, stints, module status
   changes, focuses, lesson marks, certification exams, setting changes,

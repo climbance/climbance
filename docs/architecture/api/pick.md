@@ -19,30 +19,15 @@ gives what each pick stores as the user takes it.
   written for the template that the user has not solved. A sitting reviews the
   form in use on a statement the user has not seen, where a recall reviews
   reproducing it. A template with no such problem is served as a recall.
-- **A failed sitting aims the pick at the form it missed, through the card's
-  lapse.** A failure that missed the form lapses a graduated card, as
-  `card-states.md` gives, and the pick serves the template's spaced check as
-  a recall. The check opens at least three days after the sitting. A problem
-  written for the template is served at its next due review, once the card
-  graduates again.
-- **A failed sitting that held the form aims nothing.** Its last attempt is
-  labelled `syntax` or `speed`, or carries no label and a measured `slip`
-  diagnosis. The card stays graduated, and its next due review is again a
-  problem. The Again still enters FSRS, since the rating reads the attempts
-  alone, so that review comes sooner, as `template-schedule.md` gives.
-- **Before graduation a failure aims nothing either.** An acquiring card
+- **A failed sitting aims the pick at its template, through the card's
+  lapse.** A failed sitting on a problem written for a template lapses a
+  graduated card, as `card-states.md` gives, and the pick serves the
+  template's spaced check as a recall. The check opens at least three days
+  after the sitting. A problem written for the template is served at its
+  next due review, once the card graduates again.
+- **Before graduation a failure aims nothing.** An acquiring card
   offers the failed rung again. A consolidating card reads its check from the
   new review.
-- **The card state reads a diagnosis only from a measured configuration, at
-  the baseline prompt.** A configuration is measured once its baseline column in
-  `climb diagnose score` reads 10 verdicts on the `syntax` row or the slip
-  mutants. `MEASURED` in `climb.diagnoser` names each measured configuration
-  with the digest of the system prompt it was measured on. A pick acting on an
-  unmeasured cause would aim practice on a guess. A tool's column is measured
-  apart, so a verdict given a tool is not read.
-- **On 2026-11-24 the default configuration was measured.** Its baseline named
-  `slip` on 78% [63–89%] of 37 slip mutants, and `form` on 90% [84–94%] of 125
-  labelled mutants, over the local store.
 - **Ties break on the lowest recall probability, then the shallowest card,
   then the lowest ability, then the slug.** Recall probability ranks the form
   closest to being lost. Depth then serves a form other forms build on before

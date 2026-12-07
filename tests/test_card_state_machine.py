@@ -7,7 +7,7 @@ from helpers import make_problem
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from climb.graduation import reading, slips
+from climb.graduation import reading
 from climb.ladder import CardState, Rung
 from climb.schema import (
     Attempt,
@@ -15,8 +15,6 @@ from climb.schema import (
     CardRun,
     CaseOutcome,
     CaseResult,
-    Cause,
-    FailureMode,
     Hint,
     Probe,
     RecallAttempt,
@@ -85,8 +83,6 @@ def states(recallable: int, events: list[Event]) -> list[CardState]:
     run: CardRun | None = None
     attempts: list[Attempt] = []
     recalls: list[RecallAttempt] = []
-    labels: dict[str, FailureMode] = {}
-    diagnosed: dict[str, Cause] = {}
     joined: datetime | None = None
     found = [CardState.NOT_STARTED]
     for n, (gap, kind, *rest) in enumerate(events):
@@ -126,10 +122,6 @@ def states(recallable: int, events: list[Event]) -> list[CardState]:
                     ],
                 )
             )
-        elif kind == "label" and attempts:
-            labels[attempts[rest[0] % len(attempts)].id] = rest[1]
-        elif kind == "diagnosis" and attempts:
-            diagnosed[attempts[rest[0] % len(attempts)].id] = rest[1]
         elif kind == "join":
             joined = joined or now
         since = run.started_at if run else None
@@ -152,8 +144,7 @@ def states(recallable: int, events: list[Event]) -> list[CardState]:
                 joined=joined,
             )
             rungs.append(added)
-        slipped = slips(attempts, PROBLEMS, labels, diagnosed)
-        found.append(reading(held, run, rungs, attempts, PROBLEMS, recalls, slipped)[0])
+        found.append(reading(held, run, rungs, attempts, PROBLEMS, recalls)[0])
     return found
 
 
@@ -186,8 +177,6 @@ EXAMPLES: list[tuple[str, str, int, list[Event]]] = [
     ("graduated", "lapsed", 2, LAPSED),
     ("graduated", "lapsed", 2, FAILED_SITTING),
     ("lapsed", "graduated", 2, [*LAPSED, (LONG, "recall", "t1", True, False)]),
-    ("lapsed", "graduated", 2, [*FAILED_SITTING, (HOURS, "label", 3, FailureMode.SYNTAX)]),
-    ("lapsed", "graduated", 2, [*FAILED_SITTING, (HOURS, "diagnosis", 3, Cause.SLIP)]),
     ("lapsed", "graduated", 2, [*FAILED_SITTING, (SITTING, "attempt", "written", True)]),
 ]
 
@@ -219,8 +208,6 @@ event = st.one_of(
     st.tuples(gaps, st.just("start")),
     st.tuples(gaps, st.just("attempt"), st.sampled_from(sorted(PROBLEMS)), st.booleans()),
     st.tuples(gaps, st.just("recall"), st.sampled_from(["t1", "t2"]), st.booleans(), st.booleans()),
-    st.tuples(gaps, st.just("label"), st.integers(0, 30), st.sampled_from(list(FailureMode))),
-    st.tuples(gaps, st.just("diagnosis"), st.integers(0, 30), st.sampled_from(list(Cause))),
     st.tuples(gaps, st.just("join")),
 )
 

@@ -63,7 +63,6 @@ from climb.log.table import (
     attempts,
     card_run_probes,
     card_runs,
-    diagnoses,
     feedback,
     fills,
     identities,
@@ -95,7 +94,6 @@ from climb.schema import (
     Call,
     CardRun,
     CertificationExam,
-    Diagnosis,
     Feedback,
     Fill,
     Focus,
@@ -149,7 +147,6 @@ class UserLog(BaseModel):
     verifications: list[AttemptVerification]
     claims: list[AttemptClaim]
     self_labels: list[SelfLabel]
-    diagnoses: list[Diagnosis]
     judgements: list[Judgement]
     fills: list[Fill]
     predictions: list[Prediction]
@@ -192,9 +189,8 @@ def whole_log(root: Database, user_id: str) -> UserLog:
     )
     suggestions = suggestions_for(root, *(one.call_id for one in exchanges))
     claims = log.claims(user_id)
-    diagnosed = log.diagnoses(user_id)
     recorded = [r for a in ai.attempts(user_id) for r in ModelRecordingLog(root).for_attempt(a.id)]
-    named = {one.call_id for one in [*claims, *diagnosed, *recorded] if one.call_id is not None}
+    named = {one.call_id for one in [*claims, *recorded] if one.call_id is not None}
     named.update(one.call_id for one in exchanges)
     with root.connect() as conn:
         named |= set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
@@ -214,7 +210,6 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "verifications": log.verifications(user_id),
             "claims": claims,
             "self_labels": log.self_labels(user_id),
-            "diagnoses": diagnosed,
             "judgements": JudgementLog(root).for_user(user_id),
             "fills": FillLog(root).for_user(user_id),
             "predictions": PredictionLog(root).for_user(user_id),
@@ -299,11 +294,6 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
                 )
             ).scalars()
         )
-        | set(
-            conn.execute(
-                select(diagnoses.c.call_id).where(diagnoses.c.attempt_id.in_(theirs))
-            ).scalars()
-        )
         | set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
         | set(
             conn.execute(
@@ -324,7 +314,6 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (attempt_verifications, attempt_verifications.c.attempt_id.in_(theirs)),
         (attempt_claims, attempt_claims.c.attempt_id.in_(theirs)),
         (self_labels, self_labels.c.attempt_id.in_(theirs)),
-        (diagnoses, diagnoses.c.attempt_id.in_(theirs)),
         (attempts, attempts.c.user_id == user_id),
         (suggestion_events, suggestion_events.c.suggestion_id.in_(suggestions)),
         (assistant_suggestions, assistant_suggestions.c.call_id.in_(exchanges)),

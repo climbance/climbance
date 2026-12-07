@@ -25,7 +25,6 @@ class links to the file that specifies the record.
 | [Trials](../cli/difficulty/trials.md) | product | global | append-only | the store, or beside the anchors for an anchor's trial |
 | [Verification runs](../cli/generation/verification-runs.md) | product | global | append-only | the store |
 | [Template matches](../cli/matcher.md) | product | global | append-only | the store |
-| [Mutant diagnoses](../cli/diagnoser.md) | product | global | append-only | the store |
 | [Judgement items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Key-line items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Site outcomes](../cli/generation/site-outcomes.md) | product | global | append-only | the store |
@@ -63,7 +62,6 @@ class links to the file that specifies the record.
 | [Sessions and app tokens](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
 | [App codes](../api/app-tokens.md) | user | private | revised in place: redeemed once | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
-| [Diagnoses](../cli/diagnoser.md) | user | private | append-only | the store |
 | [Answers, stints, module statuses, focuses, lesson marks, certification exams, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |
 
 ## Declaring the tables

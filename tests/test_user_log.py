@@ -3,7 +3,7 @@ import json
 
 import pytest
 from commands import connected, run_cli
-from helpers import PROVENANCE, PROVENANCE_FIELDS, T0, browsing, logged, machine_claim, seed_problem
+from helpers import PROVENANCE, browsing, logged, machine_claim, seed_problem
 from matching import card, seeded, template
 from sqlalchemy import select, text
 from sqlalchemy.exc import ProgrammingError
@@ -24,7 +24,7 @@ from climb.log import (
 )
 from climb.log.owned import KNOWLEDGE
 from climb.log.table import attempts, identities, sessions, users
-from climb.schema import Cause, Diagnosis, FailureMode
+from climb.schema import FailureMode
 
 AUTHOR = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -34,8 +34,8 @@ DOUBLE = "def solve(n):\n    return n * 2\n"
 @pytest.fixture
 def practised(database, tmp_path):
     """Both users' logs, each written as the drill loop writes one, with a
-    machine claim and a diagnosis beside the loop's own records, and each with
-    a knowledge log the app synced."""
+    machine claim beside the loop's own records, and each with a knowledge log
+    the app synced."""
     seed_problem(database, id="p1", techniques=["greedy", "sorting"])
     for args, expected in (([1], 2), ([3], 6)):
         CaseLog(database).append(mint.case("p1", args, expected, provenance=PROVENANCE))
@@ -78,23 +78,15 @@ def practise(database, user_id: str) -> None:
     log = AttemptLog(database)
     # a call about this user's code alone
     logged(log, machine_claim(attempt_id, ["sorting"], call_id=f"call-{user_id}"))
-    log.append_self_label(mint.self_label(attempt_id, FailureMode.RUST))
     # naming the call the problem's cases name too, which erasing one log keeps
-    log.append_diagnosis(
-        Diagnosis(
-            id=f"d-{user_id}",
-            created_at=T0,
-            attempt_id=attempt_id,
-            cause=Cause.FORM,
-            evidence="a timeout",
-            **PROVENANCE_FIELDS,
-        )
-    )
+    shared = machine_claim(attempt_id, ["greedy"], call_id="call-1", temperature=None)
+    logged(log, shared)
+    log.append_self_label(mint.self_label(attempt_id, FailureMode.RUST))
 
 
 def test_a_user_s_log_reads_out_whole_and_alone(practised):
-    """Every record the loop, the classifier and the diagnoser wrote, and none
-    of another user's."""
+    """Every record the loop and the classifier wrote, and none of another
+    user's."""
     read = whole_log(practised, AUTHOR)
 
     (sitting,) = read.sittings
@@ -104,8 +96,8 @@ def test_a_user_s_log_reads_out_whole_and_alone(practised):
     assert len(sitting.pauses) == 1
     assert len(verification.results) == 2
     owned = {attempt.id}
-    assert {one.attempt_id for one in [*read.claims, *read.self_labels, *read.diagnoses]} == owned
-    assert len(read.claims) == 2
+    assert {one.attempt_id for one in [*read.claims, *read.self_labels]} == owned
+    assert len(read.claims) == 3
     assert {one.id for one in read.calls} == {f"call-{AUTHOR}", "call-1"}
 
 
@@ -116,7 +108,7 @@ def test_each_log_reader_reads_the_user_s_records_in_the_query(practised):
     assert {one.user_id for one in log.attempts(AUTHOR)} == {AUTHOR}
     assert {one.user_id for one in SittingStore(practised).all(OTHER)} == {OTHER}
     authored = {one.id for one in log.attempts(AUTHOR)}
-    for records in (log.claims(AUTHOR), log.self_labels(AUTHOR), log.diagnoses(AUTHOR)):
+    for records in (log.claims(AUTHOR), log.self_labels(AUTHOR)):
         assert {one.attempt_id for one in records} == authored
     assert {one.attempt_id for one in log.verifications(AUTHOR)} == authored
 
@@ -140,7 +132,6 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
         "verifications": [],
         "claims": [],
         "self_labels": [],
-        "diagnoses": [],
         "judgements": [],
         "fills": [],
         "predictions": [],
@@ -175,9 +166,8 @@ def test_erasing_counts_what_left_each_table(practised):
     assert counted == {
         "attempt_verification_case_results": 2,
         "attempt_verifications": 1,
-        "attempt_claims": 2,
+        "attempt_claims": 3,
         "self_labels": 1,
-        "diagnoses": 1,
         "attempts": 1,
         "suggestion_events": 0,
         "assistant_suggestions": 0,
@@ -223,8 +213,8 @@ def test_erasing_counts_what_left_each_table(practised):
 
 
 def test_a_call_another_record_names_outlives_the_erasure(practised):
-    """The problem's cases and the other user's diagnosis name the shared call,
-    so only the call about the erased user's code goes."""
+    """The problem's cases and the other user's claim name the shared call, so
+    only the call about the erased user's code goes."""
     erased(practised, AUTHOR)
 
     with practised.connect() as conn:

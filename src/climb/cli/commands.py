@@ -9,7 +9,6 @@ from climb.cli.claim import claim
 from climb.cli.claim_solutions import claim_solutions
 from climb.cli.classify import classify
 from climb.cli.copy_corpus import copy_corpus
-from climb.cli.diagnose import diagnose
 from climb.cli.difficulty import difficulty
 from climb.cli.fill import fill
 from climb.cli.generate import generate
@@ -50,7 +49,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     ),
     "library": lambda args, parser, _root: library(args, parser),
     "copy-corpus": copy_corpus,
-    "diagnose": diagnose,
     "spot": lambda args, parser, _root: spot(args, parser),
     "seams": seams,
 }

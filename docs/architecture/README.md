@@ -85,7 +85,6 @@ flowchart TB
     cli -.->|"seeds cards and modules from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| api
     database -->|"is dumped on a schedule and copied off the server [pg_dump]"| offsite_dumps
-    api -.->|"reads each failed sitting's measured diagnosis"| cli
     cli -->|"has the server grade both components [SSH, forced command]"| api
 ```
 
@@ -221,7 +220,6 @@ flowchart TB
     native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
     broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
-    cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     subgraph api["API"]
         sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt; reads the user's submissions back."]
@@ -276,8 +274,6 @@ flowchart TB
     pick -.->|"reads each template's FSRS state"| template_schedule
     pick -.->|"reads each card's state and next check"| card_states
     pick -.->|"reads each technique's mastery"| mastery
-    card_states -.->|"reads each failed sitting's measured diagnosis"| cli
-    card_states -.->|"reads whether a failure held the form"| self_labels
     pick -->|"stores what the pick expected"| predictions
     attempt_log -->|"appends to the user's log"| database
     sitting -->|"revises the timer and a stored sitting in place"| database
@@ -335,7 +331,6 @@ flowchart TB
         ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."]
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, stores each problem's rating, and runs the panel's trials."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
-        diagnoser["Diagnoser<br/>Reads a failed attempt or a labelled mutant and names the cause, scored against the self-labels."]
         seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
         matcher["Matcher<br/>Reads a canonical beside its statement and names the card templates it displays."]
         exercise_items["Exercise items<br/>Builds the judgement items and the key-line items from the seeded templates and their mutants."]
@@ -343,7 +338,6 @@ flowchart TB
     end
     seed -.->|"seeds cards and modules from content/"| content_repo
     seed -->|"refreshes the content tables"| database
-    api -.->|"reads each failed sitting's measured diagnosis"| diagnoser
     classifier -->|"asks which techniques the code used"| calls
     classifier -->|"appends a machine attempt claim"| database
     eval_set -->|"scores a configuration's claims against the set"| classifier
@@ -358,10 +352,8 @@ flowchart TB
     ai_task_generation -->|"has the server grade both components [SSH, forced command]"| api
     difficulty -->|"asks the judge for each draw, and each panel member for a solution"| calls
     difficulty -->|"appends the draws, the corrections, the ratings and the trials"| database
-    diagnoser -->|"asks why an attempt failed"| calls
     seed -->|"asks each panel model for a claim's model witness"| calls
     seam_checks -.->|"reads the rows breaking each seam rule"| database
-    diagnoser -->|"appends each diagnosis and mutant diagnosis"| database
     calls -.->|"sends each request, pinned to one endpoint"| model_router
     calls -.->|"runs each call through a CLI, pinned to its version"| subscriptions
     calls -->|"appends each call to the call log"| database
@@ -420,7 +412,7 @@ and each component is a file named by its id.
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
-| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the diagnoser, the exercise items, the seed and the calls |
+| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the exercise items, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |

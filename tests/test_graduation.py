@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import make_problem
 
-from climb.graduation import NextKind, Waits, checks, fold, reading, slips
+from climb.graduation import NextKind, Waits, checks, fold, reading
 from climb.ladder import CardState, Rung
 from climb.schema import (
     Attempt,
@@ -10,8 +10,6 @@ from climb.schema import (
     CardRun,
     CaseOutcome,
     CaseResult,
-    Cause,
-    FailureMode,
     Probe,
     RecallAttempt,
     Selector,
@@ -147,33 +145,18 @@ def test_a_failed_review_after_graduation_lapses_the_card():
 FAILED = solve("p1", SOLVED + 10 * DAY, solved=False)
 
 
-def after_failure(labels=None, diagnosed=None) -> CardState:
-    attempts = [*PROBED, FAILED]
-    held = slips(attempts, PROBLEMS, labels or {}, diagnosed or {})
-    return reading(CARD, RUN, RUNGS, attempts, PROBLEMS, [CHECKED], held)[0]
-
-
-def test_a_failed_sitting_with_no_label_lapses_the_card():
-    """With nothing saying the form was held, the failure reads as a miss."""
-    assert after_failure() is CardState.LAPSED
-
-
-def test_a_failure_labelled_syntax_or_speed_keeps_the_card_graduated():
-    """The solver held the form, so the card is still done."""
-    for mode in (FailureMode.SYNTAX, FailureMode.SPEED):
-        assert after_failure({FAILED.id: mode}) is CardState.GRADUATED
-
-
-def test_a_measured_slip_keeps_the_card_and_a_form_diagnosis_lapses_it():
-    """With no label, the measured diagnosis decides."""
-    states = [after_failure(diagnosed={FAILED.id: cause}) for cause in (Cause.SLIP, Cause.FORM)]
-    assert states == [CardState.GRADUATED, CardState.LAPSED]
-
-
-def test_a_self_label_stands_over_the_diagnosis():
-    """The user's `gap` lapses the card though the machine said `slip`."""
-    state = after_failure({FAILED.id: FailureMode.GAP}, {FAILED.id: Cause.SLIP})
+def test_a_failed_sitting_on_the_forms_problem_lapses_the_card():
+    """No record says why the sitting failed, so it reads as a lost form."""
+    state = reading(CARD, RUN, RUNGS, [*PROBED, FAILED], PROBLEMS, [CHECKED])[0]
     assert state is CardState.LAPSED
+
+
+def test_a_failed_sitting_solved_later_leaves_the_card_graduated():
+    """The sitting's rating is read from its attempts, the solve included."""
+    later = FAILED.finished_at + timedelta(minutes=5)
+    solved = FAILED.model_copy(update={"id": "a-later", "finished_at": later, "solved": True})
+    state = reading(CARD, RUN, RUNGS, [*PROBED, FAILED, solved], PROBLEMS, [CHECKED])[0]
+    assert state is CardState.GRADUATED
 
 
 def test_the_fold_names_what_a_consolidating_card_waits_for():

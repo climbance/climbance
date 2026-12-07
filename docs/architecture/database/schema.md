@@ -128,10 +128,6 @@ flowchart LR
         subgraph classifier_tables["Classifier"]
             solution_claims
         end
-        subgraph diagnoser_tables["Diagnoser"]
-            diagnoses
-            mutant_diagnoses
-        end
         subgraph difficulty_tables["Difficulty"]
             difficulty_corrections
             difficulty_draws
@@ -208,7 +204,6 @@ flowchart LR
     certification_exams --> modules
     certification_exams --> topics
     concepts --> modules
-    diagnoses --> attempts
     difficulty_draws --> problems
     difficulty_rating_draws --> difficulty_draws
     difficulty_rating_draws --> difficulty_ratings
@@ -231,7 +226,6 @@ flowchart LR
     model_recordings --> ai_attempts
     model_recordings --> ai_tasks
     module_status_changes --> modules
-    mutant_diagnoses --> card_templates
     predictions --> card_templates
     predictions --> cards
     predictions --> problems
@@ -310,7 +304,6 @@ flowchart LR
 | `concepts` | Seed | `module_id` → `modules` |
 | `corpus_version` | Snapshot |  |
 | `corpus_view_builds` | Problems |  |
-| `diagnoses` | Diagnoser | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `diagrams` | Seed |  |
 | `difficulty_corrections` | Difficulty |  |
 | `difficulty_draws` | Difficulty | `call_id` → `calls`, `problem_id` → `problems` |
@@ -334,7 +327,6 @@ flowchart LR
 | `module_orders` | Knowledge log | `user_id` → `users` |
 | `module_status_changes` | Knowledge log | `module_id` → `modules`, `user_id` → `users` |
 | `modules` | Seed |  |
-| `mutant_diagnoses` | Diagnoser | `call_id` → `calls`, `template_id` → `card_templates` |
 | `predictions` | Predictions | `card_id` → `cards`, `problem_id` → `problems`, `template_id` → `card_templates`, `user_id` → `users` |
 | `problem_keeps` | Retirement requests | `problem_id` → `problems` |
 | `problems` | Generation | `call_id` → `calls`, `target_template_id` → `card_templates` |

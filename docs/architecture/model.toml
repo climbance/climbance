@@ -223,13 +223,12 @@ src = [
 code = ["climb.api", "climb.api.__main__"]
 runs = [
     "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
-    "climb.cards", "climb.cases", "climb.classifier", "climb.diagnoser",
-    "climb.diagnosing", "climb.difficulty", "climb.drafts",
+    "climb.cards", "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
     "climb.feedback",
     "climb.glicko",
     "climb.graduation", "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
     "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
-    "climb.mint", "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
+    "climb.mint", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
     "climb.statement", "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate", "climb.techniques", "climb.timer",
@@ -311,11 +310,10 @@ src = [
 code = ["climb.cli"]
 runs = [
     "climb.ai_recordings", "climb.ai_tasks", "climb.attempt_claims", "climb.calls", "climb.caps", "climb.cards",
-    "climb.cases", "climb.classifier", "climb.cli", "climb.diagnoser",
-    "climb.diagnosing", "climb.difficulty", "climb.drafts", "climb.generation", "climb.grouping",
+    "climb.cases", "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts", "climb.generation", "climb.grouping",
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
     "climb.knowledge", "climb.log", "climb.matches", "climb.mint",
-    "climb.mutant_diagnoses", "climb.mutation", "climb.outcomes", "climb.problems",
+    "climb.mutation", "climb.outcomes", "climb.problems",
     "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.techniques", "climb.trials", "climb.verifications",
@@ -893,25 +891,6 @@ src = [
 tables = [
     "card_requirements", "card_templates", "cards", "concepts", "diagrams", "lessons", "modules",
     "questions", "subtopics", "template_cases", "topics",
-]
-
-[[element]]
-id = "diagnoser"
-kind = "component"
-container = "cli"
-name = "Diagnoser"
-role = "Reads a failed attempt or a labelled mutant and names the cause, scored against the self-labels."
-doc = "cli/diagnoser.md"
-src = [
-    "src/climb/diagnoser.py",
-    "src/climb/diagnosing/**",
-    "src/climb/mutant_diagnoses/**",
-    "src/climb/judging/labelled.py",
-    "src/climb/cli/diagnose.py",
-    "src/climb/schema/diagnosis.py",
-]
-tables = [
-    "diagnoses", "mutant_diagnoses",
 ]
 
 [[element]]
@@ -1987,18 +1966,6 @@ label = "reads each technique's mastery"
 access = "reads"
 
 [[relation]]
-from = "card-states"
-to = "diagnoser"
-label = "reads each failed sitting's measured diagnosis"
-access = "reads"
-
-[[relation]]
-from = "card-states"
-to = "self-labels"
-label = "reads whether a failure held the form"
-access = "reads"
-
-[[relation]]
 from = "pick"
 to = "predictions"
 label = "stores what the pick expected"
@@ -2295,12 +2262,6 @@ label = "counts and lists the store's records"
 access = "reads"
 
 [[relation]]
-from = "diagnoser"
-to = "calls"
-label = "asks why an attempt failed"
-access = "writes"
-
-[[relation]]
 from = "seed"
 to = "calls"
 label = "asks each panel model for a claim's model witness"
@@ -2311,12 +2272,6 @@ from = "seam-checks"
 to = "database"
 label = "reads the rows breaking each seam rule"
 access = "reads"
-
-[[relation]]
-from = "diagnoser"
-to = "database"
-label = "appends each diagnosis and mutant diagnosis"
-access = "writes"
 
 [[relation]]
 from = "calls"
@@ -2741,8 +2696,8 @@ transitions = [
     { from = "acquiring", to = "graduated", on = "the last required rung is solved, with no form to recall and a probe solved" },
     { from = "consolidating", to = "acquiring", on = "a required rung joins the ladder unsolved" },
     { from = "consolidating", to = "graduated", on = "every form is recalled after its spaced check opened, and a probe is solved" },
-    { from = "graduated", to = "lapsed", on = "a recall fails, or a sitting fails and missed the form" },
-    { from = "lapsed", to = "graduated", on = "every lapsed form is recalled after its spaced check opened, or the failed sitting is solved or read as holding the form" },
+    { from = "graduated", to = "lapsed", on = "a recall fails, or a sitting on a problem written for the form fails" },
+    { from = "lapsed", to = "graduated", on = "every lapsed form is recalled after its spaced check opened, or the failed sitting is solved" },
 ]
 
 # Journeys
@@ -2811,17 +2766,6 @@ flows = ["drill-loop"]
 components = ["practice-screens", "core-sitting", "problems", "sitting", "submission", "runner", "run-faults", "attempt-log", "attempt-claims", "self-labels", "retirement-requests"]
 
 [[journey]]
-id = "failure-diagnosed"
-name = "A failure diagnosed and the next pick"
-doc = "journeys/failure-diagnosed.md"
-starts = "A sitting ended unsolved"
-ends = "The board serving a pick aimed at the form that failed"
-screens = ["A sitting", "The board", "A recall"]
-acts = []
-flows = ["drill-loop"]
-components = ["self-labels", "attempt-log", "diagnoser", "pick", "predictions", "template-schedule", "card-states", "mastery", "recall", "core-recall"]
-
-[[journey]]
 id = "cards-and-recall"
 name = "Cards and recall"
 doc = "journeys/cards-and-recall.md"
@@ -2846,7 +2790,7 @@ acts = [
     "Call a solution correct, or tap its wrong line",
 ]
 flows = ["starting-a-card-run", "solving-a-rung", "recalling-a-template"]
-components = ["practice-screens", "pick", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]
+components = ["practice-screens", "pick", "predictions", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]
 
 [[journey]]
 id = "ai-task-sitting"
@@ -2914,4 +2858,4 @@ starts = "The author area's inbox, at `/author`"
 ends = "Each row under What waits answered by its command"
 screens = ["The author pages"]
 acts = []
-components = ["author-reads", "retirement-requests", "feedback", "run-faults", "attempt-claims", "classifier", "matcher", "exercise-items", "diagnoser", "seed", "generation", "difficulty"]
+components = ["author-reads", "retirement-requests", "feedback", "run-faults", "attempt-claims", "classifier", "matcher", "exercise-items", "seed", "generation", "difficulty"]

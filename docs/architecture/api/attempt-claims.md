@@ -47,9 +47,9 @@ configuration is scored against the user's.
   needs no flag: the classifier answers or fails, and a failure writes no
   claim. The eval set holds a correct decline, or the attempt could only leave
   the set by deletion.
-- **One record for both writers, not two.** Splitting would mirror `SelfLabel`
-  and `Diagnosis`, but claims already written stay in the log forever, so a
-  reader carries the old shape regardless. A third record written only by the
+- **One record for both writers, not two.** Claims already written stay in
+  the log forever, so a reader of two records would carry the old shape
+  regardless. A third record written only by the
   eval is worse: the same verdict would land in one record or the other
   depending on
   what else was claimed.

@@ -19,7 +19,7 @@ gives its rules.
 | [Practise and solve](workflows.md#practise-and-solve) | Judge a solution or fill a key line (item supply and activity)<br>Report a problem and decide whether to keep it |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session<br>Send feedback and surface client or runner faults |
 | [Author and publish content](workflows.md#author-and-publish-content) | Review outstanding work and content<br>Read product, generation, and spend figures<br>Check and review authored modules<br>Publish or retire a knowledge module<br>Publish cards<br>Generate and land algorithm problems<br>Attribute techniques to attempts and solutions<br>Match solutions to card templates<br>Build short exercise items<br>Rate and retime algorithm problems |
-| [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers<br>Evaluate or run diagnosis<br>Dispatch and record model calls |
+| [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers<br>Dispatch and record model calls |
 
 ## 1. Opening the author area
 
@@ -57,8 +57,6 @@ gives its rules.
 - **`judge build` and `fill build` count the templates whose items are not at
   the template's current code.** Each build appends judgement items or
   key-line items, as `../cli/exercise-items.md` gives.
-- **`diagnose attempts` counts every user's failed attempts with no diagnosis
-  at the default configuration.** Section 7 follows the command.
 - **A row counting nothing reads `clear`**, and stays on the page. A row that
   vanished could equally mean a figure that failed to load.
 
@@ -141,20 +139,6 @@ gives its rules.
   gives how a call is assigned to a part. A `climb module reverify` call reads
   as `uncited`, since its answer is stored in a file in `content/`.
 
-## 7. Diagnosing failed attempts
-
-- **`climb diagnose attempts` reads every failed attempt with code.**
-  `diagnoser` stores a diagnosis naming `slip` or `form`, as
-  `../cli/diagnoser.md` gives. An attempt already read at the same
-  configuration and prompt hash is skipped.
-- **The pick reads a diagnosis where no self-label stands**, once the
-  configuration that wrote the diagnosis is measured. `failure-diagnosed.md`
-  follows a diagnosis into the next pick.
-- **The inbox's `diagnose attempts` row counts the attempts the command would
-  read.** The count covers every user's failed attempts with code, at the
-  default configuration and prompt hash. The author runs the command once the
-  row counts something.
-
 ## The phone
 
 `../core-package/screens.md` marks the author pages `web only`. The author
@@ -169,14 +153,13 @@ them run. The phone offers no author screen and no entry to one.
 | `claim --by-hand` | an attempt claim with `source` `user`, on the author's attempt | `mastery`, crediting the techniques; the eval set |
 | `match --by-hand` | a template match with `source` `user` | the ladder, in `cards-and-recall.md` |
 | `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `mastery`, for the standing score |
-| `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md`; `diagnoser`, as labelled mutants |
+| `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md` |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |
 | `climb module reverify` | the checks in the concept files, the answers in `samples/<artefact>.toml`, and a call per answer in the call log | `climb module check`, which holds each stored answer to its key, as rule 36 in `docs/authoring/rules.md` gives; `climb seed`, which carries each prompt artefact's stored answers into the snapshot, where a queue replays them in `knowledge-queue.md`; the spend page, which reads each call as `uncited` |
 | `climb seed` | the content tables and the concepts | `snapshot`, for both clients, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
 | `climb generate`, `--resume` | drafts, site outcomes, and each landed problem with its cases and solutions | the problem listing, in `sitting.md`; the generation and problems pages |
-| `climb diagnose attempts` | a diagnosis per failed attempt | `pick`, in `failure-diagnosed.md` |
 
 The learner journeys write the rows the inbox lists. `sitting.md` writes the
 retirement requests and the run faults, and `account.md` writes the feedback.

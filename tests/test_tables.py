@@ -85,7 +85,6 @@ from climb.log.table import (
     attempts,
     card_run_probes,
     card_runs,
-    diagnoses,
     feedback,
     fills,
     identities,
@@ -104,7 +103,6 @@ from climb.log.table import (
     users,
 )
 from climb.matches.table import template_matches
-from climb.mutant_diagnoses import mutant_diagnoses
 from climb.outcomes.table import site_outcomes
 from climb.problems.table import problem_keeps, problems
 from climb.ratings.table import (
@@ -138,7 +136,6 @@ from climb.schema import (
     CertificationExam,
     ClaimSource,
     Concept,
-    Diagnosis,
     Diagram,
     DifficultyCorrection,
     DifficultyDraw,
@@ -160,7 +157,6 @@ from climb.schema import (
     Module,
     ModuleOrder,
     ModuleStatusChange,
-    MutantDiagnosis,
     Pause,
     Prediction,
     Probe,
@@ -204,8 +200,6 @@ STORED: list[Stored] = [
     Stored(Attempt, attempts),
     Stored(AttemptClaim, attempt_claims, through_call=True),
     Stored(SelfLabel, self_labels),
-    Stored(Diagnosis, diagnoses, through_call=True, required=frozenset({"call_id"})),
-    Stored(MutantDiagnosis, mutant_diagnoses, through_call=True, required=frozenset({"call_id"})),
     Stored(AttemptVerification, attempt_verifications, elsewhere=frozenset({"results"})),
     Stored(
         CaseResult,
@@ -839,7 +833,7 @@ def test_an_attempt_claim_s_rules_hold_in_the_table():
 def test_every_record_keyed_to_an_attempt_references_it():
     """`concepts/invariants.md`: a record keyed to an attempt carries its
     `attempt_id`, and the table refuses one naming no attempt."""
-    for table in (attempt_verifications, attempt_claims, self_labels, diagnoses):
+    for table in (attempt_verifications, attempt_claims, self_labels):
         (key,) = table.c.attempt_id.foreign_keys
         assert key.target_fullname == "attempts.id"
 
@@ -858,7 +852,6 @@ APPEND_ONLY = {
     "difficulty_corrections",
     "difficulty_draws",
     "trials",
-    "mutant_diagnoses",
     "template_matches",
     "verifications",
     "site_outcomes",
@@ -866,7 +859,6 @@ APPEND_ONLY = {
     "attempt_verifications",
     "attempt_claims",
     "self_labels",
-    "diagnoses",
     "card_runs",
     "recall_attempts",
     "recall_practices",

@@ -111,15 +111,6 @@ def world(root) -> None:
     attempt(root, "a2", solved=False, label="gap", finished_at=at(19.5))
     put(
         root,
-        "diagnoses",
-        id="d1",
-        attempt_id="a2",
-        cause="form",
-        call_id="call-1",
-        created_at=at(19),
-    )
-    put(
-        root,
         "predictions",
         id="pr1",
         ability_settings="s1",
@@ -344,36 +335,6 @@ BREAKS = {
             finished_at=at(20),
         ),
         put(root, "attempt_verifications", attempt_id="a3", cap_ms=100),
-    ),
-    "failure-undiagnosed": lambda root: attempt(
-        root, "a3", solved=False, label="gap", finished_at=at(19.5)
-    ),
-    "diagnosis-unmeasured": lambda root: (
-        attempt(root, "a3", solved=False, label=None, finished_at=at(19.5)),
-        put(root, "diagnoses", attempt_id="a3", cause="form", call_id="call-1", created_at=at(19)),
-    ),
-    "diagnosis-after-pick": lambda root: (
-        attempt(root, "a3", solved=False, label=None, finished_at=at(19.5)),
-        put(
-            root,
-            "predictions",
-            ability_settings="s1",
-            user_id="u-4f9c2a",
-            act="recall",
-            card_id="c1",
-            template_id="tp1",
-            created_at=at(19.4),
-        ),
-        put(
-            root,
-            "recall_attempts",
-            user_id="u-4f9c2a",
-            card_id="c1",
-            template_id="tp1",
-            created_at=at(19.3),
-            cap_ms=100,
-        ),
-        put(root, "diagnoses", attempt_id="a3", cause="slip", call_id="call-1", created_at=at(19)),
     ),
     "prediction-without-act": lambda root: put(
         root,

@@ -72,16 +72,6 @@ def blank(item: KeyLineItem) -> tuple[int, int]:
     return statements(item.code).get(item.line, (item.line, item.line))
 
 
-def filled_in(item: KeyLineItem, text: str) -> str:
-    """The item's code with `text` in its blank, under the blank's indent."""
-    first, last = blank(item)
-    lines = item.code.splitlines()
-    head = lines[first - 1]
-    indent = head[: len(head) - len(head.lstrip())]
-    lines[first - 1 : last] = [indent + one for one in text.splitlines()]
-    return "\n".join(lines) + "\n"
-
-
 def whole(item: KeyLineItem) -> bool:
     """Whether the item blanks a whole statement, as older items did not."""
     first, last = blank(item)

@@ -20,9 +20,6 @@ from climb.cli.flags import (
 )
 from climb.cli.seams import SHOWN
 from climb.cli.seed import BadLine
-from climb.diagnoser import DEFAULT as DIAGNOSER
-from climb.diagnoser import Tool
-from climb.diagnosing import SAMPLE
 from climb.difficulty import TRIES
 from climb.schema import CallSite, ProblemDifficulty, RetirementReason
 from climb.scorer.spot import SAMPLE as SPOT_SAMPLE
@@ -316,49 +313,6 @@ def main() -> None:
     copy_parser.add_argument(
         "--dry-run", action="store_true", help="count what would be copied, writing nothing"
     )
-
-    diagnose_parser = command(sub, "diagnose", "where a failed solution's fault lies")
-    diagnosed = diagnose_parser.add_subparsers(dest="subject", required=True)
-    on_attempts = diagnosed.add_parser("attempts", help="the failed attempts with code")
-    on_mutants = diagnosed.add_parser("mutants", help="the labelled mutants, sampled per operator")
-    on_score = diagnosed.add_parser(
-        "score", help="the call scored per label mode, after reading what it has not"
-    )
-    on_score.add_argument("--stored", action="store_true", help="score what is stored, no call")
-    on_verdicts = diagnosed.add_parser(
-        "verdicts", help="the verdicts no self-label scores, as `spot draw` reads them"
-    )
-    for one in (on_attempts, on_verdicts):
-        one.set_defaults(per_operator=SAMPLE, all=False)
-    for one in (on_attempts, on_score, on_verdicts):
-        user_argument(one)
-    on_verdicts.add_argument(
-        "--tool", action="append", choices=[tool.value for tool in Tool], help="the tool set"
-    )
-    configuration_arguments(
-        on_verdicts,
-        rows("named", "--model", opens_by_default=DIAGNOSER.model),
-        "--model",
-        model="the diagnosis configuration",
-    )
-    for one in (on_mutants, on_score):
-        one.add_argument("--per-operator", type=int, default=SAMPLE, help="mutants per operator")
-        one.add_argument("--all", action="store_true", help="every labelled mutant")
-    for one in (on_attempts, on_mutants, on_score):
-        one.add_argument("--limit", type=int, help="ask about at most this many")
-        one.add_argument(
-            "--tool",
-            action="append",
-            choices=[tool.value for tool in Tool],
-            help="evidence beyond the baseline; repeatable",
-        )
-        configuration_arguments(
-            one,
-            rows("named", "--model", opens_by_default=DIAGNOSER.model),
-            "--model",
-            model="a diagnosis configuration; repeatable",
-        )
-        run_arguments(one, record="diagnosis", per=" per model and endpoint")
 
     seams_parser = command(
         sub, "seams", "the rows breaking each hand-off between two features, read-only"

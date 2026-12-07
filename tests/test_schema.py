@@ -1,20 +1,16 @@
 from datetime import UTC, datetime
 
 import pytest
-from helpers import a_call, stored_attempt, stored_problem
+from helpers import stored_attempt, stored_problem
 from pydantic import ValidationError
 
-from climb.calls import CallLog
 from climb.log import AttemptLog
 from climb.schema import (
-    IMPLIED,
     Attempt,
     AttemptClaim,
     AttemptRecord,
-    Cause,
     ClaimSource,
     Confidence,
-    Diagnosis,
     FailureMode,
     Kind,
     SelfLabel,
@@ -42,55 +38,13 @@ def make_attempt(id: str) -> Attempt:
     )
 
 
-def make_diagnosis(attempt_id: str, cause: Cause, **overrides) -> Diagnosis:
-    fields = {
-        "id": f"d-{attempt_id}",
-        "attempt_id": attempt_id,
-        "cause": cause,
-        "evidence": "loop bound off by one",
-        "created_at": datetime.now(UTC),
-        **PROVENANCE_FIELDS,
-    }
-    return Diagnosis(**(fields | overrides))
-
-
-def test_a_diagnosis_carries_its_provenance_whole():
-    """A model wrote it, so it is stale by prompt hash and comparable by
-    configuration as any machine record is. A version string could say
-    neither."""
-    with pytest.raises(ValidationError, match="machine record needs"):
-        make_diagnosis("a1", Cause.FORM, prompt_hash=None)
-
-
-def test_a_failure_mode_implies_a_cause_only_where_it_names_a_fault():
-    """A diagnosis is scored against a label through the cause the label
-    implies, and `speed` and `none` name no fault to diagnose."""
-    assert IMPLIED == {
-        FailureMode.SYNTAX: Cause.SLIP,
-        FailureMode.GAP: Cause.FORM,
-        FailureMode.RUST: Cause.FORM,
-    }
-
-
 def test_attempt_roundtrip(database):
     log = AttemptLog(database)
     stored_problem(database, "p1")
-    # the call the diagnosis names, carrying the configuration it copies
-    CallLog(database).append(
-        a_call(
-            "call-test-model",
-            model="test-model",
-            pin="a-host",
-            prompt_hash="0123456789ab",
-            provider=None,
-        )
-    )
     attempt = make_attempt("a1")
     log.append_attempt(attempt)
-    log.append_diagnosis(make_diagnosis("a1", Cause.FORM))
 
     assert log.attempts() == [attempt]
-    assert log.diagnoses()[0].attempt_id == "a1"
 
 
 def test_an_attempt_claim_records_its_source():
@@ -247,13 +201,13 @@ def test_self_label_roundtrip(database):
     assert log.self_labels() == [first, second]
 
 
-ATTEMPT_RECORDS = [SelfLabel, AttemptClaim, Diagnosis]
+ATTEMPT_RECORDS = [SelfLabel, AttemptClaim]
 
 
 @pytest.mark.parametrize("record", ATTEMPT_RECORDS)
 def test_every_record_keyed_to_an_attempt_shares_the_base(record):
-    """One reader serves all three: `latest_by_attempt` needs `attempt_id` and
-    `created_at`, and an eval naming what it scored needs `id`."""
+    """One reader serves both: `latest_by_attempt` needs `attempt_id` and
+    `created_at`, and a record citing another needs `id`."""
     assert issubclass(record, AttemptRecord)
     assert {"id", "created_at", "attempt_id"} <= set(record.model_fields)
 
@@ -263,11 +217,3 @@ def test_an_attempt_record_is_referenceable(record):
     """Identity is required, not optional: a record nothing can name cannot be
     cited by a later one."""
     assert record.model_fields["id"].is_required()
-
-
-def test_a_self_label_and_a_diagnosis_stay_separate_records():
-    """Both answer why an attempt went the way it did, but the eval scores one
-    against the other — merged under latest-wins, the machine would supersede
-    the ground truth it is measured against."""
-    assert "confidence" not in SelfLabel.model_fields
-    assert "model" not in SelfLabel.model_fields

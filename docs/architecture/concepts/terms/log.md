@@ -61,28 +61,10 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Adjudication**: resolving each divergence between the user's blind claims
   and a frontier model's claims, by editing the criterion or the claim.
 
-## Labels and diagnoses
+## Labels
 
-- **Labelled mutant**: a mutant of a template's form, read from a flawed
-  judgement item or a key-line item's wrong choice, labelled `rust` and named
-  by its operator. The diagnosis call is scored against the labelled mutants.
-- **Slip mutant**: a canonical of a problem written for a template, with one
-  change on a line outside the template's form, labelled `syntax`. The
-  diagnosis call is scored against the slip mutants as against the labelled
-  mutants.
 - **Self-label**: the user's own verdict on why an attempt went the way it
   did.
-- **Diagnosis**: the machine's verdict on why an attempt failed, naming a
-  cause. A `Diagnosis` record stores it.
-- **Diagnosis call**: the model call reading a failed attempt or a labelled
-  mutant and naming its cause.
-- **Tool**: a piece of evidence the diagnosis call is given beyond its
-  baseline, such as the first case the solution failed. Each is scored by the
-  difference it makes.
-- **Mutant diagnosis**: the diagnosis call's verdict on a labelled mutant. A
-  `MutantDiagnosis` record stores it, keyed to the mutant.
-- **Cause**: where a diagnosis places the fault: `slip`, outside the form the
-  solver held, or `form`, in the form itself.
 - **Failure mode**: why an attempt went the way it did, as one of five words a
   self-label names. `speed` is the time the solver took,
   and `rust` a form the solver held and did not reach. `gap` is a form the
@@ -112,7 +94,7 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Graduated**: the card state once the graduation rule held, until a lapse.
   A graduated card is done.
 - **Lapsed**: the card state of a graduated card one of whose templates has
-  since had a review rated Again by a failure that missed the form.
+  since had a review rated Again.
 - **Card step**: a started card's place on the way to graduation, as both
   clients show it: Learn, Wait, Check or Kept. Derived from the card's status.
 

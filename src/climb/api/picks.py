@@ -2,7 +2,7 @@
 prediction stored as the user takes it: `api/predictions.md`."""
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from weakref import WeakKeyDictionary
@@ -16,9 +16,8 @@ from climb.attempt_claims import standing_attempt_claims
 from climb.board import ability as abilities
 from climb.cards import CardStore
 from climb.cards.graph import depths
-from climb.diagnosing import measured_causes
 from climb.glicko import Rated
-from climb.graduation import Slip, failed_sittings, fold, slips
+from climb.graduation import fold
 from climb.grouping import DerivedSitting, derived
 from climb.ids import new_id
 from climb.knowledge.schedule import Review
@@ -35,7 +34,6 @@ from climb.log import (
     latest_by_attempt,
 )
 from climb.pick import CardReading, Pick, offers
-from climb.problems import ProblemStore
 from climb.ratings import Scored
 from climb.schema import (
     Act,
@@ -43,7 +41,6 @@ from climb.schema import (
     AttemptClaim,
     Card,
     CardRun,
-    Cause,
     Prediction,
     Problem,
     ProblemHead,
@@ -104,44 +101,9 @@ class Gathered:
     labels: dict[str, SelfLabel]  # standing, by attempt id
     runs: dict[str, CardRun]  # the open run per card id
     recalls: dict[str, list[RecallAttempt]]  # by card id
-    slipped: frozenset[Slip]
     reviews: dict[str, list[Review]]
     abilities: dict[str, tuple[Rated, int]]  # by technique, with its games
     now: datetime
-
-
-def user_slips(
-    root: Root,
-    user_id: str,
-    problems: Mapping[str, Problem | ProblemHead],
-    attempts: list[Attempt],
-    cards: list[Card] | None = None,
-    standing: dict[str, SelfLabel] | None = None,
-    ran: Sequence[TestRunHead] = (),
-) -> frozenset[Slip]:
-    """The user's failed sittings that held the form, read from the standing
-    self-labels and the measured diagnoses. Only a failed sitting on a
-    template's problem can slip, so a log holding none reads no diagnosis."""
-    log = AttemptLog(root)
-    failed = failed_sittings(attempts, problems, ran=ran)
-    if not failed:
-        return frozenset()
-    if standing is None:
-        standing = latest_by_attempt(log.self_labels(user_id))
-    labels = {key: one.mode for key, one in standing.items()}
-    ended = {submitted[-1].id for _, submitted in failed}
-    found = log.diagnosed(ended - labels.keys())
-    diagnosed: dict[str, Cause] = {}
-    if found:
-        held = CardStore(root).all() if cards is None else cards
-        templates = {one.id: one for card in held for one in card.templates}
-        # a diagnosis is trusted by the request it answered, built from the
-        # problem's statement, so the problems it names are read as stored
-        named = {one.attempt_id for one in found}
-        asked = {one.problem_id for one in attempts if one.id in named}
-        whole = {one.id: one for one in ProblemStore(root).named(asked)}
-        diagnosed = measured_causes(whole, templates, attempts, found)
-    return slips(attempts, problems, labels, diagnosed, ran=ran)
 
 
 def logged_problems(
@@ -243,7 +205,6 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     sat = derived(attempts, ran, timers=TimerStore(root).all(user_id), stored=stored)
     problems, stands = scored_problems(root, attempts, sat, runs.values())
     by_id = {one.id: one for one in problems}
-    slipped = user_slips(root, user_id, by_id, attempts, cards, labels, ran)
     now = datetime.now(UTC)
     # a card's row shows its technique's ability, so every read replays them
     logged = abilities.Logged(
@@ -266,9 +227,7 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
     for card in cards:
         run = runs.get(card.id)
         rungs = held[card.slug].rungs if card.slug in held else []
-        state, waits, due = fold(
-            card, run, rungs, attempts, by_id, recalls[card.id], slipped, ran=ran
-        )
+        state, waits, due = fold(card, run, rungs, attempts, by_id, recalls[card.id], ran=ran)
         readings.append(
             CardReading(
                 card=card,
@@ -301,7 +260,6 @@ def gathered(root: Root, user_id: str, *, picking: bool) -> Gathered:
         labels=labels,
         runs=runs,
         recalls=recalls,
-        slipped=slipped,
         reviews=found_reviews,
         abilities=read,
         now=now,

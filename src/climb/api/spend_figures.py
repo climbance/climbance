@@ -7,9 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy import func, literal, select, union_all
 
 from climb.calls.table import calls
-from climb.log.table import attempt_claims, diagnoses
+from climb.log.table import attempt_claims
 from climb.matches.table import template_matches
-from climb.mutant_diagnoses.table import mutant_diagnoses
 from climb.outcomes.table import site_outcomes
 from climb.ratings.table import difficulty_draws
 from climb.solution_claims.table import solution_claims
@@ -42,8 +41,6 @@ def spend_figures(root: Database, now: datetime) -> SpendFigures:
         select(attempt_claims.c.call_id, literal("classifier")),
         select(solution_claims.c.call_id, literal("classifier")),
         select(template_matches.c.call_id, literal("matcher")),
-        select(diagnoses.c.call_id, literal("diagnoser")),
-        select(mutant_diagnoses.c.call_id, literal("diagnoser")),
     ).subquery("cited")
     # one part per call, so a call two records cite is counted once
     parts = (
