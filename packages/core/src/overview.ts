@@ -2,12 +2,13 @@ import { lastAt } from './account';
 import type { components } from './api/schema';
 import { cardSteps, type CardStepsView } from './cardsteps';
 import { abilityLine, plain } from './practice';
-import { checkOpensOn, lastStudied, nextStep, recallForm, reviewDue, rungsSolved } from './words/pages';
+import { checkOpensOn, easyOpening, lastStudied, nextStep, recallForm, reviewDue, rungsSolved } from './words/pages';
 
 // what Algorithms Overview and Cards say about a card, for both clients:
 // `web-app/pages/practice/board/` and `web-app/pages/cards/cards/`
 
 type ListedCard = components['schemas']['ListedCard'];
+type Rung = components['schemas']['Rung'];
 
 /** A started card's part of its row. */
 export interface StartedItem {
@@ -104,4 +105,27 @@ export function continuing<C extends Pick<ListedCard, 'continue_studying' | 'nex
   return cards
     .filter((one) => one.continue_studying)
     .sort((a, b) => order(a) - order(b) || activity(b) - activity(a));
+}
+
+/** A first visit: no card started, whatever problems were solved. */
+export function firstVisit(cards: Pick<ListedCard, 'status'>[]): boolean {
+  return cards.every((one) => !one.status.started_at);
+}
+
+// the card a first visit starts on: `web-app/pages/practice/board/`
+export const FIRST_CARD = 'hashing';
+
+/** The first visit's card: `FIRST_CARD` where listed and open, else the first suggestion. */
+export function firstCard<C extends Pick<ListedCard, 'slug' | 'suggestion_rank' | 'waiting'>>(cards: C[]): C | null {
+  const named = cards.find((one) => one.slug === FIRST_CARD && one.waiting.length === 0);
+  if (named) return named;
+  const suggested = cards.filter((one) => one.suggestion_rank != null);
+  return suggested.sort((a, b) => a.suggestion_rank! - b.suggestion_rank!)[0] ?? null;
+}
+
+/** How many problems open the ladder easy, said once, or null where the first is not easy. */
+export function easyLine(rungs: Pick<Rung, 'problem'>[]): string | null {
+  const lead = rungs.findIndex((one) => one.problem.difficulty !== 'easy');
+  const easy = lead === -1 ? rungs.length : lead;
+  return easy > 0 ? easyOpening(easy) : null;
 }

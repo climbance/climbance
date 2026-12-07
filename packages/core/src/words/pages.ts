@@ -103,6 +103,13 @@ export const nextStep = (what: string) => `Next: ${what}`;
 export const recallForm = (form: string) => `recall ${form}`;
 export const reviewDue = (form: string) => `Review due: ${form}`;
 export const checkOpensOn = (date: string) => `Check opens ${date}`;
+// Algorithms Overview before any card is started: `web-app/pages/practice/board/`
+export const OVERVIEW_FIRST_NOTE = 'Study one card at a time. Each covers a technique, or one part of a bigger one.';
+export const START_HERE = 'Start here';
+export const OPEN_THE_CARD = 'Open the card';
+const COUNTED = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+export const easyOpening = (n: number) =>
+  n === 1 ? 'The first problem is easy.' : `The first ${COUNTED[n] ?? n} problems are easy.`;
 export const boardMoreCards = (n: number) => `${n} more on the cards list`;
 
 // a technique's page

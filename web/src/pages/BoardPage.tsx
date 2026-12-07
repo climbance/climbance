@@ -7,6 +7,13 @@ import {
   OF,
   FOUNDATIONS,
   OFFERS_HEADING,
+  OPEN_THE_CARD,
+  OVERVIEW_FIRST_NOTE,
+  START_HERE,
+  LOADING,
+  easyLine,
+  firstCard,
+  firstVisit,
   moduleRows,
   offerViews,
   pickView,
@@ -16,7 +23,7 @@ import {
 } from '@climb/core'
 import { Link } from 'react-router'
 
-import { api, type ListedCard } from '@/api/client'
+import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { Loaded } from '@/components/Loaded'
@@ -24,7 +31,8 @@ import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { useLearner } from '@/knowledge/learner'
-import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
+import { catalogueEntries, catalogueNames, type CatalogueEntry } from '@/lib/cardCatalogue'
+import { cardPath } from '@/lib/paths'
 import { ModuleRow } from '@/knowledge/ModuleRow'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
@@ -38,23 +46,32 @@ export function BoardPage() {
     const all = learnerBoard(null)
     return all && moduleRows(all, now).find((row) => row.c.slug === 'algo')
   }, [learnerBoard, now])
+  const [shown] = useState(() => Date.now())
+  const cards = board.data?.cards ?? []
+  const first = !!board.data && firstVisit(cards)
   return (
     <section className="space-y-section">
-      <PageHeader title={SECTION_ALGORITHMS} />
+      <PageHeader title={SECTION_ALGORITHMS} note={first ? OVERVIEW_FIRST_NOTE : undefined} />
       <Loaded of={OF.board} state={board}>
-        {(data) => (
-          <>
-            {data.acted && data.pick ? (
-              <>
-                <BoardPick pick={data.pick} />
-                <Offers offers={offerViews(data)} />
-              </>
-            ) : (
-              <FirstProblem />
-            )}
-            <Studying cards={data.cards ?? []} />
-          </>
-        )}
+        {(data) => {
+          const entries = catalogueEntries(data.cards ?? [], shown)
+          const starting = first ? firstCard(entries) : null
+          return (
+            <>
+              {starting ? (
+                <StartHere entry={starting} />
+              ) : data.pick ? (
+                <>
+                  <BoardPick pick={data.pick} />
+                  <Offers offers={offerViews(data)} />
+                </>
+              ) : (
+                <FirstProblem />
+              )}
+              <ContinueStudying entries={entries} names={catalogueNames(entries)} />
+            </>
+          )
+        }}
       </Loaded>
       {algorithms && (
         <section className="space-y-stack">
@@ -68,10 +85,31 @@ export function BoardPage() {
   )
 }
 
-function Studying({ cards }: { cards: ListedCard[] }) {
-  const [now] = useState(() => Date.now())
-  const entries = catalogueEntries(cards, now)
-  return <ContinueStudying entries={entries} names={catalogueNames(entries)} />
+// the card a first visit starts on, opened and never started from here: its
+// page holds the start. Held until its ladder answers, so the note never jumps
+function StartHere({ entry }: { entry: CatalogueEntry }) {
+  const studied = useLoaded(
+    (signal) => api.GET('/api/cards/{slug}', { signal, params: { path: { slug: entry.slug } } }),
+    `first-card:${entry.slug}`,
+  )
+  const easy = studied.data ? easyLine(studied.data.rungs) : null
+  return (
+    <Hero
+      label={START_HERE}
+      title={entry.title}
+      held={!studied.data && !studied.error ? LOADING : undefined}
+      note={
+        <>
+          <span className="block">{entry.item.summary}</span>
+          {easy && <span className="block">{easy}</span>}
+        </>
+      }
+    >
+      <Button asChild size="lg">
+        <Link to={cardPath(entry.slug)}>{OPEN_THE_CARD}</Link>
+      </Button>
+    </Hero>
+  )
 }
 
 function FirstProblem() {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardItems, continuing, nextPart, type components } from './index';
+import { cardItems, continuing, easyLine, firstCard, firstVisit, nextPart, type components } from './index';
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -116,5 +116,27 @@ describe('Continue studying', () => {
       card('fresh'),
     ];
     expect(continuing(cards).map((one) => one.slug)).toEqual(['kept', 'second', 'idle', 'older']);
+  });
+});
+
+describe('a first visit', () => {
+  it('is any visit before a card is started, whatever was solved', () => {
+    expect(firstVisit([card('a'), card('b')])).toBe(true);
+    expect(firstVisit([card('a'), learning()])).toBe(false);
+  });
+
+  it('starts on Hashing, else on the first suggestion', () => {
+    const cards = [card('b', { suggestion_rank: 2 }), card('hashing'), card('c', { suggestion_rank: 1 })];
+    expect(firstCard(cards)?.slug).toBe('hashing');
+    expect(firstCard(cards.filter((one) => one.slug !== 'hashing'))?.slug).toBe('c');
+    expect(firstCard([card('d')])).toBeNull();
+  });
+
+  it('counts the easy rungs the ladder opens on', () => {
+    const rung = (difficulty: string | null) => ({ problem: { difficulty } }) as never;
+    expect(easyLine([rung('easy'), rung('easy'), rung('medium'), rung('easy')])).toBe('The first two problems are easy.');
+    expect(easyLine([rung('easy'), rung('hard')])).toBe('The first problem is easy.');
+    expect(easyLine([rung('medium'), rung('easy')])).toBeNull();
+    expect(easyLine([])).toBeNull();
   });
 });
