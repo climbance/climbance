@@ -426,7 +426,7 @@
           "name": "knowledge-first",
           "path": "/knowledge",
           "scenario": "fund-first",
-          "shows": "the Fundamentals overview on a first visit: Start here on Algorithms' baseline test, Algorithms and Python not started, each naming its topics, and How it works in the right column"
+          "shows": "the Fundamentals overview on a first visit: Start here on Algorithms' baseline test, Algorithms not started with no summary, reading 1 topic, Python not started with its summary, and How it works in the right column"
         },
         {
           "name": "knowledge-first-phone",
@@ -517,7 +517,7 @@
           "name": "knowledge-py-first",
           "path": "/knowledge/py",
           "scenario": "fund-first",
-          "shows": "the Python module before any answer: three topics, one with a long title that wraps beside its share and Study this topic; Lists and slices marked next with its 3-minute lesson to read, Questions only where no lesson teaches; the panel with Next, Study this module, Take a test and Include in daily study"
+          "shows": "the Python module before any answer: its summary as the note under the title, three topics, one with a long title that wraps beside its share and Study this topic; Lists and slices marked next with its 3-minute lesson to read, Questions only where no lesson teaches; the panel with Next, Study this module, Take a test and Include in daily study on one line with the small switch"
         },
         {
           "name": "knowledge-py-first-phone",
@@ -543,27 +543,27 @@
           "name": "knowledge-py-sequences",
           "path": "/knowledge/py/sequences",
           "scenario": "fund-first",
-          "shows": "a subtopic with one unread lesson named as the subtopic is: no lesson heading, ~3 min read, the lesson's text with its sections and code, and Mark read at its end; the panel with Study this subtopic and Next subtopic"
+          "shows": "a subtopic with one unread lesson named as the subtopic is: no lesson heading, ~3 min read, the lesson's text with its sections and code, and Mark read at its end; the panel with Study this subtopic, the size of Study this module, and Next subtopic"
         },
         {
           "name": "knowledge-py-sequences-phone",
           "path": "/knowledge/py/sequences",
           "scenario": "fund-first",
           "width": 390,
-          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
+          "shows": "the same at a phone's 390px: the title, the panel with its progress and Study this subtopic, the lesson, then Next subtopic at the end"
         },
         {
           "name": "knowledge-py-dicts",
           "path": "/knowledge/py/dicts",
           "scenario": "fund-underway",
-          "shows": "a subtopic with two lessons, the first read: each lesson's title and minutes, Read under the first and Mark read under the second; the panel lists both, then Previous and Next subtopic"
+          "shows": "a subtopic with two lessons, the first read: each lesson's title and minutes, Read and Mark unread under the first, a rule, then Mark read under the second; the breadcrumb's long topic cut with an ellipsis; the panel lists both, then Previous and Next subtopic"
         },
         {
           "name": "knowledge-py-dicts-phone",
           "path": "/knowledge/py/dicts",
           "scenario": "fund-underway",
           "width": 390,
-          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
+          "shows": "the same at a phone's 390px: the title, the breadcrumb on one line with its topic cut, the panel with its progress, its button and the lesson list, the lessons, then Previous and Next subtopic at the end"
         },
         {
           "name": "knowledge-py-functions",
@@ -576,7 +576,7 @@
           "path": "/knowledge/py/functions",
           "scenario": "fund-underway",
           "width": 390,
-          "shows": "the same at a phone's 390px: the title, the panel, then the lessons"
+          "shows": "the same at a phone's 390px: the title, the panel, the line saying there is no lesson, then Previous and Next subtopic at the end"
         }
       ]
     },
