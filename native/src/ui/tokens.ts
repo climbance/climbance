@@ -29,7 +29,7 @@ export const palette = (dark: boolean) => (dark ? TONES.dark : TONES.light);
 
 // the spacing steps, keyed as the web's 4px steps are: `space[2]` is the
 // web's `gap-2`. `gutter` is a screen's and a row's edge, `stack` the gap
-// between a screen's blocks
+// between a screen's blocks, `section` the gap above a section's heading
 export const space = {
   0: 0,
   px: 1,
@@ -44,6 +44,7 @@ export const space = {
   6: 24,
   gutter: 16,
   stack: 12,
+  section: 24,
 } as const;
 
 // the type sizes the theme's variants leave unset, named by the web's roles.

@@ -296,7 +296,8 @@ export function Heading(props: {
       props.aside
     );
   return (
-    <View style={[styles.row, { marginTop: props.sub ? 0 : 8, minHeight: 32 }]}>
+    // the screen's gap is `stack`, so the margin tops it up to `section`
+    <View style={[styles.row, { marginTop: props.sub ? 0 : space.section - space.stack, minHeight: 32 }]}>
       {props.onToggle ? (
         <Pressable
           onPress={props.onToggle}

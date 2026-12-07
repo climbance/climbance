@@ -50,7 +50,7 @@
   /* the rhythm a page is laid out on, over the 0.25rem step every other
        spacing utility is a multiple of */
   --spacing-gutter: 1rem;
-  --spacing-section: 1rem;
+  --spacing-section: 1.5rem;
   --spacing-stack: 0.5rem;
   /* authored prose keeps its reading rhythm at the app's density */
   --spacing-prose-section: 1.5rem;
