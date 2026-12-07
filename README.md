@@ -10,8 +10,6 @@ module of the engine. Practice takes three forms over one learner model:
   template from memory. An AI drill asks the learner to find the flaw in an
   eval, a retrieval or an agent trace.
 - **Solve**: timed sittings on algorithm problems, judged by running the code.
-  AI desk tasks are in development: the engine runs the learner's component,
-  such as a retriever or an eval judge, on a hidden set and scores it.
 
 The engine writes every problem and every AI drill it serves. Each problem
 carries the test cases that decide it. Each AI drill carries a witness run, a

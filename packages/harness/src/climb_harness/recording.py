@@ -1,5 +1,5 @@
-"""Answering `generate` from an AI attempt's recordings, and recording each
-call none answers: `sandbox/README.md`, under Generation."""
+"""Answering `generate` from a run's recordings, and recording each call
+none answers: `sandbox/README.md`, under Generation's recordings."""
 
 from collections import defaultdict, deque
 from collections.abc import Callable, Iterable

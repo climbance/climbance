@@ -65,8 +65,7 @@ left to serve.
 - **Stopping a queue stores a stint**: the queue's mode, how many questions
   were answered, and the score.
 - **Study starts a filtered queue at the chosen scope.** The module, topic
-  and subtopic actions each open Foundations practice directly. The AI
-  Engineering drills picker can also start a queue for one question kind.
+  and subtopic actions each open Foundations practice directly.
 - **A filtered queue's choices are stored nowhere.** Each narrows one queue,
   and a record of them would change at most starts. The web carries them in
   the queue's URL, which no other device reads.

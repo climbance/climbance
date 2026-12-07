@@ -6,33 +6,19 @@ from helpers import PROVENANCE
 from matching import card, seeded
 from sqlalchemy import func, select
 
-from climb.ai_tasks import AIOutcomeLog, AITaskStore
-from climb.ai_tasks.table import ai_tasks
 from climb.calls import CallLog
 from climb.cli.copy_corpus import copied
 from climb.generation import Corpus, land
 from climb.log import Provider, signed_in
-from climb.log.model_recordings import ModelRecordingLog
 from climb.mint import site_outcome
 from climb.outcomes import OutcomeLog
 from climb.problems.table import problems
 from climb.schema import (
-    AICallSite,
-    AIDecisionMeasure,
-    AIGrading,
-    AISet,
-    AISiteOutcome,
-    AITask,
-    AITaskCase,
-    AITaskKind,
-    AITaskVariant,
     Call,
     CallSite,
-    Component,
     Draft,
     ExpectedSource,
     MachineProvenance,
-    ModelRecording,
     RetirementReason,
     SettledCase,
     WritingState,
@@ -190,151 +176,6 @@ def test_a_dry_run_writes_nothing(database, other_database, local):
     assert count(other_database, problems) == 0
 
 
-def ai_landed(root, writing: str = "aw1") -> str:
-    task = AITask(
-        id=f"task-{writing}",
-        created_at=datetime(2026, 1, 1, tzinfo=UTC),
-        kind=AITaskKind.RETRIEVAL,
-        writing_id=writing,
-        setting="the ferry office of Varrow Bay",
-        interface="retrieval",
-        metric="recall_at_k",
-        metric_params={"k": 5},
-        interface_params={"k": 5},
-        bar=0.8,
-        floors={"typical": 0.7},
-        documents={"d1": "The ferry leaves at nine."},
-        seed=7,
-        visible_share=0.2,
-        reference_code="def retrieve(q, k): ...",
-        baseline_code="def retrieve(q, k): ...",
-        models={"embedder": "abc"},
-    )
-    case = AITaskCase(
-        id=f"case-{writing}",
-        ai_task_id=task.id,
-        position=0,
-        input="When does the ferry leave?",
-        expected=["d1"],
-        slice="typical",
-        set=AISet.HIDDEN,
-    )
-    grading = AIGrading(
-        id=f"grading-{writing}",
-        created_at=task.created_at,
-        ai_task_id=task.id,
-        component=Component.REFERENCE,
-        set=AISet.HIDDEN,
-        run=0,
-        score=1.0,
-        slice_scores={"typical": 1.0},
-        under_floor=[],
-        passed=True,
-    )
-    AITaskStore(root).land(task, [case], [grading])
-    for site in (AICallSite.CORPUS, AICallSite.KEY):
-        AIOutcomeLog(root).append(
-            AISiteOutcome(
-                id=f"{site}-{writing}",
-                created_at=task.created_at,
-                site=site,
-                writing_id=writing,
-                ai_task_id=task.id if site is AICallSite.KEY else None,
-                **PROVENANCE.model_dump(),
-            )
-        )
-    return task.id
-
-
-def test_an_ai_task_lands_with_its_cases_gradings_and_outcomes(database, other_database):
-    """The deployed store serves a task only with the cases it was graded on."""
-    id = ai_landed(database)
-    CallLog(database).append(CALL)
-    recording = ModelRecording(
-        **MachineProvenance.of(CALL).model_dump(),
-        id="landing-recording",
-        ai_task_id=id,
-        created_at=CALL.created_at,
-        request='{"prompt":"a prompt"}',
-        response="{}",
-        tokens=1,
-    )
-    ModelRecordingLog(database).append(recording)
-
-    plan = copied(database, other_database, write=True)
-
-    there = AITaskStore(other_database)
-    assert [one.id for one in there.tasks()] == [id]
-    assert [one.id for one in there.cases(id)] == ["case-aw1"]
-    assert [one.score for one in there.gradings(id)] == [1.0]
-    assert ModelRecordingLog(other_database).for_task(id) == [recording]
-    assert len(AIOutcomeLog(other_database).for_writing("aw1")) == 2
-    assert copied(database, other_database, write=True).rows[ai_tasks.name] == []
-    assert len(plan.rows[ai_tasks.name]) == 1
-
-
-def test_a_key_measured_after_its_task_was_copied_follows_it(database, other_database):
-    """`climb ai-task measure` may key a task the deployed store holds."""
-    id = ai_landed(database)
-    copied(database, other_database, write=True)
-    AITaskStore(database).measured(
-        AIDecisionMeasure(
-            id="m1",
-            created_at=datetime(2026, 1, 2, tzinfo=UTC),
-            ai_task_id=id,
-            stage="rerank",
-            kept_score=0.94,
-            removed_score=0.976,
-            kept_cost=21.0,
-            removed_cost=1.0,
-            score_low=-0.004,
-            score_high=0.076,
-            kept_wins=False,
-        )
-    )
-
-    copied(database, other_database, write=True)
-
-    assert [m.id for m in AITaskStore(other_database).measures(id)] == ["m1"]
-
-
-def test_a_fault_planted_after_its_task_was_copied_follows_it(database, other_database):
-    """`climb ai-task plant` plants on tasks the deployed store holds."""
-    id = ai_landed(database)
-    copied(database, other_database, write=True)
-    AITaskStore(database).planted(
-        AITaskVariant(
-            id="v1",
-            created_at=datetime(2026, 1, 2, tzinfo=UTC),
-            ai_task_id=id,
-            name="no_overlap",
-            slice="split",
-            code="def retrieve(q, k): ...",
-            clean_code="def retrieve(q, k): ...",
-            score=0.8,
-            slice_scores={"split": 0.5},
-            clean_score=0.9,
-            clean_slice_scores={"split": 1.0},
-        )
-    )
-
-    copied(database, other_database, write=True)
-
-    assert [v.id for v in AITaskStore(other_database).variants(id)] == ["v1"]
-
-
-def test_one_kind_is_copied_alone(database, other_database, local):
-    """`--only ai-tasks` leaves a problem the target lacks where it is."""
-    seeded(other_database, card())
-    landed(database, local)
-    ai_landed(database)
-
-    copied(database, other_database, write=True, kinds=["ai-tasks"])
-
-    assert count(other_database, problems) == 0
-    assert count(other_database, ai_tasks) == 1
-
-
 def url(root) -> str:
     return root.engine.url.render_as_string(hide_password=False)
 
@@ -345,25 +186,12 @@ def test_the_command_counts_a_dry_run_and_writes_nothing(
     """The author reads the counts before the run that writes."""
     seeded(other_database, card())
     landed(database, local)
-    ai_landed(database)
     connected(database, monkeypatch)
 
     run_cli(monkeypatch, "copy-corpus", "--to", url(other_database), "--dry-run")
 
-    assert "would copy 1 problem(s) and 1 AI task(s)" in capsys.readouterr().out
+    assert "would copy 1 problem(s)" in capsys.readouterr().out
     assert count(other_database, problems) == 0
-
-
-def test_the_command_copies_one_kind(database, other_database, local, monkeypatch, capsys):
-    """`--only` reaches `copied` from the command line."""
-    landed(database, local)
-    ai_landed(database)
-    connected(database, monkeypatch)
-
-    run_cli(monkeypatch, "copy-corpus", "--to", url(other_database), "--only", "ai-tasks")
-
-    assert "copied 0 problem(s) and 1 AI task(s)" in capsys.readouterr().out
-    assert count(other_database, ai_tasks) == 1
 
 
 def test_the_command_reports_a_moved_status(database, other_database, local, monkeypatch, capsys):

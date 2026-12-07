@@ -7,7 +7,7 @@ import { BrandSymbol, Logo } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { useEdgeFade } from '@/lib/overflow'
-import { navLinks } from '@/lib/navSections'
+import { SECTIONS } from '@/lib/navSections'
 import { cn } from '@/lib/utils'
 
 const FADE = '1rem'
@@ -58,7 +58,7 @@ export function NavMenu() {
           className="-my-2 flex min-w-0 items-center gap-0 overflow-x-auto py-2 [scrollbar-width:none] sm:gap-1"
           style={fade}
         >
-          {navLinks().map(({ label, to, owns }) => {
+          {SECTIONS.map(({ label, to, owns }) => {
             const current = owns(pathname)
             return (
               <Button

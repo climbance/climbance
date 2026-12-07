@@ -1,5 +1,5 @@
 """The stages a submission declares, and the noise a stage's removal is
-judged against: `concepts/ai-activities/README.md`."""
+judged against."""
 
 import ast
 import math
@@ -13,8 +13,7 @@ STAGES: dict[str, tuple[str, ...]] = {
     "extraction": ("verify", "repair"),
 }
 
-# a hidden grading reruns once per stage: set from the first retrieval
-# task's grading time, `concepts/ai-activities/README.md`
+# a grading reruns once per stage, so each stage costs one more run
 MAX_STAGES = 3
 
 

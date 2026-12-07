@@ -1,7 +1,7 @@
 // Screenshots of the pages `.design-sync/pages.json` names, in each theme, for the
-// design system's page groups. A group with dev mode off runs a production build
-// under `vite preview`, and one with it on runs the development server. The app
-// answers from `fixtures.mjs`; every request off the app's origin is refused.
+// design system's page groups. Each group runs a production build under
+// `vite preview`. The app answers from `fixtures.mjs`; every request off the
+// app's origin is refused.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -20,16 +20,7 @@ const vite = await load('web', 'vite');
 const web = { root: join(root, 'web'), configFile: join(root, 'web/vite.config.ts'), logLevel: 'error' };
 const host = { host: '127.0.0.1', port: 5199, strictPort: false };
 
-// dev mode is Vite's: the development server has it on, a production build off
-async function serve(dev) {
-  if (dev) {
-    // a build and a preview set NODE_ENV to production for the whole process,
-    // which the development server would read as dev mode off
-    process.env.NODE_ENV = 'development';
-    const server = await vite.createServer({ ...web, mode: 'development', server: host });
-    await server.listen();
-    return { origin: server.resolvedUrls.local[0], close: () => server.close() };
-  }
+async function serve() {
   const outDir = join(root, '.design-sync/.cache/pages-build');
   await vite.build({ ...web, build: { outDir, emptyOutDir: true } });
   const server = await vite.preview({ ...web, build: { outDir }, preview: host });
@@ -44,12 +35,12 @@ try {
     const out = join(root, group.out);
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true });
-    const server = await serve(group.dev);
+    const server = await serve();
     const origin = server.origin.replace(/\/$/, '');
     try {
       for (const theme of plan.themes) {
         for (const page of group.pages) {
-          await capture(page, theme, origin, out, group.dev);
+          await capture(page, theme, origin, out);
           count += 1;
         }
       }
@@ -62,7 +53,7 @@ try {
   await browser.close();
 }
 
-async function capture(page, theme, origin, out, dev) {
+async function capture(page, theme, origin, out) {
   // a context per page: the knowledge store keeps the log in the page's
   // IndexedDB, and each page names its own scenario of it
   // a tapped page runs with touch, as a phone does
@@ -80,7 +71,7 @@ async function capture(page, theme, origin, out, dev) {
     // a signed-out page: /login sends a session on to the board
     if (page.signedOut && url.pathname === '/api/me') return route.fulfill({ status: 401, json: { detail: 'not signed in' } });
     const body = route.request().postDataJSON?.() ?? null;
-    const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null, memory, { dev, query: url.searchParams });
+    const json = respond(route.request().method(), url.pathname, body, page.scenario ?? null, memory, { query: url.searchParams });
     // the fixture user is the author; a learner's page is answered as anyone else
     if (page.learner && url.pathname === '/api/me' && json) json.author = false;
     if (json === null) {
@@ -136,10 +127,9 @@ async function capture(page, theme, origin, out, dev) {
 
 function readme(group) {
   const rows = group.pages.map((p) => `| \`${p.path}\` | \`${p.name}-<theme>.png\` | ${p.shows} |`);
-  const warning = group.warning ? `**${group.warning}**\n\n` : '';
   return `# ${group.group}
 
-${warning}Captured from ${group.mode}.
+Captured from ${group.mode}.
 
 The app's pages at ${plan.width}px wide unless a row names a phone's width, full
 page, in the light and the dark theme. A picture with a dialog open, or a tapped

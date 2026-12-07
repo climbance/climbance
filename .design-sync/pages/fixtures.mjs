@@ -409,27 +409,6 @@ const snapshot = {
   },
   courses: [
     {
-      slug: 'ai-eng',
-      definition: {
-        title: 'AI Engineering', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
-        topic: [{ slug: 'retrieval', title: 'Retrieval', subs: ['chunking', 'ranking'], sub_titles: { chunking: 'Chunking documents', ranking: 'Ranking results' } }],
-      },
-      questions: [
-        question('ai-chunk-1', 'retrieval', 'chunking', 'A retriever returns half a table split across two chunks. Which change keeps the table whole?', ['Split on headings and keep a table inside one chunk.', 'Halve the chunk size.', 'Raise the number of chunks returned.'], ['A']),
-        question('ai-chunk-2', 'retrieval', 'chunking', 'Chunks overlap by 50 tokens. What does the overlap protect?', ['A sentence cut at a chunk boundary.', 'The order of the chunks.', 'The size of the index.'], ['A']),
-        question('ai-chunk-3', 'retrieval', 'chunking', 'Which chunk carries the most context for its embedding?', ['One headed by its section title.', 'One cut at a fixed character count.', 'One holding a single sentence.'], ['A']),
-        question('ai-rank-1', 'retrieval', 'ranking', 'Recall at 20 is high, but the right passage is rarely first. What does a reranker change?', ['The order of the passages already retrieved.', 'Which passages are retrieved.', 'The size of each passage.'], ['A']),
-        question('ai-rank-2', 'retrieval', 'ranking', 'A reranker reads each query beside each passage. Why does it run on 20 passages, not the whole index?', ['Each pair costs one model call.', 'It cannot read short passages.', 'The index holds no text.'], ['A']),
-      ],
-      graph: {
-        format: 2, needs: {}, match_up_to: 1,
-        lesson: { 'why-split': { title: 'Why documents are split', file: 'lessons/why-split.md', minutes: 3, teaches: ['chunking@0'], needs: [], pretest: 0 } },
-      },
-      lesson_bodies: {
-        'why-split': 'A retriever returns passages, not documents, so each document is split into chunks before it is embedded.',
-      },
-    },
-    {
       slug: 'py',
       definition: {
         title: 'Python', pass_ratio: 0.8, kinds: ['principle', 'output'], code_kinds: ['output'], code_lang: 'python',
@@ -758,41 +737,13 @@ const studiedHashing = {
   gaps: [], recall: [], probes: [], status: unstarted,
 };
 
-// AI Engineering's overview, one state per picture: the device's copy of the
-// log and the task listing each scenario serves
-const TASK = (setting, more) => ({
-  id: `t-${setting.split(' ')[0].toLowerCase()}`, variant_id: null, kind: 'retrieval', setting,
-  documents: 120, visible: 12, hidden: 40, open_sitting_id: null, best_hidden: null, passed: false,
-  open_attempts: 0, bar: 0.7, ...more,
-});
-const TASKS = [TASK('Saltmarsh Ferries'), TASK('Calder Valley Library'), TASK('Brightwell Clinic', { kind: 'extraction' })];
+// each scenario's state: the device's copy of the log it serves
 const ago = (minutes) => new Date(Date.parse(NOW) - minutes * 60_000).toISOString().replace('.000Z', '+00:00');
 let line = 0;
-const answer = (id, minutes, ok = true) => ({ kind: 'attempt', client_id: `f-${++line}`, device: 'web-fixture', t: ago(minutes), course: 'ai-eng', id, ok });
-// two answers ten minutes apart take a question past its learning steps, so it is not due
-const held = (id, minutes) => [answer(id, minutes + 10), answer(id, minutes)];
-const read = { kind: 'lesson', client_id: 'f-read', device: 'web-fixture', t: ago(3000), course: 'ai-eng', lesson: 'why-split', status: 'done' };
-const AI_IDS = ['ai-chunk-1', 'ai-chunk-2', 'ai-chunk-3', 'ai-rank-1', 'ai-rank-2'];
+const answer = (id, minutes, ok = true) => ({ kind: 'attempt', client_id: `f-${++line}`, device: 'web-fixture', t: ago(minutes), course: 'algo', id, ok });
 const SCENARIOS = {
-  'ai-review': {
-    records: [read, answer('ai-chunk-1', 1500, false), answer('ai-chunk-2', 4000), answer('ai-chunk-3', 4300, false)],
-    tasks: [TASK('Saltmarsh Ferries', { open_sitting_id: 's-1', open_attempts: 3, best_hidden: 0.62 }), ...TASKS.slice(1)],
-  },
-  'ai-task': {
-    records: [],
-    tasks: [TASK('Saltmarsh Ferries', { open_sitting_id: 's-1', open_attempts: 3, best_hidden: 0.62 }), ...TASKS.slice(1)],
-  },
-  'ai-done': {
-    records: [read, { kind: 'setting', client_id: 'f-limit', device: 'web-fixture', t: ago(5000), name: 'new_per_day', n: 2 }, ...held('ai-chunk-1', 180), ...held('ai-chunk-2', 150)],
-    tasks: TASKS,
-  },
-  'ai-nothing': {
-    records: [read, ...AI_IDS.flatMap((id) => held(id, 1400))],
-    tasks: [TASK('Saltmarsh Ferries', { passed: true, best_hidden: 0.78 }), ...TASKS.slice(1)],
-  },
-  'ai-loading': { records: [], tasks: TASKS },
   // two of the module's questions answered, one of them due again
-  underway: { records: [{ ...answer('algo-inv-1', 3000), course: 'algo' }, { ...answer('algo-cost-1', 2000, false), course: 'algo' }], tasks: TASKS },
+  underway: { records: [answer('algo-inv-1', 3000), answer('algo-cost-1', 2000, false)] },
 };
 
 // the review-due overview reads the module's answers as the underway one does
@@ -849,10 +800,9 @@ const pyRead = { kind: 'lesson', client_id: 'f-slicing', device: 'web-fixture', 
 const lookupsRead = { kind: 'lesson', client_id: 'f-lookups', device: 'web-fixture', t: ago(1000), course: 'py', lesson: 'lookups', status: 'done' };
 // Lists and slices passed and its lesson read, Functions and scope answered
 // and due, Dictionaries' first lesson read, Algorithms not started
-SCENARIOS['fund-first'] = { records: [], tasks: TASKS };
+SCENARIOS['fund-first'] = { records: [] };
 SCENARIOS['fund-underway'] = {
   records: [pyRead, lookupsRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), ...pyHeld('py-fn-1', 3000), pyAnswer('py-fn-2', 1500, false), pyAnswer('py-fn-3', 2000)],
-  tasks: TASKS,
 };
 // the day's two reviews answered again this morning, and the day's limit of
 // two new questions met by two answered today
@@ -863,7 +813,6 @@ SCENARIOS['fund-done'] = {
     pyAnswer('py-fn-1', 3000), pyAnswer('py-fn-1', 200), pyAnswer('py-fn-2', 2900), pyAnswer('py-fn-2', 190),
     ...pyHeld('py-fn-3', 160), ...pyHeld('py-exc-1', 140),
   ],
-  tasks: TASKS,
 };
 
 // one scenario per hero state with its own words: `web-app/pages/knowledge/home/`
@@ -873,11 +822,10 @@ const paused = (course) => ({ kind: 'status', client_id: `f-${++line}`, device: 
 // Lists and slices kept, every baseline test skipped: a new question in Algorithms comes first
 SCENARIOS['fund-new'] = {
   records: [pyRead, ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept), skipped('algo', 'basics'), skipped('py', 'core')],
-  tasks: TASKS,
 };
 // Algorithms left out of daily study, and the slicing lesson's one pretest
 // question answered: the lesson comes before the rest of its subtopic
-SCENARIOS['fund-lesson'] = { records: [paused('algo'), ...pyKept('py-seq-1')], tasks: TASKS };
+SCENARIOS['fund-lesson'] = { records: [paused('algo'), ...pyKept('py-seq-1')] };
 // Python's Core language baseline test taken 30 days ago, so the delayed test opens Continue
 const DELAYED = 30 * 24 * 60;
 SCENARIOS['fund-delayed'] = {
@@ -886,7 +834,6 @@ SCENARIOS['fund-delayed'] = {
     ...['py-seq-1', 'py-seq-2', 'py-fn-1', 'py-fn-2'].map((id, i) => ({ ...pyAnswer(id, DELAYED + 4 - i, i !== 3), measure: 'baseline' })),
     ...['py-seq-1', 'py-seq-2', 'py-seq-3'].flatMap(pyKept),
   ],
-  tasks: TASKS,
 };
 // a limit of one new question a day, met five minutes ago: the question's
 // ten-minute step is all the queue holds
@@ -895,22 +842,15 @@ SCENARIOS['fund-ahead'] = {
     { kind: 'setting', client_id: 'f-limit', device: 'web-fixture', t: ago(9000), name: 'new_per_day', n: 1 },
     skipped('py', 'core'), pyAnswer('py-seq-1', 5),
   ],
-  tasks: TASKS,
 };
 
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
-// the snapshot a production build's pictures read: no AI Engineering module,
-// since that section is not launched
-const launched = { ...snapshot, courses: snapshot.courses.filter((one) => one.slug !== 'ai-eng') };
-
 // answers one request, or returns null for one the fixtures do not hold
-// `memory` is the page's own: a submission made on it is read back. `dev` is
-// the build's dev mode
-export function respond(method, path, body, scenario = null, memory = {}, { dev = true, query } = {}) {
+// `memory` is the page's own: a submission made on it is read back
+export function respond(method, path, body, scenario = null, memory = {}, { query } = {}) {
   const route = `${method} ${path}`;
-  const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
-  if (route === 'GET /api/ai-tasks') return state.tasks;
+  const state = SCENARIOS[scenario] ?? { records: [] };
   if (route === 'GET /api/me') return { user_id: USER, email: ME_EMAIL, author: true, accounts: [{ provider: 'google', email: ME_EMAIL }] };
   // this browser and an invented phone, which the settings count
   if (route === 'GET /api/devices') return [
@@ -919,9 +859,8 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   ];
   // both providers configured and no dev login, as a deployed engine offers
   if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };
-  const served = dev ? snapshot : launched;
   if (route === 'GET /api/knowledge/snapshot' && scenario?.startsWith('fund-')) return fundamentals;
-  if (route === 'GET /api/knowledge/snapshot') return boards[scenario] ? withAlgo(served) : served;
+  if (route === 'GET /api/knowledge/snapshot') return boards[scenario] ? withAlgo(snapshot) : snapshot;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing(query);

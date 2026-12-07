@@ -9,8 +9,7 @@
     {
       "group": "Pages",
       "out": ".design-sync/.cache/pages",
-      "dev": false,
-      "mode": "a production build, with dev mode off: the navigation links Algorithms and Fundamentals alone, and the fixtures hold no AI Engineering content",
+      "mode": "a production build: the navigation links Algorithms and Fundamentals",
       "pages": [
         {
           "name": "login",
@@ -584,102 +583,12 @@
     {
       "group": "Author",
       "out": ".design-sync/.cache/pages-author",
-      "dev": false,
-      "mode": "a production build, with dev mode off, signed in as the author. The author's pages hold for both modes: dev mode changes only the main bar, which then also links AI Engineering",
+      "mode": "a production build, signed in as the author",
       "pages": [
         {
           "name": "author-problems",
           "path": "/author/problems",
           "shows": "the author's problem grid over the same ten problems"
-        }
-      ]
-    },
-    {
-      "group": "Pages in development",
-      "out": ".design-sync/.cache/pages-dev",
-      "dev": true,
-      "mode": "the development server, with dev mode on: the navigation links AI Engineering, which a production build leaves out until its launch",
-      "warning": "These pages are not launched. Never use them for the website or any public material.",
-      "pages": [
-        {
-          "name": "ai-new",
-          "path": "/ai-engineering",
-          "shows": "AI Engineering's overview for a new learner: the next group's questions in the hero, two tasks not yet started under Then, and Browse"
-        },
-        {
-          "name": "ai-new-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "shows": "the new learner's overview at a phone's 390px"
-        },
-        {
-          "name": "ai-review",
-          "path": "/ai-engineering",
-          "scenario": "ai-review",
-          "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next group's questions wait under Then"
-        },
-        {
-          "name": "ai-review-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "scenario": "ai-review",
-          "shows": "the same at a phone's 390px"
-        },
-        {
-          "name": "ai-task",
-          "path": "/ai-engineering",
-          "scenario": "ai-task",
-          "shows": "no review due and a task graded under its bar: the task in the hero with its best score against its bar"
-        },
-        {
-          "name": "ai-task-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "scenario": "ai-task",
-          "shows": "the same at a phone's 390px"
-        },
-        {
-          "name": "ai-done",
-          "path": "/ai-engineering",
-          "scenario": "ai-done",
-          "shows": "the day's limit reached: Done for today under Today, with the outlined press adding five new questions, and no Then"
-        },
-        {
-          "name": "ai-done-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "scenario": "ai-done",
-          "shows": "the same at a phone's 390px"
-        },
-        {
-          "name": "ai-nothing",
-          "path": "/ai-engineering",
-          "scenario": "ai-nothing",
-          "shows": "nothing due and no new question ready: Nothing due today, offering the first task not yet passed"
-        },
-        {
-          "name": "ai-nothing-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "scenario": "ai-nothing",
-          "shows": "the same at a phone's 390px"
-        },
-        {
-          "name": "ai-loading",
-          "path": "/ai-engineering",
-          "scenario": "ai-loading",
-          "stall": "/api/ai-tasks",
-          "until": "[aria-busy=\"true\"]",
-          "shows": "the moment before the task listing answers: the hero holding its space, its text unseen, and nothing under it"
-        },
-        {
-          "name": "ai-loading-phone",
-          "path": "/ai-engineering",
-          "width": 390,
-          "scenario": "ai-loading",
-          "stall": "/api/ai-tasks",
-          "until": "[aria-busy=\"true\"]",
-          "shows": "the same at a phone's 390px"
         }
       ]
     }

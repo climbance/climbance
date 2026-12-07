@@ -24,15 +24,6 @@ components own, and on a name in `tables` that no table declares.
 ```mermaid
 flowchart LR
     subgraph api["API"]
-        subgraph ai_sitting_tables["AI sitting"]
-            ai_attempt_ablations
-            ai_attempt_case_results
-            ai_attempt_gradings
-            ai_attempts
-            ai_decisions
-            ai_sittings
-            model_recordings
-        end
         subgraph app_tokens_tables["App tokens"]
             app_codes
             app_tokens
@@ -112,15 +103,6 @@ flowchart LR
         end
     end
     subgraph cli["Command line"]
-        subgraph ai_task_generation_tables["AI task generation"]
-            ai_decision_measures
-            ai_drafts
-            ai_gradings
-            ai_site_outcomes
-            ai_task_cases
-            ai_task_variants
-            ai_tasks
-        end
         subgraph calls_tables["Calls"]
             calls
         end
@@ -166,24 +148,8 @@ flowchart LR
             topics
         end
     end
-    ai_attempt_ablations --> ai_attempt_gradings
-    ai_attempt_case_results --> ai_attempt_gradings
-    ai_attempt_gradings --> ai_attempts
-    ai_attempts --> ai_sittings
-    ai_attempts --> ai_tasks
-    ai_decision_measures --> ai_tasks
-    ai_decisions --> ai_sittings
-    ai_decisions --> ai_tasks
-    ai_drafts --> ai_tasks
-    ai_gradings --> ai_tasks
-    ai_site_outcomes --> ai_tasks
-    ai_sittings --> ai_task_variants
-    ai_sittings --> ai_tasks
-    ai_task_cases --> ai_tasks
-    ai_task_variants --> ai_tasks
     answers --> questions
     assistant_suggestions --> assistant_turns
-    assistant_turns --> ai_sittings
     assistant_turns --> sittings
     assisted_runs --> sittings
     attempt_claims --> attempts
@@ -219,8 +185,6 @@ flowchart LR
     key_line_items --> card_templates
     lesson_marks --> lessons
     lessons --> modules
-    model_recordings --> ai_attempts
-    model_recordings --> ai_tasks
     module_status_changes --> modules
     predictions --> card_templates
     predictions --> cards
@@ -266,24 +230,11 @@ flowchart LR
 
 | Table | Owner | Foreign keys |
 |---|---|---|
-| `ai_attempt_ablations` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
-| `ai_attempt_case_results` | AI sitting | `ai_attempt_grading_id` → `ai_attempt_gradings` |
-| `ai_attempt_gradings` | AI sitting | `ai_attempt_id` → `ai_attempts` |
-| `ai_attempts` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |
-| `ai_decision_measures` | AI task generation | `ai_task_id` → `ai_tasks` |
-| `ai_decisions` | AI sitting | `ai_sitting_id` → `ai_sittings`, `ai_task_id` → `ai_tasks`, `user_id` → `users` |
-| `ai_drafts` | AI task generation | `ai_task_id` → `ai_tasks` |
-| `ai_gradings` | AI task generation | `ai_task_id` → `ai_tasks` |
-| `ai_site_outcomes` | AI task generation | `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
-| `ai_sittings` | AI sitting | `ai_task_id` → `ai_tasks`, `ai_task_variant_id` → `ai_task_variants`, `user_id` → `users` |
-| `ai_task_cases` | AI task generation | `ai_task_id` → `ai_tasks` |
-| `ai_task_variants` | AI task generation | `ai_task_id` → `ai_tasks` |
-| `ai_tasks` | AI task generation |  |
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
 | `app_codes` | App tokens | `user_id` → `users` |
 | `app_tokens` | App tokens | `user_id` → `users` |
 | `assistant_suggestions` | Sitting | `call_id` → `assistant_turns` |
-| `assistant_turns` | Sitting | `ai_sitting_id` → `ai_sittings`, `call_id` → `calls`, `sitting_id` → `sittings` |
+| `assistant_turns` | Sitting | `call_id` → `calls`, `sitting_id` → `sittings` |
 | `assisted_runs` | Sitting | `sitting_id` → `sittings` |
 | `attempt_claims` | Attempt claims | `attempt_id` → `attempts`, `call_id` → `calls` |
 | `attempt_verification_case_results` | Attempt log | `attempt_verification_id` → `attempt_verifications`, `case_id` → `test_cases` |
@@ -317,7 +268,6 @@ flowchart LR
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |
 | `limit_raises` | Knowledge log | `user_id` → `users` |
-| `model_recordings` | AI sitting | `ai_attempt_id` → `ai_attempts`, `ai_task_id` → `ai_tasks`, `call_id` → `calls` |
 | `module_orders` | Knowledge log | `user_id` → `users` |
 | `module_status_changes` | Knowledge log | `module_id` → `modules`, `user_id` → `users` |
 | `modules` | Seed |  |

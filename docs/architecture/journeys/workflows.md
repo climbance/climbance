@@ -1,7 +1,7 @@
 # Journey and workflow map
 
 Each row names an operation with an outcome, an entry point, and the paths
-that use it. The [journey index](README.md) describes the eight journeys
+that use it. The [journey index](README.md) describes the seven journeys
 in the architecture model. The links in the last column let a reader find
 all the workflows for one journey or all the consumers of one workflow.
 
@@ -59,8 +59,7 @@ cases and results the learner can see.
 | Report a problem and decide whether to keep it | A problem report reaches the author inbox. `climb problem --keep` or `--retire` records the decision. [Retirement requests](../api/retirement-requests.md), [Problem CLI](../../../src/climb/cli/problem.py) | [Sitting](sitting.md), [Author review](author-review.md), Corpus production |
 | Ask the in-editor assistant and record suggestion use | Assistant turns return suggestions. The editor can insert code, and the engine derives the suggestion's fate from recorded events and submissions. [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving |
 | Run custom cases in an assisted sitting | The assisted editor sends code and custom inputs to the execution service and displays the result. [Assistant API](../../../src/climb/api/assistant.py) | Assisted solving |
-| Open and grade an AI task | AI task routes open a sitting, grade the component on hidden data, accept a decision where offered, and reveal slice or reference results. [AI sitting](../api/ai-sitting.md) | [AI task](ai-task-sitting.md), Evaluation (task grading) |
-| Execute untrusted learner code | The runner and broker execute a submission under the sandbox limits. [Runner](../api/runner.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), [AI task](ai-task-sitting.md), Assisted solving |
+| Execute untrusted learner code | The runner and broker execute a submission under the sandbox limits. [Runner](../api/runner.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 
 ## Account and support
 
@@ -93,7 +92,6 @@ the records that learner screens read.
 | Match solutions to card templates | `climb match` or `climb match --by-hand` records which solution exercises each form. [Matcher](../cli/matcher.md) | [Author review](author-review.md), [Cards and recall](cards-and-recall.md), Corpus production |
 | Build short exercise items | `climb judge build` and `climb fill build` prepare served items from templates. [Exercise items](../cli/exercise-items.md) | [Author review](author-review.md), [Cards and recall](cards-and-recall.md), Corpus production |
 | Rate and retime algorithm problems | `climb difficulty`, `climb problem --rate`, and `climb retime` maintain difficulty or trusted timing evidence. [Difficulty](../cli/difficulty/README.md), [CLI dispatch](../../../src/climb/cli/commands.py) | [Author review](author-review.md), Corpus production, Evaluation |
-| Generate and qualify AI tasks | `climb ai-task generate`, `grade`, `measure`, and `plant` produce or check tasks, reference and baseline results, decisions, and variants. [AI task CLI](../../../src/climb/cli/ai_task.py), [AI task generation](../cli/ai-task-generation/README.md) | [AI task](ai-task-sitting.md), Corpus production, Evaluation |
 | Copy corpus records between stores | `climb copy-corpus` publishes missing problems and their associated records to another store. [CLI dispatch](../../../src/climb/cli/commands.py), [Recipes](../../../justfile) | Corpus production, Operations |
 
 ## Evaluate and operate

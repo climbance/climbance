@@ -3,7 +3,6 @@
 import argparse
 from collections.abc import Callable
 
-from climb.cli.ai_task import ai_task
 from climb.cli.card import card
 from climb.cli.claim import claim
 from climb.cli.claim_solutions import claim_solutions
@@ -35,7 +34,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     )(args, parser, root),
     "problem": problem,
     "difficulty": difficulty,
-    "ai-task": ai_task,
     "retime": lambda _args, _parser, root: retime(root),
     "generate": generate,
     "match": lambda args, parser, root: (hand_match if args.by_hand else match)(args, parser, root),

@@ -8,18 +8,11 @@ class AssistantTurn(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     call_id: str
-    sitting_id: str | None = None
-    ai_sitting_id: str | None = None
+    sitting_id: str
     message: str
     reply: str | None
     tokens: int
     created_at: datetime
-
-    @model_validator(mode="after")
-    def _one_owner(self) -> AssistantTurn:
-        if (self.sitting_id is None) == (self.ai_sitting_id is None):
-            raise ValueError("an assistant turn names exactly one sitting")
-        return self
 
 
 class Suggestion(BaseModel):

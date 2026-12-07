@@ -1,5 +1,4 @@
 from climb.log.acted import acted_beyond_attempts
-from climb.log.ai_sittings import AISittingStore
 from climb.log.apps import app_revoked, app_user_of, exchanged, issued
 from climb.log.devices import DeviceKind, SignedInDevice, device_revoked, signed_in_devices
 from climb.log.feedback import FeedbackLog
@@ -7,7 +6,6 @@ from climb.log.fills import FillLog
 from climb.log.idle import idle_accounts_deleted, idle_users
 from climb.log.judgements import JudgementLog
 from climb.log.latest import latest_by_attempt
-from climb.log.model_recordings import ModelRecordingLog
 from climb.log.owned import UserLog, account_deleted, erased, whole_log
 from climb.log.predictions import PredictionLog
 from climb.log.recall_practices import RecallPracticeLog
@@ -25,7 +23,6 @@ from climb.log.users import ConnectedAccount, connected_accounts, email_of, name
 
 __all__ = [
     "LIFETIME",
-    "AISittingStore",
     "AttemptLog",
     "CardRunLog",
     "ConnectedAccount",
@@ -34,7 +31,6 @@ __all__ = [
     "FeedbackLog",
     "FillLog",
     "JudgementLog",
-    "ModelRecordingLog",
     "PredictionLog",
     "Provider",
     "RecallLog",

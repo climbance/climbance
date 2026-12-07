@@ -8,7 +8,7 @@
 # restart runs what the deploy pulled. It also names POSTGRES_USER,
 # POSTGRES_PASSWORD and POSTGRES_DB, the DATABASE_URL the engine reaches the
 # `db` service by, CLIMB_ORIGIN and CLIMB_SECRET, and each provider's
-# client id and secret. OPENROUTER_API_KEY enables hosted grading.
+# client id and secret. OPENROUTER_API_KEY enables the assisted sitting's model.
 # CLIMB_FEATURES names the features answering every user.
 # CLIMB_DOMAIN is the host CLIMB_ORIGIN names,
 # since Caddy issues the certificate for it and the sign-in callback returns
@@ -66,14 +66,12 @@ services:
       # the server's loopback address alone, and whatever fronts the pages
       # routes `/api` here
       - "127.0.0.1:8000:8000"
-    # a submission runs in the broker's container rather than in this one, and
-    # an AI task's embeddings and reranks are answered by the models service
+    # a submission runs in the broker's container rather than in this one
     environment:
       CLIMB_BROKER: http://broker:8001
-      CLIMB_HARNESS_MODELS: http://models:8765
-    # default for Postgres, Caddy and the sign-in providers, and api-broker and
-    # api-models for the two services nothing else reaches
-    networks: [default, api-broker, api-models]
+    # default for Postgres, Caddy and the sign-in providers, and api-broker for
+    # the broker, which nothing else reaches
+    networks: [default, api-broker]
     depends_on:
       db: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
@@ -92,21 +90,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     networks: [api-broker]
-
-  # the pinned embedder and reranker, on Python 3.14 with the weights built in.
-  # By digest, as the broker names the AI task's image: a build moves nothing
-  # until a commit pins it. No env_file: the models read no secret
-  models:
-    image: ghcr.io/climbance/climbance/models@sha256:5770d0c2e3c563e07478c40272a4fea69512cdb5084440c84b26b0ccc254770f
-    logging: *logging
-    restart: unless-stopped
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    # 399 MiB on the server while grading (`docs/architecture/sandbox/README.md`)
-    mem_limit: 1g
-    networks: [api-models]
 
   # the one service a browser reaches. `Caddyfile` sits beside this file, and
   # the server extracts both from the image
@@ -131,10 +114,6 @@ networks:
   # connection to the broker. Internal: the broker reaches the socket, not a
   # registry or the internet
   api-broker:
-    internal: true
-  # joined by the API and the models alone. Internal: the weights are built in,
-  # so the models reach no hub
-  api-models:
     internal: true
 
 volumes:

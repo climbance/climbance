@@ -98,6 +98,6 @@ fixed here rather than by whatever executed it.
   case returns. A reference that crashed or timed out is the ordinary path
   beyond its reach, and the case takes the canonical's answer, with
   `expected_from` naming the canonical.
-- **An AI task's run goes through the broker's `/ai-run` relay**, and the
-  runner answers each model call on the way with the harness's gateway.
-  `../concepts/ai-task-grading.md` gives the grading.
+- **An AI run goes through the broker's `/ai-run` relay**, and the runner
+  answers each model call on the way with the harness's gateway.
+  `../sandbox/README.md` gives the lines the driver and the gateway exchange.

@@ -1,12 +1,9 @@
 import {
-  AI_ENGINEERING_MENU,
   knowledgeModuleSegment,
   knowledgeModuleSlug,
   ALGORITHMS_MENU,
-  SECTION_AI_ENGINEERING,
   SECTION_ALGORITHMS,
   SECTION_KNOWLEDGE,
-  sectionLinked,
 } from '@climb/core'
 
 export type Tab = { label: string; href: string }
@@ -18,12 +15,6 @@ export const SECTIONS: {
   tabs: readonly Tab[] | null
   owns: (path: string) => boolean
 }[] = [
-  {
-    label: SECTION_AI_ENGINEERING,
-    to: AI_ENGINEERING_MENU[0].href,
-    tabs: AI_ENGINEERING_MENU,
-    owns: (path) => path === '/ai-engineering' || path.startsWith('/ai-engineering/'),
-  },
   {
     label: SECTION_ALGORITHMS,
     to: ALGORITHMS_MENU[0].href,
@@ -37,9 +28,6 @@ export const SECTIONS: {
     owns: (path) => path === '/knowledge' || path.startsWith('/knowledge/'),
   },
 ]
-
-// the sections the main bar links to
-export const navLinks = () => SECTIONS.filter(({ label }) => sectionLinked(label, import.meta.env.DEV))
 
 export function sectionOf(pathname: string) {
   return SECTIONS.find(({ owns }) => owns(pathname))

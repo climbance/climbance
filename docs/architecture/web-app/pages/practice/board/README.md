@@ -1,8 +1,7 @@
 # Algorithms Overview
 
 Algorithms Overview opens at `/algorithms`, and `/` leads to it. Its title is
-the subject's name, `Algorithms`, as AI Engineering Overview's is
-`AI Engineering`.
+the subject's name, `Algorithms`.
 
 ## The first visit
 

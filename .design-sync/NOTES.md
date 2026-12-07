@@ -103,28 +103,15 @@ builds a package of its own first.
 
 ## Pages
 
-The artifact's Assets view holds three groups of page screenshots,
+The artifact's Assets view holds two groups of page screenshots,
 `<name>-<theme>.png`, each beside a `README.md` naming each route, what its
 fixture shows, and the mode it was captured in. `pages.json` lists the groups,
 the width and the themes. It is a file of its own because the driver refuses
 any key `config.json` does not know.
 
-- **Pages** holds what a learner sees with dev mode off. The capture builds
-  the web app for production and serves it with `vite preview`, so the
-  navigation leaves out AI Engineering. The fixtures then serve the knowledge
-  snapshot without the `ai-eng` module, so no picture names AI Engineering.
-- **Author** holds the author's pages, which a learner never sees. The
-  author uses them in both modes, and dev mode changes only the main bar's
-  AI Engineering link. The production build captures them, so no picture
-  shows an unlaunched link.
-- **Pages in development** holds the AI Engineering pages under the
-  development server, with dev mode on. Its README says the pages must not be
-  used for the website or any public material, since the section is not
-  launched.
-- Dev mode is Vite's `import.meta.env.DEV`. A build and a preview set
-  `NODE_ENV` to production for the whole process, so the capture sets it back
-  to development before it starts the development server. Without that, the
-  second group was captured with dev mode off.
+- **Pages** holds what a learner sees. The capture builds the web app for
+  production and serves it with `vite preview`.
+- **Author** holds the author's pages, which a learner never sees.
 - `node .design-sync/pages/capture.mjs` answers every `/api/` request from
   `pages/fixtures.mjs`, refuses every request off the app's origin, and writes
   each group to its `out` folder under `.design-sync/.cache/`. A request with

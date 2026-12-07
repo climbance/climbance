@@ -6,10 +6,6 @@ license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = []
 
-[project.optional-dependencies]
-# the gateway's local models; onnxruntime has no wheels past 3.14
-local = ["fastembed==0.9.1; python_version < '3.15'"]
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

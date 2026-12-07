@@ -2,7 +2,7 @@ import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { AI_DRILLS_NONE, BRAND_HOME, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
+import { BRAND_HOME, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
 import type { Studied } from '@/api/client'
@@ -10,7 +10,6 @@ import * as loaded from '@/api/useLoaded'
 import { NavMenu } from '@/components/NavMenu'
 import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeContext } from '@/knowledge/context'
-import { AIDrillsPage } from '@/pages/AITasksPage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { ModulePage } from '@/pages/ModulePage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -80,50 +79,25 @@ it.each(['active', 'paused', 'archived'])('reflects %s module status in the dail
   expect(markup).toContain(INCLUDE_IN_DAILY_STUDY)
 })
 
-it.each([
-  { state: 'loading', content: null, error: null, text: 'Loading the AI Engineering drills…' },
-  { state: 'sync failed', content: null, error: 'offline', text: 'No connection' },
-  { state: 'loaded without drill kinds', content: snapshot, error: null, text: AI_DRILLS_NONE },
-])('shows the AI Drills catalog state when $state', ({ content, error, text }) => {
-  const markup = renderToStaticMarkup(
-    <KnowledgeContext.Provider value={{
-      ready: true, user: 'learner', snapshot: content, records: [], outbox: 0,
-      sync: { running: false, error, lastAt: null },
-      resync: async () => {}, add: async () => {}, leave: async () => 0,
-    }}>
-      <MemoryRouter><AIDrillsPage /></MemoryRouter>
-    </KnowledgeContext.Provider>,
-  )
-  expect(markup).toContain(text)
-  expect(markup.includes(AI_DRILLS_NONE)).toBe(content !== null)
-  expect(markup.includes('>Retry</button>')).toBe(error !== null)
-})
-
-it.each([
-  { dev: false, links: ['Algorithms', 'Fundamentals'] },
-  { dev: true, links: ['AI Engineering', 'Algorithms', 'Fundamentals'] },
-])('links AI Engineering in the main navigation of a development build alone (dev: $dev)', ({ dev, links }) => {
-  vi.stubEnv('DEV', dev)
+it('links the two sections in the main navigation, and the logo to the board', () => {
   const markup = renderToStaticMarkup(<MemoryRouter><NavMenu /></MemoryRouter>)
-  vi.unstubAllEnvs()
-  expect(Array.from(markup.matchAll(/>(AI Engineering|Algorithms|Fundamentals|Cards)<\/a>/g), (m) => m[1]))
-    .toEqual(links)
+  expect(Array.from(markup.matchAll(/>(Algorithms|Fundamentals|Cards)<\/a>/g), (m) => m[1]))
+    .toEqual(['Algorithms', 'Fundamentals'])
   expect(markup.match(new RegExp(`<a [^>]*aria-label="${BRAND_HOME}"[^>]*>`))?.[0]).toContain('href="/algorithms"')
 })
 
 it.each([
   { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Problems', 'Cards'] },
   { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Problems', 'Cards'] },
-  { path: '/ai-engineering/drills/study', marked: 'Overview', labels: ['Overview', 'Tasks'] },
 ])('marks the sidebar entry $path sits under', ({ path, marked, labels }) => {
   const frame = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><PageFrame>{null}</PageFrame></MemoryRouter>)
   // the sidebar's list, the first of the two the frame draws
   const markup = frame.slice(0, frame.indexOf('</nav>'))
-  expect(Array.from(markup.matchAll(/>(Overview|Techniques|Problems|Cards|Tasks|Drills)<\/a>/g), (m) => m[1])).toEqual(labels)
+  expect(Array.from(markup.matchAll(/>(Overview|Techniques|Problems|Cards)<\/a>/g), (m) => m[1])).toEqual(labels)
   expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*>${marked}</a>`))
 })
 
-it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/cards', '/cold/s1', '/judge', '/fill', '/ai-tasks/t1?fix=v1'])(
+it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/cards', '/cold/s1', '/judge', '/fill'])(
   'shows the missing-page state for the old practice URL %s',
   (path) => {
     const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
@@ -177,8 +151,6 @@ it.each([
 })
 
 it.each([
-  { path: '/ai-engineering', text: 'AI Engineering' },
-  { path: '/ai-engineering/tasks', text: 'Tasks' },
   { path: '/algorithms', text: 'Algorithms' },
   { path: '/algorithms/cards', text: 'Cards' },
   { path: '/algorithms/techniques/sorting', text: 'sorting' },
@@ -188,12 +160,11 @@ it.each([
   expect(markup).toContain(`>${text}</h1>`)
 })
 
-it.each(['/algorithms/problems/p1', '/ai-engineering/tasks/t1'])(
-  'opens %s in the workspace, without the main navigation or the frame',
-  (path) => {
-    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-    expect(markup).not.toContain('max-w-content')
-    expect(markup).not.toMatch(/>Fundamentals<\/a>/)
-    expect(markup).not.toMatch(/aria-label="(AI Engineering|Algorithms)"/)
-  },
-)
+it('opens a sitting in the workspace, without the main navigation or the frame', () => {
+  const markup = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/algorithms/problems/p1']}><App /></MemoryRouter>,
+  )
+  expect(markup).not.toContain('max-w-content')
+  expect(markup).not.toMatch(/>Fundamentals<\/a>/)
+  expect(markup).not.toMatch(/aria-label="Algorithms"/)
+})

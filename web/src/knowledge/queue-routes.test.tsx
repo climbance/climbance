@@ -52,35 +52,6 @@ it.each(['/', '/start'])('opens the app on Algorithms from %s', async (path) => 
   expect(await render(path)).toContain('data-redirect="/algorithms"')
 })
 
-const study = '/ai-engineering/drills/study'
-const filtered = '?mode=filtered&module=ai-eng'
-
-it.each([
-  '',
-  filtered,
-  `${filtered}&kind=trace`,
-  `${filtered}&kind=concept`,
-  '?mode=review&module=ai-eng&kind=estimate',
-  '?mode=filtered&module=py&kind=estimate',
-])(
-  'returns an invalid AI drill study link to the picker (%s)', async (query) => {
-    const markup = await render(study + query)
-    expect(markup).toContain('data-redirect="/ai-engineering/drills"')
-  },
-)
-
-it('opens the released drill kind even with an outside-test parameter', async () => {
-  const markup = await render(`${study}${filtered}&kind=estimate&delayed=outside`)
-  expect(markup).toContain('Estimate the total')
-  expect(markup).not.toContain('data-redirect=')
-})
-
-it('waits for the catalog before checking whether the drill kind is released', async () => {
-  const markup = await render(`${study}${filtered}&kind=estimate`, { ...knowledge, snapshot: null })
-  expect(markup).toContain('Loading the queue…')
-  expect(markup).not.toContain('data-redirect=')
-})
-
 it('opens Continue on the Knowledge queue with no query', async () => {
   const markup = await render('/knowledge/queue')
   expect(markup).toContain('>Continue</h1>')

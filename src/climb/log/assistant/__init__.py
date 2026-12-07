@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, func, insert, or_, select
+from sqlalchemy import ColumnElement, func, insert, select
 
 from climb.ids import new_id
 from climb.log.assistant.table import (
@@ -14,17 +14,10 @@ from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionAction, 
 from climb.storage import Database
 
 
-def turns(
-    root: Database, *sitting_ids: str, ai_sitting_ids: tuple[str, ...] = ()
-) -> list[AssistantTurn]:
+def turns(root: Database, *sitting_ids: str) -> list[AssistantTurn]:
     query = (
         select(assistant_turns)
-        .where(
-            or_(
-                assistant_turns.c.sitting_id.in_(sitting_ids),
-                assistant_turns.c.ai_sitting_id.in_(ai_sitting_ids),
-            )
-        )
+        .where(assistant_turns.c.sitting_id.in_(sitting_ids))
         .order_by(assistant_turns.c.appended)
     )
     with root.connect() as conn:

@@ -68,7 +68,6 @@ class Feature(StrEnum):
     ASSISTANT = "assistant"
     JUDGING = "judging"
     KEY_LINE = "key-line"
-    AI_TASKS = "ai-tasks"
 
 
 def features_named(value: str | None) -> frozenset[Feature]:

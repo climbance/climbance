@@ -245,10 +245,6 @@ name = "climb-harness"
 version = "0.1.0"
 source = { editable = "packages/harness" }
 
-[package.metadata]
-requires-dist = [{ name = "fastembed", marker = "python_full_version < '3.15' and extra == 'local'", specifier = "==0.9.1" }]
-provides-extras = ["local"]
-
 [[package]]
 name = "colorama"
 version = "0.4.6"

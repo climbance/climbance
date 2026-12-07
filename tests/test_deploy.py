@@ -11,7 +11,6 @@ from climb.broker.__main__ import PORT
 DEPLOY = Path(__file__).parent.parent / "deploy"
 SOCKET = "/var/run/docker.sock"
 BROKER_NETWORK = "api-broker"
-MODELS_NETWORK = "api-models"
 
 
 @pytest.fixture(scope="module")
@@ -83,28 +82,3 @@ def test_every_service_logs_to_the_host_s_journal(resolved: dict[str, Any]):
         for name, service in resolved["services"].items()
     }
     assert set(drivers.values()) == {"journald"}
-
-
-def test_only_the_api_and_the_models_join_the_models_network(resolved: dict[str, Any]):
-    """The models answer the API's gateway alone, and reach nothing else."""
-    joined = {
-        name
-        for name, service in resolved["services"].items()
-        if MODELS_NETWORK in service.get("networks", {})
-    }
-
-    assert joined == {"api", "models"}
-    assert set(resolved["services"]["models"]["networks"]) == {MODELS_NETWORK}
-    assert resolved["networks"][MODELS_NETWORK]["internal"] is True
-
-
-def test_the_api_grades_through_the_models_service(resolved: dict[str, Any]):
-    """Without the models named, the server's `climb ai-task grade` refuses."""
-    environment = resolved["services"]["api"]["environment"]
-
-    assert environment["CLIMB_HARNESS_MODELS"] == "http://models:8765"
-
-
-def test_the_models_image_is_named_by_digest(resolved: dict[str, Any]):
-    """A tag moves under the gradings a task was landed on."""
-    assert "@sha256:" in resolved["services"]["models"]["image"]

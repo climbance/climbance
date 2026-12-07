@@ -3,26 +3,14 @@
 // from here
 
 // the sections the navigation names: `web-app/pages/shell/`
-export const SECTION_AI_ENGINEERING = 'AI Engineering';
 export const SECTION_ALGORITHMS = 'Algorithms';
 export const SECTION_KNOWLEDGE = 'Fundamentals';
-export const AI_ENGINEERING_MENU = [
-  { label: 'Overview', href: '/ai-engineering' },
-  { label: 'Tasks', href: '/ai-engineering/tasks' },
-] as const;
-// in no menu and no Browse row: a saved link alone opens the drills
-export const AI_DRILLS = { label: 'Drills', href: '/ai-engineering/drills' } as const;
-export const AI_DRILLS_NONE = 'No AI Engineering drills available.';
 export const ALGORITHMS_PROBLEMS = { label: 'Problems', href: '/algorithms/problems' } as const;
 export const ALGORITHMS_MENU = [
   { label: 'Overview', href: '/algorithms' },
   ALGORITHMS_PROBLEMS,
   { label: 'Cards', href: '/algorithms/cards' },
 ] as const;
-// a section before its launch is in no navigation but a development build's:
-// a saved link alone opens its pages
-const UNLAUNCHED: readonly string[] = [SECTION_AI_ENGINEERING];
-export const sectionLinked = (section: string, dev: boolean) => dev || !UNLAUNCHED.includes(section);
 // where the app opens, and where the logo leads
 export const APP_HOME = ALGORITHMS_MENU[0].href;
 // the trail over a detail page's title, named for a screen reader
@@ -30,7 +18,6 @@ export const BREADCRUMB = 'Breadcrumb';
 // the Knowledge section's first tab, before its modules
 export const KNOWLEDGE_HOME_TAB = { label: 'Overview', href: '/knowledge' } as const;
 export const ALGORITHMS_FOUNDATIONS = `${SECTION_ALGORITHMS} ${SECTION_KNOWLEDGE}`;
-export const AI_ENGINEERING_FUNDAMENTALS = `${SECTION_AI_ENGINEERING} ${SECTION_KNOWLEDGE}`;
 export const BROWSE_PROBLEMS = 'Browse problems';
 export const PICK_ACTION = { problem: 'Solve the problem', recall: 'Recall the form', card: 'Continue technique' } as const;
 
@@ -43,7 +30,6 @@ export const BACK_SIGN_IN = 'Sign in';
 
 // what a page loads, as its loading and failed readings name it
 export const OF = {
-  aiDrills: 'the AI Engineering drills',
   board: 'the board',
   cards: 'the cards',
   card: 'the card',
@@ -78,8 +64,6 @@ export const BOARD_NOTE = 'Start or continue a card or a module, or pick a techn
 // a technique's ability with its deviation, on the contest scale: `api/mastery.md`
 export const ABILITY = 'ability';
 export const abilityReading = (rating: number, deviation: number) => `${Math.round(rating)} ± ${Math.round(deviation)}`;
-// above the offers listed under the pick: `api/pick.md`
-export const OFFERS_HEADING = 'Then';
 export const FLAWS_FOUND = 'flaws found';
 export const FALSE_ALARMS = 'clean called flawed';
 export const PICK_HEADING = 'Next';

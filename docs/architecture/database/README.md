@@ -27,13 +27,6 @@ class links to the file that specifies the record.
 | [Judgement items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Key-line items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Site outcomes](../cli/generation/site-outcomes.md) | product | global | append-only | the store |
-| [AI drafts](../cli/ai-task-generation/states.md) | product | global | revised in place | the store |
-| [AI tasks](../concepts/ai-task-grading.md) | product | global | created once; only its status moves | the store |
-| [AI task cases](../concepts/ai-task-grading.md) | product | global | append-only | the store |
-| [AI gradings](../cli/ai-task-generation/landing-gate.md) | product | global | append-only | the store |
-| [AI decision measures](../concepts/ai-activities/README.md) | product | global | append-only | the store |
-| [AI task variants](../concepts/ai-activities/planted-faults.md) | product | global | append-only | the store |
-| [AI site outcomes](../cli/ai-task-generation/states.md) | product | global | append-only | the store |
 | [Stored sittings: assisted, and regular before the derived rule](../api/sitting.md) | user | private | revised in place | the store |
 | [Timers](../api/sitting.md#the-timer) | user | private | revised in place | the store |
 | [Assistant turns, suggestions, events and custom run counts](../api/sitting.md#the-live-assistant) | user | private | append-only | the store |
@@ -48,10 +41,6 @@ class links to the file that specifies the record.
 | [Feedback](../api/feedback.md) | user | private | append-only | the store |
 | [Run faults](../api/run-faults.md) | user | private | append-only | the store |
 | [Test runs](../api/submission.md#the-test-run) | user | private | append-only | the store |
-| [AI sittings](../api/ai-sitting.md) | user | private | revised once, at its end | the store |
-| [AI attempts and their gradings](../api/ai-sitting.md) | user | private | append-only | the store |
-| [AI decisions](../api/ai-sitting.md) | user | private | append-only | the store |
-| [Model recordings](../sandbox/generation.md) | user for an AI attempt's, product for a landing's | private with the attempt, or global | append-only | the store |
 | [Attempts](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt verifications](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt claims](../api/attempt-claims.md) | user | private | append-only | the store |

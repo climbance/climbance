@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Board,
   QueueRun,
-  continueCounts,
   continueLabel,
-  continueOffered,
   continuePlan,
   learnerCatalog,
   foundationsProgress,
@@ -146,25 +144,6 @@ describe('what Continue opens', () => {
     expect(continuePlan(boardOf(catalog), 'b', 10)).toMatchObject({ queue: { kind: 'mix' }, course: 'b' });
   });
 
-  it('counts the new questions the day allows', () => {
-    const plan = continuePlan(boardOf(catalog), null, 2)!;
-    expect(continueCounts(plan, NOW)).toMatchObject({ reviews: 0, newLeft: 2, empty: false, blocked: false });
-  });
-
-  it("says the day's limit alone empties it", () => {
-    const plan = continuePlan(boardOf(catalog), null, 0)!;
-    expect(continueCounts(plan, NOW)).toMatchObject({ newLeft: 0, empty: true, blocked: true });
-  });
-
-  it('counts due reviews across active modules', () => {
-    const wrong = [
-      { t: T, course: 'a', id: 'a1', ok: false },
-      { t: T, course: 'b', id: 'b1', ok: false },
-    ];
-    const plan = continuePlan(boardOf(catalog, wrong), null, 10)!;
-    expect(continueCounts(plan, NOW)).toMatchObject({ reviews: 2 });
-  });
-
   it('can start with a due delayed test even when the new-question limit is zero', () => {
     const t = new Date(Date.now() - 29 * 86_400_000).toISOString();
     const attempts = [{ t, course: 'b', id: 'b1', ok: true, measure: 'baseline' as const }];
@@ -172,7 +151,6 @@ describe('what Continue opens', () => {
     const plan = continuePlan(boardOf(catalog, attempts), null, 0)!;
     const src = { catalog, attempts, sessions };
 
-    expect(continueCounts(plan, Date.now(), sessions)).toMatchObject({ empty: false, blocked: false });
     const run = new QueueRun(plan.queue, 'next', plan.course, src);
     expect(run.current).toMatchObject({ delayed: { topic: 't' } });
     expect(run.reading(src, Date.now()).raise).toBe(false);
@@ -214,15 +192,6 @@ describe('the home', () => {
     ]);
   });
 
-});
-
-describe('when Continue is offered', () => {
-  it('waits for the counts, and offers an empty plan so the press can say why', () => {
-    expect(continueOffered(null)).toBe(false);
-    expect(continueOffered(undefined)).toBe(false);
-    const counts = { reviews: 0, learning: 0, newLeft: 0, empty: true, blocked: false };
-    expect(continueOffered(counts)).toBe(true);
-  });
 });
 
 describe("Continue's label", () => {

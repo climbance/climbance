@@ -1,6 +1,6 @@
 import { APP_HOME, BRAND_HOME, RESULTS, SOLVED_TAB, TESTCASE } from '@climb/core'
-import { Check, Code2, FileText } from 'lucide-react'
-import { Children, Fragment, isValidElement, useEffect, useState, type ReactNode } from 'react'
+import { Check } from 'lucide-react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
 import { Link } from 'react-router'
 
@@ -198,53 +198,6 @@ function Split({ id, sizes, children }: { id: string; sizes: number[]; children:
         </Fragment>
       ))}
     </ResizablePanelGroup>
-  )
-}
-
-// the panels under the toolbar. On a desk they sit side by side and resize;
-// on a phone they stack and the page scrolls. A pane the caller did not build
-// is given one under its label
-export function WorkspaceColumns({ labels, children }: { labels: string[]; children: ReactNode }) {
-  const desk = useMedia(DESK)
-  const panes = Children.toArray(children).map((child, index) =>
-    isValidElement(child) && child.type === WorkspaceEditor ? (
-      child
-    ) : (
-      <WorkspacePane key={index} label={labels[index]} icon={<FileText />}>
-        {child}
-      </WorkspacePane>
-    ),
-  )
-  if (desk)
-    return (
-      <Split id={`columns-${panes.length}`} sizes={panes.length === 3 ? [30, 40, 30] : [40, 60]}>
-        {panes}
-      </Split>
-    )
-  return <div className="flex flex-col gap-2 px-2 pb-2">{panes}</div>
-}
-
-// the editor flush in its pane, and the presses under it
-export function WorkspaceEditor({
-  editor,
-  footer,
-  children,
-}: {
-  editor: ReactNode
-  footer?: ReactNode
-  children?: ReactNode
-}) {
-  return (
-    <WorkspacePane label="Code" icon={<Code2 />} flush footer={footer}>
-      <div className="flex h-full min-h-96 flex-col lg:min-h-0">
-        <div className="min-h-48 flex-1">{editor}</div>
-        {children && (
-          <div className="max-h-[45%] shrink-0 space-y-stack overflow-auto border-t p-4">
-            {children}
-          </div>
-        )}
-      </div>
-    </WorkspacePane>
   )
 }
 

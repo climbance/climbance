@@ -4,7 +4,6 @@ import {
   Board,
   dueCount,
   loadSnapshot,
-  startPreview,
 } from './index';
 
 const mk = (id: string, sub: string, level: number) => ({
@@ -40,22 +39,5 @@ describe('the due count', () => {
     const b = Board.build(catalog, [{ t: T, course: 'c', id: 'd', ok: false }]);
     expect(dueCount(b, NOW)).toBe(1);
     expect(dueCount(Board.build(catalog, []), NOW)).toBe(0);
-  });
-});
-
-describe('the drill preview', () => {
-  it('counts what its choices leave, and names the press', () => {
-    const b = Board.build(catalog, []);
-    expect(startPreview(b, { course: 'c', topic: 't', sub: 's1', level: 0 }, 10, NOW)).toMatchObject({
-      reviews: 0,
-      newLeft: 10,
-      empty: false,
-      label: 'Start · 0 reviews · 10 new',
-    });
-  });
-
-  it('says so where nothing is ready', () => {
-    const b = Board.build(catalog, []);
-    expect(startPreview(b, { course: 'c', due: true }, 10, NOW).label).toBe('Nothing ready here');
   });
 });

@@ -73,11 +73,7 @@ markers = [
 [tool.pyright]
 include = ["src", "packages/harness/src"]
 # tests are unannotated by design: pydantic coerces what strict rejects
-ignore = [
-    "tests",
-    # fastembed has no wheels for 3.15, so it is checked where it runs
-    "packages/harness/src/climb_harness/local.py",
-]
+ignore = ["tests"]
 pythonVersion = "3.15"
 typeCheckingMode = "strict"
 
@@ -154,15 +150,14 @@ layers = [
 name = "nothing outside climb.api imports the API's code"
 type = "forbidden"
 source_modules = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.assistant",
-    "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.broker",
-    "climb.calls", "climb.caps", "climb.cards", "climb.cases", "climb.classifier",
-    "climb.cli", "climb.difficulty", "climb.drafts", "climb.feedback",
-    "climb.generation", "climb.glicko", "climb.graduation", "climb.grouping",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log",
-    "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes", "climb.pick",
-    "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
+    "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board",
+    "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
+    "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
+    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
+    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
+    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
+    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
+    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
@@ -175,15 +170,14 @@ allow_indirect_imports = true
 name = "nothing outside climb.broker imports the Broker's code"
 type = "forbidden"
 source_modules = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api",
-    "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board",
-    "climb.calls", "climb.caps", "climb.cards", "climb.cases", "climb.classifier",
-    "climb.cli", "climb.difficulty", "climb.drafts", "climb.feedback",
-    "climb.generation", "climb.glicko", "climb.graduation", "climb.grouping",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log",
-    "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes", "climb.pick",
-    "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
+    "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims",
+    "climb.board", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
+    "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
+    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
+    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
+    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
+    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
+    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
@@ -196,10 +190,9 @@ allow_indirect_imports = true
 name = "nothing outside climb.runner imports the Sandbox's code"
 type = "forbidden"
 source_modules = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api",
-    "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board",
-    "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
-    "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
+    "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims",
+    "climb.board", "climb.broker", "climb.calls", "climb.caps", "climb.cards",
+    "climb.cases", "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
     "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
     "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
@@ -217,15 +210,14 @@ allow_indirect_imports = true
 name = "nothing outside climb.cli imports the Command line's code"
 type = "forbidden"
 source_modules = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api",
-    "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board",
-    "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
-    "climb.classifier", "climb.difficulty", "climb.drafts", "climb.feedback",
-    "climb.generation", "climb.glicko", "climb.graduation", "climb.grouping",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
-    "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log",
-    "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes", "climb.pick",
-    "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
+    "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims",
+    "climb.board", "climb.broker", "climb.calls", "climb.caps", "climb.cards",
+    "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
+    "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
+    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
+    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
+    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
+    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
     "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
@@ -298,8 +290,6 @@ ignore_names = [
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
     "pytest_*",
-    # http.server dispatches a request's method by name, and logs through a hook
-    "do_POST", "log_message",
     # textual reads the class attributes and dispatches hooks and actions by name
     "compose", "on_*", "action_*", "CSS", "BINDINGS", "theme", "can_focus",
     # ast.NodeTransformer dispatches by name
@@ -314,8 +304,6 @@ ignore_names = [
     "written_by",
     # the product page names the window its active count spans, and no module does
     "active_days",
-    # the AI Engineering overview reads an open sitting's attempts, and no module does
-    "open_attempts",
     # a card's recall state says when a form was last reproduced, which the page
     # reads and no module does
     "last_at",
@@ -326,8 +314,6 @@ ignore_names = [
     "required_solved",
     # the web catalogue reads the rank from the API response
     "suggestion_rank",
-    # a fix's page reads the planted variant's score on its slice, and no module does
-    "slice_score",
     # the settings read the user's connected accounts, and no module does
     "accounts",
     # the board's pick names its problem, which the page reads and no module does
@@ -335,8 +321,6 @@ ignore_names = [
     # the board reads a technique's judgement rates, and no module does
     "flaws_found",
     "false_alarms",
-    # the AI task's page reads its sitting, and no module does
-    "visible", "hidden_counts", "starter", "open_sitting_id", "best_hidden", "hidden_left",
 ]
 
 [tool.ruff]

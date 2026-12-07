@@ -1,5 +1,5 @@
-"""`climb copy-corpus`: the problems and the AI tasks the local store landed,
-copied into the deployed store with every product record naming them."""
+"""`climb copy-corpus`: the problems the local store landed, copied into the
+deployed store with every product record naming them."""
 
 import argparse
 from collections.abc import Iterable
@@ -8,18 +8,9 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Connection, Table, insert, select
 
-from climb.ai_tasks.table import (
-    ai_decision_measures,
-    ai_gradings,
-    ai_site_outcomes,
-    ai_task_cases,
-    ai_task_variants,
-    ai_tasks,
-)
 from climb.calls.table import calls
 from climb.cards.table import card_templates, cards
 from climb.cases.table import test_cases
-from climb.log.ai_table import model_recordings
 from climb.matches.table import template_matches
 from climb.outcomes.table import site_outcomes
 from climb.problems.table import problems
@@ -49,13 +40,6 @@ ORDER: tuple[Table, ...] = (
     difficulty_draws,
     difficulty_ratings,
     difficulty_rating_draws,
-    ai_tasks,
-    ai_task_cases,
-    ai_gradings,
-    ai_decision_measures,
-    ai_task_variants,
-    ai_site_outcomes,
-    model_recordings,
 )
 
 # each store's seed mints its own template ids, so a template is the same one
@@ -104,16 +88,12 @@ def templates_by_slug(conn: Connection) -> dict[str, tuple[str, str]]:
     return {id: (card, slug) for id, card, slug in conn.execute(query)}
 
 
-KINDS = ("problems", "ai-tasks")
-
-
-def planned(source: Connection, target: Connection, kinds: Iterable[str] = KINDS) -> Copy:
+def planned(source: Connection, target: Connection) -> Copy:
     """What a copy writes: each problem the target lacks, its records, and the
     calls they name. Nothing is read from a problem the target already holds."""
     plan = Copy()
-    kinds = set(kinds)
     held = dict(tuple(row) for row in target.execute(select(problems.c.id, problems.c.status)))
-    local = read(source, problems) if "problems" in kinds else []
+    local = read(source, problems)
     plan.moved = [
         (row["id"], str(row["status"]), str(held[row["id"]]))
         for row in local
@@ -151,38 +131,12 @@ def planned(source: Connection, target: Connection, kinds: Iterable[str] = KINDS
     rows[difficulty_corrections] = read(
         source, difficulty_corrections, difficulty_corrections.c.id.in_(corrected)
     )
-    if "ai-tasks" in kinds:
-        ai_planned(source, target, rows)
     named = {row["call_id"] for one in rows.values() for row in one if row.get("call_id")}
     rows[calls] = read(source, calls, calls.c.id.in_(named))
     plan.private = [row["id"] for row in rows[calls] if row["user_id"] is not None]
     remapped(source, target, rows, plan)
     plan.rows = {table.name: absent(target, table, rows.get(table, [])) for table in ORDER}
     return plan
-
-
-def ai_planned(source: Connection, target: Connection, rows: dict[Table, list[Row]]) -> None:
-    """Each AI task the target lacks, its cases, its gradings and the site
-    outcomes of the writing that landed it. Each design decision's key and each
-    planted fault are read for the tasks the target already holds too, since
-    either may be written after its task was copied."""
-    held = {id for (id,) in target.execute(select(ai_tasks.c.id))}
-    new = [row for row in read(source, ai_tasks) if row["id"] not in held]
-    ids = {row["id"] for row in new}
-    rows[ai_tasks] = new
-    rows[ai_task_cases] = read(source, ai_task_cases, ai_task_cases.c.ai_task_id.in_(ids))
-    rows[ai_gradings] = read(source, ai_gradings, ai_gradings.c.ai_task_id.in_(ids))
-    rows[model_recordings] = read(source, model_recordings, model_recordings.c.ai_task_id.in_(ids))
-    rows[ai_decision_measures] = read(
-        source, ai_decision_measures, ai_decision_measures.c.ai_task_id.in_(ids | held)
-    )
-    rows[ai_task_variants] = read(
-        source, ai_task_variants, ai_task_variants.c.ai_task_id.in_(ids | held)
-    )
-    writings = {row["writing_id"] for row in new}
-    rows[ai_site_outcomes] = read(
-        source, ai_site_outcomes, ai_site_outcomes.c.writing_id.in_(writings)
-    )
 
 
 def remapped(
@@ -214,12 +168,10 @@ def absent(target: Connection, table: Table, rows: Iterable[Row]) -> list[Row]:
     return [row for row in rows if keyed(table, row) not in held]
 
 
-def copied(
-    source: Database, target: Database, *, write: bool, kinds: Iterable[str] = KINDS
-) -> Copy:
+def copied(source: Database, target: Database, *, write: bool) -> Copy:
     """One transaction on the target: everything planned lands, or nothing."""
     with source.connect() as reading, target.begin() as writing:
-        plan = planned(reading, writing, kinds)
+        plan = planned(reading, writing)
         if write and not plan.refused:
             for table in ORDER:
                 if plan.rows[table.name]:
@@ -234,8 +186,7 @@ def copy_corpus(args: argparse.Namespace, parser: argparse.ArgumentParser, root:
     if target.engine.url == root.engine.url:
         parser.exit(2, "copy-corpus: --to names the store DATABASE_URL already names\n")
     try:
-        kinds = [args.only] if args.only else KINDS
-        plan = copied(root, target, write=not args.dry_run, kinds=kinds)
+        plan = copied(root, target, write=not args.dry_run)
     finally:
         target.close()
     for id, ours, theirs in plan.moved:
@@ -249,7 +200,4 @@ def copy_corpus(args: argparse.Namespace, parser: argparse.ArgumentParser, root:
     for name, rows in plan.rows.items():
         print(f"{name:<{width}}  {len(rows)}")
     verb = "would copy" if args.dry_run else "copied"
-    print(
-        f"{verb} {len(plan.rows[problems.name])} problem(s)"
-        f" and {len(plan.rows[ai_tasks.name])} AI task(s)"
-    )
+    print(f"{verb} {len(plan.rows[problems.name])} problem(s)")

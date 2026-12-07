@@ -58,8 +58,6 @@ page's code, and only its tests run it.
 flowchart LR
     subgraph g0["Shared core: Web app"]
         core_account["account"]
-        core_aioverview["aioverview"]
-        core_aisitting["aisitting"]
         core_answer["answer"]
         core_api["api"]
         core_ask["ask"]
@@ -152,9 +150,6 @@ flowchart LR
         editor_names["names"]
     end
     core_account --> core_sittingrun
-    core_aioverview --> core_aisitting
-    core_aioverview --> core_home
-    core_aisitting --> core_sittingrun
     core_answer --> core_result
     core_ask --> core_answer
     core_author --> core_api
@@ -194,7 +189,7 @@ flowchart LR
     core_fsrs --> core_types
     core_fundamentals --> core_practice
     core_fundamentals --> core_studynext
-    core_home --> core_delayed
+    core_home --> core_order
     core_home --> core_screens
     core_judging --> core_sittingrun
     core_layout --> core_types
@@ -211,7 +206,7 @@ flowchart LR
     core_metric --> core_courses
     core_metric --> core_words
     core_modes --> core_select
-    core_module --> core_screens
+    core_module --> core_foundations
     core_modulepage --> core_pairing
     core_order --> core_schedule
     core_overview --> core_home

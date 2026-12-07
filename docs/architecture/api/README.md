@@ -83,14 +83,6 @@ anyio's thread pool.
   connection held across the wait would cap the waiting requests at 15. A test
   pins the rule on the submission route, counting the connections checked out
   while a stub broker waits.
-- **An AI grading runs on a grading thread of its own, outside anyio's pool.**
-  A grading runs after the response, and one run took 20 s to 2.5 minutes at
-  landing, with up to four runs per hidden grading. The broker admits one run
-  at a time, so a queue of gradings on one thread waits no longer than gradings
-  on many threads would.
-- **The grader stays synchronous.** The forced command `climb ai-task` reaches
-  over SSH grades through the same code, and its model calls go through
-  `climb.calls`, which the command line shares.
 - **A transaction a caller holds open is per thread and per task.** The routes
   share one `Database`. On 2026-11-30, with one held connection per instance,
   forty submissions at once wrote one attempt's verification into another

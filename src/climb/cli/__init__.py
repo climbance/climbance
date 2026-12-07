@@ -7,7 +7,6 @@ from pathlib import Path
 from dotenv import find_dotenv, load_dotenv
 
 from climb.classifier import DEFAULT
-from climb.cli.ai_task import ai_task_arguments
 from climb.cli.bench import SITES
 from climb.cli.commands import dispatch
 from climb.cli.flags import (
@@ -227,8 +226,6 @@ def main() -> None:
         help="score the problem the id names by hand, on the contest scale; its band is the label",
     )
 
-    ai_task_arguments(sub)
-
     difficulty_parser = command(sub, "difficulty", "the judge's correction and ratings")
     difficulty_action = difficulty_parser.add_subparsers(dest="action", required=True)
     correct_parser = difficulty_action.add_parser(
@@ -289,12 +286,9 @@ def main() -> None:
     copy_parser = command(
         sub,
         "copy-corpus",
-        "the problems and AI tasks another store lacks, with every record naming them",
+        "the problems another store lacks, with every record naming them",
     )
     copy_parser.add_argument("--to", help="the store to copy into, by its URL")
-    copy_parser.add_argument(
-        "--only", choices=["problems", "ai-tasks"], help="copy one kind of record alone"
-    )
     copy_parser.add_argument(
         "--dry-run", action="store_true", help="count what would be copied, writing nothing"
     )

@@ -2,16 +2,15 @@
 
 The AI drills of the `ai-eng` module, as the module's queues serve them. A drill
 item is one AI drill a user answers in a queue: an artefact, its key, and the
-witness run proving the key. `../concepts/ai-activities/README.md` gives each
-activity kind and the rule every check follows. This file gives each kind's
-record, how its key is proven, and how its answer is stored.
+witness run proving the key. This file gives each kind's record, how its key
+is proven, and how its answer is stored.
 
 ## Where an item lives
 
 - **A drill item is a question of the `ai-eng` module.** It is authored under
   `content/modules/ai-eng/drills/`, one file per subtopic, and names the
   concept it tests, as a question does. The queues then schedule, gate and
-  count it as any question, and the phone serves it without a connection.
+  count it as any question.
 - **A drill item is not a `Judgement`.** The judging exercise is served online
   by the API from the cards a user started. A drill item is answered offline,
   in a queue, and its answer goes to the knowledge log.

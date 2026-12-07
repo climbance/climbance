@@ -92,16 +92,12 @@ Written by `knowledge-sync` into `knowledge-log`, and by the seed, in
 | `question-lesson-missing` | A live question naming a lesson that no live lesson of its module is | `queues`, which holds the question until a lesson nobody can read is marked read |
 | `order-unknown-module` | A user's latest module order naming a module id the store does not hold, or holds retired | the historical order record in sync and export |
 
-## The AI task and the account
+## The account
 
-Written by `ai-sitting` and `runner`, in `../journeys/ai-task-sitting.md`,
-and by `sign-in`, in `../journeys/account.md`.
+Written by `sign-in`, in `../journeys/account.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
 |---|---|---|
-| `ai-attempt-ungraded` | An AI attempt older than an hour with no AI attempt grading | the sitting's page, which waits on the grading forever |
-| `ai-hidden-overspent` | An AI sitting holding more hidden gradings than it allows, or open with none left | `ai-sitting`, which ends the sitting at its last hidden grading |
-| `ai-task-without-reference` | A landed AI task with no hidden grading of its reference component | the ended sitting's page, which shows the reference's scores beside the learner's |
 | `account-unpruned` | An account `climb log prune` would have deleted a day ago, still stored | the signed-in devices, which list its sessions; the prune's daily timer, which has stopped |
 
 ## Hand-offs no rule reads

@@ -1,9 +1,7 @@
-import threading
 from pathlib import Path
 
 import pytest
 from climb_harness import AITask, Gateway, grade, load_task
-from climb_harness.serve import RemoteModels, server
 
 HERE = Path(__file__).parent / "retrieval"
 
@@ -104,18 +102,3 @@ def test_a_call_outside_the_two_shapes_is_refused(call):
     """The gateway answers `embed` and `rerank` alone, each well formed."""
     reply = Gateway(Words.__new__(Words)).answer(call)
     assert set(reply) == {"refused"}
-
-
-def test_models_served_over_http_answer_as_they_do_in_process(task):
-    """Models over HTTP grade a component as the same models in process do."""
-    models = Words(task)
-    served = server(models, 0)
-    threading.Thread(target=served.serve_forever, daemon=True).start()
-    try:
-        remote = RemoteModels(f"http://127.0.0.1:{served.server_address[1]}")
-        assert grade(task, EMBEDDING, "visible", models=remote) == grade(
-            task, EMBEDDING, "visible", models=models
-        )
-    finally:
-        served.shutdown()
-        served.server_close()

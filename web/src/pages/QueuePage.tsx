@@ -1,10 +1,8 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import {
-  AI_DRILL_KINDS,
-  AI_DRILLS,
   BACK_KNOWLEDGE,
   NOT_FOUND,
   knowledgeModuleSegment,
@@ -60,22 +58,14 @@ const HOME = '/knowledge'
 
 // the query names the queue, and a reload starts one of the same mode again:
 // `web-app/pages/knowledge/queue/`
-export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
+export function QueuePage() {
   const [params] = useSearchParams()
   const { module: segment } = useParams()
   const named = params.get('mode')
-  const mode: QueueMode = segment || aiDrills ? 'drill' : named === 'review' ? 'review' : 'next'
+  const mode: QueueMode = segment ? 'drill' : named === 'review' ? 'review' : 'next'
   const learner = useLearner()
   const k = useKnowledge()
-  const back = aiDrills ? AI_DRILLS.href : HOME
-  const kind = params.get('kind')
-  if (aiDrills && (
-    named !== 'filtered' || params.get('module') !== 'ai-eng'
-    || !AI_DRILL_KINDS.some((allowed) => allowed === kind)
-  )) {
-    return <Navigate to={back} replace />
-  }
-  if (!segment && !aiDrills && named && named !== 'next' && named !== 'review') {
+  if (!segment && named && named !== 'next' && named !== 'review') {
     return <PageHeader title={NOT_FOUND} back={{ to: HOME, label: BACK_KNOWLEDGE }} />
   }
   if (!learner.ready || !learner.catalog)
@@ -87,18 +77,15 @@ export function QueuePage({ aiDrills = false }: { aiDrills?: boolean }) {
         </Loaded>
       </section>
     )
-  const course = learner.catalog.courses.find((c) =>
-    aiDrills ? c.slug === 'ai-eng' : knowledgeModuleSegment(c.slug) === segment,
-  )
+  const course = learner.catalog.courses.find((c) => knowledgeModuleSegment(c.slug) === segment)
   if (segment && !course) return <PageHeader title={NOT_FOUND} back={{ to: HOME, label: BACK_KNOWLEDGE }} />
   const scope = course ? filteredScope(params, course) : null
-  if (aiDrills && !scope?.kind) return <Navigate to={back} replace />
   return (
     <Running
       key={`${segment ?? mode}?${params}`}
       mode={mode}
       studyTitle={segment && course && scope ? startTitle(course, scope) : undefined}
-      back={!aiDrills && scope ? modulePath(scope.course) : back}
+      back={scope ? modulePath(scope.course) : HOME}
       scope={scope}
       catalog={learner.catalog}
       learner={learner}

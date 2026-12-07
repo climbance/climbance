@@ -204,7 +204,7 @@ src = [
 ]
 code = ["climb.api", "climb.api.__main__"]
 runs = [
-    "climb.ai_recordings", "climb.ai_sitting", "climb.ai_tasks", "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
+    "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims", "climb.board", "climb.calls", "climb.caps",
     "climb.cards", "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
     "climb.feedback",
     "climb.glicko",
@@ -243,13 +243,6 @@ code = ["climb.runner.child"]
 runs = [
     "climb.runner",
 ]
-
-[[element]]
-id = "models"
-kind = "container"
-name = "Model server"
-role = "The pinned embedder and reranker on Python 3.14, the weights built into its image, answering the API's gateway alone."
-doc = "sandbox/README.md"
 
 [[element]]
 id = "database"
@@ -291,7 +284,7 @@ src = [
 ]
 code = ["climb.cli"]
 runs = [
-    "climb.ai_recordings", "climb.ai_tasks", "climb.attempt_claims", "climb.calls", "climb.caps", "climb.cards",
+    "climb.attempt_claims", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts", "climb.generation", "climb.grouping",
     "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
     "climb.knowledge", "climb.log", "climb.matches", "climb.mint",
@@ -357,7 +350,7 @@ id = "runner"
 kind = "component"
 container = "api"
 name = "Runner"
-role = "Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."
+role = "Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome."
 doc = "api/runner.md"
 src = [
     "src/climb/runner/__init__.py",
@@ -628,33 +621,6 @@ tables = [
 ]
 
 [[element]]
-id = "ai-sitting"
-kind = "component"
-container = "api"
-name = "AI sitting"
-role = "Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."
-doc = "api/ai-sitting.md"
-src = [
-    "src/climb/ai_recordings.py",
-    "src/climb/ai_sitting.py",
-    "src/climb/api/ai_sittings.py",
-    "src/climb/log/ai_sittings.py",
-    "src/climb/log/ai_table.py",
-    "src/climb/log/model_recordings.py",
-    "src/climb/schema/ai_sitting.py",
-    "src/climb/schema/model_recording.py",
-]
-tables = [
-    "ai_sittings",
-    "ai_attempts",
-    "ai_attempt_gradings",
-    "ai_attempt_case_results",
-    "ai_attempt_ablations",
-    "ai_decisions",
-    "model_recordings",
-]
-
-[[element]]
 id = "feedback"
 kind = "component"
 container = "api"
@@ -800,28 +766,6 @@ tables = [
     "draft_declared_cases", "draft_settled_cases", "drafts", "problems",
     "site_outcomes", "solutions", "test_cases", "verification_case_results",
     "verifications",
-]
-
-[[element]]
-id = "ai-task-generation"
-kind = "component"
-container = "cli"
-name = "AI task generation"
-role = "Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."
-doc = "cli/ai-task-generation/README.md"
-src = [
-    "src/climb/ai_tasks/**",
-    "src/climb/cli/ai_task.py",
-    "src/climb/schema/ai_task.py",
-]
-tables = [
-    "ai_decision_measures",
-    "ai_drafts",
-    "ai_gradings",
-    "ai_site_outcomes",
-    "ai_task_cases",
-    "ai_task_variants",
-    "ai_tasks",
 ]
 
 [[element]]
@@ -1084,11 +1028,10 @@ id = "practice-screens"
 kind = "component"
 container = "core-package"
 name = "Practice screens"
-role = "Computes what the board, the AI Engineering overview, the cards and the listing say, each page's readings and sections, and the author pages' labels."
+role = "Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."
 doc = "web-app/pages/practice/board/README.md"
 src = [
     "packages/core/src/practice.*",
-    "packages/core/src/aioverview.*",
     "packages/core/src/cardsteps.*",
     "packages/core/src/overview.*",
     "packages/core/src/cardfilter.*",
@@ -1112,10 +1055,9 @@ id = "core-sitting"
 kind = "component"
 container = "core-package"
 name = "Sitting controller"
-role = "Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label; and an AI sitting's requests and readings."
+role = "Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."
 doc = "flows/drill-loop.md"
 src = [
-    "packages/core/src/aisitting.*",
     "packages/core/src/sitting.*",
     "packages/core/src/sittingrun.*",
     "packages/core/src/solved.*",
@@ -1308,7 +1250,6 @@ src = [
     "web/src/pages/BoardPage.tsx",
     "web/src/components/OverviewRail.tsx",
     "web/src/pages/BoardPage.test.tsx",
-    "web/src/pages/AIOverviewPage.tsx",
     "web/src/components/CodingWorkspace.tsx",
     "web/src/pages/TechniquePage.tsx",
     "web/src/pages/ProblemsPage.tsx",
@@ -1354,12 +1295,9 @@ id = "web-sitting"
 kind = "component"
 container = "web-app"
 name = "Web sitting"
-role = "A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; and an AI task's sitting and the AI tasks' listing."
+role = "A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."
 doc = "web-app/pages/problems/problem/README.md"
 src = [
-    "web/src/components/AIDecisionPanel.tsx",
-    "web/src/pages/AITaskPage.tsx",
-    "web/src/pages/AITasksPage.tsx",
     "web/src/pages/ProblemPage.tsx",
     "web/src/components/SittingView.tsx",
     "web/src/components/SittingOpening.tsx",
@@ -1513,13 +1451,6 @@ access = "writes"
 technology = "HTTP, private network"
 
 [[relation]]
-from = "api"
-to = "models"
-label = "asks for each embedding and rerank an AI task's run calls"
-access = "reads"
-technology = "HTTP, private network"
-
-[[relation]]
 from = "broker"
 to = "sandbox"
 label = "starts one container per run, the run on standard input"
@@ -1534,16 +1465,16 @@ access = "reads"
 technology = "docker pull"
 
 [[relation]]
-from = "cli"
+from = "api"
 to = "model-router"
-label = "sends every model call served over an API"
+label = "sends each call an assisted sitting's assistant makes"
 access = "reads"
 technology = "chat completions"
 
 [[relation]]
-from = "api"
+from = "cli"
 to = "model-router"
-label = "sends each hosted generation call an AI task's run makes"
+label = "sends every model call served over an API"
 access = "reads"
 technology = "chat completions"
 
@@ -1612,31 +1543,6 @@ from = "submission"
 to = "runner"
 label = "runs the code against the problem's cases"
 access = "writes"
-
-[[relation]]
-from = "web-app"
-to = "ai-sitting"
-label = "opens an AI task's sitting and submits a component"
-access = "writes"
-
-[[relation]]
-from = "ai-sitting"
-to = "runner"
-label = "grades each AI attempt on its set"
-access = "writes"
-
-[[relation]]
-from = "ai-sitting"
-to = "database"
-label = "appends each AI attempt and its grading"
-access = "writes"
-
-[[relation]]
-from = "ai-sitting"
-to = "model-router"
-label = "sends each generation call no recording answers"
-access = "reads"
-technology = "chat completions"
 
 [[relation]]
 from = "runner"
@@ -1878,24 +1784,6 @@ access = "writes"
 from = "generation"
 to = "database"
 label = "revises the drafts and lands each problem"
-access = "writes"
-
-[[relation]]
-from = "ai-task-generation"
-to = "calls"
-label = "sends each call site's prompt"
-access = "writes"
-
-[[relation]]
-from = "ai-task-generation"
-to = "database"
-label = "revises the AI drafts and lands each AI task"
-access = "writes"
-
-[[relation]]
-from = "ai-task-generation"
-to = "api"
-label = "has the server grade both components [SSH, forced command]"
 access = "writes"
 
 [[relation]]
@@ -2352,7 +2240,7 @@ transitions = [
 # Journeys
 
 [journeys]
-apart = ["The deletion page", "AI Engineering Overview", "AI Engineering drills"]
+apart = ["The deletion page"]
 
 [[journey]]
 id = "first-run"
@@ -2437,16 +2325,6 @@ acts = [
 ]
 flows = ["starting-a-card-run", "solving-a-rung", "recalling-a-template"]
 components = ["practice-screens", "pick", "predictions", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]
-
-[[journey]]
-id = "ai-task-sitting"
-name = "An AI task at the desk"
-doc = "journeys/ai-task-sitting.md"
-starts = "The AI Engineering task listing"
-ends = "The hidden grading's slice scores read beside the reference component's"
-screens = ["The AI tasks", "An AI task's sitting"]
-acts = []
-components = ["core-sitting", "ai-sitting", "runner"]
 
 [[journey]]
 id = "level-exam"

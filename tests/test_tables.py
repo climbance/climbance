@@ -24,15 +24,6 @@ from tables import Stored, mismatches
 from test_schema_additive import RECORDS
 
 import climb
-from climb.ai_tasks.table import (
-    ai_decision_measures,
-    ai_drafts,
-    ai_gradings,
-    ai_site_outcomes,
-    ai_task_cases,
-    ai_task_variants,
-    ai_tasks,
-)
 from climb.calls.table import calls
 from climb.cards.table import card_requirements, card_templates, cards, template_cases
 from climb.cases.table import test_cases
@@ -60,15 +51,6 @@ from climb.knowledge.table import (
     stints,
     subtopics,
     topics,
-)
-from climb.log.ai_table import (
-    ai_attempt_ablations,
-    ai_attempt_case_results,
-    ai_attempt_gradings,
-    ai_attempts,
-    ai_decisions,
-    ai_sittings,
-    model_recordings,
 )
 from climb.log.assistant.table import assistant_suggestions, assistant_turns, suggestion_events
 from climb.log.recall_table import (
@@ -110,19 +92,6 @@ from climb.ratings.table import (
     difficulty_ratings,
 )
 from climb.schema import (
-    AIAblation,
-    AIAttempt,
-    AIAttemptGrading,
-    AICaseResult,
-    AIDecision,
-    AIDecisionMeasure,
-    AIDraft,
-    AIGrading,
-    AISiteOutcome,
-    AISitting,
-    AITask,
-    AITaskCase,
-    AITaskVariant,
     Answer,
     Attempt,
     AttemptClaim,
@@ -151,7 +120,6 @@ from climb.schema import (
     LessonMark,
     LimitRaise,
     MachineProvenance,
-    ModelRecording,
     Module,
     ModuleOrder,
     ModuleStatusChange,
@@ -308,34 +276,6 @@ STORED: list[Stored] = [
     Stored(LimitRaise, limit_raises),
     Stored(ModuleOrder, module_orders),
     Stored(SettingChange, setting_changes),
-    Stored(AITask, ai_tasks),
-    Stored(AITaskCase, ai_task_cases),
-    Stored(AIGrading, ai_gradings),
-    Stored(AISitting, ai_sittings),
-    Stored(AIAttempt, ai_attempts),
-    Stored(AIDecision, ai_decisions),
-    Stored(AIDecisionMeasure, ai_decision_measures),
-    Stored(AITaskVariant, ai_task_variants),
-    Stored(ModelRecording, model_recordings, through_call=True, required=frozenset({"call_id"})),
-    Stored(AIAttemptGrading, ai_attempt_gradings, elsewhere=frozenset({"cases", "ablations"})),
-    Stored(
-        AIAblation,
-        ai_attempt_ablations,
-        structural=frozenset({"ai_attempt_grading_id", "position"}),
-    ),
-    Stored(
-        AICaseResult,
-        ai_attempt_case_results,
-        structural=frozenset({"ai_attempt_grading_id", "position"}),
-    ),
-    Stored(AISiteOutcome, ai_site_outcomes, through_call=True, required=frozenset({"call_id"})),
-    # working state, held whole as one document a resume reads
-    Stored(
-        AIDraft,
-        ai_drafts,
-        structural=frozenset({"body"}),
-        elsewhere=frozenset(AIDraft.model_fields) - {"id", "state", "gate", "ai_task_id"},
-    ),
 ]
 
 
@@ -871,15 +811,6 @@ APPEND_ONLY = {
     "limit_raises",
     "module_orders",
     "setting_changes",
-    "ai_task_cases",
-    "ai_gradings",
-    "ai_site_outcomes",
-    "ai_attempts",
-    "ai_attempt_gradings",
-    "ai_decisions",
-    "ai_decision_measures",
-    "ai_task_variants",
-    "model_recordings",
 }
 
 
@@ -901,8 +832,6 @@ CASE_RESULTS = {
     "test_run_cases",
     "card_run_probes",
     "difficulty_rating_draws",
-    "ai_attempt_case_results",
-    "ai_attempt_ablations",
 }
 
 

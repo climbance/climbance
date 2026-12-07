@@ -1,5 +1,4 @@
 import { withLessons, withStatuses, type Catalog } from './courses';
-import { delayedOffer } from './delayed';
 import { foundationsProgress } from './foundations';
 import {
   drillQueue,
@@ -10,8 +9,8 @@ import {
 } from './queue';
 import { passed, type Board } from './schedule';
 import { byKnowledgeOrder } from './order';
-import { nextUpView, type NextUpView, type QueueCounts } from './screens';
-import type { Course, LessonRecord, SessionRecord, Status, StatusRecord } from './types';
+import { nextUpView, type NextUpView } from './screens';
+import type { Course, LessonRecord, Status, StatusRecord } from './types';
 
 export interface LearnerRecords {
   statuses: StatusRecord[];
@@ -67,29 +66,6 @@ export function queueStart(
     return all ? { queue: reviewQueue(all, REVIEW_WANT), course: null } : null;
   }
   return continuePlan(learner.board, null, learner.newLimit);
-}
-
-export interface ContinueCounts extends QueueCounts {
-  empty: boolean;
-  blocked: boolean; // the day's limit alone empties the queue
-}
-
-// Continue is offered once a plan is counted: a press before then would start
-// nothing, and an empty plan is pressed to learn why nothing is ready
-export const continueOffered = (counts: ContinueCounts | null | undefined): counts is ContinueCounts => !!counts;
-
-export function continueCounts(
-  p: ContinuePlan, now: number, sessions: readonly SessionRecord[] = [],
-): ContinueCounts {
-  const { b, queue } = p;
-  const delayed = delayedOffer(b, queue, sessions, now);
-  return {
-    reviews: queue.reviews(b, now).length,
-    learning: queue.stepping(b, now).count,
-    // the day's allowance, never more than the questions there are to get
-    newLeft: Math.min(queue.newLeft(b, now), queue.unseenOpen(b)),
-    ...(delayed ? { empty: false, blocked: false } : queue.availability(b, now)),
-  };
 }
 
 /** The home lists modules in published Knowledge order. */

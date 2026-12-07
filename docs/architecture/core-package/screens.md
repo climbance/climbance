@@ -19,14 +19,10 @@ Every screen the web app holds, in one inventory. A page's own file under
 |---|---|
 | The landing page | The board |
 | The board | `/algorithms` |
-| AI Engineering Overview | `/ai-engineering`, from a saved link alone |
-| AI Engineering drills | `/ai-engineering/drills`, from a saved link alone |
 | A technique's problems and cards | `/algorithms/techniques/:technique` |
 | The problem listing | `/algorithms/problems` |
 | A picked problem's record and statement | `/algorithms/problems/:problem_id` |
 | A sitting | `/algorithms/problems/:problem_id` |
-| The AI tasks | `/ai-engineering/tasks`, from a saved link alone |
-| An AI task's sitting | `/ai-engineering/tasks/:task_id` |
 | The cards | `/algorithms/cards` |
 | A card's trigger, brief and templates | `/algorithms/cards/:slug` |
 | A card's ladder and probes | `/algorithms/cards/:slug` |

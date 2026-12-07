@@ -5,7 +5,7 @@ import time
 import httpx
 import pytest
 from anyio.to_thread import current_default_thread_limiter
-from helpers import PROVENANCE, Inline, seed_problem
+from helpers import PROVENANCE, seed_problem
 
 from climb.api import create_app
 from climb.api.context import SESSION_COOKIE
@@ -70,7 +70,7 @@ async def until(condition, seconds: float = 10) -> None:
 
 
 def app_client(database) -> httpx.AsyncClient:
-    transport = httpx.ASGITransport(app=create_app(database, grading=Inline()))
+    transport = httpx.ASGITransport(app=create_app(database))
     headers = {"content-type": "application/json"}
     return httpx.AsyncClient(transport=transport, base_url="http://testserver", headers=headers)
 

@@ -8,18 +8,13 @@ import os
 from pathlib import Path
 
 import uvicorn
-from climb_harness import launch_locally
-from climb_harness.serve import RemoteModels
 from dotenv import find_dotenv, load_dotenv
 from fastapi import FastAPI
 
-from climb.ai_sitting import Grader, graders
 from climb.api.app import create_app
 from climb.api.context import features_named
 from climb.api.signin import SignIn
 from climb.calls import BASE_URL, OpenRouter, Transport
-from climb.runner.ai import through_broker
-from climb.runner.remote import BROKER
 from climb.storage import Database
 
 # the port `web/vite.config.ts` proxies `/api` to
@@ -34,19 +29,9 @@ def app() -> FastAPI:
         dev_login=os.environ.get("CLIMB_DEV_LOGIN") or None,
         hosted_author=os.environ.get("CLIMB_AUTHOR_ID") or None,
         pages=Path(pages) if (pages := os.environ.get("CLIMB_PAGES")) else None,
-        ai_grader=_ai_grader(),
         ai_transport=_ai_transport(),
         features=features_named(os.environ.get("CLIMB_FEATURES")),
     )
-
-
-def _ai_grader() -> Grader | None:
-    # the variable `climb ai-task grade` reads too; the server names the broker
-    models = os.environ.get("CLIMB_HARNESS_MODELS")
-    if not models:
-        return None
-    broker = os.environ.get(BROKER)
-    return graders(through_broker(broker) if broker else launch_locally, RemoteModels(models))
 
 
 def _ai_transport() -> Transport | None:

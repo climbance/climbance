@@ -1,6 +1,6 @@
 import { BackLink } from 'climbance'
 
-export const Default = () => <BackLink to="/ai-engineering/tasks" label="AI tasks" />
+export const Default = () => <BackLink to="/problems" label="Problems" />
 
 export const AboveATitle = () => (
   <div className="space-y-1">

@@ -1,8 +1,8 @@
 # Web app
 
-The web app serves AI Engineering, Algorithms and Knowledge. The routes
-below link to each page's behavior. The flow docs give the steps across
-pages, and the screen inventory lists every screen.
+The web app serves Algorithms and Knowledge. The routes below link to each
+page's behavior. The flow docs give the steps across pages, and the screen
+inventory lists every screen.
 [Flows](../flows/) · [Screen inventory](../core-package/screens.md)
 
 Use temporary sketches when they help resolve an open design question.
@@ -22,10 +22,6 @@ page or journey that owns it.
 
 - **Algorithms** opens at `/algorithms`, and the app opens on it. Overview,
   Problems and Cards lead to the problem, drill and recall activities.
-- **AI Engineering** opens at `/ai-engineering`. Overview leads to Tasks
-  and AI Engineering Foundations. No navigation links to the section until
-  its launch, as [the shell](pages/shell/README.md) gives, so a saved link
-  alone opens its pages.
 - **Knowledge** opens at `/knowledge`. Its home leads to released modules
   and the daily queue. Each module houses its lessons and its exam.
   The module URLs are
@@ -52,11 +48,6 @@ an author account. The last column describes each page's behavior in detail.
 | `/algorithms/problems` | picks a problem across every technique | Page frame | [`problems/listing`](pages/problems/listing/README.md) |
 | `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
 | `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
-| `/ai-engineering` | sees the next AI Engineering act, and opens Tasks or Fundamentals | Page frame | [`practice/ai-overview`](pages/practice/ai-overview/README.md) |
-| `/ai-engineering/drills` | chooses a released drill kind, from a saved link alone | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-engineering/drills/study` | answers a queue filtered to the selected drill kind | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/ai-engineering/tasks` | picks an AI task to sit at the desk | Page frame | [`practice/ai-task`](pages/practice/ai-task/README.md) |
-| `/ai-engineering/tasks/:taskId` | writes a retriever, runs the visible set and grades it on the hidden set | Workspace | [`practice/ai-task`](pages/practice/ai-task/README.md) |
 | `/algorithms/drills/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Page frame | [`cards/judging`](pages/cards/judging/README.md) |
 | `/algorithms/drills/fill` | picks the line a form's blank needs, one form at a time | Page frame | [`cards/key-line`](pages/cards/key-line/README.md) |
 | `/algorithms/cards` | reads where each card stands, and picks one | Page frame | [`cards/cards`](pages/cards/cards/README.md) |

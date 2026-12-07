@@ -169,7 +169,6 @@ def world(root) -> None:
         root, "focuses", id="f1", client_id="f1", module_id="m1", topic_id="t1", subtopic_id="st1"
     )
     logged(root, "module_orders", id="o1", client_id="o1", module_ids=["m1"])
-    ai_world(root)
 
 
 def problem(root, id: str, **values) -> None:
@@ -241,32 +240,6 @@ def attempt(root, id: str, *, solved: bool, label: str | None, **values) -> None
     )
     if label:
         put(root, "self_labels", id=f"{id}-l", attempt_id=id, mode=label)
-
-
-def ai_world(root) -> None:
-    put(root, "ai_tasks", id="ai1", status="created")
-    put(root, "ai_gradings", id="aig1", ai_task_id="ai1", component="reference", set="hidden")
-    put(
-        root,
-        "ai_sittings",
-        id="ais1",
-        user_id="u-4f9c2a",
-        ai_task_id="ai1",
-        hidden_gradings=1,
-        started_at=at(10),
-        ended_at=at(9),
-    )
-    put(
-        root,
-        "ai_attempts",
-        id="aia1",
-        user_id="u-4f9c2a",
-        ai_task_id="ai1",
-        ai_sitting_id="ais1",
-        set="hidden",
-        created_at=at(10),
-    )
-    put(root, "ai_attempt_gradings", id="aiag1", ai_attempt_id="aia1", set="hidden")
 
 
 # one insert per rule, on the world, breaking that rule
@@ -425,29 +398,6 @@ BREAKS = {
     "order-unknown-module": lambda root: logged(
         root, "module_orders", client_id="o2", module_ids=["m1", "m9"], at=at(1)
     ),
-    "ai-attempt-ungraded": lambda root: put(
-        root,
-        "ai_attempts",
-        user_id="u-4f9c2a",
-        ai_task_id="ai1",
-        ai_sitting_id="ais1",
-        set="visible",
-        created_at=at(1),
-    ),
-    "ai-hidden-overspent": lambda root: (
-        put(
-            root,
-            "ai_attempts",
-            id="aia2",
-            user_id="u-4f9c2a",
-            ai_task_id="ai1",
-            ai_sitting_id="ais1",
-            set="hidden",
-            created_at=at(9.5),
-        ),
-        put(root, "ai_attempt_gradings", ai_attempt_id="aia2", set="hidden"),
-    ),
-    "ai-task-without-reference": lambda root: put(root, "ai_tasks", status="created"),
     "account-unpruned": lambda root: put(root, "users", created_at=at(400)),
 }
 

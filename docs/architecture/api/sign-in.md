@@ -67,19 +67,18 @@ credential handling is the engine's own.
 
 ## Features a deployment switches on
 
-- **Four features answer every user only where the deployment names them in
-  `CLIMB_FEATURES`**, a list separated by commas: `assistant`, `judging`,
-  `key-line` and `ai-tasks`. A deployment naming none serves the practice
-  loop, the cards and the knowledge modules.
+- **Three features answer every user only where the deployment names them in
+  `CLIMB_FEATURES`**, a list separated by commas: `assistant`, `judging` and
+  `key-line`. A deployment naming none serves the practice loop, the cards
+  and the knowledge modules.
 - **A route of a feature that is off answers 404, as a path naming no route
   does.** A page the web app links from nowhere still leaves its routes open
   to a request sent by hand. Each turn on an `assistant` route calls a hosted
   model, so that route open to every user spends the deployment's money.
 - **Each feature is a set of routes.** `assistant` holds the conversation,
   the suggestions and the runs under `/api/sittings/{sitting_id}`, and the
-  minting of an assisted sitting. `judging` holds `/api/judging`, `key-line`
-  holds `/api/filling`, and `ai-tasks` holds `/api/ai-tasks` and
-  `/api/ai-sittings`.
+  minting of an assisted sitting. `judging` holds `/api/judging`, and
+  `key-line` holds `/api/filling`.
 - **The author reaches every feature, on or off.** `## Author access` gives
   who the author is. The author checks a feature on the deployed engine
   before the deployment names it.

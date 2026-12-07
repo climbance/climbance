@@ -1,5 +1,4 @@
-"""The extraction kind's schema check and field scoring:
-`concepts/ai-task-kinds.md`."""
+"""The extraction kind's schema check and field scoring."""
 
 import datetime
 import json

@@ -286,34 +286,8 @@ def _unpruned(root: Database, now: datetime) -> Found:
     return [(one,) for one in idle_users(root, now - timedelta(days=1))]
 
 
-AI_AND_ACCOUNT = [
-    Seam(
-        "ai-attempt-ungraded",
-        _sql("""
-            SELECT a.id FROM ai_attempts a WHERE a.created_at < :hour
-            AND NOT EXISTS (SELECT 1 FROM ai_attempt_gradings g WHERE g.ai_attempt_id = a.id)
-        """),
-    ),
-    Seam(
-        "ai-hidden-overspent",
-        _sql("""
-            SELECT s.id, count(g.*) FROM ai_sittings s
-            LEFT JOIN ai_attempts a ON a.ai_sitting_id = s.id AND a.set = 'hidden'
-            LEFT JOIN ai_attempt_gradings g ON g.ai_attempt_id = a.id AND g.fault IS NULL
-            GROUP BY s.id, s.hidden_gradings, s.ended_at
-            HAVING count(g.*) > s.hidden_gradings
-            OR (s.ended_at IS NULL AND count(g.*) >= s.hidden_gradings)
-        """),
-    ),
-    Seam(
-        "ai-task-without-reference",
-        _sql("""
-            SELECT t.id FROM ai_tasks t WHERE t.status = 'created' AND NOT EXISTS (
-                SELECT 1 FROM ai_gradings g WHERE g.ai_task_id = t.id
-                AND g.component = 'reference' AND g.set = 'hidden')
-        """),
-    ),
+ACCOUNT = [
     Seam("account-unpruned", _unpruned),
 ]
 
-SEAMS = [*SITTING, *CARDS, *CORPUS, *KNOWLEDGE, *AI_AND_ACCOUNT]
+SEAMS = [*SITTING, *CARDS, *CORPUS, *KNOWLEDGE, *ACCOUNT]

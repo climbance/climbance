@@ -10,7 +10,7 @@ the part of mastery each counts toward, and the assistant a sitting talks to.
 
 - **Every flaw a user is served is proved by the track's own check before it
   is served.** The check is the problem's cases on algorithms, running the
-  snippet on Python, the harness on the hidden set on AI engineering, and the
+  snippet on Python, the drill item's witness run on AI engineering, and the
   witness on System Design. A flaw no check proves could be no flaw at all.
 - **No second prover is built.** Each track's check already decides a pass
   for that track's own items, so a shared prover would duplicate four checks.
@@ -27,12 +27,12 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
 
 | Kind | Algorithms | Python | AI engineering | System Design | Proved by |
 |---|---|---|---|---|---|
-| Flawed code | the bug exercise | once runnable problems exist | the fix; Spot the flaw | | cases; harness; the drill's `check` |
+| Flawed code | the bug exercise | once runnable problems exist | Spot the flaw | | cases; the drill's `check` |
 | A flawed claim | the growth claim | the output claim | | a wrong premise in an estimate | the separating case; running the snippet; the witness |
-| A flawed design | | | the design review of an eval | the design-flaw item | the witness; the flaws' witness runs |
+| A flawed design | | | | the design-flaw item | the witness |
 | A weak instruction | the instruction exercise | | the `prompting` pattern | | cases |
-| A live assistant | the assisted sitting | | the assisted desk sitting | | cases; harness |
-| A seeded assistant | the seeded sitting | | the seeded desk sitting | | cases; harness |
+| A live assistant | the assisted sitting | | | | cases |
+| A seeded assistant | the seeded sitting | | | | cases |
 
 - **The bug exercise is a fix sitting on a corpus problem.** The statement is
   served beside the problem's canonical carrying one mutant, as code an
@@ -54,9 +54,8 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
 - **The design-flaw item and the wrong-premise estimate are System Design's.**
   `system-design-drills` in the plan builds them, and each witness run proves
   its key. They follow this file's record and rule.
-- **The AI engineering exercises keep their own records**, which already
-  follow this file. `ai-activities/planted-faults.md` gives the fix and
-  `../content-repo/ai-drills.md` gives Spot the flaw.
+- **Spot the flaw keeps its own record**, which already follows this file.
+  `../content-repo/ai-drills.md` gives the record.
 
 ## The instruction exercise
 
@@ -96,18 +95,13 @@ exercise needs typing.
   `../api/short-exercises.md` gives.
 - **Every exercise a user types in is a sitting with an `assistance`.** The
   values are `fix`, `instruction`, `assisted` and `seeded`, and a sitting
-  with no model in it has none. `Sitting` and `AISitting` carry the same
-  field, so one reader of the log separates them.
-- **A fix sitting or a seeded sitting names its flaw.** On algorithms the
-  flaw is the problem's mutant, named by the rule `terms/corpus.md` gives. On
-  AI engineering the flaw is the task's variant, which `AISitting` already
-  names.
+  with no model in it has none.
+- **A fix sitting or a seeded sitting names its flaw.** The flaw is the
+  problem's mutant, named by the rule `terms/corpus.md` gives.
 - **A fix sitting stores the line the user tapped before editing**, as
   `located_line`. The sitting is revised in place, and the tap happens once.
 - **An `AssistantTurn` stores one turn**: its sitting, the user's message,
-  the reply, the call that answered it, its tokens and `created_at`. It names
-  a `Sitting` or an `AISitting`, exactly one, as a `ModelRecording` names its
-  owner.
+  the reply, the call that answered it, its tokens and `created_at`.
 - **A `Suggestion` stores one code block of a reply**: its turn, its code, and
   the flaw it carries where the sitting seeded one. A `SuggestionEvent` stores
   each time the user inserts it into the editor and each run after that.
@@ -143,10 +137,10 @@ exercise needs typing.
 
 ## The assistant
 
-- **The assistant is the hosted model AI tasks generate with:
+- **The assistant is the hosted model the classifier calls:
   `deepseek/deepseek-v4.1-flash-1017`, pinned to `baidu/fp8`, effort `none`.**
-  `../sandbox/generation.md` gives the measurement it was chosen by. One model
-  then answers both the learner's component and the assistant beside it.
+  `../cli/classifier.md` gives that model's measured latency and cost per
+  call.
 - **Each turn goes through `calls.ask`, so the call log holds it.** The
   temperature is the provider's default, since an assistant answering the
   same question the same way twice is no closer to a real one.
@@ -157,10 +151,10 @@ exercise needs typing.
 - **A reply is capped at 2,000 output tokens.** A whole `solve` for a corpus
   problem fits well within that cap.
 - **A turn carries the user's id, so the daily call cap counts it.** The cap
-  is the one `../sandbox/generation.md` names.
+  is the one `../api/README.md` gives under `## Model calls`.
 - **The assistant is told what the page shows the user.** It is sent the
   statement, the signature, the sitting's earlier turns and the editor's code
-  at the turn. On the AI desk the statement carries the component interface.
+  at the turn.
 - **The assistant is never told the cases beyond the statement's examples,
   the canonical, the techniques, the card, the difficulty or the seeding.** A
   hint the user was not given would make the assistant an oracle.

@@ -21,9 +21,6 @@ import { LoginPage } from '@/pages/LoginPage'
 import { ModulePage } from '@/pages/ModulePage'
 import { LessonLanding, SubtopicPage } from '@/pages/SubtopicPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { AITaskPage } from '@/pages/AITaskPage'
-import { AIDrillsPage, AITasksPage } from '@/pages/AITasksPage'
-import { AIOverviewPage } from '@/pages/AIOverviewPage'
 import { ProblemPage } from '@/pages/ProblemPage'
 import { ProblemsPage } from '@/pages/ProblemsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -69,10 +66,9 @@ function LegacyKnowledgeRoute() {
 
 function App() {
   const sitting = useMatch('/algorithms/problems/:problemId') !== null
-  const aiTask = useMatch('/ai-engineering/tasks/:taskId') !== null
   const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
   // a sitting fills the window under its own toolbar: `web-app/pages/shell/`
-  const workspace = sitting || aiTask || recall
+  const workspace = sitting || recall
   // nothing in the menu is reachable before signing in, and the three pages
   // open without a session
   const signingIn = useMatch(LOGIN) !== null
@@ -104,13 +100,6 @@ function App() {
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
               <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
               <Route index element={<Navigate to={APP_HOME} replace />} />
-              <Route path="ai-engineering">
-                <Route index element={<AIOverviewPage />} />
-                <Route path="/ai-engineering/tasks" element={<AITasksPage />} />
-                <Route path="/ai-engineering/drills" element={<AIDrillsPage />} />
-              </Route>
-              <Route path="ai-engineering/drills/study" element={<QueuePage aiDrills />} />
-              <Route path="ai-engineering/tasks/:taskId" element={<AITaskPage />} />
               <Route>
                 <Route path="knowledge" element={<KnowledgePage />} />
                 <Route path="knowledge/:module" element={<ModulePage />} />

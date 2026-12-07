@@ -6,8 +6,8 @@ How much server work one board load may cost, and how it is measured.
   one board load cost about 4 s of the one Python thread, so two users opening
   the board at once waited on each other. A second process waits until real
   use shows contention. On 2026-11-30 a fresh load met the 10 ms budget by
-  best runs, at 9.2 ms. Prod's server has 2 cores, shared with Postgres, the
-  broker and the model server, so a second process would not double the rate.
+  best runs, at 9.2 ms. Prod's server has 2 cores, shared with Postgres and
+  the broker, so a second process would not double the rate.
 - **The budget is 33 ms of server work per board load in prod.** A board load
   is every request the board page sends: `/api/me`, `/api/board`,
   the snapshot answering 304, and one sync with an empty outbox. Until

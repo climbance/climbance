@@ -69,8 +69,8 @@ The queue serves one question at a time.
 
 ## AI Engineering drill forms
 
-The drills use the queue at `/ai-engineering/drills/study`. The item
-format determines the answer control and what the verdict shows.
+The `ai-eng` module's queues serve the drill forms. The item format
+determines the answer control and what the verdict shows.
 [Drill formats](../../../../content-repo/ai-drills.md)
 
 - **Spot the flaw in code**, a `judge` item, shows the artefact's numbered

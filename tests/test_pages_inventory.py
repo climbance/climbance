@@ -9,9 +9,6 @@ APP = ROOT / "web" / "src" / "App.tsx"
 # each web route, by its path in App.tsx, and the inventory row it serves
 WEB = {
     "algorithms": "The board",
-    "ai-engineering": "AI Engineering Overview",
-    "ai-engineering/drills": "AI Engineering drills",
-    "ai-engineering/drills/study": "A queue",
     "algorithms/problems": "The problem listing",
     "algorithms/cards": "The cards",
     "algorithms/drills/judge": "Judging a solution",
@@ -21,8 +18,6 @@ WEB = {
     "algorithms/cards/:slug/recall/:template": "A recall",
     "algorithms/techniques/:technique": "A technique's problems and cards",
     "algorithms/problems/:problemId": "A picked problem's record and statement",
-    "ai-engineering/tasks": "The AI tasks",
-    "ai-engineering/tasks/:taskId": "An AI task's sitting",
     "knowledge": "The knowledge home",
     "knowledge/:module/study": "A queue",
     "knowledge/queue": "A queue",

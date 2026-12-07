@@ -63,13 +63,10 @@ capabilities. Limits on memory, processes and time hold it.
 - **The sandbox moves to a server of its own at the same point.** An escape
   then crosses a network before it reaches Postgres.
 
-## Model access in an AI task's run
+## Model access in an AI run
 
-The model gateway answers every model call an AI task's run makes. A regrade
-of the same AI attempt must get the same response bytes for the same request
-bytes, as `../concepts/ai-task-grading.md` requires. Embedding and reranking
-are answered by local models. Generation is answered by a hosted model and
-recorded.
+An AI run is the harness's driver running one component in a container the
+broker starts. The model gateway answers every model call the run makes.
 
 - **The gateway is reached over the run's standard streams, and the container
   keeps `--network none`.** A component calls `gateway.embed`,
@@ -79,7 +76,7 @@ recorded.
   the sandbox leads out.
 - **An internal network holding only the gateway was rejected.** An AI run
   would need flags of its own, and the gateway would need a token per run to
-  tell which attempt was calling. The published grader would also have to
+  tell which run was calling. The harness's own launch would also have to
   start a server.
 - **The driver takes the run's streams from the component.** It keeps
   duplicates of both, points the component's standard output at standard
@@ -88,102 +85,39 @@ recorded.
 - **The broker relays an AI run's lines over one WebSocket**, as
   `../broker/README.md` gives. The harness's own launch runs the driver in a
   local subprocess and answers the same lines.
-- **The gateway answers `embed`, `rerank` and `generate`, and refuses every
-  other call.** Each reply carries the tokens the call spent, as
-  `../concepts/ai-task-grading.md` counts them.
-- **An AI run starts from the AI task image, with the submission's flags and
-  `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
+- **The gateway answers `embed` and `rerank` from the models its caller
+  passes, and `generate` from the generator its caller passes.** The gateway
+  refuses every other call. A gateway handed no models refuses `embed` and
+  `rerank`, and a gateway handed no generator refuses `generate`.
+- **A component calls `gateway.generate(prompt, system="", max_tokens=1024)`
+  and gets the text back.** The gateway refuses `max_tokens` outside 1 to
+  4,096, and any argument that is not a string or an integer.
+- **Each reply carries the tokens the call spent.** The models count an
+  `embed` or a `rerank` call's tokens with their own tokenizers. The generator
+  reports a `generate` call's tokens, input and output together. The driver
+  adds each reply's tokens to the line of the case that made the call.
+- **An AI run starts from an image of its own, with the submission's flags
+  and `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
   submission's base image, so both runs use one interpreter. The image adds
   numpy, installed by hash, and no engine code.
-- **The broker names the AI task image by the digest its build printed.** The
-  `ai-task image` workflow builds the image for amd64 and arm64 and pushes it
-  to ghcr, where the package is public. A rebuild moves nothing until a commit
-  pins the new digest. The broker pulls the image when it starts, as it pulls
-  the submission's.
-- **A library the interface allows is added to `images/ai-task` when a task
-  needs it.** A vector index waits for the first retrieval task that uses
-  one.
+- **The broker names the AI run's image by the digest its build printed.**
+  The `ai-task image` workflow builds the image for amd64 and arm64 and
+  pushes it to ghcr, where the package is public. A rebuild moves nothing
+  until a commit pins the new digest. The broker pulls the image when it
+  starts, as it pulls the submission's.
 
-### Embedding and reranking: local models
+### Generation's recordings
 
-- **The gateway embeds and reranks with pinned local models on the server.**
-  Each model is pinned by a hash over every file of its snapshot, the
-  tokenizer's among them, and the runtime by its version. A model whose files
-  hash otherwise refuses to load. The AI task's model configuration stores
-  the pins. The weights are in the model server's image, so no download
-  happens at run time.
-- **The local models run in a process of their own, on Python 3.14.**
-  onnxruntime has no wheels for 3.15, which the engine runs on. `python -m
-  climb_harness.local` serves the two models over HTTP, and the API's gateway
-  reaches it through `RemoteModels`. The published grader imports the models
-  directly, through the harness's `local` extra.
-- **On the server, the model process is the `models` service, from the image
-  `images/models` builds.** The image installs the runtime by hash, then
-  downloads the weights and checks them against the pins, so a moved
-  snapshot fails the build. The service joins one internal network with the
-  API alone, and reaches no hub. Compose names the image by digest, as the
-  broker names the AI task's image.
-- **The `models` service fits beside Postgres on the `cx23`.** Measured on
-  2026-11-30 while the server graded the sample retrieval task, the service
-  held 399 MiB under its 1 GiB limit, and Postgres 194 MiB. The host used
-  1.46 GB of its 3.8 GB, with 2.36 GB available. The service's one thread ran
-  at 100% of a core, and a full grading took about five minutes.
-- **The first pins are `BAAI/bge-small-en-v1.5` and
-  `Xenova/ms-marco-MiniLM-L-6-v2` under fastembed 0.9.1.** A component that
-  embeds, then reranks, scored the test retrieval task through the gateway,
-  and its regrade was identical. The first retrieval task may pin others.
-- **The response depends on the request alone.** The gateway does not batch
-  requests from several cases, and runs at a fixed thread count. Measured on
-  the author's laptop, `BAAI/bge-small-en-v1.5` under fastembed 0.4.2 gave the
-  same bytes for 400 texts at batch sizes 1 and 32, and at 1 and 4 threads.
-  The 400 texts took 8.6 s at one thread.
-- **A local embedding is recomputed and never stored.** A hosted embedder
-  would have to be recorded like generation. One grading embeds the whole
-  corpus, thousands of chunks at about 6 KB of vector each, so every AI
-  attempt would store tens of megabytes.
-- **A retrieval task with no generation call is reproduced exactly by the
-  published grader**, with no key and no provider. The grader needs the
-  gateway's image digest and the same CPU family. Two CPU instruction sets can
-  round a sum differently, so the stored scores are the server's. Moving the
-  gateway to another server is a change to the model access, so every landed
-  task's reference component is regraded.
-- **The gateway counts embedding and reranking tokens with the model's own
-  tokenizer**, so the budget is applied exactly on every regrade.
-- **The model server answers `/embed_tokens` and `/rerank_tokens` beside
-  `/embed` and `/rerank`.** Each count is the tokenizer's attention mask, the
-  tokens the model read once it truncated the text. A model server from
-  before the count answers neither path, so the API and the model server are
-  deployed together.
-- **The gateway refuses no call over the token budget yet.** A case over the
-  budget scores as a wrong answer once it answers. The run's 600-second cap
-  and `GENERATE_TOKENS` bound a runaway, and no landed task names a
-  generation model. The refusal is taken up with the first task naming a
-  hosted model, since each of that task's calls is paid.
-
-### Generation: a hosted model, recorded
-
-- **The gateway answers `generate` from one hosted model at temperature zero,
-  pinned to one endpoint through the model router, and records each answer.**
-  A regrade of the same AI attempt replays the recordings and calls no model.
-  `generation.md` gives the call, the recording and the replay.
-
-### Rejected options
-
-- **A local generative model was rejected for the server it would run on.**
-  Greedy decoding on the author's laptop, CPU only, with llama-cpp-python
-  0.3.16, gave byte-identical output across runs and at 1, 2 and 4 threads.
-  Qwen2.5 1.5B Instruct decoded about 11 tokens a second at 2 threads, and
-  Qwen2.5 7B Instruct about 4.7. The 7B model's 4.7 GB of weights exceed the
-  server's 4 GB of memory.
-- **At those speeds one grading takes hours.** A grading of 200 hidden cases,
-  three calls each and 150 output tokens per call, decodes about 90,000
-  tokens: about 2.5 hours on the 1.5B model. A 1.5B model is also too weak at
-  tool use for a learner to practise the pattern rather than the model's
-  faults.
-- **A grading server of its own was rejected for its cost.** A CPU machine
-  large enough for a 7B model still takes hours per grading, and a GPU server
-  costs a fixed monthly price before any learner arrives.
-- **Recordings made in advance were rejected.** A recording made before
-  grading answers only requests made before. A learner's component chooses its
-  own chunks, queries and prompts, so most of its requests would have no
-  recording, and a correct component would fail.
+- **The harness's `Recorded` answers a `generate` request from the recordings
+  its caller hands it, and calls the generator for a request no recording
+  answers.** A recording is one request and its response. A hosted model at
+  temperature zero is not strictly deterministic, so a caller replays a
+  run's recordings to give a second run the same responses.
+- **A request is the call's arguments as sorted, compact JSON**, so the same
+  call is always the same string.
+- **`Recorded` answers identical requests in the order their answers were
+  recorded.** Two identical requests in one run may have been answered
+  differently, so a replay hands back the first answer first.
+- **`Recorded` hands each live answer to its caller's callback, and stores
+  nothing itself.** The caller chooses where a recording is kept, so the
+  harness replays a recording kept in a file with no store.

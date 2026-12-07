@@ -47,11 +47,11 @@ act, the rows and panels, and the sections of a long page.
   header**, so the title still opens the page. A card's panel reads under
   its explanation instead, as `pages/cards/card/README.md` gives. Under
   64rem the sidebar folds into a row of underlined tabs under the main bar.
-- **A sitting reads in the workspace**: the problem and AI task sittings,
-  and the recall. The workspace fills the window under one
-  toolbar, and each panel scrolls on its own. A page where the user types
-  code needs the height, and a page where the user reads and chooses needs
-  the frame. [Coding workspaces](pages/shell/README.md#coding-workspaces)
+- **A sitting reads in the workspace**: the problem sitting and the recall.
+  The workspace fills the window under one toolbar, and each panel scrolls
+  on its own. A page where the user types code needs the height, and a page
+  where the user reads and chooses needs the frame.
+  [Coding workspaces](pages/shell/README.md#coding-workspaces)
 - **The author area's navigation fills the frame's sidebar**, as
   `pages/author/README.md` gives. Its problems page opens a problem in a
   dialog as wide as the window.

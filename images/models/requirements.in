@@ -1,3 +1,0 @@
-# the local models' runtime, at the versions the pins were measured under
-fastembed==0.9.1
-onnxruntime==1.32.0

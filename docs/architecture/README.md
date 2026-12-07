@@ -28,7 +28,7 @@ flowchart TB
     author -->|"authors cards and modules [git]"| content_repo
     engine -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     engine -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
-    engine -.->|"sends every model call served over an API [chat completions]; sends each hosted generation call an AI task's run makes [chat completions]; sends each generation call no recording answers [chat completions]; sends each request, pinned to one endpoint"| model_router
+    engine -.->|"sends each call an assisted sitting's assistant makes [chat completions]; sends every model call served over an API [chat completions]; sends each request, pinned to one endpoint"| model_router
     engine -.->|"sends generation's calls [claude -p, codex exec]; runs each call through a CLI, pinned to its version"| subscriptions
     engine -.->|"seeds cards and modules from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| engine
@@ -55,7 +55,6 @@ flowchart TB
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
         broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
         sandbox["Sandbox<br/>One container per run under gVisor, no network, read-only root; its entry process forks a child per case."]
-        models["Model server<br/>The pinned embedder and reranker on Python 3.14, the weights built into its image, answering the API's gateway alone."]
         database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
         cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     end
@@ -70,17 +69,15 @@ flowchart TB
     api -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     api -->|"reads and writes the store [SQLAlchemy Core]"| database
     api -->|"asks for one run: code, arguments, cap [HTTP, private network]"| broker
-    api -.->|"asks for each embedding and rerank an AI task's run calls [HTTP, private network]"| models
     broker -->|"starts one container per run, the run on standard input [docker run -i]"| sandbox
     broker -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
+    api -.->|"sends each call an assisted sitting's assistant makes [chat completions]"| model_router
     cli -.->|"sends every model call served over an API [chat completions]"| model_router
-    api -.->|"sends each hosted generation call an AI task's run makes [chat completions]"| model_router
     cli -.->|"sends generation's calls [claude -p, codex exec]"| subscriptions
     cli -->|"writes the corpus and the by-hand records [SSH tunnel]"| database
     cli -.->|"seeds cards and modules from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| api
     database -->|"is dumped on a schedule and copied off the server [pg_dump]"| offsite_dumps
-    cli -->|"has the server grade both components [SSH, forced command]"| api
 ```
 
 The Web app's components, and what each reads and writes.
@@ -97,7 +94,7 @@ flowchart TB
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
-        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request; and an AI task's sitting and the AI tasks' listing."]
+        web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam and the lessons."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
@@ -130,8 +127,8 @@ flowchart TB
         client_store["Store and sync<br/>Names the records a client keeps, folds them into the learner, and syncs the outbox with the engine."]
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic and the lessons say."]
-        practice_screens["Practice screens<br/>Computes what the board, the AI Engineering overview, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
-        core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label; and an AI sitting's requests and readings."]
+        practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
+        core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
@@ -166,14 +163,13 @@ The API's components, and what each reads and writes.
 ```mermaid
 flowchart TB
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
-    model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
     broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     subgraph api["API"]
         sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt; reads the user's submissions back."]
-        runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome; relays an AI task's run and answers its model calls."]
+        runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome."]
         run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
         attempt_log["Attempt log<br/>Appends each attempt and its attempt verification; private to the user."]
         attempt_claims["Attempt claims<br/>Stores which techniques an attempt's code used, the user's claim standing over the classifier's."]
@@ -191,7 +187,6 @@ flowchart TB
         recall["Recall<br/>Runs a template typed from memory against the template's cases, and stores the recall attempt."]
         short_exercises["Short exercises<br/>Serves the judgement and key-line items, and stores each judgement and fill."]
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
-        ai_sitting["AI sitting<br/>Serves an AI task without its hidden set, takes a learner's component, grades it on the visible or the hidden set, and ends the sitting at its last hidden grading."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
@@ -202,10 +197,6 @@ flowchart TB
     web_app -->|"submits code for the problem; runs it on the cases the user chose"| submission
     submission -->|"reads the running timer"| sitting
     submission -->|"runs the code against the problem's cases"| runner
-    web_app -->|"opens an AI task's sitting and submits a component"| ai_sitting
-    ai_sitting -->|"grades each AI attempt on its set"| runner
-    ai_sitting -->|"appends each AI attempt and its grading"| database
-    ai_sitting -.->|"sends each generation call no recording answers [chat completions]"| model_router
     runner -->|"asks for one run: code, arguments, cap"| broker
     runner -->|"records a run that answered nothing"| run_faults
     submission -.->|"counts recent runs against the caps"| run_faults
@@ -269,13 +260,11 @@ flowchart TB
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     subscriptions["Claude and ChatGPT subscriptions<br/>Answer generation's call sites through the claude -p and codex exec CLIs, on the author's own plans."]
     content_repo["Content repository<br/>The private repository of authored cards and modules under content/, seeded into the store."]
-    api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     subgraph cli["Command line"]
         classifier["Classifier<br/>Reads an attempt's code and claims the techniques it used, filling what no user claimed."]
         eval_set["Eval set<br/>Holds the hand-claimed attempts adjudicated against a frontier model, and scores each classifier configuration against them."]
         generation["Generation<br/>Writes each problem through its six call sites, and lands it with its cases and its solutions."]
-        ai_task_generation["AI task generation<br/>Writes each AI task's dataset through its three call sites, has the server grade the fixed reference and baseline components, lands the task once the gate separates them, measures its design decision, and plants each fix task's variant."]
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, and stores each problem's rating."]
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
@@ -294,9 +283,6 @@ flowchart TB
     exercise_items -->|"reads the templates and appends the items"| database
     generation -->|"sends each call site's prompt"| calls
     generation -->|"revises the drafts and lands each problem"| database
-    ai_task_generation -->|"sends each call site's prompt"| calls
-    ai_task_generation -->|"revises the AI drafts and lands each AI task"| database
-    ai_task_generation -->|"has the server grade both components [SSH, forced command]"| api
     difficulty -->|"asks the judge for each draw, and each panel member for a solution"| calls
     difficulty -->|"appends the draws, the corrections and the ratings"| database
     seed -->|"asks each panel model for a claim's model witness"| calls
@@ -350,16 +336,12 @@ and each component is a file named by its id.
 | [`concepts/log-records.md`](concepts/log-records.md) | What every log record carries, one user's log, export and erasure |
 | [`concepts/working-with-ai.md`](concepts/working-with-ai.md) | Checking and steering a model's work on every track: the catalogue of exercises, their records, the mastery rule and the assistant in a sitting |
 | [`concepts/techniques.md`](concepts/techniques.md) | The technique vocabulary and how a technique is claimed |
-| [`concepts/ai-activities/`](concepts/ai-activities/README.md) | The AI engineering module's drills and desk tasks per pattern, how each key is proven by a run, simplicity graded by ablation, and the spine |
-| [`concepts/ai-task-grading.md`](concepts/ai-task-grading.md) | The AI task record, how the harness grades a submission on the hidden set, why a regrade gives the same score, and the harness's boundary with the sandbox |
-| [`concepts/ai-task-kinds.md`](concepts/ai-task-kinds.md) | Each AI task kind's interface, metric, slices, fixed components and token budget: retrieval and extraction |
-| [`concepts/ai-task-budget.md`](concepts/ai-task-budget.md) | How an AI task's tokens are counted outside the sandbox, the budget per case and per indexing pass, and the tokens each fixed retrieval component spends |
 | [`concepts/design-witness.md`](concepts/design-witness.md) | The discrete-event witness core a System Design trade-off claim is proved with: its kernel, its component kinds, what a run reports, Little's law on every run, the acceptance rule and the analytic checks |
 | [`concepts/design-witness-overturns.md`](concepts/design-witness-overturns.md) | How often the witness overturns, refuses or confirms a trade-off key written from premises alone: the method, over fifty items, and the shares |
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
-| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, AI task generation and its landing gate, difficulty, the classifier, the eval set, the matcher, the exercise items, the seed and the calls |
+| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the exercise items, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |

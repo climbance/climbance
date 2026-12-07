@@ -11,18 +11,11 @@ signed-in devices and the error screen that replaces a page that threw.
   account menu sit at the right.
 - The main links are Algorithms and Fundamentals, in that order. A section
   stays selected on its detail and activity pages.
-- **AI Engineering is in no main link until its launch.**
-  The section's activities are still changing, so the app opens on
-  Algorithms. A saved link still opens each AI Engineering page, with the
-  section's sidebar. A development build links the section first, so the
-  author reaches the section while building it. `sectionLinked` and
-  `APP_HOME` in `packages/core` name the linked sections and the page the app
-  opens on.
-- **The section's pages sit in the frame's sidebar.** AI Engineering's are
-  Overview and Tasks. Algorithms' are Overview, Problems
-  and Cards. Fundamentals lists Overview, then the released modules in the
-  shared order. A reader arriving from a saved link then sees where the page
-  sits. [Fundamentals home](../knowledge/home/README.md)
+- **The section's pages sit in the frame's sidebar.** Algorithms' are
+  Overview, Problems and Cards. Fundamentals lists Overview, then the
+  released modules in the shared order. A reader arriving from a saved link
+  then sees where the page sits.
+  [Fundamentals home](../knowledge/home/README.md)
 - **A page marks the sidebar entry it sits under**: the entry whose path is
   the longest prefix of the page's path. A card marks Cards, and a drill or
   a queue marks its section's Overview.
@@ -42,8 +35,8 @@ signed-in devices and the error screen that replaces a page that threw.
 ## Coding workspaces
 
 - **A sitting fills the window under one toolbar, in place of the main
-  bar.** The problem and AI task sittings and the recall share it. The
-  editor needs the height.
+  bar.** The problem sitting and the recall share it. The editor needs the
+  height.
 - **The toolbar links back to the source.** Regular practice puts the
   problem title above its statement. Other workspaces show their title in
   the toolbar. Every toolbar opens with the brand's symbol at 24px, before
@@ -67,7 +60,6 @@ signed-in devices and the error screen that replaces a page that threw.
   The toolbar wraps its controls, and long code scrolls within the editor.
 - Sitting-specific controls and results are described on their pages.
   [Problem sitting](../problems/problem/README.md) ·
-  [AI task](../practice/ai-task/README.md) ·
   [Recall](../cards/recall/README.md)
 
 ## Loading, errors and empty results
