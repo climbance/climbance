@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
-import { Fragment, useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, HelperText, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
@@ -8,14 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ACCOUNT,
-  connectedLine,
+  accountLabel,
+  COPIED,
+  devicesCounted,
+  middleCut,
+  providerLine,
+  USER_ID,
+  USER_ID_NOTE,
   FEEDBACK,
   SEND_FEEDBACK,
   SYNC_HEADING,
   THIS_PHONE,
-  addressOf,
   COPY,
-  USER_ID_FOR_SUPPORT,
   SAVE,
   SAVED,
   SETTING_LABEL,
@@ -44,6 +48,8 @@ import {
 } from '@climb/core';
 import * as DB from '@/lib/db';
 import { useScheme } from '@/lib/scheme';
+import { engine } from '@/lib/engine';
+import { getToken } from '@/lib/settings';
 import { useStore } from '@/lib/store';
 import { useMe } from '@/ui/account';
 import { BottomBar, styles, SyncLine, Press, ScreenHeader } from '@/ui/common';
@@ -68,6 +74,7 @@ export default function SettingsScreen() {
   });
   const [saved, setSaved] = useState(false);
   const me = useMe();
+  const devices = useDeviceCount();
   // the outbox, counted again whenever a sync moves it
   const [waiting, setWaiting] = useState(0);
   useEffect(() => {
@@ -138,21 +145,21 @@ export default function SettingsScreen() {
       >
         <SettingsSection title={ACCOUNT}>
           {st.hasToken ? (
-            <SettingsRow label={addressOf(me)} sub={me ? (connectedLine(me.accounts, me.email) ?? undefined) : undefined} />
+            <SettingsRow label={accountLabel(me)} sub={me ? providerLine(me.accounts, me.email) : undefined} />
           ) : (
             <SettingsRow label={NOT_SIGNED_IN} />
           )}
           {me ? (
-            <SettingsRow label={USER_ID_FOR_SUPPORT}>
-              <Text numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1, fontFamily: font.mono, fontSize: 12 }}>
-                {me.user_id}
-              </Text>
-              <Button mode="outlined" compact onPress={() => void Clipboard.setStringAsync(me.user_id)}>
-                {COPY}
-              </Button>
+            <SettingsRow label={USER_ID} sub={USER_ID_NOTE}>
+              <Text style={{ fontFamily: font.mono, fontSize: 12 }}>{middleCut(me.user_id)}</Text>
+              <CopyButton text={me.user_id} />
             </SettingsRow>
           ) : null}
-          {st.hasToken ? <SettingsRowButton label={SIGNED_IN_DEVICES} onPress={() => router.push('/devices')} /> : null}
+          {st.hasToken ? <SettingsRowButton
+              label={SIGNED_IN_DEVICES}
+              aside={devices === null ? undefined : devicesCounted(devices)}
+              onPress={() => router.push('/devices')}
+            /> : null}
           {st.hasToken ? (
             <SettingsRowButton label={SIGN_OUT} icon="logout" disabled={signOut.signing} onPress={signOut.start} />
           ) : null}
@@ -222,4 +229,45 @@ export default function SettingsScreen() {
       {signOut.dialog}
     </View>
   );
+}
+
+const COPIED_MS = 2000;
+
+// says Copied for a moment, so a press that changes nothing visible still answers
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const done = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(done);
+  }, [copied]);
+  return (
+    <Button mode="outlined" compact onPress={() => void Clipboard.setStringAsync(text).then(() => setCopied(true))}>
+      {copied ? COPIED : COPY}
+    </Button>
+  );
+}
+
+// the account's devices, counted again each time the screen comes back from the list
+function useDeviceCount(): number | null {
+  const { settings, hasToken } = useStore();
+  const [count, setCount] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasToken) return;
+      let live = true;
+      void (async () => {
+        try {
+          const { data } = await engine(settings.origin, await getToken()).GET('/api/devices');
+          if (live && data) setCount(data.length);
+        } catch {
+          // offline: the row shows no count
+        }
+      })();
+      return () => {
+        live = false;
+      };
+    }, [hasToken, settings.origin]),
+  );
+  return count;
 }

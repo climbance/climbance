@@ -27,10 +27,16 @@ The account menu opens it, as `../shell/README.md` gives.
   stands on the other. `../../../api/knowledge-log.md` gives the records. The
   device name and the reminder hour are about one phone, and stay on the
   phone's screen alone.
-- **The account shows the address under `Email`, and the engine's id under
-  `User ID · for support`.** The id is set in code type, cut by an ellipsis
-  where it does not fit, with an outline Copy press beside it. Support finds
-  a user's records by the id, and nobody types a 32-character id by hand.
+- **The Account card names the address and the providers it signs in
+  through**, as `Signed in with Google`. An account with no provider reads
+  `No sign-in provider linked yet`.
+- **The User ID row shows the engine's id cut in the middle**, with both ends
+  kept, beside an outline Copy press. Support finds a user's records by the
+  id, and a reader compares an id by its ends. The press reads `Copied` for
+  two seconds after the copy succeeds.
+- **Signed-in devices is a row with the device count and a chevron**, and
+  Sign out is a quiet row with its icon. The card then holds one press, the
+  Copy press, and every other act is a whole row.
 - The web syncs study progress automatically. The phone also shows sync
   status and a manual Sync now button in Settings.
 

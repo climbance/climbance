@@ -1,14 +1,18 @@
 import { LogOut } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   ACCOUNT,
-  connectedLine,
+  accountLabel,
+  COPIED,
+  devicesCounted,
+  providerLine,
+  middleCut,
+  USER_ID,
+  USER_ID_NOTE,
   FEEDBACK,
   SEND_FEEDBACK,
-  addressOf,
   COPY,
-  USER_ID_FOR_SUPPORT,
   SAVE,
   SAVED,
   setting,
@@ -42,6 +46,8 @@ import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
 const STUDY = STUDY_SETTINGS.map((name) => ({ name, label: SETTING_LABEL[name] }))
 
 type Values = Record<SettingName, number>
+
+const COPIED_MS = 2000
 
 export function SettingsPage() {
   const k = useKnowledge()
@@ -77,26 +83,51 @@ export function SettingsPage() {
 
 function Account({ me }: { me: Me | undefined }) {
   const [apps, setApps] = useState(false)
+  // read again as the dialog closes, since a revoke there changes the count
+  const devices = useLoaded((signal) => api.GET('/api/devices', { signal }), `device-count-${apps}`)
 
   return (
     <>
       <SettingsSection title={ACCOUNT}>
-        <SettingsRow label={addressOf(me)} sub={me && connectedLine(me.accounts, me.email)} />
+        <SettingsRow label={accountLabel(me)} sub={me && providerLine(me.accounts, me.email)} />
         {me && (
-          <SettingsRow label={USER_ID_FOR_SUPPORT}>
-            <code className="code-inline truncate font-mono">{me.user_id}</code>
-            <Button variant="outline" size="sm" onClick={() => void navigator.clipboard.writeText(me.user_id)}>
-              {COPY}
-            </Button>
+          <SettingsRow label={USER_ID} sub={USER_ID_NOTE}>
+            <code className="code-inline font-mono" title={me.user_id}>
+              {middleCut(me.user_id)}
+            </code>
+            <CopyButton text={me.user_id} />
           </SettingsRow>
         )}
-        <SettingsRowButton label={SIGNED_IN_DEVICES} onClick={() => setApps(true)} />
+        <SettingsRowButton
+          label={SIGNED_IN_DEVICES}
+          aside={devices.data && devicesCounted(devices.data.length)}
+          onClick={() => setApps(true)}
+        />
         <SignOut>
           {(start) => <SettingsRowButton label={SIGN_OUT} icon={<LogOut />} onClick={start} />}
         </SignOut>
       </SettingsSection>
       <SignedInDevices open={apps} onOpenChange={setApps} />
     </>
+  )
+}
+
+// says Copied for a moment, so a press that changes nothing visible still answers
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const done = setTimeout(() => setCopied(false), COPIED_MS)
+    return () => clearTimeout(done)
+  }, [copied])
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
+    >
+      {copied ? COPIED : COPY}
+    </Button>
   )
 }
 

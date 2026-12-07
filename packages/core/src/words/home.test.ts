@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { connectedLine, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -27,11 +27,25 @@ describe('home words', () => {
 
   it('names the connected accounts, with an address only where it differs', () => {
     const google = { provider: 'google', email: 'a@example.invalid' } as const;
-    expect(connectedLine([google], 'a@example.invalid')).toBe('Signs in through Google');
-    expect(connectedLine([google, { provider: 'github', email: 'b@example.invalid' }], 'a@example.invalid')).toBe(
-      'Signs in through Google and GitHub (b@example.invalid)',
+    expect(providerLine([google], 'a@example.invalid')).toBe('Signed in with Google');
+    expect(providerLine([google, { provider: 'github', email: 'b@example.invalid' }], 'a@example.invalid')).toBe(
+      'Signed in with Google and GitHub (b@example.invalid)',
     );
-    expect(connectedLine([], null)).toBeNull();
+    expect(providerLine([], null)).toBe('No sign-in provider linked yet');
+  });
+
+  it("labels the account by its address, and says where it has none", () => {
+    expect(accountLabel({ email: 'a@example.invalid' })).toBe('a@example.invalid');
+    expect(accountLabel({ email: null })).toBe('No email address');
+  });
+
+  it("cuts a long id in the middle, keeping both ends to compare", () => {
+    expect(middleCut('a34694720f05405a9a9ec67a5141c880')).toBe('a3469472…5141c880');
+    expect(middleCut('u-4f9c2a')).toBe('u-4f9c2a');
+  });
+
+  it('counts the signed-in devices', () => {
+    expect([devicesCounted(1), devicesCounted(3)]).toEqual(['1 device', '3 devices']);
   });
 
   it('says the first sign-in creates the account', () => {

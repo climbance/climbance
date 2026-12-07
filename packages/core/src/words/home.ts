@@ -38,9 +38,6 @@ export const AUTHOR_LINK = 'Author pages';
 export const named = (me: { email: string | null; user_id: string } | undefined) =>
   me === undefined ? 'Signed in' : (me.email ?? me.user_id);
 export const READING_SESSION = 'Reading the session…';
-// the settings' account: the address, and the engine's id to quote to support
-export const EMAIL_LABEL = 'Email';
-export const USER_ID_FOR_SUPPORT = 'User ID · for support';
 export const NO_PROVIDER_LINKED = 'Signed in with no provider linked';
 // the account menu's header names the address alone, and the settings add the engine's id
 export const SIGNED_IN = 'Signed in';
@@ -53,15 +50,27 @@ export function addressOf(me: { email: string | null } | undefined): string {
 export const ACCOUNT = 'Account';
 const PROVIDER_NAMES = { google: 'Google', github: 'GitHub' } as const;
 type Connected = { provider: keyof typeof PROVIDER_NAMES; email: string };
+// the account card's first row: the address, and the providers it signs in through
+export const NO_EMAIL = 'No email address';
+export const accountLabel = (me: { email: string | null } | undefined) =>
+  me === undefined ? READING_SESSION : (me.email ?? NO_EMAIL);
+export const NO_PROVIDER_YET = 'No sign-in provider linked yet';
 // an account's address shows only where it differs from the name above it
-export function connectedLine(accounts: Connected[], name: string | null): string | null {
-  if (!accounts.length) return null;
+export function providerLine(accounts: Connected[], name: string | null): string {
+  if (!accounts.length) return NO_PROVIDER_YET;
   const each = accounts.map((a) =>
     a.email === name ? PROVIDER_NAMES[a.provider] : `${PROVIDER_NAMES[a.provider]} (${a.email})`,
   );
   const listed = each.length === 1 ? each[0] : `${each.slice(0, -1).join(', ')} and ${each.at(-1)}`;
-  return `Signs in through ${listed}`;
+  return `Signed in with ${listed}`;
 }
+// the engine's id, which support finds a user's records by
+export const USER_ID = 'User ID';
+export const USER_ID_NOTE = 'Quote it when you contact support';
+export const COPIED = 'Copied';
+// the id's two ends, which a reader compares, with the middle cut
+export const middleCut = (id: string) => (id.length > 18 ? `${id.slice(0, 8)}…${id.slice(-8)}` : id);
+export const devicesCounted = (n: number) => (n === 1 ? '1 device' : `${n} devices`);
 export const STUDY = 'Study';
 export const STUDY_SUBTOPIC = 'Study this subtopic';
 export const studySubtopicLabel = (title: string) => `${STUDY_SUBTOPIC}, ${title}`;
