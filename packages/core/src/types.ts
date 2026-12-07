@@ -16,6 +16,7 @@ export interface TopicDef {
 
 export interface CourseDef {
   title: string;
+  summary?: string; // one line on what the module covers, where its author gives one
   order?: number;
   pass_ratio: number;
   kinds: string[];
@@ -138,6 +139,7 @@ export interface Topic {
 export interface Course {
   slug: string;
   title: string;
+  summary: string | null;
   order: number;
   paused: boolean; // learner state from status records, not course content
   graph: Graph | null; // prerequisites; null when absent or invalid

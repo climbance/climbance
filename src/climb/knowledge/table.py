@@ -32,6 +32,7 @@ modules = Table(
     Column("slug", Text, nullable=False, unique=True),
     Column("retired_at", timestamp()),
     Column("title", Text, nullable=False),
+    Column("summary", Text),
     Column("position", Integer, nullable=False),
     Column("pass_ratio", Double, nullable=False),
     Column("kinds", ARRAY(Text), nullable=False),

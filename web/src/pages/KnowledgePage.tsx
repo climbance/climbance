@@ -63,7 +63,7 @@ export function KnowledgePage() {
                   title={row.c.title}
                   badge={row.c.paused && <Tag>{PAUSED}</Tag>}
                   // a fresh module's topics on one line, cut where the row ends
-                  note={row.started ? row.note : <span className="block truncate">{row.note}</span>}
+                  note={row.note}
                   stats={row.stats}
                   progress={row.progress && { ...row.progress, label: QUESTIONS_PASSED }}
                 />

@@ -211,9 +211,8 @@ export const nextSub = (sub: string) => `Next: ${sub}`;
 export const passedOf = (passed: number, total: number) => ({ value: `${passed} of ${total}`, label: 'passed' });
 export const dueStat = (n: number) => ({ value: n, label: 'due' });
 export const questionsStat = (n: number) => ({ value: n, label: n === 1 ? 'question' : 'questions' });
-/** A module nobody started reads as its first three topics: "Basics, Strings, Lists and 4 more". */
-export const topicsLine = (names: readonly string[]) =>
-  names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
+/** A module nobody started and its author gave no summary reads as its count of topics. */
+export const topicsCount = (n: number) => `${n} ${n === 1 ? 'topic' : 'topics'}`;
 export const HOW_INTRO = 'Short questions, a few new ones each day.';
 // each line checked against the queue: `core-package/knowledge/queues.md`
 export const HOW_LINES: readonly { label: string; line: string }[] = [

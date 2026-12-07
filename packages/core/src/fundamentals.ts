@@ -9,7 +9,7 @@ import { reviewWhen, type StudyNext } from './studynext';
 import type { Course } from './types';
 import {
   ANSWERED_TODAY, DUE_TODAY, dueStat, NEW_LEFT_TODAY, NEXT_REVIEW, nextSub, NO_REVIEW, passedOf, questionsStat,
-  topicsLine,
+  topicsCount,
 } from './words/home';
 
 // the overview's modules and its progress panel: `web-app/pages/knowledge/home/`
@@ -38,8 +38,8 @@ export function overviewRows(b: Board, now: number): OverviewRow[] {
   const rows = byKnowledgeOrder(moduleRows(b, now), (row) => row.c.slug).map((row): OverviewRow => {
     const { c } = row;
     if (!started(b, c)) {
-      const names = [...c.topics].sort((x, y) => Number(!!x.optional) - Number(!!y.optional)).map((t) => t.title);
-      return { c, started: false, note: topicsLine(names), stats: [questionsStat(row.total)], progress: null };
+      const note = c.summary ?? topicsCount(c.topics.length);
+      return { c, started: false, note, stats: [questionsStat(row.total)], progress: null };
     }
     const next = b.nextUp(c);
     return {

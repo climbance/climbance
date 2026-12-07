@@ -113,6 +113,9 @@ def _definition(module: dict[str, Any], listed: list[dict[str, Any]]) -> dict[st
         "code_kinds": module["code_kinds"],
         "topic": listed,
     }
+    if module["summary"] is not None:
+        # absent without a summary, so a module with none stays at format 6
+        definition["summary"] = module["summary"]
     if module["code_lang"] is not None:
         definition["code_lang"] = module["code_lang"]
     if module["position"] != DEFAULT_ORDER:

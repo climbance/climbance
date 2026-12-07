@@ -28,6 +28,14 @@ and system design. A user answers its questions from memory.
   record then references a minted id, as `../concepts/invariants.md` requires
   of every append-only record.
 
+## The summary
+
+- **A module may carry a `summary` in `course.toml`**: one line saying what
+  the module covers, in sentence case and ending on a full stop. The overview
+  shows it on the module's row before the learner starts the module, and the
+  module page shows it under the title. A module with no summary shows its
+  count of topics on the row, and no note on its page.
+
 ## Core and optional topics
 
 - **A topic sets `optional = true` in `course.toml` to be optional.** A topic

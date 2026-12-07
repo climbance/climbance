@@ -12,7 +12,7 @@ revalidates it.
   rules in one JSON document, and the loader in `packages/core` reads it. A
   field added since format 6 is left out where empty: the drawings
   `../content-repo/modules.md` `## Diagrams` gives, and a topic's `sub_titles`
-  and `sub_techniques`, and a module's `drills`.
+  and `sub_techniques`, and a module's `summary` and `drills`.
 - **The snapshot lists topics in authored order and marks optional topics
   with `optional = true`.** Clients read a missing `optional` field as core,
   including in snapshots cached before the field was added. The field

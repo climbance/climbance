@@ -98,6 +98,8 @@ class Seeded(BaseModel):
 
 class Module(Seeded):
     title: str = Field(min_length=1)
+    # one line on what the module covers, shown before the learner starts it
+    summary: str | None = Field(default=None, min_length=1)
     position: int
     pass_ratio: float = Field(gt=0, le=1)
     kinds: list[str]

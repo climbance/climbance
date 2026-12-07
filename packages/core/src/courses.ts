@@ -172,6 +172,7 @@ export function loadSnapshot(snap: Snapshot): Catalog {
       const course: Course = {
         slug: c.slug,
         title: d.title,
+        summary: d.summary ?? null,
         order: d.order ?? 100,
         paused: false,
         ...graph,

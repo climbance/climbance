@@ -6,8 +6,8 @@ and the module's status.
 - **A module's page lists the released subtopics with Foundations progress.**
   The map shows the same subtopics and can include their released lessons.
 - The header holds the breadcrumb, the title, and the Topics and Graph view
-  switch the Cards page uses. It carries no note, since no module has a
-  description field.
+  switch the Cards page uses. The module's summary is the note under the
+  title, and a module with no summary has no note.
 - The study panel sits in the right column on desktop and below the title on
   narrow screens.
 - The sidebar marks the module on its own page and on every page under it,

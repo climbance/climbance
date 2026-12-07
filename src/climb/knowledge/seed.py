@@ -99,6 +99,7 @@ def _module(conn: Connection, source: ModuleSource) -> str:
             "id": found or new_id(),
             "slug": source.slug,
             "title": course["title"],
+            "summary": course.get("summary"),
             "position": course.get("order", 100),
             "pass_ratio": course["pass_ratio"],
             "kinds": course["kinds"],

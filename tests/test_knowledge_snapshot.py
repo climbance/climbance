@@ -237,3 +237,19 @@ def test_a_topic_naming_no_technique_stays_at_format_6(database, tmp_path):
     (course,) = snapshot(database, tmp_path)["courses"]
 
     assert "sub_techniques" not in course["definition"]["topic"][0]
+
+
+def test_a_module_s_summary_reaches_the_app(database, tmp_path):
+    """A summary in `course.toml` is served on the module's definition."""
+    summary = 'title = "Python"\nsummary = "The language itself."\n'
+    course = COURSE.replace('title = "Python"\n', summary)
+    (served,) = snapshot(database, tmp_path, course=course)["courses"]
+
+    assert served["definition"]["summary"] == "The language itself."
+
+
+def test_a_module_with_no_summary_stays_at_format_6(database, tmp_path):
+    """The key is left out, so a module without a summary stays at format 6."""
+    (served,) = snapshot(database, tmp_path)["courses"]
+
+    assert "summary" not in served["definition"]

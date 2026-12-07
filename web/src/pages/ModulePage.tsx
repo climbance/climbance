@@ -36,7 +36,7 @@ export function ModulePage() {
     <section className="space-y-section">
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
         <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
-          title={c?.title ?? module} />
+          title={c?.title ?? module} note={c?.summary ?? undefined} />
         {c && <GraphViewSwitch label="Module view" listLabel={MODULE_GROUPS_TAB} listTo={listTo} graphTo={graphTo} graph={graph} />}
       </div>
       <Loaded of={OF.module} state={loadedFrom(k, b ? { b, c } : undefined)}

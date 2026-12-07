@@ -756,7 +756,9 @@ const choose = (right, ...wrong) => [right, ...wrong];
 const pyFull = {
   slug: 'py',
   definition: {
-    title: 'Python', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
+    title: 'Python',
+    summary: 'The language as you write it every day: sequences, functions, dictionaries and errors.',
+    pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
     topic: [
       { slug: 'core', title: 'Core language', subs: ['sequences', 'functions'], sub_titles: { sequences: 'Lists and slices', functions: 'Functions and scope' } },
       { slug: 'lookup', title: 'Dictionaries, sets and what a lookup costs as the collection grows', subs: ['dicts', 'sets'], sub_titles: { dicts: 'Dictionaries', sets: 'Sets' } },

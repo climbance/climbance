@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { Board, learnerCatalog, loadSnapshot, overviewProgress, overviewRows, topicsLine, type StudyNext } from './index';
+import { Board, learnerCatalog, loadSnapshot, overviewProgress, overviewRows, topicsCount, type StudyNext } from './index';
 import type { AttemptRecord, StatusRecord } from './types';
 
 const mk = (course: string, id: string, topic: string, sub: string) => ({
   id, topic, sub, level: 0, kind: 'k', prompt: id, format: 'choice' as const, choices: ['a', 'b'], answer: ['A'],
 });
-const course = (slug: string, title: string, topics: [string, string][], questions: ReturnType<typeof mk>[]) => ({
+const course = (slug: string, title: string, topics: [string, string][], questions: ReturnType<typeof mk>[], summary?: string) => ({
   slug,
   definition: {
     title,
+    ...(summary ? { summary } : {}),
     pass_ratio: 1,
     kinds: ['k'],
     topic: topics.map(([t, name]) => ({ slug: t, optional: false, title: name, subs: [`${t}1`], sub_titles: { [`${t}1`]: `${name} one` } })),
@@ -21,7 +22,7 @@ const raw = loadSnapshot({
   courses: [
     course('a', 'Alpha', [['t', 'Basics'], ['u', 'Strings'], ['v', 'Lists'], ['w', 'Maps'], ['x', 'Sets']],
       [mk('a', 'a1', 't', 't1'), mk('a', 'a2', 't', 't1'), mk('a', 'a3', 'u', 'u1')]),
-    course('b', 'Beta', [['t', 'Basics']], [mk('b', 'b1', 't', 't1')]),
+    course('b', 'Beta', [['t', 'Basics']], [mk('b', 'b1', 't', 't1')], 'The language itself.'),
   ],
 } as never);
 
@@ -39,14 +40,21 @@ const boardOf = (attempts: AttemptRecord[], statuses: StatusRecord[] = []) => {
 const done: StudyNext = { kind: 'done', next: null, reviewsToday: 2, newToday: 1, raise: false };
 
 describe("the overview's module rows", () => {
-  it('names the first three topics of a module nobody started, and how many more', () => {
-    /** No description field exists, so the topics say what a fresh module covers. */
-    const [, beta] = overviewRows(boardOf([])(null)!, NOW);
-    const alpha = overviewRows(boardOf([])(null)!, NOW).find((r) => r.c.slug === 'a')!;
-    expect(alpha).toMatchObject({ started: false, note: 'Basics, Strings, Lists and 2 more', progress: null });
+  it("reads a module nobody started by its summary, or else by its count of topics", () => {
+    /** The author's summary says what a fresh module covers; without one, the topics are counted. */
+    const rows = overviewRows(boardOf([])(null)!, NOW);
+    const alpha = rows.find((r) => r.c.slug === 'a')!;
+    const beta = rows.find((r) => r.c.slug === 'b')!;
+    expect(alpha).toMatchObject({ started: false, note: '5 topics', progress: null });
+    expect(beta.note).toBe('The language itself.');
     expect(alpha.stats).toEqual([{ value: 3, label: 'questions' }]);
     expect(beta.stats).toEqual([{ value: 1, label: 'question' }]);
-    expect(topicsLine(['A', 'B'])).toBe('A, B');
+  });
+
+  it('counts one topic in the singular', () => {
+    /** A module of one topic and no summary reads "1 topic". */
+    expect(topicsCount(1)).toBe('1 topic');
+    expect(topicsCount(2)).toBe('2 topics');
   });
 
   it('puts a started module first, with its next subtopic, its passed share and no zero due', () => {

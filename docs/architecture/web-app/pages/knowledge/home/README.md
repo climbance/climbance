@@ -46,9 +46,10 @@ right column that a narrow window reads last.
 - A started row reads "Next: <subtopic>", the group Continue starts the
   module's new questions in, with the progress bar, the passed share, and the
   count due when one is due.
-- A row for a module not started names its first three topics and how many
-  more, on one line cut with an ellipsis, and its question count. No module
-  carries a description field, so the topics say what it covers.
+- A row for a module not started reads the module's summary and its question
+  count. A module with no summary reads its count of topics instead, "1 topic"
+  for one. A list of topic names said little: a module of one topic read
+  "Basics", and a long list was cut mid-word.
 - A module left out of daily study reads the neutral Tag paused.
 
 ## The right column
