@@ -427,6 +427,77 @@
             "Skip"
           ],
           "shows": "the next queue's first Python question, its baseline test skipped, with nothing answered yet"
+        },
+        {
+          "name": "knowledge-first",
+          "path": "/knowledge",
+          "scenario": "fund-first",
+          "shows": "the Fundamentals overview on a first visit: Start studying with 0 reviews and 10 new left today, then Algorithms and Python, neither started"
+        },
+        {
+          "name": "knowledge-first-phone",
+          "path": "/knowledge",
+          "scenario": "fund-first",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-underway",
+          "path": "/knowledge",
+          "scenario": "fund-underway",
+          "shows": "the Fundamentals overview underway: Continue studying with 3 reviews and 10 new questions left today; Python's row names the group next up, 3 due and its passed share, and Algorithms is not started. The queue's header and the Fundamentals row on /algorithms read the same counts"
+        },
+        {
+          "name": "knowledge-underway-phone",
+          "path": "/knowledge",
+          "scenario": "fund-underway",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-nothing-due",
+          "path": "/knowledge",
+          "scenario": "fund-done",
+          "press": [
+            "Continue studying"
+          ],
+          "shows": "the Fundamentals overview with every review due today done and the day's limit of two new questions met: 0 reviews and 0 new left today; Continue studying, pressed, says nothing is ready and offers five more new questions for today"
+        },
+        {
+          "name": "knowledge-nothing-due-phone",
+          "path": "/knowledge",
+          "scenario": "fund-done",
+          "press": [
+            "Continue studying"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-py-first",
+          "path": "/knowledge/py",
+          "scenario": "fund-first",
+          "shows": "the Python module before any answer: three topics, one with a long title, every subtopic at 0 passed, and Study this module in the right column"
+        },
+        {
+          "name": "knowledge-py-first-phone",
+          "path": "/knowledge/py",
+          "scenario": "fund-first",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-py-underway",
+          "path": "/knowledge/py",
+          "scenario": "fund-underway",
+          "shows": "the Python module underway: Lists and slices 3 of 3 passed with its lesson read, Functions and scope 2 of 3, the lookup topic's lesson not yet read, and the panel at 5 of 12 passed and 3 due for review"
+        },
+        {
+          "name": "knowledge-py-underway-phone",
+          "path": "/knowledge/py",
+          "scenario": "fund-underway",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
         }
       ]
     },
