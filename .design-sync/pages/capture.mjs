@@ -116,15 +116,20 @@ async function capture(page, theme, origin, out, dev) {
   // the pointer leaves no hover behind but the one a page names, a press's
   // scroll is undone so the sticky bars sit in place, and the fonts and
   // transitions settle
-  if (page.hover) await link(page.hover).hover();
-  else await tab.mouse.move(0, plan.height - 1);
+  if (page.hover) {
+    // a viewport the page's whole height, shot as it is: a full-page shot
+    // resets the viewport, which sends the hovered card a pointer leave
+    const height = await tab.evaluate(() => document.documentElement.scrollHeight);
+    await tab.setViewportSize({ width: page.width ?? plan.width, height: Math.max(plan.height, height) });
+    await link(page.hover).hover();
+  } else await tab.mouse.move(0, plan.height - 1);
   await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await tab.evaluate(() => document.fonts.ready);
   if (!page.until) await tab.waitForTimeout(600);
   // an open dialog's overlay covers the viewport alone, and a tapped card's bar
   // is fixed to the screen's foot, so either picture stops at the viewport
   const modal = await tab.locator('[role="dialog"], [role="alertdialog"]').count();
-  const full = modal === 0 && !page.tap;
+  const full = modal === 0 && !page.tap && !page.hover;
   await tab.screenshot({ path: join(out, `${page.name}-${theme}.png`), fullPage: full, animations: 'disabled' });
   await context.close();
 }

@@ -114,7 +114,7 @@
           "path": "/algorithms/cards?view=graph",
           "scenario": "card-graph",
           "hover": "DP: the framing procedure",
-          "shows": "the Graph view with the mouse on DP: the framing procedure: the card's border in the foreground colour, the card it builds on and the six building on it as they were, every other card and arrow faded, and the strip in the caption's place reading its summary, 5 problems · leads to 6 cards, and Open the card"
+          "shows": "the Graph view with the mouse on DP: the framing procedure: the card's border in the foreground colour, the card it builds on and the six building on it as they were, every other card and arrow faded, and the strip in the caption's place reading its summary and 5 problems · leads to 6 cards"
         },
         {
           "name": "algorithms-cards-graph-phone",
