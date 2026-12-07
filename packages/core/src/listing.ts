@@ -45,8 +45,7 @@ export function toggled(filter: ListingFilter, kind: 'techniques' | 'difficultie
 
 export const NO_FILTER: ListingFilter = { techniques: [], difficulties: [], page: 1 };
 
-export const PROBLEMS_NOTE =
-  'Every problem the engine has written. A difficulty and a tag narrow the list, and a problem shows where it matches both.';
+export const PROBLEMS_NOTE = 'Solve any problem. Filter by difficulty or technique.';
 export const PROBLEMS_NONE = 'No problem is served yet.';
 export const PROBLEMS_NONE_MATCH = 'No problem carries a tag you picked at the difficulty you asked for.';
 export const listingHeading = (filtered: boolean) => (filtered ? 'Matching your filters' : 'Every problem');

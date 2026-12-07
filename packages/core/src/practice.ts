@@ -466,9 +466,8 @@ export const PROBES_TITLE = 'Probes';
 export const PROBES_ASIDE = 'drawn at the start, never from the ladder';
 export const probeState = (attempted: boolean) => (attempted ? 'attempted' : 'not attempted');
 
-// says what starting gives before the rule that solves count from it
 export const RUN_START_NOTE =
-  "Starting gives you this card's ladder to solve, and a few probes testing the form on problems it was not studied on. Solves count from the moment you start.";
+  "Solve this card's problems, then check a few days later that it stuck. Only problems you solve after starting count.";
 export const runStartLabel = (starting: boolean) => (starting ? 'Starting…' : 'Start studying this card');
 export const runStartRefused = (error: string) => `The card did not start: ${error}`;
 
