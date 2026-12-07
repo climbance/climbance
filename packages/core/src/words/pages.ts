@@ -149,6 +149,10 @@ export const CARDS_NOTE =
 export const CARDS_NONE = 'No card is seeded yet.';
 // the cards list reads the card graph by depth: `web-app/pages/cards/cards/`
 export const cardsDepth = (depth: number) => (depth === 0 ? 'Depth 0, roots' : `Depth ${depth}`);
+// the cards graph: `web-app/pages/cards/cards/graph.md`
+export const CARDS_GRAPH_CAPTION =
+  'An arrow points from a card to the cards that build on it. White cards are the ones you have started.';
+export const CARDS_NO_LINKS = 'Cards with no links';
 export const CARD_LOCKED = 'locked';
 export const CARD_MET = 'met';
 export const CARD_NOT_STARTED = 'not started';

@@ -76,7 +76,9 @@ flowchart LR
         core_reminder["reminder"]
     end
     subgraph g1["Shared core: Web app"]
+        core_cardgraph["cardgraph"]
         core_cardpage["cardpage"]
+        core_cardroute["cardroute"]
         core_deletion["deletion"]
         core_lessonbank["lessonbank"]
         core_recallscreen["recallscreen"]
@@ -182,8 +184,11 @@ flowchart LR
     core_baseline --> core_exam
     core_cardfilter --> core_contentbank
     core_cardfilter --> core_overview
+    core_cardgraph --> core_cardroute
+    core_cardgraph --> core_layout
     core_cardpage --> core_pairing
     core_cardpage --> core_practice
+    core_cardroute --> core_cardgraph
     core_cardsteps --> core_api
     core_cardsteps --> core_words
     core_caselist --> core_api

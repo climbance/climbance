@@ -24,6 +24,7 @@ export * from './result';
 export * from './home';
 export * from './module';
 export * from './mapview';
+export * from './cardgraph';
 export * from './lessons';
 export * from './sections';
 export * from './reading';

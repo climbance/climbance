@@ -1,5 +1,5 @@
 import { byKnowledgeOrder, KNOWLEDGE_HOME_TAB, SECTION_KNOWLEDGE } from '@climb/core'
-import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 
@@ -8,8 +8,8 @@ import { modulePath } from '@/knowledge/paths'
 import { markedTab, sectionOf, type Tab } from '@/lib/navSections'
 import { cn } from '@/lib/utils'
 
-type Slots = { sidebar: HTMLElement | null; rail: HTMLElement | null }
-const SlotsContext = createContext<Slots>({ sidebar: null, rail: null })
+type Slots = { sidebar: HTMLElement | null; rail: HTMLElement | null; widen: (wide: boolean) => void }
+const SlotsContext = createContext<Slots>({ sidebar: null, rail: null, widen: () => {} })
 
 // Equal outer tracks keep the main column centred even when a side is empty.
 export function PageFrame({ children }: { children: ReactNode }) {
@@ -17,8 +17,9 @@ export function PageFrame({ children }: { children: ReactNode }) {
   const section = sectionOf(pathname)
   const [sidebar, setSidebar] = useState<HTMLElement | null>(null)
   const [rail, setRail] = useState<HTMLElement | null>(null)
+  const [wide, widen] = useState(false)
   return (
-    <SlotsContext.Provider value={{ sidebar, rail }}>
+    <SlotsContext.Provider value={{ sidebar, rail, widen }}>
       <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] frame:grid-cols-[var(--frame-side)_minmax(0,1fr)_var(--frame-side)]">
         <div className="hidden border-r lg:w-56 lg:has-[nav]:block frame:w-full">
           {/* the main bar is 4rem tall, and the rule runs to the window's foot */}
@@ -34,7 +35,14 @@ export function PageFrame({ children }: { children: ReactNode }) {
             <SectionNav label={section.label} tabs={section.tabs} />
           </div>
         )}
-        <main className="mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10">
+        <main
+          className={cn(
+            'mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10',
+            // over the right column too, its left edge where the centred column's is
+            wide &&
+              'frame:col-end-4 frame:mr-0 frame:ml-[max(0px,calc((100%-var(--frame-side)-var(--container-content))/2))] frame:max-w-none',
+          )}
+        >
           {children}
         </main>
         <aside
@@ -45,6 +53,16 @@ export function PageFrame({ children }: { children: ReactNode }) {
       </div>
     </SlotsContext.Provider>
   )
+}
+
+/** Takes the right column's space for the main column while mounted: the cards graph. */
+export function WideMain() {
+  const { widen } = useContext(SlotsContext)
+  useEffect(() => {
+    widen(true)
+    return () => widen(false)
+  }, [widen])
+  return null
 }
 
 // what a page holds beside its reading: a card's act and ladder. In the

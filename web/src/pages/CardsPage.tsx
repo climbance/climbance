@@ -31,7 +31,7 @@ import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
 import { CardProgress } from '@/components/OverviewRail'
 import { PageHeader } from '@/components/PageHeader'
-import { Rail } from '@/components/PageFrame'
+import { Rail, WideMain } from '@/components/PageFrame'
 import { ContinueStudying } from '@/components/ContinueStudying'
 import { CardItems } from '@/components/CardItem'
 import { CardList } from '@/components/CardList'
@@ -71,7 +71,13 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
   const filter = cardFilterOf(params)
   const [typed, setTyped] = useState(filter.search)
   const entries = catalogueEntries(cards, now)
-  if (graph) return <CardGraph cards={entries} />
+  if (graph)
+    return (
+      <>
+        <WideMain />
+        <CardGraph cards={entries} />
+      </>
+    )
   const names = catalogueNames(entries)
 
   function go(next: CardsFilter, replace = false) {

@@ -1,0 +1,55 @@
+# The cards graph
+
+The Graph view of the web page at `/algorithms/cards`, opened by
+`?view=graph`. The graph draws every card and every requirement between two
+cards. `README.md` gives the List view.
+
+## The page
+
+- **The graph uses the full width of the content, the right column's space
+  included.** The List view's right column holds Your card progress. The
+  Graph view has no right column, no toolbar and no progress panel. The List
+  and Graph view switch stays at the title's right.
+- **A caption under the title reads: "An arrow points from a card to the
+  cards that build on it. White cards are the ones you have started."** The
+  graph sits on the page's background, with no box around it.
+
+## The layout
+
+- **`planCardGraph` and `cardGraphLayout` in `packages/core` compute the
+  layout, as pure functions of the cards and the content width.**
+  `planCardGraph` searches the order of the cards, and runs once per list of
+  cards. `cardGraphLayout` places the cards at a width, and runs again when
+  the width changes.
+- **Every card is 136 by 64 pixels.** A name wraps onto two or three lines.
+  A word with a hyphen, such as `0-1` or `Bellman-Ford`, never breaks.
+- **A card's column is the longest chain of cards it builds on.** A card
+  building on no card sits in the first column.
+- **Linked cards form a group.** The largest group sits on the left. The
+  smaller groups stack in a block to its right, or under it when the window
+  is too narrow for both blocks.
+- **The cards with no links follow under the heading "Cards with no links",
+  in a grid**, ordered by name.
+- **Within a column, a card sits near the mean height of the cards it is
+  linked to**, keeping its column's order and spacing.
+
+## The arrows
+
+- **An arrow runs in horizontal and vertical segments only, through the gaps
+  between columns.** An arrow never passes behind or across a card, which
+  would read as a link to that card.
+- **A card with several cards building on it draws one line out to one
+  vertical trunk in the gap.** One arrow leaves the trunk for each card
+  building on it.
+- **A card building on two cards takes the two arrows at two points of its
+  left edge.** The arrow from the higher card enters higher.
+- **A link skipping a column goes round its group, over the top or under the
+  bottom.** The link then never passes between the cards of the column it
+  skips.
+- **The search orders each column so that no two cards' arrows cross or
+  touch.** It moves a card or a run of linked cards within its column, and
+  tries every order of the first column's runs. It keeps a change that lowers
+  the count of arrows over cards, then of crossings, then the total length.
+- **When the links make a crossing unavoidable, the layout keeps the fewest
+  and names the crossing pairs** in `crossings`. The seeded links have none,
+  at 1280px and at a phone's 390px.

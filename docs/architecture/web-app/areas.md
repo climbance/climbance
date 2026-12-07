@@ -75,10 +75,13 @@ act, the rows and panels, and the sections of a long page.
   split their lists the same way, so a reader learns one shape.
 - The board's study rows show progress. The web card catalogue uses the
   description and status to help readers choose a technique.
-- Cards and Knowledge share graph controls, nodes and prerequisite arrows.
-  On desktop the page scrolls through the full graph, with wide Knowledge
-  groups stacked to fit the column. Smaller screens keep pan and zoom.
-  Card nodes open a card. Knowledge nodes select a topic or lesson for study.
+- A Knowledge module's map draws its subtopics as nodes with prerequisite
+  arrows. On desktop the page scrolls through the full map, with wide groups
+  stacked to fit the column. Smaller screens keep pan and zoom. A node
+  selects a topic or lesson for study.
+- The cards' Graph view lays out every card at the content's width, and a
+  phone's width as two columns, with no pan or zoom.
+  `pages/cards/cards/graph.md` gives it.
 - **A row's progress reads as one bar, the same on a card and a module.** A
   card's bar counts the rungs solved, and a module's counts the questions
   passed. A reader then compares two studies by one shape.

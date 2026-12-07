@@ -25,10 +25,8 @@ screen list every card. Learners can read and start any card.
 - A card not started shows the card's authored description. Older cards fall
   back to the subtitle or the first sentence of the trigger. A unique title
   prefix can stand alone as the name.
-- List opens by default. Graph view draws each prerequisite as an arrow
-  from one card to another. Focusing or hovering over a node highlights
-  its connections. Each node opens its card. Standalone cards appear in the
-  graph without arrows. On desktop the full graph scrolls with the page.
+- List opens by default. Graph view draws each requirement as an arrow from
+  one card to the card building on it. `graph.md` gives the Graph view.
 
 ## Search and topic
 

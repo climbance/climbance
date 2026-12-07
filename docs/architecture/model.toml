@@ -1173,6 +1173,8 @@ src = [
     "packages/core/src/overview.*",
     "packages/core/src/cardfilter.*",
     "packages/core/src/cardpage.*",
+    "packages/core/src/cardgraph.*",
+    "packages/core/src/cardroute.*",
     "packages/core/src/listing.*",
     "packages/core/src/reading.*",
     "packages/core/src/sections.*",
