@@ -26,7 +26,9 @@ export const moduleStats = (due: number, total: number): Stat[] => [
 ];
 
 // the account menu
-export const YOUR_ACCOUNT = 'Your account';
+// the menu's avatar: the address's first letter, or the id's where no provider linked one
+export const initial = (me: { email: string | null; user_id: string } | undefined) =>
+  me === undefined ? '' : (me.email ?? me.user_id).charAt(0).toUpperCase();
 export const SETTINGS = 'Settings';
 export const SIGNED_IN_DEVICES = 'Signed-in devices';
 export const SIGN_OUT = 'Sign out';
@@ -61,7 +63,7 @@ export const STUDY_SUBTOPIC = 'Study this subtopic';
 export const studySubtopicLabel = (title: string) => `${STUDY_SUBTOPIC}, ${title}`;
 export const SETTING_LABEL: Record<SettingName, string> = {
   new_per_day: 'New questions per day',
-  exam_size: 'Exam size',
+  exam_size: 'Quiz size',
 };
 export function settingRange(name: SettingName): string {
   const [low, high] = SETTING_RANGE[name];

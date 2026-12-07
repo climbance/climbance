@@ -94,7 +94,7 @@ inventory is the list both clients build to. A page's own file under
 | Call a solution correct, or tap its wrong line | the judging page and a queue's `judge` item | Judge and the quiz screen's `judge` item | same |
 | Type a `short` reply | the browser's keyboard | the app's keyboard | by platform |
 | Type an estimate's number | the browser's keyboard | the app's keyboard | by platform |
-| Read the sync's state, and sync now | the settings page | Settings, and Home's footer | same |
+| Read the sync's state, and sync now | Hidden at launch | Settings, and Home's footer | Phone |
 | Sign out, naming unsent records | the account menu and the settings page | the account menu and Settings | same |
 | Start a cold sitting, or return to the one running | the board's cold panel | the Practice tab's cold panel | same |
 | End a cold sitting before it is solved, confirmed | a dialog from End | a sheet from End | same |

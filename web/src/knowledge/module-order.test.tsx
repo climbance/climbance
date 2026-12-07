@@ -13,6 +13,7 @@ import { KnowledgeContext } from '@/knowledge/context'
 import { AIDrillsPage } from '@/pages/AITasksPage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { ModulePage } from '@/pages/ModulePage'
+import { SettingsPage } from '@/pages/SettingsPage'
 
 import snapshot from '../../../tests/fixtures/knowledge/module-order.json'
 
@@ -46,6 +47,20 @@ it.each([
   expect(links).toEqual(['ai-engineering', 'system-design', 'algorithms', 'python'])
   expect(markup).not.toMatch(/Move .* (up|down)|Unreleased/)
   if (formerlyArchived) expect(markup).toContain(`>${PAUSED}<`)
+})
+
+it('shows Quiz size and hides manual sync in web Settings', () => {
+  const markup = renderToStaticMarkup(
+    <KnowledgeContext.Provider value={{
+      ready: true, user: 'learner', snapshot, records: [], outbox: 0,
+      sync: { running: false, error: null, lastAt: null },
+      resync: async () => {}, add: async () => {}, leave: async () => 0,
+    }}>
+      <MemoryRouter initialEntries={['/settings']}><SettingsPage /></MemoryRouter>
+    </KnowledgeContext.Provider>,
+  )
+  expect(markup).toMatch(/<label[^>]+for="exam_size"[^>]*>Quiz size<\/label>/)
+  expect(markup).not.toMatch(/>Sync(?: now)?</i)
 })
 
 it.each(['active', 'paused', 'archived'])('reflects %s module status in the daily study switch', (status) => {

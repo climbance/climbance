@@ -1,15 +1,16 @@
-import { ChartColumn, LogOut, Menu, Settings, Smartphone } from 'lucide-react'
+import { ChartColumn, LogOut, Settings, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
 import {
+  ACCOUNT,
   AUTHOR_LINK,
+  initial,
   meLine,
   named,
   SETTINGS,
   SIGN_OUT,
   SIGNED_IN_DEVICES,
-  YOUR_ACCOUNT,
 } from '@climb/core'
 
 import { api } from '@/api/client'
@@ -38,8 +39,9 @@ export function AccountMenu() {
         <>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={YOUR_ACCOUNT}>
-                <Menu />
+              {/* the account's initial in Ink: `web-app/pages/shell/` */}
+              <Button size="icon-sm" aria-label={ACCOUNT} className="text-sm font-semibold">
+                {initial(me.data)}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">

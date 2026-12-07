@@ -1,4 +1,4 @@
-import { LogOut, RefreshCw, Smartphone } from 'lucide-react'
+import { LogOut, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -18,20 +18,14 @@ import {
   STUDY as STUDY_HEADING,
   STUDY_SETTINGS,
   studyForm,
-  SYNC_NOW,
-  syncErrorSummary,
-  syncLine,
   type SettingName,
   type SettingRecord,
-  waitingToSend,
   SETTINGS_NOTE,
   OF,
-  SYNC_HEADING,
 } from '@climb/core'
 
 import { api, type Me } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -44,7 +38,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
-import { useLearner } from '@/knowledge/learner'
 import { cn } from '@/lib/utils'
 
 const STUDY = STUDY_SETTINGS.map((name) => ({ name, label: SETTING_LABEL[name] }))
@@ -71,41 +64,12 @@ export function SettingsPage() {
           <Study key={JSON.stringify(values)} stored={values} said={said} onSaid={setSaid} />
         )}
       </Loaded>
-      <Sync />
       <section className="space-y-stack">
         <SectionHeading title={FEEDBACK} />
         <SendFeedback />
       </section>
       {/* last: the one act on the page that cannot be undone */}
       <YourRecord me={me.data} />
-    </section>
-  )
-}
-
-// the sync's state and a press to sync now, as the phone's Settings holds them
-function Sync() {
-  const k = useKnowledge()
-  const { now } = useLearner()
-  return (
-    <section className="space-y-stack">
-      <SectionHeading title={SYNC_HEADING} />
-      <Panel>
-        <div className="flex flex-wrap items-center gap-stack">
-          <div className="flex-1 space-y-0.5">
-            <p>{syncLine(k.sync, now)}</p>
-            {k.outbox > 0 && (
-              <p className="text-meta text-muted-foreground">{waitingToSend(k.outbox)}</p>
-            )}
-            {k.sync.error && !k.sync.running && (
-              <ErrorLine title={k.sync.error}>{syncErrorSummary(k.sync.error)}</ErrorLine>
-            )}
-          </div>
-          <Button variant="outline" disabled={k.sync.running} onClick={() => void k.resync()}>
-            <RefreshCw />
-            {SYNC_NOW}
-          </Button>
-        </div>
-      </Panel>
     </section>
   )
 }

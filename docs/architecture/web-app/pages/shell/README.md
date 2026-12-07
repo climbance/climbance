@@ -79,6 +79,11 @@ read found.
 
 ## The account menu
 
+- **The account menu opens from a round 32px avatar at the bar's right**,
+  after the theme switch. The avatar shows the first letter of the account's
+  address in capitals, in Ink: the primary colour, its letter in the colour
+  on primary. A user no provider linked shows the first letter of the
+  engine's id. The avatar is labelled `Account` for a screen reader.
 - **The account menu names who the session signs in as**, and holds the
   link to the settings, the signed-in devices and the sign-out. The address the
   provider verified names the user, with the engine's own id under it. A user

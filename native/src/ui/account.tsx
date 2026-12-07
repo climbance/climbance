@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Appbar, Divider, Menu, Text, useTheme } from 'react-native-paper';
+import { Avatar, Divider, Menu, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import {
+  ACCOUNT,
   type components,
+  initial,
   meLine,
   named,
   SETTINGS,
   SIGN_OUT,
   SIGNED_IN_DEVICES,
-  YOUR_ACCOUNT,
 } from '@climb/core';
 import { engine } from '@/lib/engine';
 import { getToken } from '@/lib/settings';
@@ -21,11 +22,11 @@ import { space } from '@/ui/tokens';
 type Me = components['schemas']['Me'];
 
 // who the token signs in as, read from the engine as the web's account menu reads it
-export function useMe(read = true): Me | undefined {
+export function useMe(): Me | undefined {
   const { settings, hasToken } = useStore();
   const [me, setMe] = useState<Me | undefined>(undefined);
   useEffect(() => {
-    if (!read || !hasToken) return;
+    if (!hasToken) return;
     let live = true;
     void (async () => {
       try {
@@ -38,16 +39,18 @@ export function useMe(read = true): Me | undefined {
     return () => {
       live = false;
     };
-  }, [read, hasToken, settings.origin]);
+  }, [hasToken, settings.origin]);
   return me;
 }
+
+const AVATAR = 32;
 
 // Account sits apart from the sections, as the web's account menu does:
 // `web-app/README.md`, The structure
 export function AccountMenu() {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const me = useMe(open);
+  const me = useMe();
   const signOut = useSignOut();
   return (
     <>
@@ -55,11 +58,22 @@ export function AccountMenu() {
         visible={open}
         onDismiss={() => setOpen(false)}
         anchor={
-          <Appbar.Action
-            icon="account-circle-outline"
+          // the account's initial in Ink, as the web's trigger: `web-app/pages/shell/`
+          <TouchableRipple
+            borderless
             onPress={() => setOpen(true)}
-            accessibilityLabel={YOUR_ACCOUNT}
-          />
+            accessibilityRole="button"
+            accessibilityLabel={ACCOUNT}
+            style={{ borderRadius: AVATAR / 2, marginHorizontal: space[2] }}
+          >
+            <Avatar.Text
+              size={AVATAR}
+              label={initial(me)}
+              color={theme.colors.onPrimary}
+              style={{ backgroundColor: theme.colors.primary }}
+              labelStyle={{ fontSize: 14, fontWeight: '600' }}
+            />
+          </TouchableRipple>
         }
       >
         {/* text rather than items: a menu item holds one line, and the id runs longer */}

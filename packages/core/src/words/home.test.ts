@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { connectedLine, BRAND_LINE, LOGIN_INTRO, meLine, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { connectedLine, initial, BRAND_LINE, LOGIN_INTRO, meLine, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -51,6 +51,12 @@ describe('home words', () => {
     expect(named({ email: 'a@example.invalid', user_id: 'u-4f9c2a' })).toBe('a@example.invalid');
     expect(named({ email: null, user_id: 'u-4f9c2a' })).toBe('u-4f9c2a');
     expect(named(undefined)).toBe('Signed in');
+  });
+
+  it("draws the menu's avatar from the address, or the id where there is none", () => {
+    expect(initial({ email: 'dev@example.invalid', user_id: 'u-4f9c2a' })).toBe('D');
+    expect(initial({ email: null, user_id: 'u-4f9c2a' })).toBe('U');
+    expect(initial(undefined)).toBe('');
   });
 
   it('reads the engine id under an address, and why there is none without one', () => {
