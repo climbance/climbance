@@ -41,7 +41,7 @@ function Listing({ cards }: { cards: ListedCard[] }) {
       {depthSections(cards).map((section) => (
         <Fragment key={section.depth}>
           <Heading title={section.title} count={section.cards.length} />
-          <CardPanel technique={null} cards={section.cards} graph={cards} />
+          <CardPanel cards={section.cards} graph={cards} />
         </Fragment>
       ))}
     </>

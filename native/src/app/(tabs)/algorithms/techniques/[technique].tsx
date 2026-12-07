@@ -69,7 +69,7 @@ export default function TechniqueScreen() {
               {cards.length > 0 ? (
                 <>
                   <Heading title={TECHNIQUE_CARDS} count={cards.length} />
-                  <CardPanel technique={null} cards={cards} />
+                  <CardPanel cards={cards} />
                 </>
               ) : null}
               {/* no problems reads as the empty word alone, as on the web */}

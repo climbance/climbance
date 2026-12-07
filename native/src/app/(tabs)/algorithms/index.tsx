@@ -1,14 +1,41 @@
 import { knowledgeModuleSegment } from '@climb/core';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  ALGORITHMS_FOUNDATIONS, BOARD_STUDYING, BROWSE_PROBLEMS,
-  OF, OFFERS_HEADING, PICK_ACTION, offerViews, pickView,
-  takePick, type PickTarget, type PickView,
+  BROWSE_PROBLEMS,
+  CARD_COUNTS,
+  CARDS_KEPT,
+  CONTINUE_STUDYING,
+  FOUNDATIONS,
+  FOUR_STAGES,
+  HOW_IT_WORKS,
+  OF,
+  OPEN_THE_CARD,
+  OVERVIEW_FIRST_NOTE,
+  PICK_ACTION,
+  QUESTIONS_PASSED,
+  START_HERE,
+  SUGGESTED_FOR_YOU,
+  YOUR_CARD_PROGRESS,
+  browseAllCards,
+  cardCounts,
+  cardItems,
+  continuing,
+  easyLine,
+  firstCard,
+  firstVisit,
+  fundamentalsRow,
+  moduleRows,
+  overviewSuggestions,
+  pickView,
+  stageRows,
+  takePick,
+  type components,
+  type PickTarget,
 } from '@climb/core';
 import { useStore } from '@/lib/store';
 import { engine } from '@/lib/engine';
@@ -16,9 +43,15 @@ import { getToken } from '@/lib/settings';
 import { useEngine } from '@/lib/useEngine';
 import { CardPanel } from '@/ui/cards';
 import { Loaded, styles } from '@/ui/common';
-import { Heading, PickPanel, PickRow } from '@/ui/rows';
+import { Heading, Panel, PickPanel, PickRow, Progress, Stat } from '@/ui/rows';
+import { StepMark } from '@/ui/steps';
 import { usePullSync } from '@/ui/pull';
+import { space } from '@/ui/tokens';
 
+type ListedCard = components['schemas']['ListedCard'];
+
+// Algorithms Overview, in the web's order with its right column last:
+// `web-app/pages/practice/board/`
 export default function OverviewScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -28,38 +61,108 @@ export default function OverviewScreen() {
   }, [st.ready, st.hasToken]);
   const board = useEngine('/api/board');
   const pull = usePullSync(board.reload);
+  const [shown] = useState(() => Date.now());
+  const { board: learnerBoard, now } = st;
+  const algorithms = useMemo(() => {
+    const all = learnerBoard(null);
+    const row = all && moduleRows(all, now).find((one) => one.c.slug === 'algo');
+    return all && row ? { row, view: fundamentalsRow(all, row) } : null;
+  }, [learnerBoard, now]);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView refreshControl={pull} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 32 }]}>
         <Loaded of={OF.board} state={board}>
-          {(data) => (
-            <>
-              {data.acted && data.pick ? (
-                <>
+          {(data) => {
+            const cards = data.cards ?? [];
+            const first = firstVisit(cards);
+            const starting = first ? firstCard(cards) : null;
+            const active = continuing(cards);
+            const shelf = overviewSuggestions(cards, starting ? starting.slug : (data.pick?.card_slug ?? null));
+            return (
+              <>
+                {first ? (
+                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                    {OVERVIEW_FIRST_NOTE}
+                  </Text>
+                ) : null}
+                {starting ? (
+                  <StartHere card={starting} now={shown} />
+                ) : data.pick ? (
                   <BoardPick pick={data.pick} />
-                  <Offers offers={offerViews(data)} />
-                </>
-              ) : (
-                <FirstProblem />
-              )}
-              {data.in_progress.length > 0 && (
-                <>
-                  <Heading title={BOARD_STUDYING} count={data.in_progress.length} />
-                  <CardPanel technique={null} cards={data.in_progress} />
-                </>
-              )}
-            </>
-          )}
+                ) : (
+                  <FirstProblem />
+                )}
+                {active.length > 0 ? (
+                  <>
+                    <Heading title={CONTINUE_STUDYING} count={active.length} />
+                    <CardPanel cards={active} graph={cards} />
+                  </>
+                ) : null}
+                {shelf.length > 0 ? (
+                  <>
+                    <Heading
+                      title={SUGGESTED_FOR_YOU}
+                      aside={
+                        <Button mode="text" compact onPress={() => router.navigate('/algorithms/cards')}>
+                          {browseAllCards(cards.length)}
+                        </Button>
+                      }
+                    />
+                    <CardPanel cards={shelf} graph={cards} />
+                  </>
+                ) : null}
+                {algorithms ? (
+                  <>
+                    <Heading title={FOUNDATIONS} />
+                    <PickPanel>
+                      <PickRow
+                        title={algorithms.view.title}
+                        note={algorithms.view.note}
+                        stats={algorithms.view.stats}
+                        progress={algorithms.view.progress && { ...algorithms.view.progress, label: QUESTIONS_PASSED }}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/knowledge/[module]',
+                            params: { module: knowledgeModuleSegment('algo') },
+                          })
+                        }
+                      />
+                    </PickPanel>
+                  </>
+                ) : null}
+                {first ? <HowItWorks /> : <CardProgress cards={cards} now={shown} />}
+              </>
+            );
+          }}
         </Loaded>
-        {st.catalog?.courses.some((c) => c.slug === 'algo') && (
-          <PickPanel>
-            <PickRow title={ALGORITHMS_FOUNDATIONS} stats={[]}
-              onPress={() => router.push({ pathname: '/knowledge/[module]', params: { module: knowledgeModuleSegment('algo' )} })} />
-          </PickPanel>
-        )}
       </ScrollView>
     </View>
+  );
+}
+
+// the card a first visit starts on, opened and never started from here
+function StartHere({ card, now }: { card: ListedCard; now: number }) {
+  const studied = useEngine('/api/cards/{slug}', { slug: card.slug });
+  const [item] = cardItems([card], now);
+  const easy = studied.data ? easyLine(studied.data.rungs) : null;
+  const open = () => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } });
+  return (
+    <>
+      <Heading title={START_HERE} />
+      <PickPanel>
+        <PickRow
+          title={card.title}
+          note={[item.summary, easy].filter(Boolean).join('\n')}
+          stats={[]}
+          aside={
+            <Button mode="contained" compact onPress={open}>
+              {OPEN_THE_CARD}
+            </Button>
+          }
+        />
+      </PickPanel>
+    </>
   );
 }
 
@@ -90,7 +193,7 @@ function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
   };
   return (
     <>
-      <Heading title="Practise next" />
+      <Heading title={view.heading} />
       <PickPanel>
         <PickRow title={view.title} note={view.note} stats={[]} aside={
           <Button mode="contained" compact onPress={start}>{PICK_ACTION[view.target.kind]}</Button>
@@ -100,18 +203,50 @@ function BoardPick({ pick }: { pick: Parameters<typeof pickView>[0] }) {
   );
 }
 
-// the offers under the pick, each opening its act as the pick does: `api/pick.md`
-function Offers({ offers }: { offers: PickView[] }) {
-  if (offers.length === 0) return null;
+function HowItWorks() {
+  const theme = useTheme();
+  const muted = { color: theme.colors.onSurfaceVariant };
   return (
-    <>
-      <Heading title={OFFERS_HEADING} count={offers.length} />
-      <PickPanel>
-        {offers.map((view, i) => (
-          <PickRow key={i} title={view.title} note={view.note} stats={[]} onPress={() => openPick(view.target)} />
-        ))}
-      </PickPanel>
-    </>
+    <Panel padded>
+      <Text variant="titleMedium">{HOW_IT_WORKS}</Text>
+      <Text variant="bodySmall" style={muted}>
+        {FOUR_STAGES}
+      </Text>
+      {stageRows().map((row) => (
+        <View key={row.steps.current} style={{ gap: space[1] }}>
+          <StepMark view={row.steps} named />
+          <Text variant="bodySmall" style={muted}>
+            {row.line}
+          </Text>
+        </View>
+      ))}
+    </Panel>
+  );
+}
+
+function CardProgress({ cards, now }: { cards: ListedCard[]; now: number }) {
+  const theme = useTheme();
+  const counts = cardCounts(cards, now);
+  const rows: [string, number][] = [
+    [CARD_COUNTS.learning, counts.learning],
+    [CARD_COUNTS.waiting, counts.waiting],
+    [CARD_COUNTS.checking, counts.checking],
+    [CARD_COUNTS.notStarted, counts.notStarted],
+  ];
+  return (
+    <Panel padded>
+      <Text variant="titleMedium">{YOUR_CARD_PROGRESS}</Text>
+      <Stat value={`${counts.kept} / ${counts.total}`} label={CARDS_KEPT} />
+      {counts.total > 0 ? <Progress value={counts.kept} total={counts.total} label={CARDS_KEPT} /> : null}
+      {rows.map(([label, n]) => (
+        <View key={label} style={[styles.row, { justifyContent: 'space-between' }]}>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {label}
+          </Text>
+          <Text variant="labelLarge">{n}</Text>
+        </View>
+      ))}
+    </Panel>
   );
 }
 

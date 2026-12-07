@@ -47,11 +47,11 @@ export function StepStrip({ view }: { view: CardStepsView }) {
   );
 }
 
-/** The strip alone, for a row whose note names the step. */
-export function StepMark({ view }: { view: CardStepsView }) {
+/** The strip alone, or with the current step's name beside it, as the web's row reads. */
+export function StepMark({ view, named = false }: { view: CardStepsView; named?: boolean }) {
   const theme = useTheme();
   const fill = useFill(view);
-  return (
+  const strip = (
     <View
       accessible
       accessibilityLabel={view.spoken}
@@ -63,6 +63,15 @@ export function StepMark({ view }: { view: CardStepsView }) {
           style={{ flex: 1, height: BAR, borderRadius: radius(theme).full, backgroundColor: fill(step.mark) }}
         />
       ))}
+    </View>
+  );
+  if (!named) return strip;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+      {strip}
+      <Text variant="bodySmall" importantForAccessibility="no" style={{ color: theme.colors.onSurfaceVariant }}>
+        {view.current}
+      </Text>
     </View>
   );
 }

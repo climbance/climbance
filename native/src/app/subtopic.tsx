@@ -87,7 +87,7 @@ export default function SubtopicScreen() {
                 {cards.length ? (
                   <View style={{ gap: space[2] }}>
                     <Heading title={SUBTOPIC_CARDS} count={cards.length} />
-                    <CardPanel technique={null} cards={cards} graph={catalogue} />
+                    <CardPanel cards={cards} graph={catalogue} />
                   </View>
                 ) : null}
               </View>

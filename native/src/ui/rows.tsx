@@ -101,7 +101,7 @@ export function PickRow(props: {
 }
 
 // a row's bar stops short of the row's width, as the web's row bounds it
-const ROW_BAR_WIDTH = 240;
+export const ROW_BAR_WIDTH = 240;
 
 /** How far a count has got, as one thin bar wherever a study's progress reads. */
 export function Progress({ value, total, label }: { value: number; total: number; label: string }) {

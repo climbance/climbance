@@ -2,122 +2,75 @@ import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { Divider, Text, useTheme } from 'react-native-paper';
 
+import { View } from 'react-native';
+
 import {
-  cardNeeds,
-  cardRow,
+  BUILDS_ON,
+  cardItems,
+  type CardItemView,
   type components,
-  type RecallMark,
-  cardsCounted,
-  RECALL_MARKS,
   RUNGS_SOLVED,
-  recallMarkLabel,
 } from '@climb/core';
-import { tones } from '@/ui/common';
-import { Panel, PanelStrip, PickRow } from '@/ui/rows';
+import { Panel, PickRow, Progress, ROW_BAR_WIDTH } from '@/ui/rows';
 import { StepMark } from '@/ui/steps';
-import { font } from '@/ui/tokens';
 
 type ListedCard = components['schemas']['ListedCard'];
 
-// one card reads as one row wherever it is listed: `web-app/areas.md`
+// one card as one row, the same on Overview and Cards: `web-app/pages/cards/cards/`
 
-/**
- * A panel of card rows, headed by the family several of them teach, which the
- * strip opens. Given `graph`, each row names the cards it requires: the web
- * draws those edges, and the phone's column has no room for them.
- */
-export function CardPanel({
-  technique,
-  cards,
-  graph,
-}: {
-  technique: string | null;
-  cards: ListedCard[];
-  graph?: ListedCard[];
-}) {
-  const theme = useTheme();
+/** A panel of card rows. `graph` names the cards each row builds on, where it is wider than `cards`. */
+export function CardPanel({ cards, graph }: { cards: ListedCard[]; graph?: ListedCard[] }) {
   const [now] = useState(() => Date.now());
-  const muted = { color: theme.colors.onSurfaceVariant };
+  const items = cardItems(cards, now);
+  const names = new Map(cardItems(graph ?? cards, now).map((one) => [one.slug, one.name]));
   return (
     <Panel>
-      {technique ? (
-        <PanelStrip
-          onPress={() => router.push({ pathname: '/algorithms/techniques/[technique]', params: { technique } })}
-        >
-          <Text variant="titleSmall" style={{ fontFamily: font.mono, flex: 1 }}>
-            {technique}
-          </Text>
-          <Text variant="bodySmall" style={muted}>
-            {cardsCounted(cards.length)}
-          </Text>
-        </PanelStrip>
-      ) : null}
-      {cards.map((card, i) => {
-        const row = cardRow(card, technique, now);
-        const needs = graph ? cardNeeds(card, graph) : row.waits;
-        return (
-          <Fragment key={card.slug}>
-            {i > 0 ? <Divider /> : null}
-            <PickRow
-              title={row.title}
-              stats={[...(row.technique ? [{ label: '', value: row.technique }] : []), { label: '', value: row.aside }]}
-              note={row.state ?? undefined}
-              dim={row.waits !== null}
-              onPress={() => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: card.slug } })}
-              progress={row.progress && { value: row.progress.solved, total: row.progress.rungs, label: RUNGS_SOLVED }}
-            >
-              {needs !== null ? (
-                <Text variant="bodySmall" style={muted}>
-                  {needs}
-                </Text>
-              ) : null}
-              {row.steps !== null ? <StepMark view={row.steps} /> : null}
-              {row.next !== null ? (
-                <Text variant="bodySmall" style={muted}>
-                  {row.next}
-                </Text>
-              ) : null}
-              {row.ability !== null ? (
-                <Text variant="bodySmall" style={muted}>
-                  {row.ability}
-                </Text>
-              ) : null}
-              {row.trigger !== null ? (
-                <Text variant="bodySmall" numberOfLines={2} style={muted}>
-                  {row.trigger}
-                </Text>
-              ) : null}
-              {row.recall.length > 0 ? <Marks marks={row.recall} /> : null}
-            </PickRow>
-          </Fragment>
-        );
-      })}
+      {items.map((item, i) => (
+        <Fragment key={item.slug}>
+          {i > 0 ? <Divider /> : null}
+          <CardItem item={item} names={names} />
+        </Fragment>
+      ))}
     </Panel>
   );
 }
 
-function Marks({ marks }: { marks: RecallMark[] }) {
+function CardItem({ item, names }: { item: CardItemView; names: Map<string, string> }) {
   const theme = useTheme();
-  const tone = (one: RecallMark) =>
-    one.tone === 'passed'
-      ? tones(theme.dark).done
-      : one.tone === 'wrong'
-        ? theme.colors.error
-        : theme.colors.onSurfaceVariant;
+  const muted = { color: theme.colors.onSurfaceVariant };
+  const open = () => router.push({ pathname: '/algorithms/cards/[slug]', params: { slug: item.slug } });
+  const { started } = item;
+  if (started)
+    return (
+      <PickRow title={item.name} stats={started.last ? [{ label: '', value: started.last }] : []} onPress={open}>
+        <StepMark view={started.steps} named />
+        {started.line ? (
+          <Text variant="bodySmall" style={muted}>
+            {started.line}
+          </Text>
+        ) : null}
+        {started.progress ? (
+          <View style={{ maxWidth: ROW_BAR_WIDTH }}>
+            <Progress value={started.progress.solved} total={started.progress.rungs} label={RUNGS_SOLVED} />
+          </View>
+        ) : null}
+        {started.ability ? (
+          <Text variant="bodySmall" style={muted}>
+            {started.ability}
+          </Text>
+        ) : null}
+      </PickRow>
+    );
   return (
-    <Text
-      variant="bodySmall"
-      style={{ color: theme.colors.onSurfaceVariant }}
-      accessibilityLabel={`${RECALL_MARKS}: ${marks.map(recallMarkLabel).join('; ')}`}
-    >
-      {RECALL_MARKS}
-      {/* by position: the card's templates, in its order */}
-      {marks.map((one, at) => (
-        <Text key={at}>
-          {' '}
-          <Text style={{ fontFamily: font.mono, color: tone(one) }}>{one.mark}</Text>
+    <PickRow title={item.name} stats={[]} onPress={open}>
+      <Text variant="bodySmall" numberOfLines={2} style={muted}>
+        {item.summary}
+      </Text>
+      {item.requires.length > 0 ? (
+        <Text variant="bodySmall" style={muted}>
+          {`${BUILDS_ON} ${item.requires.map((slug) => names.get(slug) ?? slug).join(', ')}`}
         </Text>
-      ))}
-    </Text>
+      ) : null}
+    </PickRow>
   );
 }

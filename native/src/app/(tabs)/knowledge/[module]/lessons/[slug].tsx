@@ -256,7 +256,7 @@ function Footer({ c, slug }: { c: Course; slug: string }) {
       {cards.length ? (
         <View style={{ gap: space[1.5], marginTop: space[4] }}>
           <Heading title={SUBTOPIC_CARDS} count={cards.length} />
-          <CardPanel technique={null} cards={cards} graph={listed.data ?? []} />
+          <CardPanel cards={cards} graph={listed.data ?? []} />
         </View>
       ) : null}
     </>
