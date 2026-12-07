@@ -101,7 +101,7 @@ page's behaviour: its path, the timer, the runs and the submissions.
   alone on a line.
 - **From a card, the panel names the rung and the card's step**, as `Rung 3
   of 4 done. Every required rung of Sliding window is solved.` and `The card
-  moves to Wait. Its first spaced check opens 14 Dec.` The page reads the
+  moves to Wait. Its first spaced check opens 27 Nov.` The page reads the
   card before the submission and after it, so the line says the step moved.
   The main press is `Next rung: <title>`, and the second `Back to the card`.
 - **From the board, the panel names the technique only now**, as `This one

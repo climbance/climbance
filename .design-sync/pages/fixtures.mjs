@@ -125,15 +125,15 @@ def solve(readings, k):
     return best
 `;
 // solved with the timer running, so the heading carries the time to solve,
-// and the solve stopped the timer
-const solvedRead = (id, problem_id, time_to_solve_sec) => ({
+// and the solve stopped the timer. Submitted on the page, so at its clock
+const solvedRead = (id, problem_id, time_to_solve_sec, started_at = new Date(Date.parse(NOW) - (time_to_solve_sec ?? 0) * 1000).toISOString()) => ({
   attempt: {
-    id, user_id: USER, problem_id, sitting_id: null, timer_id: time_to_solve_sec === null ? null : 't-1', started_at: AT,
-    finished_at: AT, language: 'python', time_to_solve_sec, solved: true, code: SOLVED_CODE, restored: false,
+    id, user_id: USER, problem_id, sitting_id: null, timer_id: time_to_solve_sec === null ? null : 't-1', started_at,
+    finished_at: NOW, language: 'python', time_to_solve_sec, solved: true, code: SOLVED_CODE, restored: false,
   },
-  timer: time_to_solve_sec === null ? null : { id: 't-1', user_id: USER, problem_id, started_at: AT, stopped_at: AT, pauses: [] },
+  timer: time_to_solve_sec === null ? null : { id: 't-1', user_id: USER, problem_id, started_at, stopped_at: NOW, pauses: [] },
   verification: {
-    id: `v-${id}`, created_at: AT, attempt_id: id, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
+    id: `v-${id}`, created_at: NOW, attempt_id: id, cap_ms: 2000, runner: 'subprocess/cpython-3.15.2',
     results: Array.from({ length: 24 }, (_, i) => ({ case_id: `c-${i}`, outcome: 'passed', elapsed_ms: 1, rule: 'equal' })),
   },
   failure: null,
@@ -312,7 +312,7 @@ const studiedRung = (solved) => ({
     rung('p-harbour', 'Harbour Crane Shifts', 'hard', [T.deque], false, false),
   ],
   status: solved
-    ? { ...studied.status, state: 'consolidating', ladder: { rungs: 4, solved: 3, required: 3, required_solved: 3, gaps: 0 }, checks: [{ kind: 'check', template_id: 't-deque', opens: '2026-12-14T09:00:00Z', owed: null }] }
+    ? { ...studied.status, state: 'consolidating', ladder: { rungs: 4, solved: 3, required: 3, required_solved: 3, gaps: 0 }, checks: [{ kind: 'check', template_id: 't-deque', opens: '2026-11-27T12:00:00Z', owed: '2026-11-29T12:00:00Z' }] }
     : { ...studied.status, ladder: { rungs: 4, solved: 2, required: 3, required_solved: 2, gaps: 0 } },
 });
 
