@@ -527,15 +527,20 @@ const SCENARIOS = {
 
 const SINCE = ['answers', 'stints', 'module_status_changes', 'focuses', 'lesson_marks', 'certification_exams', 'setting_changes', 'limit_raises', 'module_orders'];
 
+// the snapshot a production build's pictures read: no AI Engineering module,
+// since that section is not launched
+const launched = { ...snapshot, courses: snapshot.courses.filter((one) => one.slug !== 'ai-eng') };
+
 // answers one request, or returns null for one the fixtures do not hold
-// `memory` is the page's own: a submission made on it is read back
-export function respond(method, path, body, scenario = null, memory = {}) {
+// `memory` is the page's own: a submission made on it is read back. `dev` is
+// the build's dev mode
+export function respond(method, path, body, scenario = null, memory = {}, { dev = true } = {}) {
   const route = `${method} ${path}`;
   const state = SCENARIOS[scenario] ?? { records: [], tasks: TASKS };
   if (route === 'GET /api/ai-tasks') return state.tasks;
   if (route === 'GET /api/me') return { user_id: USER, email: null, author: true, accounts: [] };
   if (route === 'GET /api/devices') return [];
-  if (route === 'GET /api/knowledge/snapshot') return snapshot;
+  if (route === 'GET /api/knowledge/snapshot') return dev ? snapshot : launched;
   if (route === 'POST /api/knowledge/sync')
     return { user_id: USER, stored: 0, known: 0, refused: [], records: state.records, cursor: body?.since ?? Object.fromEntries(SINCE.map((k) => [k, 0])) };
   if (route === 'GET /api/problems') return listing;

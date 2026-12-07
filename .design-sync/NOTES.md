@@ -100,28 +100,41 @@ builds a package of its own first.
 
 ## Pages
 
-The artifact's Assets view holds a "Pages" group: the key pages as screenshots,
-`<name>-<theme>.png`, beside a `README.md` naming each route and what its
-fixture shows. `pages.json` lists the pages, the width and the themes. It is a
-file of its own because the driver refuses any key `config.json` does not know.
+The artifact's Assets view holds two groups of page screenshots,
+`<name>-<theme>.png`, each beside a `README.md` naming each route, what its
+fixture shows, and the mode it was captured in. `pages.json` lists the groups,
+the width and the themes. It is a file of its own because the driver refuses
+any key `config.json` does not know.
 
-- `node .design-sync/pages/capture.mjs` runs the web app under the repo's
-  Vite, answers every `/api/` request from `pages/fixtures.mjs`, refuses every
-  request off the app's origin, and writes the pictures and the README to
-  `.design-sync/.cache/pages/`. A request with no fixture fails the run and is
-  named. Set `DS_CHROMIUM_PATH` as for the driver.
+- **Pages** holds what a learner sees with dev mode off. The capture builds
+  the web app for production and serves it with `vite preview`, so the
+  navigation leaves out AI Engineering. The fixtures then serve the knowledge
+  snapshot without the `ai-eng` module, so no picture names AI Engineering.
+- **Pages in development** holds the AI Engineering pages under the
+  development server, with dev mode on. Its README says the pages must not be
+  used for the website or any public material, since the section is not
+  launched.
+- Dev mode is Vite's `import.meta.env.DEV`. A build and a preview set
+  `NODE_ENV` to production for the whole process, so the capture sets it back
+  to development before it starts the development server. Without that, the
+  second group was captured with dev mode off.
+- `node .design-sync/pages/capture.mjs` answers every `/api/` request from
+  `pages/fixtures.mjs`, refuses every request off the app's origin, and writes
+  each group to its `out` folder under `.design-sync/.cache/`. A request with
+  no fixture fails the run and is named. Set `DS_CHROMIUM_PATH` as for the
+  driver.
 - The fixtures are invented: problems, questions and a lesson written for the
   pictures. The content repository is private, so no recorded response goes
   here.
 - The clock is fixed at `NOW` in `fixtures.mjs`, so a relative date reads the
   same at every sync. A question's choices are still shuffled per load.
 - The layout puts nothing under `assets/`, and a publish leaves alone the
-  files the build did not make, so the group is published apart from the
+  files the build did not make, so the groups are published apart from the
   plan. After the plan's check reads CLEAN, run the capture, then
   `node .design-sync/pages/calls.mjs`. It prints one `publish_files` call in
-  patch mode: every picture as `project/assets/Pages/<file>`, and in `remove`
-  each old picture the capture no longer makes. Send it over the version the
-  sync just published. The next sync's plan starts from that version.
+  patch mode: every picture as `project/assets/<group>/<file>`, and in
+  `remove` each old picture the capture no longer makes. Send it over the
+  version the sync just published.
 - A page in `pages.json` may name `press`, the accessible names pressed in
   order, each a button or a tab, and `width`, a phone's 390px. A phone's
   sitting needs the Code tab pressed before Submit, since a hidden pane's

@@ -1,280 +1,294 @@
 {
-  "group": "Pages",
   "width": 1280,
   "height": 800,
   "themes": [
     "light",
     "dark"
   ],
-  "out": ".design-sync/.cache/pages",
-  "pages": [
+  "groups": [
     {
-      "name": "home",
-      "path": "/",
-      "shows": "AI Engineering's overview for a new learner, where / leads: the next group's questions in the hero, two tasks not yet started under Then, and Browse"
+      "group": "Pages",
+      "out": ".design-sync/.cache/pages",
+      "dev": false,
+      "mode": "a production build, with dev mode off: the navigation links Algorithms and Fundamentals alone, and the fixtures hold no AI Engineering content",
+      "pages": [
+        {
+          "name": "algorithms",
+          "path": "/algorithms",
+          "shows": "Algorithms' overview, where / leads: the next pick in the hero on the brand's wash, and the two offers under it"
+        },
+        {
+          "name": "algorithms-problems",
+          "path": "/algorithms/problems",
+          "shows": "the problem listing: ten invented problems, two solved and two attempted"
+        },
+        {
+          "name": "algorithms-problems-card",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "scenario": "rung",
+          "shows": "a rung opened from its card before Run: the strip naming the card, the rung, the required rungs solved and the attempt; Cases listing the samples, Submit carrying its shortcut"
+        },
+        {
+          "name": "algorithms-problems-card-phone",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "scenario": "rung",
+          "width": 390,
+          "shows": "the same rung at a phone's 390px: the strip on two lines"
+        },
+        {
+          "name": "algorithms-problems-p-calm",
+          "path": "/algorithms/problems/p-calm",
+          "press": [
+            "Run"
+          ],
+          "shows": "a problem's sitting after Run: a draft whose cases come back wrong, wrong, crashed and passed"
+        },
+        {
+          "name": "algorithms-problems-p-calm-phone",
+          "path": "/algorithms/problems/p-calm",
+          "width": 390,
+          "press": [
+            "Code",
+            "Run"
+          ],
+          "shows": "the failed Run at a phone's 390px: the Code pane, Results open on the first failure, the summary cut at the strip's end"
+        },
+        {
+          "name": "algorithms-problems-solved",
+          "path": "/algorithms/problems/p-spread",
+          "scenario": "practised",
+          "press": [
+            "Submit"
+          ],
+          "shows": "a problem from the board just solved with the timer running: the Solved tab under the code, its heading carrying the time, the card it practises named at last, Browse problems, then Open the Sliding window card"
+        },
+        {
+          "name": "algorithms-problems-solved-phone",
+          "path": "/algorithms/problems/p-spread",
+          "scenario": "practised",
+          "width": 390,
+          "press": [
+            "Code",
+            "Submit"
+          ],
+          "shows": "the same solve at a phone's 390px: the Code pane opened on the Solved tab"
+        },
+        {
+          "name": "algorithms-problems-solved-rung",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "press": [
+            "Submit"
+          ],
+          "shows": "a rung solved untimed from its card: the Solved tab saying the rung is done and the card moves to Wait, Next rung as the main press, then Back to the card; Submit again outlined",
+          "scenario": "rung"
+        },
+        {
+          "name": "algorithms-problems-solved-rung-phone",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "width": 390,
+          "press": [
+            "Code",
+            "Submit"
+          ],
+          "shows": "the rung's solve at a phone's 390px: the area under the editor grown so both presses show",
+          "scenario": "rung"
+        },
+        {
+          "name": "algorithms-problems-solved-rung-cases",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "scenario": "rung",
+          "press": [
+            "Submit",
+            "Cases"
+          ],
+          "shows": "the rung's solve with Cases selected: the strip's right end reading Solved · Next rung: Harbour Crane Shifts →"
+        },
+        {
+          "name": "algorithms-problems-solved-rung-cases-phone",
+          "path": "/algorithms/problems/p-gauge?card=sliding-window",
+          "scenario": "rung",
+          "width": 390,
+          "press": [
+            "Code",
+            "Submit",
+            "Cases"
+          ],
+          "shows": "the same at a phone's 390px: the next step cut at the strip's end"
+        },
+        {
+          "name": "algorithms-cards-sliding-window",
+          "path": "/algorithms/cards/sliding-window",
+          "press": [
+            "Reveal the form · 8 lines"
+          ],
+          "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
+        },
+        {
+          "name": "recall-before",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "shows": "a recall before Run: the trigger with the notes offered, the editor holding the signature, and the form's pane waiting"
+        },
+        {
+          "name": "recall-failed",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "press": [
+            "Show the notes",
+            "Run the cases",
+            "Case details"
+          ],
+          "shows": "a recall after a failed Run with the notes taken: the notes kept in the prompt, one case passed, one wrong, one timed out and one crashed, the editor read-only, the case details open, and the form withheld until a press"
+        },
+        {
+          "name": "recall-practice",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "press": [
+            "Run the cases",
+            "Try again (practice)",
+            "Run (practice)"
+          ],
+          "shows": "a failed recall tried again as practice: the editor editable, a practice run that leaves the graded result standing"
+        },
+        {
+          "name": "recall-form-shown",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "press": [
+            "Run the cases",
+            "Show the form"
+          ],
+          "shows": "a failed recall with the form shown beside it: two lines differ, marked on both sides and kept level"
+        },
+        {
+          "name": "recall-passed",
+          "path": "/algorithms/cards/sliding-window/recall/jump-past-repeat",
+          "press": [
+            "Run the cases"
+          ],
+          "shows": "a recall of the card's fifth form after Run: every case passed with no hint after its spaced check opened, so the form is shown at once and the check is passed"
+        },
+        {
+          "name": "recall-before-phone",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "width": 390,
+          "shows": "a recall before Run at a phone's 390px: the editor at its ten-line minimum above the form's placeholder, each pane as tall as its content"
+        },
+        {
+          "name": "recall-phone",
+          "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
+          "width": 390,
+          "press": [
+            "Run the cases",
+            "Show the form"
+          ],
+          "shows": "the failed recall with the form shown, at a phone's 390px: the trigger alone in the prompt, your recall stacked above the form, each pane as tall as its content"
+        },
+        {
+          "name": "knowledge-py-lessons-slicing",
+          "path": "/knowledge/py/lessons/slicing",
+          "shows": "a lesson: Lists and slices, with headings, a code block and a list"
+        },
+        {
+          "name": "knowledge-queue",
+          "path": "/knowledge/queue",
+          "press": [
+            "Skip"
+          ],
+          "shows": "the next queue's first Python question, its baseline test skipped, with nothing answered yet"
+        },
+        {
+          "name": "author-problems",
+          "path": "/author/problems",
+          "shows": "the author's problem grid over the same ten problems"
+        }
+      ]
     },
     {
-      "name": "home-phone",
-      "path": "/",
-      "width": 390,
-      "shows": "the new learner's overview at a phone's 390px"
-    },
-    {
-      "name": "ai-review",
-      "path": "/ai-engineering",
-      "scenario": "ai-review",
-      "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next group's questions wait under Then"
-    },
-    {
-      "name": "ai-review-phone",
-      "path": "/ai-engineering",
-      "width": 390,
-      "scenario": "ai-review",
-      "shows": "the same at a phone's 390px"
-    },
-    {
-      "name": "ai-task",
-      "path": "/ai-engineering",
-      "scenario": "ai-task",
-      "shows": "no review due and a task graded under its bar: the task in the hero with its best score against its bar"
-    },
-    {
-      "name": "ai-task-phone",
-      "path": "/ai-engineering",
-      "width": 390,
-      "scenario": "ai-task",
-      "shows": "the same at a phone's 390px"
-    },
-    {
-      "name": "ai-done",
-      "path": "/ai-engineering",
-      "scenario": "ai-done",
-      "shows": "the day's limit reached: Done for today under Today, with the outlined press adding five new questions, and no Then"
-    },
-    {
-      "name": "ai-done-phone",
-      "path": "/ai-engineering",
-      "width": 390,
-      "scenario": "ai-done",
-      "shows": "the same at a phone's 390px"
-    },
-    {
-      "name": "ai-nothing",
-      "path": "/ai-engineering",
-      "scenario": "ai-nothing",
-      "shows": "nothing due and no new question ready: Nothing due today, offering the first task not yet passed"
-    },
-    {
-      "name": "ai-nothing-phone",
-      "path": "/ai-engineering",
-      "width": 390,
-      "scenario": "ai-nothing",
-      "shows": "the same at a phone's 390px"
-    },
-    {
-      "name": "ai-loading",
-      "path": "/ai-engineering",
-      "scenario": "ai-loading",
-      "stall": "/api/ai-tasks",
-      "until": "[aria-busy=\"true\"]",
-      "shows": "the moment before the task listing answers: the hero holding its space, its text unseen, and nothing under it"
-    },
-    {
-      "name": "ai-loading-phone",
-      "path": "/ai-engineering",
-      "width": 390,
-      "scenario": "ai-loading",
-      "stall": "/api/ai-tasks",
-      "until": "[aria-busy=\"true\"]",
-      "shows": "the same at a phone's 390px"
-    },
-    {
-      "name": "algorithms",
-      "path": "/algorithms",
-      "shows": "Algorithms' overview: the next pick in the hero on the brand's wash, and the two offers under it"
-    },
-    {
-      "name": "algorithms-problems",
-      "path": "/algorithms/problems",
-      "shows": "the problem listing: ten invented problems, two solved and two attempted"
-    },
-    {
-      "name": "algorithms-problems-card",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "scenario": "rung",
-      "shows": "a rung opened from its card before Run: the strip naming the card, the rung, the required rungs solved and the attempt; Cases listing the samples, Submit carrying its shortcut"
-    },
-    {
-      "name": "algorithms-problems-card-phone",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "scenario": "rung",
-      "width": 390,
-      "shows": "the same rung at a phone's 390px: the strip on two lines"
-    },
-    {
-      "name": "algorithms-problems-p-calm",
-      "path": "/algorithms/problems/p-calm",
-      "press": [
-        "Run"
-      ],
-      "shows": "a problem's sitting after Run: a draft whose cases come back wrong, wrong, crashed and passed"
-    },
-    {
-      "name": "algorithms-problems-p-calm-phone",
-      "path": "/algorithms/problems/p-calm",
-      "width": 390,
-      "press": [
-        "Code",
-        "Run"
-      ],
-      "shows": "the failed Run at a phone's 390px: the Code pane, Results open on the first failure, the summary cut at the strip's end"
-    },
-    {
-      "name": "algorithms-problems-solved",
-      "path": "/algorithms/problems/p-spread",
-      "scenario": "practised",
-      "press": [
-        "Submit"
-      ],
-      "shows": "a problem from the board just solved with the timer running: the Solved tab under the code, its heading carrying the time, the card it practises named at last, Browse problems, then Open the Sliding window card"
-    },
-    {
-      "name": "algorithms-problems-solved-phone",
-      "path": "/algorithms/problems/p-spread",
-      "scenario": "practised",
-      "width": 390,
-      "press": [
-        "Code",
-        "Submit"
-      ],
-      "shows": "the same solve at a phone's 390px: the Code pane opened on the Solved tab"
-    },
-    {
-      "name": "algorithms-problems-solved-rung",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "press": [
-        "Submit"
-      ],
-      "shows": "a rung solved untimed from its card: the Solved tab saying the rung is done and the card moves to Wait, Next rung as the main press, then Back to the card; Submit again outlined",
-      "scenario": "rung"
-    },
-    {
-      "name": "algorithms-problems-solved-rung-phone",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "width": 390,
-      "press": [
-        "Code",
-        "Submit"
-      ],
-      "shows": "the rung's solve at a phone's 390px: the area under the editor grown so both presses show",
-      "scenario": "rung"
-    },
-    {
-      "name": "algorithms-problems-solved-rung-cases",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "scenario": "rung",
-      "press": [
-        "Submit",
-        "Cases"
-      ],
-      "shows": "the rung's solve with Cases selected: the strip's right end reading Solved · Next rung: Harbour Crane Shifts →"
-    },
-    {
-      "name": "algorithms-problems-solved-rung-cases-phone",
-      "path": "/algorithms/problems/p-gauge?card=sliding-window",
-      "scenario": "rung",
-      "width": 390,
-      "press": [
-        "Code",
-        "Submit",
-        "Cases"
-      ],
-      "shows": "the same at a phone's 390px: the next step cut at the strip's end"
-    },
-    {
-      "name": "algorithms-cards-sliding-window",
-      "path": "/algorithms/cards/sliding-window",
-      "press": [
-        "Reveal the form \u00b7 8 lines"
-      ],
-      "shows": "a card being learnt: a five-section brief, six forms (one optional, one no rung practises), seven rungs with three of four required solved, and two probes"
-    },
-    {
-      "name": "recall-before",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "shows": "a recall before Run: the trigger with the notes offered, the editor holding the signature, and the form's pane waiting"
-    },
-    {
-      "name": "recall-failed",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "press": [
-        "Show the notes",
-        "Run the cases",
-        "Case details"
-      ],
-      "shows": "a recall after a failed Run with the notes taken: the notes kept in the prompt, one case passed, one wrong, one timed out and one crashed, the editor read-only, the case details open, and the form withheld until a press"
-    },
-    {
-      "name": "recall-practice",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "press": [
-        "Run the cases",
-        "Try again (practice)",
-        "Run (practice)"
-      ],
-      "shows": "a failed recall tried again as practice: the editor editable, a practice run that leaves the graded result standing"
-    },
-    {
-      "name": "recall-form-shown",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "press": [
-        "Run the cases",
-        "Show the form"
-      ],
-      "shows": "a failed recall with the form shown beside it: two lines differ, marked on both sides and kept level"
-    },
-    {
-      "name": "recall-passed",
-      "path": "/algorithms/cards/sliding-window/recall/jump-past-repeat",
-      "press": [
-        "Run the cases"
-      ],
-      "shows": "a recall of the card's fifth form after Run: every case passed with no hint after its spaced check opened, so the form is shown at once and the check is passed"
-    },
-    {
-      "name": "recall-before-phone",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "width": 390,
-      "shows": "a recall before Run at a phone's 390px: the editor at its ten-line minimum above the form's placeholder, each pane as tall as its content"
-    },
-    {
-      "name": "recall-phone",
-      "path": "/algorithms/cards/sliding-window/recall/grow-and-shrink",
-      "width": 390,
-      "press": [
-        "Run the cases",
-        "Show the form"
-      ],
-      "shows": "the failed recall with the form shown, at a phone's 390px: the trigger alone in the prompt, your recall stacked above the form, each pane as tall as its content"
-    },
-    {
-      "name": "knowledge-py-lessons-slicing",
-      "path": "/knowledge/py/lessons/slicing",
-      "shows": "a lesson: Lists and slices, with headings, a code block and a list"
-    },
-    {
-      "name": "knowledge-queue",
-      "path": "/knowledge/queue",
-      "press": [
-        "Later",
-        "Skip"
-      ],
-      "shows": "the next queue's first question, its new lesson put off with Later and its baseline test skipped, with nothing answered yet"
-    },
-    {
-      "name": "author-problems",
-      "path": "/author/problems",
-      "shows": "the author's problem grid over the same ten problems"
+      "group": "Pages in development",
+      "out": ".design-sync/.cache/pages-dev",
+      "dev": true,
+      "mode": "the development server, with dev mode on: the navigation links AI Engineering, which a production build leaves out until its launch",
+      "warning": "These pages are not launched. Never use them for the website or any public material.",
+      "pages": [
+        {
+          "name": "ai-new",
+          "path": "/ai-engineering",
+          "shows": "AI Engineering's overview for a new learner: the next group's questions in the hero, two tasks not yet started under Then, and Browse"
+        },
+        {
+          "name": "ai-new-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "shows": "the new learner's overview at a phone's 390px"
+        },
+        {
+          "name": "ai-review",
+          "path": "/ai-engineering",
+          "scenario": "ai-review",
+          "shows": "reviews due: the hero counts them with the new questions left today, and an unfinished task and the next group's questions wait under Then"
+        },
+        {
+          "name": "ai-review-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "scenario": "ai-review",
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "ai-task",
+          "path": "/ai-engineering",
+          "scenario": "ai-task",
+          "shows": "no review due and a task graded under its bar: the task in the hero with its best score against its bar"
+        },
+        {
+          "name": "ai-task-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "scenario": "ai-task",
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "ai-done",
+          "path": "/ai-engineering",
+          "scenario": "ai-done",
+          "shows": "the day's limit reached: Done for today under Today, with the outlined press adding five new questions, and no Then"
+        },
+        {
+          "name": "ai-done-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "scenario": "ai-done",
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "ai-nothing",
+          "path": "/ai-engineering",
+          "scenario": "ai-nothing",
+          "shows": "nothing due and no new question ready: Nothing due today, offering the first task not yet passed"
+        },
+        {
+          "name": "ai-nothing-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "scenario": "ai-nothing",
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "ai-loading",
+          "path": "/ai-engineering",
+          "scenario": "ai-loading",
+          "stall": "/api/ai-tasks",
+          "until": "[aria-busy=\"true\"]",
+          "shows": "the moment before the task listing answers: the hero holding its space, its text unseen, and nothing under it"
+        },
+        {
+          "name": "ai-loading-phone",
+          "path": "/ai-engineering",
+          "width": 390,
+          "scenario": "ai-loading",
+          "stall": "/api/ai-tasks",
+          "until": "[aria-busy=\"true\"]",
+          "shows": "the same at a phone's 390px"
+        }
+      ]
     }
   ]
 }
