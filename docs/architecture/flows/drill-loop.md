@@ -67,10 +67,8 @@ sequenceDiagram
    starts when the user presses Start timer.
 4. The submission runs against the problem's own test cases, and the attempt is
    minted carrying the result, and the timer's id where a timer runs.
-5. The learner can review any submission: on the web from the
-   submission's tab, on the phone under the verdict or on an opened
-   submission. A save records an
-   attempt claim and any self-label the learner chose.
+5. The learner can review any submission from the submission's tab. A save
+   records an attempt claim and any self-label the learner chose.
 
 ## 1. The board
 
@@ -126,15 +124,8 @@ sequenceDiagram
   `bisect_left` after three characters has recalled no form, and the sitting
   exists to measure recalling the form. The recall trainer in
   `recalling-a-template.md` holds the same rule.
-- **The phone's keyboard offers the names the file already declares.** A
-  variable, a parameter or a function the solver wrote is the solver's own
-  word, and offering it back recalls no form. Retyping `nums` and `prefix` is
-  the largest cost left on a phone's keys, where a physical keyboard makes it
-  cheap. A name the file only imports is offered too, since typing the import
-  was the recall.
-- **The editor pairs a bracket or a quote as it is typed**, on the web and
-  the phone alike. A closing bracket names nothing, so the pair recalls
-  nothing for the solver, and the two editors then behave as one.
+- **The editor pairs a bracket or a quote as it is typed.** A closing bracket
+  names nothing, so the pair recalls nothing for the solver.
 - **The editor opens on the user's latest code for the problem, where that code
   is work in progress.** The latest code is the newer of the unsent draft the
   browser holds and the code of the last attempt the engine stored. Reopening a
@@ -183,8 +174,8 @@ sequenceDiagram
 
 ## 5. The claim and the label
 
-- Regular Algorithms submissions show the verdict and code on both clients.
-  The manual review action is hidden. Existing claims and failure labels
+- Regular Algorithms submissions show the verdict and code. The manual
+  review action is hidden. Existing claims and failure labels
   belong to individual attempts. No page asks for the claim or the label,
   and the flow below gives what the prompt asked while a page showed it.
 

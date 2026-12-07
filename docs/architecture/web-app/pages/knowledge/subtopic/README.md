@@ -1,7 +1,7 @@
 # A subtopic
 
-The page at `/knowledge/:module/:sub` and the phone's Subtopic screen: where a
-subtopic's lessons are read, with its Foundations progress and related cards.
+The page at `/knowledge/:module/:sub`: where a subtopic's lessons are read,
+with its Foundations progress and related cards.
 
 - The header holds the breadcrumb Fundamentals, the module and the topic, then
   the subtopic's title. It carries no note, since no subtopic has a

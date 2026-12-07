@@ -14,7 +14,7 @@ who reaches it, and why the page counts across users and lists none.
   first sign-in creates a `users` row. An active learner is a user with an act
   in the last 7 days.
 - **An act is dated by when the learner acted.** An answer carries the
-  client's `at`, and a phone may sync it days later, so the answer counts on
+  client's `at`, and a device may sync it days later, so the answer counts on
   the day `at` names rather than the day it reached the engine.
 - **The days read as one row per UTC day for the last 30 days**: the
   sittings, the attempts and the answers that day, and the users with an act

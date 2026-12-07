@@ -2,18 +2,17 @@
 
 The rules a client applies to the knowledge modules: the schedule that spaces
 the questions, the gates that open them, the queues that serve them, and what a
-client keeps on the device. `packages/core` holds them in TypeScript, and both
-clients import that package.
+client keeps on the device. `packages/core` holds them in TypeScript, and the
+web app imports that package.
 
 The rules were learn's, a personal study app merged into the engine on
-2026-11-10. learn's native app became the engine's client. The server holds
-FSRS replay and the question states in Python too. Shared fixtures hold
-`packages/core` and the server to these files.
+2026-11-10. The server holds FSRS replay and the question states in Python
+too. Shared fixtures hold `packages/core` and the server to these files.
 
 ## Foundations release
 
 The server selects Level 0 questions and drills for the learner snapshot.
-Web and mobile filter cached snapshots to Level 0 before building a board.
+The web app filters cached snapshots to Level 0 before building a board.
 The topic map and queues share that board with placement, review and exams.
 Progress counts released questions and uses the existing group pass threshold
 for completion. Module progress covers core topics where the module has them.

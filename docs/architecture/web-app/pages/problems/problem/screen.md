@@ -31,7 +31,7 @@ page's behaviour: its path, the timer, the runs and the submissions.
 
 - **One line under the title holds the difficulty's `Tag` and the user's
   record on the problem**, as `3 attempts · solved once · last tried 4 days
-  ago`. `packages/core` words the record for the web and the phone.
+  ago`. `packages/core` words the record.
 - **A thin rule closes the statement.** Under it sit the `Techniques and
   cards` disclosure and the `Report this problem` press, both lined up with
   the statement's left edge. The press's state layer reaches past that edge,

@@ -1,7 +1,7 @@
 # A picked problem
 
-The page at `/algorithms/problems/:problem_id` and the phone's Problem
-screen show the statement, editor, submission history and retirement request.
+The page at `/algorithms/problems/:problem_id` shows the statement, editor,
+submission history and retirement request.
 [Shared workspace](../../shell/README.md#coding-workspaces).
 [The screen's layout](screen.md)
 
@@ -41,9 +41,6 @@ screen show the statement, editor, submission history and retirement request.
   parameter. Only an assisted sitting keeps its `?sitting=` address. A
   reload reads the problem's running timer, and the Submissions tab reads
   past submissions back.
-- **The phone's Problem screen reads the running timer the same way.**
-  Opening the screen, or the app again after it was closed, brings back the
-  timer and the unsent code.
 
 ## The timer
 
@@ -58,9 +55,9 @@ screen show the statement, editor, submission history and retirement request.
   usable. Stop ends the timer, and the page offers Start timer again.
 - **A solve stops the timer, and the clock then holds the time to solve**,
   in the muted colour, matching `Solved in <time>`. Its menu offers Start
-  timer. `packages/core` decides when the clock holds a solve's time, for
-  the web and the phone. A reload reads the timer as stopped and offers Start
-  timer, since the timed sitting ended at the solve.
+  timer. `packages/core` decides when the clock holds a solve's time. A
+  reload reads the timer as stopped and offers Start timer, since the timed
+  sitting ended at the solve.
 - **The page has no End press and no ended state.** A gap or a timer start
   begins the next sitting without a press, and nothing on the page closes.
 - **The editor starts with the signature on a first visit.** Restore my last
@@ -126,49 +123,38 @@ screen show the statement, editor, submission history and retirement request.
   the listing or the board, and names that page. A solve stays on the page,
   and the Solved tab offers the next act.
 - **A solving submission opens the Solved tab under the editor**, the code
-  still above it. `packages/core` picks its lines and presses for both
-  clients, as `screen.md` gives. `../../../brand.md` gives its look.
+  still above it. `packages/core` picks its lines and presses, as
+  `screen.md` gives. `../../../brand.md` gives its look.
 - **A solve on a problem opened from a card offers the card's next rung as
-  its next action.** On the web it is the Solved tab's main press. The
-  toolbar keeps its return link. The page reads the card again after a solve
-  so the latest result counts. The rung offered excludes the current
-  problem. Without the press, a user working down a
-  ladder returned to the card between every two rungs. The phone shows the
-  press under the bar, since a rung's title does not fit beside the clock.
+  its next action.** The action is the Solved tab's main press. The toolbar
+  keeps its return link. The page reads the card again after a solve so the
+  latest result counts. The rung offered excludes the current problem.
+  Without the press, a user working down a ladder returned to the card
+  between every two rungs.
 - **The editor stays editable after a solve.** A later solve in the same
   sitting moves nothing, since the verdict is read through the first solve.
   A new sitting opens on the signature, as `../../../../flows/drill-loop.md`
   gives, so a re-solve is recalled rather than read.
 - **A run the sandbox did not answer reads as a refusal under the editor**:
   the sandbox failed on this run, and the run still counts. The editor keeps
-  the code, and no verdict is shown. Each client reads the sentence from the
+  the code, and no verdict is shown. The page reads the sentence from the
   engine's reply.
-- **The phone's Problem screen holds the statement, the editor and the
-  submissions as three tabs**, under one bar holding the timer and its
-  presses. The Submissions tab lists the rows the web lists, and a press
-  opens one submission with its code and verdict. The editor stays
-  mounted under the statement, so a switch keeps what was typed. A timer
-  started on the phone is named by the phone's device name. The phone keeps
-  a problem's unsent code locally, and signing out deletes it with the rest
-  of the copy. The app going to the background leaves the timer as it is, as
-  a hidden page does on the web. A press under the editor restores the last
-  solve, which the attempts then report.
 
 ## The claim and the label
 
 Regular practice shows the submitted code, verdict and case results. Manual
-technique review is hidden on both clients. Previously claimed submissions
-still show Reviewed. The engine uses the standing claim or falls back to
-the problem's techniques. [Failure labels](../../../../api/self-labels.md)
+technique review is hidden. Previously claimed submissions still show
+Reviewed. The engine uses the standing claim or falls back to the problem's
+techniques. [Failure labels](../../../../api/self-labels.md)
 
 ## Retirement
 
-- **A request to retire the problem is a quiet press under the statement**,
-  on both clients. A reader judges a statement while reading it, so the press
-  sits under the text being judged. Once sent, the press is replaced by a line
-  saying the author reads the request, until the page is left. The problem
-  stays served, and a later visit offers the press again, since a user may
-  send several requests on one problem.
+- **A request to retire the problem is a quiet press under the statement.**
+  A reader judges a statement while reading it, so the press sits under the
+  text being judged. Once sent, the press is replaced by a line saying the
+  author reads the request, until the page is left. The problem stays
+  served, and a later visit offers the press again, since a user may send
+  several requests on one problem.
 - **A retired page says so and serves nothing.** The serving call refuses a
   retired problem, so no statement is shown and no clock starts. The page
   reads as the record of what the user did on that problem.

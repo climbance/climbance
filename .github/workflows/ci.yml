@@ -58,7 +58,7 @@ jobs:
       - run: uv lock --check
       - run: uv sync
       # the frontend's and the core's packages, which `just ci` type-checks,
-      # lints and tests against. The native app's are not needed here
+      # lints and tests against
       - run: npm ci --workspace web --workspace packages/core
       # gVisor, for the tests that send a run through the broker's own
       # container. runsc runs only on Linux, so this runner is the one place

@@ -1,7 +1,7 @@
 # The cards
 
-The web page at `/algorithms/cards` and the phone's Algorithms → Cards
-screen list every card. Learners can read and start any card.
+The page at `/algorithms/cards` lists every card. Learners can read and start
+any card.
 
 ## Web catalogue
 
@@ -53,18 +53,3 @@ screen list every card. Learners can read and start any card.
 - **The right column holds Your card progress, Overview's panel**, counting
   every card whatever the filter. In a narrow window it follows the main
   content. `../../practice/board/README.md` gives the panel.
-
-## Native list
-
-- **The phone lists Continue studying, then Kept, as the web does, and
-  groups the cards not started by depth.** A kept card with a review due
-  comes before Kept. Each row is the web's card row, built from the same view
-  in `packages/core`.
-- **A card not started names the cards it builds on in its text.** The
-  phone's row has no room for a link per card.
-- **The phone has the web's search and Topic menu, sharing one row as on
-  the web, and its count line and no-match line**, from the same filter in
-  `packages/core`. The filter lives in the
-  tab while it is open, since the phone has no URL to keep it in.
-- **Your card progress is the screen's last section**, the panel the phone's
-  Overview shows, counting every card whatever the filter.

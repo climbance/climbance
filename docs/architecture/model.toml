@@ -35,8 +35,7 @@
 #
 # `src` on an element names the source files it owns, as globs relative to the
 # repository root. Every file under `src/climb`, `packages/core/src`,
-# `packages/editor/src`, `web/src`, `native/src` and `native/editor` has
-# exactly one owner, and the model-views check fails on a file with none or
+# `packages/editor/src` and `web/src` has exactly one owner, and the model-views check fails on a file with none or
 # with two, and on a glob matching no file. A component owns the files its doc
 # specifies, and each record's schema file goes to the component owning its
 # table. A container owns a file spanning several of its components, such as a
@@ -55,7 +54,7 @@
 # generated, and `tests/test_card_state_machine.py` fails on a change of state
 # the reading makes that no transition lists.
 #
-# A journey is one path a user takes through both clients, with where it
+# A journey is one path a user takes through the web app, with where it
 # starts and where it ends. `screens` and `acts` name rows of
 # `core-package/screens.md`, `flows` names flow ids, and `components` names
 # the elements that act in it. Every row there sits in a journey or in
@@ -74,7 +73,7 @@ section = "Shape"
 id = "learner"
 kind = "person"
 name = "Learner"
-role = "Solves problems, recalls templates and answers questions, on the web or the phone."
+role = "Solves problems, recalls templates and answers questions, in a browser."
 doc = "README.md"
 section = "Shape"
 bullet = "The engine is a learning platform, not a competitive one."
@@ -156,27 +155,10 @@ src = [
 ]
 
 [[element]]
-id = "native-app"
-kind = "container"
-name = "Native app"
-role = "The phone client for Android and iOS; schedules the knowledge queues offline and syncs."
-doc = "native-app/README.md"
-src = [
-    "native/src/app/_layout.tsx",
-    "native/src/app/(tabs)/_layout.tsx",
-    "native/src/lib/engine.ts",
-    "native/src/lib/useEngine.ts",
-    "native/src/lib/settings.ts",
-    "native/src/lib/name.ts",
-    "native/app.json",
-    "native/plugins/**",
-]
-
-[[element]]
 id = "core-package"
 kind = "library"
 name = "Shared core"
-role = "`packages/core`: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by both clients."
+role = "`packages/core`: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."
 doc = "core-package/README.md"
 src = [
     "packages/core/src/index.ts",
@@ -192,7 +174,7 @@ src = [
 id = "shared-editor"
 kind = "library"
 name = "Shared editor"
-role = "`packages/editor`: the CodeMirror setup for editing Python, imported by both clients."
+role = "`packages/editor`: the CodeMirror setup for editing Python, imported by the web app."
 doc = "shared-editor/README.md"
 src = ["packages/editor/src/**"]
 
@@ -520,7 +502,7 @@ id = "snapshot"
 kind = "component"
 container = "api"
 name = "Snapshot"
-role = "Serves the seeded content to both clients as one document, revalidated by its ETag."
+role = "Serves the seeded content to the web app as one document, revalidated by its ETag."
 doc = "api/snapshot.md"
 src = ["src/climb/knowledge/snapshot.py"]
 tables = [
@@ -1465,166 +1447,6 @@ src = [
     "web/src/knowledge/transport.ts",
 ]
 
-# Components of the native app
-
-[[element]]
-id = "native-shell"
-kind = "component"
-container = "native-app"
-name = "Phone shell"
-role = "The account menu, the sign-in, the signed-in devices, the error screen, the settings and the reminder."
-doc = "web-app/pages/shell/README.md"
-src = [
-    "native/src/app/login.tsx",
-    "native/src/app/signed-in.tsx",
-    "native/src/app/devices.tsx",
-    "native/src/app/settings.tsx",
-    "native/src/app/privacy.tsx",
-    "native/src/app/terms.tsx",
-    "native/src/ui/account.tsx",
-    "native/src/ui/signout.tsx",
-    "native/src/ui/broke.tsx",
-    "native/src/ui/feedback.tsx",
-    "native/src/ui/record.tsx",
-    "native/src/ui/settingRows.tsx",
-    "native/src/ui/frozen.tsx",
-    "native/src/ui/frozen.test.tsx",
-    "native/src/lib/auth.ts",
-    "native/src/lib/scheme.tsx",
-    "native/src/lib/reported.ts",
-    "native/src/lib/notify.ts",
-]
-
-[[element]]
-id = "native-design-system"
-kind = "component"
-container = "native-app"
-name = "Phone design system"
-role = "The tokens and the shared shapes every phone screen is built from: rows, sheets, sections, tables, prose and diagrams."
-doc = "web-app/design-system.md"
-section = "Tokens and shapes"
-src = [
-    "native/src/ui/tokens.ts",
-    "native/src/ui/brand.tsx",
-    "native/src/ui/common.tsx",
-    "native/src/ui/busy.tsx",
-    "native/src/ui/rows.tsx",
-    "native/src/ui/difficulty.tsx",
-    "native/src/ui/sections.tsx",
-    "native/src/ui/sheet.tsx",
-    "native/src/ui/table.tsx",
-    "native/src/ui/toggle.tsx",
-    "native/src/ui/markdown.tsx",
-    "native/src/ui/diagram.tsx",
-    "native/src/ui/pull.tsx",
-    "native/src/ui/verdict.tsx",
-    "native/src/ui/solved.tsx",
-    "native/src/lib/math.*",
-]
-
-[[element]]
-id = "native-editor"
-kind = "component"
-container = "native-app"
-name = "Phone editor"
-role = "The CodeMirror page in its WebView, and the app's own keyboard typing into it."
-doc = "native-app/README.md"
-section = "Typing code"
-src = [
-    "native/src/editor/page.*",
-    "native/src/ui/editor.tsx",
-    "native/src/ui/keys.tsx",
-    "native/src/lib/keys.*",
-    "native/editor/**",
-]
-
-[[element]]
-id = "native-practice"
-kind = "component"
-container = "native-app"
-name = "Phone practice screens"
-role = "The Algorithms overview, problems and technique details, and the AI Engineering tab."
-doc = "web-app/pages/practice/board/README.md"
-src = [
-    "native/src/app/(tabs)/algorithms/index.tsx",
-    "native/src/app/(tabs)/algorithms/_layout.tsx",
-    "native/src/app/(tabs)/ai-engineering/*.tsx",
-    "native/src/app/(tabs)/index.tsx",
-    "native/src/app/(tabs)/algorithms/problems.tsx",
-    "native/src/app/(tabs)/algorithms/techniques/*.tsx",
-]
-
-[[element]]
-id = "native-cards"
-kind = "component"
-container = "native-app"
-name = "Phone card screens"
-role = "The Cards tab, a card, a recall, and the judging and key-line exercises."
-doc = "web-app/pages/cards/card/README.md"
-src = [
-    "native/src/app/(tabs)/algorithms/cards.tsx",
-    "native/src/app/(tabs)/algorithms/cards/*.tsx",
-    "native/src/app/(tabs)/algorithms/cards/*/recall.tsx",
-    "native/src/app/(tabs)/algorithms/drills/judge.tsx",
-    "native/src/app/(tabs)/algorithms/drills/fill.tsx",
-    "native/src/ui/cards.tsx",
-    "native/src/ui/steps.tsx",
-]
-
-[[element]]
-id = "native-sitting"
-kind = "component"
-container = "native-app"
-name = "Phone sitting"
-role = "A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request."
-doc = "web-app/pages/problems/problem/README.md"
-src = [
-    "native/src/app/(tabs)/algorithms/problems/*.tsx",
-    "native/src/ui/claim.tsx",
-    "native/src/ui/submissions.tsx",
-    "native/src/ui/report.tsx",
-    "native/src/lib/sitting.ts",
-]
-
-[[element]]
-id = "native-knowledge"
-kind = "component"
-container = "native-app"
-name = "Phone knowledge screens"
-role = "The Knowledge tab, a module, a subtopic, the quiz screen, an exam and the lessons."
-doc = "web-app/pages/knowledge/home/README.md"
-src = [
-    "native/src/app/(tabs)/knowledge/**/*.tsx",
-    "native/src/app/module.tsx",
-    "native/src/app/subtopic.tsx",
-    "native/src/app/quiz.tsx",
-    "native/src/ui/flaw.tsx",
-    "native/src/ui/trace.tsx",
-    "native/src/lib/lessonRoutes.ts",
-    "native/src/ui/continue.tsx",
-    "native/src/ui/groups.tsx",
-    "native/src/ui/mapcanvas.tsx",
-    "native/src/ui/modules.tsx",
-    "native/src/ui/knowledge-order.test.tsx",
-    "native/src/ui/study.ts",
-    "native/src/lib/useSavedSize.ts",
-]
-
-[[element]]
-id = "native-knowledge-store"
-kind = "component"
-container = "native-app"
-name = "Phone knowledge store"
-role = "Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."
-doc = "core-package/knowledge/store.md"
-section = "The copy"
-src = [
-    "native/src/lib/db.ts",
-    "native/src/lib/store.tsx",
-    "native/src/lib/sync.ts",
-    "native/src/lib/courses-cache.*",
-]
-
 # Relations
 
 [[relation]]
@@ -1633,13 +1455,6 @@ to = "web-app"
 label = "practises in a browser"
 access = "writes"
 technology = "a web browser"
-
-[[relation]]
-from = "learner"
-to = "native-app"
-label = "practises on a phone"
-access = "writes"
-technology = "Android, iOS"
 
 [[relation]]
 from = "author"
@@ -1663,13 +1478,6 @@ access = "reads"
 technology = "npm workspace"
 
 [[relation]]
-from = "native-app"
-to = "core-package"
-label = "imports the rules and screens"
-access = "reads"
-technology = "npm workspace"
-
-[[relation]]
 from = "web-app"
 to = "shared-editor"
 label = "imports the editor setup"
@@ -1677,23 +1485,9 @@ access = "reads"
 technology = "npm workspace"
 
 [[relation]]
-from = "native-app"
-to = "shared-editor"
-label = "imports the editor setup, bundled into the editor's WebView page"
-access = "reads"
-technology = "npm workspace"
-
-[[relation]]
 from = "web-app"
 to = "proxy"
 label = "sends JSON with the session cookie"
-access = "writes"
-technology = "HTTPS"
-
-[[relation]]
-from = "native-app"
-to = "proxy"
-label = "syncs knowledge records and runs sittings, with an app token"
 access = "writes"
 technology = "HTTPS"
 
@@ -2011,19 +1805,7 @@ label = "loads the content"
 access = "reads"
 
 [[relation]]
-from = "native-app"
-to = "snapshot"
-label = "loads the content"
-access = "reads"
-
-[[relation]]
 from = "web-app"
-to = "knowledge-sync"
-label = "syncs answers and sessions"
-access = "writes"
-
-[[relation]]
-from = "native-app"
 to = "knowledge-sync"
 label = "syncs answers and sessions"
 access = "writes"
@@ -2299,12 +2081,6 @@ label = "signs in and out"
 access = "writes"
 
 [[relation]]
-from = "native-app"
-to = "app-tokens"
-label = "signs in, exchanging a one-time code for a token"
-access = "writes"
-
-[[relation]]
 from = "app-tokens"
 to = "sign-in"
 label = "passes the same provider callback"
@@ -2500,96 +2276,6 @@ access = "reads"
 
 [[relation]]
 from = "web-design-system"
-to = "drawing"
-label = "reads how code wraps, and the shape of each table and diagram"
-access = "reads"
-
-[[relation]]
-from = "native-knowledge"
-to = "knowledge-screens"
-label = "draws what each knowledge screen says"
-access = "reads"
-
-[[relation]]
-from = "native-knowledge"
-to = "answering"
-label = "runs a queue or an exam"
-access = "reads"
-
-[[relation]]
-from = "native-knowledge"
-to = "native-knowledge-store"
-label = "reads the copy and starts a sync"
-access = "reads"
-
-[[relation]]
-from = "native-knowledge-store"
-to = "client-store"
-label = "runs the sync over the phone's copy"
-access = "reads"
-
-[[relation]]
-from = "native-practice"
-to = "practice-screens"
-label = "draws the board and the listing"
-access = "reads"
-
-[[relation]]
-from = "native-cards"
-to = "practice-screens"
-label = "draws the cards and their ladders"
-access = "reads"
-
-[[relation]]
-from = "native-cards"
-to = "core-recall"
-label = "runs a recall"
-access = "reads"
-
-[[relation]]
-from = "native-cards"
-to = "core-exercises"
-label = "runs a judging or a key-line exercise"
-access = "reads"
-
-[[relation]]
-from = "native-cards"
-to = "native-editor"
-label = "types a recall"
-access = "reads"
-
-[[relation]]
-from = "native-sitting"
-to = "core-sitting"
-label = "runs the sitting's clock and submissions"
-access = "reads"
-
-[[relation]]
-from = "native-sitting"
-to = "native-editor"
-label = "types the sitting's code"
-access = "reads"
-
-[[relation]]
-from = "native-editor"
-to = "shared-editor"
-label = "bundles the editor setup into the WebView page"
-access = "reads"
-
-[[relation]]
-from = "native-shell"
-to = "core-account"
-label = "reads the devices, the export and the deletion"
-access = "reads"
-
-[[relation]]
-from = "native-design-system"
-to = "practice-screens"
-label = "reads a screen's readings and its sections"
-access = "reads"
-
-[[relation]]
-from = "native-design-system"
 to = "drawing"
 label = "reads how code wraps, and the shape of each table and diagram"
 access = "reads"
@@ -2812,18 +2498,8 @@ acts = [
 components = ["exams", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
-id = "phone-offline"
-name = "The phone offline"
-doc = "journeys/phone-offline.md"
-starts = "The phone's Home with no connection"
-ends = "The outbox sent, and the web reading the same answers"
-screens = ["The knowledge home", "A queue", "The board", "The cards"]
-acts = ["Read the sync's state, and sync now"]
-components = ["client-store", "knowledge-screens", "queues", "answering", "snapshot", "knowledge-sync", "knowledge-log"]
-
-[[journey]]
 id = "account"
-name = "The account on the web and the phone"
+name = "The account"
 doc = "journeys/account.md"
 starts = "The account menu"
 ends = "Signed out, or the account deleted"
@@ -2837,7 +2513,6 @@ acts = [
     "Export the record as a file",
     "Delete the account, its name typed back",
     "Choose the colour scheme",
-    "Set the device name or the reminder hour",
 ]
 components = ["core-account", "sign-in", "app-tokens", "feedback", "client-store", "knowledge-sync", "knowledge-log"]
 

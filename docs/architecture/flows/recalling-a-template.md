@@ -86,8 +86,7 @@ sequenceDiagram
   infers wrongly fails every case for a form recalled correctly.
 - **The file is otherwise blank, and the editor proposes no library name.**
   The editor `drill-loop.md` gives holds the same rule, and a solver offered
-  `bisect_left` after three characters has recalled no form. The phone's
-  keyboard offers the names the file declares, as in a sitting.
+  `bisect_left` after three characters has recalled no form.
 
 ## 5. The hints
 

@@ -20,7 +20,7 @@ and system design. A user answers its questions from memory.
 - **A group is one subtopic at one level.** Gating, coverage and the frontier
   are all counted per group.
 - **A module is authored in files and seeded into Postgres**, as a card is.
-  `../core-package/knowledge/` gives the rules the engine and the clients
+  `../core-package/knowledge/` gives the rules the engine and the web app
   apply to what is seeded, and `## Authoring` gives where the rules for
   writing the files live.
 - **A module, a topic, a subtopic, a question and a lesson each carry an
@@ -32,7 +32,7 @@ and system design. A user answers its questions from memory.
 
 - **A topic sets `optional = true` in `course.toml` to be optional.** A topic
   with no `optional` field is core. The `optional` field replaces `tier`.
-- **Clients list and serve topics in needs graph order.** A prerequisite
+- **The web app lists and serves topics in needs graph order.** A prerequisite
   topic comes before the topic that needs it. Ties follow the topic order
   in `course.toml`. Different subtopics can create a cycle between topics.
   Topics in a cycle follow `course.toml` order and keep their prerequisites
@@ -88,8 +88,8 @@ this repo holds. The content repository holds the modules alone.
 ## Diagrams
 
 A structure drawn as a graph, such as a flow, a state machine, a tree or a
-lookup order, is authored as Mermaid source. It reaches both clients as an
-SVG the seed drew.
+lookup order, is authored as Mermaid source. It reaches the web app as an SVG
+the seed drew.
 
 - **A diagram is authored as Mermaid source**: a ` ```mermaid ` fence in a
   lesson, or a question's `diagram` that is one ` ```mermaid ` fence alone.
@@ -102,11 +102,10 @@ SVG the seed drew.
   machine.** The drawing tool lives in `tools/diagrams/`, outside the npm
   workspace, so installing the engine downloads no browser. A seed that meets
   a source it has not drawn, without the tool installed, fails.
-- **The seed prepares each SVG for `react-native-svg`, the phone's drawer.**
-  Labels are SVG text rather than HTML, styles are inlined, markers sit in
-  `<defs>`, and each label's words are joined into one span. Entities in text
-  are decoded, and text holding `<` is wrapped in CDATA. The phone drew each
-  of these wrongly when the SVG was left as Mermaid wrote it.
+- **The seed prepares each SVG before storing it.** Labels are SVG text
+  rather than HTML, styles are inlined, markers sit in `<defs>`, and each
+  label's words are joined into one span. Entities in text are decoded, and
+  text holding `<` is wrapped in CDATA.
 - **A drawing is stored once per source**, in the `diagrams` table, keyed by
   the hash of the source and of the drawing tool's version. A re-seed draws
   only what it has not drawn, since a draw costs about a second.

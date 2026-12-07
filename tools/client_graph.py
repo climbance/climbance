@@ -20,12 +20,9 @@ END = "<!-- end of the generated {} graph -->"
 # (key, model.toml id, source root, package name)
 WORKSPACES = [
     ("web", "web-app", "web/src", None),
-    ("native", "native-app", "native/src", None),
     ("core", "core-package", "packages/core/src", "@climb/core"),
     ("editor", "shared-editor", "packages/editor/src", "@climb/editor"),
 ]
-# the editor page's source, bundled into native/src/editor by `just editor-page`
-EXTRA = {"native/editor": ("native", "editor page")}
 
 IMPORT = re.compile(
     r"^\s*(?:import|export)\b([^;='\"]*?)\bfrom\s*['\"]([^'\"]+)['\"]"
@@ -45,9 +42,7 @@ BARRELS = {ROOT / r / "index.ts" for _, _, r, p in WORKSPACES if p}
 def sources() -> dict[Path, tuple[str, str]]:
     """Each source file, with its workspace and its node."""
     found: dict[Path, tuple[str, str]] = {}
-    roots = [(ROOT / r, k, None) for k, _, r, _ in WORKSPACES]
-    roots += [(ROOT / r, k, n) for r, (k, n) in EXTRA.items()]
-    for root, ws, node in roots:
+    for root, ws in [(ROOT / r, k) for k, _, r, _ in WORKSPACES]:
         for path in sorted(root.rglob("*")):
             if path.suffix not in SUFFIXES or ".test." in path.name or path in BARRELS:
                 continue
@@ -55,7 +50,7 @@ def sources() -> dict[Path, tuple[str, str]]:
             if path.name.endswith(".d.ts") and not re.search(r"^export\b", path.read_text(), re.M):
                 continue
             top = path.relative_to(root).parts[0]
-            found[path] = (ws, node or re.sub(r"(\.d)?\.tsx?$", "", top))
+            found[path] = (ws, re.sub(r"(\.d)?\.tsx?$", "", top))
     return found
 
 
@@ -100,7 +95,7 @@ def definitions(root: Path) -> dict[str, Path]:
 def target(path: Path, ws: str, spec: str) -> Path | None:
     if spec.startswith("."):
         return resolve(path.parent / spec)
-    if spec.startswith("@/") and ws in ("web", "native"):
+    if spec.startswith("@/") and ws == "web":
         return resolve(ROOT / next(r for k, _, r, _ in WORKSPACES if k == ws) / spec[2:])
     for _, _, root, package in WORKSPACES:
         if package and (spec == package or spec.startswith(f"{package}/")):

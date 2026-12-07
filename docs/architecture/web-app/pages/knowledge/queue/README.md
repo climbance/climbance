@@ -1,6 +1,6 @@
 # A queue
 
-The web queue and the phone's quiz screen serve one question at a time.
+The queue serves one question at a time.
 `../../../../core-package/knowledge/queues.md` gives the queues.
 
 ## The path and a reload
@@ -18,10 +18,7 @@ The web queue and the phone's quiz screen serve one question at a time.
 - **A choice naming content the store no longer holds falls back to the nearest
   valid scope.** An unknown topic keeps the module. An unknown subtopic
   keeps the topic. An unknown module shows the missing-page screen.
-- **A reload loses the count and the score of the queue it ended.** The phone
-  holds a running queue in memory alone, so a killed app loses the same. A
-  copy of the running queue kept in the browser would make one client keep
-  what the other loses.
+- **A reload loses the count and the score of the queue it ended.**
 
 ## Answering
 
@@ -31,9 +28,9 @@ The web queue and the phone's quiz screen serve one question at a time.
   and explanation, marks the correct option after a wrong choice, and offers
   Next.
 - **A wrong choice the user picked names the misconception it embodies**, in
-  the verdict, on both clients. The misconception is the belief that leads to
-  the choice, so the user can check it against their own reasoning without
-  opening the detail.
+  the verdict. The misconception is the belief that leads to the choice, so
+  the user can check it against their own reasoning without opening the
+  detail.
 - **An answered question offers its detail on a press**: how it works, the
   example, the pitfalls, the version notes and the diagram, each where the
   question carries one.
@@ -45,10 +42,7 @@ The web queue and the phone's quiz screen serve one question at a time.
   or moves to the next question. A `judge` line and a `trace` step are each a
   button: Tab reaches it and Space taps it. A reader at a keyboard answers
   faster than by pointer.
-- **The phone types a `short` reply on a keyboard of the app's own, and the
-  system keyboard never opens.** Two rows of symbols sit above the digits and
-  the letters, so a reply needs no layer. A layer holds the rare symbols and
-  `True`, `False` and `None`, behind a key that names it.
+
 ## Stopping and summary
 
 - **Stop ends the queue and stores its stint**, and the page reads a summary
@@ -63,17 +57,15 @@ The web queue and the phone's quiz screen serve one question at a time.
   already read.** A reader then knows before opening a lesson whether it is
   new. A lesson is marked read only on the lesson itself, since a mark given
   from a link records a reading that never happened.
-- **A lesson the queue offers is a stop in the queue**, on both clients: the
-  lesson's title, its reading time, why it is offered, and Read and Later as
-  its presses. The reading time lets the reader choose between Read and Later
-  before opening the lesson. Read
-  opens the lesson over the running queue, with its minutes, Mark read and
-  its links to other lessons. Closing the lesson returns to the queue, and
-  so does Mark read.
-- **Reading a lesson ends no queue.** The web opens the lesson in a dialog
-  over the queue, and the phone opens it as a screen above the queue. A
-  lesson an answer's detail links to opens the same way, so a reader never
-  loses a running queue to a link.
+- **A lesson the queue offers is a stop in the queue**: the lesson's title,
+  its reading time, why it is offered, and Read and Later as its presses.
+  The reading time lets the reader choose between Read and Later before
+  opening the lesson. Read opens the lesson over the running queue, with its
+  minutes, Mark read and its links to other lessons. Closing the lesson
+  returns to the queue, and so does Mark read.
+- **Reading a lesson ends no queue.** The lesson opens in a dialog over the
+  queue. A lesson an answer's detail links to opens the same way, so a
+  reader never loses a running queue to a link.
 
 ## AI Engineering drill forms
 

@@ -5,7 +5,7 @@ author's hand, every piece of content, how learners use the product, how
 problem generation goes and what the model calls cost.
 The author is the person who generates and reviews the corpus, authors the
 content and deploys the engine. These pages sit under no section, in an
-author area of their own, on the web alone.
+author area of their own.
 
 | URL | The author | File |
 |---|---|---|

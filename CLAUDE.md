@@ -12,8 +12,8 @@ See `README.md` for what this is.
 - `uv sync` to set up; `uv run pytest` to test, always, whether one file or
   the whole suite. `addopts` spreads it over every core, 9s against 65s.
 - `npm install` at the repository root installs the workspace: `packages/core`,
-  the shared TypeScript core, `native/`, the native app, and `web/`, the
-  frontend. `just native-test` runs the core's and the app's tests.
+  the shared TypeScript core, `packages/editor`, the editor setup, and `web/`,
+  the frontend. `just core-test` runs the core's and the editor's tests.
 - `web/` is the frontend: Vite, React and TypeScript, built to static files.
   `npm run build` runs inside `web/`, and `just web-check` runs its type
   check, lint and tests.

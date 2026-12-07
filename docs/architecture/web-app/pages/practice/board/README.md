@@ -1,8 +1,8 @@
 # Algorithms Overview
 
-Algorithms Overview opens at `/algorithms`, and `/` leads to it. The phone's
-Algorithms tab is the same screen, and the phone opens on it. Its title is the
-subject's name, `Algorithms`, as AI Engineering Overview's is `AI Engineering`.
+Algorithms Overview opens at `/algorithms`, and `/` leads to it. Its title is
+the subject's name, `Algorithms`, as AI Engineering Overview's is
+`AI Engineering`.
 
 ## The first visit
 
@@ -66,8 +66,8 @@ end the first visit, since solving a problem starts no card.
 
 ## The card rows
 
-Overview and Cards draw each card in one row component, `CardItem` on the
-web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
+Overview and Cards draw each card in one row component, `CardItem`, from
+`cardItems` in `packages/core`.
 
 - **Every row is two lines on two columns**: the text on the left and a
   right-aligned slot on the right. A long name wraps under itself and keeps
@@ -92,14 +92,12 @@ web and `CardPanel` on the phone, from `cardItems` in `packages/core`.
   while a review is due, and `Last studied <when>` otherwise. The rungs no
   longer move a kept card.
 - **The row draws no progress bar and no ability.** The rung count already
-  reads as text on the right. The technique's ability reads on the phone's
-  technique screen, as `../../../../api/mastery.md` gives.
+  reads as text on the right.
 
 ## The right column
 
 The right column is the Rail and Panel that Problems uses for its progress.
-In a narrow window it follows the main content. The phone shows it as the
-last section.
+In a narrow window it follows the main content.
 
 - **On the first visit the column explains the four stages.** Each stage's
   row shows the stage marks filled up to it, its name and one line.

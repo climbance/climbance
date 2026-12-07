@@ -38,8 +38,8 @@ left to serve.
   Home and the queue use the same eligibility check, including prerequisites.
 - **The daily limit is a setting, and today's raise is a record of its
   own.** `## Settings` gives how a setting is stored. A limit kept per device
-  would have the phone and the web offer different counts of new questions
-  on the same day.
+  would have two devices offer different counts of new questions on the same
+  day.
 - **Today's raise is the sum of the raises given since the day began.** Two
   devices raising on one day then add up rather than overwrite each other.
 
@@ -82,7 +82,7 @@ left to serve.
 
 - **A study setting is a name and a whole number**, and the latest record of
   each name stands across every device. A setting kept per device would
-  have the phone and the web serve differently on the same day.
+  have two devices serve differently on the same day.
 - **Two settings exist.** `new_per_day` is the daily limit on new
   questions, from 0 to 200, ten by default. `exam_size` counts the questions
   an exam samples, from 1 to 500, forty by default.

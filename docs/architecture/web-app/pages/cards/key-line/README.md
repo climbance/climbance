@@ -1,9 +1,8 @@
 # Filling a key line
 
-The page at `/algorithms/drills/fill` and the phone's Fill screen: the second
-short exercise,
-served at a phone's width on both clients. `../../../../api/short-exercises.md`
-gives the exercise and `../../../../cli/exercise-items.md` the items.
+The page at `/algorithms/drills/fill`: the second short exercise, served at a
+phone's width. `../../../../api/short-exercises.md` gives the exercise and
+`../../../../cli/exercise-items.md` the items.
 
 - Saved drill links accept `?card=` to practise one card’s forms.
 - **The item reads as judging's does**, its template's title, its card, one of

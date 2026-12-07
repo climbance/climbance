@@ -9,7 +9,7 @@ at the knowledge home's Continue. It ends at the queue's stop and its summary.
 `../core-package/knowledge/README.md` names the files giving the rules, and
 this page cites them rather than restating them. Each component below is named
 by its id in `../model.toml`. Every rule in this journey runs on the device,
-in `packages/core`, on the web and on the phone alike.
+in `packages/core`.
 
 ## Workflows
 
@@ -19,24 +19,21 @@ in `packages/core`, on the web and on the phone alike.
 
 ## 1. The knowledge home
 
-- **The web's home is `/knowledge`, and the phone's is the Home screen.**
-  `knowledge-screens` computes what the home says, so both clients name the
-  same counts and the same rows. `../web-app/pages/knowledge/home/README.md`
-  gives the page.
+- **The home is `/knowledge`.** `knowledge-screens` computes what the home
+  says. `../web-app/pages/knowledge/home/README.md` gives the page.
 - **Start studying opens the next queue.** The action reads Continue studying
   after the learner answers a question or marks a lesson. Beside it the home
   counts the reviews due and new questions left today.
 - **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
   also names the reviews due, and opens the module's page.
-- **Knowledge lists released modules in the same order on web and mobile.**
-  AI Engineering comes first, followed by System Design, Algorithms and
-  Python.
+- **Knowledge lists the released modules in one order.** AI Engineering
+  comes first, followed by System Design, Algorithms and Python.
 
 ## 2. Answering the queue
 
-- **The web's queue is `/knowledge/queue`, and the phone's is the
-  quiz screen.** `../web-app/pages/knowledge/queue/README.md` gives both.
+- **The queue is `/knowledge/queue`.**
+  `../web-app/pages/knowledge/queue/README.md` gives the page.
 - **`queues` picks each question when it is needed**, using the daily limit
   and the module status. `knowledge-schedule` replays FSRS over the
   user's answers for each question's state, as
@@ -50,9 +47,9 @@ in `packages/core`, on the web and on the phone alike.
 - **The `ai-eng` module's queues also serve five drill forms.** Spot the flaw
   in code or in a prompt is a `judge` item, taking Correct or a tap on a line.
   A `trace` item takes a tap on a step, an `estimate` item a typed number, and
-  a `metric` item a press.
-  On the web a `judge` line and a `trace` step are each a button, which Tab
-  reaches and Space taps. Enter submits the drill, even on a focused line.
+  a `metric` item a press. A `judge` line and a `trace` step are each a
+  button, which Tab reaches and Space taps. Enter submits the drill, even on
+  a focused line.
   [Drill forms][drill-forms] · [Drill formats](../content-repo/ai-drills.md)
 - **An open question reveals its key on a press**, and the user ticks the
   points recalled and the traps fallen into.
@@ -61,15 +58,13 @@ in `packages/core`, on the web and on the phone alike.
   question offers its detail on a press. The detail links the lessons
   teaching the question, and names each one already read.
 - **`client-store` puts each answer in the outbox**, and sends it within ten
-  seconds. `../core-package/knowledge/store.md` gives the outbox, and
-  `phone-offline.md` follows a queue answered with no connection.
+  seconds. `../core-package/knowledge/store.md` gives the outbox.
 - **A queue offers a lesson as a stop**, where the queue would serve a new
   question whose lesson holds it back. The stop names the lesson, its
   reading time and why it is offered, with Read and Later.
   `../content-repo/lessons.md` gives when a lesson is offered.
 - **Read opens the lesson over the running queue.** Closing the lesson
-  returns to the queue, and so does Mark read. The web opens the lesson in a
-  dialog, and the phone as a screen above the queue.
+  returns to the queue, and so does Mark read. The lesson opens in a dialog.
 - **A queue may offer a baseline test or a delayed test as a stop.**
   `baseline-tests` samples the test, as
   `../core-package/knowledge/baseline-tests.md` gives. `first-run.md` follows
@@ -91,18 +86,18 @@ in `packages/core`, on the web and on the phone alike.
 - **The summary lists every answer of the queue**, with Back to Knowledge and
   Continue again.
   [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
-- **A closed tab or a killed app stores no stint**, and the answers already
-  given stay in the log. A web reload starts a queue of the same mode again.
-- **A web reload starts a new queue run.** The run keeps the tests and the
+- **A closed tab stores no stint**, and the answers already given stay in the
+  log. A reload starts a queue of the same mode again.
+- **A reload starts a new queue run.** The run keeps the tests and the
   lessons it offered in memory alone. A lesson passed with Later is then
   offered again, and so is a baseline test neither taken nor skipped. A
   skipped test stored its stint, so the reload does not offer it.
 
 ## 4. The modules
 
-- **The web's module page is `/knowledge/modules/:module`, and the phone's
-  is the Module screen.** Topics list the released subtopics and their
-  Foundations progress. The map shows the same subtopics and released lessons.
+- **The module page is `/knowledge/modules/:module`.** Topics list the
+  released subtopics and their Foundations progress. The map shows the same
+  subtopics and released lessons.
   `../web-app/pages/knowledge/module/README.md` gives the page.
 - **Include in daily study turns daily practice on or off.** A paused module
   stays visible on Knowledge home with its progress.
@@ -117,7 +112,7 @@ in `packages/core`, on the web and on the phone alike.
   [Study on a module](../web-app/pages/knowledge/module/README.md#study)
 - **A filtered queue can start anywhere in Foundations.** The next queue takes
   new questions from the released prerequisite frontier.
-- **The selected scope applies to one session.** The web carries it in the URL.
+- **The selected scope applies to one session.** The URL carries the scope.
 - **A filtered queue then runs as step 2 gives, and stops as step 3 gives.**
   `knowledge-sync` stores its stint as the filtered queue, translating the
   wire's `drill`, as `../api/knowledge-sync.md` gives.
@@ -139,13 +134,6 @@ in `packages/core`, on the web and on the phone alike.
   link to a lesson lands there, at the lesson. The page also shows Foundations
   progress and the related cards, and its panel starts practice at subtopic
   scope. `cards-and-recall.md` follows a card opened from it.
-
-## Where the web and the phone differ
-
-`../core-package/screens.md` marks two of this journey's acts `by platform`
-and gives each reason: typing a `short` reply and typing an estimate.
-The phone also pulls a list down to sync and starts a queue
-offline, as the same file gives. The web syncs when the page becomes visible.
 
 ## What each step stores, and what reads it
 

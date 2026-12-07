@@ -139,12 +139,6 @@ gives its rules.
   gives how a call is assigned to a part. A `climb module reverify` call reads
   as `uncited`, since its answer is stored in a file in `content/`.
 
-## The phone
-
-`../core-package/screens.md` marks the author pages `web only`. The author
-reads the pages at a desk, beside the terminal in which the commands acting on
-them run. The phone offers no author screen and no entry to one.
-
 ## What each step stores, and what reads it
 
 | Step | Stores | Read later by |
@@ -158,7 +152,7 @@ them run. The phone offers no author screen and no entry to one.
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |
 | `climb module reverify` | the checks in the concept files, the answers in `samples/<artefact>.toml`, and a call per answer in the call log | `climb module check`, which holds each stored answer to its key, as rule 36 in `docs/authoring/rules.md` gives; `climb seed`, which carries each prompt artefact's stored answers into the snapshot, where a queue replays them in `knowledge-queue.md`; the spend page, which reads each call as `uncited` |
-| `climb seed` | the content tables and the concepts | `snapshot`, for both clients, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
+| `climb seed` | the content tables and the concepts | `snapshot`, for the web app, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
 | `climb generate`, `--resume` | drafts, site outcomes, and each landed problem with its cases and solutions | the problem listing, in `sitting.md`; the generation and problems pages |
 
 The learner journeys write the rows the inbox lists. `sitting.md` writes the

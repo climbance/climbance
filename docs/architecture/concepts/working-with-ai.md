@@ -85,7 +85,7 @@ exercise needs typing.
 
 - **A model-work item answered by a tap or a choice is a question of its
   track's module.** Its answer is an `answers` row of the knowledge log, so
-  both clients serve it offline and the queues schedule it. The Python output
+  the web app serves it offline and the queues schedule it. The Python output
   claim, Spot the flaw and the System Design items are such questions.
 - **The growth claim is the exception, and is a short exercise.** It is built
   from the corpus, which the snapshot does not carry. A `GrowthAnswer` stores

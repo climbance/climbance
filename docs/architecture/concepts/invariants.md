@@ -20,11 +20,10 @@ Properties the system holds at all times.
 - The technique vocabulary and the cards are product-owned and global, and no
   user authors a technique or a card.
 - Domain logic stays adapter-free and directly callable. The CLI is one
-  adapter, the web app is the second, and the native app is the third. A
-  sitting and the knowledge module's queues happen in either app, and the
-  by-hand passes stay in the terminal.
+  adapter and the web app is the second. A sitting and the knowledge module's
+  queues happen in the web app, and the by-hand passes stay in the terminal.
 - The knowledge module's domain in TypeScript lives in `packages/core`, the
-  one copy of domain logic outside Python, imported by the web and the native
-  app alike. Fixtures generated from the Python side hold the two copies to
+  one copy of domain logic outside Python, imported by the web app. Fixtures
+  generated from the Python side hold the two copies to
   `../core-package/knowledge/`.
 - No third-party problem statements or test cases in git, in any repo.

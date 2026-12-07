@@ -13,7 +13,7 @@ Each question's memory is FSRS-6, replayed from the user's answers.
   every read and never stored.
 - **The settings are py-fsrs's defaults**, each kept for its own reason:
   - The FSRS-6 default parameters. No user's log holds enough answers to fit
-    parameters of its own, and both clients replay with the one set the
+    parameters of its own, and the web app replays with the one set the
     snapshot publishes.
   - Desired retention 0.9. The default parameters were fitted against it,
     and the spaced check's band in `../../api/template-schedule.md` is read

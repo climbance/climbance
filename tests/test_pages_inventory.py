@@ -5,7 +5,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / "docs" / "architecture" / "core-package" / "screens.md"
 JOURNEYS = ROOT / "docs" / "architecture" / "journeys"
 APP = ROOT / "web" / "src" / "App.tsx"
-SCREENS = ROOT / "native" / "src" / "app"
 
 # each web route, by its path in App.tsx, and the inventory row it serves
 WEB = {
@@ -56,60 +55,6 @@ WEB_UNLISTED = {
     "knowledge/modules/:module/:sub",
 }
 
-# each phone screen file, by its path under native/src/app, and its row
-PHONE_CARD = "(tabs)/algorithms/cards/[slug].tsx"
-PHONE = {
-    "(tabs)/algorithms/index.tsx": "The board",
-    "(tabs)/algorithms/problems.tsx": "The problem listing",
-    "(tabs)/algorithms/cards.tsx": "The cards",
-    "(tabs)/ai-engineering/index.tsx": "AI Engineering Overview",
-    "(tabs)/ai-engineering/tasks.tsx": "The AI tasks",
-    "(tabs)/ai-engineering/drills.tsx": "AI Engineering drills",
-    "(tabs)/knowledge/index.tsx": "The knowledge home",
-    "(tabs)/algorithms/techniques/[technique].tsx": "A technique's problems and cards",
-    "(tabs)/algorithms/problems/[problem].tsx": "A picked problem's record and statement",
-    PHONE_CARD: "A card's trigger, brief and templates",
-    "(tabs)/knowledge/[module].tsx": "A module",
-    "quiz.tsx": "A queue",
-    "(tabs)/knowledge/[module]/exam.tsx": "A level exam's choices",
-    "(tabs)/knowledge/[module]/lessons/[slug].tsx": "A lesson",
-    "subtopic.tsx": "A subtopic",
-    "settings.tsx": "The settings",
-    "devices.tsx": "The signed-in devices",
-    "login.tsx": "The login",
-    "privacy.tsx": "The privacy policy",
-    "terms.tsx": "The terms of use",
-    "(tabs)/algorithms/cards/[slug]/recall.tsx": "A recall",
-    "(tabs)/algorithms/drills/judge.tsx": "Judging a solution",
-    "(tabs)/algorithms/drills/fill.tsx": "Filling a key line",
-}
-# files that are no screen: the layouts, and the sign-in callback that only
-# hands the token over
-PHONE_UNLISTED = {
-    "_layout.tsx",
-    "(tabs)/_layout.tsx",
-    "(tabs)/index.tsx",
-    "(tabs)/algorithms/_layout.tsx",
-    "(tabs)/knowledge/_layout.tsx",
-    "(tabs)/ai-engineering/_layout.tsx",
-    "module.tsx",
-    "signed-in.tsx",
-}
-# rows the phone holds inside a screen the table above already names
-PHONE_PARTS = {
-    "The landing page": "(tabs)/ai-engineering/index.tsx",
-    "A lesson a queue offers": "quiz.tsx",
-    "A placement a queue offers": "quiz.tsx",
-    "A baseline test a queue offers": "quiz.tsx",
-    "A topic's placement": "quiz.tsx",
-    "An exam and its results": "quiz.tsx",
-    "A card's ladder and probes": PHONE_CARD,
-    "The press starting a card's run": PHONE_CARD,
-    "A sitting": "(tabs)/algorithms/problems/[problem].tsx",
-    # the root layout wraps every screen in the boundary drawing it
-    "The error screen": "_layout.tsx",
-}
-
 
 def inventory() -> dict[str, dict[str, str]]:
     text = PAGES.read_text()
@@ -117,9 +62,9 @@ def inventory() -> dict[str, dict[str, str]]:
     rows = {}
     for line in table.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) != 4 or cells[0] in ("Screen", "---"):
+        if len(cells) != 2 or cells[0] in ("Screen", "---"):
             continue
-        rows[cells[0]] = {"web": cells[1], "phone": cells[2], "status": cells[3]}
+        rows[cells[0]] = {"web": cells[1]}
     return rows
 
 
@@ -130,10 +75,6 @@ def web_routes() -> set[str]:
     if "<Route index" in text:
         found.add("")
     return found
-
-
-def phone_files() -> set[str]:
-    return {str(path.relative_to(SCREENS)) for path in SCREENS.rglob("*.tsx")}
 
 
 def test_every_web_route_is_in_the_table():
@@ -155,35 +96,7 @@ def test_journeys_use_current_practice_routes():
     assert stale == []
 
 
-def test_every_phone_screen_is_in_the_table():
-    """A new screen under native/src/app fails here until its row is named."""
-    assert phone_files() - PHONE_UNLISTED == set(PHONE)
-
-
 def test_every_row_the_tables_name_is_in_the_inventory():
     """A row renamed in screens.md fails here until the tables follow it."""
     rows = inventory()
-    named = set(WEB.values()) | set(PHONE.values()) | set(PHONE_PARTS)
-    assert named - set(rows) == set()
-
-
-def test_a_row_the_web_serves_names_the_web():
-    """A route serving a row the inventory says the web lacks is a stale row."""
-    rows = inventory()
-    assert [row for row in set(WEB.values()) if rows[row]["web"] == "none"] == []
-
-
-def test_the_phone_column_reads_none_exactly_where_no_screen_holds_the_row():
-    """A screen shipped with its row still `none`, or a row claiming a screen
-    the phone lacks, makes the inventory say what the phone does not do."""
-    rows = inventory()
-    held = set(PHONE.values()) | set(PHONE_PARTS)
-    assert {name for name, row in rows.items() if row["phone"] != "none"} == held
-
-
-def test_a_row_the_phone_holds_is_not_web_alone():
-    """`web for now` and `web only` name a row the phone lacks."""
-    rows = inventory()
-    held = set(PHONE.values()) | set(PHONE_PARTS)
-    stale = [name for name in held if rows[name]["status"] in ("web for now", "web only")]
-    assert stale == []
+    assert set(WEB.values()) - set(rows) == set()

@@ -1,6 +1,6 @@
 # Journeys
 
-A journey is one path a user takes through both clients, from a screen where
+A journey is one path a user takes through the web app, from a screen where
 the user starts to a state where the path ends. Each journey is a
 `[[journey]]` record in `../model.toml`, and the table below is generated
 from those records.
@@ -10,8 +10,7 @@ includes the authoring and operational entry points. Each journey page
 lists its workflows near the top.
 
 - **A journey names the screens and the acts it crosses**, by their rows in
-  `../core-package/screens.md`. Each of those rows names what both clients
-  offer, so a journey runs on the web and on the phone alike.
+  `../core-package/screens.md`.
 - **A journey names the flows it runs and the components that act in it**, by
   their ids in `../model.toml`. `../flows/` gives each flow's steps, and the
   component's own file gives its rules.
@@ -20,12 +19,12 @@ lists its workflows near the top.
   `screens.md` then needs a journey that reaches it, or a decision that no
   user's path does.
 - **The `apart` list names what no user's path reaches**, such as the
-  deletion page, which the Play listing links. The web's not-found page
-  serves no row of `screens.md`, and reaches no journey either.
+  deletion page, which is linked from outside the app. The web's not-found
+  page serves no row of `screens.md`, and reaches no journey either.
 - **Each journey has a page of its own in this folder**, named by its id and
-  cited as its `doc`. The page follows the journey screen by screen on both
-  clients, and ends on the questions its writer could not answer from the
-  docs. `sitting.md` is the pattern a new page copies.
+  cited as its `doc`. The page follows the journey screen by screen, and ends
+  on the questions its writer could not answer from the docs. `sitting.md` is
+  the pattern a new page copies.
 
 ## The journeys
 
@@ -39,8 +38,7 @@ lists its workflows near the top.
 | [Cards and recall](cards-and-recall.md) | The Cards tab | A card graduated | The board; A technique's problems and cards; The cards; A card's trigger, brief and templates; A card's ladder and probes; The press starting a card's run; A sitting; A recall; Judging a solution; Filling a key line | Open a subtopic naming a card's technique; Open a card a lesson's subtopic pairs with; Open a subtopic a template cites; Call a solution correct, or tap its wrong line | `starting-a-card-run`; `solving-a-rung`; `recalling-a-template` | `practice-screens`; `pick`; `predictions`; `card-runs`; `card-states`; `recall`; `core-recall`; `template-schedule`; `short-exercises`; `core-exercises` |
 | [An AI task at the desk](ai-task-sitting.md) | The AI Engineering task listing | The hidden grading's slice scores read beside the reference component's | The AI tasks; An AI task's sitting | none | none | `core-sitting`; `ai-sitting`; `runner` |
 | [A level exam](level-exam.md) | A Knowledge module’s Take a test | The exam's results, and its missed answers read back | A level exam's choices; An exam and its results | Set the exam size on the exam page | none | `exams`; `gating`; `queues`; `knowledge-schedule`; `answering`; `knowledge-screens`; `client-store`; `knowledge-sync`; `knowledge-log` |
-| [The phone offline](phone-offline.md) | The phone's Home with no connection | The outbox sent, and the web reading the same answers | The knowledge home; A queue; The board; The cards | Read the sync's state, and sync now | none | `client-store`; `knowledge-screens`; `queues`; `answering`; `snapshot`; `knowledge-sync`; `knowledge-log` |
-| [The account on the web and the phone](account.md) | The account menu | Signed out, or the account deleted | The settings; The signed-in devices; The error screen | Set the daily limit and the exam size; Read the sync's state, and sync now; Sign out, naming unsent records; Send feedback; Revoke a signed-in device; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme; Set the device name or the reminder hour | none | `core-account`; `sign-in`; `app-tokens`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
+| [The account](account.md) | The account menu | Signed out, or the account deleted | The settings; The signed-in devices; The error screen | Set the daily limit and the exam size; Read the sync's state, and sync now; Sign out, naming unsent records; Send feedback; Revoke a signed-in device; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme | none | `core-account`; `sign-in`; `app-tokens`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
 | [The author's review](author-review.md) | The author area's inbox, at `/author` | Each row under What waits answered by its command | The author pages | none | none | `author-reads`; `retirement-requests`; `feedback`; `run-faults`; `attempt-claims`; `classifier`; `matcher`; `exercise-items`; `seed`; `generation`; `difficulty` |
 
 The screens and acts in no journey: The deletion page, AI Engineering Overview,

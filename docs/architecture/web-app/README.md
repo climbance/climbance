@@ -2,7 +2,7 @@
 
 The web app serves AI Engineering, Algorithms and Knowledge. The routes
 below link to each page's behavior. The flow docs give the steps across
-pages, and the screen inventory covers web and mobile.
+pages, and the screen inventory lists every screen.
 [Flows](../flows/) · [Screen inventory](../core-package/screens.md)
 
 Use temporary sketches when they help resolve an open design question.
@@ -120,10 +120,10 @@ segment and preserve the query and fragment.
 - **The unsent code is keyed to the signed-in user, and signing out deletes
   it.** A browser can be shared between two accounts. The code a user has not
   submitted is that user's own, and the next account to sign in must not open
-  it. The phone keys its copy the same way.
+  it.
 - **The knowledge module keeps a copy of its content and of the user's log in
   the browser too**, in IndexedDB. `../core-package/knowledge/store.md` gives
-  why the native app and the web app keep the same copy.
+  the copy.
 
 ## Rules a page holds, specified elsewhere
 

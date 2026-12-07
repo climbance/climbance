@@ -81,7 +81,7 @@ fi
 # where the staging touches the docs, their generator or the owned sources: a
 # stale diagram, a citation naming a section that moved, or a source file with
 # no owner or with two fails the commit.
-if echo "$FILES" | grep -qE '^docs/architecture/|^tools/model_views\.py$|^src/climb/|^packages/(core|editor)/src/|^web/src/|^native/(src|editor)/'; then
+if echo "$FILES" | grep -qE '^docs/architecture/|^tools/model_views\.py$|^src/climb/|^packages/(core|editor)/src/|^web/src/'; then
     python3 tools/model_views.py check || exit 1
 fi
 # The package graph in `docs/architecture/modules.md` and the contracts generated
@@ -93,7 +93,7 @@ fi
 # The clients' import graph in `docs/architecture/client-modules.md`, where the
 # staging touches a client's or a shared package's TypeScript, the model, the
 # graph or its generator.
-if echo "$FILES" | grep -qE '^(web|native|packages/[^/]+)/.*\.tsx?$|^docs/architecture/(model\.toml|client-modules\.md)$|^tools/client_graph\.py$'; then
+if echo "$FILES" | grep -qE '^(web|packages/[^/]+)/.*\.tsx?$|^docs/architecture/(model\.toml|client-modules\.md)$|^tools/client_graph\.py$'; then
     python3 tools/client_graph.py check || exit 1
 fi
 # The schema graph in `docs/architecture/database/schema.md`, where the staging

@@ -131,9 +131,8 @@ app:
     uv run python -m climb.api --reload &
     npm --prefix web run dev
 
-# Regenerate the API's types in packages/core, which the pages and the native
-# app read, from the app's OpenAPI schema, after a route or a response model
-# changes.
+# Regenerate the API's types in packages/core, which the pages read, from the
+# app's OpenAPI schema, after a route or a response model changes.
 types:
     uv run python -m climb.api --openapi > packages/core/src/api/openapi.json
     cd web && npx openapi-typescript ../packages/core/src/api/openapi.json -o ../packages/core/src/api/schema.d.ts
@@ -264,60 +263,8 @@ match-by-hand *args:
 match *args:
     uv run climb match {{ args }}
 
-# --- the native app ---
-
-android_home := env_var_or_default("ANDROID_HOME", env_var("HOME") / "Library/Android/sdk")
-apk := "native/android/app/build/outputs/apk/release/app-release.apk"
-
-# The phone's editor page, bundled from native/editor and the shared editor into
-# the HTML string the app ships. A test fails while the string is stale.
-editor-page:
-    cd native && node editor/build.mjs
-
-# The shared core's, the shared editor's and the app's typechecks and tests. The core's run over the
-# fixtures the Python side generates, and the app's rules all live in the core.
-native-test:
+# The shared core's and the shared editor's type checks and tests. The core's
+# run over the fixtures the Python side generates.
+core-test:
     cd packages/core && npx tsc --noEmit && npx vitest run
     cd packages/editor && npx tsc --noEmit && npx vitest run
-    cd native && npx tsc --noEmit && npx vitest run --passWithNoTests
-
-# Regenerate native/android only when what it is generated from moved: the
-# config, the plugins or the dependencies. A clean prebuild discards the
-# compiled native code, so a TypeScript change skips it. The dev and release
-# apps differ by build type alone, so both build from one generated project.
-_prebuild:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    cd native
-    hash=$( (cat app.json package.json ../package-lock.json; find plugins -type f | sort | xargs cat) | shasum | cut -d' ' -f1)
-    if [ "$(cat android/.prebuild-hash 2>/dev/null)" != "$hash" ]; then
-        CI=1 ANDROID_HOME={{ android_home }} npx expo prebuild -p android --clean --no-install
-        echo "$hash" > android/.prebuild-hash
-    fi
-
-# The release APK (arm64 only), signed with the key in native/signing/, which git ignores.
-native-apk: _prebuild
-    cd native/android && ANDROID_HOME={{ android_home }} ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain -q
-    @ls -lh {{ apk }}
-
-# The release bundle Play takes, for every architecture, signed with the same key as the APK.
-# Raise android.versionCode in native/app.json before each upload: Play refuses a code it holds.
-native-aab: _prebuild
-    cd native/android && ANDROID_HOME={{ android_home }} ./gradlew bundleRelease --console=plain -q
-    @ls -lh native/android/app/build/outputs/bundle/release/app-release.aab
-
-# Install the release APK on the phone over USB. Set ANDROID_SERIAL with several attached.
-native-install:
-    {{ android_home }}/platform-tools/adb install -r {{ apk }}
-
-# The dev app ("Climb Dev") beside the release one. Rebuild it only after native changes.
-native-dev-apk: _prebuild
-    cd native/android && ANDROID_HOME={{ android_home }} ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --console=plain -q
-    {{ android_home }}/platform-tools/adb install -r native/android/app/build/outputs/apk/debug/app-debug.apk
-
-# Metro with Fast Refresh for the dev app, which reaches it and the local engine
-# (`just app`) over USB.
-native-dev:
-    {{ android_home }}/platform-tools/adb reverse tcp:8081 tcp:8090
-    {{ android_home }}/platform-tools/adb reverse tcp:8000 tcp:8000
-    cd native && npx expo start --localhost --port 8090

@@ -1,6 +1,6 @@
 # The design system
 
-The tokens, the shared components and the copy every page of both clients
+The tokens, the shared components and the copy every page of the web app
 follows. `areas.md` gives the parts of a page, and `diagrams.md` how a
 diagram and a table read. The Climbance design system on claude.ai shows
 them. `.design-sync/NOTES.md` gives how a sync updates it.
@@ -12,8 +12,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   rules for one thing. A page that wants an exception gets a different layout
   of the shared shapes instead, and a shape changes everywhere or nowhere.
 - **The tokens are the only place a colour, a radius, a spacing step, a type
-  size or a font family is defined**: `web/src/index.css` on the web and
-  `native/src/ui/tokens.ts` on the phone, named by the same roles. A value set
+  size or a font family is defined**, in `web/src/index.css`. A value set
   inside one component alone is a design no other component follows.
 - **Spacing between components and sections reads the role tokens**, `stack`,
   `section` and `gutter`, and inside a component the 0.25rem scale. The roles
@@ -76,8 +75,6 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   pass and a form never recalled stay grey.
 - **A running clock reads in a green of its own, `clock-running`.** A running
   clock is not a passed case, and a clock in the text colour looked stopped.
-- **The phone's colours come from the device's Material palette.** Colours it
-  has no role for, a verdict's outcomes and the brand's, live in one file.
 - **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
   one surface container below the panels, so a panel reads as a raised sheet
   without a border, in light and in dark.
@@ -110,25 +107,25 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   template's form map the language's tags to the same five code tokens. A form
   on a card is rendered from that mapping, since mounting an editor would ship
   the editor to show ten lines.
-- **A long line of code wraps, and continues under its own indent**, on both
-  clients: a question's code, a detail's example, a template's form, and a
-  fence naming a language or `output`. A phone fits some forty characters, and
-  scrolling sideways hides a line's end, often the part a question asks about.
+- **A long line of code wraps, and continues under its own indent**: a
+  question's code, a detail's example, a template's form, and a fence naming
+  a language or `output`. A phone fits some forty characters, and scrolling
+  sideways hides a line's end, often the part a question asks about.
 - **A wrapped part opens on a dim `↪`, and a copy returns the lines as
   written**, as an editor's soft wrap does. Without the mark a reader cannot
   tell a wrap from a new line, which can answer a question about what code
   prints. A backslash would read as Python's own line joining, and code copied
   with a break at each wrap would not run.
-- **`packages/core` cuts the rows, at a column count each client measures**,
-  so both clients break a line at the same place. A line breaks where VS Code
-  breaks one: at a space, after a comma, a dot or a closing bracket, or before
-  an opening bracket. A word is cut only where none of those is near the edge.
+- **`packages/core` cuts the rows, at a column count the web app measures.**
+  A line breaks where VS Code breaks one: at a space, after a comma, a dot or
+  a closing bracket, or before an opening bracket. A word is cut only where
+  none of those is near the edge.
 - **Authored prose reads on these tokens too.** Each of the markdown
   renderer's own variables is bound to a token. A document's title reads at
   the title role, and its headings at the heading role.
-- **A link in authored prose that leaves the app carries a `↗`**, on both
-  clients, so a reader pressing a link to the Python docs is not taken out of
-  a lesson unwarned. The web opens it in a new tab, the phone in the browser.
+- **A link in authored prose that leaves the app carries a `↗`**, so a reader
+  pressing a link to the Python docs is not taken out of a lesson unwarned.
+  The web app opens it in a new tab.
 
 ## Choosing a component
 

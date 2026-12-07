@@ -15,7 +15,7 @@ The engine's context: who uses it and what it reaches outside itself.
 ```mermaid
 flowchart TB
     engine["Climbance<br/>Serves generated problems, judges each submission against the problem's own cases, and schedules what to practise next."]
-    learner["Learner<br/>Solves problems, recalls templates and answers questions, on the web or the phone."]
+    learner["Learner<br/>Solves problems, recalls templates and answers questions, in a browser."]
     author["Author<br/>Generates and reviews the corpus, authors the content and deploys the engine."]
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
@@ -23,7 +23,7 @@ flowchart TB
     content_repo["Content repository<br/>The private repository of authored cards and modules under content/, seeded into the store."]
     image_registry["Image registry<br/>Holds the engine's image, built on each push to main and pulled by digest."]
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
-    learner -->|"practises in a browser [a web browser]; practises on a phone [Android, iOS]"| engine
+    learner -->|"practises in a browser [a web browser]"| engine
     author -->|"generates, reviews and seeds [a terminal]"| engine
     author -->|"authors cards and modules [git]"| content_repo
     engine -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
@@ -39,7 +39,7 @@ The engine's containers: what runs on its own, and what each talks to.
 
 ```mermaid
 flowchart TB
-    learner["Learner<br/>Solves problems, recalls templates and answers questions, on the web or the phone."]
+    learner["Learner<br/>Solves problems, recalls templates and answers questions, in a browser."]
     author["Author<br/>Generates and reviews the corpus, authors the content and deploys the engine."]
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
@@ -49,9 +49,8 @@ flowchart TB
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
     subgraph engine["Climbance"]
         web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-        native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
-        core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by both clients."]
-        shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by both clients."]
+        core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."]
+        shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
         proxy["Caddy<br/>Terminates TLS, keeps the certificates on a volume, and passes every request to the API."]
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
         broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
@@ -61,15 +60,11 @@ flowchart TB
         cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
     end
     learner -->|"practises in a browser [a web browser]"| web_app
-    learner -->|"practises on a phone [Android, iOS]"| native_app
     author -->|"generates, reviews and seeds [a terminal]"| cli
     author -->|"authors cards and modules [git]"| content_repo
     web_app -.->|"imports the rules and screens [npm workspace]"| core_package
-    native_app -.->|"imports the rules and screens [npm workspace]"| core_package
     web_app -.->|"imports the editor setup [npm workspace]"| shared_editor
-    native_app -.->|"imports the editor setup, bundled into the editor's WebView page [npm workspace]"| shared_editor
     web_app -->|"sends JSON with the session cookie [HTTPS]"| proxy
-    native_app -->|"syncs knowledge records and runs sittings, with an app token [HTTPS]"| proxy
     proxy -->|"passes every request [HTTP]"| api
     api -.->|"serves the built files [HTTP]"| web_app
     api -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
@@ -92,8 +87,8 @@ The Web app's components, and what each reads and writes.
 
 ```mermaid
 flowchart TB
-    core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by both clients."]
-    shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by both clients."]
+    core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."]
+    shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
     api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
     subgraph web_app["Web app"]
         web_shell["Web shell<br/>The navigation, the account menu, the signed-in devices, the error screen, the settings and the pages under no section."]
@@ -121,41 +116,11 @@ flowchart TB
     web_design_system -.->|"reads how code wraps, and the shape of each table and diagram"| core_package
 ```
 
-The Native app's components, and what each reads and writes.
-
-```mermaid
-flowchart TB
-    core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by both clients."]
-    shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by both clients."]
-    subgraph native_app["Native app"]
-        native_shell["Phone shell<br/>The account menu, the sign-in, the signed-in devices, the error screen, the settings and the reminder."]
-        native_design_system["Phone design system<br/>The tokens and the shared shapes every phone screen is built from: rows, sheets, sections, tables, prose and diagrams."]
-        native_editor["Phone editor<br/>The CodeMirror page in its WebView, and the app's own keyboard typing into it."]
-        native_practice["Phone practice screens<br/>The Algorithms overview, problems and technique details, and the AI Engineering tab."]
-        native_cards["Phone card screens<br/>The Cards tab, a card, a recall, and the judging and key-line exercises."]
-        native_sitting["Phone sitting<br/>A picked problem's screen: the statement, the Code tab and the Submissions tab, the timer, the review and the retirement request."]
-        native_knowledge["Phone knowledge screens<br/>The Knowledge tab, a module, a subtopic, the quiz screen, an exam and the lessons."]
-        native_knowledge_store["Phone knowledge store<br/>Keeps the phone's copy of the content and the user's log in SQLite, and syncs it in the background."]
-    end
-    native_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
-    native_knowledge -.->|"reads the copy and starts a sync"| native_knowledge_store
-    native_knowledge_store -.->|"runs the sync over the phone's copy"| core_package
-    native_practice -.->|"draws the board and the listing"| core_package
-    native_cards -.->|"draws the cards and their ladders; runs a recall; runs a judging or a key-line exercise"| core_package
-    native_cards -.->|"types a recall"| native_editor
-    native_sitting -.->|"runs the sitting's clock and submissions"| core_package
-    native_sitting -.->|"types the sitting's code"| native_editor
-    native_editor -.->|"bundles the editor setup into the WebView page"| shared_editor
-    native_shell -.->|"reads the devices, the export and the deletion"| core_package
-    native_design_system -.->|"reads a screen's readings and its sections; reads how code wraps, and the shape of each table and diagram"| core_package
-```
-
 The Shared core's components, and what each reads and writes.
 
 ```mermaid
 flowchart TB
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-    native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
     subgraph core_package["Shared core"]
         knowledge_schedule["Schedule<br/>Replays FSRS over a user's answers, rates each one, and reads each question's state."]
         gating["Gating<br/>Reads the levels, the groups and the prerequisite graph from the snapshot, and opens each group's new questions."]
@@ -198,15 +163,6 @@ flowchart TB
     web_app -.->|"runs the sitting's clock and submissions"| core_sitting
     web_app -.->|"reads the devices, the export and the deletion"| core_account
     web_app -.->|"reads how code wraps, and the shape of each table and diagram"| drawing
-    native_app -.->|"draws what each knowledge screen says"| knowledge_screens
-    native_app -.->|"runs a queue or an exam"| answering
-    native_app -.->|"runs the sync over the phone's copy"| client_store
-    native_app -.->|"draws the board and the listing; draws the cards and their ladders; reads a screen's readings and its sections"| practice_screens
-    native_app -.->|"runs a recall"| core_recall
-    native_app -.->|"runs a judging or a key-line exercise"| core_exercises
-    native_app -.->|"runs the sitting's clock and submissions"| core_sitting
-    native_app -.->|"reads the devices, the export and the deletion"| core_account
-    native_app -.->|"reads how code wraps, and the shape of each table and diagram"| drawing
 ```
 
 The API's components, and what each reads and writes.
@@ -216,7 +172,6 @@ flowchart TB
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-    native_app["Native app<br/>The phone client for Android and iOS; schedules the knowledge queues offline and syncs."]
     broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     subgraph api["API"]
@@ -232,7 +187,7 @@ flowchart TB
         mastery["Mastery<br/>Replays each technique's ability by Glicko-1 from the log on every read."]
         pick["Pick<br/>Names the next item: a template and the act that reviews it, read from the three folds."]
         predictions["Predictions<br/>Stores what each pick expected, from FSRS and from mastery, before the user acts on it."]
-        snapshot["Snapshot<br/>Serves the seeded content to both clients as one document, revalidated by its ETag."]
+        snapshot["Snapshot<br/>Serves the seeded content to the web app as one document, revalidated by its ETag."]
         knowledge_sync["Knowledge sync<br/>Stores a client's sync lines, refusing each line that names unknown content, and returns the user's records since a cursor."]
         knowledge_log["Knowledge log<br/>The eight append-only tables of the user's knowledge log: answers, stints, focuses and the rest."]
         problems["Problems<br/>Reads a problem from the corpus: its statement, its templates and its test cases."]
@@ -280,9 +235,7 @@ flowchart TB
     attempt_claims -->|"appends each claim"| database
     self_labels -->|"appends each label"| database
     web_app -.->|"loads the content"| snapshot
-    native_app -.->|"loads the content"| snapshot
     web_app -->|"syncs answers and sessions"| knowledge_sync
-    native_app -->|"syncs answers and sessions"| knowledge_sync
     knowledge_sync -->|"appends each line"| knowledge_log
     knowledge_log -->|"appends to the user's knowledge log"| database
     snapshot -.->|"reads the seeded content"| database
@@ -308,7 +261,6 @@ flowchart TB
     web_app -.->|"reads each author page's figures"| author_reads
     author_reads -.->|"counts and lists the store's records"| database
     web_app -->|"signs in and out"| sign_in
-    native_app -->|"signs in, exchanging a one-time code for a token"| app_tokens
     app_tokens -->|"passes the same provider callback"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database
     app_tokens -->|"stores each one-time code and app token"| database
@@ -393,7 +345,7 @@ and each component is a file named by its id.
 |---|---|
 | [`model.toml`](model.toml) | The engine's elements as one model: each element's stable id, its role, the doc that specifies it, the source files it owns, its relations, each flow as an ordered list of them, each machine as its states and transitions, and each user journey. The views above, each flow's diagram and each machine's state diagram in its page, and the journeys' table are generated from it |
 | [`modules.md`](modules.md) | The engine's Python packages and the imports between them, grouped by the containers whose code reaches each package. Generated from `src/climb` and `model.toml` |
-| [`client-modules.md`](client-modules.md) | The clients' TypeScript modules and the imports between them: the web app and the native app, then the shared packages per file, grouped by the clients that reach each file. Generated from the workspaces' sources |
+| [`client-modules.md`](client-modules.md) | The web app's TypeScript modules and the imports between them, then the shared packages per file. Generated from the workspaces' sources |
 | [`concepts/terms/`](concepts/terms/) | Every word this project gives its own meaning, a file per group |
 | [`concepts/invariants.md`](concepts/invariants.md) | The properties the system holds at all times |
 | [`concepts/repo-constraints.md`](concepts/repo-constraints.md) | How this repo is built, the meta-rule, and the calibration corpus |
@@ -417,7 +369,6 @@ and each component is a file named by its id.
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |
 | [`proxy/`](proxy/README.md) | Caddy, its certificates and why it serves no files |
 | [`content-repo/`](content-repo/README.md) | Cards, the card graph, how a card and a subtopic share a technique, modules, questions, lessons |
-| [`core-package/`](core-package/README.md) | The three layers both clients share, the fixtures, every screen of both clients, and the knowledge module's rules |
-| [`shared-editor/`](shared-editor/README.md) | The CodeMirror setup for editing Python that both clients import |
+| [`core-package/`](core-package/README.md) | The three layers of the shared core, the fixtures, every screen of the web app, and the knowledge module's rules |
+| [`shared-editor/`](shared-editor/README.md) | The CodeMirror setup for editing Python that the web app imports |
 | [`web-app/`](web-app/README.md) | App routes, the shared shell and layout, page behavior, and the design system |
-| [`native-app/`](native-app/README.md) | The phone client: offline practice, typing code, the editor's measurements |

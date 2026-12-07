@@ -95,8 +95,8 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   A graduated card is done.
 - **Lapsed**: the card state of a graduated card one of whose templates has
   since had a review rated Again.
-- **Card step**: a started card's place on the way to graduation, as both
-  clients show it: Learn, Wait, Check or Kept. Derived from the card's status.
+- **Card step**: a started card's place on the way to graduation, as the web
+  app shows it: Learn, Wait, Check or Kept. Derived from the card's status.
 
 ## Recall and short exercises
 

@@ -1,7 +1,7 @@
 # The login
 
-The page at `/login` and the phone's Login screen, under no section and open
-without a session. `../../../api/sign-in.md` gives the sign-in flow.
+The page at `/login`, under no section and open without a session.
+`../../../api/sign-in.md` gives the sign-in flow.
 
 - **The login page, the privacy policy, the terms of use and the deletion
   page carry no navigation.** The four pages open without a session, and

@@ -88,7 +88,7 @@ without redefining them.
 ## Sync
 
 - **Snapshot**: the whole content of every live module as one JSON document,
-  at snapshot format 6, which both clients load.
+  at snapshot format 6, which the web app loads.
 - **Sync line**: one knowledge record as a client writes it and the sync
   carries it, named by its kind and its `client_id`.
 - **Outbox**: the knowledge records a client holds that the engine has not

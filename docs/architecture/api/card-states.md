@@ -138,7 +138,7 @@ Deferred, since only use answers each:
 
 - **A card's status carries what the card still waits for**: each spaced
   check, whether a probe is left to solve, and each lapse with its form and
-  the day of the failed review. The two clients compute the card step from
+  the day of the failed review. The web app computes the card step from
   the status, as `../web-app/pages/cards/card/README.md` gives. The card
   state alone names where the card is and leaves out the event that moves the
   card on.

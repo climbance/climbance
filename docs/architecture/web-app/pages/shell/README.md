@@ -11,13 +11,13 @@ signed-in devices and the error screen that replaces a page that threw.
   account menu sit at the right.
 - The main links are Algorithms and Fundamentals, in that order. A section
   stays selected on its detail and activity pages.
-- **AI Engineering is in no main link and no phone tab until its launch.**
+- **AI Engineering is in no main link until its launch.**
   The section's activities are still changing, so the app opens on
   Algorithms. A saved link still opens each AI Engineering page, with the
   section's sidebar. A development build links the section first, so the
   author reaches the section while building it. `sectionLinked` and
-  `APP_HOME` in `packages/core` name the linked sections and the page the
-  app opens on, for both clients.
+  `APP_HOME` in `packages/core` name the linked sections and the page the app
+  opens on.
 - **The section's pages sit in the frame's sidebar.** AI Engineering's are
   Overview and Tasks. Algorithms' are Overview, Problems
   and Cards. Fundamentals lists Overview, then the released modules in the
@@ -35,7 +35,7 @@ signed-in devices and the error screen that replaces a page that threw.
   breadcrumb, since the sidebar marks it.
 - At phone width the logo shows its symbol alone, and the main links scroll
   sideways when space runs out. The sidebar becomes a row of underlined
-  tabs under the main bar. The native app uses bottom tabs.
+  tabs under the main bar.
 - **The logo's symbol reads in the brand colour, and its word in the text
   colour.** `../../brand.md` gives the logo and where the brand appears.
 
@@ -100,20 +100,20 @@ read found.
 
 ## The signed-in devices
 
-- **Signed-in devices open from the account menu**, as a dialog on the web
-  and a screen on the phone. The list names every browser and app signed in
-  as the account, by its name and when it was last used, with a press to
-  revoke it. A lost phone or a browser left signed in
-  elsewhere is cut off there, where its own sign-out cannot reach.
-- **The list names the device it is read on**, on both clients, and that row
-  signs out rather than revoking. Signing out sends the outbox first, and a
-  bare revoke would leave the outbox unsent.
+- **Signed-in devices open from the account menu, as a dialog.** The list
+  names every browser and app signed in as the account, by its name and when
+  it was last used, with a press to revoke it. A lost phone or a browser
+  left signed in elsewhere is cut off there, where its own sign-out cannot
+  reach.
+- **The list names the device it is read on**, and that row signs out rather
+  than revoking. Signing out sends the outbox first, and a bare revoke would
+  leave the outbox unsent.
 - **A browser is named by its agent's browser and system**, such as Chrome
   on macOS. An app is named by the device name it signed in with.
 
 ## The error screen
 
-- **A screen that throws is replaced by an error screen**, on both clients.
-  The screen says the error was reported, and offers Reload and Send
-  feedback. Without it a throw in one screen leaves a blank page, and the user
-  cannot tell a fault from a page still loading.
+- **A screen that throws is replaced by an error screen.** The screen says
+  the error was reported, and offers Reload and Send feedback. Without it a
+  throw in one screen leaves a blank page, and the user cannot tell a fault
+  from a page still loading.

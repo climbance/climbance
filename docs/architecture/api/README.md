@@ -26,7 +26,7 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
 
 ## Client error reports
 
-- **Each client reports an error it did not handle, and the API writes the
+- **The web app reports an error it did not handle, and the API writes the
   report as one line of its log.** The report names the user, the client, the
   build, the page and the error's message and stack, and no code the user
   typed. A table is rejected, since the log already keeps 14 days and the
@@ -51,7 +51,7 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
   account, so the author's generation and evals never count against a user.
 - **A call past the cap is refused with a 429 and the message "50 model calls
   a day is the cap".** The run caps in `submission.md` answer the same way,
-  and each client shows the message as it shows a run cap's.
+  and the web app shows the message as it shows a run cap's.
 
 ## Routes that wait
 

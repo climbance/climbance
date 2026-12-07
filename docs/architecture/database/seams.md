@@ -108,9 +108,9 @@ and by `sign-in`, in `../journeys/account.md`.
 
 These hand-offs cross two features, and the store cannot show them broken.
 
-- **The device's copy and its outbox, in `first-run.md` and
-  `phone-offline.md`, live on the device.** The store holds only the lines a
-  sync delivered, so an answer stuck in an outbox leaves no row.
+- **The device's copy and its outbox, in `first-run.md`, live on the
+  device.** The store holds only the lines a sync delivered, so an answer
+  stuck in an outbox leaves no row.
 - **A line the sync refused stores nothing.** The client error report goes to
   the API's log, which the operator reads for its 14 days.
 - **A run fault, a feedback note and an author inbox row are read whole.**

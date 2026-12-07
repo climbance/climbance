@@ -18,8 +18,7 @@ credential handling is the engine's own.
   `prompt=select_account`.** Without the prompt, a browser already signed in to
   one Google or GitHub account signs in as that account. A person with two
   accounts could then not pick the other. Signing out of the engine leaves the
-  provider's session in place, and on the phone the sign-in sheet shares the
-  browser's session.
+  provider's session in place.
 - **An `identities` row links a provider's user id to a user id the engine
   mints at the first sign-in.** The log keys on the engine's id, so adding or
   replacing a provider rewrites no record.
@@ -111,7 +110,7 @@ credential handling is the engine's own.
   token alike.** The list reads it to the minute, and most requests then read
   the session and commit nothing.
 - **The account menu lists every signed-in device, each browser's session and
-  each app's token, and revokes any one of them, on either client.** Signing
+  each app's token, and revokes any one of them.** Signing
   out in the app revokes that app's token.
 
 ## The dev login

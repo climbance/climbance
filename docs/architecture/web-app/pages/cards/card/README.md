@@ -1,23 +1,13 @@
 # A card
 
-The page at `/algorithms/cards/:slug` and the phone's Card screen: a card's
-trigger, its
-brief and its templates, its ladder and probes, and the press starting its
-run. `../../../../content-repo/cards.md` gives the card, and
+The page at `/algorithms/cards/:slug`: a card's trigger, its brief and its
+templates, its ladder and probes, and the press starting its run.
+`../../../../content-repo/cards.md` gives the card, and
 `../../../../flows/starting-a-card-run.md` and
 `../../../../flows/solving-a-rung.md` the flows a card starts.
 
-- **The phone's card reads its ladder and its probes as sections.** The web
-  reads each rung under the forms it practises and the probes in its panel.
-  A rung and a probe each open the phone's Problem screen, named by the card,
-  and the sitting it opens returns to that card.
-- **The phone starts a card's run from the bar at the bottom of Card.** The
-  run is the card's act until one is open, and the note above the press
-  says the ladder counts from it. Starting draws
-  the probes and opens the run on both clients, and the sittings it counts are
-  sat on either. Once a
-  run is open the bar holds the next rung, and the run's progress and its
-  recall read at the top of the card, as on the web.
+- **The card reads each rung under the forms it practises, and the probes in
+  its panel.**
 
 ## The steps of a run
 
@@ -44,7 +34,8 @@ run. `../../../../content-repo/cards.md` gives the card, and
   page.
 - **`packages/core` computes the step and the line from the card's status.**
   `../../../../api/card-states.md` gives the status, which a card's page and
-  a card's row both carry, so both clients show one step for one card.
+  a card's row both carry, so the page and the row show one step for one
+  card.
 - **The web's card shows the strip in its panel, and a started card's row
   shows the strip with the step's name.** A row has no room for the line,
   and the card's page is one press away.

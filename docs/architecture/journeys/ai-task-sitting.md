@@ -20,7 +20,7 @@ component below is named by its id in `../model.toml`.
 ## 1. The way in
 
 - **AI Engineering Tasks lists landed tasks** at `/ai-engineering/tasks`.
-  A task row opens its web sitting. The phone opens that page in a browser.
+  A task row opens its sitting.
 - **`ai-sitting` opens the learner's sitting on the task, or reads the one
   open.** `POST /api/ai-tasks/:task_id/sittings` answers the sitting with the
   served task, its attempts and the hidden gradings left.

@@ -1,6 +1,6 @@
 # A page's areas
 
-The parts every page of both clients is built from: the header, the body, the
+The parts every page of the web app is built from: the header, the body, the
 act, the rows and panels, and the sections of a long page.
 `design-system.md` gives the tokens each part reads.
 
@@ -15,11 +15,10 @@ act, the rows and panels, and the sections of a long page.
 - **The header reads in every reading of the page**, loading and failed
   included. A page whose header waits for its record leaves a reader on a
   failed load with no title and no way back.
-- **Each part of a page is one shared component per client**: the header,
-  the four readings, a row, a section's heading and its panel. Every page
-  uses it, the knowledge pages and the engine pages alike. A part copied
-  into one page drifts from the rest, and the two families of pages read as
-  two apps.
+- **Each part of a page is one shared component**: the header, the four
+  readings, a row, a section's heading and its panel. Every page uses it,
+  the knowledge pages and the engine pages alike. A part copied into one
+  page drifts from the rest, and the two families of pages read as two apps.
 - A shared component renders the page's loading, failed and empty states.
   [Read states](pages/shell/README.md#loading-errors-and-empty-results)
 - **One page asks for one act.** The board asks what to practise next, a card in
@@ -27,10 +26,9 @@ act, the rows and panels, and the sections of a long page.
   asks for a submission. The clock's press sits in the bar as a control, not as
   an act the page waits on. A page offering two acts of equal weight makes the
   user choose before the flow asks them to.
-- **The act reads as the page's one primary press.** The phone holds it in
-  the bar at the bottom of the screen, where the thumb rests, and the web
-  holds it in the page. A second way in reads at a lower weight, as the
-  module's Take a test does beside Study this module.
+- **The act reads as the page's one primary press**, held in the page. A
+  second way in reads at a lower weight, as the module's Take a test does
+  beside Study this module.
 
 
 ## The two layouts
@@ -88,9 +86,9 @@ act, the rows and panels, and the sections of a long page.
 - **A row's counts read as one cluster at its right**, each count beside the
   word it counts. A row with nothing counted says so in one word, since three
   counts of nothing say less than `never` does.
-- **Below 640px the counts read on a line under the title, on both clients.**
-  At the right, the counts keep their width and leave the title a column a
-  word or two wide.
+- **Below 640px the counts read on a line under the title.** At the right,
+  the counts keep their width and leave the title a column a word or two
+  wide.
 - **A panel holds what a page carries beside its reading**: a block on the
   card surface, with no border. The counts a card run reached and a
   submission's verdict are each one. Every panel carries the same radius and
@@ -122,8 +120,8 @@ act, the rows and panels, and the sections of a long page.
 ## Sections
 
 - **Collapsible sections start open and close from their headings.** The
-  count beside a closed heading stays visible. On the web, a card's
-  sections stay open for continuous reading.
+  count beside a closed heading stays visible. A card's sections stay open
+  for continuous reading.
 - **Which sections a reader closed is not stored**, in the browser or
   anywhere else, so a reload opens every section again.
 - **A section of rows sits in a panel under its heading**, the rows edge to
@@ -132,10 +130,9 @@ act, the rows and panels, and the sections of a long page.
 - **A section of prose reads bare under its heading.** A code block inside it
   is then the only box on the page. A panel around the prose put a box inside
   a box and cost four characters of a phone's code width.
-  The web's card is the exception: its explanation and its reference read
-  in panels, as `pages/cards/card/README.md` gives, and hold no code block.
-- **A lesson and the phone's card brief are cut at their `##` headings**,
-  each heading a section of the page. The web's card reads its brief by its
-  five sections instead. Without a panel, a heading inside a section would
-  read as a section of its own, so no section holds one. Text before the first
-  heading reads under the brief's own title.
+  The card is the exception: its explanation and its reference read in
+  panels, as `pages/cards/card/README.md` gives, and hold no code block.
+- **A lesson is cut at its `##` headings**, each heading a section of the
+  page. The card reads its brief by its five sections instead. Without a
+  panel, a heading inside a section would read as a section of its own, so
+  no section holds one.

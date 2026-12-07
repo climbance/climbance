@@ -1,18 +1,17 @@
 # An exam
 
 The page at `/knowledge/:module/exam` shows the choices for a Foundations
-practice exam, then runs it. The phone shows the choices on Exam and
-runs the exam on the quiz screen.
+practice exam, then runs it.
 
 - **The module supplies the exam's scope.** The learner chooses the exam's
   size.
-- The exam draws its questions when it starts. A web reload returns to
-  setup. Done returns to the module.
+- The exam draws its questions when it starts. A reload returns to setup.
+  Done returns to the module.
 
 - **The Foundations exam samples released questions from its module.**
   Its size is the same synced setting as in Settings. A valid changed size
   saves shortly after typing stops, when the exam starts, or on leaving the
   choices. The same value is written once across those events.
-- **An exam stores its answers together at its end**, as the phone does. An
-  exam stopped before its last question stores the answers given. An exam in
-  a closed tab leaves no record.
+- **An exam stores its answers together at its end.** An exam stopped before
+  its last question stores the answers given. An exam in a closed tab leaves
+  no record.

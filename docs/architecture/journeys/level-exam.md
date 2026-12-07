@@ -8,7 +8,7 @@ missed answers read back.
 `../core-package/knowledge/exams.md` gives the rules of an exam, and this
 page cites it rather than restating them. Each component below is named by
 its id in `../model.toml`. Every rule in this journey runs on the device, in
-`packages/core`, on the web and on the phone alike.
+`packages/core`.
 
 ## Workflows
 
@@ -42,9 +42,8 @@ its id in `../model.toml`. Every rule in this journey runs on the device, in
   [Answering](../web-app/pages/knowledge/queue/README.md#answering)
 - **The exam stores its answers together at its end.** An exam stopped before
   its last question stores the answers given and its stint.
-- **An exam in a closed tab or a killed app leaves no record.** A web reload
-  returns to the exam's choices, since a second draw would be a different
-  exam.
+- **An exam in a closed tab leaves no record.** A reload returns to the
+  exam's choices, since a second draw would be a different exam.
 - **The exam's answers carry no measure, so the schedule reads them.** Each
   answer moves its question's state as a queue's answer does. A baseline
   test's answers differ, as `../core-package/knowledge/baseline-tests.md`
@@ -57,16 +56,6 @@ its id in `../model.toml`. Every rule in this journey runs on the device, in
   [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
 - **A practice exam saves a stint.** The stint names no module and no topic,
   and no later read uses it beyond the export.
-
-## Where the web and the phone differ
-
-`../core-package/screens.md` marks an exam and its results `by platform`, and
-gives the reason.
-
-- **The web runs an exam on its own page, and the phone on the quiz screen.**
-  The web's exam page holds its sample in memory, so a reload returns to the
-  choices without discarding a record. The phone has no reload, and its quiz
-  screen runs every queue and exam.
 
 ## What each step stores, and what reads it
 

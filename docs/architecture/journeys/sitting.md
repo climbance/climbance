@@ -20,42 +20,40 @@ rules.
 
 ## 1. Choosing a problem
 
-- **The web and phone offer problems from the board, a technique page, and
-  the Problems list.** The web routes are `/algorithms`,
-  `/algorithms/techniques/:technique`, and `/algorithms/problems`. On the
-  phone, the Algorithms tab opens the board.
+- **The web app offers problems from the board, a technique page, and the
+  Problems list.** The routes are `/algorithms`,
+  `/algorithms/techniques/:technique`, and `/algorithms/problems`.
   `../web-app/pages/practice/board/README.md` gives the board.
 - **The board serves one pick above its lists.** The pick is the schedule's
   offer, read by `pick` from the three folds.
 - **`practice-screens` in the shared core computes what each of the three
-  pages says**, so both clients name the same rows in the same order.
+  pages says.**
 - **Choosing stores nothing.** A candidate is listed without its statement, as
   the drill loop's step 2 gives.
 
 ## 2. Reading the statement
 
-- **Opening a problem serves its statement and mints nothing.** The web opens
-  `/algorithms/problems/:problemId`, and the phone opens the Problem screen.
+- **Opening a problem serves its statement and mints nothing.** The web app
+  opens `/algorithms/problems/:problemId`.
   `problems` reads the statement from the corpus. The line above the statement
   names the difficulty, techniques, and the user's counts on the problem and
   its cards.
 - **A user may open any number of statements and leave.** No record says a
   problem was opened, as `../api/sitting.md` gives.
-- **A query parameter on the web names where the user came from**, and the way
-  back returns there. `../web-app/pages/problems/problem/README.md` gives
+- **A query parameter names where the user came from**, and the way back
+  returns there. `../web-app/pages/problems/problem/README.md` gives
   `?technique=`, `?card=` and `?from=problems`.
 
 ## 3. The timer and the editor
 
 - **A timer starts when the user presses Start timer.** `sitting` stores the
   timer, and `core-sitting` in the shared core sends the requests that start,
-  pause, resume and stop it, on both clients. Practice is untimed until then.
-- **The user pauses the timer.** A hidden page or a backgrounded app leaves
-  it as it is. The server stores each pause as an interval and excludes it
-  from the elapsed time.
-- **The editor proposes no standard-library name.** The phone's own keyboard
-  offers the names the file already declares. `../flows/drill-loop.md` gives
-  both rules under The editor.
+  pause, resume and stop it. Practice is untimed until then.
+- **The user pauses the timer.** A hidden page leaves the timer as it is. The
+  server stores each pause as an interval and excludes it from the elapsed
+  time.
+- **The editor proposes no standard-library name.** `../flows/drill-loop.md`
+  gives the rule under The editor.
 - **The editor opens on the user's work in progress, and never on a solve.**
   A press offers to restore the last solve, and an attempt made after it
   carries `restored`, which mastery does not count as a solve.
@@ -78,8 +76,8 @@ rules.
   arguments, the expected value and the value returned or the exception
   raised.
 - **A sandbox that answers no result stores a run fault and no attempt.** The
-  user is answered 503, and the fault still counts against the caps. Each
-  client shows the refusal under the editor: the sandbox failed on this run,
+  user is answered 503, and the fault still counts against the caps. The
+  page shows the refusal under the editor: the sandbox failed on this run,
   and the run still counts. The editor keeps the code.
 - **A solve does not end an untimed sitting.** The user may submit a better
   form in the same sitting, and the verdict is read through the first solve.
@@ -89,36 +87,22 @@ rules.
 ## 5. The claim and the label
 
 - Regular submissions show their code and verdict. The technique-credit
-  form is hidden on web and phone. The engine keeps existing claims and
-  credits the problem's own techniques when there is no claim.
+  form is hidden. The engine keeps existing claims and credits the problem's
+  own techniques when there is no claim.
 - **A problem opened from a card offers the card's next rung** beside the way
   back, once it is solved.
 
 ## 6. Asking for a retirement
 
 - **A quiet press under the statement asks the author to retire the problem.**
-  The web opens a dialog and the phone a sheet. The request names
-  `defective` or `copied` and a required note.
+  The press opens a dialog. The request names `defective` or `copied` and a
+  required note.
 - **`retirement-requests` stores the request, and the problem stays served.**
   The author reads it on the inbox and retires the problem by hand, in the
   `author-review` journey.
 - **The user learns of a retirement only from the problem's page**, which
   says the problem is retired and serves nothing. A reply on a kept problem
   is deferred, as `../api/retirement-requests.md` gives.
-
-## Where the web and the phone differ
-
-`../core-package/screens.md` marks a sitting `by platform`, and gives the
-reasons.
-
-- **The phone holds the statement, the editor and the submissions as three
-  tabs** under one bar holding the timer. The web holds the statement and the
-  editor side by side on one page, and the submissions in a tab beside the
-  statement.
-- **The phone's own keyboard types the code**, as `../native-app/README.md`
-  gives.
-- **Signing out on the phone deletes the unsent code** with the rest of the
-  phone's copy. The web keeps the draft in the browser.
 
 ## What each step stores, and what reads it
 

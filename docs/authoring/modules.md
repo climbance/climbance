@@ -138,8 +138,8 @@ precedence over this file.
   with levels matched up to `match_up_to`. An `[[edge]]` carries an `offset`
   where a prerequisite needs more depth.
 - **A module's topic map gives each relation exactly one subtopic.** Other
-  subtopics use it as a premise. Clients use the needs graph to list and
-  serve topics, breaking ties by topic order in `course.toml`.
+  subtopics use it as a premise. The web app uses the needs graph to list
+  and serve topics, breaking ties by topic order in `course.toml`.
 - **The graph is content.** An edit to the graph is followed by `just
   seed-module <slug>`, whose checker refuses a cycle and an unknown subtopic.
   The unlocks are recomputed from the answers, so an edit never loses
@@ -177,5 +177,5 @@ precedence over this file.
    Add `requirements.txt` where its snippets import a library, and
    `check.toml` where a rule skips something.
 3. Write L1 banks for every subtopic, then run the module check and `just
-   seed-module <slug>`. Both clients fetch the seeded module as their next
+   seed-module <slug>`. The web app fetches the seeded module as its next
    snapshot.

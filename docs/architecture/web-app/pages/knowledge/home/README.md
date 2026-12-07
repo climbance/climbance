@@ -1,8 +1,8 @@
 # Fundamentals
 
-The page at `/knowledge`, the Fundamentals overview, and the phone's Home
-screen. It takes the Algorithms overview's skeleton: the page header, the hero,
-the list of modules, and a right column that a narrow window reads last.
+The page at `/knowledge`, the Fundamentals overview. It takes the Algorithms
+overview's skeleton: the page header, the hero, the list of modules, and a
+right column that a narrow window reads last.
 
 ## The hero
 

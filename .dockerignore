@@ -14,9 +14,6 @@ docs
 **/__pycache__
 .env
 CLAUDE.local.md
-# the workspace's packages and the native app, which the image never reads.
-# The app's manifest stays: npm installs a workspace knowing every member
+# the workspace's installed packages, which the image never reads
 node_modules
-native/*
-!native/package.json
 packages/*/node_modules

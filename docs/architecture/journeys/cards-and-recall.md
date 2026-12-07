@@ -3,8 +3,7 @@
 A user studies one technique through its card: reads the card, starts a run,
 solves the ladder's rungs and a probe, and recalls each template from memory.
 This page follows the `cards-and-recall` journey in `../model.toml`. It starts
-at `/algorithms/cards` on the web and the Cards tab on the phone. It ends
-at a card graduated.
+at `/algorithms/cards`. It ends at a card graduated.
 
 `../flows/starting-a-card-run.md`, `../flows/solving-a-rung.md` and
 `../flows/recalling-a-template.md` give the rules of each step, and this page
@@ -22,10 +21,8 @@ card states. Each component below is named by its id in `../model.toml`.
 ## 1. The cards list
 
 - **The cards list opens with Continue studying, then the kept cards.** The
-  phone then lays out the cards not started by depth in the card graph, the
-  root cards first, each depth under its own heading. The web groups them by
-  topic. `../web-app/pages/cards/cards/README.md` gives the page, and
-  `../content-repo/card-graph.md` gives depth.
+  list groups the cards not started by topic.
+  `../web-app/pages/cards/cards/README.md` gives the page.
 - **A row names its card's technique, its card state, and the required cards
   a locked card waits on.** `card-states` derives each card state and each
   lock from the log on every read, so the list reads no stored verdict.
@@ -44,8 +41,7 @@ card states. Each component below is named by its id in `../model.toml`.
 ## 2. Reading a card
 
 - **The card page shows the trigger, the brief and the templates before any
-  run opens.** It opens at `/algorithms/cards/:slug` on the web and on the
-  phone's Card screen.
+  run opens.** It opens at `/algorithms/cards/:slug`.
   `../web-app/pages/cards/card/README.md` gives the page.
 - **Each template's form is hidden until the user reveals it.** The hidden
   state names how many lines the form runs to, so the user decides whether to
@@ -64,9 +60,8 @@ card states. Each component below is named by its id in `../model.toml`.
 
 ## 3. Starting the run
 
-- **The press starting the run sits in a panel at the top of the web's card,
-  and in the bar at the bottom of the phone's Card.** The note beside the
-  press says the ladder counts from the start.
+- **The press starting the run sits in a panel at the top of the card.** The
+  note beside the press says the ladder counts from the start.
 - **Learners can start with any card.** The board uses prerequisite progress
   when it suggests a card.
 - **The press mints a card run through `card-runs`, carrying when the run
@@ -103,15 +98,15 @@ card states. Each component below is named by its id in `../model.toml`.
 ## 5. Recalling a template
 
 - **A recall opens from a template's press on the card, from the run's recall
-  press, or from the board's pick.** The web page for a named template is
-  `/algorithms/cards/:slug/recall/:template`. The web draws a template at
-  `/algorithms/cards/:slug/recall`. The phone opens the Recall screen.
+  press, or from the board's pick.** The page for a named template is
+  `/algorithms/cards/:slug/recall/:template`. The web app draws a template
+  at `/algorithms/cards/:slug/recall`.
   `../web-app/pages/cards/recall/README.md` gives the page.
 - **`core-recall` draws the template where the user named none**, never
   recalled first, then least recently recalled. A drawn recall shows the
   trigger and withholds the title.
 - **The file is blank but for the signature the cases call.** The editor
-  proposes no library name, on either client.
+  proposes no library name.
 - **The notes are the one hint before the run.** `core-recall` offers them,
   and the recall attempt records whether they were taken. The form shows
   only after the run.
@@ -161,23 +156,6 @@ card states. Each component below is named by its id in `../model.toml`.
 - **A review rated Again on a graduated card's template lapses the card.**
   The lapsed card graduates again on recalls alone, one rated Good per lapsed
   template once its check opened.
-
-## Where the web and the phone differ
-
-`../core-package/screens.md` marks every screen of this journey `same`. The
-differences are in layout and input.
-
-- **The web's cards list draws the edges of the card graph in a gutter.** The
-  phone, and the web below 640px, name each card's required cards on the row
-  instead, since one column has no room for the gutter.
-- **The phone starts the run from a bar at the bottom of Card**, and the bar
-  then holds the next rung. The web holds the press in a panel at the top.
-- **The phone's Recall screen types the form on the app's own keyboard**, as
-  `../native-app/README.md` gives. A menu switches between the card's
-  templates on both clients.
-- **The phone reads the cards from the engine and keeps no copy.** With no
-  connection, the Cards tab and each screen under it say so, as the
-  `phone-offline.md` journey follows.
 
 ## What each step stores, and what reads it
 

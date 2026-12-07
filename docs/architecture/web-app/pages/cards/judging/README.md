@@ -1,9 +1,8 @@
 # Judging a solution
 
-The page at `/algorithms/drills/judge` and the phone's Judge screen: the first
-short exercise,
-served at a phone's width on both clients. `../../../../api/short-exercises.md`
-gives the exercise and `../../../../cli/exercise-items.md` the items.
+The page at `/algorithms/drills/judge`: the first short exercise, served at a
+phone's width. `../../../../api/short-exercises.md` gives the exercise and
+`../../../../cli/exercise-items.md` the items.
 
 - Saved drill links still work. The `?card=` parameter limits the drill
   to one card’s forms.

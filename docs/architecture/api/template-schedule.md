@@ -96,7 +96,7 @@ check is owed, and when a graduated template is due again.
   migration. Each stored prediction names the settings it was made under, so
   a calibration compares it with the model that made it.
 - **The template settings stay on the engine.** The question settings reach
-  both clients in the snapshot. The template schedule runs on the server
+  the web app in the snapshot. The template schedule runs on the server
   alone, so changing it ships no snapshot and regenerates no fixture.
 - **The settings start equal to the questions'**: the FSRS-6 default
   parameters, desired retention 0.9, learning steps of 1 and 10 minutes, a

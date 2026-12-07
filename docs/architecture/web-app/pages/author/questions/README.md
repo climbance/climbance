@@ -20,7 +20,7 @@ with the lessons, the cards and the problems pages.
   `/api/author/concepts/:module/:slug`**, one concept at a time. The seed
   stores each concept of a module written by concept, as
   `../../../../cli/seed.md` gives. The snapshot carries no concept, since no
-  learner reads one, and a phone would download every claim for nothing.
+  learner reads one, and a client would download every claim for nothing.
 
 ## Filters
 

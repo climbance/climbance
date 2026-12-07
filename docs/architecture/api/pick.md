@@ -96,8 +96,8 @@ user's cards hold.
   pick would serve them. A card with no step comes last, the most recently
   studied first.
 - **The board still sends the up to three offers under the pick as
-  `offers`**, for phone builds that list them. No current client lists them:
-  each one is a started card's next step, or a later offer on the same card.
+  `offers`**, and the web app lists none of them. Each offer is a started
+  card's next step, or a later offer on the same card.
 
 ## The in-flight cap
 

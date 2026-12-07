@@ -1,7 +1,7 @@
 # The problem listing
 
-The page at `/algorithms/problems`, and Algorithms → Problems on the phone:
-every problem the corpus serves, filtered and read in pages.
+The page at `/algorithms/problems`: every problem the corpus serves, filtered
+and read in pages.
 
 The header's note reads "Practice outside a card. The technique shows after
 you solve." The page has no side column and no heading over the list.
@@ -34,10 +34,6 @@ you solve." The page has no side column and no heading over the list.
 - **The search asks the engine once typing pauses.** Each pause replaces the
   URL rather than adding a step, so the browser's back button skips the
   letters typed.
-- **The phone's Problems tab reads the listing as the web's page does.** A
-  row opens the phone's Problem screen. The filters live in the tab while it
-  is open, since the phone has no URL to keep them in, and the way back
-  returns to the tab as it was.
 
 ## Above the list
 

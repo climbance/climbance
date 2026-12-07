@@ -1,20 +1,15 @@
 # Shared core
 
-The web and the native app import one TypeScript package, `packages/core`, and
-each keeps a look of its own. The two apps are ways into one learner model, and
-each feature sits on the platforms where it works.
+The web app imports one TypeScript package, `packages/core`, and keeps a look
+of its own.
 
 ## Three layers
 
 - **Three layers divide the code.** The rules live in the core, as one copy. A
   screen's labels, counts and offered acts live in the core too, tested once.
-  The look and the interaction belong to each platform.
-- **A platform may change how a thing looks and how it is used, and never what
-  it computes, says or offers.** A difference in what two platforms say is a
-  bug, and a difference in how they look is a choice.
-- **The knowledge queues are scheduled on the device by the core, on the web
-  and the phone alike.** The phone must work offline, and one user practising
-  on both has to see one behaviour.
+  The look and the interaction belong to the web app.
+- **The knowledge queues are scheduled on the device by the core**, so a
+  queue keeps serving while the connection is down.
 - **The server schedules what depends on the server already: the pick of a
   sitting or a recall, mastery, the stored predictions and any reminder sent
   while the app is closed.** FSRS replay and the question states therefore
@@ -31,11 +26,3 @@ each feature sits on the platforms where it works.
   reads that rule.
 - **A rule changes in `knowledge/` first, then in both copies.**
   The doc is the contract the fixtures are generated against.
-
-## Rejected
-
-- **The web app wrapped in a WebView, as Capacitor ships one, was rejected.**
-  Every screen would then scroll, type and navigate through a WebView, where a
-  native screen gets the platform's own lists, sheets and back gesture.
-- **A native rewrite in Kotlin and Swift was rejected.** Every rule and every
-  screen would exist three times, and each copy would need testing on a device.

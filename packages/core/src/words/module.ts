@@ -8,8 +8,6 @@ import type { Course } from '../types';
 export const MODULE_MISSING = 'This module is unavailable.';
 export const STUDY_MODULE = 'Study this module';
 export const TAKE_A_TEST = 'Take a test';
-// the frozen native app's import of the same word: `native-app/README.md`
-export const QUIZ_YOURSELF = TAKE_A_TEST;
 export const STUDY_TOPIC = 'Study this topic';
 export const INCLUDE_IN_DAILY_STUDY = 'Include in daily study';
 export const MODULE_GROUPS_TAB = 'Topics';

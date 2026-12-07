@@ -1,6 +1,6 @@
 # Knowledge sync
 
-Both clients read the snapshot and write sync lines through
+The web app reads the snapshot and writes sync lines through
 `packages/core`. The wire keeps some names the store does not use, and the
 engine translates them at its edge, so the store keeps this project's names.
 

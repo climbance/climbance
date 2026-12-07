@@ -1,7 +1,7 @@
 # A module
 
-The page at `/knowledge/:module` and the phone's Module screen: a
-module's groups and its map, scoped study and the module's status.
+The page at `/knowledge/:module`: a module's groups and its map, scoped study
+and the module's status.
 
 - **A module's page lists the released subtopics with Foundations progress.**
   The map shows the same subtopics and can include their released lessons.
@@ -10,8 +10,8 @@ module's groups and its map, scoped study and the module's status.
   description field.
 - The study panel sits in the right column on desktop and below the title on
   narrow screens.
-- The sidebar and the phone's tabs mark the module on its own page and on
-  every page under it, by the longest path prefix.
+- The sidebar marks the module on its own page and on every page under it,
+  by the longest path prefix.
 - Placement is hidden in this release. `placementNext` in `packages/core`
   decides it, and the topic's placement press shows only where it opens.
 

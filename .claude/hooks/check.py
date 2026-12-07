@@ -22,7 +22,7 @@ LIMIT = 50
 COVERED = [
     (r"^(docs/.*|README|CLAUDE)\.md$", ["tests/test_prose.py"], "rewrap or split the line"),
     (
-        r"^(web/src/App\.tsx|native/src/app/.*|docs/architecture/core-package/screens\.md)$",
+        r"^(web/src/App\.tsx|docs/architecture/core-package/screens\.md)$",
         ["tests/test_pages_inventory.py"],
         "update the inventory in core-package/screens.md or the test's route table",
     ),

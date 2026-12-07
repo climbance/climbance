@@ -19,8 +19,7 @@ stored run of code that proves the drill's answer. The engine runs each
 submission against the problem's cases in a sandbox. The engine contacts no
 external problem platform, so every verdict is the engine's own.
 
-The engine runs as a web app and a phone app over one learner model. Sign-up
-is open, with limits on new accounts.
+The engine runs as a web app. Sign-up is open, with limits on new accounts.
 
 ## The method
 
@@ -111,8 +110,7 @@ recalled. FSRS schedules every question.
   same questions come back as a delayed test four weeks or more later. The
   difference in score is the measured learning gain.
 
-The scheduling rules live in one TypeScript package that both apps import. The
-phone app therefore runs its queues offline and syncs later.
+The scheduling rules live in one TypeScript package that the web app imports.
 
 ### Short exercises train the parts of a solve
 
@@ -184,8 +182,7 @@ anywhere in the engine.
 |---|---|
 | API | Python and FastAPI: serves JSON under `/api` and the web app's files, signs users in and records the log |
 | Web app | Vite, React and TypeScript, built to static files |
-| Phone app | React Native for Android and iOS, offline-first for the knowledge queues |
-| Shared core | `packages/core`: the rules and each screen's data, imported by both apps |
+| Shared core | `packages/core`: the rules and each screen's data, imported by the web app |
 | Broker | Holds the container runtime's socket and admits one run at a time |
 | Sandbox | One container per run under gVisor, with no network and a read-only root |
 | Postgres | The one store: the corpus, the content, every user's log and the call log |
@@ -233,7 +230,7 @@ Vite dev server together, and the page is at the address Vite prints.
 ```
 uv run pytest      # the Python suite, integration tests need TEST_DATABASE_URL
 just web-check     # the web app's type check, lint and tests
-just native-test   # the shared core's and the phone app's tests
+just core-test     # the shared core's and the shared editor's tests
 uv run climb --help
 ```
 
@@ -244,10 +241,9 @@ uv run climb --help
 
 ```
 src/climb/         the engine: the API, the command line, generation, the log
-packages/core/     the rules and screen data both apps share
-packages/editor/   the code editor setup both apps share
+packages/core/     the rules and screen data the web app imports
+packages/editor/   the code editor setup the web app imports
 web/               the web app
-native/            the phone app
 migrations/        the store's migrations
 deploy/            the image's compose file and its proxy
 docs/architecture/ the design

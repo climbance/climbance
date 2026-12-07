@@ -39,17 +39,17 @@ answers every Foundation question before reaching the level they need.
 
 ## Where a placement starts
 
-The Foundations learner catalog hides placement on both clients. Topics have
-no placement action, queues skip the placement offer, and a saved placement
-link has no questions to serve. Existing placement answers still count toward
-progress. The entry points below describe the full catalog.
+The Foundations learner catalog hides placement. Topics have no placement
+action, queues skip the placement offer, and a saved placement link has no
+questions to serve. Existing placement answers still count toward progress.
+The entry points below describe the full catalog.
 
 - **A Place press beside a topic's heading on the module's page starts its
-  placement**, on both clients, while the topic has a question left to ask.
-  A topic every subtopic of which a placement ended offers no press.
-- **The placement runs at `/knowledge/:module/exam` on the web** and on
-  the quiz screen on the phone. Its title counts the questions asked, since
-  the number left depends on the answers. Its Done returns to the module.
+  placement**, while the topic has a question left to ask. A topic every
+  subtopic of which a placement ended offers no press.
+- **The placement runs at `/knowledge/:module/exam`.** Its title counts the
+  questions asked, since the number left depends on the answers. Its Done
+  returns to the module.
 - **The next queue offers a placement before a fresh module's
   first new question.** A module is fresh while no answer and no stint names
   it. The offer places the topic of that question, so a new user is placed

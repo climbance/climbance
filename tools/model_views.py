@@ -23,10 +23,6 @@ OWNED = [
     "packages/core/src",
     "packages/editor/src",
     "web/src",
-    "native/src",
-    "native/editor",
-    "native/plugins",
-    "native/app.json",
 ]
 MODEL = DOCS / "model.toml"
 README = DOCS / "README.md"
