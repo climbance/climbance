@@ -19,6 +19,7 @@ export * from '@/components/ui/toggle'
 export * from '@/components/ui/toggle-group'
 
 export { BackLink } from '@/components/BackLink'
+export { BusyButton } from '@/components/BusyButton'
 export { CardItems } from '@/components/CardItem'
 export { CaseStrip, Verdict } from '@/components/Verdict'
 export { Chips } from '@/components/Chips'

@@ -22,7 +22,7 @@ export const Sizes = () => (
 
 export const Disabled = () => (
   <div className="flex flex-wrap items-center gap-2">
-    <Button disabled>Running…</Button>
+    <Button disabled>Submit</Button>
     <Button variant="outline" disabled>Pause</Button>
   </div>
 )

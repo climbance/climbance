@@ -48,9 +48,10 @@ builds a package of its own first.
     `:root:root` is expected.
   - Comments on variables cannot become usage notes: `tokens.json` has no
     such field, and `config.json` refuses keys the converter does not know.
-- `guidelinesGlob` publishes `docs/architecture/web-app/design-system.md` as
-  the artifact's one guideline, so the design agent reads the rules the repo
-  holds. The path is relative to `.design-sync/.cache/pkg`, as `docsMap`'s are.
+- `guidelinesGlob` publishes `design-system.md`, `diagrams.md` and `brand.md`
+  from `docs/architecture/web-app/` as the artifact's guidelines, so the
+  design agent reads the rules the repo holds. The path is relative to
+  `.design-sync/.cache/pkg`, as `docsMap`'s are.
 - `.design-sync/src/index.ts` is the export list. A component added to the
   design system is a line there.
 - `.design-sync/src/styles.css` imports `web/src/index.css` and adds
@@ -93,6 +94,8 @@ builds a package of its own first.
 - FilterMenu and JumpMenu own their dropdown root and take no `open` prop:
   their cards show the closed trigger. DropdownMenu's card shows the open list.
 - ThemeToggle reads the scheme stored in the browser; its card shows light only.
+- BusyButton's cards show a press with no icon: `lucide-react` is not on the
+  global, so a preview cannot pass the icon the app's Export press carries.
 - Choice has no caller in `web/src` now; its card composes it with ToggleGroup
   and RadioGroup as the old exam and filtered-queue pages did.
 - Prop types typed from `@climb/core` or the API schema (DataGrid, Verdict,
@@ -143,6 +146,9 @@ any key `config.json` does not know.
   order, each a button or a tab, and `width`, a phone's 390px. A phone's
   sitting needs the Code tab pressed before Submit, since a hidden pane's
   buttons cannot be pressed.
+- A page may also name `stall`, an API path the capture never answers, and
+  `until`, a selector awaited after the last press. The running pictures
+  stall the test run so Run is captured mid-run.
 - A page wider than 1280px shows so in its picture: the author grid's last
   column runs past the window.
 

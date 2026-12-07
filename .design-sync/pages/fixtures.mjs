@@ -770,6 +770,7 @@ export function respond(method, path, body, scenario = null, memory = {}, { dev 
   if (one && route.endsWith('/statement'))
     return {
       title: one[1], statement: STATEMENT, signature: 'def solve(readings, k):', samples: SAMPLES.map(([args]) => args),
+      cases: 24,
       elapsed_sec: timed ? 1147 : null,
       timer: timed ? { id: 't-1', user_id: USER, problem_id: one[0], started_at: AT, stopped_at: null, pauses: [] } : null,
     };

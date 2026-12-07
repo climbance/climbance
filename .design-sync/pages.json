@@ -212,6 +212,28 @@
           "shows": "the failed Run at a phone's 390px: the Code pane, Results open on the first failure, the summary cut at the strip's end"
         },
         {
+          "name": "algorithms-problems-p-calm-running",
+          "path": "/algorithms/problems/p-calm",
+          "press": [
+            "Run"
+          ],
+          "stall": "/api/problems/p-calm/test-runs",
+          "until": "[aria-busy=\"true\"]",
+          "shows": "a problem's sitting while Run runs: Run keeps its label and width under a spinner, Submit is disabled, Results is open, and the strip's note reads Running 3 cases…"
+        },
+        {
+          "name": "algorithms-problems-p-calm-running-phone",
+          "path": "/algorithms/problems/p-calm",
+          "width": 390,
+          "press": [
+            "Code",
+            "Run"
+          ],
+          "stall": "/api/problems/p-calm/test-runs",
+          "until": "[aria-busy=\"true\"]",
+          "shows": "the same run at a phone's 390px"
+        },
+        {
           "name": "algorithms-problems-solved",
           "path": "/algorithms/problems/p-spread",
           "scenario": "practised",

@@ -90,14 +90,20 @@ async function capture(page, theme, origin, out, dev) {
   // a page may name its own width, as a phone's
   if (page.width) await tab.setViewportSize({ width: page.width, height: plan.height });
   await tab.clock.setFixedTime(new Date(NOW));
-  await tab.goto(origin + page.path, { waitUntil: page.until ? 'load' : 'networkidle' });
-  // a picture of a moment, taken as soon as the page shows it
-  if (page.until) await tab.locator(page.until).first().waitFor();
-  for (const name of page.press ?? []) {
+  const presses = page.press ?? [];
+  await tab.goto(origin + page.path, { waitUntil: page.until && !presses.length ? 'load' : 'networkidle' });
+  // a picture of a moment, taken as soon as the page shows it: on loading, or
+  // after the last press, whose stalled request keeps the network busy
+  if (page.until && !presses.length) await tab.locator(page.until).first().waitFor();
+  for (const [at, name] of presses.entries()) {
     // a button or a tab, the first match: two forms of the same length share a
     // reveal label
     const by = (role) => tab.getByRole(role, { name, exact: true });
     await by('button').or(by('tab')).first().click();
+    if (page.until && at === presses.length - 1) {
+      await tab.locator(page.until).first().waitFor();
+      continue;
+    }
     await tab.waitForLoadState('networkidle');
     await tab.waitForTimeout(300);
   }
