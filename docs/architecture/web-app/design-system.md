@@ -69,8 +69,8 @@ claude.ai shows the tokens and the components, and changes only when
 - **A recall's pass and fail read in the verdict's colours**, since they are
   the same outcomes: a clean recall in passed, a failed one in wrong. A hinted
   pass and a form never recalled stay grey.
-- **A running clock carries a green dot, a token of its own.** A running clock
-  is not a passed case, and the press's label alone left it looking stopped.
+- **A running clock reads in a green of its own, `clock-running`.** A running
+  clock is not a passed case, and a clock in the text colour looked stopped.
 - **The phone's colours come from the device's Material palette.** Colours it
   has no role for, a verdict's outcomes and the brand's, live in one file.
 - **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
