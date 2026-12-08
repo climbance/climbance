@@ -7,7 +7,6 @@ from pydantic import BaseModel
 from climb.attempt_claims import resolve_techniques
 from climb.board.ability import Ability
 from climb.board.candidates import NEVER
-from climb.board.judged import JudgementRates
 from climb.schema import Attempt, AttemptClaim, Problem, ProblemHead
 from climb.techniques import narrower
 
@@ -24,8 +23,6 @@ class TechniqueRow(BaseModel):
     narrower: list[str] = []
     # absent while the technique has no game: `api/mastery.md`
     ability: Ability | None = None
-    # shown beside mastery and counted in none of its parts: `api/mastery.md`
-    judged: JudgementRates | None = None
 
     @property
     def unsolved_count(self) -> int:

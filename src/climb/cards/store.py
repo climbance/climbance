@@ -1,4 +1,4 @@
-from collections.abc import Collection, Iterable
+from collections.abc import Iterable
 from typing import Any
 
 from sqlalchemy import ColumnElement, Connection, RowMapping, Table, delete, select, update
@@ -100,11 +100,6 @@ class CardStore:
         # each template's cases left out, `recallable` standing for them:
         # decoding them was most of a whole read's cost
         return self._read(cases=False)
-
-    def holding(self, template_ids: Collection[str]) -> list[Card]:
-        """The cards some of the templates are authored on."""
-        held = select(card_templates.c.card_id).where(card_templates.c.id.in_(template_ids))
-        return self._read(cards.c.id.in_(held))
 
     def by_slug(self, slug: str) -> Card | None:
         found = self._read(cards.c.slug == slug)

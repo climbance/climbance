@@ -2,9 +2,7 @@ from climb.log.acted import acted_beyond_attempts
 from climb.log.apps import app_revoked, app_user_of, exchanged, issued
 from climb.log.devices import DeviceKind, SignedInDevice, device_revoked, signed_in_devices
 from climb.log.feedback import FeedbackLog
-from climb.log.fills import FillLog
 from climb.log.idle import idle_accounts_deleted, idle_users
-from climb.log.judgements import JudgementLog
 from climb.log.latest import latest_by_attempt
 from climb.log.owned import UserLog, account_deleted, erased, whole_log
 from climb.log.predictions import PredictionLog
@@ -29,8 +27,6 @@ __all__ = [
     "DeviceKind",
     "Faulted",
     "FeedbackLog",
-    "FillLog",
-    "JudgementLog",
     "PredictionLog",
     "Provider",
     "RecallLog",

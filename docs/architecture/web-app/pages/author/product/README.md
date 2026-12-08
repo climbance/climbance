@@ -5,7 +5,7 @@ product, how much they practise, and how many come back. `../README.md` gives
 who reaches it, and why the page counts across users and lists none.
 
 - **An act is one record a learner's practice writes**: a sitting, an
-  attempt, an answer, a recall attempt, a judgement or a fill. Each figure on
+  attempt, an answer or a recall attempt. Each figure on
   the page counts acts or the users behind them. A sign-in and a settings
   change are not acts, since neither is practice.
 - **The configured author and the dev login's user are left out of every

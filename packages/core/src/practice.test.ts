@@ -96,13 +96,6 @@ describe("a technique's row", () => {
     );
   });
 
-  it('reads the judgement rates once an item of each kind was answered', () => {
-    const judged = { flaws_found: 3, flawed: 4, false_alarms: 1, clean: 0 };
-    expect(techniqueStats({ attempt_count: 0, solved_count: 0, judged }, NOW)).toEqual([
-      { label: 'flaws found', value: '3/4' },
-    ]);
-  });
-
   it('reads the ability with its deviation once a sitting counted toward it', () => {
     const ability = { rating: 1478.6, deviation: 121.4, games: 3 };
     const row = { attempt_count: 3, solved_count: 2, last_attempt_at: '2026-11-09T12:00:00Z', ability };
@@ -116,11 +109,6 @@ describe('the board', () => {
     attempt_count,
     solved_count: 0,
     narrower,
-  });
-
-  it('counts a technique practised once one of its solutions was judged', () => {
-    const judged = { ...row('a', 0), judged: { flaws_found: 0, flawed: 1, false_alarms: 0, clean: 0 } };
-    expect(boardView({ rows: [judged], ungrouped: 0, excluded: 0 }).practised).toHaveLength(1);
   });
 
   it('splits the techniques never practised from the rest', () => {

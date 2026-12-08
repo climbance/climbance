@@ -135,11 +135,7 @@ const countOf = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ?
 
 export function templateCountsLine(counts: TemplateCounts | undefined): string {
   if (!counts) return '';
-  return [
-    countOf(counts.cases, 'case', 'cases'),
-    countOf(counts.judgement_items, 'judgement item', 'judgement items'),
-    countOf(counts.keyline_items, 'key-line item', 'key-line items'),
-  ].join(' · ');
+  return countOf(counts.cases, 'case', 'cases');
 }
 
 /** A standing score, with its deviation where one is named, else the band's label. */

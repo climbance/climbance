@@ -29,8 +29,8 @@ FACTS = re.compile(r"^## (Complexity|Pitfalls|Key insights)[ \t]*$", re.MULTILIN
 class Finding(BaseModel):
     card: str  # the file's stem, so a card that does not parse is still named
     template: str | None = None
-    # schema, technique, slug, brief, graph, parse, harness, solve, case,
-    # mutant or stale
+    # schema, technique, slug, brief, graph, parse, solve, case, mutant or
+    # stale
     check: str
     message: str
 
@@ -93,13 +93,9 @@ def _template(template: TemplateSeed, *, mutate: bool) -> list[tuple[str, str]]:
     if template.kind is not TemplateKind.CODE:
         return []  # a procedure is steps to reproduce, not source
     try:
-        tree = ast.parse(template.code, template.slug)
+        ast.parse(template.code, template.slug)
     except SyntaxError as error:
         return [("parse", f"does not parse: {error}")]
-    defined = {node.name for node in tree.body if isinstance(node, ast.FunctionDef | ast.ClassDef)}
-    missing = [name for name in template.harness if name not in defined]
-    if missing:
-        return [("harness", f"names no top-level definition: {', '.join(missing)}")]
     if not template.cases:
         return []  # read on the card, and never offered for recall
     if not defines_solve(template.code):

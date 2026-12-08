@@ -5,10 +5,8 @@ from climb.api.context import Feature, features_named
 
 USER = "u-4f9c2a"
 ASSISTED = {"assistance": "assisted"}
-# one route of each feature, and the assisted sitting's mint on a shared route
+# one route of the feature, and the assisted sitting's mint on a shared route
 GATED = [
-    ("GET", "/api/judging/next", None),
-    ("GET", "/api/filling/next", None),
     ("GET", "/api/sittings/s1/assistant", None),
     ("POST", "/api/problems/p1/sittings", ASSISTED),
 ]
@@ -36,10 +34,9 @@ def test_the_author_reaches_a_feature_that_is_off(database, method, path, body):
 
 
 def test_a_named_feature_answers_every_user(database):
-    client = browsing(database, USER, features=[Feature.KEY_LINE])
+    client = browsing(database, USER, features=[Feature.ASSISTANT])
 
-    assert client.get("/api/filling/next").json() != {"detail": "Not Found"}
-    assert client.get("/api/judging/next").status_code == 404
+    assert client.get("/api/sittings/s1/assistant").json() != {"detail": "Not Found"}
 
 
 def test_a_sitting_with_no_assistant_is_minted_with_the_assistant_off(database):
@@ -52,10 +49,10 @@ def test_a_sitting_with_no_assistant_is_minted_with_the_assistant_off(database):
 
 def test_the_setting_names_features_by_comma():
     assert features_named(None) == frozenset()
-    assert features_named("judging, key-line") == {Feature.JUDGING, Feature.KEY_LINE}
+    assert features_named(" assistant ,") == {Feature.ASSISTANT}
 
 
 def test_a_mistyped_feature_fails_the_start():
     """A name left out unsaid would leave its feature off with no error."""
-    with pytest.raises(ValueError, match="judgin"):
-        features_named("judgin,key-line")
+    with pytest.raises(ValueError, match="assistnt"):
+        features_named("assistnt")

@@ -13,8 +13,6 @@ from climb.api.attention import AttentionFlag, attention_flags
 from climb.cards import CardStore
 from climb.cards.graph import depths
 from climb.cases import CaseLog
-from climb.judgements import ItemStore
-from climb.keylines import KeyLineStore
 from climb.ladder import Corpus, Ladder
 from climb.log import RetirementRequestLog
 from climb.matches import MatchLog, standing_matches
@@ -48,8 +46,6 @@ from climb.verifications import VerificationLog
 class TemplateCounts(BaseModel):
     template_id: str
     cases: int
-    judgement_items: int  # served alone
-    keyline_items: int
 
 
 class RequiredBy(BaseModel):
@@ -136,21 +132,11 @@ def author_card(root: Database, slug: str) -> AuthorCard | None:
         return None
     resolved = _ladders(root, [card])[card.slug]
     scores = {id: one.score for id, one in standing_ratings(RatingLog(root).ratings()).items()}
-    judged = Counter(one.template_id for one in ItemStore(root).served())
-    filled = Counter(one.template_id for one in KeyLineStore(root).served())
     slugs = {one.id: one.slug for one in card.templates}
     return AuthorCard(
         card=card,
         depth=depths(cards)[card.slug],
-        counts=[
-            TemplateCounts(
-                template_id=one.id,
-                cases=len(one.cases),
-                judgement_items=judged[one.id],
-                keyline_items=filled[one.id],
-            )
-            for one in card.templates
-        ],
+        counts=[TemplateCounts(template_id=one.id, cases=len(one.cases)) for one in card.templates],
         required_by=[
             RequiredBy(card=other.slug, template=edge.template, used_by=edge.used_by)
             for other in cards

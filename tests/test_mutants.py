@@ -1,6 +1,6 @@
 import ast
 
-from climb.mutation import Operator, mutants, operator_of
+from climb.mutation import Operator, mutants
 
 BINARY = """
 def solve(xs, target):
@@ -153,11 +153,6 @@ def solve(xs, k):
 """
 
 
-def test_a_change_names_its_operator_back():
-    """A stored item keeps the change and not the operator, so the change has
-    to name the operator alone."""
-    found = mutants(EVERY)
-
-    assert {one.operator for one in found} == set(Operator)
-    for one in found:
-        assert operator_of(one.change) is one.operator, one.change
+def test_every_operator_writes_a_mutant():
+    """An operator the walk never reached would harden no problem's cases."""
+    assert {one.operator for one in mutants(EVERY)} == set(Operator)

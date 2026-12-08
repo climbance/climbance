@@ -208,9 +208,9 @@ runs = [
     "climb.cards", "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
     "climb.feedback",
     "climb.glicko",
-    "climb.graduation", "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
-    "climb.mint", "climb.mutation", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
+    "climb.graduation", "climb.grouping", "climb.ids",
+    "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
+    "climb.mint", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
     "climb.statement", "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate", "climb.techniques", "climb.timer",
@@ -286,7 +286,7 @@ code = ["climb.cli"]
 runs = [
     "climb.attempt_claims", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts", "climb.generation", "climb.grouping",
-    "climb.ids", "climb.judgements", "climb.judging", "climb.keylines",
+    "climb.ids",
     "climb.knowledge", "climb.log", "climb.matches", "climb.mint",
     "climb.mutation", "climb.outcomes", "climb.problems",
     "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
@@ -456,7 +456,6 @@ src = [
     "src/climb/board/__init__.py",
     "src/climb/board/ability.py",
     "src/climb/board/execution.py",
-    "src/climb/board/judged.py",
     "src/climb/board/view.py",
     "src/climb/glicko.py",
     "src/climb/log/acted.py",
@@ -581,25 +580,6 @@ src = [
 tables = [
     "recall_attempt_case_results", "recall_attempts",
     "recall_practice_case_results", "recall_practices",
-]
-
-[[element]]
-id = "short-exercises"
-kind = "component"
-container = "api"
-name = "Short exercises"
-role = "Serves the judgement and key-line items, and stores each judgement and fill."
-doc = "api/short-exercises.md"
-src = [
-    "src/climb/api/filling.py",
-    "src/climb/api/judging.py",
-    "src/climb/judging/__init__.py",
-    "src/climb/judging/answer.py",
-    "src/climb/log/fills.py",
-    "src/climb/log/judgements.py",
-]
-tables = [
-    "fills", "judgements",
 ]
 
 [[element]]
@@ -848,27 +828,6 @@ tables = [
 ]
 
 [[element]]
-id = "exercise-items"
-kind = "component"
-container = "cli"
-name = "Exercise items"
-role = "Builds the judgement items and the key-line items from the seeded templates and their mutants."
-doc = "cli/exercise-items.md"
-src = [
-    "src/climb/judgements/**",
-    "src/climb/keylines/**",
-    "src/climb/judging/build.py",
-    "src/climb/judging/keylines.py",
-    "src/climb/cli/fill.py",
-    "src/climb/cli/judge.py",
-    "src/climb/schema/judgement.py",
-    "src/climb/schema/keyline.py",
-]
-tables = [
-    "judgement_items", "key_line_choices", "key_line_items",
-]
-
-[[element]]
 id = "calls"
 kind = "component"
 container = "cli"
@@ -1081,18 +1040,6 @@ src = [
 ]
 
 [[element]]
-id = "core-exercises"
-kind = "component"
-container = "core-package"
-name = "Exercise screens"
-role = "Serves the judging and the key-line items one at a time, and reads each answer back."
-doc = "web-app/pages/cards/judging/README.md"
-src = [
-    "packages/core/src/judging.*",
-    "packages/core/src/filling.*",
-]
-
-[[element]]
 id = "core-account"
 kind = "component"
 container = "core-package"
@@ -1266,7 +1213,7 @@ id = "web-cards"
 kind = "component"
 container = "web-app"
 name = "Web card pages"
-role = "The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."
+role = "The cards, a card's ladder and templates, and a recall."
 doc = "web-app/pages/cards/card/README.md"
 src = [
     "web/src/pages/CardsPage.test.tsx",
@@ -1278,8 +1225,6 @@ src = [
     "web/src/components/RecallPrompt.tsx",
     "web/src/components/RecallScreen.tsx",
     "web/src/components/useMergedPanes.ts",
-    "web/src/pages/JudgePage.tsx",
-    "web/src/pages/FillPage.tsx",
     "web/src/components/CardGraph.tsx",
     "web/src/components/CardList.tsx",
     "web/src/components/CardItem.tsx",
@@ -1770,12 +1715,6 @@ label = "appends a machine template match"
 access = "writes"
 
 [[relation]]
-from = "exercise-items"
-to = "database"
-label = "reads the templates and appends the items"
-access = "writes"
-
-[[relation]]
 from = "generation"
 to = "calls"
 label = "sends each call site's prompt"
@@ -1864,18 +1803,6 @@ from = "template-schedule"
 to = "recall"
 label = "replays each recall attempt as a review"
 access = "reads"
-
-[[relation]]
-from = "web-app"
-to = "short-exercises"
-label = "judges a solution; fills a key line"
-access = "writes"
-
-[[relation]]
-from = "short-exercises"
-to = "database"
-label = "appends each judgement and fill"
-access = "writes"
 
 [[relation]]
 from = "web-app"
@@ -2097,12 +2024,6 @@ access = "reads"
 
 [[relation]]
 from = "web-cards"
-to = "core-exercises"
-label = "runs a judging or a key-line exercise"
-access = "reads"
-
-[[relation]]
-from = "web-cards"
 to = "web-sitting"
 label = "types a recall in the sitting's editor"
 access = "reads"
@@ -2315,17 +2236,14 @@ screens = [
     "The press starting a card's run",
     "A sitting",
     "A recall",
-    "Judging a solution",
-    "Filling a key line",
 ]
 acts = [
     "Open a subtopic naming a card's technique",
     "Open a card a lesson's subtopic pairs with",
     "Open a subtopic a template cites",
-    "Call a solution correct, or tap its wrong line",
 ]
 flows = ["starting-a-card-run", "solving-a-rung", "recalling-a-template"]
-components = ["practice-screens", "pick", "predictions", "card-runs", "card-states", "recall", "core-recall", "template-schedule", "short-exercises", "core-exercises"]
+components = ["practice-screens", "pick", "predictions", "card-runs", "card-states", "recall", "core-recall", "template-schedule"]
 
 [[journey]]
 id = "level-exam"
@@ -2369,4 +2287,4 @@ starts = "The author area's inbox, at `/author`"
 ends = "Each row under What waits answered by its command"
 screens = ["The author pages"]
 acts = []
-components = ["author-reads", "retirement-requests", "feedback", "run-faults", "attempt-claims", "classifier", "matcher", "exercise-items", "seed", "generation", "difficulty"]
+components = ["author-reads", "retirement-requests", "feedback", "run-faults", "attempt-claims", "classifier", "matcher", "seed", "generation", "difficulty"]

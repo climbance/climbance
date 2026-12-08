@@ -9,7 +9,6 @@ from sqlalchemy.exc import DBAPIError
 
 from climb.cli.seam_rules import SEAMS, Seam
 from climb.cli.seams import broken_seams
-from climb.judging import digest
 from climb.storage import metadata
 
 NOW = datetime(2026, 6, 1, tzinfo=UTC)
@@ -132,15 +131,6 @@ def world(root) -> None:
     )
     put(root, "card_runs", id="cr1", user_id="u-4f9c2a", card_id="c1", started_at=at(21))
     put(root, "card_run_probes", card_run_id="cr1", position=0, problem_id="p1", assigned_at=at(21))
-    put(
-        root,
-        "judgement_items",
-        id="j1",
-        template_id="tp1",
-        form_digest=digest(CODE),
-        clean=True,
-        status="served",
-    )
     put(
         root,
         "retirement_requests",
@@ -340,13 +330,6 @@ BREAKS = {
             problem_id="p3",
             assigned_at=at(21),
         ),
-    ),
-    "item-stale-form": lambda root: put(
-        root,
-        "key_line_items",
-        template_id="tp1",
-        form_digest=digest("def solve(): pass\n"),
-        status="served",
     ),
     "problem-incomplete": lambda root: put(
         root, "problems", status="created", target_template_id="tp1"

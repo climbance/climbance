@@ -35,7 +35,7 @@ export function FlawStated({
   )
 }
 
-/** Numbered code lines, each a tap target while `onTap` is given; the judging exercise's too. */
+/** Numbered code lines, each a tap target while `onTap` is given. */
 export function FlawLines({
   lines,
   onTap,

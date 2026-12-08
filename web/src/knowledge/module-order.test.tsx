@@ -1,12 +1,10 @@
-import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
-import { BRAND_HOME, FILL_TITLE, JUDGE_TITLE, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
+import { BRAND_HOME, INCLUDE_IN_DAILY_STUDY, NOT_FOUND, PAUSED } from '@climb/core'
 
 import App from '@/App'
-import type { Studied } from '@/api/client'
-import * as loaded from '@/api/useLoaded'
 import { NavMenu } from '@/components/NavMenu'
 import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeContext } from '@/knowledge/context'
@@ -88,7 +86,6 @@ it('links the two sections in the main navigation, and the logo to the board', (
 
 it.each([
   { path: '/algorithms/cards/binary-search', marked: 'Cards', labels: ['Overview', 'Problems', 'Cards'] },
-  { path: '/algorithms/drills/judge', marked: 'Overview', labels: ['Overview', 'Problems', 'Cards'] },
 ])('marks the sidebar entry $path sits under', ({ path, marked, labels }) => {
   const frame = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><PageFrame>{null}</PageFrame></MemoryRouter>)
   // the sidebar's list, the first of the two the frame draws
@@ -97,58 +94,13 @@ it.each([
   expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*>${marked}</a>`))
 })
 
-it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/cards', '/cold/s1', '/judge', '/fill'])(
+it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/cards', '/cold/s1', '/judge', '/fill', '/algorithms/drills/judge'])(
   'shows the missing-page state for the old practice URL %s',
   (path) => {
     const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
     expect(markup).toContain(`>${NOT_FOUND}</h1>`)
   },
 )
-
-it('hides Algorithms short drills on the overview and a technique card', async () => {
-  const slug = 'binary-search'
-  const cardPath = `/algorithms/cards/${slug}`
-  const studied: Studied = {
-    card: {
-      id: slug, slug, technique: slug, module: 'algo', title: 'Binary Search',
-      trigger: '', brief: '', templates: [], selector: { technique: slug, size: 0 },
-    },
-    run: null, rungs: [], gaps: [], recall: [], probes: [], waiting: [],
-    status: { started_at: null, state: 'not_started', next: null, ladder: null, recall: [], last_at: null, checks: [], probe_left: false, lapses: [] },
-  }
-  const cardLoad = vi.spyOn(loaded, 'useLoaded').mockReturnValue({
-    key: `card:${slug}`, data: studied, retry: vi.fn(),
-  })
-
-  let card: string
-  try {
-    const stream = await renderToReadableStream(
-      <MemoryRouter initialEntries={[cardPath]}><App /></MemoryRouter>,
-    )
-    await stream.allReady
-    card = await new Response(stream).text()
-  } finally {
-    cardLoad.mockRestore()
-  }
-
-  expect(card).toContain('Binary Search')
-  const overview = renderToStaticMarkup(<MemoryRouter initialEntries={['/algorithms']}><App /></MemoryRouter>)
-  expect(overview).toContain('>Algorithms</h1>')
-  for (const markup of [overview, card]) {
-    expect(markup).not.toContain('Short drills')
-    expect(markup).not.toContain('/algorithms/drills/')
-  }
-})
-
-it.each([
-  { path: 'judge', title: JUDGE_TITLE },
-  { path: 'fill', title: FILL_TITLE },
-])('opens a saved $path drill link and links back to its card', ({ path, title }) => {
-  const href = `/algorithms/drills/${path}?card=binary-search`
-  const drill = renderToStaticMarkup(<MemoryRouter initialEntries={[href]}><App /></MemoryRouter>)
-  expect(drill).toContain(`>${title}</h1>`)
-  expect(drill).toContain('href="/algorithms/cards/binary-search"')
-})
 
 it.each([
   { path: '/algorithms', text: 'Algorithms' },

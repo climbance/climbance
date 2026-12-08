@@ -9,10 +9,8 @@ from climb.cli.claim_solutions import claim_solutions
 from climb.cli.classify import classify
 from climb.cli.copy_corpus import copy_corpus
 from climb.cli.difficulty import difficulty
-from climb.cli.fill import fill
 from climb.cli.generate import generate
 from climb.cli.hand_match import hand_match
-from climb.cli.judge import judge
 from climb.cli.library import library
 from climb.cli.match import match
 from climb.cli.module import module, retired
@@ -40,8 +38,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, argparse.ArgumentParser, Datab
     "score": score,
     "log": user_log,
     "card": lambda args, parser, _root: card(args, parser),
-    "judge": lambda args, _parser, root: judge(args, root),
-    "fill": lambda args, _parser, root: fill(args, root),
     "module": lambda args, parser, root: (
         retired(args, root) if args.action == "retire" else module(args, parser, root)
     ),

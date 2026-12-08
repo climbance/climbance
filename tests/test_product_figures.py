@@ -6,7 +6,8 @@ from sqlalchemy import insert, text
 from climb.api.product_figures import product_figures
 from climb.knowledge.table import answers
 from climb.log import named
-from climb.log.table import attempts, fills, sittings
+from climb.log.recall_table import recall_attempts
+from climb.log.table import attempts, sittings
 
 NOW = datetime(2026, 11, 23, 12, tzinfo=UTC)
 LEARNER = "u-4f9c2a"
@@ -15,7 +16,7 @@ OTHER = "u-8b31d7"
 
 def acted(database, user_id: str, at: datetime, kind: str = "sitting", n: int = 1) -> None:
     # the figures read only who acted and when, so the rows name no problem,
-    # question or item; the replica role skips the foreign keys
+    # question or card; the replica role skips the foreign keys
     with database.engine.begin() as conn:
         conn.execute(text("SET LOCAL session_replication_role = replica"))
         for i in range(n):
@@ -49,8 +50,16 @@ def acted(database, user_id: str, at: datetime, kind: str = "sitting", n: int = 
                 )
             else:
                 conn.execute(
-                    insert(fills).values(
-                        id=key, user_id=user_id, created_at=at, item_id="i", choice=0
+                    insert(recall_attempts).values(
+                        id=key,
+                        user_id=user_id,
+                        created_at=at,
+                        card_id="c",
+                        template_id="t",
+                        code="",
+                        hints=[],
+                        cap_ms=1,
+                        runner="r",
                     )
                 )
 
@@ -72,7 +81,7 @@ def test_each_day_counts_its_acts_and_learners(database):
     acted(database, LEARNER, NOW - timedelta(hours=1), "sitting")
     acted(database, LEARNER, NOW - timedelta(hours=1), "attempt", n=3)
     acted(database, OTHER, NOW - timedelta(hours=2), "answer", n=5)
-    acted(database, OTHER, NOW - timedelta(days=1), "fill")
+    acted(database, OTHER, NOW - timedelta(days=1), "recall")
 
     read = product_figures(database, NOW, author_users=())
 

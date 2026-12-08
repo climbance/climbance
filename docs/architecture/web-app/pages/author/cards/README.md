@@ -31,10 +31,9 @@ browser pages. `../../../../content-repo/cards.md` gives the card.
   does: every subtopic naming the card's technique, the primary module's
   first. The pairing is read from the snapshot, as
   `../../../../content-repo/cards-and-subtopics.md` gives it.
-- **Each template names its counts**: its cases, its served judgement items
-  and its served key-line items. A template with none of a kind is named, since
-  `climb judge build` and `climb fill build` build them. Each template links to
-  the problems page filtered to the problems written for it.
+- **Each template names how many cases it carries.** A template with none is
+  named, since no recall can check it. Each template links to the problems
+  page filtered to the problems written for it.
 - **The dialog names the card's requirements and the cards requiring it.**
   Each edge names the required card, its template and the template that uses
   the form, as links to those cards' dialogs. The author then checks each edge

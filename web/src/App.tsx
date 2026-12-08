@@ -14,8 +14,6 @@ import { AuthorProductPage } from '@/pages/AuthorProductPage'
 import { AuthorSpendPage } from '@/pages/AuthorSpendPage'
 import { BoardPage } from '@/pages/BoardPage'
 import { CardsPage } from '@/pages/CardsPage'
-import { FillPage } from '@/pages/FillPage'
-import { JudgePage } from '@/pages/JudgePage'
 import { KnowledgePage } from '@/pages/KnowledgePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ModulePage } from '@/pages/ModulePage'
@@ -92,8 +90,6 @@ function App() {
                 <Route path="/algorithms/problems" element={<ProblemsPage />} />
                 <Route path="/algorithms/cards" element={<CardsPage />} />
               </Route>
-              <Route path="algorithms/drills/judge" element={<JudgePage />} />
-              <Route path="algorithms/drills/fill" element={<FillPage />} />
               <Route path="algorithms/cards/:slug" element={<CardPage />} />
               <Route path="algorithms/cards/:slug/recall" element={<DrawnRecallPage />} />
               <Route path="algorithms/cards/:slug/recall/:template" element={<RecallPage />} />

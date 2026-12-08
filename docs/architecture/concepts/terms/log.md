@@ -98,7 +98,7 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Card step**: a started card's place on the way to graduation, as the web
   app shows it: Learn, Wait, Check or Kept. Derived from the card's status.
 
-## Recall and short exercises
+## Recall
 
 - **Recall attempt**: one template reproduced from memory, with the hints
   taken.
@@ -107,16 +107,6 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Spaced check**: the recall a consolidating card's template waits for. It
   opens and falls owed at two recall probabilities, as
   `../../api/template-schedule.md` gives.
-- **Short exercise**: a question about code answered in seconds with no
-  typing, such as judging a solution. Each kind is a record kind of its own.
-- **Judgement item**: a template's form, clean or carrying one mutant that
-  fails a case, served by the judging exercise. Product data.
-- **Judgement**: one user's answer to a judgement item: clean or flawed, and
-  the tapped line where flawed.
-- **Key-line item**: a template's form with one line blanked, and the choices
-  for that line: the form's own line and mutants of it that fail a case,
-  served by the key-line exercise. Product data.
-- **Fill**: one user's answer to a key-line item: the choice the user picked.
 - **Review**: one check that a user still holds a template's form or a
   question's fact. An answer to a seen question is a review of it, and so is
   a template's recall attempt or a sitting written for the template.

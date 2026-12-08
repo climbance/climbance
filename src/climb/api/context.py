@@ -66,8 +66,6 @@ class Feature(StrEnum):
     Features a deployment switches on."""
 
     ASSISTANT = "assistant"
-    JUDGING = "judging"
-    KEY_LINE = "key-line"
 
 
 def features_named(value: str | None) -> frozenset[Feature]:

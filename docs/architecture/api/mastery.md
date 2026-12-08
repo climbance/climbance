@@ -112,8 +112,8 @@ replayed from.
   rating of the same problem corrects an error in the earlier one. A
   recalibration therefore moves a user's past ability, and that cost is
   accepted.
-- **Recalls and short exercises do not enter the ability**, for the reasons
-  under `## What counts for nothing`. Whether a template's recall probability
+- **Recalls do not enter the ability**, for the reasons under
+  `## What counts for nothing`. Whether a template's recall probability
   predicts a sitting better than the ability does is measured by the pick's
   predictions, as [`predictions.md`](predictions.md) gives.
 
@@ -156,16 +156,10 @@ replayed from.
 - **Recall attempts do not count toward mastery.** Typing a form from memory
   is neither spotting it in a problem nor solving a problem with it. The card
   shows recall progress on its own, as [`recall.md`](recall.md) gives.
-- **Short exercises do not count toward mastery either.** A judgement item and
-  a key line each come from a named template, so neither tests spotting the
-  technique, and neither writes a solution. The board shows the judgement
-  rates beside mastery, as [`short-exercises.md`](short-exercises.md) gives.
 
 Deferred, since only use answers each:
 
 - How old evidence fades.
-- Whether the judgement rates enter mastery, once the stored predictions show
-  whether a technique's judgement rates predict its ability.
 - The execution scores beyond their starting values.
 - Whether a solve labelled `speed` counts less than a full solve.
 - Whether a measured `slip` scores an unlabelled sitting as `syntax` does.

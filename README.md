@@ -110,16 +110,6 @@ recalled. FSRS schedules every question.
 
 The scheduling rules live in one TypeScript package that the web app imports.
 
-### Short exercises train the parts of a solve
-
-- **Judging**: a template's code, clean or carrying one change that fails a
-  case. The user says whether it is correct, then taps the flawed line.
-- **Key line**: a template with one line blanked, and a choice between the
-  form's own line and mutants of it that fail a case.
-
-Each mutant is checked by execution before it is served, so a flawed item is
-known to fail.
-
 ## How a problem is written
 
 `climb generate` writes a problem for one template across six model calls. Each

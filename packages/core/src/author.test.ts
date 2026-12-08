@@ -69,7 +69,7 @@ describe('waitingLine', () => {
   });
 
   it('reads a pass counting nothing as clear', () => {
-    expect(waitingLine({ command: 'judge build', count: 0 })).toBe(CLEAR);
+    expect(waitingLine({ command: 'match --by-hand', count: 0 })).toBe(CLEAR);
   });
 });
 

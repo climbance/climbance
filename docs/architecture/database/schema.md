@@ -75,10 +75,6 @@ flowchart LR
         subgraph self_labels_tables["Self-labels"]
             self_labels
         end
-        subgraph short_exercises_tables["Short exercises"]
-            fills
-            judgements
-        end
         subgraph sign_in_tables["Sign-in"]
             identities
             sessions
@@ -114,11 +110,6 @@ flowchart LR
             difficulty_draws
             difficulty_rating_draws
             difficulty_ratings
-        end
-        subgraph exercise_items_tables["Exercise items"]
-            judgement_items
-            key_line_choices
-            key_line_items
         end
         subgraph generation_tables["Generation"]
             draft_declared_cases
@@ -175,14 +166,9 @@ flowchart LR
     draft_settled_cases --> drafts
     drafts --> card_templates
     drafts --> problems
-    fills --> key_line_items
     focuses --> modules
     focuses --> subtopics
     focuses --> topics
-    judgement_items --> card_templates
-    judgements --> judgement_items
-    key_line_choices --> key_line_items
-    key_line_items --> card_templates
     lesson_marks --> lessons
     lessons --> modules
     module_status_changes --> modules
@@ -258,13 +244,8 @@ flowchart LR
 | `draft_settled_cases` | Generation | `call_id` → `calls`, `draft_id` → `drafts` |
 | `drafts` | Generation | `blind_call_id` → `calls`, `discrimination_call_id` → `calls`, `generator_call_id` → `calls`, `inputs_call_id` → `calls`, `naive_call_id` → `calls`, `problem_id` → `problems`, `screen_call_id` → `calls`, `target_template_id` → `card_templates` |
 | `feedback` | Feedback | `user_id` → `users` |
-| `fills` | Short exercises | `item_id` → `key_line_items`, `user_id` → `users` |
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
-| `judgement_items` | Exercise items | `template_id` → `card_templates` |
-| `judgements` | Short exercises | `item_id` → `judgement_items`, `user_id` → `users` |
-| `key_line_choices` | Exercise items | `item_id` → `key_line_items` |
-| `key_line_items` | Exercise items | `template_id` → `card_templates` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |
 | `limit_raises` | Knowledge log | `user_id` → `users` |

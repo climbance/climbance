@@ -26,16 +26,12 @@ from climb.board import (
 )
 from climb.board.ability import ability
 from climb.board.candidates import NEVER
-from climb.board.judged import judgement_rates
-from climb.cards import CardStore
 from climb.cases import CaseLog
-from climb.judgements import ItemStore
 from climb.ladder import (
     unmet,
 )
 from climb.log import (
     AttemptLog,
-    JudgementLog,
     SittingStore,
     acted_beyond_attempts,
 )
@@ -107,20 +103,10 @@ def board(root: Root, user_id: UserId) -> Board:
     opened = _opened(found, pick.card_slug if pick else None)
     attempts = found.attempts
     rows = per_technique(attempts, found.problems, found.claims)
-    judgements = JudgementLog(root).for_user(user_id)
-    # the items the user answered and their cards, read by id
-    items = ItemStore(root).named({one.item_id for one in judgements}) if judgements else []
-    cards = CardStore(root).holding({one.template_id for one in items}) if items else []
-    rates = judgement_rates(judgements, items, cards)
     return Board(
-        acted=bool(attempts or judgements) or acted_beyond_attempts(root, user_id),
+        acted=bool(attempts) or acted_beyond_attempts(root, user_id),
         rows=[
-            row.model_copy(
-                update={
-                    "judged": rates.get(row.technique),
-                    "ability": ability(found.abilities, row.technique),
-                }
-            )
+            row.model_copy(update={"ability": ability(found.abilities, row.technique)})
             for row in stalest_first(rows, with_ancestors(served_codes(root)))
         ],
         ungrouped=len(ungrouped(attempts, found.problems, found.claims)),

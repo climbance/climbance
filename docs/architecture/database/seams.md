@@ -43,8 +43,7 @@ Written by `sitting`, `submission`, `attempt-log`, `attempt-claims` and
 
 ## Cards and recall
 
-Written by `card-runs`, `recall`, `predictions`, `short-exercises`, the seed,
-the matcher and `climb judge build` and `climb fill build`, in
+Written by `card-runs`, `recall`, `predictions`, the seed and the matcher, in
 `../journeys/cards-and-recall.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
@@ -53,7 +52,6 @@ the matcher and `climb judge build` and `climb fill build`, in
 | `technique-without-questions` | A card whose technique's live subtopics hold no live question | mastery's knowledge part, which no queue's answer can move |
 | `core-template-without-rung` | A core code template no live problem's solution has a template match for | the ladder, which then asks no rung of that form, so the card consolidates without it |
 | `probe-retired` | A card run's historical probe assignment on a retired problem | `pick` skips the problem and `card-states` applies the retirement rule in [`card-runs.md`](../api/card-runs.md). The count retains these assignments. |
-| `item-stale-form` | A served judgement item or key-line item whose `form_digest` differs from its template's current code | `short-exercises`, which serves a form the card no longer holds |
 | `prediction-without-act` | A prediction older than a day with no act of its kind after it: no recall attempt of its template, no sitting on its problem, no card run of its card | the calibration of each prediction against its act's outcome |
 
 The released `algo` module covers 13 subtopics. Its knowledge coverage

@@ -19,9 +19,6 @@ and the navigation that opens every other author page from it.
   - `difficulty judge`: the served problems that carry no rating under the
     standing correction, which are the problems the command would rate. With
     no standing correction the command cannot run, and the row says so.
-  - `judge build`: the templates whose judgement items are not served at the
-    template's current code, which are the templates the build would rebuild.
-  - `fill build`: the same count for the key-line items.
 - **The problems needing attention read as one row**, counting the served
   problems that carry an attention flag. The row links to the problems page
   filtered by `?flag=any`, and `../problems/README.md` gives the flags.

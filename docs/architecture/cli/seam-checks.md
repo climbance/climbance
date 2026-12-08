@@ -14,9 +14,8 @@ deployed store, through the tunnel `../concepts/deployment.md` gives.
   ONLY`.** Postgres refuses any write inside it, so the command is safe on
   the deployed store. Every rule reads the same snapshot, so two rules never
   disagree about a row written mid-run.
-- **Most rules are one SQL query each.** Three rules call the engine's own
+- **Most rules are one SQL query each.** Two rules call the engine's own
   code instead, so each rule cannot drift from the reader it checks.
-  `item-stale-form` takes the form digest the item build takes.
   `claim-outside-vocabulary` reads the vocabulary's codes. `account-unpruned`
   reads the idle accounts `climb log prune` deletes.
 - **A rule's time thresholds are measured from the run's start.** The grace

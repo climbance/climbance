@@ -48,8 +48,6 @@ an author account. The last column describes each page's behavior in detail.
 | `/algorithms/problems` | picks a problem across every technique | Page frame | [`problems/listing`](pages/problems/listing/README.md) |
 | `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
 | `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
-| `/algorithms/drills/judge` | judges one solution at a time, clean or flawed, and taps the wrong line | Page frame | [`cards/judging`](pages/cards/judging/README.md) |
-| `/algorithms/drills/fill` | picks the line a form's blank needs, one form at a time | Page frame | [`cards/key-line`](pages/cards/key-line/README.md) |
 | `/algorithms/cards` | reads where each card stands, and picks one | Page frame | [`cards/cards`](pages/cards/cards/README.md) |
 | `/algorithms/cards/:slug` | reads a card and reveals its templates | Page frame | [`cards/card`](pages/cards/card/README.md) |
 | `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Workspace | [`cards/recall`](pages/cards/recall/README.md) |

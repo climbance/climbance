@@ -185,7 +185,7 @@ every card. A failed pick fails the request.
 
 | Route | Corpus rows read | User rows read |
 |---|---|---|
-| `/api/board` | `served_problems` counted per code; the problems the log names; the judgement items it answered, with their cards; as `/api/cards`, and the problems written for a template due | attempts, claims, labels, judgements, and as `/api/cards` |
+| `/api/board` | `served_problems` counted per code; the problems the log names; as `/api/cards`, and the problems written for a template due | attempts, claims, labels, and as `/api/cards` |
 | `/api/cards` | each started card's covering rows and cut fill; the standing score of each problem the log names | attempts, sittings, runs, recalls, claims, labels |
 | `POST /api/pick` | as `/api/board`'s pick | as `/api/board`'s pick |
 | `/api/cards/{slug}` | one card's rows, and its probes cut by `LIMIT` | as `/api/cards` |

@@ -311,18 +311,6 @@ def main() -> None:
     on_read = spot_action.add_parser("read", help="the judge's precision per kind, from the marks")
     on_read.add_argument("sheet", help="a sheet `spot draw` printed, marked")
 
-    judge_parser = command(sub, "judge", "the judging exercise's items")
-    judge_action = judge_parser.add_subparsers(dest="action", required=True)
-    judge_action.add_parser(
-        "build", help="build items for every template not yet served at its current code"
-    )
-
-    fill_parser = command(sub, "fill", "the key-line exercise's items")
-    fill_action = fill_parser.add_subparsers(dest="action", required=True)
-    fill_action.add_parser(
-        "build", help="build items for every template not yet served at its current code"
-    )
-
     card_parser = command(sub, "card", "an authored card's file, before it is seeded")
     card_action = card_parser.add_subparsers(dest="action", required=True)
     card_check = card_action.add_parser(

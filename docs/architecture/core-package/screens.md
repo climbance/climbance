@@ -28,8 +28,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A card's ladder and probes | `/algorithms/cards/:slug` |
 | The press starting a card's run | `/algorithms/cards/:slug` |
 | A recall | `/algorithms/cards/:slug/recall/:template` |
-| Judging a solution | `/algorithms/drills/judge` |
-| Filling a key line | `/algorithms/drills/fill` |
 | The knowledge home | `/knowledge` |
 | A module | `/knowledge/:module` |
 | A queue | `/knowledge/queue`, `/knowledge/:module/study` |
@@ -64,7 +62,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Open a subtopic a template cites | the card page, in the template's panel |
 | Set the daily limit and the exam size | the settings page |
 | Set the exam size on the exam page | the exam page |
-| Call a solution correct, or tap its wrong line | the judging page and a queue's `judge` item |
+| Call a solution correct, or tap its wrong line | a queue's `judge` item |
 | Type a `short` reply | the browser's keyboard |
 | Type an estimate's number | the browser's keyboard |
 | Read the sync's state, and sync now | Hidden at launch |

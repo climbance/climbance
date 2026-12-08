@@ -21,8 +21,6 @@ from climb.log.recall_table import (
 )
 from climb.log.table import (
     attempts,
-    fills,
-    judgements,
     sittings,
     users,
 )
@@ -67,8 +65,6 @@ def _acts(author_users: tuple[str, ...]):
         select(attempts.c.user_id, attempts.c.finished_at, literal("attempt")),
         select(answers.c.user_id, answers.c.at, literal("answer")),
         select(recall_attempts.c.user_id, recall_attempts.c.created_at, literal("recall")),
-        select(judgements.c.user_id, judgements.c.created_at, literal("judgement")),
-        select(fills.c.user_id, fills.c.created_at, literal("fill")),
     ).subquery("every")
     return select(every).where(every.c.user_id.not_in(author_users)).cte("acts")
 

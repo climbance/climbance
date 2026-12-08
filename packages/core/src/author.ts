@@ -140,14 +140,6 @@ const WAITING_WHAT: Record<WaitingPass['command'], [string, string]> = {
     'served problem carries no rating under the standing correction',
     'served problems carry no rating under the standing correction',
   ],
-  'judge build': [
-    "template's judgement items are not at its current code",
-    "templates' judgement items are not at their current code",
-  ],
-  'fill build': [
-    "template's key-line items are not at its current code",
-    "templates' key-line items are not at their current code",
-  ],
 };
 
 export function waitingLine(one: WaitingPass): string {

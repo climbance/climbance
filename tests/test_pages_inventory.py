@@ -11,8 +11,6 @@ WEB = {
     "algorithms": "The board",
     "algorithms/problems": "The problem listing",
     "algorithms/cards": "The cards",
-    "algorithms/drills/judge": "Judging a solution",
-    "algorithms/drills/fill": "Filling a key line",
     "algorithms/cards/:slug": "A card's trigger, brief and templates",
     "algorithms/cards/:slug/recall": "A recall",
     "algorithms/cards/:slug/recall/:template": "A recall",

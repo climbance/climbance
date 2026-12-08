@@ -39,11 +39,9 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
   assistant wrote. The user taps the wrong line, then submits a fix, which
   the problem's cases judge.
 - **The bug exercise's mutant fails at least one of the problem's cases.** A
-  mutant killed only by a fuzz input fails no case the user can be shown. The
-  mutant rules of `../cli/exercise-items.md` apply as well: none on the
-  harness, none that only slows the form.
-- **The judging exercise stays as it is.** Its items are templates' forms
-  with no statement, and no problem's cases can judge a fix of one.
+  mutant killed only by a fuzz input fails no case the user can be shown. A
+  mutant that only slows the canonical makes no item either. A timeout is a
+  fact about the machine, and reading the code cannot find it.
 - **The growth claim is one item kind for the growth comparison and the
   complexity claim.** It shows a problem's canonical and its naive solution
   with a claim about which fails first and at what size. The claim is clean
@@ -86,13 +84,14 @@ exercise needs typing.
   track's module.** Its answer is an `answers` row of the knowledge log, so
   the web app serves it offline and the queues schedule it. The Python output
   claim, Spot the flaw and the System Design items are such questions.
-- **The growth claim is the exception, and is a short exercise.** It is built
-  from the corpus, which the snapshot does not carry. A `GrowthAnswer` stores
-  one answer, as `../api/short-exercises.md` stores a judgement.
+- **The growth claim is the exception.** It is built from the corpus, which
+  the snapshot does not carry. A `GrowthAnswer` stores one answer, private
+  and append-only, keyed to its user and to the item it answered.
 - **Every model-work item's answer carries the same fields**: whether the
   user called the work clean, the line or the option the user tapped, and
-  whether it locates the flaw. Spotting and locating are counted apart, as
-  `../api/short-exercises.md` gives.
+  whether it locates the flaw. Spotting and locating are counted apart. A
+  user who senses a flaw and taps the wrong line reads code differently from
+  a user who finds the line.
 - **Every exercise a user types in is a sitting with an `assistance`.** The
   values are `fix`, `instruction`, `assisted` and `seeded`, and a sitting
   with no model in it has none.
@@ -126,14 +125,14 @@ exercise needs typing.
   approach in the code or the design it serves, so no technique is left to
   spot.
 - **The growth claim counts toward no ability.** The board shows its rate
-  beside mastery, as it shows the judgement rates.
+  beside mastery.
 - **A sitting with an assistance scores nothing toward the ability.**
   The user did not write the solution alone. The template schedule, the card
   states and the rating read only sittings with no assistance, so an
   assisted solve neither reviews a template nor solves a rung.
 - **The board shows each sitting kind's own rate**: fixes passed, instructions
   passed, assisted solves, and seeded flaws caught. Whether a rate enters
-  mastery is measured by the stored predictions, as for the judgement rates.
+  mastery is measured by the stored predictions.
 
 ## The assistant
 

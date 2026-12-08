@@ -304,21 +304,6 @@ card_run_probes = Table(
     UniqueConstraint("card_run_id", "problem_id"),
 )
 
-# one user's answers to the judging exercise: `api/short-exercises.md`
-judgements = Table(
-    "judgements",
-    metadata,
-    Column("id", Text, primary_key=True),
-    appended_column(),
-    Column("created_at", timestamp(), nullable=False),
-    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
-    Column("item_id", Text, ForeignKey("judgement_items.id"), nullable=False, index=True),
-    Column("called_clean", Boolean, nullable=False),
-    Column("line", Integer),
-    CheckConstraint("called_clean = (line IS NULL)", name="a_flaw_is_tapped"),
-)
-
-
 # one user's request that a problem be retired, read by hand before the
 # retirement: `api/retirement-requests.md`
 retirement_requests = Table(
@@ -413,20 +398,6 @@ feedback = Table(
     Column("note", Text, nullable=False),
     CheckConstraint("length(page) BETWEEN 1 AND 200", name="page_named"),
     CheckConstraint("note ~ '\\S' AND length(note) <= 2000", name="note_written"),
-)
-
-
-# one user's answers to the key-line exercise: `api/short-exercises.md`
-fills = Table(
-    "fills",
-    metadata,
-    Column("id", Text, primary_key=True),
-    appended_column(),
-    Column("created_at", timestamp(), nullable=False),
-    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
-    Column("item_id", Text, ForeignKey("key_line_items.id"), nullable=False, index=True),
-    Column("choice", Integer, nullable=False),
-    CheckConstraint("choice >= 0", name="choice_counted"),
 )
 
 

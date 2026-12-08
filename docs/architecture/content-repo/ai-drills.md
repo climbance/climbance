@@ -11,9 +11,6 @@ is proven, and how its answer is stored.
   `content/modules/ai-eng/drills/`, one file per subtopic, and names the
   concept it tests, as a question does. The queues then schedule, gate and
   count it as any question.
-- **A drill item is not a `Judgement`.** The judging exercise is served online
-  by the API from the cards a user started. A drill item is answered offline,
-  in a queue, and its answer goes to the knowledge log.
 - **The seed stores a drill item in the content tables as a question of its
   format.** The sync then accepts an answer naming it, since the sync refuses
   a line naming unknown content.
@@ -49,7 +46,7 @@ a `metric` question, answered as a `choice` and stating its cases beside it.
 - **An `answers` row of a drill stores the raw answer beside `correct`**:
   `called_clean`, `tapped` and, on a flawed item, `located` for `judge`,
   `tapped` for `trace`, and `estimate` for `estimate`. Spotting and locating
-  are counted apart, as in `../api/short-exercises.md`. A flawed item tapped
+  are counted apart. A flawed item tapped
   anywhere is correct, and `located` false rates it Hard, since FSRS rates a
   record without reading its item. The factor an estimate is scored within is
   still to be set from real answers, and a stored `correct` alone could not
@@ -68,8 +65,7 @@ grader's rubric. The author writes it clean, with up to three variants.
 
 - **An artefact yields one clean item and one flawed item per variant.** At
   least a quarter of the items are then clean, so calling everything flawed
-  is wrong a quarter of the time. The judgement items keep the same share for
-  the same reason.
+  is wrong a quarter of the time.
 - **A variant differs from the clean artefact in one contiguous span of
   lines, and that span is the key.** A fault that is an absence, such as a
   missing `other` label or a missing step budget, is written on the line it

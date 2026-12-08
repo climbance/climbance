@@ -24,8 +24,6 @@ class links to the file that specifies the record.
 | [Difficulty draws](../cli/difficulty/judge.md) | product | global | append-only | the store, or beside the anchors for an anchor's draw |
 | [Verification runs](../cli/generation/verification-runs.md) | product | global | append-only | the store |
 | [Template matches](../cli/matcher.md) | product | global | append-only | the store |
-| [Judgement items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
-| [Key-line items](../cli/exercise-items.md) | product | global | created once; only its status moves | the store |
 | [Site outcomes](../cli/generation/site-outcomes.md) | product | global | append-only | the store |
 | [Stored sittings: assisted, and regular before the derived rule](../api/sitting.md) | user | private | revised in place | the store |
 | [Timers](../api/sitting.md#the-timer) | user | private | revised in place | the store |
@@ -33,8 +31,6 @@ class links to the file that specifies the record.
 | [Card runs](../api/card-runs.md) | user | private | append-only | the store |
 | [Recall attempts](../api/recall.md) | user | private | append-only | the store |
 | [Recall practice runs](../api/recall.md#practice-after-a-recall) | user | private | append-only | the store |
-| [Judgements](../api/short-exercises.md) | user | private | append-only | the store |
-| [Fills](../api/short-exercises.md) | user | private | append-only | the store |
 | [Predictions](../api/predictions.md) | user | private | append-only | the store |
 | [Retirement requests](../api/retirement-requests.md) | user | private | append-only | the store |
 | [Keeps](../api/retirement-requests.md) | product | global | append-only | the store |

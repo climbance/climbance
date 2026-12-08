@@ -102,9 +102,6 @@ class Template(BaseModel):
     # whether it carries cases. Follows them, except on a read that leaves the
     # cases out: `CardStore.headed`
     recallable: bool = False
-    # the top-level definitions turning JSON into nodes and back, which a
-    # judgement item neither shows nor mutates: `cli/exercise-items.md`
-    harness: list[str] = Field(default_factory=list[str])
     # the subtopics of another module the form's code rests on, such as the
     # `py` subtopic teaching `heapq`. A citation gates nothing
     cites: list[Citation] = Field(default_factory=list[Citation])

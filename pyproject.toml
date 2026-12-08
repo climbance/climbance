@@ -124,8 +124,6 @@ modules = [
     "climb.verifications",
     "climb.cards",
     "climb.ratings",
-    "climb.judgements",
-    "climb.keylines",
 ]
 
 [[tool.importlinter.contracts]]
@@ -135,9 +133,9 @@ layers = [
     "climb.cli | climb.api",
     "climb.pick",
     "climb.graduation",
-    "climb.generation : climb.ladder : climb.recall : climb.judging : climb.retirement : climb.feedback : climb.difficulty",
+    "climb.generation : climb.ladder : climb.recall : climb.retirement : climb.feedback : climb.difficulty",
     "climb.attempt_claims : climb.solution_claims : climb.matches : climb.board : climb.cards : climb.sitting : climb.template_schedule",
-    "climb.classifier : climb.mint : climb.log : climb.knowledge : climb.outcomes : climb.problems : climb.solutions : climb.cases : climb.drafts : climb.ratings : climb.judgements : climb.keylines : climb.verifications : climb.techniques : climb.mutation : climb.calls : climb.runs : climb.scorer : climb.glicko",
+    "climb.classifier : climb.mint : climb.log : climb.knowledge : climb.outcomes : climb.problems : climb.solutions : climb.cases : climb.drafts : climb.ratings : climb.verifications : climb.techniques : climb.mutation : climb.calls : climb.runs : climb.scorer : climb.glicko",
     "climb.runner",
     "climb.schema : climb.ids : climb.storage : climb.standing : climb.statement : climb.caps",
 ]
@@ -154,14 +152,14 @@ source_modules = [
     "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
     "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
-    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
-    "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
-    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
-    "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
+    "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
+    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
+    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
+    "climb.statement", "climb.storage", "climb.submission", "climb.submissions",
+    "climb.suggestion_fate", "climb.techniques", "climb.template_schedule",
+    "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.api"]
 allow_indirect_imports = true
@@ -174,14 +172,14 @@ source_modules = [
     "climb.board", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
     "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
-    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
-    "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
-    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
-    "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
+    "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
+    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
+    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
+    "climb.statement", "climb.storage", "climb.submission", "climb.submissions",
+    "climb.suggestion_fate", "climb.techniques", "climb.template_schedule",
+    "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.broker"]
 allow_indirect_imports = true
@@ -194,11 +192,10 @@ source_modules = [
     "climb.board", "climb.broker", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
-    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
-    "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
+    "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
+    "climb.retirement", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
     "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
     "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
@@ -214,14 +211,14 @@ source_modules = [
     "climb.board", "climb.broker", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.judgements", "climb.judging",
-    "climb.keylines", "climb.knowledge", "climb.ladder", "climb.ladder_rows",
-    "climb.log", "climb.matches", "climb.mint", "climb.mutation", "climb.outcomes",
-    "climb.pick", "climb.problems", "climb.ratings", "climb.recall", "climb.retirement",
-    "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
-    "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
-    "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate",
-    "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
+    "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
+    "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
+    "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
+    "climb.statement", "climb.storage", "climb.submission", "climb.submissions",
+    "climb.suggestion_fate", "climb.techniques", "climb.template_schedule",
+    "climb.timer", "climb.verifications",
 ]
 forbidden_modules = ["climb.cli"]
 allow_indirect_imports = true
@@ -279,10 +276,6 @@ ignore_decorators = [
 ]
 ignore_names = [
     "model_config",
-    # the judging page reads what an item is about, and no module does
-    "card_title", "template_title", "example", "asks",
-    # the fill page reads where the blank ends, and no module does
-    "blank_end",
     # the clients choose the first-problem action until the user has acted
     "acted",
     # the board draws the cards it shows from these, and no module reads them
@@ -316,11 +309,9 @@ ignore_names = [
     "suggestion_rank",
     # the settings read the user's connected accounts, and no module does
     "accounts",
-    # the board's pick names its problem, which the page reads and no module does
-    "problem_title",
-    # the board reads a technique's judgement rates, and no module does
-    "flaws_found",
-    "false_alarms",
+    # the board's pick names its problem, its card and its template, which the
+    # page reads and no module does
+    "problem_title", "card_title", "template_title",
 ]
 
 [tool.ruff]

@@ -49,8 +49,7 @@ def whole_corpus_board(database) -> dict:
     }
     return {
         "rows": [
-            row.model_dump(mode="json", exclude={"judged", "ability"})
-            for row in stalest_first(rows, served)
+            row.model_dump(mode="json", exclude={"ability"}) for row in stalest_first(rows, served)
         ],
         "ungrouped": len(ungrouped(attempts, problems, claims)),
         "excluded": len(excluded(attempts, problems)),
@@ -65,9 +64,7 @@ def test_the_board_reads_as_from_the_whole_corpus(database):
 
     board = client.get("/api/board").json()
 
-    rows = [
-        {k: v for k, v in row.items() if k not in ("judged", "ability")} for row in board["rows"]
-    ]
+    rows = [{k: v for k, v in row.items() if k != "ability"} for row in board["rows"]]
     assert {"rows": rows, "ungrouped": board["ungrouped"], "excluded": board["excluded"]} == (
         whole_corpus_board(database)
     )

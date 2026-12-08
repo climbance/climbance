@@ -1870,196 +1870,6 @@
         }
       }
     },
-    "/api/judging/next": {
-      "get": {
-        "summary": "Served",
-        "operationId": "served_api_judging_next_get",
-        "parameters": [
-          {
-            "name": "card",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Card"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JudgedItem"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/judging/{item_id}": {
-      "post": {
-        "summary": "Decided",
-        "operationId": "decided_api_judging__item_id__post",
-        "parameters": [
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JudgeAnswer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JudgeDecided"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/filling/next": {
-      "get": {
-        "summary": "Served",
-        "operationId": "served_api_filling_next_get",
-        "parameters": [
-          {
-            "name": "card",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Card"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilledItem"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/filling/{item_id}": {
-      "post": {
-        "summary": "Decided",
-        "operationId": "decided_api_filling__item_id__post",
-        "parameters": [
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FillAnswer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FillDecided"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/pick": {
       "post": {
         "summary": "Taken",
@@ -5446,168 +5256,6 @@
         ],
         "title": "FeedbackRow"
       },
-      "Fill": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "user_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "User Id"
-          },
-          "item_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Item Id"
-          },
-          "choice": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Choice"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "user_id",
-          "item_id",
-          "choice"
-        ],
-        "title": "Fill",
-        "description": "One user's answer to one key-line item: `api/short-exercises.md`."
-      },
-      "FillAnswer": {
-        "properties": {
-          "choice": {
-            "type": "integer",
-            "title": "Choice"
-          }
-        },
-        "type": "object",
-        "required": [
-          "choice"
-        ],
-        "title": "FillAnswer"
-      },
-      "FillChoice": {
-        "properties": {
-          "choice": {
-            "type": "integer",
-            "title": "Choice"
-          },
-          "text": {
-            "type": "string",
-            "title": "Text"
-          }
-        },
-        "type": "object",
-        "required": [
-          "choice",
-          "text"
-        ],
-        "title": "FillChoice"
-      },
-      "FillDecided": {
-        "properties": {
-          "right": {
-            "type": "boolean",
-            "title": "Right"
-          },
-          "line": {
-            "type": "string",
-            "title": "Line"
-          },
-          "case": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SeparatingCase"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "right",
-          "line",
-          "case"
-        ],
-        "title": "FillDecided"
-      },
-      "FilledItem": {
-        "properties": {
-          "item_id": {
-            "type": "string",
-            "title": "Item Id"
-          },
-          "card_slug": {
-            "type": "string",
-            "title": "Card Slug"
-          },
-          "card_title": {
-            "type": "string",
-            "title": "Card Title"
-          },
-          "template_title": {
-            "type": "string",
-            "title": "Template Title"
-          },
-          "asks": {
-            "type": "string",
-            "title": "Asks"
-          },
-          "example": {
-            "$ref": "#/components/schemas/JudgeExample"
-          },
-          "lines": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Lines"
-          },
-          "blank": {
-            "type": "integer",
-            "title": "Blank"
-          },
-          "blank_end": {
-            "type": "integer",
-            "title": "Blank End"
-          },
-          "choices": {
-            "items": {
-              "$ref": "#/components/schemas/FillChoice"
-            },
-            "type": "array",
-            "title": "Choices"
-          }
-        },
-        "type": "object",
-        "required": [
-          "item_id",
-          "card_slug",
-          "card_title",
-          "template_title",
-          "asks",
-          "example",
-          "lines",
-          "blank",
-          "blank_end",
-          "choices"
-        ],
-        "title": "FilledItem",
-        "description": "An item as the page shows it: no field says which choice is right."
-      },
       "Focus": {
         "properties": {
           "id": {
@@ -5937,217 +5585,6 @@
         "title": "InsertSuggestion"
       },
       "JsonValue": {},
-      "JudgeAnswer": {
-        "properties": {
-          "called_clean": {
-            "type": "boolean",
-            "title": "Called Clean"
-          },
-          "line": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Line"
-          }
-        },
-        "type": "object",
-        "required": [
-          "called_clean"
-        ],
-        "title": "JudgeAnswer"
-      },
-      "JudgeDecided": {
-        "properties": {
-          "verdict": {
-            "$ref": "#/components/schemas/Verdict"
-          },
-          "line": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Line"
-          },
-          "correct": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Correct"
-          },
-          "case": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SeparatingCase"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "verdict",
-          "line",
-          "correct",
-          "case"
-        ],
-        "title": "JudgeDecided"
-      },
-      "JudgeExample": {
-        "properties": {
-          "args": {
-            "items": {},
-            "type": "array",
-            "title": "Args"
-          },
-          "expected": {
-            "title": "Expected"
-          }
-        },
-        "type": "object",
-        "required": [
-          "args",
-          "expected"
-        ],
-        "title": "JudgeExample",
-        "description": "One of the template's cases, which states what the code must do."
-      },
-      "JudgedItem": {
-        "properties": {
-          "item_id": {
-            "type": "string",
-            "title": "Item Id"
-          },
-          "card_slug": {
-            "type": "string",
-            "title": "Card Slug"
-          },
-          "card_title": {
-            "type": "string",
-            "title": "Card Title"
-          },
-          "template_title": {
-            "type": "string",
-            "title": "Template Title"
-          },
-          "asks": {
-            "type": "string",
-            "title": "Asks"
-          },
-          "example": {
-            "$ref": "#/components/schemas/JudgeExample"
-          },
-          "lines": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Lines"
-          }
-        },
-        "type": "object",
-        "required": [
-          "item_id",
-          "card_slug",
-          "card_title",
-          "template_title",
-          "asks",
-          "example",
-          "lines"
-        ],
-        "title": "JudgedItem",
-        "description": "An item as the page shows it: no field says whether it is clean."
-      },
-      "Judgement": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "user_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "User Id"
-          },
-          "item_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Item Id"
-          },
-          "called_clean": {
-            "type": "boolean",
-            "title": "Called Clean"
-          },
-          "line": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Line"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "user_id",
-          "item_id",
-          "called_clean"
-        ],
-        "title": "Judgement",
-        "description": "One user's answer to one item: `api/short-exercises.md`."
-      },
-      "JudgementRates": {
-        "properties": {
-          "flaws_found": {
-            "type": "integer",
-            "title": "Flaws Found",
-            "default": 0
-          },
-          "flawed": {
-            "type": "integer",
-            "title": "Flawed",
-            "default": 0
-          },
-          "false_alarms": {
-            "type": "integer",
-            "title": "False Alarms",
-            "default": 0
-          },
-          "clean": {
-            "type": "integer",
-            "title": "Clean",
-            "default": 0
-          }
-        },
-        "type": "object",
-        "title": "JudgementRates",
-        "description": "Flaws found over the flawed items answered, and clean solutions called\nflawed over the clean ones answered. One rate alone hides a user who calls\neverything flawed."
-      },
       "Label": {
         "properties": {
           "mode": {
@@ -6854,9 +6291,7 @@
         "enum": [
           "claim --by-hand",
           "match --by-hand",
-          "difficulty judge",
-          "judge build",
-          "fill build"
+          "difficulty judge"
         ],
         "title": "Pass",
         "description": "The command that clears what waits, as the author runs it."
@@ -8358,32 +7793,6 @@
         ],
         "title": "Sending"
       },
-      "SeparatingCase": {
-        "properties": {
-          "args": {
-            "items": {},
-            "type": "array",
-            "title": "Args"
-          },
-          "expected": {
-            "title": "Expected"
-          },
-          "outcome": {
-            "$ref": "#/components/schemas/CaseOutcome"
-          },
-          "returned": {
-            "title": "Returned"
-          }
-        },
-        "type": "object",
-        "required": [
-          "args",
-          "expected",
-          "outcome",
-          "returned"
-        ],
-        "title": "SeparatingCase"
-      },
       "Served": {
         "properties": {
           "title": {
@@ -9467,16 +8876,6 @@
                 "type": "null"
               }
             ]
-          },
-          "judged": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/JudgementRates"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "type": "object",
@@ -9554,13 +8953,6 @@
             "title": "Recallable",
             "default": false
           },
-          "harness": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Harness"
-          },
           "cites": {
             "items": {
               "type": "string",
@@ -9620,22 +9012,12 @@
           "cases": {
             "type": "integer",
             "title": "Cases"
-          },
-          "judgement_items": {
-            "type": "integer",
-            "title": "Judgement Items"
-          },
-          "keyline_items": {
-            "type": "integer",
-            "title": "Keyline Items"
           }
         },
         "type": "object",
         "required": [
           "template_id",
-          "cases",
-          "judgement_items",
-          "keyline_items"
+          "cases"
         ],
         "title": "TemplateCounts"
       },
@@ -10151,20 +9533,6 @@
             "type": "array",
             "title": "Self Labels"
           },
-          "judgements": {
-            "items": {
-              "$ref": "#/components/schemas/Judgement"
-            },
-            "type": "array",
-            "title": "Judgements"
-          },
-          "fills": {
-            "items": {
-              "$ref": "#/components/schemas/Fill"
-            },
-            "type": "array",
-            "title": "Fills"
-          },
           "predictions": {
             "items": {
               "$ref": "#/components/schemas/Prediction"
@@ -10295,8 +9663,6 @@
           "verifications",
           "claims",
           "self_labels",
-          "judgements",
-          "fills",
           "predictions",
           "card_runs",
           "recall_attempts",
@@ -10355,17 +9721,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "Verdict": {
-        "type": "string",
-        "enum": [
-          "right",
-          "false_alarm",
-          "located",
-          "spotted",
-          "missed"
-        ],
-        "title": "Verdict"
       },
       "Waiting": {
         "properties": {

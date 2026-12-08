@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime, timedelta
 
-from helpers import attempt, authoring, seed_problem, stored_problem, stored_template
+from helpers import attempt, authoring, seed_problem, stored_problem
 from sqlalchemy import insert, text
 
 from climb.api.inbox_figures import Pass, inbox_figures, waiting_rows
@@ -42,8 +42,6 @@ def test_an_empty_store_waits_on_nothing(database):
         Pass.CLAIM: 0,
         Pass.MATCH: 0,
         Pass.DIFFICULTY: None,
-        Pass.JUDGE: 0,
-        Pass.FILL: 0,
     }
     assert read.waiting_requests == read.answered_requests == read.feedback == read.faults == []
     assert read.attention == 0
@@ -58,14 +56,6 @@ def test_the_claim_pass_counts_the_authors_attempts_alone(database):
         log.append_attempt(attempt(id, "p1").model_copy(update={"user_id": user_id}))
 
     assert waiting(inbox_figures(database, AUTHOR, NOW))[Pass.CLAIM] == 1
-
-
-def test_a_template_with_no_items_waits_for_both_builds(database):
-    stored_template(database, "t1")
-
-    read = waiting(inbox_figures(database, AUTHOR, NOW))
-
-    assert (read[Pass.JUDGE], read[Pass.FILL]) == (1, 1)
 
 
 def test_a_request_waits_while_its_problem_is_served(database):
@@ -237,7 +227,6 @@ def test_the_route_names_no_user(database):
 def test_the_navigation_counts_the_waiting_rows_that_count_something(database):
     """Each waiting request is a row, and the flagged problems one row; a
     retired problem's request and a pass counting nothing add none."""
-    stored_template(database, "t1")
     stored_problem(database, "p1")
     stored_problem(
         database,
@@ -245,6 +234,9 @@ def test_the_navigation_counts_the_waiting_rows_that_count_something(database):
         status=ProblemStatus.RETIRED,
         retired_reason=RetirementReason.DEFECTIVE,
     )
+    seed_problem(database, id="p3", techniques=["greedy", "two-pointers"])
+    named(database, AUTHOR)
+    AttemptLog(database).append_attempt(attempt("a1", "p3").model_copy(update={"user_id": AUTHOR}))
     named(database, LEARNER)
     log = RetirementRequestLog(database)
     for id, problem_id in (("r1", "p1"), ("r2", "p2"), ("r3", "p1")):
@@ -259,4 +251,4 @@ def test_the_navigation_counts_the_waiting_rows_that_count_something(database):
             )
         )
 
-    assert waiting_rows(database, AUTHOR) == 5
+    assert waiting_rows(database, AUTHOR) == 4

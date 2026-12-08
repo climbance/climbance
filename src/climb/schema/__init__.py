@@ -32,8 +32,6 @@ from climb.schema.configuration import Configuration
 from climb.schema.draft import Draft, DraftCase, SettledCase, WritingState
 from climb.schema.feedback import Client, Feedback
 from climb.schema.judged import DifficultyCorrection, DifficultyDraw
-from climb.schema.judgement import ItemStatus, Judgement, JudgementItem
-from climb.schema.keyline import Fill, KeyLineChoice, KeyLineItem
 from climb.schema.knowledge import (
     BODIES,
     Answer,
@@ -121,17 +119,11 @@ __all__ = [
     "ExpectedSource",
     "FailureMode",
     "Feedback",
-    "Fill",
     "Focus",
     "Gate",
     "GraphSettings",
     "Hint",
-    "ItemStatus",
     "Json",
-    "Judgement",
-    "JudgementItem",
-    "KeyLineChoice",
-    "KeyLineItem",
     "Kind",
     "KnowledgeRecord",
     "Lesson",

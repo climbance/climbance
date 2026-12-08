@@ -26,8 +26,6 @@ from climb.log.assistant.table import (
     suggestion_events,
 )
 from climb.log.feedback import FeedbackLog
-from climb.log.fills import FillLog
-from climb.log.judgements import JudgementLog
 from climb.log.predictions import PredictionLog
 from climb.log.recall_practices import RecallPracticeLog
 from climb.log.recall_table import (
@@ -52,9 +50,7 @@ from climb.log.table import (
     card_run_probes,
     card_runs,
     feedback,
-    fills,
     identities,
-    judgements,
     predictions,
     retirement_requests,
     run_faults,
@@ -78,9 +74,7 @@ from climb.schema import (
     Call,
     CardRun,
     Feedback,
-    Fill,
     Focus,
-    Judgement,
     LessonMark,
     LimitRaise,
     ModuleOrder,
@@ -128,8 +122,6 @@ class UserLog(BaseModel):
     verifications: list[AttemptVerification]
     claims: list[AttemptClaim]
     self_labels: list[SelfLabel]
-    judgements: list[Judgement]
-    fills: list[Fill]
     predictions: list[Prediction]
     card_runs: list[CardRun]
     recall_attempts: list[RecallAttempt]
@@ -178,8 +170,6 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "verifications": log.verifications(user_id),
             "claims": claims,
             "self_labels": log.self_labels(user_id),
-            "judgements": JudgementLog(root).for_user(user_id),
-            "fills": FillLog(root).for_user(user_id),
             "predictions": PredictionLog(root).for_user(user_id),
             "card_runs": CardRunLog(root).all(user_id),
             "recall_attempts": RecallLog(root).all(user_id),
@@ -281,8 +271,6 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
             recall_practice_case_results.c.recall_practice_id.in_(practised),
         ),
         (recall_practices, recall_practices.c.user_id == user_id),
-        (judgements, judgements.c.user_id == user_id),
-        (fills, fills.c.user_id == user_id),
         (predictions, predictions.c.user_id == user_id),
         (retirement_requests, retirement_requests.c.user_id == user_id),
         (feedback, feedback.c.user_id == user_id),

@@ -81,7 +81,6 @@ flowchart LR
         core_engine["engine"]
         core_exam["exam"]
         core_feedback["feedback"]
-        core_filling["filling"]
         core_flaw["flaw"]
         core_foundations["foundations"]
         core_fsrs["fsrs"]
@@ -89,7 +88,6 @@ flowchart LR
         core_graph["graph"]
         core_grid["grid"]
         core_home["home"]
-        core_judging["judging"]
         core_layout["layout"]
         core_learner["learner"]
         core_lessonbank["lessonbank"]
@@ -182,7 +180,6 @@ flowchart LR
     core_exam --> core_result
     core_exam --> core_settings
     core_feedback --> core_sittingrun
-    core_filling --> core_sittingrun
     core_flaw --> core_result
     core_foundations --> core_schedule
     core_foundations --> core_words
@@ -191,7 +188,6 @@ flowchart LR
     core_fundamentals --> core_studynext
     core_home --> core_order
     core_home --> core_screens
-    core_judging --> core_sittingrun
     core_layout --> core_types
     core_learner --> core_home
     core_lessonbank --> core_bank

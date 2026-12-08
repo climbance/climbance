@@ -8,7 +8,6 @@ from typing import Any
 
 from sqlalchemy import text
 
-from climb.judging import digest
 from climb.log import idle_users
 from climb.storage import Database
 from climb.techniques import codes
@@ -122,20 +121,6 @@ SITTING = [
 ]
 
 
-def _stale_items(root: Database, _now: datetime) -> Found:
-    with root.connect() as conn:
-        held = conn.execute(
-            text("""
-                SELECT 'judgement', i.id, i.form_digest, t.code FROM judgement_items i
-                JOIN card_templates t ON t.id = i.template_id WHERE i.status = 'served'
-                UNION ALL
-                SELECT 'key-line', i.id, i.form_digest, t.code FROM key_line_items i
-                JOIN card_templates t ON t.id = i.template_id WHERE i.status = 'served'
-            """)
-        ).all()
-    return [(kind, id) for kind, id, form, code in held if form != digest(code)]
-
-
 CARDS = [
     Seam(
         "card-without-subtopic",
@@ -172,7 +157,6 @@ CARDS = [
             WHERE p.status = 'retired'
         """),
     ),
-    Seam("item-stale-form", _stale_items),
     Seam(
         "prediction-without-act",
         _sql("""

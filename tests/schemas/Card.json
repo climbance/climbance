@@ -85,13 +85,6 @@
           "title": "Code",
           "type": "string"
         },
-        "harness": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Harness",
-          "type": "array"
-        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -202,6 +195,19 @@
       "minLength": 1,
       "title": "Brief",
       "type": "string"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
     },
     "id": {
       "title": "Id",

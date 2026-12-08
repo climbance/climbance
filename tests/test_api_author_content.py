@@ -161,8 +161,8 @@ def test_an_opened_problem_reads_its_solutions_cases_and_ratings(database, autho
     assert author.get("/api/author/problems/nope").status_code == 404
 
 
-def test_a_card_counts_each_template_s_items_and_a_problem_names_its_target(database):
-    """A template with no item of a kind waits for `climb fill build`."""
+def test_a_card_counts_each_template_s_cases_and_a_problem_names_its_target(database):
+    """A template with no case is read on the card and never recalled."""
     CardStore(database).put(a_card("greedy-basic", "greedy"))
     seed_problem(
         database,
@@ -176,7 +176,7 @@ def test_a_card_counts_each_template_s_items_and_a_problem_names_its_target(data
     (row,) = author_problems(database).problems
 
     assert card is not None
-    assert (card.counts[0].keyline_items, card.required_by) == (0, [])
+    assert (card.counts[0].cases, card.required_by) == (len(card.card.templates[0].cases), [])
     assert row.target_template == "core"
 
 

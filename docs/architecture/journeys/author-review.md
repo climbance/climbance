@@ -16,9 +16,9 @@ gives its rules.
 
 | Workflow area | Workflows this journey uses |
 |---|---|
-| [Practise and solve](workflows.md#practise-and-solve) | Judge a solution or fill a key line (item supply and activity)<br>Report a problem and decide whether to keep it |
+| [Practise and solve](workflows.md#practise-and-solve) | Report a problem and decide whether to keep it |
 | [Account and support](workflows.md#account-and-support) | Admit a user and establish a session<br>Send feedback and surface client or runner faults |
-| [Author and publish content](workflows.md#author-and-publish-content) | Review outstanding work and content<br>Read product, generation, and spend figures<br>Check and review authored modules<br>Publish or retire a knowledge module<br>Publish cards<br>Generate and land algorithm problems<br>Attribute techniques to attempts and solutions<br>Match solutions to card templates<br>Build short exercise items<br>Rate and retime algorithm problems |
+| [Author and publish content](workflows.md#author-and-publish-content) | Review outstanding work and content<br>Read product, generation, and spend figures<br>Check and review authored modules<br>Publish or retire a knowledge module<br>Publish cards<br>Generate and land algorithm problems<br>Attribute techniques to attempts and solutions<br>Match solutions to card templates<br>Rate and retime algorithm problems |
 | [Evaluate and operate](workflows.md#evaluate-and-operate) | Score classifiers<br>Dispatch and record model calls |
 
 ## 1. Opening the author area
@@ -54,9 +54,6 @@ gives its rules.
   standing correction.** `difficulty` draws each problem and stores a
   difficulty rating, as `../cli/difficulty/judge.md` gives under The run.
   With no standing correction, the row says to run `difficulty correct` first.
-- **`judge build` and `fill build` count the templates whose items are not at
-  the template's current code.** Each build appends judgement items or
-  key-line items, as `../cli/exercise-items.md` gives.
 - **A row counting nothing reads `clear`**, and stays on the page. A row that
   vanished could equally mean a figure that failed to load.
 
@@ -147,7 +144,6 @@ gives its rules.
 | `claim --by-hand` | an attempt claim with `source` `user`, on the author's attempt | `mastery`, crediting the techniques; the eval set |
 | `match --by-hand` | a template match with `source` `user` | the ladder, in `cards-and-recall.md` |
 | `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `mastery`, for the standing score |
-| `judge build`, `fill build` | judgement items, key-line items | `short-exercises`, in `cards-and-recall.md` |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |

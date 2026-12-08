@@ -15,8 +15,8 @@ card states. Each component below is named by its id in `../model.toml`.
 | Workflow area | Workflows this journey uses |
 |---|---|
 | [Learn and review](workflows.md#learn-and-review) | Load published knowledge<br>Read and mark a lesson |
-| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Start and advance a card run<br>Recall a template<br>Judge a solution or fill a key line<br>Execute untrusted learner code |
-| [Author and publish content](workflows.md#author-and-publish-content) | Publish cards<br>Match solutions to card templates<br>Build short exercise items |
+| [Practise and solve](workflows.md#practise-and-solve) | Browse and pick an algorithm problem<br>Open a statement and recover editor work<br>Run a practice clock<br>Grade an algorithm submission<br>Record a technique claim and failure label<br>Start and advance a card run<br>Recall a template<br>Execute untrusted learner code |
+| [Author and publish content](workflows.md#author-and-publish-content) | Publish cards<br>Match solutions to card templates |
 
 ## 1. The cards list
 
@@ -120,25 +120,7 @@ card states. Each component below is named by its id in `../model.toml`.
   result.** The check never opens within three days of the last review, so
   the result names the date the check moves to at the earliest.
 
-## 6. Judging a solution and filling a key line
-
-- **Judging and filling open from the board or a card.** The web routes are
-  `/algorithms/drills/judge` and `/algorithms/drills/fill`. The card links
-  `Judge <title>` and `Fill <title>` below its top panel, before and during a
-  run. Each link adds `?card=` and serves that card's forms alone.
-  `../web-app/pages/cards/judging/README.md` and
-  `../web-app/pages/cards/key-line/README.md` give the pages.
-- **`core-exercises` serves the items one at a time and reads each answer
-  back.** Judging takes Correct or a tap on the wrong line, as a `judge`
-  drill does. Filling asks for the statement the blank holds.
-- **`short-exercises` stores each judgement and each fill, and decides it
-  right or wrong.** The result shows the separating case for a flawed line or
-  a wrong choice.
-- **A short exercise moves no card state and reviews no template.**
-  `../api/template-schedule.md` gives the reason, so the exercises are
-  practice beside the card's path to graduation.
-
-## 7. From consolidating to graduated
+## 6. From consolidating to graduated
 
 - **The spaced check opens when a template's recall probability falls to
   0.89, and is owed at 0.84.** After one Good review these are day 3 and
@@ -162,8 +144,6 @@ card states. Each component below is named by its id in `../model.toml`.
 | Step | Stores | Read later by |
 |---|---|---|
 | Opening the list, a card or a subtopic link | nothing | none |
-| The start press | a card run, with when it began and its probes | `card-states`, for every state and for met; `pick`, for the next rung or probe; `short-exercises`, drawing from started cards first |
+| The start press | a card run, with when it began and its probes | `card-states`, for every state and for met; `pick`, for the next rung or probe |
 | A rung's or a probe's sitting | a sitting and its attempts, as `sitting.md` gives | `card-states`, for solved and skipped rungs and a solved probe; `template-schedule`, as a review of the problem's target template |
 | A recall | a recall attempt, with its hints and its cases' outcome | `template-schedule`, as a review; `card-states`, for graduation and a lapse; `core-recall`, for the next draw; the cards list's recall marks |
-| A judgement | a judgement | the board's two rates per technique; the next item's draw |
-| A fill | a fill | the next item's draw |

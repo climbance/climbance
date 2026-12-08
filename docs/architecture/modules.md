@@ -58,6 +58,7 @@ flowchart LR
     subgraph g2["Command line"]
         climb_cli["cli"]
         climb_generation["generation"]
+        climb_mutation["mutation"]
     end
     subgraph g3["API and Command line"]
         climb_attempt_claims["attempt_claims"]
@@ -70,14 +71,10 @@ flowchart LR
         climb_drafts["drafts"]
         climb_grouping["grouping"]
         climb_ids["ids"]
-        climb_judgements["judgements"]
-        climb_judging["judging"]
-        climb_keylines["keylines"]
         climb_knowledge["knowledge"]
         climb_log["log"]
         climb_matches["matches"]
         climb_mint["mint"]
-        climb_mutation["mutation"]
         climb_outcomes["outcomes"]
         climb_problems["problems"]
         climb_ratings["ratings"]
@@ -98,12 +95,10 @@ flowchart LR
         climb_runner["runner"]
     end
     climb_api --> climb_assistant
+    climb_api --> climb_cards
     climb_api --> climb_difficulty
     climb_api --> climb_drafts
     climb_api --> climb_feedback
-    climb_api --> climb_judgements
-    climb_api --> climb_judging
-    climb_api --> climb_keylines
     climb_api --> climb_ladder_rows
     climb_api --> climb_outcomes
     climb_api --> climb_pick
@@ -130,11 +125,9 @@ flowchart LR
     climb_classifier --> climb_calls
     climb_classifier --> climb_techniques
     climb_cli --> climb_attempt_claims
+    climb_cli --> climb_cards
     climb_cli --> climb_difficulty
     climb_cli --> climb_generation
-    climb_cli --> climb_judgements
-    climb_cli --> climb_judging
-    climb_cli --> climb_keylines
     climb_cli --> climb_retirement
     climb_cli --> climb_solution_claims
     climb_difficulty --> climb_calls
@@ -149,7 +142,6 @@ flowchart LR
     climb_graduation --> climb_ladder
     climb_graduation --> climb_template_schedule
     climb_grouping --> climb_log
-    climb_judging --> climb_cards
     climb_knowledge --> climb_techniques
     climb_ladder --> climb_board
     climb_ladder --> climb_matches

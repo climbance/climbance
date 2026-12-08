@@ -64,8 +64,6 @@ export const BOARD_NOTE = 'Start or continue a card or a module, or pick a techn
 // a technique's ability with its deviation, on the contest scale: `api/mastery.md`
 export const ABILITY = 'ability';
 export const abilityReading = (rating: number, deviation: number) => `${Math.round(rating)} ± ${Math.round(deviation)}`;
-export const FLAWS_FOUND = 'flaws found';
-export const FALSE_ALARMS = 'clean called flawed';
 export const PICK_HEADING = 'Next';
 export const PICK_CHECK_OWED = 'Spaced check owed: recall the form from memory';
 export const PICK_CHECK_OPEN = 'Spaced check open: recall the form from memory';

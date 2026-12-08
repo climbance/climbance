@@ -13,9 +13,6 @@ from climb.api.attention import attention_flags
 from climb.attempt_claims import claimable, standing_attempt_claims
 from climb.cards import CardStore
 from climb.difficulty import standing_correction
-from climb.judgements import ItemStore
-from climb.judging import stale, stale_key_lines
-from climb.keylines import KeyLineStore
 from climb.log import AttemptLog, FeedbackLog, RetirementRequestLog
 from climb.log.table import run_faults
 from climb.matches import MatchLog, unsettled
@@ -50,8 +47,6 @@ class Pass(StrEnum):
     CLAIM = "claim --by-hand"
     MATCH = "match --by-hand"
     DIFFICULTY = "difficulty judge"
-    JUDGE = "judge build"
-    FILL = "fill build"
 
 
 class WaitingPass(BaseModel):
@@ -230,12 +225,6 @@ def _waiting(root: Database, author_id: str, corpus: _Corpus) -> list[WaitingPas
         # a question is a canonical against one card; the page counts canonicals
         WaitingPass(command=Pass.MATCH, count=len({one.solution.id for one in questions})),
         WaitingPass(command=Pass.DIFFICULTY, count=unrated),
-        # served items alone: a build compares only those
-        WaitingPass(command=Pass.JUDGE, count=len(stale(corpus.cards, ItemStore(root).served()))),
-        WaitingPass(
-            command=Pass.FILL,
-            count=len(stale_key_lines(corpus.cards, KeyLineStore(root).served())),
-        ),
     ]
 
 

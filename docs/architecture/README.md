@@ -93,7 +93,7 @@ flowchart TB
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
-        web_cards["Web card pages<br/>The cards, a card's ladder and templates, a recall, and the judging and key-line exercises."]
+        web_cards["Web card pages<br/>The cards, a card's ladder and templates, and a recall."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]
         web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam and the lessons."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
@@ -104,7 +104,7 @@ flowchart TB
     web_knowledge -.->|"reads the copy and starts a sync"| web_knowledge_store
     web_knowledge_store -.->|"runs the sync over the browser's copy"| core_package
     web_practice -.->|"draws the board and the listing"| core_package
-    web_cards -.->|"draws the cards and their ladders; runs a recall; runs a judging or a key-line exercise"| core_package
+    web_cards -.->|"draws the cards and their ladders; runs a recall"| core_package
     web_cards -.->|"types a recall in the sitting's editor"| web_sitting
     web_sitting -.->|"runs the sitting's clock and submissions"| core_package
     web_sitting -.->|"imports the editor setup"| shared_editor
@@ -130,7 +130,6 @@ flowchart TB
         practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
-        core_exercises["Exercise screens<br/>Serves the judging and the key-line items one at a time, and reads each answer back."]
         core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
         drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
     end
@@ -152,7 +151,6 @@ flowchart TB
     web_app -.->|"runs a queue or an exam"| answering
     web_app -.->|"runs the sync over the browser's copy"| client_store
     web_app -.->|"runs a recall"| core_recall
-    web_app -.->|"runs a judging or a key-line exercise"| core_exercises
     web_app -.->|"runs the sitting's clock and submissions"| core_sitting
     web_app -.->|"reads the devices, the export and the deletion"| core_account
     web_app -.->|"reads how code wraps, and the shape of each table and diagram"| drawing
@@ -185,7 +183,6 @@ flowchart TB
         problems["Problems<br/>Reads a problem from the corpus: its statement, its templates and its test cases."]
         card_runs["Card runs<br/>Stores that a card was started, and the probes the start gave it."]
         recall["Recall<br/>Runs a template typed from memory against the template's cases, and stores the recall attempt."]
-        short_exercises["Short exercises<br/>Serves the judgement and key-line items, and stores each judgement and fill."]
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
@@ -239,8 +236,6 @@ flowchart TB
     recall -->|"runs the typed form against the template's cases"| runner
     recall -->|"appends each recall attempt"| database
     template_schedule -.->|"replays each recall attempt as a review"| recall
-    web_app -->|"judges a solution; fills a key line"| short_exercises
-    short_exercises -->|"appends each judgement and fill"| database
     web_app -->|"asks for a problem's retirement"| retirement_requests
     retirement_requests -->|"appends each request"| database
     web_app -->|"sends a note to the author"| feedback
@@ -269,7 +264,6 @@ flowchart TB
         seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
         seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
         matcher["Matcher<br/>Reads a canonical beside its statement and names the card templates it displays."]
-        exercise_items["Exercise items<br/>Builds the judgement items and the key-line items from the seeded templates and their mutants."]
         calls["Calls<br/>Sends every model call through one transport, each pinned to one endpoint, and appends it to the call log."]
     end
     seed -.->|"seeds cards and modules from content/"| content_repo
@@ -280,7 +274,6 @@ flowchart TB
     eval_set -.->|"reads the blind claims and the frontier's claims"| database
     matcher -->|"asks which templates a solution displays"| calls
     matcher -->|"appends a machine template match"| database
-    exercise_items -->|"reads the templates and appends the items"| database
     generation -->|"sends each call site's prompt"| calls
     generation -->|"revises the drafts and lands each problem"| database
     difficulty -->|"asks the judge for each draw, and each panel member for a solution"| calls
@@ -341,7 +334,7 @@ and each component is a file named by its id.
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
-| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the exercise items, the seed and the calls |
+| [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |
