@@ -33,6 +33,7 @@ import {
   testBar,
   testEndNote,
   testResults,
+  testTopicScore,
 } from '@climb/core'
 
 import { Inline } from '@/components/Inline'
@@ -252,7 +253,7 @@ export function ExamRunning({
               key={`${t.course}/${t.topic}`}
               to={module ? `${modulePath(t.course)}#${t.topic}` : undefined}
               title={t.title}
-              stats={[{ label: '', value: `${t.score}/${t.n}` }]}
+              stats={[{ label: '', value: testTopicScore(t.score, t.n) }]}
               progress={{ value: t.score, total: t.n, label: QUESTIONS_PASSED }}
             />
           ))}
@@ -260,7 +261,7 @@ export function ExamRunning({
       </PageSection>
       <Rail>
         <Panel>
-          <p className="eyebrow text-muted-foreground">{TEST_THIS}</p>
+          <h2 className="text-title font-semibold">{TEST_THIS}</h2>
           <dl className="space-y-2 text-meta">
             {view.counts.map((row) => (
               <div key={row.label} className="flex justify-between gap-2">
