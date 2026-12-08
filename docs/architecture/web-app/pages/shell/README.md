@@ -58,6 +58,10 @@ the error screen that replaces a page that threw.
 - **On a phone, regular practice switches between Problem and Code.** An
   assisted sitting adds Assistant. Other workspaces stack their panels.
   The toolbar wraps its controls, and long code scrolls within the editor.
+- **A test's and a queue's question screens open on the same toolbar, and on
+  a phone it keeps one row.** The scheme switch and the account menu are
+  hidden there, since the question needs the height. A status that does not
+  fit beside the title goes under it, and the press stays at the top right.
 - Sitting-specific controls and results are described on their pages.
   [Problem sitting](../problems/problem/README.md) ·
   [Recall](../cards/recall/README.md)

@@ -21,7 +21,7 @@ export function PracticeScreen({
   usePracticeScreen()
   return (
     <>
-      <WorkspaceHeader navigation={navigation} title={title} status={status} actions={actions} />
+      <WorkspaceHeader practice navigation={navigation} title={title} status={status} actions={actions} />
       <div className="mx-auto w-full max-w-3xl space-y-stack px-gutter py-8">{children}</div>
     </>
   )

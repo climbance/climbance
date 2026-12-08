@@ -25,26 +25,53 @@ export function WorkspaceHeader({
   title,
   status,
   actions,
+  practice = false,
 }: {
   navigation?: ReactNode
   title?: string
   status?: ReactNode
   actions?: ReactNode
+  // a test's or a queue's bar: one row on a phone, as `PracticeScreen` gives
+  practice?: boolean
 }) {
+  const symbol = (
+    // the symbol alone: the sitting needs the room, and no other brand stands
+    // here while the reader works
+    <Link to={APP_HOME} aria-label={BRAND_HOME} className="flex size-6 items-center">
+      <BrandSymbol px={24} className="size-6 text-brand" />
+    </Link>
+  )
+  const heading = title && <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>
+  if (practice) {
+    // a phone hides the scheme and the account; a status that does not fit
+    // goes under the title, and the presses stay at the top right
+    return (
+      <header className="sticky top-0 z-10 shrink-0 bg-background px-4">
+        <div className="flex min-h-14 items-start gap-3 py-2">
+          <div className="flex h-10 items-center">{symbol}</div>
+          <div className="flex min-h-10 min-w-0 flex-1 flex-wrap content-center items-center gap-x-3 gap-y-1">
+            {navigation}
+            {heading}
+            {status}
+          </div>
+          <div className="flex min-h-10 shrink-0 items-center gap-3">
+            {actions}
+            <div className="hidden items-center gap-3 sm:flex">
+              {actions && <span aria-hidden className="mx-1 h-6 w-px bg-border" />}
+              <ThemeToggle />
+              <AccountMenu />
+            </div>
+          </div>
+        </div>
+      </header>
+    )
+  }
   return (
     <header className="sticky top-0 z-10 shrink-0 bg-background px-4">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2">
-        {/* the symbol alone: the sitting needs the room, and no other brand
-            stands here while the reader works */}
-        <Link
-          to={APP_HOME}
-          aria-label={BRAND_HOME}
-          className="flex size-6 items-center"
-        >
-          <BrandSymbol px={24} className="size-6 text-brand" />
-        </Link>
+        {symbol}
         {navigation}
-        {title && <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>}
+        {heading}
         {status}
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
           {actions}
