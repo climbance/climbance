@@ -67,6 +67,14 @@ describe('bankView', () => {
     expect(view.formats.map((chip) => chip.count)).toEqual([2, 1, 0]);
   });
 
+  it('sizes each chip to its count in the module under no filter', () => {
+    const view = bankView(catalog, bankFilter(params('module=algo&kind=principle'), catalog)!);
+    expect(view.kinds.map((chip) => [chip.value, chip.widest])).toEqual([
+      ['output', 3],
+      ['principle', 1],
+    ]);
+  });
+
   it('reads a row: the first line of the prompt and the code in lines', () => {
     const f = bankFilter(params('module=algo&level=2'), catalog)!;
     const [row] = bankView(catalog, f).rows;

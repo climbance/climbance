@@ -11,11 +11,10 @@ const toggleVariants = cva(
       variant: {
         default:
           "bg-transparent hover:bg-muted hover:text-foreground aria-pressed:bg-muted data-[state=on]:bg-muted",
-        // M3's filter chip. Pressed, it fills with the secondary container,
-        // drops its border and leads with a check: the label reads 10.9:1 on
-        // it in both schemes, and the count 10.9:1 light, 6.0:1 dark
+        // M3's filter chip. Pressed, it fills with the ink and keeps its
+        // width: no check, so a press moves no chip beside it
         outline:
-          "filter-chip border border-input bg-transparent data-[state=on]:border-transparent data-[state=on]:bg-secondary data-[state=on]:ps-2 data-[state=on]:text-secondary-foreground",
+          "filter-chip border border-input bg-transparent data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
       },
       size: {
         default:

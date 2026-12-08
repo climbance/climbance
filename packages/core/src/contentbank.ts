@@ -72,6 +72,7 @@ function chips<R, V extends string | number>(
   rows: R[],
   values: V[],
   on: V | null,
+  of: (row: R) => V,
   keeps: (row: R, value: V) => boolean,
   label: (value: V) => string = String,
 ): BankChip[] {
@@ -79,6 +80,7 @@ function chips<R, V extends string | number>(
     value,
     label: label(value),
     count: rows.filter((row) => keeps(row, value)).length,
+    widest: rows.filter((row) => of(row) === value).length,
     on: on === value,
   }));
 }
@@ -88,13 +90,18 @@ const distinct = <V>(values: V[]) => [...new Set(values)];
 /** Each chip counts what pressing it would leave: the other filter applied, and this value. */
 export function cardBankView(cards: AuthorCardRow[], f: CardFilter): CardBankView {
   return {
-    modules: chips(cards, distinct(cards.map((one) => one.module)).sort(), f.module, (one, module) =>
-      cardHas(one, { ...f, module }),
+    modules: chips(
+      cards,
+      distinct(cards.map((one) => one.module)).sort(),
+      f.module,
+      (one) => one.module,
+      (one, module) => cardHas(one, { ...f, module }),
     ),
     depths: chips(
       cards,
       distinct(cards.map((one) => one.depth)).sort((a, b) => a - b),
       f.depth,
+      (one) => one.depth,
       (one, depth) => cardHas(one, { ...f, depth }),
     ),
     filtered: f.module !== null || f.depth !== null,

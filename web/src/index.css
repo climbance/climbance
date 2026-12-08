@@ -477,8 +477,7 @@ summary {
   }
 }
 
-/* M3's filter chip: the state layer on ::after, so ::before can carry the
-   check a pressed chip leads with */
+/* M3's filter chip: the state layer on ::after, over the pressed fill */
 @utility filter-chip {
   position: relative;
   isolation: isolate;
@@ -498,15 +497,6 @@ summary {
   }
   &:active::after {
     opacity: var(--md-sys-state-pressed-state-layer-opacity);
-  }
-  &[data-state='on']::before {
-    content: '';
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    background: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-      center / contain no-repeat;
   }
 }
 

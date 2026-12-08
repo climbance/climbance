@@ -49,7 +49,8 @@ traces, goes unseen. `README.md` gives the author area these pages sit in.
   in the order the page's own file gives.
 - **The filters live in the URL, and each chip counts what pressing it would
   leave**, as on the problem listing. A filtered view is then a link the author
-  keeps.
+  keeps. The count's slot is as wide as the chip's count under no filter, so
+  narrowing moves no chip.
 - **A row expands nowhere.** An item opened in place pushed the next row out
   of sight, and several opened cards ran past the window. The dialog below
   replaced the opened row on every browser page.

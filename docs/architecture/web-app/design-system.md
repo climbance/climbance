@@ -27,7 +27,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   shadcn variable reads an M3 role. `Button`, `Toggle` and `Switch` set M3's
   shapes in their variants. Every text colour holds WCAG AA on its surface.
 - **Each colour token carries both schemes in one declaration**, and the root
-  picks one. A token declared twice drifts from its copy.
+  picks one. A token declared twice drifts.
 - **Every radius is derived from one base**, so one edit rounds the whole app.
   At the 0.75rem base the radii are M3's shape scale, 4px to 32px.
 - **Every press is one of M3's common buttons.** The page's act is filled, a
@@ -57,11 +57,11 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 ## Colour
 
 - **The primary ink marks the main act, progress and the current selection.**
-  Ink keeps the brand colour out of the way, so the verdict colours carry the
-  meaning. The act is the page's act, and progress a progress bar's filled
-  part and a card's steps. The selection is a selected tab's indicator, a
-  switch that is on and a resize handle dragged or focused, as M3 draws them,
-  and a picked answer or a map's selected node, in the primary container.
+  An ink with no brand hue leaves colour to the verdicts. The act is the
+  page's act, and progress a progress bar's filled part and a card's steps.
+  The selection is a selected tab's indicator, an on switch, a dragged resize
+  handle and a pressed chip, whose squarer corners keep it apart from the act.
+  A picked answer or a map's selected node reads in the primary container.
   Links, hover colours and status dots never read in primary.
 - **A link reads in the content colour, and inside prose it is underlined.** A
   link that is a control, a text button or a nav item, carries no underline.
@@ -95,9 +95,9 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   body, on every page, so a reader finds a page's outline by size alone.
 - **A page's title reads in the display role, and a section's heading in the
   headline role**, both semibold and set tight. The two are the page's
-  landmarks, so they carry its weight. The settings take them too. A practice
-  screen's pane headings read in the body or meta role instead, since its
-  workspace gives its height to the editor.
+  landmarks, so they carry its weight. A practice screen's pane headings read
+  in the body or meta role instead, since its workspace gives its height to
+  the editor.
 - **A panel's title reads in the title role, semibold, and a stat's value in
   the headline role at regular weight.** A panel such as "Your card
   progress" sits beside the reading, a step under its section headings.
@@ -130,21 +130,20 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **Authored prose reads on these tokens too.** Each of the markdown
   renderer's own variables is bound to a token. A document's title reads at
   the headline role, and its headings at the title role.
-- **A link in authored prose that leaves the app carries a `↗`**, so a reader
-  pressing a link to the Python docs is not taken out of a lesson unwarned.
-  The web app opens it in a new tab.
+- **A link in authored prose that leaves the app carries a `↗` and opens in a
+  new tab**, so a reader pressing a link to the Python docs is not taken out
+  of a lesson unwarned.
 
 ## Choosing a component
 
 - **A label on a thing is a `Tag`.** A difficulty, a kind and `optional` read
   in one style on every page. A retired or defective thing is a `Tag` in the
   destructive tone, and any other state is a neutral `Tag`, one that asks for
-  an act included. `Tag` has no warning tone. A label drawn two ways teaches
-  two meanings for one word.
+  an act included. `Tag` has no warning tone.
 - **A neutral `Tag` reads on the muted fill, in the muted text colour.** The
-  secondary container's tint is reserved for selection: a pressed chip, a
-  selected navigation or sidebar item and a toggle that is on. A label on the
-  tint would read as selected.
+  secondary container's tint is reserved for selection: a selected navigation
+  or sidebar item and the current view of a view switch. A label on the tint
+  would read as selected.
 - **A number about a thing is a stat, not a label.** "2 attempts" sits in a
   row's stats, where it lines up with the same number on the next row.
 - **Not every control is a press.** A press is a `Button`. A tab, a row that
@@ -161,18 +160,19 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   padded 8px around one line and 12px once a note, a bar or counts sit under
   the title, so a list of one-line rows scans fast.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
-  heading built by hand on one page sits a few pixels off the next page's. A
-  practice screen opens on its sitting bar instead, with no main bar and no
-  sidebar: a problem's sitting, a recall, and a test's or a queue's question.
-  The bar holds the way back, the title, the progress and the presses. The
-  login page has none either.
+  heading built by hand on one page sits a few pixels off the next page's. The
+  login page has no header. A practice screen opens on its sitting bar, with
+  no main bar or sidebar: a problem's sitting, a recall, and a test's or a
+  queue's question. The bar holds the way back, the title, the progress and
+  the presses.
 - **A card's explanation is one panel above its forms, and its reference sits
   below them.** A reader meets when to use a technique before its forms.
 - **A labelled choice sits in a `Choice`.** One-word options read as a toggle
   group side by side, and options that need a sentence as radios, a line each.
-- **A filter shows its options while they fit**: up to six as `Chips`, and more,
-  or a list to search, in a `FilterMenu`. A chip shows its state unpressed. A
-  pressed chip reads on the secondary container with a check.
+- **A filter shows its options while they fit**: up to six as `Chips`, and
+  more, or a list to search, in a `FilterMenu`. A pressed chip has no check,
+  and a count's slot holds its unfiltered count's digits, so a press or a
+  narrowed count moves no chip.
 - **A page with up to six sections marks them in a `SectionBar`, and a longer
   page offers a `JumpMenu`.** Six sections fit on the bar at once.
 - **An irreversible act asks in an `AlertDialog`, and no other act asks.** A

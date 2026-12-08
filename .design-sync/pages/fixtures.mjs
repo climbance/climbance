@@ -75,10 +75,12 @@ function listing(query = new URLSearchParams()) {
   const shown = indexed
     .filter(([p]) => passes(p))
     .sort(([a, i], [b, j]) => rank[statusOf(a)] - rank[statusOf(b)] || (statusOf(a) === 'not-started' ? (a[0] < b[0] ? -1 : 1) : i - j));
+  const has = (kind, p, name) => (kind === 'difficulty' ? p[2] === name : kind === 'status' ? statusOf(p) === name : p[3].includes(name));
   const chips = (kind, names, label = (one) => one) =>
     names.map((name) => ({
       name, label: label(name), on: wanted[kind].includes(name),
-      count: PROBLEMS.filter((p) => passes(p, kind) && (kind === 'difficulty' ? p[2] === name : kind === 'status' ? statusOf(p) === name : p[3].includes(name))).length,
+      count: PROBLEMS.filter((p) => passes(p, kind) && has(kind, p, name)).length,
+      total: PROBLEMS.filter((p) => has(kind, p, name)).length,
     }));
   const pages = Math.max(1, Math.ceil(shown.length / 25));
   const page = Math.min(pages, Math.max(1, Number(query.get('page') ?? 1) || 1));

@@ -109,7 +109,7 @@ export function ProblemsPage() {
                     unlabelled
                     multiple
                     counted
-                    chips={view.difficulties.map((one) => ({ value: one.name, ...one }))}
+                    chips={view.difficulties.map((one) => ({ value: one.name, ...one, widest: one.total }))}
                     onPress={(name) => go(toggled(filter, 'difficulties', String(name)))}
                   />
                   <FilterMenu
@@ -127,7 +127,7 @@ export function ProblemsPage() {
                     unlabelled
                     multiple
                     counted
-                    chips={view.statuses.map((one) => ({ value: one.name, ...one, label: STATUS_LABELS[one.name] }))}
+                    chips={view.statuses.map((one) => ({ value: one.name, ...one, widest: one.total, label: STATUS_LABELS[one.name] }))}
                     onPress={(name) => go(toggled(filter, 'statuses', String(name)))}
                   />
                   <label className="flex items-center gap-2 text-meta">

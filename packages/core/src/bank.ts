@@ -82,6 +82,8 @@ export interface BankChip {
   value: string | number;
   label: string;
   count: number;
+  // the count under no filter, which a chip's count slot is sized to
+  widest?: number;
   on: boolean;
 }
 
@@ -129,6 +131,7 @@ export function bankView(catalog: Catalog, f: BankFilter): BankView {
       value,
       label,
       count: pool.filter((q) => of(q) === value).length,
+      widest: bank.filter((q) => of(q) === value).length,
       on: f[field] === value,
     }));
   };

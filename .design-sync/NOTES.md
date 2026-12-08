@@ -95,8 +95,8 @@ builds a package of its own first.
 - FilterMenu and JumpMenu own their dropdown root and take no `open` prop:
   their cards show the closed trigger. DropdownMenu's card shows the open list.
 - ThemeToggle reads the scheme stored in the browser; its card shows light only.
-- Choice has no caller in `web/src` now; its card composes it with ToggleGroup
-  and RadioGroup as the old exam and filtered-queue pages did.
+- Choice's caller is the test's start dialog: its card shows the size choice
+  as that dialog draws it, and a Kind choice beside it.
 - The converter writes a prop's type by its name and never defines it, so a
   prop typed by `@climb/core` read as an undefined name. `dtsPropsFor` in
   `config.json` spells out those props for Chips, FilterMenu, DataGrid,

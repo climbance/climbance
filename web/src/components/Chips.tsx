@@ -19,7 +19,11 @@ export function Chips(props: {
     <ToggleGroupItem key={chip.value} value={String(chip.value)} onClick={() => props.onPress(chip.value)}>
       {chip.label}
       {props.counted && (
-        <span className="inline-block min-w-[2ch] text-right text-muted-foreground tabular-nums">
+        // the slot holds the widest count's digits, so a narrowed count moves no chip
+        <span
+          className="inline-block text-left text-muted-foreground tabular-nums group-data-[state=on]/toggle:text-current/80"
+          style={chip.widest === undefined ? undefined : { minWidth: `${String(chip.widest).length}ch` }}
+        >
           {chip.count}
         </span>
       )}

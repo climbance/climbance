@@ -81,6 +81,14 @@ describe('the cards page', () => {
     ]);
   });
 
+  it('sizes each chip to its count under no filter, so narrowing moves no chip', () => {
+    const view = cardBankView(cards, cardFilter((name) => ({ depth: '1' })[name] ?? null));
+    expect(view.modules.map((one) => [one.value, one.count, one.widest])).toEqual([
+      ['algo', 1, 2],
+      ['py', 0, 1],
+    ]);
+  });
+
   it('reads the templates by core and optional, the rungs against the size, and the gaps', () => {
     expect([formsLabel(cards[1]), rungsLabel(cards[1])]).toEqual(['1 + 1', '0/3']);
     expect(cardHeadLine(cards[1])).toBe('y · algo · depth 1 · 1 gap: a');

@@ -27,7 +27,12 @@ export const FilterChips = () => (
       ].map(([value, label, count]) => (
         <ToggleGroupItem key={value} value={String(value)}>
           {label}
-          <span className="inline-block min-w-[2ch] text-right text-muted-foreground tabular-nums">{count}</span>
+          <span
+            className="inline-block text-left text-muted-foreground tabular-nums group-data-[state=on]/toggle:text-current/80"
+            style={{ minWidth: '3ch' }}
+          >
+            {count}
+          </span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

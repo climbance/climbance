@@ -22,7 +22,8 @@ you solve." The page has no side column and no heading over the list.
   any difficulty picked, in any status picked, with the search in its title.
 - **Each chip counts what pressing it would leave**, so each filter's counts
   hold every other filter, the search included. A count over the whole corpus
-  would offer a chip that returns nothing.
+  would offer a chip that returns nothing. The count's slot is as wide as the
+  chip's count over the whole corpus, so narrowing moves no chip.
 - **The technique menu is searchable and counted, and stays open while the
   user ticks several.** It names each technique by its display name, such as
   "Sliding window", from the vocabulary. Techniques keep their order as counts

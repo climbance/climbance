@@ -1,4 +1,4 @@
-import { Choice, Label, RadioGroup, RadioGroupItem, ToggleGroup, ToggleGroupItem } from 'climbance'
+import { Choice, ToggleGroup, ToggleGroupItem } from 'climbance'
 
 export const Levels = () => (
   <Choice label="Level">
@@ -10,19 +10,14 @@ export const Levels = () => (
   </Choice>
 )
 
-export const ExamSize = () => (
+export const TestSize = () => (
   <div className="space-y-stack">
     <Choice label="Questions">
-      <RadioGroup defaultValue="20">
-        <div className="flex items-center gap-2">
-          <RadioGroupItem id="size-10" value="10" />
-          <Label htmlFor="size-10">10 questions</Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <RadioGroupItem id="size-20" value="20" />
-          <Label htmlFor="size-20">20 questions</Label>
-        </div>
-      </RadioGroup>
+      <ToggleGroup type="single" variant="outline" defaultValue="20">
+        <ToggleGroupItem value="10" className="tabular-nums">10</ToggleGroupItem>
+        <ToggleGroupItem value="20" className="tabular-nums">20</ToggleGroupItem>
+        <ToggleGroupItem value="34" className="tabular-nums">All 34</ToggleGroupItem>
+      </ToggleGroup>
     </Choice>
     <Choice label="Kind">
       <ToggleGroup type="single" variant="outline" defaultValue="all">
