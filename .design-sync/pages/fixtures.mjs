@@ -420,7 +420,20 @@ const snapshot = {
           explain: 'A slice includes its start index and stops before its end index.',
           why: ['The slice takes indexes 1 and 2.', 'Index 3 is the end, which a slice leaves out.', 'Index 0 is before the start.'],
         }),
-        question('py-slice-2', 'core', 'sequences', 'Which expression copies a list `xs` into a new list?', ['`xs[:]`', '`xs`', '`xs[0]`'], ['A'], { lesson: 'slicing' }),
+        // the question the next queue serves first, with all the feedback a written question carries
+        question('py-slice-2', 'core', 'sequences', 'Which expression copies a list `xs` into a new list?', ['`xs[:]`', '`xs`', '`xs[0]`'], ['A'], {
+          lesson: 'slicing',
+          why: [
+            'A slice with no start and no end copies every item into a new list.',
+            'The name refers to the same list, so a change through either name shows in both.',
+            'An index returns one item, not a list.',
+          ],
+          misconception_text: { B: 'Assigning a list to a new name copies it.', C: 'An index with no slice returns a list.' },
+          detail: {
+            mechanism: 'A slice always builds a new list, and leaving out both ends takes every item.',
+            pitfalls: ['Assigning a list to a new name copies it.', 'A slice copies the items inside it as well.'],
+          },
+        }),
         question('py-win-1', 'core', 'windows', 'A window holds a running sum. Which step keeps the sum right when the left edge moves?', ['Subtract the item leaving the window.', 'Recompute the sum of the window.', 'Add the item at the new left edge.'], ['A']),
         question('py-fn-1', 'core', 'functions', 'A function assigns to `total` without `global`. Where does `total` live?', ['In the function\'s own scope.', 'In the module\'s scope.', 'In the caller\'s scope.'], ['A']),
       ],
@@ -461,8 +474,16 @@ const algoCourse = {
     title: 'Algorithms', pass_ratio: 0.8, kinds: ['principle'], code_kinds: [], code_lang: 'python',
     topic: [{ slug: 'basics', title: 'Basics', subs: ['correctness', 'cost', 'structures'], sub_titles: { correctness: 'Correctness', cost: 'Cost', structures: 'Data structures' } }],
   },
+  // each with the explanations, the beliefs and the detail a written question carries
   questions: ALGO_IDS.map((id, n) =>
-    question(id, 'basics', ['correctness', 'cost', 'structures'][Math.min(2, Math.floor(n / 3))], `Invented question ${n + 1}?`, ['The right answer.', 'A wrong answer.', 'Another wrong answer.'], ['A'])),
+    question(id, 'basics', ['correctness', 'cost', 'structures'][Math.min(2, Math.floor(n / 3))], `Invented question ${n + 1}?`, ['The right answer.', 'A wrong answer.', 'Another wrong answer.'], ['A'], {
+      why: ['This one holds on every input.', 'This one fails on an empty input.', 'This one counts each item twice.'],
+      misconception_text: { B: 'An empty input needs no case of its own.', C: 'Each item is read once however the loop is written.' },
+      detail: {
+        mechanism: 'A loop invariant holds before the first pass and after every pass, so it holds when the loop ends.',
+        pitfalls: ['An empty input needs no case of its own.', 'Checking the invariant only after the loop.'],
+      },
+    })),
   graph: { format: 2, needs: {}, match_up_to: 1, lesson: {} },
   lesson_bodies: {},
 };

@@ -27,19 +27,23 @@ async function serve() {
   return { origin: server.resolvedUrls.local[0], close: () => server.close() };
 }
 
+// PAGES=<regex> captures the pages it names alone, into the folder as it stands
+const only = process.env.PAGES ? new RegExp(process.env.PAGES) : null;
 const missing = new Set();
 let count = 0;
 const browser = await chromium.launch(process.env.DS_CHROMIUM_PATH ? { executablePath: process.env.DS_CHROMIUM_PATH } : {});
 try {
   for (const group of plan.groups) {
     const out = join(root, group.out);
-    rmSync(out, { recursive: true, force: true });
+    if (only && !group.pages.some((page) => only.test(page.name))) continue;
+    if (!only) rmSync(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true });
     const server = await serve();
     const origin = server.origin.replace(/\/$/, '');
     try {
       for (const theme of plan.themes) {
         for (const page of group.pages) {
+          if (only && !only.test(page.name)) continue;
           await capture(page, theme, origin, out);
           count += 1;
         }
@@ -80,6 +84,12 @@ async function capture(page, theme, origin, out) {
     }
     return route.fulfill({ status: 200, json, headers: { etag: '"fixture"' } });
   });
+  // a test draws its sample and every question shuffles its options: a seeded
+  // random keeps each picture the same from one sync to the next
+  await context.addInitScript(() => {
+    let seed = 7;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  });
   const tab = await context.newPage();
   // a page may name its own width, as a phone's
   if (page.width) await tab.setViewportSize({ width: page.width, height: plan.height });
@@ -90,10 +100,13 @@ async function capture(page, theme, origin, out) {
   // after the last press, whose stalled request keeps the network busy
   if (page.until && !presses.length) await tab.locator(page.until).first().waitFor();
   for (const [at, name] of presses.entries()) {
-    // a button or a tab, the first match: two forms of the same length share a
-    // reveal label
+    // `radio:` picks an option by its text, `key:` presses a key; anything else
+    // is a button or a tab, the first match: two forms of the same length share
+    // a reveal label
     const by = (role) => tab.getByRole(role, { name, exact: true });
-    await by('button').or(by('tab')).first().click();
+    if (name.startsWith('radio:')) await tab.getByRole('radio', { name: name.slice(6) }).first().click();
+    else if (name.startsWith('key:')) await tab.keyboard.press(name.slice(4));
+    else await by('button').or(by('tab')).first().click();
     if (page.until && at === presses.length - 1) {
       await tab.locator(page.until).first().waitFor();
       continue;

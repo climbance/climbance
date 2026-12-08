@@ -420,7 +420,210 @@
           "press": [
             "Skip"
           ],
-          "shows": "the next queue's first Python question, its baseline test skipped, with nothing answered yet"
+          "shows": "the next queue's first Python question on the practice bar, its baseline test skipped, with nothing answered yet: Study · Fundamentals and what is left today, the options numbered for their keys"
+        },
+        {
+          "name": "knowledge-queue-answered",
+          "path": "/knowledge/queue",
+          "press": [
+            "Skip",
+            "radio:xs[0]",
+            "Submit"
+          ],
+          "shows": "the same question answered wrong: every option with its own explanation, the pick bordered as Your answer with the mistake behind it, the key as Correct, How it works, the other common mistake left after the shown one, and the lesson's panel"
+        },
+        {
+          "name": "knowledge-queue-answered-phone",
+          "path": "/knowledge/queue",
+          "press": [
+            "Skip",
+            "radio:xs[0]",
+            "Submit"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-start",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "shows": "a test's start route with no size, which opens Python's page with the start dialog: what a test is, the sizes the open questions fill, and Back to the module beside Start the test"
+        },
+        {
+          "name": "knowledge-test-start-phone",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-question",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "key:1"
+          ],
+          "shows": "a running test on the practice bar: Test · Python, Question 1 of 10 and its bar, End the test; the first option picked, the keys line, Skip and Next"
+        },
+        {
+          "name": "knowledge-test-question-phone",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "key:1"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-end",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "End the test"
+          ],
+          "shows": "ending a test early: the confirmation naming the 10 unanswered questions, Keep answering and End the test"
+        },
+        {
+          "name": "knowledge-test-end-phone",
+          "path": "/knowledge/python/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "End the test"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-results",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:A wrong answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "Skip",
+            "End the test",
+            "End the test"
+          ],
+          "shows": "a test's results after one right, one wrong, one right, a skip, then ending early: 2 of 8 correct, Review 6 missed, which misses come back, the topics weakest first, and This test's counts in the right column"
+        },
+        {
+          "name": "knowledge-test-results-phone",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:A wrong answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "Skip",
+            "End the test",
+            "End the test"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-perfect",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Finish"
+          ],
+          "shows": "a test answered all right: 8 of 8 correct, Back to Algorithms filled, no review"
+        },
+        {
+          "name": "knowledge-test-perfect-phone",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "radio:The right answer.",
+            "Finish"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
+        },
+        {
+          "name": "knowledge-test-missed",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:A wrong answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "Skip",
+            "End the test",
+            "End the test",
+            "Review 6 missed"
+          ],
+          "shows": "the first missed question of those results: the wrong pick as Your answer with the mistake behind it, the key as Correct, How it works and the other common mistake; Back to results and the score in the bar"
+        },
+        {
+          "name": "knowledge-test-missed-phone",
+          "path": "/knowledge/algorithms/exam",
+          "scenario": "fund-underway",
+          "press": [
+            "Start the test",
+            "radio:The right answer.",
+            "Next",
+            "radio:A wrong answer.",
+            "Next",
+            "radio:The right answer.",
+            "Next",
+            "Skip",
+            "End the test",
+            "End the test",
+            "Review 6 missed"
+          ],
+          "width": 390,
+          "shows": "the same at a phone's 390px"
         },
         {
           "name": "knowledge-first",
