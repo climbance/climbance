@@ -5,6 +5,7 @@ from test_seed_knowledge import (
     CHOICE,
     COURSE,
     GRAPH,
+    OPEN,
     OPTIONAL_TOPIC,
     TEACHING,
     authored,
@@ -50,6 +51,28 @@ def test_the_learner_snapshot_releases_only_foundations(database, tmp_path):
     (authored_course,) = client.get("/api/author/knowledge/snapshot").json()["courses"]
     assert {q["level"] for q in authored_course["questions"]} == {0, 1}
     assert set(authored_course["lesson_bodies"]) == {"names", "advanced"}
+
+
+def test_the_learner_snapshot_respects_the_module_release_level(database, tmp_path):
+    advanced = OPEN.replace('lesson = "names"', 'lesson = "advanced"')
+    path = authored(tmp_path, types=CHOICE + advanced)
+    graph = GRAPH.replace("format = 2", "format = 2\nreleased_level = 1")
+    (path / "graph.toml").write_text(
+        graph + '\n[lesson.advanced]\ntitle = "Advanced"\nfile = "lessons/advanced.md"\n'
+        'teaches = ["types@1"]\nneeds = ["lesson:names"]\n'
+    )
+    (path / "lessons" / "advanced.md").write_text("# Advanced lesson\n")
+    assert not seed_module(read_module(path), root=database).refused
+    client = browsing(database, USER)
+    (released,) = client.get("/api/knowledge/snapshot").json()["courses"]
+    assert released["graph"]["released_level"] == 1
+    assert released["graph"]["lesson"]["advanced"]["needs"] == ["lesson:names"]
+    types = [q for q in released["questions"] if q["sub"] == "types"]
+    assert [(q["id"], q["level"], q["lesson"]) for q in types] == [
+        ("types-1", 0, "names#binding"),
+        ("types-2", 1, "advanced"),
+    ]
+    assert set(released["lesson_bodies"]) == {"names", "advanced"}
 
 
 def test_the_snapshot_is_at_format_6(database, tmp_path):

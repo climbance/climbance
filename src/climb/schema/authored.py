@@ -115,6 +115,7 @@ class GraphSettings(Authored):
 
     format: Literal[1, 2] = 1
     match_up_to: int = Field(default=1, ge=0, le=3)
+    released_level: int = Field(default=0, strict=True, ge=0, le=3)
     needs: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     edge: list[Edge] = Field(default_factory=list[Edge])
 

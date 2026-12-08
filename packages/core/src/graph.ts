@@ -16,6 +16,7 @@ export interface RawGraph {
   lesson?: Record<string, RawLesson>;
   exercise?: Record<string, unknown>; // reserved
   match_up_to?: number;
+  released_level?: number;
   needs?: Record<string, string[]>;
   edge?: { from: string; to: string; offset?: number }[];
   [future: string]: unknown; // unknown keys are ignored

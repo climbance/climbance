@@ -82,17 +82,20 @@ def _course(conn: Connection, module: dict[str, Any], *, foundations: bool) -> d
         "slug": module["slug"],
         "definition": _definition(module, list(listed.values())),
     }
-    served = _questions(conn, module["id"], where, foundations=foundations)
+    graph: dict[str, Any] = module["graph"] or {}
+    released_level = graph.get("released_level", 0)
+    level_limit = released_level if foundations else None
+    served = _questions(conn, module["id"], where, level_limit=level_limit)
     course["questions"] = served
     taught = conn.execute(
         select(lessons).where(lessons.c.module_id == module["id"], lessons.c.retired_at.is_(None))
     ).mappings()
     authored = {row["slug"]: dict(row) for row in taught}
     if foundations:
-        authored = _released_lessons(served, authored)
-    if module["graph"] or authored:
+        authored = _released_lessons(served, authored, released_level)
+    if graph or authored:
         course["graph"] = {
-            **(module["graph"] or {}),
+            **graph,
             "lesson": {s: _lesson(r) for s, r in authored.items()},
         }
     if authored:
@@ -119,13 +122,13 @@ def _definition(module: dict[str, Any], listed: list[dict[str, Any]]) -> dict[st
 
 
 def _questions(
-    conn: Connection, module_id: str, where: dict[str, tuple[str, str]], *, foundations: bool
+    conn: Connection, module_id: str, where: dict[str, tuple[str, str]], *, level_limit: int | None
 ) -> list[dict[str, Any]]:
     query = select(questions).where(
         questions.c.module_id == module_id, questions.c.retired_at.is_(None)
     )
-    if foundations:
-        query = query.where(questions.c.level == 0)
+    if level_limit is not None:
+        query = query.where(questions.c.level <= level_limit)
     rows = conn.execute(query.order_by(questions.c.position)).mappings()
     order = {sub_id: at for at, sub_id in enumerate(where)}
     served = sorted(
@@ -156,14 +159,15 @@ def _lesson(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _released_lessons(
-    served: list[dict[str, Any]], authored: dict[str, dict[str, Any]]
+    served: list[dict[str, Any]], authored: dict[str, dict[str, Any]], released_level: int
 ) -> dict[str, dict[str, Any]]:
-    groups = {f"{q['sub']}@0" for q in served}
+    groups = {f"{q['sub']}@{q['level']}" for q in served}
+    levels = {str(level) for level in range(released_level + 1)}
     authored = {
         slug: row
         for slug, row in authored.items()
         if row["text"]
-        and all(ref.endswith("@0") for ref in row["teaches"])
+        and all(ref.rpartition("@")[2] in levels for ref in row["teaches"])
         and groups.intersection(row["teaches"])
     }
     for row in authored.values():

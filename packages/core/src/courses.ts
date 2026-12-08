@@ -110,12 +110,15 @@ export function loadSnapshot(snap: Snapshot): Catalog {
         subTechniques: { ...t.sub_techniques },
       }));
       const graph = courseGraph(c.graph, topics);
+      const releasedLevel = c.graph?.released_level;
       const course: Course = {
         slug: c.slug,
         title: d.title,
         summary: d.summary ?? null,
         order: d.order ?? 100,
         paused: false,
+        ...(releasedLevel != null && Number.isInteger(releasedLevel)
+          && releasedLevel >= 0 && releasedLevel <= 3 ? { releasedLevel } : {}),
         ...graph,
         lessonBodies: c.lesson_bodies ?? {},
         passRatio: d.pass_ratio,

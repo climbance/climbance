@@ -11,13 +11,16 @@ too. Shared fixtures hold `packages/core` and the server to these files.
 
 ## Foundations release
 
-The server selects Level 0 questions for the learner snapshot.
-The web app filters cached snapshots to Level 0 before building a board.
+The server selects questions through the module's `released_level` in
+`graph.toml` for the learner snapshot. The web app applies the same limit to
+cached snapshots before building a board. The default release is Level 0,
+including for older snapshots.
 The topic map and queues share that board with review and exams.
 Progress counts released questions and uses the existing group pass threshold
 for completion. Module progress covers core topics where the module has them.
 
-A released lesson teaches only Level 0 and has a question group in the release.
+A released lesson teaches levels within the release and has a question group
+in the release.
 The release drops dependencies on unreleased groups and lessons. The author
 bank retains the full published content, and the study log keeps its history.
 

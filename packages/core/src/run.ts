@@ -129,6 +129,7 @@ export class QueueRun {
 
   private baselineBefore(b: Board, q: Question, src: QueueSource): BaselineItem | null {
     if (this.queue.kind !== 'mix') return null;
+    if (b.catalog.foundations && q.level !== 0) return null;
     if (b.attempts(q).length || this.testsOffered.has(topicKey(q.course, q.topic))) return null;
     const sessions = src.sessions ?? [];
     const released = b.catalog.foundations

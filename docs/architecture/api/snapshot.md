@@ -1,6 +1,6 @@
 # Snapshot
 
-The learner snapshot serves Foundations questions and lessons as one JSON
+The learner snapshot serves released questions and lessons as one JSON
 document through `/api/knowledge/snapshot`. The web app loads it
 through `packages/core` and applies the same release to older offline copies.
 Authors read the full bank through `/api/author/knowledge/snapshot`.
@@ -13,6 +13,9 @@ revalidates it.
   field added since format 6 is left out where empty: the drawings
   `../content-repo/modules.md` `## Diagrams` gives, a topic's `sub_titles`
   and `sub_techniques`, and a module's `summary`.
+- **The graph's optional `released_level` limits learner questions and
+  lessons.** It defaults to Level 0. The learner snapshot and the client
+  apply the same limit to keep the release consistent across cached copies.
 - **The snapshot lists topics in authored order and marks optional topics
   with `optional = true`.** Clients read a missing `optional` field as core,
   including in snapshots cached before the field was added. The field

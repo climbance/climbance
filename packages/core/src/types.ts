@@ -111,6 +111,7 @@ export interface Course {
   summary: string | null;
   order: number;
   paused: boolean; // learner state from status records, not course content
+  releasedLevel?: number; // highest level in the learner release
   graph: Graph | null; // prerequisites; null when absent or invalid
   graphErrors: string[]; // why a published graph is ignored
   lessonBodies: Record<string, string>; // Markdown by lesson slug; empty before format 5

@@ -15,7 +15,9 @@ export function groupLabel(
   withTopic = true,
 ): string {
   const where = withTopic ? `${topicTitle(c, g.topic)} › ${subTitle(c, g.sub)}` : subTitle(c, g.sub);
-  return Object.keys(rules.levels).length === 1 ? where : `${where} · ${levelName(rules, g.level)}`;
+  return c?.releasedLevel === 0 || Object.keys(rules.levels).length === 1
+    ? where
+    : `${where} · ${levelName(rules, g.level)}`;
 }
 
 // a question's state as the queue names it: an unseen question is new to the learner
@@ -59,7 +61,7 @@ export function nextUpView(b: Board, c: Course): NextUpView {
       next,
     };
   }
-  const level = b.catalog.foundations ? '' : ` · ${levelName(b.rules, g.level)}`;
+  const level = !b.catalog.foundations || c.releasedLevel ? ` · ${levelName(b.rules, g.level)}` : '';
   return {
     title: `Next up: ${subTitle(c, g.sub)}${level}`,
     detail,
