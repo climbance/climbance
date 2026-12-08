@@ -4,13 +4,13 @@ import type { CardFields } from './records';
 import { block } from './reply';
 import { mermaidSource } from './diagram';
 import {
-  COMMON_MISTAKES,
+  COMMON_MISCONCEPTIONS,
   FEEDBACK_CORRECT,
   FEEDBACK_GUESS,
   FEEDBACK_YOURS,
   lessonIn,
   mistakeBehind,
-  OTHER_MISTAKES,
+  OTHER_MISCONCEPTIONS,
 } from './words/queue';
 import { isTable } from './table';
 import type { Lesson } from './graph';
@@ -159,7 +159,7 @@ export function feedbackView(r: Result, c: Course | undefined, done?: ReadonlySe
     note: r.correct && r.guess ? FEEDBACK_GUESS : '',
     sections: detailSections(q).filter((x) => x.title !== 'Pitfalls'),
     mistakes: (q.detail?.pitfalls ?? []).map(block).filter((m) => !shown.has(m)),
-    mistakesTitle: shown.size ? OTHER_MISTAKES : COMMON_MISTAKES,
+    mistakesTitle: shown.size ? OTHER_MISCONCEPTIONS : COMMON_MISCONCEPTIONS,
     lessons: taughtBy(q, c, done),
   };
 }

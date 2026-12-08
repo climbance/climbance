@@ -85,7 +85,8 @@ export function counted(n: number, one: string, many = `${one}s`): string {
 export function queueLine(n: QueueCounts): string {
   return [
     n.reviews ? counted(n.reviews, 'review') : '',
-    n.learning ? `${n.learning} learning` : '',
+    // a step due within minutes, which Continue serves early
+    n.learning ? `${n.learning} coming back soon` : '',
     n.newLeft ? `${n.newLeft} new left today` : '',
   ]
     .filter(Boolean)

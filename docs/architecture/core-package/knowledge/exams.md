@@ -22,10 +22,10 @@ nothing, and no rule reads its stint.
   wrong answer.** A skip is the learner saying they do not know, as a
   correct guess already counts as not held. The question then comes back in
   the reviews.
-- **A question left unanswered when the exam ends early counts as skipped,
-  and is stored as nothing.** The score and the review count it missed, and
-  the schedule does not hear of it. Storing it would schedule a failure for
-  every question an early end left behind.
+- **A question left unanswered when the exam ends early is counted apart
+  from the skips, and is stored as nothing.** The score and the review
+  count it missed, and the schedule does not hear of it. Storing it would
+  schedule a failure for every question an early end left behind.
 - **Each exam answer is stored as an answer, and the exam as a stint.** The
   answers are stored together at the exam's end, at one moment. They carry no
   measure, so the schedule reads each one as a queue's answer. An answer to a

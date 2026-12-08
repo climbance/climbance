@@ -77,10 +77,10 @@ describe("an answer's feedback", () => {
     expect(view.options.map((o) => o.mistake)).toEqual(['', '', 'The mistake behind it: b holds']);
   });
 
-  it('leaves the shown mistake out of the other common mistakes', () => {
+  it('leaves the shown mistake out of the other misconceptions', () => {
     const view = feedbackView(result({ q: { ...q, detail }, correct: false, picked: [2] }), undefined);
-    expect([view.mistakesTitle, view.mistakes]).toEqual(['Other common mistakes', ['never']]);
-    expect(feedbackView(result({ q: { ...q, detail } }), undefined).mistakesTitle).toBe('Common mistakes');
+    expect([view.mistakesTitle, view.mistakes]).toEqual(['Other misconceptions', ['never']]);
+    expect(feedbackView(result({ q: { ...q, detail } }), undefined).mistakesTitle).toBe('Common misconceptions');
     expect(view.sections.map((x) => x.title)).toEqual(['How it works']);
   });
 

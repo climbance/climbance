@@ -12,6 +12,7 @@ import {
   TEST,
   TEST_CORRECT,
   TEST_SKIPPED,
+  TEST_UNANSWERED,
   TEST_WRONG,
   testAll,
   testAt,
@@ -74,14 +75,14 @@ export interface TopicScore {
 
 /**
  * What a test leaves once it ends. Every question it asked counts: a skipped
- * one and one left unanswered count as missed. `core-package/knowledge/exams.md`
+ * one and an unanswered one count as missed. `core-package/knowledge/exams.md`
  */
 export interface ExamOutcome {
   score: number;
   n: number;
   wrong: number;
-  skipped: number; // passed over, or left unanswered at the end
-  unanswered: number;
+  skipped: number; // passed over with Skip
+  unanswered: number; // left when the test ended early
   byTopic: TopicScore[]; // weakest first
   missed: Result[]; // in the order asked, an unanswered question as a skip
   attempts: AttemptRecord[]; // every answer and skip; nothing for an unanswered question
@@ -106,7 +107,7 @@ export function examOutcome(plan: ExamPlan, results: Result[], t: string, course
     score: all.filter((r) => r.correct).length,
     n: all.length,
     wrong: all.filter((r) => !r.correct && !r.skipped).length,
-    skipped: all.filter((r) => r.skipped).length,
+    skipped: results.filter((r) => r.skipped).length,
     unanswered: left.length,
     byTopic: [...topics.values()].sort((a, b) => share(a) - share(b) || b.n - a.n || a.title.localeCompare(b.title)),
     missed: all.filter((r) => !r.correct),
@@ -138,11 +139,13 @@ export function testResults(out: ExamOutcome, plan: ExamPlan) {
     title: testScore(out.score, out.n),
     note: testTaken(testName(plan), out.n),
     review: out.missed.length ? testReview(out.missed.length) : null,
-    comeBack: scheduled ? testComeBack(out.wrong + out.skipped - out.unanswered, out.unanswered) : '',
+    comeBack: scheduled ? testComeBack(out.wrong, out.skipped, out.unanswered) : '',
+    // a zero row is left out, but Correct always shows
     counts: [
       { label: TEST_CORRECT, value: out.score },
       { label: TEST_WRONG, value: out.wrong },
       { label: TEST_SKIPPED, value: out.skipped },
-    ],
+      { label: TEST_UNANSWERED, value: out.unanswered },
+    ].filter((row, i) => i === 0 || row.value > 0),
   };
 }

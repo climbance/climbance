@@ -101,7 +101,7 @@ describe('next up', () => {
 describe('count lines', () => {
   it('leaves every zero count out, and counts one review in the singular', () => {
     expect(queueLine({ reviews: 3, learning: 0, newLeft: 10 })).toBe('3 reviews · 10 new left today');
-    expect(queueLine({ reviews: 1, learning: 2, newLeft: 0 })).toBe('1 review · 2 learning');
+    expect(queueLine({ reviews: 1, learning: 2, newLeft: 0 })).toBe('1 review · 2 coming back soon');
     expect(queueLine({ reviews: 0, learning: 0, newLeft: 0 })).toBe('');
   });
 

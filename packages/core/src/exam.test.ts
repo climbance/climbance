@@ -152,8 +152,21 @@ describe("a test's results", () => {
     expect(view.title).toBe('1 of 3 correct');
     expect(view.note).toBe('Test of 3 questions, taken today.');
     expect(view.review).toBe('Review 2 missed');
-    expect(view.comeBack).toBe("The one you got wrong or skipped comes back in your reviews. The one left unanswered doesn't.");
-    expect(view.counts.map((c) => c.value)).toEqual([1, 0, 2]);
+    expect(view.comeBack).toBe("The 1 skipped question comes back in your reviews. The 1 unanswered question doesn't.");
+    expect(view.counts).toEqual([
+      { label: 'Correct', value: 1 },
+      { label: 'Skipped', value: 1 },
+      { label: 'Unanswered', value: 1 },
+    ]);
+  });
+
+  it('keeps Correct at zero and leaves out every other zero row', () => {
+    const view = testResults(examOutcome(plan, plan.questions.map((q) => result(q, false)), '', catalog.courses), plan);
+    expect(view.counts).toEqual([
+      { label: 'Correct', value: 0 },
+      { label: 'Wrong', value: 3 },
+    ]);
+    expect(view.comeBack).toBe('The 3 wrong questions come back in your reviews.');
   });
 
   it('offers no review where nothing was missed', () => {

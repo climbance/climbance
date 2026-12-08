@@ -57,8 +57,8 @@ export const FEEDBACK_YOURS = 'Your answer';
 export const FEEDBACK_ACCEPTED = 'Accepted';
 export const FEEDBACK_GUESS = 'Guessed: not counted as passed, so it comes back.';
 export const mistakeBehind = (belief: string) => `The mistake behind it: ${belief}`;
-export const OTHER_MISTAKES = 'Other common mistakes';
-export const COMMON_MISTAKES = 'Common mistakes';
+export const OTHER_MISCONCEPTIONS = 'Other misconceptions';
+export const COMMON_MISCONCEPTIONS = 'Common misconceptions';
 export const READ_THE_LESSON = 'Read the lesson';
 export const lessonIn = (sub: string, minutes: number, read: boolean) =>
   [`Lesson in ${sub}`, minutes ? aboutMinutes(minutes) : null, read ? 'read' : null].filter(Boolean).join(' · ');
@@ -79,7 +79,8 @@ export const testAt = (i: number, n: number) => `Question ${i} of ${n}`;
 export const TEST_END = 'End the test';
 export const TEST_END_TITLE = 'End the test now?';
 export const testEndNote = (n: number) =>
-  `${counted(n, 'question')} ${n === 1 ? 'is' : 'are'} unanswered and ${n === 1 ? 'counts' : 'count'} as skipped.`;
+  `${counted(n, 'question')} ${n === 1 ? 'is' : 'are'} unanswered. ` +
+  `${n === 1 ? "It counts against the score and doesn't" : "They count against the score and don't"} come back in your reviews.`;
 export const TEST_KEEP = 'Keep answering';
 export const TEST_SKIP = 'Skip';
 export const testScore = (score: number, n: number) => `${score} of ${n} correct`;
@@ -92,6 +93,8 @@ export const TEST_THIS = 'This test';
 export const TEST_CORRECT = 'Correct';
 export const TEST_WRONG = 'Wrong';
 export const TEST_SKIPPED = 'Skipped';
+export const TEST_UNANSWERED = 'Unanswered';
+export const testTopicScore = (score: number, n: number) => `${score} of ${n}`;
 export const TEST_ANOTHER = 'Take another test';
 export const BACK_TO_RESULTS = 'Back to results';
 export const missedAt = (i: number, n: number) => `Missed ${i} of ${n}`;
@@ -99,16 +102,17 @@ export const MISSED_PREVIOUS = 'Previous';
 export const missedNext = (i: number, n: number) => `Next missed (${i} of ${n})`;
 
 /**
- * What comes back in the reviews: a wrong or skipped answer is stored, and a
- * question left unanswered at the end is not. `core-package/knowledge/exams.md`
+ * What comes back in the reviews, by the results' own counts: a wrong or
+ * skipped answer is stored, and an unanswered question is not.
+ * `core-package/knowledge/exams.md`
  */
-export function testComeBack(stored: number, unanswered: number): string {
-  const back = stored === 1 ? 'The one you missed comes back' : `The ${stored} you missed come back`;
-  if (!unanswered) return stored ? `${back} in your reviews.` : '';
-  const left = unanswered === 1 ? "The one left unanswered doesn't" : `The ${unanswered} left unanswered don't`;
-  if (!stored) return `${left} come back in your reviews.`;
-  const got = stored === 1 ? 'The one you got wrong or skipped comes back' : `The ${stored} you got wrong or skipped come back`;
-  return `${got} in your reviews. ${left}.`;
+export function testComeBack(wrong: number, skipped: number, unanswered: number): string {
+  const stored = wrong + skipped;
+  const parts = [wrong ? `${wrong} wrong` : '', skipped ? `${skipped} skipped` : ''].filter(Boolean).join(' and ');
+  const back = stored ? `The ${parts} ${stored === 1 ? 'question comes' : 'questions come'} back in your reviews.` : '';
+  if (!unanswered) return back;
+  const left = `The ${unanswered} unanswered ${unanswered === 1 ? "question doesn't" : "questions don't"}`;
+  return stored ? `${back} ${left}.` : `${left} come back in your reviews.`;
 }
 
 // the lessons, and a lesson

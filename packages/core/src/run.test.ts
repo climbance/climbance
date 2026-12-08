@@ -278,14 +278,14 @@ describe('a test run', () => {
     expect(r.outcome).toMatchObject({ score: 1, n: 3, wrong: 1, skipped: 1, unanswered: 0 });
   });
 
-  it('ended early, counts the unanswered as skipped and stores nothing for them', () => {
+  it('ended early, counts the unanswered apart from the skips and stores nothing for them', () => {
     const r = new ExamRun(plan, catalog.courses);
     r.answer(result(q('a'), true));
     expect(r.unanswered).toBe(2);
     const out = r.stop();
     expect(out?.attempts.map((a) => a.id)).toEqual(['a']);
     expect(out?.session).toMatchObject({ score: 1, n: 1 });
-    expect(r.outcome).toMatchObject({ score: 1, n: 3, wrong: 0, skipped: 2, unanswered: 2 });
+    expect(r.outcome).toMatchObject({ score: 1, n: 3, wrong: 0, skipped: 0, unanswered: 2 });
     expect(r.outcome.missed.map((m) => m.q.id)).toEqual(['b', 's']);
   });
 
@@ -293,7 +293,7 @@ describe('a test run', () => {
     const r = new ExamRun(plan, catalog.courses);
     expect(r.stop()).toBeNull();
     expect(r.phase).toBe('done');
-    expect(r.outcome).toMatchObject({ score: 0, n: 3, skipped: 3 });
+    expect(r.outcome).toMatchObject({ score: 0, n: 3, skipped: 0, unanswered: 3 });
   });
 
   it('steps through the missed questions both ways, then returns to the results', () => {
