@@ -1742,7 +1742,7 @@ export interface components {
      * Chip
      * @description One filter's press, counting what pressing it would leave:
      *     `web-app/pages/problems/listing/`. `label` is a technique's display name,
-     *     and the name itself for the other filters.
+     *     and the name itself for the other filters. `total` ignores every filter.
      */
     Chip: {
       /** Name */
@@ -1751,6 +1751,8 @@ export interface components {
       label: string;
       /** Count */
       count: number;
+      /** Total */
+      total: number;
       /** On */
       on: boolean;
     };

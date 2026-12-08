@@ -51,6 +51,9 @@ and retiring one hold to.
   every other filter and the search. A technique chip carries the technique's
   display name as `label`. The techniques keep the order of their counts over
   every served problem, so no chip moves as a count does.
+- **Each chip also carries `total`, its count under no filter.** The page
+  sizes a chip's count to the digits of `total`, so a narrowed count leaves
+  every chip in place.
 - **`/api/random-problem` names one problem of the filtered set, picked in
   SQL.** It takes the listing's filters without the page. With no status
   filter it leaves solved problems out. The listing's `pickable` counts the

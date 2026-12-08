@@ -9,7 +9,7 @@ import { ProblemsPage } from '@/pages/ProblemsPage'
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 
-const chip = (name: string, label = name) => ({ name, label, count: 1, on: false })
+const chip = (name: string, label = name) => ({ name, label, count: 1, total: 1, on: false })
 const row = (id: string, attempts: number, solved: number) => ({
   problem_id: id, title: `Title ${id}`, difficulty: 'easy', techniques: ['sliding-window'],
   attempt_count: attempts, solved_count: solved, last_attempt_at: null,

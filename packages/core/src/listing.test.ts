@@ -16,7 +16,7 @@ import {
   type components,
 } from './index';
 
-const chip = (name: string, label = name) => ({ name, label, count: 1, on: false });
+const chip = (name: string, label = name) => ({ name, label, count: 1, total: 1, on: false });
 const listing = {
   rows: [],
   difficulties: [],

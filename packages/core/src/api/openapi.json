@@ -4671,6 +4671,10 @@
             "type": "integer",
             "title": "Count"
           },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
           "on": {
             "type": "boolean",
             "title": "On"
@@ -4681,10 +4685,11 @@
           "name",
           "label",
           "count",
+          "total",
           "on"
         ],
         "title": "Chip",
-        "description": "One filter's press, counting what pressing it would leave:\n`web-app/pages/problems/listing/`. `label` is a technique's display name,\nand the name itself for the other filters."
+        "description": "One filter's press, counting what pressing it would leave:\n`web-app/pages/problems/listing/`. `label` is a technique's display name,\nand the name itself for the other filters. `total` ignores every filter."
       },
       "Claim": {
         "properties": {

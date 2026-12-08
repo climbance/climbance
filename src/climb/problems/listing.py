@@ -50,10 +50,13 @@ class Counted:
     # every technique a served problem carries, with how many carry it, and how
     # many of those pass the other filters
     tags: list[tuple[str, int, int]]
-    # per difficulty and per status, the problems passing the other filters
+    # per difficulty and per status, the problems passing the other filters,
+    # and every problem whatever the filters
     difficulties: dict[str, int]
     statuses: dict[str, int]
     shown: int  # the problems passing every filter
+    difficulty_totals: dict[str, int]
+    status_totals: dict[str, int]
 
 
 # a served problem's techniques are its codes and every code above them, as
@@ -106,6 +109,7 @@ TAGS = text(f"""{_FLAGS}
 LABELS = text(f"""{_FLAGS}
     SELECT
         label,
+        count(*) AS total,
         count(*) FILTER (WHERE by_tag AND by_status AND by_title) AS counted,
         count(*) FILTER (WHERE by_tag AND by_difficulty AND by_status AND by_title) AS shown
     FROM flags
@@ -113,7 +117,8 @@ LABELS = text(f"""{_FLAGS}
 """)
 
 STATUSES = text(f"""{_FLAGS}
-    SELECT status, count(*) FILTER (WHERE by_tag AND by_difficulty AND by_title) AS counted
+    SELECT status, count(*) AS total,
+        count(*) FILTER (WHERE by_tag AND by_difficulty AND by_title) AS counted
     FROM flags
     GROUP BY status
 """)
@@ -181,6 +186,8 @@ def counted(root: Database, wanted: Wanted, record: Record) -> Counted:
         difficulties={row.label: row.counted for row in labels if row.label is not None},
         statuses={row.status: row.counted for row in statuses},
         shown=sum(row.shown for row in labels),
+        difficulty_totals={row.label: row.total for row in labels if row.label is not None},
+        status_totals={row.status: row.total for row in statuses},
     )
 
 

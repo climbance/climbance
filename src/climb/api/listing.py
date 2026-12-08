@@ -43,11 +43,12 @@ class Listed(BaseModel):
 class Chip(BaseModel):
     """One filter's press, counting what pressing it would leave:
     `web-app/pages/problems/listing/`. `label` is a technique's display name,
-    and the name itself for the other filters."""
+    and the name itself for the other filters. `total` ignores every filter."""
 
     name: str
     label: str
     count: int
+    total: int
     on: bool
 
 
@@ -122,15 +123,29 @@ def listing(
             for row in rows
         ],
         difficulties=[
-            Chip(name=one, label=one, count=found.difficulties.get(one, 0), on=one in difficulty)
+            Chip(
+                name=one,
+                label=one,
+                count=found.difficulties.get(one, 0),
+                total=found.difficulty_totals.get(one, 0),
+                on=one in difficulty,
+            )
             for one in ProblemDifficulty
         ],
         tags=[
-            Chip(name=name, label=display_name(name), count=count, on=name in technique)
-            for name, _, count in sorted(found.tags, key=lambda one: (-one[1], one[0]))
+            Chip(
+                name=name, label=display_name(name), count=count, total=total, on=name in technique
+            )
+            for name, total, count in sorted(found.tags, key=lambda one: (-one[1], one[0]))
         ],
         statuses=[
-            Chip(name=one, label=one, count=count, on=one in status)
+            Chip(
+                name=one,
+                label=one,
+                count=count,
+                total=found.status_totals.get(one, 0),
+                on=one in status,
+            )
             for one, count in by_status.items()
         ],
         shown=found.shown,

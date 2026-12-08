@@ -144,6 +144,20 @@ def test_each_chip_counts_what_pressing_it_would_leave(client, database):
     ]
 
 
+def test_each_chip_carries_its_count_under_no_filter(client, database):
+    """The page sizes a chip's count to its total, so no chip moves."""
+    attempted(database, "a1", "p-b")
+    answer = listing(client, technique="greedy", difficulty="hard", status="solved")
+
+    totals = {
+        kind: {one["name"]: one["total"] for one in answer[kind]}
+        for kind in ("difficulties", "tags", "statuses")
+    }
+    assert totals == {
+        kind: {one["name"]: one["count"] for one in listing(client)[kind]} for kind in totals
+    }
+
+
 def test_the_tags_keep_the_whole_listing_s_order_so_no_chip_moves(client):
     answer = listing(client, difficulty="hard")
 
