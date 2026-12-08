@@ -5,7 +5,7 @@ The page at `/settings`, under no section. The account menu opens it, as
 
 - **The settings are a page of their own, `/settings`.** The page reads the
   account first, then the Study settings, the daily limit on new questions
-  and the quiz size. The Your data card follows, holding the record's
+  and the test size. The Your data card follows, holding the record's
   export, and then the Help card, holding the feedback press. The account's
   deletion is a card of its own, last, since the deletion is the one act
   there that cannot be undone.

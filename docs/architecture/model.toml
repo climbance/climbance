@@ -954,7 +954,6 @@ src = [
     "packages/core/src/modulepage.*",
     "packages/core/src/words/home.*",
     "packages/core/src/words/module.*",
-    "packages/core/src/words/kinds.*",
 ]
 
 [[element]]
@@ -1054,6 +1053,8 @@ doc = "web-app/pages/shell/README.md"
 src = [
     "web/src/components/NavMenu.tsx",
     "web/src/components/PageFrame.tsx",
+    "web/src/components/PracticeScreen.tsx",
+    "web/src/lib/practice.ts",
     "web/src/lib/navSections.ts",
     "web/src/lib/navSections.test.ts",
     "web/src/components/AccountMenu.tsx",
@@ -1244,7 +1245,7 @@ id = "web-knowledge"
 kind = "component"
 container = "web-app"
 name = "Web knowledge pages"
-role = "The knowledge home, a module, a subtopic, a queue, an exam and the lessons."
+role = "The knowledge home, a module, a subtopic, a queue, a test and the lessons."
 doc = "web-app/pages/knowledge/home/README.md"
 src = [
     "web/src/pages/KnowledgePage.tsx",
@@ -1253,7 +1254,9 @@ src = [
     "web/src/pages/SubtopicPage.tsx",
     "web/src/pages/QueuePage.tsx",
     "web/src/pages/ExamPage.tsx",
+    "web/src/knowledge/TestDialog.tsx",
     "web/src/knowledge/Ask.tsx",
+    "web/src/knowledge/Feedback.tsx",
     "web/src/knowledge/KnowledgeHero.tsx",
     "web/src/knowledge/KnowledgeRail.tsx",
     "web/src/knowledge/studyNext.ts",
@@ -2205,13 +2208,13 @@ id = "level-exam"
 name = "A level exam"
 doc = "journeys/level-exam.md"
 starts = "A Knowledge module’s Take a test"
-ends = "The exam's results, and its missed answers read back"
+ends = "The test's results, and its missed answers read back"
 screens = [
-    "A level exam's choices",
-    "An exam and its results",
+    "A test's start",
+    "A test and its results",
 ]
 acts = [
-    "Set the exam size on the exam page",
+    "Choose a test's size",
 ]
 components = ["exams", "gating", "queues", "knowledge-schedule", "answering", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 
@@ -2223,7 +2226,7 @@ starts = "The account menu"
 ends = "Signed out, or the account deleted"
 screens = ["The settings", "The error screen"]
 acts = [
-    "Set the daily limit and the exam size",
+    "Set the daily limit and the test size",
     "Read the sync's state, and sync now",
     "Sign out, naming unsent records",
     "Send feedback",

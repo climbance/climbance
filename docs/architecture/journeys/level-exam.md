@@ -1,9 +1,9 @@
 # A level exam
 
-A user takes a Foundations practice exam in one knowledge module and reads
-the result. This page follows the `level-exam` journey in `../model.toml`. It
-starts at a module's Take a test. It ends with the exam's score and its
-missed answers read back.
+A user takes a test in one knowledge module and reads the result. A test is
+the learner's name for a level exam. This page follows the `level-exam`
+journey in `../model.toml`. It starts at a module's Take a test. It ends with
+the test's score and its missed answers read back.
 
 `../core-package/knowledge/exams.md` gives the rules of an exam, and this
 page cites it rather than restating them. Each component below is named by
@@ -18,44 +18,45 @@ its id in `../model.toml`. Every rule in this journey runs on the device, in
 
 ## 1. The way in
 
-- Take a test, on a module's page, opens the module's practice exam setup.
+- Take a test, on a module's page, opens the test's start dialog.
+  [A test](../web-app/pages/knowledge/test/README.md)
 
-## 2. The practice exam's choices
+## 2. The start dialog
 
-- **A Foundations practice exam samples released groups in one module.**
-  The module supplies the scope, and the learner sets the size.
-  [Exam choices](../web-app/pages/knowledge/exam/README.md)
-- **The size field writes the exam size**, the `exam_size` setting, shortly
-  after typing stops, at the press and on leaving the page. The settings page
-  writes the same setting, which `account.md` follows. The size stands for
-  every later practice exam.
-- **A paused module can be chosen for a practice exam**, as
+- **A test samples released groups in one module.** The module supplies the
+  scope, and the learner chooses a size the open questions fill.
+- **Start the test writes the test size**, the `exam_size` setting, where the
+  size differs from the stored one. The settings page writes the same
+  setting, which `account.md` follows.
+- **A paused module can be chosen for a test**, as
   `../core-package/knowledge/queues.md` gives under Module status.
 
-## 3. Running the exam
+## 3. Running the test
 
-- **`exams` draws the exam's sample at its start.** The exam is a fixed
+- **`exams` draws the test's sample at its start.** The test is a fixed
   sample from one module's open groups at one level.
-- **`answering` runs the exam one question at a time, with no feedback until
-  the end.** The bar names the question count, and the page reads no verdict
-  per question.
+- **`answering` runs the test one question at a time, with no feedback until
+  the end.** The bar names the question it is on, and the page reads no
+  verdict per question. A skip is stored as a wrong answer.
   [Answering](../web-app/pages/knowledge/queue/README.md#answering)
-- **The exam stores its answers together at its end.** An exam stopped before
-  its last question stores the answers given and its stint.
-- **An exam in a closed tab leaves no record.** A reload returns to the
-  exam's choices, since a second draw would be a different exam.
-- **The exam's answers carry no measure, so the schedule reads them.** Each
+- **The test stores its answers together at its end.** A test ended early
+  stores the answers and skips given and its stint. The questions left
+  unanswered count as skipped and are stored as nothing.
+- **A test in a closed tab leaves no record.** A reload opens the start
+  dialog, since a second draw would be a different test.
+- **The test's answers carry no measure, so the schedule reads them.** Each
   answer moves its question's state as a queue's answer does. A baseline
   test's answers differ, as `../core-package/knowledge/baseline-tests.md`
   gives.
 
 ## 4. The result
 
-- **The summary shows the score, the score by topic and every missed
-  answer.** Each missed answer reads back beside its key and its detail.
-  [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
-- **A practice exam saves a stint.** The stint names no module and no topic,
-  and no later read uses it beyond the export.
+- **The results show the score, the score by topic weakest first, and the
+  counts of correct, wrong and skipped answers.** Each missed question reads
+  back with every option's explanation.
+  [The results](../web-app/pages/knowledge/test/README.md#the-results)
+- **A test saves a stint.** The stint names no module and no topic, and no
+  later read uses it beyond the export.
 
 ## What each step stores, and what reads it
 
@@ -65,6 +66,6 @@ name at its edge.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| The size field | a setting change, `exam_size` | every later practice exam's sample; the settings page |
-| Each exam answer, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; the queues |
-| The exam's end | a stint of mode `exam`, at its level | the summary on the stop; the export |
+| Start the test | a setting change, `exam_size` | the next start dialog's size; the settings page |
+| Each answer and skip, at the end | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; the queues |
+| The test's end | a stint of mode `exam`, at its level | the export |

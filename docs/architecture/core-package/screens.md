@@ -32,9 +32,9 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A module | `/knowledge/:module` |
 | A queue | `/knowledge/queue`, `/knowledge/:module/study` |
 | A lesson a queue offers | a stop opening the lesson over the queue |
-| A baseline test a queue offers | a stop, then the exam's screen in the queue's place |
-| A level exam's choices | `/knowledge/:module/exam` |
-| An exam and its results | `/knowledge/:module/exam` |
+| A baseline test a queue offers | a stop, then the test's screen in the queue's place |
+| A test's start | a dialog over `/knowledge/:module` |
+| A test and its results | `/knowledge/:module/exam` |
 | A subtopic | `/knowledge/:module/:sub` |
 | A lesson | inline on its subtopic's page, where `/knowledge/:module/lessons/:lesson` redirects |
 | The settings | `/settings` |
@@ -58,8 +58,8 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Open a subtopic naming a card's technique | the card page |
 | Open a card a lesson's subtopic pairs with | the subtopic page |
 | Open a subtopic a template cites | the card page, in the template's panel |
-| Set the daily limit and the exam size | the settings page |
-| Set the exam size on the exam page | the exam page |
+| Set the daily limit and the test size | the settings page |
+| Choose a test's size | the test's start dialog |
 | Type a `short` reply | the browser's keyboard |
 | Read the sync's state, and sync now | Hidden at launch |
 | Sign out, naming unsent records | the account menu and the settings page |

@@ -22,7 +22,7 @@ WEB = {
     "knowledge/:module": "A module",
     "knowledge/:module/lessons/:lesson": "A lesson",
     "knowledge/:module/:sub": "A subtopic",
-    "knowledge/:module/exam": "A level exam's choices",
+    "knowledge/:module/exam": "A test and its results",
     "settings": "The settings",
     "LOGIN": "The login",
     "PRIVACY": "The privacy policy",

@@ -69,6 +69,11 @@ without redefining them.
 - **Filtered queue**: the queue serving questions the user chose by topic,
   subtopic, level or kind, locked or not.
 - **Stint**: the record of one queue or one exam, stored when it stops.
+- **Level exam** (exam): a fixed sample of one module's questions at one level,
+  scored at its end. The learner's pages call it a test. The records and the
+  code keep the word exam.
+- **Skip**: a test's question passed over with no reply. It is stored as a
+  wrong answer, and a question left unanswered when a test ends is not.
 - **Baseline test**: a sample of a topic's questions, asked before its first
   lesson, whose answers the schedule ignores. Distinct from a lesson's pretest.
 - **Delayed test**: the baseline test's questions asked again four weeks or

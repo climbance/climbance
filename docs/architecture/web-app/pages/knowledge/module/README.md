@@ -8,6 +8,9 @@ and the module's status.
 - The header holds the breadcrumb, the title, and the Topics and Graph view
   switch the Cards page uses. The module's summary is the note under the
   title, and a module with no summary has no note.
+- **The view switch sits beside the title at desktop width, and under the
+  header on a narrower screen.** A long summary would otherwise wrap the
+  switch onto a line of its own.
 - The study panel sits in the right column on desktop and below the title on
   narrow screens.
 - The sidebar marks the module on its own page and on every page under it,
@@ -55,8 +58,9 @@ and the module's status.
   this topic starts it within the topic, and the subtopic's page within the
   subtopic. The filtered queue ignores gating and lesson holds, so every press
   starts.
-- Take a test opens the module's Foundations practice exam: a set of
-  questions sampled once, scored at the end, with no answer shown before it.
+- Take a test opens the test's start dialog, as `../test/README.md` gives: a
+  set of questions sampled once, scored at the end, with no answer shown
+  before it.
 - Include in daily study, switched off, pauses the module: Continue serves
   none of its questions and the overview's counts leave it out. Its progress
   stays.

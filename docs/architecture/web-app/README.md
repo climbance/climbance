@@ -23,7 +23,7 @@ page or journey that owns it.
 - **Algorithms** opens at `/algorithms`, and the app opens on it. Overview,
   Problems and Cards lead to the problem, drill and recall activities.
 - **Knowledge** opens at `/knowledge`. Its home leads to released modules
-  and the daily queue. Each module houses its lessons and its exam.
+  and the daily queue. Each module houses its lessons and its test.
   The module URLs are
   `/knowledge/ai-engineering`, `/knowledge/system-design`,
   `/knowledge/algorithms` and `/knowledge/python`.
@@ -57,7 +57,7 @@ an author account. The last column describes each page's behavior in detail.
 | `/knowledge/:module/:sub` | reads a subtopic's lessons and marks each read, with its Foundations progress and related cards | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/knowledge/:module/study` | studies the module, topic or subtopic | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/queue` | continues or reviews across active modules | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
-| `/knowledge/:module/exam` | takes a Foundations practice exam | Page frame | [`knowledge/exam`](pages/knowledge/exam/README.md) |
+| `/knowledge/:module/exam` | takes a test, then reads its results | Page frame | [`knowledge/test`](pages/knowledge/test/README.md) |
 | `/knowledge/:module/lessons/:lesson` | redirects to the lesson's subtopic, at the lesson | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |

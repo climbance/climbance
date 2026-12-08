@@ -25,8 +25,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   Google's `material-color-utilities` generates the colour roles from an ink
   seed, which `web/src/index.css` names with the library's version. Each
   shadcn variable reads an M3 role. `Button`, `Toggle` and `Switch` set M3's
-  shapes in their own variants. Every text colour holds WCAG AA contrast on
-  its surface.
+  shapes in their variants. Every text colour holds WCAG AA on its surface.
 - **Each colour token carries both schemes in one declaration**, and the root
   picks one. A token declared twice drifts from its copy.
 - **Every radius is derived from one base**, so one edit rounds the whole app.
@@ -163,9 +162,10 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   the title, so a list of one-line rows scans fast.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
   heading built by hand on one page sits a few pixels off the next page's. A
-  practice screen, the page of a problem's sitting or a recall, opens on its
-  sitting bar instead: the strip over its panes holding the way back, the
-  title and the presses. The login page has none either.
+  practice screen opens on its sitting bar instead, with no main bar and no
+  sidebar: a problem's sitting, a recall, and a test's or a queue's question.
+  The bar holds the way back, the title, the progress and the presses. The
+  login page has none either.
 - **A card's explanation is one panel above its forms, and its reference sits
   below them.** A reader meets when to use a technique before its forms.
 - **A labelled choice sits in a `Choice`.** One-word options read as a toggle

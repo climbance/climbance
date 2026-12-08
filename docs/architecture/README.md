@@ -95,7 +95,7 @@ flowchart TB
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, and a recall."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]
-        web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, an exam and the lessons."]
+        web_knowledge["Web knowledge pages<br/>The knowledge home, a module, a subtopic, a queue, a test and the lessons."]
         web_knowledge_store["Web knowledge store<br/>Keeps the browser's copy of the content and the user's log in IndexedDB, and runs the sync loop."]
     end
     web_author -.->|"reads each author page's figures"| api

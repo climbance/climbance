@@ -75,7 +75,8 @@ left to serve.
 - **A Foundations practice exam samples the module that opened it.** Each
   released module offers an exam, including paused modules.
 - **The practice exam uses Foundations (L0)**, the only released level.
-- **The exam size is a setting**, as `## Settings` gives.
+- **The exam size is a setting**, as `## Settings` gives. The test's start
+  dialog writes it, and `exams.md` gives the sizes it offers.
 
 ## Settings
 
