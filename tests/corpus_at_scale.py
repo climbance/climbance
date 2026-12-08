@@ -23,7 +23,6 @@ MATCHED = 1610
 MATCHES = 5275
 RATED = 133
 DRAWS = 6
-JUDGEMENT_ITEMS = 402
 CARDS = 29
 TEMPLATES = 5
 TEMPLATE_CASES = 6
@@ -190,20 +189,6 @@ def _corpus(conn, rng: Random, techniques: list[str], templates: list[str]) -> N
             rows["difficulty_rating_draws"].append(
                 {"rating_id": rating, "position": k, "draw_id": draw}
             )
-    for n in range(JUDGEMENT_ITEMS):
-        rows["judgement_items"].append(
-            {
-                "id": f"ji-{n:04d}",
-                "created_at": T0,
-                "template_id": templates[n % len(templates)],
-                "form_digest": "digest",
-                "code": code("solve"),
-                "clean": True,
-                "case_expected": None,
-                "returned": None,
-                "status": "served",
-            }
-        )
     for name in TABLES:
         table = metadata.tables[name]
         conn.execute(
@@ -222,7 +207,6 @@ TABLES = (
     "difficulty_ratings",
     "difficulty_draws",
     "difficulty_rating_draws",
-    "judgement_items",
 )
 
 CORRECTION = {
