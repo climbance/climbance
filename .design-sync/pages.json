@@ -556,7 +556,7 @@
           "name": "knowledge-py-dicts",
           "path": "/knowledge/py/dicts",
           "scenario": "fund-underway",
-          "shows": "a subtopic with two lessons, the first read: each lesson's title and minutes, Read and Mark unread under the first, a rule, then Mark read under the second; the breadcrumb's long topic cut with an ellipsis; the panel lists both, then Previous and Next subtopic"
+          "shows": "a subtopic with two lessons, the first read: each lesson's title and minutes, Read and Mark unread under the first, a rule, then Mark read under the second; the panel lists both, then Previous and Next subtopic"
         },
         {
           "name": "knowledge-py-dicts-phone",
