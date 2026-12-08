@@ -41,7 +41,6 @@ import {
   type RecallAttempt,
   type RecallPractice,
 } from '@/api/client'
-import { BusyButton } from '@/components/BusyButton'
 import { CodeEditor } from '@/components/CodeEditor'
 import { WorkspacePane } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -173,7 +172,7 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
               {shown && (
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="compact"
                   aria-expanded={details}
                   onClick={() => setDetails(!details)}
                 >
@@ -181,9 +180,9 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                 </Button>
               )}
               {editable && (
-                <BusyButton onClick={run} busy={running}>
+                <Button onClick={run} busy={running}>
                   {graded === null ? RUN_CASES : RUN_PRACTICE}
-                </BusyButton>
+                </Button>
               )}
             </Footer>
           }
@@ -271,11 +270,11 @@ export function RecallScreen({ slug, prompt }: { slug: string; prompt: Prompted 
                   <p>{practice === null ? NOT_YET : PRACTISING_FORM}</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {practice === null && (
-                      <Button variant="outline" size="sm" onClick={tryAgain}>
+                      <Button variant="outline" size="compact" onClick={tryAgain}>
                         {TRY_AGAIN}
                       </Button>
                     )}
-                    <Button variant="outline" size="sm" onClick={() => void showForm()}>
+                    <Button variant="outline" size="compact" onClick={() => void showForm()}>
                       {SHOW_THE_FORM}
                     </Button>
                   </div>

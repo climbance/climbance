@@ -118,21 +118,21 @@ for (const decl of rootBody.split(';')) {
 const themeOnly = [...source.matchAll(/^\s*(--(?:font-sans|font-mono|spacing-[\w-]+))\s*:\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()])
 
 // The Typography page lists only font-size tokens, as sizes alone, so each role gets
-// one; text- in its name would file it as a colour in the README. A clamp() shows its max
-const roleSizes = ['display', 'headline', 'title', 'heading', 'body', 'meta', 'micro', 'code', 'code-inline'].map((role) => {
+// one; text- in its name would file it as a colour in the README
+const roleSizes = ['display', 'headline', 'title', 'body', 'meta', 'micro', 'code', 'code-inline'].map((role) => {
   const value = new RegExp(`^\\s*--text-${role}\\s*:\\s*([^;]+);`, 'm').exec(source)?.[1].trim()
   if (!value) throw new Error(`--text-${role} is not in web/src/index.css`)
-  const clamp = /^clamp\(.*,\s*([^,]+)\)$/.exec(value)
-  return [`--font-size-${role}`, clamp ? clamp[1].trim() : value]
+  return [`--font-size-${role}`, value]
 })
-// a style carries its size alone, so each role's line height and weight list beside it;
-// code-inline's weight is set on its class rather than as a role token
-const roleParts = ['display', 'headline', 'title', 'heading', 'body', 'meta', 'micro', 'code', 'code-inline'].flatMap((role) => {
+// a style carries its size alone, so each role's line height, weight and tracking list
+// beside it; code-inline's weight is set on its class rather than as a role token
+const roleParts = ['display', 'headline', 'title', 'body', 'meta', 'micro', 'code', 'code-inline'].flatMap((role) => {
   const read = (part) => new RegExp(`^\\s*--text-${role}--${part}\\s*:\\s*([^;]+);`, 'm').exec(source)?.[1].trim()
   const weight = read('font-weight') ?? (role === 'code-inline' ? /\.code-inline \{[^}]*?font-weight:\s*(\d+);/.exec(source)?.[1] : undefined)
   return [
     ...(read('line-height') ? [[`--line-height-${role}`, read('line-height')]] : []),
     ...(weight ? [[`--font-weight-${role}`, weight]] : []),
+    ...(read('letter-spacing') ? [[`--letter-spacing-${role}`, read('letter-spacing')]] : []),
   ]
 })
 
@@ -172,13 +172,14 @@ for (const [name] of light) {
 }
 let sheet = compiledRoots.reduce((text, one, i) => text.replace(one, strippedRoots[i]), compiled)
 
-// Tailwind's own --text-* and --color-* would list as tokens beside the roles. The
+// Tailwind's own --text-*, --color-* and --default-* (a font family named `family`)
+// would list as tokens beside the roles. The
 // reader skips :root:root, which still matches the root, so they move there
 const theme = /^( {2}):root, :host \{\n([\s\S]*?)^\1\}/m.exec(sheet)
 if (!theme) throw new Error('no compiled :root, :host theme block')
-const hidden = theme[2].split('\n').filter((line) => /^\s*--(?:text|color)-/.test(line))
-if (!hidden.length) throw new Error('no --text-* or --color-* in the compiled theme block')
-const kept = theme[2].split('\n').filter((line) => !/^\s*--(?:text|color)-/.test(line))
+const hidden = theme[2].split('\n').filter((line) => /^\s*--(?:text|color|default)-/.test(line))
+if (!hidden.length) throw new Error('no --text-*, --color-* or --default-* in the compiled theme block')
+const kept = theme[2].split('\n').filter((line) => !/^\s*--(?:text|color|default)-/.test(line))
 sheet = sheet.replace(theme[0], `  :root, :host {\n${kept.join('\n')}  }\n  :root:root {\n${hidden.join('\n')}\n  }`)
 writeFileSync(css, sheet)
 

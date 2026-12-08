@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <SectionHeading small title={title} />
+      <SectionHeading title={title} />
       <SettingsCard>{children}</SettingsCard>
     </section>
   )

@@ -15,7 +15,6 @@ import {
 } from '@climb/core'
 
 import { api } from '@/api/client'
-import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import {
@@ -32,7 +31,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 // a note the author reads with `climb feedback`: `api/feedback.md`
 // small in a settings row, beside the other rows' presses
-export function SendFeedback({ size }: { size?: 'sm' }) {
+export function SendFeedback({ size }: { size?: 'compact' }) {
   const page = useLocation().pathname
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -85,9 +84,9 @@ export function SendFeedback({ size }: { size?: 'sm' }) {
           <DialogClose asChild>
             <Button variant="outline">{CLOSE_UNSENT}</Button>
           </DialogClose>
-          <BusyButton busy={sending} disabled={!sendableNote(note)} onClick={() => void send()}>
+          <Button busy={sending} disabled={!sendableNote(note)} onClick={() => void send()}>
             {FEEDBACK_SEND}
-          </BusyButton>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -2,7 +2,6 @@
 import './styles.css'
 
 export * from '@/components/ui/alert-dialog'
-export * from '@/components/ui/badge'
 export * from '@/components/ui/button'
 export * from '@/components/ui/checkbox'
 export * from '@/components/ui/dialog'
@@ -12,14 +11,11 @@ export * from '@/components/ui/label'
 export * from '@/components/ui/radio-group'
 export * from '@/components/ui/resizable'
 export * from '@/components/ui/switch'
-export * from '@/components/ui/table'
 export * from '@/components/ui/tabs'
 export * from '@/components/ui/textarea'
-export * from '@/components/ui/toggle'
 export * from '@/components/ui/toggle-group'
 
 export { BackLink } from '@/components/BackLink'
-export { BusyButton } from '@/components/BusyButton'
 export { CardItems } from '@/components/CardItem'
 export { CaseStrip, Verdict } from '@/components/Verdict'
 export { Chips } from '@/components/Chips'
@@ -47,6 +43,11 @@ export { SectionHeading } from '@/components/SectionHeading'
 export { StepMark, StepStrip } from '@/components/StepStrip'
 export { Tag } from '@/components/Tag'
 export { ThemeToggle } from '@/components/ThemeToggle'
+
+// the shapes the props above name, so a design can type what it passes
+export type { BankChip, CardItemView, CardStepsView, GridColumn, GridSort, MenuOption } from '@climb/core'
+export type { GridCells } from '@/components/DataGrid'
+export type { Outcome } from '@/lib/verdicts'
 
 // PageHeader, PickRow and BackLink render router links: wrap them in this
 export { MemoryRouter } from 'react-router'

@@ -12,7 +12,6 @@ export function SectionHeading({
   count,
   aside,
   sub = false,
-  small = false,
   closed,
   onToggle,
 }: {
@@ -20,8 +19,6 @@ export function SectionHeading({
   count?: number
   aside?: ReactNode
   sub?: boolean
-  // a page's own section at the sub size, as the settings head their cards
-  small?: boolean
   closed?: boolean
   onToggle?: () => void
 }) {
@@ -44,7 +41,7 @@ export function SectionHeading({
   )
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <Tag className={cn('min-w-0', sub || small ? 'text-body font-semibold' : 'text-headline')}>
+      <Tag className={cn('min-w-0', sub ? 'text-body font-semibold' : 'text-headline')}>
         {onToggle ? (
           <button
             type="button"

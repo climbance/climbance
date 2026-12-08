@@ -39,7 +39,7 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
 
       <div className="flex flex-1 flex-col gap-stack px-4 py-3">
         <div className="space-y-1">
-          <h3 className="text-heading font-semibold">{form.title}</h3>
+          <h3 className="text-title font-semibold">{form.title}</h3>
           <Markdown meta>{form.trigger}</Markdown>
         </div>
 
@@ -96,7 +96,7 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
             summary={(open) => <span className="whitespace-nowrap">{open ? HIDE_FORM : form.reveal}</span>}
             aside={
               form.recallable ? (
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="compact" asChild>
                   <Link to={`/algorithms/cards/${encodeURIComponent(card)}/recall/${encodeURIComponent(form.slug)}`}>
                     {RECALL_THIS}
                   </Link>

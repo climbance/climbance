@@ -60,7 +60,7 @@ export function SettingsPage() {
   return (
     // one centred column: a page of standing choices reads down, not across
     <section className="mx-auto w-full max-w-180 space-y-section">
-      <PageHeader small title={SETTINGS} note={SETTINGS_NOTE} />
+      <PageHeader title={SETTINGS} note={SETTINGS_NOTE} />
       <Account me={me.data} />
       <Loaded of={OF.settings} state={loadedFrom(k, values)}>
         {(values) => <Study stored={values} />}
@@ -68,7 +68,7 @@ export function SettingsPage() {
       <YourData />
       <SettingsSection title={HELP}>
         <SettingsRow label={FEEDBACK} sub={FEEDBACK_NOTE}>
-          <SendFeedback size="sm" />
+          <SendFeedback size="compact" />
         </SettingsRow>
       </SettingsSection>
       {/* last: the one act on the page that cannot be undone */}
@@ -107,7 +107,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <Button
       variant="outline"
-      size="sm"
+      size="compact"
       onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
     >
       {copied ? COPIED : COPY}

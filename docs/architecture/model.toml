@@ -1117,7 +1117,6 @@ src = [
     "web/src/components/ui/**",
     "web/src/index.css",
     "web/src/components/Tag.tsx",
-    "web/src/components/BusyButton.tsx",
     "web/src/components/Brand.tsx",
     "web/src/components/Disclosure.tsx",
     "web/src/components/ProgressBar.tsx",

@@ -114,7 +114,7 @@ export function SubmissionDetail({
               <div className="min-w-0 space-y-1">
                 <p
                   role="status"
-                  className={cn('text-heading font-semibold', OUTCOME[view.outcome].text)}
+                  className={cn('text-title font-semibold', OUTCOME[view.outcome].text)}
                 >
                   {view.title}
                 </p>
@@ -136,7 +136,7 @@ export function SubmissionDetail({
                   </p>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="compact"
                     className="ml-auto"
                     disabled={full}
                     title={full ? TESTCASES_FULL : undefined}

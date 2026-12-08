@@ -31,7 +31,7 @@ export function ElapsedClock({ elapsedSec, receivedAt, running: asked, className
   const shown = shownSeconds(elapsedSec, receivedAt, now, running)
 
   return (
-    <span className={cn('font-mono text-heading tabular-nums', className)} aria-label={ELAPSED_TIME}>
+    <span className={cn('font-mono text-headline font-normal tabular-nums', className)} aria-label={ELAPSED_TIME}>
       {duration(shown)}
     </span>
   )

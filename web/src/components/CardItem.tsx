@@ -28,7 +28,7 @@ export function CardItem({ item, names }: { item: CardItemView; names: Map<strin
         to={cardPath(item.slug)}
         title={item.name}
         top={<StepMark view={started.steps} />}
-        line={started.line}
+        note={started.line}
         bottom={started.count}
       />
     )
@@ -37,7 +37,7 @@ export function CardItem({ item, names }: { item: CardItemView; names: Map<strin
       to={cardPath(item.slug)}
       title={item.name}
       top={item.problems}
-      line={
+      note={
         <>
           {item.summary}
           {item.requires.length > 0 && (

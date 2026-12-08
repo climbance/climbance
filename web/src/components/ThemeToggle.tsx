@@ -20,7 +20,7 @@ export function ThemeToggle() {
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       onClick={toggle}
       aria-label={scheme === 'dark' ? 'Read in light' : 'Read in dark'}
     >

@@ -11,6 +11,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { Tab, TabList } from '@/components/ui/tabs'
 import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
+import type { Outcome } from '@/lib/verdicts'
 
 // Tailwind's lg: under it the panes stack or switch, and nothing resizes
 const DESK = '(min-width: 64rem)'
@@ -123,8 +124,8 @@ export interface PaneTab {
   id: string
   label: string
   icon?: ReactNode
-  // the colour of a submission's verdict, on its label
-  className?: string
+  // a submission's verdict, coloring its label
+  tone?: Outcome
   onClose?: () => void
   closeLabel?: string
 }
@@ -156,7 +157,7 @@ export function TabbedPane({
             selected={tab.id === active}
             onSelect={() => onSelect(tab.id)}
             icon={tab.icon}
-            tone={tab.className}
+            tone={tab.tone}
             close={tab.onClose && { label: tab.closeLabel ?? '', onClose: tab.onClose }}
           >
             {tab.label}

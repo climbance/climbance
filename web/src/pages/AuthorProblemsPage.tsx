@@ -157,7 +157,7 @@ function Shelf({
           count={shown.length}
           aside={
             view.filtered && (
-              <Button variant="ghost" size="sm" onClick={() => go(PROBLEM_CLEARED, sort)}>
+              <Button variant="ghost" size="compact" onClick={() => go(PROBLEM_CLEARED, sort)}>
                 {BANK_CLEAR_LABEL}
               </Button>
             )
@@ -212,12 +212,12 @@ function Opened({
           <p className="flex flex-wrap gap-x-3 text-meta">
             <Button
               variant="ghost"
-              size="xs"
+              size="compact"
               aria-label={`${COPY} ${one.problem_id}`}
               onClick={() => navigator.clipboard.writeText(one.problem_id)}
             >
               <code>{shortId(one.problem_id)}</code>
-              <Copy />
+              <Copy className="size-3" />
             </Button>
             <span className="text-muted-foreground">{problemStatus(one)}</span>
             <span className="text-muted-foreground">
@@ -245,11 +245,11 @@ function Opened({
         <Button
           key={command.label}
           variant="outline"
-          size="xs"
+          size="compact"
           title={command.command}
           onClick={() => navigator.clipboard.writeText(command.command)}
         >
-          <Copy />
+          <Copy className="size-3" />
           {command.label}
         </Button>
       ))}

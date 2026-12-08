@@ -5,7 +5,6 @@ import type { components } from '@climb/core'
 
 import { api } from '@/api/client'
 import { described, useLoaded } from '@/api/useLoaded'
-import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -121,7 +120,7 @@ export function AssistantPanel({ sittingId, ended, files, onInsert, disabled }: 
                           {!ended && suggestion?.code && (
                             <Button
                               variant="outline"
-                              size="sm"
+                              size="compact"
                               className="not-prose"
                               disabled={disabled}
                               onClick={() => void insert(suggestion)}
@@ -152,9 +151,9 @@ export function AssistantPanel({ sittingId, ended, files, onInsert, disabled }: 
             disabled={pending}
           />
           <div className="flex items-center gap-3">
-            <BusyButton type="submit" busy={pending} disabled={!message.trim()}>
+            <Button type="submit" busy={pending} disabled={!message.trim()}>
               Send
-            </BusyButton>
+            </Button>
             <span aria-live="polite" className="text-meta text-muted-foreground">
               {pending && 'Waiting for the assistant…'}
             </span>

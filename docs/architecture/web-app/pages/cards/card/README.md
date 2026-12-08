@@ -87,8 +87,8 @@ templates, its ladder and probes, and the press starting its run.
   the form, so the recall reads without its verb, as "2 days ago · passed · 1
   hint". The form's tags, optional and procedure, take a second line only
   when the form has one. Its body gives the form's
-  title in the heading role, its trigger and the subtopics it cites. The
-  heading role sits under the section's headline, so the form reads as a part
+  title in the title role, its trigger and the subtopics it cites. The
+  title role sits under the section's headline, so the form reads as a part
   of the Forms section. An optional form also reads
   the brief's Open section, as the hard form it answers. With no optional
   form, the Open section reads below the forms.

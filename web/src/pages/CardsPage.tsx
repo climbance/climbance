@@ -116,7 +116,7 @@ function Catalogue({ cards, graph }: { cards: ListedCard[]; graph: boolean }) {
               <p className="text-meta font-medium tabular-nums">{cardsCount(shown.length)}</p>
               <Button
                 variant="ghost"
-                size="sm"
+                size="compact"
                 onClick={() => {
                   setTyped('')
                   go(NO_CARD_FILTER)

@@ -9,11 +9,9 @@ The page at `/settings`, under no section. The account menu opens it, as
   export, and then the Help card, holding the feedback press. The account's
   deletion is a card of its own, last, since the deletion is the one act
   there that cannot be undone.
-- **The page is one centred column, at most 720px wide.** The title takes
-  the title role, below the display a reading page takes, and its lead line
-  is meta in the muted colour. Each section's heading is the small section
-  heading. A page of standing choices is scanned for one row, and a display
-  title would push the rows below the fold.
+- **The page is one centred column, at most 720px wide.** It opens on the
+  same `PageHeader` as every other page, and each section's heading reads in
+  the headline role, as `../../design-system.md` gives.
 - **Every section is a card of rows**, `SettingsRows`. A row holds its label
   and an optional muted line at the left, and its control at the right. A
   thin rule separates two rows, and on a phone the control wraps under the

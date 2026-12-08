@@ -25,7 +25,7 @@ The web page keeps one layout in every state, so nothing moves after Run.
   sits at the left. `Recall · Form N of M` sits at the right and opens the
   menu of the card's templates. A drawn recall shows `Recall` alone, since
   the number would name the form asked for.
-- **The form's title is the page's heading, in the title role.** A drawn
+- **The form's title is the page's heading, in the headline role.** A drawn
   recall shows `Recall a form` instead, as the trainer withholds the title.
 - **A full-width block in the primary container holds the prompt.** The
   template's trigger sits at the left under `When to reach for it`. The

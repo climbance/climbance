@@ -43,7 +43,7 @@ export function ModuleTopics({ b, c, now, fromBoard }: Props) {
       <section key={topic.slug} className="space-y-2">
         {/* the share and the press stay at the top right, and go under the title on a phone */}
         <div className="flex flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h3 id={topic.slug} tabIndex={-1} className="min-w-0 scroll-mt-20 text-heading font-semibold">
+          <h3 id={topic.slug} tabIndex={-1} className="min-w-0 scroll-mt-20 text-title font-semibold">
             {topic.title}
           </h3>
           <div className="flex shrink-0 items-center gap-3">
@@ -96,7 +96,7 @@ function SubtopicRow({ c, row, fromBoard }: { c: Course; row: SubRow; fromBoard:
           {passedShare(row.passed, row.total)}
         </span>
       }
-      line={row.lessons}
+      note={row.lessons}
       bottom={row.due > 0 ? dueShort(row.due) : null}
     />
   )

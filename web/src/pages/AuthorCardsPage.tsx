@@ -144,7 +144,7 @@ function Shelf({
           count={shown.length}
           aside={
             view.filtered && (
-              <Button variant="ghost" size="sm" onClick={() => go({ module: null, depth: null }, sort)}>
+              <Button variant="ghost" size="compact" onClick={() => go({ module: null, depth: null }, sort)}>
                 {BANK_CLEAR_LABEL}
               </Button>
             )

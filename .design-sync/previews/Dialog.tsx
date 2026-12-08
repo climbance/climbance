@@ -23,7 +23,7 @@ export const Open = () => (
       </p>
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline">Cancel</Button>
+          <Button variant="outline">Keep the problem</Button>
         </DialogClose>
         <Button>Send the request</Button>
       </DialogFooter>

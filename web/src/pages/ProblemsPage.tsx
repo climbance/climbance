@@ -142,7 +142,7 @@ export function ProblemsPage() {
                 {view.filtered && (
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="compact"
                     onClick={() => {
                       setTyped('')
                       go(cleared(filter))
@@ -152,7 +152,7 @@ export function ProblemsPage() {
                   </Button>
                 )}
                 {view.pickable > 0 && (
-                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => void openRandom(view.drilled)}>
+                  <Button variant="outline" size="compact" className="ml-auto" onClick={() => void openRandom(view.drilled)}>
                     {OPEN_RANDOM_PROBLEM}
                   </Button>
                 )}

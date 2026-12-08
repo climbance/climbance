@@ -26,7 +26,7 @@ export function Loaded<T>({ of, state, blank, blankWhen, children }: Props<T>) {
     return (
       <div className="flex items-center gap-stack text-meta">
         <ErrorLine>{shown.line}</ErrorLine>
-        <Button variant="outline" size="sm" onClick={state.retry}>
+        <Button variant="outline" size="compact" onClick={state.retry}>
           {RETRY}
         </Button>
       </div>

@@ -43,28 +43,28 @@ export function RowDialog({
               : 'flex max-h-[calc(100dvh-3rem)] w-[calc(100vw-2rem)] max-w-(--container-reading) flex-col gap-0 p-0 sm:max-w-(--container-reading)'
           }
         >
-          <header className="space-y-1 border-b px-5 py-3 pr-12">
+          <header className="space-y-1 border-b px-inset py-3 pr-12">
             <div className="flex items-baseline gap-3">
               <span className="flex shrink-0 items-baseline gap-1 text-meta text-muted-foreground">
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon"
                   aria-label={PREVIOUS_ROW}
                   onClick={() => dialog.step(-1)}
                 >
-                  <ChevronLeft />
+                  <ChevronLeft className="size-3" />
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon"
                   aria-label={NEXT_ROW}
                   onClick={() => dialog.step(1)}
                 >
-                  <ChevronRight />
+                  <ChevronRight className="size-3" />
                 </Button>
                 <span className="tabular-nums">{dialog.position}</span>
               </span>
-              <DialogTitle className="min-w-0 truncate text-heading">{title}</DialogTitle>
+              <DialogTitle className="min-w-0 truncate text-headline">{title}</DialogTitle>
             </div>
             {head}
           </header>
@@ -72,12 +72,12 @@ export function RowDialog({
             className={
               wide
                 ? 'min-h-0 flex-1 overflow-y-auto lg:overflow-hidden'
-                : 'min-h-0 flex-1 space-y-stack overflow-y-auto p-5'
+                : 'min-h-0 flex-1 space-y-stack overflow-y-auto p-inset'
             }
           >
             {children}
           </div>
-          {foot && <footer className="flex flex-wrap gap-2 border-t px-5 py-3">{foot}</footer>}
+          {foot && <footer className="flex flex-wrap gap-2 border-t px-inset py-3">{foot}</footer>}
         </DialogContent>
       )}
     </Dialog>

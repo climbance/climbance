@@ -14,7 +14,7 @@ export const Closable = () => (
     <Tab
       selected
       onSelect={none}
-      tone="text-verdict-wrong"
+      tone="wrong"
       close={{ label: 'Close Wrong answer', onClose: none }}
     >
       Wrong answer
@@ -22,7 +22,7 @@ export const Closable = () => (
     <Tab
       selected={false}
       onSelect={none}
-      tone="text-verdict-passed"
+      tone="passed"
       close={{ label: 'Close Accepted', onClose: none }}
     >
       Accepted

@@ -15,7 +15,7 @@ export function KnowledgeHero({ picked }: { picked: Picked | null }) {
   if (!picked) {
     return (
       <Hero label={LOADING} title={LOADING} note={LOADING} held={LOADING}>
-        <Button size="lg" tabIndex={-1}>
+        <Button size="hero" tabIndex={-1}>
           {LOADING}
         </Button>
       </Hero>
@@ -31,12 +31,12 @@ export function KnowledgeHero({ picked }: { picked: Picked | null }) {
   return (
     <Hero label={hero.label} title={hero.title} note={hero.note ?? undefined}>
       {hero.act === 'queue' && hero.press && (
-        <Button asChild size="lg">
+        <Button asChild size="hero">
           <Link to="/knowledge/queue">{hero.press}</Link>
         </Button>
       )}
       {hero.act === 'raise' && hero.press && (
-        <Button size="lg" variant="outline" onClick={() => void raise()}>
+        <Button size="hero" variant="outline" onClick={() => void raise()}>
           {hero.press}
         </Button>
       )}

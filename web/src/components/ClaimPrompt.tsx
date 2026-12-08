@@ -23,7 +23,6 @@ import { useEffect, useState } from 'react'
 
 import { api, type Attempt, type FailureMode } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { PythonCode } from '@/components/PythonCode'
@@ -32,6 +31,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Button } from '@/components/ui/button'
 
 type Props = {
   sittingId: string
@@ -196,9 +196,9 @@ export function ClaimForm({ attempt, modes, position, code, techniques, drilled,
         {missing && (
           <p className="text-meta text-muted-foreground">{missing}</p>
         )}
-        <BusyButton onClick={send} busy={sending} disabled={missing !== null}>
+        <Button onClick={send} busy={sending} disabled={missing !== null}>
           {SAVE}
-        </BusyButton>
+        </Button>
       </DialogFooter>
     </div>
   )

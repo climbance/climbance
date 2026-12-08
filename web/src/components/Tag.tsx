@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 export type TagTone = 'neutral' | 'destructive'
 
 const tones: Record<TagTone, string> = {
-  neutral: 'bg-secondary text-secondary-foreground',
+  neutral: 'bg-muted text-muted-foreground',
   destructive: 'bg-error-container text-on-error-container',
 }
 

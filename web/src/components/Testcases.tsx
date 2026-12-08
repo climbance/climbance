@@ -115,7 +115,7 @@ export function Testcases({
                   })}
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="compact"
                     className="-ms-3"
                     onClick={() => remove(at)}
                     disabled={disabled}
@@ -131,12 +131,12 @@ export function Testcases({
       </ol>
       <div className="flex shrink-0 flex-wrap items-center gap-1 px-2 py-1">
         {drafts.length < TEST_RUN_CASES && (
-          <Button variant="ghost" size="sm" onClick={add} disabled={disabled}>
+          <Button variant="ghost" size="compact" onClick={add} disabled={disabled}>
             <Plus />
             {ADD_CASE}
           </Button>
         )}
-        <Button variant="ghost" size="sm" className="ml-auto" onClick={onReset} disabled={disabled}>
+        <Button variant="ghost" size="compact" className="ml-auto" onClick={onReset} disabled={disabled}>
           <RotateCcw />
           {RESET_CASES}
         </Button>

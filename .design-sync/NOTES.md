@@ -32,20 +32,21 @@ builds a package of its own first.
     and the pages show no colour. It adds one Geist and one Geist Mono face
     without `unicode-range`, since the pages list no face that has one.
   - Type roles: the token pages list only font-size tokens, as sizes. The
-    script adds `--font-size-<role>` to the theme sheet for the nine roles in
-    `web/src/index.css`, taking a `clamp()` at its largest, so the "Font
-    sizes" group shows the roles. The converter writes a style's size alone:
-    every style takes the first family (sans), and `tokens.css` gives each
-    400 and 1.4. So the script also lists `--line-height-<role>` and
-    `--font-weight-<role>` where the role sets one: display and headline in
-    their `--text-<role>--font-weight`, code-inline on `.code-inline`. The
-    token format takes a per-style line height, weight and family, but the
-    converter has no setting for them.
-  - Tailwind's own `--text-*` and `--color-*` move from the compiled
-    `:root, :host` theme block to `:root:root`, which the token reader skips
-    (it unwraps `:where()`) and the browser still applies. The pages then show
-    neither Tailwind's sizes nor the `color-*` aliases. `[THEME_SKIPPED]` for
-    `:root:root` is expected.
+    script adds `--font-size-<role>` to the theme sheet for the eight roles
+    in `web/src/index.css`, so the "Font sizes" group shows the roles. The
+    converter writes a style's size alone: every style takes the first family
+    (sans), and `tokens.css` gives each 400, 1.4 and no tracking. So the
+    script also lists `--line-height-<role>`, `--font-weight-<role>` and
+    `--letter-spacing-<role>` where the role sets one, code-inline's weight
+    read off `.code-inline`. The token format takes a per-style line height,
+    weight and family, but the converter has no setting for them, so the
+    Typography page's styles still read 400 and 1.4.
+  - Tailwind's own `--text-*`, `--color-*` and `--default-*` move from the
+    compiled `:root, :host` theme block to `:root:root`, which the token
+    reader skips (it unwraps `:where()`) and the browser still applies. The
+    pages then show neither Tailwind's sizes nor the `color-*` aliases, nor a
+    font family called `family` read off `--default-font-family`.
+    `[THEME_SKIPPED]` for `:root:root` is expected.
   - Comments on variables cannot become usage notes: `tokens.json` has no
     such field, and `config.json` refuses keys the converter does not know.
 - `guidelinesGlob` publishes `design-system.md`, `diagrams.md` and `brand.md`
@@ -94,10 +95,15 @@ builds a package of its own first.
 - FilterMenu and JumpMenu own their dropdown root and take no `open` prop:
   their cards show the closed trigger. DropdownMenu's card shows the open list.
 - ThemeToggle reads the scheme stored in the browser; its card shows light only.
-- BusyButton's cards show a press with no icon: `lucide-react` is not on the
-  global, so a preview cannot pass the icon the app's Export press carries.
 - Choice has no caller in `web/src` now; its card composes it with ToggleGroup
   and RadioGroup as the old exam and filtered-queue pages did.
+- The converter writes a prop's type by its name and never defines it, so a
+  prop typed by `@climb/core` read as an undefined name. `dtsPropsFor` in
+  `config.json` spells out those props for Chips, FilterMenu, DataGrid,
+  CardItems, StepStrip and StepMark. It copies the core interfaces, so a
+  change to one of them is made there too.
+- Badge, Table and Toggle are not exported: no page uses Badge, and Table
+  and Toggle are parts of DataGrid, FigureTable and ToggleGroup.
 - Prop types typed from `@climb/core` or the API schema (DataGrid, Verdict,
   CaseStrip, RowDialog) are filled with plain object literals of that shape.
 
@@ -160,6 +166,11 @@ any key `config.json` does not know.
   it whenever `web/` or `build.mjs` changed.
 - The safelist in `src/styles.css` names token roles by hand. A token added to
   `web/src/index.css` reaches designs only once added there too.
-- The driver warns `GRID_OVERFLOW` on Disclosure's Closed and Open stories.
-  The component is unchanged since it was verified, and its card renders
-  whole, so the warning is known and needs no `cardMode` override.
+- Disclosure's stories are wider than a grid cell, and the driver warned
+  `GRID_OVERFLOW` on them. Its card is in column mode
+  (`overrides.Disclosure.cardMode`), which gives each story the card's width.
+- A comment above a story in a preview file is printed under the story
+  before it in the component's README. Put a preview's comments at the top of
+  the file.
+- A preview of `PickRow`, or of a part holding one, passes `stats`: the prop
+  is required, and without it the card renders an empty root.

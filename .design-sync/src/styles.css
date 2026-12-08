@@ -5,8 +5,8 @@
 /* utilities a design built on the tokens reaches for, compiled whether or not
    the web app uses each one yet */
 @source inline('{,hover:}{bg,text,border,ring,fill,stroke}-{background,foreground,card,card-foreground,popover,popover-foreground,primary,primary-foreground,primary-container,on-primary-container,secondary,secondary-foreground,muted,muted-foreground,accent,accent-foreground,destructive,border,input,ring,brand,brand-deep,brand-wash,verdict-passed,verdict-wrong,verdict-timeout,verdict-crashed,clock-running,code-keyword,code-name,code-string,code-number,code-comment}');
-@source inline('text-{display,headline,title,heading,body,meta,micro,code,code-inline}');
-@source inline('{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,gap-x,gap-y,space-y,space-x}-{0,0.5,1,1.5,2,2.5,3,4,5,6,8,10,12,16,gutter,section,stack}');
+@source inline('text-{display,headline,title,body,meta,micro,code,code-inline}');
+@source inline('{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,gap-x,gap-y,space-y,space-x}-{0,0.5,1,1.5,2,2.5,3,4,5,6,8,10,12,16,gutter,section,stack,inset}');
 @source inline('rounded-{none,sm,md,lg,xl,2xl,3xl,4xl,full}');
 @source inline('max-w-{reading,content,measure,form} grid-cols-{1,2,3,4} col-span-{1,2,3,4}');
 @source inline('font-{sans,mono,medium,semibold,bold} uppercase tracking-wide truncate tabular-nums');

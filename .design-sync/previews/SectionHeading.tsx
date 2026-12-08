@@ -1,4 +1,4 @@
-import { SectionHeading } from 'climbance'
+import { Button, SectionHeading } from 'climbance'
 
 export const WithCount = () => <SectionHeading title="Techniques practised" count={14} />
 
@@ -14,9 +14,9 @@ export const WithAside = () => (
     title="Problems matching your filter"
     count={9}
     aside={
-      <button type="button" className="underline-offset-4 hover:underline">
+      <Button variant="link" size="compact">
         Clear the filter
-      </button>
+      </Button>
     }
   />
 )

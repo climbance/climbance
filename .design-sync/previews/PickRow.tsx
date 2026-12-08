@@ -80,7 +80,7 @@ export const WithAside = () => (
         note="Signed in 3 Dec · last seen today"
         stats={[]}
         aside={
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="compact">
             Sign out
           </Button>
         }
@@ -90,7 +90,7 @@ export const WithAside = () => (
         note="Signed in 12 Nov · last seen 2d ago"
         stats={[]}
         aside={
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="compact">
             Sign out
           </Button>
         }

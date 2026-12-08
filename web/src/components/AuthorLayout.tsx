@@ -94,7 +94,7 @@ function Folded({ waiting }: { waiting: string }) {
     <div className="lg:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="compact">
             <Menu />
             {AUTHOR_TITLE}
             {waiting && <span className="tabular-nums">{waiting}</span>}

@@ -64,7 +64,7 @@ export function NavMenu() {
               <Button
                 key={to}
                 variant={current ? 'secondary' : 'ghost'}
-                className={cn('max-sm:px-2', !current && 'text-muted-foreground')}
+                className={cn(!current && 'text-muted-foreground')}
                 asChild
               >
                 <Link to={to} aria-current={current ? 'page' : undefined}>

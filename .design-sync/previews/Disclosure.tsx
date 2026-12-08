@@ -1,4 +1,4 @@
-import { Disclosure } from 'climbance'
+import { Disclosure, PlainCode } from 'climbance'
 
 const Case = ({ open }: { open?: boolean }) => (
   <ol className="w-96 font-mono text-meta">
@@ -13,7 +13,7 @@ const Case = ({ open }: { open?: boolean }) => (
           </>
         )}
       >
-        <pre className="py-2 pl-11 whitespace-pre-wrap">{'nums = [2, 7, 11, 15]\ntarget = 9\n→ [0, 1]'}</pre>
+        <div className="py-2 pl-11"><PlainCode wrap>{'nums = [2, 7, 11, 15]\ntarget = 9\n→ [0, 1]'}</PlainCode></div>
       </Disclosure>
     </li>
   </ol>

@@ -83,8 +83,8 @@ export function LoginPage() {
                       <Button
                         key={provider}
                         variant="outline"
-                        size="lg"
-                        className="w-full gap-2.5 [--outline-fill:var(--card)]"
+                        size="hero"
+                        className="w-full [--outline-fill:var(--card)]"
                         asChild
                       >
                         <a href={`/api/auth/${provider}`}>

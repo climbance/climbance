@@ -47,33 +47,16 @@
     "RadioGroupItem": null,
     "ResizableHandle": null,
     "ResizablePanel": null,
-    "TableBody": null,
-    "TableCaption": null,
-    "TableCell": null,
-    "TableFooter": null,
-    "TableHead": null,
-    "TableHeader": null,
-    "TableRow": null,
     "ToggleGroupItem": null,
-    "Stat": null,
-    "PanelFrame": null,
-    "PanelStrip": null,
-    "PickPanel": null,
-    "PickList": null,
-    "MemoryRouter": null,
-    "TabList": null,
-    "StepMark": null
+    "MemoryRouter": null
   },
   "docsMap": {
     "Button": "../../docs/controls.md",
-    "BusyButton": "../../docs/controls.md",
-    "Badge": "../../docs/controls.md",
     "Checkbox": "../../docs/controls.md",
     "Input": "../../docs/controls.md",
     "Label": "../../docs/controls.md",
     "RadioGroup": "../../docs/controls.md",
     "Textarea": "../../docs/controls.md",
-    "Toggle": "../../docs/controls.md",
     "ToggleGroup": "../../docs/controls.md",
     "Chips": "../../docs/controls.md",
     "FilterMenu": "../../docs/controls.md",
@@ -94,7 +77,6 @@
     "Stats": "../../docs/layout.md",
     "Choice": "../../docs/layout.md",
     "ResizablePanelGroup": "../../docs/layout.md",
-    "Table": "../../docs/data.md",
     "DataGrid": "../../docs/data.md",
     "FigureTable": "../../docs/data.md",
     "PickRow": "../../docs/data.md",
@@ -113,7 +95,14 @@
     "Switch": "../../docs/controls.md",
     "Disclosure": "../../docs/controls.md",
     "CardItems": "../../docs/practice.md",
-    "StepStrip": "../../docs/practice.md"
+    "StepStrip": "../../docs/practice.md",
+    "PickPanel": "../../docs/data.md",
+    "PickList": "../../docs/data.md",
+    "PanelFrame": "../../docs/layout.md",
+    "PanelStrip": "../../docs/layout.md",
+    "Stat": "../../docs/layout.md",
+    "TabList": "../../docs/controls.md",
+    "StepMark": "../../docs/practice.md"
   },
   "overrides": {
     "Dialog": {
@@ -150,9 +139,6 @@
     "Panel": {
       "cardMode": "column"
     },
-    "Table": {
-      "cardMode": "column"
-    },
     "DataGrid": {
       "cardMode": "column"
     },
@@ -173,10 +159,40 @@
     },
     "CardItems": {
       "cardMode": "column"
+    },
+    "PickPanel": {
+      "cardMode": "column"
+    },
+    "PickList": {
+      "cardMode": "column"
+    },
+    "PanelFrame": {
+      "cardMode": "column"
+    },
+    "PanelStrip": {
+      "cardMode": "column"
+    },
+    "Stat": {
+      "cardMode": "column"
+    },
+    "Disclosure": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md",
-  "guidelinesGlob": ["../../../docs/architecture/web-app/design-system.md", "../../../docs/architecture/web-app/diagrams.md", "../../../docs/architecture/web-app/brand.md"],
+  "guidelinesGlob": [
+    "../../../docs/architecture/web-app/design-system.md",
+    "../../../docs/architecture/web-app/diagrams.md",
+    "../../../docs/architecture/web-app/brand.md"
+  ],
   "tokensPkg": "climbance-theme",
-  "tokensGlob": "theme.css"
+  "tokensGlob": "theme.css",
+  "dtsPropsFor": {
+    "Chips": "  label: string;\n  chips: { value: string | number; label: string; count: number; on: boolean }[];\n  counted: boolean;\n  onPress: (value: string | number) => void;\n  multiple?: boolean;\n  unlabelled?: boolean;",
+    "FilterMenu": "  label: string;\n  /** `value` null is the option clearing the filter */\n  options: { value: string | null; label: string; count: number; on: boolean }[];\n  counted: boolean;\n  search?: boolean;\n  multiple?: boolean;\n  onPick: (value: string | null) => void;",
+    "DataGrid": "  columns: { id: string; header: string; sortBy?: (row: any) => string | number | null; numeric?: boolean }[];\n  /** per column id: the cell, its class, and grow to take the width the others leave */\n  cells: Record<string, { cell: (row: any) => React.ReactNode; className?: string; grow?: boolean }>;\n  rows: any[];\n  rowKey: (row: any) => string;\n  marked: string | null;\n  onOpen: (key: string) => void;\n  sort: { column: string; order: \"asc\" | \"desc\" } | null;\n  onSort: (next: { column: string; order: \"asc\" | \"desc\" }) => void;",
+    "CardItems": "  items: { slug: string; name: string; summary: string; requires: string[]; started: { steps: { steps: { label: string; mark: \"done\" | \"current\" | \"ahead\" }[]; current: string; spoken: string; lapsed: boolean; line: string }; line: string | null; count: string | null } | null; problems: string | null }[];\n  names: Map<string, string>;",
+    "StepStrip": "  view: { steps: { label: string; mark: \"done\" | \"current\" | \"ahead\" }[]; current: string; spoken: string; lapsed: boolean; line: string };\n  line?: boolean;",
+    "StepMark": "  view: { steps: { label: string; mark: \"done\" | \"current\" | \"ahead\" }[]; current: string; spoken: string; lapsed: boolean; line: string };\n  className?: string;"
+  }
 }

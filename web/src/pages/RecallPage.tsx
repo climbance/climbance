@@ -78,7 +78,7 @@ export function RecallPage() {
         {(prompt) => (
           <>
             <div className="flex shrink-0 flex-wrap items-baseline gap-3 px-4 pb-3">
-              <h1 className="text-title font-semibold">{drawn ? RECALL_TITLE : prompt.title}</h1>
+              <h1 className="text-headline">{drawn ? RECALL_TITLE : prompt.title}</h1>
               {/* a card is covered without its optional form, so the page says which
                   kind this one is. Withheld on a drawn recall: a card carries at most
                   one optional template, and the tag would name the form asked for */}
@@ -106,7 +106,7 @@ function Place({ slug, prompt, drawn }: { slug: string; prompt: Prompted; drawn:
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm">
+        <Button variant="ghost" size="compact">
           {place}
           <ChevronDown />
         </Button>

@@ -78,7 +78,7 @@ export function TemplatePanel({
         {!review && (
           <div className="flex flex-wrap items-center gap-stack">
             {view.recallable ? (
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="compact" asChild>
                 <Link
                   to={`/algorithms/cards/${encodeURIComponent(card)}/recall/${encodeURIComponent(template.slug)}`}
                 >
@@ -91,7 +91,7 @@ export function TemplatePanel({
             {revealed && (
               <Button
                 variant="ghost"
-                size="sm"
+                size="compact"
                 className="ml-auto"
                 onClick={() => setRevealed(false)}
               >

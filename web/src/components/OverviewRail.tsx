@@ -18,7 +18,7 @@ import { StepMark } from '@/components/StepStrip'
 export function HowItWorks() {
   return (
     <Panel>
-      <h2 className="text-headline">{HOW_IT_WORKS}</h2>
+      <h2 className="text-title font-semibold">{HOW_IT_WORKS}</h2>
       <p className="text-meta text-muted-foreground">{FOUR_STAGES}</p>
       <ol className="space-y-3 border-t pt-3">
         {stageRows().map((row) => (
@@ -42,7 +42,7 @@ export function CardProgress({ cards, now }: { cards: ListedCard[]; now: number 
   ]
   return (
     <Panel>
-      <h2 className="text-headline">{YOUR_CARD_PROGRESS}</h2>
+      <h2 className="text-title font-semibold">{YOUR_CARD_PROGRESS}</h2>
       <Stat value={`${counts.kept} / ${counts.total}`} label={CARDS_KEPT} />
       {counts.total > 0 && <ProgressBar value={counts.kept} total={counts.total} label={CARDS_KEPT} />}
       <dl className="space-y-2 border-t pt-3 text-meta">

@@ -141,7 +141,7 @@ function Suggested({ entries, hero }: { entries: CatalogueEntry[]; hero: string 
 function HeroHeld() {
   return (
     <Hero label={LOADING} title={LOADING} note={LOADING} held={LOADING}>
-      <Button size="lg" tabIndex={-1}>
+      <Button size="hero" tabIndex={-1}>
         {LOADING}
       </Button>
     </Hero>
@@ -171,7 +171,7 @@ function StartHere({ entry }: { entry: CatalogueEntry }) {
         </>
       }
     >
-      <Button asChild size="lg">
+      <Button asChild size="hero">
         <Link to={cardPath(entry.slug)}>{OPEN_THE_CARD}</Link>
       </Button>
     </Hero>
@@ -184,13 +184,13 @@ function FirstProblem() {
   return (
     <Hero label="Practise next" title={first?.title}>
       {first && (
-        <Button asChild size="lg">
+        <Button asChild size="hero">
           <Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>
             {PICK_ACTION.problem}
           </Link>
         </Button>
       )}
-      <Button asChild size="lg" variant={first ? 'outline' : 'default'}>
+      <Button asChild size="hero" variant={first ? 'outline' : 'default'}>
         <Link to="/algorithms/problems">{BROWSE_PROBLEMS}</Link>
       </Button>
     </Hero>
@@ -211,7 +211,7 @@ function BoardPick({ pick, name }: { pick: Parameters<typeof pickView>[0]; name?
   const view = pickView(pick, name)
   return (
     <Hero label="Practise next" title={view.title} note={view.note}>
-      <Button asChild size="lg">
+      <Button asChild size="hero">
         <Link to={pickPath(view.target)} onClick={() => void takePick(api, pick)}>
           {PICK_ACTION[view.target.kind]}
         </Link>

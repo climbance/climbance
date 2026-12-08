@@ -15,7 +15,7 @@ import { ProgressBar } from '@/components/ProgressBar'
 export function KnowledgeHow() {
   return (
     <Panel>
-      <h2 className="text-headline">{HOW_IT_WORKS}</h2>
+      <h2 className="text-title font-semibold">{HOW_IT_WORKS}</h2>
       <p className="text-meta text-muted-foreground">{HOW_INTRO}</p>
       <dl className="space-y-3 border-t pt-3">
         {HOW_LINES.map((row) => (
@@ -32,7 +32,7 @@ export function KnowledgeHow() {
 export function KnowledgeProgress({ progress }: { progress: OverviewProgress }) {
   return (
     <Panel>
-      <h2 className="text-headline">{YOUR_PROGRESS}</h2>
+      <h2 className="text-title font-semibold">{YOUR_PROGRESS}</h2>
       <Stat value={`${progress.passed} / ${progress.total}`} label={PASSED_HEAD} />
       {progress.total > 0 && <ProgressBar value={progress.passed} total={progress.total} label={PASSED_HEAD} />}
       <dl className="space-y-2 border-t pt-3 text-meta">

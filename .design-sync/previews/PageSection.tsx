@@ -34,7 +34,7 @@ export const Rows = () => (
         to="/algorithms/problems/p-52"
         title="Minimum ship capacity"
         badge={<Tag>hard</Tag>}
-        stats={[{ label: 'attempts', value: 1 }]}
+        stats={[{ label: 'attempts', value: 3 }]}
       />
     </PageSection>
   </div>
@@ -47,7 +47,7 @@ export const WithAside = () => (
       title="Retirement requests"
       count={2}
       aside={
-        <Button variant="link" size="sm">
+        <Button variant="link" size="compact">
           Show answered
         </Button>
       }

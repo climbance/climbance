@@ -24,12 +24,12 @@ const { MemoryRouter, PageHeader, PageSection, PickPanel, PickRow, Tag, Button }
       <PageHeader title="Problems" note="Every problem the engine wrote, with its techniques." />
       <PageSection id="ladder" title="The ladder" count={2} body="rows">
         <PickPanel>
-          <PickRow to="/p/1" title="Smallest feasible speed" badge={<Tag>Medium</Tag>}
+          <PickRow to="/p/1" title="Smallest feasible speed" badge={<Tag>medium</Tag>}
             stats={[{ label: 'attempts', value: 2 }, { label: 'solved', value: '1/2' }]} />
           <PickRow to="/p/2" title="Next warmer day" stats={[{ label: 'attempts', value: 0 }]} />
         </PickPanel>
       </PageSection>
-      <Button>Start the sitting</Button>
+      <Button>Solve the problem</Button>
     </div>
   </div>
 </MemoryRouter>
@@ -42,7 +42,7 @@ raw colour, size or font: the tokens are the only place those are defined.
 
 | Family | Classes |
 |---|---|
-| Type role | `text-display` (page title), `text-headline` (section), `text-title`, `text-heading`, `text-body`, `text-meta`, `text-micro`, `text-code`, `text-code-inline`; `font-mono` for code; `eyebrow` for the small-caps label over a title |
+| Type role | `text-display` (page title), `text-headline` (section), `text-title`, `text-body`, `text-meta`, `text-micro`, `text-code`, `text-code-inline`; `font-mono` for code; `eyebrow` for the small-caps label over a title |
 | Surface | `bg-background` (page), `bg-card` (panel), `bg-muted`, `bg-accent`, `bg-secondary`, `bg-primary-container` (a table head, a panel strip), `bg-brand-wash` |
 | Text colour | `text-foreground`, `text-muted-foreground`, `text-primary`, `text-on-primary-container`, `text-destructive`, `text-brand` |
 | Outcome | `text-verdict-passed`, `text-verdict-wrong`, `text-verdict-timeout`, `text-verdict-crashed` (and `bg-`) |

@@ -9,7 +9,7 @@ export function JumpMenu({ label, items }: { label: string; items: { id: string;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">{label} <ChevronDown /></Button>
+        <Button variant="outline" size="compact">{label} <ChevronDown /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-max max-w-[85vw]" onCloseAutoFocus={(event) => {
         const heading = destination.current && document.getElementById(destination.current)

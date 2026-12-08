@@ -14,29 +14,27 @@
        template's form, the editor and a failing case's arguments */
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  /* the type scale, named by the role a page reads it in, each at an M3 role's
-       size: title is headline-small, heading title-large, body body-large,
-       meta body-medium and micro label-small */
+  /* the type scale, named by the role a page reads it in: display over
+       headline over title over body, on every page */
   /* a page's own title: semibold and set tight */
-  --text-display: clamp(2rem, 3.75vw, 3rem);
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.035em;
+  --text-display: 2rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 600;
   /* a section's heading on a page, and a hero's title */
-  --text-headline: 1.625rem;
-  --text-headline--line-height: 1.15;
-  --text-headline--letter-spacing: -0.02em;
+  --text-headline: 1.375rem;
+  --text-headline--line-height: 1.25;
+  --text-headline--letter-spacing: -0.015em;
   --text-headline--font-weight: 600;
-  --text-title: 1.5rem;
-  --text-title--line-height: 2rem;
-  --text-heading: 1.375rem;
-  --text-heading--line-height: 1.75rem;
+  /* a panel's or a card's title, and a heading in authored prose */
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.25rem;
-  /* a chart's smallest label: a ring's share, a node's count */
-  --text-micro: 0.6875rem;
+  /* the smallest label: a tag, an eyebrow, a table's head and a chart's count */
+  --text-micro: 0.75rem;
   --text-micro--line-height: 1rem;
   --text-code: 0.875rem;
   --text-code--line-height: 1.5rem;
@@ -52,6 +50,8 @@
   --spacing-gutter: 1rem;
   --spacing-section: 1.5rem;
   --spacing-stack: 0.5rem;
+  /* a panel's, a strip's, a row's and a dialog's inner edge */
+  --spacing-inset: 1rem;
   /* authored prose keeps its reading rhythm at the app's density */
   --spacing-prose-section: 1.5rem;
   --spacing-prose-stack: 1rem;
@@ -88,14 +88,6 @@
   /* the longest line of prose, about 100 characters, inside that column */
   --container-measure: 52rem;
   --container-form: 24rem;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -114,6 +106,13 @@
   /* a lapsed card's mark, and the outline around the list and graph switch */
   --color-tertiary: var(--md-sys-color-tertiary);
   --color-outline: var(--md-sys-color-outline);
+  /* an outlined press's border and label, and a disabled press's label and
+     fill, as M3 draws them */
+  --color-outline-variant: var(--md-sys-color-outline-variant);
+  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --color-on-surface: var(--md-sys-color-on-surface);
+  /* an unselected switch's track */
+  --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
   /* a tag's destructive tone */
   --color-error-container: var(--md-sys-color-error-container);
   --color-on-error-container: var(--md-sys-color-on-error-container);
@@ -216,7 +215,9 @@
   --brand: light-dark(oklch(0.45 0.08 231), oklch(0.84 0.08 228));
   --brand-deep: light-dark(oklch(0.35 0.06 232), oklch(0.935 0.028 230));
   --brand-wash: light-dark(oklch(0.925 0.03 230), oklch(0.345 0.05 233));
-  --clock-running: light-dark(oklch(0.528 0.14 150), oklch(0.78 0.16 150));
+  /* the passed verdict's green, under a name of its own so the clock can
+       change colour without the verdict */
+  --clock-running: var(--verdict-passed);
   /* shadcn's roles read M3's: `secondary` is the tonal press, `muted` a
        press's hover, `accent` a picked row, and the ring M3's focus colour.
        The ground sits a step below the panels, which are white in light */
@@ -249,14 +250,6 @@
   /* apart from `accent`, which the editor's active line reads: a selection
        inside that line would otherwise vanish into it */
   --code-selection: light-dark(oklch(0.86 0.06 250), oklch(0.45 0.08 250));
-  --sidebar: var(--md-sys-color-surface-container-low);
-  --sidebar-foreground: var(--md-sys-color-on-surface);
-  --sidebar-primary: var(--md-sys-color-primary);
-  --sidebar-primary-foreground: var(--md-sys-color-on-primary);
-  --sidebar-accent: var(--md-sys-color-surface-container-highest);
-  --sidebar-accent-foreground: var(--md-sys-color-on-surface);
-  --sidebar-border: var(--md-sys-color-outline-variant);
-  --sidebar-ring: var(--md-sys-color-secondary);
 }
 
 /* the scheme the viewer chose, which `light-dark()` reads off the root and
@@ -287,66 +280,6 @@ button:not(:disabled),
 [role='option']:not([data-disabled]),
 summary {
   cursor: pointer;
-}
-
-/* on a touchscreen a press reaches 48px, M3's touch target,
-   while it is drawn at its own size: an invisible area grows around a
-   smaller one. A positioned press keeps its own position */
-@media (pointer: coarse) {
-  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not(.absolute, .fixed, .sticky) {
-    position: relative;
-  }
-  :is([data-slot='button'], [data-slot$='-trigger'][data-variant])::after {
-    content: '';
-    position: absolute;
-    inset: min(0px, calc((100% - 3rem) / 2));
-  }
-}
-
-/* M3's switch: a 52x32 track, its thumb 16px off, 24px on and 28px while
-   held. The offsets count from inside the track's 1px border, and so does
-   the ::after that grows its target to 48px */
-[data-slot='switch'][data-size='default'] {
-  width: 52px;
-  height: 32px;
-}
-[data-slot='switch'][data-size='default']::after {
-  inset: -9px -12px;
-}
-[data-slot='switch'][data-size='default'] [data-slot='switch-thumb'] {
-  width: 16px;
-  height: 16px;
-  translate: 7px 0;
-}
-[data-slot='switch'][data-size='default'] [data-slot='switch-thumb'][data-state='checked'] {
-  width: 24px;
-  height: 24px;
-  translate: 23px 0;
-}
-[data-slot='switch'][data-size='default']:active:not([data-disabled]) [data-slot='switch-thumb'] {
-  width: 28px;
-  height: 28px;
-  translate: 1px 0;
-}
-[data-slot='switch'][data-size='default']:active:not([data-disabled]) [data-slot='switch-thumb'][data-state='checked'] {
-  translate: 21px 0;
-}
-/* off, M3's unselected switch: the highest surface container inside a 2px
-   outline, and a thumb in the outline colour. The inset shadow adds the
-   second pixel, so the thumb's offsets above still count from 1px */
-[data-slot='switch'][data-state='unchecked'] {
-  background-color: var(--md-sys-color-surface-container-highest);
-  border-color: var(--md-sys-color-outline);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
-  & [data-slot='switch-thumb'] {
-    background-color: var(--md-sys-color-outline);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot='switch-thumb'] {
-    transition-property: translate, width, height;
-    transition-duration: 150ms;
-  }
 }
 
 /* the typography plugin ships a scale and a palette of its own, and the pages
@@ -384,20 +317,20 @@ summary {
   line-height: var(--text-meta--line-height);
 }
 
-/* a document's own title, where prose carries one, reads at the page's title
+/* a document's own title, where prose carries one, reads at the headline
    role */
 .prose :is(h1) {
-  font-size: var(--text-title);
-  line-height: var(--text-title--line-height);
+  font-size: var(--text-headline);
+  line-height: var(--text-headline--line-height);
   font-weight: 600;
 }
 
-/* a heading inside authored prose sits a step under the page's own section
-   headings, which read at the heading role: a brief whose parts read at that
-   role makes the page one flat list of headings */
+/* a heading inside authored prose reads at the title role, a step under the
+   page's own section headings: a brief whose parts read at the headline role
+   makes the page one flat list of headings */
 .prose :is(h2) {
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
   font-weight: 600;
   margin-top: var(--spacing-prose-section);
   margin-bottom: 0.25rem;
@@ -505,108 +438,11 @@ summary {
   font-style: italic;
 }
 
-/* M3's common buttons: web-app/design-system.md. Unlayered, so these outrank
-   what the copied button sets per variant and size, and the component stays
-   as shadcn ships it */
-
-/* a menu row is M3's menu item at density -2, as tall as a press */
-[data-slot='dropdown-menu-item'] {
-  min-height: 2rem;
-}
-
-/* a Button under a Radix trigger's asChild carries the trigger's data-slot,
-   which the Button's own props spread over; its data-variant survives */
-
-/* round, M3's default shape, morphing toward square while pressed as M3
-   Expressive's buttons do. shadcn's half-strength ring and its 1px nudge on
-   press are not M3's: the focus indicator below replaces the ring */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]) {
-  border-radius: 9999px;
-  font-weight: 500;
-  box-shadow: none !important;
-  translate: none !important;
-  transition-property: color, background-color, border-color, border-radius;
-  transition-duration: 0.15s;
-  &:not([data-variant='link']):active {
-    border-radius: var(--radius-md);
-  }
-}
-
-/* the sizes are M3's at density -2: 32px for every press a page lays out,
-   medium 56px for a hero's act. M3's extra small is its floor, so xs and sm
-   stay at 32px rather than drop to 24px */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='xs'], [data-size='sm']) {
-  height: 2rem;
-  padding-inline: 0.75rem;
-  font-size: 0.875rem;
-}
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-size='default'] {
-  height: 2rem;
-  padding-inline: 1rem;
-  font-size: 0.875rem;
-  & svg:not([class*='size-']) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-size='lg'] {
-  height: 3.5rem;
-  padding-inline: 1.5rem;
-  font-size: 1rem;
-  gap: 0.5rem;
-  & svg:not([class*='size-']) {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='icon-xs'], [data-size='icon-sm']) {
-  width: 2rem;
-  height: 2rem;
-}
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-size='icon'], [data-size='icon-lg']) {
-  width: 2rem;
-  height: 2rem;
-}
-
-/* the colours of M3's outlined, text and icon buttons. A hover reads as the
-   state layer alone, so no variant fills its container on hover. A page
-   fills an outlined press through --outline-fill, as the login's providers */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='outline'] {
-  background: var(--outline-fill, transparent);
-  border-color: var(--md-sys-color-outline-variant);
-  color: var(--md-sys-color-on-surface-variant);
-}
-/* a ghost press is M3's text button, in the surface's content colour rather
-   than primary: the pages use it for navigation and quiet controls, which a
-   label in primary would make look like the page's act */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='ghost'] {
-  background: transparent;
-}
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='ghost']:is([data-size^='icon']) {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-/* disabled, as M3 draws it: the container at 10% and the label at 38% of the
-   surface's content colour, in place of a fade of the whole press */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):disabled {
-  opacity: 1;
-  color: color-mix(in oklch, var(--md-sys-color-on-surface) 38%, transparent);
-  &:is([data-variant='default'], [data-variant='secondary'], [data-variant='destructive']) {
-    background: color-mix(in oklch, var(--md-sys-color-on-surface) 10%, transparent);
-  }
-  &[data-variant='outline'] {
-    border-color: color-mix(in oklch, var(--md-sys-color-on-surface) 12%, transparent);
-  }
-}
-
-/* M3's state layer: the press's own content colour laid over its container,
-   under its label, at 8% on hover and 10% on focus and press. It replaces
-   shadcn's fade and its grey hover fill on every variant */
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not([data-variant='link']) {
+/* M3's state layer on a press: its own content colour laid over its
+   container, under its label, at 8% on hover and 10% on focus and press. A
+   press is positioned, so the layer has a box to fill */
+@utility press-layer {
   isolation: isolate;
-  &:not(.absolute, .fixed, .sticky) {
-    position: relative;
-  }
   &::before {
     content: '';
     position: absolute;
@@ -618,6 +454,9 @@ summary {
     pointer-events: none;
     transition: opacity 0.15s;
   }
+  &:not(:disabled):hover::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
   &:focus-visible::before {
     opacity: var(--md-sys-state-focus-state-layer-opacity);
   }
@@ -626,39 +465,23 @@ summary {
   }
 }
 
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):not([data-variant='link'], :disabled):hover::before {
-  opacity: var(--md-sys-state-hover-state-layer-opacity);
+/* on a touchscreen a press reaches 48px, M3's touch target, while it is
+   drawn at its own size: an invisible area grows around a smaller one */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 3rem) / 2));
+    }
+  }
 }
 
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='default']:hover {
-  background-color: var(--primary);
-}
-
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant])[data-variant='secondary']:hover {
-  background-color: var(--secondary);
-}
-
-:is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is([data-variant='outline'], [data-variant='ghost']):hover {
-  background-color: transparent;
-}
-
-/* a small toggle is 32px, as every press a page lays out, so a row of chips
-   lines up with the search, a menu and a switch beside it */
-:is([data-slot='toggle'], [data-slot='toggle-group-item'])[data-size='sm'] {
-  height: 2rem;
-}
-
-/* M3's filter chip, on every outlined toggle. Hover is the state layer, laid
-   on ::after so ::before can carry the check. Pressed, the chip fills with the
-   secondary container, drops its border and leads with a check: the label
-   reads 10.9:1 on it in both schemes, and the count 10.9:1 light, 6.0:1 dark */
-:is([data-slot='toggle'], [data-slot='toggle-group-item'])[data-variant='outline'] {
+/* M3's filter chip: the state layer on ::after, so ::before can carry the
+   check a pressed chip leads with */
+@utility filter-chip {
   position: relative;
   isolation: isolate;
-  &:hover {
-    background-color: transparent;
-    color: inherit;
-  }
   &::after {
     content: '';
     position: absolute;
@@ -676,20 +499,14 @@ summary {
   &:active::after {
     opacity: var(--md-sys-state-pressed-state-layer-opacity);
   }
-  &[data-state='on'] {
-    background-color: var(--secondary);
-    color: var(--secondary-foreground);
-    border-color: transparent;
-    padding-inline-start: 0.5rem;
-    &::before {
-      content: '';
-      flex: none;
-      width: 1rem;
-      height: 1rem;
-      background: currentColor;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-        center / contain no-repeat;
-    }
+  &[data-state='on']::before {
+    content: '';
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 }
 
@@ -717,8 +534,8 @@ summary {
    code font, so it reads as a name the page files the title under */
 @utility eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
   font-weight: 600;
   letter-spacing: 0.065em;
   text-transform: uppercase;
@@ -738,7 +555,7 @@ summary {
 
 [data-slot='table-head'] {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.065em;
   text-transform: uppercase;

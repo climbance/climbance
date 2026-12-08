@@ -93,10 +93,10 @@ export function Value({ label, value, text }: { label: string; value?: unknown; 
         <span className="text-muted-foreground">{label}</span>
         {shown.long && (
           <>
-            <Button variant="ghost" size="xs" onClick={() => setWhole(!whole)}>
+            <Button variant="ghost" size="compact" onClick={() => setWhole(!whole)}>
               {whole ? CUT_VALUE : showAllKb(full.length)}
             </Button>
-            <Button variant="ghost" size="xs" onClick={() => navigator.clipboard.writeText(full)}>
+            <Button variant="ghost" size="compact" onClick={() => navigator.clipboard.writeText(full)}>
               {COPY}
             </Button>
           </>

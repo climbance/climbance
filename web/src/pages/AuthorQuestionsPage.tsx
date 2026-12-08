@@ -137,7 +137,7 @@ function Bank({
           count={view.shown}
           aside={
             view.filtered && (
-              <Button variant="ghost" size="sm" onClick={() => go(bankCleared(filter), sort)}>
+              <Button variant="ghost" size="compact" onClick={() => go(bankCleared(filter), sort)}>
                 {BANK_CLEAR_LABEL}
               </Button>
             )

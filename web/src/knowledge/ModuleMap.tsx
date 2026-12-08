@@ -113,7 +113,7 @@ function Picked(props: {
         <p className="text-meta">{v.teaches}</p>
         {v.pretest && <p className="text-meta text-muted-foreground">{v.pretest}</p>}
         <div>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="compact">
             <Link to={lessonPath(c.slug, slug)}>
               <BookOpen />
               {MAP_READ}

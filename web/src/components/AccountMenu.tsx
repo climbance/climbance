@@ -34,7 +34,7 @@ export function AccountMenu() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             {/* the account's initial in Ink: `web-app/pages/shell/` */}
-            <Button size="icon-sm" aria-label={ACCOUNT} className="text-sm font-semibold">
+            <Button size="icon" aria-label={ACCOUNT} className="text-meta">
               {initial(me.data)}
             </Button>
           </DropdownMenuTrigger>

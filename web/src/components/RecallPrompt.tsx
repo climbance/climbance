@@ -33,7 +33,7 @@ export function RecallPrompt({
               <Button
                 key={hint}
                 variant="outline"
-                size="sm"
+                size="compact"
                 disabled={HINTS.indexOf(hint) !== taken.length}
                 onClick={() => onHint(hint)}
               >

@@ -89,11 +89,11 @@ function Inbox({ read }: { read: InboxFigures }) {
                   <Button
                     key="b"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon"
                     aria-label={`${COPY} ${one.command}`}
                     onClick={() => navigator.clipboard.writeText(one.command)}
                   >
-                    <Copy />
+                    <Copy className="size-3" />
                   </Button>
                 ) : (
                   ''

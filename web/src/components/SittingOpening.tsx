@@ -30,7 +30,7 @@ const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 // Submit's shortcut inside the press, hidden at narrow widths
 export function SubmitShortcut() {
   return (
-    <kbd aria-hidden className="hidden font-mono text-[11px] opacity-70 sm:inline">
+    <kbd aria-hidden className="hidden font-mono text-micro opacity-70 sm:inline">
       {submitShortcut(MAC)}
     </kbd>
   )

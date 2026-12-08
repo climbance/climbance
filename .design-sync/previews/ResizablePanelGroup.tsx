@@ -1,4 +1,4 @@
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from 'climbance'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup, PythonCode } from 'climbance'
 
 const pane = 'flex h-full flex-col gap-1 p-3'
 
@@ -17,9 +17,7 @@ export const Horizontal = () => (
       <ResizablePanel defaultSize="60" minSize="20">
         <div className={pane}>
           <span className="text-meta text-muted-foreground">Code</span>
-          <pre className="font-mono text-meta">
-            {'def solve(piles, h):\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        ...'}
-          </pre>
+          <PythonCode code={'def solve(piles, h):\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        ...'} />
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>
@@ -32,9 +30,7 @@ export const Vertical = () => (
       <ResizablePanel defaultSize="65" minSize="20">
         <div className={pane}>
           <span className="text-meta text-muted-foreground">Code</span>
-          <pre className="font-mono text-meta">
-            {'from bisect import bisect_left\n\ndef solve(nums, target):\n    return bisect_left(nums, target)'}
-          </pre>
+          <PythonCode code={'from bisect import bisect_left\n\ndef solve(nums, target):\n    return bisect_left(nums, target)'} />
         </div>
       </ResizablePanel>
       <ResizableHandle />
@@ -54,18 +50,14 @@ export const WithHandle = () => (
       <ResizablePanel defaultSize="50" minSize="20">
         <div className={pane}>
           <span className="text-meta text-muted-foreground">Your recall</span>
-          <pre className="font-mono text-meta">
-            {'lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid'}
-          </pre>
+          <PythonCode code={'lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid'} />
         </div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="50" minSize="20">
         <div className={pane}>
           <span className="text-meta text-muted-foreground">The template's form</span>
-          <pre className="font-mono text-meta">
-            {'lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid\nreturn lo'}
-          </pre>
+          <PythonCode code={'lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid\nreturn lo'} />
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>

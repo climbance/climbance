@@ -16,15 +16,17 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   inside one component alone is a design no other component follows.
 - **Spacing between components and sections reads the role tokens**, `stack`,
   `section` and `gutter`, and inside a component the 0.25rem scale. The roles
-  keep the page's rhythm, and spacing inside a component changes nothing else.
+  keep the page's rhythm. A panel, a strip, a row and a dialog inset their
+  content by `inset`, 16px, so stacked content lines up.
 - **The app is dense: M3 density -2.** The reader is an engineer who wants the
   facts on one screen. Prose keeps its reading line height, measure and
   spacing, and a press keeps its 48px target on a coarse pointer.
 - **The web's colours, type sizes, radii and state layers are Material 3's.**
   Google's `material-color-utilities` generates the colour roles from an ink
   seed, which `web/src/index.css` names with the library's version. Each
-  shadcn variable reads an M3 role, so the copied components take M3
-  unedited. Every text colour holds WCAG AA contrast on its surface.
+  shadcn variable reads an M3 role. `Button`, `Toggle` and `Switch` set M3's
+  shapes in their own variants. Every text colour holds WCAG AA contrast on
+  its surface.
 - **Each colour token carries both schemes in one declaration**, and the root
   picks one. A token declared twice drifts from its copy.
 - **Every radius is derived from one base**, so one edit rounds the whole app.
@@ -34,19 +36,21 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   The act stands out by its fill, since every M3 button has one round shape.
   A text button reads in the content colour, so it is not mistaken for the act.
 - **A press is round, and squares toward 8px while held**, as M3 Expressive's
-  buttons morph. The pages' presses are 32px, M3's at density -2, and a hero's
-  act is 56px. The label is M3's label-large, 14px at weight 500. On a coarse
-  pointer, an invisible area grows each press to M3's 48px target.
+  buttons morph. `default` and `compact` presses are 32px, M3's at density -2,
+  `compact` with narrower padding. `hero` is 56px, for a hero's act, and
+  `icon` a 32px square. The label is M3's label-large, 14px at weight 500. On
+  a coarse pointer, an invisible area grows each press to M3's 48px target.
 - **A press shows hover, focus and pressing as an M3 state layer, and
   disabled as M3 draws it.** The layer is its content colour over its
   container at 8%, 10% and 10%. Disabled, its container is at 10% and its
   label at 38% of the surface's content colour. shadcn's fades, to 80% on
   hover and to half when disabled, read as the opposite state.
-- **A busy press keeps its label and width.** A spinner covers the label
-  while the act runs, and the press reads `aria-busy` under its own name.
-  The presses beside it are disabled until the act ends. An act taking
-  seconds has a line beside the presses saying what runs, as `Running 3
-  cases…`. A label that turned into `Running…` moved the press beside it.
+- **A busy press keeps its label and width.** `Button`'s `busy` covers the
+  label with a spinner while the act runs, and the press reads `aria-busy`
+  under its own name. The presses beside it are disabled until the act ends.
+  An act taking seconds has a line beside the presses saying what runs, as
+  `Running 3 cases…`. A label that turned into `Running…` moved the press
+  beside it.
 - **Keyboard focus is M3's indicator**: a 3px outline in the `ring` colour, 2px
   off the element. shadcn's ring at half strength nearly vanished on the M3
   surface. Menu items and options show focus by their highlight instead.
@@ -73,8 +77,9 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **A recall's pass and fail read in the verdict's colours**, since they are
   the same outcomes: a clean recall in passed, a failed one in wrong. A hinted
   pass and a form never recalled stay grey.
-- **A running clock reads in a green of its own, `clock-running`.** A running
-  clock is not a passed case, and a clock in the text colour looked stopped.
+- **A running clock reads in `clock-running`, an alias of the passed
+  verdict's green.** A clock in the text colour looked stopped. The alias
+  keeps its own name, so the clock can change colour without the verdict.
 - **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
   one surface container below the panels, so a panel reads as a raised sheet
   without a border, in light and in dark.
@@ -84,19 +89,23 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 
 ## Type and code
 
-- **The type scale is named by the role a page reads a size in**, each but
-  code at an M3 role's size: title is headline-small, heading title-large,
-  body body-large, meta body-medium and micro label-small. A page asking for a
-  size by its role cannot choose a size no other page uses. M3's letter
-  spacing is left out, since it is tuned for Roboto and the pages set Geist.
+- **The type scale is named by the role a page reads a size in**: display
+  2rem, headline 1.375rem, title 1.125rem, body 1rem, meta 0.875rem and micro
+  0.75rem. A page asking for a size by its role cannot choose a size no other
+  page uses. Display reads over headline, headline over title, and title over
+  body, on every page, so a reader finds a page's outline by size alone.
 - **A page's title reads in the display role, and a section's heading in the
   headline role**, both semibold and set tight. The two are the page's
-  landmarks, so they carry its weight. A practice screen's pane headings read
-  in the body or meta role instead, since its workspace gives its height to
-  the editor and the statement.
+  landmarks, so they carry its weight. The settings take them too. A practice
+  screen's pane headings read in the body or meta role instead, since its
+  workspace gives its height to the editor.
+- **A panel's title reads in the title role, semibold, and a stat's value in
+  the headline role at regular weight.** A panel such as "Your card
+  progress" sits beside the reading, a step under its section headings.
 - **An eyebrow names what a title or a column is filed under**: the breadcrumb
   over a detail page's title, a hero's label, a sidebar's heading and a
-  table's column heads. It reads in the code font, in small capitals.
+  table's column heads. It reads in the code font, in small capitals, at the
+  micro role.
 - **A table's head and a panel's strip read on the primary container tint.**
   The tint marks the line that names the rows under it.
 - **Code reads in one mono family, named as a token, and inside a line of
@@ -122,7 +131,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   none of those is near the edge.
 - **Authored prose reads on these tokens too.** Each of the markdown
   renderer's own variables is bound to a token. A document's title reads at
-  the title role, and its headings at the heading role.
+  the headline role, and its headings at the title role.
 - **A link in authored prose that leaves the app carries a `↗`**, so a reader
   pressing a link to the Python docs is not taken out of a lesson unwarned.
   The web app opens it in a new tab.
@@ -134,6 +143,10 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   destructive tone, and any other state is a neutral `Tag`, one that asks for
   an act included. `Tag` has no warning tone. A label drawn two ways teaches
   two meanings for one word.
+- **A neutral `Tag` reads on the muted fill, in the muted text colour.** The
+  secondary container's tint is reserved for selection: a pressed chip, a
+  selected navigation or sidebar item and a toggle that is on. A label on the
+  tint would read as selected.
 - **A number about a thing is a stat, not a label.** "2 attempts" sits in a
   row's stats, where it lines up with the same number on the next row.
 - **Not every control is a press.** A press is a `Button`. A tab, a row that
@@ -146,6 +159,8 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **An item with a state to read at a glance is an `ItemRow`:** two lines on
   two columns, the title and its share, then a line and its count. The card
   list and a module's subtopics share it, so a card and a subtopic read alike.
+  A `PickRow` takes the same padding and hover: the row fills with `accent`
+  and its title underlines.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
   heading built by hand on one page sits a few pixels off the next page's. A
   practice screen, the page of a problem's sitting or a recall, opens on its

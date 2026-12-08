@@ -29,7 +29,7 @@ export function FilterMenu(props: {
   return (
     <DropdownMenu onOpenChange={(open) => open || setQuery('')}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="compact">
           {props.label} ▾
         </Button>
       </DropdownMenuTrigger>

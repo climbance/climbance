@@ -216,14 +216,14 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
         <div className="flex items-center justify-between gap-3">
           <h1 className="min-w-0 text-display break-words">{studyTitle ?? (done ? QUEUE_DONE : queueTitle(mode))}</h1>
           {!done && (
-            <Button variant="ghost" size="sm" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>
+            <Button variant="ghost" size="compact" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted-foreground">
           <span>{left}</span>
           {results.length > 0 && <span className="tabular-nums">{score}/{results.length} correct</span>}
           {reading?.raise && (
-            <Button variant="outline" size="sm" onClick={moreNew}>
+            <Button variant="outline" size="compact" onClick={moreNew}>
               <Plus />{studyTitle ? STUDY_RAISE : QUEUE_RAISE}
             </Button>
           )}
@@ -289,9 +289,9 @@ function Summary(props: {
   const summary = queueSummary(props)
   return (
     <Panel>
-      <p className="text-heading font-medium">{summary.title}</p>
+      <p className="text-title font-semibold">{summary.title}</p>
       <p>
-        <span className="text-title tabular-nums">{props.answered}</span> {QUEUE_ANSWERED}
+        <span className="text-headline font-normal tabular-nums">{props.answered}</span> {QUEUE_ANSWERED}
       </p>
       {summary.line && <p>{summary.line}</p>}
       <p className="text-meta text-muted-foreground">{queueLeft(props.left)}</p>
@@ -316,7 +316,7 @@ function LessonStop(props: {
       <p className="text-meta font-medium text-muted-foreground">
         {lessonStopKicker(item.course, item.lesson)}
       </p>
-      <p className="text-heading font-medium">{item.lesson.title}</p>
+      <p className="text-title font-semibold">{item.lesson.title}</p>
       <p className="text-meta text-muted-foreground">{lessonStopNote(read)}</p>
       <div className="flex gap-stack">
         {read ? (
@@ -346,7 +346,7 @@ function TestStop(props: {
   return (
     <Panel>
       <p className="text-meta font-medium text-muted-foreground">{stop.kicker}</p>
-      <p className="text-heading font-medium">{stop.title}</p>
+      <p className="text-title font-semibold">{stop.title}</p>
       <p className="text-meta text-muted-foreground">{stop.note}</p>
       <div className="flex gap-stack">
         <Button onClick={props.onTake}>{props.take}</Button>

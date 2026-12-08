@@ -42,7 +42,7 @@ export function TimerPress({
   const held = state.none && solvedSec !== null
   if (state.none && !held)
     return (
-      <Button variant="outline" size="sm" onClick={() => onMove(controls[0].to)} disabled={disabled}>
+      <Button variant="outline" size="compact" onClick={() => onMove(controls[0].to)} disabled={disabled}>
         {timerLabel(controls[0].label)}
       </Button>
     )
@@ -51,11 +51,11 @@ export function TimerPress({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
+          size="compact"
           aria-label={held ? CLOCK_SOLVED : state.running ? CLOCK_RUNNING : CLOCK_IS_PAUSED}
           disabled={disabled}
           className={cn(
-            'font-mono font-semibold tabular-nums',
+            'font-mono tabular-nums',
             state.running ? 'text-clock-running' : 'text-muted-foreground',
           )}
         >

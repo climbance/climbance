@@ -61,7 +61,7 @@ export function PickRow({
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 px-4 py-2',
+        'group relative flex items-center gap-3 px-inset py-3',
         (to || onOpen) && 'transition-colors hover:bg-accent',
       )}
     >
@@ -71,7 +71,7 @@ export function PickRow({
           {to ? (
             <Link
               to={to}
-              className="font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline"
+              className="font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-ring"
             >
               {title}
             </Link>

@@ -20,7 +20,6 @@ import {
 } from '@climb/core'
 
 import { api, type Me } from '@/api/client'
-import { BusyButton } from '@/components/BusyButton'
 import { ErrorLine } from '@/components/ErrorLine'
 import { SettingsCard, SettingsRow, SettingsSection } from '@/components/SettingsRows'
 import {
@@ -59,10 +58,10 @@ export function YourData() {
         label={EXPORT}
         sub={failed ? <ErrorLine>{failed}</ErrorLine> : exporting ? EXPORTING : EXPORT_NOTE}
       >
-        <BusyButton variant="outline" size="sm" busy={exporting} onClick={() => void exported()}>
+        <Button variant="outline" size="compact" busy={exporting} onClick={() => void exported()}>
           <Download />
           {EXPORT}
-        </BusyButton>
+        </Button>
       </SettingsRow>
     </SettingsSection>
   )
@@ -98,7 +97,7 @@ export function DeleteAccount({ me }: { me: Me | undefined }) {
         >
           <Button
             variant="destructive"
-            size="sm"
+            size="compact"
             disabled={!me}
             onClick={() => {
               setTyped('')

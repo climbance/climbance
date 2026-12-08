@@ -59,9 +59,9 @@ export function GraphView(props: Props) {
       <div className="flex flex-wrap items-center justify-end gap-1 empty:hidden">
         {controls}
         {!desktop && (<>
-          <Button variant="ghost" size="icon-sm" aria-label={ZOOM_OUT} disabled={scale <= 0.25} onClick={() => setScale(Math.max(0.25, scale - 0.25))}><Minus /></Button>
-          <Button variant="ghost" size="icon-sm" aria-label={ZOOM_IN} disabled={scale >= 2} onClick={() => setScale(Math.min(2, scale + 0.25))}><Plus /></Button>
-          <Button variant="ghost" size="icon-sm" aria-label={MAP_FIT} onClick={fit}><Maximize /></Button>
+          <Button variant="ghost" size="icon" aria-label={ZOOM_OUT} disabled={scale <= 0.25} onClick={() => setScale(Math.max(0.25, scale - 0.25))}><Minus /></Button>
+          <Button variant="ghost" size="icon" aria-label={ZOOM_IN} disabled={scale >= 2} onClick={() => setScale(Math.min(2, scale + 0.25))}><Plus /></Button>
+          <Button variant="ghost" size="icon" aria-label={MAP_FIT} onClick={fit}><Maximize /></Button>
         </>)}
       </div>
       <div ref={box} role="region" aria-label={label} tabIndex={desktop ? undefined : 0}

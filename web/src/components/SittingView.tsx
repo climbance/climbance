@@ -49,7 +49,6 @@ import { Link, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
 import { AssistedRun } from '@/components/AssistedRun'
-import { BusyButton } from '@/components/BusyButton'
 import { api, type Studied, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
@@ -81,7 +80,6 @@ import { CaseList, PendingCaseList } from '@/components/CaseList'
 import { Testcases } from '@/components/Testcases'
 import { Button } from '@/components/ui/button'
 import { SubmissionDetail, SubmissionList, type OpenedSubmission } from '@/components/Submissions'
-import { OUTCOME } from '@/lib/verdicts'
 import { DEVICE } from '@/knowledge/copy'
 import { casesOf, draftOf, keepCases, keepDraft } from '@/lib/draft'
 import { Watched } from '@/lib/watched'
@@ -387,7 +385,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
       id: one.id,
       label: one.title,
       icon: <OutcomeIcon outcome={one.outcome} />,
-      className: OUTCOME[one.outcome].text,
+      tone: one.outcome,
       onClose: () => closeTab(one.id),
       closeLabel: closeSubmission(one.title),
     })),
@@ -510,7 +508,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
           <TabbedPane label="Problem" tabs={sideTabs} active={side} onSelect={setSide}>
             {side === 'problem' ? (
               <div className="space-y-3">
-                <h1 className="text-heading font-semibold">{served.title}</h1>
+                <h1 className="text-headline">{served.title}</h1>
                 <ProblemFacts
                   problemId={problemId}
                   technique={drilled}
@@ -544,15 +542,15 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
             deskHeader
             footer={
               <>
-                <BusyButton
+                <Button
                   variant="outline"
                   onClick={test}
                   busy={testing !== null}
                   disabled={running || inserting || ended}
                 >
                   {RUN}
-                </BusyButton>
-                <BusyButton
+                </Button>
+                <Button
                   variant={settled ? 'outline' : 'default'}
                   onClick={submit}
                   aria-keyshortcuts="Meta+Enter Control+Enter"
@@ -561,10 +559,10 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
                 >
                   {submitLabel(solvedTab)}
                   <SubmitShortcut />
-                </BusyButton>
+                </Button>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                   {solve !== null && !ended && (
-                    <Button variant="ghost" size="sm" onClick={restore}>
+                    <Button variant="ghost" size="compact" onClick={restore}>
                       {RESTORE_SOLVE}
                     </Button>
                   )}

@@ -171,7 +171,7 @@ export function ExamRunning({
         title={run.title}
         aside={
           run.phase === 'ask' ? (
-            <Button variant="outline" size="sm" onClick={() => act(() => run.stop())}>
+            <Button variant="outline" size="compact" onClick={() => act(() => run.stop())}>
               <X />
               {QUEUE_STOP}
             </Button>
@@ -203,7 +203,7 @@ export function ExamRunning({
       ) : (
         <Panel>
           <p>
-            <span className="text-title tabular-nums">
+            <span className="text-headline font-normal tabular-nums">
               {out.score}/{out.n}
             </span>
             <span className="ml-2 text-meta text-muted-foreground">{out.percent}%</span>
@@ -257,7 +257,7 @@ function Reviewed({
       <p className="text-meta text-muted-foreground">
         {questionHead(course, catalog.rules, r.q, '', false)}
       </p>
-      <p className="text-heading whitespace-pre-wrap">{block(r.q.prompt)}</p>
+      <p className="text-headline font-normal whitespace-pre-wrap">{block(r.q.prompt)}</p>
       {r.q.format === 'choice' && (
         <ul className="space-y-2">
           {r.order.map((i, pos) => {

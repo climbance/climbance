@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { OUTCOME, type Outcome } from '@/lib/verdicts'
 
 // a row of tabs; the caller sets its height and spacing
 export function TabList({
@@ -36,8 +37,8 @@ export function Tab({
   onSelect: () => void
   controls?: string
   icon?: ReactNode
-  // the label's colour, such as an opened submission's verdict
-  tone?: string
+  // the label in a verdict's colour, as an opened submission's
+  tone?: Outcome
   close?: { label: string; onClose: () => void; disabled?: boolean }
   children: ReactNode
 }) {
@@ -56,7 +57,7 @@ export function Tab({
         onClick={onSelect}
         className={cn(
           'flex h-full items-center gap-2 px-2 font-medium text-muted-foreground hover:text-foreground aria-selected:text-foreground [&>svg]:size-4',
-          tone,
+          tone && OUTCOME[tone].text,
         )}
       >
         {icon}
@@ -65,12 +66,12 @@ export function Tab({
       {close && (
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon"
           aria-label={close.label}
           onClick={close.onClose}
           disabled={close.disabled}
         >
-          <X />
+          <X className="size-3" />
         </Button>
       )}
     </div>

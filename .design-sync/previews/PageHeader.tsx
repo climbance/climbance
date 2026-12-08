@@ -10,7 +10,7 @@ export const SectionRoot = () => (
 export const WithBreadcrumbs = () => (
   <PageHeader
     breadcrumbs={[
-      { label: 'Knowledge', href: '/knowledge' },
+      { label: 'Fundamentals', href: '/knowledge' },
       { label: 'Python', href: '/knowledge/py' },
     ]}
     title="Foundations exam"
@@ -30,7 +30,7 @@ export const WithAside = () => (
   <PageHeader
     title="Review queue"
     aside={
-      <Button variant="outline" size="sm">
+      <Button variant="outline" size="compact">
         Stop
       </Button>
     }

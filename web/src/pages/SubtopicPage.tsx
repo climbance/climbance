@@ -165,12 +165,12 @@ function InlineLesson({ c, x, after }: { c: Course; x: PageLesson; after: boolea
               <Check aria-hidden className="size-4" />
               {LESSON_IS_READ}
             </p>
-            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => mark('undone')}>
+            <Button variant="ghost" size="compact" className="text-muted-foreground" onClick={() => mark('undone')}>
               {LESSON_MARK_UNREAD}
             </Button>
           </>
         ) : (
-          <Button variant="outline" size="sm" onClick={() => mark('done')}>
+          <Button variant="outline" size="compact" onClick={() => mark('done')}>
             {LESSON_MARK_READ}
           </Button>
         )}

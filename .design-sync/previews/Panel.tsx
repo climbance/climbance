@@ -34,7 +34,7 @@ export const Lesson = () => (
       <p className="text-meta text-muted-foreground">Read before the new questions</p>
       <p className="text-meta">Teaches bisect and the insertion point.</p>
       <div>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="compact">
           Read the lesson
         </Button>
       </div>

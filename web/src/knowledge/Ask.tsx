@@ -120,7 +120,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
     <article className="min-w-0 overflow-hidden rounded-2xl bg-card">
       <div className="space-y-stack p-4 sm:p-6">
         <p className="text-meta text-muted-foreground">{head}</p>
-        <h2 className="text-title font-medium text-pretty whitespace-pre-wrap">
+        <h2 className="text-headline font-medium text-pretty whitespace-pre-wrap">
           <Inline text={block(q.prompt)} />
         </h2>
         {q.code && <PythonCode code={q.code} />}
@@ -280,7 +280,7 @@ export function Answered({ q, course }: { q: Question; course: Course | undefine
   const r = answeredRight(q)
   return (
     <div className="space-y-stack">
-      <p className="text-heading whitespace-pre-wrap">
+      <p className="text-title whitespace-pre-wrap">
         <Inline text={block(q.prompt)} />
       </p>
       {q.code && <PythonCode code={q.code} />}
@@ -421,11 +421,11 @@ export function Details({
       {lessons.map((x) => (
         <p key={x.slug} className="text-meta">
           {onLesson ? (
-            <Button variant="ghost" size="sm" onClick={() => onLesson(x.course, x.slug, x.anchor)}>
+            <Button variant="ghost" size="compact" onClick={() => onLesson(x.course, x.slug, x.anchor)}>
               {x.label}
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" size="compact" asChild>
               <Link to={lessonPath(x.course, x.slug, x.anchor)}>{x.label}</Link>
             </Button>
           )}

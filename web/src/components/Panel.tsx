@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // as the run's counts on a card and the press that starts a sitting
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('space-y-stack rounded-lg bg-card px-5 py-4', className)}>{children}</div>
+    <div className={cn('space-y-stack rounded-lg bg-card p-inset', className)}>{children}</div>
   )
 }
 
@@ -22,7 +22,7 @@ export function PanelStrip({ children, className }: { children: ReactNode; class
   return (
     <div
       className={cn(
-        'flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-primary-container px-4 py-3 text-on-primary-container',
+        'flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-primary-container px-inset py-3 text-on-primary-container',
         className,
       )}
     >
@@ -35,7 +35,7 @@ export function PanelStrip({ children, className }: { children: ReactNode; class
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <span className="flex flex-col leading-tight">
-      <span className="text-heading tabular-nums">{value}</span>
+      <span className="text-headline font-normal tabular-nums">{value}</span>
       <span className="text-meta text-muted-foreground">{label}</span>
     </span>
   )

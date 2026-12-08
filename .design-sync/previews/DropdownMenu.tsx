@@ -16,7 +16,7 @@ export const AccountMenu = () => (
   <div className="flex justify-end">
     <DropdownMenu open modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">Your account</Button>
+        <Button variant="outline" size="compact">Your account</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <div className="space-y-0.5 px-2 py-1.5">
@@ -35,7 +35,7 @@ export const AccountMenu = () => (
 export const CheckAndRadio = () => (
   <DropdownMenu open modal={false}>
     <DropdownMenuTrigger asChild>
-      <Button variant="outline" size="sm">Queue options</Button>
+      <Button variant="outline" size="compact">Queue options</Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent className="w-56">
       <DropdownMenuLabel>Levels</DropdownMenuLabel>

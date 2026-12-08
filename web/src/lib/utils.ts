@@ -7,7 +7,7 @@ export const cn = createCn({
     // `text-code-keyword` and its four are colours, and the group matches the
     // role names exactly, so they are untouched
     classGroups: {
-      'font-size': [{ text: ['display', 'headline', 'title', 'heading', 'body', 'meta', 'micro', 'code', 'code-inline'] }],
+      'font-size': [{ text: ['display', 'headline', 'title', 'body', 'meta', 'micro', 'code', 'code-inline'] }],
     },
   },
 })

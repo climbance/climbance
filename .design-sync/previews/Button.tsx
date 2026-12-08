@@ -2,7 +2,7 @@ import { Button } from 'climbance'
 
 export const Variants = () => (
   <div className="flex flex-wrap items-center gap-2">
-    <Button>Start the sitting</Button>
+    <Button>Solve the problem</Button>
     <Button variant="secondary">Reveal the form</Button>
     <Button variant="outline">Pause</Button>
     <Button variant="ghost">Hide</Button>
@@ -13,10 +13,9 @@ export const Variants = () => (
 
 export const Sizes = () => (
   <div className="flex flex-wrap items-center gap-2">
-    <Button size="xs">Extra small</Button>
-    <Button size="sm" variant="outline">Retry</Button>
+    <Button size="compact" variant="outline">Retry</Button>
     <Button>Submit</Button>
-    <Button size="lg">Start the next problem</Button>
+    <Button size="hero">Start the next problem</Button>
   </div>
 )
 
@@ -24,5 +23,12 @@ export const Disabled = () => (
   <div className="flex flex-wrap items-center gap-2">
     <Button disabled>Submit</Button>
     <Button variant="outline" disabled>Pause</Button>
+  </div>
+)
+
+export const Busy = () => (
+  <div className="flex flex-wrap items-center gap-2">
+    <Button busy>Submit</Button>
+    <Button busy={false}>Submit</Button>
   </div>
 )
