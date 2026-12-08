@@ -3,7 +3,8 @@ import {
   knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY, NEXT_HEAD,
   newRecord, nextUpView, OF, QUESTIONS_PASSED, QUESTIONS_PASSED_ONE, STUDY_OR_TEST, subTitle,
 } from '@climb/core'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { GraphViewSwitch } from '@/components/GraphViewSwitch'
 import { Loaded } from '@/components/Loaded'
@@ -17,8 +18,9 @@ import { loadedFrom, useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { ModuleMap } from '@/knowledge/ModuleMap'
 import { ModuleTopics } from '@/knowledge/ModuleTopics'
-import { examPath, modulePath, subtopicPath } from '@/knowledge/paths'
+import { modulePath, subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
+import { TestDialog } from '@/knowledge/TestDialog'
 
 export function ModulePage() {
   const { module: segment = '' } = useParams()
@@ -32,13 +34,22 @@ export function ModulePage() {
   const { board, now } = useLearner()
   const b = board(module)
   const c = b?.courses[0]
+  // the test's dialog, opened by its press, or by a test's own page that has no size to run
+  const { state, pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const [testing, setTesting] = useState(() => !!state?.test)
+  function openTest(open: boolean) {
+    setTesting(open)
+    if (!open && state?.test) void navigate({ pathname, search }, { replace: true, state: null })
+  }
+  const views = c && <GraphViewSwitch label="Module view" listLabel={MODULE_GROUPS_TAB} listTo={listTo} graphTo={graphTo} graph={graph} />
   return (
     <section className="space-y-section">
-      <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
-        <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
-          title={c?.title ?? module} note={c?.summary ?? undefined} />
-        {c && <GraphViewSwitch label="Module view" listLabel={MODULE_GROUPS_TAB} listTo={listTo} graphTo={graphTo} graph={graph} />}
-      </div>
+      {/* the view switch sits beside the title where the width holds both, and under it on a phone */}
+      <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
+        title={c?.title ?? module} note={c?.summary ?? undefined}
+        aside={views && <div className="hidden shrink-0 lg:block">{views}</div>} />
+      {views && <div className="lg:hidden">{views}</div>}
       <Loaded of={OF.module} state={loadedFrom(k, b ? { b, c } : undefined)}
         blank={MODULE_MISSING} blankWhen={(page) => !page.c}>
         {({ b, c }) => {
@@ -76,7 +87,7 @@ export function ModulePage() {
                   </dl>
                   <div className="flex flex-wrap items-center gap-2">
                     <StudyLink scope={scope} title={c.title} />
-                    <Button asChild variant="outline"><Link to={examPath(module)}>{TAKE_A_TEST}</Link></Button>
+                    <Button variant="outline" onClick={() => openTest(true)}>{TAKE_A_TEST}</Button>
                   </div>
                   <p className="text-meta text-muted-foreground">{STUDY_OR_TEST}</p>
                   <div className="space-y-1 border-t pt-3">
@@ -92,6 +103,7 @@ export function ModulePage() {
                   </div>
                 </Panel>
               </Rail>
+              {testing && <TestDialog b={b} c={c} open={testing} onOpenChange={openTest} />}
               {graph ? (
                 <ModuleMap key={module} c={c} b={b} />
               ) : (

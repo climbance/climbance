@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Board,
-  examChoice,
   examLines,
-  DEFAULT_RULES,
   examOutcome,
-  examTitle,
   levelExam,
-  levelExamLabel,
   sizeToSave,
+  skippedResult,
   loadSnapshot,
+  testResults,
+  testSizeFrom,
+  testSizes,
   type Result,
 } from './index';
 
@@ -77,26 +77,30 @@ describe('a level exam', () => {
   it('has no sample on a board that spans modules', () => {
     const all = Board.build(catalog, []);
     expect(levelExam(all, 0, 10).questions).toEqual([]);
-    expect(examChoice(all, DEFAULT_RULES, 0, '10').count).toBe(0);
-  });
-
-  it('names how many it asks of how many the level holds', () => {
-    expect(levelExamLabel(DEFAULT_RULES, 0, 3, 10)).toBe('Start (3 of 3)');
-    expect(levelExamLabel(DEFAULT_RULES, 1, 0, 10)).toBe('No Associate questions ready');
   });
 });
 
-describe("a level exam's choice", () => {
-  it('asks the size typed, capped by the pool, and nothing for a size out of range', () => {
-    expect(examChoice(b, DEFAULT_RULES, 0, '2')).toEqual({ n: 2, pool: 3, count: 2, label: 'Start (2 of 3)' });
-    expect(examChoice(b, DEFAULT_RULES, 0, '0').count).toBe(0);
-    expect(examChoice(null, DEFAULT_RULES, 0, '5').pool).toBe(0);
+describe("a test's sizes", () => {
+  it('offers only the presets the open questions fill, then all of them', () => {
+    expect(testSizes(25).map((s) => s.label)).toEqual(['10', '20', 'All 25']);
+    expect(testSizes(40).map((s) => s.label)).toEqual(['10', '20', 'All 40']);
+    expect(testSizes(7).map((s) => s.label)).toEqual(['All 7']);
+    expect(testSizes(0)).toEqual([]);
+  });
+
+  it('opens on the stored size where offered, else the nearest one under it', () => {
+    const sizes = testSizes(60);
+    expect(testSizeFrom(sizes, 20)).toBe(20);
+    expect(testSizeFrom(sizes, 30)).toBe(20);
+    expect(testSizeFrom(sizes, 100)).toBe(60);
+    expect(testSizeFrom(sizes, 5)).toBe(10);
+    expect(testSizeFrom([], 20)).toBeNull();
   });
 
   it('saves a valid size other than the standing one', () => {
-    expect(sizeToSave('25', 40)).toBe(25);
-    expect(sizeToSave('40', 40)).toBeNull();
-    expect(sizeToSave('x', 40)).toBeNull();
+    expect(sizeToSave(25, 40)).toBe(25);
+    expect(sizeToSave(40, 40)).toBeNull();
+    expect(sizeToSave(900, 40)).toBeNull();
   });
 });
 
@@ -109,36 +113,59 @@ describe("an exam's records", () => {
   });
 });
 
-describe("an exam's outcome", () => {
+describe("a test's outcome", () => {
   const plan = levelExam(b, 0, 10, () => 0.5);
-  const [qa, qb, qc] = ['a', 'b', 'c'].map((id) => catalog.questions.find((q) => q.id === id)!);
+  const byId = (id: string) => catalog.questions.find((q) => q.id === id)!;
+  const asked = plan.questions;
   const outcome = examOutcome(
     plan,
-    [result(qa, true), result(qb, false), result(qc, true)],
+    [result(byId('a'), true), result(byId('b'), true), result(byId('c'), false)].sort(
+      (x, y) => asked.indexOf(x.q) - asked.indexOf(y.q),
+    ),
     '2026-11-10T10:00:00Z',
     catalog.courses,
   );
 
-  it('scores it by topic, named by its title', () => {
-    expect(outcome.byTopic).toEqual([
-      { topic: 'm/t', title: 'Types', score: 1, n: 2, value: '1/2' },
-      { topic: 'm/u', title: 'Units', score: 1, n: 1, value: '1/1' },
+  it('scores it by topic, weakest first', () => {
+    expect(outcome.byTopic.map((t) => [t.title, t.score, t.n])).toEqual([
+      ['Units', 0, 1],
+      ['Types', 2, 2],
     ]);
-    expect([outcome.score, outcome.n, outcome.percent]).toEqual([2, 3, 67]);
+    expect([outcome.score, outcome.n, outcome.wrong, outcome.skipped]).toEqual([2, 3, 1, 0]);
   });
 
   it('keeps the missed answers for their review', () => {
-    expect(outcome.missed.map((r) => r.q.id)).toEqual(['b']);
+    expect(outcome.missed.map((r) => r.q.id)).toEqual(['c']);
   });
 
-  it('stores every answer at the one moment the exam ended', () => {
+  it('stores every answer at the one moment the test ended', () => {
     expect(new Set(outcome.attempts.map((a) => a.t))).toEqual(new Set(['2026-11-10T10:00:00Z']));
   });
 });
 
-describe("an exam's title", () => {
-  it('counts the question asked, then the misses reviewed', () => {
-    expect(examTitle('ask', 0, 20, 0, 0)).toBe('Exam · 1 / 20');
-    expect(examTitle('review', 0, 20, 1, 4)).toBe('Missed 2 / 4');
+describe("a test's results", () => {
+  const plan = { mode: 'exam-L0', questions: ['a', 'b', 'c'].map((id) => catalog.questions.find((q) => q.id === id)!) };
+  const [qa, qb] = plan.questions;
+
+  it('states the score once, with the misses to review and what comes back', () => {
+    const view = testResults(examOutcome(plan, [result(qa, true), skippedResult(qb, [0, 1, 2])], '', catalog.courses), plan);
+    expect(view.title).toBe('1 of 3 correct');
+    expect(view.note).toBe('Test of 3 questions, taken today.');
+    expect(view.review).toBe('Review 2 missed');
+    expect(view.comeBack).toBe("The one you got wrong or skipped comes back in your reviews. The one left unanswered doesn't.");
+    expect(view.counts.map((c) => c.value)).toEqual([1, 0, 2]);
+  });
+
+  it('offers no review where nothing was missed', () => {
+    const all = plan.questions.map((q) => result(q, true));
+    const view = testResults(examOutcome(plan, all, '', catalog.courses), plan);
+    expect([view.review, view.comeBack]).toEqual([null, '']);
+  });
+
+  it('promises no review from a baseline test, whose answers the schedule skips', () => {
+    const baseline = { ...plan, test: { measure: 'baseline' as const, course: 'm', topic: 't', level: 0 } };
+    const view = testResults(examOutcome(baseline, [result(qa, false)], '', catalog.courses), baseline);
+    expect(view.note).toBe('Baseline test of 3 questions, taken today.');
+    expect(view.comeBack).toBe('');
   });
 });

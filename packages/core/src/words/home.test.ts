@@ -40,7 +40,7 @@ describe('home words', () => {
   });
 
   it("ends a study setting's line on the range it takes", () => {
-    expect(settingNote('exam_size')).toBe('Questions in one quiz. 1 to 500.');
+    expect(settingNote('exam_size')).toBe('Questions in one test. 1 to 500.');
   });
 
   it('says the first sign-in creates the account', () => {

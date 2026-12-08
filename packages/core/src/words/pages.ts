@@ -45,7 +45,7 @@ export const OF = {
   module: 'the module',
   lesson: 'the lesson',
   subtopic: 'the subtopic',
-  exam: 'the exam',
+  exam: 'the test',
   queue: 'the queue',
   author: 'the author pages',
 } as const;

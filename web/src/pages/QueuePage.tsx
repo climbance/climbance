@@ -35,6 +35,10 @@ import {
   QUEUE_RAISE,
   QUEUE_STOP,
   queueLeft,
+  STUDY_ALL,
+  studyBar,
+  STUDY_REVIEWS,
+  TEST_BACK_STUDYING,
   OF,
   lessonStopKicker,
   lessonRead,
@@ -43,6 +47,7 @@ import {
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
+import { PracticeScreen } from '@/components/PracticeScreen'
 import { Button } from '@/components/ui/button'
 import { Ask } from '@/knowledge/Ask'
 import { linesOf, loadedFrom, useKnowledge } from '@/knowledge/context'
@@ -190,7 +195,6 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
   const current = run?.current ?? null
   const done = run?.done ?? true
   const results = run?.results ?? []
-  const score = run?.score ?? 0
   const course =
     current && 'q' in current ? catalog.courses.find((c) => c.slug === current.q.course) : undefined
 
@@ -208,29 +212,30 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
       </section>
     )
   }
-  if (testing) return <ExamRunning plan={testing} catalog={catalog} back={testDone} />
+  if (testing) return <ExamRunning plan={testing} catalog={catalog} back={{ label: TEST_BACK_STUDYING, onClick: testDone }} />
+
+  if (done || !current)
+    return (
+      <section className="space-y-section">
+        <PageHeader title={studyTitle ?? queueTitle(mode)} />
+        <Summary
+          {...(reading?.summary ?? { answered: 0, correct: 0, introduced: 0, stopped: false })}
+          left={left}
+          raise={reading?.raise ? (studyTitle ? STUDY_RAISE : QUEUE_RAISE) : null}
+          onRaise={moreNew}
+          // the way back is the page the queue came from: a filtered queue's module
+          onDone={() => state?.studyOrigin ? navigate(-1) : navigate(back)}
+        />
+      </section>
+    )
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-stack">
-      <header className="space-y-1">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 text-display break-words">{studyTitle ?? (done ? QUEUE_DONE : queueTitle(mode))}</h1>
-          {!done && (
-            <Button variant="ghost" size="compact" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted-foreground">
-          <span>{left}</span>
-          {results.length > 0 && <span className="tabular-nums">{score}/{results.length} correct</span>}
-          {reading?.raise && (
-            <Button variant="outline" size="compact" onClick={moreNew}>
-              <Plus />{studyTitle ? STUDY_RAISE : QUEUE_RAISE}
-            </Button>
-          )}
-        </div>
-      </header>
-
-      {!done && current && 'delayed' in current ? (
+    <PracticeScreen
+      title={studyBar(studyTitle ?? (mode === 'review' ? STUDY_REVIEWS : STUDY_ALL))}
+      status={left && <span className="text-meta text-muted-foreground">{left}</span>}
+      actions={<Button variant="ghost" size="compact" onClick={stop}><X aria-hidden />{QUEUE_STOP}</Button>}
+    >
+      {'delayed' in current ? (
         <TestStop
           stop={delayedStop(current.delayed, run?.delayedPlan?.questions.length ?? 0)}
           take={BASELINE_TAKE}
@@ -238,7 +243,7 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
           other={DELAYED_LATER}
           onOther={next}
         />
-      ) : !done && current && 'baseline' in current ? (
+      ) : 'baseline' in current ? (
         <TestStop
           stop={baselineStop(current.baseline, run?.baselinePlan?.questions.length ?? 0)}
           take={BASELINE_TAKE}
@@ -246,7 +251,7 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
           other={BASELINE_SKIP}
           onOther={skipTest}
         />
-      ) : !done && current && 'lesson' in current ? (
+      ) : 'lesson' in current ? (
         <LessonStop
           item={current.lesson}
           read={lessonRead(catalog, current.lesson.course.slug, current.lesson.lesson.slug)}
@@ -255,7 +260,7 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
           }
           onNext={next}
         />
-      ) : !done && current && 'q' in current ? (
+      ) : (
         <Ask
           key={run?.shown}
           q={current.q}
@@ -265,16 +270,9 @@ function Running({ mode, back, scope, catalog, learner, studyTitle }: RunningPro
           onNext={next}
           onLesson={(course, slug, anchor) => setLessonOpen({ course, slug, anchor })}
         />
-      ) : (
-        <Summary
-          {...(reading?.summary ?? { answered: 0, correct: 0, introduced: 0, stopped: false })}
-          left={left}
-          // the way back is the page the queue came from: a filtered queue's module
-          onDone={() => state?.studyOrigin ? navigate(-1) : navigate(back)}
-        />
       )}
       <LessonOver reading={lessonOpen} onRead={setLessonOpen} />
-    </section>
+    </PracticeScreen>
   )
 }
 
@@ -284,6 +282,8 @@ function Summary(props: {
   introduced: number
   stopped: boolean
   left: string
+  raise: string | null
+  onRaise: () => void
   onDone: () => void
 }) {
   const summary = queueSummary(props)
@@ -294,8 +294,14 @@ function Summary(props: {
         <span className="text-headline font-normal tabular-nums">{props.answered}</span> {QUEUE_ANSWERED}
       </p>
       {summary.line && <p>{summary.line}</p>}
-      <p className="text-meta text-muted-foreground">{queueLeft(props.left)}</p>
-      <div>
+      {props.left && <p className="text-meta text-muted-foreground">{queueLeft(props.left)}</p>}
+      <div className="flex flex-wrap gap-stack">
+        {props.raise && (
+          <Button variant="outline" onClick={props.onRaise}>
+            <Plus />
+            {props.raise}
+          </Button>
+        )}
         <Button onClick={props.onDone}>{QUEUE_DONE}</Button>
       </div>
     </Panel>

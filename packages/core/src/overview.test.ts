@@ -210,28 +210,30 @@ describe("Overview's suggestions", () => {
 });
 
 describe("Overview's Fundamentals row", () => {
-  const row = { c: { slug: 'algo' }, view: { title: 'Next up: Cost', detail: '0/3 passed' }, total: 8, toReview: 0, passed: 0 } as never;
-  const board = (answered: boolean) =>
-    ({ coreQuestions: () => [{ course: 'algo' }], attempts: () => (answered ? [{}] : []) }) as never;
+  const row = (started: boolean) =>
+    ({
+      c: { slug: 'algo' },
+      started,
+      note: started ? 'Next: Cost' : 'A summary',
+      stats: [{ value: '0 of 8', label: 'passed' }],
+      progress: started ? { value: 0, total: 8 } : null,
+    }) as never;
 
-  it('offers a refresher before the first answer: the question count alone, no bar', () => {
-    expect(fundamentalsRow(board(false), row)).toEqual({
+  it('offers a refresher before the module is started', () => {
+    expect(fundamentalsRow(row(false))).toMatchObject({
       title: 'Algorithms Fundamentals',
       note: 'Short questions on correctness, cost and data structures, if you want a refresher.',
-      stats: [{ value: 8, label: 'questions' }],
       progress: null,
     });
   });
 
-  it('shows the progress once answered, and due only when some are due', () => {
-    const begun = fundamentalsRow(board(true), row);
+  it('then reads as the module reads on the Fundamentals overview', () => {
+    const begun = fundamentalsRow(row(true));
     expect([begun.note, begun.stats, begun.progress]).toEqual([
-      'Next up: Cost · 0/3 passed',
-      [{ value: 8, label: 'questions' }],
+      'Next: Cost',
+      [{ value: '0 of 8', label: 'passed' }],
       { value: 0, total: 8 },
     ]);
-    const due = fundamentalsRow(board(true), { ...(row as object), toReview: 2 } as never);
-    expect(due.stats).toEqual([{ value: 2, label: 'due' }, { value: 8, label: 'questions' }]);
   });
 });
 

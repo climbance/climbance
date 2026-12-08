@@ -54,19 +54,19 @@ it.each(['/', '/start'])('opens the app on Algorithms from %s', async (path) => 
 
 it('opens Continue on the Knowledge queue with no query', async () => {
   const markup = await render('/knowledge/queue')
-  expect(markup).toContain('>Continue</h1>')
+  expect(markup).toContain('>Study · Fundamentals</h1>')
 })
 
 it('keeps the Knowledge filtered queue when its requested kind is gone', async () => {
   const markup = await render(`/knowledge/ai-engineering/study?kind=trace`)
-  expect(markup).toContain('>AI Engineering</h1>')
+  expect(markup).toContain('>Study · AI Engineering</h1>')
   expect(markup).not.toContain('data-redirect=')
 })
 
 it('opens a topic directly with its title and a question', async () => {
   const markup = await render(`/knowledge/ai-engineering/study?topic=core`)
-  expect(markup).toContain('>Core</h1>')
-  expect(markup).toContain('>Stop</button>')
+  expect(markup).toContain('>Study · Core</h1>')
+  expect(markup).toContain('>Stop studying</button>')
 })
 
 it('offers more new questions only when the daily limit is holding them back', async () => {

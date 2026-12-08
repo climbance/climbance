@@ -36,9 +36,10 @@ flowchart LR
     web_api --> core
     web_components --> editor
     web_components --> web_pages
-    web_knowledge --> web_components
+    web_knowledge --> web_pages
     web_lib --> web_api
     web_main --> web_App
+    web_pages --> web_components
     web_pages --> web_knowledge
     web_pages --> web_lib
 ```
@@ -190,9 +191,8 @@ flowchart LR
     core_module --> core_schedule
     core_modulepage --> core_pairing
     core_overview --> core_cardsteps
-    core_overview --> core_home
+    core_overview --> core_fundamentals
     core_overview --> core_listing
-    core_overview --> core_practice
     core_pairing --> core_api
     core_pairing --> core_foundations
     core_pairing --> core_lessons

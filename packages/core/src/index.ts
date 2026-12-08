@@ -52,7 +52,6 @@ export * from './cardpage';
 export * from './pairing';
 export * from './words/home';
 export * from './words/module';
-export * from './words/kinds';
 export * from './words/queue';
 export * from './words/pages';
 export * from './sync';

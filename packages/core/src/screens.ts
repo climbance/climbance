@@ -2,7 +2,6 @@ import { levelName, subTitle, topicTitle } from './courses';
 import { foundationsProgress } from './foundations';
 import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
-import { kindLabel } from './words/kinds';
 
 // what a screen says: the web app adds the look alone
 
@@ -19,10 +18,14 @@ export function groupLabel(
   return Object.keys(rules.levels).length === 1 ? where : `${where} · ${levelName(rules, g.level)}`;
 }
 
-/** The line above a question: where it sits, its level, its kind and the queue's tag. */
+// a question's state as the queue names it: an unseen question is new to the learner
+const STATE_WORD: Record<string, string> = { unseen: 'New', weak: 'Weak', due: 'Due', learning: 'Learning', retained: 'Retained' };
+
+/** The line above a question: where it sits, and in a queue its state. */
 export function questionHead(c: Course | undefined, rules: Rules, q: Question, tag: string, early = false): string {
-  const t = early ? (tag ? `${tag} · learning step, early` : 'learning step, early') : tag;
-  return `${groupLabel(c, rules, q)} · ${kindLabel(q.kind)}${t ? ` · ${t}` : ''}`;
+  const word = STATE_WORD[tag] ?? tag;
+  const t = early ? (word ? `${word} · learning step, early` : 'Learning step, early') : word;
+  return `${groupLabel(c, rules, q)}${t ? ` · ${t}` : ''}`;
 }
 
 export interface NextUpView {
@@ -76,11 +79,15 @@ export function counted(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-const learningPart = (n: number) => (n ? `${n} learning · ` : '');
-
-/** The counts at the top of a running queue. */
+/** What a running queue has left, its zero counts left out. */
 export function queueLine(n: QueueCounts): string {
-  return `${n.reviews} due · ${learningPart(n.learning)}${n.newLeft} new left today`;
+  return [
+    n.reviews ? counted(n.reviews, 'review') : '',
+    n.learning ? `${n.learning} learning` : '',
+    n.newLeft ? `${n.newLeft} new left today` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 const QUEUE_TITLE: Record<string, string> = { next: 'Continue', review: 'Review', drill: 'Filtered' };

@@ -12,16 +12,17 @@ type Slots = { sidebar: HTMLElement | null; rail: HTMLElement | null; widen: (wi
 const SlotsContext = createContext<Slots>({ sidebar: null, rail: null, widen: () => {} })
 
 // Equal outer tracks keep the main column centred even when a side is empty.
-export function PageFrame({ children }: { children: ReactNode }) {
+// A practice screen draws its own bar across the window, with no section navigation
+export function PageFrame({ children, practice = false }: { children: ReactNode; practice?: boolean }) {
   const { pathname } = useLocation()
-  const section = sectionOf(pathname)
+  const section = practice ? null : sectionOf(pathname)
   const [sidebar, setSidebar] = useState<HTMLElement | null>(null)
   const [rail, setRail] = useState<HTMLElement | null>(null)
   const [wide, widen] = useState(false)
   return (
     <SlotsContext.Provider value={{ sidebar, rail, widen }}>
       <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] frame:grid-cols-[var(--frame-side)_minmax(0,1fr)_var(--frame-side)]">
-        <div className="hidden border-r lg:w-56 lg:has-[nav]:block frame:w-full">
+        <div className={cn('hidden border-r lg:w-56 frame:w-full', !practice && 'lg:has-[nav]:block')}>
           {/* the main bar is 4rem tall, and the rule runs to the window's foot */}
           <div
             ref={setSidebar}
@@ -37,7 +38,9 @@ export function PageFrame({ children }: { children: ReactNode }) {
         )}
         <main
           className={cn(
-            'mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10',
+            practice
+              ? 'w-full min-w-0 lg:col-span-full'
+              : 'mx-auto w-full max-w-content min-w-0 px-gutter py-8 lg:col-start-2 lg:px-10',
             // over the right column too, its left edge where the centred column's is
             wide &&
               'frame:col-end-4 frame:mr-0 frame:ml-[max(0px,calc((100%-var(--frame-side)-var(--container-content))/2))] frame:w-auto frame:max-w-none',

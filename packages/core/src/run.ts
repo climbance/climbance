@@ -1,14 +1,13 @@
 import { baselineBefore, baselinePlan, baselineTopics, skipBaseline, type BaselineItem } from './baseline';
 import { delayedOffer, delayedPlan, type DelayedItem } from './delayed';
 import { topicKey, type Catalog } from './courses';
-import { examOutcome, examTitle, type ExamOutcome, type ExamPlan } from './exam';
+import { examOutcome, type ExamOutcome, type ExamPlan } from './exam';
 import { isLessonItem, NEW_STEP, type LessonItem, type Queue } from './queue';
 import { isoNow, makeAttempt } from './records';
 import type { Result } from './result';
 import { Board } from './schedule';
 import { queueLine, type QueueCounts } from './screens';
 import { newRecord } from './sync';
-import { BASELINE_NAME, DELAYED_NAME } from './words/queue';
 import type { AttemptRecord, Course, Question, RaiseRecord, SessionRecord, Status } from './types';
 
 type QueueItem =
@@ -228,7 +227,10 @@ export function examLines(r: ExamRecords | null): ExamLine[] {
   ];
 }
 
-/** A running exam: the questions asked one by one, the results, and the missed ones read back. */
+/**
+ * A running test: the questions asked one by one, the results, and the missed
+ * ones read back. `core-package/knowledge/exams.md`
+ */
 export class ExamRun {
   phase: ExamPhase = 'ask';
   index = 0;
@@ -256,12 +258,14 @@ export class ExamRun {
     return this.index + 1 === this.total;
   }
 
-  answer(r: Result): void {
-    this.results = [...this.results, r];
+  /** The questions not yet answered or skipped, which ending now leaves unanswered. */
+  get unanswered(): number {
+    return this.total - this.results.length;
   }
 
-  /** The next question, or the end after the last. */
-  next(): ExamRecords | null {
+  /** Records the answer, or a skip as `skippedResult` gives it, then moves on. Returns the records once the last is in. */
+  answer(r: Result): ExamRecords | null {
+    this.results = [...this.results, r];
     if (this.index + 1 < this.total) {
       this.index++;
       return null;
@@ -269,24 +273,26 @@ export class ExamRun {
     return this.stop();
   }
 
-  /** Ends the exam and returns its records to store, once; none where nothing was answered. */
+  /** Ends the test and returns its records to store, once; none where nothing was answered. */
   stop(): ExamRecords | null {
     this.phase = 'done';
     return this.end();
   }
 
-  /** The records, as `stop` gives them, for a client leaving the exam without a press. */
+  /** The records, as `stop` gives them, for a client leaving the test without a press. */
   end(): ExamRecords | null {
     if (this.stored || !this.results.length) return null;
     this.stored = true;
     const out = examOutcome(this.plan, this.results, isoNow(), this.courses);
+    const score = this.results.filter((r) => r.correct).length;
     return {
       attempts: out.attempts,
-      session: testStint(newRecord.session(this.plan.mode, out.score, out.n), this.plan),
+      // the stint counts the answers stored, as a queue's does
+      session: testStint(newRecord.session(this.plan.mode, score, this.results.length), this.plan),
     };
   }
 
-  /** The score, the topics and the missed results, as the summary and the review read them. */
+  /** The score, the topics and the missed results, as the results and the review read them. */
   get outcome(): ExamOutcome {
     return examOutcome(this.plan, this.results, '', this.courses);
   }
@@ -295,30 +301,24 @@ export class ExamRun {
     return this.phase === 'review' ? this.outcome.missed[this.reviewAt] : undefined;
   }
 
-  get reviewLast(): boolean {
-    return this.reviewAt + 1 === this.outcome.missed.length;
-  }
-
   review(): void {
     this.reviewAt = 0;
     this.phase = this.outcome.missed.length ? 'review' : 'done';
   }
 
-  /** The next missed question, or the summary after the last. */
+  /** The next missed question, or the results after the last. */
   nextMissed(): void {
     if (this.reviewAt + 1 < this.outcome.missed.length) this.reviewAt++;
     else this.phase = 'done';
   }
 
-  /** Leaves the review for the summary. */
-  closeReview(): void {
-    this.phase = 'done';
+  previousMissed(): void {
+    if (this.reviewAt > 0) this.reviewAt--;
   }
 
-  get title(): string {
-    const measure = this.plan.test?.measure;
-    const name = measure === 'baseline' ? BASELINE_NAME : measure === 'delayed' ? DELAYED_NAME : undefined;
-    return examTitle(this.phase, this.index, this.total, this.reviewAt, this.outcome.missed.length, name);
+  /** Leaves the review for the results. */
+  closeReview(): void {
+    this.phase = 'done';
   }
 }
 

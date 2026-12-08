@@ -1,11 +1,9 @@
 import { lastAt } from './account';
-import { moduleRowNote, type ModuleRow } from './home';
-import type { Board } from './schedule';
+import type { OverviewRow } from './fundamentals';
 import type { components } from './api/schema';
 import { cardSteps, opensWhen, type CardStepsView } from './cardsteps';
 import { problemsCount } from './listing';
-import { plain, type Stat } from './practice';
-import { moduleStats } from './words/home';
+import { plain } from './practice';
 import {
   ALGORITHMS_FOUNDATIONS,
   CARD_STEPS,
@@ -171,16 +169,13 @@ export function overviewSuggestions<C extends Pick<ListedCard, 'slug' | 'suggest
     .slice(0, 3);
 }
 
-/** Overview's Fundamentals row: an offer before the module's first answer, its progress after. */
-export function fundamentalsRow(b: Pick<Board, 'coreQuestions' | 'attempts'>, row: ModuleRow) {
-  const begun = b.coreQuestions().some((q) => q.course === row.c.slug && b.attempts(q).length > 0);
-  const [due, held] = moduleStats(row.toReview, row.total);
-  const stats: Stat[] = begun ? (row.toReview > 0 ? [due, held] : [held]) : [held];
+/** Overview's Fundamentals row: an offer before the module is started, then its row on the Fundamentals overview. */
+export function fundamentalsRow(row: OverviewRow) {
   return {
     title: ALGORITHMS_FOUNDATIONS,
-    note: begun ? moduleRowNote(row) : FUNDAMENTALS_REFRESHER,
-    stats,
-    progress: begun ? { value: row.passed, total: row.total } : null,
+    note: row.started ? row.note : FUNDAMENTALS_REFRESHER,
+    stats: row.stats,
+    progress: row.progress,
   };
 }
 

@@ -15,6 +15,7 @@ import {
   nextQueue,
   QueueRun,
   reviewQueue,
+  skippedResult,
   togglePick,
   type AttemptRecord,
   type Question,
@@ -239,9 +240,7 @@ describe('a baseline test run', () => {
     };
     const r = new ExamRun(plan, catalog.courses);
     r.answer(result(q('a'), false));
-    r.next();
-    r.answer(result(q('b'), true));
-    const out = r.next()!;
+    const out = r.answer(result(q('b'), true))!;
     expect(out.attempts.every((a) => a.measure === 'baseline')).toBe(true);
     expect(out.session).toMatchObject({ mode: 'baseline', score: 1, n: 2, course: 'c', topic: 't', level: 0 });
   });
@@ -255,48 +254,61 @@ describe('a baseline test run', () => {
   });
 });
 
-describe('an exam run', () => {
+describe('a test run', () => {
   const plan = { mode: 'exam-L0', questions: [q('a'), q('b'), q('s')] };
 
   it('moves through every question, then stores its records together', () => {
     const r = new ExamRun(plan, catalog.courses);
-    r.answer(result(q('a'), true));
-    expect(r.next()).toBeNull();
-    r.answer(result(q('b'), false));
-    expect(r.next()).toBeNull();
+    expect(r.answer(result(q('a'), true))).toBeNull();
+    expect(r.answer(result(q('b'), false))).toBeNull();
     expect(r.last).toBe(true);
-    r.answer(result(q('s'), true));
-    const out = r.next();
+    const out = r.answer(result(q('s'), true));
     expect(r.phase).toBe('done');
     expect(out?.attempts).toHaveLength(3);
     expect(out?.session).toMatchObject({ mode: 'exam-L0', score: 2, n: 3 });
     expect(r.end()).toBeNull();
   });
 
-  it('stores nothing when stopped with nothing answered, and still reads its summary', () => {
+  it('stores a skip as a wrong answer, and counts it skipped', () => {
+    const r = new ExamRun(plan, catalog.courses);
+    r.answer(skippedResult(q('a'), [0, 1]));
+    r.answer(result(q('b'), true));
+    const out = r.answer(result(q('s'), false));
+    expect(out?.attempts.map((a) => a.ok)).toEqual([false, true, false]);
+    expect(r.outcome).toMatchObject({ score: 1, n: 3, wrong: 1, skipped: 1, unanswered: 0 });
+  });
+
+  it('ended early, counts the unanswered as skipped and stores nothing for them', () => {
+    const r = new ExamRun(plan, catalog.courses);
+    r.answer(result(q('a'), true));
+    expect(r.unanswered).toBe(2);
+    const out = r.stop();
+    expect(out?.attempts.map((a) => a.id)).toEqual(['a']);
+    expect(out?.session).toMatchObject({ score: 1, n: 1 });
+    expect(r.outcome).toMatchObject({ score: 1, n: 3, wrong: 0, skipped: 2, unanswered: 2 });
+    expect(r.outcome.missed.map((m) => m.q.id)).toEqual(['b', 's']);
+  });
+
+  it('stores nothing when ended with nothing answered, and still reads its results', () => {
     const r = new ExamRun(plan, catalog.courses);
     expect(r.stop()).toBeNull();
     expect(r.phase).toBe('done');
-    expect(r.title).toBe('Done');
+    expect(r.outcome).toMatchObject({ score: 0, n: 3, skipped: 3 });
   });
 
-  it('steps through the missed questions, then returns to the summary', () => {
+  it('steps through the missed questions both ways, then returns to the results', () => {
     const r = new ExamRun(plan, catalog.courses);
-    for (const [id, ok] of [
-      ['a', false],
-      ['b', true],
-      ['s', false],
-    ] as const) {
-      r.answer(result(q(id), ok));
-      r.next();
-    }
+    r.answer(result(q('a'), false));
+    r.answer(result(q('b'), true));
+    r.answer(result(q('s'), false));
     r.review();
     expect(r.phase).toBe('review');
     expect(r.reviewed?.q.id).toBe('a');
-    expect(r.title).toBe('Missed 1 / 2');
     r.nextMissed();
     expect(r.reviewed?.q.id).toBe('s');
-    expect(r.reviewLast).toBe(true);
+    r.previousMissed();
+    expect(r.reviewed?.q.id).toBe('a');
+    r.nextMissed();
     r.nextMissed();
     expect(r.phase).toBe('done');
   });

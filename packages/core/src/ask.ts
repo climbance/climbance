@@ -3,7 +3,7 @@ import { cardLabel } from './records';
 import type { Result } from './result';
 import type { Question } from './types';
 import { FINISH } from './words/pages';
-import { ASK_NEXT, ASK_REVEAL, askSubmit } from './words/queue';
+import { ASK_NEXT, ASK_REVEAL, ASK_SUBMIT } from './words/queue';
 
 // one question's answer: what the user has picked, typed and ticked, and the
 // one press the question asks for at each point. The page holds the state
@@ -63,7 +63,7 @@ type AskPress = 'next' | 'reveal' | 'grade' | 'submit';
 
 /**
  * The one press the question asks for: Next once answered, Reveal then the
- * grade on an open question, and the answer on the rest. An exam moves on at
+ * grade on an open question, and the answer on the rest. A test moves on at
  * once, so its last question's press finishes it.
  */
 export function askAct(
@@ -71,13 +71,14 @@ export function askAct(
   s: AskState,
   exam: { last: boolean } | null,
 ): { act: AskPress; label: string; enabled: boolean } {
-  if (s.result) return { act: 'next', label: exam?.last ? FINISH : ASK_NEXT, enabled: true };
+  if (s.result) return { act: 'next', label: ASK_NEXT, enabled: true };
   if (q.format === 'card') {
     if (!s.revealed) return { act: 'reveal', label: ASK_REVEAL, enabled: true };
     return { act: 'grade', label: cardLabel(q.key.length, s.recalled, s.fell, s.wrong), enabled: true };
   }
   const reply = { text: s.text, picked: s.picked, guessing: false };
-  return { act: 'submit', label: askSubmit(!!exam, !!exam?.last), enabled: canSubmit(q, reply) };
+  const label = !exam ? ASK_SUBMIT : exam.last ? FINISH : ASK_NEXT;
+  return { act: 'submit', label, enabled: canSubmit(q, reply) };
 }
 
 /** The answer the press records: the grade on an open question, the reply on the rest. */

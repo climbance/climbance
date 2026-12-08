@@ -1,12 +1,26 @@
-import { levelName, moduleTopicTitle, topicTitle } from './courses';
-import { examPool, selectExam } from './modes';
+import { moduleTopicTitle, topicTitle } from './courses';
+import { selectExam } from './modes';
 import { makeAttempt } from './records';
 import { validSetting } from './settings';
-import type { Result } from './result';
+import { skippedResult, type Result } from './result';
 import type { Board } from './schedule';
 import type { Rng } from './select';
-import type { AttemptRecord, Course, Measure, Question, Rules } from './types';
-import { EXAM_CHOOSE_MODULE } from './words/queue';
+import type { AttemptRecord, Course, Measure, Question } from './types';
+import {
+  BASELINE_NAME,
+  DELAYED_NAME,
+  TEST,
+  TEST_CORRECT,
+  TEST_SKIPPED,
+  TEST_WRONG,
+  testAll,
+  testAt,
+  testBarTitle,
+  testComeBack,
+  testReview,
+  testScore,
+  testTaken,
+} from './words/queue';
 
 /** An exam as the page runs it: a fixed sample. */
 export interface ExamPlan {
@@ -21,81 +35,114 @@ export function levelExam(b: Board, level: number, n: number, rng: Rng = Math.ra
   return { mode: `exam-L${level}`, questions: selectExam(b, level, n, rng) };
 }
 
-/** The level exam's press: how many it would ask of how many the level holds. */
-export function levelExamLabel(rules: Rules, level: number, pool: number, n: number): string {
-  return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No ${levelName(rules, level)} questions ready`;
-}
+// the preset sizes a test offers beside the module's whole pool
+const TEST_PRESETS = [10, 20, 40];
 
-// the size field is saved shortly after typing stops
-export const SIZE_SAVE_MS = 600;
-
-/** A level exam's choice as it stands: the size typed, the level's pool, how many it asks, and its press. */
-interface LevelChoice {
+/** A size the start dialog offers: a preset the open questions fill, then all of them. */
+export interface TestSize {
   n: number;
-  pool: number;
-  count: number;
   label: string;
 }
 
-export function examChoice(b: Board | null, rules: Rules, level: number, sizeText: string): LevelChoice {
-  const n = Number(sizeText);
-  const pool = b ? examPool(b, level).length : 0;
-  const count = validSetting('exam_size', n) ? Math.min(n, pool) : 0;
-  return { n, pool, count, label: b ? levelExamLabel(rules, level, pool, count) : EXAM_CHOOSE_MODULE };
+export function testSizes(open: number): TestSize[] {
+  if (!open) return [];
+  return [...TEST_PRESETS.filter((n) => n < open).map((n) => ({ n, label: String(n) })), { n: open, label: testAll(open) }];
 }
 
-/** The size typed, where it is valid and differs from the standing one, so a save writes one record. */
-export function sizeToSave(sizeText: string, stored: number): number | null {
-  const n = Number(sizeText);
+/** The size the dialog opens on: the stored one where offered, else the largest offered under it, else the first. */
+export function testSizeFrom(sizes: TestSize[], stored: number): number | null {
+  if (!sizes.length) return null;
+  const all = sizes[sizes.length - 1].n;
+  if (stored >= all) return all;
+  const under = sizes.filter((s) => s.n <= stored);
+  return (under.length ? under[under.length - 1] : sizes[0]).n;
+}
+
+/** The size to store when the test starts, where it is valid and differs from the standing one. */
+export function sizeToSave(n: number, stored: number): number | null {
   return validSetting('exam_size', n) && n !== stored ? n : null;
 }
 
-/** An exam's title while it runs, while its misses are reviewed, and once it is done. */
-export function examTitle(
-  phase: 'ask' | 'review' | 'done',
-  index: number,
-  total: number,
-  reviewAt: number,
-  missed: number,
-  name = 'Exam',
-): string {
-  if (phase === 'ask') return `${name} · ${index + 1} / ${total}`;
-  if (phase === 'review') return `Missed ${reviewAt + 1} / ${missed}`;
-  return 'Done';
+/** One topic's share of a test, as the results list it. */
+export interface TopicScore {
+  course: string;
+  topic: string;
+  title: string;
+  score: number;
+  n: number;
 }
 
-/** What an exam leaves once it ends: its answers, stored together, and its stint. */
+/**
+ * What a test leaves once it ends. Every question it asked counts: a skipped
+ * one and one left unanswered count as missed. `core-package/knowledge/exams.md`
+ */
 export interface ExamOutcome {
   score: number;
   n: number;
-  percent: number;
-  byTopic: { topic: string; title: string; score: number; n: number; value: string }[];
-  missed: Result[];
-  attempts: AttemptRecord[];
+  wrong: number;
+  skipped: number; // passed over, or left unanswered at the end
+  unanswered: number;
+  byTopic: TopicScore[]; // weakest first
+  missed: Result[]; // in the order asked, an unanswered question as a skip
+  attempts: AttemptRecord[]; // every answer and skip; nothing for an unanswered question
 }
 
 export function examOutcome(plan: ExamPlan, results: Result[], t: string, courses: Course[]): ExamOutcome {
-  const score = results.filter((r) => r.correct).length;
-  const topics = new Map<string, { topic: string; title: string; score: number; n: number }>();
-  for (const r of results) {
+  const left = plan.questions.slice(results.length).map((q) => skippedResult(q, q.choices.map((_, i) => i)));
+  const all = [...results, ...left];
+  const topics = new Map<string, TopicScore>();
+  for (const r of all) {
     const key = `${r.q.course}/${r.q.topic}`;
     const c = courses.find((x) => x.slug === r.q.course);
     // a test's summary names the module too, as its stop does
     const title = plan.test ? moduleTopicTitle(c, r.q.topic) : topicTitle(c, r.q.topic);
-    const e = topics.get(key) ?? { topic: key, title, score: 0, n: 0 };
+    const e = topics.get(key) ?? { course: r.q.course, topic: r.q.topic, title, score: 0, n: 0 };
     e.score += r.correct ? 1 : 0;
     e.n += 1;
     topics.set(key, e);
   }
+  const share = (e: TopicScore) => e.score / e.n;
   return {
-    score,
-    n: results.length,
-    percent: results.length ? Math.round((100 * score) / results.length) : 0,
-    byTopic: [...topics.values()].map((e) => ({ ...e, value: `${e.score}/${e.n}` })),
-    missed: results.filter((r) => !r.correct),
-    // an exam stores its answers together at its end, at one moment
+    score: all.filter((r) => r.correct).length,
+    n: all.length,
+    wrong: all.filter((r) => !r.correct && !r.skipped).length,
+    skipped: all.filter((r) => r.skipped).length,
+    unanswered: left.length,
+    byTopic: [...topics.values()].sort((a, b) => share(a) - share(b) || b.n - a.n || a.title.localeCompare(b.title)),
+    missed: all.filter((r) => !r.correct),
+    // a test stores its answers together at its end, at one moment
     attempts: results.map((r) =>
       makeAttempt(t, r.q.course, r.q.id, r.correct, r.guess, undefined, undefined, plan.test?.measure),
     ),
+  };
+}
+
+/** A running test's bar: its name and scope, and the question it is on. */
+export function testBar(plan: ExamPlan, courses: Course[], module: string, index: number) {
+  return { title: testBarTitle(testName(plan), testScope(plan, courses, module)), at: testAt(index + 1, plan.questions.length) };
+}
+
+const testName = (plan: ExamPlan) =>
+  plan.test?.measure === 'baseline' ? BASELINE_NAME : plan.test?.measure === 'delayed' ? DELAYED_NAME : TEST;
+
+function testScope(plan: ExamPlan, courses: Course[], module: string): string {
+  if (!plan.test) return module;
+  return moduleTopicTitle(courses.find((c) => c.slug === plan.test!.course), plan.test.topic);
+}
+
+/** A test's results: the score once, what to do next, and the counts beside them. */
+export function testResults(out: ExamOutcome, plan: ExamPlan) {
+  // a baseline or a delayed test's answers carry a measure, which the schedule skips
+  const scheduled = !plan.test;
+  return {
+    title: testScore(out.score, out.n),
+    note: testTaken(testName(plan), out.n),
+    review: out.missed.length ? testReview(out.missed.length) : null,
+    comeBack: scheduled ? testComeBack(out.wrong + out.skipped - out.unanswered, out.unanswered) : '',
+    counts: [
+      { label: TEST_CORRECT, value: out.score },
+      { label: TEST_WRONG, value: out.wrong },
+      { label: TEST_SKIPPED, value: out.skipped },
+    ],
   };
 }

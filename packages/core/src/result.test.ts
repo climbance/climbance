@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  detailSections,
-  loadSnapshot,
-  optionMarks,
-  parseQuestion,
-  taughtBy,
-  verdictView,
-  youLine,
-  yourAnswer,
-  type Result,
-} from './index';
+import { detailSections, feedbackView, loadSnapshot, parseQuestion, skippedResult, taughtBy, type Result } from './index';
 
 const choice = parseQuestion(
   {
@@ -54,75 +44,83 @@ const result = (extra: Partial<Result>): Result => ({
   ...extra,
 });
 
-describe('the verdict', () => {
-  it('names the key by displayed position where the reply was wrong', () => {
-    // displayed A=c, B=a, C=b: the correct a and c sit at B and A
-    expect(verdictView(result({ correct: false })).head).toEqual({ correct: false, text: '✗ Answer: AB.' });
+describe("an answer's feedback", () => {
+  const q = parseQuestion(
+    {
+      id: 'm',
+      topic: 't',
+      sub: 's1',
+      kind: 'concept',
+      prompt: 'p',
+      choices: ['a', 'b', 'c'],
+      answer: ['A'],
+      why: ['wa', 'wb', 'wc'],
+      explain: 'because',
+      misconception_text: { B: 'b holds', C: 'c holds' },
+    },
+    'c',
+  );
+  const detail = { mechanism: 'how', example: '', pitfalls: ['b holds', 'never'], versions: '', diagram: '' };
+
+  it('explains each option at its displayed position, and names the wrong pick and the key', () => {
+    // displayed 1=c, 2=a, 3=b: the pick 3 is wrong, 2 is the key
+    const view = feedbackView(result({ q, correct: false, picked: [2] }), undefined);
+    expect(view.options.map((o) => [o.n, o.why, o.tone, o.label])).toEqual([
+      [1, 'wc', null, ''],
+      [2, 'wa', 'passed', 'Correct'],
+      [3, 'wb', 'wrong', 'Your answer'],
+    ]);
+  });
+
+  it('names the mistake behind the wrong pick alone', () => {
+    const view = feedbackView(result({ q, correct: false, picked: [2] }), undefined);
+    expect(view.options.map((o) => o.mistake)).toEqual(['', '', 'The mistake behind it: b holds']);
+  });
+
+  it('leaves the shown mistake out of the other common mistakes', () => {
+    const view = feedbackView(result({ q: { ...q, detail }, correct: false, picked: [2] }), undefined);
+    expect([view.mistakesTitle, view.mistakes]).toEqual(['Other common mistakes', ['never']]);
+    expect(feedbackView(result({ q: { ...q, detail } }), undefined).mistakesTitle).toBe('Common mistakes');
+    expect(view.sections.map((x) => x.title)).toEqual(['How it works']);
+  });
+
+  it('has no other mistakes where every pitfall was shown', () => {
+    const one = { ...detail, pitfalls: ['b holds'] };
+    expect(feedbackView(result({ q: { ...q, detail: one }, correct: false, picked: [2] }), undefined).mistakes).toEqual([]);
+  });
+
+  it('names no answer of the learner on a skip', () => {
+    const view = feedbackView(skippedResult(q, [0, 1, 2]), undefined);
+    expect(view.options.map((o) => o.label)).toEqual(['Correct', '', '']);
+    expect(view.options.every((o) => !o.mistake)).toBe(true);
+  });
+
+  it('states the answer once: the explanation only where the options carry none', () => {
+    expect(feedbackView(result({ q }), undefined).explain).toBe('');
+    expect(feedbackView(result({ q: { ...q, why: [] } }), undefined).explain).toBe('because');
+  });
+
+  it('reads a question with no concept: no mistakes, no sections and no lesson', () => {
+    const view = feedbackView(result({ q: { ...q, misconceptions: ['', '', ''] }, correct: false, picked: [2] }), undefined);
+    expect([view.options[2].mistake, view.mistakes, view.sections, view.lessons]).toEqual(['', [], [], []]);
   });
 
   it('says a correct guess is not yet passed', () => {
-    expect(verdictView(result({ guess: true })).note).toMatch(/^Guessed/);
-  });
-
-  it('gives a wrong reply no confidence label', () => {
-    expect(verdictView(result({ correct: false })).note).toBe('');
-  });
-
-  it('names the belief each wrong pick embodies, at its displayed position', () => {
-    const q = parseQuestion(
-      { id: 'm', topic: 't', sub: 's1', kind: 'concept', prompt: 'p', choices: ['a', 'b', 'c'], answer: ['A'], misconception_text: { B: 'b holds' } },
-      'c',
-    );
-    // displayed A=c, B=a, C=b: the wrong b sits at C
-    expect(verdictView(result({ q, correct: false, picked: [2] })).misconceptions).toEqual(['C assumes: b holds']);
-    expect(verdictView(result({ q, correct: false, picked: [0] })).misconceptions).toEqual([]);
-  });
-
-  it('gives an open question no verdict of its own, only the explanation', () => {
-    expect(verdictView(result({ q: open })).head).toBeNull();
-  });
-});
-
-describe("an answered choice's tiles", () => {
-  it('marks a wrong pick and every correct option, by displayed position', () => {
-    // displayed A=c, B=a, C=b: the pick C is wrong, A and B are the key
-    expect(optionMarks(result({ correct: false, picked: [2] })).map((m) => m?.tone ?? null)).toEqual([
-      'passed',
-      'passed',
-      'wrong',
-    ]);
-  });
-
-  it('marks a correct pick as correct alone', () => {
-    expect(optionMarks(result({ picked: [0, 1] })).map((m) => m?.label ?? null)).toEqual([
-      'Correct',
-      'Correct',
-      null,
-    ]);
-  });
-});
-
-describe("the learner's answer", () => {
-  it('repeats the picks in displayed order, with the guess', () => {
-    expect(youLine(result({ picked: [2, 0], guess: true }))).toBe('You: AC (guess)');
-  });
-
-  it("explains each option at its displayed position, marking the learner's", () => {
-    const answer = yourAnswer(result({ picked: [1] }));
-    expect(answer?.kind === 'rows' && answer.rows.map((r) => [r.mark, r.label, r.yours])).toEqual([
-      ['✓', 'A) wc', false],
-      ['✓', 'B) wa', true],
-      ['✗', 'C) wb', false],
-    ]);
+    expect(feedbackView(result({ guess: true }), undefined).note).toMatch(/^Guessed/);
+    expect(feedbackView(result({ correct: false }), undefined).note).toBe('');
   });
 
   it('shows a typed reply beside every accepted one', () => {
-    expect(yourAnswer(result({ q: short, reply: '4' }))).toEqual({ kind: 'short', you: '4', accepted: '3, three' });
+    expect(feedbackView(result({ q: short, reply: '4', correct: false }), undefined).reply).toEqual({
+      you: '4',
+      accepted: '3, three',
+      correct: false,
+    });
   });
 
   it("reads an open question's ticks: points missed, and the traps fallen into first", () => {
-    const answer = yourAnswer(result({ q: open, card: { grade: 'p', missed: [1], traps: [1] } }));
-    expect(answer?.kind === 'rows' && answer.rows.map((r) => [r.mark, r.label, r.note, r.yours])).toEqual([
+    const view = feedbackView(result({ q: open, card: { grade: 'p', missed: [1], traps: [1] } }), undefined);
+    expect(view.rows.map((r) => [r.mark, r.label, r.note, r.yours])).toEqual([
       ['✓', '1. one', 'why one', false],
       ['✗', '2. two', '', false],
       ['✗', 'b) t1', '', true],
@@ -182,20 +180,16 @@ describe('the lessons a question links to', () => {
 
   it('links to its own lesson, at the section it names', () => {
     expect(taughtBy({ ...choice, lesson: 'names#name-binding' }, c)).toEqual([
-      { course: 'c', slug: 'names', anchor: 'name-binding', label: '📖 Learn this: Names › Name binding', read: false },
+      { course: 'c', slug: 'names', anchor: 'name-binding', title: 'Names › Name binding', note: 'Lesson in s1 · ~1 min', read: false },
     ]);
   });
 
   it('says which of its lessons are read', () => {
     const done = new Set(['c:names']);
-    expect(taughtBy({ ...choice, lesson: 'names' }, c, done)[0]).toMatchObject({
-      label: '📖 Learn this: Names · read',
-      read: true,
-    });
-    expect(taughtBy(choice, c, done).map((x) => x.label)).toEqual(['From lesson: Names · read']);
+    expect(taughtBy({ ...choice, lesson: 'names' }, c, done)[0]).toMatchObject({ note: 'Lesson in s1 · ~1 min · read', read: true });
   });
 
   it('otherwise names the lessons teaching its subtopic at its level', () => {
-    expect(taughtBy(choice, c).map((x) => x.label)).toEqual(['From lesson: Names']);
+    expect(taughtBy(choice, c).map((x) => x.title)).toEqual(['Names']);
   });
 });

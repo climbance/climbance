@@ -35,11 +35,17 @@ describe("a question's press", () => {
     expect(askAct(open, revealed, null).act).toBe('grade');
   });
 
-  it('moves on once answered, and finishes an exam on its last question', () => {
+  it('moves on once answered', () => {
     const answered = step(initialAsk(), { type: 'pick', pos: 0, multi: false });
     const done = askReducer(answered, { type: 'answered', result: askResult(choice, [0, 1], answered) });
     expect(askAct(choice, done, null)).toEqual({ act: 'next', label: 'Next', enabled: true });
-    expect(askAct(choice, done, { last: true }).label).toBe('Finish');
+  });
+
+  it('submits in a queue, and in a test moves on, its last question finishing it', () => {
+    const picked = step(initialAsk(), { type: 'pick', pos: 0, multi: false });
+    expect(askAct(choice, picked, null).label).toBe('Submit');
+    expect(askAct(choice, picked, { last: false }).label).toBe('Next');
+    expect(askAct(choice, picked, { last: true }).label).toBe('Finish');
   });
 
   it('takes no pick once answered', () => {

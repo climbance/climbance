@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // marked tile's border reads in its verdict's colour
 export const optionTile = (picked: boolean, open = true, mark?: 'passed' | 'wrong') =>
   cn(
-    'flex gap-3 rounded-xl border px-4 py-2.5 text-left',
+    'flex gap-3 rounded-lg border px-4 py-2.5 text-left',
     picked ? 'border-primary bg-primary-container' : open && 'state-layer',
     mark === 'passed' && 'border-verdict-passed',
     mark === 'wrong' && 'border-verdict-wrong',

@@ -15,7 +15,7 @@ import {
 // the overview's modules and its progress panel: `web-app/pages/knowledge/home/`
 
 /** A module's row on the overview: what comes next in a started module, what a fresh one covers. */
-interface OverviewRow {
+export interface OverviewRow {
   c: Course;
   started: boolean;
   note: string;

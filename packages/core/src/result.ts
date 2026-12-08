@@ -1,10 +1,19 @@
-import { LETTERS } from './courses';
-import { headings } from './lessontext';
+import { subTitle } from './courses';
+import { headings, minutesOf } from './lessontext';
 import type { CardFields } from './records';
-import { answerKey, block } from './reply';
+import { block } from './reply';
 import { mermaidSource } from './diagram';
-import { OPTION_CORRECT, OPTION_PICKED } from './words/queue';
+import {
+  COMMON_MISTAKES,
+  FEEDBACK_CORRECT,
+  FEEDBACK_GUESS,
+  FEEDBACK_YOURS,
+  lessonIn,
+  mistakeBehind,
+  OTHER_MISTAKES,
+} from './words/queue';
 import { isTable } from './table';
+import type { Lesson } from './graph';
 import type { Course, Grade, Question } from './types';
 
 /** One answered question as a result screen shows it. */
@@ -17,64 +26,15 @@ export interface Result {
   reply: string;
   grade?: Grade;
   card?: CardFields;
+  skipped?: true; // a test's question passed over, or left unanswered at its end
 }
 
-/** The learner's own reply, as a missed exam question repeats it. */
-export function youLine(r: Result): string {
-  const you =
-    r.q.format === 'short'
-      ? r.reply
-      : [...r.picked]
-          .sort((a, b) => a - b)
-          .map((p) => LETTERS[p])
-          .join('');
-  return `You: ${you}${r.guess ? ' (guess)' : ''}`;
+/** A test's question passed over: no pick, stored as a wrong answer. */
+export function skippedResult(q: Question, order: number[]): Result {
+  return { q, correct: false, guess: false, order, picked: [], reply: '', skipped: true };
 }
 
-/** An answered option's mark: the correct one passed, a wrong pick wrong. */
-export type OptionMark = { tone: 'passed' | 'wrong'; label: string } | null;
-
-/** Each displayed option's mark once answered, so a wrong pick shows the correct option too. */
-export function optionMarks(r: Result): OptionMark[] {
-  return r.order.map((i, pos) =>
-    r.q.answer.includes(i)
-      ? { tone: 'passed', label: OPTION_CORRECT }
-      : r.picked.includes(pos)
-        ? { tone: 'wrong', label: OPTION_PICKED }
-        : null,
-  );
-}
-
-interface VerdictView {
-  // null on an open question, which the user graded: no verdict is the engine's
-  head: { correct: boolean; text: string } | null;
-  explain: string;
-  note: string;
-  misconceptions: string[]; // one line per wrong pick that embodies one, in displayed order
-}
-
-export function verdictView(r: Result): VerdictView {
-  const q = r.q;
-  const explain = q.explain ? block(q.explain) : '';
-  if (q.format === 'card') return { head: null, explain, note: '', misconceptions: [] };
-  const key = q.format === 'short' ? q.accept[0] : answerKey(q, r.order);
-  const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-  const misconceptions =
-    q.format === 'choice'
-      ? [...r.picked]
-          .sort((a, b) => a - b)
-          .filter((pos) => !q.answer.includes(r.order[pos]) && q.misconceptions[r.order[pos]])
-          .map((pos) => `${LETTERS[pos]} assumes: ${block(q.misconceptions[r.order[pos]])}`)
-      : [];
-  return {
-    head: { correct: r.correct, text: r.correct ? '✓ Correct.' : `✗ Answer: ${key}.` },
-    explain,
-    note,
-    misconceptions,
-  };
-}
-
-/** One row of the learner's answer: a ✓, a ✗ or a · mark, a label, and what explains it. */
+/** One row of an open question's answer: a ✓, a ✗ or a · mark, a label, and what explains it. */
 export interface AnswerRow {
   key: string;
   ok: boolean;
@@ -84,11 +44,10 @@ export interface AnswerRow {
   yours: boolean; // the learner picked it, or fell into it
 }
 
-export type YourAnswer = { kind: 'rows'; rows: AnswerRow[] } | { kind: 'short'; you: string; accepted: string } | null;
-
-/** The "Your answer" section: each option's why, a typed reply, or an open question's ticks. */
-export function yourAnswer(r: Result): YourAnswer {
-  const q = r.q;
+/** An open question's ticks read back: the points missed, and the traps fallen into first. */
+function cardRows(q: Question, card: CardFields): AnswerRow[] {
+  const missed = new Set(card.missed ?? []);
+  const fell = new Set(card.traps ?? []);
   const row = (key: string, ok: boolean, label: string, note = '', yours = false, mark?: string): AnswerRow => ({
     key,
     ok,
@@ -97,33 +56,14 @@ export function yourAnswer(r: Result): YourAnswer {
     note: note ? block(note) : '',
     yours,
   });
-  if (q.format === 'choice' && q.why.length) {
-    const rows = r.order.map((i, pos) =>
-      row(`o${pos}`, q.answer.includes(i), `${LETTERS[pos]}) ${q.why[i] ?? ''}`, '', r.picked.includes(pos)),
+  const points = q.key.map((point, i) => row(`k${i}`, !missed.has(i), `${i + 1}. ${block(point)}`, q.keyDetail[i]));
+  // the traps fallen into lead, so the misconception reads first
+  const traps = [...q.traps.keys()]
+    .sort((a, b) => Number(fell.has(b)) - Number(fell.has(a)))
+    .map((i) =>
+      row(`t${i}`, !fell.has(i), `${'abc'[i]}) ${block(q.traps[i])}`, q.trapsDetail[i], fell.has(i), fell.has(i) ? '✗' : '·'),
     );
-    return { kind: 'rows', rows };
-  }
-  if (q.format === 'short') return { kind: 'short', you: r.reply, accepted: q.accept.join(', ') };
-  if (q.format === 'card' && r.card) {
-    const missed = new Set(r.card.missed ?? []);
-    const fell = new Set(r.card.traps ?? []);
-    const points = q.key.map((point, i) => row(`k${i}`, !missed.has(i), `${i + 1}. ${block(point)}`, q.keyDetail[i]));
-    // the traps fallen into lead, so the misconception reads first
-    const traps = [...q.traps.keys()]
-      .sort((a, b) => Number(fell.has(b)) - Number(fell.has(a)))
-      .map((i) =>
-        row(
-          `t${i}`,
-          !fell.has(i),
-          `${'abc'[i]}) ${block(q.traps[i])}`,
-          q.trapsDetail[i],
-          fell.has(i),
-          fell.has(i) ? '✗' : '·',
-        ),
-      );
-    return { kind: 'rows', rows: [...points, ...traps] };
-  }
-  return null;
+  return [...points, ...traps];
 }
 
 /**
@@ -154,12 +94,74 @@ export function detailSections(q: Question): DetailSection[] {
   return out;
 }
 
-interface LessonLink {
+/** One option as feedback reads it: its own explanation, its verdict and, on a wrong pick, the belief behind it. */
+export interface FeedbackOption {
+  n: number; // the displayed position from 1, as its key
+  text: string;
+  why: string;
+  tone: 'passed' | 'wrong' | null;
+  label: string;
+  mistake: string;
+}
+
+/** The lesson teaching a question, as the panel under its feedback names it. */
+export interface FeedbackLesson {
   course: string;
   slug: string;
   anchor: string; // a section of the lesson, or '' for its start
-  label: string;
+  title: string;
+  note: string;
   read: boolean;
+}
+
+/**
+ * An answered question's feedback, one layout for the queue and a test's
+ * review: `web-app/pages/knowledge/queue/`. Each field is empty where the
+ * question carries nothing for it.
+ */
+export interface FeedbackView {
+  options: FeedbackOption[];
+  reply: { you: string; accepted: string; correct: boolean } | null; // a typed reply
+  rows: AnswerRow[]; // an open question's points and traps
+  explain: string; // only where no option carries its own explanation
+  note: string;
+  sections: DetailSection[];
+  mistakes: string[]; // the pitfalls not already shown under an option
+  mistakesTitle: string;
+  lessons: FeedbackLesson[];
+}
+
+export function feedbackView(r: Result, c: Course | undefined, done?: ReadonlySet<string>): FeedbackView {
+  const q = r.q;
+  const options =
+    q.format === 'choice'
+      ? r.order.map((i, pos): FeedbackOption => {
+          const right = q.answer.includes(i);
+          const yours = r.picked.includes(pos);
+          const wrong = yours && !right;
+          return {
+            n: pos + 1,
+            text: q.choices[i],
+            why: q.why[i] ? block(q.why[i]) : '',
+            tone: right ? 'passed' : wrong ? 'wrong' : null,
+            label: right ? FEEDBACK_CORRECT : wrong ? FEEDBACK_YOURS : '',
+            mistake: wrong && q.misconceptions[i] ? block(q.misconceptions[i]) : '',
+          };
+        })
+      : [];
+  const shown = new Set(options.map((o) => o.mistake).filter(Boolean));
+  const why = options.some((o) => o.why);
+  return {
+    options: options.map((o) => ({ ...o, mistake: o.mistake && mistakeBehind(o.mistake) })),
+    reply: q.format === 'short' ? { you: r.reply, accepted: q.accept.join(', '), correct: r.correct } : null,
+    rows: q.format === 'card' && r.card ? cardRows(q, r.card) : [],
+    explain: !why && q.explain ? block(q.explain) : '',
+    note: r.correct && r.guess ? FEEDBACK_GUESS : '',
+    sections: detailSections(q).filter((x) => x.title !== 'Pitfalls'),
+    mistakes: (q.detail?.pitfalls ?? []).map(block).filter((m) => !shown.has(m)),
+    mistakesTitle: shown.size ? OTHER_MISTAKES : COMMON_MISTAKES,
+    lessons: taughtBy(q, c, done),
+  };
 }
 
 /**
@@ -167,33 +169,23 @@ interface LessonLink {
  * otherwise the lessons teaching its subtopic at its level. `done` holds the
  * read lessons as `course:lesson`.
  */
-export function taughtBy(q: Question, c: Course | undefined, done?: ReadonlySet<string>): LessonLink[] {
+export function taughtBy(q: Question, c: Course | undefined, done?: ReadonlySet<string>): FeedbackLesson[] {
   const graph = c?.graph;
-  if (!graph) return [];
+  if (!c || !graph) return [];
   const [slug, anchor = ''] = q.lesson.split('#');
   const own = q.lesson ? graph.lesson(slug) : undefined;
-  if (own) {
-    const part = anchor ? headings(c.lessonBodies[slug] ?? '')[anchor] : undefined;
-    const read = isRead(own.slug);
-    return [
-      {
-        course: q.course,
-        slug: own.slug,
-        anchor,
-        label: `📖 Learn this: ${own.title}${part ? ` › ${part}` : ''}${read ? READ : ''}`,
-        read,
-      },
-    ];
-  }
-  return graph.teaching(q.sub, q.level).map((x) => {
-    const read = isRead(x.slug);
-    return { course: q.course, slug: x.slug, anchor: '', label: `From lesson: ${x.title}${read ? READ : ''}`, read };
-  });
-
-  function isRead(slug: string): boolean {
-    return !!done?.has(`${q.course}:${slug}`);
-  }
+  const panel = (x: Lesson, at: string, part?: string): FeedbackLesson => {
+    const body = c.lessonBodies[x.slug];
+    const read = !!done?.has(`${q.course}:${x.slug}`);
+    return {
+      course: q.course,
+      slug: x.slug,
+      anchor: at,
+      title: part ? `${x.title} › ${part}` : x.title,
+      note: lessonIn(subTitle(c, q.sub), body ? minutesOf(x, body) : 0, read),
+      read,
+    };
+  };
+  if (own) return [panel(own, anchor, anchor ? headings(c.lessonBodies[slug] ?? '')[anchor] : undefined)];
+  return graph.teaching(q.sub, q.level).map((x) => panel(x, ''));
 }
-
-// as a lesson's note says it: `lessonNote`
-const READ = ' · read';

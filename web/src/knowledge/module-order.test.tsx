@@ -46,7 +46,7 @@ it.each([
   if (formerlyArchived) expect(markup).toContain(`>${PAUSED}<`)
 })
 
-it('shows Quiz size and hides manual sync in web Settings', () => {
+it('shows Test size and hides manual sync in web Settings', () => {
   const markup = renderToStaticMarkup(
     <KnowledgeContext.Provider value={{
       ready: true, user: 'learner', snapshot, records: [], outbox: 0,
@@ -56,7 +56,7 @@ it('shows Quiz size and hides manual sync in web Settings', () => {
       <MemoryRouter initialEntries={['/settings']}><SettingsPage /></MemoryRouter>
     </KnowledgeContext.Provider>,
   )
-  expect(markup).toMatch(/<label[^>]+for="exam_size"[^>]*>Quiz size<\/label>/)
+  expect(markup).toMatch(/<label[^>]+for="exam_size"[^>]*>Test size<\/label>/)
   expect(markup).not.toMatch(/>Sync(?: now)?</i)
 })
 

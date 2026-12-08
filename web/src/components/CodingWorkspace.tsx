@@ -18,14 +18,17 @@ const DESK = '(min-width: 64rem)'
 
 // a sitting's one toolbar, in place of the main navigation: the way back and
 // the title at the left, the sitting's own controls, the scheme and the
-// account at the right. `web-app/pages/shell/README.md`
+// account at the right. A test and a queue open on it too, their progress in
+// `status`. `web-app/pages/shell/README.md`
 export function WorkspaceHeader({
   navigation,
   title,
+  status,
   actions,
 }: {
-  navigation: ReactNode
+  navigation?: ReactNode
   title?: string
+  status?: ReactNode
   actions?: ReactNode
 }) {
   return (
@@ -42,6 +45,7 @@ export function WorkspaceHeader({
         </Link>
         {navigation}
         {title && <h1 className="min-w-0 truncate text-body font-semibold">{title}</h1>}
+        {status}
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
           {actions}
           {actions && <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />}

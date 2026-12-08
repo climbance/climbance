@@ -100,7 +100,7 @@ export const STUDY = 'Study';
 export const STUDY_SUBTOPIC = 'Study this subtopic';
 export const SETTING_LABEL: Record<SettingName, string> = {
   new_per_day: 'New questions per day',
-  exam_size: 'Quiz size',
+  exam_size: 'Test size',
 };
 export function settingRange(name: SettingName): string {
   const [low, high] = SETTING_RANGE[name];
@@ -108,7 +108,7 @@ export function settingRange(name: SettingName): string {
 }
 const SETTING_NOTE: Record<SettingName, string> = {
   new_per_day: 'Questions you see for the first time each day. Reviews have no limit.',
-  exam_size: 'Questions in one quiz.',
+  exam_size: 'Questions in one test.',
 };
 // a study setting's line under its label, ending on the range it takes
 export const settingNote = (name: SettingName) => `${SETTING_NOTE[name]} ${settingRange(name)}.`;

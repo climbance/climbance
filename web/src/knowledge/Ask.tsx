@@ -3,18 +3,12 @@ import { useEffect, useMemo, useReducer } from 'react'
 import {
   block,
   choiceOrder,
-  detailSections,
-  LETTERS,
-  taughtBy,
-  verdictView,
-  yourAnswer,
-  type AnswerRow,
+  feedbackView,
   answeredRight,
   bankAnswer,
   BANK_ANSWER,
   type Course,
   type Question,
-  type YourAnswer,
   type Result,
   ASK_ANSWER,
   ASK_SAID_ELSE,
@@ -22,37 +16,27 @@ import {
   ASK_TICK_RECALLED,
   ASK_TRAPS,
   askChoose,
-  detailAccepted,
-  DETAIL_NONE,
-  DETAIL_YOU,
-  DETAIL_YOUR_ANSWER,
-  DETAIL_YOURS,
-  ANSWER_DETAILS,
+  askKeys,
   askAct,
   askReducer,
   askResult,
   initialAsk,
   keyPointLabel,
-  optionMarks,
-  type OptionMark,
+  skippedResult,
+  TEST_SKIP,
 } from '@climb/core'
 
-import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
-import { Link } from 'react-router'
+import { ArrowRight } from 'lucide-react'
 
-import { Diagram } from '@/components/Diagram'
-import { Disclosure } from '@/components/Disclosure'
 import { Inline } from '@/components/Inline'
-import { Markdown } from '@/components/Markdown'
 import { SectionHeading } from '@/components/SectionHeading'
-import { PlainCode, PythonCode } from '@/components/PythonCode'
-import { optionMarkText, optionTile } from '@/components/optionTile'
-import { Panel } from '@/components/Panel'
+import { PythonCode } from '@/components/PythonCode'
+import { optionTile } from '@/components/optionTile'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { Feedback, FeedbackSections, LessonPanel, OptionKey } from '@/knowledge/Feedback'
 import { useLearner } from '@/knowledge/learner'
-import { lessonPath } from '@/knowledge/paths'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -61,13 +45,13 @@ type Props = {
   head: string // the line naming where the question sits and why it is served
   onAnswered: (r: Result) => void
   onNext: () => void
-  // an exam shows no verdict until its end: the answer moves on at once
+  // a test shows no feedback until its end: an answer or a skip moves on at once
   exam?: { last: boolean }
   // opens an answer's lesson over the queue, which following its link would end
   onLesson?: (course: string, slug: string, anchor: string) => void
 }
 
-// one question, one act at a time: the answer, then the verdict and Next.
+// one question, one act at a time: the answer, then the feedback and Next.
 // `web-app/pages/knowledge/queue/`
 export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Props) {
   // shuffled on each display, so a position carries no answer
@@ -77,16 +61,16 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   const { picked, text, revealed, recalled, fell, wrong, result } = state
   const multi = q.answer.length > 1
   const press = askAct(q, state, exam ?? null)
+  const { catalog } = useLearner()
 
-  // an exam moves on at once; elsewhere the verdict reads before Next
+  // a test moves on at once; a queue shows the feedback before Next
   function act() {
     if (press.act === 'next') return onNext()
     if (press.act === 'reveal') return dispatch({ type: 'reveal' })
     if (!press.enabled) return
     const r = askResult(q, order, state)
     onAnswered(r)
-    if (exam) onNext()
-    else dispatch({ type: 'answered', result: r })
+    if (!exam) dispatch({ type: 'answered', result: r })
   }
   const toggle = (pos: number) => dispatch({ type: 'pick', pos, multi })
 
@@ -95,7 +79,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (
-        event.defaultPrevented || document.querySelector('[role="dialog"]') ||
+        event.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"]') ||
         (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable=true]')) ||
         event.metaKey ||
         event.ctrlKey ||
@@ -117,7 +101,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
   })
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-2xl bg-card">
+    <article className="min-w-0 overflow-hidden rounded-lg bg-card">
       <div className="space-y-stack p-4 sm:p-6">
         <p className="text-meta text-muted-foreground">{head}</p>
         <h2 className="text-headline font-medium text-pretty whitespace-pre-wrap">
@@ -125,18 +109,13 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
         </h2>
         {q.code && <PythonCode code={q.code} />}
 
-        {q.format === 'choice' && (
-          <Choices
-            q={q}
-            order={order}
-            picked={picked}
-            disabled={!!result}
-            marks={result ? optionMarks(result) : undefined}
-            onToggle={toggle}
-          />
+        {result ? (
+          <Feedback view={feedbackView(result, course, catalog?.lessonsDone)} onLesson={onLesson} />
+        ) : (
+          q.format === 'choice' && <Choices q={q} order={order} picked={picked} onToggle={toggle} />
         )}
 
-        {q.format === 'short' && (
+        {q.format === 'short' && !result && (
           <form
             onSubmit={(event) => {
               event.preventDefault()
@@ -150,13 +129,12 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
               spellCheck={false}
               className="font-mono"
               value={text}
-              disabled={!!result}
               onChange={(event) => dispatch({ type: 'text', text: event.target.value })}
             />
           </form>
         )}
 
-        {q.format === 'card' && revealed && (
+        {q.format === 'card' && revealed && !result && (
           <div className="space-y-2">
             <p className="font-medium">{ASK_TICK_RECALLED}</p>
             {q.key.map((point, i) => (
@@ -164,7 +142,6 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
                 key={i}
                 label={keyPointLabel(i, block(point))}
                 on={recalled.has(i)}
-                disabled={!!result}
                 onFlip={() => dispatch({ type: 'recall', i })}
               />
             ))}
@@ -175,44 +152,25 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
                 label={block(trap)}
                 hint={ASK_SAID_TRAP}
                 on={fell.has(i)}
-                disabled={!!result}
                 onFlip={() => dispatch({ type: 'fall', i })}
               />
             ))}
-            <Tick
-              label={ASK_SAID_ELSE}
-              on={wrong}
-              disabled={!!result}
-              onFlip={() => dispatch({ type: 'wrong' })}
-            />
+            <Tick label={ASK_SAID_ELSE} on={wrong} onFlip={() => dispatch({ type: 'wrong' })} />
           </div>
         )}
       </div>
-      {result && (
-        <section className="border-t border-border bg-background">
-          <div className="px-4 py-5 sm:px-6" aria-live="polite">
-            <Verdict r={result} />
-          </div>
-          <Disclosure
-            className="min-h-10 items-center justify-between border-y border-border px-4 text-meta font-medium sm:px-6"
-            summary={(open) => (
-              <>
-                {ANSWER_DETAILS}
-                <ChevronDown aria-hidden className={cn('size-5 transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
-              </>
-            )}
-          >
-            <Details r={result} course={course} onLesson={onLesson} />
-          </Disclosure>
-        </section>
-      )}
-      <footer className={cn('flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6', !result && 'border-t border-border')}>
+      <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-4 py-3 sm:px-6">
         {!result && q.format === 'choice' && order.length > 1 && (
           <span className="mr-auto hidden text-meta text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">
-            Keys 1–{Math.min(9, order.length)} to select
+            {askKeys(Math.min(9, order.length))}
           </span>
         )}
-        <Button className="min-h-11 min-w-24" disabled={!press.enabled} onClick={act}>
+        {exam && (
+          <Button variant="ghost" onClick={() => onAnswered(skippedResult(q, order))}>
+            {TEST_SKIP}
+          </Button>
+        )}
+        <Button className="min-w-24" disabled={!press.enabled} onClick={act}>
           {press.label}{press.act === 'next' && <ArrowRight aria-hidden />}
         </Button>
       </footer>
@@ -224,16 +182,12 @@ function Choices({
   q,
   order,
   picked,
-  disabled,
-  marks,
   onToggle,
 }: {
   q: Question
   order: number[]
   picked: number[]
-  disabled: boolean
-  marks?: OptionMark[] // once answered: the correct tiles, and a wrong pick
-  onToggle?: (pos: number) => void
+  onToggle: (pos: number) => void
 }) {
   const multi = q.answer.length > 1
   return (
@@ -241,30 +195,19 @@ function Choices({
       {multi && <p className="text-meta text-muted-foreground">{askChoose(q.answer.length)}</p>}
       {order.map((i, pos) => {
         const on = picked.includes(pos)
-        const mark = marks?.[pos]
         return (
           <button
             key={pos}
             type="button"
             role={multi ? 'checkbox' : 'radio'}
             aria-checked={on}
-            disabled={disabled}
-            onClick={() => onToggle?.(pos)}
-            className={cn(optionTile(on && !disabled, !disabled, mark?.tone), 'min-h-12 w-full items-center')}
+            onClick={() => onToggle(pos)}
+            className={cn(optionTile(on), 'min-h-12 w-full items-center')}
           >
-            <span className={cn(
-              'grid size-7 shrink-0 place-items-center rounded-md bg-muted text-meta font-semibold',
-              on && !disabled && 'bg-primary text-primary-foreground',
-            )}>{LETTERS[pos]}</span>
+            <OptionKey n={pos + 1} on={on} />
             <span className="flex-1 whitespace-pre-wrap">
               <Inline text={q.choices[i]} />
             </span>
-            {mark && (
-              <span className={cn(optionMarkText(mark.tone), 'flex shrink-0 items-center gap-1')}>
-                {mark.tone === 'passed' ? <Check aria-hidden size={16} /> : <X aria-hidden size={16} />}
-                {mark.label}
-              </span>
-            )}
           </button>
         )
       })}
@@ -273,44 +216,48 @@ function Choices({
 }
 
 /**
- * A question as the queue draws it once answered right, its detail open, for
- * the author's questions page: `web-app/pages/author/questions/`.
+ * A question as the author reads it: each choice with its reason and its
+ * misconception, then the detail and the lesson. `web-app/pages/author/questions/`
  */
 export function Answered({ q, course }: { q: Question; course: Course | undefined }) {
-  const r = answeredRight(q)
+  const view = feedbackView(answeredRight(q), course)
   return (
     <div className="space-y-stack">
       <p className="text-title whitespace-pre-wrap">
         <Inline text={block(q.prompt)} />
       </p>
       {q.code && <PythonCode code={q.code} />}
-      {q.format === 'choice' && (
-        <Choices q={q} order={r.order} picked={r.picked} disabled marks={optionMarks(r)} />
-      )}
-      <Verdict r={r} />
-      <Details r={r} course={course} answered={{ title: BANK_ANSWER, rows: bankAnswer(q) }} />
+      <section className="space-y-1">
+        <SectionHeading sub title={BANK_ANSWER} />
+        {bankAnswer(q).map((row) => (
+          <div key={row.key} className="py-1">
+            <p className="whitespace-pre-wrap">
+              <span className={row.ok ? 'text-verdict-passed' : 'text-verdict-wrong'}>{row.mark} </span>
+              <Inline text={row.label} />
+            </p>
+            {row.note && (
+              <p className="pl-4 text-meta whitespace-pre-wrap text-muted-foreground">
+                <Inline text={row.note} />
+              </p>
+            )}
+          </div>
+        ))}
+      </section>
+      <FeedbackSections view={view} />
+      {view.lessons.map((x) => (
+        <LessonPanel key={x.slug} lesson={x} />
+      ))}
     </div>
   )
 }
 
-function Tick(props: {
-  label: string
-  hint?: string
-  on: boolean
-  disabled: boolean
-  onFlip: () => void
-}) {
+function Tick(props: { label: string; hint?: string; on: boolean; onFlip: () => void }) {
   return (
     <label
       // one option tile, as a choice is drawn: picked reads bordered and tinted
       className={cn(optionTile(props.on), 'items-start')}
     >
-      <Checkbox
-        checked={props.on}
-        disabled={props.disabled}
-        onCheckedChange={props.onFlip}
-        className="mt-1"
-      />
+      <Checkbox checked={props.on} onCheckedChange={props.onFlip} className="mt-1" />
       <span className="flex-1">
         <span className="whitespace-pre-wrap">
           <Inline text={props.label} />
@@ -318,128 +265,5 @@ function Tick(props: {
         {props.hint && <span className="block text-meta text-muted-foreground">{props.hint}</span>}
       </span>
     </label>
-  )
-}
-
-export function Verdict({ r }: { r: Result }) {
-  const { head, explain, note, misconceptions } = verdictView(r)
-  return (
-    <div className="space-y-2 leading-relaxed">
-      {head && (
-        <p
-          className={cn('font-medium', head.correct ? 'text-verdict-passed' : 'text-verdict-wrong')}
-        >
-          {head.text}
-        </p>
-      )}
-      {explain && (
-        <p className="whitespace-pre-wrap">
-          <Inline text={explain} />
-        </p>
-      )}
-      {misconceptions.map((line) => (
-        <p key={line} className="whitespace-pre-wrap">
-          <Inline text={line} />
-        </p>
-      ))}
-      {note && <p className="text-meta text-muted-foreground">{note}</p>}
-    </div>
-  )
-}
-
-export function Details({
-  r,
-  course,
-  onLesson,
-  answered,
-}: {
-  r: Result
-  course: Course | undefined
-  onLesson?: (course: string, slug: string, anchor: string) => void
-  // the author's reading in place of the learner's own answer: `bankAnswer`
-  answered?: { title: string; rows: AnswerRow[] }
-}) {
-  const answer: YourAnswer = answered ? { kind: 'rows', rows: answered.rows } : yourAnswer(r)
-  const sections = detailSections(r.q)
-  const { catalog } = useLearner()
-  const lessons = taughtBy(r.q, course, catalog?.lessonsDone)
-  return (
-    <Panel>
-      {answer && (
-        <Section title={answered?.title ?? DETAIL_YOUR_ANSWER}>
-          {answer.kind === 'rows' ? (
-            answer.rows.map((row) => (
-              <div key={row.key} className={cn('rounded-md px-2 py-1', row.yours && 'bg-muted')}>
-                <p className="whitespace-pre-wrap">
-                  <span className={row.ok ? 'text-verdict-passed' : 'text-verdict-wrong'}>
-                    {row.mark}{' '}
-                  </span>
-                  <Inline text={row.label} />
-                  {row.yours && <span className="text-muted-foreground">{DETAIL_YOURS}</span>}
-                </p>
-                {row.note && (
-                  <p className="pl-4 text-meta whitespace-pre-wrap text-muted-foreground">
-                    <Inline text={row.note} />
-                  </p>
-                )}
-              </div>
-            ))
-          ) : (
-            <p>
-              {DETAIL_YOU} <span className="font-mono">{answer.you}</span>
-              <span className="text-muted-foreground">{detailAccepted(answer.accepted)}</span>
-            </p>
-          )}
-        </Section>
-      )}
-      {sections.map((x) => (
-        <Section key={x.title} title={x.title}>
-          {'mermaid' in x ? (
-            <Diagram source={x.mermaid} />
-          ) : 'table' in x ? (
-            <Markdown>{x.table}</Markdown>
-          ) : 'code' in x ? (
-            <PlainCode wrap={x.wrap}>{x.code}</PlainCode>
-          ) : 'items' in x ? (
-            <ul className="list-disc space-y-1 pl-5">
-              {x.items.map((item, i) => (
-                <li key={i} className="whitespace-pre-wrap">
-                  <Inline text={item} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="whitespace-pre-wrap">
-              <Inline text={x.text} />
-            </p>
-          )}
-        </Section>
-      ))}
-      {!answer && sections.length === 0 && (
-        <p className="text-meta text-muted-foreground">{DETAIL_NONE}</p>
-      )}
-      {lessons.map((x) => (
-        <p key={x.slug} className="text-meta">
-          {onLesson ? (
-            <Button variant="ghost" size="compact" onClick={() => onLesson(x.course, x.slug, x.anchor)}>
-              {x.label}
-            </Button>
-          ) : (
-            <Button variant="ghost" size="compact" asChild>
-              <Link to={lessonPath(x.course, x.slug, x.anchor)}>{x.label}</Link>
-            </Button>
-          )}
-        </p>
-      ))}
-    </Panel>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-1">
-      <SectionHeading sub title={title} />
-      {children}
-    </section>
   )
 }

@@ -16,7 +16,7 @@ import {
   heroNote,
   firstCard,
   firstVisit,
-  moduleRows,
+  overviewRows,
   fundamentalsRow,
   PAUSED,
   QUESTIONS_PASSED,
@@ -51,8 +51,8 @@ export function BoardPage() {
   const { board: learnerBoard, now } = useLearner()
   const algorithms = useMemo(() => {
     const all = learnerBoard(null)
-    const row = all && moduleRows(all, now).find((one) => one.c.slug === 'algo')
-    return all && row ? { row, view: fundamentalsRow(all, row) } : null
+    const row = all && overviewRows(all, now).find((one) => one.c.slug === 'algo')
+    return row ? { row, view: fundamentalsRow(row) } : null
   }, [learnerBoard, now])
   const [shown] = useState(() => Date.now())
   const cards = board.data?.cards ?? []

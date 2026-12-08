@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
 import { APP_HOME, LOADING, knowledgeModuleSegment } from '@climb/core'
@@ -7,6 +7,7 @@ import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
 import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
+import { PracticeContext } from '@/lib/practice'
 import { AuthorLayout } from '@/components/AuthorLayout'
 import { AuthorGenerationPage } from '@/pages/AuthorGenerationPage'
 import { AuthorPage } from '@/pages/AuthorPage'
@@ -70,14 +71,17 @@ function App() {
   const readingPolicy = useMatch(PRIVACY) !== null
   const readingTerms = useMatch(TERMS) !== null
   const open = signingIn || readingPolicy || readingTerms
+  // a test's or a queue's question screen: the page frame without its navigation
+  const [practice, setPractice] = useState(false)
 
   // the copy is kept for a session alone: the three pages open without one
   const Session = open ? Fragment : KnowledgeProvider
 
   return (
+    <PracticeContext.Provider value={setPractice}>
     <Session>
-      {workspace ? null : !open && <NavMenu />}
-      <Frame workspace={workspace} bare={signingIn}>
+      {workspace || practice ? null : !open && <NavMenu />}
+      <Frame workspace={workspace} bare={signingIn} practice={practice}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>
             <Routes>
@@ -126,6 +130,7 @@ function App() {
         </Broke>
       </Frame>
     </Session>
+    </PracticeContext.Provider>
   )
 }
 
@@ -133,10 +138,12 @@ function App() {
 function Frame({
   workspace,
   bare,
+  practice,
   children,
 }: {
   workspace: boolean
   bare: boolean
+  practice: boolean
   children: ReactNode
 }) {
   // the login fills the window with its own two columns: `web-app/pages/login/`
@@ -147,7 +154,7 @@ function Frame({
         {children}
       </main>
     )
-  return <PageFrame>{children}</PageFrame>
+  return <PageFrame practice={practice}>{children}</PageFrame>
 }
 
 export default App

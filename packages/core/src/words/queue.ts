@@ -1,10 +1,14 @@
 // what the knowledge screens say about the queue: the web app adds the look
 // alone, and reads each sentence from here
 import { NEW_STEP } from '../queue';
+import { counted } from '../screens';
 
 // a running queue, and its summary
 export const QUEUE_DONE = 'Done';
-export const QUEUE_STOP = 'Stop';
+export const QUEUE_STOP = 'Stop studying';
+export const studyBar = (scope: string) => `Study · ${scope}`;
+export const STUDY_ALL = 'Fundamentals';
+export const STUDY_REVIEWS = 'Reviews';
 export const QUEUE_RAISE = `Allow ${NEW_STEP} more new questions`;
 export const STUDY_RAISE = `Allow ${NEW_STEP} more new questions today`;
 export const STUDY_LIMIT_REACHED = "You've reached today's limit for new questions.";
@@ -37,39 +41,75 @@ export const delayedNote = (n: number, since: string) =>
 
 // one question
 export const ASK_NEXT = 'Next';
-const ASK_SUBMIT = 'Submit';
+export const ASK_SUBMIT = 'Submit';
 export const ASK_REVEAL = 'Reveal';
 export const ASK_ANSWER = 'Answer';
 export const ASK_TICK_RECALLED = 'Tick the points you recalled';
 export const ASK_TRAPS = 'Common wrong answers';
 export const ASK_SAID_TRAP = 'I said this';
 export const ASK_SAID_ELSE = 'I also said something else wrong';
-// an answered option's mark, beside its tile
-export const OPTION_CORRECT = 'Correct';
-export const OPTION_PICKED = 'Your pick, wrong';
 export const askChoose = (n: number) => `Choose ${n}`;
+export const askKeys = (n: number) => `Keys 1–${n} to select · Enter for the next question`;
 
-/** The answer's press: an exam moves on at once, and its last question finishes it. */
-export function askSubmit(exam: boolean, last: boolean): string {
-  if (!exam) return ASK_SUBMIT;
-  return last ? 'Submit and finish' : ASK_NEXT;
+// an answer's feedback: `web-app/pages/knowledge/queue/`
+export const FEEDBACK_CORRECT = 'Correct';
+export const FEEDBACK_YOURS = 'Your answer';
+export const FEEDBACK_ACCEPTED = 'Accepted';
+export const FEEDBACK_GUESS = 'Guessed: not counted as passed, so it comes back.';
+export const mistakeBehind = (belief: string) => `The mistake behind it: ${belief}`;
+export const OTHER_MISTAKES = 'Other common mistakes';
+export const COMMON_MISTAKES = 'Common mistakes';
+export const READ_THE_LESSON = 'Read the lesson';
+export const lessonIn = (sub: string, minutes: number, read: boolean) =>
+  [`Lesson in ${sub}`, minutes ? aboutMinutes(minutes) : null, read ? 'read' : null].filter(Boolean).join(' · ');
+
+// a test: its start, its run, its results and its missed review. `web-app/pages/knowledge/test/`
+export const TEST = 'Test';
+export const testTitle = (module: string) => `Take a test on ${module}`;
+export const TEST_ABOUT =
+  'A fixed set of questions, with no feedback until the end. The ones you get wrong or skip come back in your reviews. ' +
+  "A question you haven't seen before counts toward today's new questions.";
+export const TEST_SIZE = 'Questions';
+export const testAll = (n: number) => `All ${n}`;
+export const testOpen = (n: number) => `${counted(n, 'question')} ${n === 1 ? 'is' : 'are'} open in this module.`;
+export const TEST_BACK = 'Back to the module';
+export const TEST_START = 'Start the test';
+export const testBarTitle = (name: string, scope: string) => `${name} · ${scope}`;
+export const testAt = (i: number, n: number) => `Question ${i} of ${n}`;
+export const TEST_END = 'End the test';
+export const TEST_END_TITLE = 'End the test now?';
+export const testEndNote = (n: number) =>
+  `${counted(n, 'question')} ${n === 1 ? 'is' : 'are'} unanswered and ${n === 1 ? 'counts' : 'count'} as skipped.`;
+export const TEST_KEEP = 'Keep answering';
+export const TEST_SKIP = 'Skip';
+export const testScore = (score: number, n: number) => `${score} of ${n} correct`;
+export const testTaken = (name: string, n: number) => `${name} of ${counted(n, 'question')}, taken today.`;
+export const testReview = (n: number) => `Review ${n} missed`;
+export const testBackTo = (module: string) => `Back to ${module}`;
+export const TEST_BACK_STUDYING = 'Back to studying';
+export const TEST_BY_TOPIC = 'By topic';
+export const TEST_THIS = 'This test';
+export const TEST_CORRECT = 'Correct';
+export const TEST_WRONG = 'Wrong';
+export const TEST_SKIPPED = 'Skipped';
+export const TEST_ANOTHER = 'Take another test';
+export const BACK_TO_RESULTS = 'Back to results';
+export const missedAt = (i: number, n: number) => `Missed ${i} of ${n}`;
+export const MISSED_PREVIOUS = 'Previous';
+export const missedNext = (i: number, n: number) => `Next missed (${i} of ${n})`;
+
+/**
+ * What comes back in the reviews: a wrong or skipped answer is stored, and a
+ * question left unanswered at the end is not. `core-package/knowledge/exams.md`
+ */
+export function testComeBack(stored: number, unanswered: number): string {
+  const back = stored === 1 ? 'The one you missed comes back' : `The ${stored} you missed come back`;
+  if (!unanswered) return stored ? `${back} in your reviews.` : '';
+  const left = unanswered === 1 ? "The one left unanswered doesn't" : `The ${unanswered} left unanswered don't`;
+  if (!stored) return `${left} come back in your reviews.`;
+  const got = stored === 1 ? 'The one you got wrong or skipped comes back' : `The ${stored} you got wrong or skipped come back`;
+  return `${got} in your reviews. ${left}.`;
 }
-
-// the verdict's detail
-export const ANSWER_DETAILS = 'Answer details';
-export const DETAIL_YOUR_ANSWER = 'Your answer';
-export const DETAIL_YOURS = ' ← you';
-export const DETAIL_YOU = 'You:';
-export const detailAccepted = (accepted: string) => ` · accepted: ${accepted}`;
-export const DETAIL_NONE = 'No detail for this question yet.';
-
-// a level exam's choices, its run and its results
-export const EXAM_NOTE = 'No feedback until the end.';
-export const EXAM_CHOOSE_MODULE = 'Choose a module';
-export const EXAM_SIZE = 'Questions';
-export const EXAM_DONE = 'Done';
-export const examReviewMissed = (n: number) => `Review missed (${n})`;
-export const examReviewNext = (last: boolean) => (last ? 'Back to results' : 'Next missed');
 
 // the lessons, and a lesson
 export const LESSONS_TITLE = 'Lessons';

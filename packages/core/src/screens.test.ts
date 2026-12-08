@@ -60,21 +60,14 @@ describe('question head', () => {
   const [c] = cat.courses;
   const q = cat.questions.find((x) => x.id === 'a')!;
 
-  it('ends on the queue tag', () => {
-    expect(questionHead(c, DEFAULT_RULES, q, 'new')).toBe('Types › Ints · Foundation · concept · new');
-  });
-
-  it('names a known kind as a learner reads it', () => {
-    /** The head line reads `Predict the output`, not the raw `output`. */
-    expect(questionHead(c, DEFAULT_RULES, { ...q, kind: 'output' }, '')).toBe(
-      'Types › Ints · Foundation · Predict the output',
-    );
+  it('ends on the queue tag, an unseen question read as new', () => {
+    /** The kind is left out: the question itself shows what it asks. */
+    expect(questionHead(c, DEFAULT_RULES, q, 'unseen')).toBe('Types › Ints · Foundation · New');
+    expect(questionHead(c, DEFAULT_RULES, q, '')).toBe('Types › Ints · Foundation');
   });
 
   it('marks a question served before its learning step is due', () => {
-    expect(questionHead(c, DEFAULT_RULES, q, 'weak', true)).toBe(
-      'Types › Ints · Foundation · concept · weak · learning step, early',
-    );
+    expect(questionHead(c, DEFAULT_RULES, q, 'weak', true)).toBe('Types › Ints · Foundation · Weak · learning step, early');
   });
 });
 
@@ -106,8 +99,10 @@ describe('next up', () => {
 });
 
 describe('count lines', () => {
-  it('leaves the learning count out where nothing is in a step', () => {
-    expect(queueLine({ reviews: 3, learning: 2, newLeft: 0 })).toBe('3 due · 2 learning · 0 new left today');
+  it('leaves every zero count out, and counts one review in the singular', () => {
+    expect(queueLine({ reviews: 3, learning: 0, newLeft: 10 })).toBe('3 reviews · 10 new left today');
+    expect(queueLine({ reviews: 1, learning: 2, newLeft: 0 })).toBe('1 review · 2 learning');
+    expect(queueLine({ reviews: 0, learning: 0, newLeft: 0 })).toBe('');
   });
 
 });
