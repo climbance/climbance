@@ -34,7 +34,7 @@ import {
 type Studied = components['schemas']['Studied'];
 
 /** One rung under a form it practises, with its record once a run is open. */
-export interface FormRung {
+interface FormRung {
   problemId: string;
   title: string;
   difficulty: string | null;

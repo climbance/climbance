@@ -7,7 +7,7 @@ const WS_ALL = new RegExp(`[${WS}]+`, 'g');
 const WS_EDGES = new RegExp(`^[${WS}]+|[${WS}]+$`, 'g');
 const QUOTE_EDGES = /^[`'"]+|[`'"]+$/g;
 
-export function pyStrip(text: string): string {
+function pyStrip(text: string): string {
   return text.replace(WS_EDGES, '');
 }
 
@@ -21,19 +21,6 @@ export function normalize(text: string, caseSensitive: boolean): string {
 export function splitGuess(reply: string): [string, boolean] {
   const r = pyStrip(reply);
   return r.endsWith('?') ? [r.slice(0, -1), true] : [r, false];
-}
-
-/** An estimate's number: digits with an optional exponent, commas, spaces and a leading `$` dropped. */
-export function parseEstimate(text: string): number | null {
-  const t = pyStrip(text).replace(/[,\s]/g, '').replace(/^\$/, '');
-  if (!/^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return null;
-  const n = Number(t);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-/** Within the item's factor of the key, either side: an engineer estimates to an order. */
-export function withinFactor(n: number, e: { computed: number; factor: number }): boolean {
-  return n >= e.computed / e.factor && n <= e.computed * e.factor;
 }
 
 /** True when the reply carries an answer, i.e. is not empty after dropping `?`s. */
@@ -97,7 +84,7 @@ function commonPrefix(a: string, b: string): string {
 }
 
 /** One run of authored prose: code where the author wrote backticks. */
-export interface Span {
+interface Span {
   text: string;
   code: boolean;
 }

@@ -26,7 +26,7 @@ export interface GraphArrow extends GraphLink {
   points: Point[];
 }
 
-export interface CardGraphPlan {
+interface CardGraphPlan {
   wide: GroupPlan[];
   narrow: GroupPlan[];
   unlinked: string[];

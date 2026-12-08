@@ -11,7 +11,7 @@ import { newRecord } from './sync';
 import { BASELINE_NAME, DELAYED_NAME } from './words/queue';
 import type { AttemptRecord, Course, Question, RaiseRecord, SessionRecord, Status } from './types';
 
-export type QueueItem =
+type QueueItem =
   | { q: Question; tag: Status; fresh: boolean; early: boolean }
   | { lesson: LessonItem }
   | { baseline: BaselineItem }
@@ -107,7 +107,7 @@ export class QueueRun {
 
   /** Records the answer to the current question, and returns the attempt to store. */
   answer(r: Result): AttemptRecord {
-    const rec = makeAttempt(isoNow(), r.q.course, r.q.id, r.correct, r.guess, r.grade, r.card, undefined, r.drill);
+    const rec = makeAttempt(isoNow(), r.q.course, r.q.id, r.correct, r.guess, r.grade, r.card);
     this.mine.push(rec);
     this.results = [...this.results, r];
     if (this.current && 'q' in this.current && this.current.fresh) this.introduced++;
@@ -207,7 +207,7 @@ export class QueueRun {
   }
 }
 
-export type ExamPhase = 'ask' | 'done' | 'review';
+type ExamPhase = 'ask' | 'done' | 'review';
 
 /** What an exam stores at its end, together. */
 export interface ExamRecords {
@@ -216,7 +216,7 @@ export interface ExamRecords {
 }
 
 /** An exam's records as the lines a client stores, in order: the answers, then the stint. */
-export type ExamLine =
+type ExamLine =
   | { kind: 'attempt'; record: AttemptRecord }
   | { kind: 'session'; record: SessionRecord };
 

@@ -1,6 +1,6 @@
 // a browser page's grid, its columns and its sort: `web-app/pages/author/browser.md`
 
-export type SortOrder = 'asc' | 'desc';
+type SortOrder = 'asc' | 'desc';
 
 export interface GridSort {
   column: string;
@@ -57,9 +57,9 @@ export function gridSorted<R>(rows: R[], columns: GridColumn<R>[], sort: GridSor
 }
 
 // pages are cut in the browser, over every matching row: `browser.md`
-export const PAGE_SIZE = 50;
+const PAGE_SIZE = 50;
 
-export interface GridPage<R> {
+interface GridPage<R> {
   rows: R[];
   page: number;
   pages: number;

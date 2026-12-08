@@ -2,7 +2,7 @@
 
 const MAX_LEVEL = 3;
 
-export interface RawLesson {
+interface RawLesson {
   title?: string;
   file?: string;
   teaches?: string[];
@@ -21,7 +21,7 @@ export interface RawGraph {
   [future: string]: unknown; // unknown keys are ignored
 }
 
-export type Edge = [from: string, to: string, offset: number];
+type Edge = [from: string, to: string, offset: number];
 
 /** A reading node: teaches quiz levels, needs quiz levels or other lessons. */
 export interface Lesson {
@@ -80,7 +80,7 @@ const isInt = (x: unknown): x is number => typeof x === 'number' && Number.isInt
 const repr = (x: unknown) => (typeof x === 'string' ? `'${x}'` : String(x));
 
 /** "subtopic@level" -> [subtopic, level], or null when malformed or unknown. */
-export function parseRef(ref: unknown, subs: Set<string>): [string, number] | null {
+function parseRef(ref: unknown, subs: Set<string>): [string, number] | null {
   if (typeof ref !== 'string' || !ref.includes('@')) return null;
   const at = ref.lastIndexOf('@');
   const s = ref.slice(0, at);

@@ -10,11 +10,10 @@ import { counted } from './screens';
 
 export type AuthorCard = components['schemas']['AuthorCard'];
 export type AuthorCardRow = components['schemas']['AuthorCardRow'];
-export type AuthorRung = components['schemas']['AuthorRung'];
 export type AuthorProblemRow = components['schemas']['AuthorProblemRow'];
 export type AuthorProblem = components['schemas']['AuthorProblem'];
 type TemplateCounts = components['schemas']['TemplateCounts'];
-export type AttentionFlag = components['schemas']['AttentionFlag'];
+type AttentionFlag = components['schemas']['AttentionFlag'];
 
 export const CARD_BANK_TITLE = 'Cards';
 export const PROBLEM_BANK_TITLE = 'Problems';
@@ -29,11 +28,10 @@ export const REQUIRES = 'Requires';
 export const REQUIRED_BY = 'Required by';
 export const LADDER = 'Ladder';
 export const NO_RUNG = 'No problem fills a rung yet.';
-export const CORE = 'core';
 export const REQUIRED = 'required';
 export const CASES = 'Cases';
 export const DIFFICULTY = 'Difficulty';
-export const STANDING = 'standing';
+const STANDING = 'standing';
 export const NO_RATING = 'no rating';
 export const NO_SOLUTION = 'No solution is stored.';
 export const NO_CASE = 'No case is stored.';
@@ -60,7 +58,7 @@ export function cardQuery(f: CardFilter): string {
   return q.toString();
 }
 
-export interface CardBankView {
+interface CardBankView {
   modules: BankChip[];
   depths: BankChip[];
   filtered: boolean;
@@ -116,7 +114,7 @@ export const cardHeadLine = (one: AuthorCardRow) =>
 export const formsLabel = (one: AuthorCardRow) => (one.optional ? `${one.core} + ${one.optional}` : `${one.core}`);
 /** The ladder's rungs against the selector's size, as `5/6`. */
 export const rungsLabel = (one: AuthorCardRow) => `${one.rungs}/${one.size}`;
-export const gapsLabel = (gaps: string[]) =>
+const gapsLabel = (gaps: string[]) =>
   gaps.length ? `${counted(gaps.length, 'gap')}: ${gaps.join(', ')}` : 'no gap';
 
 export const CARD_COLUMNS: GridColumn<AuthorCardRow>[] = [
@@ -160,11 +158,11 @@ const STATUSES: ProblemStatus[] = ['served', 'retired'];
 type RetirementReason = components['schemas']['RetirementReason'];
 const REASONS: RetirementReason[] = ['defective', 'copied'];
 
-export type ProblemLanded = '1d' | '7d' | '30d';
+type ProblemLanded = '1d' | '7d' | '30d';
 const LANDED: ProblemLanded[] = ['1d', '7d', '30d'];
 const LANDED_DAYS: Record<ProblemLanded, number> = { '1d': 1, '7d': 7, '30d': 30 };
 // `any` is every flagged row: the inbox links to it
-export type ProblemFlag = 'any' | AttentionFlag;
+type ProblemFlag = 'any' | AttentionFlag;
 const FLAGS: ProblemFlag[] = ['any', 'untagged', 'titled', 'unrated', 'off-band', 'requested'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -232,7 +230,7 @@ const problemHas = (one: AuthorProblemRow, f: ProblemFilter, now: number) =>
   landedHas(one, f.landed, now) &&
   flagHas(one, f.flag);
 
-export type ProblemMenuField = keyof ProblemFilter;
+type ProblemMenuField = keyof ProblemFilter;
 
 /** `value` null is the option clearing the filter. */
 export interface MenuOption {
@@ -242,7 +240,7 @@ export interface MenuOption {
   on: boolean;
 }
 
-export interface ProblemMenu {
+interface ProblemMenu {
   field: ProblemMenuField;
   /** The trigger: the field's name, and its value once one is picked. */
   label: string;
@@ -250,7 +248,7 @@ export interface ProblemMenu {
   search: boolean;
 }
 
-export const MENU_ANY = 'any';
+const MENU_ANY = 'any';
 export const MENU_SEARCH = 'Search';
 const MENU_NAMES: Record<ProblemMenuField, string> = {
   status: 'status',
@@ -262,7 +260,7 @@ const MENU_NAMES: Record<ProblemMenuField, string> = {
   flag: 'flag',
 };
 
-export interface ProblemBankView {
+interface ProblemBankView {
   menus: ProblemMenu[];
   filtered: boolean;
   rows: AuthorProblemRow[];
@@ -335,7 +333,7 @@ export const expectedText = (expected: unknown) => JSON.stringify(expected) ?? '
 
 // the size names a case heavy enough that its cut line hides most of it
 const KB = 1024;
-export const sizeLabel = (bytes: number) =>
+const sizeLabel = (bytes: number) =>
   bytes < KB * KB ? `${Math.round(bytes / KB)} KB` : `${(bytes / KB / KB).toFixed(1)} MB`;
 
 export function caseNote(one: { round?: number | null; repeats: number; size?: number }): string {
@@ -408,7 +406,7 @@ export const problemRowLink = (id: string) => `/author/problems#${id.slice(0, 8)
 export const templateProblemsLink = (template: string) =>
   `/author/problems?${new URLSearchParams({ template }).toString()}`;
 
-export interface ProblemCommand {
+interface ProblemCommand {
   label: string;
   command: string;
 }

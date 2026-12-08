@@ -3,12 +3,14 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  arrange,
   crossings,
   layoutClusters,
-  layoutGraph,
   lineage,
   parseGraph,
   type Course,
+  type Graph,
+  type MapEdge,
   type RawGraph,
 } from './index';
 
@@ -53,9 +55,19 @@ const tinyGraph = parseGraph(
   new Set(['a', 'b', 'c', 'd', 'e']),
 ).graph!;
 
+/** A course's subtopics arranged in columns by their depth in the graph. */
+function columns(course: Course, graph: Graph) {
+  const listed = course.topics.flatMap((t) => t.subs.map((sub) => ({ sub, topic: t.slug, kind: 'quiz' as const })));
+  const known = new Set(listed.map((n) => n.sub));
+  const edges: MapEdge[] = graph.edges
+    .filter(([f, to]) => known.has(f) && known.has(to) && f !== to)
+    .map(([f, to, offset]) => ({ from: to, to: f, offset, kind: 'prereq' }));
+  return arrange(listed, new Map(listed.map((n) => [n.sub, graph.depth(n.sub)])), edges);
+}
+
 describe('graph layout', () => {
   it('puts every prerequisite in an earlier layer', () => {
-    const l = layoutGraph(tiny, tinyGraph);
+    const l = columns(tiny, tinyGraph);
     const layer = new Map(l.nodes.map((n) => [n.sub, n.layer]));
     for (const e of l.edges) expect(layer.get(e.from)!).toBeLessThan(layer.get(e.to)!);
     expect(l.layers).toBe(3);
@@ -63,28 +75,11 @@ describe('graph layout', () => {
   });
 
   it('is deterministic', () => {
-    expect(layoutGraph(tiny, tinyGraph)).toEqual(layoutGraph(tiny, tinyGraph));
-  });
-
-  it('places a lesson just left of what it teaches', () => {
-    const g = parseGraph(
-      {
-        format: 2,
-        needs: { c: ['a'] },
-        lesson: { l: { title: 'L', file: 'l.md', teaches: ['c@0'], needs: ['a@0'] } },
-      },
-      new Set(['a', 'b', 'c', 'd', 'e']),
-    ).graph!;
-    const l = layoutGraph(tiny, g, true);
-    const col = new Map(l.nodes.map((n) => [n.sub, n.layer]));
-    expect(l.nodes.find((n) => n.sub === 'lesson:l')?.kind).toBe('lesson');
-    expect(col.get('lesson:l')!).toBeLessThan(col.get('c')!);
-    expect(col.get('a')!).toBeLessThan(col.get('lesson:l')!);
-    expect(layoutGraph(tiny, g, false).nodes.some((n) => n.kind === 'lesson')).toBe(false);
+    expect(columns(tiny, tinyGraph)).toEqual(columns(tiny, tinyGraph));
   });
 
   it('finds ancestors and descendants', () => {
-    const l = layoutGraph(tiny, tinyGraph);
+    const l = columns(tiny, tinyGraph);
     expect([...lineage(l.edges, 'c')].sort()).toEqual(['a', 'c', 'e']);
   });
 
@@ -93,7 +88,7 @@ describe('graph layout', () => {
     const { course, raw } = py!;
     const { graph, errors } = parseGraph(raw, new Set(course.topics.flatMap((t) => t.subs)));
     expect(errors).toEqual([]);
-    const l = layoutGraph(course, graph!);
+    const l = columns(course, graph!);
     const layerOf = new Map(l.nodes.map((n) => [n.sub, n.layer]));
     const laid: string[][] = Array.from({ length: l.layers }, () => []);
     for (const n of [...l.nodes].sort((a, b) => a.index - b.index)) laid[n.layer].push(n.sub);

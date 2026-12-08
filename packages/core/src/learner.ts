@@ -15,7 +15,7 @@ export interface LearnerLog {
   raises: RaiseRecord[];
 }
 
-export interface Learner {
+interface Learner {
   catalog: Catalog | null; // none before the snapshot is read
   board: (only?: string | null) => Board | null;
   newPerDay: number;

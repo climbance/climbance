@@ -11,7 +11,7 @@ too. Shared fixtures hold `packages/core` and the server to these files.
 
 ## Foundations release
 
-The server selects Level 0 questions and drills for the learner snapshot.
+The server selects Level 0 questions for the learner snapshot.
 The web app filters cached snapshots to Level 0 before building a board.
 The topic map and queues share that board with review and exams.
 Progress counts released questions and uses the existing group pass threshold

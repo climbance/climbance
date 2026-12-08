@@ -5,7 +5,6 @@ import type { Course } from './types';
 import { SECTION_KNOWLEDGE } from './words/pages';
 
 export const FOUNDATIONS = SECTION_KNOWLEDGE;
-export const FOUNDATIONS_COMPLETE = 'Fundamentals complete';
 export const FOUNDATIONS_LEVEL = 0;
 
 export function foundationsProgress(b: Board, c: Course, topic?: string, sub?: string) {

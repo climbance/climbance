@@ -362,8 +362,7 @@ before a question rests on it, by the field the kind names.
 Two other ways of checking a trade-off were rejected.
 
 - **Holding trade-off claims back until a simulator runs a design.** The
-  module and its drills would then hold no trade-off, the larger part of the
-  subject.
+  module would then hold no trade-off, the larger part of the subject.
 - **A key derived from quoted premises alone.** The key would then rest on a
   source's wording, and no quote states the case the question asks. That is
   the weakness of grading a design by a rubric.

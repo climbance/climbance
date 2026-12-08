@@ -11,8 +11,8 @@ type Studied = components['schemas']['Studied'];
 type ListedCard = components['schemas']['ListedCard'];
 
 export const SOLVED_TAB = 'Solved';
-export const BACK_TO_THE_CARD = 'Back to the card';
-export const openTheCard = (title: string) => `Open the ${title} card`;
+const BACK_TO_THE_CARD = 'Back to the card';
+const openTheCard = (title: string) => `Open the ${title} card`;
 
 export interface SolvedView {
   // the time to solve where the timer ran
@@ -22,7 +22,7 @@ export interface SolvedView {
 }
 
 // null where the page knows of the solve but holds no submission of it
-export function solvedHeading(made: Pick<Submitted, 'attempt'> | null): string {
+function solvedHeading(made: Pick<Submitted, 'attempt'> | null): string {
   const time = made?.attempt.time_to_solve_sec;
   return time != null ? `Solved in ${duration(time)}` : 'Solved';
 }

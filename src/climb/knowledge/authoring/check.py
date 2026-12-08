@@ -10,9 +10,7 @@ from pathlib import Path
 from climb.knowledge.authoring.concept_rules import filed, records, shared, taught
 from climb.knowledge.authoring.course import Report, load
 from climb.knowledge.authoring.designs import designs
-from climb.knowledge.authoring.drills import drills
 from climb.knowledge.authoring.execution import Runs
-from climb.knowledge.authoring.judging import judged
 from climb.knowledge.authoring.layout import box_drawing, text_fences, widths
 from climb.knowledge.authoring.lessons import lessons_run
 from climb.knowledge.authoring.likeness import overlaps
@@ -21,7 +19,6 @@ from climb.knowledge.authoring.pairing import paired
 from climb.knowledge.authoring.prose import prose
 from climb.knowledge.authoring.quotes import quoted
 from climb.knowledge.authoring.repeats import repeats
-from climb.knowledge.authoring.sampling import sampled
 from climb.knowledge.authoring.snippets import interpreters, snippets, versions
 from climb.knowledge.authoring.static import (
     centres,
@@ -40,7 +37,6 @@ from climb.knowledge.authoring.static import (
     verdicts,
 )
 from climb.knowledge.authoring.tools import tool_outputs, transcripts
-from climb.knowledge.authoring.tracing import traced
 from climb.knowledge.authoring.witnesses import witnesses
 from climb.knowledge.check import refusals
 from climb.knowledge.files import read_module
@@ -103,9 +99,6 @@ def check(
                 ran["runs on other interpreters"] = versions(
                     course, report, pool, runs, here, others
                 )
-            ran["drill keys"] = sum(
-                one(course, report, pool, runs) for one in (drills, judged, traced, sampled)
-            )
             if course.concepts:
                 # the core's analytic checks run before any witness
                 ran["design witness runs"] = designs(course, report, pool, runs)

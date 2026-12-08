@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  foundationsProgress, foundationsTopics, learnerLog, learnerView,
+  foundationsProgress, learnerLog, learnerView,
   layoutClusters, levelExam, loadSnapshot, MAP_DIMS, moduleRows, queueStart,
   type Snapshot,
 } from './index';
@@ -19,12 +19,10 @@ describe('the Foundations release', () => {
   it('keeps authoring metadata and releases Foundations topics and lessons', () => {
     const learner = learnerView(raw, learnerLog([]));
     const c = learner.catalog!.courses[0];
-    const board = learner.board(c.slug)!;
     expect(raw.questions.map((q) => q.level)).toEqual([0, 1, 1, 1]);
     expect(raw.courses[0].graph?.lesson('advanced')).toBeDefined();
     expect(learner.catalog!.rules.levels).toEqual({ 0: 'Fundamentals' });
     expect(c.topics.map((t) => [t.slug, t.subs])).toEqual([['core', ['ready']]]);
-    expect(foundationsTopics(board, c)[0].rows.map((r) => r.sub)).toEqual(['ready']);
     const map = layoutClusters(c, c.graph!, MAP_DIMS, true);
     expect(map.nodes.map((n) => n.sub).sort()).toEqual(['lesson:intro', 'ready']);
     expect(c.graph?.lesson('intro')?.needs).toEqual([]);

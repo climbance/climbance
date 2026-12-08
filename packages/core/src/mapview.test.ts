@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Board,
-  cut,
   edgePaths,
   layoutClusters,
   lessonSlug,
@@ -88,11 +87,6 @@ describe('the map', () => {
     const box = layout.clusters.find((k) => k.topic === 'u')!;
     expect(e.d.endsWith(` ${box.x},${box.y + box.h / 2}`)).toBe(true);
     expect(e.dash).toEqual([6, 4]);
-  });
-
-  it('cuts a long label to its length, ending on an ellipsis', () => {
-    expect(cut('abcdef', 4)).toBe('abc…');
-    expect(cut('abc', 4)).toBe('abc');
   });
 
   it("reads a lesson node's slug, and none from a subtopic", () => {

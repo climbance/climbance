@@ -5,7 +5,7 @@ import type { components } from './api/schema';
 
 type Outcome = components['schemas']['CaseOutcome'];
 
-export const NOT_CHECKED = 'not checked';
+const NOT_CHECKED = 'not checked';
 
 export interface CaseLine {
   label: string;

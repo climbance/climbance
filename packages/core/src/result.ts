@@ -3,14 +3,9 @@ import { headings } from './lessontext';
 import type { CardFields } from './records';
 import { answerKey, block } from './reply';
 import { mermaidSource } from './diagram';
-import { flawHead, flawMeasured, flawWitness } from './flaw';
-import { metricRankings } from './metric';
-import { traceHead, traceWitness } from './trace';
-import { traceStep } from './words/trace';
 import { OPTION_CORRECT, OPTION_PICKED } from './words/queue';
-import { FLAW_CALLED_CLEAN, flawTappedLine } from './words/flaw';
 import { isTable } from './table';
-import type { Course, DrillFields, Estimate, Grade, Question } from './types';
+import type { Course, Grade, Question } from './types';
 
 /** One answered question as a result screen shows it, on either client. */
 export interface Result {
@@ -22,21 +17,12 @@ export interface Result {
   reply: string;
   grade?: Grade;
   card?: CardFields;
-  drill?: DrillFields; // a drill's raw answer, which its record keeps
 }
 
 /** The learner's own reply, as a missed exam question repeats it. */
 export function youLine(r: Result): string {
-  const tapped = r.drill?.tapped;
-  const you = r.q.trace
-    ? tapped === undefined
-      ? ''
-      : traceStep(tapped)
-    : r.q.judge
-    ? tapped === undefined
-      ? FLAW_CALLED_CLEAN
-      : flawTappedLine(tapped)
-    : r.q.format === 'short' || r.q.format === 'estimate'
+  const you =
+    r.q.format === 'short'
       ? r.reply
       : [...r.picked]
           .sort((a, b) => a - b)
@@ -59,35 +45,18 @@ export function optionMarks(r: Result): OptionMark[] {
   );
 }
 
-export interface VerdictView {
+interface VerdictView {
   // null on an open question, which the user graded: no verdict is the engine's
   head: { correct: boolean; text: string } | null;
   explain: string;
   note: string;
   misconceptions: string[]; // one line per wrong pick that embodies one, in displayed order
-  measured?: { label: string; items: string[] } | null; // a prompt drill's counts per model, drawn as a list
 }
 
 export function verdictView(r: Result): VerdictView {
   const q = r.q;
   const explain = q.explain ? block(q.explain) : '';
   if (q.format === 'card') return { head: null, explain, note: '', misconceptions: [] };
-  if (q.estimate) return estimateVerdict(r, q.estimate, explain);
-  if (q.metric) return metricVerdict(r, explain);
-  if (q.trace) {
-    const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-    return { head: traceHead(r), explain: [traceWitness(q).join('\n'), explain].filter(Boolean).join('\n\n'), note, misconceptions: [] };
-  }
-  if (q.judge) {
-    const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-    return {
-      head: flawHead(r),
-      explain: [flawWitness(q).join('\n'), explain].filter(Boolean).join('\n\n'),
-      note,
-      misconceptions: [],
-      measured: flawMeasured(q),
-    };
-  }
   const key = q.format === 'short' ? q.accept[0] : answerKey(q, r.order);
   const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
   const misconceptions =
@@ -104,29 +73,6 @@ export function verdictView(r: Result): VerdictView {
     misconceptions,
   };
 }
-
-/** An estimate's verdict: the key in its unit, and the working that computed it before the explanation. */
-function estimateVerdict(r: Result, e: Estimate, explain: string): VerdictView {
-  const key = `${shownNumber(e.computed)} ${e.unit}`;
-  const text = r.correct ? `✓ Within ×${e.factor} of ${key}.` : `✗ Answer: ${key}, within ×${e.factor}.`;
-  const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-  return { head: { correct: r.correct, text }, explain: [...e.working, explain].filter(Boolean).join('\n\n'), note, misconceptions: [] };
-}
-
-/** A pick-the-metric verdict: the candidate's letter, then each candidate's ranking before the explanation. */
-function metricVerdict(r: Result, explain: string): VerdictView {
-  const key = answerKey(r.q, r.order);
-  const note = r.correct && r.guess ? 'Guessed: not counted as passed; it will come back.' : '';
-  const text = r.correct ? '✓ Correct.' : `✗ Answer: ${key}.`;
-  return { head: { correct: r.correct, text }, explain: [metricRankings(r.q, r.order).join('\n'), explain].filter(Boolean).join('\n\n'), note, misconceptions: [] };
-}
-
-/** The numbers an estimate accepts, as the learner's answer section reads them. */
-export const estimateRange = (e: Estimate) =>
-  `${shownNumber(e.computed / e.factor)} to ${shownNumber(e.computed * e.factor)} ${e.unit}`;
-
-/** Three significant figures, which an estimate to an order never needs more of. */
-export const shownNumber = (n: number) => String(Number(n.toPrecision(3)));
 
 /** One row of the learner's answer: a ✓, a ✗ or a · mark, a label, and what explains it. */
 export interface AnswerRow {
@@ -158,7 +104,6 @@ export function yourAnswer(r: Result): YourAnswer {
     return { kind: 'rows', rows };
   }
   if (q.format === 'short') return { kind: 'short', you: r.reply, accepted: q.accept.join(', ') };
-  if (q.estimate) return { kind: 'short', you: r.reply, accepted: estimateRange(q.estimate) };
   if (q.format === 'card' && r.card) {
     const missed = new Set(r.card.missed ?? []);
     const fell = new Set(r.card.traps ?? []);
@@ -186,7 +131,7 @@ export function yourAnswer(r: Result): YourAnswer {
  * never wraps, but a diagram that is a markdown table reads as one, and a
  * Mermaid source reads as the seed's drawing.
  */
-export type DetailSection =
+type DetailSection =
   | { title: 'Diagram' | 'Example'; code: string; wrap: boolean }
   | { title: 'Diagram'; table: string }
   | { title: 'Diagram'; mermaid: string }
@@ -209,7 +154,7 @@ export function detailSections(q: Question): DetailSection[] {
   return out;
 }
 
-export interface LessonLink {
+interface LessonLink {
   course: string;
   slug: string;
   anchor: string; // a section of the lesson, or '' for its start

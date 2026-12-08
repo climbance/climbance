@@ -62,9 +62,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Open a subtopic a template cites | the card page, in the template's panel |
 | Set the daily limit and the exam size | the settings page |
 | Set the exam size on the exam page | the exam page |
-| Call a solution correct, or tap its wrong line | a queue's `judge` item |
 | Type a `short` reply | the browser's keyboard |
-| Type an estimate's number | the browser's keyboard |
 | Read the sync's state, and sync now | Hidden at launch |
 | Sign out, naming unsent records | the account menu and the settings page |
 | Ask for a problem's retirement | a dialog from under the statement |

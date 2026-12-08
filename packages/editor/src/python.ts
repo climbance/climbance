@@ -13,7 +13,7 @@ export const HIGHLIGHTER = tagHighlighter([
 
 const PARSER = python().language.parser;
 
-export type Piece = { text: string; token?: string };
+type Piece = { text: string; token?: string };
 
 // a form parsed into spans, so a page renders it without mounting an editor:
 // the editor is a few hundred kilobytes to show ten lines that take no input

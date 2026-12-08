@@ -1,7 +1,6 @@
 // what the knowledge screens say about the queue, for every platform: a
 // platform changes the look alone, and reads each sentence from here
 import { NEW_STEP } from '../queue';
-import type { Stat } from '../practice';
 
 // a running queue, and its summary
 export const QUEUE_DONE = 'Done';
@@ -38,7 +37,7 @@ export const delayedNote = (n: number, since: string) =>
 
 // one question
 export const ASK_NEXT = 'Next';
-export const ASK_SUBMIT = 'Submit';
+const ASK_SUBMIT = 'Submit';
 export const ASK_REVEAL = 'Reveal';
 export const ASK_ANSWER = 'Answer';
 export const ASK_TICK_RECALLED = 'Tick the points you recalled';
@@ -65,9 +64,7 @@ export const detailAccepted = (accepted: string) => ` · accepted: ${accepted}`;
 export const DETAIL_NONE = 'No detail for this question yet.';
 
 // a level exam's choices, its run and its results
-export const EXAM_TITLE = 'Exam';
 export const EXAM_NOTE = 'No feedback until the end.';
-export const EXAM_MODULE = 'Module';
 export const EXAM_CHOOSE_MODULE = 'Choose a module';
 export const EXAM_SIZE = 'Questions';
 export const EXAM_DONE = 'Done';
@@ -78,30 +75,13 @@ export const examReviewNext = (last: boolean) => (last ? 'Back to results' : 'Ne
 export const LESSONS_TITLE = 'Lessons';
 export const aboutMinutes = (n: number) => `~${n} min`;
 
-/** A lesson row's counts: its status, then its minutes where the text is held. */
-export function lessonStats(status: string, minutes: number): Stat[] {
-  const stats: Stat[] = [{ value: status, label: '' }];
-  if (minutes) stats.push({ value: aboutMinutes(minutes), label: '' });
-  return stats;
-}
-
 /** Under a lesson's title: its module, its minutes where the text is held, and whether it is read. */
 export function lessonNote(module: string, minutes: number | null, read: boolean): string {
   return [module, minutes ? aboutMinutes(minutes) : null, read ? 'read' : null].filter(Boolean).join(' · ');
 }
 
-export const LESSON_MISSING = 'This lesson is not in the current modules.';
 export const LESSON_NO_TEXT = "This lesson's text is not in the snapshot yet.";
 export const LESSON_NEXT = 'Next';
 export const LESSON_RELATED = 'Related';
 export const LESSON_MARK_READ = 'Mark read';
 export const LESSON_MARK_UNREAD = 'Mark unread';
-
-// a paused module leaves exams unless the user names it, so its choice says so
-export const examModuleChoice = (c: { title: string; paused?: boolean }) =>
-  c.paused ? `${c.title} (paused)` : c.title;
-
-// an estimate drill's stated texts: `content-repo/ai-drills.md`
-export const ESTIMATE_SENT = 'Sent';
-export const ESTIMATE_RECEIVED = 'Received';
-export const ESTIMATE_ANSWER = 'Your estimate';

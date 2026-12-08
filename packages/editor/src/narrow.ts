@@ -4,10 +4,10 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 // a phone fits some forty characters, and a median canonical's widest line is
 // fifty-five: each leading space is drawn half wide, so a level of four
 // spaces reads as two, and the file keeps its four
-export const SPACE_SCALE = 0.5;
+const SPACE_SCALE = 0.5;
 // a wrapped line's continuation sits this much deeper than the line itself,
 // so it does not read as the next statement
-export const HANG_CH = 2;
+const HANG_CH = 2;
 
 export const leadingSpaces = (text: string) => /^ */.exec(text)![0].length;
 

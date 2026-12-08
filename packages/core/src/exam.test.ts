@@ -5,7 +5,6 @@ import {
   examChoice,
   examLines,
   DEFAULT_RULES,
-  examModule,
   examOutcome,
   examTitle,
   levelExam,
@@ -141,17 +140,5 @@ describe("an exam's title", () => {
   it('counts the question asked, then the misses reviewed', () => {
     expect(examTitle('ask', 0, 20, 0, 0)).toBe('Exam · 1 / 20');
     expect(examTitle('review', 0, 20, 1, 4)).toBe('Missed 2 / 4');
-  });
-});
-
-describe('the exam opening', () => {
-  it('opens on the first active module', () => {
-    const [m, n] = catalog.courses;
-    const paused = { ...catalog, courses: [{ ...m, paused: true }, n] };
-    expect(examModule(catalog, null)).toBe('m');
-    expect(examModule(paused, null)).toBe('n');
-    expect(examModule(paused, 'm')).toBe('m');
-    expect(examModule({ ...paused, courses: [{ ...m, paused: true }] }, null)).toBeNull();
-    expect(examModule({ ...paused, courses: [] }, null)).toBeNull();
   });
 });

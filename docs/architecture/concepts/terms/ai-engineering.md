@@ -1,29 +1,14 @@
 # AI engineering terms
 
-Words this project gives its own meaning for the practice of the AI
-Engineering module beyond its questions, and for a run under the harness.
-Every file in `docs/architecture/` uses them without redefining them.
+Words this project gives its own meaning for the patterns of the AI
+Engineering module, and for a run under the harness. Every file in
+`docs/architecture/` uses them without redefining them.
 
-## Patterns and drills
+## Patterns
 
 - **Pattern**: one way of building a system on a fixed model, such as
   retrieval or tool use. Each pattern is one topic of the `ai-eng` module, and
   `content/modules/ai-eng/CLAUDE.md` lists the thirteen.
-- **AI drill**: one kind of practice on one pattern, answered in a minute or
-  two on the phone, by a tap, a choice or a number, with no code typed.
-- **Activity kind**: the shape an AI drill takes, such as spotting a flaw or
-  reading an agent's trace. Named apart from a template's form, which is a
-  different thing.
-- **Drill item**: one AI drill as a queue serves it: an artefact, clean or
-  carrying one variant, its key and the witness run proving the key.
-  `../../content-repo/ai-drills.md` gives each kind's record.
-- **Variant**: a copy of a drill's clean artefact with one planted fault,
-  written by the author beside the clean artefact.
-- **Scripted environment**: code offering an agent tools whose results depend
-  only on their arguments and its state, and a goal predicate over the final
-  state. A trace is replayed against one.
-- **Witness run**: the run proving a drill item's key: the clean artefact and
-  the faulty one on the same input, or each option measured on the same set.
 
 ## The harness and an AI run
 

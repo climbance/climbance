@@ -1,6 +1,5 @@
 import { levelName, subTitle, topicTitle } from './courses';
 import { foundationsProgress } from './foundations';
-import { NEW_STEP } from './queue';
 import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
 import { kindLabel } from './words/kinds';
@@ -79,34 +78,10 @@ export function counted(n: number, one: string, many = `${one}s`): string {
 
 const learningPart = (n: number) => (n ? `${n} learning · ` : '');
 
-/** The counts under Continue. */
-export function continueLine(n: QueueCounts): string {
-  return `${counted(n.reviews, 'review')} · ${learningPart(n.learning)}${n.newLeft} new left today`;
-}
-
 /** The counts at the top of a running queue. */
 export function queueLine(n: QueueCounts): string {
   return `${n.reviews} due · ${learningPart(n.learning)}${n.newLeft} new left today`;
 }
-
-
-export interface EmptyContinue {
-  notice: string;
-  action: { label: string } | null;
-}
-
-/** Why Continue has nothing to serve, and the one act that would change that. */
-export function emptyContinue(o: { blocked: boolean; newLimit: number }): EmptyContinue {
-  if (o.blocked) {
-    // the day's limit, not the content, emptied the queue
-    return {
-      notice: `Today's ${o.newLimit} new questions are done, and more are ready.`,
-      action: { label: `+${NEW_STEP} new today` },
-    };
-  }
-  return { notice: 'Nothing due and no new questions are ready. Open a module to start a queue there.', action: null };
-}
-
 
 const QUEUE_TITLE: Record<string, string> = { next: 'Continue', review: 'Review', drill: 'Filtered' };
 

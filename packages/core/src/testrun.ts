@@ -26,10 +26,10 @@ export function resultsShow(running: number | null, ran: boolean): 'empty' | 'pe
 /** The labels of a running run's pending rows, one per case. */
 export const pendingCases = (count: number) => Array.from({ length: count }, (_, index) => caseName(index));
 export const ARGUMENTS = 'Arguments';
-export const REFERENCE_SILENT =
+const REFERENCE_SILENT =
   'The reference solution gave no answer for these arguments, so nothing was compared. Check that they fit the statement.';
-export const notJson = (name: string) => `${name} is not a JSON value.`;
-export const NO_CASES = 'Add a case to run.';
+const notJson = (name: string) => `${name} is not a JSON value.`;
+const NO_CASES = 'Add a case to run.';
 /** The note beside the tabs while a run runs. */
 export const runningNote = (count: number) => `Running ${count === 1 ? '1 case' : `${count} cases`}…`;
 /** The note beside the tabs before a run: how many cases Run takes. */
@@ -74,7 +74,7 @@ export function fieldNames(draft: CaseDraft, names: string[] | null): string[] {
   return names && names.length === draft.length ? names : [ARGUMENTS];
 }
 
-export type Parsed = { ok: true; cases: unknown[][] } | { ok: false; error: string; at: [number, number] };
+type Parsed = { ok: true; cases: unknown[][] } | { ok: false; error: string; at: [number, number] };
 
 /** Each draft's arguments, or the first field that does not parse. */
 export function parsedCases(drafts: CaseDraft[], names: string[] | null): Parsed {
@@ -99,7 +99,7 @@ export function parsedCases(drafts: CaseDraft[], names: string[] | null): Parsed
   return { ok: true, cases };
 }
 
-export interface TestRunView {
+interface TestRunView {
   summary: string;
   // the passes alone, where a phone's strip has no room for the failures
   passed: string;

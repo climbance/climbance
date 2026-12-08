@@ -37,7 +37,7 @@ export interface Refusal {
 }
 
 /** A refused line, as the author's error report names it. */
-export class RefusedLine extends Error {
+class RefusedLine extends Error {
   override name = 'RefusedLine';
   constructor(kind: string, refusal: Refusal) {
     super(`the engine refused the ${kind} line ${refusal.client_id}: ${refusal.reason}`);
@@ -57,7 +57,7 @@ export interface SyncStore<O extends Outgoing> {
   commit(sent: O[], received: SyncedLine[], user: string, cursor: Cursor): Promise<number>;
 }
 
-export interface Passed {
+interface Passed {
   user: string;
   contentChanged: boolean;
   logChanged: boolean;
@@ -91,9 +91,9 @@ export async function syncPass<O extends Outgoing>(store: SyncStore<O>, transpor
 
 // an answer waits for the ones after it, so a run of answers travels in one
 // upload; every other record changes what another device serves
-export const ANSWER_DELAY = 10_000;
+const ANSWER_DELAY = 10_000;
 export const syncDelay = (kind: string): number => (kind === 'attempt' ? ANSWER_DELAY : 0);
-export const SYNC_RETRY = 30_000;
+const SYNC_RETRY = 30_000;
 
 /**
  * Runs a client's sync one at a time. A request during a run runs it again

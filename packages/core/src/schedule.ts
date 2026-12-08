@@ -3,7 +3,7 @@ import { AGAIN, GOOD, HARD, replay, type Memory } from './fsrs';
 import type { Lesson } from './graph';
 import type { Attempt, AttemptRecord, Course, Group, Question, Rules, Status } from './types';
 
-export type History = Map<string, Attempt[]>;
+type History = Map<string, Attempt[]>;
 
 export function parseTime(t: string): number {
   const ms = Date.parse(t);
@@ -11,11 +11,10 @@ export function parseTime(t: string): number {
   return ms;
 }
 
-/** FSRS rating of a record: card grade k/p/n; else correct Good, correct guess or misplaced flaw Hard, wrong Again. */
-export function ratingOf(r: AttemptRecord): number {
+/** FSRS rating of a record: card grade k/p/n; else correct Good, correct guess Hard, wrong Again. */
+function ratingOf(r: AttemptRecord): number {
   if (r.grade) return { k: GOOD, p: HARD, n: AGAIN }[r.grade];
   if (!r.ok) return AGAIN;
-  if (r.located === false) return HARD; // a flaw spotted on the wrong line
   return r.guess ? HARD : GOOD;
 }
 
@@ -35,7 +34,7 @@ export function buildHistory(records: AttemptRecord[]): History {
 }
 
 /** The `course:topic` of each baseline test answered, a skipped test answering nothing. */
-export function testedTopics(catalog: Catalog, records: AttemptRecord[]): Set<string> {
+function testedTopics(catalog: Catalog, records: AttemptRecord[]): Set<string> {
   const out = new Set<string>();
   const baseline = records.filter((r) => r.measure === 'baseline');
   if (!baseline.length) return out;
@@ -49,7 +48,7 @@ export function testedTopics(catalog: Catalog, records: AttemptRecord[]): Set<st
   return out;
 }
 
-export const isPass = (a: Attempt) => a.rating === GOOD;
+const isPass = (a: Attempt) => a.rating === GOOD;
 
 export function status(
   attempts: Attempt[],

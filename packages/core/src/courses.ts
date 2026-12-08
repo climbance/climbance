@@ -5,10 +5,7 @@ import type {
   Course,
   Detail,
   Group,
-  JudgeItem,
-  TraceItem,
   LessonRecord,
-  MetricItem,
   Topic,
   Question,
   RawDetail,
@@ -25,7 +22,7 @@ export const DEFAULT_RULES: Rules = {
   levels: { '0': 'Foundation', '1': 'Associate', '2': 'Professional', '3': 'Expert' },
 };
 
-export function levels(rules: Rules): number[] {
+function levels(rules: Rules): number[] {
   return Object.keys(rules.levels)
     .map(Number)
     .sort((a, b) => a - b);
@@ -47,7 +44,7 @@ export function qkey(q: { course: string; id: string }): string {
   return `${q.course}:${q.id}`;
 }
 
-export function asDetail(raw: string | RawDetail | undefined): Detail | null {
+function asDetail(raw: string | RawDetail | undefined): Detail | null {
   if (!raw) return null;
   if (typeof raw === 'string') return { mechanism: raw, example: '', pitfalls: [], versions: '', diagram: '' };
   return {
@@ -60,10 +57,7 @@ export function asDetail(raw: string | RawDetail | undefined): Detail | null {
 }
 
 export function parseQuestion(raw: RawQuestion, course: string): Question {
-  const metric = raw.format === 'metric' ? metricOf(raw) : null;
-  const answer = metric
-    ? agreeing(metric.scores, metric.goal)
-    : Array.from(raw.answer ?? []).map((a) => LETTERS.indexOf(a));
+  const answer = Array.from(raw.answer ?? []).map((a) => LETTERS.indexOf(a));
   return {
     course,
     id: raw.id,
@@ -74,7 +68,7 @@ export function parseQuestion(raw: RawQuestion, course: string): Question {
     prompt: raw.prompt,
     format: raw.format ?? 'choice',
     code: raw.code ?? '',
-    choices: metric ? (raw.candidates ?? []).map((c) => c.label) : (raw.choices ?? []),
+    choices: raw.choices ?? [],
     answer: [...new Set(answer)].sort((a, b) => a - b),
     accept: raw.accept ?? [],
     caseSensitive: raw.case ?? false,
@@ -89,59 +83,6 @@ export function parseQuestion(raw: RawQuestion, course: string): Question {
     keyDetail: raw.key_detail ?? [],
     lesson: raw.lesson ?? '',
     trapsDetail: raw.traps_detail ?? [],
-    estimate:
-      raw.format === 'estimate'
-        ? {
-            sent: raw.sent ?? '',
-            received: raw.received ?? '',
-            given: (raw.given ?? []).map(({ label, value }) => ({ label, value })),
-            working: raw.working ?? [],
-            computed: raw.computed ?? 0,
-            factor: raw.factor ?? 1,
-            unit: raw.unit ?? '',
-          }
-        : null,
-    metric,
-    judge: raw.format === 'judge' ? judgeOf(raw) : null,
-    trace: raw.format === 'trace' ? traceOf(raw) : null,
-  };
-}
-
-function judgeOf(raw: RawQuestion): JudgeItem {
-  const flaw = raw.span ? { span: raw.span, fix: raw.fix ?? [], cleanOutput: raw.clean_output ?? '' } : null;
-  return {
-    lines: raw.lines ?? [],
-    input: raw.input ?? '',
-    output: raw.output ?? '',
-    flaw,
-    measured: raw.measured ?? [],
-  };
-}
-
-function traceOf(raw: RawQuestion): TraceItem {
-  return {
-    steps: raw.steps ?? [],
-    k: raw.k ?? 1,
-    corrected: raw.corrected ?? [],
-    endState: raw.end_state ?? '',
-    correctedEndState: raw.corrected_end_state ?? '',
-  };
-}
-
-/** A pick-the-metric drill's key: the candidates putting first the system the goal puts first; a tie agrees with no goal. */
-export function agreeing(scores: [number, number][], goal: [number, number]): number[] {
-  const ahead = goal[0] > goal[1];
-  return scores.flatMap(([a, b], i) => (a !== b && a > b === ahead ? [i] : []));
-}
-
-function metricOf(raw: RawQuestion): MetricItem {
-  return {
-    inputs: raw.inputs ?? [],
-    expected: raw.expected ?? [],
-    a: raw.a ?? [],
-    b: raw.b ?? [],
-    scores: raw.scores ?? [],
-    goal: raw.goal ?? [0, 0],
   };
 }
 
@@ -182,7 +123,7 @@ export function loadSnapshot(snap: Snapshot): Catalog {
         codeLang: d.code_lang ?? '',
         topics: curriculumTopics(topics, graph.graph),
       };
-      return { course, raws: [...c.questions, ...(c.drills ?? [])] };
+      return { course, raws: c.questions };
     })
     .sort((a, b) =>
       a.course.order !== b.course.order ? a.course.order - b.course.order : cmp(a.course.slug, b.course.slug),
@@ -204,7 +145,7 @@ export function loadSnapshot(snap: Snapshot): Catalog {
   return { rules, courses: entries.map((e) => e.course), questions, diagrams: snap.diagrams ?? {} };
 }
 
-export function cmp(a: string, b: string): number {
+function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 

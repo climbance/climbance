@@ -1,8 +1,8 @@
 /** How a markdown table reads: a grid, or one block per row. */
-export type TableShape = 'grid' | 'rows';
+type TableShape = 'grid' | 'rows';
 
 // the space a grid sets between two columns, in characters
-export const TABLE_GAP = 2;
+const TABLE_GAP = 2;
 
 /**
  * A grid where every column holds its longest cell within `cols` characters

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { attemptCode, attemptLine, claimDefault, claimMissing, claimReady, claimToggled, type components } from './index';
+import { attemptCode, attemptLine, claimDefault, claimMissing, claimToggled, type components } from './index';
 
 type Attempt = components['schemas']['Attempt'];
 
@@ -14,13 +14,6 @@ describe('the claim', () => {
   it('toggles a tick on and off', () => {
     expect(claimToggled(['dp'], 'greedy')).toEqual(['dp', 'greedy']);
     expect(claimToggled(['dp', 'greedy'], 'dp')).toEqual(['greedy']);
-  });
-
-  it('saves once it names a technique or declines, and says how sure', () => {
-    expect(claimReady(['dp'], false, 'sure')).toBe(true);
-    expect(claimReady([], true, 'guess')).toBe(true);
-    expect(claimReady([], false, 'sure')).toBe(false);
-    expect(claimReady(['dp'], false, null)).toBe(false);
   });
 
   it('names what Save still waits for, the technique before the confidence', () => {

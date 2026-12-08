@@ -31,10 +31,6 @@ export function claimToggled(chosen: string[], technique: string): string[] {
   return chosen.includes(technique) ? chosen.filter((one) => one !== technique) : [...chosen, technique];
 }
 
-/** The claim can be saved once it names a technique or declines, and says how sure. */
-export const claimReady = (chosen: string[], declined: boolean, confidence: Confidence | null) =>
-  claimMissing(chosen, declined, confidence) === null;
-
 /** What Save still waits for, shown beside it: the label below is optional, and the claim is not. */
 export function claimMissing(chosen: string[], declined: boolean, confidence: Confidence | null): string | null {
   if (!declined && chosen.length === 0) return CLAIM_NEEDS_TECHNIQUE;
@@ -58,8 +54,8 @@ export const CLAIM_CONFIDENCE = 'How sure are you?';
 export const CLAIM_CONFIDENCE_NOTE = 'A guess is a fine answer. The level is kept with the claim, so a guess is never read as sure.';
 export const LABEL_QUESTION = 'Why did it go that way?';
 export const LABEL_OPTIONAL = 'This question is optional, and skipping it leaves the attempt unlabelled.';
-export const CLAIM_NEEDS_TECHNIQUE = 'Tick a technique, or None of these, to save.';
-export const CLAIM_NEEDS_CONFIDENCE = 'Pick how sure you are to save.';
+const CLAIM_NEEDS_TECHNIQUE = 'Tick a technique, or None of these, to save.';
+const CLAIM_NEEDS_CONFIDENCE = 'Pick how sure you are to save.';
 export const claimRefused = (why: string) => `The answer was refused: ${why}`;
 export const SAVE = 'Save';
 

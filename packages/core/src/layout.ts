@@ -1,7 +1,7 @@
 import type { Graph } from './graph';
 import type { Course } from './types';
 
-export interface MapNode {
+interface MapNode {
   sub: string; // the subtopic slug, or "lesson:<slug>" for a lesson node
   kind: 'quiz' | 'lesson';
   topic: string; // empty for lessons
@@ -16,7 +16,7 @@ export interface MapEdge {
   kind?: 'prereq' | 'teaches' | 'needs';
 }
 
-export interface MapLayout {
+interface MapLayout {
   nodes: MapNode[];
   edges: MapEdge[];
   layers: number;
@@ -24,42 +24,6 @@ export interface MapLayout {
 }
 
 const SWEEPS = 4;
-
-/**
- * Layered DAG layout: columns by longest-path depth, rows ordered by the barycenter heuristic
- * (alternating sweeps, keeping the order with fewest crossings). Deterministic.
- */
-export function layoutGraph(course: Course, graph: Graph, withLessons = false): MapLayout {
-  const listed: { sub: string; topic: string; kind: 'quiz' | 'lesson' }[] = course.topics.flatMap((t) =>
-    t.subs.map((sub) => ({ sub, topic: t.slug, kind: 'quiz' as const })),
-  );
-  const known = new Set(listed.map((n) => n.sub));
-  const edges: MapEdge[] = graph.edges
-    .filter(([f, to]) => known.has(f) && known.has(to) && f !== to)
-    .map(([f, to, offset]) => ({ from: to, to: f, offset, kind: 'prereq' }));
-  const layerOf = new Map(listed.map((n) => [n.sub, graph.depth(n.sub)]));
-  if (withLessons) {
-    // A lesson sits in its own column just left of the earliest subtopic it teaches.
-    for (const x of graph.lessons) {
-      const taught = x.teaches.map(([s]) => s).filter((s) => known.has(s));
-      if (!taught.length) continue;
-      const id = `lesson:${x.slug}`;
-      listed.push({ sub: id, topic: '', kind: 'lesson' });
-      layerOf.set(id, Math.min(...taught.map((s) => layerOf.get(s)!)) * 2);
-      for (const s of new Set(taught)) edges.push({ from: id, to: s, offset: 0, kind: 'teaches' });
-      for (const r of x.needs) {
-        const from = r.startsWith('lesson:') ? r : r.slice(0, r.lastIndexOf('@'));
-        edges.push({ from, to: id, offset: 0, kind: 'needs' });
-      }
-    }
-    for (const n of listed) if (n.kind === 'quiz') layerOf.set(n.sub, layerOf.get(n.sub)! * 2 + 1);
-    // Drop empty columns so the map stays compact.
-    const used = [...new Set(layerOf.values())].sort((a, b) => a - b);
-    for (const [k, v] of layerOf) layerOf.set(k, used.indexOf(v));
-    for (let i = edges.length - 1; i >= 0; i--) if (!layerOf.has(edges[i].from)) edges.splice(i, 1);
-  }
-  return arrange(listed, layerOf, edges);
-}
 
 /**
  * Columns from `layerOf`, rows by the barycenter heuristic (alternating sweeps, keeping the order
@@ -162,7 +126,7 @@ export function lineage(edges: MapEdge[], sub: string): Set<string> {
 }
 
 /** Box sizes for `layoutClusters` (the UI's node and spacing sizes). */
-export interface ClusterDims {
+interface ClusterDims {
   nodeW: number;
   nodeH: number;
   col: number; // column pitch inside a cluster

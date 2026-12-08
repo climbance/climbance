@@ -177,3 +177,19 @@ def test_a_panel_on_the_subscriptions_runs_through_the_installed_clis(
         ("a/one@claude-code", "answered yes"),
         ("b/two@codex-cli", "answered yes (through codex exec's agent wrapper)"),
     ]
+
+
+def test_only_limits_the_run_to_the_claims_it_names(database, monkeypatch, tmp_path, capsys):
+    """A due claim the flag does not name is left unchecked, and no call is
+    made."""
+    connected(database, monkeypatch)
+    root = module(tmp_path)
+    before = (root / "concepts" / "t" / "sub.toml").read_text()
+
+    run_cli(
+        monkeypatch, "module", "reverify", "m", "--content", str(root.parent), "--only", "first"
+    )
+
+    assert "m: no claim is due" in capsys.readouterr().out
+    assert (root / "concepts" / "t" / "sub.toml").read_text() == before
+    assert [c for c in CallLog(database).all() if c.pin in {"p1", "p2"}] == []

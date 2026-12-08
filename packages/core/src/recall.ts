@@ -42,73 +42,14 @@ export function failures(results: CaseResult[]): string[] {
     .map(([outcome, count]) => `${count} ${OUTCOME_LABELS[outcome]}`);
 }
 
-export interface RecallView {
-  recalled: boolean;
-  verdict: string;
-  // the failures in words, or null where every case passed
-  failures: string | null;
-  // a hinted pass is a pass with its hints, which the record keeps
-  hints: string;
-  // said where the recall came before its template's spaced check opened
-  early: string | null;
-}
-
-/** `checkOpens` is the prompt's `check_opens`, read before the recall ran. */
-export function recallView(ran: RecallAttempt, checkOpens?: string | null): RecallView {
-  const results = ran.results ?? [];
-  const hints = ran.hints ?? [];
-  const passed = results.filter((one) => one.outcome === 'passed').length;
-  const recalled = results.length > 0 && passed === results.length;
-  const failed = failures(results);
-  return {
-    recalled,
-    verdict: `${recalled ? 'Recalled' : 'Not recalled'}: ${passed} of ${results.length} cases passed`,
-    failures: failed.length ? failed.join(' · ') : null,
-    hints:
-      hints.length === 0
-        ? 'Recalled cold, with no hint taken.'
-        : `Taken on the way: ${hints.map((one) => HINT_NAMES[one]).join(', ')}.`,
-    early: earlyRecallLine(checkOpens, ran),
-  };
-}
-
-// the check never opens within three days of the last review: `api/template-schedule.md`
-const CHECK_FLOOR_MS = 3 * 86_400_000;
-
-/** Said on a recall's result that came before its template's spaced check
- * opened, since the recall is a review and the check is read from the last one. */
-export function earlyRecallLine(
-  checkOpens: string | null | undefined,
-  ran: Pick<RecallAttempt, 'created_at'>,
-): string | null {
-  if (!checkOpens) return null;
-  const opens = Date.parse(checkOpens);
-  const at = Date.parse(ran.created_at);
-  return at < opens ? earlyRecall(day(opens), day(at + CHECK_FLOOR_MS)) : null;
-}
-
-const day = (ms: number) => new Date(ms).toLocaleDateString();
-
-export const earlyRecall = (opens: string, moved: string) =>
-  `A recall before ${opens} moves the spaced check to ${moved} or later.`;
 export const RECALL_TITLE = 'Recall a form';
 export const RECALL_THIS = 'Recall this form';
-// the trainer drew the form, so its title stays withheld and the trigger names it
-export function recallNote(drawn: boolean): string {
-  const prompt = drawn ? 'Use the trigger to recall the form.' : 'Type the form from memory.';
-  return `${prompt} Hints reveal the notes, then the full form. A clean recall requires passing without hints.`;
-}
 export const RECALL_TRIGGER = 'When to reach for it';
-export const RECALLING = 'Recalling';
 export const RECALL_OPTIONAL = 'optional';
-export const RECALL_NO_CASES = 'no cases';
-export const hintTaken = (hint: Hint) => `Hint taken: ${HINT_NAMES[hint]}`;
-export const takeHint = (hint: Hint) => `Take: ${HINT_NAMES[hint]}`;
+const RECALL_NO_CASES = 'no cases';
 export const RUN = 'Run';
 export const recallRefused = (why: string) => `The recall did not run: ${why}`;
 export const RECALL_FORM = 'The form';
-export const REVEAL_FORM = 'Reveal the form';
-export const RECALL_ANOTHER = 'Recall another';
 export const BACK_TO_CARD = 'Back to the card';
 
 // the trainer's requests: a hint at a time, the run with the hints taken, and
@@ -156,7 +97,7 @@ export async function revealForm(client: EngineClient, slug: string, template: s
 }
 
 /** One entry of the trainer's menu: a template no case checks is named and never offered. */
-export interface RecallMenuItem {
+interface RecallMenuItem {
   slug: string;
   title: string;
   note: string | null;

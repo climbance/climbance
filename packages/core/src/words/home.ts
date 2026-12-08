@@ -9,11 +9,7 @@ export type ThisDevice = 'browser' | 'phone';
 // the home
 export const MODULES_OF = 'the modules';
 export const NO_MODULES = 'No module is seeded yet.';
-export const CONTINUE = 'Continue';
-// a log with no answer and no lesson mark has nothing to continue: `web-app/pages/knowledge/home/`
-export const START = 'Start';
 export const continueLabel = (acted: boolean) => (acted ? 'Continue studying' : 'Start studying');
-export const EXAM_LINK = 'Exam';
 export const PAUSED = 'paused';
 export const MODULES_HEADING = 'Modules';
 
@@ -71,8 +67,8 @@ export const AUTHOR_LINK = 'Author pages';
 // the address the provider verified, and the engine's own id where no provider linked one
 export const named = (me: { email: string | null; user_id: string } | undefined) =>
   me === undefined ? 'Signed in' : (me.email ?? me.user_id);
-export const READING_SESSION = 'Reading the session…';
-export const NO_PROVIDER_LINKED = 'Signed in with no provider linked';
+const READING_SESSION = 'Reading the session…';
+const NO_PROVIDER_LINKED = 'Signed in with no provider linked';
 // the account menu's header names the address alone, and the settings add the engine's id
 export const SIGNED_IN = 'Signed in';
 export function addressOf(me: { email: string | null } | undefined): string {
@@ -85,10 +81,10 @@ export const ACCOUNT = 'Account';
 const PROVIDER_NAMES = { google: 'Google', github: 'GitHub' } as const;
 type Connected = { provider: keyof typeof PROVIDER_NAMES; email: string };
 // the account card's first row: the address, and the providers it signs in through
-export const NO_EMAIL = 'No email address';
+const NO_EMAIL = 'No email address';
 export const accountLabel = (me: { email: string | null } | undefined) =>
   me === undefined ? READING_SESSION : (me.email ?? NO_EMAIL);
-export const NO_PROVIDER_YET = 'No sign-in provider linked yet';
+const NO_PROVIDER_YET = 'No sign-in provider linked yet';
 // an account's address shows only where it differs from the name above it
 export function providerLine(accounts: Connected[], name: string | null): string {
   if (!accounts.length) return NO_PROVIDER_YET;
@@ -107,7 +103,6 @@ export const middleCut = (id: string) => (id.length > 18 ? `${id.slice(0, 8)}…
 export const devicesCounted = (n: number) => (n === 1 ? '1 device' : `${n} devices`);
 export const STUDY = 'Study';
 export const STUDY_SUBTOPIC = 'Study this subtopic';
-export const studySubtopicLabel = (title: string) => `${STUDY_SUBTOPIC}, ${title}`;
 export const SETTING_LABEL: Record<SettingName, string> = {
   new_per_day: 'New questions per day',
   exam_size: 'Quiz size',
@@ -125,8 +120,6 @@ export const settingNote = (name: SettingName) => `${SETTING_NOTE[name]} ${setti
 // shown beside a field for a moment after it saved itself
 export const SAVED = 'Saved';
 export const SAVED_MS = 2000;
-export const SYNC_NOW = 'Sync now';
-export const waitingToSend = (n: number) => `${n} ${n === 1 ? 'record waits' : 'records wait'} to be sent`;
 
 // the sign-out
 export const SIGN_OUT_TITLE = 'Sign out and lose unsent records?';
@@ -151,16 +144,13 @@ export const CLOSE_UNSENT = 'Close without sending';
 export const FEEDBACK_SENT = 'Sent. Thank you.';
 export const BROKE_TITLE = 'Something broke';
 export const BROKE_EXPLAINED = 'The error was reported to the author. Reloading usually brings the page back.';
-// the web reloads the page, and the phone draws the screen again
 export const RELOAD = 'Reload the page';
-export const RELOAD_SCREEN = 'Reload the screen';
 export const YOUR_DATA = 'Your data';
 // the row and its press share the word: the row's line names the object
 export const EXPORT = 'Export';
 export const EXPORT_NOTE = 'Every record of your practice, as one JSON file.';
 export const EXPORTING = 'Gathering every record of your practice…';
 export const RECORD_FILE = 'climbance-record.json';
-export const recordSaved = (where: string) => `Saved to ${where}.`;
 export const DELETE_ACCOUNT = 'Delete the account';
 // the row's press only opens the confirmation, which names the act in full
 export const DELETE_OPEN = 'Delete…';
@@ -182,15 +172,7 @@ export const BRAND_LINE = 'Practice that compounds.';
 export const LOGIN_INTRO = 'Your first sign-in creates your account.';
 export const continueWith = (provider: keyof typeof PROVIDER_NAMES) => `Continue with ${PROVIDER_NAMES[provider]}`;
 export const devLoginAs = (user: string) => `Dev login as ${user}`;
-export const SIGN_IN_LOADING = 'Reading the sign-in…';
 export const NO_SIGN_IN = 'No sign-in is configured.';
-export const NO_DEV_LOGIN = 'The engine offers no dev login, which the dev app signs in through.';
-export function signInUnread(error: string): string {
-  if (/network request failed|failed to fetch|timed? ?out|offline/i.test(error)) {
-    return 'No connection. The sign-in is read from the engine.';
-  }
-  return `The sign-in did not load: ${error}`;
-}
 
 // the codes `Refusal` in `api/signin.py` sends back. The code carries no
 // address, so a refusal names none

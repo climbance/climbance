@@ -6,7 +6,6 @@ import {
   lessonParts,
   lessonPage,
   lessonStopKicker,
-  lessonRow,
   lessonsAround,
   lessonStopNote,
   loadSnapshot,
@@ -64,24 +63,6 @@ describe('the lessons', () => {
 
   it("names a lesson stop's reading time, to decide before opening it", () => {
     expect(lessonStopKicker(c, c.graph!.lesson('first')!)).toBe('New lesson · ~3 min');
-  });
-
-  it("names a lesson's minutes, what it teaches and what it waits for", () => {
-    const b = Board.build(catalog, []);
-    expect(lessonRow(b, c, c.graph!.lesson('first')!)).toMatchObject({
-      state: 'unread',
-      minutes: 3,
-      teaches: 'Teaches Ints',
-      status: 'Ready to read',
-    });
-    // a lesson whose needs are unmet reads as any unread lesson: no lesson is locked
-    expect(lessonRow(b, c, c.graph!.lesson('second')!).state).toBe('unread');
-  });
-
-  it('reads a lesson read once its mark says so', () => {
-    const marked = withLessons(catalog, [{ t: T, course: 'm', lesson: 'first', status: 'done' }]);
-    const b = Board.build(marked, []);
-    expect(lessonRow(b, c, c.graph!.lesson('first')!).status).toBe('Read');
   });
 
   it('offers the lessons that need this one, after its text', () => {

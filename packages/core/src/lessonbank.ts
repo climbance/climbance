@@ -14,7 +14,7 @@ export function lessonFilter(get: (name: string) => string | null, catalog: Cata
 }
 
 /** A subtopic a lesson teaches, and the levels it teaches there. */
-export interface Taught {
+interface Taught {
   sub: string;
   title: string;
   levels: number[];
@@ -150,10 +150,10 @@ export const LESSON_COLUMNS: GridColumn<LessonBankRow>[] = [
   { id: 'questions', header: 'Questions', sortBy: (row) => row.questions.length, numeric: true },
 ];
 
-export const lessonMinutesLabel = (n: number) => (n ? `${n} min` : '');
-export const pretestLabel = (n: number) => `pretest ${n}`;
+const lessonMinutesLabel = (n: number) => (n ? `${n} min` : '');
+const pretestLabel = (n: number) => `pretest ${n}`;
 
-export const LESSON_TEACHES = 'teaches';
+const LESSON_TEACHES = 'teaches';
 export const LESSON_NEEDS = 'needs';
 export const LESSON_NEEDED_BY = 'needed by';
 export const LESSON_QUESTIONS = 'Questions';

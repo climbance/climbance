@@ -106,9 +106,8 @@ left to serve.
 - **Knowledge lists released modules in this order:** AI Engineering,
   System Design, Algorithms and Python. Any other released modules follow
   in published order.
-- **The order picks the module an exam defaults to: the first active
-  module.** A queue's lessons follow its rotation between modules, and
-  review scheduling and
-  prerequisites keep their own rules.
+- **The order decides where a module is listed.** A queue's lessons follow
+  its rotation between modules, and review scheduling and prerequisites keep
+  their own rules.
 - **Sync and export keep historical order records.** The learner's view
   uses the shared default for every account.

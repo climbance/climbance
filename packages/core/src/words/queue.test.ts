@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  askSubmit,
-  examModuleChoice,
-  examReviewNext,
-  lessonNote,
-  lessonStats,
-} from '../index';
+import { askSubmit, examReviewNext, lessonNote } from '../index';
 
 describe('queue words', () => {
   it('names the answer press by whether an exam runs and ends', () => {
@@ -22,16 +16,7 @@ describe('queue words', () => {
   });
 
   it('drops the minutes of a lesson whose text is not held', () => {
-    expect(lessonStats('Read', 0)).toEqual([{ value: 'Read', label: '' }]);
-    expect(lessonStats('Read', 7)[1]).toEqual({ value: '~7 min', label: '' });
     expect(lessonNote('Python', null, false)).toBe('Python');
     expect(lessonNote('Python', 7, true)).toBe('Python · ~7 min · read');
-  });
-});
-
-describe("an exam's module choice", () => {
-  it('marks a paused module', () => {
-    expect(examModuleChoice({ title: 'Python', paused: true })).toBe('Python (paused)');
-    expect(examModuleChoice({ title: 'Python' })).toBe('Python');
   });
 });

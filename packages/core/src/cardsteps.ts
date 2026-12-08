@@ -53,7 +53,7 @@ export function cardNextLine(next: CardStatus['next'], now: number): string | nu
   return now < Date.parse(owed) ? checkOpen(day(owed)) : checkOwed(day(owed));
 }
 
-export interface CardStep {
+interface CardStep {
   label: string;
   mark: 'done' | 'current' | 'ahead';
 }

@@ -1,21 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  Board,
-  boardView,
-  cardEdges,
   cardNextLine,
   pickView,
   takePick,
-  cardRow,
   briefParts,
   cardBrief,
-  cardSections,
   cardNote,
   cardProgress,
   rungAfter,
-  ladderView,
-  depthSections,
   problemCards,
   problemFacts,
   problemTried,
@@ -24,11 +17,7 @@ import {
   revealLabel,
   startCardRun,
   techniqueCards,
-  loadSnapshot,
-  techniqueKnowledge,
-  techniqueStats,
   templateView,
-  type AttemptRecord,
   type components,
 } from './index';
 
@@ -79,61 +68,6 @@ const card = (slug: string, extra: Partial<ListedCard> = {}, status: Partial<Lis
     },
   }) as ListedCard;
 
-describe("a technique's row", () => {
-  it('reads an untouched technique as never', () => {
-    expect(techniqueStats({ attempt_count: 0, solved_count: 0 }, NOW)).toEqual([
-      { label: 'attempted', value: 'never' },
-    ]);
-  });
-
-  it('counts attempts, the solved share and the last attempt', () => {
-    expect(techniqueStats({ attempt_count: 1, solved_count: 1, last_attempt_at: '2026-11-09T12:00:00Z' }, NOW)).toEqual(
-      [
-        { label: 'attempt', value: 1 },
-        { label: 'solved', value: '1/1' },
-        { label: '', value: 'yesterday' },
-      ],
-    );
-  });
-
-  it('reads the ability with its deviation once a sitting counted toward it', () => {
-    const ability = { rating: 1478.6, deviation: 121.4, games: 3 };
-    const row = { attempt_count: 3, solved_count: 2, last_attempt_at: '2026-11-09T12:00:00Z', ability };
-    expect(techniqueStats(row, NOW).slice(3)).toEqual([{ label: 'ability', value: '1479 ± 121' }]);
-  });
-});
-
-describe('the board', () => {
-  const row = (technique: string, attempt_count: number, narrower: string[] = []) => ({
-    technique,
-    attempt_count,
-    solved_count: 0,
-    narrower,
-  });
-
-  it('splits the techniques never practised from the rest', () => {
-    const view = boardView({ rows: [row('a', 0), row('b', 2)], ungrouped: 0, excluded: 0 });
-    expect(view.untouched.map((one) => one.technique)).toEqual(['a']);
-    expect(view.practised.map((one) => one.technique)).toEqual(['b']);
-    expect(view.foot).toBeNull();
-  });
-
-  it('counts a technique practised once its questions are answered', () => {
-    const answered = { passed: 0, answered: 1, total: 4 };
-    const view = boardView({ rows: [row('a', 0), row('b', 0)], ungrouped: 0, excluded: 0 }, (one) =>
-      one.technique === 'a' ? answered : null,
-    );
-    expect(view.practised.map((one) => one.technique)).toEqual(['a']);
-    expect(view.untouched.map((one) => one.technique)).toEqual(['b']);
-  });
-
-  it('names the attempts no row holds in one line', () => {
-    expect(boardView({ rows: [], ungrouped: 1, excluded: 3 }).foot).toBe(
-      '1 attempt grouped nowhere · 3 on a defective problem',
-    );
-  });
-});
-
 describe("a problem's facts", () => {
   it('reads an untouched problem as never attempted', () => {
     expect(problemTried({ attempt_count: 0, solved_count: 0, last_attempt_at: null }, NOW)).toBe('never attempted');
@@ -172,79 +106,7 @@ describe("a technique's cards", () => {
   });
 });
 
-describe('the card graph', () => {
-  const needs = (slug: string, ...required: string[]) => card(slug, { requires: required });
-
-  it('heads each depth, the roots first', () => {
-    const cards = [card('b', { depth: 1 }), card('a'), card('c', { depth: 2 }), card('d', { depth: 1 })];
-    expect(depthSections(cards).map((one) => [one.title, one.cards.map((c) => c.slug)])).toEqual([
-      ['Depth 0, roots', ['a']],
-      ['Depth 1', ['b', 'd']],
-      ['Depth 2', ['c']],
-    ]);
-  });
-
-  it('draws one edge per required card, and none to a card not listed', () => {
-    const cards = [card('a'), needs('b', 'a', 'a'), needs('c', 'b', 'gone')];
-    expect(cardEdges(cards)).toEqual([
-      { from: 'a', to: 'b' },
-      { from: 'b', to: 'c' },
-    ]);
-  });
-});
-
-describe("a card's row", () => {
-  it('reads an unstarted card by its trigger', () => {
-    const row = cardRow(card('a'), null, NOW);
-    expect(row).toMatchObject({
-      technique: 'a',
-      aside: 'not started',
-      waits: null,
-      trigger: 'When sorted',
-      state: null,
-      progress: null,
-    });
-  });
-
-  it('reads a locked card by what it waits on, in place of its trigger', () => {
-    const row = cardRow(card('a', { waiting: [{ slug: 'h', title: 'Hashing' }] }), null, NOW);
-    expect([row.aside, row.waits, row.trigger]).toEqual(['locked', 'waits on Hashing', null]);
-  });
-
-  it('reads a met card as met', () => {
-    expect(cardRow(card('a', { met: true }), null, NOW).aside).toBe('met');
-  });
-
-  it('leaves the technique off a row its heading names', () => {
-    expect(cardRow(card('a'), 'a', NOW).technique).toBeNull();
-  });
-
-  it('reads a started card by its ladder and the forms it leaves uncovered', () => {
-    const started = card(
-      'a',
-      {},
-      {
-        started_at: '2026-11-01T00:00:00Z',
-        state: 'acquiring',
-        last_at: '2026-11-10T08:00:00Z',
-        ladder: { rungs: 4, solved: 2, required: 3, required_solved: 1, gaps: 1 },
-      },
-    );
-    const row = cardRow(started, null, NOW);
-    expect(row.aside).toBe('today');
-    expect(row.trigger).toBeNull();
-    expect(row.state).toMatch(/^Learn · started .+ · ladder 2\/4, required 1\/3 · 1 form uncovered$/);
-    expect(row.progress).toEqual({ solved: 2, rungs: 4 });
-    expect(row.ability).toBeNull();
-  });
-
-  it("reads the technique's ability on a started card alone", () => {
-    const ability = { rating: 1478.6, deviation: 121.4, games: 3 };
-    const started = card('a', { ability }, { started_at: '2026-11-01T00:00:00Z', state: 'acquiring' });
-    expect(cardRow(started, null, NOW).ability).toBe('Ability 1479 ± 121');
-    expect(cardRow(card('a', { ability }), null, NOW).ability).toBeNull();
-  });
-
+describe('what a card waits for next', () => {
   it('names the spaced check a card waits for, by where now falls in it', () => {
     const next = {
       kind: 'check' as const,
@@ -263,18 +125,6 @@ describe("a card's row", () => {
     expect(cardNextLine(next, Date.parse('2026-11-01T00:00:00Z'))).toMatch(/^next recall due /);
     expect(cardNextLine(next, Date.parse('2026-11-09T00:00:00Z'))).toMatch(/^recall due since /);
     expect(cardNextLine(null, NOW)).toBeNull();
-  });
-
-  it('marks each template by its last recall', () => {
-    const readings = ['read', 'never', 'failed', 'hinted', 'clean'] as const;
-    const recalled = card('a', {}, { recall: readings.map((reading) => ({ title: reading, reading })) });
-    expect(cardRow(recalled, null, NOW).recall.map((one) => [one.mark, one.tone])).toEqual([
-      ['-', null],
-      ['·', null],
-      ['✗', 'wrong'],
-      ['◐', null],
-      ['✓', 'passed'],
-    ]);
   });
 });
 
@@ -330,22 +180,6 @@ describe("a card's ladder", () => {
       waiting: [],
     }) as unknown as components['schemas']['Studied'];
 
-  it('counts the rungs before a run, and the solved ones once it is open', () => {
-    expect(ladderView(studied(false)).count).toBe(2);
-    expect(ladderView(studied(false)).aside).toBeNull();
-    expect(ladderView(studied(true)).aside).toBe('1 of 2 solved');
-  });
-
-  it('names what a rung covers and whether it is required, and the gaps', () => {
-    const view = ladderView(studied(true));
-    expect(view.rows.map((one) => [one.covers, one.need, one.solved])).toEqual([
-      ['covers Lower bound', 'required', true],
-      [null, 'optional', false],
-    ]);
-    expect(view.gaps).toEqual(['No problem covers Upper bound yet.']);
-    expect(ladderView(studied(false)).rows[0].solved).toBeNull();
-  });
-
   it("reads a run's progress: the rungs solved, and the rung next", () => {
     const progress = cardProgress(studied(true));
     expect([progress.solved, progress.rungs, progress.next?.problemId]).toEqual([1, 2, 'p2']);
@@ -387,20 +221,6 @@ describe("a card's ladder", () => {
 });
 
 describe("a card's sections and its run", () => {
-  it('names the probes only once a run drew some', () => {
-    const card = { brief: 'Read this first.\n\n## Core idea\n\nA boundary.\n\n## Ladder\n\nNot the ladder.' };
-    expect(cardSections({ probes: [], card }).map((one) => one.id)).toEqual([
-      'trigger',
-      'brief',
-      'brief-core-idea',
-      'brief-ladder',
-      'ladder',
-      'templates',
-    ]);
-    expect(cardSections({ probes: [{}] as never, card }).map((one) => one.id)).toContain('probes');
-    expect(cardSections(null)).toEqual([]);
-  });
-
   it('reads a brief opening on a heading as its headings alone', () => {
     expect(briefParts('## Core idea\n\nA boundary.').map((one) => one.title)).toEqual(['Core idea']);
   });
@@ -437,70 +257,6 @@ describe("a card's sections and its run", () => {
     expect((await startCardRun(refusing, 'dp')).ok).toBe(false);
     const starting = { POST: () => Promise.resolve({ data: {} }) } as unknown as Parameters<typeof startCardRun>[0];
     expect(await startCardRun(starting, 'dp')).toEqual({ ok: true, value: null });
-  });
-});
-
-describe("a technique's knowledge reading", () => {
-  const question = (id: string, sub: string) => ({
-    id,
-    topic: 't',
-    sub,
-    level: 0,
-    kind: 'concept',
-    prompt: id,
-    format: 'choice' as const,
-    choices: ['a', 'b', 'c'],
-    answer: ['A'],
-  });
-  const learner = (records: AttemptRecord[]) =>
-    Board.build(
-      loadSnapshot({
-        format: 6,
-        courses: [
-          {
-            slug: 'algo',
-            definition: {
-              title: 'Algorithms',
-              pass_ratio: 1,
-              kinds: ['concept'],
-              topic: [
-                {
-                  slug: 't',
-                  optional: false,
-                  title: 'T',
-                  subs: ['dp', 'knap', 'none'],
-                  sub_techniques: { dp: ['dynamic-programming'], knap: ['knapsack'] },
-                },
-              ],
-            },
-            questions: [question('d1', 'dp'), question('d2', 'dp'), question('k1', 'knap'), question('n1', 'none')],
-          },
-        ],
-      } as never),
-      records,
-    );
-  const at = (id: string, ok: boolean): AttemptRecord => ({ t: '2026-11-10T08:00:00.000Z', course: 'algo', id, ok });
-
-  it("counts a narrower code's questions toward its parent", () => {
-    /** a knapsack answer counts toward dynamic-programming, as `api/mastery.md` gives */
-    const reading = techniqueKnowledge(learner([at('k1', true), at('d1', false)]), {
-      technique: 'dynamic-programming',
-      narrower: ['knapsack'],
-    });
-    expect(reading).toEqual({ passed: 1, answered: 2, total: 3 });
-  });
-
-  it('reads nothing for a technique no subtopic names', () => {
-    expect(techniqueKnowledge(learner([]), { technique: 'greedy', narrower: [] })).toBeNull();
-  });
-
-  it('reads a row practised through its questions alone without never', () => {
-    const stats = techniqueStats({ attempt_count: 0, solved_count: 0, last_attempt_at: null }, NOW, {
-      passed: 1,
-      answered: 2,
-      total: 3,
-    });
-    expect(stats).toEqual([{ label: 'known', value: '1/3' }]);
   });
 });
 

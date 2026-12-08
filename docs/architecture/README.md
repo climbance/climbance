@@ -49,7 +49,7 @@ flowchart TB
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
     subgraph engine["Climbance"]
         web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-        core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."]
+        core_package["Shared core<br/>packages/core: the knowledge module's rules and each screen's labels and acts, imported by the web app."]
         shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
         proxy["Caddy<br/>Terminates TLS, keeps the certificates on a volume, and passes every request to the API."]
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
@@ -84,7 +84,7 @@ The Web app's components, and what each reads and writes.
 
 ```mermaid
 flowchart TB
-    core_package["Shared core<br/>packages/core: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."]
+    core_package["Shared core<br/>packages/core: the knowledge module's rules and each screen's labels and acts, imported by the web app."]
     shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
     api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
     subgraph web_app["Web app"]

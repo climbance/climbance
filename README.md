@@ -6,16 +6,15 @@ engineering, algorithms and data structures, and Python. Each subject is a
 module of the engine. Practice takes three forms over one learner model:
 
 - **Learn**: short questions in each module, reviewed on a spaced schedule.
-- **Drill**: short exercises sized for a phone. An algorithm drill recalls a
-  template from memory. An AI drill asks the learner to find the flaw in an
-  eval, a retrieval or an agent trace.
+- **Drill**: short exercises on algorithm templates, sized for a phone. A
+  drill recalls a template from memory, judges a template's code, or picks a
+  template's blanked line.
 - **Solve**: timed sittings on algorithm problems, judged by running the code.
 
-The engine writes every problem and every AI drill it serves. Each problem
-carries the test cases that decide it. Each AI drill carries a witness run, a
-stored run of code that proves the drill's answer. The engine runs each
-submission against the problem's cases in a sandbox. The engine contacts no
-external problem platform, so every verdict is the engine's own.
+The engine writes every problem it serves. Each problem carries the test
+cases that decide it. The engine runs each submission against the problem's
+cases in a sandbox. The engine contacts no external problem platform, so
+every verdict is the engine's own.
 
 The engine runs as a web app. Sign-up is open, with limits on new accounts.
 

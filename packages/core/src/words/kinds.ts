@@ -4,9 +4,6 @@ const KIND_LABEL: Record<string, string> = {
   output: 'Predict the output',
   pattern: 'Choose the approach',
   debug: 'Find the bug',
-  estimate: 'Estimate',
-  metric: 'Pick the metric',
-  judge: 'Spot the flaw',
   trace: 'Read a trace',
 };
 export const kindLabel = (kind: string) => KIND_LABEL[kind] ?? kind;

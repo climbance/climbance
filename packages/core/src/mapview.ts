@@ -67,7 +67,7 @@ export function mapLit(
 }
 
 /** A lesson node's panel: its state, what it teaches and needs, and its pretest so far. */
-export interface LessonView {
+interface LessonView {
   title: string;
   state: string;
   teaches: string;
@@ -92,11 +92,6 @@ export function lessonView(b: Board, c: Course, slug: string): LessonView | null
 /** The lesson a `lesson:<slug>` node or reference names; null for any other. */
 export function lessonSlug(node: string): string | null {
   return node.startsWith('lesson:') ? node.slice(7) : null;
-}
-
-/** A label cut to `n` characters, the last an ellipsis. */
-export function cut(s: string, n: number): string {
-  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 }
 
 /** Topic titles by slug for the map clusters. */

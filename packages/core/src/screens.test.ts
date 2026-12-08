@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Board,
-  continueLine,
   counted,
   DEFAULT_RULES,
-  emptyContinue,
   groupLabel,
   loadSnapshot,
   nextUpView,
@@ -109,24 +107,9 @@ describe('next up', () => {
 
 describe('count lines', () => {
   it('leaves the learning count out where nothing is in a step', () => {
-    expect(continueLine({ reviews: 3, learning: 0, newLeft: 7 })).toBe('3 reviews · 7 new left today');
     expect(queueLine({ reviews: 3, learning: 2, newLeft: 0 })).toBe('3 due · 2 learning · 0 new left today');
   });
 
-});
-
-describe('empty Continue', () => {
-
-  it('offers the raise where the day limit emptied the queue', () => {
-    expect(emptyContinue({ blocked: true, newLimit: 10 })).toEqual({
-      notice: "Today's 10 new questions are done, and more are ready.",
-      action: { label: '+5 new today' },
-    });
-  });
-
-  it('offers no action when nothing is due or ready', () => {
-    expect(emptyContinue({ blocked: false, newLimit: 10 }).action).toBeNull();
-  });
 });
 
 describe('a stopped queue', () => {
@@ -154,9 +137,5 @@ describe('a count', () => {
     expect(counted(1, 'review')).toBe('1 review');
     expect(counted(0, 'review')).toBe('0 reviews');
     expect(counted(2, 'subtopic')).toBe('2 subtopics');
-  });
-
-  it('reads one review in the singular under Continue', () => {
-    expect(continueLine({ reviews: 1, learning: 0, newLeft: 3 })).toBe('1 review · 3 new left today');
   });
 });

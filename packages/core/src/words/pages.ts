@@ -52,18 +52,12 @@ export const OF = {
   author: 'the author pages',
 } as const;
 
-// the presses a sheet or a dialog closes on
-export const CLOSE = 'Close';
 export const COPY = 'Copy';
 
 // the author area
 export const AUTHOR_TITLE = 'Author';
 
 // the board
-export const BOARD_NOTE = 'Start or continue a card or a module, or pick a technique.';
-// a technique's ability with its deviation, on the contest scale: `api/mastery.md`
-export const ABILITY = 'ability';
-export const abilityReading = (rating: number, deviation: number) => `${Math.round(rating)} ± ${Math.round(deviation)}`;
 export const PICK_HEADING = 'Next';
 export const PICK_CHECK_OWED = 'Spaced check owed: recall the form from memory';
 export const PICK_CHECK_OPEN = 'Spaced check open: recall the form from memory';
@@ -72,7 +66,6 @@ export const pickReviewRecall = (form: string) => `Review due: recall “${form}
 export const pickRung = (card: string) => `The next problem in ${card}.`;
 export const PICK_PROBE = 'A probe: a problem the ladder did not teach';
 export const PICK_START = 'Start this card';
-export const BOARD_NEXT = 'Cards to start';
 // a card's row on Overview and Cards: `web-app/pages/cards/cards/`
 export const CONTINUE_STUDYING = 'Continue studying';
 export const KEPT_CARDS = 'Kept';
@@ -115,7 +108,6 @@ export const FUNDAMENTALS_REFRESHER = 'Short questions on correctness, cost and 
 const COUNTED = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 export const easyOpening = (n: number) =>
   n === 1 ? 'The first problem is easy.' : `The first ${COUNTED[n] ?? n} problems are easy.`;
-export const boardMoreCards = (n: number) => `${n} more on the cards list`;
 
 // a technique's page
 export const TECHNIQUE_CARDS = 'Cards';
@@ -124,11 +116,7 @@ export const TECHNIQUE_NONE = 'No served problem carries this technique.';
 
 // the cards, and a card
 export const CARDS_TITLE = 'Cards';
-export const CARDS_NOTE =
-  'One card teaches one technique: when to reach for it, and the forms to reproduce from memory. You can start with any card.';
 export const CARDS_NONE = 'No card is seeded yet.';
-// the cards list reads the card graph by depth: `web-app/pages/cards/cards/`
-export const cardsDepth = (depth: number) => (depth === 0 ? 'Depth 0, roots' : `Depth ${depth}`);
 // the cards graph: `web-app/pages/cards/cards/graph.md`
 export const CARDS_GRAPH_CAPTION =
   'An arrow points from a card to the cards that build on it. Filled cards are the ones you have started.';
@@ -145,10 +133,6 @@ export const graphCardLabel = (name: string, stage: string | null, suggested: bo
   ]
     .filter(Boolean)
     .join(', ');
-export const CARD_LOCKED = 'locked';
-export const CARD_MET = 'met';
-export const CARD_NOT_STARTED = 'not started';
-export const cardWaits = (titles: string[]) => `waits on ${titles.join(', ')}`;
 export const CARD_TRIGGER = 'When to reach for it';
 export const CARD_BRIEF = 'The brief';
 // the brief's five sections, as `card-author` names them, and the labels the card's page reads them under
@@ -195,10 +179,7 @@ export const panelCounts = (
   ].join(' · ');
 export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in Knowledge →`;
 export const CARD_OPTIONAL = 'optional';
-export const RUNGS_SOLVED = 'rungs solved';
 export const QUESTIONS_PASSED = 'questions passed';
-export const FORMS_RECALLED = 'forms recalled';
-export const PROBES_DRAWN = 'probes drawn';
 export const checkOpens = (date: string) => `spaced check opens ${date}`;
 export const checkOpen = (date: string) => `spaced check open, owed ${date}`;
 export const checkOwed = (date: string) => `spaced check owed since ${date}`;
@@ -240,8 +221,6 @@ export const REPORT_REASONS = [
 export const REPORT_NOTE_LABEL = 'What is wrong';
 export const REPORT_SEND = 'Send';
 export const REPORT_SENT = 'Sent. The author reads it before retiring the problem.';
-export const SITTING_STATEMENT = 'Statement';
-export const SITTING_CODE = 'Code';
 export const ELAPSED_TIME = 'Elapsed time';
 export const CASES_IN_ORDER = 'Cases, in order';
 
@@ -249,62 +228,15 @@ export const CASES_IN_ORDER = 'Cases, in order';
 export const NOT_FOUND = 'No page here';
 export const SIGN_IN_TITLE = 'Sign in or sign up';
 export const LESSON_FALLBACK = 'Lesson';
-export const KNOWLEDGE_NOTE = 'Answer the questions due, then the new ones.';
 export const SETTINGS_NOTE = 'Your settings follow you to every device.';
-// the phone's own settings, which reach no other device
-export const THIS_PHONE = 'This phone';
-export const SUBTOPIC_COLUMN = 'Subtopic';
-export const SCOPE_COLUMN = 'Scope';
 export const GRAPH_VIEW = 'Graph view';
 export const ZOOM_IN = 'Zoom in';
 export const ZOOM_OUT = 'Zoom out';
 
-// the phone's keyboard, each key named for a screen reader
-export const KEY_NAMES = {
-  back: 'Backspace',
-  dedent: 'Dedent',
-  indent: 'Indent',
-  block: 'Select the block',
-  lineUp: 'Move the line up',
-  lineDown: 'Move the line down',
-  duplicate: 'Duplicate the line',
-  shift: 'Shift',
-  left: 'Cursor left',
-  right: 'Cursor right',
-  space: 'Space',
-  enter: 'Enter',
-  letters: 'Letters',
-  symbols: 'More symbols',
-  keywords: 'Keywords',
-} as const;
-export const nameKey = (name: string) => `Name ${name}`;
-export const KEY_SPACE = 'space';
-export const MAP_FIT_PRESS = 'Fit the map';
 export const cardsOffered = (n: number) => (n === 1 ? 'Card:' : 'Cards:');
 export const NO_DIFFICULTY = 'no difficulty';
 
-// the phone's own settings and sign-in: `core-package/screens.md`
-export const DEVICE_NAME = 'Device name';
-export const DEVICE_NAME_RULE = 'Letters, digits, - and _ only';
-export const REMINDER_HOUR = 'Reminder hour (0–23)';
-
-/** The phone's colour scheme: the system's, or one held whatever the system says. */
-export type SchemeChoice = 'system' | 'light' | 'dark';
-export const COLOUR_SCHEME = 'Colour scheme';
-export const SCHEME_CHOICES: { value: SchemeChoice; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-];
-export const REMINDER_HOUR_RULE = '0–23';
-export const REMINDER_CHANNEL = 'Review reminders';
-export const SIGNED_OUT_ERROR = 'signed out: sign in again in Settings';
-export const NO_ENGINE_ERROR = 'no engine address: set one in Settings';
-export const NO_SESSION = 'No session';
 export const FINISH = 'Finish';
-export const keyboardToggle = (shown: boolean) => (shown ? 'Hide the keyboard' : 'Show the keyboard');
-export const mapLessonsToggle = (shown: boolean) => (shown ? 'Hide lessons' : 'Show lessons');
-export const NOT_SIGNED_IN = 'Not signed in.';
 
 // the rest the pages typed inline
 export const studyingSince = (when: string) => `studying since ${when}`;
@@ -312,8 +244,6 @@ export const nextRung = (title: string) => `Next rung: ${title}`;
 /** The label over the next rung's title, where the press under it opens the rung. */
 export const NEXT_RUNG = 'Next rung';
 export const A_FORM = 'a form';
-export const SUBMIT_KEYS = '⌘/Ctrl + Enter';
-export const SUBMIT_HINT = `${SUBMIT_KEYS} · judged against the problem's own test cases`;
 export const CUT_VALUE = 'Cut';
 export const showAllKb = (bytes: number) => `Show all ${(bytes / 1024).toFixed(0)} KB`;
 export const PROCEDURE = 'procedure';
@@ -323,11 +253,6 @@ export const NEVER_RECALLED = 'Never recalled';
 export const LOADING = 'Loading…';
 export const mapOf = (title: string) => `The prerequisite map of ${title}`;
 
-// what a screen reader reads for a press that names its record
-export const revokeLabel = (name: string) => `Sign ${name} out`;
-export const startLabel = (title: string) => `Start ${title}`;
-export const gradeLabel = (grade: string) => `Grade: ${grade}`;
-export const raiseLabel = (step: number) => `Allow ${step} more new questions`;
 export const caseLabel = (index: number, outcome: string, elapsedMs?: number | null) =>
   `case ${index + 1}: ${outcome}${elapsedMs == null ? '' : `, ${elapsedMs} ms`}`;
 /** A problem's techniques in one line, as its row and its page read them. */
@@ -340,12 +265,7 @@ export function techniqueLabel(name: string): string {
 /** A rung's status mark, named for a screen reader and a hover. */
 export const rungRecordLabel = (solved: boolean) =>
   solved ? 'Solved since the run began' : 'Not solved since the run began';
-export const syncErrorLabel = (summary: string) => `Sync error: ${summary}. Tap for details.`;
 
-// the phone's sign-in, said where a dev build and a refused flow need it
-export const DEV_LOGIN_INTRO = 'The dev app syncs with the local engine.';
-export const SIGN_IN_CANCELLED = 'Sign-in was cancelled.';
-export const SIGN_IN_NO_CODE = 'Sign-in returned no code.';
 /** A lesson's node on a module's map, named for whoever reads the map aloud. */
 export const mapLessonLabel = (title: string) => `Lesson: ${title}`;
 /** A link leaving the app carries the mark after its text: `web-app/design-system.md`. */

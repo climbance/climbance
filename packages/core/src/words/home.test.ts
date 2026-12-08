@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { settingNote, accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signInUnread, signOutWarning, waitingToSend } from './home';
+import { settingNote, accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signOutWarning } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -9,11 +9,6 @@ describe('home words', () => {
       { value: 1, label: 'question' },
     ]);
     expect(moduleStats(0, 12)[1]).toEqual({ value: 12, label: 'questions' });
-  });
-
-  it('counts the records waiting to be sent', () => {
-    expect(waitingToSend(1)).toBe('1 record waits to be sent');
-    expect(waitingToSend(4)).toBe('4 records wait to be sent');
   });
 
   it('names the unsent records and the device signing out', () => {
@@ -81,11 +76,6 @@ describe('home words', () => {
     expect(initial({ email: 'dev@example.invalid', user_id: 'u-4f9c2a' })).toBe('D');
     expect(initial({ email: null, user_id: 'u-4f9c2a' })).toBe('U');
     expect(initial(undefined)).toBe('');
-  });
-
-  it('says the sign-in needs a connection when the network is down', () => {
-    expect(signInUnread('Network request failed')).toBe('No connection. The sign-in is read from the engine.');
-    expect(signInUnread('/sign-in 500: boom')).toBe('The sign-in did not load: /sign-in 500: boom');
   });
 
   it('reads a setting range from the engine bounds', () => {

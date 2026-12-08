@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-import { examModule, knowledgeHome, learnerLog, learnerView, loadSnapshot, moduleRows, modulesInOrder } from './index';
+import { learnerLog, learnerView, loadSnapshot, moduleRows } from './index';
 import { byKnowledgeOrder } from './order';
 
 const snapshot = loadSnapshot(JSON.parse(readFileSync(
@@ -20,10 +20,8 @@ it.each([
     const learner = learnerView(snapshot, learnerLog(records));
     const { catalog, board } = learner;
     const all = board()!;
-    expect(knowledgeHome(all, NOW).map((r) => r.c.slug)).toEqual(DEFAULT);
-    expect(modulesInOrder(catalog!.courses, board, () => true).map(({ c }) => c.slug)).toEqual(DEFAULT);
-    expect(examModule(catalog!, null)).toBe('ai-eng');
-    expect(examModule(catalog!, 'py')).toBe('py');
+    expect(byKnowledgeOrder(moduleRows(all, NOW), (r) => r.c.slug).map((r) => r.c.slug)).toEqual(DEFAULT);
+    expect(byKnowledgeOrder(catalog!.courses, (c) => c.slug).map((c) => c.slug)).toEqual(DEFAULT);
     expect(moduleRows(all, NOW).map((r) => r.c.slug)).toEqual(['ai-eng', 'algo', 'py', 'sys-design']);
   },
 );

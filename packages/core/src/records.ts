@@ -1,57 +1,8 @@
-import type { AttemptRecord, DrillFields, Grade, Measure, SessionRecord } from './types';
+import type { AttemptRecord, Grade, Measure } from './types';
 
 /** ISO-8601 UTC with seconds, as Python's datetime.now(UTC).isoformat(timespec="seconds"). */
 export function isoNow(ms: number = Date.now()): string {
   return new Date(Math.floor(ms / 1000) * 1000).toISOString().replace('.000Z', '+00:00');
-}
-
-export function monthOf(t: string): string {
-  return new Date(Date.parse(t)).toISOString().slice(0, 7);
-}
-
-export function attemptPath(device: string, t: string): string {
-  return `progress/${device}/${monthOf(t)}.jsonl`;
-}
-
-export function sessionPath(device: string, t: string): string {
-  return `progress/${device}/sessions/${monthOf(t)}.jsonl`;
-}
-
-export function statusPath(device: string, t: string): string {
-  return `progress/${device}/status/${monthOf(t)}.jsonl`;
-}
-
-export function settingPath(device: string, t: string): string {
-  return `progress/${device}/settings/${monthOf(t)}.jsonl`;
-}
-
-export function raisePath(device: string, t: string): string {
-  return `progress/${device}/raises/${monthOf(t)}.jsonl`;
-}
-
-export function lessonPath(device: string, t: string): string {
-  return `progress/${device}/lessons/${monthOf(t)}.jsonl`;
-}
-
-export function isLessonFile(path: string): boolean {
-  return /^progress\/[^/]+\/lessons\/[^/]+\.jsonl$/.test(path);
-}
-
-export function isFocusFile(path: string): boolean {
-  return /^progress\/[^/]+\/focus\/[^/]+\.jsonl$/.test(path);
-}
-
-export function isStatusFile(path: string): boolean {
-  return /^progress\/[^/]+\/status\/[^/]+\.jsonl$/.test(path);
-}
-
-/** Exactly progress/<device>/*.jsonl; sessions/, status/ and focus/ subfolders are not attempts. */
-export function isAttemptFile(path: string): boolean {
-  return /^progress\/[^/]+\/[^/]+\.jsonl$/.test(path);
-}
-
-export function isSessionFile(path: string): boolean {
-  return /^progress\/[^/]+\/sessions\/[^/]+\.jsonl$/.test(path);
 }
 
 export function makeAttempt(
@@ -63,7 +14,6 @@ export function makeAttempt(
   grade?: Grade,
   card?: CardFields,
   measure?: Measure,
-  drill?: DrillFields,
 ): AttemptRecord {
   const rec: AttemptRecord = { t, course, id, ok };
   if (guess) rec.guess = true;
@@ -72,10 +22,6 @@ export function makeAttempt(
   if (card?.traps) rec.traps = card.traps;
   if (card?.wrong) rec.wrong = true;
   if (measure) rec.measure = measure;
-  if (drill?.estimate !== undefined) rec.estimate = drill.estimate;
-  if (drill?.called_clean !== undefined) rec.called_clean = drill.called_clean;
-  if (drill?.tapped !== undefined) rec.tapped = drill.tapped;
-  if (drill?.located !== undefined) rec.located = drill.located;
   return rec;
 }
 
@@ -86,7 +32,7 @@ export interface CardFields {
   wrong?: true;
 }
 
-export function gradeCard(points: number, recalled: Set<number>, traps: Set<number>, wrong: boolean): Grade {
+function gradeCard(points: number, recalled: Set<number>, traps: Set<number>, wrong: boolean): Grade {
   if (recalled.size === 0) return 'n';
   return recalled.size < points || traps.size > 0 || wrong ? 'p' : 'k';
 }
@@ -106,26 +52,4 @@ export function cardLabel(points: number, recalled: Set<number>, traps: Set<numb
   const word = { k: 'Knew', p: 'Partly', n: "Didn't" }[gradeCard(points, recalled, traps, wrong)];
   const extra = recalled.size && (traps.size || wrong) ? ' · wrong claim' : '';
   return `${word} ${recalled.size}/${points}${extra}`;
-}
-
-/** Python json.dumps of a flat dict: ", " and ": " separators, non-ASCII escaped. */
-export function pyJson(rec: object): string {
-  const parts = Object.entries(rec).map(([k, v]) => `${asciiJson(k)}: ${asciiJson(v)}`);
-  return `{${parts.join(', ')}}`;
-}
-
-function asciiJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(asciiJson).join(', ')}]`;
-  return JSON.stringify(v).replace(/[\u007f-￿]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-}
-
-export function parseLines<T>(text: string): T[] {
-  return text
-    .split('\n')
-    .filter((l) => l)
-    .map((l) => JSON.parse(l) as T);
-}
-
-export function isSessionRecord(r: unknown): r is SessionRecord {
-  return typeof r === 'object' && r !== null && 'mode' in r && 'score' in r;
 }

@@ -7,7 +7,7 @@ import type { Course, Question, SessionRecord } from './types';
 import { DELAYED_KICKER, delayedNote } from './words/queue';
 
 // `core-package/knowledge/baseline-tests.md`
-export const DELAYED_AFTER_DAYS = 28;
+const DELAYED_AFTER_DAYS = 28;
 const DAY = 86_400_000;
 
 /** The delayed test a queue offers at its start, four weeks after a topic's baseline test. */
@@ -19,7 +19,7 @@ export interface DelayedItem {
   since: string; // when the baseline test was taken
 }
 
-export interface DelayedOffer {
+interface DelayedOffer {
   item: DelayedItem;
   questions: Question[];
 }

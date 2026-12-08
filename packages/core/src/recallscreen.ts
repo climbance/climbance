@@ -24,7 +24,7 @@ export const SHOW_THE_FORM = 'Show the form';
 export const RECALL_ANOTHER_FORM = 'Recall another form';
 export const CASE_DETAILS = 'Case details';
 export const HIDE_DETAILS = 'Hide details';
-export const PRACTISING = 'Practice: a run here never changes the graded result or the spaced check.';
+const PRACTISING = 'Practice: a run here never changes the graded result or the spaced check.';
 export const DIFFERENT_APPROACH = 'Your version takes a different approach; compare it with the form.';
 export const takeHintLabel = (hint: Hint) => `Show ${HINT_NAMES[hint]}`;
 export const hintShown = (hint: Hint) => (hint === 'notes' ? 'The notes' : 'The form');
@@ -41,7 +41,7 @@ export function recallPlace(prompt: Pick<Prompted, 'templates' | 'template_slug'
 
 export const beforeRun = (n: number) => `From memory. Running checks it against ${cases(n)}.`;
 
-export interface RecallVerdict {
+interface RecallVerdict {
   passed: boolean;
   text: string;
 }
@@ -106,7 +106,7 @@ export function caseRows(results: CaseResult[], known: ShownCase[]): CaseLine[] 
   );
 }
 
-export interface LineComparison {
+interface LineComparison {
   // 2 × the lines both versions share, over the lines of both: difflib's ratio
   similarity: number;
   // highlighted only where the versions are alike enough to read as one form

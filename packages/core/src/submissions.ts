@@ -13,15 +13,12 @@ type Outcome = components['schemas']['CaseOutcome'];
 
 export const PROBLEM_TAB = 'Problem';
 export const SUBMISSIONS = 'Submissions';
-export const ALL_SUBMISSIONS = 'All submissions';
 export const NO_SUBMISSIONS = 'No submissions yet. Submit runs every case and records the attempt.';
 export const USE_AS_TESTCASE = 'Add to the cases';
-export const REVIEW_SUBMISSION = 'Review';
 export const REVIEWED = 'Reviewed';
-export const REVIEW_SUBMISSION_NOTE = 'Choose which techniques this submission counts toward on your board.';
 export const CODE_HEADING = 'Code';
-export const CODE_SAME = 'same as the editor';
-export const CODE_DIFFERS = 'differs from the editor';
+const CODE_SAME = 'same as the editor';
+const CODE_DIFFERS = 'differs from the editor';
 export const closeSubmission = (title: string) => `Close ${title}`;
 export const TESTCASES_FULL = 'The Cases tab holds eight cases already.';
 
@@ -43,7 +40,7 @@ function marks(row: { current: boolean; timed: boolean; assistance: string | nul
   ];
 }
 
-export interface SubmissionRowView {
+interface SubmissionRowView {
   id: string;
   title: string;
   // the colour key: passed on a solve
@@ -68,7 +65,7 @@ export function submissionRows(rows: Row[], now: number): SubmissionRowView[] {
   }));
 }
 
-export interface SubmissionReadView {
+interface SubmissionReadView {
   // a solve names its time to solve where the timer ran
   title: string;
   outcome: Outcome;

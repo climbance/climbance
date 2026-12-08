@@ -10,13 +10,13 @@ the part of mastery each counts toward, and the assistant a sitting talks to.
 
 - **Every flaw a user is served is proved by the track's own check before it
   is served.** The check is the problem's cases on algorithms, running the
-  snippet on Python, the drill item's witness run on AI engineering, and the
-  witness on System Design. A flaw no check proves could be no flaw at all.
+  snippet on Python, and the witness on System Design. A flaw no check proves
+  could be no flaw at all.
 - **No second prover is built.** Each track's check already decides a pass
-  for that track's own items, so a shared prover would duplicate four checks.
+  for that track's own items, so a shared prover would duplicate each check.
 - **The flaw is never a model's own.** A model-work item and a seeded
-  suggestion serve a stored mutant, variant or planted flaw. A flaw a model
-  wrote live has not been proved, and a catch could not be judged against it.
+  suggestion serve a stored mutant or planted flaw. A flaw a model wrote
+  live has not been proved, and a catch could not be judged against it.
 - **A flaw found in a model's work is never a solve.** Finding a wrong line
   in code a model wrote is reading code. Execution counts writing a correct
   solution, as `../api/mastery.md` gives.
@@ -27,7 +27,7 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
 
 | Kind | Algorithms | Python | AI engineering | System Design | Proved by |
 |---|---|---|---|---|---|
-| Flawed code | the bug exercise | once runnable problems exist | Spot the flaw | | cases; the drill's `check` |
+| Flawed code | the bug exercise | once runnable problems exist | | | cases |
 | A flawed claim | the growth claim | the output claim | | a wrong premise in an estimate | the separating case; running the snippet; the witness |
 | A flawed design | | | | the design-flaw item | the witness |
 | A weak instruction | the instruction exercise | | the `prompting` pattern | | cases |
@@ -52,8 +52,6 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
 - **The design-flaw item and the wrong-premise estimate are System Design's.**
   `system-design-drills` in the plan builds them, and each witness run proves
   its key. They follow this file's record and rule.
-- **Spot the flaw keeps its own record**, which already follows this file.
-  `../content-repo/ai-drills.md` gives the record.
 
 ## The instruction exercise
 
@@ -83,7 +81,7 @@ exercise needs typing.
 - **A model-work item answered by a tap or a choice is a question of its
   track's module.** Its answer is an `answers` row of the knowledge log, so
   the web app serves it offline and the queues schedule it. The Python output
-  claim, Spot the flaw and the System Design items are such questions.
+  claim and the System Design items are such questions.
 - **The growth claim is the exception.** It is built from the corpus, which
   the snapshot does not carry. A `GrowthAnswer` stores one answer, private
   and append-only, keyed to its user and to the item it answered.

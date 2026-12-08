@@ -296,47 +296,6 @@ describes.
     names its `retired_on` and `because`, and no concept takes it again.
     *check (due: warning)*
 
-## Drills
-
-32. **An estimate drill's key and its working are what its `compute` prints.**
-    The check runs `compute` with each `given` value bound by its name, the
-    item's `sent` and `received`, and `tokens(text)` counting by the given
-    `tokenizer`. The last line printed must equal `computed`, and the lines
-    before it must equal `working`. A key typed by hand can be wrong, and a
-    learner reads it as the engine's. `sent` and `received` are prose, a
-    paragraph a line, which a client wraps to its width. *check*
-33. **A pick-the-metric drill's `scores` and `goal` are what the module's
-    `metrics.py` and the item's `utility` give on its outputs.** The check runs
-    each candidate's function on system A's outputs and on system B's, then
-    `utility` on each, and refuses a stored number that differs. The seed then
-    refuses an item where the goal ties the systems, or where other than one
-    candidate puts first the system the goal puts first. A candidate whose two
-    scores tie agrees with no goal. *check*
-34. **A spot-the-flaw artefact's clean lines pass its `check`, and each
-    variant's lines fail it.** The check runs the lines, then `check`, then
-    the `input` expression, and calls `check` on the value the `input`
-    returns. Each stored `output` must equal the `repr` of that value, since
-    a client shows the stored output as the witness and runs no Python. The
-    reader refuses a variant whose stated `span` differs from the one span of
-    lines its text changes, and a variant that only deletes lines. *check*
-35. **A trace item's failed run misses its environment's goal, and its
-    corrected run reaches it.** The check replays each run's calls in a fresh
-    `Environment` from `environments/<environment>.py`, and refuses a stored
-    result that differs from the one the tool returns. Each run's `state()`
-    must equal its stored end state, since a client shows the end states as
-    the witness and runs no Python. The reader refuses a corrected run whose
-    first step repeats step `k`, since step `k` is then not the first step
-    the runs differ at. *check*
-36. **A prompt artefact's stored answers bear out its key on every model that
-    gave them.** `climb module reverify` writes the answers to
-    `samples/<artefact>.toml`, `samples` per side per panel model. The check
-    runs the artefact's `check` on each stored answer and refuses a stored
-    `passed` that differs, since a client reads the counts and runs no
-    Python. It refuses a side under its `share`: the clean lines' answers
-    passing, a variant's failing. An artefact with no samples is refused, and
-    one whose latest check on a panel model failed is retired, as rule 31
-    retires a claim. *check (due: warning)*
-
 ## Designs
 
 Rules for a System Design claim, which `concepts.md` `## Claims about a design`

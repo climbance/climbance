@@ -1,7 +1,7 @@
 import { described, type EngineClient } from './engine';
 import type { Outcome } from './sittingrun';
 
-export type Client = 'web' | 'native';
+type Client = 'web' | 'native';
 
 /** Sends the user's note to the author, with the page it was sent from. */
 export async function sendFeedback(
@@ -20,7 +20,7 @@ export async function sendFeedback(
   }
 }
 
-export interface ErrorReport {
+interface ErrorReport {
   client: Client;
   version: string;
   page: string;

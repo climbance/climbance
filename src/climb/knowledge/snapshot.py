@@ -14,8 +14,6 @@ RULES: dict[str, Any] = {
     "fsrs": FSRS,
     "levels": {"0": "Foundation", "1": "Associate", "2": "Professional", "3": "Expert"},
 }
-# the formats a drill item takes: `content-repo/ai-drills.md`
-DRILLS = ("estimate", "metric", "judge", "trace")
 # the order a module carries when its file gives none
 DEFAULT_ORDER = 100
 
@@ -28,7 +26,7 @@ def snapshot(root: Database, *, foundations: bool = False) -> dict[str, Any]:
         )
         courses = [_course(conn, dict(row), foundations=foundations) for row in held.mappings()]
         if foundations:
-            courses = [c for c in courses if c["questions"] or c.get("drills")]
+            courses = [c for c in courses if c["questions"]]
         drawn = drawings(conn, _sources(courses))
     snap: dict[str, Any] = {"format": FORMAT, "rules": RULES, "courses": courses}
     if drawn:
@@ -85,10 +83,7 @@ def _course(conn: Connection, module: dict[str, Any], *, foundations: bool) -> d
         "definition": _definition(module, list(listed.values())),
     }
     served = _questions(conn, module["id"], where, foundations=foundations)
-    course["questions"] = [raw for raw in served if raw.get("format") not in DRILLS]
-    if drills := [raw for raw in served if raw.get("format") in DRILLS]:
-        # apart from `questions`, which an installed app reads whole
-        course["drills"] = drills
+    course["questions"] = served
     taught = conn.execute(
         select(lessons).where(lessons.c.module_id == module["id"], lessons.c.retired_at.is_(None))
     ).mappings()

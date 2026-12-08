@@ -33,12 +33,12 @@ export interface TopicSection {
 }
 
 /** The lessons teaching a subtopic, in the order the subtopic page shows them. */
-export function subLessons(b: Board, c: Course, sub: string): Lesson[] {
+function subLessons(b: Board, c: Course, sub: string): Lesson[] {
   return subtopicView(b, c, sub)?.lessons ?? [];
 }
 
 /** A subtopic's lessons in one phrase: read, to read with the minutes, or how many of them are read. */
-export function lessonsLine(b: Board, c: Course, sub: string): string {
+function lessonsLine(b: Board, c: Course, sub: string): string {
   const lessons = subLessons(b, c, sub);
   if (!lessons.length) return QUESTIONS_ONLY;
   const unread = lessons.filter((x) => !b.lessonDone(c, x));
@@ -51,7 +51,7 @@ export function lessonsLine(b: Board, c: Course, sub: string): string {
 }
 
 /** The topics as the page lists them: core first, then optional, each in the module's order. */
-export function topicsInOrder(c: Course): Topic[] {
+function topicsInOrder(c: Course): Topic[] {
   return [...c.topics.filter((t) => !t.optional), ...c.topics.filter((t) => t.optional)];
 }
 

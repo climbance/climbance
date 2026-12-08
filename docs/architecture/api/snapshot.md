@@ -1,7 +1,7 @@
 # Snapshot
 
-The learner snapshot serves Foundations questions, drills and lessons as one
-JSON document through `/api/knowledge/snapshot`. The web app loads it
+The learner snapshot serves Foundations questions and lessons as one JSON
+document through `/api/knowledge/snapshot`. The web app loads it
 through `packages/core` and applies the same release to older offline copies.
 Authors read the full bank through `/api/author/knowledge/snapshot`.
 `../core-package/knowledge/store.md` gives how a client keeps it and
@@ -11,16 +11,12 @@ revalidates it.
   format is the module tree, the questions, the lessons and the scheduling
   rules in one JSON document, and the loader in `packages/core` reads it. A
   field added since format 6 is left out where empty: the drawings
-  `../content-repo/modules.md` `## Diagrams` gives, and a topic's `sub_titles`
-  and `sub_techniques`, and a module's `summary` and `drills`.
+  `../content-repo/modules.md` `## Diagrams` gives, a topic's `sub_titles`
+  and `sub_techniques`, and a module's `summary`.
 - **The snapshot lists topics in authored order and marks optional topics
   with `optional = true`.** Clients read a missing `optional` field as core,
   including in snapshots cached before the field was added. The field
   replaces `tier`. Clients derive the curriculum order from the needs graph.
-- **A module's drill items travel under `drills`, apart from `questions`.**
-  An installed app reads every entry of `questions` as a format it knows, so
-  a drill there would reach a build that cannot draw it.
-  `../content-repo/ai-drills.md` gives the drill items.
 - **The snapshot's scheduling rules keep `mastered_stability_days`** for the
   stability at which a question is retained. An installed app reads that key
   from every snapshot, so renaming it would break a build already on a

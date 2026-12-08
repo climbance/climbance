@@ -23,7 +23,7 @@ export interface ListingFilter {
   every: boolean;
 }
 
-export interface ListingView extends Listing {
+interface ListingView extends Listing {
   filtered: boolean;
   // the one tag the listing is filtered to: a pick from it drills that technique
   drilled: string | null;
@@ -39,7 +39,7 @@ export const NO_FILTER: ListingFilter = {
 };
 
 /** Whether any filter narrows the listing. Showing every technique narrows nothing. */
-export const isFiltered = (filter: ListingFilter) =>
+const isFiltered = (filter: ListingFilter) =>
   filter.techniques.length > 0 ||
   filter.difficulties.length > 0 ||
   filter.statuses.length > 0 ||

@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  earlyRecall,
-  earlyRecallLine,
   failures,
   nextHint,
   recallBlank,
   recallMenu,
-  recallView,
   runRecall,
   type components,
   type EngineClient,
@@ -20,20 +17,6 @@ const ran = (outcomes: Outcome[], hints: RecallAttempt['hints'] = []): RecallAtt
   ({ results: outcomes.map((outcome, i) => ({ case_id: `c${i}`, outcome })), hints }) as RecallAttempt;
 
 describe('the recall trainer', () => {
-  it('says an early recall moves the spaced check three days on', () => {
-    const opens = '2026-03-04T09:00:00Z';
-    const at = '2026-03-02T09:00:00Z';
-    const moved = new Date(Date.parse(at) + 3 * 86_400_000).toLocaleDateString();
-    expect(earlyRecallLine(opens, { created_at: at })).toBe(
-      earlyRecall(new Date(Date.parse(opens)).toLocaleDateString(), moved),
-    );
-  });
-
-  it('says nothing once the check has opened, or with no check waited for', () => {
-    expect(earlyRecallLine('2026-03-04T09:00:00Z', { created_at: '2026-03-05T09:00:00Z' })).toBeNull();
-    expect(earlyRecallLine(null, { created_at: '2026-03-05T09:00:00Z' })).toBeNull();
-  });
-
   it('offers the notes, then the form, then nothing', () => {
     expect([nextHint([]), nextHint(['notes'])]).toEqual(['notes', null]);
   });
@@ -42,26 +25,9 @@ describe('the recall trainer', () => {
     expect(recallBlank('def solve(a, x):')).toBe('def solve(a, x):\n    ');
   });
 
-  it('reads a clean pass as recalled cold', () => {
-    const view = recallView(ran(['passed', 'passed']));
-    expect(view).toEqual({
-      recalled: true,
-      verdict: 'Recalled: 2 of 2 cases passed',
-      failures: null,
-      hints: 'Recalled cold, with no hint taken.',
-      early: null,
-    });
-  });
-
-  it('names the failures by severity, and the hints a pass took', () => {
-    const view = recallView(ran(['wrong', 'crashed', 'passed', 'wrong'], ['notes']));
-    expect(view.recalled).toBe(false);
-    expect(view.failures).toBe('1 crashed · 2 wrong answer');
-    expect(view.hints).toBe('Taken on the way: the notes.');
-  });
-
-  it('reads a run with no cases as not recalled', () => {
-    expect(recallView(ran([])).recalled).toBe(false);
+  it('names the failures by severity', () => {
+    expect(failures(ran(['wrong', 'crashed', 'passed', 'wrong']).results!)).toEqual(['1 crashed', '2 wrong answer']);
+    expect(failures(ran(['passed', 'passed']).results!)).toEqual([]);
     expect(failures([])).toEqual([]);
   });
 });

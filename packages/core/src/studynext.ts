@@ -18,7 +18,7 @@ import { BASELINE_TAKE } from './words/queue';
 // the queue page starts: `web-app/pages/knowledge/home/`
 
 /** The new material after the reviews: the module and the subtopic it starts in. */
-export interface Then {
+interface Then {
   c: Course;
   sub: string;
   newLeft: number;
@@ -33,7 +33,7 @@ export type StudyNext =
   | { kind: 'delayed'; c: Course; topic: string; questions: number; since: string }
   | { kind: 'done'; next: number | null; reviewsToday: number; newToday: number; raise: boolean };
 
-export interface StudyNextInput {
+interface StudyNextInput {
   board: BoardOf;
   limit: number; // today's new-question limit
   src: QueueSource;
@@ -106,7 +106,7 @@ function done(b: Board, queue: Queue, now: number): StudyNext {
 }
 
 /** The hero's words, and its act: open the queue, raise today's limit, or none. */
-export interface StudyHero {
+interface StudyHero {
   label: string;
   title: string;
   note: string | null;

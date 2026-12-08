@@ -158,7 +158,7 @@ src = [
 id = "core-package"
 kind = "library"
 name = "Shared core"
-role = "`packages/core`: the knowledge module's rules, each screen's labels and acts, and each technique's knowledge reading from the device's copy of the log, imported by the web app."
+role = "`packages/core`: the knowledge module's rules and each screen's labels and acts, imported by the web app."
 doc = "core-package/README.md"
 src = [
     "packages/core/src/index.ts",
@@ -858,8 +858,6 @@ doc = "core-package/knowledge/schedule.md"
 src = [
     "packages/core/src/fsrs.*",
     "packages/core/src/schedule.*",
-    "packages/core/src/stats.*",
-    "packages/core/src/reminder.*",
     "packages/core/src/stepping.*",
     "packages/core/src/spec.*",
 ]
@@ -944,13 +942,6 @@ src = [
     "packages/core/src/run.*",
     "packages/core/src/ask.*",
     "packages/core/src/answer.*",
-    "packages/core/src/estimate.*",
-    "packages/core/src/metric.*",
-    "packages/core/src/words/metric.*",
-    "packages/core/src/flaw.*",
-    "packages/core/src/words/flaw.*",
-    "packages/core/src/trace.*",
-    "packages/core/src/words/trace.*",
     "packages/core/src/reply.*",
     "packages/core/src/result.*",
     "packages/core/src/words/queue.*",
@@ -1283,8 +1274,6 @@ src = [
     "web/src/pages/QueuePage.tsx",
     "web/src/pages/ExamPage.tsx",
     "web/src/knowledge/Ask.tsx",
-    "web/src/knowledge/FlawStated.tsx",
-    "web/src/knowledge/TraceStated.tsx",
     "web/src/knowledge/KnowledgeHero.tsx",
     "web/src/knowledge/KnowledgeRail.tsx",
     "web/src/knowledge/studyNext.ts",
@@ -2199,8 +2188,6 @@ acts = [
     "Pause or resume a module",
     "Mark a lesson read or unread",
     "Type a `short` reply",
-    "Type an estimate's number",
-    "Call a solution correct, or tap its wrong line",
 ]
 components = ["knowledge-schedule", "gating", "queues", "answering", "baseline-tests", "knowledge-screens", "client-store", "knowledge-sync", "knowledge-log"]
 

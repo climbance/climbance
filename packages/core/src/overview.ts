@@ -28,7 +28,7 @@ type ListedCard = components['schemas']['ListedCard'];
 type Rung = components['schemas']['Rung'];
 
 /** A started card's part of its row: line 1 holds the name and `steps`, line 2 `line` and `count`. */
-export interface StartedItem {
+interface StartedItem {
   steps: CardStepsView;
   // what happens next, or when a kept card with nothing due was last studied
   line: string | null;
@@ -133,7 +133,7 @@ export function firstVisit(cards: Pick<ListedCard, 'status'>[]): boolean {
 }
 
 // the card a first visit starts on: `web-app/pages/practice/board/`
-export const FIRST_CARD = 'hashing';
+const FIRST_CARD = 'hashing';
 
 /** The first visit's card: `FIRST_CARD` where listed and open, else the first suggestion. */
 export function firstCard<C extends Pick<ListedCard, 'slug' | 'suggestion_rank' | 'waiting'>>(cards: C[]): C | null {
@@ -185,7 +185,7 @@ export function fundamentalsRow(b: Pick<Board, 'coreQuestions' | 'attempts'>, ro
 }
 
 /** One stage as How it works explains it: the marks filled up to it, its name and its line. */
-export interface StageRow {
+interface StageRow {
   steps: CardStepsView;
   line: string;
 }

@@ -4,12 +4,10 @@ import {
   Board,
   cardSubtopics,
   citedSubtopics,
-  lessonCards,
   loadSnapshot,
   subtopicCards,
   subtopicLabel,
   subtopicView,
-  type Lesson,
 } from './index';
 
 const module = (slug: string, title: string, subs: string[], techniques: Record<string, string[]>) => ({
@@ -40,20 +38,6 @@ describe('a card and its subtopics', () => {
 
   it('lists nothing for a technique no subtopic names', () => {
     expect(cardSubtopics(courses, { technique: 'greedy', module: 'algo' })).toEqual([]);
-  });
-});
-
-describe('a lesson and its cards', () => {
-  it('lists the cards paired with a subtopic the lesson teaches', () => {
-    const lesson = { slug: 'l', teaches: [['search', 0]] } as unknown as Lesson;
-    const cards = [{ technique: 'heap' }, { technique: 'binary-search' }];
-    expect(
-      lessonCards(
-        courses.find((c) => c.slug === 'algo')!,
-        lesson,
-        cards,
-      ),
-    ).toEqual([{ technique: 'binary-search' }]);
   });
 });
 

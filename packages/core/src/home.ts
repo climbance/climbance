@@ -8,11 +8,10 @@ import {
   type Queue,
 } from './queue';
 import { passed, type Board } from './schedule';
-import { byKnowledgeOrder } from './order';
 import { nextUpView, type NextUpView } from './screens';
 import type { Course, LessonRecord, Status, StatusRecord } from './types';
 
-export interface LearnerRecords {
+interface LearnerRecords {
   statuses: StatusRecord[];
   lessons: LessonRecord[];
 }
@@ -29,7 +28,7 @@ export function learnerCatalog(raw: Catalog, r: LearnerRecords): Catalog {
 export type BoardOf = (only: string | null) => Board | null;
 
 /** The queue Continue would open, and the board its picks read. */
-export interface ContinuePlan {
+interface ContinuePlan {
   b: Board;
   queue: Queue;
   course: string | null;
@@ -46,7 +45,7 @@ export function continuePlan(
 }
 
 // a plain review queue serves the weak and due questions alone: `core-package/knowledge/queues.md`
-export const REVIEW_WANT: Status[] = ['weak', 'due'];
+const REVIEW_WANT: Status[] = ['weak', 'due'];
 
 export type QueueMode = 'next' | 'review' | 'drill';
 
@@ -66,11 +65,6 @@ export function queueStart(
     return all ? { queue: reviewQueue(all, REVIEW_WANT), course: null } : null;
   }
   return continuePlan(learner.board, null, learner.newLimit);
-}
-
-/** The home lists modules in published Knowledge order. */
-export function knowledgeHome(b: Board, now: number) {
-  return byKnowledgeOrder(moduleRows(b, now), (row) => row.c.slug);
 }
 
 /** A module's row on the home: what comes next in it, and how much it holds and owes. */

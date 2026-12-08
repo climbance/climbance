@@ -58,7 +58,7 @@ export interface LessonItem {
 export const isLessonItem = (x: unknown): x is LessonItem =>
   typeof x === 'object' && x !== null && (x as LessonItem).kind === 'lesson';
 
-export type QueueKind = 'mix' | 'review' | 'drill';
+type QueueKind = 'mix' | 'review' | 'drill';
 
 interface Material {
   k: number;

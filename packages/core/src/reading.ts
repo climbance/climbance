@@ -3,7 +3,7 @@ import { loadingLine, readFailure } from './practice';
 // the four readings of a page, decided once for both clients: `web-app/areas.md`.
 // A failure needs a message, so an empty one reads as none
 
-export type PageReading<T> =
+type PageReading<T> =
   | { kind: 'failed'; line: string }
   | { kind: 'loading'; line: string }
   | { kind: 'blank'; line: string }

@@ -4,7 +4,7 @@ import type { paths } from './api/schema';
 
 export type EngineClient = Client<paths>;
 
-export interface EngineOptions {
+interface EngineOptions {
   // the app's bearer token; the pages send a session cookie instead: `api/app-tokens.md`
   token?: () => string | null | undefined | Promise<string | null | undefined>;
   // a request refused for want of a session or a token
@@ -42,18 +42,6 @@ export function engineClient(baseUrl: string, options: EngineOptions = {}): Engi
   });
   return client;
 }
-
-type Get<P extends GetPath> = paths[P]['get'];
-
-export type GetPath = { [P in keyof paths]: paths[P] extends { get: object } ? P : never }[keyof paths];
-
-export type GetData<P extends GetPath> =
-  Get<P> extends { responses: { 200: { content: { 'application/json': infer T } } } } ? T : never;
-
-export type GetParams<P extends GetPath> = Get<P> extends { parameters: { path: infer Q } } ? Q : never;
-
-export type GetQuery<P extends GetPath> =
-  Get<P> extends { parameters: { query?: infer Q } } ? NonNullable<Q> : never;
 
 export const unanswered = (status: number) => `the engine answered ${status} with no reason; try again`;
 

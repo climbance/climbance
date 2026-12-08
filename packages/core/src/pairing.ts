@@ -11,9 +11,7 @@ import type { Course } from './types';
 type ListedCard = components['schemas']['ListedCard'];
 
 export const CARD_SUBTOPICS = 'Subtopics';
-export const LESSON_CARDS = 'Cards';
 export const TEMPLATE_CITES = 'Rests on';
-export const SUBTOPIC_LESSONS = 'Lessons';
 export const SUBTOPIC_CARDS = 'Related cards';
 export const SUBTOPIC_MISSING = 'This subtopic is not in the module.';
 
@@ -66,13 +64,7 @@ export function citedSubtopics(courses: Course[], cites: readonly string[]): Pai
   });
 }
 
-/** Every card paired with a subtopic the lesson teaches, in the list's order. */
-export function lessonCards<C extends Pick<ListedCard, 'technique'>>(course: Course, lesson: Lesson, cards: C[]): C[] {
-  const codes = named(course, new Set(lesson.teaches.map(([sub]) => sub)));
-  return cards.filter((card) => codes.has(card.technique));
-}
-
-export interface SubtopicView {
+interface SubtopicView {
   topic: string;
   title: string;
   progress: ReturnType<typeof foundationsProgress>;

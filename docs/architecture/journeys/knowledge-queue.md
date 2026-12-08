@@ -44,13 +44,6 @@ in `packages/core`.
 - **A `choice` question takes a digit or a press**, and a `short` question
   takes a typed reply. A trailing `?` marks a typed reply as a guess.
   The schedule rates a correct guess Hard.
-- **The `ai-eng` module's queues also serve five drill forms.** Spot the flaw
-  in code or in a prompt is a `judge` item, taking Correct or a tap on a line.
-  A `trace` item takes a tap on a step, an `estimate` item a typed number, and
-  a `metric` item a press. A `judge` line and a `trace` step are each a
-  button, which Tab reaches and Space taps. Enter submits the drill, even on
-  a focused line.
-  [Drill forms][drill-forms] · [Drill formats](../content-repo/ai-drills.md)
 - **An open question reveals its key on a press**, and the user ticks the
   points recalled and the traps fallen into.
   `../content-repo/questions.md` gives the grade the ticks make.
@@ -143,6 +136,3 @@ gives.
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |
 | Mark read or Mark unread | a lesson mark, in `lesson_marks` | `queues`, which releases the lesson's held questions; the subtopic's lesson rows |
-
-[drill-forms]:
-  ../web-app/pages/knowledge/queue/README.md#ai-engineering-drill-forms

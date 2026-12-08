@@ -32,13 +32,10 @@ import {
   newRecord,
   BACK_KNOWLEDGE,
   OF,
-  offersChoices,
   optionMarks,
 } from '@climb/core'
 
 import { optionMarkText, optionTile } from '@/components/optionTile'
-import { FlawStated } from '@/knowledge/FlawStated'
-import { TraceStated } from '@/knowledge/TraceStated'
 import { PickPanel, PickRow } from '@/components/PickRow'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
@@ -261,9 +258,7 @@ function Reviewed({
         {questionHead(course, catalog.rules, r.q, '', false)}
       </p>
       <p className="text-heading whitespace-pre-wrap">{block(r.q.prompt)}</p>
-      <FlawStated q={r.q} tapped={r.drill?.tapped ?? null} answered />
-      <TraceStated q={r.q} tapped={r.drill?.tapped ?? null} answered />
-      {offersChoices(r.q) && (
+      {r.q.format === 'choice' && (
         <ul className="space-y-2">
           {r.order.map((i, pos) => {
             const mark = marks[pos]

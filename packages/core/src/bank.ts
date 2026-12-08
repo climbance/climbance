@@ -1,21 +1,16 @@
-import { answerResult, gradeResult, offersChoices } from './answer';
-import { flawFixShown, flawWitness } from './flaw';
-import { FLAW_CALLED_CLEAN } from './words/flaw';
-import { traceCorrectedShown, traceWitness } from './trace';
-import { traceStep } from './words/trace';
+import { answerResult, gradeResult } from './answer';
 import { LETTERS, levelName, subTitle, type Catalog } from './courses';
 import type { Lesson } from './graph';
 import type { GridColumn } from './grid';
 import { block } from './reply';
-import { estimateRange, shownNumber } from './result';
 import type { AnswerRow, Result } from './result';
 import type { Course, Format, Question } from './types';
 
 // the author's questions page: `web-app/pages/author/questions/`
 
 /** A question's format as the glossary names it: the wire's `card` is an open question. */
-export type BankFormat = 'choice' | 'short' | 'open' | 'estimate' | 'metric' | 'judge' | 'trace';
-export const BANK_FORMATS: BankFormat[] = ['choice', 'short', 'open', 'estimate', 'metric', 'judge', 'trace'];
+type BankFormat = 'choice' | 'short' | 'open';
+const BANK_FORMATS: BankFormat[] = ['choice', 'short', 'open'];
 const bankFormat = (format: Format): BankFormat => (format === 'card' ? 'open' : format);
 
 export interface BankFilter {
@@ -210,8 +205,6 @@ export const QUESTION_COLUMNS: GridColumn<BankRow>[] = [
   { id: 'code', header: 'Code', sortBy: (row) => row.lines, numeric: true },
 ];
 
-export const codeLength = (n: number) => (n ? `${n} ${n === 1 ? 'line' : 'lines'}` : '');
-
 /**
  * The question as answered right, through the queue's own grading: every
  * correct choice picked in the authored order, the first accepted reply, or
@@ -221,14 +214,7 @@ export function answeredRight(q: Question): Result {
   const order = q.choices.map((_, i) => i);
   if (q.format === 'card')
     return gradeResult(q, order, new Set(q.key.keys()), new Set(), false);
-  const text = q.estimate ? String(q.estimate.computed) : (q.accept[0] ?? '');
-  const flaw = q.judge?.flaw;
-  const judged = q.judge
-    ? { calledClean: !flaw, tapped: flaw ? flaw.span[0] : null }
-    : q.trace
-      ? { tapped: q.trace.k }
-      : {};
-  return answerResult(q, order, { text, picked: [...q.answer], guessing: false, ...judged });
+  return answerResult(q, order, { text: q.accept[0] ?? '', picked: [...q.answer], guessing: false });
 }
 
 /**
@@ -245,7 +231,7 @@ export function bankAnswer(q: Question): AnswerRow[] {
     note: note ? block(note) : '',
     yours: false,
   });
-  if (offersChoices(q))
+  if (q.format === 'choice')
     return q.choices.map((choice, i) => {
       const ok = q.answer.includes(i);
       const why = q.why[i] ? block(q.why[i]) : '';
@@ -257,21 +243,6 @@ export function bankAnswer(q: Question): AnswerRow[] {
       ...q.accept.map((reply, i) => row(`a${i}`, true, reply)),
       row('case', true, q.caseSensitive ? CASE_COUNTS : CASE_IGNORED, '', '·'),
     ];
-  if (q.estimate)
-    return [
-      row('key', true, `${shownNumber(q.estimate.computed)} ${q.estimate.unit}`, q.estimate.working.join('\n')),
-      row('range', true, estimateRange(q.estimate), '', '·'),
-    ];
-  if (q.judge) {
-    const fix = flawFixShown(q);
-    const witness = flawWitness(q).join('\n');
-    return [fix ? row('fix', true, fix.label, `${fix.code}\n\n${witness}`) : row('clean', true, FLAW_CALLED_CLEAN, witness)];
-  }
-  if (q.trace) {
-    const corrected = traceCorrectedShown(q);
-    const steps = (corrected?.rows ?? []).map((r) => r.say ?? `${r.call} → ${r.result}`).join('\n');
-    return [row('key', true, traceStep(q.trace.k), `${corrected?.label}:\n${steps}\n\n${traceWitness(q).join('\n')}`)];
-  }
   return [
     ...q.key.map((point, i) => row(`k${i}`, true, `${i + 1}. ${block(point)}`, q.keyDetail[i])),
     ...q.traps.map((trap, i) => row(`t${i}`, false, `${'abc'[i]}) ${block(trap)}`, q.trapsDetail[i])),
@@ -279,8 +250,8 @@ export function bankAnswer(q: Question): AnswerRow[] {
 }
 
 export const BANK_ANSWER = 'Answer';
-export const CASE_COUNTS = 'Case counts';
-export const CASE_IGNORED = 'Case is ignored';
+const CASE_COUNTS = 'Case counts';
+const CASE_IGNORED = 'Case is ignored';
 export const QUESTIONS_TITLE = 'Questions';
 export const BANK_NONE = 'No module is seeded.';
 export const BANK_NONE_MATCH = 'No question matches these filters.';

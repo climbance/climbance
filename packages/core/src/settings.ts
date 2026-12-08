@@ -27,7 +27,7 @@ export function setting(records: readonly SettingRecord[], name: SettingName): n
 // the Study settings, in the phone's order: `web-app/pages/settings/`
 export const STUDY_SETTINGS: readonly SettingName[] = ['new_per_day', 'exam_size'];
 
-export interface StudyForm {
+interface StudyForm {
   values: Record<SettingName, number>;
   ok: Record<SettingName, boolean>;
   valid: boolean;
@@ -48,8 +48,3 @@ export function studyForm(typed: Record<SettingName, string>, stored: Record<Set
     changed: STUDY_SETTINGS.filter((name) => values[name] !== stored[name]),
   };
 }
-
-// the phone's own settings, each checked where its rule is worded: `core-package/screens.md`
-export const validOrigin = (origin: string) => /^https?:\/\/[^\s/]+$/.test(origin.trim());
-export const validDeviceName = (name: string) => /^[A-Za-z0-9_-]+$/.test(name);
-export const validReminderHour = (hour: number) => Number.isInteger(hour) && hour >= 0 && hour <= 23;

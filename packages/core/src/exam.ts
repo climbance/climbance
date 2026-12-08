@@ -1,5 +1,4 @@
-import { levelName, moduleTopicTitle, topicTitle, type Catalog } from './courses';
-import { byKnowledgeOrder } from './order';
+import { levelName, moduleTopicTitle, topicTitle } from './courses';
 import { examPool, selectExam } from './modes';
 import { makeAttempt } from './records';
 import { validSetting } from './settings';
@@ -22,12 +21,6 @@ export function levelExam(b: Board, level: number, n: number, rng: Rng = Math.ra
   return { mode: `exam-L${level}`, questions: selectExam(b, level, n, rng) };
 }
 
-/** Keeps an explicitly named module, or defaults to the first active one. */
-export function examModule(catalog: Catalog, named: string | null): string | null {
-  const courses = byKnowledgeOrder(catalog.courses, (c) => c.slug);
-  return courses.find((c) => c.slug === named)?.slug ?? courses.find((c) => !c.paused)?.slug ?? null;
-}
-
 /** The level exam's press: how many it would ask of how many the level holds. */
 export function levelExamLabel(rules: Rules, level: number, pool: number, n: number): string {
   return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No ${levelName(rules, level)} questions ready`;
@@ -37,7 +30,7 @@ export function levelExamLabel(rules: Rules, level: number, pool: number, n: num
 export const SIZE_SAVE_MS = 600;
 
 /** A level exam's choice as it stands: the size typed, the level's pool, how many it asks, and its press. */
-export interface LevelChoice {
+interface LevelChoice {
   n: number;
   pool: number;
   count: number;
@@ -102,7 +95,7 @@ export function examOutcome(plan: ExamPlan, results: Result[], t: string, course
     missed: results.filter((r) => !r.correct),
     // an exam stores its answers together at its end, at one moment
     attempts: results.map((r) =>
-      makeAttempt(t, r.q.course, r.q.id, r.correct, r.guess, undefined, undefined, plan.test?.measure, r.drill),
+      makeAttempt(t, r.q.course, r.q.id, r.correct, r.guess, undefined, undefined, plan.test?.measure),
     ),
   };
 }

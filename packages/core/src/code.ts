@@ -7,7 +7,7 @@ export function codeWraps(lang: string | null | undefined): boolean {
   return !!lang && lang !== 'text';
 }
 
-export interface CodeLine {
+interface CodeLine {
   indent: string;
   text: string;
 }

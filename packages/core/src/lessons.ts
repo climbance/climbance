@@ -1,7 +1,6 @@
-import { subTitle, type Catalog } from './courses';
+import { type Catalog } from './courses';
 import type { Lesson } from './graph';
 import { minutesOf } from './lessontext';
-import type { Board } from './schedule';
 import type { Course } from './types';
 import { LESSON_FALLBACK } from './words/pages';
 import { aboutMinutes, LESSON_STOP_KICKER, lessonNote } from './words/queue';
@@ -31,14 +30,6 @@ export function inGraphOrder(c: Course, lessons: Lesson[]): Lesson[] {
     out.push(next);
   }
   return out;
-}
-
-/** One lesson's row: its state, its minutes, the first group it teaches, and its status in words. */
-export interface LessonRow {
-  state: 'read' | 'unread';
-  minutes: number; // 0 where the snapshot holds no text yet
-  teaches: string;
-  status: string;
 }
 
 /** Whether the user's latest mark on a lesson says it is read. */
@@ -72,24 +63,6 @@ export function lessonMinutes(c: Course, x: Lesson): number {
 export function lessonStopKicker(c: Course, x: Lesson): string {
   const minutes = lessonMinutes(c, x);
   return minutes ? `${LESSON_STOP_KICKER} · ${aboutMinutes(minutes)}` : LESSON_STOP_KICKER;
-}
-
-export function lessonRow(b: Board, c: Course, x: Lesson): LessonRow {
-  const state = b.lessonState(c, x);
-  const sub = x.teaches[0]?.[0] ?? '';
-  const more = x.teaches.length > 1 ? ` +${x.teaches.length - 1}` : '';
-  const status =
-    state === 'read'
-      ? 'Read'
-      : b.lessonReady(c, x)
-        ? 'Ready to read'
-        : `Pretest ${Math.min(b.tried(c, x), x.pretest)}/${x.pretest}`;
-  return {
-    state,
-    minutes: lessonMinutes(c, x),
-    teaches: `Teaches ${subTitle(c, sub)}${more}`,
-    status,
-  };
 }
 
 /** What a lesson page offers after its text: the lessons that need it, and others on the same subtopics. */

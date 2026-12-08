@@ -28,10 +28,10 @@ const knowledge: Knowledge = {
     ...snapshot,
     courses: snapshot.courses.map((course) => course.slug !== 'ai-eng' ? course : {
       ...course,
-      definition: { ...course.definition, kinds: ['concept', 'estimate', 'trace'] },
+      definition: { ...course.definition, kinds: ['concept', 'pattern', 'trace'] },
       questions: [
         ...course.questions,
-        { ...course.questions[0], id: 'estimate', kind: 'estimate', prompt: 'Estimate the total' },
+        { ...course.questions[0], id: 'pattern', kind: 'pattern', prompt: 'Choose the approach' },
         { ...course.questions[0], id: 'trace', kind: 'trace', level: 1 },
       ],
     }),

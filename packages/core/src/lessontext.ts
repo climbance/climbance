@@ -44,19 +44,6 @@ export function lessonRefError(ref: string, bodies: Record<string, string>): str
   return null;
 }
 
-/** A lesson cut at its `##`/`###` headings (outside code fences), so the reader can scroll to one. */
-export function sections(md: string): { anchor: string | null; text: string }[] {
-  const out: { anchor: string | null; text: string[] }[] = [{ anchor: null, text: [] }];
-  let fenced = false;
-  for (const line of md.split(/\r\n|\r|\n/)) {
-    if (line.trimStart().startsWith('```')) fenced = !fenced;
-    const m = !fenced ? HEADING.exec(line) : null;
-    if (m) out.push({ anchor: anchor(m[1]), text: [] });
-    out[out.length - 1].text.push(line);
-  }
-  return out.map((s) => ({ anchor: s.anchor, text: s.text.join('\n') })).filter((s) => s.text.trim());
-}
-
 const PART = /^##\s+(.+?)\s*#*\s*$/;
 
 // a part's title reads as plain text in the section bar and the section's

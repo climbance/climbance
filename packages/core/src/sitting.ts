@@ -10,7 +10,7 @@ type Carry = components['schemas']['Carry'];
 type Submitted = components['schemas']['Submitted'];
 type Outcome = components['schemas']['CaseOutcome'];
 
-export interface TimerState {
+interface TimerState {
   // no timer runs: the page shows no clock, and offers Start
   none: boolean;
   paused: boolean;
@@ -65,8 +65,6 @@ export interface Draft {
   sitting: string | null;
   restored?: boolean;
 }
-
-export const draftKey = (problemId: string) => `climb:problem:${problemId}:draft`;
 
 /**
  * A browser's key for one user's draft. A browser is shared between the
@@ -260,10 +258,6 @@ export const RESULTS_EMPTY =
   'Run tries your code on the cases in Cases and records no attempt. Submit runs every case and records the attempt.';
 export const RESTORE_SOLVE = 'Restore my last solve';
 export const sittingRefused = (why: string) => `Refused: ${why}`;
-export const CLAIM_TITLE = 'The claim';
-// a first-time user meets the claim with nothing else saying what it is for
-export const CLAIM_NOTE =
-  'Your answer decides which techniques this attempt counts toward on your board. Each attempt of the session is asked in turn.';
 export const FAILURE_ARGS = 'Arguments';
 export const FAILURE_EXPECTED = 'Expected';
 export const FAILURE_RETURNED = 'Returned';

@@ -6,8 +6,8 @@ import type { Course, Question, SessionRecord } from './types';
 import { BASELINE_KICKER, baselineNote } from './words/queue';
 
 // `core-package/knowledge/baseline-tests.md`
-export const BASELINE_PER_SUB = 2;
-export const BASELINE_MOST = 20;
+const BASELINE_PER_SUB = 2;
+const BASELINE_MOST = 20;
 
 /** The baseline test a queue offers in place of a topic's first new question. */
 export interface BaselineItem {
@@ -25,7 +25,7 @@ export function baselineTopics(sessions: readonly SessionRecord[]): Set<string> 
 }
 
 /** No question of the topic was answered in practice: the board skips a test's answers. */
-export function untouched(b: Board, course: string, topic: string): boolean {
+function untouched(b: Board, course: string, topic: string): boolean {
   return !b.questions().some((q) => q.course === course && q.topic === topic && b.attempts(q).length);
 }
 

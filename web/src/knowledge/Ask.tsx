@@ -33,12 +33,8 @@ import {
   askResult,
   initialAsk,
   keyPointLabel,
-  estimateShown,
-  metricShown,
   optionMarks,
   type OptionMark,
-  offersChoices,
-  ESTIMATE_ANSWER,
 } from '@climb/core'
 
 import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
@@ -46,7 +42,6 @@ import { Link } from 'react-router'
 
 import { Diagram } from '@/components/Diagram'
 import { Disclosure } from '@/components/Disclosure'
-import { FigureTable } from '@/components/FigureTable'
 import { Inline } from '@/components/Inline'
 import { Markdown } from '@/components/Markdown'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -56,8 +51,6 @@ import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { FlawCall, FlawStated } from '@/knowledge/FlawStated'
-import { TraceStated } from '@/knowledge/TraceStated'
 import { useLearner } from '@/knowledge/learner'
 import { lessonPath } from '@/knowledge/paths'
 import { cn } from '@/lib/utils'
@@ -110,7 +103,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
       )
         return
       const pos = Number(event.key) - 1
-      if (!result && offersChoices(q) && pos >= 0 && pos < order.length) {
+      if (!result && q.format === 'choice' && pos >= 0 && pos < order.length) {
         event.preventDefault()
         toggle(pos)
       } else if (event.key === 'Enter') {
@@ -131,25 +124,8 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
           <Inline text={block(q.prompt)} />
         </h2>
         {q.code && <PythonCode code={q.code} />}
-        <EstimateStated q={q} />
-        <MetricStated q={q} />
-        <FlawStated
-          q={q}
-          tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
-          answered={!!result}
-          onTap={result ? undefined : (line) => dispatch({ type: 'tap', line })}
-        />
-        <TraceStated
-          q={q}
-          tapped={result ? (result.drill?.tapped ?? null) : state.tapped}
-          answered={!!result}
-          onTap={result ? undefined : (step) => dispatch({ type: 'tap', line: step })}
-        />
-        {q.judge && !result && (
-          <FlawCall on={state.calledClean} onClean={() => dispatch({ type: 'clean' })} />
-        )}
 
-        {offersChoices(q) && (
+        {q.format === 'choice' && (
           <Choices
             q={q}
             order={order}
@@ -160,7 +136,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
           />
         )}
 
-        {(q.format === 'short' || q.format === 'estimate') && (
+        {q.format === 'short' && (
           <form
             onSubmit={(event) => {
               event.preventDefault()
@@ -168,9 +144,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
             }}
           >
             <Input
-              aria-label={q.estimate ? `${ESTIMATE_ANSWER}, ${q.estimate.unit}` : ASK_ANSWER}
-              placeholder={q.estimate?.unit}
-              inputMode={q.estimate ? 'decimal' : undefined}
+              aria-label={ASK_ANSWER}
               autoFocus
               autoComplete="off"
               spellCheck={false}
@@ -233,7 +207,7 @@ export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Pro
         </section>
       )}
       <footer className={cn('flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6', !result && 'border-t border-border')}>
-        {!result && offersChoices(q) && order.length > 1 && (
+        {!result && q.format === 'choice' && order.length > 1 && (
           <span className="mr-auto hidden text-meta text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">
             Keys 1–{Math.min(9, order.length)} to select
           </span>
@@ -310,48 +284,11 @@ export function Answered({ q, course }: { q: Question; course: Course | undefine
         <Inline text={block(q.prompt)} />
       </p>
       {q.code && <PythonCode code={q.code} />}
-      <EstimateStated q={q} />
-      <MetricStated q={q} />
-      <FlawStated q={q} tapped={r.drill?.tapped ?? null} answered />
-      <TraceStated q={q} tapped={r.drill?.tapped ?? null} answered />
-      {offersChoices(q) && (
+      {q.format === 'choice' && (
         <Choices q={q} order={r.order} picked={r.picked} disabled marks={optionMarks(r)} />
       )}
       <Verdict r={r} />
       <Details r={r} course={course} answered={{ title: BANK_ANSWER, rows: bankAnswer(q) }} />
-    </div>
-  )
-}
-
-/** A pick-the-metric drill's cases: the expected answer and each system's output. */
-function MetricStated({ q }: { q: Question }) {
-  const shown = metricShown(q)
-  if (!shown) return null
-  return (
-    <FigureTable text head={shown.header} rows={shown.rows.map((cells, i) => ({ key: String(i), cells }))} />
-  )
-}
-
-/** An estimate's texts and the values it states, each by its label. */
-function EstimateStated({ q }: { q: Question }) {
-  const shown = estimateShown(q)
-  if (!shown) return null
-  return (
-    <div className="space-y-stack">
-      {shown.texts.map((t) => (
-        <div key={t.label} className="space-y-1">
-          <p className="text-meta text-muted-foreground">{t.label}</p>
-          <p className="rounded-md bg-muted p-3 whitespace-pre-wrap">{t.text}</p>
-        </div>
-      ))}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        {shown.given.map((g) => (
-          <div key={g.label} className="contents">
-            <dt className="text-muted-foreground">{g.label}</dt>
-            <dd className="font-mono">{g.value}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
@@ -385,7 +322,7 @@ function Tick(props: {
 }
 
 export function Verdict({ r }: { r: Result }) {
-  const { head, explain, note, misconceptions, measured } = verdictView(r)
+  const { head, explain, note, misconceptions } = verdictView(r)
   return (
     <div className="space-y-2 leading-relaxed">
       {head && (
@@ -405,16 +342,6 @@ export function Verdict({ r }: { r: Result }) {
           <Inline text={line} />
         </p>
       ))}
-      {measured && (
-        <div>
-          <p>{measured.label}</p>
-          <ul className="list-disc space-y-1 pl-5">
-            {measured.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      )}
       {note && <p className="text-meta text-muted-foreground">{note}</p>}
     </div>
   )
