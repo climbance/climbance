@@ -25,7 +25,8 @@ The queue serves one question at a time.
 - **The queue serves one question at a time, and the page asks for one act at
   a time.** A queue's question screen is a practice screen, as
   `../../../design-system.md` gives. Its bar names the queue's scope, what is
-  left today with no zero count, and Stop studying.
+  left today with no zero count, and Stop studying. A question in a learning
+  step counts as coming back soon, since a learner does not know the step.
 - **The line above the question names its topic and subtopic, and in a queue
   its state.** An unseen question reads New. The question's kind is left out,
   since the question itself shows what it asks.
@@ -37,10 +38,13 @@ The queue serves one question at a time.
   learner's wrong pick has the wrong verdict's border and reads Your answer.
   The key has the passed verdict's border and reads Correct. The answer is
   stated once, by those two borders.
+- **The mark sits beside the option's first line, and the explanation runs
+  under it at the tile's full width.** On a phone a mark beside the whole
+  tile squeezed the explanation into a narrow column.
 - **Under a wrong pick, the mistake behind it names the misconception the
   option embodies.** The learner can check the belief against their own
   reasoning.
-- **How it works, then the other common mistakes, follow the options.** A
+- **How it works, then the other misconceptions, follow the options.** A
   pitfall already shown as the mistake behind the pick is left out, and the
   section is left out when nothing remains.
 - **The lesson teaching the question closes the feedback, as a panel** with

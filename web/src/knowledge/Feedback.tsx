@@ -36,24 +36,29 @@ export function Feedback({
       {view.options.length > 0 && (
         <ol className="space-y-2">
           {view.options.map((o) => (
-            <li key={o.n} className={cn(optionTile(false, false, o.tone ?? undefined), 'items-start')}>
-              <OptionKey n={o.n} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="whitespace-pre-wrap">
+            // the mark sits beside the option's first line, and what explains it takes the tile's full width
+            <li key={o.n} className={cn(optionTile(false, false, o.tone ?? undefined), 'flex-col gap-2')}>
+              <div className="flex items-start gap-3">
+                <OptionKey n={o.n} />
+                <p className="min-w-0 flex-1 self-center whitespace-pre-wrap">
                   <Inline text={o.text} />
                 </p>
-                {o.why && (
-                  <p className="text-meta whitespace-pre-wrap text-muted-foreground">
-                    <Inline text={o.why} />
-                  </p>
-                )}
-                {o.mistake && (
-                  <p className="text-meta whitespace-pre-wrap">
-                    <Inline text={o.mistake} />
-                  </p>
-                )}
+                {o.tone && <Mark tone={o.tone} label={o.label} />}
               </div>
-              {o.tone && <Mark tone={o.tone} label={o.label} />}
+              {(o.why || o.mistake) && (
+                <div className="space-y-1">
+                  {o.why && (
+                    <p className="text-meta whitespace-pre-wrap text-muted-foreground">
+                      <Inline text={o.why} />
+                    </p>
+                  )}
+                  {o.mistake && (
+                    <p className="text-meta whitespace-pre-wrap">
+                      <Inline text={o.mistake} />
+                    </p>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ol>
@@ -179,7 +184,7 @@ export function OptionKey({ n, on = false }: { n: number; on?: boolean }) {
 
 function Mark({ tone, label }: { tone: 'passed' | 'wrong'; label: string }) {
   return (
-    <span className={cn(optionMarkText(tone), 'flex shrink-0 items-center gap-1')}>
+    <span className={cn(optionMarkText(tone), 'flex min-h-7 shrink-0 items-center gap-1')}>
       {tone === 'passed' ? <Check aria-hidden size={16} /> : <X aria-hidden size={16} />}
       {label}
     </span>
