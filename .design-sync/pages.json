@@ -420,7 +420,7 @@
           "press": [
             "Skip"
           ],
-          "shows": "the next queue's first Python question on the practice bar, its baseline test skipped, with nothing answered yet: Study · Fundamentals and what is left today, the options numbered for their keys"
+          "shows": "the next queue's first Python question on the practice bar, its baseline test skipped, with nothing answered yet: Study · Fundamentals and what is left today, the options numbered for their keys. At a phone's width the bar keeps one row: no scheme switch or avatar, the counts under the title and Stop studying at the top right"
         },
         {
           "name": "knowledge-queue-answered",
@@ -430,7 +430,7 @@
             "radio:xs[0]",
             "Submit"
           ],
-          "shows": "the same question answered wrong: every option with its own explanation, the pick bordered as Your answer with the mistake behind it, the key as Correct, How it works, the other common mistake left after the shown one, and the lesson's panel"
+          "shows": "the same question answered wrong: every option with its own explanation, the pick bordered as Your answer with the mistake behind it, the key as Correct, each mark beside its option's first line and the explanations under it at the tile's full width, How it works, the other misconception left after the shown one, and the lesson's panel"
         },
         {
           "name": "knowledge-queue-answered-phone",
@@ -464,7 +464,7 @@
             "Start the test",
             "key:1"
           ],
-          "shows": "a running test on the practice bar: Test · Python, Question 1 of 10 and its bar, End the test; the first option picked, the keys line, Skip and Next"
+          "shows": "a running test on the practice bar: Test · Python, Question 1 of 12 and its bar, End the test; the first option picked, the keys line, Skip and Next"
         },
         {
           "name": "knowledge-test-question-phone",
@@ -485,7 +485,7 @@
             "Start the test",
             "End the test"
           ],
-          "shows": "ending a test early: the confirmation naming the 10 unanswered questions, Keep answering and End the test"
+          "shows": "ending a test early: the confirmation naming the 12 unanswered questions, which count against the score and don't come back in the reviews, Keep answering and End the test"
         },
         {
           "name": "knowledge-test-end-phone",
@@ -514,7 +514,7 @@
             "End the test",
             "End the test"
           ],
-          "shows": "a test's results after one right, one wrong, one right, a skip, then ending early: 2 of 8 correct, Review 6 missed, which misses come back, the topics weakest first, and This test's counts in the right column"
+          "shows": "a test's results after one right, one wrong, one right, a skip, then ending early: 2 of 8 correct, Review 6 missed, the line saying the 1 wrong and 1 skipped come back and the 4 unanswered don't, the topics weakest first as 2 of 8, and This test with Correct, Wrong, Skipped and Unanswered in the right column"
         },
         {
           "name": "knowledge-test-results-phone",
@@ -558,7 +558,7 @@
             "radio:The right answer.",
             "Finish"
           ],
-          "shows": "a test answered all right: 8 of 8 correct, Back to Algorithms filled, no review"
+          "shows": "a test answered all right: 8 of 8 correct, Back to Algorithms filled, no review, and This test counting Correct alone"
         },
         {
           "name": "knowledge-test-perfect-phone",
@@ -603,7 +603,7 @@
             "End the test",
             "Review 6 missed"
           ],
-          "shows": "the first missed question of those results: the wrong pick as Your answer with the mistake behind it, the key as Correct, How it works and the other common mistake; Back to results and the score in the bar"
+          "shows": "the first missed question of those results: the wrong pick as Your answer with the mistake behind it, the key as Correct, How it works and the other misconception; Back to results and the score in the bar"
         },
         {
           "name": "knowledge-test-missed-phone",
