@@ -58,10 +58,13 @@ export function PickRow({
       {stat.label}
     </span>
   ))
+  // a second line under the title takes ItemRow's padding: `web-app/design-system.md`
+  const second = note || progress || children
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 px-inset py-3',
+        'group relative flex items-center gap-3 px-inset',
+        second ? 'py-3' : stats.length > 0 ? 'py-2 max-sm:py-3' : 'py-2',
         (to || onOpen) && 'transition-colors hover:bg-accent',
       )}
     >

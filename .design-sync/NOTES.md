@@ -133,8 +133,13 @@ any key `config.json` does not know.
   plan. After the plan's check reads CLEAN, run the capture, then
   `node .design-sync/pages/calls.mjs`. It prints one `publish_files` call in
   patch mode: every picture as `project/assets/<group>/<file>`, and in
-  `remove` each old picture the capture no longer makes. Send it over the
-  version the sync just published.
+  `remove` each old picture the capture no longer makes. A group taken out of
+  `pages.json` is removed whole by the next sync's call, README included.
+  Send the call over the version the sync just published.
+- `calls.mjs` reads the removals from `.cache/artifact/listing.json`, and the
+  CLEAN check deletes that file. List the artifact again after the check and
+  save the listing there before running `calls.mjs`, or the call removes
+  nothing.
 - A page in `pages.json` may name `press`, the accessible names pressed in
   order, each a button or a tab, and `width`, a phone's 390px. A phone's
   sitting needs the Code tab pressed before Submit, since a hidden pane's

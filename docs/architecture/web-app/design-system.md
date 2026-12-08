@@ -104,8 +104,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   progress" sits beside the reading, a step under its section headings.
 - **An eyebrow names what a title or a column is filed under**: the breadcrumb
   over a detail page's title, a hero's label, a sidebar's heading and a
-  table's column heads. It reads in the code font, in small capitals, at the
-  micro role.
+  table's column heads. It reads in small mono capitals at the micro role.
 - **A table's head and a panel's strip read on the primary container tint.**
   The tint marks the line that names the rows under it.
 - **Code reads in one mono family, named as a token, and inside a line of
@@ -159,8 +158,9 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **An item with a state to read at a glance is an `ItemRow`:** two lines on
   two columns, the title and its share, then a line and its count. The card
   list and a module's subtopics share it, so a card and a subtopic read alike.
-  A `PickRow` takes the same padding and hover: the row fills with `accent`
-  and its title underlines.
+  A `PickRow` takes its hover: `accent` and an underlined title. A row is
+  padded 8px around one line and 12px once a note, a bar or counts sit under
+  the title, so a list of one-line rows scans fast.
 - **A page opens on a `PageHeader` and is divided by `PageSection`s.** A
   heading built by hand on one page sits a few pixels off the next page's. A
   practice screen, the page of a problem's sitting or a recall, opens on its

@@ -1,6 +1,7 @@
-import { Button, PickList, PickPanel, PickRow, Tag } from 'climbance'
+import { PickList, PickPanel, PickRow, Tag } from 'climbance'
 
 // each cell sits on the page ground, as in the app: on the card page's white a panel shows no edge
+// Dense: one line a row in a narrow column, as a card's rungs: a mark only where one is due
 
 export const Problems = () => (
   <div className="rounded-lg bg-background p-4">
@@ -76,30 +77,26 @@ export const WithAside = () => (
   <div className="rounded-lg bg-background p-4">
     <PickPanel>
       <PickRow
-        title="Chrome on macOS"
-        note="Signed in 3 Dec · last seen today"
+        to="/algorithms/problems/p-31"
+        title="Smallest feasible speed"
         stats={[]}
         aside={
-          <Button variant="outline" size="compact">
-            Sign out
-          </Button>
+          <>
+            <span className="flex items-center text-verdict-passed">✓</span>
+            <span className="ml-2 w-22"><Tag>medium</Tag></span>
+          </>
         }
       />
       <PickRow
-        title="Climbance on Android"
-        note="Signed in 12 Nov · last seen 2d ago"
-        stats={[]}
-        aside={
-          <Button variant="outline" size="compact">
-            Sign out
-          </Button>
-        }
+        to="/algorithms/problems/p-44"
+        title="Next warmer day"
+        stats={[{ label: 'attempts', value: 2 }]}
+        aside={<span className="ml-2 w-22"><Tag>easy</Tag></span>}
       />
     </PickPanel>
   </div>
 )
 
-// one line a row in a narrow column, as a card's rungs: a mark only where one is due
 export const Dense = () => (
   <div className="w-80 rounded-lg bg-card p-4">
     <PickList>
