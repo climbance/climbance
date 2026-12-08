@@ -3,7 +3,7 @@ import type { MenuOption } from './contentbank';
 import { cardItems } from './overview';
 import { TOPIC, TOPIC_ANY, topicPicked } from './words/pages';
 
-// the Cards page's search and topic, for both clients: `web-app/pages/cards/cards/`
+// the Cards page's search and topic: `web-app/pages/cards/cards/`
 
 type ListedCard = components['schemas']['ListedCard'];
 export type CardTopic = components['schemas']['CardTopic'];

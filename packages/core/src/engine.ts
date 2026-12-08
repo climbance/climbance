@@ -5,9 +5,7 @@ import type { paths } from './api/schema';
 export type EngineClient = Client<paths>;
 
 interface EngineOptions {
-  // the app's bearer token; the pages send a session cookie instead: `api/app-tokens.md`
-  token?: () => string | null | undefined | Promise<string | null | undefined>;
-  // a request refused for want of a session or a token
+  // a request refused for want of a session
   signedOut?: (response: Response) => void;
   fetch?: (request: Request) => Promise<Response>;
 }
@@ -21,11 +19,6 @@ export function engineClient(baseUrl: string, options: EngineOptions = {}): Engi
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
   client.use({
-    async onRequest({ request }) {
-      const token = await options.token?.();
-      if (token) request.headers.set('Authorization', `Bearer ${token}`);
-      return request;
-    },
     async onResponse({ response }) {
       if (response.status === 401) options.signedOut?.(response);
       // a proxy's 502 comes with no body, which openapi-fetch reads as neither

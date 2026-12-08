@@ -2,7 +2,7 @@ import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
 import { duration } from './sitting';
 
-// the claim and the self-label asked after a sitting, for every platform:
+// the claim and the self-label asked after a sitting:
 // `flows/drill-loop.md`. Which modes an attempt's verdict leaves open, and
 // the skip on an attempt that crashed on every case, are the engine's: it
 // sends them with each attempt and refuses a label outside them

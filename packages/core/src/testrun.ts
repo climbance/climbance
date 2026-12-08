@@ -1,7 +1,7 @@
 import type { components } from './api/schema';
 import { argumentsLine, briefOf, failuresFirst, outcomeWord, passedLine, runSummary, type CaseLine } from './caselist';
 
-// a test run, for every platform: the cases a learner edits and what a run
+// a test run: the cases a learner edits and what a run
 // returned on them, `api/submission.md`, The test run
 
 type Tried = components['schemas']['Tried'];

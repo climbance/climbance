@@ -8,7 +8,6 @@ from climb.schema.authored import Text
 
 class Client(StrEnum):
     WEB = "web"
-    NATIVE = "native"
 
 
 class Feedback(BaseModel):
@@ -20,7 +19,7 @@ class Feedback(BaseModel):
     created_at: datetime
     user_id: str = Field(min_length=1)
     client: Client
-    # the path of the page it was sent from, which differs between the clients
+    # the path of the page it was sent from
     page: str = Field(min_length=1, max_length=200)
     note: Text = Field(max_length=2000)
 

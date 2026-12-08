@@ -4,7 +4,7 @@ import { OUTCOME_LABELS } from './recall';
 import { duration, RETURNED_NOT_KEPT } from './sitting';
 import { ARGUMENTS } from './testrun';
 
-// a problem's submissions read back, for every platform: the list and one
+// a problem's submissions read back: the list and one
 // submission whole, `api/submission.md`, Reading submissions back
 
 type Row = components['schemas']['SubmissionRow'];

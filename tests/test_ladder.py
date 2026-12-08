@@ -548,7 +548,7 @@ def test_a_ladder_with_no_required_rung_stays_acquiring():
 
 
 def test_the_card_states_are_the_five_log_md_names():
-    """The clients filter on these strings, so a renamed member breaks them."""
+    """The web app filters on these strings, so a renamed member breaks it."""
     named = [
         CardState.NOT_STARTED,
         CardState.ACQUIRING,

@@ -29,7 +29,7 @@ import {
   techniquesLine,
 } from './words/pages';
 
-// what the board and the cards list say, for every platform
+// what the board and the cards list say
 
 type ListedCard = components['schemas']['ListedCard'];
 type BoardPick = components['schemas']['BoardPick'];
@@ -101,7 +101,7 @@ export function recallFacts(one: Recalled | undefined, now: number): string | nu
   return `${lastAt(one.last_at, now)} · ${one.verified ? 'passed' : 'failed'} · ${hints}`;
 }
 
-/** How a card shows one template, on both clients, before the form is revealed. */
+/** How a card shows one template, before the form is revealed. */
 interface TemplateView {
   recallable: boolean; // a template no case checks is read and never recalled: `content-repo/cards.md`
   badges: string[];
@@ -160,13 +160,13 @@ export function revealLabel(code: string): string {
 
 /** Why a read of `what` failed. With no connection, the device holds no copy to show instead. */
 export function readFailure(what: string, error: string): string {
-  if (/network request failed|failed to fetch|timed? ?out|offline/i.test(error)) {
+  if (/failed to fetch|timed? ?out|offline/i.test(error)) {
     return `No connection, and this device holds no copy of ${what}.`;
   }
   return `${what[0].toUpperCase()}${what.slice(1)} did not load: ${error}`;
 }
 
-// a page's reading before its content, the same on both clients
+// a page's reading before its content
 export const loadingLine = (what: string) => `Loading ${what}…`;
 export const RETRY = 'Retry';
 
@@ -294,7 +294,7 @@ export async function startCardRun(client: EngineClient, slug: string): Promise<
   }
 }
 
-/** Where the board's pick opens, which each client maps to a route of its own. */
+/** Where the board's pick opens, which the web app maps to a route. */
 export type PickTarget =
   | { kind: 'recall'; card: string; template: string }
   | { kind: 'problem'; card: string; problem: string; technique: string }
@@ -310,7 +310,7 @@ interface PickView {
 const PICK_NOTES: Record<number, string> = { 1: PICK_CHECK_OWED, 2: PICK_CHECK_OPEN };
 
 /**
- * The board's pick as both clients show it, above the lists: `api/pick.md`.
+ * The board's pick as the board shows it, above the lists: `api/pick.md`.
  * `name` is the card's name as its row reads it.
  */
 export function pickView(pick: BoardPick, name: string = pick.card_title): PickView {

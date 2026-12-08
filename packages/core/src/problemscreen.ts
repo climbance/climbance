@@ -1,7 +1,7 @@
 import type { components } from './api/schema';
 import type { ProblemFrom } from './sitting';
 
-// the strip under a problem's toolbar, for every platform:
+// the strip under a problem's toolbar:
 // `web-app/pages/problems/problem/screen.md`
 
 type Studied = components['schemas']['Studied'];

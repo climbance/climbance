@@ -26,7 +26,6 @@ export const AccountMenu = () => (
         <DropdownMenuSeparator />
         <DropdownMenuItem>Settings</DropdownMenuItem>
         <DropdownMenuItem>Author pages</DropdownMenuItem>
-        <DropdownMenuItem>Signed-in devices</DropdownMenuItem>
         <DropdownMenuItem variant="destructive">Sign out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

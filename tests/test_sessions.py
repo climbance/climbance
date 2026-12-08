@@ -1,6 +1,7 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from helpers import browsing
+from sqlalchemy import event, select, update
 
 from climb.log import LIFETIME, Provider, hashed, opened, signed_in
 from climb.log.table import sessions
@@ -41,3 +42,36 @@ def test_every_sign_in_opens_a_session_of_its_own(database):
 
     assert opened(database, user_id) != opened(database, user_id)
     assert len(stored(database)) == 2
+
+
+def test_a_session_records_its_last_use(database):
+    """The idle prune counts an account from its sessions' last use."""
+    client = browsing(database, "u-4f9c2a")
+    with database.begin() as conn:
+        conn.execute(update(sessions).values(last_used_at=datetime.now(UTC) - timedelta(days=3)))
+
+    client.get("/api/me")
+
+    (session,) = stored(database)
+    assert session.last_used_at > datetime.now(UTC) - timedelta(minutes=1)
+
+
+def writes(database, client) -> int:
+    sent: list[str] = []
+    listen = lambda _c, _r, statement, *_: sent.append(statement)  # noqa: E731
+    event.listen(database.engine, "after_cursor_execute", listen)
+    try:
+        assert client.get("/api/me").status_code == 200
+    finally:
+        event.remove(database.engine, "after_cursor_execute", listen)
+    return sum(one.startswith("UPDATE") for one in sent)
+
+
+def test_requests_within_a_minute_write_the_last_use_once(database):
+    """A write per request cost each about 1.6 ms, and the idle prune reads
+    the last use to the day."""
+    client = browsing(database, "u-4f9c2a")
+    with database.begin() as conn:
+        conn.execute(update(sessions).values(last_used_at=datetime.now(UTC) - timedelta(minutes=2)))
+
+    assert [writes(database, client) for _ in range(2)] == [1, 0]

@@ -8,7 +8,7 @@ import type { Rng } from './select';
 import type { AttemptRecord, Course, Measure, Question, Rules } from './types';
 import { EXAM_CHOOSE_MODULE } from './words/queue';
 
-/** An exam as both clients run it: a fixed sample. */
+/** An exam as the page runs it: a fixed sample. */
 export interface ExamPlan {
   mode: string; // `exam-L<level>`: the stint's mode
   questions: Question[];
@@ -26,7 +26,7 @@ export function levelExamLabel(rules: Rules, level: number, pool: number, n: num
   return pool ? `Start (${Math.min(n, pool)} of ${pool})` : `No ${levelName(rules, level)} questions ready`;
 }
 
-// the size field is saved shortly after typing stops, on both clients
+// the size field is saved shortly after typing stops
 export const SIZE_SAVE_MS = 600;
 
 /** A level exam's choice as it stands: the size typed, the level's pool, how many it asks, and its press. */

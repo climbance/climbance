@@ -1,10 +1,7 @@
-// what the knowledge screens say about the home, for every platform: a
-// platform changes the look alone, and reads each sentence from here
+// what the knowledge screens say about the home: the web app adds the look
+// alone, and reads each sentence from here
 import type { Stat } from '../practice';
 import { SETTING_RANGE, type SettingName } from '../settings';
-
-// the platform a device names itself by, where a sentence says "this browser"
-export type ThisDevice = 'browser' | 'phone';
 
 // the home
 export const MODULES_OF = 'the modules';
@@ -60,7 +57,6 @@ export const moduleStats = (due: number, total: number): Stat[] => [
 export const initial = (me: { email: string | null; user_id: string } | undefined) =>
   me === undefined ? '' : (me.email ?? me.user_id).charAt(0).toUpperCase();
 export const SETTINGS = 'Settings';
-export const SIGNED_IN_DEVICES = 'Signed-in devices';
 export const SIGN_OUT = 'Sign out';
 // shown to a user with author access: `web-app/pages/author/README.md`
 export const AUTHOR_LINK = 'Author pages';
@@ -100,7 +96,6 @@ export const USER_ID_NOTE = 'Quote it when you contact support';
 export const COPIED = 'Copied';
 // the id's two ends, which a reader compares, with the middle cut
 export const middleCut = (id: string) => (id.length > 18 ? `${id.slice(0, 8)}…${id.slice(-8)}` : id);
-export const devicesCounted = (n: number) => (n === 1 ? '1 device' : `${n} devices`);
 export const STUDY = 'Study';
 export const STUDY_SUBTOPIC = 'Study this subtopic';
 export const SETTING_LABEL: Record<SettingName, string> = {
@@ -123,9 +118,9 @@ export const SAVED_MS = 2000;
 
 // the sign-out
 export const SIGN_OUT_TITLE = 'Sign out and lose unsent records?';
-export function signOutWarning(n: number, here: ThisDevice): string {
+export function signOutWarning(n: number): string {
   const one = n === 1;
-  return `${one ? 'One record' : `${n} records`} did not reach the engine. Signing out now deletes ${one ? 'it' : 'them'} from this ${here}.`;
+  return `${one ? 'One record' : `${n} records`} did not reach the engine. Signing out now deletes ${one ? 'it' : 'them'} from this browser.`;
 }
 export const STAY_SIGNED_IN = 'Stay signed in';
 
@@ -161,11 +156,6 @@ export const deleteAccountWarning = (name: string) =>
   `Your whole record and your sign-in are deleted, and this cannot be undone. Signing in again starts a new account. Type ${name} to confirm.`;
 export const KEEP_ACCOUNT = 'Keep the account';
 
-// the signed-in devices
-export const REVOKED_NOTE = 'A revoked device is signed out at its next request.';
-export const thisDevice = (here: ThisDevice) => `this ${here}`;
-export const REVOKE = 'Sign this device out';
-
 // the login
 // the brand's line, which the login shows beside the logo: `web-app/brand.md`
 export const BRAND_LINE = 'Practice that compounds.';
@@ -183,7 +173,7 @@ const REFUSALS: Record<string, string> = {
 };
 export const refusal = (code: string) => REFUSALS[code] ?? REFUSALS.incomplete;
 
-// the privacy policy and the terms of use, linked from both clients' login
+// the privacy policy and the terms of use, linked from the login
 export const PRIVACY_NOTE = 'The app stores what you attempt and what a model says about it.';
 export const PRIVACY_LINK = 'Privacy policy';
 export const TERMS_LINK = 'Terms of use';

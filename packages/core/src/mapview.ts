@@ -24,7 +24,7 @@ export function mapOpening(
   };
 }
 
-/** The sizes a module's map is laid out at, on both clients. */
+/** The sizes a module's map is laid out at. */
 export const MAP_DIMS = { nodeW: 164, nodeH: 56, col: 200, row: 74, pad: 16, header: 32, gapX: 96, gapY: 40 };
 
 /** Subtopics upstream (`up`) or downstream of `start` in the real prerequisite graph. */

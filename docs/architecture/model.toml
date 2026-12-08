@@ -628,7 +628,6 @@ src = [
     "src/climb/api/account.py",
     "src/climb/api/signin.py",
     "src/climb/api/devlogin.py",
-    "src/climb/log/devices.py",
     "src/climb/log/idle.py",
     "src/climb/log/owned.py",
     "src/climb/log/sessions.py",
@@ -654,21 +653,6 @@ src = [
     "src/climb/api/product_figures.py",
     "src/climb/api/spend_figures.py",
     "src/climb/api/inbox_figures.py",
-]
-
-[[element]]
-id = "app-tokens"
-kind = "component"
-container = "api"
-name = "App tokens"
-role = "Ends the native app's provider flow in a one-time code, and exchanges it for the app's token."
-doc = "api/app-tokens.md"
-src = [
-    "src/climb/api/apps.py",
-    "src/climb/log/apps.py",
-]
-tables = [
-    "app_codes", "app_tokens",
 ]
 
 # Components of the command line
@@ -1035,7 +1019,7 @@ id = "core-account"
 kind = "component"
 container = "core-package"
 name = "Account"
-role = "Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."
+role = "Exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."
 doc = "web-app/pages/settings/README.md"
 src = [
     "packages/core/src/account.*",
@@ -1066,7 +1050,7 @@ id = "web-shell"
 kind = "component"
 container = "web-app"
 name = "Web shell"
-role = "The navigation, the account menu, the signed-in devices, the error screen, the settings and the pages under no section."
+role = "The navigation, the account menu, the error screen, the settings and the pages under no section."
 doc = "web-app/pages/shell/README.md"
 src = [
     "web/src/components/NavMenu.tsx",
@@ -1075,7 +1059,6 @@ src = [
     "web/src/lib/navSections.test.ts",
     "web/src/components/AccountMenu.tsx",
     "web/src/components/SignOut.tsx",
-    "web/src/components/SignedInDevices.tsx",
     "web/src/components/ThemeToggle.tsx",
     "web/src/components/Broke.tsx",
     "web/src/components/SendFeedback.tsx",
@@ -1872,21 +1855,9 @@ label = "signs in and out"
 access = "writes"
 
 [[relation]]
-from = "app-tokens"
-to = "sign-in"
-label = "passes the same provider callback"
-access = "writes"
-
-[[relation]]
 from = "sign-in"
 to = "database"
 label = "stores the users, identities and sessions"
-access = "writes"
-
-[[relation]]
-from = "app-tokens"
-to = "database"
-label = "stores each one-time code and app token"
 access = "writes"
 
 # Inside the clients and the shared core
@@ -2032,7 +2003,7 @@ access = "reads"
 [[relation]]
 from = "web-shell"
 to = "core-account"
-label = "reads the devices, the export and the deletion"
+label = "reads the export and the deletion"
 access = "reads"
 
 [[relation]]
@@ -2170,7 +2141,7 @@ screens = [
     "A lesson a queue offers",
 ]
 acts = ["Continue"]
-components = ["sign-in", "app-tokens", "practice-screens", "knowledge-screens", "snapshot", "baseline-tests", "gating", "queues", "answering", "client-store", "knowledge-sync"]
+components = ["sign-in", "practice-screens", "knowledge-screens", "snapshot", "baseline-tests", "gating", "queues", "answering", "client-store", "knowledge-sync"]
 
 [[journey]]
 id = "knowledge-queue"
@@ -2253,18 +2224,17 @@ name = "The account"
 doc = "journeys/account.md"
 starts = "The account menu"
 ends = "Signed out, or the account deleted"
-screens = ["The settings", "The signed-in devices", "The error screen"]
+screens = ["The settings", "The error screen"]
 acts = [
     "Set the daily limit and the exam size",
     "Read the sync's state, and sync now",
     "Sign out, naming unsent records",
     "Send feedback",
-    "Revoke a signed-in device",
     "Export the record as a file",
     "Delete the account, its name typed back",
     "Choose the colour scheme",
 ]
-components = ["core-account", "sign-in", "app-tokens", "feedback", "client-store", "knowledge-sync", "knowledge-log"]
+components = ["core-account", "sign-in", "feedback", "client-store", "knowledge-sync", "knowledge-log"]
 
 [[journey]]
 id = "author-review"

@@ -2,7 +2,7 @@ import type { components } from './api/schema';
 import { OUTSIDE_A_CARD, TECHNIQUE_AFTER } from './problemscreen';
 import { techniqueLabel } from './words/pages';
 
-// the problem listing, for every platform: `web-app/pages/problems/listing/`. The
+// the problem listing: `web-app/pages/problems/listing/`. The
 // engine filters, counts, orders and pages it, `api/problems.md`, and the page
 // adds what the filter alone says
 
@@ -117,7 +117,7 @@ export interface ListingRow {
   note: string | null;
 }
 
-/** One listed problem as both clients draw it. `labels` names each technique, from the listing's chips. */
+/** One listed problem as the page draws it. `labels` names each technique, from the listing's chips. */
 export function listingRow(row: Listed, every: boolean, labels: ReadonlyMap<string, string>): ListingRow {
   const solved = row.solved_count > 0;
   return {

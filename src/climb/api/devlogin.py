@@ -6,28 +6,18 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import RedirectResponse
 
-from climb.api.apps import APP_REDIRECTS, challenge_of
 from climb.api.context import Root, on_loopback
 from climb.api.signin import session_redirect
-from climb.log import issued, named, opened
+from climb.log import named, opened
 
 router = APIRouter(prefix="/auth", include_in_schema=False)
 
 
 @router.get("/dev")
-async def dev_login(
-    request: Request, root: Root, client: str | None = None, code_challenge: str = ""
-) -> RedirectResponse:
+async def dev_login(request: Request, root: Root) -> RedirectResponse:
     if not on_loopback(request):
         raise HTTPException(403, "the dev login answers on 127.0.0.1 alone")
     user_id = request.app.state.dev_user
-    if client is not None and client != "app-dev":
-        # the release app syncs with production: no local code is its
-        raise HTTPException(400, "the dev login signs the dev app in alone")
     await run_in_threadpool(named, root, user_id)
-    if client is not None:
-        challenge = challenge_of(client, code_challenge)
-        code = await run_in_threadpool(issued, root, user_id, challenge)
-        return RedirectResponse(f"{APP_REDIRECTS[client]}?code={code}", status_code=303)
-    token = await run_in_threadpool(opened, root, user_id, request.headers.get("user-agent"))
+    token = await run_in_threadpool(opened, root, user_id)
     return session_redirect(token, secure=False)

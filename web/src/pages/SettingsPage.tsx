@@ -5,7 +5,6 @@ import {
   ACCOUNT,
   accountLabel,
   COPIED,
-  devicesCounted,
   providerLine,
   middleCut,
   USER_ID,
@@ -22,7 +21,6 @@ import {
   settingRange,
   SETTINGS,
   SIGN_OUT,
-  SIGNED_IN_DEVICES,
   STUDY as STUDY_HEADING,
   STUDY_SETTINGS,
   studyForm,
@@ -38,7 +36,6 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SettingsRow, SettingsRowButton, SettingsSection } from '@/components/SettingsRows'
-import { SignedInDevices } from '@/components/SignedInDevices'
 import { SendFeedback } from '@/components/SendFeedback'
 import { SignOut } from '@/components/SignOut'
 import { DeleteAccount, YourData } from '@/components/YourRecord'
@@ -81,33 +78,21 @@ export function SettingsPage() {
 }
 
 function Account({ me }: { me: Me | undefined }) {
-  const [apps, setApps] = useState(false)
-  // read again as the dialog closes, since a revoke there changes the count
-  const devices = useLoaded((signal) => api.GET('/api/devices', { signal }), `device-count-${apps}`)
-
   return (
-    <>
-      <SettingsSection title={ACCOUNT}>
-        <SettingsRow label={accountLabel(me)} sub={me && providerLine(me.accounts, me.email)} />
-        {me && (
-          <SettingsRow label={USER_ID} sub={USER_ID_NOTE}>
-            <code className="code-inline font-mono" title={me.user_id}>
-              {middleCut(me.user_id)}
-            </code>
-            <CopyButton text={me.user_id} />
-          </SettingsRow>
-        )}
-        <SettingsRowButton
-          label={SIGNED_IN_DEVICES}
-          aside={devices.data && devicesCounted(devices.data.length)}
-          onClick={() => setApps(true)}
-        />
-        <SignOut>
-          {(start) => <SettingsRowButton label={SIGN_OUT} icon={<LogOut />} onClick={start} />}
-        </SignOut>
-      </SettingsSection>
-      <SignedInDevices open={apps} onOpenChange={setApps} />
-    </>
+    <SettingsSection title={ACCOUNT}>
+      <SettingsRow label={accountLabel(me)} sub={me && providerLine(me.accounts, me.email)} />
+      {me && (
+        <SettingsRow label={USER_ID} sub={USER_ID_NOTE}>
+          <code className="code-inline font-mono" title={me.user_id}>
+            {middleCut(me.user_id)}
+          </code>
+          <CopyButton text={me.user_id} />
+        </SettingsRow>
+      )}
+      <SignOut>
+        {(start) => <SettingsRowButton label={SIGN_OUT} icon={<LogOut />} onClick={start} />}
+      </SignOut>
+    </SettingsSection>
   )
 }
 

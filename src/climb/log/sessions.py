@@ -12,14 +12,11 @@ LIFETIME = timedelta(days=30)
 
 
 # the last use is written at most this often: a write per request cost each
-# request about 1.6 ms, and the devices list reads the last use to the minute
+# request about 1.6 ms, and the idle prune reads the last use to the day
 TOUCH = timedelta(minutes=1)
 
-# a user agent is a label, so a long one is cut rather than stored whole
-AGENT_LENGTH = 300
 
-
-def opened(root: Database, user_id: str, user_agent: str | None = None) -> str:
+def opened(root: Database, user_id: str) -> str:
     """A session for the user, returning the token its cookie carries. The
     table holds the token's hash alone."""
     token = secrets.token_urlsafe(32)
@@ -32,7 +29,6 @@ def opened(root: Database, user_id: str, user_agent: str | None = None) -> str:
                 created_at=now,
                 expires_at=now + LIFETIME,
                 last_used_at=now,
-                user_agent=user_agent[:AGENT_LENGTH] if user_agent else None,
             )
         )
     return token

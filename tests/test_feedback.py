@@ -30,19 +30,18 @@ def client(database):
 
 def sending(client, **body):
     return client.post(
-        "/api/feedback", json={"client": "native", "page": "/settings", "note": NOTE} | body
+        "/api/feedback", json={"client": "web", "page": "/settings", "note": NOTE} | body
     )
 
 
 def test_feedback_is_stored_with_where_it_was_sent_from(client, database):
-    """The page names what the remark is about, and the two clients' paths
-    differ."""
+    """The page names what the remark is about."""
     assert sending(client).status_code == 201
 
     (stored,) = FeedbackLog(database).all()
     assert (stored.user_id, stored.client, stored.page, stored.note) == (
         USER,
-        Client.NATIVE,
+        Client.WEB,
         "/settings",
         NOTE,
     )

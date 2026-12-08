@@ -88,7 +88,7 @@ flowchart TB
     shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
     api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
     subgraph web_app["Web app"]
-        web_shell["Web shell<br/>The navigation, the account menu, the signed-in devices, the error screen, the settings and the pages under no section."]
+        web_shell["Web shell<br/>The navigation, the account menu, the error screen, the settings and the pages under no section."]
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
@@ -108,7 +108,7 @@ flowchart TB
     web_cards -.->|"types a recall in the sitting's editor"| web_sitting
     web_sitting -.->|"runs the sitting's clock and submissions"| core_package
     web_sitting -.->|"imports the editor setup"| shared_editor
-    web_shell -.->|"reads the devices, the export and the deletion"| core_package
+    web_shell -.->|"reads the export and the deletion"| core_package
     web_areas -.->|"reads a page's readings and its sections"| core_package
     web_design_system -.->|"reads how code wraps, and the shape of each table and diagram"| core_package
 ```
@@ -130,7 +130,7 @@ flowchart TB
         practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
-        core_account["Account<br/>Names the signed-in devices, exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
+        core_account["Account<br/>Exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
         drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
     end
     web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
@@ -152,7 +152,7 @@ flowchart TB
     web_app -.->|"runs the sync over the browser's copy"| client_store
     web_app -.->|"runs a recall"| core_recall
     web_app -.->|"runs the sitting's clock and submissions"| core_sitting
-    web_app -.->|"reads the devices, the export and the deletion"| core_account
+    web_app -.->|"reads the export and the deletion"| core_account
     web_app -.->|"reads how code wraps, and the shape of each table and diagram"| drawing
 ```
 
@@ -187,7 +187,6 @@ flowchart TB
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
-        app_tokens["App tokens<br/>Ends the native app's provider flow in a one-time code, and exchanges it for the app's token."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     web_app -->|"starts, pauses and stops the timer"| sitting
@@ -243,9 +242,7 @@ flowchart TB
     web_app -.->|"reads each author page's figures"| author_reads
     author_reads -.->|"counts and lists the store's records"| database
     web_app -->|"signs in and out"| sign_in
-    app_tokens -->|"passes the same provider callback"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database
-    app_tokens -->|"stores each one-time code and app token"| database
 ```
 
 The Command line's components, and what each reads and writes.
@@ -333,7 +330,7 @@ and each component is a file named by its id.
 | [`concepts/design-witness-overturns.md`](concepts/design-witness-overturns.md) | How often the witness overturns, refuses or confirms a trade-off key written from premises alone: the method, over fifty items, and the shares |
 | [`journeys/`](journeys/README.md) | The user journeys: each one's start, end, screens, acts, flows and components, generated from `model.toml`, and the screens no journey reaches |
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
-| [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, app tokens, the sitting, the submission and its run caps, the runner, the pick and the rest |
+| [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, the sitting, the submission and its run caps, the runner, the pick and the rest |
 | [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the seed and the calls |
 | [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |

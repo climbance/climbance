@@ -38,7 +38,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A subtopic | `/knowledge/:module/:sub` |
 | A lesson | inline on its subtopic's page, where `/knowledge/:module/lessons/:lesson` redirects |
 | The settings | `/settings` |
-| The signed-in devices | a dialog from the account menu |
 | The login | `/login` |
 | The privacy policy | `/privacy` |
 | The terms of use | `/terms` |
@@ -67,7 +66,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Sign out, naming unsent records | the account menu and the settings page |
 | Ask for a problem's retirement | a dialog from under the statement |
 | Send feedback | a dialog from the settings page and the error screen |
-| Revoke a signed-in device | the signed-in devices |
 | Export the record as a file | the settings page, as a download |
 | Delete the account, its name typed back | the settings page |
 | Choose the colour scheme | the switch in the navigation |

@@ -1,6 +1,5 @@
-// what the practice pages, the navigation and the shared presses say, for
-// every platform: a platform changes the look alone, and reads each sentence
-// from here
+// what the practice pages, the navigation and the shared presses say: the
+// web app adds the look alone, and reads each sentence from here
 
 // the sections the navigation names: `web-app/pages/shell/`
 export const SECTION_ALGORITHMS = 'Algorithms';
@@ -41,7 +40,6 @@ export const OF = {
   submission: 'the submission',
   recall: 'the form to recall',
   claim: 'the claim',
-  devices: 'the signed-in devices',
   settings: 'the settings',
   signIn: 'the sign-in',
   module: 'the module',

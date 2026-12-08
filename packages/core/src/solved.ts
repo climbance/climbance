@@ -3,7 +3,7 @@ import { cardSteps } from './cardsteps';
 import { duration } from './sitting';
 import { BROWSE_PROBLEMS, nextRung } from './words/pages';
 
-// the Solved view under the editor, for every platform: `web-app/brand.md`
+// the Solved view under the editor: `web-app/brand.md`
 // gives its look, `web-app/pages/problems/problem/screen.md` its lines
 
 type Submitted = components['schemas']['Submitted'];

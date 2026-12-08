@@ -1702,69 +1702,6 @@
         }
       }
     },
-    "/api/devices": {
-      "get": {
-        "summary": "Devices",
-        "description": "Every browser and app signed in as the user, the one asking marked.",
-        "operationId": "devices_api_devices_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SignedInDevice"
-                  },
-                  "type": "array",
-                  "title": "Response Devices Api Devices Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/devices/{kind}/{device_id}": {
-      "delete": {
-        "summary": "Revoke Device",
-        "operationId": "revoke_device_api_devices__kind___device_id__delete",
-        "parameters": [
-          {
-            "name": "kind",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/DeviceKind"
-            }
-          },
-          {
-            "name": "device_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Device Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/account/export": {
       "get": {
         "summary": "Exported",
@@ -4785,8 +4722,7 @@
       "Client": {
         "type": "string",
         "enum": [
-          "web",
-          "native"
+          "web"
         ],
         "title": "Client"
       },
@@ -4947,14 +4883,6 @@
           "confirm"
         ],
         "title": "Deleting"
-      },
-      "DeviceKind": {
-        "type": "string",
-        "enum": [
-          "browser",
-          "app"
-        ],
-        "title": "DeviceKind"
       },
       "DraftCount": {
         "properties": {
@@ -7893,53 +7821,6 @@
         ],
         "title": "ShownCase",
         "description": "One case a recall is checked against, as the result's details name it."
-      },
-      "SignedInDevice": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/DeviceKind"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "last_used_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last Used At"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "kind",
-          "name",
-          "created_at",
-          "last_used_at",
-          "current"
-        ],
-        "title": "SignedInDevice",
-        "description": "A live session or app token as its owner sees it. The id is the token's\nhash, which signs nothing in."
       },
       "Sitting": {
         "properties": {

@@ -33,7 +33,7 @@ export function SignOut({ children }: { children: (start: () => void) => ReactNo
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{SIGN_OUT_TITLE}</AlertDialogTitle>
-            <AlertDialogDescription>{signOutWarning(unsent, 'browser')}</AlertDialogDescription>
+            <AlertDialogDescription>{signOutWarning(unsent)}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{STAY_SIGNED_IN}</AlertDialogCancel>

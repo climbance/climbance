@@ -7,7 +7,7 @@ import { OPTION_CORRECT, OPTION_PICKED } from './words/queue';
 import { isTable } from './table';
 import type { Course, Grade, Question } from './types';
 
-/** One answered question as a result screen shows it, on either client. */
+/** One answered question as a result screen shows it. */
 export interface Result {
   q: Question;
   correct: boolean;

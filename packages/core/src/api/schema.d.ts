@@ -643,43 +643,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/devices': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Devices
-     * @description Every browser and app signed in as the user, the one asking marked.
-     */
-    get: operations['devices_api_devices_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/devices/{kind}/{device_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Revoke Device */
-    delete: operations['revoke_device_api_devices__kind___device_id__delete'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/account/export': {
     parameters: {
       query?: never;
@@ -1814,7 +1777,7 @@ export interface components {
      * Client
      * @enum {string}
      */
-    Client: 'web' | 'native';
+    Client: 'web';
     /**
      * Concept
      * @description A concept as the content browser reads it: `cli/seed.md`. Replaced
@@ -1880,11 +1843,6 @@ export interface components {
       /** Confirm */
       confirm: string;
     };
-    /**
-     * DeviceKind
-     * @enum {string}
-     */
-    DeviceKind: 'browser' | 'app';
     /** DraftCount */
     DraftCount: {
       state: components['schemas']['WritingState'];
@@ -3078,30 +3036,6 @@ export interface components {
       args: unknown[];
       /** Expected */
       expected: unknown;
-    };
-    /**
-     * SignedInDevice
-     * @description A live session or app token as its owner sees it. The id is the token's
-     *     hash, which signs nothing in.
-     */
-    SignedInDevice: {
-      /** Id */
-      id: string;
-      kind: components['schemas']['DeviceKind'];
-      /** Name */
-      name: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /**
-       * Last Used At
-       * Format: date-time
-       */
-      last_used_at: string;
-      /** Current */
-      current: boolean;
     };
     /** Sitting */
     Sitting: {
@@ -5001,56 +4935,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
-      };
-    };
-  };
-  devices_api_devices_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SignedInDevice'][];
-        };
-      };
-    };
-  };
-  revoke_device_api_devices__kind___device_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        kind: components['schemas']['DeviceKind'];
-        device_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
       };
     };
   };

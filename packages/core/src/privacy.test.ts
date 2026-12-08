@@ -8,7 +8,7 @@ describe('the privacy policy', () => {
     expect(policy).toEqual({ title: 'Privacy policy', updated: '15 September 2026', body: 'Body.\n' });
   });
 
-  it('holds the text both clients render', () => {
+  it('holds the text the page renders', () => {
     expect(privacyPolicy().title).toBe('Privacy policy');
     expect(privacyPolicy().updated).not.toBeNull();
   });

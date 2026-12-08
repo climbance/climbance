@@ -40,9 +40,8 @@ The page at `/settings`, under no section. The account menu opens it, as
   kept, beside an outline Copy press. Support finds a user's records by the
   id, and a reader compares an id by its ends. The press reads `Copied` for
   two seconds after the copy succeeds.
-- **Signed-in devices is a row with the device count and a chevron**, and
-  Sign out is a quiet row with its icon. The card then holds one press, the
-  Copy press, and every other act is a whole row.
+- **Sign out is a quiet row with its icon.** The card then holds one press,
+  the Copy press, and the sign-out is a whole row.
 - **The web app syncs study progress automatically.**
 - **The export row and its press both read `Export`.** The row's line names
   the object, every record of the practice as one JSON file, so the press

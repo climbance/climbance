@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 from commands import connected, run_cli
 from sqlalchemy import select, update
 
-from climb.log import Provider, idle_accounts_deleted, idle_users, opened, signed_in
-from climb.log.table import app_tokens, sessions, users
+from climb.log import Provider, hashed, idle_accounts_deleted, idle_users, opened, signed_in
+from climb.log.table import sessions, users
 
 NOW = datetime(2027, 12, 1, tzinfo=UTC)
 
@@ -41,18 +41,13 @@ def test_an_account_idle_a_year_goes_and_a_recent_one_stays(database):
     assert kept(database) == {recent}
 
 
-def test_an_app_token_in_use_keeps_an_account_whose_browser_is_idle(database):
-    """The latest of every session and app token counts, not the first found."""
-    user_id = idle_since(database, "phone@example.com", 20)
+def test_a_session_in_use_keeps_an_account_whose_other_browser_is_idle(database):
+    """The latest of every session counts, not the first found."""
+    user_id = idle_since(database, "two@example.com", 20)
+    recent = hashed(opened(database, user_id))
     with database.begin() as conn:
         conn.execute(
-            app_tokens.insert().values(
-                id="t-1",
-                user_id=user_id,
-                device="phone",
-                created_at=months_ago(20),
-                last_used_at=months_ago(1),
-            )
+            update(sessions).where(sessions.c.id == recent).values(last_used_at=months_ago(1))
         )
 
     assert idle_users(database, NOW) == []

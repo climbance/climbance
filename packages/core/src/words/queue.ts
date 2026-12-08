@@ -1,5 +1,5 @@
-// what the knowledge screens say about the queue, for every platform: a
-// platform changes the look alone, and reads each sentence from here
+// what the knowledge screens say about the queue: the web app adds the look
+// alone, and reads each sentence from here
 import { NEW_STEP } from '../queue';
 
 // a running queue, and its summary

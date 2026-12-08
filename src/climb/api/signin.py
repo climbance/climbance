@@ -6,7 +6,6 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import partial
 from typing import Any, NamedTuple, Protocol, cast
 
 import httpx
@@ -17,23 +16,12 @@ from fastapi.responses import RedirectResponse
 from joserfc.errors import JoseError
 from starlette.middleware.sessions import SessionMiddleware
 
-from climb.api.apps import APP_REDIRECTS, challenge_of, refused_in_app
 from climb.api.context import SESSION_COOKIE, Root
-from climb.log import (
-    LIFETIME,
-    Provider,
-    issued,
-    opened,
-    signed_in,
-)
+from climb.log import LIFETIME, Provider, opened, signed_in
 
 LOGGER = logging.getLogger(__name__)
 # the page the frontend routes a refusal to
 LOGIN_PAGE = "/login"
-# where the round trip remembers that an app started it, which app, and its
-# challenge
-APP_CHALLENGE = "app_challenge"
-APP_CLIENT = "app_client"
 
 
 class Refusal(StrEnum):
@@ -151,23 +139,13 @@ router = APIRouter(prefix="/auth", include_in_schema=False)
 
 
 @router.get("/{provider}")
-async def redirect(
-    provider: Provider, request: Request, client: str | None = None, code_challenge: str = ""
-) -> RedirectResponse:
-    request.session.pop(APP_CHALLENGE, None)
-    request.session.pop(APP_CLIENT, None)
-    if client is not None:
-        request.session[APP_CHALLENGE] = challenge_of(client, code_challenge)
-        request.session[APP_CLIENT] = client
+async def redirect(provider: Provider, request: Request) -> RedirectResponse:
     back = f"{request.app.state.origin}{request.url.path}/callback"
     return await _client(request, provider).authorize_redirect(request, back)
 
 
 @router.get("/{provider}/callback")
 async def callback(provider: Provider, request: Request, root: Root) -> RedirectResponse:
-    challenge = request.session.pop(APP_CHALLENGE, None)
-    client = request.session.pop(APP_CLIENT, "app")
-    refused = partial(refused_in_app, client) if challenge else _refused_on_page
     try:
         account = await ACCOUNTS[provider](_client(request, provider), request)
     # a refused consent, a state no redirect stored, or an ID token another
@@ -176,18 +154,15 @@ async def callback(provider: Provider, request: Request, root: Root) -> Redirect
         # the browser is sent back to the login, so the reason is readable
         # nowhere else
         LOGGER.warning("sign-in through %s did not complete: %s", provider, error)
-        return refused(Refusal.INCOMPLETE)
+        return _refused_on_page(Refusal.INCOMPLETE)
     if account.email is None:
-        return refused(Refusal.NO_EMAIL)
+        return _refused_on_page(Refusal.NO_EMAIL)
     user_id = await run_in_threadpool(
         signed_in, root, provider, account.provider_user_id, account.email
     )
     if user_id is None:
-        return refused(Refusal.FULL)
-    if challenge:
-        code = await run_in_threadpool(issued, root, user_id, challenge)
-        return RedirectResponse(f"{APP_REDIRECTS[client]}?code={code}", status_code=303)
-    token = await run_in_threadpool(opened, root, user_id, request.headers.get("user-agent"))
+        return _refused_on_page(Refusal.FULL)
+    token = await run_in_threadpool(opened, root, user_id)
     return session_redirect(token, secure=request.app.state.origin.startswith("https://"))
 
 

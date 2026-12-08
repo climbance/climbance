@@ -42,7 +42,7 @@ export function SendFeedback({ size }: { size?: 'sm' }) {
 
   async function send() {
     setSending(true)
-    const outcome = await sendFeedback(api, 'web', page, note)
+    const outcome = await sendFeedback(api, page, note)
     setSending(false)
     if (!outcome.ok) return setRefused(outcome.refused)
     setOpen(false)

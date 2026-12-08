@@ -5,8 +5,8 @@ import { ProgressBar } from '@/components/ProgressBar'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  // where the row leads; a row naming a record it does not open, such as a
-  // signed-in device, carries its presses in `aside` instead
+  // where the row leads; a row naming a record it does not open carries its
+  // presses in `aside` instead
   to?: string
   // a row opened in place, such as into a dialog, rather than led away from
   onOpen?: () => void

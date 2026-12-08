@@ -6,8 +6,6 @@ in through one of the two, and the engine stores no password. Password resets,
 second factors and leaked credentials are the provider's to handle, so no
 credential handling is the engine's own.
 
-`app-tokens.md` gives how the native app signs in through the same flow.
-
 ## Providers and identities
 
 - **The engine runs the sign-in flow itself, through Authlib, which checks the
@@ -101,15 +99,9 @@ credential handling is the engine's own.
   provider and the dev login, and needs no session itself.
 - **Signing out revokes the session and clears its cookie.** A copy of the
   cookie kept elsewhere then signs nobody in either.
-- **A session records when it last signed a request in and the user agent it
-  was opened by, as an app's token records its device.** Two browsers on one
-  account then read apart in the list.
-- **The last use is written at most once a minute, for a session and an app's
-  token alike.** The list reads it to the minute, and most requests then read
-  the session and commit nothing.
-- **The account menu lists every signed-in device, each browser's session and
-  each app's token, and revokes any one of them.** Signing
-  out in the app revokes that app's token.
+- **A session records when it last signed a request in, written at most once
+  a minute.** `climb log prune` reads the last use to the day, and most
+  requests then read the session and commit nothing.
 
 ## The dev login
 
@@ -140,18 +132,17 @@ credential handling is the engine's own.
 ## Deleting an account
 
 - **Deleting the account erases the log, then deletes the user in the same
-  transaction.** The user's identities, sessions, app codes and app tokens go
-  with it. Signing in again is a new sign-up under the limits and mints a new
-  user.
-- **The engine deletes an account no session or app token has signed a
-  request in for 12 months, as the user's own deletion does.** Open sign-up
+  transaction.** The user's identities and sessions go with it. Signing in
+  again is a new sign-up under the limits and mints a new user.
+- **The engine deletes an account no session has signed a request in for 12
+  months, as the user's own deletion does.** Open sign-up
   leaves accounts nobody returns to, each holding an email and a log. Short
   of that period the record is kept, since the board and the schedule read
   it. The privacy policy states this period, the backups' 30 days and the
   logs' 14 days.
 - **`climb log prune` runs this deletion, once a day, from a timer on the
-  server beside the dumps.** The latest use of any session or app token
-  counts, and a user no sign-in row names counts from its minting. The command
+  server beside the dumps.** The latest use of any session counts, and a
+  user no sign-in row names counts from its minting. The command
   asks for no confirmation, since no one is at the terminal when the timer
   runs it.
 - **The deletion asks for the account's name typed back, and the engine checks

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { settingNote, accountLabel, devicesCounted, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signOutWarning } from './home';
+import { settingNote, accountLabel, providerLine, middleCut, initial, addressOf, BRAND_LINE, LOGIN_INTRO, moduleStats, named, refusal, settingRange, signOutWarning } from './home';
 
 describe('home words', () => {
   it('counts a module row due first, then its questions', () => {
@@ -12,11 +12,11 @@ describe('home words', () => {
   });
 
   it('names the unsent records and the device signing out', () => {
-    expect(signOutWarning(1, 'browser')).toBe(
+    expect(signOutWarning(1)).toBe(
       'One record did not reach the engine. Signing out now deletes it from this browser.',
     );
-    expect(signOutWarning(3, 'phone')).toBe(
-      '3 records did not reach the engine. Signing out now deletes them from this phone.',
+    expect(signOutWarning(3)).toBe(
+      '3 records did not reach the engine. Signing out now deletes them from this browser.',
     );
   });
 
@@ -41,10 +41,6 @@ describe('home words', () => {
 
   it("ends a study setting's line on the range it takes", () => {
     expect(settingNote('exam_size')).toBe('Questions in one quiz. 1 to 500.');
-  });
-
-  it('counts the signed-in devices', () => {
-    expect([devicesCounted(1), devicesCounted(3)]).toEqual(['1 device', '3 devices']);
   });
 
   it('says the first sign-in creates the account', () => {

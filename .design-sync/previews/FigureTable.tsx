@@ -54,7 +54,7 @@ export const Feedback = () => (
         key: 'n2',
         cells: [
           'Thu 3 Dec',
-          'native · knowledge',
+          'web · knowledge',
           <span key="n" className="whitespace-pre-wrap">
             A question on dict ordering names Python 3.6 where 3.7 made it a guarantee.
           </span>,

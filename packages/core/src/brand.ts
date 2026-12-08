@@ -1,4 +1,4 @@
-// the brand's marks as path data, drawn by both clients: `web-app/brand.md`.
+// the brand's marks as path data: `web-app/brand.md`.
 // The letters are outlines, so no font change can move them
 
 /** Three blades, each taller and broader than the last, on a 64 by 64 box: 48px and up. */

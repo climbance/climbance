@@ -41,8 +41,6 @@ from climb.log.runs import CardRunLog
 from climb.log.sittings import SittingStore
 from climb.log.store import AttemptLog
 from climb.log.table import (
-    app_codes,
-    app_tokens,
     attempt_claims,
     attempt_verification_case_results,
     attempt_verifications,
@@ -201,8 +199,6 @@ def account_deleted(root: Database, user_id: str) -> dict[str, int]:
     with root.begin() as conn:
         counted = _erase(conn, user_id)
         for table, where in (
-            (app_codes, app_codes.c.user_id == user_id),
-            (app_tokens, app_tokens.c.user_id == user_id),
             (sessions, sessions.c.user_id == user_id),
             (identities, identities.c.user_id == user_id),
             (users, users.c.id == user_id),

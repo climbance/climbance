@@ -2,16 +2,16 @@ import type { components } from './api/schema';
 import { described, type EngineClient } from './engine';
 import { CLOCK_PAUSE, CLOCK_RESUME, CLOCK_START, CLOCK_STOP, timerState } from './sitting';
 
-// the practice controller, for every platform: the timer's presses, and the
-// submissions and test runs made to the problem, or to a stored sitting where
-// the page holds one. Each platform holds the result in its own state:
+// the practice controller: the timer's presses, and the submissions and test
+// runs made to the problem, or to a stored sitting where the page holds one.
+// The page holds the result in its own state:
 // `flows/drill-loop.md`
 
 type Timer = components['schemas']['Timer'];
 type Submitted = components['schemas']['Submitted'];
 export type Tested = components['schemas']['Tested'];
 
-/** The timer as the engine last read it, with when the platform received that reading. */
+/** The timer as the engine last read it, with when the page received that reading. */
 export interface Timed {
   timer: Timer | null;
   elapsedSec: number | null;

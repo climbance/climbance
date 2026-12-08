@@ -4,7 +4,7 @@ import type { Board } from './schedule';
 import type { Course, Group, Question, Rules } from './types';
 import { kindLabel } from './words/kinds';
 
-// what a screen says, for every platform: a platform changes the look alone
+// what a screen says: the web app adds the look alone
 
 type NextUp = NonNullable<ReturnType<Board['nextUp']>>;
 

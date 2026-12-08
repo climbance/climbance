@@ -24,10 +24,6 @@ components own, and on a name in `tables` that no table declares.
 ```mermaid
 flowchart LR
     subgraph api["API"]
-        subgraph app_tokens_tables["App tokens"]
-            app_codes
-            app_tokens
-        end
         subgraph attempt_claims_tables["Attempt claims"]
             attempt_claims
         end
@@ -217,8 +213,6 @@ flowchart LR
 | Table | Owner | Foreign keys |
 |---|---|---|
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
-| `app_codes` | App tokens | `user_id` → `users` |
-| `app_tokens` | App tokens | `user_id` → `users` |
 | `assistant_suggestions` | Sitting | `call_id` → `assistant_turns` |
 | `assistant_turns` | Sitting | `call_id` → `calls`, `sitting_id` → `sittings` |
 | `assisted_runs` | Sitting | `sitting_id` → `sittings` |

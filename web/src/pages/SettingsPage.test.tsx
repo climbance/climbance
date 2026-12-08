@@ -19,7 +19,6 @@ afterEach(async () => {
 async function render(add: (kind: string, line: object) => Promise<void>) {
   api.GET.mockReset().mockImplementation(async (path: string) => {
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', email: 'a@example.invalid', author: false, accounts: [] } }
-    if (path === '/api/devices') return { data: [] }
     return { error: `Unexpected GET: ${path}` }
   })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

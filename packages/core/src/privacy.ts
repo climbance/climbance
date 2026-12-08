@@ -1,11 +1,11 @@
-// the privacy policy, one text both clients render: the web at `/privacy`,
-// which the providers' consent screens name, and the phone's Privacy screen
+// the privacy policy, served at `/privacy`, which the providers' consent
+// screens name
 const POLICY = `# Privacy policy
 
-Last updated: 24 November 2026
+Last updated: 8 December 2026
 
 Climbance is an app for practising algorithmic problem solving, used in a
-browser and as an app on your phone. Anyone may sign up. This page says what Climbance stores about you, why it stores it, and who can read it.
+browser. Anyone may sign up. This page says what Climbance stores about you, why it stores it, and who can read it.
 
 Climbance is run by Maksim Lunochkin. Write to
 [maksim@lunochkin.com](mailto:maksim@lunochkin.com) with any request about this
@@ -31,24 +31,9 @@ You sign in through Google or GitHub, and Climbance never sees a password.
   cannot read either cookie.
 - The database holds a hash of the token rather than the token, with when the
   session began and when it expires.
-- The database also holds when the session was last used and which browser
-  opened it, as the browser names itself. That name tells two of your
-  browsers apart in the list of signed-in devices.
+- The database also holds when the session was last used.
 - A session lasts 30 days. Signing out ends the session on the server and
   clears the cookie.
-
-The phone app signs in through the same provider, in a browser sheet, and
-receives a random token in place of a cookie.
-
-- The phone keeps the token in its secure storage: the Keystore on Android,
-  the Keychain on iOS.
-- The database holds a hash of the token rather than the token, with the name
-  you gave the device, when it signed in and when it was last used.
-- A token lapses after 90 days unused, and each use extends it. Signing out in
-  the app ends it on the server.
-
-The list of signed-in devices names every browser and phone signed in to your
-account, and ends any one of them.
 - The app runs no analytics and no advertising, and loads nothing from another
   site.
 
@@ -81,7 +66,7 @@ can read it through the database.
 
 ## On your device
 
-- The browser and the phone each keep a copy of the knowledge questions and of
+- The browser keeps a copy of the knowledge questions and of
   your record, so questions work without a connection. A record not yet sent
   waits in that copy and is sent at the next connection.
 - Signing out sends what waits, then deletes the copy. Where something cannot
@@ -89,9 +74,6 @@ can read it through the database.
 - The browser also keeps the code you typed and did not submit, your choice of
   starting the clock by itself, and the colour scheme. These stay in that
   browser and are never sent.
-- The phone can remind you when questions are due for review, at an hour you
-  choose. The phone schedules the reminder itself, and it says only how many
-  reviews are due. The phone asks for permission before the first one.
 
 ## Language models
 
@@ -124,11 +106,11 @@ server for 30 days.
 
 - Your record, your email and your sign-in are kept until you delete your
   account, since the record is what shows your progress.
-- An account that has not been used for 12 months, in any browser or on any
-  phone, is deleted as if you had deleted it yourself.
+- An account that has not been used for 12 months, in any browser, is
+  deleted as if you had deleted it yourself.
 - Deleting the account removes them from the database at once. The backups
   hold a copy for up to 30 days more, and the copy is deleted with them.
-- A session ends after 30 days, and a phone's token after 90 days unused. An
+- A session ends after 30 days. An
   ended one stays in the database, unable to sign anyone in, until the account
   is deleted.
 - The server keeps a log of the requests it answered and the errors it met.
@@ -138,10 +120,10 @@ server for 30 days.
 
 ## Your rights
 
-The settings, in the browser and on the phone, export your whole record as a
-JSON file, and delete your account. Deleting the account erases your record,
-your sign-in, and your signed-in devices at once. Signing in again starts a
-new account with an empty record.
+The settings, in the browser, export your whole record as a JSON file, and
+delete your account. Deleting the account erases your record, your sign-in,
+and your sessions at once. Signing in again starts a new account with an
+empty record.
 
 You can also write to the address above to ask for any of these:
 
@@ -152,9 +134,9 @@ You can also write to the address above to ask for any of these:
 
 Erasure, and deleting the account, remove your record from the database at
 once, and from the backups once they expire, within 30 days. An erasure you
-write to ask for keeps your email, your sign-in and your signed-in devices, so
-you can still sign in, and a new record starts. A copy on
-a device is deleted when that device signs out.
+write to ask for keeps your email, your sign-in and your sessions, so you can
+still sign in, and a new record starts. A copy in a browser is deleted when
+that browser signs out.
 
 You can also complain to the data protection authority of the country where you
 live.

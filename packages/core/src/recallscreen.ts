@@ -4,7 +4,7 @@ import { argumentsLine, briefOf, failuresFirst, jsonText, outcomeWord, runSummar
 import { HINT_NAMES } from './recall';
 import type { Outcome } from './sittingrun';
 
-// the recall screen's words and readings, for every platform:
+// the recall screen's words and readings:
 // `web-app/pages/cards/recall/`
 
 type Hint = components['schemas']['Hint'];

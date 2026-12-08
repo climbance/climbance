@@ -1,5 +1,5 @@
-// what the knowledge screens say about the module, for every platform: a
-// platform changes the look alone, and reads each sentence from here
+// what the knowledge screens say about the module: the web app adds the look
+// alone, and reads each sentence from here
 import { subTitle, topicTitle } from '../courses';
 import type { Course } from '../types';
 

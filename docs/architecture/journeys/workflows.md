@@ -67,7 +67,7 @@ The web session identifies the account and its records.
 | Workflow | Entry point and outcome | Journeys and other consumers |
 |---|---|---|
 | Admit a user and establish a session | The provider callback applies capacity limits when creating an account. The web app receives a session. [Sign-in](../api/sign-in.md) | [First run](first-run.md), [Account](account.md), [Author review](author-review.md), Operations |
-| List and revoke sessions | Sign-out and device controls revoke a cookie session or app token. Sign-out warns about pending writes. [Account API](../../../src/climb/api/account.py), [Account journey](account.md) | [Account](account.md) |
+| End a session | Sign-out revokes the cookie session. Sign-out warns about pending writes. [Account API](../../../src/climb/api/account.py), [Account journey](account.md) | [Account](account.md) |
 | Set client preferences | The navigation's switch sets the colour scheme. [Account journey](account.md) | [Account](account.md) |
 | Send feedback and surface client or runner faults | Feedback, client reporting, and runtime fault recording feed the author's inbox. [Feedback](../api/feedback.md), [Run faults](../api/run-faults.md) | [Account](account.md), [Author review](author-review.md), [Sitting](sitting.md), Assisted solving, Operations |
 | Export a user's record | Settings or `climb log export` assembles the account's stored activity into a file. [Account API](../../../src/climb/api/account.py), [Log CLI](../../../src/climb/cli/user_log.py) | [Account](account.md), Operations |

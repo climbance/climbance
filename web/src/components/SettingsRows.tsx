@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { SectionHeading } from '@/components/SectionHeading'
@@ -53,16 +52,14 @@ export function SettingsRow({
   )
 }
 
-/** A row that is itself the press: a chevron where it opens more, an icon where it acts at once. */
+/** A row that is itself the press, with the icon of its act. */
 export function SettingsRowButton({
   label,
-  aside,
-  icon = <ChevronRight />,
+  icon,
   onClick,
 }: {
   label: string
-  aside?: ReactNode
-  icon?: ReactNode
+  icon: ReactNode
   onClick: () => void
 }) {
   return (
@@ -72,7 +69,6 @@ export function SettingsRowButton({
       className="flex w-full items-center gap-3 px-4 py-3 text-left text-meta font-medium transition-colors first:rounded-t-lg last:rounded-b-lg hover:bg-accent focus-visible:bg-accent focus-visible:outline-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
     >
       <span className="min-w-0 flex-1">{label}</span>
-      {aside && <span className="font-normal text-muted-foreground">{aside}</span>}
       {icon}
     </button>
   )

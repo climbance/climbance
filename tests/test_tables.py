@@ -278,8 +278,6 @@ def test_a_table_holds_exactly_its_record_s_fields(stored):
 # a view's build stores that version at the last refresh.
 WITHOUT_A_RECORD = {
     "assisted_runs",
-    "app_codes",
-    "app_tokens",
     "corpus_version",
     "corpus_view_builds",
     "difficulty_rating_draws",

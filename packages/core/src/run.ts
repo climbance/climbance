@@ -27,8 +27,8 @@ export interface QueueSource {
 const attemptKey = (a: AttemptRecord) => `${a.t}|${a.course}|${a.id}`;
 
 /**
- * A running queue, as both clients draw it. A method returns the record the client stores,
- * and the client re-renders from the fields after each call.
+ * A running queue, as the page draws it. A method returns the record the page stores,
+ * and the page re-renders from the fields after each call.
  */
 export class QueueRun {
   current: QueueItem | null = null;

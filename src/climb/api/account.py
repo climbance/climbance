@@ -5,19 +5,15 @@ carries."""
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from climb.api.context import SESSION_COOKIE, Root, UserId, author, bearer_of
+from climb.api.context import SESSION_COOKIE, Root, UserId, author
 from climb.log import (
     ConnectedAccount,
-    DeviceKind,
     Provider,
-    SignedInDevice,
     UserLog,
     account_deleted,
     connected_accounts,
-    device_revoked,
     email_of,
     revoked,
-    signed_in_devices,
     whole_log,
 )
 
@@ -66,25 +62,6 @@ def signed_out(request: Request, root: Root) -> Response:
     response = Response(status_code=204)
     response.delete_cookie(SESSION_COOKIE, httponly=True, samesite="lax")
     return response
-
-
-@router.get("/devices")
-def devices(request: Request, root: Root, user_id: UserId) -> list[SignedInDevice]:
-    """Every browser and app signed in as the user, the one asking marked."""
-    return signed_in_devices(
-        root,
-        user_id,
-        app_token=bearer_of(request),
-        session_token=request.cookies.get(SESSION_COOKIE),
-    )
-
-
-@router.delete("/devices/{kind}/{device_id}", status_code=204)
-def revoke_device(kind: DeviceKind, device_id: str, root: Root, user_id: UserId) -> Response:
-    # a lost phone or a forgotten browser is cut off here, from any other client
-    if not device_revoked(root, user_id, kind, device_id):
-        raise HTTPException(404, "no device of yours carries this id")
-    return Response(status_code=204)
 
 
 @router.get("/account/export")

@@ -72,7 +72,7 @@ type Props = {
 export function Ask({ q, course, head, onAnswered, onNext, exam, onLesson }: Props) {
   // shuffled on each display, so a position carries no answer
   const order = useMemo(() => choiceOrder(q.choices.length), [q])
-  // the answer's state and its one press, as core keeps them for every platform
+  // the answer's state and its one press, as core keeps them
   const [state, dispatch] = useReducer(askReducer, undefined, initialAsk)
   const { picked, text, revealed, recalled, fell, wrong, result } = state
   const multi = q.answer.length > 1

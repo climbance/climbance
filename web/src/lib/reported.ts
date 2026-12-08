@@ -4,7 +4,7 @@ import { api } from '@/api/client'
 
 /** Sends an error this page did not handle to the author: `api/README.md`. */
 export const reported = (error: unknown) =>
-  void reportError(api, errorReport(error, 'web', __BUILT__, window.location.pathname))
+  void reportError(api, errorReport(error, __BUILT__, window.location.pathname))
 
 /** An error no handler caught, and a promise no one awaited. */
 export function reportUncaught() {

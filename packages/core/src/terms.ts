@@ -1,10 +1,9 @@
 import { readDocument, type ServedDocument } from './privacy';
 
-// the terms of use, one text both clients render: the web at `/terms`, beside
-// the privacy policy, and the phone's Terms screen
+// the terms of use, served at `/terms`, beside the privacy policy
 const TERMS = `# Terms of use
 
-Last updated: 24 November 2026
+Last updated: 8 December 2026
 
 These terms are the agreement between you and the operator of Climbance. By
 signing in, you accept them. If you do not accept them, do not sign in.
@@ -16,7 +15,7 @@ these terms.
 ## What Climbance is
 
 Climbance is an app for practising algorithmic problem solving, used in a
-browser and as an app on your phone. It serves problems, runs the code you
+browser. It serves problems, runs the code you
 submit against each problem's test cases, and asks you knowledge questions.
 From your record it shows your progress and picks what to practise next.
 

@@ -5,7 +5,6 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from climb.api.account import router as account
-from climb.api.apps import router as apps
 from climb.api.assistant import router as assistant
 from climb.api.author import router as author
 from climb.api.card_reads import router as card_reads
@@ -72,7 +71,6 @@ def create_app(
     app.include_router(account, prefix=PREFIX)
     app.include_router(knowledge, prefix=PREFIX)
     app.include_router(picks, prefix=PREFIX)
-    app.include_router(apps, prefix=PREFIX)
     app.include_router(feedback, prefix=PREFIX)
     app.include_router(author, prefix=PREFIX)
     app.include_router(assistant, prefix=PREFIX)

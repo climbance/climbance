@@ -21,7 +21,7 @@ import {
   rungsOf,
 } from './words/pages';
 
-// what Algorithms Overview and Cards say about a card, for both clients:
+// what Algorithms Overview and Cards say about a card:
 // `web-app/pages/practice/board/` and `web-app/pages/cards/cards/`
 
 type ListedCard = components['schemas']['ListedCard'];

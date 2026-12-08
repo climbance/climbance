@@ -1,18 +1,11 @@
 import { described, type EngineClient } from './engine';
 import type { Outcome } from './sittingrun';
 
-type Client = 'web' | 'native';
-
 /** Sends the user's note to the author, with the page it was sent from. */
-export async function sendFeedback(
-  client: EngineClient,
-  from: Client,
-  page: string,
-  note: string,
-): Promise<Outcome<null>> {
+export async function sendFeedback(client: EngineClient, page: string, note: string): Promise<Outcome<null>> {
   try {
     const { error } = await client.POST('/api/feedback', {
-      body: { client: from, page: page.slice(0, 200), note },
+      body: { client: 'web', page: page.slice(0, 200), note },
     });
     return error === undefined ? { ok: true, value: null } : { ok: false, refused: described(error) };
   } catch (reason) {
@@ -21,7 +14,7 @@ export async function sendFeedback(
 }
 
 interface ErrorReport {
-  client: Client;
+  client: 'web';
   version: string;
   page: string;
   message: string;
@@ -29,10 +22,10 @@ interface ErrorReport {
 }
 
 /** An error as the engine takes it, cut to the bounds it holds. */
-export function errorReport(error: unknown, from: Client, version: string, page: string): ErrorReport {
+export function errorReport(error: unknown, version: string, page: string): ErrorReport {
   const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
   const stack = error instanceof Error && error.stack ? error.stack.slice(0, 8000) : null;
-  return { client: from, version: version.slice(0, 50), page: page.slice(0, 200), message: message.slice(0, 2000), stack };
+  return { client: 'web', version: version.slice(0, 50), page: page.slice(0, 200), message: message.slice(0, 2000), stack };
 }
 
 // once per message per load: a render failing in a loop sends one report

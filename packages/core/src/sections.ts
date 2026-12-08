@@ -1,4 +1,4 @@
-// a long page's sections, on both clients: nothing is closed until the reader
+// a long page's sections: nothing is closed until the reader
 // closes it, and a jump opens the section it lands on. `web-app/areas.md`
 
 /** The closed sections once the reader presses one section's heading. */

@@ -2,8 +2,7 @@
   "$defs": {
     "Client": {
       "enum": [
-        "web",
-        "native"
+        "web"
       ],
       "title": "Client",
       "type": "string"

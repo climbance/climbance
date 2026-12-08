@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select, union_all
 
 from climb.log.owned import account_deleted
-from climb.log.table import app_tokens, sessions, users
+from climb.log.table import sessions, users
 from climb.storage import Database
 
 IDLE = timedelta(days=365)
@@ -17,7 +17,6 @@ def idle_users(root: Database, now: datetime | None = None) -> list[str]:
     cutoff = (now or datetime.now(UTC)) - IDLE
     used = union_all(
         select(sessions.c.user_id, sessions.c.last_used_at.label("at")),
-        select(app_tokens.c.user_id, app_tokens.c.last_used_at.label("at")),
         # a user no sign-in row names counts from its minting
         select(users.c.id.label("user_id"), users.c.created_at.label("at")),
     ).subquery()

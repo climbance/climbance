@@ -8,9 +8,9 @@ import { highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } f
 import { HIGHLIGHTER } from './python';
 
 /**
- * How Python is edited on every client: highlighting, indentation and paired
+ * How Python is edited: highlighting, indentation and paired
  * brackets, and no `autocompletion()`. `flows/drill-loop.md` gives why the editor
- * proposes no library name, and a closing bracket names none. A client adds its
+ * proposes no library name, and a closing bracket names none. The web app adds its
  * own keymap and its own look.
  */
 export function pythonEditing(): Extension[] {

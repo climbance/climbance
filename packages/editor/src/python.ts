@@ -2,7 +2,7 @@ import { python } from '@codemirror/lang-python';
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
 // one mapping of Python's tags to five code tokens, read by every editor and
-// every form shown on a page. Each client styles the classes in its own look
+// every form shown on a page. The web app styles the classes in its own look
 export const HIGHLIGHTER = tagHighlighter([
   { tag: [tags.keyword, tags.operatorKeyword], class: 'tok-keyword' },
   { tag: [tags.function(tags.variableName), tags.definition(tags.variableName)], class: 'tok-name' },

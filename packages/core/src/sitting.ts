@@ -2,8 +2,8 @@ import type { components } from './api/schema';
 import { failures, OUTCOME_LABELS, SEVEREST } from './recall';
 import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
 
-// a sitting, for every platform: `flows/drill-loop.md`, and `api/sitting.md`.
-// Each platform keeps the draft in its own storage and times its own ticks.
+// a sitting: `flows/drill-loop.md`, and `api/sitting.md`.
+// The page keeps the draft in the browser's storage and times its own ticks.
 
 type Timer = components['schemas']['Timer'];
 type Carry = components['schemas']['Carry'];
@@ -221,7 +221,7 @@ export function backLabel(from: ProblemFrom): string {
   }
 }
 
-// the sitting's words, each said on every platform
+// the sitting's words
 export function sittingBack(from: ProblemFrom): string {
   switch (from.kind) {
     case 'card':

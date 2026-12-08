@@ -12,24 +12,12 @@ function recording(status = 200, body: string | null = '[]') {
 }
 
 describe('engineClient', () => {
-  it('sends the token as a bearer header', async () => {
-    const { seen, fetch } = recording();
-    await engineClient('https://engine.test', { token: async () => 'tok-1', fetch }).GET('/api/devices');
-    expect(seen[0]?.headers.get('authorization')).toBe('Bearer tok-1');
-  });
-
-  it('sends no authorization where no token is given', async () => {
-    const { seen, fetch } = recording();
-    await engineClient('https://engine.test', { fetch }).GET('/api/devices');
-    expect(seen[0]?.headers.get('authorization')).toBeNull();
-  });
-
   it('encodes a path parameter', async () => {
-    const { seen, fetch } = recording(204, null);
-    await engineClient('https://engine.test', { fetch }).DELETE('/api/devices/{kind}/{device_id}', {
-      params: { path: { kind: 'app', device_id: 'a/b c' } },
+    const { seen, fetch } = recording();
+    await engineClient('https://engine.test', { fetch }).GET('/api/cards/{slug}', {
+      params: { path: { slug: 'a/b c' } },
     });
-    expect(new URL(seen[0]!.url).pathname).toBe('/api/devices/app/a%2Fb%20c');
+    expect(new URL(seen[0]!.url).pathname).toBe('/api/cards/a%2Fb%20c');
   });
 
   it('calls signedOut on a 401 alone', async () => {

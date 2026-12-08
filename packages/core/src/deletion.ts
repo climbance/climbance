@@ -4,14 +4,14 @@ import { readDocument, type ServedDocument } from './privacy';
 // the Play listing names, so it opens with no session
 const DELETION = `# Deleting your account
 
-Last updated: 29 November 2026
+Last updated: 8 December 2026
 
 This page says how to delete your Climbance account and its data, and what
 is kept afterwards. Climbance is run by Maksim Lunochkin.
 
 ## Delete it in the app
 
-1. Sign in to Climbance, on the phone app or at
+1. Sign in to Climbance at
    [app.climbance.com](https://app.climbance.com).
 2. Open **Settings** from the account menu.
 3. At the bottom of the page, under **Delete the account**, press
@@ -30,8 +30,8 @@ you signed in with, and ask for your account to be deleted. The account is
 deleted within 30 days, and you get a reply when it is done.
 
 You can also ask by email to erase your practice record and keep the account.
-Your email, your sign-in and your signed-in devices are then kept, and a new,
-empty record starts.
+Your email, your sign-in and your sessions are then kept, and a new, empty
+record starts.
 
 ## What is deleted
 
@@ -39,7 +39,7 @@ Deleting the account removes all of these from the database at once:
 
 - your email address, your Google or GitHub account id, and when you first
   signed in;
-- your sessions and your signed-in phones and browsers;
+- your sessions;
 - your whole practice record: sittings, submitted code, answers, cards,
   recalls, retirement requests, feedback notes and failed runs.
 
@@ -49,8 +49,8 @@ Deleting the account removes all of these from the database at once:
   deleted when those backups expire.
 - The server's log of requests and errors holds your user id for up to 14
   days, and then the log is deleted.
-- A copy of your record on a phone or in a browser is deleted when that
-  device signs out.
+- A copy of your record in a browser is deleted when that
+  browser signs out.
 
 Nothing else is kept. Signing in again afterwards starts a new account with
 an empty record.

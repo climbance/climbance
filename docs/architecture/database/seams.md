@@ -96,7 +96,7 @@ Written by `sign-in`, in `../journeys/account.md`.
 
 | Rule | Rows that break it | Reader that misreads them |
 |---|---|---|
-| `account-unpruned` | An account `climb log prune` would have deleted a day ago, still stored | the signed-in devices, which list its sessions; the prune's daily timer, which has stopped |
+| `account-unpruned` | An account `climb log prune` would have deleted a day ago, still stored | the prune's daily timer, which has stopped |
 
 ## Hand-offs no rule reads
 

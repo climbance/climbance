@@ -119,7 +119,7 @@ component below is named by its id in `../model.toml`.
 
 | Step | Stores | Read later by |
 |---|---|---|
-| A first sign-in | a user, an identity and a session | every later request; the signed-in devices; `climb log prune`, from the session's last use |
+| A first sign-in | a user, an identity and a session | every later request; `climb log prune`, from the session's last use |
 | A sign-in refused past a limit | nothing | the login page, through `?refused=` alone |
 | The device's first sync | the copy of the snapshot and the empty log | every queue on the device, which picks from the copy |
 | A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |

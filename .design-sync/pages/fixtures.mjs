@@ -854,11 +854,6 @@ export function respond(method, path, body, scenario = null, memory = {}, { quer
   const route = `${method} ${path}`;
   const state = SCENARIOS[scenario] ?? { records: [] };
   if (route === 'GET /api/me') return { user_id: USER, email: ME_EMAIL, author: true, accounts: [{ provider: 'google', email: ME_EMAIL }] };
-  // this browser and an invented phone, which the settings count
-  if (route === 'GET /api/devices') return [
-    { id: 'd-1', kind: 'browser', name: 'Chrome on macOS', created_at: '2026-10-01T09:00:00Z', last_used_at: '2026-12-05T09:00:00Z', current: true },
-    { id: 'd-2', kind: 'app', name: 'Pixel-8', created_at: '2026-10-03T09:00:00Z', last_used_at: '2026-12-04T19:00:00Z', current: false },
-  ];
   // both providers configured and no dev login, as a deployed engine offers
   if (route === 'GET /api/sign-in') return { providers: ['google', 'github'], dev_login: null };
   if (route === 'GET /api/knowledge/snapshot' && scenario?.startsWith('fund-')) return fundamentals;

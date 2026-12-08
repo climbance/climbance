@@ -1,7 +1,7 @@
 # The shell
 
-The parts every signed-in page sits in: the navigation, the account menu, the
-signed-in devices and the error screen that replaces a page that threw.
+The parts every signed-in page sits in: the navigation, the account menu and
+the error screen that replaces a page that threw.
 
 ## Navigation
 
@@ -76,32 +76,19 @@ read found.
   on primary. A user no provider linked shows the first letter of the
   engine's id. The avatar is labelled `Account` for a screen reader.
 - **The account menu names who the session signs in as**, and holds the
-  link to the settings, the signed-in devices and the sign-out. The header
+  link to the settings and the sign-out. The header
   shows a 28px avatar, the address the provider verified and `Signed in`
   under it. A long address ends in an ellipsis. A user no provider linked
   reads `Signed in with no provider linked`, since the dev login mints no
   identity to carry an address.
 - **The menu's rows are the standard menu rows, 32px tall at density -2.**
-  The menu is 240px wide. Settings, the author pages for an author and the
-  signed-in devices come first. A rule then sets Sign out apart, in the
+  The menu is 240px wide. Settings and the author pages for an author come
+  first. A rule then sets Sign out apart, in the
   neutral text colour. Signing in again undoes a sign-out, and unsent
   records get a warning before anything is lost.
 - **The menu leaves the engine's own id to the settings.** The id is needed
   only when the user writes to support, and the settings show it with a copy
   press.
-
-## The signed-in devices
-
-- **Signed-in devices open from the account menu, as a dialog.** The list
-  names every browser and app signed in as the account, by its name and when
-  it was last used, with a press to revoke it. A lost phone or a browser
-  left signed in elsewhere is cut off there, where its own sign-out cannot
-  reach.
-- **The list names the device it is read on**, and that row signs out rather
-  than revoking. Signing out sends the outbox first, and a bare revoke would
-  leave the outbox unsent.
-- **A browser is named by its agent's browser and system**, such as Chrome
-  on macOS. An app is named by the device name it signed in with.
 
 ## The error screen
 

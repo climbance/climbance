@@ -102,7 +102,7 @@ export class Copy {
     return held
   }
 
-  /** Syncs with the engine, through the pass both clients run: `syncPass`. */
+  /** Syncs with the engine, through `syncPass`. */
   async sync(): Promise<Synced> {
     const passed = await syncPass(this.store(), this.transport)
     return { contentChanged: passed.contentChanged, logChanged: passed.logChanged }
