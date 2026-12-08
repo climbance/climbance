@@ -7,8 +7,6 @@ export const LOGIN = '/login'
 export const PRIVACY = '/privacy'
 // beside the privacy policy, and as open
 export const TERMS = '/terms'
-// the Play listing links here, so it opens as the policy does
-export const DELETION = '/delete-account'
 
 // relative: the page and the API share one origin, and the session is a cookie.
 // A request with no session sends the browser to the login, by a full load

@@ -1019,14 +1019,13 @@ id = "core-account"
 kind = "component"
 container = "core-package"
 name = "Account"
-role = "Exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."
+role = "Exports the record, deletes the account, sends feedback, and holds the privacy policy and the terms of use."
 doc = "web-app/pages/settings/README.md"
 src = [
     "packages/core/src/account.*",
     "packages/core/src/feedback.*",
     "packages/core/src/privacy.*",
     "packages/core/src/terms.*",
-    "packages/core/src/deletion.*",
 ]
 
 [[element]]
@@ -1070,7 +1069,6 @@ src = [
     "web/src/components/ProviderIcon.tsx",
     "web/src/pages/PrivacyPage.tsx",
     "web/src/pages/TermsPage.tsx",
-    "web/src/pages/DeletionPage.tsx",
     "web/src/pages/NotFoundPage.tsx",
     "web/src/lib/theme.ts",
     "web/src/lib/reported.ts",
@@ -2122,7 +2120,7 @@ transitions = [
 # Journeys
 
 [journeys]
-apart = ["The deletion page"]
+apart = []
 
 [[journey]]
 id = "first-run"

@@ -18,9 +18,9 @@ lists its workflows near the top.
   `tools/model_views.py check` fails on a row in neither. A row added to
   `screens.md` then needs a journey that reaches it, or a decision that no
   user's path does.
-- **The `apart` list names what no user's path reaches**, such as the
-  deletion page, which is linked from outside the app. The web's not-found
-  page serves no row of `screens.md`, and reaches no journey either.
+- **The `apart` list names what no user's path reaches**, and is empty. The
+  web's not-found page serves no row of `screens.md`, and reaches no journey
+  either.
 - **Each journey has a page of its own in this folder**, named by its id and
   cited as its `doc`. The page follows the journey screen by screen, and ends
   on the questions its writer could not answer from the docs. `sitting.md` is
@@ -40,6 +40,6 @@ lists its workflows near the top.
 | [The account](account.md) | The account menu | Signed out, or the account deleted | The settings; The error screen | Set the daily limit and the exam size; Read the sync's state, and sync now; Sign out, naming unsent records; Send feedback; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme | none | `core-account`; `sign-in`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
 | [The author's review](author-review.md) | The author area's inbox, at `/author` | Each row under What waits answered by its command | The author pages | none | none | `author-reads`; `retirement-requests`; `feedback`; `run-faults`; `attempt-claims`; `classifier`; `matcher`; `seed`; `generation`; `difficulty` |
 
-The screens and acts in no journey: The deletion page.
+The screens and acts in no journey: none.
 
 <!-- end of the generated journeys -->

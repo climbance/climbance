@@ -3,11 +3,11 @@
 The page at `/login`, under no section and open without a session.
 `../../../api/sign-in.md` gives the sign-in flow.
 
-- **The login page, the privacy policy, the terms of use and the deletion
-  page carry no navigation.** The four pages open without a session, and
-  every section behind the menu answers 401 to a request carrying none. The
-  policy, the terms and the deletion page name the login as their way back,
-  since the login is the page each is reached from.
+- **The login page, the privacy policy and the terms of use carry no
+  navigation.** The three pages open without a session, and every section
+  behind the menu answers 401 to a request carrying none. The policy and the
+  terms name the login as their way back, since the login is the page each
+  is reached from.
 - **The web login sends a browser holding a session to the board.** The
   page asks `/api/me` as it opens, and the form waits for the answer. The
   website's Sign in link points at `/login`, so a signed-in user who follows

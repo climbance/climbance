@@ -68,9 +68,10 @@ def test_a_screen_in_no_journey_fails() -> None:
     model = tomllib.loads(tool.MODEL.read_text())
     for j in model["journey"]:
         j["screens"] = [s for s in j["screens"] if s != "The cards"]
-    found = tool.journey_problems(model, [], ["The cards", "The deletion page"], [])
+    model["journeys"]["apart"] = ["A page linked from outside"]
+    found = tool.journey_problems(model, [], ["The cards", "A page linked from outside"], [])
     assert "`The cards` is in no journey and not apart" in found
-    assert "`The deletion page` is in no journey and not apart" not in found
+    assert "`A page linked from outside` is in no journey and not apart" not in found
 
 
 def test_a_transition_naming_no_state_fails() -> None:

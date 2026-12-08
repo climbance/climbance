@@ -41,7 +41,6 @@ Every screen the web app holds, in one inventory. A page's own file under
 | The login | `/login` |
 | The privacy policy | `/privacy` |
 | The terms of use | `/terms` |
-| The deletion page | `/delete-account` |
 | The author pages | `/author` and the pages under it |
 | The error screen | in place of a page that threw |
 
@@ -72,8 +71,5 @@ Every screen the web app holds, in one inventory. A page's own file under
 
 ## Web only
 
-- **The deletion page is linked from outside the app.** A store listing
-  requires a public page for deleting an account, and a signed-in user
-  deletes the account in the settings.
 - **The author reads the author pages at a desk**, beside the terminal the
   commands that act on them run in.

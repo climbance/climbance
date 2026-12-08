@@ -130,7 +130,7 @@ flowchart TB
         practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
         core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
-        core_account["Account<br/>Exports the record, deletes the account, sends feedback, and holds the privacy policy, the terms of use and the deletion page."]
+        core_account["Account<br/>Exports the record, deletes the account, sends feedback, and holds the privacy policy and the terms of use."]
         drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
     end
     web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens

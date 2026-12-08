@@ -70,7 +70,6 @@ export * from './baseline';
 export * from './delayed';
 export * from './privacy';
 export * from './terms';
-export * from './deletion';
 export * from './brand';
 export * from './solved';
 export * from './problemscreen';

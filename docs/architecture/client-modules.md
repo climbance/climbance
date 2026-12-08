@@ -76,7 +76,6 @@ flowchart LR
         core_contentbank["contentbank"]
         core_courses["courses"]
         core_delayed["delayed"]
-        core_deletion["deletion"]
         core_diagram["diagram"]
         core_engine["engine"]
         core_exam["exam"]
@@ -163,7 +162,6 @@ flowchart LR
     core_courses --> core_fsrs
     core_delayed --> core_exam
     core_delayed --> core_queue
-    core_deletion --> core_privacy
     core_engine --> core_api
     core_exam --> core_modes
     core_exam --> core_result

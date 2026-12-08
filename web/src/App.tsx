@@ -2,7 +2,7 @@ import { Fragment, lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 
 import { APP_HOME, LOADING, knowledgeModuleSegment } from '@climb/core'
-import { DELETION, LOGIN, PRIVACY, TERMS } from '@/api/client'
+import { LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
 import { PageFrame } from '@/components/PageFrame'
@@ -51,9 +51,6 @@ const PrivacyPage = lazy(() =>
   import('@/pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default: m.TermsPage })))
-const DeletionPage = lazy(() =>
-  import('@/pages/DeletionPage').then((m) => ({ default: m.DeletionPage })),
-)
 function LegacyKnowledgeRoute() {
   const { search, hash } = useLocation()
   const { module = '', sub } = useParams()
@@ -72,10 +69,9 @@ function App() {
   const signingIn = useMatch(LOGIN) !== null
   const readingPolicy = useMatch(PRIVACY) !== null
   const readingTerms = useMatch(TERMS) !== null
-  const readingDeletion = useMatch(DELETION) !== null
-  const open = signingIn || readingPolicy || readingTerms || readingDeletion
+  const open = signingIn || readingPolicy || readingTerms
 
-  // the copy is kept for a session alone: the four pages open without one
+  // the copy is kept for a session alone: the three pages open without one
   const Session = open ? Fragment : KnowledgeProvider
 
   return (
@@ -124,7 +120,6 @@ function App() {
               <Route path={LOGIN} element={<LoginPage />} />
               <Route path={PRIVACY} element={<PrivacyPage />} />
               <Route path={TERMS} element={<TermsPage />} />
-              <Route path={DELETION} element={<DeletionPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

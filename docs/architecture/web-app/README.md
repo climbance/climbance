@@ -63,7 +63,6 @@ an author account. The last column describes each page's behavior in detail.
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |
 | `/terms` | reads the terms of use | Public | [`terms`](pages/terms/README.md) |
-| `/delete-account` | reads how to delete the account, and what is kept | Public | [`delete-account`](pages/delete-account/README.md) |
 | any other path | reads that no page is there | Page frame | [`not-found`](pages/not-found/README.md) |
 | `/author` | reads the by-hand passes, the requests, the feedback and the run faults | Author | [`author/inbox`](pages/author/inbox/README.md) |
 | `/author/questions` | reads one module's questions at once, each as answered | Author | [`author/questions`](pages/author/questions/README.md) |

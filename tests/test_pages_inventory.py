@@ -27,7 +27,6 @@ WEB = {
     "LOGIN": "The login",
     "PRIVACY": "The privacy policy",
     "TERMS": "The terms of use",
-    "DELETION": "The deletion page",
     "author": "The author pages",
     "author/product": "The author pages",
     "author/generation": "The author pages",
