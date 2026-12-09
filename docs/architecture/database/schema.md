@@ -77,6 +77,7 @@ flowchart LR
             users
         end
         subgraph sitting_tables["Sitting"]
+            assistant_requests
             assistant_suggestions
             assistant_turns
             assisted_runs
@@ -213,6 +214,7 @@ flowchart LR
 | Table | Owner | Foreign keys |
 |---|---|---|
 | `answers` | Knowledge log | `question_id` → `questions`, `user_id` → `users` |
+| `assistant_requests` | Sitting | `user_id` → `users` |
 | `assistant_suggestions` | Sitting | `call_id` → `assistant_turns` |
 | `assistant_turns` | Sitting | `call_id` → `calls`, `sitting_id` → `sittings` |
 | `assisted_runs` | Sitting | `sitting_id` → `sittings` |

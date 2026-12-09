@@ -20,6 +20,7 @@ from climb.knowledge.table import (
 )
 from climb.log.assistant import events_for, suggestions_for, turns
 from climb.log.assistant.table import (
+    assistant_requests,
     assistant_suggestions,
     assistant_turns,
     assisted_runs,
@@ -64,6 +65,7 @@ from climb.log.table import (
 )
 from climb.log.test_runs import TestRunLog
 from climb.log.timers import TimerStore
+from climb.log.users import lock_user
 from climb.schema import (
     Answer,
     Attempt,
@@ -211,6 +213,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     """Deletes the user's whole log, and each call a model made about the
     user's code or for the user's request that no other record names. Returns
     how many rows left each table."""
+    lock_user(conn, user_id)
+    conn.execute(delete(assistant_requests).where(assistant_requests.c.user_id == user_id))
     theirs = select(attempts.c.id).where(attempts.c.user_id == user_id)
     runs = select(attempt_verifications.c.id).where(attempt_verifications.c.attempt_id.in_(theirs))
     held = select(sittings.c.id).where(sittings.c.user_id == user_id)

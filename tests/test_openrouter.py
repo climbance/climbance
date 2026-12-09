@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -550,3 +551,20 @@ def test_the_pin_reaches_the_route_and_not_the_request():
     (request,) = api.chat.completions.calls
     assert "pin" not in request
     assert request["extra_body"]["provider"]["order"] == ["deepinfra/bf16"]
+
+
+async def test_async_router_awaits_requests_and_retry_delays(monkeypatch):
+    """The web transport keeps its provider pin across async retries."""
+    api = client()
+    send = AsyncMock(side_effect=[Rejected(429), api.chat.completions.reply])
+    api.chat.completions.create = send
+    sleep = AsyncMock()
+    monkeypatch.setattr(openrouter.asyncio, "sleep", sleep)
+    reply = await openrouter.AsyncOpenRouter(api)(
+        system="s", content="c", model="m", effort="low", pin="host"
+    )
+    assert reply.requests == 2
+    assert reply.text == api.chat.completions.reply.choices[0].message.content
+    assert send.await_count == 2
+    assert send.await_args.kwargs["extra_body"]["provider"]["order"] == ["host"]
+    sleep.assert_awaited_once_with(openrouter.BACKOFF[0])

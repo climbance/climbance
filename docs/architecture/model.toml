@@ -323,7 +323,7 @@ src = [
 ]
 tables = [
     "sitting_pauses", "sittings", "timers", "timer_pauses", "assistant_turns", "assisted_runs",
-    "assistant_suggestions", "suggestion_events",
+    "assistant_requests", "assistant_suggestions", "suggestion_events",
 ]
 
 [[element]]

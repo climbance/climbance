@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
+from starlette.types import Lifespan
 
 from climb.api.account import router as account
 from climb.api.assistant import router as assistant
@@ -21,7 +22,7 @@ from climb.api.reads import router as reads
 from climb.api.signin import SignIn, install
 from climb.api.submissions import router as submissions
 from climb.api.writes import router as writes
-from climb.calls import Transport
+from climb.calls import Reply, Transport
 from climb.caps import TooOften
 from climb.log import Faulted
 from climb.sitting import Missing, Refused
@@ -40,14 +41,15 @@ def create_app(
     dev_login: str | None = None,
     hosted_author: str | None = None,
     pages: Path | None = None,
-    ai_transport: Transport | None = None,
+    ai_transport: Transport[Awaitable[Reply]] | None = None,
     features: Collection[Feature] = (),
+    lifespan: Lifespan[FastAPI] | None = None,
 ) -> FastAPI:
     # a deployed engine signs its users in through a provider, so a client
     # beside the dev login is a deployment the flag would open
     if dev_login is not None and sign_in is not None:
         raise ValueError("the dev login refuses to start beside a provider's client")
-    app = FastAPI(title="Climbance")
+    app = FastAPI(title="Climbance", lifespan=lifespan)
     app.state.root = root
     # what the login page offers, filled in below by what is configured
     app.state.providers = []

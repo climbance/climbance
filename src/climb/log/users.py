@@ -14,6 +14,10 @@ CEILING = 200
 PACE_WINDOW = timedelta(hours=24)
 
 
+def lock_user(conn: Connection, user_id: str) -> None:
+    conn.execute(select(users.c.id).where(users.c.id == user_id).with_for_update())
+
+
 def known(conn: Connection, user_id: str) -> None:
     # added on a private record's first write, until Phase 9 links accounts
     conn.execute(insert(users).values(id=user_id, created_at=func.now()).on_conflict_do_nothing())

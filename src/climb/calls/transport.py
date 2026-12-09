@@ -69,7 +69,7 @@ def traced(exc: Exception) -> Trace | None:
     return trace if isinstance(trace, Trace) else None
 
 
-class Transport(Protocol):
+class Transport[T = Reply](Protocol):
     """Send one prompt and come back with a `Reply`, or raise."""
 
     def __call__(
@@ -83,4 +83,4 @@ class Transport(Protocol):
         temperature: float | None,
         schema: dict[str, Any] | None,
         max_tokens: int,
-    ) -> Reply: ...
+    ) -> T: ...

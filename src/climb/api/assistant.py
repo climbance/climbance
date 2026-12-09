@@ -1,4 +1,6 @@
+import asyncio
 from datetime import UTC, datetime
+from time import monotonic
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -7,7 +9,8 @@ from pydantic import BaseModel, Field, JsonValue, StringConstraints
 from sqlalchemy import text
 
 from climb.api.context import Feature, Root, UserId, switched_on
-from climb.assistant import answer
+from climb.assistant import PendingTurn, answer, finish, release, reserve
+from climb.calls import Reply
 from climb.log import AttemptLog, Faulted, SittingStore
 from climb.log.assistant import (
     events_for,
@@ -19,6 +22,7 @@ from climb.log.assistant import (
     turns,
 )
 from climb.log.assistant.table import assistant_turns
+from climb.log.users import lock_user
 from climb.problems import ProblemStore
 from climb.runner import RunnerError, RunOutcome, run_async
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent, SuggestionFate
@@ -80,27 +84,16 @@ def conversation(root: Root, user_id: UserId, sitting_id: str) -> list[Assistant
     return turns(root, sitting_id)
 
 
-@router.post("/sittings/{sitting_id}/assistant")
-def ask_assistant(
-    root: Root, user_id: UserId, sitting_id: str, request: Request, body: Message
-) -> AssistantTurn:
-    transport = request.app.state.ai_transport
-    if transport is None:
-        raise HTTPException(503, "The assistant is unavailable.")
+def _prepare(root: Database, user_id: str, sitting_id: str, body: Message) -> PendingTurn:
     with root.transaction(), root.begin() as conn:
-        locked = conn.execute(
-            text("SELECT pg_try_advisory_xact_lock(hashtext(:owner), 1)"), {"owner": user_id}
-        ).scalar_one()
-        if not locked:
-            raise Refused("An assistant request is already running.")
+        lock_user(conn, user_id)
         seated = _active(root, sitting_id, user_id, datetime.now(UTC))
         problem = ProblemStore(root).get(seated.problem_id)
         if problem is None or not problem.served:
             raise Refused("This problem is unavailable.")
         statement, signature = signed(problem.statement)
-        turn = answer(
+        return reserve(
             root,
-            transport,
             sitting_id,
             user_id,
             statement=statement,
@@ -109,6 +102,35 @@ def ask_assistant(
             message=body.message,
             earlier=turns(root, sitting_id),
         )
+
+
+@router.post("/sittings/{sitting_id}/assistant")
+async def ask_assistant(
+    root: Root, user_id: UserId, sitting_id: str, request: Request, body: Message
+) -> AssistantTurn:
+    transport = request.app.state.ai_transport
+    if transport is None:
+        raise HTTPException(503, "The assistant is unavailable.")
+    admission = asyncio.create_task(run_in_threadpool(_prepare, root, user_id, sitting_id, body))
+    try:
+        pending = await asyncio.shield(admission)
+    except asyncio.CancelledError:
+        pending = await admission
+        await run_in_threadpool(release, root, user_id, pending.request_id)
+        raise
+    started = monotonic()
+    outcome: Reply | BaseException
+    try:
+        outcome = await answer(transport, pending)
+    except (asyncio.CancelledError, Exception) as exc:
+        outcome = exc
+    try:
+        turn = await asyncio.shield(run_in_threadpool(finish, root, pending, started, outcome))
+    except Exception:
+        await run_in_threadpool(release, root, user_id, pending.request_id)
+        raise
+    if isinstance(outcome, asyncio.CancelledError):
+        raise outcome
     if turn.reply is None:
         raise HTTPException(503, "The assistant did not answer. You can continue the sitting.")
     return turn

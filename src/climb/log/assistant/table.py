@@ -3,6 +3,14 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Table, Text
 from climb.schema.assistant import SuggestionAction
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
+assistant_requests = Table(
+    "assistant_requests",
+    metadata,
+    Column("user_id", Text, ForeignKey("users.id"), primary_key=True),
+    Column("request_id", Text, nullable=False),
+    Column("expires_at", timestamp(), nullable=False),
+)
+
 assistant_turns = Table(
     "assistant_turns",
     metadata,

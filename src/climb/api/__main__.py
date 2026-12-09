@@ -5,6 +5,8 @@ origin: `api/README.md` gives why."""
 import argparse
 import json
 import os
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
@@ -14,7 +16,8 @@ from fastapi import FastAPI
 from climb.api.app import create_app
 from climb.api.context import features_named
 from climb.api.signin import SignIn
-from climb.calls import BASE_URL, OpenRouter, Transport
+from climb.calls import BASE_URL
+from climb.calls.openrouter import AsyncOpenRouter
 from climb.storage import Database
 
 # the port `web/vite.config.ts` proxies `/api` to
@@ -29,19 +32,26 @@ def app() -> FastAPI:
         dev_login=os.environ.get("CLIMB_DEV_LOGIN") or None,
         hosted_author=os.environ.get("CLIMB_AUTHOR_ID") or None,
         pages=Path(pages) if (pages := os.environ.get("CLIMB_PAGES")) else None,
-        ai_transport=_ai_transport(),
+        lifespan=_models,
         features=features_named(os.environ.get("CLIMB_FEATURES")),
     )
 
 
-def _ai_transport() -> Transport | None:
+@asynccontextmanager
+async def _models(app: FastAPI) -> AsyncGenerator[None]:
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
-        return None
+        yield
+        return
     # imported on use, as `climb`'s commands import it
-    from openai import OpenAI  # noqa: PLC0415
+    from openai import AsyncOpenAI  # noqa: PLC0415
 
-    return OpenRouter(OpenAI(api_key=key, base_url=BASE_URL))
+    async with AsyncOpenAI(api_key=key, base_url=BASE_URL) as client:
+        app.state.ai_transport = AsyncOpenRouter(client)
+        try:
+            yield
+        finally:
+            app.state.ai_transport = None
 
 
 def main() -> None:

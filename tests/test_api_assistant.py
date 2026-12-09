@@ -1,9 +1,19 @@
+import asyncio
 import json
+from datetime import timedelta
+from unittest.mock import AsyncMock
 
+import httpx
+import pytest
+from anyio.to_thread import current_default_thread_limiter
 from helpers import PROVENANCE, browsing, seed_problem
+from sqlalchemy import func, insert, select
 
+from climb.api import create_app
+from climb.api.context import SESSION_COOKIE, Feature
 from climb.calls.transport import Reply
 from climb.cases import CaseLog
+from climb.log.assistant.table import assistant_requests
 from climb.mint import case
 
 USER = "assisted-user"
@@ -27,7 +37,7 @@ def test_assistant_runs_beside_case_judging(database):
     client = browsing(database, USER)
     requests = []
 
-    def model(**request):
+    async def model(**request):
         requests.append(request)
         return Reply(text="Try multiplication.", input_tokens=37_000, output_tokens=10)
 
@@ -90,7 +100,7 @@ def test_result_derives_every_suggestion_fate(database):
         "```python\n# original comment\n```\n\n"
         f"```python\n{CODE}```"
     )
-    client.app.state.ai_transport = lambda **_: Reply(text=reply)
+    client.app.state.ai_transport = AsyncMock(return_value=Reply(text=reply))
     sitting = ok(client.post("/api/problems/double/sittings", json={"assistance": "assisted"}))[
         "sitting"
     ]
@@ -149,3 +159,87 @@ def test_result_derives_every_suggestion_fate(database):
     exported = ok(recreated.get("/api/account/export"))
     for key in ("assistant_turns", "assistant_suggestions", "suggestion_events", "calls"):
         assert exported[key] == []
+
+
+@pytest.mark.parametrize("end", ["reply", "failure", "erase", "cancel"])
+async def test_an_assistant_wait_releases_workers_and_serializes_the_account(database, end):
+    """A waiting turn holds only its reservation across API workers."""
+    entered, resume, cancelled = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    async def model(**_):
+        entered.set()
+        try:
+            await resume.wait()
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
+        if end == "failure":
+            raise RuntimeError("provider unavailable")
+        return Reply(text="Ready.")
+
+    seed_problem(database, id="double", techniques=["greedy"])
+    browser = browsing(database, USER)
+    browser.app.state.ai_transport = model
+    sitting = ok(browser.post("/api/problems/double/sittings", json={"assistance": "assisted"}))
+    path = f"/api/sittings/{sitting['sitting']['id']}/assistant"
+    body = {"message": "Hint?", "files": {}}
+    # A separate app shares only Postgres with the worker waiting for the model.
+    worker = create_app(database, ai_transport=model, features=[Feature.ASSISTANT])
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=worker),
+        base_url="http://testserver",
+        headers={"cookie": f"{SESSION_COOKIE}={browser.cookies[SESSION_COOKIE]}"},
+    ) as client:
+        first = asyncio.create_task(client.post(path, json=body))
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=5)
+            assert database.engine.pool.checkedout() == 0
+            assert current_default_thread_limiter().borrowed_tokens == 0
+            overlap = await asyncio.to_thread(browser.post, path, json=body)
+            assert overlap.status_code == 409
+            assert (await client.get("/api/me")).status_code == 200
+            if end == "erase":
+                erased = await client.request("DELETE", "/api/account", json={"confirm": USER})
+                assert erased.status_code == 204
+            elif end == "cancel":
+                first.cancel()
+                await asyncio.wait_for(cancelled.wait(), timeout=5)
+        finally:
+            resume.set()
+        if end == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await first
+        else:
+            assert (await first).status_code == {"reply": 200, "failure": 503, "erase": 409}[end]
+        if end == "erase":
+            assert ok(browsing(database, USER).get("/api/account/export"))["calls"] == []
+        else:
+            (turn,) = (await client.get(path)).json()
+            assert turn["reply"] == ("Ready." if end == "reply" else None)
+            assert len((await client.get("/api/account/export")).json()["calls"]) == 1
+            assert (await client.post(path, json=body)).status_code == (
+                503 if end == "failure" else 200
+            )
+
+
+def test_reclaiming_an_abandoned_request_still_checks_the_daily_cap(database, monkeypatch):
+    """A cap refusal rolls back the reservation before sending."""
+    seed_problem(database, id="double", techniques=["greedy"])
+    client = browsing(database, USER)
+    model = AsyncMock(return_value=Reply(text="Here."))
+    client.app.state.ai_transport = model
+    sitting = ok(client.post("/api/problems/double/sittings", json={"assistance": "assisted"}))
+    path = f"/api/sittings/{sitting['sitting']['id']}/assistant"
+    body = {"message": "Help", "files": {}}
+    with database.begin() as conn:
+        conn.execute(
+            insert(assistant_requests).values(
+                user_id=USER, request_id="abandoned", expires_at=func.now()
+            )
+        )
+    monkeypatch.setattr("climb.caps.CALL_CAPS", ((timedelta(days=1), 1, "a day"),))
+    assert client.post(path, json=body).status_code == 200
+    assert client.post(path, json=body).status_code == 429
+    model.assert_awaited_once()
+    with database.connect() as conn:
+        assert conn.execute(select(assistant_requests)).first() is None

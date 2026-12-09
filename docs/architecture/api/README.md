@@ -40,11 +40,10 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
 
 - **The model calls a user's requests make are capped at 50 a day.** The
   model budget is shared by every account, and one account calling without a
-  cap could spend the budget of all the others. No route makes a model call
-  yet, and the framing judge of the recognition drill will be the first.
-- **The call itself checks the cap, before the request is sent.** A call that
+  cap could spend the budget of all the others. The sitting assistant uses
+  this allowance.
+- **The engine checks the cap before sending a request.** A call that
   names a `user_id` past the cap is refused unsent and leaves no call record.
-  A call site therefore cannot omit the check.
 - **The cap is counted from the call log, over the user's own calls of the
   last 24 hours.** Each call a request makes carries the account in
   `user_id`, as `../cli/calls.md` gives. A call `climb` makes names no
@@ -72,6 +71,12 @@ anyio's thread pool.
   submitting would hold all 40 threads, and the board's reads would queue while
   the CPU sat idle. A pool of a few hundred threads covers a ratio of a few
   hundred to 1, and an awaited request covers any ratio.
+- **The assistant reserves one request per user before awaiting the model.**
+  The reservation serializes the daily cap and the sitting's token budget
+  across API workers. The engine allows ten minutes for the call, including
+  retries. A worker can reclaim an abandoned reservation after eleven
+  minutes. Only its current holder can store the call, turn and suggestions,
+  which commit together.
 - **An async route runs its reads and writes through `run_in_threadpool`, on
   the stores as they are.** The checks, the caps and the sitting's write come
   before the run, and minting and appending the attempt come after it. The

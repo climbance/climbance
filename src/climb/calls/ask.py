@@ -58,14 +58,6 @@ def ask(
     """
     if user_id is not None:
         calls_capped(lambda since: log.made_by(user_id, since), datetime.now(UTC))
-    text = payload(system, content)
-    hash = prompt_hash(system, content)
-    model, effort, pin, temperature = (
-        configuration.model,
-        configuration.effort,
-        configuration.pin,
-        configuration.temperature,
-    )
     # Monotonic: a wall clock stepping backwards would record a negative wait.
     started = monotonic()
 
@@ -73,38 +65,46 @@ def ask(
         reply = transport(
             system=system,
             content=content,
-            model=model,
-            effort=effort,
-            pin=pin,
-            temperature=temperature,
+            model=configuration.model,
+            effort=configuration.effort,
+            pin=configuration.pin,
+            temperature=configuration.temperature,
             schema=schema,
             max_tokens=max_tokens,
         )
     except Exception as exc:
-        log.append(
-            recorded(
-                model=model,
-                effort=effort,
-                prompt=text,
-                prompt_hash=hash,
-                pin=pin,
-                temperature=temperature,
-                user_id=user_id,
-                error=f"{type(exc).__name__}: {exc}",
-                elapsed_ms=elapsed(started),
-                **failed(exc),
-            )
-        )
+        log.append(call_result(system, content, configuration, user_id, started, exc))
         raise
 
-    call = recorded(
-        model=model,
-        effort=effort,
-        prompt=text,
-        prompt_hash=hash,
-        pin=pin,
-        temperature=temperature,
+    call = call_result(system, content, configuration, user_id, started, reply)
+    log.append(call)
+    return call, reply.text
+
+
+def call_result(
+    system: str,
+    content: str,
+    configuration: Configuration,
+    user_id: str | None,
+    started: float,
+    outcome: Reply | BaseException,
+) -> Call:
+    fields = dict(
+        model=configuration.model,
+        effort=configuration.effort,
+        prompt=payload(system, content),
+        prompt_hash=prompt_hash(system, content),
+        pin=configuration.pin,
+        temperature=configuration.temperature,
         user_id=user_id,
+        elapsed_ms=elapsed(started),
+    )
+    if isinstance(outcome, BaseException):
+        trace = failed(outcome) if isinstance(outcome, Exception) else {}
+        return recorded(**fields, error=f"{type(outcome).__name__}: {outcome}", **trace)
+    reply = outcome
+    return recorded(
+        **fields,
         # No text is a refusal or a cut-short answer, recorded as the failure
         # it is rather than as an empty verdict.
         response=reply.text,
@@ -116,12 +116,9 @@ def ask(
         cost=reply.cost,
         reasoning_tokens=reply.reasoning_tokens,
         provider=reply.provider,
-        elapsed_ms=elapsed(started),
         request_ms=reply.request_ms,
         requests=reply.requests,
     )
-    log.append(call)
-    return call, reply.text
 
 
 def failed(exc: Exception) -> dict[str, int]:

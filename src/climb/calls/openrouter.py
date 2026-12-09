@@ -3,8 +3,10 @@ to Anthropic's own compatibility layer: it ignores `response_format`, `strict`
 and `reasoning_effort`, so the schema goes unenforced and the effort
 dropped."""
 
+import asyncio
 import time
-from collections.abc import Callable
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, replace
 from typing import Any, cast
 
@@ -67,7 +69,7 @@ def extra(obj: object, name: str) -> Any:  # noqa: ANN401 - the SDK does not mod
 
 
 @dataclass(frozen=True)
-class OpenRouter:
+class _Router[T](ABC):
     """A transport over an OpenAI-shaped client pointed at OpenRouter."""
 
     client: Any
@@ -85,7 +87,7 @@ class OpenRouter:
         temperature: float | None = None,
         schema: dict[str, Any] | None = None,
         max_tokens: int = MAX_TOKENS,
-    ) -> Reply:
+    ) -> T:
         # `order` is what makes a model id resolve to one build; without it the
         # router picks among the providers carrying the model.
         body: dict[str, Any] = {"provider": {**ROUTING, "order": [pin]}}
@@ -116,81 +118,94 @@ class OpenRouter:
             **request,
         )
 
+    @abstractmethod
+    def send(self, *, pin: str, model: str, **request: object) -> T: ...
+
+
+@dataclass
+class _Attempts:
+    tries: int = 0
+    rerouted: bool = False
+    started: float = 0
+
+    def start(self) -> None:
+        self.tries += 1
+        self.started = time.monotonic()
+
+    def received(self, response: Any) -> Reply:  # noqa: ANN401 - the SDK response
+        return replace(read_reply(response), requests=self.tries, request_ms=since(self.started))
+
+    def retry(self, exc: Exception, pin: str, model: str) -> Retry:
+        stamp(exc, Trace(requests=self.tries, request_ms=since(self.started)))
+        if self.tries > len(BACKOFF):
+            raise exc
+        if unrouted(exc) and not self.rerouted:
+            self.rerouted = True
+            pause, of = BACKOFF[0], self.tries + 1
+        elif transient(exc):
+            pause, of = BACKOFF[self.tries - 1], len(BACKOFF) + 1
+        else:
+            raise exc
+        return Retry(status(exc), model, pin, self.tries, of, pause, str(exc))
+
+
+class OpenRouter(_Router[Reply]):
     def send(self, *, pin: str, model: str, **request: object) -> Reply:
-        """One call, repeated while the endpoint answers with a reason to
-        ask again, and raised on the first try otherwise."""
-        rerouted = False  # the one retry an unrouted 404 is given
-        for tries, pause in enumerate(BACKOFF, start=1):
+        attempts = _Attempts()
+        while True:
+            attempts.start()
             try:
-                return self.once(tries, model=model, **request)
-            except Exception as exc:
-                if unrouted(exc) and not rerouted:
-                    # the shortest wait: what this asks is whether the router's
-                    # list moved, not whether a cap window passed
-                    rerouted, pause, of = True, BACKOFF[0], tries + 1
-                elif transient(exc):
-                    of = len(BACKOFF) + 1
-                else:
-                    raise
-                self.held(exc, pin=pin, model=model, tries=tries, of=of, pause=pause)
-                time.sleep(pause)
-        return self.once(len(BACKOFF) + 1, model=model, **request)
-
-    def held(
-        self, exc: Exception, *, pin: str, model: str, tries: int, of: int, pause: float
-    ) -> None:
-        """Report one wait, before the sleep it is about."""
-        if self.on_retry is not None:
-            self.on_retry(
-                Retry(
-                    status=status(exc),
-                    model=model,
-                    pin=pin,
-                    tries=tries,
-                    of=of,
-                    pause=pause,
-                    reason=str(exc),
+                return attempts.received(
+                    self.client.chat.completions.create(model=model, **request)
                 )
-            )
+            except Exception as exc:
+                retry = attempts.retry(exc, pin, model)
+            if self.on_retry:
+                self.on_retry(retry)
+            time.sleep(retry.pause)
 
-    def once(self, tries: int, **request: object) -> Reply:
-        """One request, timed and counted whether it answers or fails."""
-        started = time.monotonic()
-        try:
-            return replace(self.request_once(**request), requests=tries, request_ms=since(started))
-        except Exception as exc:
-            stamp(exc, Trace(requests=tries, request_ms=since(started)))
-            raise
 
-    def request_once(self, **request: object) -> Reply:
-        """One request, read into the terms the call log keeps."""
-        response = self.client.chat.completions.create(**request)
+class AsyncOpenRouter(_Router[Coroutine[Any, Any, Reply]]):
+    async def send(self, *, pin: str, model: str, **request: object) -> Reply:
+        attempts = _Attempts()
+        while True:
+            attempts.start()
+            try:
+                response = await self.client.chat.completions.create(model=model, **request)
+                return attempts.received(response)
+            except Exception as exc:
+                retry = attempts.retry(exc, pin, model)
+            if self.on_retry:
+                self.on_retry(retry)
+            await asyncio.sleep(retry.pause)
 
-        choices = getattr(response, "choices", None)
-        if not choices:
-            # A 200 with an error and no choices: the router reporting that the
-            # provider it chose failed. The body is the only place that says
-            # so.
-            raise ProviderError(*failure(extra(response, "error")))
 
-        choice = choices[0]
-        if choice.finish_reason == "error" and not choice.message.content:
-            # The same failure with a choice around it. Read as an empty
-            # verdict it would record the gateway's fault as the model
-            # declining.
-            raise ProviderError(*failure(extra(response, "error") or "stopped on error"))
+def read_reply(response: Any) -> Reply:  # noqa: ANN401 - the SDK response
+    choices = getattr(response, "choices", None)
+    if not choices:
+        # A 200 with an error and no choices: the router reporting that the
+        # provider it chose failed. The body is the only place that says
+        # so.
+        raise ProviderError(*failure(extra(response, "error")))
 
-        usage = getattr(response, "usage", None)
-        return Reply(
-            text=choice.message.content or None,
-            reasoning=extra(choice.message, "reasoning"),
-            stop_reason=choice.finish_reason,
-            input_tokens=getattr(usage, "prompt_tokens", None),
-            output_tokens=getattr(usage, "completion_tokens", None),
-            cost=extra(usage, "cost") if usage is not None else None,
-            reasoning_tokens=reasoning(usage),
-            provider=extra(response, "provider"),
-        )
+    choice = choices[0]
+    if choice.finish_reason == "error" and not choice.message.content:
+        # The same failure with a choice around it. Read as an empty
+        # verdict it would record the gateway's fault as the model
+        # declining.
+        raise ProviderError(*failure(extra(response, "error") or "stopped on error"))
+
+    usage = getattr(response, "usage", None)
+    return Reply(
+        text=choice.message.content or None,
+        reasoning=extra(choice.message, "reasoning"),
+        stop_reason=choice.finish_reason,
+        input_tokens=getattr(usage, "prompt_tokens", None),
+        output_tokens=getattr(usage, "completion_tokens", None),
+        cost=extra(usage, "cost") if usage is not None else None,
+        reasoning_tokens=reasoning(usage),
+        provider=extra(response, "provider"),
+    )
 
 
 def reasoning(usage: object) -> int | None:

@@ -138,7 +138,7 @@ exercise needs typing.
   `deepseek/deepseek-v4.1-flash-1017`, pinned to `baidu/fp8`, effort `none`.**
   `../cli/classifier.md` gives that model's measured latency and cost per
   call.
-- **Each turn goes through `calls.ask`, so the call log holds it.** The
+- **The call log holds each assistant turn’s model request and response.** The
   temperature is the provider's default, since an assistant answering the
   same question the same way twice is no closer to a real one.
 - **The engine, not the client, enforces the budget: 40,000 tokens a
