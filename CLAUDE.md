@@ -61,10 +61,9 @@ code it covers.
   cannot infer and would otherwise reinvent differently each session.
 - Facts go where they can be enforced: tests, then hooks and types. Prose
   carries what nothing can execute.
-- Implementation follows from tests and shape, and feeds back: what it
-  discovers revises the doc.
-- Divergence is checked on purpose. An unchecked doc describes a system that
-  does not exist, and a model implements that description anyway.
+- Update documentation in the change that alters behavior. Follow the
+  [architecture convention](docs/architecture/README.md) for planned designs
+  and for disagreements between docs and code.
 - A measurement a design choice rests on is written beside that choice in
   `docs/architecture/`, since nothing re-derives it. How the work went is in
   the commits.

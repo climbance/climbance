@@ -1,7 +1,16 @@
 # Architecture
 
-Target state, across this file and the folders beside it. The code lags these
-files. On any difference, the doc wins.
+These docs describe how the engine works and why. User and operator guides
+describe behavior available today.
+
+An agreed design can be recorded before it ships. Mark the relevant paragraph
+**Planned**, or group related changes under a **Planned** heading on the
+component's existing page. When the behavior ships, verify the description
+and remove the label in the same change.
+
+If a description disagrees with the code, check the design decision, the
+implementation and its tests. Correct stale guidance or fix the code and add
+a regression test for the intended rule.
 
 <!-- generated from model.toml by `just model-views`, never edited -->
 

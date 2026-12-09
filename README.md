@@ -158,10 +158,9 @@ fine-tuned anywhere in the engine.
 | Command line | `climb`, run off the server: generation, the hand passes and seeding |
 
 Sign-in goes through Google or GitHub, and the engine stores no password.
-[`docs/architecture/`](docs/architecture/README.md) holds the design: each
-part's boundary, the records, the invariants and the reasons behind each
-choice. On any difference between the docs and the code, the docs describe the
-target.
+The architecture docs describe each part's boundary, records and invariants,
+and explain why they were chosen. A **Planned** label marks an agreed design
+that has yet to ship. [Architecture](docs/architecture/README.md)
 
 The invariants the rest depends on:
 
