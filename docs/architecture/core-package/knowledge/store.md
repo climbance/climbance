@@ -49,8 +49,8 @@ content and of the user's log on the device.
   given on another device reaches an open web page at the page's next sync.
 - **A record leaves the outbox once the engine stored it, knew it already
   or refused it.** The engine refuses a line that names content the store
-  does not hold, or a line its record's fields do not validate. Sending the
-  line again would be refused again.
+  does not hold, or a line its record's fields do not validate. The client
+  removes a refused line from local history in the same sync.
 - **Each refused line is sent to the author as a client error report**,
   naming its kind, its `client_id` and the engine's reason. The client shows
   the user nothing, since the learner cannot correct a removed question or a

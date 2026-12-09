@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 
+import { openDB } from 'idb'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { Copy, eraseCopy, type Cursor, type Line, type Transport } from '@/knowledge/copy'
+import { Copy, copyName, eraseCopy, type Cursor, type Line, type Transport } from '@/knowledge/copy'
 
 const USER = 'u-4f9c2a'
 const T = '2026-11-10T10:00:00.000Z'
@@ -44,6 +45,50 @@ afterEach(async () => {
 })
 
 describe('the copy', () => {
+  it('drops a refused answer from history while keeping the accepted part of an upload', async () => {
+    const engine = fakeEngine()
+    const transport: Transport = {
+      ...engine.transport,
+      async sync(records, since) {
+        const accepted = records.filter((one) => one.kind !== 'attempt')
+        const refused = records.filter((one) => one.kind === 'attempt')
+          .map((one) => ({ client_id: String(one.client_id), reason: 'unknown question' }))
+        return { ...await engine.transport.sync(accepted, since), refused }
+      },
+    }
+    const copy = await open(transport)
+    await copy.sync()
+    await copy.add('attempt', { t: T, id: 'gone' })
+    const kept = await copy.add('raise', { t: T, n: 5 })
+    expect((await copy.sync()).logChanged).toBe(true)
+    expect(await copy.outbox()).toBe(0)
+    expect((await copy.records()).map((one) => one.client_id)).toEqual([kept.client_id])
+    expect((await copy.sync()).logChanged).toBe(false)
+  })
+
+  it('reconciles a version 1 copy with the full log while preserving its outbox', async () => {
+    const old = await openDB(copyName(USER), 1, {
+      upgrade(db) {
+        db.createObjectStore('meta')
+        db.createObjectStore('records', { keyPath: 'client_id' }).createIndex('pending', 'pending')
+      },
+    })
+    for (const [id, pending] of [['gone', 0], ['known', 0], ['offline', 1]] as const) {
+      await old.put('records', { client_id: id, kind: 'raise', line: { t: T, n: 5 }, device: 'web', t: T, pending })
+    }
+    await old.put('meta', '{"all":1}', 'cursor')
+    old.close()
+
+    const engine = fakeEngine()
+    engine.log.push({ client_id: 'known', kind: 'raise', t: T, device: 'web', n: 5 })
+    const copy = await open(engine.transport)
+    expect(await copy.outbox()).toBe(1)
+    expect((await copy.sync()).logChanged).toBe(true)
+    expect(engine.sent[0].map((one) => one.client_id)).toEqual(['offline'])
+    expect((await copy.records()).map((one) => one.client_id).sort()).toEqual(['known', 'offline'])
+    expect((await copy.sync()).logChanged).toBe(false)
+  })
+
   it('keeps a record in the outbox until the engine has it', async () => {
     const engine = fakeEngine()
     const copy = await open(engine.transport)

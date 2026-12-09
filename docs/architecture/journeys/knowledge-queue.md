@@ -127,7 +127,7 @@ gives.
 | Step | Stores | Read later by |
 |---|---|---|
 | Each answer | an answer, in `answers` | `knowledge-schedule`, for the question's state; `gating`, for passed groups; `queues`, for today's new questions; `projections` |
-| A test answer | an answer carrying its measure | `baseline-tests`, for the learning gain; the schedule ignores it |
+| A test answer | an answer carrying its measure | The delayed test reads the baseline answers to select the same questions. The practice schedule skips test answers. |
 | The stop | a stint, in `stints` | the summary on the stop; a stopped test's stint, so the test is not offered again; the export |
 | A raise | a limit raise, in `limit_raises` | `queues`, for today's limit on every device |
 | A status press | a module status change | `queues`, which leaves a paused module out; the home's rows |

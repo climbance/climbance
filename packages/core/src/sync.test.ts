@@ -32,12 +32,13 @@ function memoryStore(held: string[] = [], user = 'u-4f9c2a') {
     checkUser: async (one) => {
       if (one !== user) throw new Error('another user');
     },
-    commit: async (sent, received, _user, cursor) => {
+    commit: async (sent, received, refused, cursor) => {
       state.sent.push(...sent.map((one) => one.client_id));
       state.cursor = cursor;
       let n = 0;
       for (const one of received) if (!state.held.has(one.client_id)) (state.held.add(one.client_id), n++);
-      return n;
+      for (const id of refused) if (state.held.delete(id)) n++;
+      return n > 0;
     },
   };
   return { store, state };
@@ -84,9 +85,10 @@ describe('one sync pass', () => {
   });
 
   it('reports each refused line to the author, and the line leaves the outbox', async () => {
-    const { store, state } = memoryStore();
+    const { store, state } = memoryStore(['c1']);
     const { one, reports } = transport([], 'u-4f9c2a', null, [{ client_id: 'c1', reason: 'unknown question q9' }]);
-    await syncPass(store, one);
+    expect((await syncPass(store, one)).logChanged).toBe(true);
+    expect(state.held.has('c1')).toBe(false);
     expect(state.sent).toEqual(['c1']);
     expect(reports.map((e) => `${e.name}: ${e.message}`)).toEqual([
       'RefusedLine: the engine refused the attempt line c1: unknown question q9',

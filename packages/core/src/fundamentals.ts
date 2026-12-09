@@ -2,7 +2,7 @@ import { subTitle } from './courses';
 import { continuePlan, moduleRows, type BoardOf } from './home';
 import { byKnowledgeOrder } from './order';
 import type { Stat } from './practice';
-import { dayStart } from './queue';
+import { nextDayStart } from './queue';
 import type { Board } from './schedule';
 import { nextUpView } from './screens';
 import { reviewWhen, type StudyNext } from './studynext';
@@ -23,7 +23,6 @@ export interface OverviewRow {
   progress: { value: number; total: number } | null;
 }
 
-const DAY = 86_400_000;
 
 /** A module is started once the learner answered one of its questions or read one of its lessons. */
 function started(b: Board, c: Course): boolean {
@@ -80,7 +79,7 @@ export function overviewProgress(board: BoardOf, limit: number, pick: StudyNext,
       ],
     };
   }
-  const end = dayStart(now) + DAY;
+  const end = nextDayStart(now);
   const dueToday = queue.scope.filter((q) => {
     if (!b.attempts(q).length) return false;
     const due = b.memory(q)?.due;

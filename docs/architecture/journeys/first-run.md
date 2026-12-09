@@ -121,7 +121,7 @@ component below is named by its id in `../model.toml`.
 | A first sign-in | a user, an identity and a session | every later request; `climb log prune`, from the session's last use |
 | A sign-in refused past a limit | nothing | the login page, through `?refused=` alone |
 | The device's first sync | the copy of the snapshot and the empty log | every queue on the device, which picks from the copy |
-| A test answer | an answer measuring `baseline` | `baseline-tests`, for the delayed test and the learning gain; the lessons' pretests |
+| A test answer | an answer measuring `baseline` | The delayed test selects its questions from these answers. A lesson's pretest reads them too. |
 | The test's stop, or its skip | a baseline stint | `baseline-tests`, so the topic's test is not offered again |
 | Mark read | a lesson mark | `queues`, which releases the held questions; the subtopic’s lesson rows; the Foundations progress |
 | A practice answer | an answer | `knowledge-schedule`, `gating` and `queues`, as `knowledge-queue.md` gives |

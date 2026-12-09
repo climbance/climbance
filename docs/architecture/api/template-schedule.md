@@ -16,10 +16,11 @@ check is owed, and when a graduated template is due again.
   pass after the notes rates Hard, and a failed recall rates Again. A pass
   after the form hint rates Again too, since typing back a form just read
   recalls nothing.
-- **Each sitting becomes a rating.** A solve on the first submission rates
-  Good, a solve after a failed submission rates Hard, and an unsolved sitting
-  rates Again. Easy is never used. The rating reads the attempts through the
-  first solve.
+- **Only unassisted submissions enter the sitting's review.** A sitting with
+  only assisted submissions contributes no review. The first unaided solve
+  rates Good on the first unassisted submission and Hard on a later one.
+  A sitting with unassisted submissions but no unaided solve rates Again,
+  including when its only solve used restored code.
 - **The ladder's sittings are reviews.** A rung solved with the card in view
   is a warm review, and FSRS gives a first review a short stability. The last
   review before the check is therefore the point the check is measured from.
@@ -53,13 +54,11 @@ check is owed, and when a graduated template is due again.
   submitted against tested no form.
 - **A sitting on a defective problem is no review.** The statement asks for
   something its cases do not decide, so the verdict does not rate the form.
-- **A sitting is one review, at the moment of its first submission.** The first
-  submission is the moment the form was retrieved, and later submissions debug
-  it. An attempt after the first solve does not move the rating. The rating
-  reads the sitting's attempts as they stand, as `## Reviews` gives.
+- **The first unassisted submission dates the sitting's review.** Later
+  submissions can improve the rating until the first unaided solve.
 - **An open sitting is read as it stands.** A failed submission rates Again
-  until a later solve in the same sitting rates it Hard. The review is derived,
-  so the change rewrites no record.
+  until a later unaided solve in the same sitting rates it Hard. The review
+  is derived, so the change rewrites no record.
 
 ## The spaced check
 

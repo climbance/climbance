@@ -15,5 +15,4 @@ Read `docs/architecture/cli/generation/README.md` before changing this code,
 and the file it names for problems, test cases, solutions or verification
 runs. `docs/architecture/api/runner.md` gives execution,
 `docs/architecture/api/problems.md` serving and retiring a problem, and
-`docs/architecture/cli/classifier.md` the solution claims. They win over the
-code on any difference.
+`docs/architecture/cli/classifier.md` the solution claims.

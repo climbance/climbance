@@ -105,9 +105,8 @@ they recalled. FSRS schedules every question.
   lets a few questions be met before the lesson.
 - **A test** samples one module's questions at one level, with no feedback
   until the end.
-- **A baseline test** samples a topic's questions before its first lesson. The
-  same questions come back as a delayed test four weeks or more later. The
-  difference in score is the measured learning gain.
+- **A baseline test** samples a topic's questions before its first lesson.
+  The same questions come back as a delayed test four weeks or more later.
 
 The scheduling rules live in one TypeScript package that the web app imports.
 

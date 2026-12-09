@@ -12,11 +12,25 @@ const ROLLOVER_HOUR = 4; // local time, as Anki
 export const LEARN_AHEAD = 20 * 60_000;
 
 /** Start of the learning day containing `now`: 04:00 local time (offset in minutes east of UTC). */
-export function dayStart(now: number, offsetMinutes = -new Date(now).getTimezoneOffset()): number {
+export function dayStart(now: number, offsetMinutes?: number): number {
+  if (offsetMinutes === undefined) {
+    const start = new Date(now);
+    start.setHours(ROLLOVER_HOUR, 0, 0, 0);
+    if (now < start.getTime()) {
+      return new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1, ROLLOVER_HOUR).getTime();
+    }
+    return start.getTime();
+  }
   const off = offsetMinutes * 60_000;
   const local = new Date(now + off);
   const start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), ROLLOVER_HOUR) - off;
   return now >= start ? start : start - DAY;
+}
+
+/** The next local 04:00, including on a 23- or 25-hour learning day. */
+export function nextDayStart(now: number): number {
+  const start = new Date(dayStart(now));
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1, ROLLOVER_HOUR).getTime();
 }
 
 /** The daily limit the latest setting record set; the default where none did. */

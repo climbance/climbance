@@ -2,7 +2,7 @@
 
 The baseline test measures what a user holds of a topic before studying it.
 The delayed test asks the same questions four weeks or more later. The
-difference between the two scores is the learning gain the strategy claims.
+difference between the two scores measures learning gain.
 A lesson's pretest is a different thing, as
 `../../content-repo/lessons.md` gives.
 
@@ -44,9 +44,9 @@ A lesson's pretest is a different thing, as
 ## The delayed test
 
 - **The delayed test asks the baseline test's questions again**, in a new
-  order. The two tests then ask items of the same difficulty, so the gain is
-  read question by question. A user remembering a baseline question counts
-  toward what the product taught.
+  order. The two scores can then be compared question by question.
+  A user remembering a baseline question counts toward what the product
+  taught.
 - **The delayed test is offered from four weeks after the baseline test.** It
   can open the next queue at any daily limit. It stays offered until it is
   taken. Four weeks is the delay the strategy's claim names.
@@ -71,11 +71,14 @@ A lesson's pretest is a different thing, as
 - **The baseline's questions are read from its answers**, never stored as a
   list. A topic has one baseline test, so the answers measuring `baseline` on
   that topic's questions are the test.
-- **The gain is derived from the answers on every read**, per topic and per
-  user, and never stored. Reading it over every user belongs to the
-  retention report.
 
-Deferred, since only use answers each:
+## Planned
+
+The retention report will compare each learner's baseline and delayed scores
+for the same topic. It will calculate gain from the recorded answers on each
+read.
+
+## Deferred
 
 - A baseline test at each further level of a topic.
 - Whether a delayed test still offered after some months stops being

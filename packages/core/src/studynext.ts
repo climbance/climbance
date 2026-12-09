@@ -120,13 +120,14 @@ const DAY = 86_400_000;
 /** When the next review falls: minutes or hours today, since a step returns within minutes, else days. */
 export function reviewWhen(next: number, now: number): string {
   const today = dayStart(now);
-  if (next < today + DAY) {
+  const nextDay = dayStart(next);
+  if (nextDay <= today) {
     const minutes = Math.max(1, Math.ceil((next - now) / MINUTE));
     if (minutes < 60) return `in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
     const hours = Math.round(minutes / 60);
     return `in ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
   }
-  const days = Math.round((dayStart(next) - today) / DAY);
+  const days = Math.round((nextDay - today) / DAY);
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
 

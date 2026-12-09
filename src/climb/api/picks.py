@@ -33,6 +33,7 @@ from climb.log import (
     TimerStore,
     latest_by_attempt,
 )
+from climb.log.users import lock_user
 from climb.pick import CardReading, Pick, offers
 from climb.ratings import Scored
 from climb.schema import (
@@ -293,6 +294,12 @@ def board_offer(found: Gathered, offer: Pick) -> BoardPick:
 def taken(root: Root, user_id: UserId, body: Taken) -> Prediction:
     """Stores what the pick predicts as the user takes it, once per pick: a
     second take before any outcome returns the first prediction."""
+    with root.transaction(), root.begin() as conn:
+        lock_user(conn, user_id)
+        return _take(root, user_id, body)
+
+
+def _take(root: Database, user_id: str, body: Taken) -> Prediction:
     found = gathered(root, user_id, picking=True)
     chosen = found.chosen
     card = next((one for one in found.cards if chosen and one.slug == chosen.card_slug), None)

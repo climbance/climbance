@@ -54,15 +54,20 @@ export class Copy {
 
   /** `blocking` runs once this copy closed for another tab erasing it. */
   static async open(user: string, transport: Transport, blocking?: () => void): Promise<Copy> {
-    const db = await openDB<Schema>(copyName(user), 1, {
+    const db = await openDB<Schema>(copyName(user), 2, {
       // an open connection holds a deletion in another tab until it closes
       blocking() {
         db.close()
         blocking?.()
       },
-      upgrade(d) {
-        d.createObjectStore('meta')
-        d.createObjectStore('records', { keyPath: 'client_id' }).createIndex('pending', 'pending')
+      upgrade(d, oldVersion, _newVersion, tx) {
+        if (oldVersion === 0) {
+          d.createObjectStore('meta')
+          d.createObjectStore('records', { keyPath: 'client_id' }).createIndex('pending', 'pending')
+        } else {
+          // Version 1 marked refusals as synced. Reconcile on the next full reply.
+          void tx.objectStore('meta').delete('cursor')
+        }
       },
     })
     return new Copy(db, transport, user)
@@ -123,11 +128,28 @@ export class Copy {
         if (user !== this.user) throw new Error('the session names another user than this copy')
       },
       // one transaction, so a sync either lands whole or not at all
-      commit: async (sent, received, _user, cursor) => {
+      commit: async (sent, received, refused, cursor) => {
         const tx = db.transaction(['records', 'meta'], 'readwrite')
         const records = tx.objectStore('records')
-        for (const one of sent) await records.put({ ...one, pending: 0 })
-        let merged = 0
+        const meta = tx.objectStore('meta')
+        let changed = false
+        if ((await meta.get('cursor')) === undefined) {
+          const confirmed = new Set(received.map((one) => one.client_id))
+          for (const id of await records.index('pending').getAllKeys(0)) {
+            if (!confirmed.has(id)) {
+              await records.delete(id)
+              changed = true
+            }
+          }
+        }
+        for (const one of sent) {
+          if (refused.has(one.client_id)) {
+            await records.delete(one.client_id)
+            changed = true
+          } else {
+            await records.put({ ...one, pending: 0 })
+          }
+        }
         for (const one of received) {
           if (await records.get(one.client_id)) continue
           await records.put({
@@ -138,12 +160,12 @@ export class Copy {
             line: one.rest,
             pending: 0,
           })
-          merged++
+          changed = true
         }
-        await tx.objectStore('meta').put(JSON.stringify(cursor), 'cursor')
-        await tx.objectStore('meta').put(new Date().toISOString(), 'last_sync')
+        await meta.put(JSON.stringify(cursor), 'cursor')
+        await meta.put(new Date().toISOString(), 'last_sync')
         await tx.done
-        return merged
+        return changed
       },
     }
   }

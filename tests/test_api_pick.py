@@ -1,11 +1,15 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from time import monotonic, sleep
 
 import pytest
 from helpers import browsing, seed_problem
+from sqlalchemy import text
 from test_ability import rated
 from test_api_reads import a_card
 
 from climb.api.card_reads import ListedCard
+from climb.api.picks import Taken, taken
 from climb.cards import CardStore
 from climb.log import AttemptLog, CardRunLog, PredictionLog
 from climb.schema import Attempt, CardRun, Requirement
@@ -104,6 +108,30 @@ def test_taking_the_pick_stores_its_prediction_once(database):
     assert first["fsrs_settings"] and first["ability_settings"]
     assert first["execution_settings"] is None
     assert len(PredictionLog(database).for_user(USER)) == 1
+
+
+def test_overlapping_takes_return_one_prediction(database):
+    """An overlapping take sees the prediction when the first take commits."""
+    CardStore(database).put(a_card("basic", "binary-search"))
+    client = browsing(database, USER)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with database.transaction(), database.begin() as conn:
+            first = taken(database, USER, Taken(card_slug="basic"))
+            second = pool.submit(client.post, "/api/pick", json={"card_slug": "basic"})
+            # Hold the first prediction uncommitted until the second request
+            # either finishes or waits for this transaction in Postgres.
+            blocked = text(
+                "SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted "
+                "AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))"
+            )
+            deadline = monotonic() + 10
+            while not second.done() and not conn.scalar(blocked):
+                assert monotonic() < deadline, "the overlapping take never reached the store"
+                sleep(0.01)
+        reply = second.result(timeout=10)
+    assert reply.status_code == 200
+    assert reply.json()["id"] == first.id
+    assert PredictionLog(database).for_user(USER) == [first]
 
 
 def test_a_pick_the_board_no_longer_shows_is_refused(database):

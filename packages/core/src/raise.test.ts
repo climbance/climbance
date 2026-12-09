@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { NEW_PER_DAY, NEW_STEP, newPerDay, todayLimit } from './queue';
+import { dayStart, NEW_PER_DAY, NEW_STEP, newPerDay, nextDayStart, todayLimit } from './queue';
 import { setting, SETTING_DEFAULT, validSetting } from './settings';
+import { reviewWhen } from './studynext';
 
 // 2026-11-10 12:00 UTC, read at UTC so the 04:00 rollover is 04:00 UTC
 const NOON = Date.UTC(2026, 10, 10, 12);
@@ -22,6 +23,24 @@ describe('the daily limit', () => {
 });
 
 describe("today's raise", () => {
+  it.each([
+    ['2026-03-28T04:00+01:00', '2026-03-29T04:00+02:00'],
+    ['2026-10-24T04:00+02:00', '2026-10-25T04:00+01:00'],
+  ])('uses both local cutoffs across a daylight-saving change from %s', (start, end) => {
+    vi.stubEnv('TZ', 'Europe/Podgorica');
+    try {
+      const first = Date.parse(start);
+      const last = Date.parse(end);
+      expect(dayStart(last - 1)).toBe(first);
+      expect(nextDayStart(first)).toBe(last);
+      expect(reviewWhen(last, first)).toBe('tomorrow');
+      expect(todayLimit([], [raise(first - 1), raise(first)], last - 1)).toBe(NEW_PER_DAY + NEW_STEP);
+      expect(todayLimit([], [raise(first)], last)).toBe(NEW_PER_DAY);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('adds a step to the daily limit', () => {
     expect(todayLimit([], [raise(NOON)], NOON, UTC)).toBe(NEW_PER_DAY + NEW_STEP);
   });

@@ -52,9 +52,8 @@ export interface SyncStore<O extends Outgoing> {
   cursor(): Promise<Cursor>;
   // throws where the reply names a user the copy is not keyed to
   checkUser(user: string): Promise<void>;
-  // marks `sent` sent, keeps each line the copy does not hold, and the cursor
-  // under `user`; how many lines were new
-  commit(sent: O[], received: SyncedLine[], user: string, cursor: Cursor): Promise<number>;
+  // Apply the reply atomically and indicate whether local history changed.
+  commit(sent: O[], received: SyncedLine[], refused: ReadonlySet<string>, cursor: Cursor): Promise<boolean>;
 }
 
 interface Passed {
@@ -80,13 +79,15 @@ export async function syncPass<O extends Outgoing>(store: SyncStore<O>, transpor
   // a refused record names content the engine does not hold, and sending it
   // again changes nothing, so every record sent leaves the outbox
   const received = answer.records.map(syncedLine).filter((one): one is SyncedLine => one !== null);
-  const merged = await store.commit(sending, received, answer.user_id, answer.cursor);
+  const refusals = answer.refused ?? [];
+  const refused = new Set(refusals.map((one) => one.client_id));
+  const logChanged = await store.commit(sending, received, refused, answer.cursor);
   // the learner can do nothing about a refusal, and the author can
   const kinds = new Map(sending.map((one) => [one.client_id, one.kind]));
-  for (const refusal of answer.refused ?? []) {
+  for (const refusal of refusals) {
     transport.report(new RefusedLine(kinds.get(refusal.client_id) ?? 'unknown', refusal));
   }
-  return { user: answer.user_id, contentChanged: content !== null, logChanged: merged > 0, stored: answer.stored ?? 0 };
+  return { user: answer.user_id, contentChanged: content !== null, logChanged, stored: answer.stored ?? 0 };
 }
 
 // an answer waits for the ones after it, so a run of answers travels in one
