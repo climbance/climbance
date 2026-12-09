@@ -2,13 +2,12 @@
 
 Climbance is a platform where engineers learn AI engineering and the
 fundamentals beneath it, and keep what they learn. Its subjects are AI
-engineering, algorithms and data structures, and Python. Each subject is a
-module of the engine. Practice takes three forms over one learner model:
+engineering, System Design, algorithms and data structures, and Python.
+Practice takes three forms over one log per user:
 
-- **Learn**: short questions in each module, reviewed on a spaced schedule.
-- **Drill**: short exercises on algorithm templates, sized for a phone. A
-  drill recalls a template from memory, judges a template's code, or picks a
-  template's blanked line.
+- **Learn**: lessons and short questions in each knowledge module, reviewed
+  on a spaced schedule.
+- **Recall**: an algorithm template typed from memory, judged by running it.
 - **Solve**: timed sittings on algorithm problems, judged by running the code.
 
 The engine writes every problem it serves. Each problem carries the test
@@ -16,7 +15,10 @@ cases that decide it. The engine runs each submission against the problem's
 cases in a sandbox. The engine contacts no external problem platform, so
 every verdict is the engine's own.
 
-The engine runs as a web app. Sign-up is open, with limits on new accounts.
+The engine runs as a web app with two sections. **Algorithms** holds the
+board, the problems and the cards. **Knowledge** holds the four modules: AI
+Engineering, System Design, Algorithms and Python. Sign-up is open, with
+limits on new accounts.
 
 ## The method
 
@@ -44,22 +46,17 @@ Cards form a directed acyclic graph. A card requires another card when one of
 its templates builds on a form the other card teaches. A card stays locked
 until each card it requires is met.
 
-### Mastery has three parts
+### Mastery is one rating per technique
 
 The engine computes each technique's mastery from the user's log on every read
-and stores none of it. Mastery has three parts, kept apart because each one
-calls for a different kind of practice:
+and stores none of it. Mastery is the technique's **ability**: a rating on the
+contest scale, the rating scale of public programming contests, with its
+deviation. Each sitting is replayed with Glicko-1 as a game against the
+problem's difficulty score.
 
-- **Recognition**: seeing that a problem needs the technique when nobody named
-  it. A user weak here gets recognition drills.
-- **Execution**: writing a correct solution once the technique is known. A user
-  weak here gets the card's ladder and the recall trainer.
-- **Knowledge**: recalling the facts the technique rests on. A user weak here
-  gets the module's questions.
-
-Execution is read as an **ability** on the contest scale, the rating scale of
-public programming contests. Each sitting is replayed with Glicko-1 as a game
-against the problem's difficulty score.
+Answers to a module's questions are counted per technique beside mastery, and
+enter no ability. The card's state says which practice a technique needs: an
+acquiring card needs its ladder, and a lapsed card needs a recall.
 
 ### Reviews are scheduled per template
 
@@ -71,10 +68,12 @@ recall probability. A recall attempt is a review, and so is a sitting on a
 problem written for the template. The board serves one **pick**, the next act
 the schedule names:
 
-- A recall of the template closest to being forgotten.
-- A sitting on an unseen problem written for a template already learned.
-- After a failed sitting, the recall of the form it missed, and then a new
-  problem for that form.
+- A recall of the template closest to being forgotten, or of a template whose
+  spaced check is open.
+- A sitting on an unseen problem written for a graduated template whose review
+  is due.
+- After a failed sitting on a graduated template, a recall of that template,
+  since the failure lapses its card.
 
 Each pick stores what it expected from FSRS and from mastery before the user
 acts. A later formula can therefore be scored against what an earlier formula
@@ -83,26 +82,29 @@ predicted.
 ### A card moves through states
 
 A started card is **acquiring** until each required rung is solved. It is then
-**consolidating** until a spaced check passes, a recall of its templates served
-when their recall probability has fallen. A card that passes is **graduated**.
-A graduated card **lapses** when one of its templates is later rated Again.
+**consolidating** until each template is recalled after its spaced check opens,
+a recall served once the template's recall probability has fallen. A card that
+passes is **graduated**. A graduated card **lapses** when a recall or a sitting
+on one of its templates fails.
 
 Reproducing a form on cue is not recognising it unprompted. Each card run
-therefore assigns **probes**: unseen problems, solved with no card in view.
+therefore assigns **probes**: unseen problems, solved with no card in view. A
+card graduates only once a probe is solved.
 
 ### Knowledge is learned by retrieval
 
 A knowledge module holds topics and subtopics, each subtopic at four levels from
-Foundation to Expert. Its questions are multiple choice, short answer, or open.
-An open question is graded by the user, who ticks the points of its key they
-recalled. FSRS schedules every question.
+Foundation to Expert. A module releases its levels in order, and learners see
+only the released ones. Its questions are multiple choice, short answer, or
+open. An open question is graded by the user, who ticks the points of its key
+they recalled. FSRS schedules every question.
 
 - **Gating** opens a subtopic's questions at a level once the lower levels and
   the prerequisite subtopics are done.
 - **Lessons** are short texts read before a group's new questions. A pretest
   lets a few questions be met before the lesson.
-- **A level exam** samples one module's questions at one level, with no
-  feedback until the end.
+- **A test** samples one module's questions at one level, with no feedback
+  until the end.
 - **A baseline test** samples a topic's questions before its first lesson. The
   same questions come back as a delayed test four weeks or more later. The
   difference in score is the measured learning gain.
@@ -146,8 +148,9 @@ stored with the corpus or in git.
 ## Where models sit, and the rules over them
 
 Models write problems, read which techniques a solution used, match solutions
-to card templates and judge difficulty. No model is trained or fine-tuned
-anywhere in the engine.
+to card templates and judge difficulty. Behind a deployment switch, a model
+also answers the user as an assistant in a sitting. No model is trained or
+fine-tuned anywhere in the engine.
 
 - **The user's record stands over the machine's**, whichever was written
   later. A machine reading of an attempt the user already claimed is kept and
@@ -211,8 +214,9 @@ just app
 ```
 
 `.env` names the database in `DATABASE_URL`. For a local login without a
-sign-in provider, set `CLIMB_DEV_LOGIN=local`. `just app` runs the API and the
-Vite dev server together, and the page is at the address Vite prints.
+sign-in provider, set `CLIMB_DEV_LOGIN=local`. `CLIMB_FEATURES=assistant`
+turns on the assistant in a sitting. `just app` runs the API and the Vite dev
+server together, and the page is at the address Vite prints.
 
 ```
 uv run pytest      # the Python suite, integration tests need TEST_DATABASE_URL
@@ -230,12 +234,37 @@ uv run climb --help
 src/climb/         the engine: the API, the command line, generation, the log
 packages/core/     the rules and screen data the web app imports
 packages/editor/   the code editor setup the web app imports
+packages/harness/  runs an AI component on a set of cases and scores it
 web/               the web app
 migrations/        the store's migrations
 deploy/            the image's compose file and its proxy
 docs/architecture/ the design
+docs/authoring/    the rules content is written by
 content/           the authored cards and modules, a private repository
 ```
+
+## Roadmap
+
+The direction, in no fixed order. The detailed plan is kept outside this
+repository.
+
+- **An AI system built in stages.** A learner builds an agent that fulfils
+  requests by calling tools, one stage at a time. A sandbox run scores each
+  stage by the share of requests the agent fulfils. The harness and its model
+  gateway already run a learner's code and answer its model calls.
+- **Checking and steering a model's work.** A user fixes a model's solution
+  carrying one proved flaw, instructs a model to write a solution, or catches
+  a flaw an assistant suggested. Every flaw is proved by the track's own check
+  before it is served. The design is in
+  [`working-with-ai.md`](docs/architecture/concepts/working-with-ai.md).
+- **Learning gain, measured.** The gain between each baseline and delayed
+  test, and the recall after 7 and 30 days against the recall FSRS predicted,
+  show whether users learned.
+- **Deeper knowledge questions.** Questions that ask for a typed output or a
+  decision, so a module tests recall and judgement and not recognition of the
+  right choice.
+- **A wider corpus.** A card for every common technique, and problems
+  generated for techniques no card covers yet.
 
 ## Licence
 
