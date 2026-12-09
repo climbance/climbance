@@ -2,7 +2,7 @@
 
 A user answers the knowledge questions the schedule serves, one at a time,
 and stops the queue. On the way, the user may start a filtered
-queue on a module's groups, order or pause the modules, and read a lesson.
+queue on a module's groups, pause a module, and read a lesson.
 This page follows the `knowledge-queue` journey in `../model.toml`. It starts
 at the knowledge home's Continue. It ends at the queue's stop and its summary.
 
@@ -26,7 +26,8 @@ in `packages/core`.
   counts the reviews due and new questions left today.
 - **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
-  also names the reviews due, and opens the module's page.
+  also names the reviews due and opens the
+  [module page](../web-app/pages/knowledge/module/README.md).
 - **Fundamentals lists the released modules in one order.** AI Engineering
   comes first, followed by System Design, Algorithms and Python.
 
@@ -87,10 +88,6 @@ in `packages/core`.
 
 ## 4. The modules
 
-- **The module page is `/knowledge/modules/:module`.** Topics list the
-  released subtopics and their Foundations progress. The map shows the same
-  subtopics and released lessons.
-  `../web-app/pages/knowledge/module/README.md` gives the page.
 - **Include in daily study turns daily practice on or off.** A paused module
   stays visible on the Fundamentals overview with its progress.
 - **A paused module leaves the next queue, the review queue and the exams.**

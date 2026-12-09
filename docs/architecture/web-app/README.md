@@ -79,11 +79,6 @@ an author account. The last column describes each page's behavior in detail.
 |---|---|
 | `/`, `/start` | `/algorithms` |
 | `/author/workflow` | `/author` |
-| `/knowledge/modules/:module` | `/knowledge/:module` |
-| `/knowledge/modules/:module/:sub` | `/knowledge/:module/:sub` |
-
-The legacy module links translate the module slug to its public URL
-segment and preserve the query and fragment.
 
 - **A page's path names the record the page serves**, so a reload reaches the
   same page. `../api/README.md` gives how the server answers a path naming no

@@ -17,8 +17,8 @@ it('shows Foundations topics from a mixed-level browser copy and scopes old queu
       sync: { running: false, error: null, lastAt: null },
       resync: async () => {}, add: async () => {}, leave: async () => 0,
     }}>
-      <MemoryRouter initialEntries={['/knowledge/modules/mixed']}>
-        <Routes><Route path="/knowledge/modules/:module" element={<ModulePage />} /></Routes>
+      <MemoryRouter initialEntries={['/knowledge/mixed']}>
+        <Routes><Route path="/knowledge/:module" element={<ModulePage />} /></Routes>
       </MemoryRouter>
     </KnowledgeContext.Provider>,
   )

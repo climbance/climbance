@@ -1,7 +1,7 @@
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
+import { Navigate, Route, Routes, useMatch } from 'react-router'
 
-import { APP_HOME, LOADING, knowledgeModuleSegment } from '@climb/core'
+import { APP_HOME, LOADING } from '@climb/core'
 import { LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
@@ -52,13 +52,6 @@ const PrivacyPage = lazy(() =>
   import('@/pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default: m.TermsPage })))
-function LegacyKnowledgeRoute() {
-  const { search, hash } = useLocation()
-  const { module = '', sub } = useParams()
-  const path = `/knowledge/${encodeURIComponent(knowledgeModuleSegment(module))}`
-  const to = sub ? `${path}/${encodeURIComponent(sub)}` : path
-  return <Navigate replace to={{ pathname: to, search, hash }} />
-}
 
 function App() {
   const sitting = useMatch('/algorithms/problems/:problemId') !== null
@@ -102,8 +95,6 @@ function App() {
                 <Route path="knowledge/:module/study" element={<QueuePage />} />
                 <Route path="knowledge/:module/:sub" element={<SubtopicPage />} />
               </Route>
-              <Route path="knowledge/modules/:module" element={<LegacyKnowledgeRoute />} />
-              <Route path="knowledge/modules/:module/:sub" element={<LegacyKnowledgeRoute />} />
               <Route path="knowledge/queue" element={<QueuePage />} />
               <Route path="knowledge/:module/lessons/:lesson" element={<LessonLanding />} />
               <Route path="knowledge/:module/exam" element={<ExamPage />} />

@@ -43,8 +43,6 @@ WEB_UNLISTED = {
     "*",
     "author/workflow",
     "start",
-    "knowledge/modules/:module",
-    "knowledge/modules/:module/:sub",
 }
 
 
