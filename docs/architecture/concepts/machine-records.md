@@ -18,8 +18,8 @@ call log the records cite.
 - **A model asked for no effort, or a model that rejects the parameter,
   records `default`** rather than an empty field. The parameter is not sent,
   so the level the model ran at is the endpoint's own and is not read back.
-- **A configuration is per call site, not per run.** Writing a problem takes
-  six calls, and each asks for a different thing. The generator writes a
+- **A configuration is per call site, not per run.** Generation has six
+  call sites with different tasks. The generator writes a
   statement and a solution. The screen site judges whether the draft copied a
   published problem. The blind site writes an independent reading of
   that statement. The discrimination site writes the inputs that catch a wrong

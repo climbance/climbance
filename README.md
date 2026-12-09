@@ -113,32 +113,11 @@ The scheduling rules live in one TypeScript package that the web app imports.
 
 ## How a problem is written
 
-`climb generate` writes a problem for one template across six model calls. Each
-step can reject what the steps before it wrote, and a problem lands only when
-every gate has passed.
-
-1. One call writes the statement, a canonical solution and the first test
-   cases. The canonical must reproduce the outputs that call declared.
-2. A screen rejects a draft reusing the example, the values or the wording of a
-   published problem.
-3. A reference solution is written from the statement alone. The reference
-   computes each case's expected return, and it must agree with the canonical
-   on every case. A reference shown the canonical would inherit its reading of
-   the statement. Written blind, agreement shows the statement has one
-   reading.
-4. A call writes code that builds an input of any size. For a template that is
-   faster than the naive approach, another call writes that naive solution.
-   The engine then searches for the smallest input on which the naive solution
-   runs over the time cap and the canonical does not, and stores it as a case.
-5. Mutants of the canonical, each one semantic change on its syntax tree, run
-   against the cases and then against built inputs. A last call is asked for
-   cases that kill the mutants still surviving. Only a case that killed a
-   mutant is kept.
-
-No model is asked whether the cases are good enough, since a model asked that
-about its own cases says yes. The mutants measure it instead. A draft that
-stops on a missing answer is held and resumes at the first step whose prompt
-or model changed.
+Each generated problem has a canonical solution and a reference solution
+written independently from the statement. The engine compares their outputs
+to settle the test cases. It runs deliberately altered versions of the
+canonical solution against those cases and keeps new inputs that expose a
+fault. [Generation design](docs/architecture/cli/generation/README.md)
 
 After landing, a difficulty judge reads each statement and answers the
 contest rating it expects. A line fitted on external anchor problems corrects

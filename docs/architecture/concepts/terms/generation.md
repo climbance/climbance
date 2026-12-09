@@ -6,7 +6,7 @@ uses them without redefining them.
 
 ## Call sites
 
-- **Site** (call site): one of the six model calls writing a problem, each
+- **Site** (call site): one of six places generation can call a model, each
   at its own configuration: generator, screen, blind, inputs, naive and
   discrimination.
 - **Generator**: the site writing the statement, the canonical and the first

@@ -59,9 +59,8 @@ component below is named by its id in `../model.toml`.
 - **`client-store` keeps a copy of the content and of the user's log on the
   device**, in IndexedDB. The copy is keyed to the signed-in user.
   `../core-package/knowledge/store.md` gives the copy.
-- **`snapshot` serves the released Foundations material as one document.**
-  A later launch revalidates it by its ETag. An unchanged snapshot answers
-  304. `../api/snapshot.md` gives the format.
+- **The learner snapshot supplies each module's released material.**
+  [Snapshot](../api/snapshot.md)
 - **`knowledge-sync` returns the user's records since a cursor.** A new user's
   first sync carries no cursor and returns no record, since the log is empty.
 

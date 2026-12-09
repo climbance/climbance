@@ -112,16 +112,3 @@ segment and preserve the query and fragment.
 - **The knowledge module keeps a copy of its content and of the user's log in
   the browser too**, in IndexedDB. `../core-package/knowledge/store.md` gives
   the copy.
-
-## Rules a page holds, specified elsewhere
-
-- A candidate is offered without its statement, since opening the problem
-  serves it (`../flows/drill-loop.md`).
-- A template's code is hidden until the user reveals it
-  (`../content-repo/cards.md`).
-- The editor proposes no name from the standard library or from the code already
-  typed (`../flows/drill-loop.md`).
-- A failing submission shows its first failing case whole, at whatever size
-  (`../flows/drill-loop.md`).
-- A card is offered beside a problem, and no sitting requires reading it
-  (`../flows/drill-loop.md`).

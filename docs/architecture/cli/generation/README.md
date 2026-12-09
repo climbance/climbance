@@ -1,8 +1,8 @@
 # Generation
 
 `climb generate` writes the corpus: each problem, the test cases that decide
-it, and the solutions written for it. A problem is written across six calls,
-and the order matters because each step can reject what came before.
+it, and the solutions written for it. Each step can reject a draft before
+the next model call.
 
 | File | Holds |
 |---|---|

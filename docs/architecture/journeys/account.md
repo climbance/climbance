@@ -30,19 +30,9 @@ rather than restating them. Each component below is named by its id in
 
 ## 2. The settings
 
-- **The settings are `/settings`.** The page reads in one order: the
-  account, the study settings, the sync, feedback, then the record.
-  [Settings](../web-app/pages/settings/README.md)
-- **The account names every Google or GitHub account connected to the user,
-  oldest first.** A connected account's address is shown only where it
-  differs from the name above it.
-- **The study settings are the daily limit on new questions and the exam
-  size.** Each field names its range, 0 to 200 and 1 to 500. Save waits until
-  both fields hold a value in range and one of them changed.
-- **A saved study setting is a record of the user's log**, sent as a
-  `setting` sync line through `knowledge-sync`. A value saved on one device
-  then stands on every other.
-- **The sync reads its state and offers Sync now.**
+The learner can change the daily limit or exam size in Settings. Each change
+enters the user's log and reaches their other devices through knowledge sync.
+[Settings](../web-app/pages/settings/README.md)
 
 ## 3. The colour scheme
 
@@ -111,8 +101,7 @@ rather than restating them. Each component below is named by its id in
 
 | Step | Stores | Read later by |
 |---|---|---|
-| Save on the study settings | a setting change, in `setting_changes` | `queues`, for the daily limit; the exam's size; every device after its sync |
-| Restore | a module status change | `queues`; the home's rows |
+| Change a study setting | a setting change, in `setting_changes` | `queues`, for the daily limit; the exam's size; every device after its sync |
 | The colour scheme | nothing in the store, the choice on the device | that device's screens |
 | Send feedback | a `Feedback` record | the author's inbox, through `author-reads`; the export; an erasure |
 | A screen that threw | a line of the API's log | the operator, for the log's 14 days |

@@ -30,16 +30,16 @@ the server.
 
 | Workflow | Entry point and outcome | Journeys and other consumers |
 |---|---|---|
-| Load published knowledge | `GET /api/snapshot` loads questions, lessons, and module definitions. [Knowledge API](../../../src/climb/api/knowledge.py) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Cards and recall](cards-and-recall.md), [Level exam](level-exam.md) |
+| Load published knowledge | The learner snapshot supplies released questions, lessons, and module definitions. [Knowledge API](../../../src/climb/api/knowledge.py) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Cards and recall](cards-and-recall.md), [Level exam](level-exam.md) |
 | Select the next study item | Continue, review, or a filtered queue combines due work, scope, limits, and prerequisites. [Queue rules](../core-package/knowledge/queues.md) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md) |
 | Change study scope or availability | Session scope and module status determine which content a queue can offer. [Queue rules](../core-package/knowledge/queues.md) | [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md) |
 | Set study limits | Settings and the exam set persistent limits. A queue raise changes today's allowance. [Queue rules](../core-package/knowledge/queues.md), [Exam planning](../../../packages/core/src/exam.ts) | [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md), [Account](account.md) |
 | Measure baseline and delayed retention | Queue stops offer an initial and a later test. Answers and test records preserve the comparison. [Baseline logic](../../../packages/core/src/baseline.ts), [Delayed test logic](../../../packages/core/src/delayed.ts) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), Evaluation |
 | Read and mark a lesson | A queue or lesson screen opens the lesson and records read or unread. [Lesson logic](../../../packages/core/src/lessons.ts) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Cards and recall](cards-and-recall.md) |
 | Grade a study answer and update review state | A submitted reply is graded by its question type. The client records the answer and recalculates what is due. [Answer grading](../../../packages/core/src/answer.ts), [Knowledge schedule](../core-package/knowledge/README.md) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md) |
-| Take a Foundations practice exam | Open Exam from the knowledge home whenever you want a scored self-test. Choose a module and sample size. The exam samples released Foundations questions and shows the score. [Exam planning](../../../packages/core/src/exam.ts) | [Level exam](level-exam.md) |
+| Take a Foundations practice exam | A learner takes a scored test in one module. [Exam planning](../../../packages/core/src/exam.ts) | [Level exam](level-exam.md) |
 | Derive knowledge progress | Home and module views read study records to show current coverage and due reviews. [Home logic](../../../packages/core/src/home.ts) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md) |
-| Persist and reconcile study records | The local store retains pending writes. `POST /api/sync` accepts lines and returns changes since the device's cursor. [Sync](../api/knowledge-sync.md) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md), [Account](account.md) |
+| Persist and reconcile study records | Sync sends pending writes and returns changes since the device's cursor. [Sync](../api/knowledge-sync.md) | [First run](first-run.md), [Knowledge queue](knowledge-queue.md), [Level exam](level-exam.md), [Account](account.md) |
 
 ## Practise and solve
 
@@ -50,7 +50,7 @@ cases and results the learner can see.
 |---|---|---|
 | Browse and pick an algorithm problem | The board, technique view, list, and pick endpoints offer a problem from the corpus. [API reads](../../../src/climb/api/reads.py), [Picking](../api/pick.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Open a statement and recover editor work | The problem, statement, and carry reads give the editor its context. The web app keeps unsent edits, and ordinary practice can restore a previous solve. [Sitting journey](sitting.md), [Sitting view](../../../web/src/components/SittingView.tsx) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
-| Run a practice clock | Start begins timing on the user's press. App visibility can pause and resume the clock, and the idle bound closes inactive sittings. [Practice clock](../api/sitting.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
+| Run a practice clock | The learner can time practice on a problem. [Practice clock](../api/sitting.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Grade an algorithm submission | The practice submission endpoint judges the code and records the attempt. [Submission](../api/submission.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Record a technique claim and failure label | The post-attempt prompts let learners describe their technique and the cause of failure. [Claims](../api/attempt-claims.md), [Labels](../api/self-labels.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Evaluation |
 | Start and advance a card run | The card's start entry creates a run and selects probes. Attempts and recall advance the ladder and can graduate the card. [Card runs](../api/card-runs.md), [Card states](../api/card-states.md) | [Cards and recall](cards-and-recall.md) |

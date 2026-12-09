@@ -70,13 +70,8 @@ left to serve.
   and a record of them would change at most starts. The web carries them in
   the queue's URL, which no other device reads.
 
-## Exams
-
-- **A Foundations practice exam samples the module that opened it.** Each
-  released module offers an exam, including paused modules.
-- **The practice exam uses Foundations (L0)**, the only released level.
-- **The exam size is a setting**, as `## Settings` gives. The test's start
-  dialog writes it, and `exams.md` gives the sizes it offers.
+The module's practice exam samples open Foundations questions.
+[Exam rules](exams.md)
 
 ## Settings
 
