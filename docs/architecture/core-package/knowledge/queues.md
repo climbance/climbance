@@ -99,7 +99,7 @@ The module's practice exam samples open Foundations questions.
 
 ## Module order
 
-- **Knowledge lists released modules in this order:** AI Engineering,
+- **Fundamentals lists released modules in this order:** AI Engineering,
   System Design, Algorithms and Python. Any other released modules follow
   in published order.
 - **The order decides where a module is listed.** A queue's lessons follow

@@ -91,7 +91,7 @@ describe('cardKnowledge', () => {
       module: 'py',
     });
     expect(found?.subtopic.module).toBe('py');
-    expect(found?.label).toBe('Complexity and more: Sliding windows in Knowledge →');
+    expect(found?.label).toBe('Complexity and more: Sliding windows in Fundamentals →');
   });
 
   it('offers no link when no subtopic names the technique', () => {

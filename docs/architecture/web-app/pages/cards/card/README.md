@@ -108,7 +108,7 @@ templates, its ladder and probes, and the press starting its run.
   meets them as reference for the solve, after the forms they describe.
 - **"Before you solve" links to the subtopic naming the card's technique**,
   the primary module's first, as "Complexity and more: <subtopic> in
-  Knowledge →". `card-author` puts the complexity and the pitfalls in that
+  Fundamentals →". `card-author` puts the complexity and the pitfalls in that
   subtopic's concepts rather than in the brief. A subtopic a form cites is
   the Python the code rests on, so the link does not take it. With no such
   subtopic the link is left out.

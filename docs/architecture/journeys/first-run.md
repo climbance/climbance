@@ -1,6 +1,6 @@
 # First run and the baseline test
 
-A new user signs in, opens Knowledge, takes a topic's baseline test, and
+A new user signs in, opens Fundamentals, takes a topic's baseline test, and
 reads the first lesson. This page
 follows the `first-run` journey in `../model.toml`. It starts at the login
 page. It ends once the first lesson is read and its first questions are
@@ -51,8 +51,8 @@ component below is named by its id in `../model.toml`.
 
 - **A signed-in learner lands on Algorithms Overview**, the board.
   `../web-app/pages/practice/board/README.md` gives the page.
-- **The main navigation opens Knowledge.** This journey continues from Start
-  on the Knowledge home.
+- **The learner opens Fundamentals from the main navigation** and starts
+  studying from its overview.
 
 ## 4. The content reaches the device
 

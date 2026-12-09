@@ -1,6 +1,6 @@
 # Web app
 
-The web app serves Algorithms and Knowledge. The routes below link to each
+The web app serves Algorithms and Fundamentals. The routes below link to each
 page's behavior. The flow docs give the steps across pages, and the screen
 inventory lists every screen.
 [Flows](../flows/) · [Screen inventory](../core-package/screens.md)
@@ -22,7 +22,7 @@ page or journey that owns it.
 
 - **Algorithms** opens at `/algorithms`, and the app opens on it. Overview,
   Problems and Cards lead to the problem, drill and recall activities.
-- **Knowledge** opens at `/knowledge`. Its home leads to released modules
+- **Fundamentals** opens at `/knowledge`. Its home leads to released modules
   and the daily queue. Each module houses its lessons and its test.
   The module URLs are
   `/knowledge/ai-engineering`, `/knowledge/system-design`,
@@ -82,7 +82,7 @@ an author account. The last column describes each page's behavior in detail.
 | `/knowledge/modules/:module` | `/knowledge/:module` |
 | `/knowledge/modules/:module/:sub` | `/knowledge/:module/:sub` |
 
-The legacy Knowledge links translate the module slug to its public URL
+The legacy module links translate the module slug to its public URL
 segment and preserve the query and fragment.
 
 - **A page's path names the record the page serves**, so a reload reaches the

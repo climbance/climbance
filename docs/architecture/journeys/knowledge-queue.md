@@ -27,7 +27,7 @@ in `packages/core`.
 - **The released modules list below Continue.** A row
   names the group next up, which `gating` reads from the frontier. The row
   also names the reviews due, and opens the module's page.
-- **Knowledge lists the released modules in one order.** AI Engineering
+- **Fundamentals lists the released modules in one order.** AI Engineering
   comes first, followed by System Design, Algorithms and Python.
 
 ## 2. Answering the queue
@@ -76,8 +76,7 @@ in `packages/core`.
 - **A practice stint is read by the summary and the export alone.** The stint
   names no module and no topic. The queues read only a test's stint, which
   names its topic.
-- **The summary lists every answer of the queue**, with Back to Knowledge and
-  Continue again.
+- **The learner can review the answers on the queue summary.**
   [Summary](../web-app/pages/knowledge/queue/README.md#stopping-and-summary)
 - **A closed tab stores no stint**, and the answers already given stay in the
   log. A reload starts a queue of the same mode again.
@@ -93,7 +92,7 @@ in `packages/core`.
   subtopics and released lessons.
   `../web-app/pages/knowledge/module/README.md` gives the page.
 - **Include in daily study turns daily practice on or off.** A paused module
-  stays visible on Knowledge home with its progress.
+  stays visible on the Fundamentals overview with its progress.
 - **A paused module leaves the next queue, the review queue and the exams.**
   The filtered queue still offers it, as
   `../core-package/knowledge/queues.md` gives under Module status.

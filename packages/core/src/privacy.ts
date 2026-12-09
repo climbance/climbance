@@ -2,7 +2,7 @@
 // screens name
 const POLICY = `# Privacy policy
 
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 Climbance is an app for practising algorithmic problem solving, used in a
 browser. Anyone may sign up. This page says what Climbance stores about you, why it stores it, and who can read it.
@@ -71,15 +71,21 @@ can read it through the database.
   waits in that copy and is sent at the next connection.
 - Signing out sends what waits, then deletes the copy. Where something cannot
   be sent, the app names it and asks before deleting it.
-- The browser also keeps the code you typed and did not submit, your choice of
-  starting the clock by itself, and the colour scheme. These stay in that
-  browser and are never sent.
+- The browser saves your editor draft so you can return to it, and remembers
+  your colour scheme. Running or submitting code sends it to Climbance for
+  execution.
 
 ## Language models
 
-Your submitted code may be sent to a language model, to name the techniques it
-used. The request goes through OpenRouter, which passes it to the company
-serving that model. The request and the answer are stored with your record.
+When you send a message in an assisted sitting, Climbance sends your message,
+the current editor files (including unsubmitted code), the problem statement
+and function signature, and earlier messages and replies from that sitting
+through OpenRouter to the company serving the model. Climbance stores the full
+request and the reply or error with your practice record.
+
+Climbance may also send your submitted code through OpenRouter to identify
+the techniques you used. That request and its answer are stored with your
+record.
 
 OpenRouter is based in the United States, and so are most of the companies
 serving the models. Your code can therefore be processed outside the European
@@ -91,10 +97,10 @@ decisions and its standard contractual clauses (GDPR Art. 45 and 46).
 - Your email, your sign-in and your practice record are used to provide the
   app you signed in to: letting you in, and showing your progress. The legal
   basis is the performance of that service for you (GDPR Art. 6(1)(b)).
-- Sending your code to a language model serves the operator's legitimate
+- Sending submitted code for classification serves the operator's legitimate
   interest in naming the techniques you used, so that your progress is shown
-  per technique (GDPR Art. 6(1)(f)). You can object to it by writing to the
-  address above, and your code is then not sent.
+  per technique (GDPR Art. 6(1)(f)). You can object by writing to the address
+  above. Climbance then stops sending your code for classification.
 
 ## Where it is stored
 

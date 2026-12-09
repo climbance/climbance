@@ -76,7 +76,7 @@ act, the rows and panels, and the sections of a long page.
   split their lists the same way, so a reader learns one shape.
 - The board's study rows show progress. The web card catalogue uses the
   description and status to help readers choose a technique.
-- A Knowledge module's map draws its subtopics as nodes with prerequisite
+- A Fundamentals module's map draws its subtopics as nodes with prerequisite
   arrows. On desktop the page scrolls through the full map, with wide groups
   stacked to fit the column. Smaller screens keep pan and zoom. A node
   selects a topic or lesson for study.

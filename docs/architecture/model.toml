@@ -2207,7 +2207,7 @@ components = ["practice-screens", "pick", "predictions", "card-runs", "card-stat
 id = "level-exam"
 name = "A level exam"
 doc = "journeys/level-exam.md"
-starts = "A Knowledge module’s Take a test"
+starts = "A Fundamentals module’s Take a test"
 ends = "The test's results, and its missed answers read back"
 screens = [
     "A test's start",

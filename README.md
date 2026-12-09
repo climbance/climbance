@@ -16,9 +16,9 @@ cases in a sandbox. The engine contacts no external problem platform, so
 every verdict is the engine's own.
 
 The engine runs as a web app with two sections. **Algorithms** holds the
-board, the problems and the cards. **Knowledge** holds the four modules: AI
-Engineering, System Design, Algorithms and Python. Sign-up is open, with
-limits on new accounts.
+board, the problems and the cards. **Fundamentals** holds the four modules
+covering AI Engineering, System Design, Algorithms and Python. Sign-up is open,
+with limits on new accounts.
 
 ## The method
 
@@ -193,9 +193,11 @@ just app
 ```
 
 `.env` names the database in `DATABASE_URL`. For a local login without a
-sign-in provider, set `CLIMB_DEV_LOGIN=local`. `CLIMB_FEATURES=assistant`
-turns on the assistant in a sitting. `just app` runs the API and the Vite dev
-server together, and the page is at the address Vite prints.
+sign-in provider, set `CLIMB_DEV_LOGIN=local`. To use the sitting assistant,
+set `OPENROUTER_API_KEY` in the API environment. Set `CLIMB_FEATURES=assistant`
+to give every signed-in user access. With the key alone, access is limited to
+the author. `just app` runs the API and the Vite dev server together. The page
+is at the address Vite prints.
 
 ```
 uv run pytest      # the Python suite, integration tests need TEST_DATABASE_URL

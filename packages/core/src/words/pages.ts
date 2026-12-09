@@ -175,7 +175,7 @@ export const panelCounts = (
     plural(probes, 'probe', 'probes') + ' drawn',
     ...(lapses ? [plural(lapses, 'lapse', 'lapses')] : []),
   ].join(' · ');
-export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in Knowledge →`;
+export const cardKnowledgeLink = (subtopic: string) => `Complexity and more: ${subtopic} in ${SECTION_KNOWLEDGE} →`;
 export const CARD_OPTIONAL = 'optional';
 export const QUESTIONS_PASSED = 'questions passed';
 export const checkOpens = (date: string) => `spaced check opens ${date}`;
