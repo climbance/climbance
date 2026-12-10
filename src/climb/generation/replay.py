@@ -1,4 +1,4 @@
-"""Re-asking a call site about a problem the store already holds: the four
+"""Re-asking a call site about a problem the store already holds: the five
 answering sites over a stored statement, skipping the pairs this configuration
 has answered at the prompt hash it would send now.
 
@@ -54,6 +54,7 @@ from climb.schema import (
     Template,
     TestCase,
 )
+from climb.writing_history import with_landed_problems
 
 # the sites a stored problem can be re-asked about. The generator writes a
 # problem rather than answering one, so asking it again is `generate`
@@ -174,9 +175,8 @@ def replay(
     """
     asking = subjects(corpus, cards)[:limit]
     result = ReplayResult()
-    stored = outcomes.outcomes()
-    # one item per site and subject, asked one at a time: each site reads the
-    # records the one before it appended
+    stored = with_landed_problems(outcomes)
+    # Each site and subject appears once, even if --only repeats a site.
     pairs = [
         (Notes(on_step, index=index, total=len(asking)), subject, site)
         for index, subject in enumerate(asking, start=1)
@@ -207,7 +207,6 @@ def replay(
         writing(site, asked.call, **asked.verdicts)
         for one in left:
             outcomes.append(one.model_copy(update={"problem_id": subject.problem.id}))
-        stored = [*stored, *left]
         result.asked += 1
     result.aborted = answers.aborted
     return result

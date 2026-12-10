@@ -29,11 +29,12 @@ copy-corpus` names the deployed store through the tunnel in
 - **The local store keeps the drafts.** `generate --resume` reads them, and
   the deployed store serves no draft. A sweep then needs the tunnel only for
   the copy, not for the hours the sweep runs.
-- **A problem is copied with every product record naming it.** These are its
-  cases, its solutions with their verification runs, solution claims and
-  template matches, the site outcomes of the writing that landed it, its
-  difficulty draws and ratings, and the calls those records name. A writing
-  that never landed stays local.
+- **A new problem brings the records needed to serve and evaluate it.**
+  The copy includes cases, solutions, verifications, claims, template
+  matches, difficulty draws, ratings and their corrections. It includes
+  the original writing's site outcomes and any replay outcomes already
+  recorded for the problem. Learner requests and the records of an author's
+  decision to keep serving a problem stay in the store where review took place.
 - **A problem the deployed store already holds brings nothing.** The deployed
   store writes solution claims and difficulty ratings of its own, under its own
   ids. A local copy of one of them would be a second record on the same
@@ -46,6 +47,8 @@ copy-corpus` names the deployed store through the tunnel in
 - **A status that differs between the stores is reported and left.** A
   retirement is the author's act in one store, and the copy writes no update.
 - **A call a user's request made is never copied.** Such a call is private to
-  that user, as `calls.md` gives. A copy naming one is refused whole.
-- **The copy is one transaction on the deployed store.** A run that fails part
-  way writes nothing, and `--dry-run` counts the rows without writing.
+  that user, as `calls.md` gives. The check covers both provenance and
+  calls a hand verdict lists under `informed_by`.
+- **The copy reads one source snapshot and commits once on the destination.**
+  A failure leaves the destination intact. `--dry-run` performs the same
+  checks and counts the rows it would add.

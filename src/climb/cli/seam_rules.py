@@ -213,7 +213,7 @@ CORPUS = [
             JOIN problems p ON p.id = r.problem_id
             WHERE p.status = 'created' AND r.created_at < :grace
             AND NOT EXISTS (SELECT 1 FROM problem_keeps k
-                WHERE k.problem_id = r.problem_id AND k.created_at > r.created_at)
+                WHERE k.problem_id = r.problem_id AND k.created_at >= r.created_at)
         """),
     ),
 ]

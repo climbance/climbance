@@ -10,23 +10,16 @@ call returned, and it names that call in the call log, `../calls.md`.
   one line per stage, and that output is gone when the process ends. Without a
   stored record, nobody can later see which gate rejected an answer, which
   configuration produced it, or which prompt hash it was sent.
-- **One record per site and per writing.** The six sites can run at six
-  configurations, and one record over the writing could not say which of them a
-  gate rejected.
+- **A resume can add another outcome for a site on the same writing.** Each
+  outcome names the call whose answer the site evaluated.
 - **The writing carries an id the run mints.** A rejected draft has no problem
   to key to, and the rejected writing is the one whose cost nothing else
   records.
-- **The problem is named where one landed.** Its id exists only once the problem
-  is stored, so the records are written at that point rather than as each site
-  answers.
-- **A site that made no call writes no record.** Provenance is all or none, and
-  a record carrying none compares with nothing. A missing record means the site
-  was never asked, which happens when the first case set already killed every
-  mutant.
-- **The records are written at one point, once the loop has run.** A site
-  answers before its counters are known, so writing as each answers would need
-  a record amended later. The cost is holding the first case set's verdict
-  until then, since a gate raised after it belongs to another site.
+- **A held writing keeps the outcomes its sites reached.** A failed model
+  call can leave a call record without a site verdict. If the draft later
+  lands, its writing id links the earlier outcomes to the problem.
+- **Landing stores the final outcomes with the problem.** A site's counters
+  can depend on later steps, so the run collects them before committing.
 - **The verdicts are named fields rather than a mapping.** A report groups by
   gate and averages the counters, and a mapping makes every key a field nothing
   enforces.

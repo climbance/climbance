@@ -11,14 +11,19 @@ from climb.scorer.spot import read, sheet, verdicts
 
 def spot(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     if args.action == "draw":
-        found = verdicts(Path(args.verdicts).read_text().splitlines())
+        if args.per_kind < 0:
+            parser.exit(2, "spot draw: --per-kind must be zero or greater\n")
+        try:
+            found = verdicts(Path(args.verdicts).read_text().splitlines())
+        except (OSError, ValueError) as error:
+            parser.exit(2, f"spot draw: {error}\n")
         if not found:
             parser.exit(2, f"spot draw: no verdict in {args.verdicts}\n")
         print(sheet(found, args.per_kind, args.seed))
         return
     try:
         rows = read(Path(args.sheet).read_text())
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         parser.exit(2, f"spot read: {error}\n")
     if not rows:
         parser.exit(2, f"spot read: no kind heading in {args.sheet}\n")

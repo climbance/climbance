@@ -34,6 +34,7 @@ from climb.outcomes import OutcomeLog
 from climb.schema import Concept
 from climb.solution_claims import load_problems
 from climb.solutions import SolutionLog
+from climb.writing_history import with_landed_problems
 
 router = APIRouter(prefix="/author", dependencies=[Depends(author_id)])
 
@@ -70,7 +71,7 @@ def product(request: Request, root: Root) -> ProductFigures:
 @router.get("/generation")
 def generation(root: Root) -> GenerationFigures:
     return generation_figures(
-        OutcomeLog(root).outcomes(),
+        with_landed_problems(OutcomeLog(root)),
         DraftStore(root).all(),
         load_problems(root),
         SolutionLog(root).solutions(),

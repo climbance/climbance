@@ -1,7 +1,7 @@
 import argparse
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from climb.calls import BASE_URL, OpenRouter, Retry, Transport
 from climb.calls.subscription import Routed, Subscription, backend, version
@@ -75,8 +75,12 @@ def routed_transport(
 
 
 def generation_transport(
-    args: argparse.Namespace, parser: argparse.ArgumentParser, bench: Bench
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    bench: Bench,
+    *,
+    sites: Iterable[str] = Bench.model_fields,
 ) -> tuple[Bench, Transport]:
-    sites = {site: getattr(bench, site) for site in Bench.model_fields}
-    resolved, send = routed_transport(args, parser, sites)
+    configurations = {site: getattr(bench, site) for site in sites}
+    resolved, send = routed_transport(args, parser, configurations)
     return bench.model_copy(update=resolved), send

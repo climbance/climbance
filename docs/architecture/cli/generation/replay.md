@@ -5,8 +5,7 @@ configuration the corpus has not been read by. Generation writes a new problem
 every call, so nothing there is ever asked twice and no two configurations
 meet the same item.
 
-1. The stored problems, minus the retired ones and any missing a solution in
-   either role.
+1. Each served problem with a canonical, a reference and at least one case.
 2. Per site, the prompt hash it would send now. A pair this configuration has
    answered at that prompt hash is skipped.
 3. The screen site judges the statement for copied material.
@@ -20,11 +19,13 @@ meet the same item.
    The naive site then writes a naive solution, judged against the cases.
 7. Each site's answer is recorded as its outcome, keyed to the problem.
 
-- **`--only` narrows a replay to the sites it names.** Screening the corpus
-  would otherwise pay every other site's call too.
-- **A replay writes nothing to the corpus.** A case a round wins here is
-  dropped, or the next configuration would be measured against a different
-  problem.
+- **`--only` selects which sites a replay configures and runs.** A stored
+  answer at the same configuration and prompt hash saves a call, including
+  an answer from before a draft resumed and landed. `--fresh` asks again.
+- **Replay logs its calls and appends site outcomes against the existing
+  problem.** It preserves the statement, cases and solutions so the next
+  configuration is measured on the same material. The summary counts pairs
+  that produced a verdict and reports the run's logged calls and costs.
 - **The loop is replayed against the set as it stood.** A case a later round
   won and the separating case are excluded, since neither was there when the
   survivors were decided. Counting them changes the survivors and the prompt

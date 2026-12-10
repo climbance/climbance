@@ -83,8 +83,9 @@ draws the sample and reads the author's marks back.
   against a fresh draw.
 - **`climb spot read` reports each kind's precision over the marked lines.**
   An unmarked line is left out of the denominator and counted apart, and a mark
-  other than `y` or `n` is refused. A typo counted as unmarked would shrink the
-  denominator without notice.
+  other than `y` or `n` is refused. Keep every numbered line on the sheet,
+  including the ones awaiting review. The reader checks them against the
+  sample size in the heading.
 - **Each kind's heading carries its population, the verdicts of that kind the
   sample was drawn from.** The share is an estimate for that population, and
   20 lines of 2,672 say less than 20 of 210.

@@ -29,6 +29,7 @@ from climb.schema import (
 )
 from climb.solution_claims import SolutionClaimLog, derive
 from climb.storage import Database
+from climb.writing_history import problem_history
 
 
 def problem(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
@@ -169,7 +170,7 @@ def page(one: Problem, corpus: Corpus, root: Database) -> str:
             *cases(corpus.cases.for_problem(one.id)),
             *code(solutions),
             *pairs(matches, forms),
-            *sites(OutcomeLog(root).for_problem(one.id), none="none recorded"),
+            *sites(problem_history(OutcomeLog(root), one.id), none="none recorded"),
         ]
     )
 

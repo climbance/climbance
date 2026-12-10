@@ -10,7 +10,7 @@ from climb.calls import CallLog
 from climb.cli.copy_corpus import copied
 from climb.generation import Corpus, land
 from climb.log import Provider, signed_in
-from climb.mint import site_outcome
+from climb.mint import site_outcome, user_match
 from climb.outcomes import OutcomeLog
 from climb.problems.table import problems
 from climb.schema import (
@@ -24,6 +24,7 @@ from climb.schema import (
     WritingState,
 )
 from climb.solutions.table import solutions
+from climb.writing_history import problem_history, with_landed_problems
 
 CALL = Call(
     id="copy-call-1",
@@ -124,6 +125,22 @@ def test_a_second_copy_writes_nothing(database, other_database, local):
     again = copied(database, other_database, write=True)
 
     assert all(rows == [] for rows in again.rows.values())
+
+
+def test_a_writing_landed_without_a_new_call_brings_its_earlier_outcomes(
+    database, other_database, local
+):
+    seeded(other_database, card())
+    draft = drafted("w1")
+    store = OutcomeLog(database)
+    for site in (CallSite.GENERATOR, CallSite.SCREEN):
+        store.append(site_outcome(site, draft.id, provenance=MachineProvenance.of(CALL)))
+    problem = land(Corpus.at(database), local, draft)
+    copied(database, other_database, write=True)
+
+    copied_outcomes = OutcomeLog(other_database)
+    assert problem_history(copied_outcomes, problem.id) == store.for_writing(draft.id)
+    assert [one.problem_id for one in with_landed_problems(copied_outcomes)] == [problem.id] * 2
 
 
 def test_a_problem_the_target_holds_brings_none_of_its_records(database, other_database, local):
@@ -234,6 +251,27 @@ def test_the_command_refuses_a_call_naming_a_user(database, other_database, monk
         run_cli(monkeypatch, "copy-corpus", "--to", url(other_database))
 
     assert exit_info.value.code == 1
+
+
+@pytest.mark.parametrize("private", [False, True])
+def test_a_call_cited_only_by_a_hand_verdict_is_checked_before_copy(
+    database, other_database, local, private
+):
+    seeded(other_database, card())
+    problem = landed(database, local)
+    corpus = Corpus.at(database)
+    canonical = corpus.solutions.for_problem(problem.id)[0]
+    user = (
+        signed_in(database, Provider.GOOGLE, "google-7", "solver@example.com") if private else None
+    )
+    seen = CALL.model_copy(update={"id": "shown-to-reviewer", "user_id": user})
+    CallLog(database).append(seen)
+    corpus.matches.append(user_match(local.id, canonical.id, matched=True, informed_by=[seen.id]))
+
+    plan = copied(database, other_database, write=True)
+    assert plan.refused == private
+    assert (seen.id in {one.id for one in CallLog(other_database).all()}) == (not private)
+    assert count(other_database, problems) == (0 if private else 1)
 
 
 @pytest.mark.parametrize("to", [None, "same"])

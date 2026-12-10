@@ -142,11 +142,12 @@ one, then the foot.
   without the bound says nothing about how far the search had left to look.
   A resumed step writes a second outcome, so a site can read twice. A problem
   landed before site outcomes were stored reads `no site outcome`.
-- **The dialog names the retirement requests the problem carries**, each with
-  its reason and note, and links them to the inbox.
+- **The dialog links its retirement request count to the inbox.** The link
+  opens waiting requests while any are open, then answered requests. The
+  inbox shows each request's reason and note.
 - **The dialog's foot copies the commands acting on the problem**: retiring it
-  as `defective`, retiring it as `copied`, keeping it served where a request
-  names it, and rating it by hand, each as
+  as `defective`, retiring it as `copied`, keeping it served while a request
+  awaits a decision, and rating it by hand, each as
   `climb problem` takes it. The page writes nothing, as `../README.md` gives.
   Each command names the full id, so it cannot match a second problem. The
   rating command ends in the standing score, rounded, for the author to edit

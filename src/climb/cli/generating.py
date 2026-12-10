@@ -180,11 +180,12 @@ def resume_summary(results: Sequence[Resumed], bench: Bench = BENCH, *, held_bac
     return f"{line}, {wrote(bench)}"
 
 
-def replay_summary(result: ReplayResult, bench: Bench = BENCH) -> str:
-    """What the replay paid for, beside what it did not have to."""
-    line = f"{result.asked} pair(s) asked, {result.skipped} skipped, {wrote(bench)}"
-    # unasked is apart from skipped: nothing was there to ask about, at no cost
-    return line + tallied((result.unasked, "with nothing to ask"), (len(result.failed), "failed"))
+def replay_summary(
+    result: ReplayResult, bench: Bench, sites: Sequence[str], calls: list[Call]
+) -> str:
+    line = f"{result.asked} pair(s) answered, {result.skipped} skipped"
+    line += tallied((result.unasked, "with nothing to ask"), (len(result.failed), "failed"))
+    return "\n".join([line, *(f"  {site} {named(bench, site)}" for site in sites), spending(calls)])
 
 
 def holding(target: Target, one: Held) -> str:

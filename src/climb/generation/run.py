@@ -12,7 +12,7 @@ from climb.generation.bench import BENCH, Bench
 from climb.generation.checks import (
     CAP_MS,
 )
-from climb.generation.drafting import cleared, held, moved, swept
+from climb.generation.drafting import cleared, moved, swept
 from climb.generation.generator import (
     refused_for,
     written_for,
@@ -172,20 +172,24 @@ def write_problems(
 
     def ask(item: tuple[int, Writing]) -> Passage:
         index, writing = item
-        return write_one(
-            transport,
-            calls,
-            card,
-            template,
-            written,
-            # read per call: a draft this run rejected names its example too
-            refused=refused_for(outcomes.outcomes() if outcomes else [], template),
-            bench=bench,
-            cap_ms=cap_ms,
-            notes=Notes(on_step, index=index, total=count),
-            writing=writing,
-            drafts=drafts,
-        )
+        try:
+            return write_one(
+                transport,
+                calls,
+                card,
+                template,
+                written,
+                # read per call: a draft this run rejected names its example too
+                refused=refused_for(outcomes.outcomes() if outcomes else [], template),
+                bench=bench,
+                cap_ms=cap_ms,
+                notes=Notes(on_step, index=index, total=count),
+                writing=writing,
+                drafts=drafts,
+            )
+        except KeyboardInterrupt:
+            record(outcomes, writing.into or [])
+            raise
 
     # one at a time: each call is shown the statements the ones before it wrote
     answers = Bounded(as_answered(ask, writings, concurrency=1))
@@ -311,12 +315,14 @@ def finished(
             )
         )
     else:
-        problem = land(corpus, p.template, p.draft)
-        # named before it is cleared: a crash between the two then leaves a
-        # draft the next run clears rather than a problem written twice
-        p.draft = held(p.drafts, moved(p.draft, WritingState.LANDED, problem_id=problem.id))
-        cleared(p.drafts, p.draft)
-        record(outcomes, records, problem_id=problem.id)
+
+        def complete(problem_id: str) -> None:
+            # A copy can see the problem as soon as the landing commits.
+            record(outcomes, records, problem_id=problem_id)
+            cleared(p.drafts, p.draft)
+
+        problem = land(corpus, p.template, p.draft, on_stored=complete)
+        p.draft = moved(p.draft, WritingState.LANDED, problem_id=problem.id)
         result.drafted.append(p.draft)
 
 
@@ -364,6 +370,9 @@ def resume(
     try:
         # the generator wrote nothing here, so its site records nothing
         carried(passage, writing, generator=None)
+    except KeyboardInterrupt:
+        record(outcomes, records)
+        raise
     except Exception as failure:
         raised(
             result,

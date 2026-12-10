@@ -229,7 +229,10 @@ function Opened({
             </span>
             {flagsLabel(one) && <span>{flagsLabel(one)}</span>}
             {one.requests > 0 && (
-              <Link to="/author#requests" className={link}>
+              <Link
+                to={one.flags.includes('requested') ? '/author#requests' : '/author#answered'}
+                className={link}
+              >
                 {counted(one.requests, 'retirement request')}
               </Link>
             )}

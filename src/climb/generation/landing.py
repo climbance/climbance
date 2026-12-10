@@ -1,6 +1,7 @@
 """Storing a problem the runs kept: its cases, its solutions, the verification
 runs of the canonical and the reference, and the match, in one transaction."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from climb import mint
@@ -62,7 +63,13 @@ def landing(draft: Draft) -> list[SettledCase]:
     ]
 
 
-def land(corpus: Corpus, template: Template, draft: Draft) -> Problem:
+def land(
+    corpus: Corpus,
+    template: Template,
+    draft: Draft,
+    *,
+    on_stored: Callable[[str], None] | None = None,
+) -> Problem:
     provenance = copied(draft.generator_provenance)
     problem = mint.generated_problem(
         draft.title,
@@ -133,6 +140,8 @@ def land(corpus: Corpus, template: Template, draft: Draft) -> Problem:
         for run in runs:
             corpus.verifications.append(run)
         corpus.matches.append(mint.generator_match(template.id, canonical.id))
+        if on_stored is not None:
+            on_stored(problem.id)
     return problem
 
 

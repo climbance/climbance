@@ -10,9 +10,10 @@ matches. `../README.md` gives who reaches it.
   `generate --resume`. The draft stores no time, so the age is read from the
   first site outcome of the writing the draft's id names.
 - **The landing rate counts writings, not drafts.** A writing is named by its
-  writing id on the site outcomes. A writing landed when one of its site
-  outcomes names a problem. The rate is the landed writings over all writings
-  in the period, since a landed writing leaves no draft to count.
+  writing id on the site outcomes. An outcome naming the problem links the
+  whole writing, including steps taken before a resume. The generator call
+  also links a writing that needed only local work to land. The denominator
+  is all writings started in the period.
 - **A writing with no generator outcome is a replay, and is not counted.** A
   replay runs the five answering sites over a problem already landed. Its
   outcomes name that problem, so counting them would add a landing that never

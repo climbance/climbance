@@ -161,10 +161,12 @@ def carried(passage: Passage, writing: Writing, *, generator: Call | None) -> Pa
     """
     if passage.draft.generator_provenance is None:
         raise ValueError("a draft carries the configuration of the call that wrote it")
-    for step in STEPS:
-        if not step(passage):
-            break
-    sites(writing, generator, passage)
+    try:
+        for step in STEPS:
+            if not step(passage):
+                break
+    finally:
+        sites(writing, generator, passage)
     return passage
 
 

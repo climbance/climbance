@@ -214,7 +214,7 @@ runs = [
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
     "climb.statement", "climb.storage", "climb.submission", "climb.submissions", "climb.suggestion_fate", "climb.techniques", "climb.timer",
-    "climb.template_schedule", "climb.verifications",
+    "climb.template_schedule", "climb.verifications", "climb.writing_history",
 ]
 
 [[element]]
@@ -291,7 +291,7 @@ runs = [
     "climb.mutation", "climb.outcomes", "climb.problems",
     "climb.ratings", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer", "climb.sitting",
     "climb.solution_claims", "climb.solutions", "climb.standing", "climb.statement",
-    "climb.storage", "climb.techniques", "climb.verifications",
+    "climb.storage", "climb.techniques", "climb.verifications", "climb.writing_history",
 ]
 
 # Components of the API: the core loop, from an attempt arriving to the next
@@ -707,6 +707,7 @@ role = "Writes each problem through its six call sites, and lands it with its ca
 doc = "cli/generation/README.md"
 src = [
     "src/climb/generation/**",
+    "src/climb/writing_history.py",
     "src/climb/drafts/**",
     "src/climb/cases/**",
     "src/climb/outcomes/**",

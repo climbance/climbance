@@ -90,6 +90,7 @@ flowchart LR
         climb_storage["storage"]
         climb_techniques["techniques"]
         climb_verifications["verifications"]
+        climb_writing_history["writing_history"]
     end
     subgraph g4["API, Sandbox and Command line"]
         climb_runner["runner"]
@@ -100,7 +101,6 @@ flowchart LR
     climb_api --> climb_drafts
     climb_api --> climb_feedback
     climb_api --> climb_ladder_rows
-    climb_api --> climb_outcomes
     climb_api --> climb_pick
     climb_api --> climb_recall
     climb_api --> climb_retirement
@@ -108,6 +108,7 @@ flowchart LR
     climb_api --> climb_submissions
     climb_api --> climb_suggestion_fate
     climb_api --> climb_verifications
+    climb_api --> climb_writing_history
     climb_assistant --> climb_assistant_reply
     climb_assistant --> climb_sitting
     climb_attempt_claims --> climb_classifier
@@ -135,10 +136,10 @@ flowchart LR
     climb_generation --> climb_drafts
     climb_generation --> climb_matches
     climb_generation --> climb_mutation
-    climb_generation --> climb_outcomes
     climb_generation --> climb_sitting
     climb_generation --> climb_solutions
     climb_generation --> climb_verifications
+    climb_generation --> climb_writing_history
     climb_graduation --> climb_ladder
     climb_graduation --> climb_template_schedule
     climb_grouping --> climb_log
@@ -175,6 +176,8 @@ flowchart LR
     climb_submissions --> climb_submission
     climb_template_schedule --> climb_grouping
     climb_timer --> climb_sitting
+    climb_writing_history --> climb_outcomes
+    climb_writing_history --> climb_problems
 ```
 
 <!-- end of the generated graph -->

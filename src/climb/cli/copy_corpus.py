@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, Table, insert, select
+from sqlalchemy import ColumnElement, Connection, Table, insert, select, text
 
 from climb.calls.table import calls
 from climb.cards.table import card_templates, cards
@@ -24,6 +24,7 @@ from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import Database
 from climb.verifications.table import verification_case_results, verifications
+from climb.writing_history import landed_writings
 
 # the order a foreign key needs: every row after the rows it names
 ORDER: tuple[Table, ...] = (
@@ -116,7 +117,7 @@ def planned(source: Connection, target: Connection) -> Copy:
         source, template_matches, template_matches.c.solution_id.in_(solved)
     )
     # a writing's earlier sites name no problem, so the writing is the key
-    landed = select(site_outcomes.c.writing_id).where(site_outcomes.c.problem_id.in_(ids))
+    landed = select(landed_writings.c.writing_id).where(landed_writings.c.problem_id.in_(ids))
     rows[site_outcomes] = read(source, site_outcomes, site_outcomes.c.writing_id.in_(landed))
     rows[difficulty_draws] = read(source, difficulty_draws, difficulty_draws.c.problem_id.in_(ids))
     rows[difficulty_ratings] = read(
@@ -132,6 +133,9 @@ def planned(source: Connection, target: Connection) -> Copy:
         source, difficulty_corrections, difficulty_corrections.c.id.in_(corrected)
     )
     named = {row["call_id"] for one in rows.values() for row in one if row.get("call_id")}
+    for table in (solution_claims, template_matches):
+        for row in rows[table]:
+            named.update(row["informed_by"])
     rows[calls] = read(source, calls, calls.c.id.in_(named))
     plan.private = [row["id"] for row in rows[calls] if row["user_id"] is not None]
     remapped(source, target, rows, plan)
@@ -170,7 +174,8 @@ def absent(target: Connection, table: Table, rows: Iterable[Row]) -> list[Row]:
 
 def copied(source: Database, target: Database, *, write: bool) -> Copy:
     """One transaction on the target: everything planned lands, or nothing."""
-    with source.connect() as reading, target.begin() as writing:
+    with source.begin() as reading, target.begin() as writing:
+        reading.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
         plan = planned(reading, writing)
         if write and not plan.refused:
             for table in ORDER:

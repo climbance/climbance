@@ -258,10 +258,12 @@ def replayed(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Da
         parser.exit(2, "generate: --replay reads the stored corpus, so it is aimed at nothing\n")
     if args.only and any(one not in REPLAYED for one in args.only):
         parser.exit(2, "generate: --only names a site a replay asks; the generator is none\n")
-    bench, api = generation_transport(args, parser, chosen_bench(args, parser))
+    sites = [site for site in REPLAYED if not args.only or site in args.only]
+    bench, api = generation_transport(args, parser, chosen_bench(args, parser), sites=sites)
+    calls = CallLog(root)
     result = replay(
         api,
-        CallLog(root),
+        calls,
         Corpus.at(root),
         OutcomeLog(root),
         CardStore(root).all(),
@@ -269,9 +271,9 @@ def replayed(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Da
         limit=args.limit,
         fresh=args.fresh,
         on_step=stage,
-        sites=args.only or REPLAYED,
+        sites=sites,
     )
-    print(replay_summary(result, bench))
+    print(replay_summary(result, bench, sites, calls.appended))
     if result.aborted:
         parser.exit(1, f"generate: aborted after {ABORT_AFTER} consecutive failures\n")
 

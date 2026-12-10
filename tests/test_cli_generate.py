@@ -28,9 +28,11 @@ from climb.generation import (
     screen,
 )
 from climb.matches import MatchLog
+from climb.outcomes import OutcomeLog
 from climb.problems import ProblemStore
 from climb.schema import Call, CaseOutcome, Configuration, MatchSource, SolutionRole
 from climb.solutions import SolutionLog
+from climb.writing_history import problem_history
 
 
 def run(monkeypatch, model: FakeWriter, *argv: str) -> None:
@@ -577,8 +579,8 @@ def test_replay_pays_for_a_second_configuration_once(root, monkeypatch, capsys):
     replaying(monkeypatch, FakeWriter(generator=BUILDS), *ANOTHER)
     second = capsys.readouterr().out
 
-    assert "1 pair(s) asked, 3 skipped" in first
-    assert "0 pair(s) asked, 4 skipped" in second
+    assert "1 pair(s) answered, 3 skipped" in first and "1 call(s)" in first
+    assert "0 pair(s) answered, 4 skipped" in second and "0 call(s)" in second
 
 
 def test_replay_is_aimed_at_nothing(root, monkeypatch, capsys):
@@ -673,6 +675,10 @@ def test_interrupted_generation_resumes_the_stored_draft(root, monkeypatch, caps
     assert landed.served and landed.statement == draft.statement
     assert writer.written == 0
     assert DraftStore(root).all() == []
+    assert {one.site for one in problem_history(OutcomeLog(root), landed.id)} >= {
+        "generator",
+        "screen",
+    }
 
 
 def held_draft(root, monkeypatch, capsys):
@@ -697,6 +703,47 @@ def test_resume_carries_a_held_draft_forward(root, monkeypatch, capsys):
     assert len(ProblemStore(root).all()) == 1
     # cleared at landing, so the next resume finds nothing
     assert DraftStore(root).all() == []
+
+
+def test_a_resumed_problems_earlier_screen_is_visible_and_reused(root, monkeypatch, capsys):
+    draft = held_draft(root, monkeypatch, capsys)
+    before = OutcomeLog(root).for_writing(draft.id)
+    assert any(one.site == "screen" and one.problem_id is None for one in before)
+    resuming(monkeypatch, FakeWriter())
+    (problem,) = ProblemStore(root).all()
+
+    history = problem_history(OutcomeLog(root), problem.id)
+    assert {one.id for one in before} <= {one.id for one in history}
+    model = FakeWriter()
+    replaying(monkeypatch, model, "--only", "screen")
+    assert model.calls == []
+
+
+def test_a_replay_resolves_only_the_selected_sites(root, monkeypatch, capsys):
+    run(monkeypatch, FakeWriter(), "longest-valid-window")
+    capsys.readouterr()
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    run_cli(monkeypatch, "generate", "--replay", "--only", "screen", *ANOTHER)
+    out = capsys.readouterr().out
+    assert "0 pair(s) answered, 1 skipped" in out and "0 call(s)" in out
+    assert "  screen " in out and "  blind " not in out
+
+
+def test_a_problem_is_publishable_only_after_its_outcomes_are_stored(root, monkeypatch):
+    append = OutcomeLog.append
+
+    def interrupted(log, outcome):
+        if outcome.site == "blind":
+            raise OSError("outcome write failed")
+        append(log, outcome)
+
+    monkeypatch.setattr(OutcomeLog, "append", interrupted)
+    with pytest.raises(OSError, match="outcome write failed"):
+        run(monkeypatch, FakeWriter(), "longest-valid-window")
+
+    assert ProblemStore(root).all() == []
+    assert OutcomeLog(root).outcomes() == []
+    assert len(DraftStore(root).all()) == 1
 
 
 def test_resume_reports_a_draft_that_is_held_again(root, monkeypatch, capsys):

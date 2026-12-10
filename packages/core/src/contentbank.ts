@@ -431,7 +431,7 @@ export function problemCommands(one: AuthorProblemRow): ProblemCommand[] {
   const score = one.score != null ? `${Math.round(one.score)}` : '';
   // a served problem a request names may be kept; the command ends where the note is typed
   const keep =
-    one.retired_reason || !one.requests
+    one.retired_reason || !one.flags.includes('requested')
       ? []
       : [{ label: 'keep served', command: `climb problem --keep ${id} --note ` }];
   return [...retire, ...keep, { label: 'rate by hand', command: `climb problem ${id} --rate ${score}` }];

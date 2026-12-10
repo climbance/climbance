@@ -42,12 +42,22 @@ def test_an_unmarked_line_is_left_out_of_the_share():
     assert (row.share, row.unmarked) == (1.0, 3)
 
 
-def test_a_mark_neither_y_nor_n_is_refused():
+@pytest.mark.parametrize("mark", ["x", "yes", ""])
+def test_a_mark_neither_y_nor_n_is_refused(mark):
     """A typo read as unmarked would shrink the denominator without a word."""
-    text = sheet(verdicts("real", 2), 2, seed=0).replace("[ ]", "[x]", 1)
+    text = sheet(verdicts("real", 2), 2, seed=0).replace("[ ]", f"[{mark}]", 1)
 
     with pytest.raises(ValueError, match="neither y nor n"):
         read(text)
+
+
+def test_a_missing_or_repeated_verdict_line_cannot_change_precision():
+    text = sheet(verdicts("real", 2), 2, seed=0)
+    line = next(one for one in text.splitlines() if one.startswith("1."))
+    with pytest.raises(ValueError, match="expected 2 verdict lines"):
+        read(text.replace(line, ""))
+    with pytest.raises(ValueError, match="unexpected verdict number"):
+        read(text + "\n" + line.replace("[ ]", "[y]"))
 
 
 def test_a_multiline_verdict_is_indented_under_its_mark():

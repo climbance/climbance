@@ -94,9 +94,9 @@ a second generator call writes a different problem.
 - **The draft names its target**, as a site outcome and the problem it lands
   as do. A sweep over the store resolves the template from the draft rather
   than from the outcomes of the same writing id.
-- **A draft names the problem it landed as.** A crash between landing and
-  clearing then leaves a draft the next run can clear, rather than one it
-  would write a second time.
+- **Landing commits the problem and its final site outcomes together and
+  clears the draft in the same transaction.** A reader can copy the problem
+  as soon as it appears. A sweep also clears older drafts marked `landed`.
 - **The draft store is working state rather than a log.** States move and
   records are revised, so the draft store can be refactored where the
   append-only logs cannot.

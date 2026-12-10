@@ -41,6 +41,7 @@ from climb.statement import signed
 from climb.storage import Database
 from climb.techniques import codes
 from climb.verifications import VerificationLog
+from climb.writing_history import problem_history
 
 
 class TemplateCounts(BaseModel):
@@ -391,7 +392,7 @@ def author_problem(root: Database, problem_id: str) -> AuthorProblem | None:
         sites=[
             AuthorSite(**one.model_dump(include=set(AuthorSite.model_fields)))
             for one in sorted(
-                OutcomeLog(root).for_problem(problem_id), key=lambda one: one.created_at
+                problem_history(OutcomeLog(root), problem_id), key=lambda one: one.created_at
             )
         ],
     )

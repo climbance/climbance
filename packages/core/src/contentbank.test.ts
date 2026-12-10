@@ -265,9 +265,10 @@ describe('the problems page', () => {
       `climb problem --retire ${id} --reason copied`,
       `climb problem ${id} --rate 1109`,
     ]);
-    expect(problemCommands(row(id, { requests: 2, score: null })).map((one) => one.command)).toContain(
+    expect(problemCommands(row(id, { requests: 2, score: null, flags: ['requested'] })).map((one) => one.command)).toContain(
       `climb problem --keep ${id} --note `,
     );
+    expect(problemCommands(row(id, { requests: 2 })).map((one) => one.label)).not.toContain('keep served');
     expect(problemCommands(row(id, { retired_reason: 'copied', score: null })).map((one) => one.command)).toEqual([
       `climb problem ${id} --rate `,
     ]);
