@@ -9,25 +9,15 @@ engine. This file gives the problem record as generation writes it at landing.
 - **Generated, and that is the only origin.** The engine writes a statement,
   the test cases that decide it, a canonical solution and a reference
   solution.
-- **A problem is written for a target: what it must be solvable by.** A
-  template is the tightest kind, naming the exact form. A technique is a looser
-  one, naming only the skill. Each kind produces a problem. A template target
-  and a technique target differ in what the generator knew, and not in how the
-  problem is judged.
-- **The looser target reaches the rest of the vocabulary.** A paradigm and a
-  problem class have no form to reproduce, so no template names them, and a
-  corpus written from templates alone can never exercise them.
-- **The technique target is deferred until a card's selector names a
-  technique the template-aimed corpus cannot fill.** Generation writes for a
-  template target alone today, and no writer sets `target_technique`.
-- **The target is stored on the problem.** `target_template_id` or
-  `target_technique` records what the generator was told rather than what a
-  model inferred. The template arm makes the first template match provenance.
-  No arm claims the problem exercises nothing else.
-- **A technique target asserts no template match and no technique.** The
-  generator was told no form, so the matcher alone says which forms the
-  canonical displays. The target says what the generator was asked for, and
-  only a solution claim says what the canonical used.
+- **The template names the form the problem must be solvable by.** Landing
+  records it as `target_template_id` and writes the generator's match on
+  the first canonical. The schema also accepts `target_technique`.
+
+**Planned** generation by technique starts when a card's selector needs
+a technique the template-aimed corpus cannot supply. A
+paradigm or problem class can name a skill with no form to reproduce.
+Such a target gives the generator no template match to assert. The matcher
+identifies the forms and solution claims identify the techniques used.
 
 ## The record
 

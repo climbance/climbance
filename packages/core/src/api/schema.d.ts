@@ -2376,7 +2376,7 @@ export interface components {
     OpenGrade: 'k' | 'p' | 'n';
     /**
      * Pass
-     * @description The command that clears what waits, as the author runs it.
+     * @description The inbox pass identifiers used by API clients.
      * @enum {string}
      */
     Pass: 'claim --by-hand' | 'match --by-hand' | 'difficulty judge';
@@ -3679,6 +3679,8 @@ export interface components {
     /** WaitingPass */
     WaitingPass: {
       command: components['schemas']['Pass'];
+      /** Invocation */
+      invocation: string;
       /** Count */
       count: number | null;
     };

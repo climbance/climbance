@@ -251,7 +251,9 @@ def main() -> None:
     )
     judge_parser.add_argument("--budget", type=float, default=1.0, help="dollars, then no new call")
     judge_parser.add_argument(
-        "--write", action="store_true", help="store the draws and the ratings"
+        "--write",
+        action="store_true",
+        help="keep draws and ratings; preview also pays for new calls",
     )
 
     command(

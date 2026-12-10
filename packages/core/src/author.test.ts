@@ -64,7 +64,7 @@ describe('dayLabel', () => {
 describe('waitingLine', () => {
   it("counts in the pass's terms, and names a missing correction", () => {
     expect(waitingLine({ command: 'claim --by-hand', count: 14 })).toBe('14 of your attempts carry no claim of yours');
-    expect(waitingLine({ command: 'match --by-hand', count: 1 })).toBe('1 canonical carries no match of yours');
+    expect(waitingLine({ command: 'match --by-hand', count: 1 })).toBe('1 canonical has templates left to review');
     expect(waitingLine({ command: 'difficulty judge', count: null })).toBe(NO_CORRECTION);
   });
 

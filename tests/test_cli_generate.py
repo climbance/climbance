@@ -648,6 +648,33 @@ def resuming(monkeypatch, model: FakeWriter, *argv: str) -> None:
     run_cli(monkeypatch, "generate", "--resume", *argv, client=model)
 
 
+def test_interrupted_generation_resumes_the_stored_draft(root, monkeypatch, capsys):
+    class Interrupted(FakeWriter):
+        def __call__(self, **kwargs):
+            if kwargs["system"] == blind.SYSTEM:
+                raise KeyboardInterrupt
+            return super().__call__(**kwargs)
+
+    with pytest.raises(SystemExit) as stopped:
+        run(monkeypatch, Interrupted(), "longest-valid-window")
+    assert stopped.value.code == cli.INTERRUPTED
+    (draft,) = DraftStore(root).all()
+    assert ProblemStore(root).all() == []
+    capsys.readouterr()
+
+    listing(monkeypatch)
+    assert "starts at referenced" in capsys.readouterr().out
+    shown(monkeypatch, draft.id)
+    assert "starts at referenced" in capsys.readouterr().out
+
+    writer = FakeWriter()
+    resuming(monkeypatch, writer)
+    (landed,) = ProblemStore(root).all()
+    assert landed.served and landed.statement == draft.statement
+    assert writer.written == 0
+    assert DraftStore(root).all() == []
+
+
 def held_draft(root, monkeypatch, capsys):
     """What a run whose blind call died leaves in the store."""
     with pytest.raises(SystemExit):

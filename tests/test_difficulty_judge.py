@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 from commands import connected, run_cli
-from helpers import PROVENANCE_FIELDS, T0, FakeTransport, Verdict, make_problem
+from helpers import PROVENANCE_FIELDS, T0, FakeTransport, Verdict, make_problem, own
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
@@ -171,20 +171,43 @@ def test_the_judge_run_rates_each_served_problem_once(database, monkeypatch):
     assert len(client.calls) == DRAWS
 
 
-def test_the_judge_run_stores_nothing_without_write(database, monkeypatch):
+def test_judge_preview_logs_paid_calls_and_a_write_draws_again(database, monkeypatch, capsys):
     connected(database, monkeypatch)
     ProblemStore(database).put(make_problem())
     draws, anchors = anchored()
     CorrectionLog(database).append(correct(draws, anchors, anchor_set="h1"))
 
-    run_cli(
-        monkeypatch,
-        "difficulty",
-        "judge",
-        client=FakeTransport.answering(*[Verdict(text="1500")] * DRAWS),
-    )
+    client = FakeTransport.answering(*[Verdict(text="1500")] * (2 * DRAWS))
+    client.cost = 0.01
+    run_cli(monkeypatch, "difficulty", "judge", client=client)
 
+    assert "preview logs model calls" in capsys.readouterr().out
+    assert [one.cost for one in own(CallLog(database).all())] == [0.01] * DRAWS
     assert (RatingLog(database).all(), DrawLog(database).all()) == ([], [])
+    run_cli(monkeypatch, "difficulty", "judge", "--write", client=client)
+    assert len(client.calls) == 2 * DRAWS
+    assert len(DrawLog(database).all()) == DRAWS
+    assert len(RatingLog(database).all()) == 1
+
+
+def test_a_new_correction_rates_from_current_draws_without_credentials(database, monkeypatch):
+    connected(database, monkeypatch)
+    ProblemStore(database).put(make_problem())
+    draws, anchors = anchored()
+    corrections = CorrectionLog(database)
+    corrections.append(correct(draws, anchors, anchor_set="first"))
+    client = FakeTransport.answering(*[Verdict(text="1500")] * DRAWS)
+    run_cli(monkeypatch, "difficulty", "judge", "--write", client=client)
+
+    corrections.append(correct(draws, anchors, anchor_set="second"))
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    run_cli(monkeypatch, "difficulty", "judge", "--write")
+    run_cli(monkeypatch, "difficulty", "judge", "--write")
+
+    first, second = RatingLog(database).for_problem("p1")
+    assert first.correction_id != second.correction_id
+    assert first.draw_ids == second.draw_ids
+    assert len(own(CallLog(database).all())) == DRAWS
 
 
 def test_the_judge_run_rates_no_more_than_its_limit(database, monkeypatch):

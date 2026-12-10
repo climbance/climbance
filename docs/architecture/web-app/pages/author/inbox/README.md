@@ -13,12 +13,13 @@ and the navigation that opens every other author page from it.
 - **The by-hand passes read as what each would ask about now.** A row names the
   command that clears it, since every command that writes stays a command. A
   press copies the command.
-  - `claim --by-hand`: the signed-in author's attempts that carry no user
-    claim. The pass reads the author's own log, so the page reads it too.
-  - `match --by-hand`: the canonicals that carry no user template match.
-  - `difficulty judge`: the served problems that carry no rating under the
-    standing correction, which are the problems the command would rate. With
-    no standing correction the command cannot run, and the row says so.
+  - `climb claim attempts --by-hand` reviews eligible attempts with no user
+    claim. The copied command names the signed-in author with `--user`.
+  - `climb match --by-hand` reviews canonicals with candidate templates
+    still waiting for a hand verdict. The row counts each canonical once.
+  - `climb difficulty judge --write` rates served problems missing a rating
+    under the standing correction. When the correction is missing, the row
+    directs the author to fit and store one first.
 - **The problems needing attention read as one row**, counting the served
   problems that carry an attention flag. The row links to the problems page
   filtered by `?flag=any`, and `../problems/README.md` gives the flags.

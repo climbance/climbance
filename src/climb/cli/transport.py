@@ -49,8 +49,9 @@ def resolving(
         if name is None or configuration.pin != name:
             named[key] = configuration
             continue
-        pin = installed.setdefault(name, version(name))
-        named[key] = configuration.model_copy(update={"pin": pin})
+        if name not in installed:
+            installed[name] = version(name)
+        named[key] = configuration.model_copy(update={"pin": installed[name]})
     return named, Subscription(installed=installed)
 
 

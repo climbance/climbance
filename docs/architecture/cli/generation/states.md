@@ -22,7 +22,7 @@ flowchart TB
   P -.->|"disagreed"| X
   S -.->|"disagreed"| X
 
-  C ==>|"the screen call failed"| Z(["held<br/><i>at the state it reached; a resume re-enters at the<br/>first step whose configuration or prompt hash moved</i>"])
+  C ==>|"the screen call failed"| Z(["held<br/><i>resume at the first changed or unfinished step</i>"])
   Q ==>|"the blind call failed"| Z
   A ==>|"no input generator, and a speedup is claimed"| Z
   B ==>|"no naive solution, or one the cases failed"| Z
@@ -153,8 +153,9 @@ a second generator call writes a different problem.
   than the same one again.
 - **A resumed step writes a second site outcome**, never an amendment, as a
   re-run of any site over one item does.
-- **A resume never serves.** Landing is the only transition into `created`,
-  and landing still requires every gate the steps in `README.md` require.
+- **A resumed draft must pass the same gates to land.** Landing creates a
+  served problem with status `created`. An unfinished draft stays out of
+  the learner's problem list.
 
 ## A rejected draft
 

@@ -106,10 +106,14 @@ anchors. `climb difficulty judge` writes the scores.
 - **`climb difficulty correct` fits and stores a correction.** It reads the
   anchor list, the anchors' draws and their split, and prints the line and the
   held-out metrics. It stores the correction under `--write`.
-- **`climb difficulty judge` rates every served problem with no `judge`
-  rating under the standing correction.** It draws each
-  problem the correction's count of times, within a `--budget`, and stores
-  each rating with its draws under `--write`. A retired problem is not rated.
+- **`climb difficulty judge` previews ratings for served problems missing
+  a judge rating under the standing correction.** It reuses current stored
+  draws and calls the model for the remainder. Each run logs its calls and
+  their reported cost. Only `--write` saves the new draws
+  and ratings, so a later write can pay again for draws made in preview.
+- **The budget controls when new calls start.** Calls already in flight can
+  take the total past `--budget`. A write keeps readable draws even when
+  the problem still has too few for a rating.
 - **A problem landed after a run is rated by the next run.** Each score
   depends on its own statement and the shared correction alone, so one
   problem's score does not move when another is added. Rating a problem at

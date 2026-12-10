@@ -6182,7 +6182,7 @@
           "difficulty judge"
         ],
         "title": "Pass",
-        "description": "The command that clears what waits, as the author runs it."
+        "description": "The inbox pass identifiers used by API clients."
       },
       "Pause": {
         "properties": {
@@ -9587,6 +9587,10 @@
           "command": {
             "$ref": "#/components/schemas/Pass"
           },
+          "invocation": {
+            "type": "string",
+            "title": "Invocation"
+          },
           "count": {
             "anyOf": [
               {
@@ -9602,6 +9606,7 @@
         "type": "object",
         "required": [
           "command",
+          "invocation",
           "count"
         ],
         "title": "WaitingPass"

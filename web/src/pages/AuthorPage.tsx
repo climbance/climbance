@@ -83,15 +83,15 @@ function Inbox({ read }: { read: InboxFigures }) {
             ...read.waiting.map((one) => ({
               key: one.command,
               cells: [
-                <code key="c">{one.command}</code>,
+                <code key="c">{one.invocation}</code>,
                 waitingLine(one),
                 one.count ? (
                   <Button
                     key="b"
                     variant="ghost"
                     size="icon"
-                    aria-label={`${COPY} ${one.command}`}
-                    onClick={() => navigator.clipboard.writeText(one.command)}
+                    aria-label={`${COPY} ${one.invocation}`}
+                    onClick={() => navigator.clipboard.writeText(one.invocation)}
                   >
                     <Copy className="size-3" />
                   </Button>

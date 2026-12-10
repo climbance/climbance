@@ -130,19 +130,19 @@ export const answeredBy = (one: RequestRow) => (one.kept ? 'kept' : one.status);
 export const NO_FEEDBACK = 'No feedback is stored.';
 export const NO_FAULT = 'No run faulted in the period.';
 export const NO_CALL = 'No model call in the period.';
-export const NO_CORRECTION = 'no correction stands; run difficulty correct first';
+export const NO_CORRECTION = 'Fit and store a correction with climb difficulty correct --write first.';
 
 // what each pass would ask about now, said in the pass's own terms
 const WAITING_WHAT: Record<WaitingPass['command'], [string, string]> = {
   'claim --by-hand': ['of your attempts carries no claim of yours', 'of your attempts carry no claim of yours'],
-  'match --by-hand': ['canonical carries no match of yours', 'canonicals carry no match of yours'],
+  'match --by-hand': ['canonical has templates left to review', 'canonicals have templates left to review'],
   'difficulty judge': [
     'served problem carries no rating under the standing correction',
     'served problems carry no rating under the standing correction',
   ],
 };
 
-export function waitingLine(one: WaitingPass): string {
+export function waitingLine(one: Pick<WaitingPass, 'command' | 'count'>): string {
   if (one.count == null) return NO_CORRECTION;
   if (one.count === 0) return CLEAR;
   const [single, many] = WAITING_WHAT[one.command];

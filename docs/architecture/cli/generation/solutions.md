@@ -21,10 +21,9 @@ reference or naive.
 - **The naive solution is stored at landing, as the reference is.** A replay
   re-runs the search over the stored problem, and re-deriving the naive
   solution would re-pay the call that wrote it.
-- **The role is stored, because all three roles are verified against the same
-  cases.** Passing says nothing about which role a solution holds, and a
-  reader taking a reference for a canonical would teach the approach the card
-  exists to replace.
+- **Landing stores verification runs for the canonical and reference.**
+  The speedup search records its timing evidence separately. The role tells
+  a reader which solution demonstrates the form.
 
 ## Several canonicals
 
@@ -36,20 +35,12 @@ reference or naive.
   teaches.** Two approaches to one problem is the ordinary case, and two
   canonicals let one rung cover a core template and an optional one. A
   problem carrying one canonical can teach one form.
-- **A template is the origin of a problem, and never the origin of its later
-  solutions.** The later canonicals are enumerated: a call over a landed
-  problem proposes the approaches that solve it, and each proposal is
-  generated as its own canonical. Asking for a solution by template would
-  reach only forms someone authored, where enumeration reaches the techniques
-  no card covers.
-- **Enumeration is deferred until a ladder needs a second canonical for the
-  matcher to read.** No code proposes further canonicals today, so each
-  problem carries the canonical the generator wrote.
-- **A later canonical carries less assurance than the first.** The case set
-  was built to kill mutants of the first canonical, so a second approach
-  passing those cases was never tested on its own failure modes. The later
-  canonical is stored and it teaches. Re-running the mutation loop over the
-  later canonical would close the gap.
+
+**Planned** enumeration starts when a ladder needs a second canonical.
+It will propose approaches from the stored problem to reach techniques no
+card covers. Each proposed canonical must pass the existing cases. Those
+cases were built against the first canonical's failure modes.
+[Enumeration](enumeration.md)
 
 ## What a solution is not
 

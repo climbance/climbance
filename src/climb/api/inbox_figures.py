@@ -1,6 +1,7 @@
 """The inbox's figures, read from the store on each load:
 `web-app/pages/author/inbox/README.md`."""
 
+import shlex
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -42,7 +43,7 @@ LATEST_FAULTS = 10
 
 
 class Pass(StrEnum):
-    """The command that clears what waits, as the author runs it."""
+    """The inbox pass identifiers used by API clients."""
 
     CLAIM = "claim --by-hand"
     MATCH = "match --by-hand"
@@ -51,6 +52,7 @@ class Pass(StrEnum):
 
 class WaitingPass(BaseModel):
     command: Pass
+    invocation: str
     # None where no correction stands, so `difficulty judge` cannot run
     count: int | None
 
@@ -221,10 +223,22 @@ def _waiting(root: Database, author_id: str, corpus: _Corpus) -> list[WaitingPas
         rated = {one.problem_id for one in corpus.ratings if one.correction_id == correction.id}
         unrated = sum(1 for one in corpus.problems if one.served and one.id not in rated)
     return [
-        WaitingPass(command=Pass.CLAIM, count=len(claim)),
+        WaitingPass(
+            command=Pass.CLAIM,
+            invocation=shlex.join(
+                ["climb", "claim", "attempts", "--by-hand", f"--user={author_id}"]
+            ),
+            count=len(claim),
+        ),
         # a question is a canonical against one card; the page counts canonicals
-        WaitingPass(command=Pass.MATCH, count=len({one.solution.id for one in questions})),
-        WaitingPass(command=Pass.DIFFICULTY, count=unrated),
+        WaitingPass(
+            command=Pass.MATCH,
+            invocation="climb match --by-hand",
+            count=len({one.solution.id for one in questions}),
+        ),
+        WaitingPass(
+            command=Pass.DIFFICULTY, invocation="climb difficulty judge --write", count=unrated
+        ),
     ]
 
 

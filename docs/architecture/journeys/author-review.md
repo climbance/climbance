@@ -44,16 +44,17 @@ gives its rules.
   counts the items waiting and names the command that clears it. A press
   copies the command, and the author pastes it into the terminal.
   `../web-app/pages/author/inbox/README.md` gives each row's count.
-- **`claim --by-hand` counts the author's own attempts with no user claim.**
+- **`claim attempts --by-hand` counts eligible attempts for the signed-in
+  author.** It takes one attempt per problem that still needs a user claim.
   `attempt-claims` appends an attempt claim with `source` `user`. Mastery and
   the eval set read the author's claims.
-- **`match --by-hand` counts the canonicals with no user template match.**
+- **`match --by-hand` counts canonicals with candidate pairs left to review.**
   The pass appends a template match, and the ladder of each card is derived
   from the template matches.
-- **`difficulty judge` counts the served problems with no rating under the
-  standing correction.** `difficulty` draws each problem and stores a
-  difficulty rating, as `../cli/difficulty/judge.md` gives under The run.
-  With no standing correction, the row says to run `difficulty correct` first.
+- **`difficulty judge --write` rates served problems missing a judge rating
+  under the standing correction.** The command reuses stored draws, as
+  `../cli/difficulty/judge.md` describes.
+  With no standing correction, fit one with `difficulty correct --write`.
 - **A row counting nothing reads `clear`**, and stays on the page. A row that
   vanished could equally mean a figure that failed to load.
 
@@ -123,9 +124,10 @@ gives its rules.
 - **The generation page reads the drafts per writing state, the landing rate,
   the spend per landed problem and the corpus by template.** A held state's
   row names its oldest draft's age.
-- **`climb generate --resume` re-enters every held draft.** `generation`
-  resumes each draft at the first step whose configuration or prompt hash
-  moved, as `../cli/generation/states.md` gives.
+- **`climb generate --drafts` shows which drafts a resume can advance.**
+  `--resume` reruns the first changed step or continues at the first
+  unfinished step. A draft still waiting for a separating case can stay
+  held, as `../cli/generation/states.md` describes.
 - **`climb generate` writes new problems for a template.** Each landed
   problem then reads as `unrated` on the problems page until the next
   `difficulty judge` run rates the problem.
@@ -139,9 +141,9 @@ gives its rules.
 | Step | Stores | Read later by |
 |---|---|---|
 | Opening any author page | nothing | none |
-| `claim --by-hand` | an attempt claim with `source` `user`, on the author's attempt | `mastery`, crediting the techniques; the eval set |
+| `claim attempts --by-hand` | an attempt claim with `source` `user`, on the author's attempt | `mastery`, crediting the techniques; the eval set |
 | `match --by-hand` | a template match with `source` `user` | the ladder, in `cards-and-recall.md` |
-| `difficulty judge` | the draws and a difficulty rating per problem | the standing difficulty; `mastery`, for the standing score |
+| `difficulty judge --write` | new readable draws and a rating when enough draws exist | the standing difficulty; `mastery`, for the standing score |
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |

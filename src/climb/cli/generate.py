@@ -212,12 +212,15 @@ def shown(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Datab
     if args.card or args.template or args.gaps or args.difficulty:
         parser.exit(2, "generate: --draft names the draft it reads, so it is aimed at nothing\n")
     draft = one_of(DraftStore(root).all(), args.draft, parser, "draft")
+    bench = chosen_bench(args, parser)
+    if draft.state not in (WritingState.REJECTED, WritingState.LANDED):
+        bench, _ = subscribed(bench)
     print(
         report(
             draft,
             written_for(CardStore(root).all(), draft),
             OutcomeLog(root).for_writing(draft.id),
-            chosen_bench(args, parser),
+            bench,
         )
     )
 

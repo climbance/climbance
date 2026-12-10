@@ -1,10 +1,11 @@
 # Enumerating a problem's other solutions
 
-Deferred until a ladder needs a second canonical for the matcher to read, as
-`solutions.md` gives. No code runs the steps below yet.
+A landed problem carries one canonical, written for its target.
 
-A landed problem carries one canonical, written for what its target named.
-Every other way to solve it is found afterwards, over the stored problem.
+## Planned
+
+Enumeration will add other ways to solve a stored problem once a ladder
+needs a second canonical for the matcher to read.
 
 1. The statement, the cases it carries and the canonical it already has.
 2. A call proposes the approaches that solve it, each as a name and a one-line

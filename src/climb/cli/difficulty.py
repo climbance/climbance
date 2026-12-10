@@ -81,12 +81,20 @@ def judged(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Data
     for held_draw in draw_log.all():
         stored.setdefault(held_draw.problem_id, []).append(held_draw)
     print(f"difficulty: {len(todo)} problem(s) to rate under correction {correction.id[:8]}")
-    sender, calls = transport(args, parser), CallLog(root)
+    held_by_problem = {
+        problem.id: [d for d in stored.get(problem.id, []) if current(d, problem.statement)]
+        for problem in todo
+    }
+    needs_calls = args.budget > 0 and any(
+        len(held) < correction.draws for held in held_by_problem.values()
+    )
+    sender = transport(args, parser) if needs_calls else None
+    calls = CallLog(root)
     spend, lock, counts = Spend(args.budget), threading.Lock(), Counter[str]()
 
     def one(problem: Problem) -> None:
-        held = [d for d in stored.get(problem.id, []) if current(d, problem.statement)]
-        new = fresh(problem, correction.draws - len(held), sender, calls, spend)
+        held = held_by_problem[problem.id]
+        new = fresh(problem, correction.draws - len(held), sender, calls, spend) if sender else []
         if args.write:
             for made in new:
                 draw_log.append(made)
@@ -113,7 +121,7 @@ def judged(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Data
         f" {correction.draws} readable draws; spent ${spend.spent:.4f}"
     )
     if not args.write:
-        print("difficulty: nothing stored; --write stores the draws and the ratings")
+        print("difficulty: preview logs model calls. Use --write to keep new draws and ratings.")
 
 
 class Spend:

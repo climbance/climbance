@@ -13,10 +13,6 @@ work: an author names no solution, so nothing is authored here either.
   inference,
   and the record names `generator` as its source. No call is paid to learn
   what the generator was told to write.
-- **No other canonical asserts anything.** The rest are enumerated from the
-  problem itself, and nobody named a form for them. So every template they
-  display is the matcher's answer, and one generator's match per problem is
-  the most there can be.
 - **A generator's match carries no configuration**, as a user match
   carries none. The all-or-none rule is about machine matches, which are
   re-derivable
@@ -35,9 +31,7 @@ work: an author names no solution, so nothing is authored here either.
 - **The same fact sits on the problem and in a match.** `target_template_id`
   names the template the problem's target named, and the first canonical's
   match names the same one. They cannot drift, because generation writes both
-  in one act. The canonicals of a problem written for a technique target still
-  carry their own matches, once that target lands, as `generation/problem.md`
-  defers it.
+  in one transaction.
 
 ## What the matcher answers
 
@@ -50,27 +44,16 @@ work: an author names no solution, so nothing is authored here either.
   the cards whose technique its problem carries, which bounds the pairs a call
   asks about and keeps a per-pair negative finite. The scoping survived the
   subject moving, because a solution answers exactly one problem.
-- **The matcher's record is deferred** where that scoping
-  does not reach: a solution displaying a form outside its problem's carded
-  techniques is a pair nothing offers. Whether the record then becomes one
-  naming the templates it found is the open question. Either shape must give
-  staleness by configuration: a re-run reads the solutions not yet read at the
-  current prompt hash, and nothing else.
+- **Each answered call writes one verdict per candidate template.** Templates
+  outside the problem's carded techniques receive no verdict from the call.
 - **Written after the solution lands, never before.** The template is minted
   at card import, and the solution when the problem lands. So a match cannot
   be authored against a seed file.
 - **Procedure templates are excluded.** A framing procedure is displayed by
   every solution its technique reaches, so a per-solution verdict carries no
   information.
-- **Re-derivation is the normal path, not an exception.** A attempt claim
-  asks about one attempt, and the question never changes. A match asks about a
-  template against a corpus of solutions that grows with every enumeration run.
-- **An empty answer is negatives, not a decline.** A call naming no template
-  asserts that each candidate it was given does not match. A claim naming
-  nothing answers nothing, and the difference is in the record shape rather
-  than in the model's behaviour. The stored form of an empty answer follows
-  the deferred shape, and either way it is a verdict rather than a refusal to
-  read.
+- **An empty list records a negative on every offered template.** A failed
+  call leaves those pairs open for a later run.
 
 ## Which match stands
 
@@ -88,17 +71,19 @@ work: an author names no solution, so nothing is authored here either.
   displays some template of the card. No record asserts in one place that a
   problem belongs to a card, so no record is rewritten when one verdict
   changes.
-- **A user record settles what stands, not what has been read.** The run path
-  skips a solution only where the hand pass settled every pair the call would
-  have asked about. So the record a skip needs follows the deferred shape. The
-  eval reads pairs matched by hand on purpose, because reading them is the
-  measurement.
+- **A run skips a card and canonical when every candidate pair is settled.**
+  Each pair needs a user verdict or a machine verdict at the requested
+  configuration and prompt hash. One missing verdict reopens the whole
+  question. `--fresh` asks it again even when every pair is settled.
 - **A user match records the verdicts its author saw**, as a claim does. It is
   written on every pair the answer settles, negatives included, because the
   pairs the user saw are a fact about the sitting rather than about the
   verdict.
 
-## Scoring a matcher
+## Planned
+
+A matcher score is planned for the first comparison of two matcher
+configurations. The current `climb score` command scores attempt claims.
 
 - **Agreement is per pair, grouped per template.** A call carrying six pairs
   saves requests, and is not a unit of truth. Grouping follows the ladder: a
@@ -117,6 +102,3 @@ work: an author names no solution, so nothing is authored here either.
   eval set is matched by hand from the templates alone, and configurations are
   compared over the pairs both read. The rules `classifier.md` gives for
   scoring an attempt claim apply here unchanged.
-- **The matcher score is deferred until two matcher configurations are
-  compared.** `climb score` scores attempt claims alone today, and no command
-  scores a match.

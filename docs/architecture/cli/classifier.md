@@ -41,11 +41,10 @@ product-owned and global, as the solution is.
   staleness keyed on the prompt hash of what was sent, and re-derivable at any
   time. A claim carries one problem's criteria, and a solution claim carries
   the whole vocabulary's, so any criteria edit re-reads every canonical.
-- **Two writers, and the user's stands first**, as a claim resolves. A user
-  reading adjudicates rather than testifies: nobody sat for a canonical, so the
-  user's reading is of code they did not produce. The user's solution claim
-  stands all the same, and it is the reference a configuration is scored
-  against.
+- **A stored user claim takes precedence on its canonical.** The standing
+  claims on a problem's canonicals supply its techniques. The operator command
+  `climb claim solutions` runs the classifier. The hand pass and
+  `climb score` both operate on attempts.
 
 ## Attempt claims
 

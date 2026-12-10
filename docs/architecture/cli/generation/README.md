@@ -15,13 +15,11 @@ the next model call.
 | [`speedup-search.md`](speedup-search.md) | Steps 7 to 9 and 11: the input generator, the naive solution, the search |
 | [`mutation-loop.md`](mutation-loop.md) | Step 10: the mutants, the fuzz pass and the rounds |
 | [`replay.md`](replay.md) | Replaying the answering sites over stored problems |
-| [`enumeration.md`](enumeration.md) | Enumerating a problem's other solutions, deferred |
+| [`enumeration.md`](enumeration.md) | Planned enumeration of a problem's other solutions |
 
 ## Generating a problem
 
-1. The target: a template, naming the form the problem must be solvable by, or
-   a technique, naming only the skill. The technique target is deferred, as
-   `problem.md` gives.
+1. A template names the form the problem must be solvable by.
 2. The statement, the canonical solution and the first test cases, from one
    call.
 3. The canonical runs, and its outputs are read against the expected values

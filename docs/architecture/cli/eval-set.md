@@ -1,10 +1,9 @@
 # Eval set
 
-The eval set is the reference the classifier is scored against. One writer's
-blind claims cap at that writer's own consistency. The reference is therefore
-a set two writers reached: the user's blind pass, a frontier model reading the
-same attempts, and every divergence resolved by hand. `classifier.md` gives
-the classifier the set scores.
+`climb score` selects one eligible attempt per problem for the named user
+and uses its standing user claim as the reference. It accepts blind and
+revised claims. Adjudication is the operator's procedure for preparing that
+reference. `--stored` compares existing classifier answers without a call.
 
 ## Adjudicating the eval set
 

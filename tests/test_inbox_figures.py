@@ -1,3 +1,4 @@
+import shlex
 from datetime import UTC, date, datetime, timedelta
 
 from helpers import attempt, authoring, seed_problem, stored_problem
@@ -45,6 +46,16 @@ def test_an_empty_store_waits_on_nothing(database):
     }
     assert read.waiting_requests == read.answered_requests == read.feedback == read.faults == []
     assert read.attention == 0
+
+
+def test_the_inbox_supplies_runnable_commands_for_its_author(database):
+    author = "author with spaces"
+    rows = inbox_figures(database, author, NOW).waiting
+    assert {one.command: shlex.split(one.invocation) for one in rows} == {
+        Pass.CLAIM: ["climb", "claim", "attempts", "--by-hand", f"--user={author}"],
+        Pass.MATCH: ["climb", "match", "--by-hand"],
+        Pass.DIFFICULTY: ["climb", "difficulty", "judge", "--write"],
+    }
 
 
 def test_the_claim_pass_counts_the_authors_attempts_alone(database):

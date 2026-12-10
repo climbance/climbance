@@ -4,6 +4,11 @@ A verification run is one execution of a solution against a problem's cases.
 `../../api/runner.md` gives how the runner executes it and what a stored result
 means.
 
+`climb retime` runs each served problem's canonicals at the drill cap and
+appends a verification for each canonical. It prints cases that fail or
+take more than a tenth of the cap. Retiming leaves difficulty ratings
+to the judge and the author.
+
 - **A verification is its own record, because the outcome is a fact about the
   run.** The cap and the machine decide a timeout, and a crash can come from
   the runner rather than the solution. A result stored on the solution would
