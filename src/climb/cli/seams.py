@@ -20,6 +20,8 @@ def broken_seams(root: Database, now: datetime | None = None) -> dict[str, Found
 
 def seams(args: argparse.Namespace, parser: argparse.ArgumentParser, root: Database) -> None:
     """Every seam rule with its count of breaking rows and the first few."""
+    if args.show < 0:
+        parser.error("--show must be zero or greater")
     found = broken_seams(root)
     for rule, rows in found.items():
         print(f"{rule:<28} {len(rows)}")

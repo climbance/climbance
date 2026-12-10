@@ -70,3 +70,21 @@ def test_the_terminal_prunes_without_a_confirmation(database, monkeypatch, capsy
 
     assert "deleted 1 accounts" in capsys.readouterr().out
     assert kept(database) == set()
+
+
+def test_prune_keeps_a_candidate_who_signed_back_in(database, monkeypatch):
+    user_id = idle_since(database, "returned@example.com", 20)
+
+    def scanned(root, at):
+        found = idle_users(root, at)
+        assert found == [user_id]
+        session_id = hashed(opened(root, user_id))
+        with root.begin() as conn:
+            conn.execute(
+                update(sessions).where(sessions.c.id == session_id).values(last_used_at=NOW)
+            )
+        return found
+
+    monkeypatch.setattr("climb.log.idle.idle_users", scanned)
+    assert idle_accounts_deleted(database, NOW) == []
+    assert kept(database) == {user_id}

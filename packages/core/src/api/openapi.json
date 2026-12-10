@@ -2692,6 +2692,26 @@
         ],
         "title": "AssistantTurn"
       },
+      "AssistedRun": {
+        "properties": {
+          "sitting_id": {
+            "type": "string",
+            "title": "Sitting Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sitting_id",
+          "created_at"
+        ],
+        "title": "AssistedRun",
+        "description": "When the user reserved a code run in an assisted sitting."
+      },
       "Attempt": {
         "properties": {
           "id": {
@@ -9328,6 +9348,14 @@
             },
             "type": "array",
             "title": "Assistant Turns",
+            "default": []
+          },
+          "assisted_runs": {
+            "items": {
+              "$ref": "#/components/schemas/AssistedRun"
+            },
+            "type": "array",
+            "title": "Assisted Runs",
             "default": []
           },
           "assistant_suggestions": {

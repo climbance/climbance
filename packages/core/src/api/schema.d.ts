@@ -1153,6 +1153,19 @@ export interface components {
        */
       created_at: string;
     };
+    /**
+     * AssistedRun
+     * @description When the user reserved a code run in an assisted sitting.
+     */
+    AssistedRun: {
+      /** Sitting Id */
+      sitting_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
     /** Attempt */
     Attempt: {
       /** Id */
@@ -3594,6 +3607,11 @@ export interface components {
        * @default []
        */
       assistant_turns: components['schemas']['AssistantTurn'][];
+      /**
+       * Assisted Runs
+       * @default []
+       */
+      assisted_runs: components['schemas']['AssistedRun'][];
       /**
        * Assistant Suggestions
        * @default []

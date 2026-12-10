@@ -449,3 +449,10 @@ def test_a_rule_cannot_write(root, monkeypatch):
     monkeypatch.setattr("climb.cli.seams.SEAMS", [Seam("writes", writes)])
     with pytest.raises(DBAPIError, match="read-only"):
         broken_seams(root, NOW)
+
+
+def test_a_negative_display_limit_is_a_usage_error(root, monkeypatch, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        run_cli(monkeypatch, "seams", "--show", "-1")
+    assert stopped.value.code == 2
+    assert "--show" in capsys.readouterr().err

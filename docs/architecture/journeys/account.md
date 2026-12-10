@@ -62,8 +62,8 @@ enters the user's log and reaches their other devices through knowledge sync.
 
 - **Export the record saves every record of the user's log as one JSON
   file.** The web app downloads the file.
-- **The export holds every record an erasure deletes**, the card runs, the
-  recall attempts and the feedback included. `../concepts/log-records.md`
+- **The export includes card runs, recall attempts, assisted-run timestamps
+  and feedback.** `../concepts/log-records.md`
   gives the export.
 - **Exporting stores nothing.**
 
@@ -94,7 +94,7 @@ enters the user's log and reaches their other devices through knowledge sync.
   gives.
 - **Signing in again is a new sign-up under the pace**, and mints a new user,
   as `first-run.md` follows.
-- **The engine also deletes an account no session has used for 12 months.**
+- **The engine also deletes an account no session has used for 365 days.**
   `climb log prune` runs the deletion daily.
 
 ## What each step stores, and what reads it

@@ -7,6 +7,8 @@ deployed store, through the tunnel `../concepts/deployment.md` gives.
 - **The command prints each rule's id, its count of breaking rows, and the
   first five rows.** `--show` sets how many rows each rule prints. A row names
   the ids a reader needs to find the record, such as an attempt's id.
+  `--show 0` keeps counts and summaries only. A negative limit is a usage
+  error and exits 2.
 - **The command exits 1 when any rule is broken, and 0 when every rule
   holds.** A script running the checks then stops on a broken seam without
   reading the output.
@@ -18,8 +20,9 @@ deployed store, through the tunnel `../concepts/deployment.md` gives.
   code instead, so each rule cannot drift from the reader it checks.
   `claim-outside-vocabulary` reads the vocabulary's codes. `account-unpruned`
   reads the idle accounts `climb log prune` deletes.
-- **A rule's time thresholds are measured from the run's start.** The grace
-  period is seven days, and `GRACE` in `climb.cli.seam_rules` holds it.
+- **A rule's time thresholds are measured from the run's start.** Rows awaiting
+  a hand-off use a seven-day grace period where the rule specifies it. The
+  inactive-account rule allows one day after the 365-day pruning cutoff.
 - **A test builds a store keeping every hand-off, and the store reads
   clean.** The test then adds one breaking row per rule, and the rule reports
   that row. A rule with no breaking row in the test fails the test, so each

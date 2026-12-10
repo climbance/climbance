@@ -22,9 +22,11 @@ from climb.log import (
     signed_in,
     whole_log,
 )
+from climb.log.assistant import reserve_run
 from climb.log.owned import KNOWLEDGE
 from climb.log.table import attempts, identities, sessions, users
 from climb.schema import FailureMode
+from climb.storage import Database
 
 AUTHOR = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -99,6 +101,34 @@ def test_a_user_s_log_reads_out_whole_and_alone(practised):
     assert {one.id for one in read.calls} == {f"call-{AUTHOR}", "call-1"}
 
 
+def test_export_includes_only_the_users_assisted_run_times(practised):
+    for user in (AUTHOR, OTHER):
+        (sitting,) = SittingStore(practised).all(user)
+        reserve_run(practised, sitting.id, sitting.started_at)
+        assert whole_log(practised, user).assisted_runs[0].sitting_id == sitting.id
+    (run,) = whole_log(practised, AUTHOR).assisted_runs
+    (owned,) = SittingStore(practised).all(AUTHOR)
+    assert (run.sitting_id, run.created_at) == (owned.id, owned.started_at)
+    assert erased(practised, AUTHOR)["assisted_runs"] == 1
+    assert len(whole_log(practised, OTHER).assisted_runs) == 1
+
+
+def test_export_sees_one_snapshot_if_the_log_is_erased_mid_read(practised, monkeypatch):
+    expected = whole_log(practised, AUTHOR)
+    read_sittings = SittingStore.all
+    writer = Database(engine=practised.engine)
+
+    def read_then_erase(store, user_id):
+        held = read_sittings(store, user_id)
+        erased(writer, user_id)
+        return held
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SittingStore, "all", read_then_erase)
+        assert whole_log(practised, AUTHOR) == expected
+    assert not whole_log(practised, AUTHOR).attempts
+
+
 def test_each_log_reader_reads_the_user_s_records_in_the_query(practised):
     """A reader given a user never loads another user's log to filter it."""
     log = AttemptLog(practised)
@@ -124,6 +154,7 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
         "sittings": [],
         "timers": [],
         "assistant_turns": [],
+        "assisted_runs": [],
         "assistant_suggestions": [],
         "suggestion_events": [],
         "attempts": [],

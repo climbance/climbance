@@ -124,10 +124,10 @@ doc = "content-repo/README.md"
 id = "image-registry"
 kind = "system"
 name = "Image registry"
-role = "Holds the engine's image, built on each push to main and pulled by digest."
+role = "Holds the engine's image, published after CI checks on main and pulled by digest."
 doc = "concepts/deployment.md"
 section = "Deploying an image"
-bullet = "A push to main builds the image"
+bullet = "A push or manual CI run on `main` can deploy"
 
 [[element]]
 id = "offsite-dumps"
@@ -135,8 +135,8 @@ kind = "system"
 name = "Off-server dump storage"
 role = "Keeps the scheduled database dumps away from the storage the database lives on."
 doc = "concepts/deployment.md"
-section = "The server"
-bullet = "The database is dumped on a schedule"
+section = "Backups and recovery"
+bullet = "The daily backup copies a compressed SQL dump"
 
 # Containers of the engine
 

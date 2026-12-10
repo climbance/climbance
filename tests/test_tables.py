@@ -50,7 +50,12 @@ from climb.knowledge.table import (
     subtopics,
     topics,
 )
-from climb.log.assistant.table import assistant_suggestions, assistant_turns, suggestion_events
+from climb.log.assistant.table import (
+    assistant_suggestions,
+    assistant_turns,
+    assisted_runs,
+    suggestion_events,
+)
 from climb.log.recall_table import (
     recall_attempt_case_results,
     recall_attempts,
@@ -144,7 +149,7 @@ from climb.schema import (
     Topic,
     Verification,
 )
-from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
+from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -214,6 +219,7 @@ STORED: list[Stored] = [
     Stored(TemplateMatch, template_matches, through_call=True),
     Stored(SiteOutcome, site_outcomes, through_call=True, required=frozenset({"call_id"})),
     Stored(AssistantTurn, assistant_turns),
+    Stored(AssistedRun, assisted_runs),
     Stored(Suggestion, assistant_suggestions),
     Stored(SuggestionEvent, suggestion_events),
     Stored(Sitting, sittings, elsewhere=frozenset({"pauses"})),
@@ -278,7 +284,6 @@ def test_a_table_holds_exactly_its_record_s_fields(stored):
 # a view's build stores that version at the last refresh.
 WITHOUT_A_RECORD = {
     "assistant_requests",
-    "assisted_runs",
     "corpus_version",
     "corpus_view_builds",
     "difficulty_rating_draws",

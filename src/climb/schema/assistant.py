@@ -15,6 +15,13 @@ class AssistantTurn(BaseModel):
     created_at: datetime
 
 
+class AssistedRun(BaseModel):
+    """When the user reserved a code run in an assisted sitting."""
+
+    sitting_id: str
+    created_at: datetime
+
+
 class Suggestion(BaseModel):
     model_config = ConfigDict(frozen=True)
 

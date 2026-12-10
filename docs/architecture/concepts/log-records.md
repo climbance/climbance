@@ -2,8 +2,9 @@
 
 The rules every record of a user's private log follows. The log holds the
 user's attempts, the techniques each used, why each went the way it did, the
-study a card run tracks, and the knowledge log. Every record of it is
-append-only apart from the sitting, which is revised while the sitting runs.
+study a card run tracks, and the knowledge log. The sitting and timer stores
+update their records as practice runs. Attempts and their verdicts are
+append-only.
 
 ## Every record keyed to an attempt
 
@@ -17,9 +18,12 @@ what order", and each record's own section says who wins.
 
 ## One user's log
 
-- **One user's log is every sitting, test run, attempt, attempt
-  verification, attempt claim and self-label keyed to that user**,
-  and the calls a model made about the user's code or for the user's request.
+- **The practice log follows the user across sittings, timers, attempts,
+  test runs, card runs and recalls.** It includes predictions, verification
+  results, claims and self-labels, feedback, runner faults and retirement
+  requests. Assisted sittings also contribute turns, suggestions, suggestion
+  events, and the sitting and timestamp of each reserved code run. The log
+  includes calls made about the user's code or for their request.
 - **The knowledge log is part of it**: the user's answers, stints, module status
   changes, focuses, lesson marks, setting changes, limit raises and module
   orders, as `../api/knowledge-log.md` gives them. An erasure removes them
@@ -27,7 +31,11 @@ what order", and each record's own section says who wins.
 - **A reader given a user reads that user's records in its query.** No command
   loads every user's log to filter it, so the author's log, which every eval
   reads, never mixes with another user's.
-- **`climb log export` prints one user's whole log as JSON.**
+- **`climb log export --user <id>` prints one user's activity as JSON.**
+  Without `--user` it selects `CLIMB_DEV_LOGIN`, falling back to `local`.
+  The CLI and the Settings download read the same database snapshot per
+  export. Sign-in identities, session tokens and in-flight request locks
+  are outside the activity log.
 
 ## Erasure
 
@@ -49,6 +57,3 @@ what order", and each record's own section says who wins.
   operator. An erasure keeps the account, and `climb log delete` deletes it
   as the account menu does. A user acting without the operator needs both
   acts in the app.
-- **The export is the JSON `climb log export` prints, saved as a file.** It
-  holds every record an erasure deletes, the card runs and the recall attempts
-  included.

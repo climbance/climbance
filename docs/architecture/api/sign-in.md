@@ -42,7 +42,7 @@ credential handling is the engine's own.
   the login page says today's places are taken.** A person refused comes back
   on a later day. A waitlist was rejected: letting a listed person in later
   needs an email to tell them, and the engine sends no email.
-- **The author blocks an abusive account by deleting it with `climb log
+- **The author removes an abusive account with `climb log
   delete --user`.** The command runs the deletion the account menu runs, and
   asks for the user id typed back, as `climb log erase` does. A
   block that keeps the email from signing up again is deferred until one
@@ -134,15 +134,17 @@ credential handling is the engine's own.
 - **Deleting the account erases the log, then deletes the user in the same
   transaction.** The user's identities and sessions go with it. Signing in
   again is a new sign-up under the limits and mints a new user.
-- **The engine deletes an account no session has signed a request in for 12
-  months, as the user's own deletion does.** Open sign-up
+- **The engine deletes an account no session has used for at least 365
+  days, as the user's own deletion does.** Open sign-up
   leaves accounts nobody returns to, each holding an email and a log. Short
   of that period the record is kept, since the board and the schedule read
-  it. The privacy policy states this period, the backups' 30 days and the
-  logs' 14 days.
+  it. The privacy policy states the retention periods.
+  The backup settings are documented in
+  [Deployment](../concepts/deployment.md#backups-and-recovery).
 - **`climb log prune` runs this deletion, once a day, from a timer on the
   server beside the dumps.** The latest use of any session counts, and a
-  user no sign-in row names counts from its minting. The command
+  user no session names counts from its minting. Pruning rechecks each
+  candidate under the account lock before deleting it. The command
   asks for no confirmation, since no one is at the terminal when the timer
   runs it.
 - **The deletion asks for the account's name typed back, and the engine checks

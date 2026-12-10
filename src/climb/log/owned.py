@@ -91,7 +91,7 @@ from climb.schema import (
     TestRun,
     Timer,
 )
-from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent
+from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -116,6 +116,7 @@ class UserLog(BaseModel):
     # timed practice: `api/sitting.md`, The timer
     timers: list[Timer] = []
     assistant_turns: list[AssistantTurn] = []
+    assisted_runs: list[AssistedRun] = []
     assistant_suggestions: list[Suggestion] = []
     suggestion_events: list[SuggestionEvent] = []
     attempts: list[Attempt]
@@ -145,6 +146,12 @@ class UserLog(BaseModel):
 
 
 def whole_log(root: Database, user_id: str) -> UserLog:
+    with root.transaction(), root.begin() as conn:
+        conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+        return _export(root, user_id)
+
+
+def _export(root: Database, user_id: str) -> UserLog:
     log = AttemptLog(root)
     held = SittingStore(root).all(user_id)
     exchanges = turns(root, *(one.id for one in held))
@@ -154,6 +161,16 @@ def whole_log(root: Database, user_id: str) -> UserLog:
     named.update(one.call_id for one in exchanges)
     with root.connect() as conn:
         named |= set(conn.execute(select(calls.c.id).where(calls.c.user_id == user_id)).scalars())
+        run_times = (
+            conn.execute(
+                select(assisted_runs.c.sitting_id, assisted_runs.c.created_at)
+                .join(sittings)
+                .where(sittings.c.user_id == user_id)
+                .order_by(assisted_runs.c.appended)
+            )
+            .mappings()
+            .all()
+        )
         rows = conn.execute(
             select(calls).where(calls.c.id.in_(named)).order_by(calls.c.appended)
         ).mappings()
@@ -164,6 +181,7 @@ def whole_log(root: Database, user_id: str) -> UserLog:
             "sittings": held,
             "timers": TimerStore(root).all(user_id),
             "assistant_turns": exchanges,
+            "assisted_runs": run_times,
             "assistant_suggestions": suggestions,
             "suggestion_events": events_for(root, *(one.id for one in suggestions)),
             "attempts": log.attempts(user_id),

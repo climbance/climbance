@@ -30,7 +30,7 @@ flowchart TB
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     subscriptions["Claude and ChatGPT subscriptions<br/>Answer generation's call sites through the claude -p and codex exec CLIs, on the author's own plans."]
     content_repo["Content repository<br/>The private repository of authored cards and modules under content/, seeded into the store."]
-    image_registry["Image registry<br/>Holds the engine's image, built on each push to main and pulled by digest."]
+    image_registry["Image registry<br/>Holds the engine's image, published after CI checks on main and pulled by digest."]
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
     learner -->|"practises in a browser [a web browser]"| engine
     author -->|"generates, reviews and seeds [a terminal]"| engine
@@ -54,7 +54,7 @@ flowchart TB
     model_router["Model router<br/>Reaches every model served over an API as chat completions, each request pinned to one endpoint."]
     subscriptions["Claude and ChatGPT subscriptions<br/>Answer generation's call sites through the claude -p and codex exec CLIs, on the author's own plans."]
     content_repo["Content repository<br/>The private repository of authored cards and modules under content/, seeded into the store."]
-    image_registry["Image registry<br/>Holds the engine's image, built on each push to main and pulled by digest."]
+    image_registry["Image registry<br/>Holds the engine's image, published after CI checks on main and pulled by digest."]
     offsite_dumps["Off-server dump storage<br/>Keeps the scheduled database dumps away from the storage the database lives on."]
     subgraph engine["Climbance"]
         web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
