@@ -63,13 +63,21 @@ def seed_module(
         progress("diagrams", len(todo))
     result = ModuleSeedResult(diagrams=len(todo))
     with root.begin() as conn:
-        store(conn, todo, drawn, tool)
-        of_module = select(questions.c.slug, questions.c.retired_at).join(modules)
-        retired = {
-            row.slug
-            for row in conn.execute(of_module.where(modules.c.slug == source.slug))
-            if row.retired_at is not None
-        }
+        existing = conn.execute(
+            select(modules.c.id, modules.c.retired_at)
+            .where(modules.c.slug == source.slug)
+            .with_for_update()
+        ).one_or_none()
+        if existing is not None and existing.retired_at is not None:
+            return ModuleSeedResult(refused=[f"module {source.slug} is retired"])
+        existing_id = existing.id if existing is not None else None
+        retired = set(
+            conn.scalars(
+                select(questions.c.slug).where(
+                    questions.c.module_id == existing_id, questions.c.retired_at.is_not(None)
+                )
+            )
+        )
         reused = [
             f"{raw['id']}: a retired slug is never reused"
             for bank in source.banks
@@ -78,7 +86,8 @@ def seed_module(
         ]
         if reused:
             return ModuleSeedResult(refused=reused)
-        module_id = _module(conn, source)
+        store(conn, todo, drawn, tool)
+        module_id = _module(conn, source, existing_id)
         subs = _topics(conn, source, module_id, result)
         progress("subtopics", result.subtopics)
         result.questions = _questions(conn, source, module_id, subs, result)
@@ -90,10 +99,9 @@ def seed_module(
     return result
 
 
-def _module(conn: Connection, source: ModuleSource) -> str:
+def _module(conn: Connection, source: ModuleSource, found: str | None) -> str:
     course = source.course
     graph = {key: value for key, value in (source.graph or {}).items() if key != "lesson"}
-    found = conn.execute(select(modules.c.id).where(modules.c.slug == source.slug)).scalar()
     module = Module.model_validate(
         {
             "id": found or new_id(),
@@ -301,7 +309,7 @@ def retire_module(slug: str, *, root: Database) -> int:
     """Retires a module whose files are gone, with every row it holds, and
     returns how many rows were retired. Its slugs are never seeded again."""
     with root.begin() as conn:
-        found = conn.execute(select(modules.c.id).where(modules.c.slug == slug)).scalar()
+        found = conn.scalar(select(modules.c.id).where(modules.c.slug == slug).with_for_update())
         if found is None:
             raise LookupError(f"no module '{slug}'")
         conn.execute(delete(concepts).where(concepts.c.module_id == found))

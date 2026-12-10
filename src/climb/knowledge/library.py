@@ -3,7 +3,6 @@ layout."""
 
 import json
 import re
-import shutil
 import subprocess
 import tempfile
 import urllib.request
@@ -132,13 +131,18 @@ def write(url: str, body: bytes, kind: str, into: Path, on: date) -> None:
 
 def fetch(url: str, source: Path, on: date, body: bytes, kind: str) -> Path:
     """Keep the fetch as the snapshot of `on`, unless its text matches."""
-    with tempfile.TemporaryDirectory() as scratch:
+    source.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=source) as scratch:
         fresh = Path(scratch) / "snapshot"
         write(url.split("#")[0], body, kind, fresh, on)
         if (kept := snapshots(source)) and text(kept[-1]) == text(fresh):
             return kept[-1]
         into = source / on.isoformat()
-        shutil.rmtree(into, ignore_errors=True)
-        source.mkdir(parents=True, exist_ok=True)
-        shutil.move(fresh, into)
+        try:
+            fresh.rename(into)
+        except OSError:
+            if not (into / "meta.json").is_file():
+                raise
+            if text(into) != text(fresh):
+                raise ValueError(f"the snapshot for {on} already holds different text") from None
         return into

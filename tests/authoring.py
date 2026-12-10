@@ -79,7 +79,10 @@ def written(
     )
     graph = ""
     for slug, (teaches, text) in lessons.items():
-        graph += f'[lesson.{slug}]\nfile = "lessons/{slug}.md"\nteaches = {json.dumps(teaches)}\n'
+        graph += (
+            f'[lesson.{slug}]\ntitle = "{slug}"\nfile = "lessons/{slug}.md"\n'
+            f"teaches = {json.dumps(teaches)}\n"
+        )
         (root / "lessons" / f"{slug}.md").write_text(text)
     (root / "graph.toml").write_text(graph)
     (root / "banks" / "t" / "sub.toml").write_text(_bank(questions))

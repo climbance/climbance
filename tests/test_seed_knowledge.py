@@ -263,6 +263,8 @@ def _top(line: str) -> str:
 @pytest.mark.parametrize(
     ("files", "refusal"),
     [
+        ({"graph": GRAPH.replace('title = "Names"\n', "")}, "lesson names: title"),
+        ({"graph": GRAPH.replace('title = "Names"', 'title = ""')}, "lesson names: title"),
         ({"types": CHOICE.replace("[q.detail]", "colour = 1\n[q.detail]")}, "colour"),
         ({"types": CHOICE + 'example = ""\n'}, "detail.example"),
         ({"graph": _top('needs = { types = ["nowhere"] }')}, "unknown subtopic 'nowhere'"),
@@ -375,14 +377,16 @@ def test_a_retired_module_keeps_every_row_and_leaves_the_snapshot(database, tmp_
     assert snapshot(database)["courses"] == []
 
 
-def test_a_retired_module_is_not_seeded_again(database, tmp_path):
-    """Its questions are retired, and a retired slug is never reused."""
+@pytest.mark.parametrize("replacement", [CHOICE, CHOICE.replace('id = "types-1"', 'id = "new"')])
+def test_a_retired_module_is_not_seeded_again(database, tmp_path, replacement):
+    """The module stays retired even when every incoming question is new."""
     seed_module(read_module(authored(tmp_path)), root=database)
     retire_module("python", root=database)
 
-    result = seed_module(read_module(authored(tmp_path / "again")), root=database)
+    again = authored(tmp_path / "again", types=replacement, flow="")
+    result = seed_module(read_module(again), root=database)
 
-    assert result.refused
+    assert result.refused == ["module python is retired"]
     assert snapshot(database)["courses"] == []
 
 

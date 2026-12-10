@@ -109,11 +109,9 @@ gives its rules.
 - **A change to a question, a lesson or a card is an edit in the content
   repository, then `climb seed`.** `seed` refreshes the content tables and
   retires each row a log record references, as `../cli/seed.md` gives.
-- **`climb module reverify <module>` asks the module's panel again for each
-  due claim and prompt artefact.** The command appends each check to the
-  concept files, and writes each prompt artefact's answers to its samples
-  file, in `content/`. `../cli/seed.md` gives the command. Each call it sends
-  is in the call log.
+- **`climb module reverify <module>` reruns due model witnesses.** It
+  appends the results to the concept files and logs the model calls.
+  [Seed and reverification](../cli/seed.md)
 - **The cards page names each core template no solution displays as a gap.**
   The gap names the template the next `climb generate` run needs.
 
@@ -147,7 +145,7 @@ gives its rules.
 | `climb problem --retire` | the problem's status and reason | `problems`, which stops serving it; `mastery`, which drops a defective problem's attempts; the inbox's answered requests |
 | `climb problem --keep` | a keep with its note | the inbox, which reads the requests before it as answered; the problems page's `requested` flag |
 | `climb problem --rate` | a difficulty rating with `source` `user` | the standing difficulty, as `difficulty judge` does |
-| `climb module reverify` | the checks in the concept files, the answers in `samples/<artefact>.toml`, and a call per answer in the call log | `climb module check`, which holds each stored answer to its key, as rule 36 in `docs/authoring/rules.md` gives; `climb seed`, which carries each prompt artefact's stored answers into the snapshot, where a queue replays them in `knowledge-queue.md`; the spend page, which reads each call as `uncited` |
+| `climb module reverify` | Witness results in the concept files and model calls in the call log | The module check reads the results. The spend page counts the calls as `uncited`. |
 | `climb seed` | the content tables and the concepts | `snapshot`, for the web app, in `knowledge-queue.md` and `first-run.md`; the questions page, for the concepts |
 | `climb generate`, `--resume` | drafts, site outcomes, and each landed problem with its cases and solutions | the problem listing, in `sitting.md`; the generation and problems pages |
 

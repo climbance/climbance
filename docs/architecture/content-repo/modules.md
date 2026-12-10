@@ -108,8 +108,8 @@ the seed drew.
   5.5 MB library into a WebView and showed the diagram after 2.2 to 2.8 s.
 - **The seed draws with mermaid-cli in headless Chromium, on the author's
   machine.** The drawing tool lives in `tools/diagrams/`, outside the npm
-  workspace, so installing the engine downloads no browser. A seed that meets
-  a source it has not drawn, without the tool installed, fails.
+  workspace. Run `just diagrams-install` before seeding a module with Mermaid.
+  Each seed reads the tool version to decide which drawings it can reuse.
 - **The seed prepares each SVG before storing it.** Labels are SVG text
   rather than HTML, styles are inlined, markers sit in `<defs>`, and each
   label's words are joined into one span. Entities in text are decoded, and

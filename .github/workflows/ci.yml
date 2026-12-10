@@ -1,5 +1,4 @@
-# One job, the same command a commit runs: lint, type-check, test, for the
-# engine and the frontend. The tests run against Postgres.
+# Check the engine and its clients against Postgres before deploying main.
 name: ci
 
 on:
@@ -51,15 +50,13 @@ jobs:
       # pyright is a node program; on the path, it is not downloaded per run
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
           cache-dependency-path: package-lock.json
       - uses: extractions/setup-just@v4
       - run: uv lock --check
       - run: uv sync
-      # the frontend's and the core's packages, which `just ci` type-checks,
-      # lints and tests against
-      - run: npm ci --workspace web --workspace packages/core
+      - run: npm ci
       # gVisor, for the tests that send a run through the broker's own
       # container. runsc runs only on Linux, so this runner is the one place
       # those tests run. A run starts with `--pull never`, so the submission's

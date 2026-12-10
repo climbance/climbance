@@ -40,7 +40,7 @@ typecheck:
 dead:
     uv run vulture
 
-# Type-check and lint the frontend; a warning fails it.
+# Type-check, lint and test the frontend.
 web-check:
     cd web && npm run --silent typecheck
     cd web && npm run --silent lint
@@ -83,13 +83,12 @@ mutate *args:
 fmt:
     uv run ruff format .
 
-# Lint, type-check, dead-code check and test, as a commit does, and the
-# frontend's own type check and lint.
-check: lint typecheck dead web-check test
+# Run the engine, web, shared core and editor checks.
+check: lint typecheck dead web-check core-test test
 
 # What CI runs: `check`, with the whole suite gated on coverage. The XML is
 # what CI's diff coverage reads.
-ci: lint typecheck dead web-check (coverage "--cov-report=term-missing:skip-covered" "--cov-report=xml")
+ci: lint typecheck dead web-check core-test (coverage "--cov-report=term-missing:skip-covered" "--cov-report=xml")
 
 # Enable the pre-commit and commit-msg hooks. Once per clone.
 hooks:

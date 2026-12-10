@@ -31,7 +31,11 @@ def refusals(source: ModuleSource) -> list[str]:
     found += _concepts(source)
     course = source.course
     kinds, code_kinds = course.get("kinds", []), course.get("code_kinds", [])
-    with_lessons = bool((source.graph or {}).get("lesson"))
+    lessons = (source.graph or {}).get("lesson", {})
+    for slug, lesson in lessons.items():
+        title = lesson.get("title")
+        if not isinstance(title, str) or not title.strip():
+            found.append(f"lesson {slug}: title must be a nonempty string")
     seen: dict[str, str] = {}
     for bank in source.banks:
         where = f"{bank.topic}/{bank.sub}"
@@ -43,7 +47,7 @@ def refusals(source: ModuleSource) -> list[str]:
                     found.append(f"{at}: lesson must be a string")
                 elif error := _lesson_ref(ref, source.lesson_texts):
                     found.append(f"{at}: lesson: {error}")
-            elif with_lessons:
+            elif lessons:
                 found.append(f"{at}: no lesson (every question names its lesson section)")
     return found
 

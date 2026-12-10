@@ -181,21 +181,30 @@ that this repository ignores.
 
 ## Running it
 
-Requires Python 3.15, `uv`, Node with npm, `just` and a Postgres server.
+Install Python 3.15.2 or later, `uv` and `just`. Use Node 26 with npm and a
+running Postgres server. CI uses Node 26 and Postgres 18.
+
+Create a local database and copy the example environment. Its connection URLs
+use the current Postgres role over a local socket. Adjust them for your server
+and set `CLIMB_DEV_LOGIN=local` in `.env` for local sign-in.
 
 ```
-uv sync
-npm install
+createdb climb
+cp .env.example .env
+uv sync --locked
+npm ci
 just migrate
 just app
 ```
 
-`.env` names the database in `DATABASE_URL`. For a local login without a
-sign-in provider, set `CLIMB_DEV_LOGIN=local`. To use the sitting assistant,
-set `OPENROUTER_API_KEY` in the API environment. Set `CLIMB_FEATURES=assistant`
-to give every signed-in user access. With the key alone, access is limited to
-the author. `just app` runs the API and the Vite dev server together. The page
-is at the address Vite prints.
+Open the local URL Vite prints and use the dev login. The API needs loopback
+port 8000 free. The public checkout starts with an empty catalogue. With the
+private repository at `content/`, publish the modules before their cards.
+[Content seeding](docs/architecture/cli/seed.md)
+
+To use the sitting assistant, set `OPENROUTER_API_KEY` in the API environment.
+Set `CLIMB_FEATURES=assistant` to give every signed-in user access. With the
+key alone, access is limited to the author.
 
 ```
 uv run pytest      # the Python suite, integration tests need TEST_DATABASE_URL
@@ -205,7 +214,7 @@ uv run climb --help
 ```
 
 [`CLAUDE.md`](CLAUDE.md) holds the conventions. Enable the git hooks once with
-`git config core.hooksPath .githooks`.
+`just hooks` in a maintainer checkout with the private `.githooks/words` file.
 
 ## Where things are
 

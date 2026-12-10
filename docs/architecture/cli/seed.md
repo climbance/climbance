@@ -4,6 +4,21 @@ The seed reads the authored files and writes the content tables. A re-seed
 refreshes what the files still hold, and the log keeps every reference it
 already made.
 
+## Publishing content
+
+From the engine checkout with the private repository at `content/`, run
+`just diagrams-install` for modules containing Mermaid, then
+`just seed-module <slug>` for each module the cards reference. The recipe
+runs the authoring checks before writing the module to `DATABASE_URL`.
+
+Run `uv run climb card check <card-slug>` on changed cards, then `just seed`
+to publish the cards. A card needs its primary module and any cited subtopics
+in the store. Check the JSON summary even on failure. A card batch can store
+accepted cards and exit with a rejection for another card. A re-seed keeps
+the identities of cards and templates with the same slugs.
+
+## Knowledge modules
+
 - **A seeded row a log record references is retired, never deleted.** This
   holds for a module, a topic, a subtopic, a question and a lesson. A deleted
   row would leave its answers and marks pointing at nothing.
@@ -14,12 +29,12 @@ already made.
 - **A question asking something new takes a new slug.** The old answers
   answered the old question, and a new slug keeps them from counting toward
   the new one. The old slug is retired.
-- **A module whose files are removed is retired by `climb module retire`**,
-  with every row it holds. The seed reads one module's directory, so a
-  directory that is gone retires nothing. The module's questions are retired
-  with it, so its files are never seeded again.
-- **A retired slug is never reused.** A reused slug would attach the old
-  answers to whatever question took it.
+- **`climb module retire <slug>` retires the module in the database.** The
+  command keeps its questions and lessons for log references and deletes its
+  concept rows. It leaves the authored files in place. A later seed refuses
+  the retired module even if the files contain entirely new questions.
+- **A retired question slug is never reused.** Reusing the slug would
+  attach the old answers to a different question.
 - **The author decides which of the two an edit is.** The seed sees changed
   text and cannot tell a clearer wording from a different question.
 - **The seed stores each concept of a module written by concept**: its slug,

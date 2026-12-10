@@ -41,6 +41,19 @@ def test_an_unchanged_source_records_the_check(tmp_path):
     assert json.loads((meta / "2026-11-10" / "meta.json").read_text())["checked_on"] == "2026-11-20"
 
 
+def test_two_changes_on_one_date_preserve_the_snapshot_a_quote_names(tmp_path):
+    """A read date can identify only one version of a source."""
+    root = module(tmp_path, URL, "The loop retests its condition.")
+    library = tmp_path / "library"
+    refresh([root], library, TODAY, served({URL: OLD, "https://example.org/a": "A."}))
+    found = refresh(
+        [root], library, TODAY, served({URL: "<p>Gone.</p>", "https://example.org/a": "A."})
+    )
+    assert "already holds different text" in found.failed[URL]
+    assert URL not in found.unchanged
+    assert (library / name(URL) / TODAY.isoformat() / "source.html").read_text() == OLD
+
+
 def test_a_quote_the_new_snapshot_holds_moves_its_read_on(tmp_path):
     """A changed page still holding the quote moves `read_on` to today."""
     root = module(tmp_path, f"{URL}#the-while-statement", "The loop retests its condition.")

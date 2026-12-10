@@ -158,9 +158,9 @@ precedence over this file.
 
 ## Checking
 
-- **The module check and the seed's own gate pass after every change.**
-  `rules.md` names what each checks. The content repository's pre-commit hook
-  and `just seed-module` both run them.
+- **The content repository's pre-commit hook checks the staged module.**
+  `just seed-module <slug>` checks the working files, then publishes them to
+  the configured database. [Seed](../architecture/cli/seed.md)
 - **`climb module status <slug>` prints which subtopics a module
   written by concept holds at each level**, with the concepts and the
   questions at each. A subtopic is written at a level once its concept file
@@ -176,6 +176,6 @@ precedence over this file.
 2. Write `modules/<slug>/CLAUDE.md` with the module's verification rules.
    Add `requirements.txt` where its snippets import a library, and
    `check.toml` where a rule skips something.
-3. Write L1 banks for every subtopic, then run the module check and `just
-   seed-module <slug>`. The web app fetches the seeded module as its next
-   snapshot.
+3. Write the Foundations banks at level 0 and run `just seed-module <slug>`.
+   The learner snapshot includes questions up to `released_level`, which
+   defaults to 0.
