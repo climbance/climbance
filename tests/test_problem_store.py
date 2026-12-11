@@ -1,7 +1,15 @@
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from runpy import run_path
+
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from helpers import GENERATED
+from sqlalchemy import select, text
 
 from climb.problems import ProblemStore
+from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
 
 
@@ -21,9 +29,10 @@ def make_problem(id: str = "i1", **overrides) -> Problem:
 def test_put_and_get(database):
     store = ProblemStore(database)
     problem = make_problem()
-    store.put(problem)
+    stored = store.put(problem)
 
-    assert store.get("i1") == problem
+    assert stored.slug == "two-sum"
+    assert store.get("i1") == stored
 
 
 def test_get_missing_is_none(database):
@@ -37,9 +46,48 @@ def test_a_stored_problem_is_not_rewritten(database):
     store = ProblemStore(database)
     store.put(make_problem(title="Two Sum"))
 
-    with pytest.raises(ValueError, match="only its status moves"):
-        store.put(make_problem(title="Two Sum II"))
-    assert store.get("i1").title == "Two Sum"
+    with pytest.raises(ValueError, match="only its title and status move"):
+        store.put(make_problem(statement="Given a set, return ..."))
+
+
+def test_title_edits_and_duplicate_titles_keep_distinct_slugs(database):
+    store = ProblemStore(database)
+    first = store.put(make_problem("i1", title="Two Sum!"))
+    second = store.put(make_problem("i2", title=" TWO / SUM "))
+    assert (first.slug, second.slug) == ("two-sum", "two-sum-2")
+
+    renamed = store.put(make_problem("i1", title="Find the pair"))
+    assert renamed.slug == first.slug
+    assert store.get("i1") == renamed
+
+    with pytest.raises(ValueError, match="already has a slug"):
+        store.put(make_problem("i1", title="Find the pair", slug="find-the-pair"))
+
+
+def test_concurrent_problem_writes_get_distinct_slugs(database):
+    store = ProblemStore(database)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        slugs = {one.slug for one in pool.map(store.put, map(make_problem, "abcd"))}
+    assert slugs == {"two-sum", "two-sum-2", "two-sum-3", "two-sum-4"}
+
+
+def test_slug_migration_backfills_legacy_rows_and_leaves_assigned_slugs_on_retry(database):
+    path = Path(__file__).resolve().parents[1] / "migrations" / "versions"
+    migration = run_path(str(path / "20261211_30872b60f95a_problem_slugs.py"))
+    store = ProblemStore(database)
+    store.put(make_problem("i2"))
+    store.put(make_problem("i1"))
+
+    with database.begin() as conn:
+        with Operations.context(MigrationContext.configure(conn)):
+            migration["downgrade"]()
+            migration["upgrade"]()
+        rows = select(problems.c.id, problems.c.slug).order_by(problems.c.id)
+        slugs = [("i1", "two-sum"), ("i2", "two-sum-2")]
+        assert list(conn.execute(rows)) == slugs
+        conn.execute(problems.update().where(problems.c.id == "i1").values(title="Find the pair"))
+        conn.execute(text(migration["BACKFILL"]))
+        assert list(conn.execute(rows)) == slugs
 
 
 def test_only_the_status_of_a_stored_problem_moves(database):
@@ -133,4 +181,6 @@ def test_a_stored_problem_reads_its_configuration_off_its_call(database):
     store = ProblemStore(database)
     store.put(make_problem())
 
-    assert store.get("i1").model_dump() == make_problem().model_dump()
+    assert store.get("i1").model_dump(exclude={"slug"}) == make_problem().model_dump(
+        exclude={"slug"}
+    )

@@ -6270,6 +6270,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -6320,6 +6324,7 @@
         "type": "object",
         "required": [
           "problem_id",
+          "slug",
           "title",
           "difficulty",
           "techniques",
@@ -6647,6 +6652,18 @@
           "title": {
             "type": "string",
             "title": "Title"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
           },
           "techniques": {
             "items": {

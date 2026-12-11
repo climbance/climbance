@@ -8,40 +8,46 @@ from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
 from climb.storage import CONFIGURATION, Database, among, called, metadata
 
-# what a stored problem may still move: `api/problems.md` gives the states
-STATUS = {"status", "retired_reason"}
+# the display title and retirement can change after landing
+EDITABLE = {"title", "status", "retired_reason"}
 # a head's stored columns; its techniques are a view
 HEAD = ("id", "title", "difficulty", "target_template_id", "status", "retired_reason")
 
 
 class ProblemStore:
-    """Created once; only its status moves. A statement that says the wrong
-    thing is retired and a new problem written, so the attempts stay with the
-    record they were made against."""
+    """A problem's title may change after landing. A problem with a defective
+    statement is retired and a new problem written, so the attempts stay with
+    the record they were made against."""
 
     def __init__(self, root: Database) -> None:
         self.root = root
 
-    def put(self, record: Problem) -> None:
+    def put(self, record: Problem) -> Problem:
         if record.techniques:
             # `concepts/invariants.md`: aggregates are derived views, never
             # stored truth
             raise ValueError(f"problem {record.id} carries a view; the store keeps the record")
         stored = self.get(record.id)
-        if stored is not None and stored.model_dump(exclude=STATUS) != record.model_dump(
-            exclude=STATUS
-        ):
-            raise ValueError(f"problem {record.id} is stored, and only its status moves")
+        if stored is not None:
+            unchanged = EDITABLE | {"slug"}
+            if stored.model_dump(exclude=unchanged) != record.model_dump(exclude=unchanged):
+                raise ValueError(f"problem {record.id} is stored; only its title and status move")
+            if record.slug is not None and record.slug != stored.slug:
+                raise ValueError(f"problem {record.id} already has a slug")
         values = record.model_dump(exclude={"techniques", *CONFIGURATION})
+        if stored is not None:
+            values["slug"] = stored.slug
         with self.root.begin() as conn:
             called(conn, [record])
-            conn.execute(
+            slug = conn.scalar(
                 insert(problems)
                 .values(values)
                 .on_conflict_do_update(
-                    index_elements=["id"], set_={name: values[name] for name in STATUS}
+                    index_elements=["id"], set_={name: values[name] for name in EDITABLE}
                 )
+                .returning(problems.c.slug)
             )
+        return record.model_copy(update={"slug": slug})
 
     def get(self, id: str) -> Problem | None:
         found = self._read(problems.c.id == id)

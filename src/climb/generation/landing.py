@@ -132,7 +132,7 @@ def land(
     # finds nothing, and the problem goes first, since every other record
     # names it
     with corpus.problems.root.transaction():
-        corpus.problems.put(problem)
+        problem = corpus.problems.put(problem)
         for case in cases:
             corpus.cases.append(case)
         for solution in solutions:

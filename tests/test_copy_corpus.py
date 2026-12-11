@@ -106,6 +106,7 @@ def test_a_problem_lands_with_its_records_under_the_targets_template(
 
     there = Corpus.at(other_database)
     assert [one.id for one in there.problems.all()] == [problem.id]
+    assert there.problems.all()[0].slug == problem.slug
     assert there.problems.all()[0].target_template_id == theirs.templates[0].id
     assert len(there.cases.for_problem(problem.id)) == 1
     assert len(there.solutions.for_problem(problem.id)) == 2

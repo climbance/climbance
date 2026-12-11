@@ -87,6 +87,7 @@ class Picked(BaseModel):
     is left out, as a candidate's is."""
 
     problem_id: str
+    slug: str
     title: str
     difficulty: ProblemDifficulty | None
     techniques: list[str]
@@ -170,6 +171,7 @@ def picked(root: Root, user_id: UserId, problem_id: str) -> Picked:
     problem = load_problem(root, problem_id)
     if problem is None:
         raise HTTPException(status_code=404, detail=f"no problem {problem_id}")
+    assert problem.slug is not None  # the stored slug is required in Postgres
     attempts = [
         attempt
         for attempt in AttemptLog(root).attempts(user_id)
@@ -178,6 +180,7 @@ def picked(root: Root, user_id: UserId, problem_id: str) -> Picked:
     row = problem_row(problem, attempts)
     return Picked(
         problem_id=problem.id,
+        slug=problem.slug,
         title=problem.title,
         difficulty=problem.difficulty,
         techniques=problem.techniques,

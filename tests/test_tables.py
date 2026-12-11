@@ -204,7 +204,7 @@ STORED: list[Stored] = [
         Problem,
         problems,
         through_call=True,
-        required=frozenset({"call_id"}),
+        required=frozenset({"call_id", "slug"}),
         elsewhere=frozenset({"techniques"}),
     ),
     Stored(SolutionClaim, solution_claims, through_call=True),

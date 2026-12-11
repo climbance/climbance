@@ -354,6 +354,24 @@ def test_a_picked_problem_is_read_by_its_id_alone(client):
     assert "statement" not in picked
 
 
+def test_a_picked_problem_returns_its_stored_slug_after_a_title_edit(client, database):
+    seed_problem(database, id="p-pair", title="Find the Pair", techniques=["greedy"])
+    store = ProblemStore(database)
+    problem = store.get("p-pair")
+    assert problem is not None
+    store.put(problem.model_copy(update={"title": "Find Two Numbers"}))
+
+    response = client.get("/api/problems/p-pair")
+
+    assert response.status_code == 200
+    picked = response.json()
+    assert (picked["problem_id"], picked["slug"], picked["title"]) == (
+        "p-pair",
+        "find-the-pair",
+        "Find Two Numbers",
+    )
+
+
 def test_a_picked_problem_counts_the_user_s_own_attempts_alone(client, database):
     attempted(database, "a1")
     attempted(database, "a2", user_id="u-b71e03")

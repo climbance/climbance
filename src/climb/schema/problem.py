@@ -26,6 +26,7 @@ class RetirementReason(StrEnum):
 class Problem(MachineProvenance):
     id: str
     title: str
+    slug: str | None = Field(default=None, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     techniques: list[str] = Field(
         default_factory=list[str]
     )  # read off the canonicals; re-derivable

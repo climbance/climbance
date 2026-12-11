@@ -2411,6 +2411,8 @@ export interface components {
     Picked: {
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       difficulty: components['schemas']['ProblemDifficulty'] | null;
@@ -2531,6 +2533,8 @@ export interface components {
       id: string;
       /** Title */
       title: string;
+      /** Slug */
+      slug?: string | null;
       /** Techniques */
       techniques?: string[];
       difficulty?: components['schemas']['ProblemDifficulty'] | null;

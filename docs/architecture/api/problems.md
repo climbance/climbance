@@ -8,7 +8,12 @@ and retiring one hold to.
 - **A created problem is served.** `created` means written and verified, and
   no later gate stands between that and serving. Retirement is the only status
   move.
-- **A problem is never edited, and only its status moves.** A statement that
+- **A stored slug survives title edits and retirement.** Postgres assigns it
+  from the title when the problem lands and adds a numeric suffix when the
+  slug is already taken. A title edit changes the display title alone.
+  `GET /api/problems/{problem_id}` returns both `problem_id` and the stored
+  `slug`.
+- **A problem's statement and cases stay fixed.** A statement that
   says the wrong thing is retired `defective` and a new problem is written.
   The retired problem's attempts stay with the record they were made against,
   and no case moves under them. A generated statement passes every gate or is

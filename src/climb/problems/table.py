@@ -10,6 +10,7 @@ problems = Table(
     metadata,
     Column("id", Text, primary_key=True),
     Column("title", Text, nullable=False),
+    Column("slug", Text, nullable=False, unique=True),
     Column("difficulty", enumerated(ProblemDifficulty)),
     Column("statement", Text, nullable=False),
     Column("target_template_id", Text, ForeignKey("card_templates.id")),
@@ -19,6 +20,7 @@ problems = Table(
     # the engine wrote every problem, so every one names its call
     call_column(nullable=False),
     CheckConstraint("statement ~ '\\S'", name="statement_written"),
+    CheckConstraint("slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", name="slug_spelled"),
     CheckConstraint("target_template_id <> '' AND target_technique <> ''", name="target_named"),
     CheckConstraint(
         "(target_template_id IS NULL) <> (target_technique IS NULL)", name="one_target"
