@@ -241,7 +241,7 @@ export function subsByDepth(c: Course, t: Topic): string[] {
 /** Lessons done: the newest record per (course, lesson) across devices, stable by `t`. */
 export function withLessons(cat: Catalog, records: LessonRecord[]): Catalog {
   const latest = new Map<string, string>();
-  for (const r of [...records].sort((a, b) => cmp(a.t, b.t))) latest.set(`${r.course}:${r.lesson}`, r.status);
+  for (const r of [...records].sort((a, b) => Date.parse(a.t) - Date.parse(b.t))) latest.set(`${r.course}:${r.lesson}`, r.status);
   return { ...cat, lessonsDone: new Set([...latest].filter(([, v]) => v === 'done').map(([k]) => k)) };
 }
 

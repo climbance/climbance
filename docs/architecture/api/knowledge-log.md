@@ -9,9 +9,9 @@ trigger, as `../database/README.md` requires.
 - **Every record carries the same base**: an engine-minted `id`, a
   `client_id`, the `user_id`, the `device` that wrote it, the moment the user
   acted, and `created_at`.
-- **The client mints `client_id`, and a user's ids are unique.** A retried
-  upload then writes nothing twice. A client works offline, so a record can
-  reach the server long after the user acted.
+- **The client mints a fresh `client_id` for each record.** Each table
+  enforces uniqueness per user, so retrying a record writes it once. An
+  offline record can reach the server long after the user acted.
 - **The schedule reads the moment the user acted, never `created_at`.** A
   record uploaded a day late was still answered when the user answered it.
 - **The content tables are refreshed by the seed.** Their columns follow the

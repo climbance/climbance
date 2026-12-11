@@ -16,10 +16,13 @@ export function engine(user: string): Transport {
       return { text: data, etag: response.headers.get('etag') ?? '' }
     },
     async sync(records, since) {
-      const { data, error } = await api.POST('/api/knowledge/sync', {
+      const { data, error, response } = await api.POST('/api/knowledge/sync', {
         body: { user_id: user, device: DEVICE, records, since },
       })
-      if (data === undefined) throw new Error(described(error))
+      if (data === undefined) {
+        if (response.status === 409) window.location.reload()
+        throw new Error(described(error))
+      }
       return { user_id: data.user_id, records: data.records, cursor: data.cursor, refused: data.refused }
     },
     report: reported,

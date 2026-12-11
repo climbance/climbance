@@ -35,8 +35,9 @@ revalidates it.
   the number as the API does. The migration adding the row lists the tables.
 - **A request naming the tag of the current version gets a 304 after one
   indexed read.** Each API process keeps the version it last built the body
-  at and that body's tag. A request reads the version first, and builds the
-  body only when the version or the tag differs. On 2026-11-30 the body cost
+  at and that body's tag. A rebuild reads the version and the full body in
+  one repeatable-read transaction, including when a publication overlaps
+  the request. On 2026-11-30 the body cost
   80 ms on a corpus of prod's size. The 304 cost 1.9 ms in-process, of which
   1.4 ms is any route's floor. A read outside a transaction runs in
   autocommit, so the session's read and the version's send no `BEGIN` and no

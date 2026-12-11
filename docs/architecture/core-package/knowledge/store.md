@@ -16,8 +16,9 @@ content and of the user's log on the device.
 - **The copy is keyed to the signed-in user.** A second account signed in on
   the same device would otherwise read the first account's log and upload
   its outbox under the wrong user. The web app keeps one IndexedDB database
-  per user, named by the user's id, and the session names the user before
-  the database opens.
+  per user. A session change in another tab causes the next sync to reload
+  the page and open the new user's copy. Pending records remain in the
+  original user's database until that user signs back in.
 - **A session the engine revoked or let expire keeps the copy.** The web app
   returns to the login page, and the outbox waits for the same user's next
   sign-in. Another account signing in reads only its own copy.
@@ -36,7 +37,8 @@ content and of the user's log on the device.
 
 - **A record the engine has not acknowledged waits in the outbox.** The
   outbox is part of the copy, so a record survives a closed tab and a lost
-  connection.
+  connection. On upgrade, older copies reread from the first cursor to
+  recover any records missed during overlapping uploads, keeping unsent work.
 - **An answer schedules a sync within ten seconds.** Answers given in
   quick succession then travel in one upload. Every other record is sent at
   once, since a status or a limit changes what another device

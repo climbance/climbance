@@ -16,7 +16,7 @@ from test_seed_knowledge import (
 from climb.api.app import create_app
 from climb.knowledge import read_module, seed_module
 from climb.knowledge.table import topics
-from climb.storage import version_of
+from climb.storage import Database, version_of
 
 USER = "u-4f9c2a"
 
@@ -144,6 +144,41 @@ def test_lessons_reach_the_app_with_their_bodies(database, tmp_path):
     assert course["graph"]["format"] == 2
     assert course["graph"]["lesson"]["names"]["teaches"] == ["types@0"]
     assert course["lesson_bodies"]["names"].startswith("# Names")
+
+
+def test_a_snapshot_overlapping_publication_reads_one_complete_revision(database, tmp_path):
+    seed_module(read_module(authored(tmp_path)), root=database)
+    revised = read_module(
+        authored(
+            tmp_path / "next",
+            course=COURSE.replace('title = "Python"', 'title = "Revised"'),
+            types=CHOICE.replace("Which is mutable?", "Revised prompt"),
+        )
+    )
+    publisher = Database(engine=database.engine)
+    published = False
+
+    def publish_after_module_read(_conn, _cursor, statement, *_rest):
+        nonlocal published
+        if not published and "FROM modules" in statement:
+            published = True
+            assert not seed_module(revised, root=publisher).refused
+
+    client = browsing(database, USER)
+    event.listen(database.engine, "after_cursor_execute", publish_after_module_read)
+    try:
+        first = client.get("/api/knowledge/snapshot")
+    finally:
+        event.remove(database.engine, "after_cursor_execute", publish_after_module_read)
+    assert published
+    second = client.get("/api/knowledge/snapshot", headers={"if-none-match": first.headers["etag"]})
+    for reply, title, prompt in [
+        (first, "Python", "Which is mutable?"),
+        (second, "Revised", "Revised prompt"),
+    ]:
+        (course,) = reply.json()["courses"]
+        assert course["definition"]["title"] == title
+        assert next(q["prompt"] for q in course["questions"] if q["id"] == "types-1") == prompt
 
 
 def test_a_retired_question_is_not_served(database, tmp_path):

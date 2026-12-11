@@ -109,7 +109,8 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
           const unsent = await one.outbox()
           if (unsent) return unsent
         }
-        const { error, response } = await api.DELETE('/api/session')
+        const { error, response } = await api.DELETE('/api/session', { params: { query: { user_id: owner } } })
+        if (response.status === 409) window.location.reload()
         if (!response.ok) throw new Error(described(error))
       } else {
         owner = action.deletedUser

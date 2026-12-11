@@ -246,6 +246,8 @@ class Stint(KnowledgeRecord):
     def _an_exam_names_its_level(self) -> Stint:
         if (self.mode in LEVELLED) != (self.level is not None):
             raise ValueError("an exam or a test names its level, and no queue does")
+        if self.score > self.answered:
+            raise ValueError("score exceeds questions answered")
         tested = self.mode in TOPICAL
         if tested != (self.module_id is not None and self.topic_id is not None):
             raise ValueError("a test names its module and topic alone")

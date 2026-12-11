@@ -8,7 +8,8 @@ Each question's memory is FSRS-6, replayed from the user's answers.
   never used.
 - **An answer counts as a pass when it rates Good.**
 - **A question's state is replayed from its answers in time order**, each at
-  the moment it was given, starting from a new card in FSRS's sense. The
+  the moment it was given, starting from a new card in FSRS's sense.
+  The client compares instants across devices' time-zone offsets. The
   state is stability, difficulty and the next due time. It is derived on
   every read and never stored.
 - **The settings are py-fsrs's defaults**, each kept for its own reason:

@@ -52,6 +52,15 @@ const close = (got: number | null, want: number | null, rel: number) =>
   want === null ? got === null : got !== null && Math.abs(got - want) <= rel * Math.abs(want);
 
 describe('scheduling', () => {
+  it('replays two devices by the instant each answered across the study-day boundary', () => {
+    const q = { course: 'py', id: 'q' };
+    const later = { ...q, t: '2026-06-10T04:00:00Z', ok: true };
+    const earlier = { ...q, t: '2026-06-10T05:59:59+02:00', ok: false };
+    const attempts = buildHistory([later, earlier]).get(qkey(q))!;
+    expect(attempts.map((a) => a.t)).toEqual([Date.parse(earlier.t), Date.parse(later.t)]);
+    expect(dayStart(attempts[1].t, 0)).toBe(attempts[0].t + 1000);
+  });
+
   it('uses the parameters and settings the CLI publishes', () => {
     const published = data.gating[0].snapshot.rules.fsrs;
     expect(published).toEqual({ ...DEFAULT_FSRS });

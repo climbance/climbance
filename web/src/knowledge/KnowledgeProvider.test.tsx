@@ -53,6 +53,7 @@ it('retains offline answers and cached content through a failed sign-out, then s
   expect(api.DELETE).not.toHaveBeenCalled()
   api.DELETE.mockResolvedValue({ response: new Response(null, { status: 503 }), error: 'offline' })
   await expect(current.leave('discard')).rejects.toThrow('offline')
+  expect(api.DELETE).toHaveBeenCalledWith('/api/session', { params: { query: { user_id: user } } })
   const reopened = await Copy.open(user, engine(user))
   try {
     expect((await reopened.records()).map(r => r.client_id)).toEqual([id])

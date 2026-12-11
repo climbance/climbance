@@ -8,7 +8,7 @@ from climb.storage import Database
 
 # the cookie a signed-in browser carries its session's token in
 SESSION_COOKIE = "session"
-# the addresses only a request from this machine arrives at
+# the loopback listeners used by the dev login
 LOOPBACK = {"127.0.0.1", "::1"}
 
 
@@ -32,8 +32,7 @@ UserId = Annotated[str, Depends(_user_id)]
 
 
 def on_loopback(request: Request) -> bool:
-    # the address the request arrived at, which another machine's request never
-    # is. Checked per request: the app is built before any address is bound
+    # The local end of the connection, including connections from a proxy.
     server = request.scope.get("server")
     return server is not None and server[0] in LOOPBACK
 

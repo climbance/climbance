@@ -30,6 +30,7 @@ from climb.knowledge.wire import (
     mode_in,
     mode_out,
 )
+from climb.log.users import lock_user
 from climb.schema import (
     Answer,
     Focus,
@@ -86,6 +87,9 @@ def sync(
                 held.append(_Names(conn))
             return held[0]
 
+        # Allocate append positions in commit order for this user's cursors.
+        if sent:
+            lock_user(conn, user_id)
         for line in sent:
             client_id = str(line.get("client_id") or "")
             try:
@@ -94,7 +98,7 @@ def sync(
                     id=new_id(), client_id=client_id, user_id=user_id, device=device,
                     at=line["t"], created_at=datetime.now(UTC), **values,
                 )  # fmt: skip
-            except (Unknown, ValidationError, KeyError, ValueError) as error:
+            except (Unknown, ValidationError, KeyError, ValueError, TypeError) as error:
                 result.refused.append(Refusal(client_id=client_id, reason=_reason(error)))
                 continue
             added = conn.execute(
@@ -192,6 +196,8 @@ def _record(names: _Names, line: dict[str, Any]) -> tuple[Table, dict[str, Any]]
     lesson = names.lessons.get((module_id, line["lesson"]))
     if lesson is None:
         raise Unknown(f"unknown lesson {module}/{line['lesson']}")
+    if line["status"] not in ("done", "undone"):
+        raise ValueError("lesson status must be done or undone")
     return table, {"lesson_id": lesson, "read": line["status"] == "done"}
 
 

@@ -143,14 +143,12 @@ flowchart LR
     climb_graduation --> climb_ladder
     climb_graduation --> climb_template_schedule
     climb_grouping --> climb_log
-    climb_knowledge --> climb_techniques
+    climb_knowledge --> climb_log
     climb_ladder --> climb_board
     climb_ladder --> climb_matches
     climb_ladder_rows --> climb_ladder
     climb_ladder_rows --> climb_problems
-    climb_log --> climb_calls
     climb_log --> climb_knowledge
-    climb_log --> climb_runner
     climb_matches --> climb_calls
     climb_matches --> climb_mint
     climb_matches --> climb_runs

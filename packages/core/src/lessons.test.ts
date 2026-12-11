@@ -55,6 +55,15 @@ const [c] = catalog.courses;
 const T = '2026-11-10T08:00:00.000Z';
 
 describe('the lessons', () => {
+  it('uses the latest lesson mark across devices with different offsets', () => {
+    const lesson = { course: 'm', lesson: 'first' };
+    const state = withLessons(catalog, [
+      { ...lesson, t: '2026-06-10T04:00:00Z', status: 'undone' },
+      { ...lesson, t: '2026-06-10T05:59:59+02:00', status: 'done' },
+    ]);
+    expect(state.lessonsDone?.has('m:first')).toBe(false);
+  });
+
   it("reads a lesson's page: its title, its note and whether it is read", () => {
     const read = withLessons(catalog, [{ t: T, course: 'm', lesson: 'first', status: 'done' }] as never);
     expect(lessonPage(read, 'm', 'first')).toMatchObject({ title: 'first', read: true, note: 'M · ~3 min · read' });

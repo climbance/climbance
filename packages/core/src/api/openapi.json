@@ -1695,9 +1695,40 @@
       "delete": {
         "summary": "Signed Out",
         "operationId": "signed_out_api_session_delete",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "The session changed accounts"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -1793,6 +1824,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The copy belongs to another account"
           },
           "422": {
             "description": "Validation Error",

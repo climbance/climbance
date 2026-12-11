@@ -14,8 +14,10 @@ class Unknown(Exception):
     """A record naming content the store does not hold. The client drops it."""
 
 
-def mode_in(mode: str) -> tuple[str, int | None]:
+def mode_in(mode: object) -> tuple[str, int | None]:
     """The stint's mode, and an exam's level."""
+    if not isinstance(mode, str):
+        raise ValueError("session mode must be a string")
     if mode.startswith(EXAM):
         return "exam", int(mode.removeprefix(EXAM))
     return WIRE_MODES.get(mode, mode), None

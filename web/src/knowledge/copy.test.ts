@@ -66,8 +66,8 @@ describe('the copy', () => {
     expect((await copy.sync()).logChanged).toBe(false)
   })
 
-  it('reconciles a version 1 copy with the full log while preserving its outbox', async () => {
-    const old = await openDB(copyName(USER), 1, {
+  it.each([1, 2])('reconciles a version %i copy while preserving its outbox', async (version) => {
+    const old = await openDB(copyName(USER), version, {
       upgrade(db) {
         db.createObjectStore('meta')
         db.createObjectStore('records', { keyPath: 'client_id' }).createIndex('pending', 'pending')

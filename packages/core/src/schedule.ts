@@ -20,7 +20,7 @@ function ratingOf(r: AttemptRecord): number {
 
 /** Records must already be in file order (paths sorted, lines in order); sorting by `t` is stable. */
 export function buildHistory(records: AttemptRecord[]): History {
-  const sorted = [...records].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+  const sorted = [...records].sort((a, b) => parseTime(a.t) - parseTime(b.t));
   const hist: History = new Map();
   for (const r of sorted) {
     // a test's answer is no review: `core-package/knowledge/baseline-tests.md`

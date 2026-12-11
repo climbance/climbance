@@ -54,7 +54,7 @@ export class Copy {
 
   /** `blocking` runs once this copy closed for another tab erasing it. */
   static async open(user: string, transport: Transport, blocking?: () => void): Promise<Copy> {
-    const db = await openDB<Schema>(copyName(user), 2, {
+    const db = await openDB<Schema>(copyName(user), 3, {
       // an open connection holds a deletion in another tab until it closes
       blocking() {
         db.close()
@@ -65,7 +65,7 @@ export class Copy {
           d.createObjectStore('meta')
           d.createObjectStore('records', { keyPath: 'client_id' }).createIndex('pending', 'pending')
         } else {
-          // Version 1 marked refusals as synced. Reconcile on the next full reply.
+          // Replay earlier cursors once: v1 kept refusals and old cursors could miss overlapping uploads.
           void tx.objectStore('meta').delete('cursor')
         }
       },
@@ -79,7 +79,7 @@ export class Copy {
 
   async records(): Promise<Held[]> {
     const all = await this.db.getAll('records')
-    return all.sort((a, b) => a.t.localeCompare(b.t))
+    return all.sort((a, b) => Date.parse(a.t) - Date.parse(b.t))
   }
 
   /** When the last sync finished, as the copy kept it between visits. */

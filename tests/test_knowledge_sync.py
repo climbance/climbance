@@ -1,11 +1,14 @@
+from concurrent.futures import ThreadPoolExecutor
+from time import monotonic, sleep
+
 import pytest
 from fastapi.testclient import TestClient
 from helpers import browsing
-from sqlalchemy import event
+from sqlalchemy import event, text
 from test_seed_knowledge import authored
 
 from climb.api.app import create_app
-from climb.knowledge import read_module, seed_module
+from climb.knowledge import read_module, seed_module, sync
 from climb.log import whole_log
 
 USER = "u-4f9c2a"
@@ -235,6 +238,52 @@ def test_the_cursor_returns_only_what_came_after_it(database, tmp_path):
     later = synced(database, tmp_path / "again", [attempt("c2")], since=first["cursor"])
 
     assert [one["client_id"] for one in later["records"]] == ["c2"]
+
+
+def test_two_devices_never_advance_past_an_uncommitted_answer(database, tmp_path):
+    seed_module(read_module(authored(tmp_path)), root=database)
+    client = browsing(database, USER)
+    upload = {"device": "second", "records": [attempt("second")]}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        with database.transaction(), database.begin() as conn:
+            sync(database, USER, "first", [attempt("first")], {})
+            other = pool.submit(client.post, "/api/knowledge/sync", json=upload)
+            blocked = text(
+                "SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted "
+                "AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))"
+            )
+            deadline = monotonic() + 10
+            while not other.done() and not conn.scalar(blocked):
+                assert monotonic() < deadline, "the second upload never reached the store"
+                sleep(0.01)
+            read = pool.submit(
+                client.post, "/api/knowledge/sync", json={"device": "reader", "records": []}
+            ).result(timeout=10)
+        assert other.result(timeout=10).status_code == 200
+    before = read.json()
+    later = client.post(
+        "/api/knowledge/sync",
+        json={
+            "device": "reader",
+            "records": [],
+            "since": before["cursor"],
+        },
+    ).json()
+    assert [r["client_id"] for r in before["records"] + later["records"]] == ["first", "second"]
+    retried = client.post("/api/knowledge/sync", json={**upload, "since": later["cursor"]}).json()
+    assert (retried["known"], retried["stored"], retried["records"]) == (1, 0, [])
+
+
+def test_an_invalid_stint_or_lesson_does_not_discard_a_valid_answer(database, tmp_path):
+    records = [
+        {"kind": "session", "mode": "next", "n": 1, "score": 2},
+        {"kind": "session", "mode": None, "n": 1, "score": 0},
+        {"kind": "lesson", "course": "python", "lesson": "names", "status": "typo"},
+    ]
+    sent = [dict(line, t=T, client_id=str(i)) for i, line in enumerate(records)]
+    result = synced(database, tmp_path, [*sent, attempt("answer")])
+    assert result["stored"] == 1
+    assert [line["client_id"] for line in result["refused"]] == ["0", "1", "2"]
 
 
 def test_the_reply_names_whose_log_it_is(database, tmp_path):

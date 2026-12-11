@@ -8,10 +8,10 @@ credential handling is the engine's own.
 
 ## Providers and identities
 
-- **The engine runs the sign-in flow itself, through Authlib, which checks the
-  state, the nonce and PKCE.** A managed account provider is rejected: its
-  login and its tokens live on its own domain, and the session cookie stays on
-  the pages' origin.
+- **Authlib handles OAuth state and PKCE for both providers.** Google's
+  OpenID Connect flow also checks the nonce on the ID token. GitHub supplies
+  the account id and verified primary email through its API. The engine
+  keeps its own session cookie on the pages' origin.
 - **Every sign-in asks the provider to show its account chooser, with
   `prompt=select_account`.** Without the prompt, a browser already signed in to
   one Google or GitHub account signs in as that account. A person with two
@@ -73,6 +73,9 @@ credential handling is the engine's own.
   does.** A page the web app links from nowhere still leaves its routes open
   to a request sent by hand. Each turn on an `assistant` route calls a hosted
   model, so that route open to every user spends the deployment's money.
+- **The feature gate checks the signed-in user first.** An absent or expired
+  session receives 401. A signed-in learner receives 404 when the feature
+  is off. Ordinary practice remains available on shared routes.
 - **Each feature is a set of routes.** `assistant` holds the conversation,
   the suggestions and the runs under `/api/sittings/{sitting_id}`, and the
   minting of an assisted sitting.
@@ -89,16 +92,20 @@ credential handling is the engine's own.
 
 ## Sessions
 
-- **The engine keeps each session in Postgres for 30 days, and sets the
-  session's token in an `HttpOnly`, `SameSite=Lax` cookie.** A stored session
-  can be revoked, where a signed token stands until it expires.
+- **A session expires 30 days after sign-in.** Later requests update its
+  last-use time without extending its lifetime. The cookie is `HttpOnly` and
+  `SameSite=Lax`, with `Secure` on an HTTPS sign-in origin. The session row
+  remains available to the idle-account check after expiry or revocation.
 - **The table holds the hash of each token, and never the token.** A copy of
   the table then signs nobody in.
 - **A request naming a user without a live session answers 401, and the pages
   send the browser to the login page.** The login page offers each configured
   provider and the dev login, and needs no session itself.
-- **Signing out revokes the session and clears its cookie.** A copy of the
-  cookie kept elsewhere then signs nobody in either.
+- **Signing out revokes the session and clears its cookie.** The endpoint
+  also returns 204 when the session is already gone. The web client names
+  the account whose copy it will erase. If the cookie now belongs to another
+  live account, the server returns 409 and the tab reloads with both copies
+  preserved.
 - **A session records when it last signed a request in, written at most once
   a minute.** `climb log prune` reads the last use to the day, and most
   requests then read the session and commit nothing.
@@ -110,10 +117,10 @@ credential handling is the engine's own.
   two guards keep it off a deployed engine.
 - **The app refuses to start with the flag beside a provider's client.** A
   deployed engine signs its users in through a provider, so it carries one.
-- **The dev login answers only a request that arrived at a loopback address.**
-  Another machine's request never does, however the server is bound. The app
-  cannot check the bound address at start, since it is built before the server
-  binds one.
+- **The API offers and serves dev login on a loopback listener.**
+  The routes check the ASGI server address for `127.0.0.1` or `::1`. A reverse
+  proxy forwarding to that listener reaches it on loopback too, so the
+  deployment must keep dev login off a publicly proxied service.
 
 ## The hosted log
 

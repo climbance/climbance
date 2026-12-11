@@ -5,7 +5,7 @@ carries."""
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from climb.api.context import SESSION_COOKIE, Root, UserId, author
+from climb.api.context import SESSION_COOKIE, Root, UserId, author, on_loopback
 from climb.log import (
     ConnectedAccount,
     Provider,
@@ -14,6 +14,7 @@ from climb.log import (
     connected_accounts,
     email_of,
     revoked,
+    user_of,
     whole_log,
 )
 
@@ -30,7 +31,8 @@ class Offered(BaseModel):
 
 @router.get("/sign-in")
 def offered(request: Request) -> Offered:
-    return Offered(providers=request.app.state.providers, dev_login=request.app.state.dev_user)
+    dev_login = request.app.state.dev_user if on_loopback(request) else None
+    return Offered(providers=request.app.state.providers, dev_login=dev_login)
 
 
 class Me(BaseModel):
@@ -53,11 +55,17 @@ def me(request: Request, root: Root, user_id: UserId) -> Me:
     )
 
 
-@router.delete("/session", status_code=204)
-def signed_out(request: Request, root: Root) -> Response:
+@router.delete(
+    "/session", status_code=204, responses={409: {"description": "The session changed accounts"}}
+)
+def signed_out(request: Request, root: Root, user_id: str | None = None) -> Response:
     # revoked rather than only forgotten: a copy of the cookie signs nobody in
     token = request.cookies.get(SESSION_COOKIE)
     if token:
+        if user_id is not None:
+            current = user_of(root, token)
+            if current is not None and current != user_id:
+                raise HTTPException(409, "The signed-in account has changed. Reload to continue.")
         revoked(root, token)
     response = Response(status_code=204)
     response.delete_cookie(SESSION_COOKIE, httponly=True, samesite="lax")

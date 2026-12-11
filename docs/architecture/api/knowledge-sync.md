@@ -5,8 +5,9 @@ The web app reads the snapshot and writes sync lines through
 engine translates them at its edge, so the store keeps this project's names.
 
 - **The web client sends the owner of its copy with each upload.** A
-  session for another user gets HTTP 409 before any records are read or
-  written. Older clients omit this field and sync as the session user.
+  session for another user gets HTTP 409 before any study records are read
+  or written. The web tab reloads and keeps the old account's outbox.
+  Older clients omit this field and sync as the session user.
 - **A client syncs sync lines**: `attempt`, `session`, `status`, `focus`
   and `lesson`. Each line carries a `client_id` and names its content by
   slug. Older clients can still sync focus records. Current clients
@@ -35,12 +36,16 @@ engine translates them at its edge, so the store keeps this project's names.
 - **A test's lines carry its topic.** A `session` line whose mode is
   `baseline` or `delayed` names its `course`, its `topic` and its `level`.
   An `attempt` line given in a test carries its `measure`.
+
 ## Acknowledgement and readback
 
 - **A line naming content the store does not hold is refused alone.** The
   rest of the upload is stored, and the reply names each refused line.
 - **A sync returns the user's records since a cursor**, one append order per
-  table. A client merges them into its copy by `client_id`.
+  table. Uploads for the same account take its row lock before allocating
+  append positions, so a reader can advance its cursor while another
+  device writes. Retrying an accepted line counts it as known. A device
+  merges readback by `client_id` regardless of which device wrote it.
 - **A sync reads the content's slugs only when a line needs them.** A line
   stored or returned names its module, question or lesson by slug, which the
   store keys by minted id. A sync carrying no line and finding none since its

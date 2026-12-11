@@ -4946,7 +4946,9 @@ export interface operations {
   };
   signed_out_api_session_delete: {
     parameters: {
-      query?: never;
+      query?: {
+        user_id?: string | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -4959,6 +4961,22 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description The session changed accounts */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
       };
     };
   };
@@ -5054,6 +5072,13 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Synced'];
         };
+      };
+      /** @description The copy belongs to another account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

@@ -38,7 +38,7 @@ def test_a_path_naming_no_file_is_the_app(client):
 
 def test_a_route_under_the_prefix_still_answers(client):
     """The mount at the root answers only what the API's routes left."""
-    assert client.get("/api/sign-in").json() == {"providers": [], "dev_login": "local"}
+    assert client.get("/api/sign-in").json() == {"providers": [], "dev_login": None}
 
 
 def test_a_path_under_the_prefix_naming_no_route_is_a_miss(client):

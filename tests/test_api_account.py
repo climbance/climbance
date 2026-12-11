@@ -26,9 +26,21 @@ def test_the_login_page_is_offered_every_configured_provider():
 
 
 def test_the_login_page_is_offered_the_dev_login_and_its_user():
-    offered = TestClient(create_app(Database(), dev_login="local")).get("/api/sign-in").json()
+    app = create_app(Database(), dev_login="local")
+    assert TestClient(app).get("/api/sign-in").json()["dev_login"] is None
+    offered = TestClient(app, base_url="http://127.0.0.1").get("/api/sign-in").json()
 
     assert offered == {"providers": [], "dev_login": "local"}
+
+
+def test_sign_out_checks_the_owner_before_revoking_or_clearing_a_session(database):
+    client = browsing(database, USER)
+    refused = client.delete("/api/session", params={"user_id": "previous-account"})
+    assert refused.status_code == 409
+    assert "set-cookie" not in refused.headers
+    assert client.get("/api/me").json()["user_id"] == USER
+    assert client.delete("/api/session", params={"user_id": USER}).status_code == 204
+    assert client.get("/api/me").status_code == 401
 
 
 def test_the_session_says_who_it_signs_in_as(database):
