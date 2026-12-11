@@ -168,12 +168,15 @@ export function TabbedPane({
   tabs,
   active,
   onSelect,
+  kept = [],
   children,
 }: {
   label: string
   tabs: PaneTab[]
   active: string
   onSelect: (id: string) => void
+  // These panels keep their own scroll containers when hidden.
+  kept?: { id: string; content: ReactNode }[]
   children: ReactNode
 }) {
   return (
@@ -195,9 +198,21 @@ export function TabbedPane({
           </Tab>
         ))}
       </TabList>
-      <div role="tabpanel" className="min-h-0 flex-1 overflow-auto p-4">
-        {children}
-      </div>
+      {kept.map(({ id, content }) => (
+        <div
+          key={id}
+          role="tabpanel"
+          hidden={active !== id}
+          className="min-h-0 flex-1 overflow-auto p-4"
+        >
+          {content}
+        </div>
+      ))}
+      {!kept.some(({ id }) => active === id) && (
+        <div role="tabpanel" className="min-h-0 flex-1 overflow-auto p-4">
+          {children}
+        </div>
+      )}
     </section>
   )
 }

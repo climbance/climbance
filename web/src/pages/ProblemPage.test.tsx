@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { loadingLine, OF, PROBLEM_RETIRED } from '@climb/core'
+import { duration, loadingLine, OF, PROBLEM_RETIRED } from '@climb/core'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -17,6 +17,7 @@ vi.mock('@/knowledge/context', () => ({ useKnowledge: () => ({ user: 'u-4f9c2a' 
 const RECORD = '/api/problems/{problem_id}'
 const STATEMENT = '/api/problems/{problem_id}/statement'
 const CARRY = '/api/problems/{problem_id}/carry'
+const SUBMISSIONS = '/api/problems/{problem_id}/submissions'
 const record = { title: 'Harbour Crane Shifts', retired: false, difficulty: 'medium', attempt_count: 0, techniques: [] }
 const never = new Promise<never>(() => {})
 
@@ -79,6 +80,131 @@ it('opens the sitting once the record, the statement and the carry answer', asyn
   expect(submit(host)?.disabled).toBe(false)
   expect(host.querySelector('[role="status"]')).toBeNull()
   expect(host.querySelector('[data-placeholder]')).toBeNull()
+})
+
+it('keeps the Problem tab mounted across tab switches and refreshes its counts on submit', async () => {
+  const answers: Record<string, unknown> = {
+    [RECORD]: { data: record },
+    [STATEMENT]: { data: { title: record.title, statement: 'Count the shifts.', timer: null, elapsed_sec: null } },
+    [CARRY]: { data: {} },
+    [SUBMISSIONS]: { data: [] },
+    '/api/cards': { data: [] },
+  }
+  const host = await render(answers)
+  const tablist = host.querySelector('[role="tablist"][aria-label="Problem"]')!
+  const tab = (label: string) => Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    .find((one) => one.textContent === label)!
+  const pane = tablist.parentElement!
+  const visiblePanel = () => pane.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!
+  const problem = visiblePanel()
+  expect(problem.textContent).toContain('never attempted')
+  problem.scrollTop = 120
+  const initialReads = asked()
+
+  await act(async () => tab('Submissions').click())
+  expect(problem.hidden).toBe(true)
+  expect(visiblePanel().textContent).toContain('No submissions yet.')
+  await act(async () => tab('Problem').click())
+  expect(visiblePanel()).toBe(problem)
+  expect(problem.scrollTop).toBe(120)
+  expect(problem.textContent).toContain('Count the shifts.')
+  expect(problem.textContent).toContain('never attempted')
+  expect(asked()).toEqual(initialReads)
+
+  await act(async () => tab('Submissions').click())
+  answers[RECORD] = { data: { ...record, attempt_count: 1, solved_count: 0, last_attempt_at: new Date().toISOString() } }
+  api.POST.mockResolvedValueOnce({ data: { attempt: { id: 'a1', solved: false }, verification: { results: [] }, failure: null } })
+  await act(async () => submit(host)!.click())
+  expect(asked().slice(initialReads.length)).toEqual(expect.arrayContaining([RECORD, SUBMISSIONS]))
+  await act(async () => tab('Problem').click())
+  expect(visiblePanel()).toBe(problem)
+  expect(problem.scrollTop).toBe(120)
+  expect(problem.textContent).toContain('1 attempt · not solved yet')
+})
+
+it('restores the Solved panel and each viewed submission when switching tabs', async () => {
+  const detail = '/api/attempts/{attempt_id}'
+  const finishedAt = '2026-12-11T12:00:00Z'
+  const solved = {
+    attempt: { id: 'a1', solved: true, finished_at: finishedAt, time_to_solve_sec: 46 },
+    verification: { results: [] },
+    failure: null,
+  }
+  const answers: Record<string, unknown> = {
+    [RECORD]: { data: record },
+    [STATEMENT]: { data: { title: record.title, statement: 'Count the shifts.', timer: null, elapsed_sec: null } },
+    [CARRY]: { data: {} },
+    [SUBMISSIONS]: { data: [{
+      attempt_id: 'a1', solved: true, finished_at: finishedAt, time_to_solve_sec: 46, passed: 3, cases: 3,
+    }] },
+    [detail]: { data: solved },
+    '/api/cards': { data: [] },
+  }
+  const host = await render(answers)
+  const tabs = (label: string) => host.querySelector(`[role="tablist"][aria-label="${label}"]`)!
+  const button = (within: Element, label: string) =>
+    Array.from(within.querySelectorAll('button')).find((one) => one.textContent === label)!
+  const sideTabs = tabs('Problem')
+  const resultsTabs = tabs('Results')
+  const sidePanel = () => sideTabs.parentElement!.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!
+  const heading = `Solved in ${duration(46)}`
+
+  api.POST.mockResolvedValueOnce({ data: solved })
+  await act(async () => submit(host)!.click())
+  const results = host.querySelector<HTMLElement>('#results-solved')!
+  const submission = sidePanel()
+  expect(results.textContent).toContain(heading)
+  expect(submission.textContent).toContain(heading)
+  results.scrollTop = 40
+  submission.scrollTop = 160
+  const reads = asked()
+
+  await act(async () => button(resultsTabs, 'Cases').click())
+  expect(results.hidden).toBe(true)
+  await act(async () => button(resultsTabs, 'Solved').click())
+  expect(host.querySelector('#results-solved:not([hidden])')).toBe(results)
+  expect(results.scrollTop).toBe(40)
+
+  await act(async () => button(sideTabs, 'Problem').click())
+  await act(async () => button(sideTabs, 'Solved').click())
+  expect(sidePanel()).toBe(submission)
+  await act(async () => sideTabs.querySelector<HTMLButtonElement>('[aria-label="Close Solved"]')!.click())
+  expect(submission.hidden).toBe(true)
+  expect(sideTabs.textContent).not.toContain('Solved')
+  await act(async () => button(sidePanel(), 'Solved').click())
+  expect(sidePanel()).toBe(submission)
+  expect(submission.scrollTop).toBe(160)
+  expect(submission.textContent).toContain(heading)
+  expect(asked()).toEqual(reads)
+
+  const failed = { ...solved, attempt: { id: 'a2', solved: false, finished_at: finishedAt } }
+  answers[SUBMISSIONS] = { data: [{
+    attempt_id: 'a2', solved: false, finished_at: finishedAt, time_to_solve_sec: null, passed: 0, cases: 3,
+  }, {
+    attempt_id: 'a1', solved: true, finished_at: finishedAt, time_to_solve_sec: 46, passed: 3, cases: 3,
+  }] }
+  answers[detail] = { data: failed }
+  api.POST.mockResolvedValueOnce({ data: failed })
+  await act(async () => submit(host)!.click())
+  const failedSubmission = sidePanel()
+  expect(failedSubmission.querySelector('[role="status"]')?.textContent).toBe('Not solved')
+  expect(host.querySelector('#results-solved')).toBe(results)
+  expect(results.textContent).toContain(heading)
+  expect(results.scrollTop).toBe(40)
+
+  failedSubmission.scrollTop = 90
+  const refreshedReads = asked()
+  await act(async () => button(sideTabs, 'Solved').click())
+  expect(sidePanel()).toBe(submission)
+  expect(submission.textContent).toContain(heading)
+  await act(async () => button(sideTabs, 'Not solved').click())
+  expect(sidePanel()).toBe(failedSubmission)
+  expect(failedSubmission.scrollTop).toBe(90)
+  await act(async () => sideTabs.querySelector<HTMLButtonElement>('[aria-label="Close Not solved"]')!.click())
+  await act(async () => button(sidePanel(), 'Not solved').click())
+  expect(sidePanel()).toBe(failedSubmission)
+  expect(failedSubmission.scrollTop).toBe(90)
+  expect(asked()).toEqual(refreshedReads)
 })
 
 it('offers Retry where the statement fails to load', async () => {

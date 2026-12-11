@@ -97,6 +97,8 @@ type Props = {
   held?: boolean
 }
 
+type SubmissionTab = OpenedSubmission & { closed?: boolean }
+
 // the problem's page once its statement is served. Serving mints nothing, and
 // the timer runs only on the user's press. `?sitting=` names a stored sitting,
 // an assisted one reopened from its link: `web-app/pages/problems/problem/`
@@ -168,8 +170,10 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const [running, setRunning] = useState(false)
   const [inserting, setInserting] = useState(false)
   const [submitted, setSubmitted] = useState<Submitted | null>(null)
-  // the card as read before the last submission, so the solve says what moved
-  const [before, setBefore] = useState<Studied | null>(null)
+  const [lastSolve, setLastSolve] = useState<{
+    submission: Submitted
+    before: Studied | null
+  } | null>(null)
   // the card's step is read at the page's opening, as the card page reads it
   const [openedAt] = useState(() => Date.now())
   // how many cases the test run under way takes
@@ -184,7 +188,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const [tab, setTab] = useState<ResultsTab | null>(null)
   const [submissions, setSubmissions] = useState(0)
   // the left pane: the statement, the list, or one submission opened from it
-  const [openTabs, setOpenTabs] = useState<OpenedSubmission[]>([])
+  const [submissionTabs, setSubmissionTabs] = useState<SubmissionTab[]>([])
   const [side, setSide] = useState('problem')
   // bumped by a submission, so a phone shows the pane holding it
   const [shownAt, setShownAt] = useState<{ name: string; at: number } | null>(null)
@@ -204,10 +208,10 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const ended = current?.ended_at != null
   const timer = timed ? timed.timer : reading && 'timer' in reading ? (reading.timer ?? null) : null
   const last = reading && 'last' in reading ? (reading.last ?? null) : null
-  const solvedNow = (submitted ?? last)?.attempt.solved === true
+  const made = lastSolve?.submission ?? (last?.attempt.solved ? last : null)
   // a solve ends nothing: the page offers its next act while the solving
   // sitting is open, `api/sitting.md`
-  const settled = ended || solvedNow || carried.data?.solving_open === true
+  const settled = ended || made !== null || carried.data?.solving_open === true
   const assisted = current?.assistance === 'assisted'
   const draftKey = assisted ? `assisted:${problemId}` : problemId
   // read again after each submission, so the strip and the next rung count it
@@ -234,7 +238,6 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
       : null
   // the solve this page holds, and whether it knows of one at all: a reload
   // inside the solving sitting has the carry's word and no submission
-  const made = submitted?.attempt.solved ? submitted : last?.attempt.solved ? last : null
   const solvedTab = !assisted && (made !== null || carried.data?.solving_open === true)
   // outside a card, the technique is named only once solved
   const practisedWanted = solvedTab && card === null
@@ -327,7 +330,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const earned =
     card !== null
       ? studied.data
-        ? rungEarned(before, studied.data, problemId, openedAt)
+        ? rungEarned(lastSolve?.before ?? null, studied.data, problemId, openedAt)
         : []
       : practises
         ? boardEarned(practises.card, practises.technique && techniqueLabel(practises.technique))
@@ -365,12 +368,18 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
     )
 
   function openSubmission(one: OpenedSubmission) {
-    setOpenTabs((was) => (was.some((each) => each.id === one.id) ? was : [one, ...was]))
+    setSubmissionTabs((was) =>
+      was.some((each) => each.id === one.id && !each.closed)
+        ? was
+        : [one, ...was.filter((each) => each.id !== one.id)],
+    )
     setSide(one.id)
   }
 
   function closeTab(id: string) {
-    setOpenTabs((was) => was.filter((each) => each.id !== id))
+    setSubmissionTabs((was) =>
+      was.map((each) => (each.id === id ? { ...each, closed: true } : each)),
+    )
     if (side === id) setSide('submissions')
   }
 
@@ -384,7 +393,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const sideTabs = [
     { id: 'problem', label: PROBLEM_TAB, icon: <FileText /> },
     { id: 'submissions', label: SUBMISSIONS, icon: <History /> },
-    ...openTabs.map((one) => ({
+    ...submissionTabs.filter((one) => !one.closed).map((one) => ({
       id: one.id,
       label: one.title,
       icon: <OutcomeIcon outcome={one.outcome} />,
@@ -446,7 +455,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
     setRunning(true)
     setRefused(null)
     const body = { code: code.current ?? initial, restored: restored.current ?? keptRestored }
-    setBefore(studied.data ?? null)
+    const cardBefore = studied.data ?? null
     const sent = await submitPractice(api, problemId, sittingId, body)
     if (sent.ok) {
       const made = sent.value
@@ -461,7 +470,10 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
         title: verdictTitle(made.attempt.solved, made.failure?.outcome ?? null),
         outcome: made.attempt.solved ? 'passed' : (made.failure?.outcome ?? 'wrong'),
       })
-      if (made.attempt.solved) setTab('solved')
+      if (made.attempt.solved) {
+        setLastSolve({ submission: made, before: cardBefore })
+        setTab('solved')
+      }
       // a solve shows its panel under the code, a failure its verdict
       setShownAt((one) => ({
         name: made.attempt.solved ? 'Code' : 'Problem',
@@ -508,33 +520,45 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
       <PracticePanes
         show={shownAt ?? undefined}
         problem={
-          <TabbedPane label="Problem" tabs={sideTabs} active={side} onSelect={setSide}>
-            {side === 'problem' ? (
-              <div className="space-y-3">
-                <h1 className="text-headline">{served.title}</h1>
-                <ProblemFacts
-                  problemId={problemId}
-                  technique={drilled}
-                  submissions={submissions}
-                  footer={<ReportProblem problemId={problemId} />}
-                >
-                  <Markdown>{served.statement}</Markdown>
-                </ProblemFacts>
-              </div>
-            ) : side === 'submissions' ? (
-              <SubmissionList loaded={rows} onOpen={openSubmission} />
-            ) : (
-              <SubmissionDetail
-                key={side}
-                attemptId={side}
-                names={names}
-                testcases={drafts.length}
-                onUseCase={useCase}
-                editor={typed}
-                initial={initial}
-                latest={side === (submitted?.attempt.id ?? rows.data?.[0]?.attempt_id)}
-              />
-            )}
+          <TabbedPane
+            label="Problem"
+            tabs={sideTabs}
+            active={side}
+            onSelect={setSide}
+            kept={[
+              {
+                id: 'problem',
+                content: (
+                  <div className="space-y-3">
+                    <h1 className="text-headline">{served.title}</h1>
+                    <ProblemFacts
+                      problemId={problemId}
+                      technique={drilled}
+                      submissions={submissions}
+                      footer={<ReportProblem problemId={problemId} />}
+                    >
+                      <Markdown>{served.statement}</Markdown>
+                    </ProblemFacts>
+                  </div>
+                ),
+              },
+              ...submissionTabs.map(({ id }) => ({
+                id,
+                content: (
+                  <SubmissionDetail
+                    attemptId={id}
+                    names={names}
+                    testcases={drafts.length}
+                    onUseCase={useCase}
+                    editor={typed}
+                    initial={initial}
+                    latest={id === (submitted?.attempt.id ?? rows.data?.[0]?.attempt_id)}
+                  />
+                ),
+              })),
+            ]}
+          >
+            <SubmissionList loaded={rows} onOpen={openSubmission} />
           </TabbedPane>
         }
         code={
