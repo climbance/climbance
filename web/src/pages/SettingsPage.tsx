@@ -33,6 +33,7 @@ import {
 import { api, type Me } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
+import { InstallApp } from '@/components/InstallApp'
 import { Loaded } from '@/components/Loaded'
 import { PageHeader } from '@/components/PageHeader'
 import { SettingsRow, SettingsRowButton, SettingsSection } from '@/components/SettingsRows'
@@ -67,6 +68,7 @@ export function SettingsPage() {
       </Loaded>
       <YourData />
       <SettingsSection title={HELP}>
+        <InstallApp inSettings />
         <SettingsRow label={FEEDBACK} sub={FEEDBACK_NOTE}>
           <SendFeedback size="compact" />
         </SettingsRow>

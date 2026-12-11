@@ -62,6 +62,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Choose a test's size | the test's start dialog |
 | Type a `short` reply | the browser's keyboard |
 | Read the sync's state, and sync now | Hidden at launch |
+| Install Climbance | the login page and Help in Settings |
 | Sign out, naming unsent records | the account menu and the settings page |
 | Ask for a problem's retirement | a dialog from under the statement |
 | Send feedback | a dialog from the settings page and the error screen |

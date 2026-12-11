@@ -4,10 +4,14 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.tsx'
 import { reloadOnStaleChunk } from './lib/fresh'
+import { listenForInstall } from './lib/install'
+import { restoreLoginPath } from './lib/loginPath'
 import { reportUncaught } from './lib/reported'
 
 reportUncaught()
 reloadOnStaleChunk()
+listenForInstall()
+restoreLoginPath()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

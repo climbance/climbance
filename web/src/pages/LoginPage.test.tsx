@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { LoginPage } from '@/pages/LoginPage'
+import { listenForInstall } from '@/lib/install'
 
 const api = vi.hoisted(() => ({ GET: vi.fn() }))
 vi.mock('@/api/client', async (original) => ({ ...(await original<object>()), api }))
@@ -48,4 +49,20 @@ it('offers the providers to a browser holding no session', async () => {
 it('holds the providers back until the session is answered', async () => {
   const host = await render(new Promise<Answer>(() => {}))
   expect(host.querySelector('a[href="/api/auth/google"]')).toBeNull()
+})
+
+it('uses a pending browser offer once and hides installation after success', async () => {
+  listenForInstall()
+  const prompt = vi.fn(async () => {})
+  const offer = new Event('beforeinstallprompt', { cancelable: true })
+  window.dispatchEvent(Object.assign(offer, { prompt }))
+  expect(offer.defaultPrevented).toBe(true)
+  const host = await render({ error: 'Not signed in' })
+  const button = Array.from(host.querySelectorAll('button')).find(
+    (one) => one.textContent?.includes('Install Climbance'),
+  )!
+  await act(async () => button.click())
+  expect(prompt).toHaveBeenCalledOnce()
+  await act(async () => { window.dispatchEvent(new Event('appinstalled')) })
+  expect(host.textContent).not.toContain('Install Climbance')
 })

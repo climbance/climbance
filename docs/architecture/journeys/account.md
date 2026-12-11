@@ -33,6 +33,9 @@ The learner can change the daily limit or exam size in Settings. Each change
 enters the user's log and reaches their other devices through knowledge sync.
 [Settings](../web-app/pages/settings/README.md)
 
+Under Help, the learner can install Climbance for this device.
+[Installation](../web-app/pages/shell/README.md#installing-climbance)
+
 ## 3. The colour scheme
 
 - **The web app switches between light and dark from the navigation**, where

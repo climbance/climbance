@@ -3,6 +3,19 @@
 The parts every signed-in page sits in: the navigation, the account menu and
 the error screen that replaces a page that threw.
 
+## Installing Climbance
+
+- **Install Climbance appears on the login page and under Help in Settings.**
+  The browser can offer installation before either page opens. The app keeps
+  the offer until the learner uses it. A browser offer works once.
+- **The same button opens installation steps when the browser has no offer.**
+  Safari on iPhone uses the share menu. The button disappears after a
+  successful installation and stays hidden in the standalone window.
+- **The manifest identifies the app by its root and opens Algorithms.**
+  The root scope includes sign-in, practice and account pages. The viewport
+  fits inside the screen edges so the workspace toolbar and footer stay
+  within reach in the standalone window.
+
 ## Navigation
 
 - The main bar spans the window on every signed-in web page but a

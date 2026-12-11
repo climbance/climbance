@@ -21,6 +21,7 @@ import { api, PRIVACY, TERMS } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { BrandSymbol, Logo } from '@/components/Brand'
 import { ErrorLine } from '@/components/ErrorLine'
+import { InstallApp } from '@/components/InstallApp'
 import { Loaded } from '@/components/Loaded'
 import { ProviderIcon } from '@/components/ProviderIcon'
 import { Button } from '@/components/ui/button'
@@ -121,6 +122,7 @@ export function LoginPage() {
               {TERMS_LINK}
             </Link>
           </p>
+          <InstallApp />
         </main>
       </div>
     </div>

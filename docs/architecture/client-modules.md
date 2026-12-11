@@ -33,10 +33,11 @@ flowchart LR
     core["Shared core"]
     editor["Shared editor"]
     web_App --> web_pages
-    web_api --> core
+    web_api --> web_lib
     web_components --> editor
     web_components --> web_pages
     web_knowledge --> web_pages
+    web_lib --> core
     web_lib --> web_api
     web_main --> web_App
     web_pages --> web_components

@@ -38,6 +38,9 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
 - **Under 20px the symbol drops to two blades.** The favicon draws the two
   blades in the dark `brand` on the dark `brand-wash`. Three blades blur
   together at 16px.
+- **The installed app icon draws the large symbol on the favicon colours.**
+  The maskable icon keeps all three blades inside the central safe circle
+  so a round launcher icon shows the complete mark.
 
 ## The line
 

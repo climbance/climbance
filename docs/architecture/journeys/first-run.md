@@ -49,8 +49,9 @@ component below is named by its id in `../model.toml`.
 
 ## 3. The app entrance
 
-- **A signed-in learner lands on Algorithms Overview**, the board.
-  `../web-app/pages/practice/board/README.md` gives the page.
+- **A launch from the installed icon opens Algorithms Overview.**
+  Signing in from a shared link returns to the requested page.
+  [Installation](../web-app/pages/shell/README.md#installing-climbance)
 - **The learner opens Fundamentals from the main navigation** and starts
   studying from its overview.
 

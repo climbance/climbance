@@ -12,6 +12,10 @@ The page at `/login`, under no section and open without a session.
   page asks `/api/me` as it opens, and the form waits for the answer. The
   website's Sign in link points at `/login`, so a signed-in user who follows
   it would otherwise be asked to sign in again.
+- **A page that requires sign-in keeps its path in the current tab.** The
+  sign-in callback opens `/`. Before the router starts, the app consumes
+  the saved path, including its query and fragment. Only local app pages
+  qualify. A refused sign-in leaves the path available for another try.
 - The web offers a provider only when its client is configured and says
   when there is no sign-in option. It separates the development login
   from provider buttons when both are available.
@@ -29,7 +33,8 @@ The page at `/login`, under no section and open without a session.
   right half. Under 768px the brand side is a band, and the form starts
   32px below it.
 - **The form reads, top to bottom: the title, the intro, a refusal, the
-  provider buttons, the dev login and the privacy note.** The title is
+  provider buttons, the dev login, the privacy note and the browser's
+  [install action](../shell/README.md#installing-climbance).** The title is
   `Sign in or sign up`, since a first sign-in creates the account. The
   intro, `Your first sign-in creates your account.`, says so in words. The
   intro shows only when a provider is configured.

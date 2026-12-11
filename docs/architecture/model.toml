@@ -1059,6 +1059,7 @@ src = [
     "web/src/lib/navSections.ts",
     "web/src/lib/navSections.test.ts",
     "web/src/components/AccountMenu.tsx",
+    "web/src/components/InstallApp.tsx",
     "web/src/components/SignOut.tsx",
     "web/src/components/ThemeToggle.tsx",
     "web/src/components/Broke.tsx",
@@ -1075,6 +1076,9 @@ src = [
     "web/src/lib/theme.ts",
     "web/src/lib/reported.ts",
     "web/src/lib/fresh.ts",
+    "web/src/lib/install.ts",
+    "web/src/lib/loginPath.ts",
+    "web/src/lib/loginPath.test.ts",
 ]
 
 [[element]]
@@ -2123,7 +2127,7 @@ screens = [
     "A baseline test a queue offers",
     "A lesson a queue offers",
 ]
-acts = ["Continue"]
+acts = ["Continue", "Install Climbance"]
 components = ["sign-in", "practice-screens", "knowledge-screens", "snapshot", "baseline-tests", "gating", "queues", "answering", "client-store", "knowledge-sync"]
 
 [[journey]]
@@ -2211,6 +2215,7 @@ screens = ["The settings", "The error screen"]
 acts = [
     "Set the daily limit and the test size",
     "Read the sync's state, and sync now",
+    "Install Climbance",
     "Sign out, naming unsent records",
     "Send feedback",
     "Export the record as a file",
