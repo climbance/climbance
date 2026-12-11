@@ -28,8 +28,8 @@ rules.
   offer, read by `pick` from the three folds.
 - **`practice-screens` in the shared core computes what each of the three
   pages says.**
-- **Choosing stores nothing.** A candidate is listed without its statement, as
-  the drill loop's step 2 gives.
+- **Browsing a candidate opens no sitting.** A board pick can record a
+  prediction. Opening the statement starts neither a sitting nor a timer.
 
 ## 2. Reading the statement
 
@@ -84,11 +84,12 @@ rules.
   A solve stops a running timer, and the toolbar's clock then holds the time
   to solve.
 
-## 5. The claim and the label
+## 5. Reading the result
 
-- Regular submissions show their code and verdict. The technique-credit
-  form is hidden. The engine keeps existing claims and credits the problem's
-  own techniques when there is no claim.
+- **The Submissions tab shows the submitted code and verdict.** Regular
+  practice credits the problem's techniques when there is no claim. The
+  learner can leave the editor with the draft saved. Leaving asks for
+  neither a technique claim nor a failure label.
 - **A problem opened from a card offers the card's next rung** beside the way
   back, once it is solved.
 
@@ -111,6 +112,4 @@ rules.
 | Start timer, and each pause, resume and stop | the timer, revised in place | `card-states`, for skipped rungs |
 | Each submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs |
 | A submission the sandbox did not answer | a run fault | `submission`, against the caps; the author's inbox |
-| The claim | an attempt claim | `mastery`, crediting the techniques; the board's counts |
-| The label | a self-label | `mastery`, for the failure mode |
 | The retirement press | a retirement request | the author's inbox, through `author-reads` |

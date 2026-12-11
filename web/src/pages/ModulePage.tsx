@@ -24,14 +24,14 @@ import { TestDialog } from '@/knowledge/TestDialog'
 
 export function ModulePage() {
   const { module: segment = '' } = useParams()
-  const module = knowledgeModuleSlug(segment)
+  const { catalog, board, now } = useLearner()
+  const module = knowledgeModuleSlug(segment, catalog?.courses)
   const [params] = useSearchParams()
   const fromBoard = params.get('from') === 'board'
   const listTo = modulePath(module, fromBoard ? 'board' : undefined)
   const graphTo = listTo + (fromBoard ? '&' : '?') + 'tab=map'
   const graph = params.get('tab') === 'map'
   const k = useKnowledge()
-  const { board, now } = useLearner()
   const b = board(module)
   const c = b?.courses[0]
   // the test's dialog, opened by its press, or by a test's own page that has no size to run

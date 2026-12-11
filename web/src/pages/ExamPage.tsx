@@ -73,7 +73,8 @@ export function ExamPage() {
   const k = useKnowledge()
   const { catalog } = useLearner()
   const { module = '' } = useParams()
-  const course = catalog?.courses.find((c) => c.slug === knowledgeModuleSlug(module))
+  const slug = knowledgeModuleSlug(module, catalog?.courses)
+  const course = catalog?.courses.find((c) => c.slug === slug)
   return (
     <Loaded of={OF.exam} state={loadedFrom(k, catalog ? { catalog, course } : undefined)}
       blank={MODULE_MISSING} blankWhen={(page) => !page.course}>

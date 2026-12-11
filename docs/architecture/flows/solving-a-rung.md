@@ -17,8 +17,6 @@ sequenceDiagram
     participant runner as Runner
     participant broker as Broker
     participant sandbox as Sandbox
-    participant attempt_claims as Attempt claims
-    participant self_labels as Self-labels
     learner->>web_app: practises in a browser [a web browser]
     web_app->>card_states: reads a card's ladder and its state
     card_states->>attempt_log: reads which rungs are solved
@@ -29,8 +27,6 @@ sequenceDiagram
     runner->>broker: asks for one run: code, arguments, cap
     broker->>sandbox: starts one container per run, the run on standard input [docker run -i]
     submission->>attempt_log: appends the attempt and its verification
-    web_app->>attempt_claims: names the techniques the code used
-    web_app->>self_labels: says why the attempt went as it did
 ```
 
 <!-- end of the generated flow -->
@@ -40,8 +36,7 @@ sequenceDiagram
 2. The user picks a rung.
 3. The problem opens, named by the card the pick came from, and serves the
    statement as `drill-loop.md` gives.
-4. The submission, the verdict and the claim run as `drill-loop.md` gives
-   them.
+4. The Submissions tab shows the code and verdict, as in `drill-loop.md`.
 5. The solve stays on the page, with a press back to the card, where the next
    rung is.
 

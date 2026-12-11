@@ -67,7 +67,7 @@ export function ProblemPage() {
       <Suspense fallback={<SittingOpening from={from} timed={!search.has('sitting')} />}>
         <SittingView
           // the next rung's press opens another problem on this route
-          key={`${problemId}:${search.get('assisted') ?? ''}`}
+          key={`${problemId}:${search.get('sitting') ?? ''}`}
           problemId={problemId}
           drilled={card.data?.card.technique ?? technique}
           card={slug}

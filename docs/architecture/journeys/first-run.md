@@ -20,13 +20,13 @@ component below is named by its id in `../model.toml`.
 
 ## 1. The login page
 
-- **The login is `/login`.** The page names the app in one line and offers
-  Continue with Google and Continue with GitHub.
+- **The login is `/login`.** It offers the configured providers and, on a
+  local engine, the configured development login.
   `../web-app/pages/login/README.md` gives the page.
 - **The login page links the privacy policy and the terms of use**, and the
   three pages open without a session and carry no navigation.
-- **Each press opens the provider's account chooser**, so a person holding two
-  Google or GitHub accounts picks one. The engine stores no password.
+- **A provider button starts sign-in at that provider.** The engine asks it
+  to offer account selection. The development login skips the provider.
 - **The web app signs in through `sign-in`, which ends the provider flow in a
   session cookie.**
 
@@ -68,8 +68,8 @@ component below is named by its id in `../model.toml`.
 
 - **The home is `/knowledge`.** The home lists the released modules.
   `knowledge-queue.md` follows the home in full.
-- **The home's one act reads Start while the knowledge log holds no answer
-  and no lesson mark.** Start runs the same queue Continue runs.
+- **Start studying opens the first daily queue.** The overview draws its
+  next action from the learner's progress and available material.
 - **A module's row opens its topics, lessons and Foundations progress.**
   `../core-package/knowledge/gating.md` gives the prerequisite rules.
 - **Study starts a Foundations queue for the chosen module, topic or subtopic.**
@@ -110,9 +110,9 @@ component below is named by its id in `../model.toml`.
 - **Mark read stores a lesson mark, and `queues` releases the lesson's held
   questions.** The next new question comes from the first frontier group,
   which `gating` reads.
-- **Each answer goes into the outbox, and `client-store` sends it within ten
-  seconds.** `knowledge-sync` stores each sync line. The journey ends here, and
-  `knowledge-queue.md` follows every later queue.
+- **Each practice answer goes into the outbox.** After a reload and session
+  check, the device reads its saved answers and lesson marks. A later visit
+  to the daily queue selects work from that progress.
 
 ## What each step stores, and what reads it
 

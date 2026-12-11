@@ -162,7 +162,10 @@ techniques. [Failure labels](../../../../api/self-labels.md)
 ## An assisted sitting
 
 - **The problem page starts regular practice.** An existing assisted sitting
-  reopened from its saved link still shows the assistant beside the editor.
+  reopened with `?sitting=<id>` shows the assistant beside the editor.
+  The named sitting must belong to the learner and match the problem.
+  A failed read shows a retry. An enabled client can create an assisted
+  sitting through the problem’s sittings API.
   The page offers no timer there, and its submissions and test runs go to the
   stored sitting, so its acts stay grouped by its id.
 - **The panel reads the sitting's exchanges on reload.** Sending a message

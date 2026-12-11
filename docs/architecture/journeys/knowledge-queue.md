@@ -51,8 +51,8 @@ in `packages/core`.
 - **A wrong choice names the misconception behind it**, and the answered
   question offers its detail on a press. The detail links the lessons
   teaching the question, and names each one already read.
-- **`client-store` puts each answer in the outbox**, and sends it within ten
-  seconds. `../core-package/knowledge/store.md` gives the outbox.
+- **`client-store` puts each answer in the outbox**, and schedules a sync within
+  ten seconds. `../core-package/knowledge/store.md` gives the outbox.
 - **A queue offers a lesson as a stop**, where the queue would serve a new
   question whose lesson holds it back. The stop names the lesson, its
   reading time and why it is offered, with Read and Later.
@@ -72,8 +72,8 @@ in `packages/core`.
 
 - **Stop ends the queue, and so does leaving through the navigation.** A
   queue also ends when nothing is left to serve.
-- **Stopping stores a stint**: the queue's mode, the questions answered and
-  the score. `client-store` sends the stint at once.
+- **Stopping after an answer stores a stint** with the queue mode, number
+  answered and score. Stopping an empty queue stores no stint.
 - **A practice stint is read by the summary and the export alone.** The stint
   names no module and no topic. The queues read only a test's stint, which
   names its topic.
@@ -90,9 +90,8 @@ in `packages/core`.
 
 - **Include in daily study turns daily practice on or off.** A paused module
   stays visible on the Fundamentals overview with its progress.
-- **A paused module leaves the next queue, the review queue and the exams.**
-  The filtered queue still offers it, as
-  `../core-package/knowledge/queues.md` gives under Module status.
+- **Pausing removes a module from daily study.** The learner can still
+  start a filtered queue or a Foundations practice exam on its module page.
 
 ## 5. A filtered queue
 

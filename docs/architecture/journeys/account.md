@@ -19,10 +19,9 @@ rather than restating them. Each component below is named by its id in
 
 ## 1. The account menu
 
-- **The account menu sits at the right of the navigation.** The menu names
-  who the session signs in as: the address the provider verified, with the
-  engine's own id under it. A user the dev login reached is named by the id
-  alone.
+- **The account menu sits at the right of the navigation.** Its header
+  shows the verified email or says that no provider is linked. Settings
+  holds the account details.
 - **The menu links Settings and offers sign-out.**
   [Account menu](../web-app/pages/shell/README.md#the-account-menu)
 - **`core-account` in the shared core names what the menu and the settings
@@ -69,13 +68,14 @@ enters the user's log and reaches their other devices through knowledge sync.
 
 ## 6. Signing out
 
-- **Sign out sits in the account menu and in the settings.** The client sends
-  the outbox first, then deletes the device's copy of the content and the log.
+- **Sign out sits in the account menu and in the settings.** The client tries
+  to sync the outbox before revoking the session. A failed sign-out keeps
+  the copy.
 - **An outbox that cannot be sent is named before the sign-out discards it**,
   so the user decides whether those records are lost.
-- **The sign-out revokes the session and clears its cookie.**
-- **The provider's own session stays in place.** The next sign-in shows the
-  provider's account chooser, so the user may pick another account.
+- **After revocation the client clears its copy and editor drafts.**
+- **The provider's own session stays in place.** On the next sign-in,
+  the app asks the provider to offer account selection.
 
 ## 7. Deleting the account
 

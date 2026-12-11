@@ -10,6 +10,8 @@ export interface SyncState {
   lastAt: string | null // when the last sync finished
 }
 
+export type Leave = 'sync' | 'discard' | { deletedUser: string }
+
 export interface Knowledge {
   // false until the copy is read: a page then shows what the device held
   ready: boolean
@@ -22,8 +24,8 @@ export interface Knowledge {
   resync: () => Promise<void>
   /** Keeps a record the user made, and sends it as `core-package/knowledge/store.md` times it. */
   add: (kind: string, line: object) => Promise<void>
-  /** Sends the outbox, then deletes the copy; the number left unsent where `force` is false. */
-  leave: (force: boolean) => Promise<number>
+  /** Returns the number of unsent records requiring confirmation before sign-out. */
+  leave: (action: Leave) => Promise<number>
 }
 
 export const KnowledgeContext = createContext<Knowledge | null>(null)

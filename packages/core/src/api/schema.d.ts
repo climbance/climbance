@@ -3573,6 +3573,8 @@ export interface components {
     };
     /** Upload */
     Upload: {
+      /** User Id */
+      user_id?: string | null;
       /** Device */
       device: string;
       /** Records */

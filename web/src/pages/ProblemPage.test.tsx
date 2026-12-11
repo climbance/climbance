@@ -20,7 +20,7 @@ const CARRY = '/api/problems/{problem_id}/carry'
 const record = { title: 'Harbour Crane Shifts', retired: false, difficulty: 'medium', attempt_count: 0, techniques: [] }
 const never = new Promise<never>(() => {})
 
-async function render(answers: Record<string, unknown>) {
+async function render(answers: Record<string, unknown>, query = '') {
   api.GET.mockReset().mockImplementation(async (path: string) =>
     path in answers ? answers[path] : { error: `Unexpected GET: ${path}` },
   )
@@ -29,7 +29,7 @@ async function render(answers: Record<string, unknown>) {
   const host = document.createElement('div')
   const root = createRoot(host)
   await act(async () => root.render(
-    <MemoryRouter initialEntries={['/algorithms/problems/p1']}>
+    <MemoryRouter initialEntries={['/algorithms/problems/p1' + query]}>
       <Routes><Route path="algorithms/problems/:problemId" element={<ProblemPage />} /></Routes>
     </MemoryRouter>,
   ))
@@ -91,4 +91,24 @@ it('reads a retired problem as its record, whatever the statement answered', asy
   const host = await render({ [RECORD]: { data: { ...record, retired: true } }, [STATEMENT]: { error: 'retired' }, [CARRY]: { data: {} } })
   expect(host.textContent).toContain(PROBLEM_RETIRED)
   expect(host.querySelector('[role="tab"]')).toBeNull()
+})
+
+it('keeps a mismatched assisted link from opening the editor for a different problem', async () => {
+  const host = await render({
+    [RECORD]: { data: record },
+    [CARRY]: { data: {} },
+    '/api/sittings/{sitting_id}': { data: { sitting: { problem_id: 'p2', assistance: 'assisted' } } },
+  }, '?sitting=other')
+  expect(host.textContent).toContain('This sitting belongs to another problem.')
+  expect(asked()).not.toContain(STATEMENT)
+})
+
+it('shows the saved sitting read failure instead of switching to regular practice', async () => {
+  const host = await render({
+    [RECORD]: { data: record },
+    [CARRY]: { data: {} },
+    '/api/sittings/{sitting_id}': { error: 'Unable to load this sitting' },
+  }, '?sitting=saved')
+  expect(host.textContent).toContain('Unable to load this sitting')
+  expect(asked()).not.toContain(STATEMENT)
 })

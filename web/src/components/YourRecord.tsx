@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import {
   confirmsDeletion,
+  described,
   DELETE_ACCOUNT,
   DELETE_ACCOUNT_TITLE,
   DELETE_NOTE,
@@ -83,7 +84,12 @@ export function DeleteAccount({ me }: { me: Me | undefined }) {
       return setFailed(gone.refused)
     }
     // forced: the outbox belongs to a log that no longer exists
-    await leave(true)
+    try {
+      if (me) await leave({ deletedUser: me.user_id })
+    } catch (error) {
+      setAsking(false)
+      setFailed(described(error))
+    }
   }
 
   return (

@@ -2,7 +2,7 @@ import hashlib
 import json
 from typing import Any
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from climb.api.context import Root, UserId
@@ -38,6 +38,8 @@ def snapshot_response(request: Request, root: Database, *, foundations: bool) ->
 
 
 class Upload(BaseModel):
+    # A keyed copy names its owner. Older clients omit this field.
+    user_id: str | None = None
     device: str = Field(min_length=1)
     records: list[dict[str, Any]]
     # each table's last append order the client already holds
@@ -46,4 +48,6 @@ class Upload(BaseModel):
 
 @router.post("/sync")
 def synced(root: Root, user_id: UserId, upload: Upload) -> Synced:
+    if upload.user_id is not None and upload.user_id != user_id:
+        raise HTTPException(409, "The signed-in account has changed. Reload to open its copy.")
     return sync(root, user_id, upload.device, upload.records, upload.since)

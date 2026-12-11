@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { SyncLoop, syncDelay } from '@climb/core'
+import { described, SyncLoop, syncDelay } from '@climb/core'
 
 import { api, LOGIN } from '@/api/client'
 import { Copy, eraseCopy, type Held } from '@/knowledge/copy'
-import { KnowledgeContext, type Knowledge, type SyncState } from '@/knowledge/context'
+import { KnowledgeContext, type Knowledge, type Leave, type SyncState } from '@/knowledge/context'
 import { engine } from '@/knowledge/transport'
 import { eraseDrafts } from '@/lib/draft'
 
 export function KnowledgeProvider({ children }: { children: ReactNode }) {
   const copy = useRef<Copy | null>(null)
+  const mounted = useRef(false)
   const [ready, setReady] = useState(false)
   const [user, setUser] = useState<string | null>(null)
   const [text, setText] = useState<string | undefined>()
@@ -23,6 +24,7 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
       one.records(),
       one.outbox(),
     ])
+    if (copy.current !== one) return
     setText(snapshot)
     setRecords(held)
     setOutbox(pending)
@@ -30,15 +32,31 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
 
   // one pass, reporting its state; the loop decides when it runs: `SyncLoop`
   const runOnce = useCallback(async () => {
-    const one = copy.current
-    if (!one) return
+    if (!mounted.current) return
     setSync((x) => ({ ...x, running: true, error: null }))
+    let one = copy.current
     try {
+      if (!one) {
+        const { data, error } = await api.GET('/api/me')
+        if (!mounted.current) return
+        if (!data) throw new Error(described(error))
+        setUser(data.user_id)
+        one = await Copy.open(data.user_id, engine(data.user_id), () => window.location.reload())
+        if (!mounted.current) return one.close()
+        copy.current = one
+        const lastAt = (await one.lastSync()) ?? null
+        setSync((x) => ({ ...x, lastAt }))
+        await reread(one)
+        setReady(true)
+      }
       const synced = await one.sync()
+      if (copy.current !== one) return
       setSync({ running: false, error: null, lastAt: new Date().toISOString() })
       if (synced.contentChanged || synced.logChanged) await reread(one)
       else setOutbox(await one.outbox())
     } catch (error) {
+      if (!mounted.current) return
+      if (one && copy.current === one) await reread(one)
       setSync((x) => ({ ...x, running: false, error: String(error) }))
       throw error
     }
@@ -51,32 +69,21 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
   const schedule = useCallback((delay: number) => loop.request(delay), [loop])
 
   useEffect(() => {
-    let gone = false
-    void (async () => {
-      const { data } = await api.GET('/api/me')
-      if (!data || gone) return
-      // named before the copy opens: a sitting's draft needs the user, not the copy
-      setUser(data.user_id)
-      // another tab erased the copy, signing out or deleting the account
-      const one = await Copy.open(data.user_id, engine, () => window.location.reload())
-      if (gone) return one.close()
-      copy.current = one
-      const lastAt = (await one.lastSync()) ?? null
-      setSync((x) => ({ ...x, lastAt }))
-      await reread(one)
-      setReady(true)
-      schedule(0)
-    })()
+    mounted.current = true
+    schedule(0)
+    const online = () => schedule(0)
+    window.addEventListener('online', online)
     // records another device wrote reach the schedule before the next pick
     const visible = () => document.visibilityState === 'visible' && schedule(0)
     document.addEventListener('visibilitychange', visible)
     return () => {
-      gone = true
+      mounted.current = false
+      window.removeEventListener('online', online)
       document.removeEventListener('visibilitychange', visible)
       copy.current?.close()
       copy.current = null
     }
-  }, [reread, schedule])
+  }, [schedule])
 
   const add = useCallback(
     async (kind: string, line: object) => {
@@ -91,26 +98,33 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
   )
 
   const leave = useCallback(
-    async (force: boolean) => {
+    async (action: Leave) => {
       const one = copy.current
-      if (one) {
-        // a forced sign-out follows the warning that the sync failed, so it tries none again
-        if (!force) {
-          await runSync().catch(() => undefined)
+      let owner: string
+      if (typeof action === 'string') {
+        if (!one) throw new Error('Account data is still loading. Try signing out again.')
+        owner = one.user
+        if (action === 'sync') {
+          await runSync()
           const unsent = await one.outbox()
           if (unsent) return unsent
         }
-        one.close()
-        copy.current = null
-        await eraseCopy(one.user)
+        const { error, response } = await api.DELETE('/api/session')
+        if (!response.ok) throw new Error(described(error))
+      } else {
+        owner = action.deletedUser
       }
+      // Account deletion has already revoked the session.
+      loop.stop()
+      mounted.current = false
+      one?.close()
+      copy.current = null
+      await eraseCopy(owner)
       eraseDrafts()
-      // revoked on the server, not only dropped from the browser
-      await api.DELETE('/api/session')
       window.location.assign(LOGIN)
       return 0
     },
-    [runSync],
+    [runSync, loop],
   )
 
   // parsed once per snapshot: it weighs megabytes

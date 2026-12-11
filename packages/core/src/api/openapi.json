@@ -9292,6 +9292,17 @@
       },
       "Upload": {
         "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
           "device": {
             "type": "string",
             "minLength": 1,

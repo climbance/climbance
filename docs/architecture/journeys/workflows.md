@@ -16,7 +16,7 @@ from commands, scripts, and automation.
 
 | Path | Actor and outcome | Evidence |
 |---|---|---|
-| Assisted solving | A web learner opens a separate assisted sitting, works with the assistant, and submits code for a verdict. | [Sitting view](../../../web/src/components/SittingView.tsx), [assistant API](../../../src/climb/api/assistant.py) |
+| Assisted solving | The web editor reopens an existing assisted sitting from its saved link. The API can start one when assistance is enabled. | [Sitting view](../../../web/src/components/SittingView.tsx), [assistant API](../../../src/climb/api/assistant.py) |
 | Module authoring | A person or agent writes, checks, and reviews a knowledge module before publication. | [Concept-author instructions](../../../.claude/skills/concept-author/SKILL.md), [solver instructions](../../../.claude/skills/solver/SKILL.md), [module CLI](../../../src/climb/cli/module.py) |
 | Card authoring | A person or agent writes and checks a card before publication. | [Card-author instructions](../../../.claude/skills/card-author/SKILL.md), [card CLI](../../../src/climb/cli/card.py) |
 | Corpus production | An author or operator produces and maintains verified practice content. | [CLI dispatch](../../../src/climb/cli/commands.py), [author review](author-review.md) |
@@ -52,7 +52,7 @@ cases and results the learner can see.
 | Open a statement and recover editor work | The problem, statement, and carry reads give the editor its context. The web app keeps unsent edits, and ordinary practice can restore a previous solve. [Sitting journey](sitting.md), [Sitting view](../../../web/src/components/SittingView.tsx) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Run a practice clock | The learner can time practice on a problem. [Practice clock](../api/sitting.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
 | Grade an algorithm submission | The practice submission endpoint judges the code and records the attempt. [Submission](../api/submission.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Assisted solving |
-| Record a technique claim and failure label | The post-attempt prompts let learners describe their technique and the cause of failure. [Claims](../api/attempt-claims.md), [Labels](../api/self-labels.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Evaluation |
+| Record a technique claim and failure label | The API accepts technique claims and failure labels. Regular web practice shows the submission result without these prompts. [Claims](../api/attempt-claims.md), [Labels](../api/self-labels.md) | [Sitting](sitting.md), [Cards and recall](cards-and-recall.md), Evaluation |
 | Start and advance a card run | The card's start entry creates a run and selects probes. Attempts and recall advance the ladder and can graduate the card. [Card runs](../api/card-runs.md), [Card states](../api/card-states.md) | [Cards and recall](cards-and-recall.md) |
 | Recall a template | The recall prompt and its hints guide a recall attempt. The engine runs the typed form and records a review. [Recall](../api/recall.md) | [Cards and recall](cards-and-recall.md) |
 | Report a problem and decide whether to keep it | A problem report reaches the author inbox. `climb problem --keep` or `--retire` records the decision. [Retirement requests](../api/retirement-requests.md), [Problem CLI](../../../src/climb/cli/problem.py) | [Sitting](sitting.md), [Author review](author-review.md), Corpus production |

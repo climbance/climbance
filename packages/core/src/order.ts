@@ -8,11 +8,18 @@ const knowledgeModules = [
 const knowledgeRank = new Map<string, number>(knowledgeModules.map(([slug], index) => [slug, index]));
 
 export function knowledgeModuleSegment(slug: string): string {
+  // A published slug can also be a friendly URL or the daily queue route.
+  if (slug === 'queue' || slug.startsWith('~') || knowledgeModules.some(([, path]) => path === slug)) {
+    return '~' + slug;
+  }
   return knowledgeModules.find(([id]) => id === slug)?.[1] ?? slug;
 }
 
-export function knowledgeModuleSlug(segment: string): string {
-  return knowledgeModules.find(([, path]) => path === segment)?.[0] ?? segment;
+export function knowledgeModuleSlug(segment: string, courses?: readonly { slug: string }[]): string {
+  if (segment.startsWith('~')) return segment.slice(1);
+  const alias = knowledgeModules.find(([, path]) => path === segment)?.[0];
+  if (alias && courses && !courses.some((course) => course.slug === alias)) return segment;
+  return alias ?? segment;
 }
 
 /** Released modules outside the default list follow in their published order. */

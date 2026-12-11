@@ -21,12 +21,12 @@ sequenceDiagram
     participant broker as Broker
     participant sandbox as Sandbox
     participant attempt_log as Attempt log
-    participant attempt_claims as Attempt claims
-    participant self_labels as Self-labels
     participant pick as Pick
     participant template_schedule as Template schedule
     participant card_states as Card states
     participant mastery as Mastery
+    participant attempt_claims as Attempt claims
+    participant self_labels as Self-labels
     participant predictions as Predictions
     learner->>web_app: practises in a browser [a web browser]
     web_app->>submission: submits code for the problem#59; runs it on the cases the user chose
@@ -40,10 +40,6 @@ sequenceDiagram
     broker->>sandbox: starts one container per run, the run on standard input [docker run -i]
     submission->>attempt_log: appends the attempt and its verification
     attempt_log->>database: appends to the user's log
-    web_app->>attempt_claims: names the techniques the code used
-    attempt_claims->>database: appends each claim
-    web_app->>self_labels: says why the attempt went as it did
-    self_labels->>database: appends each label
     web_app->>pick: asks for the next item
     pick->>template_schedule: reads each template's FSRS state
     template_schedule->>attempt_log: replays each sitting's verdict as a review
@@ -67,8 +63,8 @@ sequenceDiagram
    starts when the user presses Start timer.
 4. The submission runs against the problem's own test cases, and the attempt is
    minted carrying the result, and the timer's id where a timer runs.
-5. The learner can review any submission from the submission's tab. A save
-   records an attempt claim and any self-label the learner chose.
+5. The learner reads the code and verdict in the Submissions tab and can
+   return to the editor for another attempt.
 
 ## 1. The board
 
@@ -172,27 +168,11 @@ sequenceDiagram
   `../README.md` gives why the loop does not guard a verdict. Each submission
   mints an attempt, so the patching stays readable in the log.
 
-## 5. The claim and the label
+## 5. After submission
 
-- Regular Algorithms submissions show the verdict and code. The manual
-  review action is hidden. Existing claims and failure labels
-  belong to individual attempts. No page asks for the claim or the label,
-  and the flow below gives what the prompt asked while a page showed it.
-
-- **The label and the claim are cheap only here.** The candidates are the
-  problem's own two or three techniques, the drilled one is the default since
-  selection picked the problem by it, and the attempt is minutes old. Two facts
-  a classifier has to infer later cost a keystroke each at this moment.
-- **The claim is asked before the label.** The claim asks which techniques the
-  code used, and naming them puts the approach the solver took into words. The
-  label then asks whether the solver held that approach, which is the question
-  the claim has just framed.
-- **One press stores the claim and the label.** The two answer one attempt, so
-  a press each would have the solver confirm the same attempt twice.
-  [Claim dialog][claim-dialog]
-- **A skipped label stops nothing.** The loop moves to the next attempt of the
-  sitting, and the attempt stays unlabelled. `../api/self-labels.md` gives
-  what a skip leaves.
+- **The Submissions tab keeps the code and verdict for each attempt.**
+  For an attempt without a technique claim, mastery uses the problem's
+  techniques. The learner can return to the editor or the card.
 - **The loop does not retire a problem.** A statement that asks for something
   its cases do not decide is retired by hand, in the terminal, and
   `../api/problems.md` gives who retires one. A sitting can send a retirement
@@ -200,6 +180,3 @@ sequenceDiagram
   author acts on it, as `../api/retirement-requests.md` gives. A self-label
   written before the retirement stays, and the board's read-time exclusion
   keeps that attempt out of mastery.
-
-[claim-dialog]:
-  ../web-app/pages/problems/problem/README.md#the-claim-and-the-label

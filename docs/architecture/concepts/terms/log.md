@@ -23,7 +23,7 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Pause**: an interval a timer is stopped for. The elapsed time a timer
   reports excludes every pause.
 - **Drill loop**: the practice flow: pick a technique and a problem, read the
-  card, solve, then answer the claim and the label.
+  card, submit a solution and review its verdict.
 ## Test runs
 
 - **Samples**: a problem's first three cases, in the order they were

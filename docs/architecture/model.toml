@@ -989,7 +989,7 @@ id = "core-sitting"
 kind = "component"
 container = "core-package"
 name = "Sitting controller"
-role = "Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."
+role = "Drives practice on a problem: the timer controls, test runs, submissions and their results."
 doc = "flows/drill-loop.md"
 src = [
     "packages/core/src/sitting.*",
@@ -1283,7 +1283,7 @@ role = "Keeps the browser's copy of the content and the user's log in IndexedDB,
 doc = "core-package/knowledge/store.md"
 section = "The copy"
 src = [
-    "web/src/knowledge/KnowledgeProvider.tsx",
+    "web/src/knowledge/KnowledgeProvider*.tsx",
     "web/src/knowledge/context.ts",
     "web/src/knowledge/copy.*",
     "web/src/knowledge/learner.ts",
@@ -1491,18 +1491,6 @@ access = "writes"
 from = "submission"
 to = "database"
 label = "appends each test run"
-access = "writes"
-
-[[relation]]
-from = "web-app"
-to = "attempt-claims"
-label = "names the techniques the code used"
-access = "writes"
-
-[[relation]]
-from = "web-app"
-to = "self-labels"
-label = "says why the attempt went as it did"
 access = "writes"
 
 [[relation]]
@@ -2038,10 +2026,6 @@ steps = [
     { from = "broker", to = "sandbox" },
     { from = "submission", to = "attempt-log" },
     { from = "attempt-log", to = "database" },
-    { from = "web-app", to = "attempt-claims" },
-    { from = "attempt-claims", to = "database" },
-    { from = "web-app", to = "self-labels" },
-    { from = "self-labels", to = "database" },
     { from = "web-app", to = "pick" },
     { from = "pick", to = "template-schedule" },
     { from = "template-schedule", to = "attempt-log" },
@@ -2085,8 +2069,6 @@ steps = [
     { from = "runner", to = "broker" },
     { from = "broker", to = "sandbox" },
     { from = "submission", to = "attempt-log" },
-    { from = "web-app", to = "attempt-claims" },
-    { from = "web-app", to = "self-labels" },
 ]
 
 [[flow]]
@@ -2168,7 +2150,7 @@ id = "sitting"
 name = "A sitting"
 doc = "journeys/sitting.md"
 starts = "The board's pick, a technique's problems, or the problem listing"
-ends = "A solved problem, or one left, its claim and its label answered"
+ends = "A solved problem with its verdict, or an editor left with its draft saved"
 screens = [
     "The board",
     "A technique's problems and cards",

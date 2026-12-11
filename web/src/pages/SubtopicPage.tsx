@@ -54,12 +54,12 @@ import { cn } from '@/lib/utils'
 // a subtopic's page, where its lessons are read: `web-app/pages/knowledge/subtopic/`
 export function SubtopicPage() {
   const { module: segment = '', sub = '' } = useParams()
-  const module = knowledgeModuleSlug(segment)
   const [params] = useSearchParams()
   const fromBoard = params.get('from') === 'board'
   const { hash } = useLocation()
   const k = useKnowledge()
   const { catalog, board, now } = useLearner()
+  const module = knowledgeModuleSlug(segment, catalog?.courses)
   // the cards add to the page, so a failed list reads as none
   const listed = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
   const [shown] = useState(() => Date.now())
@@ -229,10 +229,10 @@ function Around({ c, prev, next, to, className }: {
 // the lesson page's old route: the lesson's subtopic, at the lesson or the section a link names
 export function LessonLanding() {
   const { module: segment = '', lesson = '' } = useParams()
-  const module = knowledgeModuleSlug(segment)
   const { hash } = useLocation()
   const k = useKnowledge()
   const { catalog } = useLearner()
+  const module = knowledgeModuleSlug(segment, catalog?.courses)
   if (!k.ready || !catalog) return null
   const c = catalog.courses.find((one) => one.slug === module)
   const landing = c && lessonLanding(c, lesson, decodeURIComponent(hash.slice(1)))

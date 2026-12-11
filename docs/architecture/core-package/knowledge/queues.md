@@ -91,8 +91,8 @@ The module's practice exam samples open Foundations questions.
 - **A module is active or paused** according to the learner's latest
   status record. A paused module stays visible and can be resumed from
   its page.
-- **A paused module leaves ordinary queues and exams.** Explicit selection can
-  still include it, according to the rules for each activity.
+- **Daily queues exclude paused modules.** Choosing a module explicitly
+  still opens its filtered queue or practice exam.
 - **A legacy archive record reads as paused.** Answers and progress stay
   available. Sync accepts and returns the original record, and export
   preserves it. Resume writes a new active status.

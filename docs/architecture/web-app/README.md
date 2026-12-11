@@ -27,6 +27,9 @@ page or journey that owns it.
   The module URLs are
   `/knowledge/ai-engineering`, `/knowledge/system-design`,
   `/knowledge/algorithms` and `/knowledge/python`.
+  A published slug that matches one of these URL names or `queue` gets
+  a leading `~`. For example, the module with slug `python` opens at
+  `/knowledge/~python`, while `/knowledge/python` opens `py`.
 - The account menu opens account controls and gives eligible users access
   to the web author area. [Author area](pages/author/README.md)
 

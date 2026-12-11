@@ -2,7 +2,21 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 import { learnerLog, learnerView, loadSnapshot, moduleRows } from './index';
-import { byKnowledgeOrder } from './order';
+import { byKnowledgeOrder, knowledgeModuleSegment, knowledgeModuleSlug } from './order';
+
+it.each([
+  ['py', 'python'], ['python', '~python'], ['queue', '~queue'],
+  ['networks', 'networks'], ['~python', '~~python'],
+])('opens the published module %s at its own path', (slug, segment) => {
+  expect(knowledgeModuleSegment(slug)).toBe(segment);
+  expect(knowledgeModuleSlug(segment)).toBe(slug);
+});
+
+it('opens old module links against the published catalog', () => {
+  const literal = { slug: 'python' };
+  expect(knowledgeModuleSlug('python', [literal])).toBe('python');
+  expect(knowledgeModuleSlug('python', [literal, { slug: 'py' }])).toBe('py');
+});
 
 const snapshot = loadSnapshot(JSON.parse(readFileSync(
   new URL('../../../tests/fixtures/knowledge/module-order.json', import.meta.url), 'utf8',

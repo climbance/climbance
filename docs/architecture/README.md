@@ -137,7 +137,7 @@ flowchart TB
         answering["Answering<br/>Runs a queue or an exam one question at a time: the reply, its grade, and the result each answer shows."]
         knowledge_screens["Knowledge screens<br/>Computes what the knowledge home, a module, its map, a subtopic and the lessons say."]
         practice_screens["Practice screens<br/>Computes what the board, the cards and the listing say, each page's readings and sections, and the author pages' labels."]
-        core_sitting["Sitting controller<br/>Drives practice on a problem: the timer's presses, the submissions and test runs, the submissions read back, then the claim and the label."]
+        core_sitting["Sitting controller<br/>Drives practice on a problem: the timer controls, test runs, submissions and their results."]
         core_recall["Recall trainer<br/>Draws the template a recall reproduces, and offers its hints in order."]
         core_account["Account<br/>Exports the record, deletes the account, sends feedback, and holds the privacy policy and the terms of use."]
         drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
@@ -207,8 +207,6 @@ flowchart TB
     submission -.->|"counts recent runs against the caps"| run_faults
     submission -->|"appends the attempt and its verification"| attempt_log
     submission -->|"appends each test run"| database
-    web_app -->|"names the techniques the code used"| attempt_claims
-    web_app -->|"says why the attempt went as it did"| self_labels
     template_schedule -.->|"replays each sitting's verdict as a review"| attempt_log
     card_states -.->|"reads which rungs are solved"| attempt_log
     card_states -.->|"reads the recall probability of a spaced check"| template_schedule

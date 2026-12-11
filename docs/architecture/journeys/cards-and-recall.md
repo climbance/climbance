@@ -20,22 +20,16 @@ card states. Each component below is named by its id in `../model.toml`.
 
 ## 1. The cards list
 
-- **The cards list opens with Continue studying, then the kept cards.** The
-  list groups the cards not started by topic.
-  `../web-app/pages/cards/cards/README.md` gives the page.
-- **A row names its card's technique, its card state, and the required cards
-  a locked card waits on.** `card-states` derives each card state and each
-  lock from the log on every read, so the list reads no stored verdict.
+- **The cards list shows Continue studying, Suggested for you and Kept
+  cards when each has entries.** Explore more groups the remaining
+  unstarted cards by topic. A card's row links to the card, and an
+  unstarted card can name prerequisites under Builds on.
 - **A started card's row names the next spaced check or recall the card waits
   for**, read against now as opening, open or owed. The row tells the user
   when to come back.
 - **A started card's row names its card state, graduated and lapsed
   included.** A graduated card's row names its earliest due recall, and a
   lapsed card's row names its spaced check.
-- **A row carries one recall mark per template once any template was
-  recalled.** The marks read recalled clean, passed with hints, failed, never
-  recalled, or a template no case checks.
-- **A locked row still opens its card**, since a locked card reads in full.
 - **Opening the list stores nothing.**
 
 ## 2. Reading a card
@@ -102,7 +96,7 @@ card states. Each component below is named by its id in `../model.toml`.
   `/algorithms/cards/:slug/recall/:template`. The web app draws a template
   at `/algorithms/cards/:slug/recall`.
   `../web-app/pages/cards/recall/README.md` gives the page.
-- **`core-recall` draws the template where the user named none**, never
+- **The API draws the template where the user named none**, never
   recalled first, then least recently recalled. A drawn recall shows the
   trigger and withholds the title.
 - **The file is blank but for the signature the cases call.** The editor

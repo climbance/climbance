@@ -121,6 +121,9 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
             })
       // only an assisted sitting keeps its address: an older link naming a
       // regular sitting reads as the problem's, with its running timer
+      if (stored?.error) return { error: stored.error }
+      if (stored?.data && stored.data.sitting.problem_id !== problemId)
+        return { error: 'This sitting belongs to another problem.' }
       const answer =
         stored?.data?.sitting.assistance === 'assisted'
           ? stored

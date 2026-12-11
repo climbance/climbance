@@ -6,8 +6,8 @@ content and of the user's log on the device.
 ## The copy
 
 - **A client keeps the snapshot and the user's log between launches.** The
-  web app keeps them in IndexedDB. A launch reads the copy first, so the
-  first question waits for no round trip.
+  web app confirms the session with `/api/me`, then opens that user’s
+  IndexedDB copy and reads it before refreshing the snapshot and log.
 - **A launch then syncs from the copy's cursor.** A copy that is gone, after
   a cleared browser, syncs with no cursor and receives the whole log again.
   The engine's log is the truth, and a copy is only ever rebuilt from it.
@@ -24,27 +24,25 @@ content and of the user's log on the device.
 - **A deleted account's copy on another device stays until the browser's data
   is cleared.** That device's session is refused as a revoked one is. The
   engine keeps no trace of a deleted user to answer the device with.
-- **Signing out sends the outbox, then deletes the copy.** A copy left behind
-  keeps a user's log readable on a shared device. An outbox that cannot be
-  sent is named before sign-out discards it, so the user decides whether
-  those answers are lost.
+- **Signing out checks the outbox, revokes the session and erases the copy.**
+  A copy left behind keeps a user's log readable on a shared device. If
+  records remain unsent, the user chooses whether to discard them.
 - **A web tab closes its copy when another tab deletes it, then reloads.**
   IndexedDB holds a deletion until every open connection closes. One more
   open tab of the same user would otherwise stall a sign-out or an account
-  deletion before it revokes the session. The reloaded tab finds the session
-  gone and shows the login page.
+  deletion. The reloaded tab finds the session gone and shows the login page.
 
 ## The outbox
 
 - **A record the engine has not acknowledged waits in the outbox.** The
   outbox is part of the copy, so a record survives a closed tab and a lost
   connection.
-- **An answer is sent within ten seconds of being given.** Answers given in
+- **An answer schedules a sync within ten seconds.** Answers given in
   quick succession then travel in one upload. Every other record is sent at
   once, since a status or a limit changes what another device
   serves.
-- **The web app also syncs when the page becomes visible.** Records another
-  device wrote in the meantime then reach the schedule before the next pick.
+- **The web app also syncs on reconnection and when the page becomes visible.**
+  Records from other devices then reach the schedule before the next pick.
 - **Every upload returns the records written since the cursor.** An answer
   given on another device reaches an open web page at the page's next sync.
 - **A record leaves the outbox once the engine stored it, knew it already
@@ -65,8 +63,8 @@ content and of the user's log on the device.
   and the copy are on the device.
 - **The web app does not start without a connection.** The browser fetches
   the page's own files from the engine on each load. A service worker
-  serving those files offline is deferred until a user practises on the web
-  away from a connection.
+  serving those files offline is deferred. Answers already saved to IndexedDB
+  survive an offline reload and sync after the same user reconnects.
 - **The web app's records name the device `web`.** A browser carries no
   stable device name, and telling one browser from another would answer no
   question the schedule asks.

@@ -35,7 +35,8 @@ describe("a filtered queue's URL", () => {
   })
 
   it('uses the module path for the whole module', () => {
-    expect(studyPath({ course: 'python' })).toBe('/knowledge/python/study')
+    expect(studyPath({ course: 'py' })).toBe('/knowledge/python/study')
+    expect(studyPath({ course: 'python' })).toBe('/knowledge/~python/study')
   })
 
   it('keeps the module where the topic is gone', () => {

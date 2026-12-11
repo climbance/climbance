@@ -34,6 +34,19 @@ def test_an_answer_is_stored_and_returned_as_it_was_sent(database, tmp_path):
     assert back == {**attempt("c1", guess=True), "device": "phone"}
 
 
+def test_an_outbox_for_another_account_is_refused_before_sync(database, tmp_path):
+    seed_module(read_module(authored(tmp_path)), root=database)
+    body = {"device": "web", "user_id": USER, "records": [attempt("offline")]}
+
+    changed = browsing(database, OTHER).post("/api/knowledge/sync", json=body)
+    assert changed.status_code == 409
+    assert whole_log(database, OTHER).answers == []
+
+    original = browsing(database, USER)
+    assert original.post("/api/knowledge/sync", json=body).json()["stored"] == 1
+    assert original.post("/api/knowledge/sync", json=body).json()["known"] == 1
+
+
 def test_a_record_sent_twice_is_stored_once(database, tmp_path):
     """A retried upload writes nothing twice: `api/knowledge-log.md`."""
     synced(database, tmp_path, [attempt("c1")])

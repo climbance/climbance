@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import {
   BACK_KNOWLEDGE,
   NOT_FOUND,
-  knowledgeModuleSegment,
+  knowledgeModuleSlug,
   baselineStop,
   delayedStop,
   DELAYED_LATER,
@@ -82,7 +82,8 @@ export function QueuePage() {
         </Loaded>
       </section>
     )
-  const course = learner.catalog.courses.find((c) => knowledgeModuleSegment(c.slug) === segment)
+  const slug = segment && knowledgeModuleSlug(segment, learner.catalog.courses)
+  const course = learner.catalog.courses.find((c) => c.slug === slug)
   if (segment && !course) return <PageHeader title={NOT_FOUND} back={{ to: HOME, label: BACK_KNOWLEDGE }} />
   const scope = course ? filteredScope(params, course) : null
   return (
