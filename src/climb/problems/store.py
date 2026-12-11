@@ -6,12 +6,13 @@ from sqlalchemy.dialects.postgresql import insert
 
 from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
+from climb.schema.problem import slug_stem
 from climb.storage import CONFIGURATION, Database, among, called, metadata
 
 # the display title and retirement can change after landing
 EDITABLE = {"title", "status", "retired_reason"}
 # a head's stored columns; its techniques are a view
-HEAD = ("id", "title", "difficulty", "target_template_id", "status", "retired_reason")
+HEAD = ("id", "title", "slug", "difficulty", "target_template_id", "status", "retired_reason")
 
 
 class ProblemStore:
@@ -32,7 +33,11 @@ class ProblemStore:
             unchanged = EDITABLE | {"slug"}
             if stored.model_dump(exclude=unchanged) != record.model_dump(exclude=unchanged):
                 raise ValueError(f"problem {record.id} is stored; only its title and status move")
-            if record.slug is not None and record.slug != stored.slug:
+            # A retry can supply the stem that Postgres suffixed.
+            retry = record.slug == slug_stem(stored.title) and stored.slug.startswith(
+                f"{record.slug}-"
+            )
+            if record.slug != stored.slug and not retry:
                 raise ValueError(f"problem {record.id} already has a slug")
         values = record.model_dump(exclude={"techniques", *CONFIGURATION})
         if stored is not None:
@@ -51,6 +56,10 @@ class ProblemStore:
 
     def get(self, id: str) -> Problem | None:
         found = self._read(problems.c.id == id)
+        return found[0] if found else None
+
+    def by_slug(self, slug: str) -> Problem | None:
+        found = self._read(problems.c.slug == slug)
         return found[0] if found else None
 
     def all(self) -> list[Problem]:

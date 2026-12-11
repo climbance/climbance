@@ -24,7 +24,8 @@ from climb.storage import Database
 from climb.techniques import lineage, narrower
 
 HEAD = (
-    "sp.id, p.title, sp.target_template_id, sp.difficulty::text AS difficulty, sp.score, sp.codes"
+    "sp.id, p.title, p.slug, sp.target_template_id, "
+    "sp.difficulty::text AS difficulty, sp.score, sp.codes"
 )
 
 # whether the spec's selector offers the problem
@@ -194,6 +195,7 @@ def _head(row: RowMapping) -> ProblemHead:
     return ProblemHead(
         id=row["id"],
         title=row["title"],
+        slug=row["slug"],
         techniques=list(lineage(tuple(row["codes"]))),
         difficulty=band(score) if score is not None else row["difficulty"],
         target_template_id=row["target_template_id"],

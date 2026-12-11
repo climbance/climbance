@@ -14,6 +14,7 @@ def make_problem(id: str, techniques: list[str], **overrides) -> Problem:
         {
             "id": id,
             "title": id,
+            "slug": "sample",
             "statement": "Given an array, return ...",
             "techniques": techniques,
         }

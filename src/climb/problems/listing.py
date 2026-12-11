@@ -78,6 +78,7 @@ _FLAGS = f"""
             sp.id,
             ({LABEL}) AS label,
             p.title,
+            p.slug,
             coalesce(r.status, '{Status.NOT_STARTED}') AS status,
             r.latest
         FROM served_problems sp
@@ -137,7 +138,7 @@ PAGE = text(f"""{_FLAGS}
 
 # a solved problem is offered only where the user asked for solved ones
 RANDOM = text(f"""{_FLAGS}
-    SELECT id FROM flags
+    SELECT id, slug FROM flags
     WHERE by_tag AND by_difficulty AND by_status AND by_title
         AND (cardinality(CAST(:statuses AS text[])) > 0 OR status <> '{Status.SOLVED}')
     ORDER BY random()
@@ -197,9 +198,10 @@ def page_ids(root: Database, wanted: Wanted, record: Record, start: int, count: 
         return list(conn.execute(PAGE, _bound(wanted, record, start=start, count=count)).scalars())
 
 
-def random_id(root: Database, wanted: Wanted, record: Record) -> str | None:
+def random_pick(root: Database, wanted: Wanted, record: Record) -> tuple[str, str] | None:
     """One problem passing every filter, at random; a solved one only where
     the status filter names solved problems."""
     refreshed(root)
     with root.connect() as conn:
-        return conn.execute(RANDOM, _bound(wanted, record)).scalar_one_or_none()
+        row = conn.execute(RANDOM, _bound(wanted, record)).one_or_none()
+        return (row.id, row.slug) if row else None

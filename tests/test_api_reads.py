@@ -370,6 +370,20 @@ def test_a_picked_problem_returns_its_stored_slug_after_a_title_edit(client, dat
         "find-the-pair",
         "Find Two Numbers",
     )
+    assert client.get("/api/problems/find-the-pair").json() == picked
+
+
+def test_a_slug_reads_the_matching_problem_and_its_attempts(client, database):
+    seed_problem(database, id="p-first", title="Pair", techniques=["sorting"])
+    seed_problem(database, id="p-second", title="Pair", techniques=["greedy"])
+    attempted(database, "a1", problem_id="p-second")
+    attempted(database, "a2", user_id="u-b71e03", problem_id="p-second")
+
+    picked = client.get("/api/problems/pair-2").json()
+    assert picked == client.get("/api/problems/p-second").json()
+    assert picked["attempt_count"] == 1
+    assert picked["techniques"] == ["greedy"]
+    assert client.get("/api/problems/pair").json()["attempt_count"] == 0
 
 
 def test_a_picked_problem_counts_the_user_s_own_attempts_alone(client, database):

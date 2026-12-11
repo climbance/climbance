@@ -33,6 +33,7 @@ const labels = new Map([
 ]);
 const listed = (attempts: number, solved: number) => ({
   problem_id: 'p1',
+  slug: 'calm-stretch',
   title: 'Calm Stretch',
   difficulty: 'medium' as const,
   techniques: ['sliding-window', 'hashing'],

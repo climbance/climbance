@@ -15,7 +15,7 @@ import { subtopicPath } from '@/knowledge/paths'
 
 // one template in the card's forms grid: what the form is for, the rungs that
 // practise it, and the form behind its reveal. `web-app/pages/cards/card/`
-export function FormCard({ form, card, rungPath }: { form: Form; card: string; rungPath: (problemId: string) => string }) {
+export function FormCard({ form, card, rungPath }: { form: Form; card: string; rungPath: (problemSlug: string) => string }) {
   const { catalog } = useLearner()
   const cited = citedSubtopics(catalog?.courses ?? [], form.cites)
   const [revealed, setRevealed] = useState(false)
@@ -77,8 +77,8 @@ export function FormCard({ form, card, rungPath }: { form: Form; card: string; r
             <ProblemList
               dense
               rows={form.rungs.map((rung) => ({
-                key: rung.problemId,
-                to: rungPath(rung.problemId),
+                key: rung.problemSlug,
+                to: rungPath(rung.problemSlug),
                 title: rung.title,
                 difficulty: rung.difficulty,
                 status: rung.status,

@@ -32,7 +32,6 @@ import {
   gridSorted,
   problemRowLink,
   rungsLabel,
-  shortId,
   subtopicLabel,
   templateCountsLine,
   templateProblemsLink,
@@ -249,8 +248,8 @@ function Card({ one }: { one: AuthorCard }) {
           <ul className="space-y-0.5 text-meta">
             {one.rungs.map((rung) => (
               <li key={rung.problem_id} className="flex items-baseline gap-3">
-                <Link to={problemRowLink(rung.problem_id)} className={link}>
-                  <code>{shortId(rung.problem_id)}</code>
+                <Link to={problemRowLink(rung.slug)} className={link}>
+                  <code>{rung.slug}</code>
                 </Link>
                 <span className="min-w-0 flex-1 truncate">{rung.title}</span>
                 <span className="text-muted-foreground">{rung.templates.join(', ')}</span>

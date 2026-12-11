@@ -23,12 +23,11 @@ const SittingView = lazy(() =>
 )
 
 // opening a problem serves its statement and mints nothing, so no press
-// stands between the pick and the statement. The sitting mounts beside the
-// record's read, so its own reads start with the page's. A retired problem
+// stands between the pick and the statement. A retired problem
 // serves nothing and reads as its record. `?technique=` or `?card=` names the page
 // the pick came from
 export function ProblemPage() {
-  const { problemId = '' } = useParams()
+  const { problemSlug = '' } = useParams()
   const [search] = useSearchParams()
   const technique = search.get('technique')
   const slug = search.get('card')
@@ -47,12 +46,11 @@ export function ProblemPage() {
   const picked = useLoaded(
     (signal) =>
       api.GET('/api/problems/{problem_id}', {
-        params: { path: { problem_id: problemId } },
+        params: { path: { problem_id: problemSlug } },
         signal,
       }),
-    `problem:${problemId}`,
+    `problem:${problemSlug}`,
   )
-
   // a record that failed or a retired problem's reads as the page below
   const sitting = picked.error === undefined && picked.data?.retired !== true
   const carded = slug === null || card.data !== undefined
@@ -62,17 +60,19 @@ export function ProblemPage() {
     listing,
   )
   // the claim answers for the card's own technique where a card offered it
-  if (sitting)
+  if (sitting && !picked.data)
+    return <SittingOpening from={from} timed={!search.has('sitting')} />
+  if (sitting && picked.data)
     return (
       <Suspense fallback={<SittingOpening from={from} timed={!search.has('sitting')} />}>
         <SittingView
           // the next rung's press opens another problem on this route
-          key={`${problemId}:${search.get('sitting') ?? ''}`}
-          problemId={problemId}
+          key={`${picked.data.problem_id}:${search.get('sitting') ?? ''}`}
+          problem={picked.data}
           drilled={card.data?.card.technique ?? technique}
           card={slug}
           from={from}
-          held={picked.data === undefined || !carded}
+          held={!carded}
         />
       </Suspense>
     )
@@ -85,11 +85,11 @@ export function ProblemPage() {
       />
       <div className="p-4">
         <Loaded of={OF.problem} state={picked}>
-          {() => (
+          {(problem) => (
             // a retired problem reads its facts as a served one does, then why
             // nothing is served: `web-app/pages/problems/problem/`
             <div className="space-y-stack">
-              <ProblemFacts problemId={problemId} technique={technique} />
+              <ProblemFacts problem={problem} technique={technique} />
               <p className="text-meta text-muted-foreground">{PROBLEM_RETIRED}</p>
             </div>
           )}

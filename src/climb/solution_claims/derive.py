@@ -61,12 +61,16 @@ def with_techniques[P: (Problem, ProblemHead)](
     return [problem.model_copy(update={"techniques": derived[problem.id]}) for problem in problems]
 
 
-def load_problem(root: Database, problem_id: str) -> Problem | None:
+def load_problem(root: Database, problem_id: str, *, allow_slug: bool = False) -> Problem | None:
     """One stored problem carrying the view, read without the rest of the
     corpus. `None` where the store holds no such problem."""
-    problem = ProblemStore(root).get(problem_id)
+    store = ProblemStore(root)
+    problem = store.get(problem_id)
+    if problem is None and allow_slug:
+        problem = store.by_slug(problem_id)
     if problem is None:
         return None
+    problem_id = problem.id
     solutions = SolutionLog(root).for_problem(problem_id)
     claims = [
         claim

@@ -18,7 +18,7 @@ from climb.problems.listing import (
     Wanted,
     counted,
     page_ids,
-    random_id,
+    random_pick,
 )
 from climb.schema import Attempt, ProblemDifficulty
 from climb.solution_claims import named_heads
@@ -32,6 +32,7 @@ class Listed(BaseModel):
     the page filters by, and no statement."""
 
     problem_id: str
+    slug: str
     title: str
     difficulty: ProblemDifficulty | None
     techniques: list[str]
@@ -68,6 +69,7 @@ class Listing(BaseModel):
 
 class RandomProblem(BaseModel):
     problem_id: str | None
+    slug: str | None
 
 
 Techniques = Annotated[list[str], Query(alias="technique")]
@@ -113,6 +115,7 @@ def listing(
         rows=[
             Listed(
                 problem_id=row.problem.id,
+                slug=row.problem.slug,
                 title=row.problem.title,
                 difficulty=row.problem.difficulty,
                 techniques=row.problem.techniques,
@@ -168,4 +171,7 @@ def random_problem(
     opens it."""
     wanted = Wanted(tuple(technique), tuple(difficulty), tuple(status), q)
     record, _ = _record(AttemptLog(root).attempts(user_id))
-    return RandomProblem(problem_id=random_id(root, wanted, record))
+    picked = random_pick(root, wanted, record)
+    if picked is None:
+        return RandomProblem(problem_id=None, slug=None)
+    return RandomProblem(problem_id=picked[0], slug=picked[1])

@@ -15,7 +15,7 @@ WEB = {
     "algorithms/cards/:slug/recall": "A recall",
     "algorithms/cards/:slug/recall/:template": "A recall",
     "algorithms/techniques/:technique": "A technique's problems and cards",
-    "algorithms/problems/:problemId": "A picked problem's record and statement",
+    "algorithms/problems/:problemSlug": "A picked problem's record and statement",
     "knowledge": "The knowledge home",
     "knowledge/:module/study": "A queue",
     "knowledge/queue": "A queue",

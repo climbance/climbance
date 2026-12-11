@@ -98,7 +98,13 @@ def test_the_search_reads_the_title_case_blind_and_literally(database):
     seed_problem(database, id="p-c", techniques=["greedy"], title="Coverage of 100 towers")
     client = browsing(database, USER)
 
-    assert ids(listing(client, q="crane")) == ["p-a"]
+    matches = listing(client, q="crane")
+    assert ids(matches) == ["p-a"]
+    assert matches["rows"][0]["slug"] == "harbour-crane-shifts"
+    assert client.get("/api/random-problem", params={"q": "crane"}).json() == {
+        "problem_id": "p-a",
+        "slug": "harbour-crane-shifts",
+    }
     assert ids(listing(client, q="100%")) == ["p-b"]
     assert listing(client, q="nothing like it")["shown"] == 0
 

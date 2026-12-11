@@ -108,7 +108,7 @@ export function listingFilter(params: URLSearchParams): ListingFilter {
 }
 
 export interface ListingRow {
-  id: string;
+  slug: string;
   title: string;
   difficulty: string | null;
   // the record before the difficulty: a solve, or the attempts made
@@ -121,7 +121,7 @@ export interface ListingRow {
 export function listingRow(row: Listed, every: boolean, labels: ReadonlyMap<string, string>): ListingRow {
   const solved = row.solved_count > 0;
   return {
-    id: row.problem_id,
+    slug: row.slug,
     title: row.title,
     difficulty: row.difficulty,
     record: solved ? { kind: 'solved' } : row.attempt_count > 0 ? { kind: 'attempted', attempts: row.attempt_count } : null,

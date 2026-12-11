@@ -19,11 +19,11 @@ export function CardStagePanel({
   panel: CardPanel
   probes: Studied['probes']
   slug: string
-  rungPath: (problemId: string) => string
+  rungPath: (problemSlug: string) => string
 }) {
   const to = (act: PanelAct) =>
     act.kind === 'problem'
-      ? rungPath(act.problemId)
+      ? rungPath(act.problemSlug)
       : `/algorithms/cards/${encodeURIComponent(slug)}/recall${act.template ? `/${encodeURIComponent(act.template)}` : ''}`
 
   return (
@@ -68,7 +68,7 @@ export function CardStagePanel({
             dense
             rows={probes.map((one) => ({
               key: one.problem.id,
-              to: rungPath(one.problem.id),
+              to: rungPath(one.problem.slug),
               title: one.problem.title,
               difficulty: one.problem.difficulty ?? null,
               // a check once solved, and no mark for an attempt: `web-app/pages/cards/card/`

@@ -2,7 +2,7 @@
 import { duration, loadingLine, OF, PROBLEM_RETIRED } from '@climb/core'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { ProblemPage } from '@/pages/ProblemPage'
@@ -18,10 +18,19 @@ const RECORD = '/api/problems/{problem_id}'
 const STATEMENT = '/api/problems/{problem_id}/statement'
 const CARRY = '/api/problems/{problem_id}/carry'
 const SUBMISSIONS = '/api/problems/{problem_id}/submissions'
-const record = { title: 'Harbour Crane Shifts', retired: false, difficulty: 'medium', attempt_count: 0, techniques: [] }
+const id = '1234567890abcdef1234567890abcdef'
+const record = {
+  problem_id: id, slug: 'harbour-crane-shifts', title: 'Harbour Crane Shifts',
+  retired: false, difficulty: 'medium', attempt_count: 0, techniques: [],
+}
 const never = new Promise<never>(() => {})
 
-async function render(answers: Record<string, unknown>, query = '') {
+function Address() {
+  const { pathname, search, hash } = useLocation()
+  return <span data-navigation={useNavigationType()}>{pathname + search + hash}</span>
+}
+
+async function render(answers: Record<string, unknown>, query = '', address = record.slug) {
   api.GET.mockReset().mockImplementation(async (path: string) =>
     path in answers ? answers[path] : { error: `Unexpected GET: ${path}` },
   )
@@ -30,8 +39,9 @@ async function render(answers: Record<string, unknown>, query = '') {
   const host = document.createElement('div')
   const root = createRoot(host)
   await act(async () => root.render(
-    <MemoryRouter initialEntries={['/algorithms/problems/p1' + query]}>
-      <Routes><Route path="algorithms/problems/:problemId" element={<ProblemPage />} /></Routes>
+    <MemoryRouter initialEntries={['/algorithms/problems/' + address + query]}>
+      <Address />
+      <Routes><Route path="algorithms/problems/:problemSlug" element={<ProblemPage />} /></Routes>
     </MemoryRouter>,
   ))
   // the sitting's own code is a chunk of its own, asked for by the first render
@@ -46,13 +56,71 @@ afterEach(async () => {
 })
 
 const asked = () => api.GET.mock.calls.map(([path]) => path)
+const recordReads = () => api.GET.mock.calls
+  .filter(([path]) => path === RECORD)
+  .map(([, options]) => options.params.path.problem_id)
 const submit = (host: HTMLElement) =>
   Array.from(host.querySelectorAll('button')).find((one) => one.textContent?.startsWith('Submit'))
 
-it('asks for the statement and the carry before the record answers', async () => {
+it('waits for the slug to resolve before starting ID-based reads', async () => {
   const host = await render({ [RECORD]: never, [STATEMENT]: never, [CARRY]: never })
-  expect(asked()).toEqual(expect.arrayContaining([RECORD, STATEMENT, CARRY]))
+  expect(asked()).toEqual([RECORD])
   expect(host.querySelector('[role="status"]')?.textContent).toBe(loadingLine(OF.problem))
+})
+
+it('leaves an existing ID link in place without redirecting', async () => {
+  const host = await render({ [RECORD]: { data: record }, [STATEMENT]: never, [CARRY]: never }, '', id)
+  expect(host.querySelector('[data-navigation="POP"]')?.textContent).toBe('/algorithms/problems/' + id)
+})
+
+it('opens a slug with its stored history and preserves the full URL context', async () => {
+  const context = '?from=problems&list=q%3Dcrane%26page%3D2&technique=sorting#examples'
+  const host = await render({
+    [RECORD]: { data: record },
+    [STATEMENT]: { data: { title: record.title, statement: 'Count the shifts.', timer: null, elapsed_sec: null } },
+    [CARRY]: { data: {} },
+    [SUBMISSIONS]: { data: [{
+      attempt_id: 'a1', solved: true, finished_at: '2026-12-11T12:00:00Z', time_to_solve_sec: 46, passed: 3, cases: 3,
+    }] },
+  }, context)
+  const url = host.querySelector('[data-navigation]')!
+  expect(url.textContent).toBe('/algorithms/problems/' + record.slug + context)
+  expect(url.getAttribute('data-navigation')).toBe('POP')
+  expect(recordReads()).toEqual([record.slug])
+  for (const endpoint of [STATEMENT, CARRY, SUBMISSIONS]) {
+    const reads = api.GET.mock.calls.filter(([path]) => path === endpoint)
+    expect(reads.map(([, options]) => options.params.path.problem_id)).toEqual([id])
+  }
+  const history = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    .find((tab) => tab.textContent === 'Submissions')!
+  await act(async () => history.click())
+  expect(host.textContent).toContain('3 / 3 cases passed')
+})
+
+it('preserves the card, sitting and fragment when a saved sitting fails to load', async () => {
+  const context = '?sitting=saved&card=windows#code'
+  const host = await render({
+    [RECORD]: { data: record },
+    [CARRY]: { data: {} },
+    '/api/cards/{slug}': { data: { card: { title: 'Windows', technique: 'sorting' }, rungs: [] } },
+    '/api/sittings/{sitting_id}': { error: 'Unable to load this sitting' },
+  }, context)
+  expect(host.querySelector('[data-navigation]')?.textContent).toBe('/algorithms/problems/' + record.slug + context)
+  expect(host.textContent).toContain('Unable to load this sitting')
+  expect(asked()).not.toContain(STATEMENT)
+})
+
+it('drops only the obsolete regular sitting parameter on a slug link', async () => {
+  const host = await render({
+    [RECORD]: { data: record },
+    [CARRY]: { data: {} },
+    [STATEMENT]: { data: { title: record.title, statement: 'Count the shifts.', timer: null, elapsed_sec: null } },
+    '/api/sittings/{sitting_id}': { data: { sitting: { problem_id: id, assistance: null } } },
+  }, '?sitting=old&technique=sorting#examples')
+  expect(host.querySelector('[data-navigation]')?.textContent).toBe(
+    '/algorithms/problems/' + record.slug + '?technique=sorting#examples',
+  )
+  expect(host.textContent).toContain('Count the shifts.')
 })
 
 it('draws the sitting’s frame, with nothing to press, while its reads are out', async () => {
@@ -100,6 +168,7 @@ it('keeps the Problem tab mounted across tab switches and refreshes its counts o
   expect(problem.textContent).toContain('never attempted')
   problem.scrollTop = 120
   const initialReads = asked()
+  expect(recordReads()).toEqual([record.slug])
 
   await act(async () => tab('Submissions').click())
   expect(problem.hidden).toBe(true)
@@ -115,6 +184,7 @@ it('keeps the Problem tab mounted across tab switches and refreshes its counts o
   answers[RECORD] = { data: { ...record, attempt_count: 1, solved_count: 0, last_attempt_at: new Date().toISOString() } }
   api.POST.mockResolvedValueOnce({ data: { attempt: { id: 'a1', solved: false }, verification: { results: [] }, failure: null } })
   await act(async () => submit(host)!.click())
+  expect(recordReads()).toEqual([record.slug, record.slug])
   expect(asked().slice(initialReads.length)).toEqual(expect.arrayContaining([RECORD, SUBMISSIONS]))
   await act(async () => tab('Problem').click())
   expect(visiblePanel()).toBe(problem)
@@ -215,6 +285,7 @@ it('offers Retry where the statement fails to load', async () => {
 
 it('reads a retired problem as its record, whatever the statement answered', async () => {
   const host = await render({ [RECORD]: { data: { ...record, retired: true } }, [STATEMENT]: { error: 'retired' }, [CARRY]: { data: {} } })
+  expect(recordReads()).toEqual([record.slug])
   expect(host.textContent).toContain(PROBLEM_RETIRED)
   expect(host.querySelector('[role="tab"]')).toBeNull()
 })

@@ -312,7 +312,7 @@ ignore_names = [
     "accounts",
     # the board's pick names its problem, its card and its template, which the
     # page reads and no module does
-    "problem_title", "card_title", "template_title",
+    "problem_slug", "problem_title", "card_title", "template_title",
 ]
 
 [tool.ruff]

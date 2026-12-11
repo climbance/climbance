@@ -185,7 +185,7 @@ function FirstProblem() {
     <Hero label="Practise next" title={first?.title}>
       {first && (
         <Button asChild size="hero">
-          <Link to={`/algorithms/problems/${encodeURIComponent(first.problem_id)}`}>
+          <Link to={`/algorithms/problems/${encodeURIComponent(first.slug)}`}>
             {PICK_ACTION.problem}
           </Link>
         </Button>

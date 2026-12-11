@@ -3434,6 +3434,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -3540,6 +3544,7 @@
         "type": "object",
         "required": [
           "problem_id",
+          "slug",
           "title",
           "target_template",
           "target_technique",
@@ -3617,6 +3622,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -3657,6 +3666,7 @@
         "type": "object",
         "required": [
           "problem_id",
+          "slug",
           "title",
           "templates",
           "difficulty",
@@ -3999,6 +4009,17 @@
             ],
             "title": "Problem Id"
           },
+          "problem_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Slug"
+          },
           "problem_title": {
             "anyOf": [
               {
@@ -4022,6 +4043,7 @@
           "template_slug",
           "template_title",
           "problem_id",
+          "problem_slug",
           "problem_title"
         ],
         "title": "BoardPick",
@@ -4252,6 +4274,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -4297,6 +4323,7 @@
         "type": "object",
         "required": [
           "problem_id",
+          "slug",
           "title",
           "difficulty",
           "techniques",
@@ -5668,6 +5695,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -5713,6 +5744,7 @@
         "type": "object",
         "required": [
           "problem_id",
+          "slug",
           "title",
           "difficulty",
           "techniques",
@@ -6654,15 +6686,8 @@
             "title": "Title"
           },
           "slug": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "title": "Slug"
           },
           "techniques": {
@@ -6731,6 +6756,7 @@
         "required": [
           "id",
           "title",
+          "slug",
           "statement"
         ],
         "title": "Problem"
@@ -6753,6 +6779,10 @@
           "title": {
             "type": "string",
             "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
           },
           "techniques": {
             "items": {
@@ -6801,7 +6831,8 @@
         "type": "object",
         "required": [
           "id",
-          "title"
+          "title",
+          "slug"
         ],
         "title": "ProblemHead",
         "description": "A problem as a ladder and the pick read it, without its statement and\nprovenance: a request reads a head per candidate, and the rows a page\nshows alone whole. Validated from a `Problem` by its attributes."
@@ -7004,11 +7035,23 @@
               }
             ],
             "title": "Problem Id"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
           }
         },
         "type": "object",
         "required": [
-          "problem_id"
+          "problem_id",
+          "slug"
         ],
         "title": "RandomProblem"
       },
@@ -7294,6 +7337,10 @@
             "type": "string",
             "title": "Problem Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -7317,6 +7364,7 @@
         "required": [
           "created_at",
           "problem_id",
+          "slug",
           "title",
           "reason",
           "note",

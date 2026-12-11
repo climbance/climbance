@@ -11,8 +11,8 @@ and retiring one hold to.
 - **A stored slug survives title edits and retirement.** Postgres assigns it
   from the title when the problem lands and adds a numeric suffix when the
   slug is already taken. A title edit changes the display title alone.
-  `GET /api/problems/{problem_id}` returns both `problem_id` and the stored
-  `slug`.
+  `GET /api/problems/{problem_id}` accepts an ID or slug and returns both.
+  It looks up IDs first. The statement, drafts and submissions use the ID.
 - **A problem's statement and cases stay fixed.** A statement that
   says the wrong thing is retired `defective` and a new problem is written.
   The retired problem's attempts stay with the record they were made against,

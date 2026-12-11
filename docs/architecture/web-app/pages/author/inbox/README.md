@@ -26,7 +26,7 @@ and the navigation that opens every other author page from it.
 - **The waiting retirement requests read as one row each**, newest first. A
   request waits while its problem is served and no keep came after it, as
   `../../../../api/retirement-requests.md` gives. A row names the problem by
-  the first eight characters of its id and by its title, then the retirement
+  its slug and title, then gives the retirement
   reason and the note. The row links to the problem's row on the problems
   page, where the author reads the problem before retiring it. A row names no
   user, since the author acts on the problem.

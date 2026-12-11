@@ -342,9 +342,15 @@ def test_the_statements_are_the_template_s_own(database):
     mine, theirs = one.templates[0], one.templates[1]
     corpus = [
         Problem(
-            id="p1", title="p1", statement="Mine.", **PROVENANCE_FIELDS, target_template_id=mine.id
+            slug="sample",
+            id="p1",
+            title="p1",
+            statement="Mine.",
+            **PROVENANCE_FIELDS,
+            target_template_id=mine.id,
         ),
         Problem(
+            slug="sample",
             id="p2",
             title="p2",
             statement="Retired but mine.",
@@ -354,6 +360,7 @@ def test_the_statements_are_the_template_s_own(database):
             target_template_id=mine.id,
         ),
         Problem(
+            slug="sample",
             id="p3",
             title="p3",
             statement="Theirs.",

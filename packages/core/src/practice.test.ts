@@ -164,7 +164,7 @@ describe('a failed read', () => {
 
 describe("a card's ladder", () => {
   const rung = (id: string, templates: string[], required: boolean, solved = false) => ({
-    problem: { id, title: id, difficulty: 'easy' },
+    problem: { id, slug: `title-${id}`, title: id, difficulty: 'easy' },
     templates,
     required,
     solved,
@@ -182,7 +182,7 @@ describe("a card's ladder", () => {
 
   it("reads a run's progress: the rungs solved, and the rung next", () => {
     const progress = cardProgress(studied(true));
-    expect([progress.solved, progress.rungs, progress.next?.problemId]).toEqual([1, 2, 'p2']);
+    expect([progress.solved, progress.rungs, progress.next?.problemSlug]).toEqual([1, 2, 'title-p2']);
     // the fixture's template carries its cases, so a recall is offered
     expect(progress.recallable).toBe(true);
   });
@@ -191,23 +191,23 @@ describe("a card's ladder", () => {
     const base = studied(true);
     const rungs = [
       { ...base.rungs[1], required: true, skipped: true },
-      { ...base.rungs[1], problem: { ...base.rungs[1].problem, id: 'p3' } },
+      { ...base.rungs[1], problem: { ...base.rungs[1].problem, id: 'p3', slug: 'third' } },
     ];
-    expect(cardProgress({ ...base, rungs } as typeof base).next?.problemId).toBe('p3');
+    expect(cardProgress({ ...base, rungs } as typeof base).next?.problemSlug).toBe('third');
   });
 
   it('offers the opening easy rung before a required one, as the engine does', () => {
     const base = studied(true);
-    const medium = (id: string) => ({ ...rung(id, ['t1'], true), problem: { id, title: id, difficulty: 'medium' } });
+    const medium = (id: string) => ({ ...rung(id, ['t1'], true), problem: { id, slug: `title-${id}`, title: id, difficulty: 'medium' } });
     const rungs = [rung('p-easy', [], false), medium('p-a'), medium('p-b')];
     const ladder = { ...base, rungs } as typeof base;
-    expect(cardProgress(ladder).next?.problemId).toBe('p-easy');
+    expect(cardProgress(ladder).next?.problemSlug).toBe('title-p-easy');
     // once the easy rung is sat, the next is required, and no later rung opens the ladder
-    expect(rungAfter(ladder, 'p-easy')?.problemId).toBe('p-a');
+    expect(rungAfter(ladder, 'p-easy')?.problemSlug).toBe('title-p-a');
   });
 
   it('offers after a sitting the next rung other than the problem just sat', () => {
-    expect(rungAfter(studied(true), 'p1')?.problemId).toBe('p2');
+    expect(rungAfter(studied(true), 'p1')?.problemSlug).toBe('title-p2');
     // a failed sitting on the rung next offers the one after it, here none
     expect(rungAfter(studied(true), 'p2')).toBeNull();
     expect(rungAfter(studied(false), 'p1')).toBeNull();
@@ -269,6 +269,7 @@ describe('the pick', () => {
     template_slug: null,
     template_title: null,
     problem_id: null,
+    problem_slug: null,
     problem_title: null,
   };
 
@@ -280,8 +281,8 @@ describe('the pick', () => {
   });
 
   it("opens a due review's sitting on the problem, drilled for the card's technique", () => {
-    const view = pickView({ ...base, rank: 3, act: 'sitting', problem_id: 'p1', problem_title: 'Ships' }, 'Binary search');
-    expect(view.target).toEqual({ kind: 'problem', card: 'bs', problem: 'p1', technique: 'binary-search' });
+    const view = pickView({ ...base, rank: 3, act: 'sitting', problem_id: 'p1', problem_slug: 'ships', problem_title: 'Ships' }, 'Binary search');
+    expect(view.target).toEqual({ kind: 'problem', card: 'bs', problem: 'ships', technique: 'binary-search' });
     expect([view.title, view.note]).toEqual(['Ships', 'Review due: a new problem for Binary search.']);
   });
 
@@ -296,14 +297,14 @@ describe('the pick', () => {
 
   it('names a probe apart from a rung, and a new card by its title alone', () => {
     expect(
-      pickView({ ...base, rank: 4, act: 'sitting', probe: true, problem_id: 'p2', problem_title: 'X' }).note,
+      pickView({ ...base, rank: 4, act: 'sitting', probe: true, problem_id: 'p2', problem_slug: 'x', problem_title: 'X' }).note,
     ).toMatch(/^A probe/);
     const start = pickView({ ...base, rank: 5, act: 'start' });
     expect([start.title, start.note, start.target.kind]).toEqual(['Binary search', 'Start this card', 'card']);
   });
 
   it('names a rung as the next problem in its card', () => {
-    const rung = pickView({ ...base, rank: 4, act: 'sitting', problem_id: 'p3', problem_title: 'Harbour Crane Shifts' });
+    const rung = pickView({ ...base, rank: 4, act: 'sitting', problem_id: 'p3', problem_slug: 'harbour-crane-shifts', problem_title: 'Harbour Crane Shifts' });
     expect([rung.title, rung.note]).toEqual(['Harbour Crane Shifts', 'The next problem in Binary search.']);
   });
 });
@@ -327,6 +328,7 @@ describe('taking the pick', () => {
       template_slug: 'lower',
       template_title: 'Lower bound',
       problem_id: null,
+      problem_slug: null,
       problem_title: null,
     };
     await expect(takePick(client, pick)).resolves.toBeUndefined();

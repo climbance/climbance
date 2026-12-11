@@ -34,7 +34,7 @@ rules.
 ## 2. Reading the statement
 
 - **Opening a problem serves its statement and mints nothing.** The web app
-  opens `/algorithms/problems/:problemId`.
+  opens `/algorithms/problems/:problemSlug`.
   `problems` reads the statement from the corpus. The line above the statement
   names the difficulty, techniques, and the user's counts on the problem and
   its cards.

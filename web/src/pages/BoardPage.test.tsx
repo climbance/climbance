@@ -26,7 +26,8 @@ function card(slug: string, extra: object = {}, status: object = {}) {
 }
 const rung = (slug: string) => ({
   rank: 4, act: 'sitting', probe: false, card_slug: slug, card_title: slug, technique: slug,
-  template_slug: null, template_title: null, problem_id: 'p1', problem_title: 'Harbour Crane Shifts',
+  template_slug: null, template_title: null, problem_id: 'p1',
+  problem_slug: 'harbour-crane-shifts', problem_title: 'Harbour Crane Shifts',
 })
 const suggested = (slug: string, rank: number) => card(slug, { suggestion_rank: rank })
 const waiting = (slug: string) =>
@@ -87,7 +88,8 @@ it('serves the pick once a card is underway, with no Then and the counts beside'
   const cards = [underway, suggested('hashing', 0), suggested('stack', 1)]
   const host = await render({ acted: true, pick: rung('sliding-window'), offers: [rung('stack')], cards })
   expect(host.textContent).toContain('The next problem in sliding-window.')
-  expect(host.textContent).toContain('Solve the problem')
+  expect(host.querySelector('a[href="/algorithms/problems/harbour-crane-shifts?card=sliding-window"]')?.textContent)
+    .toBe('Solve the problem')
   expect(host.textContent).not.toContain('Start here')
   expect(headings(host)).not.toContain('Then')
   expect(rowNames(host, 'Continue studying')).toEqual(['sliding-window'])

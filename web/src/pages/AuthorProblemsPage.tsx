@@ -38,7 +38,6 @@ import {
   problemQuery,
   problemStatus,
   ratingLabel,
-  shortId,
   siteLabel,
   SITES,
   solutionLine,
@@ -134,8 +133,8 @@ function Shelf({
 }) {
   const view = problemBankView(rows, filter)
   const shown = gridSorted(view.rows, PROBLEM_COLUMNS, sort)
-  const dialog = useRowDialog(shown.map((one) => shortId(one.problem_id)))
-  const opened = shown.find((one) => shortId(one.problem_id) === dialog.opened)
+  const dialog = useRowDialog(shown.map((one) => one.slug))
+  const opened = shown.find((one) => one.slug === dialog.opened)
   const paged = gridPage(shown, dialog.page)
   return (
     <div className="space-y-section">
@@ -171,7 +170,7 @@ function Shelf({
               columns={PROBLEM_COLUMNS}
               cells={problemCells}
               rows={paged.rows}
-              rowKey={(one) => shortId(one.problem_id)}
+              rowKey={(one) => one.slug}
               marked={dialog.last}
               onOpen={dialog.open}
               sort={sort}
@@ -213,10 +212,10 @@ function Opened({
             <Button
               variant="ghost"
               size="compact"
-              aria-label={`${COPY} ${one.problem_id}`}
-              onClick={() => navigator.clipboard.writeText(one.problem_id)}
+              aria-label={`${COPY} ${one.slug}`}
+              onClick={() => navigator.clipboard.writeText(one.slug)}
             >
-              <code>{shortId(one.problem_id)}</code>
+              <code>{one.slug}</code>
               <Copy className="size-3" />
             </Button>
             <span className="text-muted-foreground">{problemStatus(one)}</span>

@@ -188,21 +188,21 @@ interface CardProgress {
   forms: number;
   probes: number;
   // the first unsolved required rung, else the first unsolved, in the ladder's order
-  next: { problemId: string; title: string } | null;
+  next: { problemSlug: string; title: string } | null;
   // a recall is offered where some template carries cases to check it
   recallable: boolean;
 }
 
 // the engine's `next_rung`: the opening easy rung, required, then optional, then
 // a skipped rung, each in the ladder's order. `opening` is read from the whole ladder
-function nextOf(rungs: Studied['rungs'], opening = openingOf(rungs)): { problemId: string; title: string } | null {
+function nextOf(rungs: Studied['rungs'], opening = openingOf(rungs)): { problemSlug: string; title: string } | null {
   const open = rungs.filter((one) => !one.solved);
   const next =
     open.find((one) => !one.skipped && (one.required || one.problem.id === opening)) ??
     open.find((one) => !one.skipped) ??
     open.find((one) => one.required) ??
     open[0];
-  return next ? { problemId: next.problem.id, title: next.problem.title } : null;
+  return next ? { problemSlug: next.problem.slug, title: next.problem.title } : null;
 }
 
 const openingOf = (rungs: Studied['rungs']): string | null =>
@@ -222,7 +222,7 @@ export function cardProgress(studied: Studied): CardProgress {
 }
 
 /** The rung an ended sitting offers beside the way back: the card's next, never the problem just sat. */
-export function rungAfter(studied: Studied, problemId: string): { problemId: string; title: string } | null {
+export function rungAfter(studied: Studied, problemId: string): { problemSlug: string; title: string } | null {
   if (!studied.run) return null;
   return nextOf(
     studied.rungs.filter((one) => one.problem.id !== problemId),
@@ -318,8 +318,8 @@ export function pickView(pick: BoardPick, name: string = pick.card_title): PickV
   const target: PickTarget =
     pick.act === 'recall' && pick.template_slug
       ? { kind: 'recall', card, template: pick.template_slug }
-      : pick.act === 'sitting' && pick.problem_id
-        ? { kind: 'problem', card, problem: pick.problem_id, technique: pick.technique }
+      : pick.act === 'sitting' && pick.problem_slug
+        ? { kind: 'problem', card, problem: pick.problem_slug, technique: pick.technique }
         : { kind: 'card', card };
   // a rung names its card in its own sentence
   const rung = pick.rank === 4 && !pick.probe;

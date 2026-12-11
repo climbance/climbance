@@ -74,6 +74,7 @@ class Candidate(BaseModel):
     starts when it is served."""
 
     problem_id: str
+    slug: str
     title: str
     difficulty: ProblemDifficulty | None
     techniques: list[str]  # one problem reads as one row wherever it is listed
@@ -153,6 +154,7 @@ def offered(root: Root, user_id: UserId, technique: str) -> list[Candidate]:
     return [
         Candidate(
             problem_id=row.problem.id,
+            slug=row.problem.slug,
             title=row.problem.title,
             difficulty=row.problem.difficulty,
             techniques=row.problem.techniques,
@@ -164,18 +166,16 @@ def offered(root: Root, user_id: UserId, technique: str) -> list[Candidate]:
     ]
 
 
-# by id alone: a rung of a card's ladder reaches the same problem, and no path
-# under a technique names that
+# The page resolves its address here. All sitting reads use the returned ID.
 @router.get("/problems/{problem_id}")
 def picked(root: Root, user_id: UserId, problem_id: str) -> Picked:
-    problem = load_problem(root, problem_id)
+    problem = load_problem(root, problem_id, allow_slug=True)
     if problem is None:
         raise HTTPException(status_code=404, detail=f"no problem {problem_id}")
-    assert problem.slug is not None  # the stored slug is required in Postgres
     attempts = [
         attempt
         for attempt in AttemptLog(root).attempts(user_id)
-        if attempt.problem_id == problem_id
+        if attempt.problem_id == problem.id
     ]
     row = problem_row(problem, attempts)
     return Picked(

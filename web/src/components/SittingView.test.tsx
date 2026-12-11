@@ -11,6 +11,11 @@ vi.mock('@/api/client', () => ({ api }))
 vi.mock('@/components/CodeEditor', () => ({ CodeEditor: () => null }))
 vi.mock('@/knowledge/context', () => ({ useKnowledge: () => ({ user: 'learner' }) }))
 
+const problem = {
+  problem_id: 'problem', slug: 'binary-search-problem', title: 'Binary search problem',
+  difficulty: 'medium' as const, attempt_count: 0, solved_count: 0, last_attempt_at: null, retired: false,
+  techniques: ['binary-search', 'binary-search-tree', 'binary-tree'],
+}
 const sitting = { id: 'sitting', problem_id: 'problem', ended_at: null }
 const attempt = { id: 'attempt', code: 'return 42', sitting_id: null, finished_at: '2026-12-05T10:00:00Z' }
 const unclaimed = '/api/sittings/{sitting_id}/unclaimed'
@@ -38,9 +43,6 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
       case '/api/sittings/{sitting_id}':
         return { data: { title: 'A problem', statement: 'The statement', last: null,
           sitting: { ...sitting, ended_at: '2026-12-04T10:00:00Z', assistance: null } } }
-      case '/api/problems/{problem_id}':
-        return { data: { difficulty: 'medium', attempt_count: 0,
-          techniques: ['binary-search', 'binary-search-tree', 'binary-tree'] } }
       case '/api/cards':
         return { data: [{ slug: 'binary-search', technique: 'binary-search', title: 'Binary search' }] }
       case '/api/problems/{problem_id}/carry':
@@ -61,7 +63,7 @@ it.each([false, true])('hides the assisted entry, and reads an old regular sitti
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={[linked ? '/?sitting=sitting' : '/']}>
-        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     const links = Array.from(host.querySelectorAll('ul[aria-label="Techniques"] a'))
@@ -123,7 +125,7 @@ it.each([false, true])('shows the submitted code and verdict without a review ac
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={['/']}>
-        <SittingView problemId="problem" drilled="heap" card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled="heap" card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     await click('Submit')
@@ -170,7 +172,7 @@ it('runs the samples, then a case as the learner edited it', async () => {
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={['/']}>
-        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     expect(host.textContent).toContain('nums = [2,7], target = 9')
@@ -229,7 +231,7 @@ it('shows a pending row per case on a first run, and keeps the last run dimmed o
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={['/']}>
-        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     await click('Run')
@@ -283,7 +285,7 @@ it('runs the timer only on its press, and stops it back to Start', async () => {
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={['/']}>
-        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     expect(api.POST).not.toHaveBeenCalled()
@@ -333,7 +335,7 @@ it.each(['Run', 'Submit'])('keeps %s labelled while it runs, and says in the str
   try {
     await act(async () => root.render(
       <MemoryRouter initialEntries={['/']}>
-        <SittingView problemId="problem" drilled={null} card={null} from={{ kind: 'board' }} />
+        <SittingView problem={problem} drilled={null} card={null} from={{ kind: 'board' }} />
       </MemoryRouter>,
     ))
     const label = press(pressed).textContent

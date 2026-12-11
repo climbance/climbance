@@ -116,6 +116,7 @@ def test_the_corpus_seeds_the_list(database):
     corpus = Corpus.at(database)
     corpus.problems.put(
         Problem(
+            slug="sample",
             id="p1",
             title="p1",
             statement="An earlier statement.",

@@ -64,7 +64,7 @@ export function TechniquePage() {
             {/* the listing's rows: `web-app/pages/practice/technique/` */}
             <ListedProblems
               rows={techniqueProblemRows(rows)}
-              to={(id) => `/algorithms/problems/${encodeURIComponent(id)}?${new URLSearchParams({ technique })}`}
+              to={(slug) => `/algorithms/problems/${encodeURIComponent(slug)}?${new URLSearchParams({ technique })}`}
             />
           </div>
         )}

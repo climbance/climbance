@@ -21,8 +21,8 @@ Every screen the web app holds, in one inventory. A page's own file under
 | The board | `/algorithms` |
 | A technique's problems and cards | `/algorithms/techniques/:technique` |
 | The problem listing | `/algorithms/problems` |
-| A picked problem's record and statement | `/algorithms/problems/:problem_id` |
-| A sitting | `/algorithms/problems/:problem_id` |
+| A picked problem's record and statement | `/algorithms/problems/:problemSlug` |
+| A sitting | `/algorithms/problems/:problemSlug` |
 | The cards | `/algorithms/cards` |
 | A card's trigger, brief and templates | `/algorithms/cards/:slug` |
 | A card's ladder and probes | `/algorithms/cards/:slug` |

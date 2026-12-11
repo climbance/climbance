@@ -48,6 +48,7 @@ from climb.schema import (
     Verification,
     WritingState,
 )
+from climb.schema.problem import slug_stem
 from climb.techniques import is_known
 
 
@@ -366,6 +367,7 @@ def generated_problem(
     """
     return Problem(
         id=new_id(),
+        slug=slug_stem(title),
         title=title,
         statement=statement,
         target_template_id=target_template_id,

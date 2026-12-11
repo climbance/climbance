@@ -1,3 +1,4 @@
+import re
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -23,10 +24,16 @@ class RetirementReason(StrEnum):
     COPIED = "copied"  # the screen named a published problem; its attempts stay
 
 
+def slug_stem(title: str) -> str:
+    """Postgres resolves collisions on this stem when the row lands."""
+    words = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower()
+    return words[:100].rstrip("-") or "problem"
+
+
 class Problem(MachineProvenance):
     id: str
     title: str
-    slug: str | None = Field(default=None, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     techniques: list[str] = Field(
         default_factory=list[str]
     )  # read off the canonicals; re-derivable
@@ -90,6 +97,7 @@ class ProblemHead(BaseModel):
 
     id: str
     title: str
+    slug: str
     techniques: list[str] = []
     difficulty: ProblemDifficulty | None = None
     target_template_id: str | None = None

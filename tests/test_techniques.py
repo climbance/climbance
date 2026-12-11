@@ -111,6 +111,7 @@ def test_is_known_does_not_reject_retired_codes_at_read_time():
     assert retired not in criteria()
 
     problem = Problem(
+        slug="sample",
         id="p1",
         title="t",
         statement="s",

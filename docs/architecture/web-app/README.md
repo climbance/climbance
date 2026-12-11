@@ -50,7 +50,7 @@ an author account. The last column describes each page's behavior in detail.
 | `/algorithms` | sees the next practice action and resumes work in progress | Page frame | [`practice/board`](pages/practice/board/README.md) |
 | `/algorithms/problems` | picks a problem across every technique | Page frame | [`problems/listing`](pages/problems/listing/README.md) |
 | `/algorithms/techniques/:technique` | picks a problem | Page frame | [`practice/technique`](pages/practice/technique/README.md) |
-| `/algorithms/problems/:problemId` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
+| `/algorithms/problems/:problemSlug` | reads the statement, solves, submits and claims, or reads a retired problem | Workspace | [`problems/problem`](pages/problems/problem/README.md) |
 | `/algorithms/cards` | reads where each card stands, and picks one | Page frame | [`cards/cards`](pages/cards/cards/README.md) |
 | `/algorithms/cards/:slug` | reads a card and reveals its templates | Page frame | [`cards/card`](pages/cards/card/README.md) |
 | `/algorithms/cards/:slug/recall` | opens the recall of the template the trainer draws | Workspace | [`cards/recall`](pages/cards/recall/README.md) |

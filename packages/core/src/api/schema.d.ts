@@ -1376,6 +1376,8 @@ export interface components {
     AuthorProblemRow: {
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       /** Target Template */
@@ -1423,6 +1425,8 @@ export interface components {
     AuthorRung: {
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       /** Templates */
@@ -1536,6 +1540,8 @@ export interface components {
       template_title: string | null;
       /** Problem Id */
       problem_id: string | null;
+      /** Problem Slug */
+      problem_slug: string | null;
       /** Problem Title */
       problem_title: string | null;
     };
@@ -1602,6 +1608,8 @@ export interface components {
     Candidate: {
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       difficulty: components['schemas']['ProblemDifficulty'] | null;
@@ -2171,6 +2179,8 @@ export interface components {
     Listed: {
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       difficulty: components['schemas']['ProblemDifficulty'] | null;
@@ -2534,7 +2544,7 @@ export interface components {
       /** Title */
       title: string;
       /** Slug */
-      slug?: string | null;
+      slug: string;
       /** Techniques */
       techniques?: string[];
       difficulty?: components['schemas']['ProblemDifficulty'] | null;
@@ -2564,6 +2574,8 @@ export interface components {
       id: string;
       /** Title */
       title: string;
+      /** Slug */
+      slug: string;
       /**
        * Techniques
        * @default []
@@ -2664,6 +2676,8 @@ export interface components {
     RandomProblem: {
       /** Problem Id */
       problem_id: string | null;
+      /** Slug */
+      slug: string | null;
     };
     /**
      * Rank
@@ -2798,6 +2812,8 @@ export interface components {
       created_at: string;
       /** Problem Id */
       problem_id: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       reason: components['schemas']['RetirementReason'];

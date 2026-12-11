@@ -89,7 +89,7 @@ export function CardPage() {
                     panel={panel}
                     probes={studied.probes}
                     slug={slug}
-                    rungPath={(id) => rungPath(id, slug)}
+                    rungPath={(problemSlug) => rungPath(problemSlug, slug)}
                   />
                 ) : (
                   <Start onStart={study} starting={starting} refused={refused} />
@@ -101,7 +101,7 @@ export function CardPage() {
                   {/* each card at its own height: a row does not stretch to its taller neighbour */}
                   <div className="grid items-start gap-stack @xl:grid-cols-2">
                     {forms.map((form) => (
-                      <FormCard key={form.id} form={form} card={slug} rungPath={(id) => rungPath(id, slug)} />
+                      <FormCard key={form.id} form={form} card={slug} rungPath={(problemSlug) => rungPath(problemSlug, slug)} />
                     ))}
                   </div>
                 </div>
@@ -150,8 +150,8 @@ function Start({
   )
 }
 
-function rungPath(problemId: string, slug: string) {
-  return `/algorithms/problems/${encodeURIComponent(problemId)}?card=${encodeURIComponent(slug)}`
+function rungPath(problemSlug: string, slug: string) {
+  return `/algorithms/problems/${encodeURIComponent(problemSlug)}?card=${encodeURIComponent(slug)}`
 }
 
 // the card's explanation as one panel: when to reach for the technique beside

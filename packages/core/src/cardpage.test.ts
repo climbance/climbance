@@ -18,7 +18,7 @@ const template = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 
 const rung = (id: string, templates: string[], required: boolean, solved: boolean) => ({
-  problem: { id, title: id, difficulty: 'easy' },
+  problem: { id, slug: `slug-${id}`, title: id, difficulty: 'easy' },
   templates,
   required,
   solved,
@@ -58,8 +58,8 @@ describe('formCards', () => {
 
   it('lists a rung under every form it practises', () => {
     const [first, , third] = formCards(studied(true), NOW);
-    expect(first.rungs.map((one) => one.problemId)).toEqual(['p1', 'p2']);
-    expect(third.rungs.map((one) => one.problemId)).toEqual(['p2', 'p3']);
+    expect(first.rungs.map((one) => one.problemSlug)).toEqual(['slug-p1', 'slug-p2']);
+    expect(third.rungs.map((one) => one.problemSlug)).toEqual(['slug-p2', 'slug-p3']);
   });
 
   it('marks the solved rungs and the next one once a run is open, and none before', () => {
@@ -106,7 +106,7 @@ describe('cardPanel', () => {
     return {
       ...base,
       recall: recalled.map((id) => ({ template_id: id, last_at: '2026-11-20T00:00:00Z', hints: [], verified: true })),
-      probes: [{ problem: { id: 'q1', title: 'Probe one' }, attempted: false }],
+      probes: [{ problem: { id: 'q1', slug: 'probe-one', title: 'Probe one' }, attempted: false }],
       status: {
         state,
         started_at: '2026-11-01T00:00:00Z',
@@ -129,7 +129,7 @@ describe('cardPanel', () => {
   it('counts the required rungs on Learn, and names the next rung', () => {
     const panel = cardPanel(at('acquiring'), NOW)!;
     expect(panel.bar).toMatchObject({ value: 1, total: 2, text: '1 of 2 required rungs solved' });
-    expect(panel.next).toMatchObject({ title: 'p2', label: 'Solve the problem', act: { kind: 'problem', problemId: 'p2' } });
+    expect(panel.next).toMatchObject({ title: 'p2', label: 'Solve the problem', act: { kind: 'problem', problemSlug: 'slug-p2' } });
     expect(panel.secondary?.label).toBe('Recall a form');
     expect(panel.counts).toBe('1 of 3 rungs solved · 1 of 3 forms recalled · 1 probe drawn');
   });
@@ -147,7 +147,7 @@ describe('cardPanel', () => {
     const panel = cardPanel(at('consolidating', { checks }, ['t1', 't2']), NOW)!;
     expect(panel.bar).toMatchObject({ value: 1, total: 2, text: '1 of 2 spaced checks passed' });
     expect(panel.next).toMatchObject({ title: 't2', label: 'Recall this form', act: { kind: 'recall', template: 't2' } });
-    expect(panel.secondary).toEqual({ label: 'Solve a probe', act: { kind: 'problem', problemId: 'q1' } });
+    expect(panel.secondary).toEqual({ label: 'Solve a probe', act: { kind: 'problem', problemSlug: 'probe-one' } });
   });
 
   it('asks for a form never recalled, which has no check yet, and then the probe alone', () => {

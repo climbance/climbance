@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { api } from '@/api/client'
+import { api, type Picked } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { Tag } from '@/components/Tag'
 import { problemFacts } from '@/lib/format'
@@ -32,40 +32,19 @@ function RelatedLinks({ label, links }: { label: string; links: { title: string;
 
 // `technique` narrows the cards to the one the pick came from
 export function ProblemFacts({
-  problemId,
+  problem,
   technique,
-  submissions = 0,
   footer,
   children,
 }: {
-  problemId: string
+  problem: Picked
   technique: string | null
-  // bumped per submission, so the counts follow the verdict
-  submissions?: number
   children?: ReactNode
   // a press under the rule, beside the disclosure: the retirement request
   footer?: ReactNode
 }) {
-  const picked = useLoaded(
-    (signal) =>
-      api.GET('/api/problems/{problem_id}', {
-        params: { path: { problem_id: problemId } },
-        signal,
-      }),
-    `problem:${problemId}`,
-    submissions,
-  )
   const cards = useLoaded((signal) => api.GET('/api/cards', { signal }), 'cards')
 
-  // The statement remains readable while the optional facts load.
-  const problem = picked.data
-  if (!problem)
-    return (
-      <>
-        {children}
-        {footer}
-      </>
-    )
   const facts = problemFacts(problem, cards.data ?? [], technique)
   const related = problem.techniques.length > 0 || facts.cardsLabel !== null
 

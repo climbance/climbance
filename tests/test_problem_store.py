@@ -11,6 +11,7 @@ from sqlalchemy import select, text
 from climb.problems import ProblemStore
 from climb.problems.table import problems
 from climb.schema import Problem, ProblemStatus, RetirementReason
+from climb.schema.problem import slug_stem
 
 
 def make_problem(id: str = "i1", **overrides) -> Problem:
@@ -23,6 +24,7 @@ def make_problem(id: str = "i1", **overrides) -> Problem:
         | GENERATED
         | overrides
     )
+    fields.setdefault("slug", slug_stem(fields["title"]))
     return Problem.model_validate(fields)
 
 
@@ -56,7 +58,9 @@ def test_title_edits_and_duplicate_titles_keep_distinct_slugs(database):
     second = store.put(make_problem("i2", title=" TWO / SUM "))
     assert (first.slug, second.slug) == ("two-sum", "two-sum-2")
 
-    renamed = store.put(make_problem("i1", title="Find the pair"))
+    assert store.put(make_problem("i2", title=" TWO / SUM ")) == second
+
+    renamed = store.put(first.model_copy(update={"title": "Find the pair"}))
     assert renamed.slug == first.slug
     assert store.get("i1") == renamed
 

@@ -1,6 +1,6 @@
 # A picked problem
 
-The page at `/algorithms/problems/:problem_id` shows the statement, editor,
+The page at `/algorithms/problems/:problemSlug` shows the statement, editor,
 submission history and retirement request.
 [Shared workspace](../../shell/README.md#coding-workspaces).
 [The screen's layout](screen.md)
@@ -19,15 +19,15 @@ submission history and retirement request.
   on Problem and keep the editor mounted when switching to and from Code.
 - **The web page draws the workspace's frame before the statement arrives.**
   The toolbar, the pane tabs and the editor's presses show at once, with
-  nothing to press. The page asks for the record, the statement, the
-  submissions and the code the editor opens on together, so the wait is one
-  round trip. Grey bars stand in the Problem pane once the reads have taken
+  nothing to press. The record resolves a slug to the ID used for the
+  statement, submissions and editor draft. Those reads then start together.
+  Grey bars stand in the Problem pane once the reads have taken
   200ms, and a quicker read draws none. A statement that fails to load says
   so in the Problem pane, with Retry. The frame keeps every pane's place, so
   the page does not move when the statement fills it.
-- **A query parameter names where the user came from.** The picked problem is
-  `/algorithms/problems/:problem_id` whichever page offered it, since a
-  card's ladder
+- **Problem links use the stored slug.** The listing, board, card and next
+  rung open the same path directly.
+- **A query parameter names where the user came from.** A card's ladder
   opens the same problem as a rung. `?technique=` names the technique the pick
   came from, `?card=` names the card, and `?from=problems` names the
   listing, which holds no record of its own to name. A listing filtered to one

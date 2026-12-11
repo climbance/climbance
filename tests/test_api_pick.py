@@ -26,7 +26,7 @@ def test_no_card_gives_no_pick(database):
 def test_the_board_lists_the_next_offer_under_the_pick(database):
     """Two cards in flight each offer a rung: one is the pick, and the other
     is listed under it, named as the pick is."""
-    seed_problem(database, id="p-greedy", techniques=["greedy"])
+    seed_problem(database, id="p-greedy", title="First Pick", techniques=["greedy"])
     seed_problem(database, id="p-sorting", techniques=["sorting"])
     CardStore(database).put_all([a_card("greedy", "greedy"), a_card("sorting", "sorting")])
     for slug in ("greedy", "sorting"):
@@ -41,6 +41,7 @@ def test_the_board_lists_the_next_offer_under_the_pick(database):
 
     board = browsing(database, USER).get("/api/board").json()
 
+    assert board["pick"]["problem_slug"] == "first-pick"
     assert (board["pick"]["card_slug"], board["pick"]["problem_id"]) == ("greedy", "p-greedy")
     assert [(one["card_slug"], one["problem_id"]) for one in board["offers"]] == [
         ("sorting", "p-sorting")

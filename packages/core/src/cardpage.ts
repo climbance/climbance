@@ -35,7 +35,7 @@ type Studied = components['schemas']['Studied'];
 
 /** One rung under a form it practises, with its record once a run is open. */
 interface FormRung {
-  problemId: string;
+  problemSlug: string;
   title: string;
   difficulty: string | null;
   required: boolean;
@@ -70,11 +70,11 @@ export function formCards(studied: Studied, now: number): FormCard[] {
   const open = cardBrief(studied.card.brief).open;
   const recall = new Map(studied.recall.map((one) => [one.template_id, one]));
   const gaps = new Set(studied.gaps.map((one) => one.template_id));
-  const next = studied.run ? cardProgress(studied).next?.problemId : undefined;
+  const next = studied.run ? cardProgress(studied).next?.problemSlug : undefined;
   const status = (rung: Studied['rungs'][number]): FormRung['status'] => {
     if (!studied.run) return null;
     if (rung.solved) return { mark: 'solved', label: rungRecordLabel(true) };
-    if (rung.problem.id === next) return { mark: 'next', label: RUNG_NEXT };
+    if (rung.problem.slug === next) return { mark: 'next', label: RUNG_NEXT };
     return { mark: null, label: rungRecordLabel(false) };
   };
   return studied.card.templates.map((template, n) => {
@@ -99,7 +99,7 @@ export function formCards(studied: Studied, now: number): FormCard[] {
       rungs: studied.rungs
         .filter((rung) => rung.templates.includes(template.id))
         .map((rung) => ({
-          problemId: rung.problem.id,
+          problemSlug: rung.problem.slug,
           title: rung.problem.title,
           difficulty: rung.problem.difficulty ?? null,
           required: rung.required,
@@ -126,7 +126,7 @@ export function cardKnowledge(
 
 /** Where a press on the card's panel leads: a rung or a probe, or a recall of one form or of any. */
 export type PanelAct =
-  | { kind: 'problem'; problemId: string }
+  | { kind: 'problem'; problemSlug: string }
   // a form's slug, as the recall's route names it, or null for any form
   | { kind: 'recall'; template: string | null };
 
@@ -172,7 +172,7 @@ export function cardPanel(studied: Studied, now: number): CardPanel | null {
   );
   const recallAny = progress.recallable ? { act: { kind: 'recall', template: null } as const } : null;
   const probe = studied.probes.find((one) => !one.attempted) ?? studied.probes[0];
-  const probeAct = probe && status.probe_left ? { kind: 'problem' as const, problemId: probe.problem.id } : null;
+  const probeAct = probe && status.probe_left ? { kind: 'problem' as const, problemSlug: probe.problem.slug } : null;
 
   if (status.state === 'acquiring') {
     const ladder = status.ladder;
@@ -185,7 +185,7 @@ export function cardPanel(studied: Studied, now: number): CardPanel | null {
         eyebrow: NEXT_RUNG,
         title: progress.next.title,
         label: SOLVE_THE_PROBLEM,
-        act: { kind: 'problem', problemId: progress.next.problemId },
+        act: { kind: 'problem', problemSlug: progress.next.problemSlug },
       },
       secondary: recallAny && { label: RECALL_TITLE, ...recallAny },
       counts,

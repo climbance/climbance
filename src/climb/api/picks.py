@@ -69,6 +69,7 @@ class BoardPick(BaseModel):
     template_slug: str | None
     template_title: str | None
     problem_id: str | None
+    problem_slug: str | None
     problem_title: str | None
 
 
@@ -286,6 +287,7 @@ def board_offer(found: Gathered, offer: Pick) -> BoardPick:
         template_slug=template.slug if template else None,
         template_title=template.title if template else None,
         problem_id=problem.id if problem else None,
+        problem_slug=problem.slug if problem else None,
         problem_title=problem.title if problem else None,
     )
 

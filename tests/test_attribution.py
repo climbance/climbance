@@ -26,6 +26,7 @@ def make_attempt(id: str = "a1", problem_id: str = "minted-u1") -> Attempt:
 
 def make_problem(*, techniques: list[str] | None = None, id: str = "minted-u1") -> Problem:
     return Problem(
+        slug="sample",
         id=id,
         title="Two Sum",
         statement="Given an array, return ...",

@@ -46,6 +46,7 @@ const card = (slug: string, module: string, depth: number, gaps: string[] = []):
 
 const row = (id: string, fields: Partial<AuthorProblemRow>): AuthorProblemRow => ({
   problem_id: id,
+  slug: `problem-${id}`,
   title: id,
   target_template: null,
   target_technique: 'greedy',

@@ -57,6 +57,7 @@ class RequiredBy(BaseModel):
 
 class AuthorRung(BaseModel):
     problem_id: str
+    slug: str
     title: str
     templates: list[str]  # slugs
     difficulty: ProblemDifficulty | None
@@ -147,6 +148,7 @@ def author_card(root: Database, slug: str) -> AuthorCard | None:
         rungs=[
             AuthorRung(
                 problem_id=rung.problem.id,
+                slug=rung.problem.slug,
                 title=rung.problem.title,
                 templates=[slugs[one] for one in rung.templates],
                 difficulty=rung.problem.difficulty,
@@ -161,6 +163,7 @@ def author_card(root: Database, slug: str) -> AuthorCard | None:
 
 class AuthorProblemRow(BaseModel):
     problem_id: str
+    slug: str
     title: str
     target_template: str | None  # the template's slug
     target_technique: str | None
@@ -199,6 +202,7 @@ def author_problems(root: Database) -> AuthorProblems:
     rows = [
         AuthorProblemRow(
             problem_id=problem.id,
+            slug=problem.slug,
             title=problem.title,
             target_template=slugs.get(problem.target_template_id or ""),
             target_technique=problem.target_technique,

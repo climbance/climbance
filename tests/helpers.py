@@ -30,6 +30,7 @@ from climb.schema import (
     SolutionRole,
     Template,
 )
+from climb.schema.problem import slug_stem
 from climb.solution_claims import SolutionClaimLog
 from climb.solutions import SolutionLog
 
@@ -104,6 +105,7 @@ def make_problem(id: str = "p1", **overrides) -> Problem:
         | GENERATED
         | overrides
     )
+    fields.setdefault("slug", slug_stem(fields["title"]))
     return Problem.model_validate(fields)
 
 

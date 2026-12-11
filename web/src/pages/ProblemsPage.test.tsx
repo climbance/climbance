@@ -11,7 +11,7 @@ vi.mock('@/api/client', () => ({ api }))
 
 const chip = (name: string, label = name) => ({ name, label, count: 1, total: 1, on: false })
 const row = (id: string, attempts: number, solved: number) => ({
-  problem_id: id, title: `Title ${id}`, difficulty: 'easy', techniques: ['sliding-window'],
+  problem_id: id, slug: `title-${id}`, title: `Title ${id}`, difficulty: 'easy', techniques: ['sliding-window'],
   attempt_count: attempts, solved_count: solved, last_attempt_at: null,
 })
 const listing = (pickable: number) => ({
@@ -61,7 +61,7 @@ it('names every row\'s techniques with the switch on', async () => {
 
 it("carries the listing's filters to the problem, for the way back", async () => {
   const host = await render('/algorithms/problems?status=solved&page=2')
-  const href = host.querySelector('a[href^="/algorithms/problems/p-done"]')?.getAttribute('href') ?? ''
+  const href = host.querySelector('a[href^="/algorithms/problems/title-p-done"]')?.getAttribute('href') ?? ''
   const query = new URLSearchParams(href.split('?')[1])
   expect([query.get('from'), query.get('list')]).toEqual(['problems', 'status=solved&page=2'])
   expect(text(host)).toContain('Clear the filters')

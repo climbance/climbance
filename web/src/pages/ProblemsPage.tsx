@@ -67,17 +67,17 @@ export function ProblemsPage() {
     return () => clearTimeout(wait)
   })
 
-  function opened(id: string, drilled: string | null) {
+  function opened(slug: string, drilled: string | null) {
     const query = new URLSearchParams({ from: 'problems', list: listingParams(filter).toString() })
     // the one tag the listing is filtered to is the technique the claim then
     // ticks, as a pick from the board ticks its own
     if (drilled !== null) query.set('technique', drilled)
-    return `/algorithms/problems/${encodeURIComponent(id)}?${query.toString()}`
+    return `/algorithms/problems/${encodeURIComponent(slug)}?${query.toString()}`
   }
 
   async function openRandom(drilled: string | null) {
     const { data } = await api.GET('/api/random-problem', { params: { query: pickQuery(filter) } })
-    if (data?.problem_id) navigate(opened(data.problem_id, drilled))
+    if (data?.slug) navigate(opened(data.slug, drilled))
   }
 
   return (
@@ -164,7 +164,7 @@ export function ProblemsPage() {
                 <>
                   <ListedProblems
                     rows={view.rows.map((one) => listingRow(one, filter.every, labels))}
-                    to={(id) => opened(id, view.drilled)}
+                    to={(slug) => opened(slug, view.drilled)}
                   />
                   <Pager page={view.page} pages={view.pages} onPage={(page) => go({ ...filter, page })} />
                 </>

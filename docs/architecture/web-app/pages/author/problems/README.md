@@ -114,9 +114,8 @@ The dialog reads the head, then the statement in the left column, then
 the solutions, the cases, the difficulty and the site outcomes in the right
 one, then the foot.
 
-- **The dialog's head names the problem**: its title, the first eight
-  characters of its id, its status and its flags. A press on the id copies
-  it.
+- **The dialog's head shows the title, slug, status and flags.** Pressing
+  the slug copies it. The URL fragment uses the same slug.
 - **The head names the configuration that wrote the problem**: the model,
   the effort, the temperature, the prompt hash and the pin. A temperature
   nobody set reads `default`. A resume compares the configuration and the

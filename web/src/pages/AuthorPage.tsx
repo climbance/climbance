@@ -21,7 +21,7 @@ import {
   dayLabel,
   periodTitle,
   recentLine,
-  shortId,
+  problemRowLink,
   timeLabel,
   waitingLine,
 } from '@climb/core'
@@ -65,7 +65,7 @@ type Request = InboxFigures['waiting_requests'][number]
 
 const requestCells = (one: Request) => [
   dateLabel(one.created_at),
-  <code key="i">{shortId(one.problem_id)}</code>,
+  <code key="i">{one.slug}</code>,
   one.title,
   one.reason,
   <span key="n" className="whitespace-pre-wrap">
@@ -126,7 +126,7 @@ function Inbox({ read }: { read: InboxFigures }) {
               key: `${one.problem_id}-${i}`,
               cells: [
                 ...requestCells(one),
-                <Link key="o" to={`/author/problems#${shortId(one.problem_id)}`} className={link}>
+                <Link key="o" to={problemRowLink(one.slug)} className={link}>
                   {OPEN}
                 </Link>,
               ],

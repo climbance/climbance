@@ -58,6 +58,7 @@ def problem(
     id: str, *, techniques: list[str], statement: str = "Given an array, return ..."
 ) -> Problem:
     return Problem(
+        slug="sample",
         id=id,
         title=id,
         statement=statement,

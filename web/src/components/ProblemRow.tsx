@@ -78,13 +78,13 @@ export function ProblemList({ rows, dense }: { rows: ProblemLine[]; dense?: bool
 // the problems listing's rows: no lead, the record before the difficulty,
 // and the techniques under the title where the row shows them.
 // `web-app/pages/problems/listing/`
-export function ListedProblems({ rows, to }: { rows: ListingRow[]; to: (id: string) => string }) {
+export function ListedProblems({ rows, to }: { rows: ListingRow[]; to: (slug: string) => string }) {
   return (
     <PickPanel>
       {rows.map((row) => (
         <PickRow
-          key={row.id}
-          to={to(row.id)}
+          key={row.slug}
+          to={to(row.slug)}
           title={row.title}
           note={row.note ?? undefined}
           stats={

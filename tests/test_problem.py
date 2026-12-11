@@ -7,6 +7,7 @@ from climb.schema import Problem, ProblemStatus, RetirementReason
 CONTENT = {
     "id": "p1",
     "title": "Two Sum",
+    "slug": "two-sum",
     "statement": "Given an array, return ...",
 }
 
@@ -17,6 +18,15 @@ def make_problem(**overrides) -> Problem:
         # one target: a template named here replaces the helpers' technique
         fields.pop("target_technique", None)
     return Problem.model_validate(fields)
+
+
+def test_a_problem_requires_a_slug():
+    fields = CONTENT | GENERATED
+    del fields["slug"]
+    with pytest.raises(ValidationError, match="slug"):
+        Problem.model_validate(fields)
+    with pytest.raises(ValidationError, match="slug"):
+        make_problem(slug=None)
 
 
 def test_a_problem_records_what_produced_it():

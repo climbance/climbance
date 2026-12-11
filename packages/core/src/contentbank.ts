@@ -409,7 +409,7 @@ export const PROBLEM_COLUMNS: GridColumn<AuthorProblemRow>[] = [
   },
 ];
 
-export const problemRowLink = (id: string) => `/author/problems#${id.slice(0, 8)}`;
+export const problemRowLink = (slug: string) => `/author/problems#${encodeURIComponent(slug)}`;
 export const templateProblemsLink = (template: string) =>
   `/author/problems?${new URLSearchParams({ template }).toString()}`;
 

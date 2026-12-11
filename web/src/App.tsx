@@ -54,7 +54,7 @@ const PrivacyPage = lazy(() =>
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default: m.TermsPage })))
 
 function App() {
-  const sitting = useMatch('/algorithms/problems/:problemId') !== null
+  const sitting = useMatch('/algorithms/problems/:problemSlug') !== null
   const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
   // a sitting fills the window under its own toolbar: `web-app/pages/shell/`
   const workspace = sitting || recall
@@ -87,7 +87,7 @@ function App() {
               <Route path="algorithms/cards/:slug/recall" element={<DrawnRecallPage />} />
               <Route path="algorithms/cards/:slug/recall/:template" element={<RecallPage />} />
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
-              <Route path="algorithms/problems/:problemId" element={<ProblemPage />} />
+              <Route path="algorithms/problems/:problemSlug" element={<ProblemPage />} />
               <Route index element={<Navigate to={APP_HOME} replace />} />
               <Route>
                 <Route path="knowledge" element={<KnowledgePage />} />

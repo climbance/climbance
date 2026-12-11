@@ -45,11 +45,11 @@ import {
 } from '@climb/core'
 import { Code2, FileText, History, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { AssistantPanel } from '@/components/AssistantPanel'
 import { AssistedRun } from '@/components/AssistedRun'
-import { api, type Studied, type Submitted } from '@/api/client'
+import { api, type Picked, type Studied, type Submitted } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { useLoaded } from '@/api/useLoaded'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -88,12 +88,12 @@ import { cn } from '@/lib/utils'
 import { useKnowledge } from '@/knowledge/context'
 
 type Props = {
-  problemId: string
+  problem: Picked
   // the technique the claim answers for: the card's own, or the pick's
   drilled: string | null
   card: string | null
   from: ProblemFrom
-  // the page still reads the problem's record or the card it came from
+  // the page is still loading the card
   held?: boolean
 }
 
@@ -105,8 +105,11 @@ type SubmissionTab = OpenedSubmission & { closed?: boolean }
 // the platform's monotonic clock, which a reading's arrival is stamped with
 const now = () => performance.now()
 
-export function SittingView({ problemId, drilled, card, from, held = false }: Props) {
-  const [search, setSearch] = useSearchParams()
+export function SittingView({ problem, drilled, card, from, held = false }: Props) {
+  const problemId = problem.problem_id
+  const [search] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const { user } = useKnowledge()
   const [named] = useState(() => search.get('sitting'))
   // the way back: the page the problem came from. An ended sitting stays on
@@ -141,16 +144,14 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   )
   const kept = loaded.data !== undefined && 'sitting' in loaded.data
   useEffect(() => {
-    if (loaded.data === undefined || kept || !search.has('sitting')) return
-    setSearch(
-      (was) => {
-        const next = new URLSearchParams(was)
-        next.delete('sitting')
-        return next
-      },
-      { replace: true },
+    if (held || loaded.data === undefined || kept || !search.has('sitting')) return
+    const next = new URLSearchParams(search)
+    next.delete('sitting')
+    void navigate(
+      { search: next.toString(), hash: location.hash },
+      { replace: true, state: location.state },
     )
-  }, [loaded.data, kept, search, setSearch])
+  }, [held, loaded.data, kept, search, location, navigate])
   // what a new sitting on the problem may open on, bounded by the card's run
   // where the problem came from a card
   const carried = useLoaded(
@@ -187,6 +188,17 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   const [invalid, setInvalid] = useState<[number, number] | null>(null)
   const [tab, setTab] = useState<ResultsTab | null>(null)
   const [submissions, setSubmissions] = useState(0)
+  // The page already read the record. Only a submission changes its counts.
+  const refreshed = useLoaded(
+    async (signal) => submissions === 0
+      ? { data: problem }
+      : api.GET('/api/problems/{problem_id}', {
+          params: { path: { problem_id: problem.slug } },
+          signal,
+        }),
+    `problem:${problem.slug}`,
+    submissions,
+  )
   // the left pane: the statement, the list, or one submission opened from it
   const [submissionTabs, setSubmissionTabs] = useState<SubmissionTab[]>([])
   const [side, setSide] = useState('problem')
@@ -319,7 +331,7 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
   })
   const actPath = (act: SolvedAct['act']) =>
     act === 'rung' && after && card
-      ? `/algorithms/problems/${encodeURIComponent(after.problemId)}?card=${encodeURIComponent(card)}`
+      ? `/algorithms/problems/${encodeURIComponent(after.problemSlug)}?card=${encodeURIComponent(card)}`
       : act === 'card' && card
         ? cardPath(card)
         : act === 'card' && practises?.card
@@ -532,9 +544,8 @@ export function SittingView({ problemId, drilled, card, from, held = false }: Pr
                   <div className="space-y-3">
                     <h1 className="text-headline">{served.title}</h1>
                     <ProblemFacts
-                      problemId={problemId}
+                      problem={refreshed.data ?? problem}
                       technique={drilled}
-                      submissions={submissions}
                       footer={<ReportProblem problemId={problemId} />}
                     >
                       <Markdown>{served.statement}</Markdown>

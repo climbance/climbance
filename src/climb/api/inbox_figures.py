@@ -60,6 +60,7 @@ class WaitingPass(BaseModel):
 class RequestRow(BaseModel):
     created_at: datetime
     problem_id: str
+    slug: str
     title: str
     reason: RetirementReason
     note: str
@@ -193,6 +194,7 @@ def _requests(
             RequestRow(
                 created_at=one.created_at,
                 problem_id=one.problem_id,
+                slug=by_id[one.problem_id].slug,
                 title=by_id[one.problem_id].title,
                 reason=one.reason,
                 note=one.note,

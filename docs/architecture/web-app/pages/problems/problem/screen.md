@@ -1,7 +1,7 @@
 # The problem screen's layout
 
 The strip, the panes and the area under the editor of the page at
-`/algorithms/problems/:problem_id`. `README.md` in this folder gives the
+`/algorithms/problems/:problemSlug`. `README.md` in this folder gives the
 page's behaviour: its path, the timer, the runs and the submissions.
 
 ## The context strip
