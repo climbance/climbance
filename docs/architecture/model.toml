@@ -366,14 +366,14 @@ id = "run-faults"
 kind = "component"
 container = "api"
 name = "Run faults"
-role = "Stores a run the sandbox answered no result for, so the run caps count it."
+role = "Counts practice runs at admission and stores faults when the sandbox returns no verdict."
 doc = "api/run-faults.md"
 src = [
     "src/climb/log/run_faults.py",
     "src/climb/schema/run_fault.py",
 ]
 tables = [
-    "run_faults",
+    "run_admissions", "run_faults",
 ]
 
 [[element]]
@@ -1483,7 +1483,7 @@ access = "writes"
 [[relation]]
 from = "submission"
 to = "run-faults"
-label = "counts recent runs against the caps"
+label = "reserves a run under the caps"
 access = "reads"
 
 [[relation]]

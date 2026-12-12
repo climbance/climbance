@@ -48,10 +48,9 @@ broker's source. No field of a request names an image, a mount or a capability.
   bound.** A submission that waits without a bound looks to the user like a
   sandbox that hung. The wait changes no verdict, since the cap is measured in
   the child around the `solve` call.
-- **Several submissions run at once only where each run holds a core of its
-  own.** Two runs sharing a core measure each other, and two runs on separate
-  cores share memory bandwidth alone. A longer queue admits more submissions
-  without changing what either one measures.
+- **A run exceeding its output bound is stopped by container name.** The
+  broker reports a fault. At the wall-clock deadline it preserves complete
+  case results and reports timeout for outstanding cases.
 
 ## Relaying an AI run
 

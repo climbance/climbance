@@ -3,9 +3,10 @@
 What a pick expected, stored as the user takes it. A `Prediction` holds two
 models' readings of one act, written before the act has an outcome.
 
-- **A prediction is written when the user opens the pick's act**: the recall,
-  the sitting or the card's start. A pick the board served and the user never
-  opened predicts nothing an outcome can be read against.
+- **Taking the board's pick sends a prediction request.** The board opens
+  the activity immediately. A refused request or a connection failure can
+  leave a practice record without a prediction. Direct links to the activity
+  also open it without sending a prediction request.
 - **A prediction is written once per act.** A second take before any outcome
   returns the first prediction, so a double press or a reload writes no
   second record.

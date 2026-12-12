@@ -66,6 +66,7 @@ flowchart LR
             retirement_requests
         end
         subgraph run_faults_tables["Run faults"]
+            run_admissions
             run_faults
         end
         subgraph self_labels_tables["Self-labels"]
@@ -257,6 +258,7 @@ flowchart LR
 | `recall_practice_case_results` | Recall | `recall_practice_id` → `recall_practices` |
 | `recall_practices` | Recall | `card_id` → `cards`, `template_id` → `card_templates`, `user_id` → `users` |
 | `retirement_requests` | Retirement requests | `problem_id` → `problems`, `user_id` → `users` |
+| `run_admissions` | Run faults | `user_id` → `users` |
 | `run_faults` | Run faults | `user_id` → `users` |
 | `self_labels` | Self-labels | `attempt_id` → `attempts` |
 | `sessions` | Sign-in | `user_id` → `users` |

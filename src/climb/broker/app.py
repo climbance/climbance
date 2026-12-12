@@ -129,10 +129,11 @@ def _answered(body: Run, execute: Execute, stop: Stop) -> Ran:
         output_limit(wanted),
         deadline(wanted, body.cap_ms),
     )
+    if done.how != "exited":
+        stop(name)
     if done.how == "expired":
         # past every cap and the start: a child stuck outside Python, or an
         # entry process that stopped answering
-        stop(name)
         # the last line may be cut off by the kill, and a cut line is no result
         return Ran(cases=_rest_timed_out(_cases(done.stdout.split(b"\n")[:-1], body), body))
     # a fault of the container or the entry process says nothing about the
@@ -148,7 +149,8 @@ def _answered(body: Run, execute: Execute, stop: Stop) -> Ran:
             f"after {reported} of {wanted} cases: {stderr}",
         )
     cases = _cases(done.stdout.splitlines(), body)
-    if not body.stop_early and len(cases) < wanted:
+    stopped = body.stop_early and cases and cases[-1].outcome != "returned"
+    if len(cases) < wanted and not stopped:
         raise HTTPException(500, f"the entry process reported {len(cases)} of {wanted} cases")
     return Ran(cases=cases)
 

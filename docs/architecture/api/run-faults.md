@@ -7,9 +7,8 @@ A user's submission, test run or recall the sandbox answered no result for. A
   its own entry process, or reach the container's process limit, and either
   ends the container before any case reports. The run held the broker all the
   same.
-- **The caps count faults beside attempts.** A run of each kind counts once
-  against its own caps, whether it stored an attempt or a fault. Without the
-  count, a solution ending its sandbox would run past every cap.
+- **A fault keeps the admission already spent.** Admission counts each run
+  once, including a run that fails while waiting for the broker.
 - **A fault answers 503 and stores no attempt.** The sandbox gave no verdict,
   so nothing is judged, and the user reads that the run still counts.
 - **A fault is private to the user**, exported and erased with the rest of

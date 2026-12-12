@@ -340,6 +340,15 @@ test_run_cases = Table(
 
 # one user's run the sandbox answered no result for, counted by the caps:
 # `api/run-faults.md`
+run_admissions = Table(
+    "run_admissions",
+    metadata,
+    Column("user_id", Text, ForeignKey("users.id"), primary_key=True),
+    Column("kind", enumerated(RunKind), primary_key=True),
+    Column("starts", ARRAY(timestamp()), nullable=False),
+)
+
+
 run_faults = Table(
     "run_faults",
     metadata,

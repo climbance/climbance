@@ -1,29 +1,15 @@
 # Working with AI
 
-Working with AI is the practice of checking and steering a model's work. It
-runs on all four tracks: algorithms, Python, AI engineering and System Design.
-This file gives the catalogue of its exercises, the records each one leaves,
-the part of mastery each counts toward, and the assistant a sitting talks to.
-`terms/log.md` under `## Working with AI` defines the words it uses.
+The algorithms editor can open a stored assisted sitting. A learner sends
+a message with the current editor files, can insert code from the reply,
+and can run or submit it. The API stores the conversation and the attempt.
+The [sitting rules](../api/sitting.md) describe admission and readback.
 
-## The rule every exercise follows
+## Planned exercises
 
-- **Every flaw a user is served is proved by the track's own check before it
-  is served.** The check is the problem's cases on algorithms, running the
-  snippet on Python, and the witness on System Design. A flaw no check proves
-  could be no flaw at all.
-- **No second prover is built.** Each track's check already decides a pass
-  for that track's own items, so a shared prover would duplicate each check.
-- **The flaw is never a model's own.** A model-work item and a seeded
-  suggestion serve a stored mutant or planted flaw. A flaw a model wrote
-  live has not been proved, and a catch could not be judged against it.
-- **A flaw found in a model's work is never a solve.** Finding a wrong line
-  in code a model wrote is reading code. Execution counts writing a correct
-  solution, as `../api/mastery.md` gives.
-
-## The catalogue
-
-Four kinds of flawed work, and three kinds of sitting with a model in it.
+The catalogue below records the design for extending assisted practice
+across tracks. The live algorithms assistant is available today. The other
+exercise kinds describe planned workflows.
 
 | Kind | Algorithms | Python | AI engineering | System Design | Proved by |
 |---|---|---|---|---|---|
@@ -53,7 +39,7 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
   `system-design-drills` in the plan builds them, and each witness run proves
   its key. They follow this file's record and rule.
 
-## The instruction exercise
+## Planned instruction exercise
 
 - **The user writes an instruction for a corpus problem, and a model writes
   `solve` from the instruction alone.** The model is given the instruction
@@ -74,6 +60,20 @@ Four kinds of flawed work, and three kinds of sitting with a model in it.
   verdict.
 
 ## The records
+
+- **An `AssistantTurn` stores one turn**: its sitting, the user's message,
+  the reply when available, the call id, its token charge and `created_at`.
+- **A `Suggestion` stores one code block of a reply**: its turn, its code, and
+  its source line. A `SuggestionEvent` records an insertion into the editor
+  and subsequent assisted custom runs.
+- **A suggestion's fate is derived, never stored.** The fate is `rejected`
+  when the suggestion was never inserted. Otherwise it reads the next
+  submission. Its lines changed before it make `changed`, a run before it
+  makes `run`, and neither makes `accepted`.
+- **The turns, the suggestions and their events are private log data.** They
+  are exported and erased with the user's log, as `log-records.md` gives.
+
+## Planned exercise records
 
 Each exercise leaves its record in one of two homes, chosen by whether the
 exercise needs typing.
@@ -97,40 +97,19 @@ exercise needs typing.
   problem's mutant, named by the rule `terms/corpus.md` gives.
 - **A fix sitting stores the line the user tapped before editing**, as
   `located_line`. The sitting is revised in place, and the tap happens once.
-- **An `AssistantTurn` stores one turn**: its sitting, the user's message,
-  the reply, the call that answered it, its tokens and `created_at`.
-- **A `Suggestion` stores one code block of a reply**: its turn, its code, and
-  the flaw it carries where the sitting seeded one. A `SuggestionEvent` stores
-  each time the user inserts it into the editor and each run after that.
-- **A suggestion's fate is derived, never stored.** The fate is `rejected`
-  when the suggestion was never inserted. Otherwise it reads the next
-  submission. Its lines changed before it make `changed`, a run before it
-  makes `run`, and neither makes `accepted`.
 - **A seeded flaw is caught when the first submission after its insertion no
   longer carries the flaw.** A flaw the submission carried, failed by the
   cases, is not a catch. A seeded suggestion never inserted is counted apart,
   since ignoring a suggestion is not finding its flaw.
-- **The turns, the suggestions and their events are private log data.** They
-  are exported and erased with the user's log, as `log-records.md` gives.
-
 ## Mastery
 
-- **A model-work item answered in a queue counts toward knowledge**, as every
-  question does under `../api/mastery.md`. The question carries the
-  techniques its subtopic names, and a Python item carries none.
-- **No model-work item counts toward recognition.** Recognition is seeing
-  that a problem needs a technique nobody named. A model-work item shows the
-  approach in the code or the design it serves, so no technique is left to
-  spot.
-- **The growth claim counts toward no ability.** The board shows its rate
-  beside mastery.
-- **A sitting with an assistance scores nothing toward the ability.**
-  The user did not write the solution alone. The template schedule, the card
-  states and the rating read only sittings with no assistance, so an
-  assisted solve neither reviews a template nor solves a rung.
-- **The board shows each sitting kind's own rate**: fixes passed, instructions
-  passed, assisted solves, and seeded flaws caught. Whether a rate enters
-  mastery is measured by the stored predictions.
+Assisted attempts contribute no game to the learner's ability. The
+algorithms board can show the submitted verdict in history while keeping
+the unassisted execution score separate.
+
+**Planned.** Model-work questions would contribute knowledge evidence.
+Fixes, instructions, growth claims and seeded exercises would have their
+own rates beside mastery.
 
 ## The assistant
 
@@ -138,9 +117,10 @@ exercise needs typing.
   `deepseek/deepseek-v4.1-flash-1017`, pinned to `baidu/fp8`, effort `none`.**
   `../cli/classifier.md` gives that model's measured latency and cost per
   call.
-- **The call log holds each assistant turn’s model request and response.** The
-  temperature is the provider's default, since an assistant answering the
-  same question the same way twice is no closer to a real one.
+- **Each completed call records a reply or a failure.** Reported cost is
+  stored even when zero. Missing cost stays unknown. The assistant waits
+  up to ten minutes and records a failed turn on timeout. The learner can
+  continue the sitting.
 - **The engine, not the client, enforces the budget: 40,000 tokens a
   sitting, input and output together.** A turn past the budget is refused,
   and the sitting goes on without the assistant. A client that enforced the
@@ -150,14 +130,13 @@ exercise needs typing.
 - **A turn carries the user's id, so the daily call cap counts it.** The cap
   is the one `../api/README.md` gives under `## Model calls`.
 - **The assistant is told what the page shows the user.** It is sent the
-  statement, the signature, the sitting's earlier turns and the editor's code
-  at the turn.
+  statement, the signature, earlier answered turns and the files supplied
+  with the message.
 - **The assistant is never told the cases beyond the statement's examples,
   the canonical, the techniques, the card, the difficulty or the seeding.** A
   hint the user was not given would make the assistant an oracle.
-- **The seeded turn's reply is the stored flaw, worded as the assistant's
-  own.** A sitting seeds at most one flaw, and not every sitting is seeded.
-  The user is told in advance that the assistant may be wrong, never when.
+- **Planned.** A seeded sitting could include one stored flaw in a reply.
+  The learner would know in advance that the assistant can be wrong.
 - **An assisted sitting runs the user's code on arguments the user types.**
   The run returns what `solve` gave, judges nothing and mints no attempt. The
   run caps count it as a submission, as `../api/submission.md` gives.

@@ -22,6 +22,7 @@ class Choice:
 class Usage:
     prompt_tokens: int = 11
     completion_tokens: int = 22
+    cost: float | None = None
 
 
 @dataclass
@@ -568,3 +569,10 @@ async def test_async_router_awaits_requests_and_retry_delays(monkeypatch):
     assert send.await_count == 2
     assert send.await_args.kwargs["extra_body"]["provider"]["order"] == ["host"]
     sleep.assert_awaited_once_with(openrouter.BACKOFF[0])
+
+
+@pytest.mark.parametrize("cost", [0.0, None, 0.003])
+def test_the_call_keeps_the_cost_the_provider_reported(cost):
+    api = client(usage=Usage(cost=cost))
+    reply = OpenRouter(api)(system="s", content="c", model="m", effort="low", pin="p", schema=None)
+    assert reply.cost == cost

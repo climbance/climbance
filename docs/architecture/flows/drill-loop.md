@@ -30,7 +30,7 @@ sequenceDiagram
     participant predictions as Predictions
     learner->>web_app: practises in a browser [a web browser]
     web_app->>submission: submits code for the problem#59; runs it on the cases the user chose
-    submission->>run_faults: counts recent runs against the caps
+    submission->>run_faults: reserves a run under the caps
     submission->>sitting: reads the running timer
     sitting->>database: revises the timer and a stored sitting in place
     submission->>runner: runs the code against the problem's cases

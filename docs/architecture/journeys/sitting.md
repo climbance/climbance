@@ -63,8 +63,8 @@ rules.
 ## 4. Submitting
 
 - **A submission goes to `submission`, which refuses it past the run caps.**
-  The caps are 10 a minute and 60 an hour, and `run-faults` is counted beside
-  the attempts. `../api/submission.md` gives the caps.
+  Each submission spends one of 10 starts a minute and 60 an hour.
+  [Submission](../api/submission.md) gives the rolling windows.
 - **A submission while no timer runs is untimed.** Untimed practice is a
   legitimate way to practise.
 - **`runner` runs the code against the problem's cases**, through the broker
@@ -111,5 +111,5 @@ rules.
 |---|---|---|
 | Start timer, and each pause, resume and stop | the timer, revised in place | `card-states`, for skipped rungs |
 | Each submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs |
-| A submission the sandbox did not answer | a run fault | `submission`, against the caps; the author's inbox |
+| A submission the sandbox did not answer | a run fault | the author's inbox |
 | The retirement press | a retirement request | the author's inbox, through `author-reads` |

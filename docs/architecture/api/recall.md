@@ -28,9 +28,8 @@ the recall attempt.
   and a second run after it would rate the same memory twice. A pass in
   practice never changes the graded result, the card's marks or the spaced
   check.
-- **A practice run is stored, not only run.** It starts a container as a
-  recall does, and the run caps count only stored records. The caps count
-  recall attempts and practice runs together.
+- **Graded and practice runs spend the same recall allowance.** The API counts
+  each run at admission, including while it is still running.
 - **A recall's prompt carries the template's cases**, their arguments and
   expected values in order. A run's results name each case by its position
   in that list. The cases test the form and print none of it.

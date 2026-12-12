@@ -1,13 +1,39 @@
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from starlette.concurrency import run_in_threadpool
 
+from climb.caps import RUN_CAPS, capped
 from climb.ids import new_id
-from climb.log.table import run_faults
+from climb.log.table import run_admissions, run_faults
+from climb.log.users import known, lock_user
 from climb.runner import RunnerError
 from climb.schema import RunFault, RunKind
 from climb.storage import Database, Log
+
+
+def admit_run(root: Database, user_id: str, kind: RunKind, at: datetime) -> None:
+    """Count a run before it starts, including concurrent runs."""
+    where = (run_admissions.c.user_id == user_id) & (run_admissions.c.kind == kind)
+    oldest = at - max(window for window, _, _ in RUN_CAPS)
+    with root.begin() as conn:
+        known(conn, user_id)
+        lock_user(conn, user_id)
+        previous: list[datetime] = conn.scalar(select(run_admissions.c.starts).where(where)) or []
+        starts = [start for start in previous if start >= oldest]
+        capped(
+            lambda since: sum(start >= since for start in starts),
+            at,
+            kind.value.replace("_", " ") + "s",
+        )
+        claim = insert(run_admissions).values(user_id=user_id, kind=kind, starts=[*starts, at])
+        conn.execute(
+            claim.on_conflict_do_update(
+                index_elements=["user_id", "kind"], set_={"starts": claim.excluded.starts}
+            )
+        )
 
 
 class Faulted(ValueError):
@@ -29,8 +55,7 @@ class RunFaultLog(Log[RunFault]):
         return self.where(*conditions)
 
     def counted[T](self, user_id: str, kind: RunKind, at: datetime, run: Callable[[], T]) -> T:
-        """The run, a fault stored so the caps count it: a solution can end its
-        own sandbox, `api/submission.md`."""
+        """Store the runner error for an already admitted run."""
         try:
             return run()
         except RunnerError as error:

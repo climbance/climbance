@@ -116,3 +116,10 @@ def test_a_grading_past_the_deadline_is_stopped(broker, task, stopped, monkeypat
     graded = grade(task, code, "visible", launch=relayed(broker), models=Lengths())
     assert "expired" in (graded.error or "")
     assert len(stopped) == 1
+
+
+def test_a_driver_reply_past_the_line_limit_stops_the_run(broker, task, stopped, monkeypatch):
+    monkeypatch.setattr(ai, "AI_LINE", 16)
+    graded = grade(task, NEAREST, "visible", launch=relayed(broker), models=Lengths())
+    assert "overflowed" in (graded.error or "")
+    assert len(stopped) == 1

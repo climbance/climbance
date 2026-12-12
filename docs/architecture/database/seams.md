@@ -108,8 +108,8 @@ These hand-offs cross two features, and the store cannot show them broken.
 - **A line the sync refused stores nothing.** The client error report goes to
   the API's log, which the operator reads for its 14 days.
 - **A run fault, a feedback note and an author inbox row are read whole.**
-  `submission` counts every run fault against the caps, and the inbox lists
-  every note, so no row can be read wrong.
+  The inbox lists recent faults and notes. Run admission counts starts
+  before either a verdict or a fault is known.
 - **A setting change, a limit raise and a module status change are read as
   the latest row.** The reader takes the latest value whatever it is, so no
   second row can contradict it.

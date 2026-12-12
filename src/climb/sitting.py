@@ -2,7 +2,7 @@
 and mints. `api/sitting.md` gives what the record holds and why a pause is an
 interval."""
 
-from collections.abc import Callable, Generator, Sequence
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -10,11 +10,11 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from climb import mint
-from climb.caps import capped
 from climb.cases import CaseLog
 from climb.grouping import GAP, DerivedSitting, derived
-from climb.log import AttemptLog, RunFaultLog, SittingStore, TestRunLog, TimerStore
-from climb.log.assistant import runs_since
+from climb.log import AttemptLog, SittingStore, TimerStore
+from climb.log.run_faults import admit_run
+from climb.log.users import lock_user
 from climb.problems import ProblemStore
 from climb.schema import (
     Attempt,
@@ -235,32 +235,6 @@ def get(
     )
 
 
-def submissions_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
-    faults = RunFaultLog(log.root)
-    capped(
-        lambda since: (
-            len(log.attempts(user_id, since=since))
-            + len(faults.for_user(user_id, kind=RunKind.SUBMISSION, since=since))
-            + runs_since(log.root, user_id, since)
-        ),
-        at,
-        "submissions",
-    )
-
-
-def test_runs_capped(log: AttemptLog, user_id: str, at: datetime) -> None:
-    """Counted apart from the submissions: `api/submission.md`, The run caps."""
-    faults = RunFaultLog(log.root)
-    capped(
-        lambda since: (
-            len(TestRunLog(log.root).for_user(user_id, since=since))
-            + len(faults.for_user(user_id, kind=RunKind.TEST_RUN, since=since))
-        ),
-        at,
-        "test runs",
-    )
-
-
 class Admitted(BaseModel):
     """A submission past the sitting's checks and the caps, before its run."""
 
@@ -272,18 +246,20 @@ class Admitted(BaseModel):
 def admit(
     sittings: SittingStore,
     cases: CaseLog,
-    log: AttemptLog,
     sitting_id: str,
     *,
     user_id: str,
+    kind: RunKind = RunKind.SUBMISSION,
+    problem_id: str | None = None,
     now: datetime | None = None,
-    caps: Callable[[AttemptLog, str, datetime], None] = submissions_capped,
 ) -> Admitted:
     # taken before the run: judging takes seconds the solver did not spend
     # a paused clock stops the timing, not the practice: the attempt carries
     # the time the clock ran, which excludes the open pause
     with _changing(sittings, sitting_id, user_id, now) as (one, at):
-        caps(log, user_id, at)
+        if problem_id is not None and one.problem_id != problem_id:
+            raise Missing(f"no sitting {sitting_id} on {problem_id}")
+        admit_run(sittings.root, user_id, kind, at)
         one = sittings.touch(one, at)
     return Admitted(sitting=one, cases=cases.for_problem(one.problem_id), at=at)
 
@@ -471,7 +447,8 @@ def _changing(
     user_id: str,
     now: datetime | None,
 ) -> Generator[tuple[Sitting, datetime]]:
-    with store.root.transaction():
+    with store.root.transaction(), store.root.begin() as conn:
+        lock_user(conn, user_id)
         one = _owned(store, sitting_id, user_id)
         if one.ended_at is not None:
             raise Refused(f"sitting {sitting_id} has ended")

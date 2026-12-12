@@ -4,7 +4,7 @@ from typing import Any
 import httpx
 import pytest
 
-from climb.runner import CaseRun, RunOutcome, run, runner
+from climb.runner import CaseRun, RunOutcome, run, run_async, runner
 from climb.runner.execution import LOCAL_RUNNER, RunnerError
 from climb.runner.remote import BROKER, RUNNER, request
 
@@ -113,3 +113,21 @@ def test_the_runner_names_the_backend_that_answered(monkeypatch):
     monkeypatch.setenv(BROKER, "http://broker:8001")
 
     assert runner() == RUNNER
+
+
+@pytest.mark.parametrize(
+    "cases",
+    [
+        [],
+        [returned(2)],
+        [returned(2), returned(4), returned(6)],
+        [returned(2), {"outcome": "returned", "value": None, "elapsed_ms": 1}],
+        [returned(2), {"outcome": "returned", "value": "invalid JSON", "elapsed_ms": 1}],
+    ],
+)
+async def test_a_partial_or_malformed_reply_is_a_runner_fault(brokered, cases):
+    brokered(Answered(cases))
+    with pytest.raises(RunnerError):
+        run(DOUBLE, [[1], [2]], cap_ms=2000, stop_early=True)
+    with pytest.raises(RunnerError):
+        await run_async(DOUBLE, [[1], [2]], cap_ms=2000)

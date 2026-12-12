@@ -177,7 +177,7 @@ flowchart TB
         sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]
         submission["Submission<br/>Takes a user's code for a problem, refuses it past the run caps, and mints the attempt carrying the result; runs the code on cases the user chose, minting no attempt; reads the user's submissions back."]
         runner["Runner<br/>Runs code against a problem's cases, through the broker or the local subprocess, and reads each case's outcome."]
-        run_faults["Run faults<br/>Stores a run the sandbox answered no result for, so the run caps count it."]
+        run_faults["Run faults<br/>Counts practice runs at admission and stores faults when the sandbox returns no verdict."]
         attempt_log["Attempt log<br/>Appends each attempt and its attempt verification; private to the user."]
         attempt_claims["Attempt claims<br/>Stores which techniques an attempt's code used, the user's claim standing over the classifier's."]
         self_labels["Self-labels<br/>Stores the user's verdict on why an attempt went the way it did, as a failure mode."]
@@ -204,7 +204,7 @@ flowchart TB
     submission -->|"runs the code against the problem's cases"| runner
     runner -->|"asks for one run: code, arguments, cap"| broker
     runner -->|"records a run that answered nothing"| run_faults
-    submission -.->|"counts recent runs against the caps"| run_faults
+    submission -.->|"reserves a run under the caps"| run_faults
     submission -->|"appends the attempt and its verification"| attempt_log
     submission -->|"appends each test run"| database
     template_schedule -.->|"replays each sitting's verdict as a review"| attempt_log

@@ -80,15 +80,16 @@ fixed here rather than by whatever executed it.
 
 ## The runner's boundary
 
-- **Verification runs locally**, so every submission is judged by whatever ran
-  it.
+- **The runner uses the broker when configured and a local subprocess
+  otherwise.** Each verification records which backend ran the code.
 - **No case observes another.** A solution memoising in a module global would
   otherwise answer one case from a cache built for a different one, and a wrong
   key would pass. Which mechanism gives that isolation is the runner's to
   choose.
-- **A runner fault is raised, never recorded.** A subprocess that fails to
-  start says nothing about the solution, and a stored `CRASHED` would reject a
-  sound draft over the runner's own defect.
+- **An invalid or incomplete broker reply raises a runner fault.** A run
+  requesting early stopping may end after a crash or timeout. A learner
+  submission requires every case. The API stores a fault and returns 503
+  when the runner cannot give a verdict. See [run faults](run-faults.md).
 - **Comparison stays outside the runner.** A runner is handed code, the
   arguments and a cap, and returns what each call produced. The runner is
   never told what a case expects, so the rule deciding a case cannot vary by
@@ -98,6 +99,6 @@ fixed here rather than by whatever executed it.
   case returns. A reference that crashed or timed out is the ordinary path
   beyond its reach, and the case takes the canonical's answer, with
   `expected_from` naming the canonical.
-- **An AI run goes through the broker's `/ai-run` relay**, and the runner
-  answers each model call on the way with the harness's gateway.
-  `../sandbox/README.md` gives the lines the driver and the gateway exchange.
+- **The harness can launch a grading run through the broker's `/ai-run`
+  relay.** The gateway answers its model calls outside the sandbox. The
+  in-editor assistant calls its model directly from the API.

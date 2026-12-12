@@ -123,7 +123,7 @@ async def run_async(
         answered = await remote.brokered_async(base, body)
     except remote.RemoteFault as fault:
         raise RunnerError(str(fault)) from fault
-    return [_reads(one) for one in answered]
+    return _read_cases(answered, len(cases), stop_early)
 
 
 def _checked(
@@ -187,15 +187,36 @@ def _brokered(
         answered = remote.brokered(base, remote.request(code, cases, cap_ms, counts, stop_early))
     except remote.RemoteFault as fault:
         raise RunnerError(str(fault)) from fault
-    return [_reads(one) for one in answered]
+    return _read_cases(answered, len(cases), stop_early)
+
+
+def _read_cases(answered: list[dict[str, Any]], wanted: int, stop_early: bool) -> list[CaseRun]:
+    try:
+        results = [_reads(one) for one in answered]
+    except (KeyError, TypeError, ValueError) as error:
+        raise RunnerError("the broker returned an invalid case result") from error
+    stopped = stop_early and results and not results[-1].returned
+    if len(results) > wanted or (len(results) < wanted and not stopped):
+        raise RunnerError(f"the broker reported {len(results)} of {wanted} cases")
+    return results
 
 
 def _reads(case: dict[str, Any]) -> CaseRun:
+    outcome = RunOutcome(case["outcome"])
     encoded = case["value"]
+    elapsed = case["elapsed_ms"]
+    if (outcome is RunOutcome.RETURNED) != (encoded is not None):
+        raise ValueError("the reported value disagrees with the outcome")
+    if encoded is not None and not isinstance(encoded, str):
+        raise ValueError("the reported value must be encoded JSON")
+    if elapsed is not None and (type(elapsed) is not int or elapsed < 0):
+        raise ValueError("invalid elapsed time")
+    if case.get("error") is not None and not isinstance(case["error"], str):
+        raise ValueError("invalid case error")
     return CaseRun(
-        RunOutcome(case["outcome"]),
+        outcome,
         json.loads(encoded) if encoded is not None else None,
-        case["elapsed_ms"],
+        elapsed,
         case.get("error"),
     )
 
@@ -211,7 +232,10 @@ def _answered(
     process = _FORKS.Process(
         target=child.case, args=(code, args, cap_ms, repeats, str(result_path))
     )
-    process.start()
+    try:
+        process.start()
+    except OSError as error:
+        raise RunnerError(f"the local runner could not start: {error}") from error
     assert process.pid is not None
     try:
         # the sentinel is readable once the child exits, so nothing polls

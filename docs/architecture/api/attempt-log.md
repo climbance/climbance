@@ -1,7 +1,9 @@
 # Attempt log
 
 An attempt is a user's solution to a problem, successful or failed, with its
-attempt verification. The log appends both, and they are private to the user.
+attempt verification. The engine commits the attempt, its verification and
+any timer stop together. A failed write leaves the submission out of history.
+Each accepted resubmission is a new attempt, even for identical code.
 
 - **The drill loop is the only source.** The engine served the problem and
   watched the sitting, so nothing else is in a position to assert an attempt.

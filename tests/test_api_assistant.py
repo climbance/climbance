@@ -13,6 +13,7 @@ from climb.api import create_app
 from climb.api.context import SESSION_COOKIE, Feature
 from climb.calls.transport import Reply
 from climb.cases import CaseLog
+from climb.log import SittingStore
 from climb.log.assistant.table import assistant_requests
 from climb.mint import case
 
@@ -49,6 +50,8 @@ def test_assistant_runs_beside_case_judging(database):
     assert sitting["assistance"] == "assisted"
     body = {"message": "Any hint?", "files": {"solve.py": CODE, "notes.txt": "My notes"}}
     turn = ok(client.post(f"{route}/assistant", json=body))
+    active = SittingStore(database).get(sitting["id"])
+    assert active.last_active_at > active.started_at
     assert turn["reply"] == "Try multiplication."
     assert turn["tokens"] == 37_010
     assert ok(client.get(f"{route}/assistant")) == [turn]

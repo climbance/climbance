@@ -33,14 +33,11 @@ configuration is scored against the user's.
   question: which claims a scored classifier informed, and which claims any
   classifier
   informed.
-- **One claim per attempt names every technique the attempt used**, since a
-  solution can use several. A later claim replaces the whole set rather than
-  rewriting the earlier one.
-- **An empty claim answers nothing, so the fallback stands.** The resolver
-  reads a claim's *techniques* rather than its existence, so the problem's own
-  techniques keep answering an attempt whose machine claim declined. A later
-  decline
-  supersedes an earlier claim as any machine claim does.
+- **Each revision appends the full technique set for one attempt.** Readers
+  prefer a user claim over a classifier claim. Within each source the latest
+  creation time wins, with append order deciding a tie.
+- **An empty standing claim uses the problem's techniques.** A later
+  classifier result cannot displace a user's explicit decline.
 - **A decline is stated, never inferred from an empty set.** The user says so
   with `declined`, since the loop records nothing where they skip and emptiness
   would make a lost answer and a stated verdict one record. The classifier

@@ -65,7 +65,7 @@ def extra(obj: object, name: str) -> Any:  # noqa: ANN401 - the SDK does not mod
     if value is None:
         extras = cast(dict[str, Any], getattr(obj, "model_extra", None) or {})
         value = extras.get(name)
-    return value or None
+    return value
 
 
 @dataclass(frozen=True)

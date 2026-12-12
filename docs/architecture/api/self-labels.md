@@ -5,7 +5,8 @@ reported, not inferred. It is its own record rather than a field on the
 attempt, for the same reason a claim is.
 
 - **A self-label is only ever the user's.** No model call writes one.
-- **One label per attempt**, and the latest wins on read.
+- **Each accepted label appends a record for the attempt.** Readers use
+  the latest by creation time. When timestamps match, append order decides.
 - **The sitting review offers the optional label beside the technique claim.**
   The technique claim draws on the submitted code. The label relies on the
   learner remembering why the attempt went the way it did.

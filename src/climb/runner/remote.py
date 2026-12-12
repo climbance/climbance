@@ -5,7 +5,7 @@ the code, the arguments and the cap, and never what a case expects.
 """
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -75,7 +75,13 @@ async def brokered_async(base: str, body: dict[str, Any]) -> list[dict[str, Any]
 def _cases(answer: httpx.Response) -> list[dict[str, Any]]:
     if not answer.is_success:
         raise RemoteFault(f"the broker answered {answer.status_code}: {answer.text[:500]}")
-    return answer.json()["cases"]
+    try:
+        cases = answer.json()["cases"]
+        if not isinstance(cases, list):
+            raise TypeError
+    except (ValueError, KeyError, TypeError) as error:
+        raise RemoteFault("the broker returned an invalid case list") from error
+    return cast(list[dict[str, Any]], cases)
 
 
 def _timeout(cases: int, cap_ms: int) -> float:

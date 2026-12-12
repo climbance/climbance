@@ -52,6 +52,7 @@ from climb.log.table import (
     identities,
     predictions,
     retirement_requests,
+    run_admissions,
     run_faults,
     self_labels,
     sessions,
@@ -232,6 +233,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     user's code or for the user's request that no other record names. Returns
     how many rows left each table."""
     lock_user(conn, user_id)
+    conn.execute(delete(run_admissions).where(run_admissions.c.user_id == user_id))
     conn.execute(delete(assistant_requests).where(assistant_requests.c.user_id == user_id))
     theirs = select(attempts.c.id).where(attempts.c.user_id == user_id)
     runs = select(attempt_verifications.c.id).where(attempt_verifications.c.attempt_id.in_(theirs))

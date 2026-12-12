@@ -322,3 +322,15 @@ def test_a_return_kept_nowhere_reads_back_as_not_kept(database, monkeypatch):
 
     assert last is not None and last.failure is not None
     assert (last.failure.returned, last.failure.returned_kept) == (None, False)
+
+
+def test_a_failed_verification_write_leaves_no_attempt(database, monkeypatch):
+    stores = Stores(database)
+
+    def unavailable(_):
+        raise RuntimeError("verification unavailable")
+
+    monkeypatch.setattr(stores.log, "append_verification", unavailable)
+    with pytest.raises(RuntimeError, match="verification unavailable"):
+        stores.submit(DOUBLE)
+    assert stores.log.attempts() == []

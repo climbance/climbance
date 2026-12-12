@@ -9,6 +9,7 @@ from helpers import PROVENANCE, seed_problem
 
 from climb.api import create_app
 from climb.api.context import SESSION_COOKIE
+from climb.caps import RUNS_PER_MINUTE
 from climb.cases import CaseLog
 from climb.log import named, opened
 from climb.mint import case
@@ -111,3 +112,51 @@ async def test_the_api_answers_while_forty_submissions_wait_on_the_broker(databa
     assert borrowed == 0
     assert me.status_code == 200
     assert [one.status_code for one in answers] == [200] * WAITING
+
+
+async def test_submissions_share_the_cap_while_judging(database, held):
+    session = signed(database, "u-4f9c2a")
+    async with app_client(database) as client:
+        sitting_id = await sitting(client, session)
+        pending = [
+            asyncio.create_task(submitted(client, session, sitting_id))
+            for _ in range(RUNS_PER_MINUTE)
+        ]
+        try:
+            await until(lambda: held.holding == RUNS_PER_MINUTE)
+            extra = await asyncio.wait_for(
+                client.post(
+                    "/api/problems/p1/submissions",
+                    headers=session,
+                    json={"code": "def solve(n): return n * 2"},
+                ),
+                timeout=5,
+            )
+            assert extra.status_code == 429
+        finally:
+            held.released.set()
+            results = await asyncio.gather(*pending)
+        assert all(reply.status_code == 200 for reply in results)
+
+
+async def test_a_pause_while_judging_does_not_change_the_solve_time(database, held):
+    session = signed(database, "u-4f9c2a")
+    async with app_client(database) as client:
+        path = "/api/problems/p1"
+        timer = (await client.post(f"{path}/timer", headers=session)).json()["timer"]
+        sent = asyncio.create_task(
+            client.post(
+                f"{path}/submissions", headers=session, json={"code": "def solve(n): return n * 2"}
+            )
+        )
+        try:
+            await until(lambda: held.holding == 1)
+            paused = await client.post(f"/api/timers/{timer['id']}/pause", headers=session)
+            assert paused.status_code == 200
+        finally:
+            held.released.set()
+        result = (await sent).json()
+        assert result["attempt"]["solved"]
+        assert result["timer"]["stopped_at"] == result["attempt"]["finished_at"]
+        assert result["timer"]["pauses"] == []
+        assert (await client.get(f"{path}/statement", headers=session)).json()["timer"] is None

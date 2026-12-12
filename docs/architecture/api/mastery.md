@@ -24,7 +24,7 @@ asked, and never stores it. So the rules below are the whole model of mastery.
   card needs its ladder, and a lapsed card needs a recall.
 - **The formula is code, so changing it changes no record.** A new formula
   applies to every technique at the next read.
-- **Each pick stores the prediction the formula made before the attempt.**
+- **An accepted pick request stores the prediction made at that moment.**
   That prediction is the only stored trace of mastery, and a later formula is
   compared with it.
 
@@ -61,15 +61,15 @@ replayed from.
   user sees the failing case, which helps them debug. The score reads the
   attempts through the first solve. These are starting values, and each moves
   only on what the stored predictions measure.
-- **The self-label on the sitting's last attempt adjusts the score.** An
-  unsolved sitting labelled `syntax` scores 0.25, since the user knew the
-  form. A sitting labelled `gap` or `rust` scores 0 whatever its verdict,
-  since the user did not write the form. An attempt without a label scores by
-  its verdict alone.
+- **The label on the first unaided solve closes the score.** If the
+  sitting has no such solve, the last attempt supplies the label. An
+  unsolved sitting labelled `syntax` scores 0.25. A label of `gap` or
+  `rust` scores 0. Later submissions do not revise a solved sitting's game.
 - **A sitting with an assistance scores nothing, and a model-work item counts
   toward no recognition**: `../concepts/working-with-ai.md`.
-- **A solve labelled `speed` scores as a full solve**, until the timed
-  sittings say how slow a solve has to be to score less.
+- **A solve labelled `speed` keeps its verdict score.** It scores 1 on the
+  first submission or 0.5 after an earlier failure. Elapsed time does not
+  change either score.
 
 ## The ability
 
@@ -119,11 +119,9 @@ replayed from.
 
 ## The practice gap
 
-- **A practice sitting is easier than a contest.** The page names the
-  technique before the statement, so recognition is given for free. A failed
-  submission shows the failing case whole, and the timer pauses. Each of
-  these raises the chance of a solve above the chance the problem's score
-  describes.
+- **Practice conditions differ from a contest.** Card practice supplies
+  technique context. The problem page shows the first failing case, and the
+  learner can pause the timer.
 - **The practice gap is a number of points on the contest scale.** A sitting
   is read as a game against an opponent rated at the problem's score minus
   the gap. The ability then estimates the user's rating under a contest's
@@ -134,25 +132,20 @@ replayed from.
 
 ## Recognition
 
-- **Recognition is counted only from recognition drills.** The problem page
-  lists the problem's techniques before the statement is served. So every
-  sitting tells the user the technique, and no sitting tests recognition.
-  Until the recognition drill is built, recognition has no evidence, and no
-  page shows a reading of it.
-- **A recognition drill counts for the techniques its problem carries.** The
-  user describes the approach in words. The framing judge grades the
-  description against the problem's canonicals, and that grade is the drill's
-  result.
-- **The judge's grades count only after the judge itself is tested** against
-  drills graded by hand. A judge that accepts vague answers would raise
-  recognition for exactly the techniques the user cannot spot. Grades written
-  before that test are stored and ignored.
+Ordinary attempts contribute execution evidence. The board has no recognition
+reading. A card can supply the technique before the solve, and solving a
+problem outside a card does not separately record how the learner chose an
+approach.
+
+**Planned.** A recognition drill would ask the learner to describe the
+approach and credit the problem's techniques. A framing judge would grade
+the description against the canonicals. Its grades would count after
+validation against hand-graded drills.
 
 ## What counts for nothing
 
-- **Sittings and drills on a defective problem do not count**, solved or not.
-  `problems.md` gives the reason for sittings. A drill on such a problem was
-  graded against a statement that asks the wrong thing.
+- **Sittings on a defective problem contribute no games.** See
+  [problems](problems.md) for how a problem is marked defective.
 - **Recall attempts do not count toward mastery.** Typing a form from memory
   is neither spotting it in a problem nor solving a problem with it. The card
   shows recall progress on its own, as [`recall.md`](recall.md) gives.

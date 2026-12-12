@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 
 import pytest
 from helpers import make_problem
@@ -74,3 +76,17 @@ def test_another_user_s_timer_reads_as_missing(stores):
 
     with pytest.raises(Missing, match="no timer"):
         stop(stores[1], one.id, user_id="u-b71e03", now=minutes(1))
+
+
+def test_concurrent_first_starts_open_one_timer(stores):
+    tabs = 4
+    ready = Barrier(tabs)
+
+    def start_in_tab(_):
+        ready.wait(timeout=10)
+        return started(*stores, "p1", user_id=USER).timer.id
+
+    with ThreadPoolExecutor(max_workers=tabs) as pool:
+        ids = list(pool.map(start_in_tab, range(tabs)))
+    assert len(set(ids)) == 1
+    assert len(stores[1].all(USER)) == 1

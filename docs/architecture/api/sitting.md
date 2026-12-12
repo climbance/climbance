@@ -46,14 +46,13 @@ stored record of its own.
 - **The user starts the timer with Start timer**, and pauses, resumes and
   stops it. A timer runs until the user stops it or a submission solves the
   problem. The solve stops the timer at the submission, so its elapsed time
-  equals the attempt's time to solve. A clock left running after the solve
-  disagreed with `Solved in <time>`. Starting a timer on a
-  problem whose timer runs reaches the running one, so a second tab shows the
-  same clock.
+  equals the attempt's time to solve. A pause or resume while the submission
+  is being judged does not change that time. An explicit stop during judging
+  stands. Two tabs starting the same timer receive the same id.
 - **A timer has no idle bound.** The timer is the user's, and returning to the
   problem shows its time and Stop. A forgotten timer gives a long time to
-  solve, which mastery reads as slow. That cost is accepted against a page
-  heartbeat and an automatic end the user did not ask for.
+  solve on the attempt. Mastery scores the verdict independently of elapsed
+  time.
 - **A pause is stored as its own interval**, `at` and `until`. A total of the
   time paused says how long and never how often. Only the last pause is open,
   and a timer stops with none open.
@@ -77,7 +76,8 @@ stored record of its own.
   end is the same whenever a request reaches it.
 - **A stored sitting records the device it was minted on**, as `device`, and
   when it was last touched, as `last_active_at`. Each submission and each
-  read of a running stored sitting sets `last_active_at`.
+  read of a running stored sitting sets `last_active_at`. An admitted
+  assistant message, suggestion insertion or custom run also refreshes it.
 - **Ending a stored sitting does not touch `last_active_at`.** A sitting
   the user ended carries an `ended_at` later than its last activity, and one
   the bound ended carries the two equal.

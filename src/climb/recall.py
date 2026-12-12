@@ -11,9 +11,9 @@ from datetime import UTC, datetime
 from starlette.concurrency import run_in_threadpool
 
 from climb import mint
-from climb.caps import capped
 from climb.ids import new_id
 from climb.log import RecallLog, RecallPracticeLog, RunFaultLog, latest_recalls
+from climb.log.run_faults import admit_run
 from climb.runner import CaseRun, agrees, as_json, deciding_rule, run_async, runner
 from climb.schema import (
     LADDER,
@@ -98,17 +98,7 @@ def admit(
         raise Refused(f"the hints are taken in order: {', '.join(LADDER)}")
     # before the run: a recall past the cap starts no container, as a
     # submission past it does not
-    faults = RunFaultLog(log.root)
-    capped(
-        # a practice run starts a container as a recall does, so both count
-        lambda since: (
-            len(log.all(user_id, since=since))
-            + len(RecallPracticeLog(log.root).all(user_id, since=since))
-            + len(faults.for_user(user_id, kind=RunKind.RECALL, since=since))
-        ),
-        at,
-        "recalls",
-    )
+    admit_run(log.root, user_id, RunKind.RECALL, at)
     return at
 
 

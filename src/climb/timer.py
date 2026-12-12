@@ -8,10 +8,12 @@ from pydantic import BaseModel, ConfigDict
 
 from climb import mint
 from climb.cases import CaseLog
-from climb.log import AttemptLog, TimerStore
+from climb.log import TimerStore
+from climb.log.run_faults import admit_run
+from climb.log.users import known, lock_user
 from climb.problems import ProblemStore
-from climb.schema import Pause, Sitting, TestCase, Timer, Untimed
-from climb.sitting import Missing, Refused, servable, submissions_capped
+from climb.schema import Pause, RunKind, Sitting, TestCase, Timer, Untimed
+from climb.sitting import Missing, Refused, servable
 
 
 class Timed(BaseModel):
@@ -36,8 +38,10 @@ def started(
     """The timer running on the problem, or a new one: a second tab reaches
     the running one."""
     servable(problems, problem_id)
-    at = now or _clock()
-    with store.root.transaction():
+    with store.root.transaction(), store.root.begin() as conn:
+        known(conn, user_id)
+        lock_user(conn, user_id)
+        at = now or _clock()
         one = store.running(user_id, problem_id, lock=True)
         if one is None:
             one = mint.timer(user_id, problem_id, at, device)
@@ -75,6 +79,20 @@ def stop(store: TimerStore, timer_id: str, *, user_id: str, now: datetime | None
     return _moved(store, timer_id, user_id, now, stopped)
 
 
+def stop_at_submission(store: TimerStore, timer: Timer, at: datetime) -> Timer:
+    """Stop at the solve, unless another request already stopped this timer."""
+    current = store.get(timer.id, lock=True)
+    if current is None:
+        raise Missing(f"no timer {timer.id}")
+    if not current.running:
+        return current
+    end = max(at, timer.started_at)
+    pauses = _closed(timer.pauses, end) if timer.paused else timer.pauses
+    stopped = _revised(timer, pauses=pauses, stopped_at=end)
+    store.put(stopped)
+    return stopped
+
+
 class Practice(BaseModel):
     """An act on a problem past its checks and the caps, before its run: on
     the running timer, or untimed."""
@@ -90,18 +108,18 @@ def practised(
     problems: ProblemStore,
     timers: TimerStore,
     cases: CaseLog,
-    log: AttemptLog,
     problem_id: str,
     *,
     user_id: str,
     now: datetime | None = None,
-    caps: Callable[[AttemptLog, str, datetime], None] = submissions_capped,
+    kind: RunKind = RunKind.SUBMISSION,
 ) -> Practice:
     # taken before the run: judging takes seconds the solver did not spend
     servable(problems, problem_id)
-    at = now or _clock()
-    caps(log, user_id, at)
-    one = timers.running(user_id, problem_id)
+    with timers.root.transaction():
+        admit_run(timers.root, user_id, kind, now or _clock())
+        one = timers.running(user_id, problem_id, lock=True)
+        at = now or _clock()
     held = one if one is not None else Untimed(user_id=user_id, problem_id=problem_id)
     return Practice(held=held, cases=cases.for_problem(problem_id), at=at)
 
@@ -113,7 +131,6 @@ def _moved(
     now: datetime | None,
     move: Callable[[Timer, datetime], Timer],
 ) -> Timed:
-    at = now or _clock()
     with store.root.transaction():
         one = store.get(timer_id, lock=True)
         # another user's timer reads as missing, so an id reveals nothing
@@ -121,7 +138,8 @@ def _moved(
             raise Missing(f"no timer {timer_id}")
         if one.stopped_at is not None:
             raise Refused(f"timer {timer_id} has stopped")
-        moved = move(one, max(at, one.started_at))
+        at = max(now or _clock(), one.started_at)
+        moved = move(one, at)
         store.put(moved)
     return Timed(timer=moved, elapsed_sec=moved.elapsed(at))
 

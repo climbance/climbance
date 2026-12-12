@@ -50,6 +50,21 @@ async def ai_run(socket: WebSocket) -> None:
         admission.release()
 
 
+async def _forward(stdout: asyncio.StreamReader, socket: WebSocket) -> str:
+    written = 0
+    while True:
+        try:
+            line = await stdout.readline()
+        except ValueError:  # the stream limit was reached before a newline
+            return "overflowed"
+        if not line:
+            return "exited"
+        written += len(line)
+        if written > AI_OUTPUT:
+            return "overflowed"
+        await socket.send_text(json.dumps({"line": line.decode(errors="replace").rstrip("\n")}))
+
+
 async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dict[str, object]:
     name = container_name()
     process = await asyncio.create_subprocess_exec(
@@ -62,16 +77,6 @@ async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dic
     assert process.stdin and process.stdout and process.stderr
     stdin, stdout, stderr = process.stdin, process.stdout, process.stderr
     tail = bytearray()
-    written = 0
-
-    async def out() -> str:
-        nonlocal written
-        while line := await stdout.readline():
-            written += len(line)
-            if written > AI_OUTPUT:
-                return "overflowed"
-            await socket.send_text(json.dumps({"line": line.decode(errors="replace").rstrip("\n")}))
-        return "exited"
 
     async def into() -> None:
         with contextlib.suppress(WebSocketDisconnect, ConnectionError):
@@ -87,21 +92,31 @@ async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dic
     stdin.write(header.encode().rstrip(b"\n") + b"\n")
     feeding = asyncio.create_task(into())
     draining = asyncio.create_task(err())
+    how = "abandoned"
     try:
-        how = await asyncio.wait_for(out(), AI_SECONDS)
+        async with asyncio.timeout(AI_SECONDS):
+            output = await _forward(stdout, socket)
+            if output == "exited":
+                await process.wait()
+            how = output
     except TimeoutError:
         how = "expired"
     except WebSocketDisconnect:
-        how = "abandoned"
-    feeding.cancel()
-    if how != "exited":
-        # the client alone: the container outlives it, and is stopped by name
-        process.kill()
-        await run_in_threadpool(stop, name)
-    with contextlib.suppress(ConnectionError):
+        pass
+    finally:
+        feeding.cancel()
+        if how != "exited":
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
+            await run_in_threadpool(stop, name)
+            # Drain a partial line so the pipe cannot hold up process.wait().
+            while await stdout.read(1 << 16):
+                pass
         stdin.close()
-    returncode = await process.wait()
-    await draining
+        returncode = await process.wait()
+        await draining
+        with contextlib.suppress(asyncio.CancelledError):
+            await feeding
     return {"exit": returncode, "how": how, "stderr": tail.decode(errors="replace")}
 
 

@@ -287,10 +287,11 @@ def test_a_run_s_deadline_covers_every_case_s_cap_and_the_container_s_start():
     assert sent.seconds == (3 * (500 + CASE_SLACK_MS) + STARTUP_MS) / 1000
 
 
-def test_an_expired_run_kills_its_container_by_name():
+@pytest.mark.parametrize("how", ["expired", "overflowed"])
+def test_a_run_past_its_limits_stops_its_container_by_name(how):
     """The client dying leaves the container running, holding the processes and
     the memory its flags allow."""
-    recorded, stopped = Recorded(how="expired"), Stopped()
+    recorded, stopped = Recorded(how=how), Stopped()
 
     client(recorded, stopped).post("/run", json=RUN)
 

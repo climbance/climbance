@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, JsonValue, StringConstraints
-from sqlalchemy import text
 
 from climb.api.context import Feature, Root, UserId, switched_on
 from climb.assistant import PendingTurn, answer, finish, release, reserve
@@ -22,12 +21,14 @@ from climb.log.assistant import (
     turns,
 )
 from climb.log.assistant.table import assistant_turns
+from climb.log.run_faults import admit_run
 from climb.log.users import lock_user
 from climb.problems import ProblemStore
 from climb.runner import RunnerError, RunOutcome, run_async
+from climb.schema import RunKind
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionEvent, SuggestionFate
 from climb.schema.sitting import Assistance, Sitting
-from climb.sitting import DRILL_CAP_MS, Missing, Refused, over, submissions_capped
+from climb.sitting import DRILL_CAP_MS, Missing, Refused, over
 from climb.statement import signed
 from climb.storage import Database
 from climb.suggestion_fate import fate
@@ -61,8 +62,8 @@ class SuggestionReading(Suggestion):
     fate: SuggestionFate | None = None
 
 
-def _owned(root: Database, sitting_id: str, user_id: str) -> Sitting:
-    one = SittingStore(root).get(sitting_id)
+def _owned(root: Database, sitting_id: str, user_id: str, *, lock: bool = False) -> Sitting:
+    one = SittingStore(root).get(sitting_id, lock=lock)
     if one is None or one.user_id != user_id:
         raise Missing(f"no sitting {sitting_id}")
     if one.assistance is not Assistance.ASSISTED:
@@ -72,10 +73,10 @@ def _owned(root: Database, sitting_id: str, user_id: str) -> Sitting:
 
 
 def _active(root: Database, sitting_id: str, user_id: str, at: datetime) -> Sitting:
-    one = _owned(root, sitting_id, user_id)
+    one = _owned(root, sitting_id, user_id, lock=True)
     if over(one, at):
         raise Refused("This sitting has ended.")
-    return one
+    return SittingStore(root).touch(one, at)
 
 
 @router.get("/sittings/{sitting_id}/assistant")
@@ -158,17 +159,12 @@ def suggestions(root: Root, user_id: UserId, sitting_id: str) -> list[Suggestion
     ]
 
 
-def _lock_events(root: Database, user_id: str) -> None:
-    with root.begin() as conn:
-        conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:owner), 2)"), {"owner": user_id})
-
-
 @router.post("/sittings/{sitting_id}/suggestions/{suggestion_id}/insert")
 def inserting(
     root: Root, user_id: UserId, sitting_id: str, suggestion_id: str, body: InsertSuggestion
 ) -> Suggestion:
-    with root.transaction():
-        _lock_events(root, user_id)
+    with root.transaction(), root.begin() as conn:
+        lock_user(conn, user_id)
         at = datetime.now(UTC)
         _active(root, sitting_id, user_id, at)
         one = suggestion_in(root, suggestion_id, assistant_turns.c.sitting_id == sitting_id)
@@ -181,11 +177,11 @@ def inserting(
 
 
 def _admit_run(root: Database, sitting_id: str, user_id: str) -> None:
-    with root.transaction():
-        _lock_events(root, user_id)
+    with root.transaction(), root.begin() as conn:
+        lock_user(conn, user_id)
         at = datetime.now(UTC)
         _active(root, sitting_id, user_id, at)
-        submissions_capped(AttemptLog(root), user_id, at)
+        admit_run(root, user_id, RunKind.SUBMISSION, at)
         reserve_run(root, sitting_id, at)
         record_run_events(root, assistant_turns.c.sitting_id == sitting_id, at)
 

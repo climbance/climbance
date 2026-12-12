@@ -14,9 +14,8 @@ drill loop around it.
 - **The Cases tab starts on the samples, and the learner edits, removes
   and adds cases.** A reset returns to the samples. A learner tests the edge
   case the samples leave out, as on the contest platforms.
-- **A test run never covers the whole set.** A run of every case would let
-  a learner repeat it until all pass. The first submission would then always
-  pass, and its verdict would measure nothing.
+- **The first three stored cases supply the samples.** A small problem can
+  expose all its cases as samples. Submit always judges the stored set.
 - **A case whose arguments equal a sample's is that sample.** The run
   compares the code's value with the sample's stored expected value, under
   the sample's tolerance.
@@ -40,9 +39,9 @@ drill loop around it.
   solver tried before the first submission. A run never stored cannot be
   read later. A run weighs a few kilobytes. Pruning old runs waits until
   the table's size shows a need.
-- **A test run passes the submission's checks.** The first test run mints
-  the sitting where none runs, as a first submission does. An ended sitting
-  takes no test run.
+- **An ordinary test run records the running timer when there is one.**
+  Untimed runs and submissions are grouped into sittings when read. A run
+  sent to a stored sitting carries its id and requires an active sitting.
 - **A case's arguments weigh at most 16 KiB as JSON.** A typed input is a
   check of an edge case. A stress input belongs to the cases a submission
   runs.
@@ -60,31 +59,22 @@ drill loop around it.
 
 ## The run caps
 
-- **A user's submissions are capped at 10 a minute and 60 an hour, and a user's
-  recalls are capped by the same bounds.** Each runs untrusted code on the
-  server, and the broker admits one run at a time, so one user's burst is every
-  other user's wait. Each cap is counted over the user's own records of its
-  window, and a run past it is refused before any container starts.
-- **A user's test runs are capped by the same bounds, counted apart from
-  the submissions.** A test run runs a few small cases where a submission
-  runs the whole set. One counter over both would spend the submissions on
-  checks. A test run the sandbox answered nothing for counts against the
-  test run caps. A test run with an own case starts a second container for
-  the reference, and both containers run at most eight small cases.
-- **A user's submissions and recalls are counted apart, each against the
-  bounds.** A recall runs a template's few cases where a submission runs a
-  problem's whole set, and one counter over both would refuse the cheaper run
-  for the more expensive one's burst.
+- **Each user can start 10 runs a minute and 60 an hour in each of three
+  groups.** Submissions share a group with assisted custom runs. Sample
+  and edited-case tests share another. Graded recalls and recall practice
+  share the third.
+- **Admission counts a run before judging starts.** The API locks the
+  user's row, checks the start times for that group, and stores the new
+  start in the same transaction. It releases the connection before waiting
+  on the runner. A concurrent request sees the run already in progress.
+- **A test run spends one admission.** An edited case can require a
+  separate reference run. The one admission covers both executions.
 - **The hour's cap is needed beside the minute's.** A run of ten cases that all
   time out holds the broker about 20 seconds, so 10 runs a minute already keep
   the broker busy, and the minute's cap alone admits 600 an hour.
 - **A run the sandbox answers no result for is stored as a run fault, and the
   caps count it.** A solution can end its own container, and the run held the
   broker as long as a judged one. `run-faults.md` gives the record.
-- **A cap on the sandbox time a user takes in an hour is deferred until real
-  use shows one user filling the broker's queue under the counted caps.** It
-  would sum the case times each run already stores, a timed-out case counted at
-  the cap, so it limits the resource the users share rather than a count.
 - **A run's code is refused past 65,536 characters, before any container
   starts.** A solution is a few kilobytes, and the code reaches the broker and
   the container whole.

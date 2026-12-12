@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, func, insert, select
+from sqlalchemy import ColumnElement, insert, select
 
 from climb.ids import new_id
 from climb.log.assistant.table import (
@@ -9,7 +9,6 @@ from climb.log.assistant.table import (
     assisted_runs,
     suggestion_events,
 )
-from climb.log.table import sittings
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionAction, SuggestionEvent
 from climb.storage import Database
 
@@ -98,13 +97,3 @@ def record_run_events(root: Database, owner: ColumnElement[bool], at: datetime) 
 def reserve_run(root: Database, sitting_id: str, at: datetime) -> None:
     with root.begin() as conn:
         conn.execute(insert(assisted_runs).values(sitting_id=sitting_id, created_at=at))
-
-
-def runs_since(root: Database, user_id: str, since: datetime) -> int:
-    query = (
-        select(func.count())
-        .select_from(assisted_runs.join(sittings))
-        .where(sittings.c.user_id == user_id, assisted_runs.c.created_at >= since)
-    )
-    with root.connect() as conn:
-        return conn.execute(query).scalar_one()
