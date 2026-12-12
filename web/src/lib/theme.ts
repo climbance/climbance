@@ -1,41 +1,51 @@
 const KEY = 'climb:theme'
+const DARK = '(prefers-color-scheme: dark)'
 
-export type Scheme = 'light' | 'dark'
+export type Theme = 'system' | 'light' | 'dark'
 
-// the scheme the viewer chose, or none where they never pressed the switch
-export function chosen(): Scheme | null {
+function storedTheme(): Theme {
   try {
     const stored = localStorage.getItem(KEY)
-    return stored === 'light' || stored === 'dark' ? stored : null
+    if (stored === 'light' || stored === 'dark') return stored
   } catch {
-    return null
+    // Storage can be disabled. Keep the choice for this page.
   }
+  return 'system'
 }
 
-export function preferred(): Scheme {
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+let theme = storedTheme()
+const listeners = new Set<() => void>()
+
+export function chosen() {
+  return theme
 }
 
-// the root carries the scheme as an attribute: `light-dark()` reads it off
-// `color-scheme`, and the `dark` variant reads the attribute itself
-export function apply(scheme: Scheme): void {
-  document.documentElement.dataset.theme = scheme
+export function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
 
-export function choose(scheme: Scheme): void {
-  apply(scheme)
+function apply() {
+  document.documentElement.dataset.theme =
+    theme === 'system' ? (matchMedia(DARK).matches ? 'dark' : 'light') : theme
+}
+
+export function choose(next: Theme) {
+  theme = next
+  apply()
   try {
-    localStorage.setItem(KEY, scheme)
+    if (next === 'system') localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, next)
   } catch {
-    // a browser refusing storage costs the choice on reload, not the page
+    // The in-memory choice still works until reload.
   }
+  for (const listener of listeners) listener()
 }
 
-// a viewer who never pressed the switch follows their browser, and follows it
-// while the page is open
-export function follow(): () => void {
-  const media = matchMedia('(prefers-color-scheme: dark)')
-  const moved = () => chosen() === null && apply(preferred())
-  media.addEventListener('change', moved)
-  return () => media.removeEventListener('change', moved)
+// Listen for the lifetime of the app, including screens without a theme menu.
+export function follow() {
+  const media = matchMedia(DARK)
+  apply()
+  media.addEventListener('change', apply)
+  return () => media.removeEventListener('change', apply)
 }

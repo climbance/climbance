@@ -1061,6 +1061,7 @@ src = [
     "web/src/components/AccountMenu.tsx",
     "web/src/components/InstallApp.tsx",
     "web/src/components/SignOut.tsx",
+    "web/src/components/ThemeToggle.test.tsx",
     "web/src/components/ThemeToggle.tsx",
     "web/src/components/Broke.tsx",
     "web/src/components/SendFeedback.tsx",

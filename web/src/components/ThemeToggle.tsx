@@ -1,30 +1,50 @@
-import { Moon, Sun } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Monitor, Moon, Sun } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { choose, chosen, follow, preferred, type Scheme } from '@/lib/theme'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { choose, chosen, subscribe } from '@/lib/theme'
 
-// the one setting the app keeps, and the browser keeps it: no store holds a
-// user's settings
+const themes = {
+  system: { label: 'System', icon: Monitor },
+  light: { label: 'Light', icon: Sun },
+  dark: { label: 'Dark', icon: Moon },
+}
+
 export function ThemeToggle() {
-  const [scheme, setScheme] = useState<Scheme>(() => chosen() ?? preferred())
-
-  useEffect(follow, [])
-
-  function toggle() {
-    const next: Scheme = scheme === 'dark' ? 'light' : 'dark'
-    choose(next)
-    setScheme(next)
-  }
+  const theme = useSyncExternalStore(subscribe, chosen)
+  const { icon: Icon, label } = themes[theme]
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggle}
-      aria-label={scheme === 'dark' ? 'Read in light' : 'Read in dark'}
-    >
-      {scheme === 'dark' ? <Sun /> : <Moon />}
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={`Theme, ${label}`} title="Theme">
+          <Icon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => {
+            if (value === 'system' || value === 'light' || value === 'dark') choose(value)
+          }}
+        >
+          {Object.entries(themes).map(([value, { icon: OptionIcon, label }]) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <OptionIcon />
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

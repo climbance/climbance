@@ -20,7 +20,7 @@ the error screen that replaces a page that threw.
 
 - The main bar spans the window on every signed-in web page but a
   sitting, its logo over the sidebar. The logo opens Algorithms
-  Overview, and its link reads `Climbance home`. The scheme switch and
+  Overview, and its link reads `Climbance home`. The theme menu and
   account menu sit at the right.
 - The main links are Algorithms and Fundamentals, in that order. A section
   stays selected on its detail and activity pages.
@@ -53,8 +53,8 @@ the error screen that replaces a page that threw.
 - **The toolbar links back to the source.** Regular practice puts the
   problem title above its statement. Other workspaces show their title in
   the toolbar. Every toolbar opens with the brand's symbol at 24px, before
-  the link back. Session controls, the scheme
-  switch and the account menu follow the link.
+  the link back. Session controls, the theme
+  menu and the account menu follow the link.
 - **On a desk the panels fill the window, and each scrolls on its own.**
   The brief reads on the left, and the editor and its actions on the right.
   An assisted sitting adds a third column for the assistant. The page itself
@@ -72,7 +72,7 @@ the error screen that replaces a page that threw.
   assisted sitting adds Assistant. Other workspaces stack their panels.
   The toolbar wraps its controls, and long code scrolls within the editor.
 - **A test's and a queue's question screens open on the same toolbar, and on
-  a phone it keeps one row.** The scheme switch and the account menu are
+  a phone it keeps one row.** The theme menu and the account menu are
   hidden there, since the question needs the height. A status that does not
   fit beside the title goes under it, and the press stays at the top right.
 - Sitting-specific controls and results are described on their pages.
@@ -85,10 +85,17 @@ A pending read shows a loading state. A failed read identifies what could
 not load and offers Retry. An empty result explains what the completed
 read found.
 
+## Theme
+
+The theme menu offers System, Light and Dark. System is the default and
+follows device changes even when the menu is hidden. Light and Dark stay
+selected in this browser until the user changes the setting. Choosing
+System clears the browser override.
+
 ## The account menu
 
 - **The account menu opens from a round 32px avatar at the bar's right**,
-  after the theme switch. The avatar shows the first letter of the account's
+  after the theme menu. The avatar shows the first letter of the account's
   address in capitals, in Ink: the primary colour, its letter in the colour
   on primary. A user no provider linked shows the first letter of the
   engine's id. The avatar is labelled `Account` for a screen reader.

@@ -7,7 +7,9 @@ import { reloadOnStaleChunk } from './lib/fresh'
 import { listenForInstall } from './lib/install'
 import { restoreLoginPath } from './lib/loginPath'
 import { reportUncaught } from './lib/reported'
+import { follow as followTheme } from './lib/theme'
 
+followTheme()
 reportUncaught()
 reloadOnStaleChunk()
 listenForInstall()
