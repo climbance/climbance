@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
+from typing import NamedTuple
 
 from sqlalchemy import insert, select, update
 
@@ -44,13 +45,18 @@ def revoked(root: Database, token: str) -> None:
         )
 
 
-def user_of(root: Database, token: str) -> str | None:
+class LiveSession(NamedTuple):
+    user_id: str
+    expires_at: datetime
+
+
+def session_of(root: Database, token: str) -> LiveSession | None:
     """The user a token signs in as, marking the session used once a `TOUCH`
     has passed. `None` where no session carries the token, or its session
     expired or was revoked."""
     now = datetime.now(UTC)
     id = hashed(token)
-    live = select(sessions.c.user_id, sessions.c.last_used_at).where(
+    live = select(sessions.c.user_id, sessions.c.last_used_at, sessions.c.expires_at).where(
         sessions.c.id == id, sessions.c.expires_at > now, sessions.c.revoked_at.is_(None)
     )
     with root.connect() as conn:
@@ -60,7 +66,7 @@ def user_of(root: Database, token: str) -> str | None:
     if found.last_used_at <= now - TOUCH:
         with root.begin() as conn:
             conn.execute(update(sessions).where(sessions.c.id == id).values(last_used_at=now))
-    return found.user_id
+    return LiveSession(found.user_id, found.expires_at)
 
 
 def hashed(token: str) -> str:

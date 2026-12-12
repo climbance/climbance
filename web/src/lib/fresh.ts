@@ -1,12 +1,21 @@
-const RELOADED = 'climb.reloaded-for'
+import { useSyncExternalStore } from 'react'
 
-/** A page's chunk gone after a deploy: reload once onto the new build. `web-app/README.md` */
-export function reloadOnStaleChunk() {
-  window.addEventListener('vite:preloadError', (event) => {
-    // once per build: a chunk missing from the new build too would reload forever
-    if (sessionStorage.getItem(RELOADED) === __BUILT__) return
-    sessionStorage.setItem(RELOADED, __BUILT__)
-    event.preventDefault()
-    window.location.reload()
-  })
+// A failed lazy import reaches Broke, where the learner chooses when to reload.
+export function registerOffline() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  const register = () => {
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .catch(() => {}) // A failed install leaves the current build usable.
+  }
+  register()
+  window.addEventListener('online', register)
+}
+
+function subscribe(change: () => void) {
+  navigator.serviceWorker?.addEventListener('controllerchange', change)
+  return () => navigator.serviceWorker?.removeEventListener('controllerchange', change)
+}
+
+export function useShellReady() {
+  return useSyncExternalStore(subscribe, () => !!navigator.serviceWorker?.controller, () => false)
 }

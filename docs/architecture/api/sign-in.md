@@ -96,6 +96,10 @@ credential handling is the engine's own.
   last-use time without extending its lifetime. The cookie is `HttpOnly` and
   `SameSite=Lax`, with `Secure` on an HTTPS sign-in origin. The session row
   remains available to the idle-account check after expiry or revocation.
+- **`GET /api/me` returns the session expiry in `X-Session-Expires`.**
+  The browser uses this time to bound offline access to its local copy.
+  The response carries `Cache-Control: no-store`. Only the HTTP-only
+  cookie carries the token.
 - **The table holds the hash of each token, and never the token.** A copy of
   the table then signs nobody in.
 - **A request naming a user without a live session answers 401, and the pages

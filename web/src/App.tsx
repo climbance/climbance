@@ -5,6 +5,7 @@ import { APP_HOME, LOADING } from '@climb/core'
 import { LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
+import { SyncStatus } from '@/components/SyncStatus'
 import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
 import { PracticeContext } from '@/lib/practice'
@@ -74,6 +75,7 @@ function App() {
     <PracticeContext.Provider value={setPractice}>
     <Session>
       {workspace || practice ? null : !open && <NavMenu />}
+      {!open && !workspace && <SyncStatus />}
       <Frame workspace={workspace} bare={signingIn} practice={practice}>
         <Broke>
           <Suspense fallback={<p className="text-meta text-muted-foreground">{LOADING}</p>}>

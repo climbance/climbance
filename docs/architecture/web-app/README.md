@@ -91,11 +91,23 @@ an author account. The last column describes each page's behavior in detail.
   reached from two places would otherwise load a different list at each of
   them.
 
-- **A page whose code file is gone reloads once, onto the new build.** Each
-  page's code is a separate file named by its hash, and a deploy replaces every
-  file. A tab loaded before the deploy then fails to fetch the next page it
-  opens. The reload is kept to once per build, so a file missing from the new
-  build too shows the error screen instead of reloading forever.
+## Offline startup and updates
+
+- **The production build gives the service worker a list of public files**
+  with an integrity hash for each. The list includes the page, scripts for
+  unopened routes, styles, icons and fonts. The worker fetches them without
+  credentials. Requests under `/api` always go to the server.
+- **An install keeps one complete build.** The worker adds the files in one
+  cache operation. A missing file, an interrupted download or HTML in place
+  of a script fails the install. The previous worker continues to serve its
+  own page for navigation and its own assets.
+- **A new build waits for the last window using the old one to close.**
+  Activation removes only older app caches. A failed script load offers
+  Reload on the error screen and leaves the decision to the learner.
+- **The browser check runs from `web/` with `node tests/offline.mjs`.**
+  It uses the Puppeteer installation in `tools/diagrams` and Chrome for
+  Testing. A loopback server switches between two builds while two windows
+  share a draft and an unsent answer.
 
 ## What the browser keeps
 

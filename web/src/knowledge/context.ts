@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 
 import { copyReading } from '@climb/core'
 
+import type { Me } from '@/api/client'
 import type { Held } from '@/knowledge/copy'
 
 export interface SyncState {
@@ -17,6 +18,8 @@ export interface Knowledge {
   ready: boolean
   // the signed-in user the copy belongs to, once the session named one
   user: string | null
+  me?: Me
+  offline?: boolean
   snapshot: unknown
   records: Held[]
   outbox: number
@@ -43,7 +46,10 @@ export function linesOf<T>(records: Held[], kind: string): T[] {
 
 /** A page's reading of the copy, in the states `Loaded` renders. */
 export function loadedFrom<T>(k: Knowledge, data: T | undefined) {
-  const { data: shown, error } = copyReading(k.ready, k.sync.error, data)
+  const failed = k.offline && !k.snapshot
+    ? 'Connect to sign in and save study material on this device.'
+    : k.sync.error
+  const { data: shown, error } = copyReading(k.ready, failed, data)
   // `data` as given once ready: a page may read a null as its content
   return { data: shown as T | undefined, error: error ?? undefined, retry: () => void k.resync() }
 }

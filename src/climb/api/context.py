@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, params
 
-from climb.log import user_of
+from climb.log import LiveSession, session_of
 from climb.storage import Database
 
 # the cookie a signed-in browser carries its session's token in
@@ -19,13 +19,20 @@ def _root(request: Request) -> Database:
 Root = Annotated[Database, Depends(_root)]
 
 
-def _user_id(request: Request, root: Root) -> str:
+def _session(request: Request, root: Root) -> LiveSession:
     # the session is read on every request, so a revoked one ends at once
     cookie = request.cookies.get(SESSION_COOKIE)
-    user_id = user_of(root, cookie) if cookie else None
-    if user_id is None:
+    session = session_of(root, cookie) if cookie else None
+    if session is None:
         raise HTTPException(401, "not signed in")
-    return user_id
+    return session
+
+
+Session = Annotated[LiveSession, Depends(_session)]
+
+
+def _user_id(session: Session) -> str:
+    return session.user_id
 
 
 UserId = Annotated[str, Depends(_user_id)]

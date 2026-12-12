@@ -1,4 +1,5 @@
 import { engineClient, type components } from '@climb/core'
+import { forgetSession } from '@/lib/offlineSession'
 import { rememberLoginPath } from '@/lib/loginPath'
 
 // the login page needs no session, so it is the one page a refusal leaves be
@@ -14,6 +15,7 @@ export const TERMS = '/terms'
 // rather than the router's: the login's own links leave the app for the provider
 export const api = engineClient('', {
   signedOut() {
+    forgetSession()
     if (window.location.pathname === LOGIN) return
     rememberLoginPath()
     window.location.replace(LOGIN)

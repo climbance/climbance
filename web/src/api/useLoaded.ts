@@ -5,7 +5,7 @@ import { described } from '@climb/core'
 export { described }
 
 type Answer<T> = { data?: T; error?: unknown }
-type State<T> = { key: string; data?: T; error?: string }
+type State<T> = { key: string; data?: T; error?: string; unreachable?: boolean }
 
 // `key` names what is loaded: a change reloads, and the answer for a key the
 // page has moved past is never shown. A change of `version` reloads the same
@@ -26,7 +26,10 @@ export function useLoaded<T>(
         setState(data !== undefined ? { key, data } : { key, error: described(error) }),
       )
       .catch((reason: unknown) => {
-        if (!controller.signal.aborted) setState({ key, error: String(reason) })
+        if (controller.signal.aborted) return
+        setState(reason instanceof TypeError
+          ? { key, error: 'Connect to the internet and try again.', unreachable: true }
+          : { key, error: String(reason) })
       })
     return () => controller.abort()
     // `key`, `attempt` and `version` alone: `load` is a new closure on every

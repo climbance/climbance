@@ -61,7 +61,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 | Set the daily limit and the test size | the settings page |
 | Choose a test's size | the test's start dialog |
 | Type a `short` reply | the browser's keyboard |
-| Read the sync's state, and sync now | Hidden at launch |
+| Read the sync's state, and sync now | the account menu and Retry sync during an outage |
 | Install Climbance | the login page and Help in Settings |
 | Sign out, naming unsent records | the account menu and the settings page |
 | Ask for a problem's retirement | a dialog from under the statement |

@@ -16,6 +16,20 @@ the error screen that replaces a page that threw.
   fits inside the screen edges so the workspace toolbar and footer stay
   within reach in the standalone window.
 
+## Connectivity
+
+- **Algorithms offers Open Fundamentals when problems cannot load and the
+  device holds a study snapshot.** A device without material explains how
+  to get it. Retry asks for the page again.
+- **The account menu shows the last successful sync and any pending changes.**
+  It shows offline availability once the worker controls the page and
+  the learner has a saved snapshot and an eligible session.
+  During an outage or a failed sync, a strip above the page also shows sync
+  details and offers Retry sync. Reconnecting starts another pass.
+- **The first sync can be incomplete.** A snapshot lets the learner read
+  material before the first exchange of records succeeds. The last sync time
+  advances only after the browser saves the reply.
+
 ## Navigation
 
 - The main bar spans the window on every signed-in web page but a
@@ -98,7 +112,8 @@ System clears the browser override.
   after the theme menu. The avatar shows the first letter of the account's
   address in capitals, in Ink: the primary colour, its letter in the colour
   on primary. A user no provider linked shows the first letter of the
-  engine's id. The avatar is labelled `Account` for a screen reader.
+  engine's id. An offline launch uses a person icon until the account
+  details arrive. The avatar is labelled `Account` for a screen reader.
 - **The account menu names who the session signs in as**, and holds the
   link to the settings and the sign-out. The header
   shows a 28px avatar, the address the provider verified and `Signed in`

@@ -1077,6 +1077,8 @@ src = [
     "web/src/lib/theme.ts",
     "web/src/lib/reported.ts",
     "web/src/lib/fresh.ts",
+    "web/src/lib/offlineSession.ts",
+    "web/src/components/SyncStatus.tsx",
     "web/src/lib/install.ts",
     "web/src/lib/loginPath.ts",
     "web/src/lib/loginPath.test.ts",

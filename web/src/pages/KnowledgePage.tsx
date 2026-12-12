@@ -9,10 +9,8 @@ import {
   QUESTIONS_PASSED,
   overviewProgress,
   overviewRows,
-  syncErrorSummary,
 } from '@climb/core'
 
-import { ErrorLine } from '@/components/ErrorLine'
 import { Loaded } from '@/components/Loaded'
 import { Rail } from '@/components/PageFrame'
 import { PageHeader } from '@/components/PageHeader'
@@ -46,10 +44,6 @@ export function KnowledgePage() {
   return (
     <section className="space-y-section">
       <PageHeader title={FOUNDATIONS} />
-      {/* a failed sync changes what the next queue serves, so the overview says so */}
-      {k.sync.error && !k.sync.running && (
-        <ErrorLine title={k.sync.error}>{syncErrorSummary(k.sync.error)}</ErrorLine>
-      )}
       <KnowledgeHero picked={picked} />
       <Loaded of={MODULES_OF} state={loadedFrom(k, rows)} blank={NO_MODULES}>
         {(rows) => (

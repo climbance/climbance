@@ -6,7 +6,7 @@ content and of the user's log on the device.
 ## The copy
 
 - **A client keeps the snapshot and the user's log between launches.** The
-  web app confirms the session with `/api/me`, then opens that user’s
+  web app normally confirms the session with `/api/me`, then opens that user’s
   IndexedDB copy and reads it before refreshing the snapshot and log.
 - **A launch then syncs from the copy's cursor.** A copy that is gone, after
   a cleared browser, syncs with no cursor and receives the whole log again.
@@ -16,8 +16,8 @@ content and of the user's log on the device.
 - **The copy is keyed to the signed-in user.** A second account signed in on
   the same device would otherwise read the first account's log and upload
   its outbox under the wrong user. The web app keeps one IndexedDB database
-  per user. A session change in another tab causes the next sync to reload
-  the page and open the new user's copy. Pending records remain in the
+  per user. A session change in another tab closes the old copy and reloads
+  the page. Pending records remain in the
   original user's database until that user signs back in.
 - **A session the engine revoked or let expire keeps the copy.** The web app
   returns to the login page, and the outbox waits for the same user's next
@@ -63,10 +63,20 @@ content and of the user's log on the device.
 
 - **A queue keeps serving while the connection is down**, since the rules
   and the copy are on the device.
-- **The web app does not start without a connection.** The browser fetches
-  the page's own files from the engine on each load. A service worker
-  serving those files offline is deferred. Answers already saved to IndexedDB
-  survive an offline reload and sync after the same user reconnects.
+- **The service worker opens the app offline** after the first complete
+  install. `../../web-app/README.md` gives the cache and update rules.
+- **The browser remembers the last confirmed user id and the session expiry**
+  in local storage. While disconnected it can reopen that user's IndexedDB
+  copy until expiry. A refused session clears the selection. Unsent answers
+  stay in the owner's copy until the same learner signs back in.
+- **Each upload follows a fresh session check.** The server also checks the
+  user id on the upload itself in case the session changed between requests.
+  A different account cannot receive the previous learner's records.
+- **An offline device learns of remote revocation on reconnection.** Anyone
+  sharing the same browser profile can use the active offline session until
+  then or until it expires. Sign out while connected before sharing a device.
+  Shared profiles requiring separate offline identities would need a local
+  unlock before opening a copy.
 - **The web app's records name the device `web`.** A browser carries no
   stable device name, and telling one browser from another would answer no
   question the schedule asks.

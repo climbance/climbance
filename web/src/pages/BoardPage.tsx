@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   BROWSE_PROBLEMS,
   PICK_ACTION,
   SECTION_ALGORITHMS,
+  SECTION_KNOWLEDGE,
+  RETRY,
   OF,
   FOUNDATIONS,
   OPEN_THE_CARD,
@@ -36,6 +38,7 @@ import { Rail } from '@/components/PageFrame'
 import { PageHeader } from '@/components/PageHeader'
 import { SectionHeading } from '@/components/SectionHeading'
 import { PickPanel, PickRow } from '@/components/PickRow'
+import { useKnowledge } from '@/knowledge/context'
 import { useLearner } from '@/knowledge/learner'
 import { catalogueEntries, catalogueNames, type CatalogueEntry } from '@/lib/cardCatalogue'
 import { CARDS_PATH, cardPath } from '@/lib/paths'
@@ -44,6 +47,26 @@ import { Tag } from '@/components/Tag'
 import { Hero } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { useListScroll } from '@/lib/listScroll'
+
+function OfflineBoard({ retry }: { retry: () => void }) {
+  const { snapshot, resync } = useKnowledge()
+  useEffect(() => {
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [retry])
+  return (
+    <Hero
+      label="Algorithm practice"
+      title="Connect to load problems"
+      note={snapshot
+        ? `You can keep studying in ${SECTION_KNOWLEDGE}. Changes will sync when you reconnect.`
+        : 'Connect to save study material for offline use.'}
+    >
+      {!!snapshot && <Button asChild><Link to="/knowledge">Open {SECTION_KNOWLEDGE}</Link></Button>}
+      <Button variant="outline" onClick={() => { retry(); void resync() }}>{RETRY}</Button>
+    </Hero>
+  )
+}
 
 export function BoardPage() {
   const board = useLoaded((signal) => api.GET('/api/board', { signal }), 'board')
@@ -61,7 +84,9 @@ export function BoardPage() {
     <section className="space-y-section">
       <PageHeader title={SECTION_ALGORITHMS} note={first ? OVERVIEW_FIRST_NOTE : undefined} />
       {/* held, so neither the first visit nor the pick lands over the other */}
-      {!board.data && !board.error ? (
+      {board.unreachable ? (
+        <OfflineBoard retry={board.retry} />
+      ) : !board.data && !board.error ? (
         <HeroHeld />
       ) : (
         <Loaded of={OF.board} state={board}>

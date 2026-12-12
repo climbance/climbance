@@ -9,7 +9,7 @@ from climb.log.recalls import RecallLog, latest_recalls
 from climb.log.retirement_requests import RetirementRequestLog
 from climb.log.run_faults import Faulted, RunFaultLog
 from climb.log.runs import CardRunLog
-from climb.log.sessions import LIFETIME, hashed, opened, revoked, user_of
+from climb.log.sessions import LIFETIME, LiveSession, hashed, opened, revoked, session_of
 from climb.log.sittings import SittingStore
 from climb.log.store import AttemptLog
 from climb.log.table import Provider
@@ -24,6 +24,7 @@ __all__ = [
     "ConnectedAccount",
     "Faulted",
     "FeedbackLog",
+    "LiveSession",
     "PredictionLog",
     "Provider",
     "RecallLog",
@@ -47,7 +48,7 @@ __all__ = [
     "named",
     "opened",
     "revoked",
+    "session_of",
     "signed_in",
-    "user_of",
     "whole_log",
 ]

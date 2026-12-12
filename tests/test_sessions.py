@@ -36,6 +36,18 @@ def test_a_session_lasts_its_lifetime(database):
     assert before <= session.created_at <= datetime.now(UTC)
 
 
+def test_offline_access_ends_at_the_original_session_expiry(database):
+    client = browsing(database, "u-4f9c2a")
+    (session,) = stored(database)
+    response = client.get("/api/me")
+    assert response.headers["cache-control"] == "no-store"
+    assert datetime.fromisoformat(response.headers["x-session-expires"]) == session.expires_at
+    client.delete("/api/session")
+    refused = client.get("/api/me")
+    assert refused.status_code == 401
+    assert "x-session-expires" not in refused.headers
+
+
 def test_every_sign_in_opens_a_session_of_its_own(database):
     """A second browser signing in leaves the first one signed in."""
     user_id = signed_in(database, Provider.GITHUB, "583231", "solver@example.com")

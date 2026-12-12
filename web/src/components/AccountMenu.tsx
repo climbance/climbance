@@ -1,4 +1,4 @@
-import { ChartColumn, LogOut, Settings } from 'lucide-react'
+import { ChartColumn, LogOut, Settings, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 
 import {
@@ -11,8 +11,8 @@ import {
   SIGNED_IN,
 } from '@climb/core'
 
-import { api } from '@/api/client'
-import { useLoaded } from '@/api/useLoaded'
+import { useKnowledge } from '@/knowledge/context'
+import { SyncDetails } from '@/components/SyncStatus'
 import { SignOut } from '@/components/SignOut'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,7 +25,8 @@ import {
 
 // The account menu holds the session identity, settings and sign-out.
 export function AccountMenu() {
-  const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
+  const { me, offline, user } = useKnowledge()
+  const avatar = me ? initial(me) : <UserRound aria-hidden className="size-4" />
 
   // the confirmation sits outside the menu, which unmounts as it closes
   return (
@@ -35,7 +36,7 @@ export function AccountMenu() {
           <DropdownMenuTrigger asChild>
             {/* the account's initial in Ink: `web-app/pages/shell/` */}
             <Button size="icon" aria-label={ACCOUNT} className="text-meta">
-              {initial(me.data)}
+              {avatar}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
@@ -44,13 +45,14 @@ export function AccountMenu() {
                 aria-hidden
                 className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-meta font-semibold text-primary-foreground"
               >
-                {initial(me.data)}
+                {avatar}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-body">{addressOf(me.data)}</p>
-                <p className="text-meta text-muted-foreground">{SIGNED_IN}</p>
+                <p className="truncate text-body">{!me && offline ? 'Offline' : addressOf(me)}</p>
+                <p className="text-meta text-muted-foreground">{user ? SIGNED_IN : null}</p>
               </div>
             </div>
+            <div className="px-2 py-1.5"><SyncDetails availability /></div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/settings">
@@ -58,7 +60,7 @@ export function AccountMenu() {
                 {SETTINGS}
               </Link>
             </DropdownMenuItem>
-            {me.data?.author && (
+            {me?.author && (
               <DropdownMenuItem asChild>
                 <Link to="/author">
                   <ChartColumn />

@@ -5,7 +5,7 @@ carries."""
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from climb.api.context import SESSION_COOKIE, Root, UserId, author, on_loopback
+from climb.api.context import SESSION_COOKIE, Root, Session, UserId, author, on_loopback
 from climb.log import (
     ConnectedAccount,
     Provider,
@@ -14,7 +14,7 @@ from climb.log import (
     connected_accounts,
     email_of,
     revoked,
-    user_of,
+    session_of,
     whole_log,
 )
 
@@ -46,7 +46,10 @@ class Me(BaseModel):
 
 
 @router.get("/me")
-def me(request: Request, root: Root, user_id: UserId) -> Me:
+def me(request: Request, response: Response, root: Root, session: Session) -> Me:
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Session-Expires"] = session.expires_at.isoformat()
+    user_id = session.user_id
     return Me(
         user_id=user_id,
         email=email_of(root, user_id),
@@ -63,8 +66,8 @@ def signed_out(request: Request, root: Root, user_id: str | None = None) -> Resp
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         if user_id is not None:
-            current = user_of(root, token)
-            if current is not None and current != user_id:
+            current = session_of(root, token)
+            if current is not None and current.user_id != user_id:
                 raise HTTPException(409, "The signed-in account has changed. Reload to continue.")
         revoked(root, token)
     response = Response(status_code=204)
