@@ -78,8 +78,7 @@ sequenceDiagram
   problem, and a second page for the same record would serve the same
   statement under another URL.
 - **The page names the card rather than a technique**, since the user came from
-  the card. The way back returns to the card, and the claim answers for the
-  card's own technique.
+  the card. The way back returns to the card.
 
 ## 4. The solve
 

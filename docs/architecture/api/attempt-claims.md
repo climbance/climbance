@@ -1,57 +1,35 @@
 # Attempt claims
 
-Which techniques an attempt used. Per-technique progress is measured from this.
-A claim is open to revision, so it is its own record rather than a field on the
-attempt.
+A claim names the techniques one solution used. Keeping claims separate
+from attempts lets either writer revise a judgement without changing the
+submitted code.
 
-`../cli/classifier.md` gives how the classifier writes its claims and how a
-configuration is scored against the user's.
+## Writing a claim
 
-- **Attribution is resolved, not required.** An attempt's techniques are the
-  claim that stands, if one exists, and otherwise the problem's techniques.
-  Resolution happens on read and is never stored, so re-deriving a problem's
-  techniques reaches every unclaimed attempt.
-- **The fallback answers a different question.** A problem's techniques say
-  what solving the problem can take. A claim says what one solution did. The
-  fallback over-credits techniques a canonical used incidentally, which skews
-  scheduling away from the weakest ones.
-- **A claim has two writers, and the user's stands first.** A learner can
-  claim an attempt in the optional sitting review. A hand pass can reach
-  other attempts. A classifier fills the rest, and a user claim can correct it.
-- **The author's confidence on a claim is a level, not a float.** A judgement
-  made in seconds carries no more resolution. The level is absent on every
-  claim written before the loop asked for one, and a level nobody gave is not a
-  low one.
-- **The user's claims are an eval set and a correction path**, never training
-  data. The engine trains nothing.
-- **A label is invalidated by which classifier informed it, not by the fact
-  that one did.** A claim made with the scored configuration's claim in view
-  measures that configuration against itself. A claim adjudicated against a
-  classifier that is never scored measures no configuration against itself. That
-  adjudication draws the boundary. So `informed_by` names the machine claims its
-  author saw, one by one, and a set of claims can be read back for either
-  question: which claims a scored classifier informed, and which claims any
-  classifier
-  informed.
-- **Each revision appends the full technique set for one attempt.** Readers
-  prefer a user claim over a classifier claim. Within each source the latest
-  creation time wins, with append order deciding a tie.
-- **An empty standing claim uses the problem's techniques.** A later
-  classifier result cannot displace a user's explicit decline.
-- **A decline is stated, never inferred from an empty set.** The user says so
-  with `declined`, since the loop records nothing where they skip and emptiness
-  would make a lost answer and a stated verdict one record. The classifier
-  needs no flag: the classifier answers or fails, and a failure writes no
-  claim. The eval set holds a correct decline, or the attempt could only leave
-  the set by deletion.
-- **One record for both writers, not two.** Claims already written stay in
-  the log forever, so a reader of two records would carry the old shape
-  regardless. A third record written only by the
-  eval is worse: the same verdict would land in one record or the other
-  depending on
-  what else was claimed.
-- **Every claim records its source.** A user's claim carries no provenance,
-  because nothing re-derives a user's claim. A machine claim carries all of its
-  provenance, and a re-derivation reads that provenance to find the stale
-  claims and leave the rest. A user's claim and a machine claim count the same
-  toward progress.
+- **The user can claim their own attempt** through
+  `POST /api/attempts/{attempt_id}/claims`. Each revision appends the full
+  set of techniques selected from the problem's candidates. The request
+  requires a confidence level. Older claims can lack one.
+- **A decline is explicit.** Set `declined` with an empty list when none of
+  the candidates applies. Skipping writes nothing.
+  The [problem page](../web-app/pages/problems/problem/README.md)
+  shows the result without asking for a claim.
+- **The author can review eligible attempts** with
+  `climb claim attempts --by-hand`. A user claim can correct a machine
+  claim and serve as evaluation evidence. `informed_by` stores the call ids
+  behind the answers the reviewer saw. The [eval set](../cli/eval-set.md)
+  explains why the blind pass matters.
+- **The [classifier](../cli/classifier.md) records its provenance** so a
+  later pass can identify stale machine claims. A failed call writes none.
+
+## Which claim stands
+
+The latest claim by creation time wins within each source, with append
+order breaking ties. A user claim always takes precedence, even if a
+classifier answered later.
+
+[Mastery](mastery.md) uses the standing claim's techniques. An absent or
+empty claim falls back to the problem's current techniques. A decline thus
+blocks a classifier override but still allows fallback. Resolving on read
+picks up corpus corrections, at the cost of sometimes crediting a technique
+only the canonical solution used.

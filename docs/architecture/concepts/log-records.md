@@ -8,13 +8,10 @@ append-only.
 
 ## Every record keyed to an attempt
 
-Claims and self-labels share a base: an engine-minted `id`, the `attempt_id`
-they assert about, and `created_at`. One reader orders both, latest first,
-with append order breaking a tie. The `id` lets a record be cited, as by a
-user correcting a claim.
-
-Ordering does not decide which record stands. The shared reader answers "in
-what order", and each record's own section says who wins.
+Claims and self-labels carry an engine-minted `id`, the `attempt_id` they
+refer to and `created_at`. The shared reader selects the latest record per
+key, with append order breaking a tie. [Claims](../api/attempt-claims.md)
+apply that rule per writer before resolving precedence.
 
 ## One user's log
 
@@ -34,8 +31,10 @@ what order", and each record's own section says who wins.
 - **`climb log export --user <id>` prints one user's activity as JSON.**
   Without `--user` it selects `CLIMB_DEV_LOGIN`, falling back to `local`.
   The CLI and the Settings download read the same database snapshot per
-  export. Sign-in identities, session tokens and in-flight request locks
-  are outside the activity log.
+  export. Sign-in identities and session tokens stay outside the log.
+- **Admission state stays out of exports.** Erasure clears
+  `run_admissions` and `assistant_requests`. The activity log keeps
+  assisted custom run counts separately from these temporary controls.
 
 ## Erasure
 

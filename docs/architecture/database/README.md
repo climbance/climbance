@@ -35,6 +35,8 @@ class links to the file that specifies the record.
 | [Retirement requests](../api/retirement-requests.md) | user | private | append-only | the store |
 | [Keeps](../api/retirement-requests.md) | product | global | append-only | the store |
 | [Feedback](../api/feedback.md) | user | private | append-only | the store |
+| [Run admissions](../api/submission.md#the-run-caps) | user | private | revised per run group | the store |
+| [Assistant request reservations](../api/README.md#routes-that-wait) | user | private | reserved and released per user | the store |
 | [Run faults](../api/run-faults.md) | user | private | append-only | the store |
 | [Test runs](../api/submission.md#the-test-run) | user | private | append-only | the store |
 | [Attempts](../api/attempt-log.md) | user | private | append-only | the store |
@@ -84,9 +86,9 @@ class links to the file that specifies the record.
   declared tables and read before they are committed.** An enum type is created
   once, before every table using it, and dropped after them, since a column
   declaring its own type would create it twice.
-- **A field added to a record is a nullable column added by a migration, which
-  is the additive rule in `## Repo constraints`.** A test compares each table's
-  columns with its record's fields, since the two are declared apart.
+- **A migration adds a nullable column for a new optional field**, following
+  [repo constraints](../concepts/repo-constraints.md). A test compares each
+  table's columns with its record's fields.
 - **An append-only table refuses an `UPDATE` and a `DELETE` by a trigger, and
   so do the case results stored with a run.** A store with a bug in its write
   path is then refused by the database instead of rewriting the log. A

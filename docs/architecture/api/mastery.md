@@ -65,8 +65,8 @@ replayed from.
   sitting has no such solve, the last attempt supplies the label. An
   unsolved sitting labelled `syntax` scores 0.25. A label of `gap` or
   `rust` scores 0. Later submissions do not revise a solved sitting's game.
-- **A sitting with an assistance scores nothing, and a model-work item counts
-  toward no recognition**: `../concepts/working-with-ai.md`.
+- **[Assisted sittings](../concepts/working-with-ai.md#mastery) contribute
+  no game** to the learner's ability.
 - **A solve labelled `speed` keeps its verdict score.** It scores 1 on the
   first submission or 0.5 after an earlier failure. Elapsed time does not
   change either score.

@@ -1,15 +1,7 @@
 # A sitting
 
-A user picks a problem, solves it in the editor against its own cases, and
-reads the verdict alongside the submitted code.
-This page follows the `sitting` journey in `../model.toml`. It starts at the
-board's pick, a technique's problems, or the problem listing. It ends at a
-solved problem or one the user left.
-
-`../flows/drill-loop.md` gives the rules of each step, and this page cites it
-rather than restating them. Each component below is named by its id in
-`../model.toml`, and its file under `../api/` or `../core-package/` gives its
-rules.
+The `sitting` journey in `../model.toml` follows a learner from choosing
+a problem to reviewing a submission or leaving the editor.
 
 ## Workflows
 
@@ -20,96 +12,56 @@ rules.
 
 ## 1. Choosing a problem
 
-- **The web app offers problems from the board, a technique page, and the
-  Problems list.** The routes are `/algorithms`,
-  `/algorithms/techniques/:technique`, and `/algorithms/problems`.
-  `../web-app/pages/practice/board/README.md` gives the board.
-- **The board serves one pick above its lists.** The pick is the schedule's
-  offer, read by `pick` from the three folds.
-- **`practice-screens` in the shared core computes what each of the three
-  pages says.**
-- **Browsing a candidate opens no sitting.** A board pick can record a
-  prediction. Opening the statement starts neither a sitting nor a timer.
+The learner can follow the [pick](../api/pick.md), choose a rung on a
+card, browse a technique or filter Problems. The pick can record a
+prediction. Browsing starts no sitting.
 
 ## 2. Reading the statement
 
-- **Opening a problem serves its statement and mints nothing.** The web app
-  opens `/algorithms/problems/:problemSlug`.
-  `problems` reads the statement from the corpus. The line above the statement
-  names the difficulty, techniques, and the user's counts on the problem and
-  its cards.
-- **A user may open any number of statements and leave.** No record says a
-  problem was opened, as `../api/sitting.md` gives.
-- **A query parameter names where the user came from**, and the way back
-  returns there. `../web-app/pages/problems/problem/README.md` gives
-  `?technique=`, `?card=` and `?from=problems`.
+The [problem page](../web-app/pages/problems/problem/README.md) opens at
+`/algorithms/problems/:problemSlug`. The learner can read the statement,
+expand the techniques and related cards, or go back to the list or card
+they came from.
 
 ## 3. The timer and the editor
 
-- **A timer starts when the user presses Start timer.** `sitting` stores the
-  timer, and `core-sitting` in the shared core sends the requests that start,
-  pause, resume and stop it. Practice is untimed until then.
-- **The user pauses the timer.** A hidden page leaves the timer as it is. The
-  server stores each pause as an interval and excludes it from the elapsed
-  time.
-- **The editor proposes no standard-library name.** `../flows/drill-loop.md`
-  gives the rule under The editor.
-- **The editor opens on the user's work in progress, and never on a solve.**
-  A press offers to restore the last solve, and an attempt made after it
-  carries `restored`, which mastery does not count as a solve.
-- **A gap of 45 minutes, or a timer start, begins the next sitting.**
-  `../api/sitting.md` gives how sittings are derived from the log.
+The [editor](../flows/drill-loop.md#the-editor) resumes work in progress.
+A new sitting after a solve opens on the signature. The learner can restore
+a previous solution, which marks the attempt as `restored`.
+
+Practice starts untimed. Start timer begins a timed sitting. Hiding the
+page leaves the clock running. [Sitting](../api/sitting.md) explains pauses
+and how the engine groups test runs and submissions.
 
 ## 4. Submitting
 
-- **A submission goes to `submission`, which refuses it past the run caps.**
-  Each submission spends one of 10 starts a minute and 60 an hour.
-  [Submission](../api/submission.md) gives the rolling windows.
-- **A submission while no timer runs is untimed.** Untimed practice is a
-  legitimate way to practise.
-- **`runner` runs the code against the problem's cases**, through the broker
-  and one sandbox container per run. `../api/runner.md` gives how each case is
-  decided.
-- **`attempt-log` appends the attempt and its attempt verification.** The
-  attempt carries the timer's id and the elapsed time where a timer runs.
-- **A failing submission shows the first case it failed, whole**: the
-  arguments, the expected value and the value returned or the exception
-  raised.
-- **A sandbox that answers no result stores a run fault and no attempt.** The
-  user is answered 503, and the fault still counts against the caps. The
-  page shows the refusal under the editor: the sandbox failed on this run,
-  and the run still counts. The editor keeps the code.
-- **A solve does not end an untimed sitting.** The user may submit a better
-  form in the same sitting, and the verdict is read through the first solve.
-  A solve stops a running timer, and the toolbar's clock then holds the time
-  to solve.
+The learner can test selected cases before submitting against the
+problem's cases. [Submission](../api/submission.md) checks the run caps
+before calling the runner. A completed submission adds an attempt and its
+verification. If the sandbox returns no result, the editor keeps the code
+and reports that the run still counts.
 
 ## 5. Reading the result
 
-- **The Submissions tab shows the submitted code and verdict.** Regular
-  practice credits the problem's techniques when there is no claim. The
-  learner can leave the editor with the draft saved. Leaving asks for
-  neither a technique claim nor a failure label.
-- **A problem opened from a card offers the card's next rung** beside the way
-  back, once it is solved.
+The learner can inspect the first failing case, review code and verdicts
+in Submissions, or return to the editor. A solve stops a running timer.
+An untimed sitting stays open for improvements.
+The [drill loop](../flows/drill-loop.md) explains how later attempts
+affect the score.
 
 ## 6. Asking for a retirement
 
-- **A quiet press under the statement asks the author to retire the problem.**
-  The press opens a dialog. The request names `defective` or `copied` and a
-  required note.
-- **`retirement-requests` stores the request, and the problem stays served.**
-  The author reads it on the inbox and retires the problem by hand, in the
-  `author-review` journey.
-- **The user learns of a retirement only from the problem's page**, which
-  says the problem is retired and serves nothing. A reply on a kept problem
-  is deferred, as `../api/retirement-requests.md` gives.
+The learner can [report a problem](../api/retirement-requests.md) under
+the statement, choosing `defective` or `copied` and adding a note.
+The [author](author-review.md) can keep or retire it. A retired problem
+shows a notice at its old address.
 
 ## What each step stores, and what reads it
 
 | Step | Stores | Read later by |
 |---|---|---|
 | Start timer, and each pause, resume and stop | the timer, revised in place | `card-states`, for skipped rungs |
-| Each submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs |
-| A submission the sandbox did not answer | a run fault | the author's inbox |
+| Each completed submission | an attempt and its attempt verification | `mastery`, for execution; `template-schedule`, as a review where the problem was written for a template; `card-states`, for solved rungs |
+| A completed test run | a test run | `sitting`, for grouping work on the problem |
+| A submission or test run with no sandbox result | a run fault | the author's inbox |
 | The retirement press | a retirement request | the author's inbox, through `author-reads` |

@@ -1,8 +1,7 @@
 # Recalling a template
 
-A form reproduced from memory, typed into a blank file and run against the
-cases the template carries. Reading the form is not recalling it, so the
-trainer never prints the form before the file has run.
+The learner writes a form from memory and runs it against the template's
+cases. The web trainer withholds the stored form until after grading.
 
 <!-- generated from model.toml by `just model-views`, never edited: the flow -->
 
@@ -27,56 +26,24 @@ sequenceDiagram
 
 <!-- end of the generated flow -->
 
-1. The user starts a recall on the card, or opens one template's recall by its
-   slug.
-2. The trainer draws one template where the user named none: never recalled
-   first, then least recently recalled.
-3. The template's trigger is shown, and its form is withheld. Its title is
-   shown only on a recall the user opened by the template's slug.
-4. The signature the cases call is shown, and the file is otherwise blank.
-5. The user types the form, and asks for the notes where memory fails.
-6. The file runs against the template's cases, under the runner a submission
-   runs under.
-7. A `RecallAttempt` is written, carrying the hints taken and how the cases
-   went.
-
 ## 1. The start
 
-- **The recall is addressed by the template's slug**, as
-  `../web-app/pages/cards/recall/README.md` gives the path. A drawn recall that
-  named nothing could not be reloaded, and the user could not ask for the form
-  they mean to practise.
-- **The user may ask for a template by name.** A card teaches several forms,
-  and a rule that draws for them makes the one form a user wants to practise
-  reachable only by exhausting the others.
-- **The card's Recall section starts the recall of any form it lists.** The
-  section already names every template and its recall state, so the row the
-  user reads is the row that opens the recall.
-- **A recall attempt needs no open card run.** The record is keyed to a card
-  and a template, as `../api/recall.md` gives it, and the run measures the
-  ladder rather than the recall.
+The learner can practise a specific form without starting a card run. The
+[recall page](../web-app/pages/cards/recall/README.md) keeps the template
+in the URL so a reload opens the same exercise.
 
 ## 2. The draw
 
-- **The trainer draws by staleness, and the pick schedules.** A recall the
-  user starts from the card draws never recalled first, then least recently
-  recalled, which is the ordering the board uses for a technique. A recall the
-  pick serves names its template, as `../api/pick.md` gives.
+Only templates with cases enter the draw. The trainer prefers a form the
+learner has never recalled, then the least recently recalled. The
+[pick](../api/pick.md) schedules reviews separately.
 
 ## 3. The trigger
 
-- **The trainer withholds the form and names the template.** Typing the form
-  from memory is the recall, and a user who knows which form is asked has
-  still typed nothing. The title, the slug and the trigger all read on the
-  page.
-- **A drawn recall withholds the title all the same.** The trainer chose the
-  form, so the trigger names it alone, and a draw measures mapping the trigger
-  to the form. A recall the user asked for by name carries the title already,
-  since they typed the name.
-- **The trainer names every template of the card and switches between them.**
-  A user practising one form reaches the next without returning to the card. A
-  template no case checks is named and never opened, as
-  `../content-repo/cards.md` has it read rather than recalled.
+A drawn recall shows the trigger and hides the title and position. The
+learner has to recognise which form to use. Opening a template by name
+shows its title and lets the learner switch forms. The exercise still
+requires writing the form from memory.
 
 ## 4. The signature
 
@@ -90,12 +57,9 @@ sequenceDiagram
 
 ## 5. The hints
 
-- **The notes are the one hint before the run.** The form shows only after
-  the run, in its own pane, so the prompt holds hints alone and the form
-  has one place. The form was the second hint until the pane offered it, and
-  `Hint` keeps `form` for the attempts that took it. A drawn recall takes the
-  same hint, and its title is named by the result rather than bought as a
-  hint.
+The web trainer offers notes before grading and reveals the form on
+request afterwards. The [recall API](../api/recall.md) also understands
+attempts that used the form as a hint.
 
 ## 6. The run
 
@@ -109,8 +73,9 @@ sequenceDiagram
   cases and the hints taken read beside the title, and the form is revealed on
   a press rather than printed. A user who failed to recall a form learns which
   form it was, and decides whether to read it.
-- **A hinted pass is recorded as a pass with its hints**, which
-  `../api/recall.md` requires. The record says which hints were taken.
+- **The engine stores a `RecallAttempt` with the results and hints.**
+  Subsequent [practice runs](../api/recall.md#practice-after-a-recall)
+  leave that grade unchanged.
 
 ## Deferred
 

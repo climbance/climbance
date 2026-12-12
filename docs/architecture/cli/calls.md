@@ -20,21 +20,18 @@ holds nothing about what the answer was for.
   record unreadable. The prompt is inline rather than deduplicated into a store
   of its own: one append cannot half-succeed, where a file plus a log line can
   leave a call naming a prompt that is not there.
-- **A call holds what a claim structurally cannot**: the tokens a run cost, the
-  reasoning behind a verdict, and the calls that produced no claim at all. A
-  decline names no candidate and a failure names nothing, so neither of them
-  reaches a claim at all. Without the call record, a decline and a failure are
-  counters that print once.
+- **A call records usage even when it produces no claim.** A reported
+  cost of zero stays zero. Missing cost stays unknown. The call log
+  preserves the difference between a failed request and a model that
+  answered with no candidates.
 - **The reasoning field holds what the call produced, not what was asked
   for.** A model that decides a question needs no thought returns none, and the
   empty field is a fact about the call rather than a gap in the record.
-- **A call is timed at two levels**: what the caller waited and how many
-  requests that took, beside what the last request took alone. The difference
-  between the two is the endpoint's backoff, and without it a run held behind a
-  per-minute cap reads as a slow model.
-- **The run path never reads the call log back.** Whether to ask again is
-  decided from the claims, which carry the configuration already. The table is
-  written by every run and read only to analyse one.
+- **The log records total wait, request count and final request time.**
+  Total wait includes earlier requests and backoff.
+- **The classifier checks claims to decide what needs another pass.**
+  The [assistant](../api/README.md#model-calls) reads the call log itself
+  to enforce the user's daily allowance.
 
 ## The transport
 
@@ -60,24 +57,17 @@ holds nothing about what the answer was for.
 
 ## Retries
 
-- **A rate cap and a gateway failure are absorbed here, never reported
-  upward.** Each is a fact about the endpoint rather than about the
-  configuration, and a run's abort exists to catch a broken configuration. The
-  four waits are 5, 15, 30 and 60 seconds, 110 seconds in all. The last alone
-  covers a minute, since that is the window a per-minute cap is stated in.
-  The endpoint's own reset time is not read: where it is carried varies by
-  provider, and a wrong parse would sleep for hours.
-- **A 404 naming no endpoints is asked once more, at the shortest wait.** The
-  router's list of endpoints serving a model moves under a pinned request, so
-  the answer is state rather than a rejected request. The retry decides whether
-  the list moved, not whether a cap window passed.
-- **A model id that does not exist answers the same way**, and pays one extra
-  request before it fails. The error message does not separate a missing model
-  from a list that moved, and one request is cheaper than a wrong pin failing a
-  whole backlog.
-- **Every other failure is raised on the first request.** A rejected schema and
-  an unset key are answered the same way twice, so retrying them spends the
-  abort count slowly instead of at once.
+The synchronous and asynchronous OpenRouter clients share a retry policy.
+The asynchronous client awaits each delay, so other requests can proceed.
+
+- **A 429, 500, 502, 503 or 504 can trigger a retry.** The delays after
+  successive requests are 5, 15, 30 and 60 seconds. The last delay covers
+  a full minute for endpoints that limit requests per minute.
+- **A 404 reporting no endpoints gets one retry after five seconds** within
+  the same five-request limit. A pinned endpoint can temporarily disappear.
+  A missing model can return the same message.
+- **Other errors and exhausted retries reach the caller.** Repeating an
+  invalid request would only delay the failure.
 
 ## The subscription backends
 

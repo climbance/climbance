@@ -7,9 +7,7 @@ The [sitting rules](../api/sitting.md) describe admission and readback.
 
 ## Planned exercises
 
-The catalogue below records the design for extending assisted practice
-across tracks. The live algorithms assistant is available today. The other
-exercise kinds describe planned workflows.
+These exercises extend assisted practice across tracks.
 
 | Kind | Algorithms | Python | AI engineering | System Design | Proved by |
 |---|---|---|---|---|---|
@@ -17,7 +15,6 @@ exercise kinds describe planned workflows.
 | A flawed claim | the growth claim | the output claim | | a wrong premise in an estimate | the separating case; running the snippet; the witness |
 | A flawed design | | | | the design-flaw item | the witness |
 | A weak instruction | the instruction exercise | | the `prompting` pattern | | cases |
-| A live assistant | the assisted sitting | | | | cases |
 | A seeded assistant | the seeded sitting | | | | cases |
 
 - **The bug exercise is a fix sitting on a corpus problem.** The statement is
@@ -35,9 +32,10 @@ exercise kinds describe planned workflows.
 - **The output claim is a model's prediction of what a Python snippet
   prints.** The snippet comes from the module's output questions, and running
   it refutes the wrong claim. A claim the run does not refute is not served.
-- **The design-flaw item and the wrong-premise estimate are System Design's.**
-  `system-design-drills` in the plan builds them, and each witness run proves
-  its key. They follow this file's record and rule.
+- **System Design uses a design flaw or a wrong premise in an estimate.**
+  A witness run proves the answer in each case.
+- **A seeded sitting presents one stored flaw as an assistant suggestion.**
+  The learner knows in advance that the assistant can be wrong.
 
 ## Planned instruction exercise
 
@@ -93,14 +91,18 @@ exercise needs typing.
 - **Every exercise a user types in is a sitting with an `assistance`.** The
   values are `fix`, `instruction`, `assisted` and `seeded`, and a sitting
   with no model in it has none.
-- **A fix sitting or a seeded sitting names its flaw.** The flaw is the
-  problem's mutant, named by the rule `terms/corpus.md` gives.
+- **Fix sittings and seeded suggestions identify a served mutant** by the
+  canonical solution id and the full SHA-256 digest of its runnable code
+  encoded as UTF-8. Store the code and the case proving the flaw under
+  that name so both remain available after retirement. Changing mutation
+  operators can change which variant occupies a given position in the list.
 - **A fix sitting stores the line the user tapped before editing**, as
   `located_line`. The sitting is revised in place, and the tap happens once.
 - **A seeded flaw is caught when the first submission after its insertion no
   longer carries the flaw.** A flaw the submission carried, failed by the
   cases, is not a catch. A seeded suggestion never inserted is counted apart,
   since ignoring a suggestion is not finding its flaw.
+
 ## Mastery
 
 Assisted attempts contribute no game to the learner's ability. The
@@ -113,34 +115,17 @@ own rates beside mastery.
 
 ## The assistant
 
-- **The assistant is the hosted model the classifier calls:
-  `deepseek/deepseek-v4.1-flash-1017`, pinned to `baidu/fp8`, effort `none`.**
-  `../cli/classifier.md` gives that model's measured latency and cost per
-  call.
-- **Each completed call records a reply or a failure.** Reported cost is
-  stored even when zero. Missing cost stays unknown. The assistant waits
-  up to ten minutes and records a failed turn on timeout. The learner can
-  continue the sitting.
-- **The engine, not the client, enforces the budget: 40,000 tokens a
-  sitting, input and output together.** A turn past the budget is refused,
-  and the sitting goes on without the assistant. A client that enforced the
-  budget could be bypassed by one request.
-- **A reply is capped at 2,000 output tokens.** A whole `solve` for a corpus
-  problem fits well within that cap.
-- **A turn carries the user's id, so the daily call cap counts it.** The cap
-  is the one `../api/README.md` gives under `## Model calls`.
-- **The assistant is told what the page shows the user.** It is sent the
-  statement, the signature, earlier answered turns and the files supplied
-  with the message.
-- **The assistant is never told the cases beyond the statement's examples,
-  the canonical, the techniques, the card, the difficulty or the seeding.** A
-  hint the user was not given would make the assistant an oracle.
-- **Planned.** A seeded sitting could include one stored flaw in a reply.
-  The learner would know in advance that the assistant can be wrong.
-- **An assisted sitting runs the user's code on arguments the user types.**
-  The run returns what `solve` gave, judges nothing and mints no attempt. The
-  run caps count it as a submission, as `../api/submission.md` gives.
-  Without a run short of submitting, no flaw could be caught before the cases.
+The assistant uses `deepseek/deepseek-v4.1-flash-1017`, pinned to
+`baidu/fp8` with effort `none`. The engine supplies only information
+available to the learner. It leaves out hidden cases, canonical solutions,
+technique tags, cards and difficulty so the assistant cannot give away
+the answer from the grading data.
+
+[Assisted sittings](../api/sitting.md#the-live-assistant) define the prompt,
+token budget, custom runs and suggestion tracking.
+The [API](../api/README.md#model-calls)
+sets the daily cap and handles timeouts. After a failed call the learner
+can continue working.
 
 ## Deferred
 

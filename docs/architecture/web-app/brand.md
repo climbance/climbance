@@ -83,11 +83,10 @@ else reads in the neutral roles and Ink, as `design-system.md` gives.
 - **A solving submission opens the solved panel under the code.** The heading
   reads `Solved in <time>` where the timer ran, and `Solved` where it did
   not. The lines under it say what the solve earned, and the presses follow.
-  `../pages/problems/problem/screen.md` gives the lines and the presses. The
-  problem's name and the count of cases passed live in the submission's tab,
+  [The problem screen](pages/problems/problem/screen.md) describes them.
+  The problem's name and case count live in the submission's tab,
   so the panel stays short in the area under the editor.
 - **The solved panel reads in the dark scheme's tokens in either scheme**:
   the dark `brand-wash` ground, the dark `brand-deep` text and the dark
   `brand` symbol. The panel then stands apart from the light rows of the
   Cases and Results tabs beside it.
-

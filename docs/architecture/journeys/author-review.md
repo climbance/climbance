@@ -87,18 +87,9 @@ gives its rules.
 
 ## 4. The learners' reports
 
-- **The feedback reads newest first, each note whole**, with the client and
-  the page it was sent from. `feedback` stored each note in the `account`
-  journey, as `account.md` gives. A note has no read state, so no command
-  answers a note.
-- **The answered retirement requests read below the waiting ones**, each
-  naming the status its problem holds now, or `kept`.
-- **The run faults read as a count per day and run kind for the last 30
-  days**, then the latest faults with the runner's message. `run-faults`
-  stored each fault in the `sitting` journey, and no fault names its user.
-- **No command answers a note or a run fault, and neither counts in the
-  navigation.** A fault is a sign that the sandbox or the runner failed, and
-  fixing it is a change to the code.
+The author checks the [inbox](../web-app/pages/author/inbox/README.md)
+for feedback, past retirement decisions and sandbox faults. These rows
+provide context and require no command to clear them.
 
 ## 5. Reviewing the content
 

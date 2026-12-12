@@ -11,8 +11,8 @@ Each accepted resubmission is a new attempt, even for identical code.
   `restored`. The page sends it with the submission, and the engine does not
   check it, for the reason `../README.md` gives about guarding a verdict. Absent
   on every attempt written before the field, and absent means no restore.
-- **A restored attempt is not counted as a solve by mastery.** Its verdict
-  stands, and its sitting counts as a failure to solve independently.
+- **Mastery requires an unaided solve.** A restored attempt keeps its
+  verdict but cannot establish an independent solve for the sitting.
 - **The verification is its own record**, an `AttemptVerification` keyed by
   `attempt_id`, as a canonical's verification is keyed by `solution_id`.
   `solved` is the projection over the verification's results, and the raw
@@ -24,18 +24,11 @@ Each accepted resubmission is a new attempt, even for identical code.
   type in both stores would leave privacy to whichever writer chose the file.
 - **The two types share the fields a run is decided by**: the cap, the runner
   and the per-case results. `runner.md` fixes what each of those means.
-- **The elapsed time is cumulative, from the clock's start to that
-  submission.** A drill mints an attempt per submission, so the second attempt
-  of a sitting carries the whole time since `clock_started_at`, rather than
-  the time since the first submission. Reading the statement before the first
-  press is not counted. `time_to_solve_sec` names the time
-  to solve, and a per-segment number would report three minutes on the attempt
-  that solved the problem.
-- **The pauses are excluded already**, since the number is the sitting's
-  elapsed time at the moment the attempt finished.
-- **The time between two submissions is the difference of two attempts.** No
-  field records that gap, and cumulative numbers lose nothing by leaving it
-  derived.
+- **`time_to_solve_sec` is cumulative.** Each timed submission carries
+  elapsed time through its finish, excluding pauses. A regular timed
+  attempt carries `timer_id` and the timer's `started_at`. A stored sitting
+  supplies `sitting_id` and its own start, with elapsed time measured from
+  `clock_started_at`. Without a clock the duration is absent.
 - **Problem techniques are never denormalized onto an attempt.** Problem
   techniques are re-derivable and the log is not, so a copy taken when the
   attempt was written would drift with no way to tell which is right.

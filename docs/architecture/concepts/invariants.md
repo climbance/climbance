@@ -14,9 +14,10 @@ Properties the system holds at all times.
   readable without anything outside the engine.
 - Aggregates are derived views, never stored truth.
 - Every problem is the product's own, written by the engine.
-- A problem never lands without the test cases that decide it, a canonical
-  solution that passed them, and a reference solution that agreed with the
-  canonical on every case.
+- A problem lands with cases its canonical solution passed. Each value
+  the reference returns must agree with the canonical. If the reference
+  crashes or times out, the [runner](../api/runner.md) uses the canonical
+  answer and `expected_from` records its source.
 - The technique vocabulary and the cards are product-owned and global, and no
   user authors a technique or a card.
 - Domain logic stays adapter-free and directly callable. The CLI is one

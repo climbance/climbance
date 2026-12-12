@@ -10,20 +10,20 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Attempt verification**: executing an attempt's code against its problem's
   cases. An `AttemptVerification` record stores one run, and is private to the
   user where a solution's `Verification` is product data.
-- **Verdict**: the result an attempt shows its user: solved or not solved,
-  with the count of cases passed. Its outcome is its severest case's: crashed,
-  then wrong, then timed out, then passed.
+- **Verdict**: the result shown for a submission. History gives the number
+  of cases passed and, on failure, the first failing case's outcome.
 - **Sitting**: one stretch of work on one problem, holding its submissions
   and test runs. A regular sitting is derived from the log, split by a gap or
   a timer start, as `../../api/sitting.md` gives. An assisted sitting
   is a stored record, and its attempts carry its id.
-- **Timer**: the stored record of timed practice on one problem, started and
-  stopped by the user. A submission while it runs carries its id and the
-  time to solve.
+- **Timer**: a clock the learner starts for one problem. Submissions carry
+  its id and elapsed time. The learner can stop it, and a solve stops it
+  automatically.
 - **Pause**: an interval a timer is stopped for. The elapsed time a timer
   reports excludes every pause.
-- **Drill loop**: the practice flow: pick a technique and a problem, read the
-  card, submit a solution and review its verdict.
+- **Drill loop**: choosing a problem, testing and submitting a solution,
+  then reviewing the verdict.
+
 ## Test runs
 
 - **Samples**: a problem's first three cases, in the order they were
@@ -32,16 +32,18 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   minting no attempt. A `TestRun` record stores one.
 - **Own case**: a test run's case whose arguments the user typed or edited.
   The problem's reference solution computes its expected value.
+
 ## Faults, requests and feedback
 
-- **Run fault**: a user's run the sandbox answered no result for, stored so
-  the run caps count it.
+- **Run admission**: a start reserved against the user's
+  [run caps](../../api/submission.md#the-run-caps) before execution.
+- **Run fault**: a [record](../../api/run-faults.md) of a submission, test
+  run or recall for which the sandbox returned no result.
 - **Retirement request**: a user's request that a problem be retired, naming
   a retirement reason and a note. The author reads it and retires the problem
   by hand.
-- **Feedback**: a user's note to the author about the engine, naming the
-  client and the page it was sent from. The author reads it with `climb
-  feedback`.
+- **Feedback**: a user's note about the engine, including the client and
+  page it came from. The author reads it in the inbox.
 
 ## Claims
 
@@ -52,10 +54,10 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 - **Classifier**: the model call reading an attempt's or a solution's code for
   the techniques it used. As a `source` value on any record, `classifier` means
   a model wrote it, whichever call.
-- **Decline**: a claim stating that none of the candidates apply. Distinct
-  from an empty claim, which answers nothing.
-- **Fallback**: the problem's own techniques, answering an attempt no claim
-  covers.
+- **Decline**: an explicit claim that none of the candidates applies.
+- **Fallback**: crediting the problem's techniques when the
+  [standing claim](../../api/attempt-claims.md#which-claim-stands) is absent
+  or names no techniques.
 - **Eval set**: the hand-claimed attempts a classifier configuration is
   scored against.
 - **Adjudication**: resolving each divergence between the user's blind claims
@@ -65,20 +67,14 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 
 - **Self-label**: the user's own verdict on why an attempt went the way it
   did.
-- **Failure mode**: why an attempt went the way it did, as one of five words a
-  self-label names. `speed` is the time the solver took,
-  and `rust` a form the solver held and did not reach. `gap` is a form the
-  solver did not hold, `syntax` a slip in code the solver could have written
-  correctly, and `none` an attempt that went the way it should.
+- **Failure mode**: one of the [five verdicts](../../api/self-labels.md)
+  the solver can report, including `none` on an expected solve.
 
 ## Card runs and the pick
 
 - **Card run**: the record that a card was started, and of its probes.
-- **Pick**: the one problem or recall the board serves, read from FSRS,
-  mastery and the cards' states.
-- **Offer**: one act the pick's order holds for the user: a recall, a sitting
-  or a card's start. The pick is the first offer, and the board lists the
-  next ones under it.
+- **Offer**: a recall, a problem to solve or a card to start.
+- **Pick**: the first offer in the [schedule](../../api/pick.md).
 - **Prediction**: what a pick expected as the user took it, from FSRS and from
   mastery, each with the settings that made it. A `Prediction` record stores
   one.
@@ -113,12 +109,14 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
 
 ## Mastery
 
-- **Board**: the per-technique view of progress, derived from attempts and
-  claims. Never stored.
+- **Board**: the engine's view of progress, derived from the log. The
+  [Overview page](../../web-app/pages/practice/board/README.md) presents
+  the pick and cards.
 - **Mastery**: how well a user knows one technique, read as the technique's
   ability. Computed from the log on every read, never stored.
-- **Recognition**: seeing that a problem needs a technique when nobody named
-  it. Counted from recognition drills alone, and no part of mastery.
+- **Recognition**: identifying a technique without being told which to
+  use. [Mastery](../../api/mastery.md#recognition) explains the planned
+  drill and framing judge.
 - **Execution**: writing a correct solution once the technique is known.
 - **Execution score**: one sitting's result as a number from 0 to 1, which
   the ability reads as a game result.
@@ -128,34 +126,15 @@ sittings, claims, labels, card runs, recalls and mastery. Every file in
   scale, with its deviation, replayed from the user's sittings.
 - **Practice gap** (gap): how much easier a practice sitting is than a
   contest, in points on the contest scale. `../../api/mastery.md` gives it.
-- **Recognition drill**: a problem shown without its technique, where the user
-  describes the approach in words and runs no code.
-- **Framing judge**: the model call grading a recognition drill's description
-  against the problem's canonicals.
 
 ## Working with AI
 
-- **Model-work item**: a model's code, claim or design, clean or carrying one
-  proved flaw, answered by a tap or a choice. `../working-with-ai.md` gives
-  the catalogue.
-- **Growth claim**: a model-work item showing a problem's canonical, its
-  naive solution and a claim about which fails first and at what size. The
-  separating case decides it.
-- **Output claim**: a model-work item stating what a Python snippet prints.
-  Running the snippet refutes a wrong one.
-- **Assistance**: how a model took part in a sitting: `fix`, `instruction`,
-  `assisted` or `seeded`. A sitting with no model in it has none.
-- **Fix sitting**: a sitting whose starter is a model's work with one proved
-  flaw, which the user fixes. The bug exercise is one on algorithms.
-- **Instruction exercise**: a sitting in which a model writes `solve` from the
-  user's instruction alone, and the problem's cases judge the model's code.
-- **Assisted sitting**: a sitting with a live assistant beside the editor.
-- **Seeded sitting**: an assisted sitting in which one suggestion is a stored
-  flaw, worded as the assistant's own.
-- **Turn**: one message from the user and the assistant's reply. An
-  `AssistantTurn` stores one.
-- **Suggestion**: one code block of an assistant's reply.
-- **Fate**: what became of a suggestion: `rejected`, `accepted`, `run` or
-  `changed`. Derived from its events and the next submission, never stored.
-- **Catch**: a seeded flaw absent from the first submission after the user
-  inserted it.
+- **Assisted sitting**: a stored sitting with a live assistant beside the
+  editor. Its `assistance` is `assisted`.
+- **Turn**: a learner's message and the assistant's reply, if available.
+- **Suggestion**: one code block in a reply.
+- **Fate**: the [result](../../api/sitting.md#the-live-assistant) derived
+  from a suggestion's events and the next submission.
+
+[Planned exercises](../working-with-ai.md#planned-exercises) define the
+other kinds of assistance and the model-work items.

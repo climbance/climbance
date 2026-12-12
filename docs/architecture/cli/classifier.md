@@ -97,8 +97,7 @@ product-owned and global, as the solution is.
   true.
 - **The eval set holds one attempt per problem**, the latest attempt carrying
   code, since a retry asks the identical question and a repeat would measure
-  one decision twice. The drill loop still asks about every attempt of a
-  sitting, where the answer costs a keystroke.
+  one decision twice.
 - **A decline is scored all the same.** A decline asserts that none of these
   candidates apply, so a user claim naming one is a miss against every
   technique the user named. Unscored, declining would pay: each decline would

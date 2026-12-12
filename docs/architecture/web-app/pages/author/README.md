@@ -100,44 +100,13 @@ opened item reads in.
   and over which period, is deferred until the author has read the tables
   over real use.
 
-## The reads each page replaces
+## Acting on a report
 
-| Read before the pages | Moves to | Then |
-|---|---|---|
-| Ad hoc queries over users, sittings, attempts and answers | product | gone |
-| Ad hoc queries over drafts, site outcomes and the call log's cost | generation | gone |
-| `climb gaps` | generation, as the corpus by template | retired |
-| `climb feedback` | inbox | retired |
-| `climb problem --requests` | inbox | retired |
-| `climb problem` without `--retire` or `--rate`: the corpus listed, or one problem read | problems | retired |
-| Ad hoc queries over run faults | inbox | gone |
-| Ad hoc queries over the call log's cost by part | spend | gone |
+The pages are read-only. The inbox and the problems page offer commands to
+copy, including the relevant identifiers. The author reviews the target and
+runs the command in the terminal.
+[Author review](../../../journeys/author-review.md)
+follows the checks and the resulting changes.
 
-## What stays a command
-
-- **Every command that writes stays a command**: `generate`, `seed`, `claim`,
-  `match`, `difficulty`, `judge`, `fill` and `log erase`.
-  A page earns one of these actions only after the author has used the page
-  that shows what the action would change.
-- **A command that makes model calls to measure stays a command**: `score`.
-  A page shows only what such a run stored. `score --stored` also stays a
-  command because it reads the author's log for the eval set, while the
-  product page shows activity across users.
-- **A command reading authored files rather than the store stays a
-  command**: `module status`, `card`, `library` and `spot`. The hosted engine
-  holds no copy of `content/` and no spot sheet, so a page there could not
-  read them.
-- **`climb problem --retire` and `--rate` stay, since both write.** `--retire`
-  prints the problem whole before it asks to confirm, so the author reads what
-  the write would change in the terminal that runs it.
-- **A page names the command that acts on what it shows, and a press copies
-  it.** The inbox copies each by-hand pass's command, and the problems page
-  copies the commands retiring a problem and rating it by hand. The author
-  then pastes a command naming the right id, never retypes it.
-- **The first writes a page may earn are retiring a problem and rating it by
-  hand**, both from the problems page's dialog. The author reads the problem
-  in the dialog before running either command, and decides there.
-  Each write is deferred until the author has used the copied commands, by
-  the rule opening this section.
-- **`climb log export` stays.** The operator exports one user's log on that
-  user's request, and the settings page already gives the user the same file.
+The decision to add retirement and manual rating to the dialog waits for
+experience with the copied commands.

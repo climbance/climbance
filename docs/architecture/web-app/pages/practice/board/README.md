@@ -34,7 +34,7 @@ end the first visit, since solving a problem starts no card.
   learner which card the review keeps.
 - **A kept card's due review served as a problem is titled by the problem.**
   Its note reads `Review due: a new problem for <card>.`, naming the card as
-  its row does. The pick serves a problem the learner has not attempted.
+  its row does. An untried problem takes priority.
 - **No offer is listed under the pick.** Each offer a started card holds is
   that card's next step, which its row in Continue studying names.
 - **Continue studying lists the cards in progress and the graduated cards

@@ -40,15 +40,8 @@ without redefining them.
 - **Mutant**: code with one semantic change to a canonical solution or a
   template's form. The mutation loop derives candidates as
   `../../cli/generation/mutation-loop.md` gives.
-- **Served mutant**: a mutant whose code and separating case are stored
-  before serving.
-- **A problem's served mutant is named by its canonical solution ID and the
-  full SHA-256 digest of its stored runnable code, encoded as UTF-8.** The
-  canonical solution ID identifies the source and its problem. Store the
-  code and the case that proves the flaw under that name. Fix sittings and
-  seeded suggestions resolve that name from storage, even after retirement.
-  A change to the mutation operators can change which code appears at a
-  given position in the enumeration.
+- **Served mutant**: a variant kept with a case that proves its flaw for
+  [planned exercises](../working-with-ai.md#planned-exercise-records).
 
 ## Verification
 
@@ -86,8 +79,7 @@ without redefining them.
 ## The difficulty judge
 
 - **Difficulty judge** (judge): the model call reading one problem's
-  statement alone and answering the contest rating it expects. Distinct from
-  the framing judge, which grades a recognition drill.
+  statement alone and answering the contest rating it expects.
 - **Draw**: one difficulty judge call on one statement, and the rating it
   answered. A `DifficultyDraw` record stores one on a corpus problem.
 - **Judged rating**: the median of one problem's draws, before the

@@ -10,6 +10,9 @@ the recall attempt.
 - **The unit is the template, not the card.** A card's forms are learned and
   lost separately, and a card-level number would average them together and show
   neither.
+- **The API accepts hints in order.** An attempt can carry no hints,
+  `notes` alone or `notes` followed by `form`. The web trainer offers only
+  notes before grading.
 - **A hinted pass is not a pass.** Which hints were taken before succeeding is
   part of the record. Without that field, a decaying form scores the same as a
   fluent one.
@@ -35,4 +38,3 @@ the recall attempt.
   in that list. The cases test the form and print none of it.
 - **A wrong case keeps what it returned**, so the result sets the returned
   value beside the expected one.
-

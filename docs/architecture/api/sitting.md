@@ -24,7 +24,7 @@ stored record of its own.
 - **A solve does not end an untimed sitting.** A further submission, such as
   the better form after a brute force, joins the sitting. A solve stops a
   running timer, so a timed sitting ends at its solve. Mastery and the template
-  schedule read a sitting's verdict through its first solve, as
+  schedule read a sitting's verdict through its first unaided solve, as
   `../flows/drill-loop.md` gives.
 - **An act carrying a stored sitting's id belongs to that sitting.** An
   assisted sitting and every sitting minted before the derived rule keep the
@@ -65,9 +65,9 @@ stored record of its own.
 - **The timer is revised in place, as the draft store is.** Its state moves
   while it runs. No append-only record carries the pause history, and that
   cost is accepted: the attempt carries the time the board reads.
-- **The page shows the timer, not the sitting.** A sitting has no address, no
-  end press and no ended state on screen. The Submissions tab reads past work
-  back, as `../web-app/pages/problems/problem/README.md` gives.
+- **A regular sitting has no separate address or end button.** The
+  [problem page](../web-app/pages/problems/problem/README.md) shows the
+  timer and keeps past work in Submissions.
 
 ## The stored sitting
 
@@ -96,10 +96,14 @@ stored record of its own.
   files and previous exchanges through the call log.** Each successful reply
   can be read again by the sitting's owner. The account export includes the
   turns and the calls, and erasure removes both.
-- **The engine admits one assistant call per user at a time.** The token
-  check adds the prompt's UTF-8 byte length, a reserve for chat framing and
-  the reply cap to the sitting's accumulated usage. A call with missing usage
-  counts the corresponding reserve.
+- **The engine admits one assistant call per user at a time.** The
+  [reservation](README.md#routes-that-wait) in `assistant_requests`
+  spans the model call.
+  The [daily cap](README.md#model-calls) applies across sittings.
+- **Each sitting has a budget of 40,000 input and output tokens combined.**
+  Before sending, the engine adds the prompt's UTF-8 byte length, chat
+  framing reserve and 2,000-token reply cap to usage so far. Missing
+  usage counts the corresponding reserve. Refusal leaves the sitting open.
 - **A custom run takes a JSON array of arguments and returns the outcome of
   running `solve` once.** The engine saves a count before calling the runner
   so the run shares the submission caps. The problem's stored cases judge

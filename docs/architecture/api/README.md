@@ -156,8 +156,8 @@ show 29 cards. That cost grows with every problem generation lands.
   candidate of the technique.
 - **The user's side is read from the user's own log**, by `user_id`: attempts,
   sittings, card runs, recalls, claims and labels. A problem the log names is
-  read by id, as a head. No table stores a per-user aggregate, since
-  `attempts` and `sittings` already hold every fact one would copy.
+  read by id, as a head. The engine derives [mastery](mastery.md)
+  from the log on each read.
 - **The author pages and `climb` keep their reads of the whole corpus.** Each
   summarizes the corpus itself, and each runs seldom.
 - **The view's refresh is left to measure.** Which request pays a refresh is

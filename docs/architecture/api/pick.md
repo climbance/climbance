@@ -10,21 +10,21 @@ gives what each pick stores as the user takes it.
   state with its next spaced check or recall, and each technique's mastery.
   All three are derived on every read, so the pick is too, and nothing stores
   it but the prediction each pick makes.
-- **A pick names a template and the act that reviews it.** The act is a
-  recall of the template, or a sitting on a problem written for it.
+- **A pick names a card and an action.** A sitting names a problem,
+  a recall names a template and a card start needs neither. A review
+  sitting also names its target template.
 - **A spaced check is served as a recall.** Graduation reads a recall rated
   Good, as `card-states.md` gives, so a check served as a sitting could never
   graduate the card.
-- **A graduated template's due review is served as a sitting**, on a problem
-  written for the template that the user has not solved. A sitting reviews the
-  form in use on a statement the user has not seen, where a recall reviews
-  reproducing it. A template with no such problem is served as a recall.
+- **A due review prefers an unattempted problem** written for the template.
+  If the learner has tried every candidate, the pick can reuse an unsolved
+  problem. With no unsolved candidate it serves a recall.
 - **A failed sitting aims the pick at its template, through the card's
   lapse.** A failed sitting on a problem written for a template lapses a
   graduated card, as `card-states.md` gives, and the pick serves the
   template's spaced check as a recall. The check opens at least three days
-  after the sitting. A problem written for the template is served at its
-  next due review, once the card graduates again.
+  after the sitting. At the next due review the usual problem selection
+  rule applies.
 - **Before graduation a failure aims nothing.** An acquiring card
   offers the failed rung again. A consolidating card reads its check from the
   new review.
@@ -33,12 +33,9 @@ gives what each pick stores as the user takes it.
   closest to being lost. Depth then serves a form other forms build on before
   the forms above it. A technique with no game comes before every ability,
   since the technique has the least practice behind it.
-- **The board offers everything beside the pick.** The cards to continue,
-  the suggested cards and the Algorithms module stay listed, as
-  `../web-app/pages/practice/board/README.md` gives. The pick sits above them,
-  so a user who declines it picks as before.
-- **A technique with no template keeps the board's staleness order.** No
-  template means no FSRS state, so the schedule has nothing to rank it by.
+
+The [Overview page](../web-app/pages/practice/board/README.md) also lists
+cards the learner can choose independently of the pick.
 
 ## The order of the offers
 
