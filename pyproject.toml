@@ -10,13 +10,13 @@ dependencies = [
     "alembic>=1.19.2",
     "authlib>=1.9.11",
     "climb-harness",
-    "fastapi>=0.165.1",
+    "fastapi>=0.166.0",
     "fsrs==6.3.4",
     "httpx>=0.29.0",
     "itsdangerous>=2.2.0",
     "joserfc>=1.7.5",
     "markdown-it-py>=4.3.0",
-    "openai>=3.63.0",
+    "openai>=3.66.0",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
     "python-dotenv>=1.0",
@@ -24,7 +24,7 @@ dependencies = [
     "sqlalchemy>=2.1.10",
     "starlette>=1.6.0",
     "textual>=8.2.8",
-    "uvicorn>=0.55.0",
+    "uvicorn>=0.56.0",
     "websockets>=15",
 ]
 
@@ -33,7 +33,7 @@ climb = "climb.cli:main"
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.170.28",
+    "hypothesis>=6.170.36",
     "import-linter>=2.17",
     "mypy>=2.4.1",
     "pyright>=1.1.411",
