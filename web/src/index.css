@@ -2,42 +2,43 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/jetbrains-mono';
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark ([data-theme="dark"] &);
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
-  /* one family for every piece of code: a statement's signature, a
-       template's form, the editor and a failing case's arguments */
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  /* the interface reads in one mono face, code included, the face an
+       engineer reads in a terminal; authored prose reads in a proportional
+       face, which reads faster over a long text */
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-mono: var(--font-sans);
+  --font-prose: 'Geist Variable', sans-serif;
 
   /* the type scale, named by the role a page reads it in: display over
-       headline over title over body, on every page */
-  /* a page's own title: semibold and set tight */
-  --text-display: 2rem;
-  --text-display--line-height: 1.15;
-  --text-display--letter-spacing: -0.02em;
+       headline over title over body, on every page. Sizes are a step under
+       M3's for the app's density; `.prose` sets its own reading scale */
+  /* a page's own title, semibold */
+  --text-display: 19px;
+  --text-display--line-height: 1.2;
   --text-display--font-weight: 600;
   /* a section's heading on a page, and a hero's title */
-  --text-headline: 1.375rem;
-  --text-headline--line-height: 1.25;
-  --text-headline--letter-spacing: -0.015em;
+  --text-headline: 16px;
+  --text-headline--line-height: 1.4;
   --text-headline--font-weight: 600;
   /* a panel's or a card's title, and a heading in authored prose */
-  --text-title: 1.125rem;
-  --text-title--line-height: 1.5rem;
-  --text-body: 1rem;
-  --text-body--line-height: 1.5rem;
-  --text-meta: 0.875rem;
-  --text-meta--line-height: 1.25rem;
+  --text-title: 14px;
+  --text-title--line-height: 1.25rem;
+  --text-body: 13px;
+  --text-body--line-height: 1.25rem;
+  --text-meta: 12px;
+  --text-meta--line-height: 1rem;
   /* the smallest label: a tag, an eyebrow, a table's head and a chart's count */
-  --text-micro: 0.75rem;
+  --text-micro: 11px;
   --text-micro--line-height: 1rem;
-  --text-code: 0.875rem;
-  --text-code--line-height: 1.5rem;
+  --text-code: 13px;
+  --text-code--line-height: 1.25rem;
   /* mono set beside sans reads larger at the same size, so code inside a
        line of prose takes a step of its own */
   --text-code-inline: 0.8125rem;
@@ -122,8 +123,9 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  /* M3's shape scale at a 0.75rem base: extra-small, small, medium, large,
-       large-increased, extra-large and extra-large-increased */
+  /* M3's shape scale as multiples of one base: extra-small, small, medium,
+       large, large-increased, extra-large and extra-large-increased. At the
+       base of 0 every corner is square */
   --radius-sm: calc(var(--radius) / 3);
   --radius-md: calc(var(--radius) * 2 / 3);
   --radius-lg: var(--radius);
@@ -143,64 +145,43 @@
      where it is declared, so a role declared on :root alone kept the page's */
 :root,
 .scheme-dark {
-  /* M3's colour roles. The neutrals and error are a tonal-spot scheme from
-       @material/material-color-utilities 0.4.0, at slate #64748b's hue and
-       chroma 6, spec 2021. The accents are ink: tonal palettes from 0.3.0 at
-       the hue of seed #1e293b. Primary is chroma 10 at T20 on T100, container
-       T90 on T30, inverse T80; dark T90 on T20, T30 on T90, inverse T40.
-       Secondary is chroma 16 and tertiary the hue + 60 at chroma 24, both at
-       T40 on T100, container T90 on T30; dark T80 on T20, T30 on T90. A
-       primary at T20 rather than M3's T40 reads as ink, not slate blue */
-  --md-sys-color-primary: light-dark(oklch(0.312 0.018 262.2), oklch(0.914 0.018 272.3));
-  --md-sys-color-on-primary: light-dark(oklch(1 0 0), oklch(0.312 0.018 262.2));
-  --md-sys-color-primary-container: light-dark(oklch(0.914 0.018 272.3), oklch(0.397 0.018 264.3));
-  --md-sys-color-on-primary-container: light-dark(
-    oklch(0.397 0.018 264.3),
-    oklch(0.914 0.018 272.3)
-  );
-  --md-sys-color-secondary: light-dark(oklch(0.484 0.032 262.2), oklch(0.829 0.031 265.3));
-  --md-sys-color-on-secondary: light-dark(oklch(1 0 0), oklch(0.311 0.032 259.7));
-  --md-sys-color-secondary-container: light-dark(
-    oklch(0.915 0.031 265.3),
-    oklch(0.397 0.031 263.1)
-  );
-  --md-sys-color-on-secondary-container: light-dark(
-    oklch(0.397 0.031 263.1),
-    oklch(0.915 0.031 265.3)
-  );
-  --md-sys-color-tertiary: light-dark(oklch(0.49 0.057 319.7), oklch(0.833 0.061 320.8));
-  --md-sys-color-on-tertiary: light-dark(oklch(1 0 0), oklch(0.316 0.058 317.8));
-  --md-sys-color-tertiary-container: light-dark(oklch(0.92 0.061 320.9), oklch(0.403 0.059 318.5));
-  --md-sys-color-on-tertiary-container: light-dark(
-    oklch(0.403 0.059 318.5),
-    oklch(0.92 0.061 320.9)
-  );
+  /* M3's colour roles: tonal palettes from @material/material-color-utilities
+       0.3.0 at the hue of the brand's blue-teal (HCT hue 232). Neutrals are
+       chroma 10, neutral variants 14; light surfaces T98 to T90 with the
+       lowest T100, dark ones T10 to T25 on a T13 ground, a terminal's depth.
+       Primary is ink, chroma 12 at T20 on T100, container T90 on T30; dark
+       T90 on T20, T30 on T90. Secondary is chroma 24 at T40, tertiary the hue
+       + 60 at chroma 24, error hue 25 at chroma 84, each T40 on T100 and T80
+       on T20. Every text colour holds 4.5:1 on every surface container */
+  --md-sys-color-primary: light-dark(oklch(0.308 0.022 231.9), oklch(0.912 0.02 240.7));
+  --md-sys-color-on-primary: light-dark(oklch(1 0 0), oklch(0.308 0.022 231.9));
+  --md-sys-color-primary-container: light-dark(oklch(0.912 0.02 240.7), oklch(0.397 0.02 231.5));
+  --md-sys-color-on-primary-container: light-dark(oklch(0.397 0.02 231.5), oklch(0.912 0.02 240.7));
+  --md-sys-color-secondary: light-dark(oklch(0.48 0.05 231.6), oklch(0.825 0.049 233));
+  --md-sys-color-on-secondary: light-dark(oklch(1 0 0), oklch(0.306 0.053 230.2));
+  --md-sys-color-secondary-container: light-dark(oklch(0.912 0.049 234.2), oklch(0.394 0.051 231.8));
+  --md-sys-color-on-secondary-container: light-dark(oklch(0.394 0.051 231.8), oklch(0.912 0.049 234.2));
+  --md-sys-color-tertiary: light-dark(oklch(0.486 0.056 290.7), oklch(0.833 0.056 293.2));
+  --md-sys-color-on-tertiary: light-dark(oklch(1 0 0), oklch(0.314 0.057 289.9));
+  --md-sys-color-tertiary-container: light-dark(oklch(0.916 0.045 295.2), oklch(0.401 0.055 289.2));
+  --md-sys-color-on-tertiary-container: light-dark(oklch(0.401 0.055 289.2), oklch(0.916 0.045 295.2));
   --md-sys-color-error: light-dark(oklch(0.506 0.193 27.7), oklch(0.838 0.089 26.8));
   --md-sys-color-on-error: light-dark(oklch(1 0 0), oklch(0.328 0.134 27.3));
   --md-sys-color-error-container: light-dark(oklch(0.918 0.042 25.2), oklch(0.417 0.17 27.4));
   --md-sys-color-on-error-container: light-dark(oklch(0.417 0.17 27.4), oklch(0.918 0.042 25.2));
-  --md-sys-color-surface: light-dark(oklch(0.983 0.008 278.6), oklch(0.19 0.009 255.6));
-  --md-sys-color-on-surface: light-dark(oklch(0.225 0.009 255.6), oklch(0.914 0.008 278.6));
-  --md-sys-color-on-surface-variant: light-dark(oklch(0.396 0.017 258.4), oklch(0.828 0.017 262.7));
-  --md-sys-color-surface-container-lowest: light-dark(oklch(1 0 0), oklch(0.163 0.012 260.6));
-  --md-sys-color-surface-container-low: light-dark(
-    oklch(0.965 0.009 279.7),
-    oklch(0.225 0.009 255.6)
-  );
-  --md-sys-color-surface-container: light-dark(oklch(0.947 0.009 279.7), oklch(0.242 0.009 255.6));
-  --md-sys-color-surface-container-high: light-dark(
-    oklch(0.932 0.008 278.6),
-    oklch(0.284 0.01 260.7)
-  );
-  --md-sys-color-surface-container-highest: light-dark(
-    oklch(0.914 0.008 278.6),
-    oklch(0.328 0.01 260.7)
-  );
-  --md-sys-color-outline: light-dark(oklch(0.569 0.018 266.2), oklch(0.655 0.018 262.7));
-  --md-sys-color-outline-variant: light-dark(oklch(0.828 0.017 262.7), oklch(0.396 0.017 258.4));
-  --md-sys-color-inverse-surface: light-dark(oklch(0.309 0.009 268.4), oklch(0.914 0.008 278.6));
-  --md-sys-color-inverse-on-surface: light-dark(oklch(0.956 0.009 279.7), oklch(0.309 0.009 268.4));
-  --md-sys-color-inverse-primary: light-dark(oklch(0.827 0.017 271.2), oklch(0.482 0.018 269.8));
+  --md-sys-color-surface: light-dark(oklch(0.983 0.009 247.9), oklch(0.249 0.018 234.8));
+  --md-sys-color-on-surface: light-dark(oklch(0.24 0.017 230), oklch(0.895 0.015 241.8));
+  --md-sys-color-on-surface-variant: light-dark(oklch(0.395 0.025 232.9), oklch(0.808 0.025 238.5));
+  --md-sys-color-surface-container-lowest: light-dark(oklch(1 0 0), oklch(0.223 0.017 230.1));
+  --md-sys-color-surface-container-low: light-dark(oklch(0.965 0.015 241.8), oklch(0.266 0.018 234.7));
+  --md-sys-color-surface-container: light-dark(oklch(0.947 0.015 241.8), oklch(0.282 0.018 234.6));
+  --md-sys-color-surface-container-high: light-dark(oklch(0.931 0.015 235.4), oklch(0.318 0.017 234.4));
+  --md-sys-color-surface-container-highest: light-dark(oklch(0.914 0.015 241.8), oklch(0.353 0.017 234.3));
+  --md-sys-color-outline: light-dark(oklch(0.567 0.026 238), oklch(0.653 0.026 236.2));
+  --md-sys-color-outline-variant: light-dark(oklch(0.826 0.024 236), oklch(0.395 0.025 232.9));
+  --md-sys-color-inverse-surface: light-dark(oklch(0.31 0.017 234.5), oklch(0.914 0.015 241.8));
+  --md-sys-color-inverse-on-surface: light-dark(oklch(0.956 0.015 241.8), oklch(0.31 0.017 234.5));
+  --md-sys-color-inverse-primary: light-dark(oklch(0.826 0.02 240.8), oklch(0.481 0.021 234.9));
   --background: light-dark(var(--md-sys-color-surface-container-low), var(--md-sys-color-surface));
   --foreground: var(--md-sys-color-on-surface);
   --card: light-dark(
@@ -233,23 +214,23 @@
   --border: var(--md-sys-color-outline-variant);
   --input: var(--md-sys-color-outline);
   --ring: var(--md-sys-color-secondary);
-  --radius: 0.75rem;
+  --radius: 0;
   /* M3's state layers: the content colour laid over a press at these opacities */
   --md-sys-state-hover-state-layer-opacity: 0.08;
   --md-sys-state-focus-state-layer-opacity: 0.1;
   --md-sys-state-pressed-state-layer-opacity: 0.1;
-  --verdict-passed: light-dark(oklch(0.528 0.14 150), oklch(0.78 0.16 150));
-  --verdict-wrong: light-dark(oklch(0.55 0.21 27), oklch(0.72 0.19 25));
-  --verdict-timeout: light-dark(oklch(0.549 0.13 70), oklch(0.8 0.14 75));
-  --verdict-crashed: light-dark(oklch(0.52 0.22 320), oklch(0.75 0.2 320));
-  --code-keyword: light-dark(oklch(0.48 0.16 290), oklch(0.78 0.13 290));
-  --code-name: light-dark(oklch(0.48 0.13 250), oklch(0.8 0.1 250));
-  --code-string: light-dark(oklch(0.5 0.12 150), oklch(0.8 0.12 150));
-  --code-number: light-dark(oklch(0.52 0.12 60), oklch(0.82 0.11 70));
-  --code-comment: light-dark(oklch(0.53 0.02 260), oklch(0.65 0.02 260));
+  --verdict-passed: light-dark(oklch(0.47 0.098 157.9), oklch(0.816 0.103 156));
+  --verdict-wrong: light-dark(oklch(0.497 0.123 16.8), oklch(0.839 0.089 16.5));
+  --verdict-timeout: light-dark(oklch(0.484 0.099 84.2), oklch(0.829 0.124 84.1));
+  --verdict-crashed: light-dark(oklch(0.493 0.104 300.4), oklch(0.836 0.099 302.9));
+  --code-keyword: light-dark(oklch(0.493 0.104 300.4), oklch(0.836 0.099 302.9));
+  --code-name: light-dark(oklch(0.482 0.102 253.4), oklch(0.828 0.087 257.2));
+  --code-string: light-dark(oklch(0.47 0.098 157.9), oklch(0.816 0.103 156));
+  --code-number: light-dark(oklch(0.484 0.099 84.2), oklch(0.829 0.124 84.1));
+  --code-comment: light-dark(oklch(0.497 0.025 235.5), oklch(0.722 0.025 236.1));
   /* apart from `accent`, which the editor's active line reads: a selection
        inside that line would otherwise vanish into it */
-  --code-selection: light-dark(oklch(0.86 0.06 250), oklch(0.45 0.08 250));
+  --code-selection: light-dark(oklch(0.869 0.049 233), oklch(0.412 0.051 231.6));
 }
 
 /* the scheme the viewer chose, which `light-dark()` reads off the root and
@@ -303,6 +284,19 @@ summary {
   --tw-prose-pre-bg: var(--muted);
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
+  /* authored prose keeps the reading scale and face: a lesson is read for
+       minutes at a time, the interface around it is scanned */
+  --text-headline: 1.375rem;
+  --text-headline--line-height: 1.25;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25rem;
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.5rem;
+  font-family: var(--font-prose);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
@@ -531,9 +525,8 @@ summary {
   text-transform: uppercase;
 }
 
-/* a heading is set tight, and breaks into lines of even length */
+/* a heading breaks into lines of even length */
 :is(h1, h2, h3) {
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 

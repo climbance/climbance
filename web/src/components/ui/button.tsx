@@ -5,14 +5,14 @@ import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
-// M3's common buttons at density -2: `web-app/design-system.md`. Round,
-// squaring toward 8px while pressed, with the state layer in place of a fade
+// M3's common buttons at density -2: `web-app/design-system.md`. Their corners
+// read the radius base, square at 0, with the state layer in place of a fade
 const disabledLabel = "disabled:text-on-surface/38"
 const disabledFill = "disabled:bg-on-surface/10"
-const pressed = "press-layer active:rounded-md"
+const pressed = "press-layer"
 
 const buttonVariants = cva(
-  `group/button relative inline-flex shrink-0 touch-target items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-[color,background-color,border-color,border-radius] duration-150 outline-none select-none focus-visible:border-ring disabled:pointer-events-none ${disabledLabel} aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0`,
+  `group/button relative inline-flex shrink-0 touch-target items-center justify-center rounded-lg border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-[color,background-color,border-color,border-radius] duration-150 outline-none select-none focus-visible:border-ring disabled:pointer-events-none ${disabledLabel} aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0`,
   {
     variants: {
       variant: {

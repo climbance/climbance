@@ -19,26 +19,26 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   keep the page's rhythm. A panel, a strip, a row and a dialog inset their
   content by `inset`, 16px, so stacked content lines up.
 - **The app is dense: M3 density -2.** The reader is an engineer who wants the
-  facts on one screen. Prose keeps its reading line height, measure and
+  facts on one screen. Prose keeps its reading size, line height, measure and
   spacing, and a press keeps its 48px target on a coarse pointer.
 - **The web's colours, type sizes, radii and state layers are Material 3's.**
-  Google's `material-color-utilities` generates the colour roles from an ink
-  seed, which `web/src/index.css` names with the library's version. Each
-  shadcn variable reads an M3 role. `Button`, `Toggle` and `Switch` set M3's
-  shapes in their variants. Every text colour holds WCAG AA on its surface.
+  `material-color-utilities` generates the colour roles as tonal palettes at
+  the brand's hue, and `web/src/index.css` names its version and tones. Each
+  shadcn variable reads an M3 role, and every text colour holds WCAG AA.
 - **Each colour token carries both schemes in one declaration**, and the root
   picks one. A token declared twice drifts.
-- **Every radius is derived from one base**, so one edit rounds the whole app.
-  At the 0.75rem base the radii are M3's shape scale, 4px to 32px.
+- **Every radius is derived from one base**, so one edit changes the corners
+  of the whole app. The base is 0, so every panel, press and field is square,
+  and only a status dot, a progress bar, a radio and a switch stay round.
 - **Every press is one of M3's common buttons.** The page's act is filled, a
   second way in is tonal or outlined, and a quiet control is a text button.
-  The act stands out by its fill, since every M3 button has one round shape.
+  The act stands out by its fill, since every press has the same square shape.
   A text button reads in the content colour, so it is not mistaken for the act.
-- **A press is round, and squares toward 8px while held**, as M3 Expressive's
-  buttons morph. `default` and `compact` presses are 32px, M3's at density -2,
-  `compact` with narrower padding. `hero` is 56px, for a hero's act, and
-  `icon` a 32px square. The label is M3's label-large, 14px at weight 500. On
-  a coarse pointer, an invisible area grows each press to M3's 48px target.
+- **A press is square, held or not.** `default` and `compact` presses are
+  32px, M3's at density -2, `compact` with narrower padding. `hero` is 56px,
+  for a hero's act, and `icon` a 32px square. The label reads at the meta
+  role, 12px at weight 500, and a hero's label at the body role. On a coarse
+  pointer, an invisible area grows each press to M3's 48px target.
 - **A press shows hover, focus and pressing as an M3 state layer, and
   disabled as M3 draws it.** The layer is its content colour over its
   container at 8%, 10% and 10%. Disabled, its container is at 10% and its
@@ -57,10 +57,10 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 ## Colour
 
 - **The primary ink marks the main act, progress and the current selection.**
-  An ink with no brand hue leaves colour to the verdicts. The act is the
+  An ink at low chroma leaves colour to the verdicts. The act is the
   page's act, and progress a progress bar's filled part and a card's steps.
   The selection is a selected tab's indicator, an on switch, a dragged resize
-  handle and a pressed chip, whose squarer corners keep it apart from the act.
+  handle and a pressed chip, told from the act by the outlined chips beside it.
   A picked answer or a map's selected node reads in the primary container.
   Links, hover colours and status dots never read in primary.
 - **A link reads in the content colour, and inside prose it is underlined.** A
@@ -79,7 +79,7 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 - **A running clock reads in `clock-running`, an alias of the passed
   verdict's green.** A clock in the text colour looked stopped. The alias
   keeps its own name, so the clock can change colour without the verdict.
-- **The neutrals are M3's neutral roles on the hue of slate.** The ground sits
+- **The neutrals are M3's neutral roles on the brand's hue.** The ground sits
   one surface container below the panels, so a panel reads as a raised sheet
   without a border, in light and in dark.
 - **The web opens in the browser's colour-scheme and carries a switch.** The
@@ -89,15 +89,14 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
 ## Type and code
 
 - **The type scale is named by the role a page reads a size in**: display
-  2rem, headline 1.375rem, title 1.125rem, body 1rem, meta 0.875rem and micro
-  0.75rem. A page asking for a size by its role cannot choose a size no other
-  page uses. Display reads over headline, headline over title, and title over
-  body, on every page, so a reader finds a page's outline by size alone.
+  19px, headline 16px, title 14px, body 13px, meta 12px and micro 11px. A page
+  asking for a size by its role cannot choose a size no other page uses.
+  Display reads over headline, headline over title, and title over body, on
+  every page, so a reader finds a page's outline by size alone.
 - **A page's title reads in the display role, and a section's heading in the
-  headline role**, both semibold and set tight. The two are the page's
-  landmarks, so they carry its weight. A practice screen's pane headings read
-  in the body or meta role instead, since its workspace gives its height to
-  the editor.
+  headline role**, both semibold. The two are the page's landmarks, so they
+  carry its weight. A practice screen's pane headings read in the body or
+  meta role instead, since its workspace gives its height to the editor.
 - **A panel's title reads in the title role, semibold, and a stat's value in
   the headline role at regular weight.** A panel such as "Your card
   progress" sits beside the reading, a step under its section headings.
@@ -106,10 +105,10 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   table's column heads. It reads in small mono capitals at the micro role.
 - **A table's head and a panel's strip read on the primary container tint.**
   The tint marks the line that names the rows under it.
-- **Code reads in one mono family, named as a token, and inside a line of
-  prose a step below the code role.** A reader who sees three mono families
-  reads three kinds of thing. The family's larger x-height makes mono at the
-  code role read larger than the prose around it.
+- **The interface and its code read in one mono face, JetBrains Mono, and
+  authored prose in Geist.** A lesson is read for minutes at a time, and a
+  proportional face reads faster over a long text. Inline code in prose reads
+  a step below the code role, since mono looks larger at the same size.
 - **One mapping colours Python wherever it appears.** The editor and a
   template's form map the language's tags to the same five code tokens. A form
   on a card is rendered from that mapping, since mounting an editor would ship
@@ -127,9 +126,10 @@ them. `.design-sync/NOTES.md` gives how a sync updates it.
   A line breaks where VS Code breaks one: at a space, after a comma, a dot or
   a closing bracket, or before an opening bracket. A word is cut only where
   none of those is near the edge.
-- **Authored prose reads on these tokens too.** Each of the markdown
-  renderer's own variables is bound to a token. A document's title reads at
-  the headline role, and its headings at the title role.
+- **Authored prose reads on these tokens too, at its own reading scale** on
+  `.prose`: body 1rem, title 1.125rem and headline 1.375rem. Each of the
+  markdown renderer's own variables is bound to a token. A document's title
+  reads at the headline role, and its headings at the title role.
 - **A link in authored prose that leaves the app carries a `↗` and opens in a
   new tab**, so a reader pressing a link to the Python docs is not taken out
   of a lesson unwarned.
