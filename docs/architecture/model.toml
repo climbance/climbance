@@ -209,7 +209,7 @@ runs = [
     "climb.feedback",
     "climb.glicko",
     "climb.graduation", "climb.grouping", "climb.ids",
-    "climb.knowledge", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
+    "climb.knowledge", "climb.lab", "climb.ladder", "climb.ladder_rows", "climb.log", "climb.matches",
     "climb.mint", "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings",
     "climb.recall", "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
     "climb.sitting", "climb.solution_claims", "climb.solutions", "climb.standing",
@@ -643,12 +643,13 @@ id = "lab"
 kind = "component"
 container = "api"
 name = "Lab"
-role = "Answers the lab's routes under /api/lab, for the users the lab feature answers, and runs a session of workers in the sandbox."
+role = "Answers the lab's routes under /api/lab, for the users the lab feature answers, and runs each request through a system of workers in the sandbox."
 doc = "api/lab.md"
 src = [
     "src/climb/api/lab.py",
     "src/climb/lab/__init__.py",
     "src/climb/lab/session.py",
+    "src/climb/lab/system.py",
 ]
 
 [[element]]

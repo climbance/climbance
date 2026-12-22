@@ -24,7 +24,7 @@ def test_the_session_answers_a_line_for_its_start_each_worker_and_each_operation
         {"first": FAILS, "broken": "x = 1\n"}, ("first", {"items": [7]}), ("first", {"items": []})
     )
     assert ready == {"ready": True}
-    assert first == {"inputs": ["items"]}
+    assert first == {"inputs": ["items"], "optional": []}
     assert "this code has none" in broken["error"]
     assert output["output"] == 7 and output["elapsed_ms"] >= 0
     assert "output" not in error
@@ -40,7 +40,12 @@ def test_an_error_shows_the_worker_s_own_lines_and_no_other():
 @pytest.mark.parametrize("header", ["*parts", "**options"])
 def test_a_variadic_parameter_is_no_named_input(header: str):
     _, loaded = served({"f": f"def f(a, {header}):\n    pass\n"})
-    assert loaded == {"inputs": ["a"]}
+    assert loaded == {"inputs": ["a"], "optional": []}
+
+
+def test_an_input_with_a_default_is_optional():
+    _, loaded = served({"f": "def f(a, b=None, *, c, d=1):\n    pass\n"})
+    assert loaded == {"inputs": ["a", "b", "c", "d"], "optional": ["b", "d"]}
 
 
 @pytest.mark.parametrize(

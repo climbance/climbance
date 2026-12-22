@@ -60,10 +60,7 @@ flowchart LR
         climb_generation["generation"]
         climb_mutation["mutation"]
     end
-    subgraph g3["Sandbox"]
-        climb_lab["lab"]
-    end
-    subgraph g4["API and Command line"]
+    subgraph g3["API and Command line"]
         climb_attempt_claims["attempt_claims"]
         climb_calls["calls"]
         climb_caps["caps"]
@@ -95,6 +92,9 @@ flowchart LR
         climb_verifications["verifications"]
         climb_writing_history["writing_history"]
     end
+    subgraph g4["API and Sandbox"]
+        climb_lab["lab"]
+    end
     subgraph g5["API, Sandbox and Command line"]
         climb_runner["runner"]
     end
@@ -103,6 +103,7 @@ flowchart LR
     climb_api --> climb_difficulty
     climb_api --> climb_drafts
     climb_api --> climb_feedback
+    climb_api --> climb_lab
     climb_api --> climb_ladder_rows
     climb_api --> climb_pick
     climb_api --> climb_recall

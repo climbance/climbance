@@ -13,11 +13,59 @@ of this application.
 - **`/api/lab/starter` answers the code the editor opens on.** The starter code
   lives in the engine, and no store holds it.
 
+## A request through a system
+
+`POST /api/lab/requests` takes a system and its inputs, runs the request and
+answers the output with the traces. The system is data the client sends, so
+the engine names no particular system and stores none.
+
+```json
+{
+  "system": {
+    "inputs": ["text"],
+    "workers": {"split": "<code>", "count": "<code>"},
+    "connections": [
+      {"source": "text", "worker": "split", "input": "text"},
+      {"source": "split", "worker": "count", "input": "parts"}
+    ],
+    "output": "count"
+  },
+  "inputs": {"text": "..."}
+}
+```
+
+- **A connection starts at a system input or at a worker, and ends at one
+  named input of a worker.** It delivers the value unchanged. System inputs
+  and workers share one set of names, so `source` names one thing.
+- **A wrong system is refused with a 422 before any operation starts.** The
+  message lists the problems, one per line. A loop, an unknown name or two
+  connections to one input is refused before the sandbox starts.
+- **A worker's own inputs are checked once the session has loaded it.** The API
+  process never parses a learner's code. An input with a default can stay
+  unconnected.
+- **Workers run one at a time, each after every worker it receives from.**
+  Every worker runs, including one whose output nothing receives.
+- **A failing worker ends the request.** The response holds its error, and the
+  traces up to and including the failed operation.
+- **Each request opens a session of its own.** A worker's globals never reach
+  the next request.
+- **A revision is a hash of the system's code, connections, inputs and
+  output.** A revision is not stored, so a
+  counter would have no home.
+  Undoing an edit gives the earlier revision again.
+- **One millisecond of execution is one simulated second.** A trace holds the
+  simulated duration alone. The scale is a first guess, to be adjusted once
+  the lab is in use.
+- **A sandbox that fails answers a 503 and no traces.** The fault says nothing
+  about a worker. The API writes the reason to its log.
+- **No cap counts a user's requests.** The author alone reaches the route, and
+  the broker runs one session at a time. A cap is needed before a deployment
+  switches the `lab` feature on.
+
 ## A session of workers
 
 A session runs a set of workers in one sandbox. A worker is a piece of Python
 the learner wrote, and an operation is one worker's work on one set of inputs.
-No route opens a session yet.
 
 - **A session knows workers by name and nothing of the system they belong
   to.** The caller chooses the workers, the order of the operations and each
@@ -52,7 +100,7 @@ The entry process reads one JSON line at a time and answers each with one line:
 ```text
 → {"workers": {"<name>": "<code>"}, "limit_ms": 5000}
 ← {"ready": true}
-← {"inputs": ["<parameter>"]} or {"error": "..."}, a line per worker
+← {"inputs": ["<parameter>"], "optional": []} or {"error": "..."}, a line per worker
 → {"worker": "<name>", "inputs": {"<parameter>": ...}}
 ← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
 ```

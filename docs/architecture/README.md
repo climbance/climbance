@@ -208,7 +208,7 @@ flowchart TB
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
-        lab["Lab<br/>Answers the lab's routes under /api/lab, for the users the lab feature answers, and runs a session of workers in the sandbox."]
+        lab["Lab<br/>Answers the lab's routes under /api/lab, for the users the lab feature answers, and runs each request through a system of workers in the sandbox."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers

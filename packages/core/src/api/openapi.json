@@ -2524,6 +2524,44 @@
           }
         }
       }
+    },
+    "/api/lab/requests": {
+      "post": {
+        "summary": "Requested",
+        "operationId": "requested_api_lab_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemRun"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4830,6 +4868,10 @@
         ],
         "title": "Client"
       },
+      "Code": {
+        "type": "string",
+        "maxLength": 65536
+      },
       "Concept": {
         "properties": {
           "id": {
@@ -4903,6 +4945,28 @@
         ],
         "title": "ConnectedAccount",
         "description": "A provider's account the user signs in through, by the address its latest\nsign-in gave."
+      },
+      "Connection": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "worker": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "input": {
+            "$ref": "#/components/schemas/Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "worker",
+          "input"
+        ],
+        "title": "Connection",
+        "description": "`source` is a system input, or a worker whose output is passed."
       },
       "CorpusRow": {
         "properties": {
@@ -5581,6 +5645,27 @@
         "title": "InsertSuggestion"
       },
       "JsonValue": {},
+      "LabRequest": {
+        "properties": {
+          "system": {
+            "$ref": "#/components/schemas/System"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "system",
+          "inputs"
+        ],
+        "title": "LabRequest"
+      },
       "Label": {
         "properties": {
           "mode": {
@@ -6182,6 +6267,11 @@
           "status"
         ],
         "title": "ModuleStatusChange"
+      },
+      "Name": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
       },
       "Named": {
         "properties": {
@@ -8805,6 +8895,85 @@
         ],
         "title": "Synced"
       },
+      "System": {
+        "properties": {
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Inputs"
+          },
+          "workers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Code"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Workers"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "title": "Connections"
+          },
+          "output": {
+            "$ref": "#/components/schemas/Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inputs",
+          "workers",
+          "connections",
+          "output"
+        ],
+        "title": "System"
+      },
+      "SystemRun": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/Trace"
+            },
+            "type": "array",
+            "title": "Traces"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "traces"
+        ],
+        "title": "SystemRun",
+        "description": "What one request did. `error` is the failing worker's."
+      },
       "Taken": {
         "properties": {
           "card_slug": {
@@ -9330,6 +9499,58 @@
           "started_at"
         ],
         "title": "Timer"
+      },
+      "Trace": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "simulated_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "revision",
+          "inputs"
+        ],
+        "title": "Trace",
+        "description": "One operation. `simulated_seconds` is absent where the worker's process\nended with it."
       },
       "Tried": {
         "properties": {

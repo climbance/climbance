@@ -37,9 +37,11 @@ class SessionFailed(RuntimeError):
 
 
 class Loaded(BaseModel):
-    """A worker's inputs, or why it could not load."""
+    """A worker's inputs, or why it could not load. `optional` names the inputs
+    with a default."""
 
     inputs: list[str] = []
+    optional: list[str] = []
     error: str | None = None
 
 

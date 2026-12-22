@@ -12,6 +12,7 @@ GATED = [
     ("GET", "/api/sittings/s1/assistant", None),
     ("POST", "/api/problems/p1/sittings", ASSISTED),
     ("GET", "/api/lab/starter", None),
+    ("POST", "/api/lab/requests", {"system": {}, "inputs": {}}),
 ]
 
 

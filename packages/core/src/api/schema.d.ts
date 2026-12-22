@@ -1069,6 +1069,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/lab/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Requested */
+    post: operations['requested_api_lab_requests_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1818,6 +1835,7 @@ export interface components {
      * @enum {string}
      */
     Client: 'web';
+    Code: string;
     /**
      * Concept
      * @description A concept as the content browser reads it: `cli/seed.md`. Replaced
@@ -1851,6 +1869,15 @@ export interface components {
       provider: components['schemas']['Provider'];
       /** Email */
       email: string;
+    };
+    /**
+     * Connection
+     * @description `source` is a system input, or a worker whose output is passed.
+     */
+    Connection: {
+      source: components['schemas']['Name'];
+      worker: components['schemas']['Name'];
+      input: components['schemas']['Name'];
     };
     /** CorpusRow */
     CorpusRow: {
@@ -2127,6 +2154,14 @@ export interface components {
       path: 'solve.py';
     };
     JsonValue: unknown;
+    /** LabRequest */
+    LabRequest: {
+      system: components['schemas']['System'];
+      /** Inputs */
+      inputs: {
+        [key: string]: components['schemas']['JsonValue'];
+      };
+    };
     /**
      * Label
      * @description The one mode the solver picked. A skipped label sends no request.
@@ -2368,6 +2403,7 @@ export interface components {
       module_id: string;
       status: components['schemas']['ModuleStatus'];
     };
+    Name: string;
     /**
      * Named
      * @description One template of the card, as the trainer lists it: what it is called,
@@ -3392,6 +3428,31 @@ export interface components {
         [key: string]: number;
       };
     };
+    /** System */
+    System: {
+      /** Inputs */
+      inputs: components['schemas']['Name'][];
+      /** Workers */
+      workers: {
+        [key: string]: components['schemas']['Code'];
+      };
+      /** Connections */
+      connections: components['schemas']['Connection'][];
+      output: components['schemas']['Name'];
+    };
+    /**
+     * SystemRun
+     * @description What one request did. `error` is the failing worker's.
+     */
+    SystemRun: {
+      /** Revision */
+      revision: string;
+      output?: components['schemas']['JsonValue'];
+      /** Error */
+      error?: string | null;
+      /** Traces */
+      traces: components['schemas']['Trace'][];
+    };
     /**
      * Taken
      * @description The pick the board showed, which the user took.
@@ -3587,6 +3648,26 @@ export interface components {
       device?: string | null;
       /** Pauses */
       pauses?: components['schemas']['Pause'][];
+    };
+    /**
+     * Trace
+     * @description One operation. `simulated_seconds` is absent where the worker's process
+     *     ended with it.
+     */
+    Trace: {
+      /** Worker */
+      worker: string;
+      /** Revision */
+      revision: string;
+      /** Inputs */
+      inputs: {
+        [key: string]: components['schemas']['JsonValue'];
+      };
+      output?: components['schemas']['JsonValue'];
+      /** Error */
+      error?: string | null;
+      /** Simulated Seconds */
+      simulated_seconds?: number | null;
     };
     /**
      * Tried
@@ -5709,6 +5790,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Starter'];
+        };
+      };
+    };
+  };
+  requested_api_lab_requests_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LabRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SystemRun'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

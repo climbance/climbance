@@ -77,10 +77,15 @@ def load(name: str, code: str) -> Callable[..., Any]:
     return module.__dict__[function]
 
 
-def inputs_of(function: Callable[..., Any]) -> list[str]:
+def inputs_of(function: Callable[..., Any]) -> dict[str, list[str]]:
+    """Every input, and those with a default, which can be left out."""
     variadic = (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
     parameters = inspect.signature(function).parameters.values()
-    return [each.name for each in parameters if each.kind not in variadic]
+    named = [each for each in parameters if each.kind not in variadic]
+    return {
+        "inputs": [each.name for each in named],
+        "optional": [each.name for each in named if each.default is not each.empty],
+    }
 
 
 def described(error: BaseException, name: str, limit_ms: int) -> str:
@@ -143,7 +148,7 @@ def serve(into: IO[str], out: IO[str]) -> None:
     for name, code in header["workers"].items():
         try:
             workers[name] = timer.run(lambda name=name, code=code: load(name, code))
-            send(json.dumps({"inputs": inputs_of(workers[name])}))
+            send(json.dumps(inputs_of(workers[name])))
         except BaseException as error:
             send(json.dumps({"error": described(error, name, timer.limit_ms)}))
 

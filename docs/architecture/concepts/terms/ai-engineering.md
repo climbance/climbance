@@ -25,13 +25,23 @@ Engineering module, and for a run under the harness. Every file in
   call the driver writes on its standard output, and is the only thing the
   sandbox reaches.
 
-## Lab sessions
+## Systems and lab sessions
 
+- **System**: lab workers and the connections between them, with named inputs
+  and one output.
+- **Connection**: the delivery of a system input, or of one worker's output, to
+  a named input of a worker.
 - **Lab worker** (worker): the part of a system that executes learner-written
   Python. Its code holds one public function, whose parameters are its inputs.
 - **Operation**: one lab worker's work on one request or input.
 - **Lab session**: a set of lab workers loaded in one sandbox, running one
   operation at a time until the caller ends it.
+- **Trace**: the record of one operation: its worker, revision, inputs, output
+  or error, and simulated duration.
+- **Revision**: a fixed version of one system, named by a hash of its code and
+  connections. Each edit creates a revision.
+- **Simulated time**: the lab's own clock. One millisecond of a worker's
+  execution takes one simulated second.
 
 ## Planned
 
@@ -45,12 +55,6 @@ lab's history is recorded.
   edits their code and inspects the results.
 - **Lab runtime**: the server process that executes lab work independently of
   the API. Distinct from a lab worker.
-- **Trace**: the record of one operation: its revision, inputs, outputs,
-  simulated time and resources used.
-- **Revision**: a fixed version of one system in a lab. Each edit creates a
-  revision.
-- **Simulated time**: the lab's own clock, which the learner can pause or
-  fast-forward.
 - **Verification report**: the record of one check of a system against a
   project's requirements. Distinct from a `Verification`, which executes a
   solution against a problem's cases.
