@@ -63,6 +63,23 @@ the engine names no particular system and stores none.
   the broker runs one session at a time. A cap is needed before a deployment
   switches the `lab` feature on.
 
+## The starter
+
+A splitter turns a report into passages, and a ranker returns the passage that
+shares the most words with the question. The code that runs a system knows
+nothing of the starter, so another starter is a change of data.
+
+- **The starter answers its sample question wrongly on purpose.** The splitter
+  separates each heading from its text, so every pressure passage scores the
+  same and the ranker returns the first. The learner finds the cause in the
+  traces and repairs the splitter.
+- **The sample question names a section other than the first**, since the
+  starter is right about the first one by chance.
+- **The starter's code and report say nothing of the flaw.** A hint would
+  leave the learner nothing to find.
+- **The report is short enough to read in full.** The lab does not say that an
+  answer is wrong, so the learner checks the answer against the report.
+
 ## A session of workers
 
 A session runs a set of workers in one sandbox. A worker is a piece of Python

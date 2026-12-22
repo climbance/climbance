@@ -649,6 +649,7 @@ src = [
     "src/climb/api/lab.py",
     "src/climb/lab/__init__.py",
     "src/climb/lab/session.py",
+    "src/climb/lab/starter.py",
     "src/climb/lab/system.py",
 ]
 

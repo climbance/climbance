@@ -10,6 +10,7 @@ from pydantic import JsonValue
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
 from climb.lab import system
+from climb.lab.starter import STARTER
 from climb.lab.system import InvalidSystem, System, operation_order, run_request
 
 USER = "u-4f9c2a"
@@ -194,4 +195,27 @@ def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     client = browsing(database, USER, features=["lab"])
     ran = client.post("/api/lab/requests", json=client.get("/api/lab/starter").json())
-    assert ran.status_code == 200 and ran.json()["error"] is None
+    assert ran.status_code == 200 and ran.json()["output"] == "The maximum pressure is 6 bar."
+
+
+async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right():
+    """The starter is right about the first section alone, whatever is asked."""
+    by_section = (
+        "def split(report):\n"
+        "    return ['#' + part for part in report.split('#') if part.strip()]\n"
+    )
+    given = STARTER.system
+    edited = given.model_copy(update={"workers": given.workers | {"splitter": by_section}})
+    pressures = {"north": 6, "south": 4, "east": 9, "west": 5}
+
+    async def right(asked: System) -> list[str]:
+        found = []
+        for name, bar in pressures.items():
+            question = f"What is the maximum pressure at pump station {name}?"
+            done = await run_request(asked, STARTER.inputs | {"question": question})
+            if f"{bar} bar" in str(done.output):
+                found.append(name)
+        return found
+
+    assert await right(given) == ["north"]
+    assert await right(edited) == list(pressures)
