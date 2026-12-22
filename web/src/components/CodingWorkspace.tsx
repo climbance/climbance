@@ -382,7 +382,6 @@ export function EditorWithResults({
   )
 }
 
-// Keep every pane mounted when the learner switches views on a narrow screen.
 export function PracticePanes({
   problem,
   code,
@@ -392,24 +391,47 @@ export function PracticePanes({
   problem: ReactNode
   code: ReactNode
   assistant?: ReactNode
-  // a pane to switch to on a phone, each time `at` moves
   show?: { name: string; at: number }
 }) {
-  const desk = useMedia(DESK)
-  const [active, setActive] = useState('Problem')
-  const [shown, setShown] = useState(show?.at)
-  if (show && show.at !== shown) {
-    setShown(show.at)
-    setActive(show.name)
-  }
   const panes = [
     { name: 'Problem', content: problem },
     { name: 'Code', content: code },
     ...(assistant ? [{ name: 'Assistant', content: assistant }] : []),
   ]
+  return (
+    <WorkspacePanes
+      id={`practice-${panes.length}`}
+      sizes={assistant ? [30, 40, 30] : [40, 60]}
+      panes={panes}
+      show={show}
+    />
+  )
+}
+
+// Keep every pane mounted when the learner switches views on a narrow screen.
+export function WorkspacePanes({
+  id,
+  sizes,
+  panes,
+  show,
+}: {
+  // names the widths the browser keeps
+  id: string
+  sizes: number[]
+  panes: { name: string; content: ReactNode }[]
+  // a pane to switch to on a phone, each time `at` moves
+  show?: { name: string; at: number }
+}) {
+  const desk = useMedia(DESK)
+  const [active, setActive] = useState(panes[0].name)
+  const [shown, setShown] = useState(show?.at)
+  if (show && show.at !== shown) {
+    setShown(show.at)
+    setActive(show.name)
+  }
   if (desk)
     return (
-      <Split id={`practice-${panes.length}`} sizes={assistant ? [30, 40, 30] : [40, 60]}>
+      <Split id={id} sizes={sizes}>
         {panes.map(({ content }) => content)}
       </Split>
     )

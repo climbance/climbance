@@ -67,7 +67,7 @@ an author account. The last column describes each page's behavior in detail.
 | `/knowledge/:module/exam` | takes a test, then reads its results | Page frame | [`knowledge/test`](pages/knowledge/test/README.md) |
 | `/knowledge/:module/lessons/:lesson` | redirects to the lesson's subtopic, at the lesson | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
 | `/ai-engineering` | opens the lab | Page frame | [`lab`](pages/lab/README.md) |
-| `/ai-engineering/lab` | edits a Python draft | Workspace | [`lab`](pages/lab/README.md) |
+| `/ai-engineering/lab` | edits a system's workers, sends a request and compares it with the one before | Workspace | [`lab`](pages/lab/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |

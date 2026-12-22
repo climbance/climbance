@@ -1,7 +1,7 @@
 # The AI Engineering pages
 
 The section's home at `/ai-engineering`, and the lab at `/ai-engineering/lab`,
-where a user edits Python. The lab runs no code yet.
+where a user edits a system's workers and sends requests through it.
 
 - **The home holds one press, which opens the lab.** The home stands between
   the app's root and the lab, since the lab's symbol leads to the root. A root
@@ -16,11 +16,38 @@ where a user edits Python. The lab runs no code yet.
   `../shell/README.md` gives the toolbar.
 - **The editor waits for the API's answer**, so a user the API refuses never
   sees it.
-- **The draft is kept in the browser tab's session storage.** It survives a
-  reload and a visit to another page, and ends with the tab. The first visit
-  opens on the starter code.
+- **The draft is kept in the browser tab's session storage.** It holds each
+  worker's code and each input's text. It survives a reload and a visit to
+  another page, and ends with the tab. The first visit opens on the starter
+  system. A draft of an earlier starter is dropped, since two systems can share
+  a worker's name alone.
 - **The lab is loaded when first opened**, since the editor is a large part of
   the bundle.
+
+## A request and its traces
+
+The workers stand beside the request, one tab per worker. A phone shows one of
+the two panes at a time.
+
+- **The page draws whatever system the API serves.** It reads the workers, the
+  inputs and the traces from the data, and knows no system by name.
+- **The user edits code and inputs alone.** The page has no control to add or
+  remove a worker or a connection.
+- **An edit applies from the next request.** A request carries the whole
+  system, so an edit made while the system works leaves that request unchanged.
+- **An input is typed as text where its sample is text, and as JSON
+  otherwise.** A question typed with quotation marks around it would read as a
+  mistake.
+- **The latest request reads beside the one before it.** Each operation is
+  tagged where its code, its inputs or its output changed. A changed input is
+  tagged too, since another question could otherwise read as the effect of an
+  edit. A part that stayed the same reads once.
+- **A refused system leaves the traces in place.** The reason reads above
+  them. A refused request ran no operation to compare.
+- **The traces end with the page.** A reload keeps the draft and loses them,
+  since nothing stores a request yet.
+- **A block draws the first 20,000 characters of a value, or 200 items.** An
+  output can weigh a megabyte, which would hold up the page.
 
 ## The import boundary
 

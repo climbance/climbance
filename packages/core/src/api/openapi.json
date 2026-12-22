@@ -8228,16 +8228,24 @@
       },
       "Starter": {
         "properties": {
-          "code": {
-            "type": "string",
-            "title": "Code"
+          "system": {
+            "$ref": "#/components/schemas/System"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
           }
         },
         "type": "object",
         "required": [
-          "code"
+          "system",
+          "inputs"
         ],
-        "title": "Starter"
+        "title": "Starter",
+        "description": "The system the lab opens on, and the inputs of its first request."
       },
       "Starting": {
         "properties": {

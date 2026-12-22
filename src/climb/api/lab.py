@@ -9,13 +9,13 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 
 from climb.api.context import Feature, switched_on
 from climb.lab.session import SessionFailed
-from climb.lab.system import InvalidSystem, System, SystemRun, run_request
+from climb.lab.system import Connection, InvalidSystem, System, SystemRun, run_request
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/lab", dependencies=[switched_on(Feature.LAB)])
 
-STARTER = '''\
+SPLITTER = '''\
 def split(report: str) -> list[str]:
     """Split a report into passages, one per paragraph."""
     return [part.strip() for part in report.split("\\n\\n") if part.strip()]
@@ -23,12 +23,26 @@ def split(report: str) -> list[str]:
 
 
 class Starter(BaseModel):
-    code: str
+    """The system the lab opens on, and the inputs of its first request."""
+
+    system: System
+    inputs: dict[str, JsonValue]
+
+
+STARTER = Starter(
+    system=System(
+        inputs=["report"],
+        workers={"splitter": SPLITTER},
+        connections=[Connection(source="report", worker="splitter", input="report")],
+        output="splitter",
+    ),
+    inputs={"report": "The first paragraph.\n\nThe second paragraph."},
+)
 
 
 @router.get("/starter")
 def starter() -> Starter:
-    return Starter(code=STARTER)
+    return STARTER
 
 
 class LabRequest(BaseModel):

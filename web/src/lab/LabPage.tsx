@@ -1,12 +1,10 @@
 import { LAB, OF } from '@climb/core'
-import { Code2 } from 'lucide-react'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
-import { CodeEditor } from '@/components/CodeEditor'
-import { WorkspaceFrame, WorkspacePane } from '@/components/CodingWorkspace'
+import { WorkspaceFrame } from '@/components/CodingWorkspace'
 import { Loaded } from '@/components/Loaded'
-import { draftOf, keepDraft } from '@/lab/draft'
+import { Workspace } from '@/lab/Workspace'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // `web-app/pages/lab/README.md`. The editor waits for the API's answer, so a
@@ -24,19 +22,15 @@ export function LabPage() {
 
   return (
     <WorkspaceFrame title={LAB}>
-      <div className="min-h-0 flex-1 px-4 pb-4">
-        <Loaded of={OF.lab} state={state} blankWhen={() => false}>
-          {({ code }) => (
-            <WorkspacePane label="worker.py" icon={<Code2 />} flush>
-              <CodeEditor
-                initial={() => draftOf() ?? code}
-                onChange={keepDraft}
-                onSubmit={() => {}}
-              />
-            </WorkspacePane>
-          )}
-        </Loaded>
-      </div>
+      {state.data ? (
+        <Workspace starter={state.data} />
+      ) : (
+        <div className="px-4">
+          <Loaded of={OF.lab} state={state}>
+            {() => null}
+          </Loaded>
+        </div>
+      )}
     </WorkspaceFrame>
   )
 }

@@ -1190,7 +1190,7 @@ id = "web-lab"
 kind = "component"
 container = "web-app"
 name = "Web lab"
-role = "The AI Engineering home, and the lab: a workspace with a Python editor over a draft kept in the browser tab."
+role = "The AI Engineering home, and the lab: a system's workers in an editor, beside a request and what each operation did."
 doc = "web-app/pages/lab/README.md"
 src = ["web/src/lab/*"]
 
@@ -1844,8 +1844,8 @@ access = "reads"
 [[relation]]
 from = "web-lab"
 to = "lab"
-label = "reads the starter code"
-access = "reads"
+label = "reads the starter system and sends requests through it"
+access = "writes"
 
 [[relation]]
 from = "web-lab"

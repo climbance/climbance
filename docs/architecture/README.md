@@ -110,7 +110,7 @@ flowchart TB
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
-        web_lab["Web lab<br/>The AI Engineering home, and the lab: a workspace with a Python editor over a draft kept in the browser tab."]
+        web_lab["Web lab<br/>The AI Engineering home, and the lab: a system's workers in an editor, beside a request and what each operation did."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, and a recall."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]
@@ -119,7 +119,7 @@ flowchart TB
     end
     web_author -.->|"reads each author page's figures"| api
     web_author -.->|"draws the author pages' labels"| core_package
-    web_lab -.->|"reads the starter code"| api
+    web_lab -->|"reads the starter system and sends requests through it"| api
     web_lab -.->|"edits a draft in the sitting's editor"| web_sitting
     web_lab -.->|"draws the lab's labels"| core_package
     web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
@@ -262,7 +262,7 @@ flowchart TB
     web_app -->|"sends a note to the author"| feedback
     feedback -->|"appends each note"| database
     web_app -.->|"reads each author page's figures"| author_reads
-    web_app -.->|"reads the starter code"| lab
+    web_app -->|"reads the starter system and sends requests through it"| lab
     author_reads -.->|"counts and lists the store's records"| database
     web_app -->|"signs in and out"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database

@@ -10,8 +10,9 @@ of this application.
   alone, and a signed-in learner receives 404.
 - **The feature check sits on the router**, so a route added later is guarded
   without a check of its own.
-- **`/api/lab/starter` answers the code the editor opens on.** The starter code
-  lives in the engine, and no store holds it.
+- **`/api/lab/starter` answers the system the lab opens on, with the inputs of
+  its first request.** The starter lives in the engine as data, and no store
+  holds it.
 
 ## A request through a system
 

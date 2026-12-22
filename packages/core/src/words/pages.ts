@@ -61,6 +61,28 @@ export const AUTHOR_TITLE = 'Author';
 export const LAB = 'Lab';
 export const LAB_LINE = 'Build and run your own AI lab.';
 export const OPEN_LAB = 'Open your lab';
+export const LAB_WORDS = {
+  workers: 'Workers',
+  request: 'Request',
+  send: 'Send the request',
+  sending: 'The system is working…',
+  notJson: 'This input has to be JSON.',
+  empty: 'Send the request to see what each worker receives and returns.',
+  latest: 'Latest',
+  previous: 'Previous',
+  answer: 'Answer',
+  noAnswer: 'No answer: a worker failed.',
+  operations: 'Operations',
+  code: 'Code that ran',
+  inputs: 'Inputs',
+  output: 'Output',
+  notReached: 'Did not run.',
+  changed: { code: 'code changed', inputs: 'inputs changed', output: 'output changed' },
+  // the previous request's duration, then the latest's
+  took: (seconds: number[]) =>
+    `${seconds.map((each) => Number(each.toPrecision(2))).join(' → ')} simulated s`,
+  more: (count: number) => `${count} more not shown`,
+} as const;
 
 // the board
 export const PICK_HEADING = 'Next';

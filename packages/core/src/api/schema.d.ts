@@ -3183,10 +3183,16 @@ export interface components {
       /** Cost */
       cost: number;
     };
-    /** Starter */
+    /**
+     * Starter
+     * @description The system the lab opens on, and the inputs of its first request.
+     */
     Starter: {
-      /** Code */
-      code: string;
+      system: components['schemas']['System'];
+      /** Inputs */
+      inputs: {
+        [key: string]: components['schemas']['JsonValue'];
+      };
     };
     /** Starting */
     Starting: {

@@ -19,7 +19,7 @@
             "paths": [
               {
                 "name": "@climb/core",
-                "allowImportNames": ["LAB", "LAB_LINE", "NOT_FOUND", "OF", "OPEN_LAB", "SECTION_AI_ENGINEERING"],
+                "allowImportNames": ["LAB", "LAB_LINE", "LAB_WORDS", "NOT_FOUND", "OF", "OPEN_LAB", "SECTION_AI_ENGINEERING"],
                 "message": "The lab imports no Algorithms or Knowledge rule. Add a shared name to this list."
               }
             ],
