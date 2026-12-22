@@ -1,14 +1,15 @@
 # ADR 0002. Admit lab work separately from submissions
 
-**Accepted on 19 December 2026.** Implementation is **Planned**.
+**Accepted on 19 December 2026.** The separate slots have shipped. The lab
+runtime is **Planned**.
 
 ## Context
 
-The [broker](../broker/README.md) admits all sandbox work under one lock. A
-lab worker can wait for a model while holding the only slot. A submission can
-then exceed its queue deadline before the judge runs any code.
+The [broker](../broker/README.md) admitted all sandbox work under one lock. A
+lab worker could wait for a model while holding the only slot. A submission
+could then exceed its queue deadline before the judge ran any code.
 
-The single lock also protects verdicts. A submission is judged by wall clock,
+The single lock also protected verdicts. A submission is judged by wall clock,
 so CPU load beside it can change a verdict near the time limit.
 
 ## Decision
@@ -54,6 +55,3 @@ Move the lab runtime and its sandbox capacity to a separate host if overlap
 changes verdicts, degrades responsiveness or exhausts available capacity.
 Keep the lab's API stable across that move. Reassess the deployment
 before a lab can continue in the background after its learner leaves.
-
-When this ships, update the broker's rule that a submission runs beside no
-other work.

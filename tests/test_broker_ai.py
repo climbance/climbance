@@ -9,7 +9,7 @@ from climb_harness.task import AITask
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
-from climb.broker import ai, create_app
+from climb.broker import create_app, relay
 from climb.broker.container import DRIVER
 from climb.runner.ai import Socket, through_broker
 
@@ -75,7 +75,7 @@ def broker(stopped: list[str]) -> Iterator[TestClient]:
         clear=lambda: None,
         pull=lambda: None,
         stop=stopped.append,
-        spawn=lambda _: [sys.executable, "-c", DRIVER],
+        ai_spawn=lambda _: [sys.executable, "-c", DRIVER],
     )
     with TestClient(app) as client:
         yield client
@@ -111,7 +111,7 @@ def test_a_relayed_grading_equals_a_local_one(broker, task):
 
 def test_a_grading_past_the_deadline_is_stopped(broker, task, stopped, monkeypatch):
     """A driver that never answers is killed, its container stopped by name."""
-    monkeypatch.setattr(ai, "AI_SECONDS", 1)
+    monkeypatch.setattr(relay, "AI_SECONDS", 1)
     code = "import time\n\ndef index(documents, seed):\n    time.sleep(30)\n"
     graded = grade(task, code, "visible", launch=relayed(broker), models=Lengths())
     assert "expired" in (graded.error or "")
@@ -119,7 +119,7 @@ def test_a_grading_past_the_deadline_is_stopped(broker, task, stopped, monkeypat
 
 
 def test_a_driver_reply_past_the_line_limit_stops_the_run(broker, task, stopped, monkeypatch):
-    monkeypatch.setattr(ai, "AI_LINE", 16)
+    monkeypatch.setattr(relay, "AI_LINE", 16)
     graded = grade(task, NEAREST, "visible", launch=relayed(broker), models=Lengths())
     assert "overflowed" in (graded.error or "")
     assert len(stopped) == 1

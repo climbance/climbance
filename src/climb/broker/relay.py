@@ -1,13 +1,12 @@
-"""An AI task's run: the driver's lines relayed both ways over one WebSocket.
-
-The container's standard streams are its only channel, so a model call leaves
-the sandbox as a line the API answers. `sandbox/README.md` gives why.
-"""
+"""An AI run or a lab session: the container's lines relayed both ways over one
+WebSocket. The container's standard streams are its only channel, as
+`sandbox/README.md` gives."""
 
 import asyncio
 import contextlib
 import json
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
@@ -20,23 +19,48 @@ AI_SECONDS = 600 + STARTUP_MS / 1000
 AI_OUTPUT = 256 << 20
 # one line: an `embed` call carries a corpus's texts
 AI_LINE = 64 << 20
-# the tail of the driver's standard error a failed grading reports
+# the same three for a lab session, whose caller ends it. The seconds are a
+# backstop, so no caller holds the slot for good
+LAB_SECONDS = 120 + STARTUP_MS / 1000
+LAB_OUTPUT = 64 << 20
+LAB_LINE = 4 << 20
+# the tail of the entry process's standard error a failed run reports
 STDERR_TAIL = 2000
 
 type Spawn = Callable[[str], list[str]]
+
+
+@dataclass(frozen=True)
+class Limits:
+    seconds: float
+    output: int
+    line: int
+
 
 router = APIRouter()
 
 
 @router.websocket("/ai-run")
 async def ai_run(socket: WebSocket) -> None:
-    """The first message is the driver's header, and each later one a line
-    for its standard input. Each reply is `{"line": ...}`, and the last
+    state = socket.app.state
+    limits = Limits(AI_SECONDS, AI_OUTPUT, AI_LINE)
+    await _admitted(socket, state.submission_slot, state.ai_spawn, limits)
+
+
+@router.websocket("/lab-run")
+async def lab_run(socket: WebSocket) -> None:
+    state = socket.app.state
+    limits = Limits(LAB_SECONDS, LAB_OUTPUT, LAB_LINE)
+    await _admitted(socket, state.lab_slot, state.lab_spawn, limits)
+
+
+async def _admitted(socket: WebSocket, slot: asyncio.Lock, spawn: Spawn, limits: Limits) -> None:
+    """The first message is the entry process's header, and each later one a
+    line for its standard input. Each reply is `{"line": ...}`, and the last
     `{"exit": ...}`."""
     await socket.accept()
     state = socket.app.state
     header = await socket.receive_text()
-    slot: asyncio.Lock = state.lab_slot
     # read from here on, so a caller leaving the queue is seen
     first = asyncio.create_task(socket.receive_text())
     try:
@@ -50,13 +74,13 @@ async def ai_run(socket: WebSocket) -> None:
     try:
         if first.done() and first.exception():
             return
-        await _close(socket, await relay(socket, header, first, state.spawn, state.stop))
+        await _close(socket, await relay(socket, header, first, spawn, state.stop, limits))
     finally:
         first.cancel()
         slot.release()
 
 
-async def _forward(stdout: asyncio.StreamReader, socket: WebSocket) -> str:
+async def _forward(stdout: asyncio.StreamReader, socket: WebSocket, most: int) -> str:
     written = 0
     while True:
         try:
@@ -66,13 +90,18 @@ async def _forward(stdout: asyncio.StreamReader, socket: WebSocket) -> str:
         if not line:
             return "exited"
         written += len(line)
-        if written > AI_OUTPUT:
+        if written > most:
             return "overflowed"
         await socket.send_text(json.dumps({"line": line.decode(errors="replace").rstrip("\n")}))
 
 
 async def relay(
-    socket: WebSocket, header: str, first: asyncio.Task[str], spawn: Spawn, stop: Stop
+    socket: WebSocket,
+    header: str,
+    first: asyncio.Task[str],
+    spawn: Spawn,
+    stop: Stop,
+    limits: Limits,
 ) -> dict[str, object]:
     """`first` is the read already waiting for the caller's next message."""
     name = container_name()
@@ -81,7 +110,7 @@ async def relay(
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
-        limit=AI_LINE,
+        limit=limits.line,
     )
     assert process.stdin and process.stdout and process.stderr
     stdin, stdout, stderr = process.stdin, process.stdout, process.stderr
@@ -100,7 +129,7 @@ async def relay(
                 message = socket.receive_text()
 
     async def out() -> str:
-        output = await _forward(stdout, socket)
+        output = await _forward(stdout, socket, limits.output)
         if output == "exited":
             await process.wait()
         return output
@@ -116,7 +145,7 @@ async def relay(
     forwarding = asyncio.create_task(out())
     how = "abandoned"
     try:
-        async with asyncio.timeout(AI_SECONDS):
+        async with asyncio.timeout(limits.seconds):
             # a driver waiting for a reply writes nothing, so the caller's
             # leaving is seen on its own side alone
             await asyncio.wait({forwarding, feeding}, return_when=asyncio.FIRST_COMPLETED)

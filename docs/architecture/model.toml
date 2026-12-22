@@ -221,7 +221,7 @@ runs = [
 id = "broker"
 kind = "container"
 name = "Broker"
-role = "Holds the container runtime's socket, admits one submission and one lab run at a time, and starts each one's sandbox."
+role = "Holds the container runtime's socket, admits one submission and one lab session at a time, and starts each one's sandbox."
 doc = "broker/README.md"
 src = ["src/climb/broker/**"]
 code = ["climb.broker", "climb.broker.__main__"]
@@ -233,15 +233,16 @@ runs = [
 id = "sandbox"
 kind = "container"
 name = "Sandbox"
-role = "One container per run under gVisor, no network, read-only root; its entry process forks a child per case."
+role = "One container per run under gVisor, no network, read-only root; its entry process forks a child per case, or loads a lab session's workers."
 doc = "sandbox/README.md"
 src = [
+    "src/climb/lab/entry.py",
     "src/climb/runner/child.py",
     "src/climb/runner/encoding.py",
 ]
-code = ["climb.runner.child"]
+code = ["climb.lab.entry", "climb.runner.child"]
 runs = [
-    "climb.runner",
+    "climb.lab", "climb.runner",
 ]
 
 [[element]]
@@ -642,9 +643,13 @@ id = "lab"
 kind = "component"
 container = "api"
 name = "Lab"
-role = "Answers the lab's routes under /api/lab, for the users the lab feature answers."
+role = "Answers the lab's routes under /api/lab, for the users the lab feature answers, and runs a session of workers in the sandbox."
 doc = "api/lab.md"
-src = ["src/climb/api/lab.py"]
+src = [
+    "src/climb/api/lab.py",
+    "src/climb/lab/__init__.py",
+    "src/climb/lab/session.py",
+]
 
 [[element]]
 id = "author-reads"
@@ -1495,6 +1500,12 @@ access = "writes"
 from = "runner"
 to = "broker"
 label = "asks for one run: code, arguments, cap"
+access = "writes"
+
+[[relation]]
+from = "lab"
+to = "broker"
+label = "opens a session of workers"
 access = "writes"
 
 [[relation]]

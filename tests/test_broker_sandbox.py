@@ -3,22 +3,36 @@ import shutil
 import subprocess
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import cast
 
 import pytest
 from climb_harness import grade, load_task
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
 from climb.broker import create_app
 from climb.broker.container import IMAGE, Finished, docker, kill, remove_leftovers
+from climb.lab.session import opened
 from climb.runner.ai import Socket, through_broker
 
-TASK = Path(__file__).parent.parent / "packages/harness/tests/retrieval/task.json"
-
 DOUBLE = "def solve(n):\n    return n * 2\n"
+
+LAB_WORKERS = {
+    "double": DOUBLE.replace("solve", "double"),
+    "reach": (
+        "import socket\n\n\ndef reach():\n    try:\n"
+        "        socket.create_connection(('1.1.1.1', 53), timeout=1).close()\n"
+        "    except OSError:\n        return 'refused'\n    return 'allowed'\n"
+    ),
+    "spin": "def spin():\n    while True:\n        pass\n",
+    "hog": "def hog():\n    return len(bytearray(1 << 30))\n",
+}
+
+TASK = Path(__file__).parent.parent / "packages/harness/tests/retrieval/task.json"
 
 # one case per confinement the broker's flags claim, answered from inside the
 # container. /var/tmp is writable by anyone and sits on the root filesystem,
@@ -327,3 +341,21 @@ def test_an_ai_run_reaches_the_gateway_and_nothing_else(sandbox: TestClient):
         "loopback=refused",
         "name=refused",
     )
+
+
+async def test_a_lab_session_runs_its_workers_confined(
+    sandbox: TestClient, serve: Callable[[FastAPI], str]
+):
+    """The same workers answer as they do in a local subprocess, and reach no
+    network from the container."""
+    async with opened(LAB_WORKERS, broker=serve(cast(FastAPI, sandbox.app))) as lab:
+        confined = await lab.run("reach", {})
+        doubled = await lab.run("double", {"n": 21})
+        endless = await lab.run("spin", {})
+        after = await lab.run("double", {"n": 1})
+        hogged = await lab.run("hog", {})
+    assert confined.output == "refused", confined.error
+    assert (doubled.output, after.output) == (42, 2)
+    assert doubled.elapsed_ms is not None and doubled.elapsed_ms < 100
+    assert "ran past its limit" in (endless.error or "")
+    assert "out of memory" in (hogged.error or "")

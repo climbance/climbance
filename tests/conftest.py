@@ -1,6 +1,11 @@
 import os
+import threading
+import time
+from collections.abc import Callable, Iterator
 
 import pytest
+import uvicorn
+from fastapi import FastAPI
 
 from climb.cli.transport import CREDENTIALS
 
@@ -62,3 +67,23 @@ def off_the_developer_machine(tmp_path, monkeypatch):
     # test makes, in a container rather than the local subprocess
     for name in ("DATABASE_URL", "CLIMB_BROKER", *CREDENTIALS, *SIGN_IN):
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(scope="module")
+def serve() -> Iterator[Callable[[FastAPI], str]]:
+    """An app on a port of its own, for a client that opens a real socket."""
+    servers: list[tuple[uvicorn.Server, threading.Thread]] = []
+
+    def started(app: FastAPI) -> str:
+        server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="error"))
+        thread = threading.Thread(target=server.run)
+        thread.start()
+        servers.append((server, thread))
+        while not server.started:
+            time.sleep(0.01)
+        return f"http://127.0.0.1:{server.servers[0].sockets[0].getsockname()[1]}"
+
+    yield started
+    for server, thread in servers:
+        server.should_exit = True
+        thread.join()

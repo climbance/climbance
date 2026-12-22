@@ -63,6 +63,16 @@ capabilities. Limits on memory, processes and time hold it.
 - **The sandbox moves to a server of its own at the same point.** An escape
   then crosses a network before it reaches Postgres.
 
+## A lab session
+
+- **A lab session's container has a submission's flags, the AI run's image
+  and a lower CPU priority.** The image holds numpy, which runs one thread
+  since the container has one CPU.
+- **The entry process loads every worker itself and forks no child per
+  operation.** Under gVisor a fresh process made a short lookup about 30 times
+  slower, which would distort the duration. `../api/lab.md` gives what a
+  worker can then do to its session.
+
 ## Model access in an AI run
 
 An AI run is the harness's driver running one component in a container the

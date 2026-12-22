@@ -35,6 +35,9 @@ _HARNESS = importlib.util.find_spec("climb_harness")
 assert _HARNESS is not None and _HARNESS.submodule_search_locations is not None
 DRIVER = (Path(_HARNESS.submodule_search_locations[0]) / "driver.py").read_text()
 
+# a lab session's entry process, read as a file for the same reason
+LAB_ENTRY = (Path(__file__).parent.parent / "lab" / "entry.py").read_text()
+
 # every run's container carries it, so a starting broker finds the containers
 # a broker that died mid-run left
 LABEL = "climb.run"
@@ -53,8 +56,8 @@ PROCESSES = "256"
 # one core, so a run leaves the rest to the API and Postgres. A single-threaded
 # `solve` uses no more, and gVisor's own threads share the quota
 CPUS = "1"
-# an AI run's weight when every core is busy, under docker's default of 1024
-AI_CPU_SHARES = "512"
+# a lab session's weight when every core is busy, under docker's default of 1024
+LAB_CPU_SHARES = "512"
 # docker's options, so they sit before the image: after it they would be
 # arguments to `python`
 FLAGS = (
@@ -159,11 +162,18 @@ def command(name: str, script: str = SCRIPT, image: str = IMAGE, *env: str) -> l
 
 
 def ai_command(name: str) -> list[str]:
-    """An AI task's run: a submission's flags at a lower CPU priority, the AI
-    task's image, and the driver as its entry process."""
+    """An AI task's run: a submission's flags, the AI task's image, and the
+    driver as its entry process."""
     # a hash-ordered set iterates alike in every grading
-    argv = command(name, DRIVER, AI_IMAGE, "PYTHONHASHSEED=0")
-    return [*argv[:2], "--cpu-shares", AI_CPU_SHARES, *argv[2:]]
+    return command(name, DRIVER, AI_IMAGE, "PYTHONHASHSEED=0")
+
+
+def lab_command(name: str) -> list[str]:
+    """A lab session: an AI run's image, at a lower CPU priority."""
+    # one thread per library: numpy starts a thread per core of the host, and
+    # the container's one core would throttle them
+    argv = command(name, LAB_ENTRY, AI_IMAGE, "PYTHONHASHSEED=0", "OPENBLAS_NUM_THREADS=1")
+    return [*argv[:2], "--cpu-shares", LAB_CPU_SHARES, *argv[2:]]
 
 
 def docker(argv: list[str], stdin: bytes, limit: int, seconds: float) -> Finished:

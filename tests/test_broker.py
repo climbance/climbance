@@ -13,6 +13,7 @@ from climb.broker.container import (
     AI_IMAGE,
     CASE_SLACK_MS,
     IMAGE,
+    LAB_ENTRY,
     OUTPUT_PER_CASE,
     STARTUP_MS,
     Execute,
@@ -21,6 +22,7 @@ from climb.broker.container import (
     ai_command,
     command,
     docker,
+    lab_command,
 )
 from climb.runner import child
 from climb.runner.remote import RUNNER
@@ -115,13 +117,22 @@ def test_the_ai_task_image_is_pinned_by_digest():
 
 
 def test_an_ai_run_holds_a_submission_s_flags_on_its_own_image():
-    """The AI task image changes the libraries and the CPU priority, never the
-    confinement."""
+    """The AI task image changes the libraries, never the confinement."""
     ai = ai_command("run")
-    docker_run, flags = _options(command("run"))[:2], _options(command("run"))[2:]
-    options = [*docker_run, "--cpu-shares", "512", *flags, "--env", "PYTHONHASHSEED=0"]
+    options = [*_options(command("run")), "--env", "PYTHONHASHSEED=0"]
     assert ai[: ai.index(AI_IMAGE)] == options
     assert ai[ai.index(AI_IMAGE) :][:3] == [AI_IMAGE, "python", "-c"]
+
+
+def test_a_lab_session_holds_a_submission_s_flags_at_a_lower_priority():
+    """A lab session runs beside a submission, so the submission is served
+    first when the cores are busy."""
+    lab = lab_command("run")
+    options = lab[: lab.index(AI_IMAGE)]
+    submission = _options(command("run"))
+    assert options[:4] == [*submission[:2], "--cpu-shares", "512"]
+    assert options[4 : len(submission) + 2] == submission[2:]
+    assert lab[lab.index(AI_IMAGE) :] == [AI_IMAGE, "python", "-c", LAB_ENTRY]
 
 
 def test_the_ai_task_image_builds_on_the_submission_s_image():

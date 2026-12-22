@@ -13,13 +13,57 @@ of this application.
 - **`/api/lab/starter` answers the code the editor opens on.** The starter code
   lives in the engine, and no store holds it.
 
+## A session of workers
+
+A session runs a set of workers in one sandbox. A worker is a piece of Python
+the learner wrote, and an operation is one worker's work on one set of inputs.
+No route opens a session yet.
+
+- **A session knows workers by name and nothing of the system they belong
+  to.** The caller chooses the workers, the order of the operations and each
+  operation's inputs. A system can then change shape with no change here.
+- **The caller ends the session.** Closing it stops the process and frees the
+  broker's slot.
+- **A worker is the one public function in its code, and its parameters are
+  its named inputs.** A helper's name starts with an underscore. Code with no
+  public function, or with several, answers an error that says so.
+- **Every worker is loaded once, in one process.** A worker's globals
+  last until the session ends. A process per worker was rejected for
+  now, since the workers of one session belong to one learner. A worker that
+  interferes with another misleads only its own author.
+- **A duration is the elapsed time of the worker's function alone.** Loading
+  the code, starting the container, encoding the output and relaying it are
+  left out. The session answers milliseconds, and the conversion to simulated
+  time belongs to the code that runs a system.
+- **An operation answers its output or an error.** The output has to be JSON
+  under 1 MiB. An exception answers its traceback over the worker's own lines,
+  and the session goes on.
+- **An operation past the time limit answers an error, and the session goes
+  on.** The entry process interrupts the worker. A worker that ignores the
+  interruption is stopped with its process, which ends the session.
+- **A worker that exits or exhausts the memory ends the session.** The
+  operation answers an error naming the worker.
+- **A session runs through the broker where its caller names one, and in a
+  local subprocess otherwise.** The entry process is the same, so a
+  worker answers the same output in each.
+
+The entry process reads one JSON line at a time and answers each with one line:
+
+```text
+→ {"workers": {"<name>": "<code>"}, "limit_ms": 5000}
+← {"ready": true}
+← {"inputs": ["<parameter>"]} or {"error": "..."}, a line per worker
+→ {"worker": "<name>", "inputs": {"<parameter>": ...}}
+← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
+```
+
 ## The import boundary
 
 - **The lab imports neither Algorithms nor Knowledge.** An import contract in
   `pyproject.toml` forbids the submissions, the sittings, the mastery, the
   user's log and the knowledge packages.
-- **`climb.runner.ai` is the one module of the runner allowed.** It relays an
-  AI run through the broker. The rest of the package judges submissions.
+- **The lab imports nothing of the runner.** The runner judges submissions,
+  and the lab reaches the broker through `climb.lab.session`.
 - **The contract covers direct imports.** The shared `climb.api.context` reads
   the session through `climb.log`, which also holds the attempts. A contract
   over indirect imports would refuse the session check itself.

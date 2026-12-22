@@ -25,6 +25,14 @@ Engineering module, and for a run under the harness. Every file in
   call the driver writes on its standard output, and is the only thing the
   sandbox reaches.
 
+## Lab sessions
+
+- **Lab worker** (worker): the part of a system that executes learner-written
+  Python. Its code holds one public function, whose parameters are its inputs.
+- **Operation**: one lab worker's work on one request or input.
+- **Lab session**: a set of lab workers loaded in one sandbox, running one
+  operation at a time until the caller ends it.
+
 ## Planned
 
 The lab's terms. [ADR 0003](../../decisions/0003-run-replay.md) gives how the
@@ -35,10 +43,8 @@ lab's history is recorded.
 - **Lab**: the facility one learner owns in the world, with its systems,
   saved data and one continuous history. The learner builds systems in it,
   edits their code and inspects the results.
-- **Lab worker**: the part of a system that executes learner-written Python.
 - **Lab runtime**: the server process that executes lab work independently of
   the API. Distinct from a lab worker.
-- **Operation**: one lab worker's work on one request or input.
 - **Trace**: the record of one operation: its revision, inputs, outputs,
   simulated time and resources used.
 - **Revision**: a fixed version of one system in a lab. Each edit creates a

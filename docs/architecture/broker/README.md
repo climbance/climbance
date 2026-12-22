@@ -61,14 +61,9 @@ broker's source. No field of a request names an image, a mount or a capability.
 - **The broker answers no model call.** The gateway at the runner's end
   answers each call line, so the process holding the socket holds no model
   and no provider key.
-- **AI runs have a slot of their own, one run at a time.** The slot is the
-  lab's. An AI run waits minutes for a model's replies, and under one shared
-  slot every submission would be refused meanwhile.
-- **An AI run gets a lower CPU priority than a submission.** The two can now
-  run together and share the server's cores, which can move a submission's wall
-  clock. The effect on verdicts is not measured yet. It is measured before the
-  lab opens to learners, and a lab that changes verdicts moves to a server of
-  its own.
+- **An AI run is admitted to the submission's slot.** The two share the
+  server's cores, so an AI run beside a submission would move the submission's
+  wall clock.
 - **A caller that disconnects ends its AI run at once.** The broker stops the
   container and frees the slot. A driver waiting for a reply writes nothing, so
   the broker watches the connection beside the driver's output. A caller that
@@ -76,3 +71,20 @@ broker's source. No field of a request names an image, a mount or a capability.
 - **An AI run is bounded by the harness's cap and the container's start**,
   and by the bytes the driver writes. Past either bound the broker kills the
   container by name, as for a submission.
+
+## Relaying a lab session
+
+- **A lab session is one WebSocket, `/lab-run`, relayed as an AI run is.** The
+  first message carries the workers' code. `../api/lab.md` gives the lines.
+- **Lab sessions have a slot of their own, one session at a time.** A session
+  stays open between operations, and under one shared slot every submission
+  would be refused meanwhile. A session waiting for the slot is refused past
+  the same bound as a submission.
+- **A lab session gets a lower CPU priority than a submission.** The two can
+  run together and share the server's cores, which can move a submission's wall
+  clock. The effect on verdicts is not measured yet. It is measured before the
+  lab opens to learners, and a lab that changes verdicts moves to a server of
+  its own.
+- **The caller ends a lab session by closing the connection.** The broker also
+  ends a session open for over 120 seconds past its container's start, so no
+  caller holds the slot for good.

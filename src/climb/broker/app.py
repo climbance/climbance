@@ -8,8 +8,6 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 from starlette.concurrency import run_in_threadpool
 
-from climb.broker.ai import Spawn
-from climb.broker.ai import router as ai_router
 from climb.broker.container import (
     Clear,
     Execute,
@@ -21,10 +19,13 @@ from climb.broker.container import (
     deadline,
     docker,
     kill,
+    lab_command,
     output_limit,
     pull_image,
     remove_leftovers,
 )
+from climb.broker.relay import Spawn
+from climb.broker.relay import router as relay_router
 
 # how long a run waits for the run before it. Past it the run is refused: a
 # wait with no bound reads to the user as a sandbox that hung
@@ -73,7 +74,8 @@ def create_app(
     clear: Clear = remove_leftovers,
     pull: Pull = pull_image,
     wait_seconds: float = WAIT_SECONDS,
-    spawn: Spawn = ai_command,
+    ai_spawn: Spawn = ai_command,
+    lab_spawn: Spawn = lab_command,
 ) -> FastAPI:
     @asynccontextmanager
     async def started(_: FastAPI) -> AsyncGenerator[None]:
@@ -87,15 +89,16 @@ def create_app(
     app = FastAPI(title="Climbance broker", lifespan=started)
     app.state.execute = execute
     app.state.stop = stop
-    # a slot each, so a lab run waiting for a model holds up no submission:
+    # a slot each, so a lab session holds up no submission:
     # `broker/README.md`. The broker is one process, so a lock holds for every
     # API worker
     app.state.submission_slot = asyncio.Lock()
     app.state.lab_slot = asyncio.Lock()
     app.state.wait_seconds = wait_seconds
-    app.state.spawn = spawn
+    app.state.ai_spawn = ai_spawn
+    app.state.lab_spawn = lab_spawn
     app.include_router(router)
-    app.include_router(ai_router)
+    app.include_router(relay_router)
     return app
 
 

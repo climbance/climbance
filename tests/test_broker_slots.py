@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
-from climb.broker import ai, create_app
+from climb.broker import create_app, relay
 from climb.broker.container import Finished
 
 RUN = {"code": "def solve(n):\n    return n * 2\n", "args": [[1]], "cap_ms": 3000}
@@ -50,7 +50,8 @@ def broker(containers: Containers) -> Iterator[Broker]:
             clear=lambda: None,
             pull=lambda: None,
             wait_seconds=wait_seconds,
-            spawn=containers.spawn,
+            ai_spawn=containers.spawn,
+            lab_spawn=containers.spawn,
         )
         clients.append(TestClient(app).__enter__())
         return clients[-1]
@@ -61,10 +62,10 @@ def broker(containers: Containers) -> Iterator[Broker]:
 
 
 @contextmanager
-def lab_run(client: TestClient) -> Iterator[WebSocketTestSession]:
+def lab_run(client: TestClient, route: str = "/lab-run") -> Iterator[WebSocketTestSession]:
     # leaving the block cancels the route, which a real server never does, so
     # a test of a caller leaving closes the session inside the block
-    with client.websocket_connect("/ai-run") as session:
+    with client.websocket_connect(route) as session:
         session.send_text("{}")
         yield session
 
@@ -74,6 +75,15 @@ def test_a_submission_runs_while_a_lab_run_waits_for_a_model(broker: Broker):
     with lab_run(client) as lab:
         assert lab.receive_json() == {"line": "call"}
         assert client.post("/run", json=RUN).status_code == 200
+
+
+def test_an_ai_run_waits_for_the_submission_slot_and_not_the_lab_s(broker: Broker):
+    """An AI run is graded, so it runs beside no submission."""
+    client = broker(0.2)
+    with lab_run(client) as lab, lab_run(client, "/ai-run") as graded:
+        assert lab.receive_json() == {"line": "call"}
+        assert graded.receive_json() == {"line": "call"}
+        assert client.post("/run", json=RUN).status_code == 503
 
 
 def test_a_second_lab_run_is_refused_while_the_first_holds_the_slot(
@@ -110,7 +120,7 @@ def test_a_caller_leaving_the_queue_starts_no_container(broker: Broker, containe
 
 
 def test_an_expired_lab_run_frees_the_slot(broker: Broker, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(ai, "AI_SECONDS", 1)
+    monkeypatch.setattr(relay, "LAB_SECONDS", 1)
     client = broker(5)
     with lab_run(client) as first:
         assert first.receive_json() == {"line": "call"}

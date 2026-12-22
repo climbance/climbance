@@ -152,7 +152,7 @@ source_modules = [
     "climb.broker", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
     "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.lab", "climb.ladder",
     "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
     "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
     "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
@@ -172,7 +172,7 @@ source_modules = [
     "climb.board", "climb.calls", "climb.caps", "climb.cards", "climb.cases",
     "climb.classifier", "climb.cli", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.lab", "climb.ladder",
     "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
     "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
     "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
@@ -185,7 +185,7 @@ forbidden_modules = ["climb.broker"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "nothing outside climb.runner imports the Sandbox's code"
+name = "nothing outside climb.lab and climb.runner imports the Sandbox's code"
 type = "forbidden"
 source_modules = [
     "climb.api", "climb.assistant", "climb.assistant_reply", "climb.attempt_claims",
@@ -201,7 +201,7 @@ source_modules = [
     "climb.techniques", "climb.template_schedule", "climb.timer", "climb.verifications",
     "climb.writing_history",
 ]
-forbidden_modules = ["climb.runner.child"]
+forbidden_modules = ["climb.lab.entry", "climb.runner.child"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -212,7 +212,7 @@ source_modules = [
     "climb.board", "climb.broker", "climb.calls", "climb.caps", "climb.cards",
     "climb.cases", "climb.classifier", "climb.difficulty", "climb.drafts",
     "climb.feedback", "climb.generation", "climb.glicko", "climb.graduation",
-    "climb.grouping", "climb.ids", "climb.knowledge", "climb.ladder",
+    "climb.grouping", "climb.ids", "climb.knowledge", "climb.lab", "climb.ladder",
     "climb.ladder_rows", "climb.log", "climb.matches", "climb.mint", "climb.mutation",
     "climb.outcomes", "climb.pick", "climb.problems", "climb.ratings", "climb.recall",
     "climb.retirement", "climb.runner", "climb.runs", "climb.schema", "climb.scorer",
@@ -230,7 +230,7 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "the lab imports neither Algorithms nor Knowledge"
 type = "forbidden"
-source_modules = ["climb.api.lab"]
+source_modules = ["climb.api.lab", "climb.lab"]
 forbidden_modules = [
     "climb.api.assistant", "climb.api.card_reads", "climb.api.knowledge",
     "climb.api.listing", "climb.api.picks", "climb.api.practice", "climb.api.prompts",
@@ -239,9 +239,6 @@ forbidden_modules = [
     "climb.runner", "climb.sitting", "climb.submission", "climb.submissions",
     "climb.timer",
 ]
-ignore_imports = ["climb.api.lab -> climb.runner.ai"]
-# the relay is allowed before anything imports it
-unmatched_ignore_imports_alerting = "none"
 allow_indirect_imports = true
 
 # the process holding the container runtime's socket loads no engine code. The
@@ -254,9 +251,9 @@ forbidden_modules = ["climb.*"]
 
 # the sandbox's image carries no engine code, so its entry process imports none
 [[tool.importlinter.contracts]]
-name = "the sandbox's entry process imports nothing of the engine"
+name = "the sandbox's entry processes import nothing of the engine"
 type = "forbidden"
-source_modules = ["climb.runner.child"]
+source_modules = ["climb.runner.child", "climb.lab.entry"]
 forbidden_modules = ["climb.*"]
 
 # used outside `src`, which is all deptry reads: Alembic runs `migrations/`, and
@@ -302,6 +299,8 @@ ignore_names = [
     "in_progress", "more",
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
+    # uvicorn's server reads it to stop
+    "should_exit",
     "pytest_*",
     # textual reads the class attributes and dispatches hooks and actions by name
     "compose", "on_*", "action_*", "CSS", "BINDINGS", "theme", "can_focus",
