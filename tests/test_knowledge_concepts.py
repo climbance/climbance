@@ -84,6 +84,15 @@ def test_a_lesson_gets_its_intro_mistakes_and_links_from_its_concepts(tmp_path):
     assert "(https://docs.python.org/3/reference/compound_stmts.html#the-while-statement)" in text
 
 
+def test_a_pdf_page_link_names_its_source(tmp_path):
+    """The fragment alone read "Page=43", which names no book."""
+    url = "https://cses.fi/book/book.pdf#page=43"
+    concepts = CONCEPTS.replace(CONCEPTS.split('source = "')[1].split('"')[0], url)
+    text = read_module(module(tmp_path, concepts=concepts)).lesson_texts["flow-loops"]
+
+    assert f"[cses.fi book, page 43]({url})" in text
+
+
 def test_a_choice_naming_an_unknown_misconception_is_unread(tmp_path):
     """A misconception removed from the concept leaves no choice pointing at
     nothing: the reading refuses the question until it is rewritten."""

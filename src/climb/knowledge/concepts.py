@@ -124,5 +124,10 @@ def _listed(items: list[str]) -> str:
 def _label(url: str) -> str:
     # "#the-while-statement" reads "The while statement"
     page, _, anchor = url.partition("#")
+    if anchor.startswith("page="):
+        # a PDF's fragment is a number, so the site and the file name the source
+        parts = page.split("://", 1)[-1].rstrip("/").split("/")
+        file = parts[-1].removesuffix(".pdf")
+        return f"{parts[0].removeprefix('www.')} {file}, page {anchor[5:]}"
     words = anchor or page.rstrip("/").rsplit("/", 1)[-1].removesuffix(".html")
     return words.replace("-", " ").capitalize()
