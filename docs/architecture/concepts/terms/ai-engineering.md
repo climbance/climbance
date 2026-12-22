@@ -24,3 +24,28 @@ Engineering module, and for a run under the harness. Every file in
 - **Model gateway**: the harness's end of an AI run. It answers each model
   call the driver writes on its standard output, and is the only thing the
   sandbox reaches.
+
+## Planned
+
+The Playground's terms. [ADR 0003](../../decisions/0003-run-replay.md) gives
+how the lab's history is recorded.
+
+- **Playground**: the AI Engineering workspace where a learner builds systems
+  in a lab, edits their code and inspects the results.
+- **World**: the simulated environment supplying a lab with data, resources
+  and projects.
+- **Lab**: the facility one learner owns in the world, with its systems,
+  saved data and one continuous history.
+- **Lab worker**: the part of a system that executes learner-written Python.
+- **Playground worker**: the server process that executes Playground work
+  independently of the API. Distinct from a lab worker.
+- **Operation**: one lab worker's work on one request or input.
+- **Trace**: the record of one operation: its revision, inputs, outputs,
+  simulated time and resources used.
+- **Revision**: a fixed version of one system in a lab. Each edit creates a
+  revision.
+- **Simulated time**: the lab's own clock, which the learner can pause or
+  fast-forward.
+- **Verification report**: the record of one check of a system against a
+  project's requirements. Distinct from a `Verification`, which executes a
+  solution against a problem's cases.

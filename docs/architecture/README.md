@@ -12,6 +12,15 @@ If a description disagrees with the code, check the design decision, the
 implementation and its tests. Correct stale guidance or fix the code and add
 a regression test for the intended rule.
 
+## Architecture decisions
+
+The records explain accepted choices. The views below show the current
+implementation.
+
+- [0001. One modular application](decisions/0001-one-application.md).
+- [0002. Separate admission](decisions/0002-execution-isolation.md).
+- [0003. Lab history on the server](decisions/0003-run-replay.md).
+
 <!-- generated from model.toml by `just model-views`, never edited -->
 
 ## Views
@@ -325,6 +334,7 @@ and each component is a file named by its id.
 | [`model.toml`](model.toml) | The engine's elements as one model: each element's stable id, its role, the doc that specifies it, the source files it owns, its relations, each flow as an ordered list of them, each machine as its states and transitions, and each user journey. The views above, each flow's diagram and each machine's state diagram in its page, and the journeys' table are generated from it |
 | [`modules.md`](modules.md) | The engine's Python packages and the imports between them, grouped by the containers whose code reaches each package. Generated from `src/climb` and `model.toml` |
 | [`client-modules.md`](client-modules.md) | The web app's TypeScript modules and the imports between them, then the shared packages per file. Generated from the workspaces' sources |
+| [`decisions/`](decisions/) | The architecture decision records: each accepted choice with its context, alternatives and consequences |
 | [`concepts/terms/`](concepts/terms/) | Every word this project gives its own meaning, a file per group |
 | [`concepts/invariants.md`](concepts/invariants.md) | The properties the system holds at all times |
 | [`concepts/repo-constraints.md`](concepts/repo-constraints.md) | How this repo is built, the meta-rule, and the calibration corpus |
