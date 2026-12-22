@@ -127,9 +127,7 @@ def streams() -> tuple[IO[str], IO[str]]:
     return into, out
 
 
-def main() -> None:
-    into, out = streams()
-
+def serve(into: IO[str], out: IO[str]) -> None:
     def send(line: str) -> None:
         out.write(line + "\n")
         out.flush()
@@ -155,4 +153,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    serve(*streams())
