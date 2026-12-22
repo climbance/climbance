@@ -35,7 +35,7 @@ afterEach(async () => {
 })
 
 it('sends a browser holding a session into the app', async () => {
-  const host = await render({ data: { name: 'u-4f9c2a' } })
+  const host = await render({ data: { user_id: 'u-4f9c2a', features: [] } })
   expect(host.querySelector('[data-redirect]')?.getAttribute('data-redirect')).toBe(APP_HOME)
   expect(host.textContent).not.toContain(continueWith('google'))
 })

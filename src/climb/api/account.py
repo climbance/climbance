@@ -5,7 +5,16 @@ carries."""
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from climb.api.context import SESSION_COOKIE, Root, Session, UserId, author, on_loopback
+from climb.api.context import (
+    SESSION_COOKIE,
+    Feature,
+    Root,
+    Session,
+    UserId,
+    author,
+    features_of,
+    on_loopback,
+)
 from climb.log import (
     ConnectedAccount,
     Provider,
@@ -42,6 +51,7 @@ class Me(BaseModel):
     user_id: str
     email: str | None
     author: bool  # whether the author pages answer the user
+    features: list[Feature]  # those answering the user, in the order declared
     accounts: list[ConnectedAccount]  # oldest first, and none for the dev login
 
 
@@ -54,6 +64,7 @@ def me(request: Request, response: Response, root: Root, session: Session) -> Me
         user_id=user_id,
         email=email_of(root, user_id),
         author=author(request, user_id),
+        features=[one for one in Feature if one in features_of(request, user_id)],
         accounts=connected_accounts(root, user_id),
     )
 

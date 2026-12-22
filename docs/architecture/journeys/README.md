@@ -40,6 +40,6 @@ lists its workflows near the top.
 | [The account](account.md) | The account menu | Signed out, or the account deleted | The settings; The error screen | Set the daily limit and the test size; Read the sync's state, and sync now; Install Climbance; Sign out, naming unsent records; Send feedback; Export the record as a file; Delete the account, its name typed back; Choose the colour scheme | none | `core-account`; `sign-in`; `feedback`; `client-store`; `knowledge-sync`; `knowledge-log` |
 | [The author's review](author-review.md) | The author area's inbox, at `/author` | Each row under What waits answered by its command | The author pages | none | none | `author-reads`; `retirement-requests`; `feedback`; `run-faults`; `attempt-claims`; `classifier`; `matcher`; `seed`; `generation`; `difficulty` |
 
-The screens and acts in no journey: none.
+The screens and acts in no journey: The AI Engineering home, The lab.
 
 <!-- end of the generated journeys -->

@@ -2,11 +2,17 @@ import {
   knowledgeModuleSegment,
   knowledgeModuleSlug,
   ALGORITHMS_MENU,
+  SECTION_AI_ENGINEERING,
   SECTION_ALGORITHMS,
   SECTION_KNOWLEDGE,
 } from '@climb/core'
 
+import type { Feature } from '@/api/client'
+import { AI_ENGINEERING } from '@/lib/features'
+
 export type Tab = { label: string; href: string }
+
+export const LAB_PATH = `${AI_ENGINEERING}/lab`
 
 // the main sections; `tabs` is null where the tabs come from the content
 export const SECTIONS: {
@@ -14,7 +20,16 @@ export const SECTIONS: {
   to: string
   tabs: readonly Tab[] | null
   owns: (path: string) => boolean
+  // shown to a user this feature answers: `api/sign-in.md`
+  feature?: Feature
 }[] = [
+  {
+    label: SECTION_AI_ENGINEERING,
+    to: AI_ENGINEERING,
+    tabs: [],
+    owns: (path) => path === AI_ENGINEERING || path.startsWith(`${AI_ENGINEERING}/`),
+    feature: 'lab',
+  },
   {
     label: SECTION_ALGORITHMS,
     to: ALGORITHMS_MENU[0].href,

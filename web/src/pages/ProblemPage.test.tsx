@@ -64,7 +64,8 @@ const submit = (host: HTMLElement) =>
 
 it('waits for the slug to resolve before starting ID-based reads', async () => {
   const host = await render({ [RECORD]: never, [STATEMENT]: never, [CARRY]: never })
-  expect(asked()).toEqual([RECORD])
+  // the toolbar reads the account, which waits for no record
+  expect(asked().filter((path) => path !== '/api/me')).toEqual([RECORD])
   expect(host.querySelector('[role="status"]')?.textContent).toBe(loadingLine(OF.problem))
 })
 

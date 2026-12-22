@@ -13,6 +13,7 @@ from climb.api.context import Feature
 from climb.api.devlogin import router as dev_login_router
 from climb.api.feedback import router as feedback
 from climb.api.knowledge import router as knowledge
+from climb.api.lab import router as lab
 from climb.api.listing import router as listing
 from climb.api.pages import Pages
 from climb.api.picks import router as picks
@@ -76,6 +77,7 @@ def create_app(
     app.include_router(feedback, prefix=PREFIX)
     app.include_router(author, prefix=PREFIX)
     app.include_router(assistant, prefix=PREFIX)
+    app.include_router(lab, prefix=PREFIX)
     if sign_in is not None:
         install(app, sign_in, PREFIX)
     if dev_login is not None:

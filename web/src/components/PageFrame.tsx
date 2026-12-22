@@ -15,7 +15,9 @@ const SlotsContext = createContext<Slots>({ sidebar: null, rail: null, widen: ()
 // A practice screen draws its own bar across the window, with no section navigation
 export function PageFrame({ children, practice = false }: { children: ReactNode; practice?: boolean }) {
   const { pathname } = useLocation()
-  const section = practice ? null : sectionOf(pathname)
+  const owner = practice ? undefined : sectionOf(pathname)
+  // a section with no pages to list draws no sidebar
+  const section = owner?.tabs?.length === 0 ? undefined : owner
   const [sidebar, setSidebar] = useState<HTMLElement | null>(null)
   const [rail, setRail] = useState<HTMLElement | null>(null)
   const [wide, widen] = useState(false)

@@ -638,6 +638,15 @@ tables = [
 ]
 
 [[element]]
+id = "lab"
+kind = "component"
+container = "api"
+name = "Lab"
+role = "Answers the lab's routes under /api/lab, for the users the lab feature answers."
+doc = "api/lab.md"
+src = ["src/climb/api/lab.py"]
+
+[[element]]
 id = "author-reads"
 kind = "component"
 container = "api"
@@ -1053,10 +1062,13 @@ role = "The navigation, the account menu, the error screen, the settings and the
 doc = "web-app/pages/shell/README.md"
 src = [
     "web/src/components/NavMenu.tsx",
+    "web/src/components/NavMenu.test.tsx",
     "web/src/components/PageFrame.tsx",
     "web/src/components/PracticeScreen.tsx",
     "web/src/lib/practice.ts",
     "web/src/lib/navSections.ts",
+    "web/src/lib/features.ts",
+    "web/src/lib/features.test.ts",
     "web/src/lib/navSections.test.ts",
     "web/src/components/AccountMenu.tsx",
     "web/src/components/InstallApp.tsx",
@@ -1166,6 +1178,15 @@ src = [
     "web/src/lib/overflow.ts",
     "web/src/lib/sections.ts",
 ]
+
+[[element]]
+id = "web-lab"
+kind = "component"
+container = "web-app"
+name = "Web lab"
+role = "The AI Engineering home, and the lab: a workspace with a Python editor over a draft kept in the browser tab."
+doc = "web-app/pages/lab/README.md"
+src = ["web/src/lab/*"]
 
 [[element]]
 id = "web-practice"
@@ -1809,6 +1830,24 @@ label = "draws the author pages' labels"
 access = "reads"
 
 [[relation]]
+from = "web-lab"
+to = "lab"
+label = "reads the starter code"
+access = "reads"
+
+[[relation]]
+from = "web-lab"
+to = "web-sitting"
+label = "edits a draft in the sitting's editor"
+access = "reads"
+
+[[relation]]
+from = "web-lab"
+to = "practice-screens"
+label = "draws the lab's labels"
+access = "reads"
+
+[[relation]]
 from = "author-reads"
 to = "database"
 label = "counts and lists the store's records"
@@ -2112,7 +2151,7 @@ transitions = [
 # Journeys
 
 [journeys]
-apart = []
+apart = ["The AI Engineering home", "The lab"]
 
 [[journey]]
 id = "first-run"

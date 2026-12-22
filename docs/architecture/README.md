@@ -110,6 +110,7 @@ flowchart TB
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
+        web_lab["Web lab<br/>The AI Engineering home, and the lab: a workspace with a Python editor over a draft kept in the browser tab."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, and a recall."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]
@@ -118,6 +119,9 @@ flowchart TB
     end
     web_author -.->|"reads each author page's figures"| api
     web_author -.->|"draws the author pages' labels"| core_package
+    web_lab -.->|"reads the starter code"| api
+    web_lab -.->|"edits a draft in the sitting's editor"| web_sitting
+    web_lab -.->|"draws the lab's labels"| core_package
     web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
     web_knowledge -.->|"reads the copy and starts a sync"| web_knowledge_store
     web_knowledge_store -.->|"runs the sync over the browser's copy"| core_package
@@ -151,7 +155,7 @@ flowchart TB
         core_account["Account<br/>Exports the record, deletes the account, sends feedback, and holds the privacy policy and the terms of use."]
         drawing["Code and diagrams<br/>Wraps code to a width, shapes the tables and the diagrams authored prose holds, and holds the brand's marks."]
     end
-    web_app -.->|"draws the author pages' labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
+    web_app -.->|"draws the author pages' labels; draws the lab's labels; draws the board and the listing; draws the cards and their ladders; reads a page's readings and its sections"| practice_screens
     queues -.->|"reads each question's state"| knowledge_schedule
     queues -.->|"reads the open groups"| gating
     exams -.->|"reads which groups are open"| knowledge_schedule
@@ -204,6 +208,7 @@ flowchart TB
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
+        lab["Lab<br/>Answers the lab's routes under /api/lab, for the users the lab feature answers."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
@@ -256,6 +261,7 @@ flowchart TB
     web_app -->|"sends a note to the author"| feedback
     feedback -->|"appends each note"| database
     web_app -.->|"reads each author page's figures"| author_reads
+    web_app -.->|"reads the starter code"| lab
     author_reads -.->|"counts and lists the store's records"| database
     web_app -->|"signs in and out"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database

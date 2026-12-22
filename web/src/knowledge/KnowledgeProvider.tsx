@@ -8,6 +8,7 @@ import { KnowledgeContext, type Knowledge, type Leave, type SyncState } from '@/
 import { engine, verifySession } from '@/knowledge/transport'
 import { forgetSession, rememberSession, savedSession, watchSession } from '@/lib/offlineSession'
 import { eraseDrafts } from '@/lib/draft'
+import { forgetFeatures } from '@/lib/features'
 
 export function KnowledgeProvider({ children }: { children: ReactNode }) {
   const copy = useRef<Copy | null>(null)
@@ -179,6 +180,7 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
       forgetSession()
       await eraseCopy(owner)
       eraseDrafts()
+      forgetFeatures()
       window.location.assign(LOGIN)
       return 0
     },

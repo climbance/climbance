@@ -48,8 +48,16 @@ async function render(path: string, copy = knowledge) {
   return new Response(stream).text()
 }
 
-it.each(['/', '/start'])('opens the app on Algorithms from %s', async (path) => {
-  expect(await render(path)).toContain('data-redirect="/algorithms"')
+it.each([
+  { path: '/', features: [], home: '/algorithms' },
+  { path: '/start', features: [], home: '/algorithms' },
+  { path: '/', features: ['lab'], home: '/ai-engineering' },
+])('opens the app on $home from $path for a user with $features', async ({ path, features, home }) => {
+  // a static render runs no request, so the features are the remembered ones
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'climb.features' ? JSON.stringify(features) : null })
+  const markup = await render(path)
+  vi.unstubAllGlobals()
+  expect(markup).toContain(`data-redirect="${home}"`)
 })
 
 it('opens Continue on the Knowledge queue with no query', async () => {

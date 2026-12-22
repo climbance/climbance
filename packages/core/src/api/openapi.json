@@ -2506,6 +2506,24 @@
           }
         }
       }
+    },
+    "/api/lab/starter": {
+      "get": {
+        "summary": "Starter",
+        "operationId": "starter_api_lab_starter_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Starter"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5152,6 +5170,15 @@
         ],
         "title": "FaultRow"
       },
+      "Feature": {
+        "type": "string",
+        "enum": [
+          "assistant",
+          "lab"
+        ],
+        "title": "Feature",
+        "description": "A part of the engine off until a deployment names it: `api/sign-in.md`,\nFeatures a deployment switches on."
+      },
       "Feedback": {
         "properties": {
           "id": {
@@ -5985,6 +6012,13 @@
             "type": "boolean",
             "title": "Author"
           },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
           "accounts": {
             "items": {
               "$ref": "#/components/schemas/ConnectedAccount"
@@ -5998,6 +6032,7 @@
           "user_id",
           "email",
           "author",
+          "features",
           "accounts"
         ],
         "title": "Me",
@@ -8100,6 +8135,19 @@
           "cost"
         ],
         "title": "SpendRow"
+      },
+      "Starter": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Starter"
       },
       "Starting": {
         "properties": {

@@ -1,13 +1,15 @@
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useMatch } from 'react-router'
 
-import { APP_HOME, LOADING } from '@climb/core'
+import { LOADING } from '@climb/core'
 import { LOGIN, PRIVACY, TERMS } from '@/api/client'
 import { Broke } from '@/components/Broke'
 import { NavMenu } from '@/components/NavMenu'
 import { SyncStatus } from '@/components/SyncStatus'
 import { PageFrame } from '@/components/PageFrame'
 import { KnowledgeProvider } from '@/knowledge/KnowledgeProvider'
+import { useHome } from '@/lib/features'
+import { LAB_PATH } from '@/lib/navSections'
 import { PracticeContext } from '@/lib/practice'
 import { AuthorLayout } from '@/components/AuthorLayout'
 import { AuthorGenerationPage } from '@/pages/AuthorGenerationPage'
@@ -49,6 +51,8 @@ const AuthorProblemsPage = lazy(() =>
 const AuthorLessonsPage = lazy(() =>
   import('@/pages/AuthorLessonsPage').then((m) => ({ default: m.AuthorLessonsPage })),
 )
+const HomePage = lazy(() => import('@/lab/HomePage').then((m) => ({ default: m.HomePage })))
+const LabPage = lazy(() => import('@/lab/LabPage').then((m) => ({ default: m.LabPage })))
 const PrivacyPage = lazy(() =>
   import('@/pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
@@ -57,8 +61,10 @@ const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default:
 function App() {
   const sitting = useMatch('/algorithms/problems/:problemSlug') !== null
   const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
-  // a sitting fills the window under its own toolbar: `web-app/pages/shell/`
-  const workspace = sitting || recall
+  const lab = useMatch(LAB_PATH) !== null
+  // a sitting and the lab fill the window under their own toolbar:
+  // `web-app/pages/shell/`
+  const workspace = sitting || recall || lab
   // nothing in the menu is reachable before signing in, and the three pages
   // open without a session
   const signingIn = useMatch(LOGIN) !== null
@@ -90,7 +96,7 @@ function App() {
               <Route path="algorithms/cards/:slug/recall/:template" element={<RecallPage />} />
               <Route path="algorithms/techniques/:technique" element={<TechniquePage />} />
               <Route path="algorithms/problems/:problemSlug" element={<ProblemPage />} />
-              <Route index element={<Navigate to={APP_HOME} replace />} />
+              <Route index element={<HomeRedirect />} />
               <Route>
                 <Route path="knowledge" element={<KnowledgePage />} />
                 <Route path="knowledge/:module" element={<ModulePage />} />
@@ -100,7 +106,9 @@ function App() {
               <Route path="knowledge/queue" element={<QueuePage />} />
               <Route path="knowledge/:module/lessons/:lesson" element={<LessonLanding />} />
               <Route path="knowledge/:module/exam" element={<ExamPage />} />
-              <Route path="start" element={<Navigate to={APP_HOME} replace />} />
+              <Route path="ai-engineering" element={<HomePage />} />
+              <Route path="ai-engineering/lab" element={<LabPage />} />
+              <Route path="start" element={<HomeRedirect />} />
               <Route path="settings" element={<SettingsPage />} />
               {/* one layout, so the navigation's column stays mounted between author pages */}
               <Route element={<AuthorLayout />}>
@@ -125,6 +133,13 @@ function App() {
     </Session>
     </PracticeContext.Provider>
   )
+}
+
+// waits for the account on a browser's first load alone: `useHome`
+function HomeRedirect() {
+  const home = useHome()
+  if (home === null) return <p className="text-meta text-muted-foreground">{LOADING}</p>
+  return <Navigate to={home} replace />
 }
 
 // All sitting routes share the full-height editor workspace.

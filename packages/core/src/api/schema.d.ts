@@ -1052,6 +1052,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/lab/starter': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Starter */
+    get: operations['starter_api_lab_starter_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1942,6 +1959,13 @@ export interface components {
       detail: string;
     };
     /**
+     * Feature
+     * @description A part of the engine off until a deployment names it: `api/sign-in.md`,
+     *     Features a deployment switches on.
+     * @enum {string}
+     */
+    Feature: 'assistant' | 'lab';
+    /**
      * Feedback
      * @description One user's feedback on the engine: `api/feedback.md`.
      */
@@ -2271,6 +2295,8 @@ export interface components {
       email: string | null;
       /** Author */
       author: boolean;
+      /** Features */
+      features: components['schemas']['Feature'][];
       /** Accounts */
       accounts: components['schemas']['ConnectedAccount'][];
     };
@@ -3120,6 +3146,11 @@ export interface components {
       calls: number;
       /** Cost */
       cost: number;
+    };
+    /** Starter */
+    Starter: {
+      /** Code */
+      code: string;
     };
     /** Starting */
     Starting: {
@@ -5658,6 +5689,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  starter_api_lab_starter_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Starter'];
         };
       };
     };

@@ -1,4 +1,4 @@
-# ADR 0001. Keep Playground in one modular application
+# ADR 0001. Keep the lab in one modular application
 
 **Accepted on 19 December 2026.** Implementation is **Planned**.
 
@@ -11,15 +11,15 @@ has a session and a lesson reader in Climbance.
 
 ## Decision
 
-Keep [Playground](../concepts/terms/ai-engineering.md) in the engine
+Keep the [lab](../concepts/terms/ai-engineering.md) in the engine
 repository. Load the workspace on demand in the existing web application.
 Use one FastAPI application and one PostgreSQL database. A separate
-[Playground worker](0002-execution-isolation.md) can execute learner code
+[lab runtime](0002-execution-isolation.md) can execute learner code
 independently of the API.
 
-Playground owns the simulation, the lab's history and verification reports.
-Algorithms owns submissions and verdicts. Knowledge owns lessons and review
-scheduling. Each module writes its own records. Completing a Playground
+The lab module owns the simulation, the lab's history and verification
+reports. Algorithms owns submissions and verdicts. Knowledge owns lessons and
+review scheduling. Each module writes its own records. Completing a lab
 project grants no automatic credit in another module.
 
 Share identity, the editor, model transport and sandbox access. Use narrow

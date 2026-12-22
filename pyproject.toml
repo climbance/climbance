@@ -225,6 +225,25 @@ forbidden_modules = ["climb.cli"]
 allow_indirect_imports = true
 # end of the generated contracts
 
+# The lab judges no submission and schedules no review. Direct imports alone:
+# the shared `climb.api.context` reaches the attempt log through `climb.log`
+[[tool.importlinter.contracts]]
+name = "the lab imports neither Algorithms nor Knowledge"
+type = "forbidden"
+source_modules = ["climb.api.lab"]
+forbidden_modules = [
+    "climb.api.assistant", "climb.api.card_reads", "climb.api.knowledge",
+    "climb.api.listing", "climb.api.picks", "climb.api.practice", "climb.api.prompts",
+    "climb.api.reads", "climb.api.submissions", "climb.api.writes", "climb.board",
+    "climb.glicko", "climb.grouping", "climb.knowledge", "climb.log",
+    "climb.runner", "climb.sitting", "climb.submission", "climb.submissions",
+    "climb.timer",
+]
+ignore_imports = ["climb.api.lab -> climb.runner.ai"]
+# the relay is allowed before anything imports it
+unmatched_ignore_imports_alerting = "none"
+allow_indirect_imports = true
+
 # the process holding the container runtime's socket loads no engine code. The
 # wildcard covers a package added later, and matches none of the broker's own
 [[tool.importlinter.contracts]]

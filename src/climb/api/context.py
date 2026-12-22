@@ -61,6 +61,7 @@ class Feature(StrEnum):
     Features a deployment switches on."""
 
     ASSISTANT = "assistant"
+    LAB = "lab"
 
 
 def features_named(value: str | None) -> frozenset[Feature]:
@@ -68,9 +69,14 @@ def features_named(value: str | None) -> frozenset[Feature]:
     return frozenset(Feature(name.strip()) for name in (value or "").split(",") if name.strip())
 
 
+def features_of(request: Request, user_id: str) -> frozenset[Feature]:
+    # the author reaches every feature, on or off
+    return frozenset(Feature) if author(request, user_id) else request.app.state.features
+
+
 def allowed(request: Request, user_id: str, feature: Feature) -> None:
     """Answers 404 for a feature that is off, as for a route the API lacks."""
-    if feature not in request.app.state.features and not author(request, user_id):
+    if feature not in features_of(request, user_id):
         raise HTTPException(404, "Not Found")
 
 

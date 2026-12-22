@@ -33,11 +33,15 @@ the error screen that replaces a page that threw.
 ## Navigation
 
 - The main bar spans the window on every signed-in web page but a
-  sitting, its logo over the sidebar. The logo opens Algorithms
-  Overview, and its link reads `Climbance home`. The theme menu and
+  sitting or the lab, its logo over the sidebar. The logo opens the user's
+  home: AI Engineering for a user the `lab` feature answers, and Algorithms
+  Overview for another. Its link reads `Climbance home`. The theme menu and
   account menu sit at the right.
-- The main links are Algorithms and Fundamentals, in that order. A section
-  stays selected on its detail and activity pages.
+- The main links are AI Engineering, Algorithms and Fundamentals, in that
+  order. AI Engineering is shown to a user whose `/api/me` names the `lab`
+  feature. The browser keeps the last answer and draws the links from it, since
+  a first link arriving late would move the others. A section stays selected on
+  its detail and activity pages.
 - **The section's pages sit in the frame's sidebar.** Algorithms' are
   Overview, Problems and Cards. Fundamentals lists Overview, then the
   released modules in the shared order. A reader arriving from a saved link
@@ -62,13 +66,13 @@ the error screen that replaces a page that threw.
 ## Coding workspaces
 
 - **A sitting fills the window under one toolbar, in place of the main
-  bar.** The problem sitting and the recall share it. The editor needs the
-  height.
+  bar.** The problem sitting, the recall and the lab share it. The editor
+  needs the height.
 - **The toolbar links back to the source.** Regular practice puts the
   problem title above its statement. Other workspaces show their title in
   the toolbar. Every toolbar opens with the brand's symbol at 24px, before
-  the link back. Session controls, the theme
-  menu and the account menu follow the link.
+  the link back. The lab has no link back, since its symbol leads to the
+  app's home. Session controls, the theme menu and the account menu follow.
 - **On a desk the panels fill the window, and each scrolls on its own.**
   The brief reads on the left, and the editor and its actions on the right.
   An assisted sitting adds a third column for the assistant. The page itself

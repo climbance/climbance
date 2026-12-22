@@ -9,6 +9,7 @@ import { BrandSymbol } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tab, TabList } from '@/components/ui/tabs'
+import { useHome } from '@/lib/features'
 import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import type { Outcome } from '@/lib/verdicts'
@@ -34,10 +35,11 @@ export function WorkspaceHeader({
   // a test's or a queue's bar: one row on a phone, as `PracticeScreen` gives
   practice?: boolean
 }) {
+  const home = useHome() ?? APP_HOME
   const symbol = (
     // the symbol alone: the sitting needs the room, and no other brand stands
     // here while the reader works
-    <Link to={APP_HOME} aria-label={BRAND_HOME} className="flex size-6 items-center">
+    <Link to={home} aria-label={BRAND_HOME} className="flex size-6 items-center">
       <BrandSymbol px={24} className="size-6 text-brand" />
     </Link>
   )
@@ -88,16 +90,18 @@ export function WorkspaceHeader({
 // a sitting that is opening and one that is open, so the toolbar stays mounted
 export function WorkspaceFrame({
   navigation,
+  title,
   actions,
   children,
 }: {
-  navigation: ReactNode
+  navigation?: ReactNode
+  title?: string
   actions?: ReactNode
   children: ReactNode
 }) {
   return (
     <div className="flex h-dvh flex-none! flex-col">
-      <WorkspaceHeader navigation={navigation} actions={actions} />
+      <WorkspaceHeader navigation={navigation} title={title} actions={actions} />
       {children}
     </div>
   )

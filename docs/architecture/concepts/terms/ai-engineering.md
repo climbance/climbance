@@ -27,18 +27,17 @@ Engineering module, and for a run under the harness. Every file in
 
 ## Planned
 
-The Playground's terms. [ADR 0003](../../decisions/0003-run-replay.md) gives
-how the lab's history is recorded.
+The lab's terms. [ADR 0003](../../decisions/0003-run-replay.md) gives how the
+lab's history is recorded.
 
-- **Playground**: the AI Engineering workspace where a learner builds systems
-  in a lab, edits their code and inspects the results.
 - **World**: the simulated environment supplying a lab with data, resources
   and projects.
 - **Lab**: the facility one learner owns in the world, with its systems,
-  saved data and one continuous history.
+  saved data and one continuous history. The learner builds systems in it,
+  edits their code and inspects the results.
 - **Lab worker**: the part of a system that executes learner-written Python.
-- **Playground worker**: the server process that executes Playground work
-  independently of the API. Distinct from a lab worker.
+- **Lab runtime**: the server process that executes lab work independently of
+  the API. Distinct from a lab worker.
 - **Operation**: one lab worker's work on one request or input.
 - **Trace**: the record of one operation: its revision, inputs, outputs,
   simulated time and resources used.

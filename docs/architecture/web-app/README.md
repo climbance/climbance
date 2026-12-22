@@ -1,8 +1,8 @@
 # Web app
 
-The web app serves Algorithms and Fundamentals. The routes below link to each
-page's behavior. The flow docs give the steps across pages, and the screen
-inventory lists every screen.
+The web app serves AI Engineering, Algorithms and Fundamentals. The routes
+below link to each page's behavior. The flow docs give the steps across pages,
+and the screen inventory lists every screen.
 [Flows](../flows/) · [Screen inventory](../core-package/screens.md)
 
 Use temporary sketches when they help resolve an open design question.
@@ -20,8 +20,9 @@ page or journey that owns it.
 
 ## The structure
 
-- **Algorithms** opens at `/algorithms`, and the app opens on it. Overview,
-  Problems and Cards lead to the problem, drill and recall activities.
+- **Algorithms** opens at `/algorithms`, and the app opens on it for a
+  user without the lab. Overview, Problems and Cards lead to the problem, drill
+  and recall activities.
 - **Fundamentals** opens at `/knowledge`. Its home leads to released modules
   and the daily queue. Each module houses its lessons and its test.
   The module URLs are
@@ -30,6 +31,9 @@ page or journey that owns it.
   A published slug that matches one of these URL names or `queue` gets
   a leading `~`. For example, the module with slug `python` opens at
   `/knowledge/~python`, while `/knowledge/python` opens `py`.
+- **AI Engineering** opens at `/ai-engineering`, and the app opens on it for a
+  user with the lab. Its home leads to the lab. The section is shown to the
+  users the `lab` feature answers, the author alone for now.
 - The account menu opens account controls and gives eligible users access
   to the web author area. [Author area](pages/author/README.md)
 
@@ -40,7 +44,7 @@ page or journey that owns it.
 
 The layout column names the shell around the page, one of the two layouts
 `areas.md` gives. `Page frame` is the frame with the section's pages in its
-sidebar. `Workspace` is a sitting's full window under its own toolbar.
+sidebar. `Workspace` is the full window under a toolbar of its own.
 Public pages use the page frame and open without a session. The author layout is
 the page frame with the author area's pages in the sidebar, and it requires
 an author account. The last column describes each page's behavior in detail.
@@ -62,6 +66,8 @@ an author account. The last column describes each page's behavior in detail.
 | `/knowledge/queue` | continues or reviews across active modules | Page frame | [`knowledge/queue`](pages/knowledge/queue/README.md) |
 | `/knowledge/:module/exam` | takes a test, then reads its results | Page frame | [`knowledge/test`](pages/knowledge/test/README.md) |
 | `/knowledge/:module/lessons/:lesson` | redirects to the lesson's subtopic, at the lesson | Page frame | [`knowledge/subtopic`](pages/knowledge/subtopic/README.md) |
+| `/ai-engineering` | opens the lab | Page frame | [`lab`](pages/lab/README.md) |
+| `/ai-engineering/lab` | edits a Python draft | Workspace | [`lab`](pages/lab/README.md) |
 | `/settings` | reads the account, sets the daily limit and the exam size, syncs, sends feedback, exports the record and deletes the account | Page frame | [`settings`](pages/settings/README.md) |
 | `/login` | signs in | Public | [`login`](pages/login/README.md) |
 | `/privacy` | reads the privacy policy | Public | [`privacy`](pages/privacy/README.md) |
@@ -80,7 +86,7 @@ an author account. The last column describes each page's behavior in detail.
 
 | Old or entry URL | Destination |
 |---|---|
-| `/`, `/start` | `/algorithms` |
+| `/`, `/start` | `/ai-engineering` for a user the `lab` feature answers, else `/algorithms` |
 | `/author/workflow` | `/author` |
 
 - **A page's path names the record the page serves**, so a reload reaches the

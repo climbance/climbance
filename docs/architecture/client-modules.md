@@ -26,6 +26,7 @@ flowchart LR
         web_api["api"]
         web_components["components"]
         web_knowledge["knowledge"]
+        web_lab["lab"]
         web_lib["lib"]
         web_main["main"]
         web_pages["pages"]
@@ -37,6 +38,7 @@ flowchart LR
     web_components --> editor
     web_components --> web_pages
     web_knowledge --> web_pages
+    web_lab --> web_pages
     web_lib --> core
     web_lib --> web_api
     web_main --> web_App

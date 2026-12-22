@@ -1,14 +1,17 @@
 import pytest
+from fastapi.testclient import TestClient
 from helpers import browsing, seed_problem
 
+from climb.api import create_app
 from climb.api.context import Feature, features_named
 
 USER = "u-4f9c2a"
 ASSISTED = {"assistance": "assisted"}
-# one route of the feature, and the assisted sitting's mint on a shared route
+# one route of each feature, and the assisted sitting's mint on a shared route
 GATED = [
     ("GET", "/api/sittings/s1/assistant", None),
     ("POST", "/api/problems/p1/sittings", ASSISTED),
+    ("GET", "/api/lab/starter", None),
 ]
 
 
@@ -37,6 +40,21 @@ def test_a_named_feature_answers_every_user(database):
     client = browsing(database, USER, features=[Feature.ASSISTANT])
 
     assert client.get("/api/sittings/s1/assistant").json() != {"detail": "Not Found"}
+
+
+def test_the_account_names_the_features_answering_the_user(database):
+    """The pages hide the link to a feature the account does not name."""
+    learner = browsing(database, USER, features=())
+    assert learner.get("/api/me").json()["features"] == []
+
+    learner.app.state.hosted_author = USER
+    assert learner.get("/api/me").json()["features"] == ["assistant", "lab"]
+
+
+def test_the_lab_answers_no_request_without_a_session(database):
+    anonymous = TestClient(create_app(database, features=[Feature.LAB]))
+
+    assert anonymous.get("/api/lab/starter").status_code == 401
 
 
 def test_a_sitting_with_no_assistant_is_minted_with_the_assistant_off(database):

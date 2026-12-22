@@ -1,7 +1,6 @@
 import { Link, Navigate, useSearchParams } from 'react-router'
 
 import {
-  APP_HOME,
   BRAND_NAME,
   continueWith,
   devLoginAs,
@@ -19,6 +18,7 @@ import {
 
 import { api, PRIVACY, TERMS } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
+import { homeOf } from '@/lib/features'
 import { BrandSymbol, Logo } from '@/components/Brand'
 import { ErrorLine } from '@/components/ErrorLine'
 import { InstallApp } from '@/components/InstallApp'
@@ -34,7 +34,7 @@ export function LoginPage() {
   // a 401 here is the expected answer, and the client leaves this page be
   const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
 
-  if (me.data) return <Navigate replace to={APP_HOME} />
+  if (me.data) return <Navigate replace to={homeOf(me.data.features)} />
   // the form waits for the session's answer, so a signed-in user never sees it
   const form = me.error === undefined ? { retry: offered.retry } : offered
 

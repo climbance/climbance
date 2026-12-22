@@ -66,9 +66,9 @@ credential handling is the engine's own.
 ## Features a deployment switches on
 
 - **A feature answers every user only where the deployment names it in
-  `CLIMB_FEATURES`**, a list separated by commas. `assistant` is the one
-  feature. A deployment naming none serves the practice loop, the cards and
-  the knowledge modules.
+  `CLIMB_FEATURES`**, a list separated by commas. `assistant` and `lab`
+  are the features. A deployment naming none serves the practice loop, the
+  cards and the knowledge modules.
 - **A route of a feature that is off answers 404, as a path naming no route
   does.** A page the web app links from nowhere still leaves its routes open
   to a request sent by hand. Each turn on an `assistant` route calls a hosted
@@ -78,7 +78,7 @@ credential handling is the engine's own.
   is off. Ordinary practice remains available on shared routes.
 - **Each feature is a set of routes.** `assistant` holds the conversation,
   the suggestions and the runs under `/api/sittings/{sitting_id}`, and the
-  minting of an assisted sitting.
+  minting of an assisted sitting. `lab` holds the routes under `/api/lab`.
 - **The author reaches every feature, on or off.** `## Author access` gives
   who the author is. The author checks a feature on the deployed engine
   before the deployment names it.
@@ -86,9 +86,9 @@ credential handling is the engine's own.
   name skipped without an error would leave its feature off.
 - **The setting is read once, at the start.** Switching a feature on restarts
   the API, as a deploy does.
-- **The pages do not read the setting.** A saved link to a page of a feature
-  that is off shows that page's failure state. Telling the pages which
-  features are on is deferred until a page hides a link by it.
+- **`/api/me` names the features answering the user**, and the author's
+  account names every one. The navigation hides the AI Engineering entry by
+  it, and the lab's page reads as not found. The routes keep the guard.
 
 ## Sessions
 

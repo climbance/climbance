@@ -9,6 +9,48 @@
     {
       "files": ["src/components/ui/**"],
       "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["src/lab/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@climb/core",
+                "allowImportNames": ["LAB", "LAB_LINE", "NOT_FOUND", "OF", "OPEN_LAB", "SECTION_AI_ENGINEERING"],
+                "message": "The lab imports no Algorithms or Knowledge rule. Add a shared name to this list."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@/knowledge/**",
+                  "@/pages/*",
+                  "!@/pages/NotFoundPage",
+                  "@/lib/draft",
+                  "@/lib/practice",
+                  "@/components/Assist*",
+                  "@/components/CaseList",
+                  "@/components/ClaimPrompt",
+                  "@/components/ElapsedClock",
+                  "@/components/Recall*",
+                  "@/components/Sitting*",
+                  "@/components/SolvedPanel",
+                  "@/components/Submissions",
+                  "@/components/Testcases",
+                  "@/components/TimerPress",
+                  "@/components/Verdict",
+                  "@climb/core/**",
+                  "../**"
+                ],
+                "message": "The lab imports no Algorithms sitting and no Knowledge module."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

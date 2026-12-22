@@ -54,6 +54,7 @@ def test_the_session_says_who_it_signs_in_as(database):
         "user_id": user_id,
         "email": "solver@example.com",
         "author": False,
+        "features": ["assistant", "lab"],
         "accounts": [{"provider": "google", "email": "solver@example.com"}],
     }
 
@@ -61,7 +62,8 @@ def test_the_session_says_who_it_signs_in_as(database):
 def test_a_user_no_provider_linked_carries_no_address(database):
     me = browsing(database, USER).get("/api/me").json()
 
-    assert me == {"user_id": USER, "email": None, "author": False, "accounts": []}
+    assert me["email"] is None
+    assert me["accounts"] == []
 
 
 def test_the_session_names_every_account_connected_to_its_user(database):

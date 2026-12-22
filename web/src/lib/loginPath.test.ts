@@ -23,6 +23,12 @@ it('restores a deep link once, across login and a refused attempt', () => {
   expect(location.pathname).toBe('/')
 })
 
+it('restores the lab after a login', () => {
+  sessionStorage.setItem('climb.login-path', '/ai-engineering/lab')
+  restoreLoginPath()
+  expect(location.pathname).toBe('/ai-engineering/lab')
+})
+
 it.each(['//example.org/algorithms', '/api/auth/dev', '/login'])(
   'ignores an invalid saved destination %s',
   (path) => {

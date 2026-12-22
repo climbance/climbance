@@ -17,7 +17,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 
 | Screen | Web |
 |---|---|
-| The landing page | The board |
+| The landing page | The board, or the AI Engineering home for a user the lab answers |
 | The board | `/algorithms` |
 | A technique's problems and cards | `/algorithms/techniques/:technique` |
 | The problem listing | `/algorithms/problems` |
@@ -37,6 +37,8 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A test and its results | `/knowledge/:module/exam` |
 | A subtopic | `/knowledge/:module/:sub` |
 | A lesson | inline on its subtopic's page, where `/knowledge/:module/lessons/:lesson` redirects |
+| The AI Engineering home | `/ai-engineering` |
+| The lab | `/ai-engineering/lab` |
 | The settings | `/settings` |
 | The login | `/login` |
 | The privacy policy | `/privacy` |

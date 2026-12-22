@@ -18,7 +18,7 @@ export function restoreLoginPath() {
     sessionStorage.removeItem(key)
     const target = new URL(path, location.origin)
     if (target.origin !== location.origin) return
-    if (!/^\/(algorithms|knowledge|settings|author)(\/|$)/.test(target.pathname)) return
+    if (!/^\/(ai-engineering|algorithms|knowledge|settings|author)(\/|$)/.test(target.pathname)) return
     history.replaceState(history.state, '', target)
   } catch {
     // The router handles the root normally if the saved path is unavailable.

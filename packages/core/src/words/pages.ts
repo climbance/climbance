@@ -4,6 +4,7 @@
 // the sections the navigation names: `web-app/pages/shell/`
 export const SECTION_ALGORITHMS = 'Algorithms';
 export const SECTION_KNOWLEDGE = 'Fundamentals';
+export const SECTION_AI_ENGINEERING = 'AI Engineering';
 export const ALGORITHMS_PROBLEMS = { label: 'Problems', href: '/algorithms/problems' } as const;
 export const ALGORITHMS_MENU = [
   { label: 'Overview', href: '/algorithms' },
@@ -48,12 +49,18 @@ export const OF = {
   exam: 'the test',
   queue: 'the queue',
   author: 'the author pages',
+  lab: 'the lab',
 } as const;
 
 export const COPY = 'Copy';
 
 // the author area
 export const AUTHOR_TITLE = 'Author';
+
+// the learner's lab: `web-app/pages/lab/`
+export const LAB = 'Lab';
+export const LAB_LINE = 'Build and run your own AI lab.';
+export const OPEN_LAB = 'Open your lab';
 
 // the board
 export const PICK_HEADING = 'Next';
