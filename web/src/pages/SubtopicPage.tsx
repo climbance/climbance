@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 
 import {
@@ -49,6 +49,7 @@ import { LessonText } from '@/knowledge/LessonText'
 import { modulePath, subtopicPath } from '@/knowledge/paths'
 import { StudyLink } from '@/knowledge/StudyLink'
 import { catalogueEntries, catalogueNames } from '@/lib/cardCatalogue'
+import { useHashLanding } from '@/lib/hashLanding'
 import { cn } from '@/lib/utils'
 
 // a subtopic's page, where its lessons are read: `web-app/pages/knowledge/subtopic/`
@@ -73,9 +74,7 @@ export function SubtopicPage() {
   const view = page?.view
 
   // a lesson link lands here at its lesson or section, once the text is laid out
-  useEffect(() => {
-    if (hash && view) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
-  }, [hash, view])
+  useHashLanding(hash, !!view)
 
   const to = (path: string) => path + (fromBoard ? '?from=board' : '')
   return (

@@ -34,6 +34,8 @@ export function RecallPrompt({
                 key={hint}
                 variant="outline"
                 size="compact"
+                // the outline token is this panel's own tone in dark
+                className="border-on-primary-container/40"
                 disabled={HINTS.indexOf(hint) !== taken.length}
                 onClick={() => onHint(hint)}
               >

@@ -47,7 +47,7 @@ function Product({ read }: { read: ProductFigures }) {
           const [share, percent] = retentionCells(one)
           return (
             <p key={one.after_days} className="flex gap-4 tabular-nums">
-              <span className="w-44">{retentionLabel(one.after_days)}</span>
+              <span className="w-50">{retentionLabel(one.after_days)}</span>
               <span className="w-16">{share}</span>
               <span>{percent}</span>
             </p>
@@ -60,7 +60,7 @@ function Product({ read }: { read: ProductFigures }) {
           head={[DAY, LEARNERS, SITTINGS, ATTEMPTS, ANSWERS]}
           rows={read.days.map((one) => ({
             key: one.day,
-            cells: [dayLabel(one.day), one.learners, one.sittings, one.attempts, one.answers],
+            cells: [<span key="d" className="whitespace-nowrap">{dayLabel(one.day)}</span>, one.learners, one.sittings, one.attempts, one.answers],
           }))}
         />
       </PageSection>

@@ -56,7 +56,7 @@ export function SectionHeading({
         )}
       </Tag>
       {aside && (
-        <div className="ml-auto flex shrink-0 items-baseline gap-stack text-meta text-muted-foreground">
+        <div className="ml-auto flex max-w-full items-baseline gap-stack text-meta text-muted-foreground">
           {aside}
         </div>
       )}

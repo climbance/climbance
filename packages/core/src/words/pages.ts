@@ -137,6 +137,7 @@ export const easyOpening = (n: number) =>
   n === 1 ? 'The first problem is easy.' : `The first ${COUNTED[n] ?? n} problems are easy.`;
 
 // a technique's page
+export const TECHNIQUE_LESSON = 'Lesson';
 export const TECHNIQUE_CARDS = 'Cards';
 export const TECHNIQUE_PROBLEMS = 'Problems';
 export const TECHNIQUE_NONE = 'No served problem carries this technique.';

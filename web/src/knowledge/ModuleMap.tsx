@@ -23,6 +23,7 @@ import {
   mapOpening,
   mapLessonLabel,
   LESSON_FALLBACK,
+  passedShare,
 } from '@climb/core'
 
 import { Link } from 'react-router'
@@ -38,6 +39,10 @@ type Props = {
   c: Course
   b: Board
 }
+
+// a node fits the short share: "questions passed" is cut at its width
+const nodeLine = (p: ReturnType<typeof foundationsProgress>) =>
+  p.complete ? p.line : passedShare(p.passed, p.total)
 
 // a module's prerequisite graph, laid out by the core as the phone lays it out:
 // `web-app/README.md`, The structure
@@ -68,7 +73,7 @@ export function ModuleMap({ c, b }: Props) {
             label: slug ? mapLessonLabel(title) : title,
             detail: slug
               ? (lesson ? lessonNode(b.lessonState(c, lesson)) : LESSON_FALLBACK)
-              : foundationsProgress(b, c, n.topic, n.sub).line,
+              : nodeLine(foundationsProgress(b, c, n.topic, n.sub)),
           }
         })}
         selected={picked}

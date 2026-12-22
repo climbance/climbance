@@ -15,25 +15,27 @@ export function FigureTable({
     <div className="overflow-x-auto rounded-lg bg-card">
       <table className="w-full text-meta">
         {/* the slots put the head on the tint index.css gives a table's head */}
-        <thead data-slot="table-header">
-          <tr data-slot="table-row" className="text-on-primary-container">
-            {head.map((cell, i) => (
-              <th
-                key={i}
-                className={cn('px-3 py-2 font-normal', align(i))}
-              >
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
+        {head.some(Boolean) && (
+          <thead data-slot="table-header">
+            <tr data-slot="table-row" className="text-on-primary-container">
+              {head.map((cell, i) => (
+                <th
+                  key={i}
+                  className={cn('px-2 py-2 font-normal sm:px-3', align(i))}
+                >
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
         <tbody className="divide-y">
           {rows.map((row) => (
             <tr key={row.key}>
               {row.cells.map((cell, i) => (
                 <td
                   key={i}
-                  className={cn('px-3 py-1.5 align-top', align(i), i > 0 && 'tabular-nums')}
+                  className={cn('px-2 py-1.5 align-top sm:px-3', align(i), i > 0 && 'tabular-nums')}
                 >
                   {cell}
                 </td>

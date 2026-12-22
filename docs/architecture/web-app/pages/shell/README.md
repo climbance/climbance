@@ -59,7 +59,8 @@ the error screen that replaces a page that threw.
   breadcrumb, since the sidebar marks it.
 - At phone width the logo shows its symbol alone, and the main links scroll
   sideways when space runs out. The sidebar becomes a row of underlined
-  tabs under the main bar.
+  tabs under the main bar. Each row scrolls to its selected entry, so a
+  reader on the last module still sees which module is selected.
 - **The logo's symbol reads in the brand colour, and its word in the text
   colour.** `../../brand.md` gives the logo and where the brand appears.
 

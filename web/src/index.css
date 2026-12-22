@@ -526,8 +526,15 @@ summary {
 }
 
 /* a heading breaks into lines of even length */
-:is(h1, h2, h3) {
+/* `truncate` keeps its one line */
+:is(h1, h2, h3):not(.truncate) {
   text-wrap: balance;
+}
+
+/* a dialog's title and a choice's label can wrap on a phone */
+[data-slot='dialog-title'],
+[data-slot='label'] {
+  line-height: var(--text-headline--line-height);
 }
 
 /* a table's head reads on the tint, its columns named as eyebrows */

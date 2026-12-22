@@ -1,12 +1,16 @@
 import { byKnowledgeOrder, KNOWLEDGE_HOME_TAB, SECTION_KNOWLEDGE } from '@climb/core'
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 
 import { useLearner } from '@/knowledge/learner'
 import { modulePath } from '@/knowledge/paths'
+import { useMarkedInView } from '@/lib/markedInView'
 import { markedTab, sectionOf, type Tab } from '@/lib/navSections'
+import { useEdgeFade } from '@/lib/overflow'
 import { cn } from '@/lib/utils'
+
+const FADE = '1rem'
 
 type Slots = { sidebar: HTMLElement | null; rail: HTMLElement | null; widen: (wide: boolean) => void }
 const SlotsContext = createContext<Slots>({ sidebar: null, rail: null, widen: () => {} })
@@ -142,9 +146,14 @@ function Tabs({
 }) {
   const { pathname } = useLocation()
   const marked = markedTab(pathname, tabs)
+  const row = useRef<HTMLElement>(null)
+  const fade = useEdgeFade(row, [tabs.length], FADE)
+  useMarkedInView(row, [marked?.href, tabs.length], FADE)
   return (
     <nav
+      ref={row}
       aria-label={label}
+      style={vertical ? undefined : fade}
       className={cn(
         vertical
           ? 'flex flex-col gap-0.5'

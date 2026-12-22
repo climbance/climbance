@@ -208,7 +208,7 @@ function Opened({
       title={one.title}
       head={
         <>
-          <p className="flex flex-wrap gap-x-3 text-meta">
+          <p className="flex flex-wrap items-center gap-x-3 text-meta">
             <Button
               variant="ghost"
               size="compact"

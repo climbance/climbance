@@ -144,9 +144,9 @@ export function ExamRunning({
       <PracticeScreen
         title={bar.title}
         status={
-          <div className="flex items-center gap-3">
+          <div className="flex max-w-full items-center gap-3">
             <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">{bar.at}</span>
-            <div className="w-24 sm:w-40">
+            <div className="w-24 min-w-0 sm:w-40">
               <ProgressBar value={run.index} total={run.total} label={bar.at} />
             </div>
           </div>

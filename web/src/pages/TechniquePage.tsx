@@ -5,6 +5,7 @@ import {
   techniqueCards,
   techniqueLesson,
   TECHNIQUE_CARDS,
+  TECHNIQUE_LESSON,
   OF,
   TECHNIQUE_NONE,
   TECHNIQUE_PROBLEMS,
@@ -46,9 +47,12 @@ export function TechniquePage() {
     <section className="space-y-section">
       <PageHeader title={technique} />
       {lesson && (
-        <PickPanel>
-          <PickRow to={lessonPath('algo', lesson.slug)} title={lesson.title} stats={[]} />
-        </PickPanel>
+        <section className="space-y-stack">
+          <SectionHeading title={TECHNIQUE_LESSON} />
+          <PickPanel>
+            <PickRow to={lessonPath('algo', lesson.slug)} title={lesson.title} stats={[]} />
+          </PickPanel>
+        </section>
       )}
       {cards.length > 0 && (
         <section className="space-y-stack">

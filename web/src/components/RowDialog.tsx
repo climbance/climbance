@@ -64,7 +64,7 @@ export function RowDialog({
                 </Button>
                 <span className="tabular-nums">{dialog.position}</span>
               </span>
-              <DialogTitle className="min-w-0 truncate text-headline">{title}</DialogTitle>
+              <DialogTitle className="min-w-0 text-headline">{title}</DialogTitle>
             </div>
             {head}
           </header>

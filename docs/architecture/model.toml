@@ -1183,6 +1183,9 @@ src = [
     "web/src/components/ErrorLine.tsx",
     "web/src/components/Loaded.tsx",
     "web/src/lib/overflow.ts",
+    "web/src/lib/markedInView.ts",
+    "web/src/lib/hashLanding.ts",
+    "web/src/lib/landing.test.tsx",
     "web/src/lib/sections.ts",
 ]
 
