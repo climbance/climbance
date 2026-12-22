@@ -7,7 +7,7 @@ the sandbox as a line the API answers. `sandbox/README.md` gives why.
 import asyncio
 import contextlib
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
@@ -36,18 +36,24 @@ async def ai_run(socket: WebSocket) -> None:
     await socket.accept()
     state = socket.app.state
     header = await socket.receive_text()
-    admission: asyncio.Lock = state.admission
+    slot: asyncio.Lock = state.lab_slot
+    # read from here on, so a caller leaving the queue is seen
+    first = asyncio.create_task(socket.receive_text())
     try:
-        await asyncio.wait_for(admission.acquire(), state.wait_seconds)
+        await asyncio.wait_for(slot.acquire(), state.wait_seconds)
     except TimeoutError:
+        first.cancel()
         await _close(
             socket, {"refused": f"another run held the sandbox past {state.wait_seconds} s"}
         )
         return
     try:
-        await _close(socket, await relay(socket, header, state.spawn, state.stop))
+        if first.done() and first.exception():
+            return
+        await _close(socket, await relay(socket, header, first, state.spawn, state.stop))
     finally:
-        admission.release()
+        first.cancel()
+        slot.release()
 
 
 async def _forward(stdout: asyncio.StreamReader, socket: WebSocket) -> str:
@@ -65,7 +71,10 @@ async def _forward(stdout: asyncio.StreamReader, socket: WebSocket) -> str:
         await socket.send_text(json.dumps({"line": line.decode(errors="replace").rstrip("\n")}))
 
 
-async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dict[str, object]:
+async def relay(
+    socket: WebSocket, header: str, first: asyncio.Task[str], spawn: Spawn, stop: Stop
+) -> dict[str, object]:
+    """`first` is the read already waiting for the caller's next message."""
     name = container_name()
     process = await asyncio.create_subprocess_exec(
         *spawn(name),
@@ -79,10 +88,22 @@ async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dic
     tail = bytearray()
 
     async def into() -> None:
-        with contextlib.suppress(WebSocketDisconnect, ConnectionError):
+        """Returns once the caller has gone."""
+        message: Awaitable[str] = first
+        with contextlib.suppress(WebSocketDisconnect):
             while True:
-                stdin.write((await socket.receive_text()).encode() + b"\n")
-                await stdin.drain()
+                line = (await message).encode() + b"\n"
+                # a driver may close its input and still be answering
+                with contextlib.suppress(ConnectionError):
+                    stdin.write(line)
+                    await stdin.drain()
+                message = socket.receive_text()
+
+    async def out() -> str:
+        output = await _forward(stdout, socket)
+        if output == "exited":
+            await process.wait()
+        return output
 
     async def err() -> None:
         while chunk := await stderr.read(1 << 16):
@@ -92,19 +113,24 @@ async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dic
     stdin.write(header.encode().rstrip(b"\n") + b"\n")
     feeding = asyncio.create_task(into())
     draining = asyncio.create_task(err())
+    forwarding = asyncio.create_task(out())
     how = "abandoned"
     try:
         async with asyncio.timeout(AI_SECONDS):
-            output = await _forward(stdout, socket)
-            if output == "exited":
-                await process.wait()
-            how = output
+            # a driver waiting for a reply writes nothing, so the caller's
+            # leaving is seen on its own side alone
+            await asyncio.wait({forwarding, feeding}, return_when=asyncio.FIRST_COMPLETED)
+            if forwarding.done():
+                how = forwarding.result()
     except TimeoutError:
         how = "expired"
     except WebSocketDisconnect:
         pass
     finally:
         feeding.cancel()
+        forwarding.cancel()
+        # not `gather`, which replaces an outer cancellation with a child's own
+        await asyncio.wait({feeding, forwarding})
         if how != "exited":
             with contextlib.suppress(ProcessLookupError):
                 process.kill()
@@ -115,8 +141,6 @@ async def relay(socket: WebSocket, header: str, spawn: Spawn, stop: Stop) -> dic
         stdin.close()
         returncode = await process.wait()
         await draining
-        with contextlib.suppress(asyncio.CancelledError):
-            await feeding
     return {"exit": returncode, "how": how, "stderr": tail.decode(errors="replace")}
 
 

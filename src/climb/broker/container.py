@@ -53,6 +53,8 @@ PROCESSES = "256"
 # one core, so a run leaves the rest to the API and Postgres. A single-threaded
 # `solve` uses no more, and gVisor's own threads share the quota
 CPUS = "1"
+# an AI run's weight when every core is busy, under docker's default of 1024
+AI_CPU_SHARES = "512"
 # docker's options, so they sit before the image: after it they would be
 # arguments to `python`
 FLAGS = (
@@ -157,10 +159,11 @@ def command(name: str, script: str = SCRIPT, image: str = IMAGE, *env: str) -> l
 
 
 def ai_command(name: str) -> list[str]:
-    """An AI task's run: a submission's flags, the AI task's image, and the
-    driver as its entry process."""
+    """An AI task's run: a submission's flags at a lower CPU priority, the AI
+    task's image, and the driver as its entry process."""
     # a hash-ordered set iterates alike in every grading
-    return command(name, DRIVER, AI_IMAGE, "PYTHONHASHSEED=0")
+    argv = command(name, DRIVER, AI_IMAGE, "PYTHONHASHSEED=0")
+    return [*argv[:2], "--cpu-shares", AI_CPU_SHARES, *argv[2:]]
 
 
 def docker(argv: list[str], stdin: bytes, limit: int, seconds: float) -> Finished:

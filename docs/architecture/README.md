@@ -71,7 +71,7 @@ flowchart TB
         shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
         proxy["Caddy<br/>Terminates TLS, keeps the certificates on a volume, and passes every request to the API."]
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
-        broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
+        broker["Broker<br/>Holds the container runtime's socket, admits one submission and one lab run at a time, and starts each one's sandbox."]
         sandbox["Sandbox<br/>One container per run under gVisor, no network, read-only root; its entry process forks a child per case."]
         database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
         cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
@@ -184,7 +184,7 @@ The API's components, and what each reads and writes.
 flowchart TB
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-    broker["Broker<br/>Holds the container runtime's socket, admits one submission at a time and starts its sandbox."]
+    broker["Broker<br/>Holds the container runtime's socket, admits one submission and one lab run at a time, and starts each one's sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     subgraph api["API"]
         sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]
@@ -355,7 +355,7 @@ and each component is a file named by its id.
 | [`flows/`](flows/) | The flows crossing containers, a page each with its generated sequence diagram: the drill loop, starting a card run, solving a rung, recalling a template |
 | [`api/`](api/README.md) | One origin, JSON writes, client error reports, the routes that wait, the server load budget, and a file per component: sign-in, the sitting, the submission and its run caps, the runner, the pick and the rest |
 | [`cli/`](cli/README.md) | Generation as a command run off the server, and a file or folder per component: generation and its states, difficulty, the classifier, the eval set, the matcher, the seed and the calls |
-| [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one run at a time |
+| [`broker/`](broker/README.md) | Holding the container runtime's socket, and admitting one submission and one lab run at a time |
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |
 | [`proxy/`](proxy/README.md) | Caddy, its certificates and why it serves no files |

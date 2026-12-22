@@ -87,9 +87,11 @@ def create_app(
     app = FastAPI(title="Climbance broker", lifespan=started)
     app.state.execute = execute
     app.state.stop = stop
-    # one run at a time: a run beside another measures the contention between
-    # them. The broker is one process, so one lock holds for every API worker
-    app.state.admission = asyncio.Lock()
+    # a slot each, so a lab run waiting for a model holds up no submission:
+    # `broker/README.md`. The broker is one process, so a lock holds for every
+    # API worker
+    app.state.submission_slot = asyncio.Lock()
+    app.state.lab_slot = asyncio.Lock()
     app.state.wait_seconds = wait_seconds
     app.state.spawn = spawn
     app.include_router(router)
@@ -102,10 +104,10 @@ def create_app(
 @router.post("/run")
 async def run(body: Run, request: Request) -> Ran:
     state = request.app.state
-    admission: asyncio.Lock = state.admission
+    slot: asyncio.Lock = state.submission_slot
     wait_seconds: float = state.wait_seconds
     try:
-        await asyncio.wait_for(admission.acquire(), wait_seconds)
+        await asyncio.wait_for(slot.acquire(), wait_seconds)
     except TimeoutError:
         raise HTTPException(
             503,
@@ -117,7 +119,7 @@ async def run(body: Run, request: Request) -> Ran:
         # released only once the container is done
         return await run_in_threadpool(_answered, body, state.execute, state.stop)
     finally:
-        admission.release()
+        slot.release()
 
 
 def _answered(body: Run, execute: Execute, stop: Stop) -> Ran:

@@ -39,7 +39,7 @@ broker's source. No field of a request names an image, a mount or a capability.
 
 ## Admitting a run
 
-- **Submissions run one at a time, and the broker admits them.** A verdict is
+- **Submissions run one at a time, in a slot of their own.** A verdict is
   wall clock against the cap, so a submission running beside another measures
   the contention between them. The broker is one process, so the limit holds
   however many API workers there are, where a limit inside the API would hold
@@ -61,9 +61,18 @@ broker's source. No field of a request names an image, a mount or a capability.
 - **The broker answers no model call.** The gateway at the runner's end
   answers each call line, so the process holding the socket holds no model
   and no provider key.
-- **An AI run is admitted under the same lock as a submission.** The two
-  share the server's cores, so an AI run beside a submission would move the
-  submission's wall clock.
+- **AI runs have a slot of their own, one run at a time.** The slot is the
+  lab's. An AI run waits minutes for a model's replies, and under one shared
+  slot every submission would be refused meanwhile.
+- **An AI run gets a lower CPU priority than a submission.** The two can now
+  run together and share the server's cores, which can move a submission's wall
+  clock. The effect on verdicts is not measured yet. It is measured before the
+  lab opens to learners, and a lab that changes verdicts moves to a server of
+  its own.
+- **A caller that disconnects ends its AI run at once.** The broker stops the
+  container and frees the slot. A driver waiting for a reply writes nothing, so
+  the broker watches the connection beside the driver's output. A caller that
+  left while waiting for the slot starts no container.
 - **An AI run is bounded by the harness's cap and the container's start**,
   and by the bytes the driver writes. Past either bound the broker kills the
   container by name, as for a submission.

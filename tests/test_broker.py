@@ -115,9 +115,11 @@ def test_the_ai_task_image_is_pinned_by_digest():
 
 
 def test_an_ai_run_holds_a_submission_s_flags_on_its_own_image():
-    """The AI task image changes the libraries, never the confinement."""
+    """The AI task image changes the libraries and the CPU priority, never the
+    confinement."""
     ai = ai_command("run")
-    options = [*_options(command("run")), "--env", "PYTHONHASHSEED=0"]
+    docker_run, flags = _options(command("run"))[:2], _options(command("run"))[2:]
+    options = [*docker_run, "--cpu-shares", "512", *flags, "--env", "PYTHONHASHSEED=0"]
     assert ai[: ai.index(AI_IMAGE)] == options
     assert ai[ai.index(AI_IMAGE) :][:3] == [AI_IMAGE, "python", "-c"]
 
