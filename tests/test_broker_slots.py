@@ -127,3 +127,13 @@ def test_an_expired_lab_run_frees_the_slot(broker: Broker, monkeypatch: pytest.M
         assert first.receive_json()["how"] == "expired"
         with lab_run(client) as second:
             assert second.receive_json() == {"line": "call"}
+
+
+@pytest.mark.parametrize("route", ["/lab-run", "/ai-run"])
+def test_a_cancelled_run_leaves_no_container(broker: Broker, containers: Containers, route: str):
+    """A broker shutting down cancels its routes, and nothing else would stop
+    the container before the next start."""
+    client = broker(5)
+    with lab_run(client, route) as run:
+        assert run.receive_json() == {"line": "call"}
+    assert containers.stopped == containers.started

@@ -8,6 +8,7 @@ import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from anyio import CancelScope
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
 
@@ -156,21 +157,23 @@ async def relay(
     except WebSocketDisconnect:
         pass
     finally:
-        feeding.cancel()
-        forwarding.cancel()
-        # not `gather`, which replaces an outer cancellation with a child's own
-        await asyncio.wait({feeding, forwarding})
-        if how != "exited":
-            with contextlib.suppress(ProcessLookupError):
-                process.kill()
-            await run_in_threadpool(stop, name)
-            # Drain a partial line so the pipe cannot hold up process.wait().
-            while await stdout.read(1 << 16):
-                pass
-        stdin.close()
-        returncode = await process.wait()
-        await draining
-    return {"exit": returncode, "how": how, "stderr": tail.decode(errors="replace")}
+        # shielded: a cancelled route would otherwise be cancelled again at the
+        # first await here, and leave the container running
+        with CancelScope(shield=True):
+            feeding.cancel()
+            forwarding.cancel()
+            await asyncio.wait({feeding, forwarding})
+            if how != "exited":
+                with contextlib.suppress(ProcessLookupError):
+                    process.kill()
+                await run_in_threadpool(stop, name)
+                # a partial line left in the pipe would hold up process.wait()
+                while await stdout.read(1 << 16):
+                    pass
+            stdin.close()
+            await process.wait()
+            await draining
+    return {"exit": process.returncode, "how": how, "stderr": tail.decode(errors="replace")}
 
 
 async def _close(socket: WebSocket, last: dict[str, object]) -> None:

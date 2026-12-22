@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Protocol
 
+from anyio import CancelScope
 from pydantic import BaseModel, JsonValue, ValidationError
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import WebSocketException
@@ -131,7 +132,9 @@ async def opened(
         await session.load(workers)
         yield session
     finally:
-        await channel.close()
+        # shielded: a caller cancelled mid-operation still frees the slot
+        with CancelScope(shield=True):
+            await channel.close()
 
 
 class BrokerChannel:

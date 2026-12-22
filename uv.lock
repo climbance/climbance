@@ -169,6 +169,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
+    { name = "anyio" },
     { name = "authlib" },
     { name = "climb-harness" },
     { name = "fastapi" },
@@ -206,6 +207,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.19.2" },
+    { name = "anyio", specifier = ">=4.16.0" },
     { name = "authlib", specifier = ">=1.9.11" },
     { name = "climb-harness", editable = "packages/harness" },
     { name = "fastapi", specifier = ">=0.165.1" },
