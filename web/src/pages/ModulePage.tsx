@@ -1,4 +1,5 @@
 import {
+  BACK_BOARD,
   BACK_KNOWLEDGE, DAILY_STUDY_LINE, DUE_FOR_REVIEW, TAKE_A_TEST, dueCount, foundationsProgress,
   knowledgeModuleSlug, MODULE_GROUPS_TAB, MODULE_MISSING, INCLUDE_IN_DAILY_STUDY, NEXT_HEAD,
   newRecord, nextUpView, OF, QUESTIONS_PASSED, QUESTIONS_PASSED_ONE, STUDY_OR_TEST, subTitle,
@@ -46,7 +47,7 @@ export function ModulePage() {
   return (
     <section className="space-y-section">
       {/* the view switch sits beside the title where the width holds both, and under it on a phone */}
-      <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
+      <PageHeader breadcrumbs={[fromBoard ? { href: '/algorithms', label: BACK_BOARD } : { href: '/knowledge', label: BACK_KNOWLEDGE }]}
         title={c?.title ?? module} note={c?.summary ?? undefined}
         aside={views && <div className="hidden shrink-0 lg:block">{views}</div>} />
       {views && <div className="lg:hidden">{views}</div>}

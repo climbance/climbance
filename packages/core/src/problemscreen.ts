@@ -1,5 +1,6 @@
 import type { components } from './api/schema';
 import type { ProblemFrom } from './sitting';
+import { techniqueLabel } from './words/pages';
 
 // the strip under a problem's toolbar:
 // `web-app/pages/problems/problem/screen.md`
@@ -42,8 +43,8 @@ export const attemptNote = (a: { made: number; solvedOn: number | null }) =>
     : `${ordinal(a.made + 1)} try this session`;
 
 function fromTitle(from: Exclude<ProblemFrom, { kind: 'card' }>): string {
-  if (from.kind === 'technique') return `From ${from.technique}`;
-  return from.kind === 'listing' ? 'From the problems' : 'From the board';
+  if (from.kind === 'technique') return `From ${techniqueLabel(from.technique)}`;
+  return from.kind === 'listing' ? 'From the problems' : 'From the overview';
 }
 
 /** Where the problem was opened from, and how far the card or the session has gone. */

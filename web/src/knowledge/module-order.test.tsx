@@ -105,7 +105,7 @@ it.each(['/problems/p1?sitting=s1', '/techniques', '/algorithms/techniques', '/c
 it.each([
   { path: '/algorithms', text: 'Algorithms' },
   { path: '/algorithms/cards', text: 'Cards' },
-  { path: '/algorithms/techniques/sorting', text: 'sorting' },
+  { path: '/algorithms/techniques/sorting', text: 'Sorting' },
   { path: '/algorithms/problems', text: 'Problems' },
 ])('renders the canonical in-app route $path', ({ path, text }) => {
   const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)

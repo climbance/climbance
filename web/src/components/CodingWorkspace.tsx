@@ -1,6 +1,6 @@
 import { APP_HOME, BRAND_HOME, RESULTS, SOLVED_TAB, TESTCASE } from '@climb/core'
 import { Check } from 'lucide-react'
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
 import { Link } from 'react-router'
 
@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tab, TabList } from '@/components/ui/tabs'
 import { useHome } from '@/lib/features'
+import { useMarkedInView } from '@/lib/markedInView'
 import { useMedia } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import type { Outcome } from '@/lib/verdicts'
@@ -75,11 +76,14 @@ export function WorkspaceHeader({
         {navigation}
         {heading}
         {status}
-        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
           {actions}
           {actions && <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />}
-          <ThemeToggle />
-          <AccountMenu />
+          {/* a phone keeps the row for the work: both sit on every other page */}
+          <div className="hidden items-center gap-3 sm:flex">
+            <ThemeToggle />
+            <AccountMenu />
+          </div>
         </div>
       </div>
     </header>
@@ -165,6 +169,9 @@ export interface PaneTab {
   closeLabel?: string
 }
 
+// a pane's own tabs, for the row a phone switches panes in
+export type PaneSide = { tabs: PaneTab[]; active: string; onSelect: (id: string) => void }
+
 // a pane whose strip holds tabs rather than one name: the problem beside its
 // submissions, each opened submission a tab that closes
 export function TabbedPane({
@@ -172,6 +179,7 @@ export function TabbedPane({
   tabs,
   active,
   onSelect,
+  deskTabs = false,
   kept = [],
   children,
 }: {
@@ -179,6 +187,8 @@ export function TabbedPane({
   tabs: PaneTab[]
   active: string
   onSelect: (id: string) => void
+  // a phone's one tab row holds these tabs, as `PaneSide` gives
+  deskTabs?: boolean
   // These panels keep their own scroll containers when hidden.
   kept?: { id: string; content: ReactNode }[]
   children: ReactNode
@@ -188,7 +198,7 @@ export function TabbedPane({
       aria-label={label}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
-      <TabList label={label} className="h-8 shrink-0 overflow-x-auto border-b px-2 text-meta">
+      <TabList label={label} className={cn('h-8 shrink-0 overflow-x-auto border-b px-2 text-meta', deskTabs && 'max-lg:hidden')}>
         {tabs.map((tab) => (
           <Tab
             key={tab.id}
@@ -386,15 +396,18 @@ export function PracticePanes({
   problem,
   code,
   assistant,
+  side,
   show,
 }: {
   problem: ReactNode
+  // the problem pane's tabs
+  side: PaneSide
   code: ReactNode
   assistant?: ReactNode
   show?: { name: string; at: number }
 }) {
   const panes = [
-    { name: 'Problem', content: problem },
+    { name: 'Problem', content: problem, side },
     { name: 'Code', content: code },
     ...(assistant ? [{ name: 'Assistant', content: assistant }] : []),
   ]
@@ -408,6 +421,8 @@ export function PracticePanes({
   )
 }
 
+type PhoneTab = { pane: string; selected: boolean; pick: () => void }
+
 // Keep every pane mounted when the learner switches views on a narrow screen.
 export function WorkspacePanes({
   id,
@@ -418,7 +433,7 @@ export function WorkspacePanes({
   // names the widths the browser keeps
   id: string
   sizes: number[]
-  panes: { name: string; content: ReactNode }[]
+  panes: { name: string; content: ReactNode; side?: PaneSide }[]
   // a pane to switch to on a phone, each time `at` moves
   show?: { name: string; at: number }
 }) {
@@ -429,23 +444,44 @@ export function WorkspacePanes({
     setShown(show.at)
     setActive(show.name)
   }
+  const row = useRef<HTMLDivElement>(null)
+  const inner = panes.find(({ name }) => name === active)?.side?.active
+  useMarkedInView(row, [desk, active, inner, panes.length], '0rem')
   if (desk)
     return (
       <Split id={id} sizes={sizes}>
         {panes.map(({ content }) => content)}
       </Split>
     )
+  // a pane's own tabs join the row in its place. One that closes goes last, so
+  // an opened submission never moves Code
+  const all = panes.flatMap<PaneTab & PhoneTab>(({ name, side }) =>
+    side
+      ? side.tabs.map((tab) => ({
+          ...tab,
+          pane: name,
+          selected: name === active && tab.id === side.active,
+          pick: () => side.onSelect(tab.id),
+        }))
+      : [{ id: name, label: name, pane: name, selected: name === active, pick: () => {} }],
+  )
+  const tabs = [...all.filter((tab) => !tab.onClose), ...all.filter((tab) => tab.onClose)]
   return (
     <>
-      <TabList label="Workspace view" className="min-h-11 px-3 text-meta">
-        {panes.map(({ name }) => (
+      <TabList ref={row} label="Workspace view" className="min-h-11 shrink-0 overflow-x-auto px-3 text-meta">
+        {tabs.map((tab) => (
           <Tab
-            key={name}
-            selected={name === active}
-            onSelect={() => setActive(name)}
-            controls={`pane-${name}`}
+            key={tab.id}
+            selected={tab.selected}
+            onSelect={() => {
+              setActive(tab.pane)
+              tab.pick()
+            }}
+            controls={`pane-${tab.pane}`}
+            tone={tab.tone}
+            close={tab.onClose && { label: tab.closeLabel ?? '', onClose: tab.onClose }}
           >
-            {name}
+            {tab.label}
           </Tab>
         ))}
       </TabList>

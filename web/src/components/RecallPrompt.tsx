@@ -1,4 +1,4 @@
-import { HINTS, hintShown, RECALL_TRIGGER, takeHintLabel } from '@climb/core'
+import { HINTS, HINTS_TAKEN, hintShown, RECALL_TRIGGER, takeHintLabel } from '@climb/core'
 
 import type { Hint } from '@/api/client'
 import { Markdown } from '@/components/Markdown'
@@ -45,12 +45,17 @@ export function RecallPrompt({
           </div>
         )}
       </div>
-      {taken.map((one) => (
-        <div key={one.hint} className="space-y-1 border-t border-on-primary-container/15 pt-3">
-          <p className="eyebrow">{hintShown(one.hint)}</p>
-          <Markdown>{one.text}</Markdown>
+      {taken.length > 0 && (
+        // the page fits the window on a desk, so whole notes would take the editor's height
+        <div tabIndex={0} role="group" aria-label={HINTS_TAKEN} className="space-y-3 lg:max-h-[33dvh] lg:overflow-y-auto">
+          {taken.map((one) => (
+            <div key={one.hint} className="space-y-1 border-t border-on-primary-container/15 pt-3">
+              <p className="eyebrow">{hintShown(one.hint)}</p>
+              <Markdown>{one.text}</Markdown>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </section>
   )
 }

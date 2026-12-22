@@ -87,9 +87,11 @@ the error screen that replaces a page that threw.
   screen rather than the user. Every workspace with the same number of panes
   shares one set of widths. The height between an editor and its results is
   kept the same way.
-- **On a phone, regular practice switches between Problem and Code.** An
-  assisted sitting adds Assistant. Other workspaces stack their panels.
-  The toolbar wraps its controls, and long code scrolls within the editor.
+- **On a phone, regular practice switches between Problem, Submissions and
+  Code in one row of tabs.** An assisted sitting adds Assistant. Other
+  workspaces stack their panels. The toolbar wraps its controls and hides
+  the theme menu and the account menu, since the work needs the height. Long
+  code scrolls within the editor.
 - **A test's and a queue's question screens open on the same toolbar, and on
   a phone it keeps one row.** The theme menu and the account menu are
   hidden there, since the question needs the height. A status that does not

@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 
 import {
   techniqueCards,
+  techniqueLabel,
   techniqueLesson,
   TECHNIQUE_CARDS,
   TECHNIQUE_LESSON,
@@ -45,7 +46,7 @@ export function TechniquePage() {
 
   return (
     <section className="space-y-section">
-      <PageHeader title={technique} />
+      <PageHeader title={techniqueLabel(technique)} />
       {lesson && (
         <section className="space-y-stack">
           <SectionHeading title={TECHNIQUE_LESSON} />

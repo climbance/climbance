@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-r
 
 import {
   aboutMinutes,
+  BACK_BOARD,
   BACK_KNOWLEDGE,
   DUE_FOR_REVIEW,
   knowledgeModuleSlug,
@@ -81,7 +82,7 @@ export function SubtopicPage() {
     <section className="space-y-section">
       <PageHeader
         breadcrumbs={[
-          fromBoard ? { href: '/algorithms', label: 'Algorithms overview' } : { href: '/knowledge', label: BACK_KNOWLEDGE },
+          fromBoard ? { href: '/algorithms', label: BACK_BOARD } : { href: '/knowledge', label: BACK_KNOWLEDGE },
           { href: to(modulePath(module)), label: c?.title ?? module },
           ...(c && view ? [{ href: `${to(modulePath(module))}#${view.topic}`, label: topicTitle(c, view.topic) }] : []),
         ]}

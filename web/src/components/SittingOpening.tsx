@@ -73,12 +73,13 @@ export function OpeningPanes({ children }: { children?: ReactNode }) {
           {loadingLine(OF.problem)}
         </p>
       )}
-      {/* the strip naming where the problem came from: two lines on a phone */}
-      <div className="mx-2 mb-2 min-h-14 shrink-0 rounded-md bg-card sm:min-h-9" />
+      {/* the strip naming where the problem came from: three lines on a phone */}
+      <div className="mx-2 mb-2 min-h-16 shrink-0 rounded-md bg-card sm:min-h-9" />
       <div className="contents" inert={!failed}>
         <PracticePanes
+          side={{ tabs: TABS, active: 'problem', onSelect: () => {} }}
           problem={
-            <TabbedPane label="Problem" tabs={TABS} active="problem" onSelect={() => {}}>
+            <TabbedPane label="Problem" tabs={TABS} active="problem" onSelect={() => {}} deskTabs>
               {failed ? (
                 children
               ) : (

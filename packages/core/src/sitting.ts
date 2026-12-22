@@ -1,6 +1,6 @@
 import type { components } from './api/schema';
 import { failures, OUTCOME_LABELS, SEVEREST } from './recall';
-import { BACK_BOARD, BACK_PROBLEMS } from './words/pages';
+import { BACK_BOARD, BACK_PROBLEMS, techniqueLabel } from './words/pages';
 
 // a sitting: `flows/drill-loop.md`, and `api/sitting.md`.
 // The page keeps the draft in the browser's storage and times its own ticks.
@@ -215,7 +215,7 @@ export function backLabel(from: ProblemFrom): string {
     case 'listing':
       return BACK_PROBLEMS;
     case 'technique':
-      return from.technique;
+      return techniqueLabel(from.technique);
     case 'board':
       return BACK_BOARD;
   }
@@ -229,9 +229,9 @@ export function sittingBack(from: ProblemFrom): string {
     case 'listing':
       return 'Back to the problems';
     case 'technique':
-      return `Back to ${from.technique}`;
+      return `Back to ${techniqueLabel(from.technique)}`;
     case 'board':
-      return 'Back to the board';
+      return BACK_BOARD;
   }
 }
 export const CLOCK_RUNNING = 'The timer is running';

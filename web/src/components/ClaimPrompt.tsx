@@ -18,6 +18,7 @@ import {
   OF,
   claimDeclined,
   sendClaim,
+  techniqueLabel,
 } from '@climb/core'
 import { useEffect, useState } from 'react'
 
@@ -136,7 +137,7 @@ export function ClaimForm({ attempt, modes, position, code, techniques, drilled,
               disabled={declined}
               onCheckedChange={() => setChosen(claimToggled(chosen, technique))}
             />
-            <Label htmlFor={`claim-${technique}`}>{technique}</Label>
+            <Label htmlFor={`claim-${technique}`}>{techniqueLabel(technique)}</Label>
           </div>
         ))}
         <div className="flex items-center gap-2 pt-1">

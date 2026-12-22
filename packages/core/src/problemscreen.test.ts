@@ -43,7 +43,7 @@ describe('the strip under the toolbar', () => {
 
   it('says the board hides the technique until the solve', () => {
     expect(problemContext({ kind: 'board' }, null, 'p1', { made: 1, solvedOn: null })).toMatchObject({
-      title: 'From the board',
+      title: 'From the overview',
       card: null,
       note: 'Practice outside a card. The technique shows after you solve.',
       attempt: '2nd try this session',

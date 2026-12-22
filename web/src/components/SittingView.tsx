@@ -531,12 +531,14 @@ export function SittingView({ problem, drilled, card, from, held = false }: Prop
       )}
       <PracticePanes
         show={shownAt ?? undefined}
+        side={{ tabs: sideTabs, active: side, onSelect: setSide }}
         problem={
           <TabbedPane
             label="Problem"
             tabs={sideTabs}
             active={side}
             onSelect={setSide}
+            deskTabs
             kept={[
               {
                 id: 'problem',

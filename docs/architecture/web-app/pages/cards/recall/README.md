@@ -32,7 +32,8 @@ The web page keeps one layout in every state, so nothing moves after Run.
   hints sit at the right as small outlined presses, one per hint not yet
   taken. The block holds hints alone, so the form is shown only in its own
   pane. A taken hint stays in the block, so the user
-  still sees it after Run.
+  still sees it after Run. On a desk the taken hints take a third of the
+  window's height at most and scroll, so long notes leave the editor its room.
 - **Two equal panes sit below the block: `Your recall` and `The form`.**
   Each pane has a header line, a body that scrolls on its own, and a footer
   row the height of a press in every state. A footer that changes its

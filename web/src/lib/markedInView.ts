@@ -1,10 +1,10 @@
 import { useEffect, type RefObject } from 'react'
 
-/** Scrolls a sideways row until its `aria-current` link is in view, clear of the edge fade. */
+/** Scrolls a sideways row until its selected link or tab is in view, clear of the edge fade. */
 export function useMarkedInView(row: RefObject<HTMLElement | null>, deps: unknown[], fade: string) {
   useEffect(() => {
     const el = row.current
-    const marked = el?.querySelector('[aria-current="page"]')
+    const marked = el?.querySelector('[aria-current="page"], [aria-selected="true"]')
     if (!el || !marked) return
     // the row alone scrolls: scrollIntoView would move the page sideways too
     const margin = parseFloat(fade) * parseFloat(getComputedStyle(document.documentElement).fontSize)

@@ -22,7 +22,7 @@ export const BROWSE_PROBLEMS = 'Browse problems';
 export const PICK_ACTION = { problem: 'Solve the problem', recall: 'Recall the form', card: 'Continue technique' } as const;
 
 // the way back, named by the page it returns to
-export const BACK_BOARD = 'Board';
+export const BACK_BOARD = 'Algorithms overview';
 export const BACK_PROBLEMS = 'Problems';
 export const BACK_CARDS = 'Cards';
 export const BACK_KNOWLEDGE = SECTION_KNOWLEDGE;
@@ -254,6 +254,7 @@ export const CASES_IN_ORDER = 'Cases, in order';
 
 // the rest
 export const NOT_FOUND = 'No page here';
+export const NOT_FOUND_NOTE = 'The address may be mistyped, or the page may have moved.';
 export const SIGN_IN_TITLE = 'Sign in or sign up';
 export const LESSON_FALLBACK = 'Lesson';
 export const SETTINGS_NOTE = 'Your settings follow you to every device.';
@@ -285,8 +286,17 @@ export const caseLabel = (index: number, outcome: string, elapsedMs?: number | n
   `case ${index + 1}: ${outcome}${elapsedMs == null ? '' : `, ${elapsedMs} ms`}`;
 /** A problem's techniques in one line, as its row and its page read them. */
 export const techniquesLine = (techniques: readonly string[]) => techniques.join(' / ');
-/** A technique's slug in words, as a link or a line names it. */
+// the vocabulary's names a slug does not spell
+const TECHNIQUE_NAMES: Readonly<Record<string, string>> = {
+  'breadth-first-search': 'Breadth-first search',
+  'depth-first-search': 'Depth-first search',
+  'prefix-sum': 'Prefix sums',
+  'union-find': 'Union-find',
+};
+
+/** A technique's name, as the vocabulary gives it. */
 export function techniqueLabel(name: string): string {
+  if (Object.hasOwn(TECHNIQUE_NAMES, name)) return TECHNIQUE_NAMES[name];
   const words = name.replaceAll('-', ' ').replace(/\bdp\b/g, 'DP');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

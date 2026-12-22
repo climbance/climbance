@@ -130,7 +130,7 @@ export function PickRow({
 // the tags read on the title's first line, aligned by baseline, and the lead
 // takes no room when absent, so an unmarked title starts at the row's edge
 function DenseRow({ to, onOpen, title, lead, aside }: Pick<Props, 'to' | 'onOpen' | 'title' | 'lead' | 'aside'>) {
-  const name = 'line-clamp-2 text-left font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline'
+  const name = 'text-left sm:line-clamp-2 font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline'
   return (
     <div className="group relative flex items-baseline gap-2 py-2">
       {lead && <span className="flex h-6 shrink-0 items-center self-start">{lead}</span>}
@@ -144,7 +144,7 @@ function DenseRow({ to, onOpen, title, lead, aside }: Pick<Props, 'to' | 'onOpen
             {title}
           </button>
         ) : (
-          <span className="line-clamp-2 font-semibold">{title}</span>
+          <span className="font-semibold sm:line-clamp-2">{title}</span>
         )}
       </div>
       {aside && <span className="relative flex shrink-0 gap-1">{aside}</span>}

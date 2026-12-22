@@ -134,7 +134,8 @@ templates, its ladder and probes, and the press starting its run.
   title starts at the row's edge.
 - **A dense row's tags are an optional rung's tag and the difficulty.** A
   rung is required unless tagged, so required carries no tag. The title wraps
-  to two lines at most, and the tags stay on its first line.
+  to two lines at most, and whole on a phone, where the page scrolls and a
+  cut title hides the problem's name. The tags stay on its first line.
 - **The next act's object reads on a line of its own, over its press.** A
   title inside the press ran past the right column.
 - **The web's card has no section bar.** The page holds four parts, and the

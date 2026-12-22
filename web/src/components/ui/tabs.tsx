@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -7,16 +7,18 @@ import { OUTCOME, type Outcome } from '@/lib/verdicts'
 
 // a row of tabs; the caller sets its height and spacing
 export function TabList({
+  ref,
   label,
   className,
   children,
 }: {
+  ref?: Ref<HTMLDivElement>
   label: string
   className?: string
   children: ReactNode
 }) {
   return (
-    <div role="tablist" aria-label={label} className={cn('flex items-stretch gap-1', className)}>
+    <div ref={ref} role="tablist" aria-label={label} className={cn('flex items-stretch gap-1', className)}>
       {children}
     </div>
   )

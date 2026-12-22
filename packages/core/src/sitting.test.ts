@@ -168,8 +168,8 @@ describe('the way back from a problem', () => {
 
   it('labels the header link and the sitting press by that page', () => {
     const from = problemFrom(null, 'heap', null);
-    expect(backLabel(from)).toBe('heap');
-    expect(sittingBack(from)).toBe('Back to heap');
+    expect(backLabel(from)).toBe('Heap');
+    expect(sittingBack(from)).toBe('Back to Heap');
     expect(sittingBack(problemFrom(null, null, ''))).toBe('Back to the problems');
     expect(backLabel(problemFrom({ slug: 'dp', title: null }, null, null))).toBe('dp');
   });

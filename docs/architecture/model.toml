@@ -1210,6 +1210,7 @@ src = [
     "web/src/components/OverviewRail.tsx",
     "web/src/pages/BoardPage.test.tsx",
     "web/src/components/CodingWorkspace.tsx",
+    "web/src/components/CodingWorkspace.test.tsx",
     "web/src/pages/TechniquePage.tsx",
     "web/src/pages/ProblemsPage.tsx",
     "web/src/pages/ProblemsPage.test.tsx",

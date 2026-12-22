@@ -230,10 +230,10 @@ export function rungAfter(studied: Studied, problemId: string): { problemSlug: s
   );
 }
 
-/** The line under a card's title: its technique, and since when a run studies it. */
-export function cardNote(studied: Studied, now: number): string {
+/** The line under a card's title: since when a run studies it. */
+export function cardNote(studied: Studied, now: number): string | undefined {
   const run = studied.run;
-  return [studied.card.technique, run && studyingSince(lastAt(run.started_at, now))].filter(Boolean).join(' · ');
+  return run ? studyingSince(lastAt(run.started_at, now)) : undefined;
 }
 
 /**

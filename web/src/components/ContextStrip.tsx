@@ -6,7 +6,7 @@ import { ProgressBar } from '@/components/ProgressBar'
 import { cardPath } from '@/lib/paths'
 
 // where the problem was opened from, under the toolbar. On a phone it takes
-// two lines or more: the origin and the attempt, then the rung or the note
+// three lines or more: the origin, the attempt, then the rung or the note
 export function ContextStrip({ context }: { context: ProblemContext }) {
   return (
     <div className="mx-2 mb-2 flex min-h-9 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-0.5 rounded-md bg-card px-3.5 py-1.5 text-meta">
@@ -39,7 +39,7 @@ export function ContextStrip({ context }: { context: ProblemContext }) {
           </span>
         )}
       </span>
-      <span className="ml-auto text-muted-foreground">{context.attempt}</span>
+      <span className="basis-full text-muted-foreground sm:ml-auto sm:basis-auto">{context.attempt}</span>
     </div>
   )
 }

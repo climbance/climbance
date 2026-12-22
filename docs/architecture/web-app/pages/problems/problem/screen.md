@@ -14,7 +14,7 @@ page's behaviour: its path, the timer, the runs and the submissions.
 - **The card's title in the strip is a link to the card's page**, underlined
   under the pointer. A learner on a rung reaches the card's reading from the
   card's name, as well as from `Back to the card` in the toolbar.
-- **A problem opened outside a card reads `From the board`**, `From the
+- **A problem opened outside a card reads `From the overview`**, `From the
   problems` or `From` and the technique. The board and the listing add
   `Practice outside a card. The technique shows after you solve.` The page
   names no technique before the solve, so the strip says when it will.
@@ -24,7 +24,7 @@ page's behaviour: its path, the timer, the runs and the submissions.
   title counts every attempt, so the strip names its narrower count. The
   count reads the rows the submission list marks as the current session's.
   A test run mints no attempt, so the count leaves it out.
-- **On a phone the strip wraps to two lines**, so the card's title is never
+- **On a phone the strip wraps to three lines**, so the card's title is never
   cut to fit the counts.
 
 ## The Problem tab
@@ -134,7 +134,10 @@ page's behaviour: its path, the timer, the runs and the submissions.
 
 ## On a phone
 
-- **The context strip takes two lines on a phone**: the origin and the
+- **One row of tabs holds Problem, Submissions and Code on a phone.** An
+  opened submission's tab follows Code, so opening one leaves Code in place.
+  A second row for the problem pane repeated the word Problem.
+- **The context strip takes three lines on a phone**: the origin, the
   attempt, then the rung or the note. The note wraps whole. Cut with an
   ellipsis, it hid when the technique shows, its one fact a reader needs.
 - **The strip over the results reads only the passes on a phone**, as

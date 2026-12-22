@@ -213,10 +213,10 @@ describe("a card's ladder", () => {
     expect(rungAfter(studied(false), 'p1')).toBeNull();
   });
 
-  it('names the technique under the title, and since when a run studies it', () => {
-    const one = { ...studied(true), card: { ...studied(true).card, technique: 'binary-search' } };
-    expect(cardNote(one, Date.parse('2026-11-01T00:00:00Z'))).toMatch(/^binary-search · studying since /);
-    expect(cardNote({ ...one, run: null }, 0)).toBe('binary-search');
+  it('says under the title since when a run studies the card', () => {
+    const one = studied(true);
+    expect(cardNote(one, Date.parse('2026-11-01T00:00:00Z'))).toMatch(/^studying since /);
+    expect(cardNote({ ...one, run: null }, 0)).toBeUndefined();
   });
 });
 

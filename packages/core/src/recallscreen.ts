@@ -27,6 +27,8 @@ export const HIDE_DETAILS = 'Hide details';
 const PRACTISING = 'Practice: a run here never changes the graded result or the spaced check.';
 export const DIFFERENT_APPROACH = 'Your version takes a different approach; compare it with the form.';
 export const takeHintLabel = (hint: Hint) => `Show ${HINT_NAMES[hint]}`;
+/** The taken hints' scrolling region, named for a screen reader. */
+export const HINTS_TAKEN = 'Hints taken';
 export const hintShown = (hint: Hint) => (hint === 'notes' ? 'The notes' : 'The form');
 
 const cases = (n: number) => (n === 1 ? '1 case' : `${n} cases`);
