@@ -49,6 +49,25 @@ the two panes at a time.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
 
+## Planned: the diagram
+
+The lab draws its system as a diagram. `web/src/lab/parts.ts` draws each part
+on a canvas, and no page shows the parts yet.
+
+- **An item's shape shows the structure of its actual value**: text, a record,
+  a list, a number or anything else. A worker returning text where a number was
+  expected then shows a page. A declared type is not read, since types are
+  optional and can be wrong.
+- **A worker highlights no line of its code.** A trace has no field for the
+  line that ran or failed.
+- **A done worker looks like an idle one.** The output beside the worker shows
+  the difference.
+- **Colour shows a part's state, through two tokens of the diagram's own.**
+  `lab-rest` is a part at rest and `lab-active` a part working or moving. A
+  failed part reads in `destructive`. The timed-out verdict's amber is not
+  reused, so either colour can change alone. Each of the two tokens holds 3:1
+  contrast on a panel, since a thin outline carries the state.
+
 ## The import boundary
 
 - **`web/src/lab/` imports no Algorithms sitting and no Knowledge module.** A

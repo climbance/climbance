@@ -199,6 +199,10 @@
   /* the passed verdict's green, under a name of its own so the clock can
        change colour without the verdict */
   --clock-running: var(--verdict-passed);
+  /* the lab's diagram: a part at rest, and one working or moving. Each holds
+       3:1 on a panel, since a thin outline alone carries the state */
+  --lab-rest: light-dark(oklch(0.51 0.07 200), oklch(0.7 0.08 203));
+  --lab-active: light-dark(oklch(0.62 0.145 60), oklch(0.82 0.15 75));
   /* shadcn's roles read M3's: `secondary` is the tonal press, `muted` a
        press's hover, `accent` a picked row, and the ring M3's focus colour.
        The ground sits a step below the panels, which are white in light */
