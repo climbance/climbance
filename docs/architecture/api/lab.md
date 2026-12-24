@@ -51,9 +51,8 @@ the engine names no particular system and stores none.
 - **Each request opens a session of its own.** A worker's globals never reach
   the next request.
 - **A revision is a hash of the system's code, connections, inputs and
-  output.** A revision is not stored, so a
-  counter would have no home.
-  Undoing an edit gives the earlier revision again.
+  output.** Undoing an edit gives the earlier revision again. A running number
+  was rejected, since nothing stores the last one given.
 - **One millisecond of execution is one simulated second.** A trace holds the
   simulated duration alone. The scale is a first guess, to be adjusted once
   the lab is in use.
