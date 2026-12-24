@@ -1,12 +1,12 @@
-import type { LabStarter, LabSystem, SystemRun } from '@/api/client'
+import type { SystemRun } from '@/api/client'
 import type { Ran } from '@/lab/draft'
 import { keyOf } from '@/lab/part'
 
-// one request the engine answered, with the system as it was sent
-export type Answered = { system: LabSystem; inputs: LabStarter['inputs']; run: SystemRun }
+// one request the engine answered, as it recorded it
+export type Answered = SystemRun
 
-export const traceOf = (worker: string, { run }: Answered) =>
-  run.traces.find((trace) => trace.worker === worker)
+export const traceOf = (worker: string, { traces }: Answered) =>
+  traces.find((trace) => trace.worker === worker)
 
 // the parts edited since a request last ran them, by key: the values on the
 // canvas came from the code and the inputs before the edit

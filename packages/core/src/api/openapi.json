@@ -2507,17 +2507,17 @@
         }
       }
     },
-    "/api/lab/starter": {
+    "/api/lab": {
       "get": {
-        "summary": "Starter",
-        "operationId": "starter_api_lab_starter_get",
+        "summary": "Lab",
+        "operationId": "lab_api_lab_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Starter"
+                  "$ref": "#/components/schemas/Lab"
                 }
               }
             }
@@ -2525,19 +2525,146 @@
         }
       }
     },
-    "/api/lab/requests": {
+    "/api/labs/{lab_id}/workers/{name}": {
+      "put": {
+        "summary": "Worker Saved",
+        "operationId": "worker_saved_api_labs__lab_id__workers__name__put",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/inputs/{name}": {
+      "put": {
+        "summary": "Input Saved",
+        "operationId": "input_saved_api_labs__lab_id__inputs__name__put",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/requests": {
       "post": {
         "summary": "Requested",
-        "operationId": "requested_api_lab_requests_post",
+        "operationId": "requested_api_labs__lab_id__requests_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LabSend"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -2563,10 +2690,21 @@
         }
       }
     },
-    "/api/lab/requests/latest": {
+    "/api/labs/{lab_id}/requests/latest": {
       "get": {
         "summary": "Latest Request",
-        "operationId": "latest_request_api_lab_requests_latest_get",
+        "operationId": "latest_request_api_labs__lab_id__requests_latest_get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2581,7 +2719,17 @@
                       "type": "null"
                     }
                   ],
-                  "title": "Response Latest Request Api Lab Requests Latest Get"
+                  "title": "Response Latest Request Api Labs  Lab Id  Requests Latest Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -5113,6 +5261,29 @@
         ],
         "title": "DraftCount"
       },
+      "EditedWorker": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "code",
+          "version"
+        ],
+        "title": "EditedWorker"
+      },
       "ErrorReport": {
         "properties": {
           "client": {
@@ -5662,6 +5833,36 @@
         ],
         "title": "InboxFigures"
       },
+      "InputEdit": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1048576,
+            "pattern": "^[^\\x00]*$",
+            "title": "Text"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "version"
+        ],
+        "title": "InputEdit"
+      },
+      "InputKind": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json"
+        ],
+        "title": "InputKind",
+        "description": "How an input's text is read."
+      },
       "InsertSuggestion": {
         "properties": {
           "path": {
@@ -5677,6 +5878,60 @@
         "title": "InsertSuggestion"
       },
       "JsonValue": {},
+      "Lab": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/EditedWorker"
+            },
+            "type": "array",
+            "title": "Workers"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/LabInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "title": "Connections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "user_id",
+          "output",
+          "workers",
+          "inputs",
+          "connections"
+        ],
+        "title": "Lab",
+        "description": "One lab of a user, as it is now."
+      },
       "LabConnection": {
         "properties": {
           "source": {
@@ -5700,6 +5955,34 @@
         ],
         "title": "LabConnection",
         "description": "`source` is a system input, or a worker whose output is passed."
+      },
+      "LabInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InputKind"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "text",
+          "kind",
+          "version"
+        ],
+        "title": "LabInput",
+        "description": "`text` is as typed, so it may not be readable as its kind yet."
       },
       "LabOperation": {
         "properties": {
@@ -5773,9 +6056,9 @@
             "format": "date-time",
             "title": "Created At"
           },
-          "user_id": {
+          "lab_id": {
             "type": "string",
-            "title": "User Id"
+            "title": "Lab Id"
           },
           "client_id": {
             "type": "string",
@@ -5802,7 +6085,7 @@
         "required": [
           "id",
           "created_at",
-          "user_id",
+          "lab_id",
           "client_id",
           "revision_id",
           "inputs",
@@ -5822,9 +6105,9 @@
             "format": "date-time",
             "title": "Created At"
           },
-          "user_id": {
+          "lab_id": {
             "type": "string",
-            "title": "User Id"
+            "title": "Lab Id"
           },
           "revision": {
             "type": "string",
@@ -5860,7 +6143,7 @@
         "required": [
           "id",
           "created_at",
-          "user_id",
+          "lab_id",
           "revision",
           "inputs",
           "output",
@@ -5875,23 +6158,15 @@
           "client_id": {
             "$ref": "#/components/schemas/ClientId"
           },
-          "system": {
-            "$ref": "#/components/schemas/System"
-          },
-          "inputs": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "type": "object",
-            "title": "Inputs"
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "client_id",
-          "system",
-          "inputs"
+          "versions"
         ],
         "title": "LabSend"
       },
@@ -8155,6 +8430,19 @@
         "title": "Rung",
         "description": "One problem on a ladder, with the templates its canonicals display.\n\nA rung the selector filled covers none. `required` is derived from what the\nrung covers rather than stored, and a rung covering the optional template\nbeside a core one offers that form as the alternative approach."
       },
+      "Saved": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "Saved"
+      },
       "Seated": {
         "properties": {
           "title": {
@@ -8609,27 +8897,6 @@
           "cost"
         ],
         "title": "SpendRow"
-      },
-      "Starter": {
-        "properties": {
-          "system": {
-            "$ref": "#/components/schemas/System"
-          },
-          "inputs": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "type": "object",
-            "title": "Inputs"
-          }
-        },
-        "type": "object",
-        "required": [
-          "system",
-          "inputs"
-        ],
-        "title": "Starter",
-        "description": "The system the lab opens on, and the inputs of its first request."
       },
       "Starting": {
         "properties": {
@@ -10206,6 +10473,14 @@
             "type": "array",
             "title": "Setting Changes"
           },
+          "labs": {
+            "items": {
+              "$ref": "#/components/schemas/Lab"
+            },
+            "type": "array",
+            "title": "Labs",
+            "default": []
+          },
           "lab_revisions": {
             "items": {
               "$ref": "#/components/schemas/LabRevision"
@@ -10290,6 +10565,34 @@
         ],
         "title": "ValidationError"
       },
+      "Versions": {
+        "properties": {
+          "workers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Workers"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workers",
+          "inputs"
+        ],
+        "title": "Versions",
+        "description": "The version of each part a page shows, by the part's name."
+      },
       "Waiting": {
         "properties": {
           "slug": {
@@ -10337,6 +10640,27 @@
           "count"
         ],
         "title": "WaitingPass"
+      },
+      "WorkerEdit": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 65536,
+            "pattern": "^[^\\x00]*$",
+            "title": "Code"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "version"
+        ],
+        "title": "WorkerEdit"
       },
       "WritingState": {
         "type": "string",

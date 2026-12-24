@@ -119,7 +119,7 @@ flowchart TB
     end
     web_author -.->|"reads each author page's figures"| api
     web_author -.->|"draws the author pages' labels"| core_package
-    web_lab -->|"reads the starter system and sends requests through it"| api
+    web_lab -->|"reads and edits the lab, and sends requests through it"| api
     web_lab -.->|"edits a draft in the sitting's editor"| web_sitting
     web_lab -.->|"draws the lab's labels"| core_package
     web_knowledge -.->|"draws what each knowledge screen says; runs a queue or an exam"| core_package
@@ -208,7 +208,7 @@ flowchart TB
         retirement_requests["Retirement requests<br/>Stores a user's request that a problem be retired, for the author to read, and the author's keep answering it."]
         feedback["Feedback<br/>Stores a user's note to the author, naming the client and the page."]
         sign_in["Sign-in<br/>Runs the provider flow, admits a new user under the daily pace and the ceiling, and keeps each browser's session."]
-        lab["Lab<br/>Answers the lab's routes under /api/lab, for the users the lab feature answers, runs each request through a system of workers in the sandbox, and records it."]
+        lab["Lab<br/>Keeps each user's labs, answers the routes under /api/lab and /api/labs for the users the lab feature answers, runs each request through a system of workers in the sandbox, and records it."]
         author_reads["Author reads<br/>Answers the author pages' figures under /api/author from stored records, for the configured author or the local dev login."]
     end
     sign_in -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
@@ -262,7 +262,7 @@ flowchart TB
     web_app -->|"sends a note to the author"| feedback
     feedback -->|"appends each note"| database
     web_app -.->|"reads each author page's figures"| author_reads
-    web_app -->|"reads the starter system and sends requests through it"| lab
+    web_app -->|"reads and edits the lab, and sends requests through it"| lab
     author_reads -.->|"counts and lists the store's records"| database
     web_app -->|"signs in and out"| sign_in
     sign_in -->|"stores the users, identities and sessions"| database

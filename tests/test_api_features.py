@@ -11,9 +11,11 @@ ASSISTED = {"assistance": "assisted"}
 GATED = [
     ("GET", "/api/sittings/s1/assistant", None),
     ("POST", "/api/problems/p1/sittings", ASSISTED),
-    ("GET", "/api/lab/starter", None),
-    ("POST", "/api/lab/requests", {"system": {}, "inputs": {}}),
-    ("GET", "/api/lab/requests/latest", None),
+    ("GET", "/api/lab", None),
+    ("POST", "/api/labs/l1/requests", {}),
+    ("GET", "/api/labs/l1/requests/latest", None),
+    ("PUT", "/api/labs/l1/workers/a", {}),
+    ("PUT", "/api/labs/l1/inputs/a", {}),
 ]
 
 
@@ -56,7 +58,7 @@ def test_the_account_names_the_features_answering_the_user(database):
 def test_the_lab_answers_no_request_without_a_session(database):
     anonymous = TestClient(create_app(database, features=[Feature.LAB]))
 
-    assert anonymous.get("/api/lab/starter").status_code == 401
+    assert anonymous.get("/api/lab").status_code == 401
 
 
 def test_a_sitting_with_no_assistant_is_minted_with_the_assistant_off(database):

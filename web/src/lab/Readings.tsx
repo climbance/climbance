@@ -12,9 +12,9 @@ import { cn } from '@/lib/utils'
 // each is memoised: the page renders on every keystroke, and an output can be
 // long. All three read the latest request
 
-export const Answer = memo(function Answer({ latest: { run } }: { latest: Answered }) {
-  return run.error == null ? (
-    <Value of={run.output} />
+export const Answer = memo(function Answer({ latest: { output, error } }: { latest: Answered }) {
+  return error == null ? (
+    <Value of={output} />
   ) : (
     <p className="text-meta text-destructive">{LAB_WORDS.noAnswer}</p>
   )

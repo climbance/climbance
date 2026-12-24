@@ -51,11 +51,11 @@ export type Picked = components['schemas']['Picked']
 export type Provider = components['schemas']['Provider']
 export type Me = components['schemas']['Me']
 export type Feature = components['schemas']['Feature']
-export type LabStarter = components['schemas']['Starter']
+export type Lab = components['schemas']['Lab']
 export type LabSystem = components['schemas']['System']
 export type LabRequest = components['schemas']['RecordedRequest']
 // what the lab's page reads of a request
-export type SystemRun = Pick<LabRequest, 'output' | 'error' | 'traces'>
+export type SystemRun = Pick<LabRequest, 'system' | 'inputs' | 'output' | 'error' | 'traces'>
 export type Trace = components['schemas']['RecordedTrace']
 
 export function candidates(technique: string, signal: AbortSignal) {

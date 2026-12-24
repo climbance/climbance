@@ -16,12 +16,6 @@ where a user edits a system's workers and sends requests through it.
   `../shell/README.md` gives the toolbar.
 - **The editor waits for the API's answer**, so a user the API refuses never
   sees it.
-- **The draft is kept in the browser tab's session storage.** It holds each
-  worker's code and each input's text, beside the code and the inputs the last
-  answered request ran. It survives a reload and a visit to another page, and
-  ends with the tab. The first visit opens on the starter system. A draft of an
-  earlier starter is dropped, since two systems can share a worker's name
-  alone.
 - **The lab is loaded when first opened**, since the editor is a large part of
   the bundle.
 
@@ -35,11 +29,10 @@ canvas. A phone shows the canvas with its strip, or the panel.
   inputs and the traces from the data, and knows no system by name.
 - **The user edits code and inputs alone.** The page has no control to add or
   remove a worker or a connection.
-- **An edit applies from the next request.** A request carries the whole
-  system, so an edit made while the system works leaves that request unchanged.
-- **An input is typed as text where its sample is text, and as JSON
-  otherwise.** A question typed with quotation marks around it would read as a
-  mistake.
+- **An edit applies from the next request.** A request loads the lab as it
+  starts, so an edit made while the system works leaves that request unchanged.
+- **An input is typed as text or as JSON, by its kind.** A question typed with
+  quotation marks around it would read as a mistake.
 - **The page shows the latest request alone.** The lab shows the system as it
   stands. A comparison with an earlier request answers a specific question, so
   the page leaves it out.
@@ -47,14 +40,37 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
   appears while the user types, and goes once a request runs the edit or the
-  user undoes it. A reload keeps the dots as they were. Before the first
-  request, the draft is compared with the starter.
+  user undoes it. The tab keeps what last ran, so a reload keeps the
+  dots. Before the first request, the lab as the tab opened it is compared.
 - **A refused system leaves the traces in place.** The reason reads above the
   answer. A refused request ran no operation to show.
-- **The traces end with the page.** A reload keeps the draft and loses them.
+- **The traces end with the page.** A reload keeps the edits and loses them.
   **Planned**: the page opens on the latest request the engine recorded.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
+
+## Saving an edit
+
+The account holds the lab, and the page saves each edit to it.
+`web/src/lab/edits.ts` holds the rules.
+
+- **An edit is saved a second after the typing pauses.** The page also saves
+  as the user sends a request, leaves the page or turns to another tab.
+- **The browser keeps an edit until the account confirms it.** The edit
+  survives a closed tab and a lost connection. It is kept per lab, and a lab
+  belongs to one user of the browser.
+- **A failed save is tried again every 10 seconds**, and once the connection
+  returns.
+- **A page turned back to shows what other devices saved**, except in a part
+  with an unsaved edit.
+- **Two devices that edit one part leave the choice to the user.** The panel
+  shows both versions until the user keeps one. Merging two edits of Python by
+  machine could give code neither device held.
+- **A request waits for the edits to be saved.** It is not sent while a save
+  fails or a version waits for a choice, since the account would run other code
+  than the page shows.
+- **The panel's heading says whether the part is saved.** No message announces
+  a save, since one follows each pause.
 
 ## The diagram
 

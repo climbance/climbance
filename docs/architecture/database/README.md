@@ -46,6 +46,7 @@ class links to the file that specifies the record.
 | [Users](../api/sign-in.md) | user | private | created once | the store |
 | [Identities](../api/sign-in.md) | user | private | revised in place: the email at each sign-in | the store |
 | [Sessions](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
+| [Labs](../api/lab.md#a-users-labs) | user | private | revised in place | the store |
 | [Lab revisions and requests](../api/lab.md#the-recorded-requests) | user | private | append-only | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
 | [Answers, stints, module statuses, focuses, lesson marks, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |

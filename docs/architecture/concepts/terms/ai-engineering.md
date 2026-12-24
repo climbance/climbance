@@ -50,9 +50,9 @@ lab's history is recorded.
 
 - **World**: the simulated environment supplying a lab with data, resources
   and projects.
-- **Lab**: the facility one learner owns in the world, with its systems,
-  saved data and one continuous history. The learner builds systems in it,
-  edits their code and inspects the results.
+- **Lab**: one saved facility in the world, with its systems, saved data and
+  one continuous history. The learner builds systems in it, edits their code
+  and inspects the results. A learner can own several labs.
 - **Lab runtime**: the server process that executes lab work independently of
   the API. Distinct from a lab worker.
 - **Verification report**: the record of one check of a system against a

@@ -3,18 +3,23 @@ import type { Ref } from 'react'
 
 import { CodeEditor } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
+import { PythonCode } from '@/components/PythonCode'
+import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { Answered } from '@/lab/answered'
-import type { Draft } from '@/lab/draft'
+import type { Editable, Edited } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { Answer, Output, Readings } from '@/lab/Readings'
+import { Value } from '@/lab/Value'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
 export function PartPanel({
   part,
   heading,
-  draft,
+  parts,
+  statusOf,
   onEdit,
+  onChoose,
   onSend,
   onLeave,
   unreadable,
@@ -24,8 +29,12 @@ export function PartPanel({
   part: Part | null
   // takes the focus as a part opens
   heading: Ref<HTMLHeadingElement>
-  draft: Draft
-  onEdit: (of: keyof Draft, name: string, text: string) => void
+  // what the author edits, by a part's key
+  parts: ReadonlyMap<string, Edited>
+  statusOf: (part: Edited) => 'saved' | 'saving' | 'unsaved' | null
+  onEdit: (part: Editable, text: string) => void
+  // keeps the author's version of a part, or takes the saved one
+  onChoose: (part: Editable, mine: boolean) => void
   onSend: () => void
   onLeave: () => void
   unreadable: string[]
@@ -33,6 +42,8 @@ export function PartPanel({
   edited: ReadonlySet<string>
   latest?: Answered
 }) {
+  const held = part ? parts.get(keyOf(part)) : undefined
+  const status = held && statusOf(held)
   const wrong = part?.of === 'input' && unreadable.includes(part.name)
   return (
     <section
@@ -44,18 +55,23 @@ export function PartPanel({
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
       {part ? (
-        <h2 ref={heading} tabIndex={-1} className="flex h-8 shrink-0 items-center border-b px-3 text-meta font-medium -outline-offset-3!">
-          <span className="truncate">{LAB_WORDS.part[part.of](part.name)}</span>
-        </h2>
+        <div className="flex h-8 shrink-0 items-center border-b text-meta">
+          <h2 ref={heading} tabIndex={-1} className="flex h-full min-w-0 flex-1 items-center px-3 text-meta font-medium -outline-offset-3!">
+            <span className="truncate">{LAB_WORDS.part[part.of](part.name)}</span>
+          </h2>
+          {status && <span className="shrink-0 px-3 text-muted-foreground">{LAB_WORDS.saved[status]}</span>}
+        </div>
       ) : (
         <p className="p-4 text-meta text-muted-foreground">{LAB_WORDS.choose}</p>
       )}
-      {/* each stays mounted, so another selection keeps its undo history */}
-      {Object.keys(draft.workers).map((name) => (
-        <div key={name} data-worker={name} hidden={part?.of !== 'worker' || part.name !== name} className="min-h-0 flex-1">
+      {held?.conflict && <Conflict held={held} onChoose={onChoose} />}
+      {/* each stays mounted, so another selection keeps its undo history. A
+          text replaced from another device mounts a new editor */}
+      {[...parts.values()].filter((each) => each.part.of === 'worker').map(({ part: { name }, text, replaced, part: worker }) => (
+        <div key={`${name}:${replaced}`} data-worker={name} hidden={part?.of !== 'worker' || part.name !== name} className="min-h-0 flex-1">
           <CodeEditor
-            initial={() => draft.workers[name]}
-            onChange={(code) => onEdit('workers', name, code)}
+            initial={() => text}
+            onChange={(code) => onEdit(worker, code)}
             onSubmit={onSend}
             autoFocus={false}
           />
@@ -70,13 +86,13 @@ export function PartPanel({
           )}
         </div>
       )}
-      {part?.of === 'input' && (
+      {held && part?.of === 'input' && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
           <Textarea
             id={`input-${part.name}`}
             aria-label={LAB_WORDS.part.input(part.name)}
-            value={draft.inputs[part.name] ?? ''}
-            onChange={(event) => onEdit('inputs', part.name, event.target.value)}
+            value={held.text}
+            onChange={(event) => onEdit(held.part, event.target.value)}
             aria-invalid={wrong || undefined}
             aria-describedby={wrong ? 'unreadable' : undefined}
             className="max-h-full font-mono text-code md:text-code"
@@ -96,6 +112,32 @@ export function PartPanel({
         </div>
       )}
     </section>
+  )
+}
+
+// two devices edited the part, and neither version is dropped unasked
+function Conflict({
+  held: { part, conflict },
+  onChoose,
+}: {
+  held: Edited
+  onChoose: (part: Editable, mine: boolean) => void
+}) {
+  const words = LAB_WORDS.conflict
+  return (
+    <div role="group" aria-label={words.choose(part.name)} className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-auto border-b p-4">
+      <p className="text-meta">{words.says(part.name)}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="compact" onClick={() => onChoose(part, true)}>
+          {words.mine}
+        </Button>
+        <Button size="compact" variant="outline" onClick={() => onChoose(part, false)}>
+          {words.theirs}
+        </Button>
+      </div>
+      <h3 className="text-meta font-medium">{words.other}</h3>
+      {part.of === 'worker' ? <PythonCode code={conflict!.text} /> : <Value of={conflict!.text} />}
+    </div>
   )
 }
 

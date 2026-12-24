@@ -1052,15 +1052,15 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/lab/starter': {
+  '/api/lab': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Starter */
-    get: operations['starter_api_lab_starter_get'];
+    /** Lab */
+    get: operations['lab_api_lab_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1069,7 +1069,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/lab/requests': {
+  '/api/labs/{lab_id}/workers/{name}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Worker Saved */
+    put: operations['worker_saved_api_labs__lab_id__workers__name__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/inputs/{name}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Input Saved */
+    put: operations['input_saved_api_labs__lab_id__inputs__name__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/requests': {
     parameters: {
       query?: never;
       header?: never;
@@ -1079,14 +1113,14 @@ export interface paths {
     get?: never;
     put?: never;
     /** Requested */
-    post: operations['requested_api_lab_requests_post'];
+    post: operations['requested_api_labs__lab_id__requests_post'];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/api/lab/requests/latest': {
+  '/api/labs/{lab_id}/requests/latest': {
     parameters: {
       query?: never;
       header?: never;
@@ -1094,7 +1128,7 @@ export interface paths {
       cookie?: never;
     };
     /** Latest Request */
-    get: operations['latest_request_api_lab_requests_latest_get'];
+    get: operations['latest_request_api_labs__lab_id__requests_latest_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1936,6 +1970,15 @@ export interface components {
       /** Oldest Days */
       oldest_days: number | null;
     };
+    /** EditedWorker */
+    EditedWorker: {
+      /** Name */
+      name: string;
+      /** Code */
+      code: string;
+      /** Version */
+      version: number;
+    };
     /**
      * ErrorReport
      * @description An error a client met and did not handle. It carries no code the user
@@ -2163,6 +2206,19 @@ export interface components {
       /** Faults */
       faults: components['schemas']['FaultRow'][];
     };
+    /** InputEdit */
+    InputEdit: {
+      /** Text */
+      text: string;
+      /** Version */
+      version: number;
+    };
+    /**
+     * InputKind
+     * @description How an input's text is read.
+     * @enum {string}
+     */
+    InputKind: 'text' | 'json';
     /** InsertSuggestion */
     InsertSuggestion: {
       /**
@@ -2172,6 +2228,29 @@ export interface components {
       path: 'solve.py';
     };
     JsonValue: unknown;
+    /**
+     * Lab
+     * @description One lab of a user, as it is now.
+     */
+    Lab: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Output */
+      output: string;
+      /** Workers */
+      workers: components['schemas']['EditedWorker'][];
+      /** Inputs */
+      inputs: components['schemas']['LabInput'][];
+      /** Connections */
+      connections: components['schemas']['LabConnection'][];
+    };
     /**
      * LabConnection
      * @description `source` is a system input, or a worker whose output is passed.
@@ -2183,6 +2262,19 @@ export interface components {
       worker: string;
       /** Input */
       input: string;
+    };
+    /**
+     * LabInput
+     * @description `text` is as typed, so it may not be readable as its kind yet.
+     */
+    LabInput: {
+      /** Name */
+      name: string;
+      /** Text */
+      text: string;
+      kind: components['schemas']['InputKind'];
+      /** Version */
+      version: number;
     };
     /**
      * LabOperation
@@ -2214,8 +2306,8 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      /** User Id */
-      user_id: string;
+      /** Lab Id */
+      lab_id: string;
       /** Client Id */
       client_id: string;
       /** Revision Id */
@@ -2239,8 +2331,8 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      /** User Id */
-      user_id: string;
+      /** Lab Id */
+      lab_id: string;
       /** Revision */
       revision: string;
       /** Inputs */
@@ -2255,11 +2347,7 @@ export interface components {
     /** LabSend */
     LabSend: {
       client_id: components['schemas']['ClientId'];
-      system: components['schemas']['System'];
-      /** Inputs */
-      inputs: {
-        [key: string]: components['schemas']['JsonValue'];
-      };
+      versions: components['schemas']['Versions'];
     };
     /** LabWorker */
     LabWorker: {
@@ -3165,6 +3253,11 @@ export interface components {
       /** Joined */
       joined?: string | null;
     };
+    /** Saved */
+    Saved: {
+      /** Version */
+      version: number;
+    };
     /**
      * Seated
      * @description A stored sitting read by its id, with its problem's statement.
@@ -3337,17 +3430,6 @@ export interface components {
       calls: number;
       /** Cost */
       cost: number;
-    };
-    /**
-     * Starter
-     * @description The system the lab opens on, and the inputs of its first request.
-     */
-    Starter: {
-      system: components['schemas']['System'];
-      /** Inputs */
-      inputs: {
-        [key: string]: components['schemas']['JsonValue'];
-      };
     };
     /** Starting */
     Starting: {
@@ -3933,6 +4015,11 @@ export interface components {
       /** Setting Changes */
       setting_changes: components['schemas']['SettingChange'][];
       /**
+       * Labs
+       * @default []
+       */
+      labs: components['schemas']['Lab'][];
+      /**
        * Lab Revisions
        * @default []
        */
@@ -3957,6 +4044,20 @@ export interface components {
       ctx?: Record<string, never>;
     };
     /**
+     * Versions
+     * @description The version of each part a page shows, by the part's name.
+     */
+    Versions: {
+      /** Workers */
+      workers: {
+        [key: string]: number;
+      };
+      /** Inputs */
+      inputs: {
+        [key: string]: number;
+      };
+    };
+    /**
      * Waiting
      * @description A required card a locked card waits on, named as its page names it.
      */
@@ -3973,6 +4074,13 @@ export interface components {
       invocation: string;
       /** Count */
       count: number | null;
+    };
+    /** WorkerEdit */
+    WorkerEdit: {
+      /** Code */
+      code: string;
+      /** Version */
+      version: number;
     };
     /**
      * WritingState
@@ -5912,7 +6020,7 @@ export interface operations {
       };
     };
   };
-  starter_api_lab_starter_get: {
+  lab_api_lab_get: {
     parameters: {
       query?: never;
       header?: never;
@@ -5927,16 +6035,90 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Starter'];
+          'application/json': components['schemas']['Lab'];
         };
       };
     };
   };
-  requested_api_lab_requests_post: {
+  worker_saved_api_labs__lab_id__workers__name__put: {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        lab_id: string;
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WorkerEdit'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Saved'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  input_saved_api_labs__lab_id__inputs__name__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InputEdit'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Saved'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  requested_api_labs__lab_id__requests_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
       cookie?: never;
     };
     requestBody: {
@@ -5965,11 +6147,13 @@ export interface operations {
       };
     };
   };
-  latest_request_api_lab_requests_latest_get: {
+  latest_request_api_labs__lab_id__requests_latest_get: {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        lab_id: string;
+      };
       cookie?: never;
     };
     requestBody?: never;
@@ -5981,6 +6165,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

@@ -1,0 +1,140 @@
+{
+  "$defs": {
+    "EditedWorker": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "code",
+        "version"
+      ],
+      "title": "EditedWorker",
+      "type": "object"
+    },
+    "InputKind": {
+      "description": "How an input's text is read.",
+      "enum": [
+        "text",
+        "json"
+      ],
+      "title": "InputKind",
+      "type": "string"
+    },
+    "LabConnection": {
+      "description": "`source` is a system input, or a worker whose output is passed.",
+      "properties": {
+        "input": {
+          "title": "Input",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "worker": {
+          "title": "Worker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "worker",
+        "input"
+      ],
+      "title": "LabConnection",
+      "type": "object"
+    },
+    "LabInput": {
+      "description": "`text` is as typed, so it may not be readable as its kind yet.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/InputKind"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "text",
+        "kind",
+        "version"
+      ],
+      "title": "LabInput",
+      "type": "object"
+    }
+  },
+  "description": "One lab of a user, as it is now.",
+  "properties": {
+    "connections": {
+      "items": {
+        "$ref": "#/$defs/LabConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/LabInput"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "output": {
+      "title": "Output",
+      "type": "string"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    },
+    "workers": {
+      "items": {
+        "$ref": "#/$defs/EditedWorker"
+      },
+      "title": "Workers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "user_id",
+    "output",
+    "workers",
+    "inputs",
+    "connections"
+  ],
+  "title": "Lab",
+  "type": "object"
+}

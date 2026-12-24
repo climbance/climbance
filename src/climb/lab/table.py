@@ -1,4 +1,5 @@
-"""The lab's history, append-only: `docs/architecture/api/lab.md`."""
+"""A user's labs, edited in place, and each lab's history,
+append-only: `docs/architecture/api/lab.md`."""
 
 from sqlalchemy import (
     CheckConstraint,
@@ -13,7 +14,60 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
-from climb.storage import appended_column, metadata, timestamp
+from climb.schema.lab import InputKind
+from climb.storage import appended_column, enumerated, metadata, timestamp
+
+labs = Table(
+    "labs",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("created_at", timestamp(), nullable=False),
+    Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    Column("output", Text, nullable=False),
+    # deferred: a lab is stored before its workers
+    ForeignKeyConstraint(
+        ["id", "output"],
+        ["lab_workers.lab_id", "lab_workers.name"],
+        name="labs_output_fkey",
+        use_alter=True,
+        deferrable=True,
+        initially="DEFERRED",
+    ),
+)
+
+lab_workers = Table(
+    "lab_workers",
+    metadata,
+    Column("lab_id", Text, ForeignKey("labs.id"), primary_key=True),
+    Column("name", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("code", Text, nullable=False),
+    Column("version", Integer, nullable=False),
+    CheckConstraint("version > 0", name="version_counted"),
+)
+
+lab_inputs = Table(
+    "lab_inputs",
+    metadata,
+    Column("lab_id", Text, ForeignKey("labs.id"), primary_key=True),
+    Column("name", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("text", Text, nullable=False),
+    Column("kind", enumerated(InputKind), nullable=False),
+    Column("version", Integer, nullable=False),
+    CheckConstraint("version > 0", name="version_counted"),
+)
+
+lab_connections = Table(
+    "lab_connections",
+    metadata,
+    Column("lab_id", Text, primary_key=True),
+    Column("worker", Text, primary_key=True),
+    Column("input", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("source", Text, nullable=False),
+    ForeignKeyConstraint(["lab_id", "worker"], ["lab_workers.lab_id", "lab_workers.name"]),
+)
 
 lab_revisions = Table(
     "lab_revisions",
@@ -21,11 +75,11 @@ lab_revisions = Table(
     Column("id", Text, primary_key=True),
     appended_column(),
     Column("created_at", timestamp(), nullable=False),
-    Column("user_id", Text, ForeignKey("users.id"), nullable=False),
+    Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
     Column("revision", Text, nullable=False),
     Column("inputs", ARRAY(Text), nullable=False),
     Column("output", Text, nullable=False),
-    UniqueConstraint("user_id", "revision"),
+    UniqueConstraint("lab_id", "revision"),
     # deferred: a revision is stored before the workers it names
     ForeignKeyConstraint(
         ["id", "output"],
@@ -46,8 +100,8 @@ lab_revision_workers = Table(
     Column("code", Text, nullable=False),
 )
 
-lab_connections = Table(
-    "lab_connections",
+lab_revision_connections = Table(
+    "lab_revision_connections",
     metadata,
     Column("revision_id", Text, primary_key=True),
     Column("worker", Text, primary_key=True),
@@ -67,11 +121,11 @@ lab_requests = Table(
     Column("id", Text, primary_key=True),
     appended_column(),
     Column("created_at", timestamp(), nullable=False),
-    Column("user_id", Text, ForeignKey("users.id"), nullable=False),
+    Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
     Column("client_id", Text, nullable=False),
     Column("revision_id", Text, ForeignKey("lab_revisions.id"), nullable=False, index=True),
     Column("inputs", JSON, nullable=False),
-    UniqueConstraint("user_id", "client_id"),
+    UniqueConstraint("lab_id", "client_id"),
     CheckConstraint("client_id <> ''", name="client_named"),
 )
 

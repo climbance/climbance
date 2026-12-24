@@ -643,11 +643,12 @@ id = "lab"
 kind = "component"
 container = "api"
 name = "Lab"
-role = "Answers the lab's routes under /api/lab, for the users the lab feature answers, runs each request through a system of workers in the sandbox, and records it."
+role = "Keeps each user's labs, answers the routes under /api/lab and /api/labs for the users the lab feature answers, runs each request through a system of workers in the sandbox, and records it."
 doc = "api/lab.md"
 src = [
     "src/climb/api/lab.py",
     "src/climb/lab/__init__.py",
+    "src/climb/lab/current.py",
     "src/climb/lab/recorded.py",
     "src/climb/lab/session.py",
     "src/climb/lab/starter.py",
@@ -657,8 +658,9 @@ src = [
     "src/climb/schema/lab.py",
 ]
 tables = [
-    "lab_connections", "lab_operations", "lab_requests", "lab_revision_workers",
-    "lab_revisions",
+    "lab_connections", "lab_inputs", "lab_operations", "lab_requests",
+    "lab_revision_connections", "lab_revision_workers", "lab_revisions", "lab_workers",
+    "labs",
 ]
 
 [[element]]
@@ -1857,7 +1859,7 @@ access = "reads"
 [[relation]]
 from = "web-lab"
 to = "lab"
-label = "reads the starter system and sends requests through it"
+label = "reads and edits the lab, and sends requests through it"
 access = "writes"
 
 [[relation]]

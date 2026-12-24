@@ -68,16 +68,16 @@
       "title": "Inputs",
       "type": "array"
     },
+    "lab_id": {
+      "title": "Lab Id",
+      "type": "string"
+    },
     "output": {
       "title": "Output",
       "type": "string"
     },
     "revision": {
       "title": "Revision",
-      "type": "string"
-    },
-    "user_id": {
-      "title": "User Id",
       "type": "string"
     },
     "workers": {
@@ -91,7 +91,7 @@
   "required": [
     "id",
     "created_at",
-    "user_id",
+    "lab_id",
     "revision",
     "inputs",
     "output",

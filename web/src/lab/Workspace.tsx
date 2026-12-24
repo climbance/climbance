@@ -1,27 +1,62 @@
 import { LAB_WORDS } from '@climb/core'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { api, type LabStarter } from '@/api/client'
+import { api, type Lab } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { editedParts, type Answered } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
-import { inputsOf, keep, keptOf, type Draft } from '@/lab/draft'
+import { inputsOf, keepRan, ranOf, type Draft } from '@/lab/draft'
+import { Edits, type Account } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
 
+const MOVED = 409
+const ACCOUNT: Account = {
+  async read() {
+    const { data, error } = await api.GET('/api/lab')
+    if (!data) throw new Error(described(error))
+    return data
+  },
+  async save(lab, { of, name }, text, version) {
+    const params = { path: { lab_id: lab, name } }
+    const { data, error, response } =
+      of === 'worker'
+        ? await api.PUT('/api/labs/{lab_id}/workers/{name}', { params, body: { code: text, version } })
+        : await api.PUT('/api/labs/{lab_id}/inputs/{name}', { params, body: { text, version } })
+    if (data) return data.version
+    if (response.status === MOVED) return null
+    throw new Error(described(error))
+  },
+}
+
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ starter }: { starter: LabStarter }) {
-  const { system } = starter
-  const [kept] = useState(() => keptOf(starter))
-  const [draft, setDraft] = useState(kept.draft)
-  const [ran, setRan] = useState(kept.ran)
-  useEffect(() => keep(starter, { draft, ran }), [starter, draft, ran])
+export function Workspace({ lab }: { lab: Lab }) {
+  const system = useMemo(
+    () => ({
+      inputs: lab.inputs.map(({ name }) => name),
+      workers: Object.fromEntries(lab.workers.map(({ name, code }) => [name, code])),
+      connections: lab.connections,
+      output: lab.output,
+    }),
+    [lab],
+  )
+  const [edits] = useState(() => new Edits(lab, ACCOUNT))
+  useEffect(() => edits.start(), [edits])
+  const parts = useSyncExternalStore(edits.subscribe, edits.snapshot)
+  const draft = useMemo<Draft>(() => {
+    const texts = (of: string) =>
+      Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.name, text]))
+    return { workers: texts('worker'), inputs: texts('input') }
+  }, [parts])
+  const conflicts = edits.conflicts()
+  const [ran, setRan] = useState(() => ranOf(lab))
+  useEffect(() => keepRan(lab.id, ran), [lab, ran])
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
   const [show, setShow] = useState({ name: LAB_WORDS.system as string, at: 0 })
@@ -41,11 +76,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
     if (sent > 0 && !sending && document.activeElement === document.body) press.current?.focus()
   }, [sent, sending])
 
-  function edit(of: keyof Draft, name: string, text: string) {
-    setDraft((before) => ({ ...before, [of]: { ...before[of], [name]: text } }))
-  }
-
-  const inputs = useMemo(() => inputsOf(starter, draft), [starter, draft])
+  const inputs = useMemo(() => inputsOf(lab, draft), [lab, draft])
 
   // rendered at once, since what takes the focus next has to be on screen
   const turnTo = (name: string, change = () => {}) =>
@@ -82,15 +113,22 @@ export function Workspace({ starter }: { starter: LabStarter }) {
     setSending(true)
     setRefused(null)
     turnTo(LAB_WORDS.system)
-    // the system as sent: the author can edit on while it works
-    const asked = { ...system, workers: draft.workers }
     try {
-      const { data, error } = await api.POST('/api/lab/requests', {
-        body: { client_id: crypto.randomUUID(), system: asked, inputs: inputs.values },
+      // the engine runs the lab the account holds
+      await edits.flush()
+      const [conflict] = edits.conflicts()
+      if (conflict) return select(conflict.part)
+      if (edits.failed !== null) return setRefused(edits.failed)
+      const { data, error, response } = await api.POST('/api/labs/{lab_id}/requests', {
+        params: { path: { lab_id: lab.id } },
+        body: { client_id: crypto.randomUUID(), versions: edits.versions() },
       })
       if (data) {
-        setLatest({ system: asked, inputs: inputs.values, run: data })
-        setRan({ workers: asked.workers, inputs: inputs.values })
+        setLatest(data)
+        setRan({ workers: data.system.workers, inputs: data.inputs })
+      } else if (response.status === MOVED) {
+        await edits.refresh()
+        setRefused(LAB_WORDS.refreshed)
       } else setRefused(described(error))
     } catch (failure) {
       setRefused(described(failure))
@@ -129,6 +167,11 @@ export function Workspace({ starter }: { starter: LabStarter }) {
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {conflicts.map(({ part: changed }) => (
+            <Button key={keyOf(changed)} variant="outline" size="compact" className="self-start" onClick={() => select(changed)}>
+              {LAB_WORDS.conflict.choose(changed.name)}
+            </Button>
+          ))}
           {refused !== null && <Refusal key={sent}>{refused}</Refusal>}
           {latest ? (
             <>
@@ -146,8 +189,10 @@ export function Workspace({ starter }: { starter: LabStarter }) {
     <PartPanel
       part={part}
       heading={heading}
-      draft={draft}
-      onEdit={edit}
+      parts={parts}
+      statusOf={edits.status}
+      onEdit={(of, text) => edits.edit(of, text)}
+      onChoose={(of, mine) => edits.choose(of, mine)}
       onSend={() => void send()}
       onLeave={leave}
       unreadable={unreadable}

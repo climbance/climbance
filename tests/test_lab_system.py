@@ -4,14 +4,18 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from helpers import browsing
 from pydantic import JsonValue
+from sqlalchemy import delete, update
 
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
 from climb.lab import system
-from climb.lab.starter import STARTER
+from climb.lab.current import LabStore, filled
+from climb.lab.starter import STARTER, Starter
 from climb.lab.system import InvalidSystem, System, operation_order, run_request
+from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
 
 USER = "u-4f9c2a"
 ADD = "def add(n, by=1):\n    return n + by\n"
@@ -42,6 +46,33 @@ BRANCHES = built(
     "n > a.n", "n > b.n", "a > join.left", "b > join.right",
     output="join",
 )  # fmt: skip
+
+
+def sent(client: TestClient, client_id: str = "c1"):
+    """A request through the lab as the page that just loaded it shows it."""
+    lab = client.get("/api/lab").json()
+    versions = {
+        of: {each["name"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")
+    }
+    body = {"client_id": client_id, "versions": versions}
+    return client.post(f"/api/labs/{lab['id']}/requests", json=body)
+
+
+def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
+    """The user's lab, its parts replaced by this system and these inputs."""
+    root, user_id = client.app.state.root, client.get("/api/me").json()["user_id"]
+    lab_id = LabStore(root).opened(user_id).id
+    with root.begin() as conn:
+        for table in (lab_connections, lab_inputs, lab_workers):
+            conn.execute(delete(table).where(table.c.lab_id == lab_id))
+        conn.execute(update(labs).where(labs.c.id == lab_id).values(output=system.output))
+        filled(conn, lab_id, Starter(system=system, inputs=inputs or {"n": 3}))
+    return lab_id
+
+
+def send(client: TestClient, system: System, client_id: str = "c1", **inputs: JsonValue):
+    laid(client, system, **inputs)
+    return sent(client, client_id)
 
 
 @pytest.fixture(scope="module", params=["direct", "through the broker"])
@@ -172,21 +203,22 @@ def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
 def test_the_route_answers_the_run_or_why_the_system_was_refused(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     client = browsing(database, USER, features=["lab"])
-    body = {"client_id": "c1", "system": CHAIN.model_dump(), "inputs": {"n": 3}}
 
-    ran = client.post("/api/lab/requests", json=body)
+    ran = send(client, CHAIN)
     assert ran.status_code == 200 and ran.json()["output"] == 8
 
-    refused = client.post("/api/lab/requests", json=body | {"client_id": "c2", "inputs": {}})
-    assert (refused.status_code, refused.json()) == (422, {"detail": "The request gives no n."})
+    unread = built({"add": ADD}, "n > add.n", output="add", inputs="n m")
+    refused = send(client, unread.model_copy(update={"connections": []}), "c2", n=1, m=2)
+    assert (refused.status_code, refused.json()) == (
+        422, {"detail": "add has no connection to its input n."}
+    )  # fmt: skip
 
 
 def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypatch):
     monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
     client = browsing(database, USER, features=["lab"])
-    body = {"client_id": "c1", "system": SINGLE.model_dump(), "inputs": {"n": 3}}
 
-    failed = client.post("/api/lab/requests", json=body)
+    failed = send(client, SINGLE)
     assert failed.status_code == 503
     assert "127.0.0.1" not in failed.text
 
@@ -194,9 +226,7 @@ def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypat
 def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     client = browsing(database, USER, features=["lab"])
-    ran = client.post(
-        "/api/lab/requests", json=client.get("/api/lab/starter").json() | {"client_id": "c1"}
-    )
+    ran = sent(client)
     assert ran.status_code == 200 and ran.json()["output"] == "The maximum pressure is 6 bar."
 
 

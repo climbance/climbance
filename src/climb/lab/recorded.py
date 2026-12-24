@@ -8,6 +8,7 @@ from typing import Any
 from anyio.to_thread import run_sync
 from pydantic import BaseModel, JsonValue
 
+from climb.lab.current import LabStore, Versions, system_of
 from climb.lab.store import AlreadyRecorded, LabHistory
 from climb.lab.system import Connection, InvalidSystem, System, run_request
 from climb.schema.lab import LabRequest
@@ -15,10 +16,6 @@ from climb.storage import Database
 
 # the most one worker's output may weigh too
 INPUTS_BYTES = 1 << 20
-
-
-class ReusedId(ValueError):
-    """An id already names a request with other content."""
 
 
 class RecordedTrace(BaseModel):
@@ -51,29 +48,30 @@ class RecordedRequest(BaseModel):
 async def answered(
     root: Database,
     user_id: str,
+    lab_id: str,
     client_id: str,
-    system: System,
-    inputs: dict[str, JsonValue],
+    versions: Versions,
     *,
     broker: str | None = None,
 ) -> RecordedRequest:
     history = LabHistory(root)
-    if (before := await run_sync(history.sent, user_id, client_id)) is not None:
-        return await run_sync(_repeated, history, before, system, inputs)
+    lab = await run_sync(LabStore(root).get, user_id, lab_id)
+    if (before := await run_sync(history.sent, lab_id, client_id)) is not None:
+        return await run_sync(_read, history, before)
+    system, inputs = system_of(lab, versions)
     _fits(inputs)
     run = await run_request(system, inputs, broker=broker)
     try:
-        record = await run_sync(history.append, user_id, client_id, system, inputs, run)
+        record = await run_sync(history.append, lab_id, client_id, system, inputs, run)
     except AlreadyRecorded:
-        first = await run_sync(history.sent, user_id, client_id)
-        assert first is not None
-        return await run_sync(_repeated, history, first, system, inputs)
+        record = await run_sync(history.sent, lab_id, client_id)
+        assert record is not None
     return await run_sync(_read, history, record)
 
 
-def latest(root: Database, user_id: str) -> RecordedRequest | None:
+def latest(root: Database, user_id: str, lab_id: str) -> RecordedRequest | None:
     history = LabHistory(root)
-    record = history.latest(user_id)
+    record = history.latest(LabStore(root).get(user_id, lab_id).id)
     return None if record is None else _read(history, record)
 
 
@@ -86,30 +84,17 @@ def _fits(inputs: dict[str, JsonValue]) -> None:
         raise InvalidSystem([f"The inputs are over the limit of {INPUTS_BYTES} bytes."])
 
 
-def _repeated(
-    history: LabHistory, record: LabRequest, system: System, inputs: dict[str, JsonValue]
-) -> RecordedRequest:
-    answer = _read(history, record)
-    # as text, since Python holds 1 equal to 1.0 and to true
-    same = json.dumps(record.inputs, sort_keys=True) == json.dumps(inputs, sort_keys=True)
-    if answer.revision != system.revision or not same:
-        raise ReusedId("This id already names another request.")
-    return answer
-
-
 def _read(history: LabHistory, record: LabRequest) -> RecordedRequest:
-    held = history.revision(record.revision_id)
-    system = System(
-        inputs=held.inputs,
-        workers={each.name: each.code for each in held.workers},
-        connections=[Connection(**each.model_dump()) for each in held.connections],
-        output=held.output,
-    )
+    """Each operation is read by its own revision, since a request can outlive
+    an edit. The system answered is the one the last operation ran on."""
+    ran = history.ran(record)
     values: dict[str, Any] = dict(record.inputs)
     cut: set[str] = set()
     traces: list[RecordedTrace] = []
+    held = ran[record.revision_id]
     for each in record.operations:
-        given = {to.input: to.source for to in system.connections if to.worker == each.worker}
+        held = ran[each.revision_id]
+        given = {to.input: to.source for to in held.connections if to.worker == each.worker}
         traces.append(
             RecordedTrace(
                 worker=each.worker,
@@ -130,9 +115,14 @@ def _read(history: LabHistory, record: LabRequest) -> RecordedRequest:
         id=record.id,
         created_at=record.created_at,
         revision=held.revision,
-        system=system,
+        system=System(
+            inputs=held.inputs,
+            workers={each.name: each.code for each in held.workers},
+            connections=[Connection(**each.model_dump()) for each in held.connections],
+            output=held.output,
+        ),
         inputs=record.inputs,
-        output=None if error is not None else values[system.output],
+        output=None if error is not None else values[held.output],
         error=error,
         traces=traces,
     )

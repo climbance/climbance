@@ -36,8 +36,8 @@ apply that rule per writer before resolving precedence.
   `run_admissions` and `assistant_requests`. The activity log keeps
   assisted custom run counts separately from these temporary controls.
 
-- **The lab's history is part of it**: each revision of the user's system and
-  each request, as `../api/lab.md` gives them.
+- **The lab is part of it**: the lab as it is now, each revision of the user's
+  system and each request, as `../api/lab.md` gives them.
 
 ## Erasure
 

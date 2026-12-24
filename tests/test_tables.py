@@ -52,10 +52,14 @@ from climb.knowledge.table import (
 )
 from climb.lab.table import (
     lab_connections,
+    lab_inputs,
     lab_operations,
     lab_requests,
+    lab_revision_connections,
     lab_revision_workers,
     lab_revisions,
+    lab_workers,
+    labs,
 )
 from climb.log.assistant.table import (
     assistant_suggestions,
@@ -157,7 +161,16 @@ from climb.schema import (
     Verification,
 )
 from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
-from climb.schema.lab import LabConnection, LabOperation, LabRequest, LabRevision, LabWorker
+from climb.schema.lab import (
+    EditedWorker,
+    Lab,
+    LabConnection,
+    LabInput,
+    LabOperation,
+    LabRequest,
+    LabRevision,
+    LabWorker,
+)
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -278,7 +291,15 @@ STORED: list[Stored] = [
     Stored(SettingChange, setting_changes),
     Stored(LabRevision, lab_revisions, elsewhere=frozenset({"workers", "connections"})),
     Stored(LabWorker, lab_revision_workers, structural=frozenset({"revision_id", "position"})),
-    Stored(LabConnection, lab_connections, structural=frozenset({"revision_id", "position"})),
+    Stored(
+        LabConnection,
+        lab_revision_connections,
+        structural=frozenset({"revision_id", "position"}),
+    ),
+    Stored(Lab, labs, elsewhere=frozenset({"workers", "inputs", "connections"})),
+    Stored(EditedWorker, lab_workers, structural=frozenset({"lab_id", "position"})),
+    Stored(LabInput, lab_inputs, structural=frozenset({"lab_id", "position"})),
+    Stored(LabConnection, lab_connections, structural=frozenset({"lab_id", "position"})),
     Stored(LabRequest, lab_requests, elsewhere=frozenset({"operations"})),
     Stored(
         LabOperation,
@@ -841,7 +862,7 @@ CASE_RESULTS = {
     "card_run_probes",
     "difficulty_rating_draws",
     "lab_revision_workers",
-    "lab_connections",
+    "lab_revision_connections",
     "lab_operations",
 }
 

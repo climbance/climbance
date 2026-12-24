@@ -86,6 +86,10 @@
       "title": "Inputs",
       "type": "object"
     },
+    "lab_id": {
+      "title": "Lab Id",
+      "type": "string"
+    },
     "operations": {
       "items": {
         "$ref": "#/$defs/LabOperation"
@@ -96,16 +100,12 @@
     "revision_id": {
       "title": "Revision Id",
       "type": "string"
-    },
-    "user_id": {
-      "title": "User Id",
-      "type": "string"
     }
   },
   "required": [
     "id",
     "created_at",
-    "user_id",
+    "lab_id",
     "client_id",
     "revision_id",
     "inputs",

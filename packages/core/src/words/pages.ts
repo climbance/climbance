@@ -77,6 +77,17 @@ export const LAB_WORDS = {
   } satisfies Record<string, (name: string) => string>,
   failed: 'failed',
   edited: 'edited, not sent',
+  // whether the account holds the part as the page shows it
+  saved: { saved: 'Saved', saving: 'Saving…', unsaved: 'Not saved yet: kept in this browser' },
+  // two devices edited one part
+  conflict: {
+    says: (name: string) => `${name} was changed on another device.`,
+    choose: (name: string) => `Choose a version of ${name}`,
+    other: 'The saved version',
+    mine: 'Keep mine',
+    theirs: 'Use the saved one',
+  },
+  refreshed: 'The lab changed on another device, and the page now shows it. Send the request again.',
   send: 'Send the request',
   sending: 'The system is working…',
   notJson: 'This input has to be JSON.',

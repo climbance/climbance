@@ -13,11 +13,12 @@ from sqlalchemy.dialects.postgresql import insert
 from climb.ids import new_id
 from climb.lab.system import System, SystemRun
 from climb.lab.table import (
-    lab_connections,
     lab_operations,
     lab_requests,
+    lab_revision_connections,
     lab_revision_workers,
     lab_revisions,
+    labs,
 )
 from climb.schema.lab import LabRequest, LabRevision
 from climb.storage import Database, among
@@ -36,18 +37,18 @@ class LabHistory:
         self.root = root
 
     def append(
-        self, user_id: str, client_id: str, system: System, inputs: dict[str, Any], run: SystemRun
+        self, lab_id: str, client_id: str, system: System, inputs: dict[str, Any], run: SystemRun
     ) -> LabRequest:
         with self.root.begin() as conn:
-            revision_id = _revision(conn, user_id, system)
+            revision_id = _revision(conn, lab_id, system)
             request_id = new_id()
             added = conn.execute(
                 insert(lab_requests)
                 .values(
-                    id=request_id, created_at=datetime.now(UTC), user_id=user_id,
+                    id=request_id, created_at=datetime.now(UTC), lab_id=lab_id,
                     client_id=client_id, revision_id=revision_id, inputs=inputs,
                 )
-                .on_conflict_do_nothing(index_elements=["user_id", "client_id"])
+                .on_conflict_do_nothing(index_elements=["lab_id", "client_id"])
                 .returning(lab_requests.c.id)
             )  # fmt: skip
             if added.scalar() is None:
@@ -71,13 +72,13 @@ class LabHistory:
             (recorded,) = _requests(conn, lab_requests.c.id == request_id)
         return recorded
 
-    def sent(self, user_id: str, client_id: str) -> LabRequest | None:
-        return self._one(lab_requests.c.user_id == user_id, lab_requests.c.client_id == client_id)
+    def sent(self, lab_id: str, client_id: str) -> LabRequest | None:
+        return self._one(lab_requests.c.lab_id == lab_id, lab_requests.c.client_id == client_id)
 
-    def latest(self, user_id: str) -> LabRequest | None:
+    def latest(self, lab_id: str) -> LabRequest | None:
         newest = (
             select(lab_requests.c.id)
-            .where(lab_requests.c.user_id == user_id)
+            .where(lab_requests.c.lab_id == lab_id)
             .order_by(lab_requests.c.appended.desc())
             .limit(1)
             .scalar_subquery()
@@ -86,20 +87,25 @@ class LabHistory:
 
     def requests(self, user_id: str) -> list[LabRequest]:
         with self.root.connect() as conn:
-            return _requests(conn, lab_requests.c.user_id == user_id)
+            return _requests(conn, lab_requests.c.lab_id.in_(owned_labs(user_id)))
 
     def revisions(self, user_id: str) -> list[LabRevision]:
         with self.root.connect() as conn:
-            return _revisions(conn, lab_revisions.c.user_id == user_id)
+            return _revisions(conn, lab_revisions.c.lab_id.in_(owned_labs(user_id)))
 
-    def revision(self, revision_id: str) -> LabRevision:
+    def ran(self, request: LabRequest) -> dict[str, LabRevision]:
+        """Each revision the request's operations ran on, by its id."""
+        named = {request.revision_id, *(each.revision_id for each in request.operations)}
         with self.root.connect() as conn:
-            (found,) = _revisions(conn, lab_revisions.c.id == revision_id)
-        return found
+            return {each.id: each for each in _revisions(conn, among(lab_revisions.c.id, named))}
 
     def _one(self, *where: ColumnElement[bool]) -> LabRequest | None:
         with self.root.connect() as conn:
             return next(iter(_requests(conn, *where)), None)
+
+
+def owned_labs(user_id: str) -> Select[tuple[str]]:
+    return select(labs.c.id).where(labs.c.user_id == user_id)
 
 
 def kept(output: JsonValue) -> tuple[JsonValue, int | None]:
@@ -112,9 +118,9 @@ def kept(output: JsonValue) -> tuple[JsonValue, int | None]:
     return encoded[:OUTPUT_KEPT].decode(errors="ignore"), size
 
 
-def _revision(conn: Connection, user_id: str, system: System) -> str:
-    """The id of the system's revision, stored where the user had none."""
-    named = (lab_revisions.c.user_id == user_id) & (lab_revisions.c.revision == system.revision)
+def _revision(conn: Connection, lab_id: str, system: System) -> str:
+    """The id of the system's revision, stored where the lab had none."""
+    named = (lab_revisions.c.lab_id == lab_id) & (lab_revisions.c.revision == system.revision)
     held = select(lab_revisions.c.id).where(named)
     if (found := conn.execute(held).scalar()) is not None:
         return found
@@ -122,10 +128,10 @@ def _revision(conn: Connection, user_id: str, system: System) -> str:
     added = conn.execute(
         insert(lab_revisions)
         .values(
-            id=minted, created_at=datetime.now(UTC), user_id=user_id, revision=system.revision,
+            id=minted, created_at=datetime.now(UTC), lab_id=lab_id, revision=system.revision,
             inputs=system.inputs, output=system.output,
         )
-        .on_conflict_do_nothing(index_elements=["user_id", "revision"])
+        .on_conflict_do_nothing(index_elements=["lab_id", "revision"])
         .returning(lab_revisions.c.id)
     )  # fmt: skip
     if added.scalar() is None:
@@ -139,7 +145,7 @@ def _revision(conn: Connection, user_id: str, system: System) -> str:
     )
     if system.connections:
         conn.execute(
-            insert(lab_connections),
+            insert(lab_revision_connections),
             [
                 {"revision_id": minted, "position": position, **each.model_dump()}
                 for position, each in enumerate(system.connections)
@@ -157,7 +163,9 @@ def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]
 def _revisions(conn: Connection, *where: ColumnElement[bool]) -> list[LabRevision]:
     rows = _rows(conn, select(lab_revisions).where(*where).order_by(lab_revisions.c.appended))
     workers = _children(conn, lab_revision_workers, lab_revision_workers.c.revision_id, rows)
-    connections = _children(conn, lab_connections, lab_connections.c.revision_id, rows)
+    connections = _children(
+        conn, lab_revision_connections, lab_revision_connections.c.revision_id, rows
+    )
     return [
         LabRevision.model_validate(
             {**row, "workers": workers[row["id"]], "connections": connections[row["id"]]}

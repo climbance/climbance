@@ -51,10 +51,14 @@ flowchart LR
         end
         subgraph lab_tables["Lab"]
             lab_connections
+            lab_inputs
             lab_operations
             lab_requests
+            lab_revision_connections
             lab_revision_workers
             lab_revisions
+            lab_workers
+            labs
         end
         subgraph predictions_tables["Predictions"]
             predictions
@@ -174,12 +178,18 @@ flowchart LR
     focuses --> modules
     focuses --> subtopics
     focuses --> topics
-    lab_connections --> lab_revision_workers
+    lab_connections --> lab_workers
+    lab_inputs --> labs
     lab_operations --> lab_requests
     lab_operations --> lab_revision_workers
     lab_requests --> lab_revisions
+    lab_requests --> labs
+    lab_revision_connections --> lab_revision_workers
     lab_revision_workers --> lab_revisions
     lab_revisions --> lab_revision_workers
+    lab_revisions --> labs
+    lab_workers --> labs
+    labs --> lab_workers
     lesson_marks --> lessons
     lessons --> modules
     module_status_changes --> modules
@@ -256,11 +266,15 @@ flowchart LR
 | `feedback` | Feedback | `user_id` → `users` |
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
-| `lab_connections` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |
+| `lab_connections` | Lab | (`lab_id`, `worker`) → `lab_workers` |
+| `lab_inputs` | Lab | `lab_id` → `labs` |
 | `lab_operations` | Lab | (`revision_id`, `worker`) → `lab_revision_workers`, `request_id` → `lab_requests` |
-| `lab_requests` | Lab | `revision_id` → `lab_revisions`, `user_id` → `users` |
+| `lab_requests` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
+| `lab_revision_connections` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |
 | `lab_revision_workers` | Lab | `revision_id` → `lab_revisions` |
-| `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `user_id` → `users` |
+| `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
+| `lab_workers` | Lab | `lab_id` → `labs` |
+| `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |
 | `limit_raises` | Knowledge log | `user_id` → `users` |

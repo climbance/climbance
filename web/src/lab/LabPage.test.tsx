@@ -5,10 +5,10 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { LabStarter, LabSystem, SystemRun } from '@/api/client'
+import type { Lab, LabRequest, LabSystem, SystemRun } from '@/api/client'
 import { LabPage } from '@/lab/LabPage'
 
-const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }))
+const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
@@ -37,32 +37,74 @@ const BRANCHES = system(
 
 // each worker returns its own code and what it received, so an edit shows
 // downstream. `failing` names a worker that fails, ending the request
-function ran(asked: LabSystem, inputs: Record<string, unknown>, failing?: string): SystemRun {
-  const values: Record<string, unknown> = { ...inputs }
+function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): SystemRun {
+  const sent = { system: asked, inputs: given }
+  const values: Record<string, unknown> = { ...given }
   const traces: SystemRun['traces'] = []
   for (const worker of Object.keys(asked.workers)) {
-    const given = Object.fromEntries(
+    const received = Object.fromEntries(
       asked.connections.filter((each) => each.worker === worker).map((each) => [each.input, values[each.source]]),
     )
     const failed = worker === failing
-    values[worker] = `${asked.workers[worker]}(${Object.values(given).join()})`
+    values[worker] = `${asked.workers[worker]}(${Object.values(received).join()})`
     traces.push({
-      worker, revision: 'r', inputs: given as never, output: failed ? null : (values[worker] as string),
+      worker, revision: 'r', inputs: received as never, output: failed ? null : (values[worker] as string),
       error: failed ? 'KeyError: 1' : null, simulated_seconds: 0.25,
       cut_inputs: [], cut_from: null,
     })
-    if (failed) return { output: null, error: 'KeyError: 1', traces }
+    if (failed) return { ...sent, output: null, error: 'KeyError: 1', traces }
   }
-  return { output: values[asked.output] as string, error: null, traces }
+  return { ...sent, output: values[asked.output] as string, error: null, traces }
+}
+
+// the lab the account holds, as the engine keeps it
+let account: Lab
+const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
+  id: 'l1', user_id: 'u-4f9c2a', created_at: '', connections, output,
+  workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
+  inputs: inputs.map((name) => {
+    const text = typeof samples[name] === 'string'
+    return { name, version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[name]) : JSON.stringify(samples[name]) }
+  }),
+})
+const REFUSED = { error: { detail: 'moved' }, response: { status: 409 } }
+const refusal = (detail: string) => ({ error: { detail }, response: { status: 422 } })
+
+// what the engine answers a request through the lab it holds
+function answer(failing?: string) {
+  const workers = Object.fromEntries(account.workers.map(({ name, code }) => [name, code]))
+  const inputs = Object.fromEntries(
+    account.inputs.map(({ name, text, kind }) => [name, kind === 'text' ? text : JSON.parse(text)]),
+  )
+  const { connections, output } = account
+  return { data: ran({ inputs: Object.keys(inputs), workers, connections, output }, inputs, failing) }
+}
+
+// another device's save of a worker
+const elsewhere = (name: string, code: string) => {
+  account = {
+    ...account,
+    workers: account.workers.map((each) => (each.name === name ? { name, code, version: each.version + 1 } : each)),
+  }
 }
 
 let cleanup = async () => {}
 beforeEach(() => {
   sessionStorage.clear()
+  localStorage.clear()
   api.POST.mockReset()
-  api.POST.mockImplementation(async (_: string, { body }: { body: LabStarter }) => ({
-    data: ran(body.system, body.inputs),
-  }))
+  api.PUT.mockReset()
+  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { name: string } }; body: { code?: string; text?: string; version: number } }) => {
+    const of = path.includes('workers') ? 'workers' : 'inputs'
+    const held = account[of].find(({ name }) => name === params.path.name)!
+    if (held.version !== body.version) return REFUSED
+    const saved = { ...held, ...body, version: held.version + 1 }
+    account = { ...account, [of]: account[of].map((each) => (each === held ? saved : each)) }
+    return { data: { version: saved.version }, response: { status: 200 } }
+  })
+  api.POST.mockImplementation(async (_: string, { body }: { body: { versions: { workers: Record<string, number> } } }) =>
+    account.workers.every(({ name, version }) => body.versions.workers[name] === version) ? answer() : REFUSED,
+  )
 })
 afterEach(async () => {
   await cleanup()
@@ -70,10 +112,11 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function render(shown: LabSystem | null, inputs: LabStarter['inputs'] = { text: 'hello' }) {
+async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { text: 'hello' }, kept = false) {
+  if (shown && !kept) account = lab(shown, inputs)
   api.GET.mockImplementation(async (path: string) => {
-    if (path === '/api/me') return { data: { features: shown ? ['lab'] : [] } }
-    return shown ? { data: { system: shown, inputs } } : { error: { detail: 'Not Found' } }
+    if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
+    return shown ? { data: account } : { error: { detail: 'Not Found' } }
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -210,12 +253,12 @@ it('marks an edit until a request runs it or it is undone', async () => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(BRANCHES)
   const marked = () => [...page.host.querySelectorAll('[data-edited]')].map((each) => each.parentElement!.textContent)
-  // before any request, against the starter
+  // before any request, against the lab as it opened
   await page.edit(1)
   expect(marked()).toEqual(['b'])
   expect(page.names()).toContain(`${say.worker('b')}, ${LAB_WORDS.edited}`)
   // a refused request ran nothing
-  api.POST.mockResolvedValueOnce({ error: { detail: 'refused' } })
+  api.POST.mockResolvedValueOnce(refusal('refused'))
   await page.send()
   expect(marked()).toEqual(['b'])
   await page.send()
@@ -234,9 +277,7 @@ it('shows a failing worker, and the workers the request never reached', async ()
   const page = await render(CHAIN)
   await page.send()
   await page.open('output-a')
-  api.POST.mockImplementationOnce(async (_: string, { body }: { body: LabStarter }) => ({
-    data: ran(body.system, body.inputs, 'a'),
-  }))
+  api.POST.mockImplementationOnce(async () => answer('a'))
   await page.send()
   expect(page.strip().textContent).toContain(LAB_WORDS.noAnswer)
   expect(page.panel().textContent).toContain('KeyError: 1')
@@ -253,7 +294,7 @@ it('says why a system was refused, and keeps the traces it had', async () => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(SINGLE)
   await page.send()
-  api.POST.mockResolvedValueOnce({ error: { detail: 'a has no connection to its input n.' } })
+  api.POST.mockResolvedValueOnce(refusal('a has no connection to its input n.'))
   await page.send()
   expect(page.host.querySelector('[role=alert]')?.textContent).toBe('a has no connection to its input n.')
   expect(page.strip().textContent).toContain('code of a(hello)')
@@ -274,17 +315,64 @@ it('reads an input as JSON where its sample is no text', async () => {
 
   await page.type('[1]')
   await page.send()
-  expect(api.POST.mock.calls[0][1].body.inputs).toEqual({ text: [1] })
+  expect(account.inputs[0].text).toBe('[1]')
+  expect(page.strip().textContent).toContain('code of a(1)')
 })
 
-it('reopens on the draft, and drops the draft of another system', async () => {
+const again = (shown: LabSystem) => render(shown, undefined, true)
+
+it('saves an edit to the account, and says so', async () => {
   const page = await render(CHAIN)
+  await page.open('worker-b')
+  expect(page.panel().textContent).toContain(LAB_WORDS.saved.saved)
   await page.edit(1)
+  expect(page.panel().textContent).toContain(LAB_WORDS.saved.saving)
   await cleanup()
-  const reopened = await render(CHAIN)
-  expect(reopened.editors().map((each) => each.textContent)).toEqual(['code of a', 'edited'])
-  await cleanup()
-  expect((await render(SINGLE)).editors()[0].textContent).toBe('code of a')
+  expect(account.workers.map(({ code }) => code)).toEqual(['code of a', 'edited'])
+  expect((await again(CHAIN)).editors().map((each) => each.textContent)).toEqual(['code of a', 'edited'])
+})
+
+it('sends the lab it shows, and shows what another device changed when refused', async () => {
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
+  const page = await render(SINGLE)
+  elsewhere('a', 'theirs')
+  await page.send()
+  expect(page.host.querySelector('[role=alert]')?.textContent).toBe(LAB_WORDS.refreshed)
+  expect(page.editors()[0].textContent).toBe('theirs')
+  await page.send()
+  expect(page.strip().textContent).toContain('theirs(hello)')
+})
+
+it.each([
+  [LAB_WORDS.conflict.mine, 'edited'],
+  [LAB_WORDS.conflict.theirs, 'theirs'],
+])('asks which version to keep before a send, and %s', async (choice, kept) => {
+  const page = await render(SINGLE)
+  await page.edit(0)
+  elsewhere('a', 'theirs')
+  await page.send()
+  expect(api.POST).not.toHaveBeenCalled()
+  // the part opens on both versions
+  expect(page.panel().textContent).toContain('theirs')
+  expect(page.panel().textContent).toContain(LAB_WORDS.conflict.says('a'))
+  await act(async () =>
+    [...page.panel().querySelectorAll('button')].find((each) => each.textContent === choice)!.click(),
+  )
+  await page.send()
+  expect(page.strip().textContent).toContain(`${kept}(hello)`)
+  expect(account.workers[0].code).toBe(kept)
+})
+
+it('sends nothing while an edit cannot be saved', async () => {
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
+  const page = await render(SINGLE)
+  await page.open('worker-a')
+  await page.edit(0)
+  api.PUT.mockRejectedValue(new TypeError('Failed to fetch'))
+  await page.send()
+  expect(api.POST).not.toHaveBeenCalled()
+  expect(page.host.querySelector('[role=alert]')).not.toBeNull()
+  expect(page.panel().textContent).toContain(LAB_WORDS.saved.unsaved)
 })
 
 it('marks after a reload only what no request ran', async () => {
@@ -294,11 +382,11 @@ it('marks after a reload only what no request ran', async () => {
   await page.edit(0)
   await page.send()
   await cleanup()
-  const reopened = await render(CHAIN)
+  const reopened = await again(CHAIN)
   expect(marks(reopened)).toEqual([])
   await reopened.edit(1)
   await cleanup()
-  expect(marks(await render(CHAIN))).toEqual(['b'])
+  expect(marks(await again(CHAIN))).toEqual(['b'])
 })
 
 it('reads as a missing page to a user the lab does not answer', async () => {

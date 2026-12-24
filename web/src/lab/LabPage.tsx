@@ -11,19 +11,19 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 // session the API refuses never sees one
 export function LabPage() {
   const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
-  const starter = useLoaded((signal) => api.GET('/api/lab/starter', { signal }), 'lab')
+  const lab = useLoaded((signal) => api.GET('/api/lab', { signal }), 'lab')
   if (me.data && !me.data.features.includes('lab'))
     return (
       <div className="p-gutter">
         <NotFoundPage />
       </div>
     )
-  const state = me.data ? starter : { retry: me.retry, error: me.error, data: undefined }
+  const state = me.data ? lab : { retry: me.retry, error: me.error, data: undefined }
 
   return (
     <WorkspaceFrame title={LAB}>
       {state.data ? (
-        <Workspace starter={state.data} />
+        <Workspace key={state.data.id} lab={state.data} />
       ) : (
         <div className="px-4">
           <Loaded of={OF.lab} state={state}>
