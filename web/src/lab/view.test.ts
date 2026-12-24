@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest'
+
+import { fitted, kept, opening, panned, zoomed } from '@/lab/view'
+
+const SYSTEM = { width: 600, height: 200 }
+const DESK = { width: 800, height: 700 }
+const PHONE = { width: 370, height: 600 }
+
+it.each([
+  ['in', 1.5],
+  ['out', 0.5],
+  ['in past the most', 100],
+  ['out past the least', 0.001],
+])('zooms %s round a point, which stays on the same part', (_, factor) => {
+  const [view, at] = [{ x: 30, y: -20, scale: 1.1 }, { x: 210, y: 90 }]
+  const part = (seen: typeof view) => [(at.x - seen.x) / seen.scale, (at.y - seen.y) / seen.scale]
+  const after = zoomed(view, at, factor)
+  expect(after.scale).not.toBe(view.scale)
+  part(after).forEach((each, axis) => expect(each).toBeCloseTo(part(view)[axis]))
+})
+
+it('opens on the whole system, centred', () => {
+  expect(opening(SYSTEM, DESK)).toEqual({ x: 40, y: 230, scale: 1.2 })
+  expect(fitted(SYSTEM, DESK)).toEqual(opening(SYSTEM, DESK))
+})
+
+it('opens a system too wide to read on its inputs, and fits it whole when asked', () => {
+  expect(opening(SYSTEM, PHONE)).toMatchObject({ x: 0, scale: 0.75 })
+  const { x, scale } = fitted(SYSTEM, PHONE)
+  expect(x).toBeCloseTo(0)
+  expect(SYSTEM.width * scale).toBeCloseTo(PHONE.width)
+})
+
+it.each([
+  [{ x: 1e4, y: 1e4 }, { x: 736, y: 636 }],
+  [{ x: -1e4, y: -1e4 }, { x: -536, y: -136 }],
+])('keeps part of the system in the canvas, panned by %j', (by, at) => {
+  expect(kept(panned({ x: 0, y: 0, scale: 1 }, by), SYSTEM, DESK)).toMatchObject(at)
+})

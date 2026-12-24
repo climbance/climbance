@@ -1,7 +1,18 @@
 import { LAB_WORDS } from '@climb/core'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from 'react'
 
 import type { LabStarter, LabSystem } from '@/api/client'
+import { Button } from '@/components/ui/button'
 import type { Answered } from '@/lab/compare'
 import { layoutSystem, type Layout } from '@/lab/layout'
 import {
@@ -11,40 +22,62 @@ import {
   drawRail,
   drawWorker,
   type Pen,
+  type Point,
   type WorkerState,
 } from '@/lab/parts'
 import { shapeOf } from '@/lab/shape'
+import { fitted, kept, opening, panned, zoomed, type Size, type View } from '@/lab/view'
 import { cn } from '@/lib/utils'
 
-// a worker is 64 units wide: never under 48 px, where its marks blur
-const LEAST = 0.75
-const MOST = 1.2
-
 type Shown = { workers: Record<string, string>; inputs: LabStarter['inputs']; latest?: Answered }
+
+// how far an arrow key moves the canvas, and a press of a button zooms it
+const STEP = 48
+const ZOOM = 1.25
+const ARROWS: Record<string, Point> = {
+  ArrowLeft: { x: STEP, y: 0 },
+  ArrowRight: { x: -STEP, y: 0 },
+  ArrowUp: { x: 0, y: STEP },
+  ArrowDown: { x: 0, y: -STEP },
+}
 
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/README.md`
 export function Diagram({ system, ...shown }: { system: LabSystem } & Shown) {
   const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer), [system])
-  const { ref, scale } = useFit(layout)
+  const surface = useRef<HTMLElement>(null)
+  const { view, size, change, fit } = useView(surface, layout)
+  const drag = useDrag(change)
   const canvas = useRef<HTMLCanvasElement>(null)
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
   useEffect(() => {
-    if (canvas.current) draw(canvas.current, layout, scale, { workers, inputs, latest })
-  }, [layout, scale, theme, workers, inputs, latest])
+    if (canvas.current) draw(canvas.current, layout, view, size, { workers, inputs, latest })
+  }, [layout, view, size, theme, workers, inputs, latest])
+  const zoom = (factor: number) =>
+    change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
+  const dots = dotStep(view.scale)
   return (
-    <section
-      ref={ref}
-      aria-label={LAB_WORDS.system}
-      className="flex h-full overflow-auto rounded-lg bg-card bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[1rem_1rem] bg-local"
-    >
-      {/* auto margins centre a small system and leave a large one reachable */}
-      <div
-        className="relative m-auto shrink-0"
-        style={{ width: layout.width * scale, height: layout.height * scale }}
+    <div className="relative h-full overflow-hidden rounded-lg bg-card">
+      <section
+        ref={surface}
+        aria-label={LAB_WORDS.system}
+        // the arrow keys pan it
+        tabIndex={0}
+        onKeyDown={(event) => {
+          const by = ARROWS[event.key]
+          if (!by || event.altKey || event.ctrlKey || event.metaKey) return
+          event.preventDefault()
+          change((before) => panned(before, by))
+        }}
+        {...drag}
+        className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3 active:cursor-grabbing"
+        style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
-        <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
+        <div
+          className="absolute top-0 left-0 origin-top-left"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+        >
           {layout.labels.map(({ text, of, x, y, width, height }, index) => (
             <p
               key={index}
@@ -61,18 +94,34 @@ export function Diagram({ system, ...shown }: { system: LabSystem } & Shown) {
             </p>
           ))}
         </div>
+      </section>
+      <div className="absolute bottom-3 left-3 flex gap-1 bg-card">
+        <Button variant="outline" size="icon" aria-label={LAB_WORDS.zoomOut} title={LAB_WORDS.zoomOut} onClick={() => zoom(1 / ZOOM)}>
+          <Minus />
+        </Button>
+        <Button variant="outline" size="icon" aria-label={LAB_WORDS.zoomIn} title={LAB_WORDS.zoomIn} onClick={() => zoom(ZOOM)}>
+          <Plus />
+        </Button>
+        <Button variant="outline" onClick={fit}>
+          {LAB_WORDS.fit}
+        </Button>
       </div>
-    </section>
+    </div>
   )
 }
 
-function draw(canvas: HTMLCanvasElement, layout: Layout, scale: number, { workers, inputs, latest }: Shown) {
+// the dots move and grow with the system, and double their step rather than
+// crowd or thin out
+const dotStep = (scale: number) => 16 * scale * 2 ** -Math.round(Math.log2(scale))
+
+function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size, shown: Shown) {
   const g = canvas.getContext('2d')
   if (!g) return
-  const density = scale * devicePixelRatio
-  canvas.width = layout.width * density
-  canvas.height = layout.height * density
-  g.scale(density, density)
+  const { workers, inputs, latest } = shown
+  const density = view.scale * devicePixelRatio
+  canvas.width = size.width * devicePixelRatio
+  canvas.height = size.height * devicePixelRatio
+  g.setTransform(density, 0, 0, density, view.x * devicePixelRatio, view.y * devicePixelRatio)
   const pen: Pen = { g, colours: coloursOf(canvas.parentElement!), scale: density }
   const traces = new Map(latest?.run.traces.map((trace) => [trace.worker, trace]))
   for (const { ports } of layout.workers) drawRail(pen, ports)
@@ -83,32 +132,99 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, scale: number, { worker
     const trace = traces.get(name)
     const failed = trace?.error != null
     const state: WorkerState = failed ? 'failed' : trace ? 'done' : 'idle'
-    drawWorker(pen, at, state, workers[name], scale)
+    drawWorker(pen, at, state, workers[name], view.scale)
     // a failed worker's trace holds a null output, which is no value
     if (trace && !failed)
       drawItem(pen, output ?? layout.answer, shapeOf(trace.output), false, layout.inputs.length + index)
   })
 }
 
-// the scale at which the whole system fits, within the two bounds
-function useFit({ width, height }: Layout) {
-  const ref = useRef<HTMLElement>(null)
-  const [scale, setScale] = useState(1)
+type Change = (to: (before: View) => View) => void
+
+// the opening view and the fitted one follow the canvas's size until the user
+// moves the system
+function useView(surface: RefObject<HTMLElement | null>, layout: Layout) {
+  const [size, setSize] = useState<Size>({ width: layout.width, height: layout.height })
+  const [chosen, setChosen] = useState<View | 'opening' | 'fitted'>('opening')
+  const change = useCallback<Change>(
+    (to) => setChosen((before) => kept(to(viewOf(before, layout, size)), layout, size)),
+    [layout, size],
+  )
   useLayoutEffect(() => {
-    const host = ref.current
+    const host = surface.current
     if (!host) return
-    // the outer size: a scrollbar appearing would otherwise change the fit
-    const fit = () => {
-      if (host.offsetWidth === 0) return
-      const whole = Math.min(host.offsetWidth / width, host.offsetHeight / height)
-      setScale(Math.min(MOST, Math.max(LEAST, whole)))
+    const measure = () => {
+      // hidden behind another tab, it keeps the size it had
+      if (host.clientWidth > 0) setSize({ width: host.clientWidth, height: host.clientHeight })
     }
-    fit()
-    const observer = new ResizeObserver(fit)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(host)
     return () => observer.disconnect()
-  }, [width, height])
-  return { ref, scale }
+  }, [surface])
+  useEffect(() => {
+    const host = surface.current
+    if (!host) return
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1
+      const [x, y] = [event.deltaX * unit, event.deltaY * unit]
+      // a trackpad's pinch arrives as a wheel with Ctrl held, in small steps,
+      // and a mouse's notch in one large step
+      if (event.ctrlKey || event.metaKey) {
+        const by = Math.exp(-Math.max(-25, Math.min(25, y)) / 100)
+        change((before) => zoomed(before, pointIn(host, event), by))
+      } else change((before) => panned(before, { x: -x, y: -y }))
+    }
+    // React listens passively, which could not stop the page's own zoom
+    host.addEventListener('wheel', wheel, { passive: false })
+    return () => host.removeEventListener('wheel', wheel)
+  }, [surface, change])
+  const view = useMemo(() => viewOf(chosen, layout, size), [chosen, layout, size])
+  return { view, size, change, fit: () => setChosen('fitted') }
+}
+
+function viewOf(chosen: View | 'opening' | 'fitted', system: Size, canvas: Size): View {
+  if (chosen === 'opening') return opening(system, canvas)
+  return chosen === 'fitted' ? fitted(system, canvas) : kept(chosen, system, canvas)
+}
+
+// one pointer pans, and two pan and zoom round the point between them
+function useDrag(change: Change) {
+  const held = useRef(new Map<number, Point>())
+  const grip = () => {
+    const points = [...held.current.values()].slice(0, 2)
+    const [one, other = one] = points
+    return {
+      at: { x: (one.x + other.x) / 2, y: (one.y + other.y) / 2 },
+      spread: Math.hypot(one.x - other.x, one.y - other.y),
+    }
+  }
+  const release = (event: PointerEvent) => void held.current.delete(event.pointerId)
+  return {
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      held.current.set(event.pointerId, pointIn(event.currentTarget, event))
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      if (!held.current.has(event.pointerId)) return
+      const before = grip()
+      held.current.set(event.pointerId, pointIn(event.currentTarget, event))
+      const after = grip()
+      const by = { x: after.at.x - before.at.x, y: after.at.y - before.at.y }
+      const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1
+      change((view) => zoomed(panned(view, by), after.at, factor))
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onLostPointerCapture: release,
+  }
+}
+
+function pointIn(host: HTMLElement, { clientX, clientY }: { clientX: number; clientY: number }): Point {
+  const { left, top } = host.getBoundingClientRect()
+  return { x: clientX - left, y: clientY - top }
 }
 
 // a canvas keeps the colours it was drawn in, so a new scheme draws it again

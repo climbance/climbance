@@ -63,6 +63,9 @@ export const LAB_LINE = 'Build and run your own AI lab.';
 export const OPEN_LAB = 'Open your lab';
 export const LAB_WORDS = {
   system: 'System',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  fit: 'Fit',
   // the side panel, whose two tabs follow
   panel: 'Workers and request',
   workers: 'Workers',

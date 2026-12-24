@@ -75,15 +75,22 @@ The system is drawn on a canvas, with its names in HTML over it.
   line that ran or failed.
 - **A done worker looks like an idle one.** The output beside the worker shows
   the difference.
-- **The system is scaled to fit, with a worker between 48 and 77 px wide.** A
-  worker's marks blur when it is smaller. A system too large to fit scrolls.
+- **The canvas pans and zooms as a whiteboard does.** A drag, a scroll or an
+  arrow key pans. A pinch, or a scroll with Ctrl or Cmd held, zooms round the
+  pointer. Part of the system always stays in the canvas.
+- **The lab opens on the whole system, with a worker at least 48 px wide.** A
+  worker's marks blur when it is smaller. A system too wide for that opens on
+  its inputs, and **Fit** shows it whole, however small.
+- **A worker's marks turn into its code from 1.3 times normal size.** The code
+  tells workers apart, and the editor is the place to read it.
+- **No part can be dragged**, since a system stores no positions.
 - **Colour shows a part's state, through two tokens of the diagram's own.**
   `lab-rest` is a part at rest and `lab-active` a part working or moving. A
   failed part reads in `destructive`. The timed-out verdict's amber is not
   reused, so either colour can change alone. Each of the two tokens holds 3:1
   contrast on a panel, since a thin outline carries the state.
 
-**Planned:** the canvas pans and zooms, and a part opens from the canvas.
+**Planned:** a part opens from the canvas.
 
 ## The import boundary
 
