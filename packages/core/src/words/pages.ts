@@ -66,6 +66,8 @@ export const LAB_WORDS = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Fit',
+  // whether a value slides along its connection
+  movement: 'Movement',
   // the side panel, holding the part selected on the canvas
   panel: 'Part',
   choose: 'Choose a function or a value to open it.',

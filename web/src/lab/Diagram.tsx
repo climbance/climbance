@@ -14,8 +14,10 @@ import {
 
 import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { clockOf, litAt, tracesOf, type Answered } from '@/lab/answered'
 import { layoutSystem, type Layout } from '@/lab/layout'
+import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
   coloursOf,
@@ -23,6 +25,7 @@ import {
   drawItem,
   drawRail,
   drawWorker,
+  type Colours,
   type Pen,
   type Point,
 } from '@/lab/parts'
@@ -63,16 +66,26 @@ export function Diagram({
   const canvas = useRef<HTMLCanvasElement>(null)
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
+  const [moves, setMoves] = useState(movementChosen)
+  // the labels under a travelling value, by index. A string, so an equal one
+  // renders nothing
+  const [covered, setCovered] = useState('')
   useEffect(() => {
+    if (!canvas.current) return
+    const drawn = canvas.current
+    const colours = coloursOf(drawn.parentElement!)
     let frame = 0
     const paint = () => {
-      if (!canvas.current) return
-      const fading = draw(canvas.current, layout, view, size, { workers, inputs, latest })
-      if (fading) frame = requestAnimationFrame(paint)
+      const clock = latest ? clockOf(latest) : 0
+      const travelling = travellingAt(layout, latest, clock, moves)
+      setCovered(coveredBy(travelling, layout.labels).join())
+      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest }, clock, travelling)
+      if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
     return () => cancelAnimationFrame(frame)
-  }, [layout, view, size, theme, workers, inputs, latest])
+  }, [layout, view, size, theme, workers, inputs, latest, moves])
+  const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
   const dots = dotStep(view.scale)
@@ -131,7 +144,8 @@ export function Diagram({
                 'absolute flex items-center',
                 of === 'name'
                   ? 'justify-center text-body font-semibold'
-                  : 'justify-end text-meta text-muted-foreground',
+                  : 'justify-end text-meta text-muted-foreground transition-opacity',
+                under.has(index) && 'opacity-25',
               )}
               style={{ left: x, top: y, width, height }}
             >
@@ -178,6 +192,17 @@ export function Diagram({
         <Button variant="outline" onClick={fit}>
           {LAB_WORDS.fit}
         </Button>
+        <label className="flex cursor-pointer items-center gap-2 px-2 text-meta">
+          {LAB_WORDS.movement}
+          <Switch
+            size="sm"
+            checked={moves}
+            onCheckedChange={(on) => {
+              setMoves(on)
+              keepMovement(on)
+            }}
+          />
+        </label>
       </div>
     </div>
   )
@@ -188,7 +213,16 @@ export function Diagram({
 const dotStep = (scale: number) => 16 * scale * 2 ** -Math.round(Math.log2(scale))
 
 // answers whether a function is still fading, so the next frame differs
-function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size, shown: Shown): boolean {
+function draw(
+  canvas: HTMLCanvasElement,
+  colours: Colours,
+  layout: Layout,
+  view: View,
+  size: Size,
+  shown: Shown,
+  clock: number,
+  travelling: Travelling[],
+): boolean {
   const g = canvas.getContext('2d')
   if (!g) return false
   const { workers, inputs, latest } = shown
@@ -196,9 +230,8 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size,
   canvas.width = size.width * devicePixelRatio
   canvas.height = size.height * devicePixelRatio
   g.setTransform(density, 0, 0, density, view.x * devicePixelRatio, view.y * devicePixelRatio)
-  const pen: Pen = { g, colours: coloursOf(canvas.parentElement!), scale: density }
+  const pen: Pen = { g, colours, scale: density }
   const traces = tracesOf(latest)
-  const clock = latest ? clockOf(latest) : 0
   let fading = false
   for (const { ports } of layout.workers) drawRail(pen, ports)
   for (const { route } of layout.connections) drawConnection(pen, route)
@@ -215,6 +248,9 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size,
     if (trace && !failed && (output || latest?.state === 'finished'))
       drawItem(pen, output ?? layout.answer, shapeOf(trace.output), false, layout.inputs.length + index)
   })
+  const sources = [...layout.inputs, ...layout.workers].map(({ name }) => name)
+  for (const { source, value, at, moving } of travelling)
+    drawItem(pen, at, shapeOf(value), moving, sources.indexOf(source))
   return fading
 }
 

@@ -25,8 +25,7 @@ The canvas takes most of the page. A strip under it holds the press that sends
 a request and the answer. The panel beside it shows the part selected on the
 canvas. A phone shows the canvas with its strip, or the panel.
 
-- **The page draws whatever system the API serves.** It reads the workers, the
-  inputs and the traces from the data, and knows no system by name.
+- **The page draws whatever system the API serves**, and knows none by name.
 - **The page calls a worker a function.** Every worker is one today, and a
   system used as a worker would read by another name.
 - **The user edits code and inputs alone.** The page has no control to add or
@@ -35,9 +34,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
   starts, so an edit made while the system works leaves that request unchanged.
 - **An input is typed as text or as JSON, by its kind.** A question typed with
   quotation marks around it would read as a mistake.
-- **The page shows the latest request alone.** The lab shows the system as it
-  stands. A comparison with an earlier request answers a specific question, so
-  the page leaves it out.
+- **The page shows the latest request alone**, since the lab shows the system
+  as it stands.
 - **The strip keeps one height**, so an answer never moves the system.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
@@ -45,8 +43,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
   user undoes it. Before the first request, a function is
   compared with the starter. An input is marked once edited, since the history
   keeps no input's first text.
-- **A refused system leaves the traces in place.** The reason reads above the
-  answer. A refused request ran no operation to show.
+- **A refused system leaves the traces in place**, since it ran no operation.
+  The reason reads above the answer.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
 
@@ -65,6 +63,15 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A function is amber while it works, and fades over 0.6 simulated seconds
   once it returns.** Most functions work for a few milliseconds, which nobody
   would see.
+- **A copy of each value travels along its connection.** Its place follows from
+  `sent` and `arrives` on the delivery and from the lab's clock, so a page
+  opened midway draws the copy partway. The copy is amber while it moves. The
+  original stays where it was produced, and is the one that opens.
+- **A copy waits at an input until the function starts**, at rest and teal. An
+  input's name fades while a copy lies over it.
+- **An ended request draws no copy.** The answer has arrived, or never will.
+- **Movement is a switch, kept in the browser.** It starts off where the system
+  asks for reduced motion. With it off, a copy shows only where it arrives.
 - **A function's output shows once it returns, and the answer once it is
   delivered.** The output of the function that gives the answer opens from its
   panel meanwhile.
@@ -104,8 +111,7 @@ The account holds the lab, and the page saves each edit to it.
 - **A request waits for the edits to be saved.** It is not sent while a save
   fails or a version waits for a choice, since the account would run other code
   than the page shows.
-- **The panel's heading says whether the part is saved.** No message announces
-  a save, since one follows each pause.
+- **The panel's heading says whether the part is saved.**
 
 ## Discarding and restoring code
 
@@ -116,8 +122,7 @@ A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them.
 - **Versions lists each different code the function ran with**, newest first.
   Choosing one puts the code in the editor and runs nothing.
 - **Undo stands in Discard's place after either**, until the user types or opens
-  another part. A confirmation would ask before every use of a step that can be
-  taken back.
+  another part. No confirmation is asked, since the step can be taken back.
 - **The editor takes the new code as one change**, so its own undo reverses it.
 - **An input offers neither.** The history keeps an input's value and not the
   text as typed.
@@ -131,18 +136,16 @@ The system is drawn on a canvas, with its names in HTML over it.
   inputs stand first. A worker stands one column past its last source, and a
   place named Answer stands last. The page computes the places, since a system
   stores none.
-- **A connection never crosses a part or a name.** It curves only in the gap
-  between two columns. A connection that skips a column passes it in a lane
-  kept free, which the connections from one source share.
+- **A connection never crosses a part or a name.** It curves only between two
+  columns. It passes a column it skips in a free lane, one lane per source.
 - **A value rests where it was produced.** An input's value is the one typed
   now, and a worker's is its output in the latest request. The output worker's
   value rests at the Answer place alone, so it is drawn once.
 - **A failed worker shows no value.** Its trace holds a null output, which
   would read as a returned null.
 - **An item's shape shows the structure of its actual value**: text, a record,
-  a list, a number or anything else. A worker returning text where a number was
-  expected then shows a page. A declared type is not read, since types are
-  optional and can be wrong.
+  a list, a number or anything else. A declared type is not read, since types
+  are optional and can be wrong.
 - **A worker highlights no line of its code.** A trace has no field for the
   line that ran or failed.
 - **A done worker looks like an idle one.** The output beside the worker shows

@@ -701,3 +701,13 @@ it('opens on a request still running, and says when the server stopped it', asyn
   const page = await render(SINGLE, undefined, true)
   expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.interrupted)
 })
+
+it('keeps the choice of movement after a reload', async () => {
+  const toggle = () => document.querySelector<HTMLElement>('[role=switch]')!
+  await render(SINGLE)
+  expect(toggle().getAttribute('aria-checked')).toBe('true')
+  await act(async () => toggle().click())
+  await cleanup()
+  await render(SINGLE)
+  expect(toggle().getAttribute('aria-checked')).toBe('false')
+})
