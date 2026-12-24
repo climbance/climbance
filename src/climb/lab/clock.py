@@ -2,6 +2,7 @@
 `docs/architecture/api/lab-requests.md`, The lab's clock."""
 
 import asyncio
+import contextlib
 import time
 
 
@@ -14,15 +15,23 @@ class Clock:
         self._from = at
         self._since = time.monotonic()
         self._pace = pace
+        self._skipping = asyncio.Event()
 
     @property
     def now(self) -> float:
+        if self._skipping.is_set():
+            return self.until
         return min(self.until, self._from + (time.monotonic() - self._since) * self._pace)
 
     def advance(self, until: float) -> None:
         self._from, self._since = self.now, time.monotonic()
         self.until = until
 
+    def skip(self) -> None:
+        """From here on, each moment is reached as soon as it is known."""
+        self._skipping.set()
+
     async def reached(self) -> None:
         while (left := self.until - self.now) > 0:
-            await asyncio.sleep(left / self._pace)
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._skipping.wait(), left / self._pace)

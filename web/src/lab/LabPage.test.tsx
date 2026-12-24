@@ -663,6 +663,24 @@ it('cancels the running request, whoever sent it', async () => {
   expect(document.activeElement).toBe(named(LAB_WORDS.send))
 })
 
+it('fast-forwards the running request once', async () => {
+  const page = await render(SINGLE)
+  const whole = starts()
+  await tellAll()
+  api.POST.mockImplementation(async (path: string) => {
+    expect(path).toContain('/fast-forward')
+    return { data: recorded, response: { status: 200 } }
+  })
+  await click(LAB_WORDS.fastForward)
+  await click(LAB_WORDS.fastForward)
+  expect(api.POST).toHaveBeenCalledTimes(1)
+
+  recorded = whole
+  await tellAll()
+  expect(page.strip().textContent).toContain('code of a(hello)')
+  expect(named(LAB_WORDS.fastForward)).toBeUndefined()
+})
+
 it('ignores the second press of a double press on Send', async () => {
   await render(SINGLE)
   starts()

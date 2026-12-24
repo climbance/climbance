@@ -94,6 +94,8 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   )
   const running = latest?.state === 'running' ? latest.id : null
   const [cancelling, setCancelling] = useState(false)
+  // the request this page pressed Fast-forward for
+  const [hurried, setHurried] = useState<string | null>(null)
 
   // a busy press is disabled, and a phone hides the editor a send came from:
   // either leaves the keyboard nowhere
@@ -167,22 +169,33 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     }
   }
 
-  async function cancel() {
-    if (running === null) return
+  // whether the engine answered
+  async function change(act: 'cancel' | 'fast-forward', id: string) {
     acted.current = true
-    setCancelling(true)
     setRefused(null)
     try {
-      const { data, error } = await api.POST('/api/labs/{lab_id}/requests/{request_id}/cancel', {
-        params: { path: { lab_id: lab.id, request_id: running } },
+      const { data, error } = await api.POST(`/api/labs/{lab_id}/requests/{request_id}/${act}`, {
+        params: { path: { lab_id: lab.id, request_id: id } },
       })
       if (data) hear(data)
       else setRefused(described(error))
+      return data !== undefined
     } catch (failure) {
       setRefused(whyFailed(failure))
-    } finally {
-      setCancelling(false)
+      return false
     }
+  }
+
+  async function cancel(id: string) {
+    setCancelling(true)
+    await change('cancel', id)
+    setCancelling(false)
+  }
+
+  async function fastForward(id: string) {
+    if (hurried === id) return
+    setHurried(id)
+    if (!(await change('fast-forward', id))) setHurried(null)
   }
 
   const edited = useMemo(
@@ -207,21 +220,32 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         aria-label={LAB_WORDS.answer}
         className="flex h-56 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-44 sm:flex-row"
       >
-        <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start">
+        <div className="flex shrink-0 items-center gap-3 sm:w-56 sm:flex-col sm:items-start">
           {running === null ? (
             <Button ref={press} busy={sending} onClick={() => void send()}>
               {LAB_WORDS.send}
             </Button>
           ) : (
-            <Button
-              ref={press}
-              variant="outline"
-              busy={cancelling}
-              // a double press on Send lands its second here
-              onClick={({ detail }) => detail < 2 && void cancel()}
-            >
-              {LAB_WORDS.cancel}
-            </Button>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                ref={press}
+                variant="outline"
+                busy={cancelling}
+                // a double press on Send lands its second here
+                onClick={({ detail }) => detail < 2 && void cancel(running)}
+              >
+                {LAB_WORDS.cancel}
+              </Button>
+              <Button
+                variant="outline"
+                // keeps the focus, which would else move to Cancel
+                aria-disabled={hurried === running}
+                className="aria-disabled:opacity-50"
+                onClick={() => void fastForward(running)}
+              >
+                {LAB_WORDS.fastForward}
+              </Button>
+            </div>
           )}
           <div className="text-meta text-muted-foreground">
             <p aria-live="polite">{(sending || running !== null) && LAB_WORDS.sending}</p>

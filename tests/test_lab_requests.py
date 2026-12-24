@@ -251,6 +251,55 @@ def test_a_cancel_reaches_a_page_that_watches(watched):
         assert until_ended(changes)[-1]["state"] == "cancelled"
 
 
+# 50 ms of work, which a page at normal speed watches for 50 seconds
+SLOW = "import time\n\n\ndef a(n):\n    time.sleep(0.05)\n    return n + 1\n"
+
+
+def test_fast_forward_ends_the_waiting_and_keeps_the_simulated_times(slow):
+    system = built({"a": SLOW, "b": ADD}, "n > a.n", "a > b.n", output="b")
+    path = f"/api/labs/{latest_lab(slow)}/requests/{send(slow, system, n=3).json()['id']}"
+    began = time.monotonic()
+    # the first value is still on its way
+    assert slow.post(f"{path}/fast-forward", json={}).status_code == 200
+    assert slow.post(f"{path}/fast-forward", json={}).status_code == 200
+    done = ended(slow)
+    assert time.monotonic() - began < 5
+
+    first, second = done["traces"]
+    assert (done["state"], done["output"]) == ("finished", 5)
+    assert first["started"] == 1 and first["ended"] - first["started"] >= 50
+    assert second["started"] == pytest.approx(first["ended"] + 1)
+    assert done["ended"] == pytest.approx(second["ended"] + 1)
+    # an ended request stays as it is, and the next one starts at normal speed
+    assert slow.post(f"{path}/fast-forward", json={}).json() == done
+    assert sent(slow, "c2").json()["state"] == "running"
+    time.sleep(0.4)
+    assert latest(slow).json()["state"] == "running"
+
+
+def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
+    laptop, phone = watched
+    root = f"/api/labs/{latest_lab(laptop)}"
+    code = "import time\n\n\ndef split(report):\n    time.sleep(1)\n    return []\n"
+    phone.put(f"{root}/workers/splitter", json={"code": code, "version": 1})
+    with laptop.stream("GET", f"{root}/changes") as stream:
+        changes = told(stream)
+        assert next(changes) is None
+        began = start(phone)
+        # the code has run, and its thousand simulated seconds are passing
+        assert any(each["clock_until"] > began["started"] + 1000 for each in changes)
+        phone.post(f"{root}/requests/{began['id']}/fast-forward", json={})
+        assert until_ended(changes)[-1]["ended"] > began["started"] + 1000
+
+
+def test_a_cancel_after_a_fast_forward_ends_the_request(slow):
+    """While its code runs, which no fast-forward shortens."""
+    system = built({"a": SLOW.replace("0.05", "3")}, "n > a.n", output="a")
+    path = f"/api/labs/{latest_lab(slow)}/requests/{send(slow, system).json()['id']}"
+    slow.post(f"{path}/fast-forward", json={})
+    assert slow.post(f"{path}/cancel", json={}).json()["state"] == "cancelled"
+
+
 def test_a_page_that_joins_midway_reads_what_has_happened(watched):
     laptop, phone = watched
     began = start(phone)
@@ -265,11 +314,12 @@ def test_a_running_request_says_how_far_its_clock_runs(slow):
     assert [(each["source"], each["arrives"]) for each in first["deliveries"]] == [("n", 1)]
 
 
-def test_another_user_neither_cancels_nor_watches(lab, database):
+def test_another_user_neither_changes_nor_watches_a_request(lab, database):
     mine = run(lab, SINGLE)
     root = f"/api/labs/{latest_lab(lab)}"
     other = browsing(database, OTHER)
-    assert other.post(f"{root}/requests/{mine['id']}/cancel", json={}).status_code == 404
+    for act in ("cancel", "fast-forward"):
+        assert other.post(f"{root}/requests/{mine['id']}/{act}", json={}).status_code == 404
     assert other.get(f"{root}/changes").status_code == 404
 
 

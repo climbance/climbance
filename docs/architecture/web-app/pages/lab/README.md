@@ -5,8 +5,7 @@ where a user edits a system's workers and sends requests through it.
 
 - **The home holds one press, which opens the lab.** The lab's symbol leads to
   the app's root, so a root opening the lab would leave the user no way out.
-- **The home reads in the page frame with no sidebar**, since the section has
-  no other page to list.
+- **The home reads in the page frame with no sidebar.**
 - **The `lab` feature decides who reads the two pages.**
   `../../../api/lab.md` gives who they are. Another user reads the not-found
   page, and the main navigation shows that user no AI Engineering entry.
@@ -78,6 +77,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **Cancel takes the place of the press that sends**, since a lab runs one
   request at a time. The second press of a double press on Send is ignored,
   because it would land on Cancel.
+- **Fast-forward stands beside Cancel**, and speeds up every page of the lab.
+  The page draws the latest state it hears, so values may jump.
 
 ## Reopening the lab
 
@@ -148,8 +149,7 @@ The system is drawn on a canvas, with its names in HTML over it.
   are optional and can be wrong.
 - **A worker highlights no line of its code.** A trace has no field for the
   line that ran or failed.
-- **A done worker looks like an idle one.** The output beside the worker shows
-  the difference.
+- **A done worker looks like an idle one**, but for the output beside it.
 - **The canvas pans and zooms as a whiteboard does.** A drag, a scroll or an
   arrow key pans. A pinch, or a scroll with Ctrl or Cmd held, zooms round the
   pointer. Part of the system always stays in the canvas.

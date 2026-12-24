@@ -2785,6 +2785,54 @@
         }
       }
     },
+    "/api/labs/{lab_id}/requests/{request_id}/fast-forward": {
+      "post": {
+        "summary": "Fast Forwarded",
+        "operationId": "fast_forwarded_api_labs__lab_id__requests__request_id__fast_forward_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/changes": {
       "get": {
         "summary": "Changes",

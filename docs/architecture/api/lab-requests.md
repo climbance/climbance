@@ -10,6 +10,7 @@ time, and what it records.
 | `POST /requests` | The request as it starts |
 | `GET /requests/latest` | The lab's latest request, running or ended, or null |
 | `POST /requests/{request}/cancel` | The request once it has ended |
+| `POST /requests/{request}/fast-forward` | The request as it is, its simulated waiting over |
 | `GET /changes` | The latest request, then again at each change in the lab |
 
 - **A send is answered once the system is accepted.** One session loads the
@@ -43,6 +44,10 @@ time, and what it records.
 - **One simulated second passes in one real second.** `SIMULATED_SECONDS_PER_MS`
   turns one millisecond of a worker's execution into one simulated second. The
   two scales are first guesses, to be adjusted once the lab is in use.
+- **Fast-forward ends the simulated waiting of the running request.** The clock
+  then reaches each moment as soon as the server knows it. A worker's code
+  still takes its real time, and the simulated times stay the same. The next
+  request starts at normal speed.
 - **A delivery takes one simulated second**, whatever the value's size, and the
   delivery to the answer does too. The author chose the figure so that a
   watcher can follow a value.

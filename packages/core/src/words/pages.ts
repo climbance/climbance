@@ -101,6 +101,8 @@ export const LAB_WORDS = {
   send: 'Send the request',
   sending: 'The system is working…',
   cancel: 'Cancel',
+  // ends the simulated waiting of the running request
+  fastForward: 'Fast-forward',
   elapsed: (seconds: number) => `${seconds.toFixed(1)} simulated s`,
   notJson: 'This input has to be JSON.',
   empty: 'Send the request to see what each function receives and returns.',

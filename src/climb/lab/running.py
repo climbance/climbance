@@ -129,6 +129,15 @@ class LabRuns:
             await live.over.wait()
         return await run_sync(self.get, user_id, lab_id, request_id)
 
+    async def fast_forward(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
+        """The request as it is now, its simulated waiting over."""
+        await run_sync(self.get, user_id, lab_id, request_id)
+        live = self._live.get(lab_id)
+        if live is not None and live.request_id == request_id and live.clock is not None:
+            live.clock.skip()
+            self._tell(lab_id)
+        return await run_sync(self.get, user_id, lab_id, request_id)
+
     async def changes(self, user_id: str, lab_id: str) -> AsyncGenerator[Told | None]:
         """The lab's latest request as it is, then again at each change, for as
         long as the caller reads."""

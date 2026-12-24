@@ -151,6 +151,16 @@ async def cancelled(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -
         raise HTTPException(404, MISSING) from None
 
 
+@router.post("/labs/{lab_id}/requests/{request_id}/fast-forward")
+async def fast_forwarded(
+    lab_id: str, request_id: str, runs: Runs, user_id: UserId
+) -> RecordedRequest:
+    try:
+        return await runs.fast_forward(user_id, lab_id, request_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
 @router.get("/labs/{lab_id}/changes")
 async def changes(lab_id: str, runs: Runs, user_id: UserId) -> StreamingResponse:
     told = runs.changes(user_id, lab_id)
