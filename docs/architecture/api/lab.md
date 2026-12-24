@@ -56,8 +56,11 @@ and answers from the record. The engine names no particular system.
   named input of a worker.** It delivers the value unchanged. System inputs
   and workers share one set of names, so `source` names one thing.
 - **A wrong system is refused with a 422 before any operation starts.** The
-  message lists the problems, one per line. A loop, an unknown name or two
+  message lists the reasons, one per line. A loop, an unknown name or two
   connections to one input is refused before the sandbox starts.
+- **Each reason names the worker at fault**, or none where the reason concerns
+  the whole system. A worker that hangs or crashes as it loads ends the
+  session, so the later workers do not load. Their reasons name no worker.
 - **A worker's own inputs are checked once the session has loaded it.** The API
   process never parses a learner's code. An input with a default can stay
   unconnected.

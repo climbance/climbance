@@ -36,13 +36,18 @@ class SessionFailed(RuntimeError):
     """The session's own fault, which says nothing about a worker."""
 
 
+UNREACHED = "an earlier function stopped the check."
+
+
 class Loaded(BaseModel):
     """A worker's inputs, or why it could not load. `optional` names the inputs
-    with a default."""
+    with a default. `unreached` marks one that an earlier worker kept from
+    loading."""
 
     inputs: list[str] = []
     optional: list[str] = []
     error: str | None = None
+    unreached: bool = False
 
 
 class Operation(BaseModel):
@@ -95,7 +100,7 @@ class Session:
             raise SessionFailed(f"the session did not start: {fault}") from fault
         for name in workers:
             if self._ended:
-                self.loaded[name] = Loaded(error="Not loaded: an earlier worker ended the session.")
+                self.loaded[name] = Loaded(error=UNREACHED, unreached=True)
             else:
                 self.loaded[name] = await self._answer(name, Loaded)
 

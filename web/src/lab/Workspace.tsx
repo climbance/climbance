@@ -7,10 +7,10 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { clockOf, editedParts, heard, newer, ranCode, type Answered, type Codes } from '@/lab/answered'
+import { clockOf, editedParts, faultsOf, heard, newer, ranCode, type Answered, type Codes, type Refused } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
-import { Edits, whyFailed, type Account } from '@/lab/edits'
+import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
@@ -35,6 +35,9 @@ const ACCOUNT: Account = {
   },
 }
 
+const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =>
+  Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.name, text]))
+
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered | null; starter: Codes }) {
@@ -50,11 +53,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   const [edits] = useState(() => new Edits(lab, ACCOUNT))
   useEffect(() => edits.start(), [edits])
   const parts = useSyncExternalStore(edits.subscribe, edits.snapshot)
-  const draft = useMemo<Draft>(() => {
-    const texts = (of: string) =>
-      Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.name, text]))
-    return { workers: texts('worker'), inputs: texts('input') }
-  }, [parts])
+  const draft = useMemo<Draft>(() => ({ workers: textsOf(parts, 'worker'), inputs: textsOf(parts, 'input') }), [parts])
   const conflicts = edits.conflicts()
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
@@ -65,7 +64,8 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   // a send whose answer was lost. Sent again unchanged, it keeps its id, so the
   // engine answers from the record where the first one ran
   const lost = useRef<{ id: string; versions: string } | null>(null)
-  const [refused, setRefused] = useState<string | null>(null)
+  const [refused, setRefusal] = useState<Refused | null>(null)
+  const setRefused = (text: string | null) => setRefusal(text === null ? null : { text, reasons: [], codes: {} })
   const [unreadable, setUnreadable] = useState<string[]>([])
   const [sending, setSending] = useState(false)
   // read at once, where state waits for a render: the key can repeat
@@ -143,6 +143,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       if (conflict) return select(conflict.part)
       if (edits.failed !== null) return setRefused(edits.failed)
       const versions = edits.versions()
+      const codes = textsOf(edits.snapshot(), 'worker')
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
@@ -157,7 +158,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         const [now] = await Promise.all([reread(), edits.refresh()])
         // another tab's request, which this page now follows
         setRefused(now?.state === 'running' ? described(error) : LAB_WORDS.refreshed)
-      } else setRefused(described(error))
+      } else setRefusal({ text: described(error), reasons: (error && 'reasons' in error && error.reasons) || [], codes })
     } catch (failure) {
       setRefused(whyFailed(failure))
     } finally {
@@ -188,6 +189,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     () => editedParts(parts, inputs.values, latest, starter),
     [parts, inputs, latest, starter],
   )
+  const faults = useMemo(() => faultsOf(refused, draft.workers), [refused, draft])
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">
       <Diagram
@@ -195,6 +197,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         selected={part}
         onSelect={select}
         edited={edited}
+        faults={faults}
         workers={draft.workers}
         inputs={inputs.values}
         latest={latest}
@@ -231,7 +234,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
               {LAB_WORDS.conflict.choose(changed.name)}
             </Button>
           ))}
-          {refused !== null && <Refusal key={sent}>{refused}</Refusal>}
+          {refused !== null && <Refusal key={sent}>{refused.text}</Refusal>}
           {latest ? (
             <>
               <h2 className="text-meta font-medium">{LAB_WORDS.answer}</h2>
@@ -256,6 +259,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       onLeave={leave}
       unreadable={unreadable}
       edited={edited}
+      faults={faults}
       latest={latest}
       codeActions={
         part?.of === 'worker' && {

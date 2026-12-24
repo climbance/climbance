@@ -3049,6 +3049,16 @@ export interface components {
      */
     RatingSource: 'user' | 'judge';
     /**
+     * Reason
+     * @description `worker` names the worker at fault, where there is one.
+     */
+    Reason: {
+      /** Text */
+      text: string;
+      /** Worker */
+      worker?: string | null;
+    };
+    /**
      * RecallAttempt
      * @description A form typed into a blank file and run against the template's cases.
      */
@@ -3231,6 +3241,16 @@ export interface components {
       client_id: string;
       /** Reason */
       reason: string;
+    };
+    /**
+     * Refused
+     * @description `detail` holds every reason's text, as each refusal's does.
+     */
+    Refused: {
+      /** Detail */
+      detail: string;
+      /** Reasons */
+      reasons: components['schemas']['Reason'][];
     };
     /**
      * Reproduction
@@ -6294,13 +6314,13 @@ export interface operations {
           'application/json': components['schemas']['RecordedRequest'];
         };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Content */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['HTTPValidationError'];
+          'application/json': components['schemas']['Refused'];
         };
       };
     };

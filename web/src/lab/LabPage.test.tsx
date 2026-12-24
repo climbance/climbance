@@ -88,7 +88,9 @@ const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRe
   }),
 })
 const REFUSED = { error: { detail: 'moved' }, response: { status: 409 } }
-const refusal = (detail: string) => ({ error: { detail }, response: { status: 422 } })
+const refusal = (...reasons: { text: string; worker: string | null }[]) => ({
+  error: { detail: reasons.map(({ text }) => text).join('\n'), reasons }, response: { status: 422 },
+})
 
 // what the engine answers a request through the lab it holds
 function answer(failing?: string) {
@@ -312,7 +314,7 @@ it('marks an edit until a request runs it or it is undone', async () => {
   expect(marked()).toEqual(['b'])
   expect(page.names()).toContain(`${say.worker('b')}, ${LAB_WORDS.edited}`)
   // a refused request ran nothing
-  api.POST.mockResolvedValueOnce(refusal('refused'))
+  api.POST.mockResolvedValueOnce(refusal({ text: 'refused', worker: null }))
   await page.send()
   expect(marked()).toEqual(['b'])
   await page.send()
@@ -348,13 +350,40 @@ it('says why a system was refused, and keeps the traces it had', async () => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(SINGLE)
   await page.send()
-  api.POST.mockResolvedValueOnce(refusal('a has no connection to its input n.'))
+  api.POST.mockResolvedValueOnce(refusal({ text: 'a has no connection to its input n.', worker: 'a' }))
   await page.send()
   expect(page.host.querySelector('[role=alert]')?.textContent).toBe('a has no connection to its input n.')
   expect(page.strip().textContent).toContain('code of a(hello)')
 
   await page.send()
   expect(page.host.querySelector('[role=alert]')).toBeNull()
+})
+
+it('marks the function a refusal is about, until its code changes', async () => {
+  const page = await render(SINGLE)
+  await page.send()
+  const mark = `${say.worker('a')}, ${LAB_WORDS.refused}`
+  const renamed = [{ text: 'a has no connection to its input m.', worker: 'a' }, { text: 'a has no input text.', worker: 'a' }]
+  api.POST.mockResolvedValueOnce(refusal(...renamed))
+  await page.send()
+  expect(page.names()).toContain(mark)
+  // what it returned before stays
+  expect(page.strip().textContent).toContain('code of a(hello)')
+  await page.open('worker-a')
+  for (const { text } of renamed) expect(page.panel().textContent).toContain(text)
+
+  elsewhere('a', 'mended')
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(page.names()).not.toContain(mark)
+  expect(page.panel().textContent).not.toContain(renamed[0].text)
+})
+
+it('marks no function for a reason about the whole system', async () => {
+  const page = await render(SINGLE)
+  api.POST.mockResolvedValueOnce(refusal({ text: 'The connections form a loop: a → a.', worker: null }))
+  await page.send()
+  expect(page.names().join()).not.toContain(LAB_WORDS.refused)
+  expect(page.strip().textContent).toContain('form a loop')
 })
 
 it('reads an input as JSON where its sample is no text', async () => {

@@ -26,6 +26,7 @@ export function PartPanel({
   onLeave,
   unreadable,
   edited,
+  faults,
   latest,
   codeActions,
 }: {
@@ -43,6 +44,8 @@ export function PartPanel({
   unreadable: string[]
   // by a part's key
   edited: ReadonlySet<string>
+  // why each function was refused, by its name
+  faults: ReadonlyMap<string, string[]>
   latest: Answered | null
   // for an open function: its lab, and the code Discard returns to
   codeActions: false | undefined | { lab: string; ran?: string }
@@ -106,7 +109,14 @@ export function PartPanel({
         </div>
       ))}
       {part?.of === 'worker' && (
-        <div className="max-h-1/2 shrink-0 overflow-auto border-t p-4">
+        <div className="max-h-1/2 shrink-0 space-y-3 overflow-auto border-t p-4">
+          {faults.has(part.name) && (
+            <div className="space-y-1 break-words whitespace-pre-wrap">
+              {faults.get(part.name)!.map((reason) => (
+                <ErrorLine key={reason}>{reason}</ErrorLine>
+              ))}
+            </div>
+          )}
           {latest ? (
             <Readings key={part.name} worker={part.name} latest={latest} edited={edited.has(keyOf(part))} />
           ) : (

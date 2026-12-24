@@ -45,6 +45,18 @@ export function newer(held: Answered | null, read: Answered) {
   return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
 }
 
+// why a send was refused before it ran, and the code each worker was sent with
+export type Refused = { text: string; reasons: { text: string; worker?: string | null }[]; codes: Codes }
+
+// each worker at fault, with its reasons, while it holds the code refused
+export function faultsOf(refused: Refused | null, codes: Codes) {
+  const faults = new Map<string, string[]>()
+  for (const { text, worker } of refused?.reasons ?? [])
+    if (worker != null && refused!.codes[worker] === codes[worker])
+      faults.set(worker, [...(faults.get(worker) ?? []), text])
+  return faults
+}
+
 // each worker's code, by name
 export type Codes = Record<string, string>
 

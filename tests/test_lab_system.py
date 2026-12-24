@@ -305,6 +305,28 @@ async def test_connections_a_worker_s_code_does_not_fit_are_refused_before_any_o
         await accepted(asked)
 
 
+CRASHES = "import os\n\n\ndef a(n):\n    return n\n\n\nos._exit(3)\n"
+
+
+@pytest.mark.parametrize(
+    ("asked", "at_fault"),
+    [
+        (built({"a": ADD, "b": "def b(:\n"}, "n > a.n", "a > b.n", output="b"), ["b"]),
+        # a renamed parameter: one reason for each name
+        (built({"a": ADD}, "n > a.m", output="a"), ["a", "a"]),
+        # the crash keeps `b` from loading, which is no fault of `b`
+        (built({"a": CRASHES, "b": ADD}, "n > a.n", "a > b.n", output="b"), ["a", None]),
+        (built({"a": ADD}, "a > a.n", output="a"), [None]),
+    ],
+)
+async def test_a_refusal_names_the_worker_at_fault(
+    asked: System, at_fault: list[str | None], broker: str | None
+):
+    with pytest.raises(InvalidSystem) as refused:
+        await accepted(asked, broker=broker)
+    assert [each.worker for each in refused.value.reasons] == at_fault
+
+
 def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
     listed = BRANCHES.model_copy(
         update={
@@ -330,8 +352,9 @@ def test_the_route_answers_the_start_or_why_the_system_was_refused(database, mon
 
         unread = built({"add": ADD}, "n > add.n", output="add", inputs="n m")
         refused = send(client, unread.model_copy(update={"connections": []}), "c2", n=1, m=2)
+        said = "add has no connection to its input n."
         assert (refused.status_code, refused.json()) == (
-            422, {"detail": "add has no connection to its input n."}
+            422, {"detail": said, "reasons": [{"text": said, "worker": "add"}]}
         )  # fmt: skip
 
 

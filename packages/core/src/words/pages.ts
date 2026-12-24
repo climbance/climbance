@@ -78,6 +78,8 @@ export const LAB_WORDS = {
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
   failed: 'failed',
+  // by a refused send, before anything ran
+  refused: 'cannot run',
   edited: 'edited, not sent',
   // whether the account holds the part as the page shows it
   saved: { saved: 'Saved', saving: 'Saving…', unsaved: 'Not saved yet: kept in this browser' },

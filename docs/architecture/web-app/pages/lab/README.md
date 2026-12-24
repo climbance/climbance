@@ -3,9 +3,8 @@
 The section's home at `/ai-engineering`, and the lab at `/ai-engineering/lab`,
 where a user edits a system's workers and sends requests through it.
 
-- **The home holds one press, which opens the lab.** The home stands between
-  the app's root and the lab, since the lab's symbol leads to the root. A root
-  opening the lab itself would leave the user no way out of the lab.
+- **The home holds one press, which opens the lab.** The lab's symbol leads to
+  the app's root, so a root opening the lab would leave the user no way out.
 - **The home reads in the page frame with no sidebar**, since the section has
   no other page to list.
 - **The `lab` feature decides who reads the two pages.**
@@ -44,9 +43,10 @@ canvas. A phone shows the canvas with its strip, or the panel.
   compared with the starter. An input is marked once edited, since the history
   keeps no input's first text.
 - **A refused system leaves the traces in place**, since it ran no operation.
-  The reason reads above the answer.
-- **A block draws the first 20,000 characters of a value, or 200 items.** An
-  output can weigh a megabyte, which would hold up the page.
+  The reasons read above the answer. A function at fault turns red, and its
+  panel gives its reasons, while it holds the code that was refused.
+- **A block draws the first 20,000 characters of a value, or 200 items**, since
+  an output can weigh a megabyte.
 
 ## A running request
 
@@ -170,7 +170,7 @@ The system is drawn on a canvas, with its names in HTML over it.
 A press on a part of the diagram opens the part in the panel.
 `web/src/lab/part.ts` lists the parts and the area each press takes.
 
-- **The lab opens with no part selected.** The page knows no worker to prefer.
+- **The lab opens with no part selected.**
 - **A worker opens its code to edit, over what it did in the latest request.**
   An error reads above the inputs, which can fill the panel. The code that ran
   is offered only while the editor holds other code.

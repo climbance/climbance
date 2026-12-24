@@ -2678,14 +2678,14 @@
             }
           },
           "422": {
-            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Refused"
                 }
               }
-            }
+            },
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -8009,6 +8009,31 @@
         ],
         "title": "RatingSource"
       },
+      "Reason": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Reason",
+        "description": "`worker` names the worker at fault, where there is one."
+      },
       "RecallAttempt": {
         "properties": {
           "cap_ms": {
@@ -8487,6 +8512,28 @@
           "reason"
         ],
         "title": "Refusal"
+      },
+      "Refused": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "reasons"
+        ],
+        "title": "Refused",
+        "description": "`detail` holds every reason's text, as each refusal's does."
       },
       "Reproduction": {
         "properties": {

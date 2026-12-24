@@ -16,11 +16,19 @@ type Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[^\x00]
 type Code = Annotated[str, Field(max_length=65_536)]
 
 
-class InvalidSystem(ValueError):
-    """Why a system, or a request to it, cannot run. One problem per line."""
+class Reason(BaseModel):
+    """`worker` names the worker at fault, where there is one."""
 
-    def __init__(self, problems: list[str]) -> None:
-        super().__init__("\n".join(problems))
+    text: str
+    worker: str | None = None
+
+
+class InvalidSystem(ValueError):
+    """Why a system, or a request to it, cannot run. One reason per line."""
+
+    def __init__(self, *reasons: Reason) -> None:
+        super().__init__("\n".join(each.text for each in reasons))
+        self.reasons = reasons
 
 
 class Connection(BaseModel):
@@ -76,49 +84,58 @@ def operation_order(system: System) -> list[str]:
     try:
         return list(TopologicalSorter(sources).static_order())
     except CycleError as loop:
-        raise InvalidSystem([f"The connections form a loop: {' → '.join(loop.args[1])}."]) from None
+        said = f"The connections form a loop: {' → '.join(loop.args[1])}."
+        raise InvalidSystem(Reason(text=said)) from None
 
 
-def _refuse(problems: list[str]) -> None:
-    if problems:
-        raise InvalidSystem(problems)
+def _refuse(reasons: list[Reason]) -> None:
+    if reasons:
+        raise InvalidSystem(*reasons)
 
 
-def _misdescribed(system: System) -> list[str]:
+def _misdescribed(system: System) -> list[Reason]:
     problems = [
-        f"{name} names two things in the system."
+        Reason(text=f"{name} names two things in the system.")
         for name in sorted({*system.inputs, *system.workers})
         if system.inputs.count(name) + (name in system.workers) > 1
     ]
     connected = set[tuple[str, str]]()
     for each in system.connections:
         if each.source not in system.workers and each.source not in system.inputs:
-            problems.append(f"A connection starts at {each.source}, which is not in the system.")
+            said = f"A connection starts at {each.source}, which is not in the system."
+            problems.append(Reason(text=said))
         if each.worker not in system.workers:
-            problems.append(f"A connection ends at {each.worker}, which is not a worker.")
+            said = f"A connection ends at {each.worker}, which is not a worker."
+            problems.append(Reason(text=said))
         if (each.worker, each.input) in connected:
-            problems.append(f"{each.worker} has two connections to its input {each.input}.")
+            said = f"{each.worker} has two connections to its input {each.input}."
+            problems.append(Reason(text=said, worker=each.worker))
         connected.add((each.worker, each.input))
     if system.output not in system.workers:
-        problems.append(f"The output comes from {system.output}, which is not a worker.")
+        said = f"The output comes from {system.output}, which is not a worker."
+        problems.append(Reason(text=said))
     return problems
 
 
-def _unfit(system: System, loaded: Mapping[str, Loaded]) -> list[str]:
+def _unfit(system: System, loaded: Mapping[str, Loaded]) -> list[Reason]:
     """Where the connections and the workers' own inputs disagree."""
-    problems: list[str] = []
+    problems: list[Reason] = []
     for name, worker in loaded.items():
         if worker.error is not None:
-            problems.append(f"{name} did not load: {worker.error}")
+            said = f"{name} did not load: {worker.error}"
+            problems.append(Reason(text=said, worker=None if worker.unreached else name))
             continue
         connected = {each.input for each in system.connections if each.worker == name}
         problems += [
-            f"{name} has no connection to its input {each}."
+            Reason(text=f"{name} has no connection to its input {each}.", worker=name)
             for each in worker.inputs
             if each not in connected and each not in worker.optional
         ]
         problems += [
-            f"A connection ends at {name}'s input {each}, which its code does not have."
+            Reason(
+                text=f"A connection ends at {name}'s input {each}, which its code does not have.",
+                worker=name,
+            )
             for each in sorted(connected - set(worker.inputs))
         ]
     return problems

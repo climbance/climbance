@@ -12,7 +12,7 @@ from climb.ids import new_id
 from climb.lab.starter import STARTER, Starter
 from climb.lab.store import owned_labs, revised
 from climb.lab.system import Connection as SystemConnection
-from climb.lab.system import InvalidSystem, System
+from climb.lab.system import InvalidSystem, Reason, System
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
 from climb.schema.lab import InputKind, Lab
 from climb.storage import Database
@@ -119,7 +119,7 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
         try:
             values[each.name] = each.text if each.kind is InputKind.TEXT else json.loads(each.text)
         except ValueError:
-            raise InvalidSystem([f"The input {each.name} is not JSON."]) from None
+            raise InvalidSystem(Reason(text=f"The input {each.name} is not JSON.")) from None
     return system, values
 
 

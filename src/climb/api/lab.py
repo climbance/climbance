@@ -8,7 +8,7 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, switched_on
@@ -18,7 +18,7 @@ from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
-from climb.lab.system import InvalidSystem
+from climb.lab.system import InvalidSystem, Reason
 from climb.schema.lab import Lab
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
@@ -99,9 +99,20 @@ class LabSend(BaseModel):
     versions: Versions
 
 
+class Refused(BaseModel):
+    """`detail` holds every reason's text, as each refusal's does."""
+
+    detail: str
+    reasons: list[Reason]
+
+
 # async: loading the code waits on the broker, `api/README.md`, Routes that wait
-@router.post("/labs/{lab_id}/requests")
-async def requested(lab_id: str, body: LabSend, runs: Runs, user_id: UserId) -> RecordedRequest:
+@router.post(
+    "/labs/{lab_id}/requests", response_model=RecordedRequest, responses={422: {"model": Refused}}
+)
+async def requested(
+    lab_id: str, body: LabSend, runs: Runs, user_id: UserId
+) -> RecordedRequest | JSONResponse:
     try:
         return await runs.send(
             user_id,
@@ -111,7 +122,8 @@ async def requested(lab_id: str, body: LabSend, runs: Runs, user_id: UserId) -> 
             broker=os.environ.get("CLIMB_BROKER"),
         )
     except InvalidSystem as invalid:
-        raise HTTPException(422, str(invalid)) from None
+        refused = Refused(detail=str(invalid), reasons=list(invalid.reasons))
+        return JSONResponse(refused.model_dump(), 422)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:

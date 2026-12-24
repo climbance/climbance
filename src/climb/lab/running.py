@@ -19,7 +19,7 @@ from climb.lab.recorded import RecordedRequest, read
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
 from climb.lab.store import LabHistory
-from climb.lab.system import InvalidSystem, accepted
+from climb.lab.system import InvalidSystem, Reason, accepted
 from climb.schema.lab import LabRequest, RequestState
 from climb.storage import Database
 
@@ -209,6 +209,7 @@ def _fits(inputs: dict[str, JsonValue]) -> None:
     try:
         size = len(json.dumps(inputs, ensure_ascii=False, allow_nan=False).encode())
     except ValueError as unwritable:
-        raise InvalidSystem([f"The inputs cannot be kept as JSON: {unwritable}"]) from None
+        said = f"The inputs cannot be kept as JSON: {unwritable}"
+        raise InvalidSystem(Reason(text=said)) from None
     if size > INPUTS_BYTES:
-        raise InvalidSystem([f"The inputs are over the limit of {INPUTS_BYTES} bytes."])
+        raise InvalidSystem(Reason(text=f"The inputs are over the limit of {INPUTS_BYTES} bytes."))
