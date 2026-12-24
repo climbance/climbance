@@ -52,12 +52,14 @@ from climb.knowledge.table import (
 )
 from climb.lab.table import (
     lab_connections,
+    lab_deliveries,
     lab_inputs,
     lab_operations,
     lab_requests,
     lab_revision_connections,
     lab_revision_workers,
     lab_revisions,
+    lab_values,
     lab_workers,
     labs,
 )
@@ -165,10 +167,12 @@ from climb.schema.lab import (
     EditedWorker,
     Lab,
     LabConnection,
+    LabDelivery,
     LabInput,
     LabOperation,
     LabRequest,
     LabRevision,
+    LabValue,
     LabWorker,
 )
 from climb.solution_claims.table import solution_claims
@@ -300,12 +304,14 @@ STORED: list[Stored] = [
     Stored(EditedWorker, lab_workers, structural=frozenset({"lab_id", "position"})),
     Stored(LabInput, lab_inputs, structural=frozenset({"lab_id", "position"})),
     Stored(LabConnection, lab_connections, structural=frozenset({"lab_id", "position"})),
-    Stored(LabRequest, lab_requests, elsewhere=frozenset({"operations"})),
+    Stored(LabRequest, lab_requests, elsewhere=frozenset({"operations", "values", "deliveries"})),
     Stored(
         LabOperation,
         lab_operations,
-        structural=frozenset({"request_id", "position"}),
+        structural=frozenset({"request_id"}),
     ),
+    Stored(LabValue, lab_values, structural=frozenset({"request_id"})),
+    Stored(LabDelivery, lab_deliveries),
 ]
 
 
@@ -839,8 +845,11 @@ APPEND_ONLY = {
     "module_orders",
     "setting_changes",
     "lab_revisions",
-    "lab_requests",
+    "lab_values",
+    "lab_deliveries",
 }
+# written as they begin, and closed to change once they end
+COMPLETED_ONCE = {"lab_requests", "lab_operations"}
 
 
 def test_every_append_only_table_and_no_other_keeps_its_append_order():
@@ -848,7 +857,7 @@ def test_every_append_only_table_and_no_other_keeps_its_append_order():
     `created_at` by it. A table revised in place has no such order to keep."""
     ordered = {name for name, table in metadata.tables.items() if "appended" in table.c}
 
-    assert ordered == APPEND_ONLY
+    assert ordered == APPEND_ONLY | COMPLETED_ONCE
 
 
 # the rows a parent is stored with, append-only as the parent is: a run's case
@@ -863,7 +872,6 @@ CASE_RESULTS = {
     "difficulty_rating_draws",
     "lab_revision_workers",
     "lab_revision_connections",
-    "lab_operations",
 }
 
 

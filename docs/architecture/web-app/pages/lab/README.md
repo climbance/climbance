@@ -38,6 +38,9 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **The page shows the latest request alone.** The lab shows the system as it
   stands. A comparison with an earlier request answers a specific question, so
   the page leaves it out.
+- **The page follows a running request to its end**, and asks for it twice a
+  second. Each function's result shows once its operation has ended. The press
+  to send waits, since a lab runs one request at a time.
 - **The strip keeps one height**, so an answer never moves the system.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
@@ -57,7 +60,7 @@ canvas. A phone shows the canvas with its strip, or the panel.
   dots, and no worker runs. The browser stores none of them, since a stored
   copy could disagree with the record.
 - **A page turned back to reads the latest request again**, since another device
-  can have sent one.
+  can have sent one. A request still running is followed as one sent here.
 - **A send whose answer was lost keeps its id for the next send.** The engine
   then answers from the record if the first send ran. An edit in between gives
   the next send an id of its own.

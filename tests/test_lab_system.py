@@ -1,5 +1,8 @@
+import asyncio
 import sys
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Generator
+from contextlib import asynccontextmanager, contextmanager
 from typing import Any
 
 import pytest
@@ -11,13 +14,20 @@ from sqlalchemy import delete, update
 
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
-from climb.lab import system
+from climb.lab import flow, system
+from climb.lab.clock import Clock
 from climb.lab.current import LabStore, filled
+from climb.lab.flow import NewDelivery, NewValue, Plan, Step, flowed
+from climb.lab.session import opened
 from climb.lab.starter import STARTER, Starter
-from climb.lab.system import InvalidSystem, System, operation_order, run_request
+from climb.lab.system import InvalidSystem, System, accepted, operation_order
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
+from climb.schema.lab import RequestState
 
 USER = "u-4f9c2a"
+OTHER = "u-b71e03"
+# simulated seconds per real second
+FAST = 1e6
 ADD = "def add(n, by=1):\n    return n + by\n"
 DOUBLE = "def double(n):\n    return n * 2\n"
 PAIR = "def pair(left, right):\n    return [left, right]\n"
@@ -75,6 +85,79 @@ def send(client: TestClient, system: System, client_id: str = "c1", **inputs: Js
     return sent(client, client_id)
 
 
+@contextmanager
+def practising(database, user_id: str) -> Generator[TestClient]:
+    """Held open, so a request goes on between two calls, on a fast clock."""
+    with browsing(database, user_id, features=["lab"]) as client:
+        client.app.state.lab_runs.pace = FAST
+        yield client
+
+
+def ended(client: TestClient, lab_id: str | None = None):
+    """The lab's latest request, once it has ended."""
+    path = f"/api/labs/{lab_id or client.get('/api/lab').json()['id']}/requests/latest"
+    deadline = time.monotonic() + 20
+    while (read := client.get(path).json()) and read["state"] == "running":
+        assert time.monotonic() < deadline, read
+        time.sleep(0.01)
+    return read
+
+
+class Ran:
+    """A request driven with no store: each step it would have recorded."""
+
+    def __init__(self) -> None:
+        self.steps: list[Step] = []
+        self.state: RequestState | None = None
+
+    async def through(self, asked: System, inputs: dict[str, Any], broker: str | None = None):
+        plan = Plan(asked, 0.0)
+        self.steps = [plan.begun(inputs)]
+
+        async def record(step: Step) -> None:
+            self.steps.append(step)
+
+        self.state = await flowed(plan, Clock(0.0, FAST), record, broker=broker)
+        return self
+
+    @property
+    def workers(self) -> dict[str, str]:
+        return {id: worker for step in self.steps for id, worker in step.operations.items()}
+
+    @property
+    def values(self) -> dict[str, NewValue]:
+        return {each.id: each for step in self.steps for each in step.values}
+
+    @property
+    def deliveries(self) -> list[NewDelivery]:
+        return [each for step in self.steps for each in step.deliveries]
+
+    def started(self) -> dict[str, float]:
+        return {self.workers[step.started]: step.at for step in self.steps if step.started}
+
+    def operations(self) -> list[tuple[str, dict[str, Any], Any]]:
+        """Each one's worker, inputs and output, in the order they ended."""
+        outputs = {each.operation_id: each.value for each in self.values.values()}
+        return [
+            (
+                self.workers[step.ended],
+                {
+                    each.input: self.values[each.value_id].value
+                    for each in self.deliveries
+                    if each.operation_id == step.ended
+                },
+                outputs.get(step.ended),
+            )
+            for step in self.steps
+            if step.ended
+        ]
+
+    @property
+    def output(self) -> JsonValue:
+        (answer,) = [each for each in self.deliveries if each.operation_id is None]
+        return self.values[answer.value_id].value
+
+
 @pytest.fixture(scope="module", params=["direct", "through the broker"])
 def broker(request: pytest.FixtureRequest, serve: Callable[[FastAPI], str]) -> str | None:
     """No broker, or one whose container is a local subprocess."""
@@ -103,39 +186,86 @@ def broker(request: pytest.FixtureRequest, serve: Callable[[FastAPI], str]) -> s
     ],
     ids=["single", "chain", "branches"],
 )
-async def test_a_request_answers_its_output_and_a_trace_per_operation(
+async def test_a_request_answers_its_output_and_records_each_operation(
     asked: System,
     output: JsonValue,
     operations: list[tuple[str, dict[str, Any], Any]],
     broker: str | None,
 ):
-    done = await run_request(asked, {"n": 3}, broker=broker)
-    assert (done.output, done.error, done.revision) == (output, None, asked.revision)
-    assert [(each.worker, each.inputs, each.output) for each in done.traces] == operations
-    for each in done.traces:
-        assert each.revision == asked.revision and each.error is None
-        assert each.simulated_seconds is not None
+    ran = await Ran().through(asked, {"n": 3}, broker)
+    assert (ran.state, ran.output) == (RequestState.FINISHED, output)
+    assert ran.operations() == operations
 
 
 async def test_a_failing_worker_ends_the_request_with_its_error(broker: str | None):
     asked = built({"a": ADD, "b": FAILS, "c": DOUBLE}, "n > a.n", "a > b.n", "b > c.n", output="c")
-    done = await run_request(asked, {"n": 3}, broker=broker)
-    assert done.output is None and "KeyError: 4" in (done.error or "")
-    assert [each.worker for each in done.traces] == ["a", "b"]
-    assert [each.error for each in done.traces] == [None, done.error]
+    ran = await Ran().through(asked, {"n": 3}, broker)
+    assert ran.state is RequestState.FAILED
+    assert [worker for worker, _, _ in ran.operations()] == ["a", "b"]
+    assert "KeyError: 4" in (ran.steps[-1].error or "")
 
 
 async def test_a_millisecond_of_work_is_a_simulated_second():
     nap = "import time\n\n\ndef nap(n):\n    time.sleep(n)\n"
-    done = await run_request(built({"nap": nap}, "n > nap.n", output="nap"), {"n": 0.05})
-    took = done.traces[0].simulated_seconds
-    assert took is not None and 50 <= took < 1000
+    ran = await Ran().through(built({"nap": nap}, "n > nap.n", output="nap"), {"n": 0.05})
+    assert 50 <= ran.steps[-1].at - ran.started()["nap"] < 1000
+
+
+async def test_a_worker_starts_a_simulated_second_after_its_last_input_was_sent():
+    ran = await Ran().through(CHAIN, {"n": 3})
+    ends = {ran.workers[step.ended]: step.at for step in ran.steps if step.ended}
+    started = ran.started()
+
+    assert started["a"] == 1 and started["b"] == ends["a"] + 1
+    assert [(each.sent, each.arrives) for each in ran.deliveries] == [
+        (0, 1),
+        (ends["a"], ends["a"] + 1),
+        (ends["b"], ends["b"] + 1),
+    ]
+
+
+async def test_two_workers_ready_at_once_run_one_after_the_other():
+    ran = await Ran().through(BRANCHES, {"n": 3})
+    ends = {ran.workers[step.ended]: step.at for step in ran.steps if step.ended}
+    started = ran.started()
+
+    assert started["a"] == 1 and started["b"] == ends["a"]
+    # the last of its two inputs to arrive
+    assert started["join"] == ends["b"] + 1
+
+
+async def test_a_worker_with_no_input_starts_at_once():
+    asked = built({"add": "def add(n=1):\n    return n\n"}, output="add")
+    ran = await Ran().through(asked, {"n": 3})
+    assert ran.started() == {"add": 0} and ran.output == 1
+
+
+async def test_the_clock_waits_for_a_sandbox_that_starts_late(monkeypatch: pytest.MonkeyPatch):
+    clock = Clock(0.0, FAST)
+    seen = []
+
+    @asynccontextmanager
+    async def late(workers: dict[str, str], *, broker: str | None):
+        await asyncio.sleep(0.05)
+        seen.append(clock.now)
+        async with opened(workers, broker=broker) as session:
+            yield session
+
+    monkeypatch.setattr(flow, "opened", late)
+    plan = Plan(SINGLE, 0.0)
+    plan.begun({"n": 3})
+
+    async def record(step: Step) -> None:
+        pass
+
+    await flowed(plan, clock, record)
+    assert seen == [1.0]
 
 
 async def test_a_worker_keeps_nothing_between_requests():
     counts = "_seen = []\n\n\ndef count(n):\n    _seen.append(n)\n    return len(_seen)\n"
     asked = built({"count": counts}, "n > count.n", output="count")
-    assert [(await run_request(asked, {"n": 0})).output for _ in range(2)] == [1, 1]
+    assert [(await Ran().through(asked, {"n": 0})).output for _ in range(2)] == [1, 1]
 
 
 @pytest.mark.parametrize(
@@ -156,7 +286,7 @@ async def test_a_misdescribed_system_is_refused_before_a_sandbox_starts(
 ):
     monkeypatch.setattr(system, "opened", None)
     with pytest.raises(InvalidSystem, match=said):
-        await run_request(asked, {"n": 1})
+        await accepted(asked)
 
 
 @pytest.mark.parametrize(
@@ -172,15 +302,7 @@ async def test_connections_a_worker_s_code_does_not_fit_are_refused_before_any_o
 ):
     monkeypatch.setattr("climb.lab.session.Session.run", None)
     with pytest.raises(InvalidSystem, match=said):
-        await run_request(asked, {"n": 1})
-
-
-@pytest.mark.parametrize(
-    ("inputs", "said"), [({}, "gives no n"), ({"n": 1, "m": 2}, "has no input m")]
-)
-async def test_a_request_gives_the_system_s_inputs_and_no_other(inputs: dict[str, Any], said: str):
-    with pytest.raises(InvalidSystem, match=said):
-        await run_request(SINGLE, inputs)
+        await accepted(asked)
 
 
 def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
@@ -200,34 +322,52 @@ def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
     assert len({each.revision for each in [BRANCHES, *edited]}) == 4
 
 
-def test_the_route_answers_the_run_or_why_the_system_was_refused(database, monkeypatch):
+def test_the_route_answers_the_start_or_why_the_system_was_refused(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
-    client = browsing(database, USER, features=["lab"])
+    with practising(database, USER) as client:
+        assert send(client, CHAIN).status_code == 200
+        assert ended(client)["output"] == 8
 
-    ran = send(client, CHAIN)
-    assert ran.status_code == 200 and ran.json()["output"] == 8
+        unread = built({"add": ADD}, "n > add.n", output="add", inputs="n m")
+        refused = send(client, unread.model_copy(update={"connections": []}), "c2", n=1, m=2)
+        assert (refused.status_code, refused.json()) == (
+            422, {"detail": "add has no connection to its input n."}
+        )  # fmt: skip
 
-    unread = built({"add": ADD}, "n > add.n", output="add", inputs="n m")
-    refused = send(client, unread.model_copy(update={"connections": []}), "c2", n=1, m=2)
-    assert (refused.status_code, refused.json()) == (
-        422, {"detail": "add has no connection to its input n."}
-    )  # fmt: skip
+
+def test_two_labs_run_at_once(database, broker, monkeypatch):
+    """Through the broker too, whose one slot both labs share."""
+    if broker is None:
+        monkeypatch.delenv("CLIMB_BROKER", raising=False)
+    else:
+        monkeypatch.setenv("CLIMB_BROKER", broker)
+    with practising(database, USER) as one, practising(database, OTHER) as other:
+        for client in (one, other):
+            client.app.state.lab_runs.pace = 1
+        began = time.monotonic()
+        for client in (one, other):
+            assert send(client, SINGLE).status_code == 200
+        assert [ended(client)["state"] for client in (one, other)] == ["finished"] * 2
+    # each takes two deliveries, a second each: over four, had one waited
+    assert time.monotonic() - began < 3.8
 
 
 def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypatch):
     monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
-    client = browsing(database, USER, features=["lab"])
-
-    failed = send(client, SINGLE)
+    with practising(database, USER) as client:
+        failed = send(client, SINGLE)
     assert failed.status_code == 503
     assert "127.0.0.1" not in failed.text
 
 
 def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
+    """In about three simulated seconds, one a delivery."""
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
-    client = browsing(database, USER, features=["lab"])
-    ran = sent(client)
-    assert ran.status_code == 200 and ran.json()["output"] == "The maximum pressure is 6 bar."
+    with practising(database, USER) as client:
+        assert sent(client).json()["state"] == "running"
+        ran = ended(client)
+    assert ran["output"] == "The maximum pressure is 6 bar."
+    assert 3 <= ran["ended"] < 4 and len(ran["deliveries"]) == 4
 
 
 async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right():
@@ -244,7 +384,7 @@ async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right(
         found = []
         for name, bar in pressures.items():
             question = f"What is the maximum pressure at pump station {name}?"
-            done = await run_request(asked, STARTER.inputs | {"question": question})
+            done = await Ran().through(asked, STARTER.inputs | {"question": question})
             if f"{bar} bar" in str(done.output):
                 found.append(name)
         return found

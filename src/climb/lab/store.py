@@ -1,5 +1,5 @@
-"""The requests a lab answered, recorded and read back:
-`docs/architecture/api/lab.md`, The recorded requests."""
+"""A lab's revisions, and its recorded requests read back:
+`docs/architecture/api/lab-requests.md`, The recorded requests."""
 
 import json
 from collections.abc import Sequence
@@ -7,27 +7,25 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, JsonValue
-from sqlalchemy import Column, ColumnElement, Connection, Select, Table, null, select
+from sqlalchemy import Column, ColumnElement, Connection, Select, Table, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.ids import new_id
-from climb.lab.system import System, SystemRun
+from climb.lab.system import System
 from climb.lab.table import (
+    lab_deliveries,
     lab_operations,
     lab_requests,
     lab_revision_connections,
     lab_revision_workers,
     lab_revisions,
+    lab_values,
     labs,
 )
 from climb.schema.lab import LabRequest, LabRevision
 from climb.storage import Database, among
 
 OUTPUT_KEPT = 64 << 10
-
-
-class AlreadyRecorded(Exception):
-    """Another send of the same id was recorded first."""
 
 
 class WorkerRevision(BaseModel):
@@ -39,46 +37,8 @@ class WorkerRevision(BaseModel):
 
 
 class LabHistory:
-    """Append-only: a revision and a request are each written once, whole."""
-
     def __init__(self, root: Database) -> None:
         self.root = root
-
-    def append(
-        self, lab_id: str, client_id: str, system: System, inputs: dict[str, Any], run: SystemRun
-    ) -> LabRequest:
-        with self.root.begin() as conn:
-            revision_id = revised(conn, lab_id, system)
-            request_id = new_id()
-            added = conn.execute(
-                insert(lab_requests)
-                .values(
-                    id=request_id, created_at=datetime.now(UTC), lab_id=lab_id,
-                    client_id=client_id, revision_id=revision_id, inputs=inputs,
-                )
-                .on_conflict_do_nothing(index_elements=["lab_id", "client_id"])
-                .returning(lab_requests.c.id)
-            )  # fmt: skip
-            if added.scalar() is None:
-                raise AlreadyRecorded(client_id)
-            # a statement each: an SQL null cannot join a batch of values
-            for position, trace in enumerate(run.traces):
-                output, cut_from = kept(trace.output)
-                failed = trace.error is not None
-                operation: dict[str, Any] = {
-                    "request_id": request_id,
-                    "position": position,
-                    "revision_id": revision_id,
-                    "worker": trace.worker,
-                    "output": null() if failed else output,
-                    "cut_from": None if failed else cut_from,
-                    # a text column refuses a null character
-                    "error": trace.error.replace("\0", "\\0") if trace.error else trace.error,
-                    "simulated_seconds": trace.simulated_seconds,
-                }
-                conn.execute(insert(lab_operations).values(operation))
-            (recorded,) = _requests(conn, lab_requests.c.id == request_id)
-        return recorded
 
     def sent(self, lab_id: str, client_id: str) -> LabRequest | None:
         return self._one(lab_requests.c.lab_id == lab_id, lab_requests.c.client_id == client_id)
@@ -92,6 +52,9 @@ class LabHistory:
             .scalar_subquery()
         )
         return self._one(lab_requests.c.id == newest)
+
+    def request(self, lab_id: str, request_id: str) -> LabRequest | None:
+        return self._one(lab_requests.c.lab_id == lab_id, lab_requests.c.id == request_id)
 
     def requests(self, user_id: str) -> list[LabRequest]:
         with self.root.connect() as conn:
@@ -125,7 +88,9 @@ class LabHistory:
             return {each.id: each for each in _revisions(conn, among(lab_revisions.c.id, named))}
 
     def _one(self, *where: ColumnElement[bool]) -> LabRequest | None:
-        with self.root.connect() as conn:
+        # one snapshot: a running request is written between two queries
+        with self.root.begin() as conn:
+            conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
             return next(iter(_requests(conn, *where)), None)
 
 
@@ -182,7 +147,24 @@ def revised(conn: Connection, lab_id: str, system: System) -> str:
 def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]:
     rows = _rows(conn, select(lab_requests).where(*where).order_by(lab_requests.c.appended))
     operations = _children(conn, lab_operations, lab_operations.c.request_id, rows)
-    return [LabRequest.model_validate({**row, "operations": operations[row["id"]]}) for row in rows]
+    values = _children(conn, lab_values, lab_values.c.request_id, rows)
+    sent = _children(
+        conn,
+        lab_deliveries,
+        lab_deliveries.c.value_id,
+        [one for held in values.values() for one in held],
+    )
+    return [
+        LabRequest.model_validate(
+            {
+                **row,
+                "operations": operations[row["id"]],
+                "values": values[row["id"]],
+                "deliveries": [each for value in values[row["id"]] for each in sent[value["id"]]],
+            }
+        )
+        for row in rows
+    ]
 
 
 def _revisions(conn: Connection, *where: ColumnElement[bool]) -> list[LabRevision]:
@@ -203,7 +185,11 @@ def _children(
     conn: Connection, table: Table, parent: Column[Any], rows: Sequence[dict[str, Any]]
 ) -> dict[str, list[dict[str, Any]]]:
     held: dict[str, list[dict[str, Any]]] = {row["id"]: [] for row in rows}
-    query = select(table).where(among(parent, held)).order_by(table.c.position)
+    query = (
+        select(table)
+        .where(among(parent, held))
+        .order_by(table.c.position if "position" in table.c else table.c.appended)
+    )
     for child in _rows(conn, query):
         held[child[parent.name]].append(child)
     return held

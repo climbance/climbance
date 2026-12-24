@@ -1,19 +1,72 @@
 {
   "$defs": {
-    "LabOperation": {
-      "description": "`cut_from` is the output's full size in bytes, where a part is kept.",
+    "LabDelivery": {
+      "description": "To one input of an operation, or to the answer where none is named.",
       "properties": {
-        "cut_from": {
+        "arrives": {
+          "title": "Arrives",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "input": {
           "anyOf": [
             {
-              "type": "integer"
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "Cut From"
+          "title": "Input"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        },
+        "sent": {
+          "title": "Sent",
+          "type": "number"
+        },
+        "value_id": {
+          "title": "Value Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "value_id",
+        "sent",
+        "arrives"
+      ],
+      "title": "LabDelivery",
+      "type": "object"
+    },
+    "LabOperation": {
+      "description": "`started` and `ended` are simulated time, on the lab's clock.",
+      "properties": {
+        "ended": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended"
         },
         "error": {
           "anyOf": [
@@ -27,21 +80,15 @@
           "default": null,
           "title": "Error"
         },
-        "output": {
-          "anyOf": [
-            {},
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Output"
+        "id": {
+          "title": "Id",
+          "type": "string"
         },
         "revision_id": {
           "title": "Revision Id",
           "type": "string"
         },
-        "simulated_seconds": {
+        "started": {
           "anyOf": [
             {
               "type": "number"
@@ -51,7 +98,10 @@
             }
           ],
           "default": null,
-          "title": "Simulated Seconds"
+          "title": "Started"
+        },
+        "state": {
+          "$ref": "#/$defs/OperationState"
         },
         "worker": {
           "title": "Worker",
@@ -59,14 +109,93 @@
         }
       },
       "required": [
+        "id",
         "revision_id",
-        "worker"
+        "worker",
+        "state"
       ],
       "title": "LabOperation",
       "type": "object"
+    },
+    "LabValue": {
+      "description": "Given to the request under `name`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept.",
+      "properties": {
+        "cut_from": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cut From"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "title": "LabValue",
+      "type": "object"
+    },
+    "OperationState": {
+      "enum": [
+        "receiving",
+        "working",
+        "finished",
+        "failed",
+        "cancelled",
+        "interrupted"
+      ],
+      "title": "OperationState",
+      "type": "string"
+    },
+    "RequestState": {
+      "enum": [
+        "running",
+        "finished",
+        "failed",
+        "cancelled",
+        "interrupted"
+      ],
+      "title": "RequestState",
+      "type": "string"
     }
   },
-  "description": "One request a lab answered: `api/lab.md`, The recorded requests.",
+  "description": "One request through a lab: `api/lab.md`, The recorded requests.",
   "properties": {
     "client_id": {
       "title": "Client Id",
@@ -77,14 +206,28 @@
       "title": "Created At",
       "type": "string"
     },
+    "deliveries": {
+      "items": {
+        "$ref": "#/$defs/LabDelivery"
+      },
+      "title": "Deliveries",
+      "type": "array"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended"
+    },
     "id": {
       "title": "Id",
       "type": "string"
-    },
-    "inputs": {
-      "additionalProperties": true,
-      "title": "Inputs",
-      "type": "object"
     },
     "lab_id": {
       "title": "Lab Id",
@@ -100,6 +243,20 @@
     "revision_id": {
       "title": "Revision Id",
       "type": "string"
+    },
+    "started": {
+      "title": "Started",
+      "type": "number"
+    },
+    "state": {
+      "$ref": "#/$defs/RequestState"
+    },
+    "values": {
+      "items": {
+        "$ref": "#/$defs/LabValue"
+      },
+      "title": "Values",
+      "type": "array"
     }
   },
   "required": [
@@ -108,8 +265,11 @@
     "lab_id",
     "client_id",
     "revision_id",
-    "inputs",
-    "operations"
+    "state",
+    "started",
+    "operations",
+    "values",
+    "deliveries"
   ],
   "title": "LabRequest",
   "type": "object"

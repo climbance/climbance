@@ -99,7 +99,13 @@ export const LAB_WORDS = {
   notJson: 'This input has to be JSON.',
   empty: 'Send the request to see what each function receives and returns.',
   answer: 'Answer',
-  noAnswer: 'No answer: a function failed.',
+  // in place of the answer, by the state of a request that has none
+  unanswered: {
+    running: 'Not finished yet.',
+    failed: 'No answer: a function failed.',
+    cancelled: 'No answer: the request was cancelled.',
+    interrupted: 'No answer: the server stopped the request. Send it again.',
+  },
   code: 'Code that ran',
   inputs: 'Inputs',
   output: 'Output',

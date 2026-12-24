@@ -14,7 +14,7 @@ import {
 
 import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import type { Answered } from '@/lab/answered'
+import { tracesOf, type Answered } from '@/lab/answered'
 import { layoutSystem, type Layout } from '@/lab/layout'
 import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
@@ -70,7 +70,7 @@ export function Diagram({
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
   const dots = dotStep(view.scale)
-  const traces = useMemo(() => new Map(latest?.traces.map((trace) => [trace.worker, trace])), [latest])
+  const traces = useMemo(() => tracesOf(latest), [latest])
   const places = useMemo(
     () => placesOf(layout, new Set([...traces.values()].filter(({ error }) => error == null).map(({ worker }) => worker))),
     [layout, traces],
@@ -190,7 +190,7 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size,
   canvas.height = size.height * devicePixelRatio
   g.setTransform(density, 0, 0, density, view.x * devicePixelRatio, view.y * devicePixelRatio)
   const pen: Pen = { g, colours: coloursOf(canvas.parentElement!), scale: density }
-  const traces = new Map(latest?.traces.map((trace) => [trace.worker, trace]))
+  const traces = tracesOf(latest)
   for (const { ports } of layout.workers) drawRail(pen, ports)
   for (const { route } of layout.connections) drawConnection(pen, route)
   // an input typed as unreadable JSON has no value, and draws as anything else

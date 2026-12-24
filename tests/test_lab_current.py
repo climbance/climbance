@@ -1,7 +1,7 @@
 import pytest
 from helpers import browsing
 from sqlalchemy import func, select
-from test_lab_system import CHAIN, SINGLE, laid, sent
+from test_lab_system import CHAIN, SINGLE, ended, laid, practising, sent
 
 from climb.lab.current import LabStore
 from climb.lab.starter import STARTER, Starter
@@ -14,7 +14,8 @@ OTHER = "u-b71e03"
 @pytest.fixture
 def lab(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
-    return browsing(database, USER)
+    with practising(database, USER) as client:
+        yield client
 
 
 def put(client, part: str, json: dict):
@@ -59,7 +60,8 @@ def test_a_saved_edit_is_what_the_next_visit_opens_and_the_next_request_runs(lab
     assert put(lab, "inputs/n", json={"text": "5", "version": 1}).status_code == 200
 
     assert (held(lab)["add"]["code"], held(lab)["n"]["text"]) == (code, "5")
-    assert sent(lab).json()["output"] == 15
+    sent(lab)
+    assert ended(lab)["output"] == 15
 
 
 def test_a_save_from_an_older_version_is_refused(lab):
@@ -128,13 +130,16 @@ def test_a_worker_lists_each_code_that_ran_once(lab):
     """An edit no request ran is not one, nor is an edit to another worker."""
     laid(lab, CHAIN)
     sent(lab, "c1")
+    ended(lab)
     first = held(lab)["a"]["code"]
     second = "def a(n):\n    return n + 10\n"
     put(lab, "workers/a", json={"code": "unsent", "version": 1})
     put(lab, "workers/a", json={"code": second, "version": 2})
     sent(lab, "c2")
+    ended(lab)
     put(lab, "workers/a", json={"code": first, "version": 3})
     sent(lab, "c3")
+    ended(lab)
 
     assert codes(lab, "a") == [(1, first), (2, second)]
     assert len(codes(lab, "b")) == 1

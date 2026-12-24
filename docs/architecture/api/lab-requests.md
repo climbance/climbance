@@ -1,0 +1,112 @@
+# Lab requests
+
+How the API runs a request through a system of the [lab](lab.md) in simulated
+time, and what it records.
+
+## The routes
+
+| Route under `/api/labs/{id}/requests` | Answers |
+|---|---|
+| `POST` | The request as it starts |
+| `GET /latest` | The lab's latest request, running or ended, or null |
+| `GET /{request}/changes` | The request, then again at each change until it ends |
+| `POST /{request}/cancel` | The request once it has ended |
+
+- **A send is answered once the system is accepted.** One session loads the
+  code of every worker, so a wrong system is refused with a 422 before the
+  request starts. The request then runs apart from the browser's connection.
+- **A sandbox that fails while the code is loaded answers a 503**, and
+  leaves no record. The API writes the reason to its log.
+- **A lab runs one request at a time.** A second send is refused with a 409. An
+  index on `lab_requests` holds the rule in the database too.
+- **The page mints `client_id`, and a repeated id answers that request**, while
+  it runs and after, also once the lab was edited. A send whose answer was lost
+  can then be repeated.
+- **A cancelled request keeps the results it had.** Cancelling a request that
+  has ended changes nothing.
+- **The changes are server-sent events, each holding the whole request.** A
+  page that lost its connection reads the route again and misses nothing. A
+  request with large values sends them again at each change. The page does not
+  read this route yet, and asks for the latest request twice a second.
+
+## The lab's clock
+
+- **A lab has one clock, in simulated seconds.** `clock` on the lab holds the
+  time of the last recorded step. A request starts at the time the one before
+  it ended, so the lab has one continuous history.
+- **One simulated second passes in one real second.** `SIMULATED_SECONDS_PER_MS`
+  turns one millisecond of a worker's execution into one simulated second. The
+  two scales are first guesses, to be adjusted once the lab is in use.
+- **A delivery takes one simulated second**, whatever the value's size, and the
+  delivery to the answer does too. The author chose the figure so that a
+  watcher can follow a value.
+- **The clock never passes a step the server has yet to take.** It runs to the
+  next known moment and waits there. A sandbox that starts late, or a write
+  that is slow, delays the request and changes no simulated time.
+- **An answer gives the clock twice.** `clock` is the time as it was read, and
+  `clock_until` the moment the clock runs to before the next step. A page can
+  move a value between the two without asking again.
+
+## A running request
+
+- **An operation starts once its last input has arrived and the compute unit is
+  free.** A lab has one compute unit, so one operation works at a time.
+  Operations ready at the same moment start in the order of the system.
+- **An operation runs its code at once, and its result waits.** The code takes
+  milliseconds and the operation as many simulated seconds. The output leaves
+  when that time has passed on the lab's clock.
+- **The sandbox starts while the last input is on its way.** On 2026-12-24 the
+  container was ready after 118 ms at the median and 207 ms at most, over ten
+  starts on a 12-core laptop without gVisor. The server's figure is not measured
+  yet, and the API logs each start.
+- **The sandbox ends as soon as the code has run.** The broker has one slot for
+  every lab, so a request holding its sandbox through the simulated time would
+  keep every other lab waiting.
+- **A worker that ended its own process took the time the API waited for it**,
+  since the sandbox reported none.
+- **One API process runs the requests, in memory.** A second process would read
+  the first one's requests as abandoned. The deployment runs one.
+- **A request the server stopped running is interrupted.** The next read or send
+  finds it running in the record and nowhere else, and ends it at the last
+  recorded step. A sandbox that fails midway interrupts its request too. An
+  interrupted request is not started again.
+- **Leaving the page changes nothing.** The request runs to its end.
+
+## The recorded requests
+
+A request is recorded as it runs, one transaction a step.
+
+| Table | Holds |
+|---|---|
+| `lab_revisions` | One version of a system, once per lab: its inputs and its output worker |
+| `lab_revision_workers` | Each worker of a revision, with its code |
+| `lab_revision_connections` | Each connection of a revision |
+| `lab_requests` | The revision a request runs on, its state, and when it started and ended |
+| `lab_operations` | Each operation: its worker, state, start, end and error |
+| `lab_values` | Each value, given to the request or returned by an operation |
+| `lab_deliveries` | Each value sent to an input or to the answer: when it left and arrives |
+
+- **A request and an operation are completed once.** Each is written as it
+  begins and updated until it ends. A trigger then refuses every change. The
+  other tables are append-only.
+- **An operation exists once a value is on its way to it.** Its state is
+  `receiving` until it starts, which covers a wait for the compute unit.
+- **A delivery is stored, where the connections alone would give today's.** A
+  worker that runs twice in one request, or takes a list one item at a time,
+  receives values the connections do not tell apart.
+- **A value is stored once, however many workers receive it.**
+- **A system is rows and never one JSON value.** The database then refuses a
+  connection to a missing worker, or an operation of one. A new kind of
+  component adds a table, where JSON would leave every old shape to be read.
+- **An operation names its revision.** A worker edited while a request runs
+  can leave one request with operations of two revisions. Today an edit waits
+  for the next request, so the operations of one request share a revision.
+- **An output over 64 KB is cut in the record, as text.** `cut_from` gives the
+  full size, and `cut_inputs` names the inputs the output reached. The next
+  worker still receives the whole output.
+- **A request's inputs are never cut.** The lab opens on them again. Inputs
+  over 1 MiB together are refused before a worker runs.
+- **A request is read in one snapshot.** A step written between two queries
+  would show a delivery to an operation the first query missed.
+- **A step locks the lab's row first, and so does an erasure.** An account can
+  then be erased while its request runs. The request stops at its next step.

@@ -13,21 +13,24 @@ import { cn } from '@/lib/utils'
 // long. All three read the latest request
 
 export const Answer = memo(function Answer({ latest }: { latest: Answered }) {
-  const trace = traceOf(latest.system.output, latest)
-  return latest.error == null ? (
+  if (latest.state !== 'finished')
+    return (
+      <p className={cn('text-meta', latest.state === 'failed' ? 'text-destructive' : 'text-muted-foreground')}>
+        {LAB_WORDS.unanswered[latest.state]}
+      </p>
+    )
+  return (
     <>
       <Value of={latest.output} />
-      <Cut from={trace?.cut_from} />
+      <Cut from={traceOf(latest.system.output, latest)?.cut_from} />
     </>
-  ) : (
-    <p className="text-meta text-destructive">{LAB_WORDS.noAnswer}</p>
   )
 })
 
 // what a worker returned, wherever its value was opened from
 export const Output = memo(function Output({ worker, latest }: { worker: string; latest: Answered }) {
   const trace = traceOf(worker, latest)
-  return trace ? <Returned trace={trace} /> : <NotReached />
+  return trace ? <Returned trace={trace} /> : <NotReached latest={latest} />
 })
 
 // what one worker did, under its editor
@@ -42,7 +45,7 @@ export const Readings = memo(function Readings({
   edited: boolean
 }) {
   const trace = traceOf(worker, latest)
-  if (!trace) return <NotReached />
+  if (!trace) return <NotReached latest={latest} />
   const returned = (
     <>
       <Heading>{LAB_WORDS.output}</Heading>
@@ -111,4 +114,6 @@ const Note = ({ children }: { children: string }) => (
 const Cut = ({ from }: { from?: number | null }) =>
   from == null ? null : <Note>{LAB_WORDS.cut(from)}</Note>
 
-const NotReached = () => <Note>{LAB_WORDS.notReached}</Note>
+const NotReached = ({ latest }: { latest: Answered }) => (
+  <Note>{latest.state === 'running' ? LAB_WORDS.unanswered.running : LAB_WORDS.notReached}</Note>
+)

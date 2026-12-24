@@ -214,6 +214,8 @@ def test_erasing_counts_what_left_each_table(practised):
         "run_faults": 0,
         "card_run_probes": 0,
         "card_runs": 0,
+        "lab_deliveries": 0,
+        "lab_values": 0,
         "lab_operations": 0,
         "lab_requests": 0,
         "lab_revision_connections": 0,

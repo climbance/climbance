@@ -294,6 +294,8 @@ ignore_decorators = [
 ]
 ignore_names = [
     "model_config",
+    # the lab's page reads them, and the tests by their JSON names
+    "simulated_seconds", "clock_until",
     # the clients choose the first-problem action until the user has acted
     "acted",
     # the board draws the cards it shows from these, and no module reads them

@@ -51,12 +51,14 @@ flowchart LR
         end
         subgraph lab_tables["Lab"]
             lab_connections
+            lab_deliveries
             lab_inputs
             lab_operations
             lab_requests
             lab_revision_connections
             lab_revision_workers
             lab_revisions
+            lab_values
             lab_workers
             labs
         end
@@ -179,6 +181,8 @@ flowchart LR
     focuses --> subtopics
     focuses --> topics
     lab_connections --> lab_workers
+    lab_deliveries --> lab_operations
+    lab_deliveries --> lab_values
     lab_inputs --> labs
     lab_operations --> lab_requests
     lab_operations --> lab_revision_workers
@@ -188,6 +192,8 @@ flowchart LR
     lab_revision_workers --> lab_revisions
     lab_revisions --> lab_revision_workers
     lab_revisions --> labs
+    lab_values --> lab_operations
+    lab_values --> lab_requests
     lab_workers --> labs
     labs --> lab_workers
     lesson_marks --> lessons
@@ -267,12 +273,14 @@ flowchart LR
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
 | `lab_connections` | Lab | (`lab_id`, `worker`) → `lab_workers` |
+| `lab_deliveries` | Lab | `operation_id` → `lab_operations`, `value_id` → `lab_values` |
 | `lab_inputs` | Lab | `lab_id` → `labs` |
 | `lab_operations` | Lab | (`revision_id`, `worker`) → `lab_revision_workers`, `request_id` → `lab_requests` |
 | `lab_requests` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
 | `lab_revision_connections` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |
 | `lab_revision_workers` | Lab | `revision_id` → `lab_revisions` |
 | `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
+| `lab_values` | Lab | `operation_id` → `lab_operations`, `request_id` → `lab_requests` |
 | `lab_workers` | Lab | `lab_id` → `labs` |
 | `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |

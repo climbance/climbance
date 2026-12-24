@@ -1,0 +1,184 @@
+"""How one request moves through a system:
+`docs/architecture/api/lab-requests.md`, A running request."""
+
+import logging
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+
+from pydantic import JsonValue
+
+from climb.ids import new_id
+from climb.lab.clock import Clock
+from climb.lab.session import Operation, opened
+from climb.lab.system import System, operation_order
+from climb.schema.lab import RequestState
+
+# execution to simulated time: one real millisecond is one simulated second
+SIMULATED_SECONDS_PER_MS = 1.0
+# one delivery, whatever its size
+DELIVERY_SECONDS = 1.0
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class NewValue:
+    """Given to the request under `name`, or returned by an operation."""
+
+    id: str
+    value: JsonValue
+    operation_id: str | None = None
+    name: str | None = None
+
+
+@dataclass(frozen=True)
+class NewDelivery:
+    """To one input of an operation, or to the answer where none is named."""
+
+    value_id: str
+    sent: float
+    arrives: float
+    operation_id: str | None = None
+    input: str | None = None
+
+
+@dataclass
+class Step:
+    """What happened at one moment, recorded together."""
+
+    at: float
+    values: list[NewValue] = field(default_factory=list[NewValue])
+    # each new operation's worker, by the operation's id
+    operations: dict[str, str] = field(default_factory=dict[str, str])
+    deliveries: list[NewDelivery] = field(default_factory=list[NewDelivery])
+    started: str | None = None
+    ended: str | None = None
+    error: str | None = None
+
+
+@dataclass
+class Planned:
+    """An operation that has not started. `awaited` counts the inputs whose
+    values are not sent yet, and `ready` is when the last one sent arrives."""
+
+    worker: str
+    place: int
+    awaited: int
+    ready: float
+    id: str = field(default_factory=new_id)
+    given: dict[str, JsonValue] = field(default_factory=dict[str, JsonValue])
+
+
+class Plan:
+    def __init__(self, system: System, at: float) -> None:
+        self.system = system
+        self.at = at
+        self.answered = at
+        self._waiting = {
+            worker: Planned(
+                worker=worker,
+                place=place,
+                awaited=sum(each.worker == worker for each in system.connections),
+                ready=at,
+            )
+            for place, worker in enumerate(operation_order(system))
+        }
+
+    def begun(self, inputs: dict[str, JsonValue]) -> Step:
+        step = Step(at=self.at)
+        for each in self._waiting.values():
+            if each.awaited == 0:
+                step.operations[each.id] = each.worker
+        for name, value in inputs.items():
+            self._sent(step, name, NewValue(id=new_id(), name=name, value=value))
+        return step
+
+    def next(self) -> Planned | None:
+        """The operation that became ready first, ties by the system's order.
+        No other can overtake it: one works at a time, and only an operation's
+        end sends more."""
+        ready = [each for each in self._waiting.values() if each.awaited == 0]
+        if not ready:
+            return None
+        first = min(ready, key=lambda each: (each.ready, each.place))
+        return self._waiting.pop(first.worker)
+
+    def ended(self, operation: Planned, at: float, done: Operation) -> Step:
+        step = Step(at=at, ended=operation.id, error=done.error)
+        if done.error is None:
+            value = NewValue(id=new_id(), operation_id=operation.id, value=done.output)
+            self._sent(step, operation.worker, value)
+        return step
+
+    def _sent(self, step: Step, source: str, value: NewValue) -> None:
+        step.values.append(value)
+        arrives = step.at + DELIVERY_SECONDS
+        for each in self.system.connections:
+            if each.source != source:
+                continue
+            to = self._waiting[each.worker]
+            to.awaited -= 1
+            to.ready = max(to.ready, arrives)
+            to.given[each.input] = value.value
+            step.operations[to.id] = to.worker
+            step.deliveries.append(
+                NewDelivery(value.id, step.at, arrives, operation_id=to.id, input=each.input)
+            )
+        if source == self.system.output:
+            step.deliveries.append(NewDelivery(value.id, step.at, arrives))
+            self.answered = arrives
+
+
+async def flowed(
+    plan: Plan,
+    clock: Clock,
+    record: Callable[[Step], Awaitable[None]],
+    advanced: Callable[[], None] = lambda: None,
+    *,
+    broker: str | None = None,
+) -> RequestState:
+    """Runs every operation, and returns once the answer has arrived. `advanced`
+    is told each time the clock is given a further moment to run to."""
+
+    def onwards(until: float) -> None:
+        clock.advance(until)
+        advanced()
+
+    at = plan.at
+    while (operation := plan.next()) is not None:
+        start = max(at, operation.ready)
+        onwards(start)
+        done, took = await _worked(plan.system, operation, start, clock, record, broker)
+        at = start + took
+        onwards(at)
+        await clock.reached()
+        await record(plan.ended(operation, at, done))
+        if done.error is not None:
+            return RequestState.FAILED
+    onwards(max(at, plan.answered))
+    await clock.reached()
+    return RequestState.FINISHED
+
+
+async def _worked(
+    system: System,
+    operation: Planned,
+    start: float,
+    clock: Clock,
+    record: Callable[[Step], Awaitable[None]],
+    broker: str | None,
+) -> tuple[Operation, float]:
+    """The operation's result, and its simulated duration. The sandbox starts
+    while the last input is on its way, and is gone once the code has run."""
+    worker = operation.worker
+    asked = time.perf_counter()
+    async with opened({worker: system.workers[worker]}, broker=broker) as session:
+        logger.info("a lab sandbox was ready in %d ms", (time.perf_counter() - asked) * 1000)
+        await clock.reached()
+        await record(Step(at=start, started=operation.id))
+        sent = time.perf_counter()
+        done = await session.run(worker, operation.given)
+        # a worker that ended its process reported no time of its own
+        took = (time.perf_counter() - sent) * 1000 if done.elapsed_ms is None else done.elapsed_ms
+    return done, took * SIMULATED_SECONDS_PER_MS

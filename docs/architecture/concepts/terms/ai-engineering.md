@@ -43,7 +43,9 @@ Engineering module, and for a run under the harness. Every file in
 - **Revision**: a fixed version of one system, named by a hash of its code and
   connections. A request creates one when it runs an edited system.
 - **Simulated time**: the lab's own clock. One millisecond of a worker's
-  execution takes one simulated second.
+  execution takes one simulated second, and so does one delivery.
+- **Delivery**: one value on its way to one input of a worker, or to the
+  answer.
 
 ## Planned
 

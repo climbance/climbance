@@ -1,0 +1,206 @@
+"""The requests this server is running, one a lab:
+`docs/architecture/api/lab-requests.md`, A running request."""
+
+import asyncio
+import contextlib
+import json
+import logging
+from collections.abc import AsyncGenerator
+
+from anyio import CancelScope
+from anyio.to_thread import run_sync
+from pydantic import JsonValue
+
+from climb.lab.clock import Clock
+from climb.lab.current import LabMissing, LabStore, Versions, system_of
+from climb.lab.flow import Plan, flowed
+from climb.lab.recorded import RecordedRequest, read
+from climb.lab.session import SessionFailed
+from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
+from climb.lab.store import LabHistory
+from climb.lab.system import InvalidSystem, accepted
+from climb.schema.lab import LabRequest, RequestState
+from climb.storage import Database
+
+# the most one worker's output may weigh too
+INPUTS_BYTES = 1 << 20
+# how long the stream of changes stays silent, so nothing between closes it
+SILENT_SECONDS = 15.0
+
+logger = logging.getLogger(__name__)
+
+
+class Live:
+    """A send from its acceptance to the request's end."""
+
+    def __init__(self, client_id: str) -> None:
+        self.client_id = client_id
+        self.request_id: str | None = None
+        self.clock: Clock | None = None
+        self.scope = CancelScope()
+        # recorded, or refused
+        self.answered = asyncio.Event()
+        self.over = asyncio.Event()
+        self.changed = asyncio.Event()
+
+    def tell(self) -> None:
+        self.changed.set()
+        self.changed = asyncio.Event()
+
+
+class LabRuns:
+    """`pace` is simulated seconds per real second."""
+
+    def __init__(self, root: Database, pace: float = 1.0) -> None:
+        self.pace = pace
+        self._labs = LabStore(root)
+        self._history = LabHistory(root)
+        self._steps = LabSteps(root)
+        self._live: dict[str, Live] = {}
+        # a task nothing names can be collected before it ends
+        self._tasks: set[asyncio.Task[None]] = set()
+
+    async def send(
+        self,
+        user_id: str,
+        lab_id: str,
+        client_id: str,
+        versions: Versions,
+        *,
+        broker: str | None = None,
+    ) -> RecordedRequest:
+        """The request as it starts. Raises before anything is recorded where
+        the lab moved, runs another request or cannot run."""
+        lab = await run_sync(self._labs.get, user_id, lab_id)
+        if (first := self._live.get(lab_id)) and first.client_id == client_id:
+            await first.answered.wait()
+        if (before := await run_sync(self._sent, lab_id, client_id)) is not None:
+            return before
+        # ends a request a stopped server left running, which would refuse this
+        await run_sync(self.latest, user_id, lab_id)
+        system, inputs = system_of(lab, versions)
+        _fits(inputs)
+        if lab_id in self._live:
+            raise Busy(lab_id)
+        # held from here, so a second send meanwhile loads no code
+        live = self._live[lab_id] = Live(client_id)
+        try:
+            await accepted(system, broker=broker)
+            live.request_id, plan = await run_sync(
+                self._steps.begin, lab_id, client_id, system, inputs
+            )
+        except AlreadyRecorded:
+            self._left(lab_id, live)
+            recorded = await run_sync(self._sent, lab_id, client_id)
+            assert recorded is not None
+            return recorded
+        except BaseException:
+            self._left(lab_id, live)
+            raise
+        live.clock = Clock(plan.at, self.pace)
+        task = asyncio.create_task(self._ran(lab_id, live, live.request_id, plan, broker))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        live.answered.set()
+        return await run_sync(self.get, user_id, lab_id, live.request_id)
+
+    def latest(self, user_id: str, lab_id: str) -> RecordedRequest | None:
+        record = self._history.latest(self._labs.get(user_id, lab_id).id)
+        return None if record is None else self._read(record)
+
+    def get(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
+        self._labs.get(user_id, lab_id)
+        record = self._history.request(lab_id, request_id)
+        if record is None:
+            raise LabMissing(request_id)
+        return self._read(record)
+
+    async def cancel(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
+        """The request once it has ended, whichever way it did."""
+        await run_sync(self.get, user_id, lab_id, request_id)
+        live = self._live.get(lab_id)
+        if live is not None and live.request_id == request_id:
+            live.scope.cancel()
+            await live.over.wait()
+        return await run_sync(self.get, user_id, lab_id, request_id)
+
+    async def changes(
+        self, user_id: str, lab_id: str, request_id: str
+    ) -> AsyncGenerator[RecordedRequest | None]:
+        """The request as it is, then again at each change until it ends. None
+        where nothing changed for a while."""
+        while True:
+            live = self._live.get(lab_id)
+            # taken before the read, so a change during it is not missed
+            changed = live.changed if live is not None else asyncio.Event()
+            now = await run_sync(self.get, user_id, lab_id, request_id)
+            yield now
+            if now.state is not RequestState.RUNNING:
+                return
+            while not changed.is_set():
+                try:
+                    await asyncio.wait_for(changed.wait(), SILENT_SECONDS)
+                except TimeoutError:
+                    yield None
+
+    async def _ran(
+        self, lab_id: str, live: Live, request_id: str, plan: Plan, broker: str | None
+    ) -> None:
+        clock = live.clock
+        assert clock is not None
+        state = RequestState.CANCELLED
+        try:
+            with live.scope:
+                try:
+                    state = await flowed(
+                        plan,
+                        clock,
+                        lambda step: run_sync(self._steps.step, request_id, step),
+                        live.tell,
+                        broker=broker,
+                    )
+                except SessionFailed as fault:
+                    logger.warning("a lab request lost its sandbox: %s", fault)
+                    state = RequestState.INTERRUPTED
+            await run_sync(self._steps.end, request_id, state, clock.now)
+        except RequestOver:
+            pass
+        except Exception:
+            # the next read of the request ends it as interrupted
+            logger.exception("a lab request stopped")
+        finally:
+            self._left(lab_id, live)
+
+    def _left(self, lab_id: str, live: Live) -> None:
+        del self._live[lab_id]
+        live.answered.set()
+        live.over.set()
+        live.tell()
+
+    def _sent(self, lab_id: str, client_id: str) -> RecordedRequest | None:
+        record = self._history.sent(lab_id, client_id)
+        return None if record is None else self._read(record)
+
+    def _read(self, record: LabRequest) -> RecordedRequest:
+        if record.state is not RequestState.RUNNING:
+            return read(self._history, record)
+        live = self._live.get(record.lab_id)
+        # none named yet: the request is being recorded
+        if live is None or live.request_id not in (None, record.id):
+            # it ended since it was read, or the server running it stopped
+            with contextlib.suppress(RequestOver):
+                self._steps.end(record.id, RequestState.INTERRUPTED)
+            ended = self._history.request(record.lab_id, record.id)
+            if ended is None:
+                raise LabMissing(record.id)
+            return read(self._history, ended)
+        return read(self._history, record, live.clock)
+
+
+def _fits(inputs: dict[str, JsonValue]) -> None:
+    try:
+        size = len(json.dumps(inputs, ensure_ascii=False, allow_nan=False).encode())
+    except ValueError as unwritable:
+        raise InvalidSystem([f"The inputs cannot be kept as JSON: {unwritable}"]) from None
+    if size > INPUTS_BYTES:
+        raise InvalidSystem([f"The inputs are over the limit of {INPUTS_BYTES} bytes."])

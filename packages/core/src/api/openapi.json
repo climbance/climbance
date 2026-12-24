@@ -2737,6 +2737,100 @@
         }
       }
     },
+    "/api/labs/{lab_id}/requests/{request_id}/cancel": {
+      "post": {
+        "summary": "Cancelled",
+        "operationId": "cancelled_api_labs__lab_id__requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/requests/{request_id}/changes": {
+      "get": {
+        "summary": "Changes",
+        "operationId": "changes_api_labs__lab_id__requests__request_id__changes_get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/workers/{name}/revisions": {
       "get": {
         "summary": "Worker Revisions",
@@ -5949,6 +6043,11 @@
             "type": "string",
             "title": "Output"
           },
+          "clock": {
+            "type": "number",
+            "title": "Clock",
+            "default": 0
+          },
           "workers": {
             "items": {
               "$ref": "#/components/schemas/EditedWorker"
@@ -6008,6 +6107,57 @@
         "title": "LabConnection",
         "description": "`source` is a system input, or a worker whose output is passed."
       },
+      "LabDelivery": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "value_id": {
+            "type": "string",
+            "title": "Value Id"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input"
+          },
+          "sent": {
+            "type": "number",
+            "title": "Sent"
+          },
+          "arrives": {
+            "type": "number",
+            "title": "Arrives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "value_id",
+          "sent",
+          "arrives"
+        ],
+        "title": "LabDelivery",
+        "description": "To one input of an operation, or to the answer where none is named."
+      },
       "LabInput": {
         "properties": {
           "name": {
@@ -6038,6 +6188,10 @@
       },
       "LabOperation": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "revision_id": {
             "type": "string",
             "title": "Revision Id"
@@ -6046,25 +6200,30 @@
             "type": "string",
             "title": "Worker"
           },
-          "output": {
-            "anyOf": [
-              {},
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Output"
+          "state": {
+            "$ref": "#/components/schemas/OperationState"
           },
-          "cut_from": {
+          "started": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Cut From"
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
           },
           "error": {
             "anyOf": [
@@ -6076,26 +6235,17 @@
               }
             ],
             "title": "Error"
-          },
-          "simulated_seconds": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Simulated Seconds"
           }
         },
         "type": "object",
         "required": [
+          "id",
           "revision_id",
-          "worker"
+          "worker",
+          "state"
         ],
         "title": "LabOperation",
-        "description": "`cut_from` is the output's full size in bytes, where a part is kept."
+        "description": "`started` and `ended` are simulated time, on the lab's clock."
       },
       "LabRequest": {
         "properties": {
@@ -6120,10 +6270,23 @@
             "type": "string",
             "title": "Revision Id"
           },
-          "inputs": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Inputs"
+          "state": {
+            "$ref": "#/components/schemas/RequestState"
+          },
+          "started": {
+            "type": "number",
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
           },
           "operations": {
             "items": {
@@ -6131,6 +6294,20 @@
             },
             "type": "array",
             "title": "Operations"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/LabValue"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/LabDelivery"
+            },
+            "type": "array",
+            "title": "Deliveries"
           }
         },
         "type": "object",
@@ -6140,11 +6317,14 @@
           "lab_id",
           "client_id",
           "revision_id",
-          "inputs",
-          "operations"
+          "state",
+          "started",
+          "operations",
+          "values",
+          "deliveries"
         ],
         "title": "LabRequest",
-        "description": "One request a lab answered: `api/lab.md`, The recorded requests."
+        "description": "One request through a lab: `api/lab-requests.md`."
       },
       "LabRevision": {
         "properties": {
@@ -6221,6 +6401,57 @@
           "versions"
         ],
         "title": "LabSend"
+      },
+      "LabValue": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "cut_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "title": "LabValue",
+        "description": "Given to the request under `name`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept."
       },
       "LabWorker": {
         "properties": {
@@ -6959,6 +7190,18 @@
         ],
         "title": "OpenGrade",
         "description": "An open question's grade, from the points ticked:\n`content-repo/questions.md`."
+      },
+      "OperationState": {
+        "type": "string",
+        "enum": [
+          "receiving",
+          "working",
+          "finished",
+          "failed",
+          "cancelled",
+          "interrupted"
+        ],
+        "title": "OperationState"
       },
       "Pass": {
         "type": "string",
@@ -7975,6 +8218,54 @@
         "title": "Recalled",
         "description": "One template's recall state: the last reproduction of it, and nothing\nof the ones before, which stay in the log."
       },
+      "RecordedDelivery": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input"
+          },
+          "sent": {
+            "type": "number",
+            "title": "Sent"
+          },
+          "arrives": {
+            "type": "number",
+            "title": "Arrives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "worker",
+          "input",
+          "sent",
+          "arrives"
+        ],
+        "title": "RecordedDelivery",
+        "description": "`source` is a system input or a worker. With no `worker`, the delivery\nis the answer's."
+      },
       "RecordedRequest": {
         "properties": {
           "id": {
@@ -8000,6 +8291,32 @@
             "type": "object",
             "title": "Inputs"
           },
+          "state": {
+            "$ref": "#/components/schemas/RequestState"
+          },
+          "started": {
+            "type": "number",
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
+          },
+          "clock": {
+            "type": "number",
+            "title": "Clock"
+          },
+          "clock_until": {
+            "type": "number",
+            "title": "Clock Until"
+          },
           "output": {
             "$ref": "#/components/schemas/JsonValue"
           },
@@ -8020,6 +8337,13 @@
             },
             "type": "array",
             "title": "Traces"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedDelivery"
+            },
+            "type": "array",
+            "title": "Deliveries"
           }
         },
         "type": "object",
@@ -8029,12 +8353,18 @@
           "revision",
           "system",
           "inputs",
+          "state",
+          "started",
+          "ended",
+          "clock",
+          "clock_until",
           "output",
           "error",
-          "traces"
+          "traces",
+          "deliveries"
         ],
         "title": "RecordedRequest",
-        "description": "`error` is the failing worker's."
+        "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep."
       },
       "RecordedTrace": {
         "properties": {
@@ -8045,6 +8375,31 @@
           "revision": {
             "type": "string",
             "title": "Revision"
+          },
+          "state": {
+            "$ref": "#/components/schemas/OperationState"
+          },
+          "started": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
           },
           "inputs": {
             "additionalProperties": {
@@ -8101,6 +8456,9 @@
         "required": [
           "worker",
           "revision",
+          "state",
+          "started",
+          "ended",
           "inputs",
           "cut_inputs",
           "output",
@@ -8109,7 +8467,7 @@
           "simulated_seconds"
         ],
         "title": "RecordedTrace",
-        "description": "One operation. `cut_from` is the output's full size in bytes where a\npart was kept, and `cut_inputs` names the inputs a cut output reached."
+        "description": "One operation. `inputs` holds each value sent to it so far. `cut_from`\nis the output's full size in bytes where a part was kept, and `cut_inputs`\nnames the inputs a cut output reached."
       },
       "ReferenceOutcome": {
         "type": "string",
@@ -8208,6 +8566,17 @@
           "kept"
         ],
         "title": "RequestRow"
+      },
+      "RequestState": {
+        "type": "string",
+        "enum": [
+          "running",
+          "finished",
+          "failed",
+          "cancelled",
+          "interrupted"
+        ],
+        "title": "RequestState"
       },
       "RequiredBy": {
         "properties": {

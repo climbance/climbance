@@ -10,8 +10,6 @@ of this application.
   alone, and a signed-in learner receives 404.
 - **The feature check sits on the router**, so a route added later is guarded
   without a check of its own.
-- **`GET …/requests/latest` answers the lab's latest request, or null.** It
-  reads the record and runs no worker.
 - **`GET …/workers/{name}/revisions` lists each different code the worker had
   in the lab's revisions**, numbered from 1, oldest first. An edit no request
   ran is not listed.
@@ -63,61 +61,19 @@ and answers from the record. The engine names no particular system.
 - **A worker's own inputs are checked once the session has loaded it.** The API
   process never parses a learner's code. An input with a default can stay
   unconnected.
-- **Workers run one at a time, each after every worker it receives from.**
-  Every worker runs, including one whose output nothing receives.
-- **A failing worker ends the request.** The response holds its error, and the
-  traces up to and including the failed operation.
-- **Each request opens a session of its own.** A worker's globals never reach
-  the next request.
+- **A failing worker ends the request.** Its error is the request's, and the
+  operations that had not run are cancelled.
+- **Every worker runs, including one whose output nothing receives.**
+- **Each operation runs in a session of its own.** A worker's globals never
+  reach the next request, or another worker.
 - **A revision is a hash of the system's code, connections, inputs and
   output.** Undoing an edit gives the earlier revision again, where a running
   number would name one system twice.
-- **One millisecond of execution is one simulated second.** A trace holds the
-  simulated duration alone. The scale is a first guess, to be adjusted once
-  the lab is in use.
-- **A sandbox that fails answers a 503 and no traces.** The fault says nothing
-  about a worker. The API writes the reason to its log.
+- **[Lab requests](lab-requests.md) gives how a request runs**: the lab's
+  clock, the order of the operations and what is recorded.
 - **No cap counts a user's requests.** The author alone reaches the route, and
   the broker runs one session at a time. A cap is needed before a deployment
   switches the `lab` feature on.
-
-## The recorded requests
-
-A request that ran is recorded for its lab in five append-only tables. A
-refused system or a sandbox that failed ran nothing, and leaves no record.
-
-| Table | Holds |
-|---|---|
-| `lab_revisions` | One version of a system, once per lab: its inputs and its output worker |
-| `lab_revision_workers` | Each worker of a revision, with its code |
-| `lab_revision_connections` | Each connection of a revision |
-| `lab_requests` | The revision a request ran on, and its inputs |
-| `lab_operations` | Each operation in order: its worker, output or error, and simulated duration |
-
-- **A system is rows and never one JSON value.** The database then refuses a
-  connection to a missing worker, or an operation of one. A new kind of
-  component adds a table, where JSON would leave every old shape to be read.
-- **An operation names its revision.** A worker edited while a request runs
-  leaves one request with operations of two revisions. Today a request loads
-  every worker as it starts, so its operations share one.
-- **A worker's inputs are read from the connections.** Each input is a request
-  input or an earlier output, unchanged. Storing it again would double the
-  largest values.
-- **The answer to a send is read back from the record.** Opening the lab later
-  shows the same values.
-- **An output over 64 KB is cut in the record, as text.** `cut_from` gives the
-  full size, and `cut_inputs` names the inputs the output reached. The next
-  worker still received the whole output.
-- **A request's inputs are never cut.** The lab opens on them again. Inputs
-  over 1 MiB together are refused before a worker runs.
-- **The page mints `client_id`, and a repeated id answers from the record**,
-  also once the lab was edited.
-- **Two sends of one id at once may both run, and one is recorded.** Running a
-  worker twice costs nothing until a worker calls a paid model.
-- **A send whose connection dropped is still recorded.** The route runs to its
-  end after the browser is gone.
-- **The simulated duration is stored.** A later change of the scale leaves a
-  recorded request as it was shown.
 
 ## The starter
 

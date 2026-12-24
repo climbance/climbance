@@ -648,19 +648,23 @@ doc = "api/lab.md"
 src = [
     "src/climb/api/lab.py",
     "src/climb/lab/__init__.py",
+    "src/climb/lab/clock.py",
     "src/climb/lab/current.py",
+    "src/climb/lab/flow.py",
     "src/climb/lab/recorded.py",
+    "src/climb/lab/running.py",
     "src/climb/lab/session.py",
     "src/climb/lab/starter.py",
+    "src/climb/lab/steps.py",
     "src/climb/lab/store.py",
     "src/climb/lab/system.py",
     "src/climb/lab/table.py",
     "src/climb/schema/lab.py",
 ]
 tables = [
-    "lab_connections", "lab_inputs", "lab_operations", "lab_requests",
-    "lab_revision_connections", "lab_revision_workers", "lab_revisions", "lab_workers",
-    "labs",
+    "lab_connections", "lab_deliveries", "lab_inputs", "lab_operations",
+    "lab_requests", "lab_revision_connections", "lab_revision_workers", "lab_revisions",
+    "lab_values", "lab_workers", "labs",
 ]
 
 [[element]]

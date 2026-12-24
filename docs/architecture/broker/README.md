@@ -77,9 +77,9 @@ broker's source. No field of a request names an image, a mount or a capability.
 - **A lab session is one WebSocket, `/lab-run`, relayed as an AI run is.** The
   first message carries the workers' code. `../api/lab.md` gives the lines.
 - **Lab sessions have a slot of their own, one session at a time.** A session
-  stays open between operations, and under one shared slot every submission
-  would be refused meanwhile. A session waiting for the slot is refused past
-  the same bound as a submission.
+  opens before its worker's inputs arrive, and under one shared slot every
+  submission would wait meanwhile. A session waiting for the slot is refused
+  past the same bound as a submission.
 - **A lab session gets a lower CPU priority than a submission.** The two can
   run together and share the server's cores, which can move a submission's wall
   clock. The effect on verdicts is not measured yet. It is measured before the

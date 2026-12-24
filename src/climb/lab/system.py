@@ -1,4 +1,5 @@
-"""One request through a system of workers: `docs/architecture/api/lab.md`."""
+"""A system of workers, and why one is refused:
+`docs/architecture/api/lab.md`."""
 
 import hashlib
 import json
@@ -6,12 +7,9 @@ from collections.abc import Mapping
 from graphlib import CycleError, TopologicalSorter
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field
 
 from climb.lab.session import Loaded, opened
-
-# execution to simulated time: one real millisecond is one simulated second
-SIMULATED_SECONDS_PER_MS = 1.0
 
 # no null character, which a text column refuses
 type Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[^\x00]+$")]
@@ -59,62 +57,11 @@ class System(BaseModel):
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-class Trace(BaseModel):
-    """One operation. `simulated_seconds` is absent where the worker's process
-    ended with it."""
-
-    worker: str
-    revision: str
-    inputs: dict[str, JsonValue]
-    output: JsonValue = None
-    error: str | None = None
-    simulated_seconds: float | None = None
-
-
-class SystemRun(BaseModel):
-    """What one request did. `error` is the failing worker's."""
-
-    revision: str
-    output: JsonValue = None
-    error: str | None = None
-    traces: list[Trace]
-
-
-async def run_request(
-    system: System, inputs: Mapping[str, JsonValue], *, broker: str | None = None
-) -> SystemRun:
-    order = operation_order(system)
-    _refuse(
-        [f"The request gives no {name}." for name in system.inputs if name not in inputs]
-        + [f"The system has no input {name}." for name in inputs if name not in system.inputs]
-    )
-    revision = system.revision
-    values = dict(inputs)
-    traces: list[Trace] = []
+async def accepted(system: System, *, broker: str | None = None) -> None:
+    """Refuses a system that cannot run, once a session has loaded its code."""
+    operation_order(system)
     async with opened(system.workers, broker=broker) as session:
         _refuse(_unfit(system, session.loaded))
-        for worker in order:
-            given = {
-                each.input: values[each.source]
-                for each in system.connections
-                if each.worker == worker
-            }
-            done = await session.run(worker, given)
-            took = done.elapsed_ms
-            traces.append(
-                Trace(
-                    worker=worker,
-                    revision=revision,
-                    inputs=given,
-                    output=done.output,
-                    error=done.error,
-                    simulated_seconds=None if took is None else took * SIMULATED_SECONDS_PER_MS,
-                )
-            )
-            if done.error is not None:
-                return SystemRun(revision=revision, error=done.error, traces=traces)
-            values[worker] = done.output
-    return SystemRun(revision=revision, output=values[system.output], traces=traces)
 
 
 def operation_order(system: System) -> list[str]:

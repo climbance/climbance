@@ -1,5 +1,5 @@
-"""A user's labs, edited in place, and each lab's history,
-append-only: `docs/architecture/api/lab.md`."""
+"""A user's labs, edited in place, and each lab's history, which no later
+write changes: `docs/architecture/api/lab.md`."""
 
 from sqlalchemy import (
     CheckConstraint,
@@ -7,14 +7,16 @@ from sqlalchemy import (
     Double,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     Table,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
-from climb.schema.lab import InputKind
+from climb.schema.lab import InputKind, OperationState, RequestState
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
 labs = Table(
@@ -24,6 +26,8 @@ labs = Table(
     Column("created_at", timestamp(), nullable=False),
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
     Column("output", Text, nullable=False),
+    # simulated seconds
+    Column("clock", Double, nullable=False, server_default="0"),
     # deferred: a lab is stored before its workers
     ForeignKeyConstraint(
         ["id", "output"],
@@ -114,7 +118,8 @@ lab_revision_connections = Table(
     ),
 )
 
-# JSON, where JSONB reorders an object's fields and refuses a null character
+# this and `lab_operations` are written as they begin and completed once: the
+# trigger `completed_once` refuses a change to a row that has ended
 lab_requests = Table(
     "lab_requests",
     metadata,
@@ -124,9 +129,19 @@ lab_requests = Table(
     Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
     Column("client_id", Text, nullable=False),
     Column("revision_id", Text, ForeignKey("lab_revisions.id"), nullable=False, index=True),
-    Column("inputs", JSON, nullable=False),
+    Column("state", enumerated(RequestState), nullable=False),
+    Column("started", Double, nullable=False),
+    Column("ended", Double),
     UniqueConstraint("lab_id", "client_id"),
     CheckConstraint("client_id <> ''", name="client_named"),
+    CheckConstraint("(ended IS NULL) = (state = 'running')", name="ended_unless_running"),
+    CheckConstraint("ended >= started", name="time_counted"),
+)
+Index(
+    "lab_requests_one_running_idx",
+    lab_requests.c.lab_id,
+    unique=True,
+    postgresql_where=text("state = 'running'"),
 )
 
 # the revision is the operation's own: a worker edited while a request runs
@@ -134,20 +149,56 @@ lab_requests = Table(
 lab_operations = Table(
     "lab_operations",
     metadata,
-    Column("request_id", Text, ForeignKey("lab_requests.id"), primary_key=True),
-    Column("position", Integer, primary_key=True),
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("request_id", Text, ForeignKey("lab_requests.id"), nullable=False, index=True),
     Column("revision_id", Text, nullable=False),
     Column("worker", Text, nullable=False),
-    # a JSON null is a worker's None, and an SQL null a worker that failed
-    Column("output", JSON(none_as_null=False)),
-    Column("cut_from", Integer),
+    Column("state", enumerated(OperationState), nullable=False),
+    Column("started", Double),
+    Column("ended", Double),
     Column("error", Text),
-    Column("simulated_seconds", Double),
     ForeignKeyConstraint(
         ["revision_id", "worker"],
         ["lab_revision_workers.revision_id", "lab_revision_workers.name"],
     ),
-    CheckConstraint("(output IS NULL) <> (error IS NULL)", name="answered_or_failed"),
-    CheckConstraint("cut_from IS NULL OR output IS NOT NULL", name="only_an_output_is_cut"),
-    CheckConstraint("simulated_seconds >= 0", name="time_counted"),
+    CheckConstraint(
+        "(ended IS NULL) = (state IN ('receiving', 'working'))", name="ended_unless_open"
+    ),
+    CheckConstraint(
+        "started IS NOT NULL OR state NOT IN ('working', 'finished', 'failed')",
+        name="started_to_work",
+    ),
+    CheckConstraint("(error IS NOT NULL) = (state = 'failed')", name="error_where_failed"),
+    CheckConstraint("ended >= started", name="time_counted"),
+)
+
+lab_values = Table(
+    "lab_values",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("request_id", Text, ForeignKey("lab_requests.id"), nullable=False, index=True),
+    Column("operation_id", Text, ForeignKey("lab_operations.id"), unique=True),
+    Column("name", Text),
+    # JSON, where JSONB reorders an object's fields and refuses a null
+    # character. A worker's None is a JSON null
+    Column("value", JSON(none_as_null=False), nullable=False),
+    Column("cut_from", Integer),
+    CheckConstraint("(operation_id IS NULL) <> (name IS NULL)", name="given_or_returned"),
+)
+
+lab_deliveries = Table(
+    "lab_deliveries",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("value_id", Text, ForeignKey("lab_values.id"), nullable=False, index=True),
+    Column("operation_id", Text, ForeignKey("lab_operations.id")),
+    Column("input", Text),
+    Column("sent", Double, nullable=False),
+    Column("arrives", Double, nullable=False),
+    UniqueConstraint("operation_id", "input"),
+    CheckConstraint("(operation_id IS NULL) = (input IS NULL)", name="to_an_input_or_the_answer"),
+    CheckConstraint("arrives >= sent", name="time_counted"),
 )

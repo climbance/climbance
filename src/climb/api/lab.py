@@ -3,16 +3,20 @@ on it, so a route added here needs no check of its own."""
 
 import logging
 import os
+from collections.abc import AsyncGenerator
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, switched_on
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
-from climb.lab.recorded import INPUTS_BYTES, RecordedRequest, answered, latest, revisions
+from climb.lab.recorded import RecordedRequest
+from climb.lab.running import INPUTS_BYTES, LabRuns
 from climb.lab.session import SessionFailed
-from climb.lab.store import WorkerRevision
+from climb.lab.steps import Busy
+from climb.lab.store import LabHistory, WorkerRevision
 from climb.lab.system import InvalidSystem
 from climb.schema.lab import Lab
 
@@ -23,6 +27,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(dependencies=[switched_on(Feature.LAB)])
 
 
+def _runs(request: Request) -> LabRuns:
+    return request.app.state.lab_runs
+
+
+type Runs = Annotated[LabRuns, Depends(_runs)]
+
+BUSY = "A request is already running in this lab."
 MOVED = "The lab changed on another device."
 MISSING = "There is no such lab."
 
@@ -87,12 +98,11 @@ class LabSend(BaseModel):
     versions: Versions
 
 
-# async: the run waits seconds on the broker, `api/README.md`, Routes that wait
+# async: loading the code waits on the broker, `api/README.md`, Routes that wait
 @router.post("/labs/{lab_id}/requests")
-async def requested(lab_id: str, body: LabSend, root: Root, user_id: UserId) -> RecordedRequest:
+async def requested(lab_id: str, body: LabSend, runs: Runs, user_id: UserId) -> RecordedRequest:
     try:
-        return await answered(
-            root,
+        return await runs.send(
             user_id,
             lab_id,
             body.client_id,
@@ -105,22 +115,58 @@ async def requested(lab_id: str, body: LabSend, root: Root, user_id: UserId) -> 
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
+    except Busy:
+        raise HTTPException(409, BUSY) from None
     except SessionFailed as fault:
         logger.warning("a lab request got no sandbox: %s", fault)
-        raise HTTPException(503, "The sandbox did not finish the request. Try again.") from fault
+        raise HTTPException(503, "The sandbox did not start the request. Try again.") from fault
 
 
 @router.get("/labs/{lab_id}/requests/latest")
-def latest_request(lab_id: str, root: Root, user_id: UserId) -> RecordedRequest | None:
+def latest_request(lab_id: str, runs: Runs, user_id: UserId) -> RecordedRequest | None:
     try:
-        return latest(root, user_id, lab_id)
+        return runs.latest(user_id, lab_id)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+
+
+@router.post("/labs/{lab_id}/requests/{request_id}/cancel")
+async def cancelled(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -> RecordedRequest:
+    try:
+        return await runs.cancel(user_id, lab_id, request_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+@router.get("/labs/{lab_id}/requests/{request_id}/changes")
+async def changes(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -> StreamingResponse:
+    seen = runs.changes(user_id, lab_id, request_id)
+    try:
+        first = await anext(seen)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+    async def events() -> AsyncGenerator[str]:
+        yield _event(first)
+        async for each in seen:
+            yield _event(each)
+
+    # no-transform: a proxy that compresses the stream would hold events back
+    headers = {"cache-control": "no-cache, no-transform"}
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+
+
+def _event(request: RecordedRequest | None) -> str:
+    # a line starting with a colon is a comment, which a reader skips
+    return ":\n\n" if request is None else f"data: {request.model_dump_json()}\n\n"
 
 
 @router.get("/labs/{lab_id}/workers/{name}/revisions")
 def worker_revisions(lab_id: str, name: str, root: Root, user_id: UserId) -> list[WorkerRevision]:
     try:
-        return revisions(root, user_id, lab_id, name)
+        lab = LabStore(root).get(user_id, lab_id)
+        if name not in {each.name for each in lab.workers}:
+            raise LabMissing(name)
+        return LabHistory(root).codes(lab.id, name)
     except LabMissing:
         raise HTTPException(404, MISSING) from None

@@ -52,7 +52,10 @@ let count = 0
 function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): LabRequest {
   // a second apart, so each is later than the one before
   const created_at = new Date(1_800_000_000_000 + 1000 * ++count).toISOString()
-  const sent = { id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given }
+  const sent = {
+    id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given,
+    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [],
+  }
   const values: Record<string, unknown> = { ...given }
   const traces: LabRequest['traces'] = []
   for (const worker of Object.keys(asked.workers)) {
@@ -64,11 +67,11 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
     traces.push({
       worker, revision: 'r', inputs: received as never, output: failed ? null : (values[worker] as string),
       error: failed ? 'KeyError: 1' : null, simulated_seconds: 0.25,
-      cut_inputs: [], cut_from: null,
+      cut_inputs: [], cut_from: null, state: failed ? 'failed' : 'finished', started: 1, ended: 1.25,
     })
-    if (failed) return { ...sent, output: null, error: 'KeyError: 1', traces }
+    if (failed) return { ...sent, state: 'failed', output: null, error: 'KeyError: 1', traces }
   }
-  return { ...sent, output: values[asked.output] as string, error: null, traces }
+  return { ...sent, state: 'finished', output: values[asked.output] as string, error: null, traces }
 }
 
 // the lab the account holds and its latest request, as the engine keeps them
@@ -77,7 +80,7 @@ let recorded: LabRequest | null
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
-  id: 'l1', user_id: 'u-4f9c2a', created_at: '', connections, output,
+  id: 'l1', user_id: 'u-4f9c2a', created_at: '', clock: 0, connections, output,
   workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
   inputs: inputs.map((name) => {
     const text = typeof samples[name] === 'string'
@@ -306,7 +309,7 @@ it('shows a failing worker, and the workers the request never reached', async ()
   await page.open('output-a')
   api.POST.mockImplementationOnce(async () => answer('a'))
   await page.send()
-  expect(page.strip().textContent).toContain(LAB_WORDS.noAnswer)
+  expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.failed)
   expect(page.panel().textContent).toContain('KeyError: 1')
   // the value is gone from the canvas, and its worker's press is still there
   await press('Escape', page.panel())
@@ -554,4 +557,45 @@ it('reads as a missing page to a user the lab does not answer', async () => {
   const page = await render(null)
   expect(page.editors()).toEqual([])
   expect(page.host.querySelector('h1')?.textContent).toBe(NOT_FOUND)
+})
+
+// the lab's request, begun and with nothing run yet
+const begun = (whole: LabRequest): LabRequest => ({
+  ...whole, state: 'running', ended: null, output: null,
+  traces: whole.traces.map((each) => ({
+    ...each, state: 'receiving', started: null, ended: null, output: null, simulated_seconds: null,
+  })),
+})
+
+it('follows a request until it ends, and takes no other send meanwhile', async () => {
+  const page = await render(SINGLE)
+  vi.useFakeTimers()
+  try {
+    let whole: LabRequest
+    api.POST.mockImplementation(async () => {
+      whole = answer().data
+      recorded = begun(whole)
+      return { data: recorded, response: { status: 200 } }
+    })
+    await page.send()
+    expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.running)
+    await page.send()
+    expect(api.POST).toHaveBeenCalledTimes(1)
+
+    recorded = whole!
+    await act(() => vi.advanceTimersByTimeAsync(600))
+    expect(page.strip().textContent).toContain('code of a(hello)')
+    const reads = api.GET.mock.calls.length
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(api.GET.mock.calls.length).toBe(reads)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('opens on a request still running, and says when the server stopped it', async () => {
+  await render(SINGLE)
+  recorded = { ...begun(answer().data), state: 'interrupted', ended: 1 }
+  const page = await render(SINGLE, undefined, true)
+  expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.interrupted)
 })

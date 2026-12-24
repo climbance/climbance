@@ -54,6 +54,8 @@ class Lab(BaseModel):
     created_at: datetime
     user_id: str
     output: str
+    # the simulated time its last recorded step happened at
+    clock: float = 0
     workers: list[EditedWorker]
     inputs: list[LabInput]
     connections: list[LabConnection]
@@ -74,21 +76,67 @@ class LabRevision(BaseModel):
     connections: list[LabConnection]
 
 
+class RequestState(StrEnum):
+    RUNNING = "running"
+    FINISHED = "finished"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    # the server stopped, or the sandbox answered nothing
+    INTERRUPTED = "interrupted"
+
+
+class OperationState(StrEnum):
+    # its inputs are on their way, or it waits for the compute unit
+    RECEIVING = "receiving"
+    WORKING = "working"
+    FINISHED = "finished"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    INTERRUPTED = "interrupted"
+
+
 class LabOperation(BaseModel):
-    """`cut_from` is the output's full size in bytes, where a part is kept."""
+    """`started` and `ended` are simulated time, on the lab's clock."""
 
     model_config = ConfigDict(frozen=True)
 
+    id: str
     revision_id: str
     worker: str
-    output: Any | None = None
-    cut_from: int | None = None
+    state: OperationState
+    started: float | None = None
+    ended: float | None = None
     error: str | None = None
-    simulated_seconds: float | None = None
+
+
+class LabValue(BaseModel):
+    """Given to the request under `name`, or returned by an operation.
+    `cut_from` is the full size in bytes, where a part is kept."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    operation_id: str | None = None
+    name: str | None = None
+    value: Any
+    cut_from: int | None = None
+
+
+class LabDelivery(BaseModel):
+    """To one input of an operation, or to the answer where none is named."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    value_id: str
+    operation_id: str | None = None
+    input: str | None = None
+    sent: float
+    arrives: float
 
 
 class LabRequest(BaseModel):
-    """One request a lab answered: `api/lab.md`, The recorded requests."""
+    """One request through a lab: `api/lab-requests.md`."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -98,8 +146,12 @@ class LabRequest(BaseModel):
     # minted by the page, so a repeated send is recorded once
     client_id: str
     revision_id: str
-    inputs: dict[str, Any]
+    state: RequestState
+    started: float
+    ended: float | None = None
     operations: list[LabOperation]
+    values: list[LabValue]
+    deliveries: list[LabDelivery]
 
 
 __all__ = [
@@ -107,9 +159,13 @@ __all__ = [
     "InputKind",
     "Lab",
     "LabConnection",
+    "LabDelivery",
     "LabInput",
     "LabOperation",
     "LabRequest",
     "LabRevision",
+    "LabValue",
     "LabWorker",
+    "OperationState",
+    "RequestState",
 ]

@@ -16,6 +16,8 @@ import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
 
 const MOVED = 409
+// how often a running request is read again
+const EVERY = 500
 const ACCOUNT: Account = {
   async read() {
     const { data, error } = await api.GET('/api/lab')
@@ -71,12 +73,6 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   const busy = useRef(false)
   const [sent, setSent] = useState(0)
 
-  // a busy press is disabled, and a phone hides the editor a send came from:
-  // either leaves the keyboard nowhere
-  useEffect(() => {
-    if (sent > 0 && !sending && document.activeElement === document.body) press.current?.focus()
-  }, [sent, sending])
-
   const inputs = useMemo(() => inputsOf(lab, draft), [lab, draft])
 
   // the latest request, which another device may have sent
@@ -86,10 +82,26 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         params: { path: { lab_id: lab.id } },
       })
       if (data) setLatest((held) => newer(held, data))
+      return data
     } catch {
-      // the values shown stay
+      return undefined // the values shown stay
     }
   }, [lab])
+  const running = latest?.state === 'running' ? latest.id : null
+  const working = sending || running !== null
+  useEffect(() => {
+    if (running === null) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let left = false
+    const again = () => {
+      timer = setTimeout(() => void reread().then(() => left || again()), EVERY)
+    }
+    again()
+    return () => {
+      left = true
+      clearTimeout(timer)
+    }
+  }, [running, reread])
   useEffect(() => {
     const seen = () => {
       if (document.visibilityState === 'visible') void reread()
@@ -97,6 +109,12 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     document.addEventListener('visibilitychange', seen)
     return () => document.removeEventListener('visibilitychange', seen)
   }, [reread])
+
+  // a busy press is disabled, and a phone hides the editor a send came from:
+  // either leaves the keyboard nowhere
+  useEffect(() => {
+    if (sent > 0 && !working && document.activeElement === document.body) press.current?.focus()
+  }, [sent, working])
 
   // rendered at once, since what takes the focus next has to be on screen
   const turnTo = (name: string, change = () => {}) =>
@@ -121,7 +139,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   }
 
   async function send() {
-    if (busy.current) return
+    if (busy.current || running !== null) return
     setUnreadable(inputs.unreadable)
     if (inputs.unreadable.length > 0) {
       select({ of: 'input', name: inputs.unreadable[0] })
@@ -151,8 +169,9 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       if (response.status < 500) lost.current = null
       if (data) setLatest((held) => newer(held, data))
       else if (response.status === MOVED) {
-        await Promise.all([edits.refresh(), reread()])
-        setRefused(LAB_WORDS.refreshed)
+        const [now] = await Promise.all([reread(), edits.refresh()])
+        // another tab's request, which this page now follows
+        setRefused(now?.state === 'running' ? described(error) : LAB_WORDS.refreshed)
       } else setRefused(described(error))
     } catch (failure) {
       setRefused(whyFailed(failure))
@@ -183,11 +202,11 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         className="flex h-56 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-44 sm:flex-row"
       >
         <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start">
-          <Button ref={press} busy={sending} onClick={() => void send()}>
+          <Button ref={press} busy={working} onClick={() => void send()}>
             {LAB_WORDS.send}
           </Button>
           <span aria-live="polite" className="text-meta text-muted-foreground">
-            {sending && LAB_WORDS.sending}
+            {working && LAB_WORDS.sending}
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">

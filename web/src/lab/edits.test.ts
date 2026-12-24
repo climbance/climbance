@@ -14,7 +14,7 @@ function held() {
     ['text', { text: 'hello', version: 1 }],
   ])
   const lab = (id = 'l1'): Lab => ({
-    id, user_id: 'u-4f9c2a', created_at: '', output: 'a', connections: [],
+    id, user_id: 'u-4f9c2a', created_at: '', clock: 0, output: 'a', connections: [],
     workers: [{ name: 'a', code: parts.get('a')!.text, version: parts.get('a')!.version }],
     inputs: [{ name: 'text', kind: 'text', ...parts.get('text')! }],
   })

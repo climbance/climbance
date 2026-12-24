@@ -2,15 +2,27 @@ import type { LabRequest } from '@/api/client'
 import type { Edited } from '@/lab/edits'
 import { keyOf } from '@/lab/part'
 
-// one request the engine answered, as it recorded it
+// one request as the engine recorded it, which may still be running
 export type Answered = LabRequest
 
-export const traceOf = (worker: string, { traces }: Answered) =>
-  traces.find((trace) => trace.worker === worker)
+// the operations whose code ran to its end, by worker. The others are still to
+// run, or never will
+export const tracesOf = (latest: Answered | null) =>
+  new Map(
+    latest?.traces
+      .filter(({ state }) => state === 'finished' || state === 'failed')
+      .map((trace) => [trace.worker, trace]),
+  )
+
+export const traceOf = (worker: string, latest: Answered) => tracesOf(latest).get(worker)
 
 // a slow answer about an earlier request never replaces a later one
-export const newer = (held: Answered | null, read: Answered) =>
-  !held || Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
+export function newer(held: Answered | null, read: Answered) {
+  if (!held) return read
+  // two reads of one request can arrive the other way round
+  if (held.id === read.id) return held.state === 'running' ? read : held
+  return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
+}
 
 // each worker's code, by name
 export type Codes = Record<string, string>

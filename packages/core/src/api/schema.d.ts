@@ -1137,6 +1137,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/requests/{request_id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancelled */
+    post: operations['cancelled_api_labs__lab_id__requests__request_id__cancel_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/requests/{request_id}/changes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Changes */
+    get: operations['changes_api_labs__lab_id__requests__request_id__changes_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/workers/{name}/revisions': {
     parameters: {
       query?: never;
@@ -2261,6 +2295,11 @@ export interface components {
       user_id: string;
       /** Output */
       output: string;
+      /**
+       * Clock
+       * @default 0
+       */
+      clock: number;
       /** Workers */
       workers: components['schemas']['EditedWorker'][];
       /** Inputs */
@@ -2281,6 +2320,24 @@ export interface components {
       input: string;
     };
     /**
+     * LabDelivery
+     * @description To one input of an operation, or to the answer where none is named.
+     */
+    LabDelivery: {
+      /** Id */
+      id: string;
+      /** Value Id */
+      value_id: string;
+      /** Operation Id */
+      operation_id?: string | null;
+      /** Input */
+      input?: string | null;
+      /** Sent */
+      sent: number;
+      /** Arrives */
+      arrives: number;
+    };
+    /**
      * LabInput
      * @description `text` is as typed, so it may not be readable as its kind yet.
      */
@@ -2295,25 +2352,26 @@ export interface components {
     };
     /**
      * LabOperation
-     * @description `cut_from` is the output's full size in bytes, where a part is kept.
+     * @description `started` and `ended` are simulated time, on the lab's clock.
      */
     LabOperation: {
+      /** Id */
+      id: string;
       /** Revision Id */
       revision_id: string;
       /** Worker */
       worker: string;
-      /** Output */
-      output?: unknown | null;
-      /** Cut From */
-      cut_from?: number | null;
+      state: components['schemas']['OperationState'];
+      /** Started */
+      started?: number | null;
+      /** Ended */
+      ended?: number | null;
       /** Error */
       error?: string | null;
-      /** Simulated Seconds */
-      simulated_seconds?: number | null;
     };
     /**
      * LabRequest
-     * @description One request a lab answered: `api/lab.md`, The recorded requests.
+     * @description One request through a lab: `api/lab-requests.md`.
      */
     LabRequest: {
       /** Id */
@@ -2329,12 +2387,17 @@ export interface components {
       client_id: string;
       /** Revision Id */
       revision_id: string;
-      /** Inputs */
-      inputs: {
-        [key: string]: unknown;
-      };
+      state: components['schemas']['RequestState'];
+      /** Started */
+      started: number;
+      /** Ended */
+      ended?: number | null;
       /** Operations */
       operations: components['schemas']['LabOperation'][];
+      /** Values */
+      values: components['schemas']['LabValue'][];
+      /** Deliveries */
+      deliveries: components['schemas']['LabDelivery'][];
     };
     /**
      * LabRevision
@@ -2365,6 +2428,23 @@ export interface components {
     LabSend: {
       client_id: components['schemas']['ClientId'];
       versions: components['schemas']['Versions'];
+    };
+    /**
+     * LabValue
+     * @description Given to the request under `name`, or returned by an operation.
+     *     `cut_from` is the full size in bytes, where a part is kept.
+     */
+    LabValue: {
+      /** Id */
+      id: string;
+      /** Operation Id */
+      operation_id?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Value */
+      value: unknown;
+      /** Cut From */
+      cut_from?: number | null;
     };
     /** LabWorker */
     LabWorker: {
@@ -2670,6 +2750,11 @@ export interface components {
      * @enum {string}
      */
     OpenGrade: 'k' | 'p' | 'n';
+    /**
+     * OperationState
+     * @enum {string}
+     */
+    OperationState: 'receiving' | 'working' | 'finished' | 'failed' | 'cancelled' | 'interrupted';
     /**
      * Pass
      * @description The inbox pass identifiers used by API clients.
@@ -3050,8 +3135,27 @@ export interface components {
       verified: boolean;
     };
     /**
+     * RecordedDelivery
+     * @description `source` is a system input or a worker. With no `worker`, the delivery
+     *     is the answer's.
+     */
+    RecordedDelivery: {
+      /** Source */
+      source: string;
+      /** Worker */
+      worker: string | null;
+      /** Input */
+      input: string | null;
+      /** Sent */
+      sent: number;
+      /** Arrives */
+      arrives: number;
+    };
+    /**
      * RecordedRequest
-     * @description `error` is the failing worker's.
+     * @description `error` is the failing worker's. `clock` is the lab's simulated time as
+     *     this was read, and it runs no further than `clock_until` before the next
+     *     step.
      */
     RecordedRequest: {
       /** Id */
@@ -3068,22 +3172,39 @@ export interface components {
       inputs: {
         [key: string]: components['schemas']['JsonValue'];
       };
+      state: components['schemas']['RequestState'];
+      /** Started */
+      started: number;
+      /** Ended */
+      ended: number | null;
+      /** Clock */
+      clock: number;
+      /** Clock Until */
+      clock_until: number;
       output: components['schemas']['JsonValue'];
       /** Error */
       error: string | null;
       /** Traces */
       traces: components['schemas']['RecordedTrace'][];
+      /** Deliveries */
+      deliveries: components['schemas']['RecordedDelivery'][];
     };
     /**
      * RecordedTrace
-     * @description One operation. `cut_from` is the output's full size in bytes where a
-     *     part was kept, and `cut_inputs` names the inputs a cut output reached.
+     * @description One operation. `inputs` holds each value sent to it so far. `cut_from`
+     *     is the output's full size in bytes where a part was kept, and `cut_inputs`
+     *     names the inputs a cut output reached.
      */
     RecordedTrace: {
       /** Worker */
       worker: string;
       /** Revision */
       revision: string;
+      state: components['schemas']['OperationState'];
+      /** Started */
+      started: number | null;
+      /** Ended */
+      ended: number | null;
       /** Inputs */
       inputs: {
         [key: string]: components['schemas']['JsonValue'];
@@ -3145,6 +3266,11 @@ export interface components {
       /** Kept */
       kept: boolean;
     };
+    /**
+     * RequestState
+     * @enum {string}
+     */
+    RequestState: 'running' | 'finished' | 'failed' | 'cancelled' | 'interrupted';
     /** RequiredBy */
     RequiredBy: {
       /** Card */
@@ -6197,6 +6323,70 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cancelled_api_labs__lab_id__requests__request_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedRequest'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  changes_api_labs__lab_id__requests__request_id__changes_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
       /** @description Validation Error */

@@ -87,6 +87,11 @@
   },
   "description": "One lab of a user, as it is now.",
   "properties": {
+    "clock": {
+      "default": 0,
+      "title": "Clock",
+      "type": "number"
+    },
     "connections": {
       "items": {
         "$ref": "#/$defs/LabConnection"

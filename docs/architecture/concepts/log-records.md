@@ -37,7 +37,7 @@ apply that rule per writer before resolving precedence.
   assisted custom run counts separately from these temporary controls.
 
 - **The lab is part of it**: the lab as it is now, each revision of the user's
-  system and each request, as `../api/lab.md` gives them.
+  system and each request, as `../api/lab-requests.md` gives them.
 
 ## Erasure
 
