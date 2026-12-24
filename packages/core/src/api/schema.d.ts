@@ -1086,6 +1086,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/lab/requests/latest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Latest Request */
+    get: operations['latest_request_api_lab_requests_latest_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1835,6 +1852,7 @@ export interface components {
      * @enum {string}
      */
     Client: 'web';
+    ClientId: string;
     Code: string;
     /**
      * Concept
@@ -2154,13 +2172,101 @@ export interface components {
       path: 'solve.py';
     };
     JsonValue: unknown;
-    /** LabRequest */
+    /**
+     * LabConnection
+     * @description `source` is a system input, or a worker whose output is passed.
+     */
+    LabConnection: {
+      /** Source */
+      source: string;
+      /** Worker */
+      worker: string;
+      /** Input */
+      input: string;
+    };
+    /**
+     * LabOperation
+     * @description `cut_from` is the output's full size in bytes, where a part is kept.
+     */
+    LabOperation: {
+      /** Revision Id */
+      revision_id: string;
+      /** Worker */
+      worker: string;
+      /** Output */
+      output?: unknown | null;
+      /** Cut From */
+      cut_from?: number | null;
+      /** Error */
+      error?: string | null;
+      /** Simulated Seconds */
+      simulated_seconds?: number | null;
+    };
+    /**
+     * LabRequest
+     * @description One request a lab answered: `api/lab.md`, The recorded requests.
+     */
     LabRequest: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Client Id */
+      client_id: string;
+      /** Revision Id */
+      revision_id: string;
+      /** Inputs */
+      inputs: {
+        [key: string]: unknown;
+      };
+      /** Operations */
+      operations: components['schemas']['LabOperation'][];
+    };
+    /**
+     * LabRevision
+     * @description One fixed version of a learner's system. `revision` is its hash.
+     */
+    LabRevision: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /** Revision */
+      revision: string;
+      /** Inputs */
+      inputs: string[];
+      /** Output */
+      output: string;
+      /** Workers */
+      workers: components['schemas']['LabWorker'][];
+      /** Connections */
+      connections: components['schemas']['LabConnection'][];
+    };
+    /** LabSend */
+    LabSend: {
+      client_id: components['schemas']['ClientId'];
       system: components['schemas']['System'];
       /** Inputs */
       inputs: {
         [key: string]: components['schemas']['JsonValue'];
       };
+    };
+    /** LabWorker */
+    LabWorker: {
+      /** Name */
+      name: string;
+      /** Code */
+      code: string;
     };
     /**
      * Label
@@ -2839,6 +2945,55 @@ export interface components {
       verified: boolean;
     };
     /**
+     * RecordedRequest
+     * @description `error` is the failing worker's.
+     */
+    RecordedRequest: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Revision */
+      revision: string;
+      system: components['schemas']['System'];
+      /** Inputs */
+      inputs: {
+        [key: string]: components['schemas']['JsonValue'];
+      };
+      output: components['schemas']['JsonValue'];
+      /** Error */
+      error: string | null;
+      /** Traces */
+      traces: components['schemas']['RecordedTrace'][];
+    };
+    /**
+     * RecordedTrace
+     * @description One operation. `cut_from` is the output's full size in bytes where a
+     *     part was kept, and `cut_inputs` names the inputs a cut output reached.
+     */
+    RecordedTrace: {
+      /** Worker */
+      worker: string;
+      /** Revision */
+      revision: string;
+      /** Inputs */
+      inputs: {
+        [key: string]: components['schemas']['JsonValue'];
+      };
+      /** Cut Inputs */
+      cut_inputs: string[];
+      output: components['schemas']['JsonValue'];
+      /** Cut From */
+      cut_from: number | null;
+      /** Error */
+      error: string | null;
+      /** Simulated Seconds */
+      simulated_seconds: number | null;
+    };
+    /**
      * ReferenceOutcome
      * @description How the reference solution answered a test run's own case.
      * @enum {string}
@@ -3447,19 +3602,6 @@ export interface components {
       output: components['schemas']['Name'];
     };
     /**
-     * SystemRun
-     * @description What one request did. `error` is the failing worker's.
-     */
-    SystemRun: {
-      /** Revision */
-      revision: string;
-      output?: components['schemas']['JsonValue'];
-      /** Error */
-      error?: string | null;
-      /** Traces */
-      traces: components['schemas']['Trace'][];
-    };
-    /**
      * Taken
      * @description The pick the board showed, which the user took.
      */
@@ -3656,26 +3798,6 @@ export interface components {
       pauses?: components['schemas']['Pause'][];
     };
     /**
-     * Trace
-     * @description One operation. `simulated_seconds` is absent where the worker's process
-     *     ended with it.
-     */
-    Trace: {
-      /** Worker */
-      worker: string;
-      /** Revision */
-      revision: string;
-      /** Inputs */
-      inputs: {
-        [key: string]: components['schemas']['JsonValue'];
-      };
-      output?: components['schemas']['JsonValue'];
-      /** Error */
-      error?: string | null;
-      /** Simulated Seconds */
-      simulated_seconds?: number | null;
-    };
-    /**
      * Tried
      * @description One case of a test run as the page shows it: the case whole, and what
      *     the code did on it. The reference's error is stored and never served: its
@@ -3810,6 +3932,16 @@ export interface components {
       module_orders: components['schemas']['ModuleOrder'][];
       /** Setting Changes */
       setting_changes: components['schemas']['SettingChange'][];
+      /**
+       * Lab Revisions
+       * @default []
+       */
+      lab_revisions: components['schemas']['LabRevision'][];
+      /**
+       * Lab Requests
+       * @default []
+       */
+      lab_requests: components['schemas']['LabRequest'][];
     };
     /** ValidationError */
     ValidationError: {
@@ -5809,7 +5941,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['LabRequest'];
+        'application/json': components['schemas']['LabSend'];
       };
     };
     responses: {
@@ -5819,7 +5951,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['SystemRun'];
+          'application/json': components['schemas']['RecordedRequest'];
         };
       };
       /** @description Validation Error */
@@ -5829,6 +5961,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  latest_request_api_lab_requests_latest_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedRequest'] | null;
         };
       };
     };

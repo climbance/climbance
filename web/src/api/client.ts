@@ -53,8 +53,10 @@ export type Me = components['schemas']['Me']
 export type Feature = components['schemas']['Feature']
 export type LabStarter = components['schemas']['Starter']
 export type LabSystem = components['schemas']['System']
-export type SystemRun = components['schemas']['SystemRun']
-export type Trace = components['schemas']['Trace']
+export type LabRequest = components['schemas']['RecordedRequest']
+// what the lab's page reads of a request
+export type SystemRun = Pick<LabRequest, 'output' | 'error' | 'traces'>
+export type Trace = components['schemas']['RecordedTrace']
 
 export function candidates(technique: string, signal: AbortSignal) {
   return api.GET('/api/techniques/{technique}/candidates', {

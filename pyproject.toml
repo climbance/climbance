@@ -298,6 +298,8 @@ ignore_names = [
     "acted",
     # the board draws the cards it shows from these, and no module reads them
     "in_progress", "more",
+    # the next page task draws where an input was cut
+    "cut_inputs",
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
     # uvicorn's server reads it to stop

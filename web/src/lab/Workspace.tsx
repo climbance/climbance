@@ -86,7 +86,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
     const asked = { ...system, workers: draft.workers }
     try {
       const { data, error } = await api.POST('/api/lab/requests', {
-        body: { system: asked, inputs: inputs.values },
+        body: { client_id: crypto.randomUUID(), system: asked, inputs: inputs.values },
       })
       if (data) {
         setLatest({ system: asked, inputs: inputs.values, run: data })

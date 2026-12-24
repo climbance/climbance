@@ -13,7 +13,8 @@ from climb.lab.session import Loaded, opened
 # execution to simulated time: one real millisecond is one simulated second
 SIMULATED_SECONDS_PER_MS = 1.0
 
-type Name = Annotated[str, Field(min_length=1, max_length=64)]
+# no null character, which a text column refuses
+type Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[^\x00]+$")]
 type Code = Annotated[str, Field(max_length=65_536)]
 
 

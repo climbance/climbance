@@ -50,6 +50,7 @@ from climb.schema import (
     Topic,
     Verification,
 )
+from climb.schema.lab import LabRequest, LabRevision
 
 # every record a store holds. Seeds and configurations are inputs, not records
 RECORDS: list[type[BaseModel]] = [
@@ -95,6 +96,8 @@ RECORDS: list[type[BaseModel]] = [
     LimitRaise,
     ModuleOrder,
     SettingChange,
+    LabRevision,
+    LabRequest,
 ]
 SNAPSHOTS = Path(__file__).parent / "schemas"
 

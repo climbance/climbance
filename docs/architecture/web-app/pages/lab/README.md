@@ -51,8 +51,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
   request, the draft is compared with the starter.
 - **A refused system leaves the traces in place.** The reason reads above the
   answer. A refused request ran no operation to show.
-- **The traces end with the page.** A reload keeps the draft and loses them,
-  since nothing stores a request yet.
+- **The traces end with the page.** A reload keeps the draft and loses them.
+  **Planned**: the page opens on the latest request the engine recorded.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
 

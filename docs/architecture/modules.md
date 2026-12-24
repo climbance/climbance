@@ -92,10 +92,8 @@ flowchart LR
         climb_verifications["verifications"]
         climb_writing_history["writing_history"]
     end
-    subgraph g4["API and Sandbox"]
+    subgraph g4["API, Sandbox and Command line"]
         climb_lab["lab"]
-    end
-    subgraph g5["API, Sandbox and Command line"]
         climb_runner["runner"]
     end
     climb_api --> climb_assistant
@@ -103,7 +101,6 @@ flowchart LR
     climb_api --> climb_difficulty
     climb_api --> climb_drafts
     climb_api --> climb_feedback
-    climb_api --> climb_lab
     climb_api --> climb_ladder_rows
     climb_api --> climb_pick
     climb_api --> climb_recall

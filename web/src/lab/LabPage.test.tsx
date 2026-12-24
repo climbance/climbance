@@ -49,10 +49,11 @@ function ran(asked: LabSystem, inputs: Record<string, unknown>, failing?: string
     traces.push({
       worker, revision: 'r', inputs: given as never, output: failed ? null : (values[worker] as string),
       error: failed ? 'KeyError: 1' : null, simulated_seconds: 0.25,
+      cut_inputs: [], cut_from: null,
     })
-    if (failed) return { revision: 'r', output: null, error: 'KeyError: 1', traces }
+    if (failed) return { output: null, error: 'KeyError: 1', traces }
   }
-  return { revision: 'r', output: values[asked.output] as string, error: null, traces }
+  return { output: values[asked.output] as string, error: null, traces }
 }
 
 let cleanup = async () => {}

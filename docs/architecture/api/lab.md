@@ -13,15 +13,18 @@ of this application.
 - **`/api/lab/starter` answers the system the lab opens on, with the inputs of
   its first request.** The starter lives in the engine as data, and no store
   holds it.
+- **`/api/lab/requests/latest` answers the user's latest request, or null.** It
+  reads the record and runs no worker.
 
 ## A request through a system
 
-`POST /api/lab/requests` takes a system and its inputs, runs the request and
-answers the output with the traces. The system is data the client sends, so
-the engine names no particular system and stores none.
+`POST /api/lab/requests` takes a system and its inputs, runs the request,
+records it and answers from the record. The system is data the client sends, so
+the engine names no particular system.
 
 ```json
 {
+  "client_id": "<minted by the page>",
   "system": {
     "inputs": ["text"],
     "workers": {"split": "<code>", "count": "<code>"},
@@ -51,8 +54,8 @@ the engine names no particular system and stores none.
 - **Each request opens a session of its own.** A worker's globals never reach
   the next request.
 - **A revision is a hash of the system's code, connections, inputs and
-  output.** Undoing an edit gives the earlier revision again. A running number
-  was rejected, since nothing stores the last one given.
+  output.** Undoing an edit gives the earlier revision again, where a running
+  number would name one system twice.
 - **One millisecond of execution is one simulated second.** A trace holds the
   simulated duration alone. The scale is a first guess, to be adjusted once
   the lab is in use.
@@ -61,6 +64,43 @@ the engine names no particular system and stores none.
 - **No cap counts a user's requests.** The author alone reaches the route, and
   the broker runs one session at a time. A cap is needed before a deployment
   switches the `lab` feature on.
+
+## The recorded requests
+
+A request that ran is recorded for its user in five append-only tables. A
+refused system or a sandbox that failed ran nothing, and leaves no record.
+
+| Table | Holds |
+|---|---|
+| `lab_revisions` | One version of a system, once per user: its inputs and its output worker |
+| `lab_revision_workers` | Each worker of a revision, with its code |
+| `lab_connections` | Each connection of a revision |
+| `lab_requests` | The revision a request ran on, and its inputs |
+| `lab_operations` | Each operation in order: its worker, output or error, and simulated duration |
+
+- **A system is rows and never one JSON value.** The database then refuses a
+  connection to a missing worker, or an operation of one. A new kind of
+  component adds a table, where JSON would leave every old shape to be read.
+- **An operation names its revision.** A worker edited while a request runs
+  leaves one request with operations of two revisions.
+- **A worker's inputs are read from the connections.** Each input is a request
+  input or an earlier output, unchanged. Storing it again would double the
+  largest values.
+- **The answer to a send is read back from the record.** Opening the lab later
+  shows the same values.
+- **An output over 64 KB is cut in the record, as text.** `cut_from` gives the
+  full size, and `cut_inputs` names the inputs the output reached. The next
+  worker still received the whole output.
+- **A request's inputs are never cut.** The lab opens on them again. Inputs over
+  1 MiB together are refused before a worker runs.
+- **The page mints `client_id`, and a repeated id answers from the record.** An
+  id sent again with other content is refused with a 409.
+- **Two sends of one id at once may both run, and one is recorded.** Running a
+  worker twice costs nothing until a worker calls a paid model.
+- **A send whose connection dropped is still recorded.** The route runs to its
+  end after the browser is gone.
+- **The simulated duration is stored.** A later change of the scale leaves a
+  recorded request as it was shown.
 
 ## The starter
 

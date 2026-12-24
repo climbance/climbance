@@ -46,6 +46,7 @@ class links to the file that specifies the record.
 | [Users](../api/sign-in.md) | user | private | created once | the store |
 | [Identities](../api/sign-in.md) | user | private | revised in place: the email at each sign-in | the store |
 | [Sessions](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
+| [Lab revisions and requests](../api/lab.md#the-recorded-requests) | user | private | append-only | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
 | [Answers, stints, module statuses, focuses, lesson marks, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |
 
@@ -69,6 +70,9 @@ class links to the file that specifies the record.
   results, a card's templates.** A list of strings is a `text[]` column.
 - **JSONB holds a value only where the value is JSON of any shape by design, as
   a test case's arguments and its expected value are.**
+- **A lab's values are `JSON`.** `JSONB` reorders an object's fields and refuses
+  a null character, and a worker's output is recorded as the worker returned
+  it.
 - **A seeded content row may also hold its authored structure as JSONB: a
   question's format fields and detail, and a module's graph.** The seed
   validates each against a typed record before storing it, and no query

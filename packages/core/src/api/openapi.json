@@ -2533,7 +2533,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LabRequest"
+                "$ref": "#/components/schemas/LabSend"
               }
             }
           },
@@ -2545,7 +2545,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SystemRun"
+                  "$ref": "#/components/schemas/RecordedRequest"
                 }
               }
             }
@@ -2556,6 +2556,32 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lab/requests/latest": {
+      "get": {
+        "summary": "Latest Request",
+        "operationId": "latest_request_api_lab_requests_latest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RecordedRequest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Request Api Lab Requests Latest Get"
                 }
               }
             }
@@ -4868,6 +4894,12 @@
         ],
         "title": "Client"
       },
+      "ClientId": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
       "Code": {
         "type": "string",
         "maxLength": 65536
@@ -5645,8 +5677,204 @@
         "title": "InsertSuggestion"
       },
       "JsonValue": {},
+      "LabConnection": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "input": {
+            "type": "string",
+            "title": "Input"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "worker",
+          "input"
+        ],
+        "title": "LabConnection",
+        "description": "`source` is a system input, or a worker whose output is passed."
+      },
+      "LabOperation": {
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "output": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          },
+          "cut_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut From"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "simulated_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision_id",
+          "worker"
+        ],
+        "title": "LabOperation",
+        "description": "`cut_from` is the output's full size in bytes, where a part is kept."
+      },
       "LabRequest": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/LabOperation"
+            },
+            "type": "array",
+            "title": "Operations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "user_id",
+          "client_id",
+          "revision_id",
+          "inputs",
+          "operations"
+        ],
+        "title": "LabRequest",
+        "description": "One request a lab answered: `api/lab.md`, The recorded requests."
+      },
+      "LabRevision": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/LabWorker"
+            },
+            "type": "array",
+            "title": "Workers"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "title": "Connections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "user_id",
+          "revision",
+          "inputs",
+          "output",
+          "workers",
+          "connections"
+        ],
+        "title": "LabRevision",
+        "description": "One fixed version of a learner's system. `revision` is its hash."
+      },
+      "LabSend": {
+        "properties": {
+          "client_id": {
+            "$ref": "#/components/schemas/ClientId"
+          },
           "system": {
             "$ref": "#/components/schemas/System"
           },
@@ -5661,10 +5889,29 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "client_id",
           "system",
           "inputs"
         ],
-        "title": "LabRequest"
+        "title": "LabSend"
+      },
+      "LabWorker": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "code"
+        ],
+        "title": "LabWorker"
       },
       "Label": {
         "properties": {
@@ -6271,7 +6518,8 @@
       "Name": {
         "type": "string",
         "maxLength": 64,
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^[^\\x00]+$"
       },
       "Named": {
         "properties": {
@@ -7399,6 +7647,142 @@
         ],
         "title": "Recalled",
         "description": "One template's recall state: the last reproduction of it, and nothing\nof the ones before, which stay in the log."
+      },
+      "RecordedRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "system": {
+            "$ref": "#/components/schemas/System"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedTrace"
+            },
+            "type": "array",
+            "title": "Traces"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "revision",
+          "system",
+          "inputs",
+          "output",
+          "error",
+          "traces"
+        ],
+        "title": "RecordedRequest",
+        "description": "`error` is the failing worker's."
+      },
+      "RecordedTrace": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "cut_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cut Inputs"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "cut_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut From"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "simulated_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "revision",
+          "inputs",
+          "cut_inputs",
+          "output",
+          "cut_from",
+          "error",
+          "simulated_seconds"
+        ],
+        "title": "RecordedTrace",
+        "description": "One operation. `cut_from` is the output's full size in bytes where a\npart was kept, and `cut_inputs` names the inputs a cut output reached."
       },
       "ReferenceOutcome": {
         "type": "string",
@@ -8946,42 +9330,6 @@
         ],
         "title": "System"
       },
-      "SystemRun": {
-        "properties": {
-          "revision": {
-            "type": "string",
-            "title": "Revision"
-          },
-          "output": {
-            "$ref": "#/components/schemas/JsonValue"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "traces": {
-            "items": {
-              "$ref": "#/components/schemas/Trace"
-            },
-            "type": "array",
-            "title": "Traces"
-          }
-        },
-        "type": "object",
-        "required": [
-          "revision",
-          "traces"
-        ],
-        "title": "SystemRun",
-        "description": "What one request did. `error` is the failing worker's."
-      },
       "Taken": {
         "properties": {
           "card_slug": {
@@ -9508,58 +9856,6 @@
         ],
         "title": "Timer"
       },
-      "Trace": {
-        "properties": {
-          "worker": {
-            "type": "string",
-            "title": "Worker"
-          },
-          "revision": {
-            "type": "string",
-            "title": "Revision"
-          },
-          "inputs": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "type": "object",
-            "title": "Inputs"
-          },
-          "output": {
-            "$ref": "#/components/schemas/JsonValue"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "simulated_seconds": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Simulated Seconds"
-          }
-        },
-        "type": "object",
-        "required": [
-          "worker",
-          "revision",
-          "inputs"
-        ],
-        "title": "Trace",
-        "description": "One operation. `simulated_seconds` is absent where the worker's process\nended with it."
-      },
       "Tried": {
         "properties": {
           "case_id": {
@@ -9909,6 +10205,22 @@
             },
             "type": "array",
             "title": "Setting Changes"
+          },
+          "lab_revisions": {
+            "items": {
+              "$ref": "#/components/schemas/LabRevision"
+            },
+            "type": "array",
+            "title": "Lab Revisions",
+            "default": []
+          },
+          "lab_requests": {
+            "items": {
+              "$ref": "#/components/schemas/LabRequest"
+            },
+            "type": "array",
+            "title": "Lab Requests",
+            "default": []
           }
         },
         "type": "object",

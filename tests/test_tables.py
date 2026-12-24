@@ -50,6 +50,13 @@ from climb.knowledge.table import (
     subtopics,
     topics,
 )
+from climb.lab.table import (
+    lab_connections,
+    lab_operations,
+    lab_requests,
+    lab_revision_workers,
+    lab_revisions,
+)
 from climb.log.assistant.table import (
     assistant_suggestions,
     assistant_turns,
@@ -150,6 +157,7 @@ from climb.schema import (
     Verification,
 )
 from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
+from climb.schema.lab import LabConnection, LabOperation, LabRequest, LabRevision, LabWorker
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
 from climb.storage import appended_column, call_column, enumerated, metadata, timestamp
@@ -268,6 +276,15 @@ STORED: list[Stored] = [
     Stored(LimitRaise, limit_raises),
     Stored(ModuleOrder, module_orders),
     Stored(SettingChange, setting_changes),
+    Stored(LabRevision, lab_revisions, elsewhere=frozenset({"workers", "connections"})),
+    Stored(LabWorker, lab_revision_workers, structural=frozenset({"revision_id", "position"})),
+    Stored(LabConnection, lab_connections, structural=frozenset({"revision_id", "position"})),
+    Stored(LabRequest, lab_requests, elsewhere=frozenset({"operations"})),
+    Stored(
+        LabOperation,
+        lab_operations,
+        structural=frozenset({"request_id", "position"}),
+    ),
 ]
 
 
@@ -800,6 +817,8 @@ APPEND_ONLY = {
     "limit_raises",
     "module_orders",
     "setting_changes",
+    "lab_revisions",
+    "lab_requests",
 }
 
 
@@ -812,7 +831,7 @@ def test_every_append_only_table_and_no_other_keeps_its_append_order():
 
 
 # the rows a parent is stored with, append-only as the parent is: a run's case
-# results, and the probes a card run was given
+# results, the probes a card run was given, and the parts of a lab's record
 CASE_RESULTS = {
     "verification_case_results",
     "attempt_verification_case_results",
@@ -821,6 +840,9 @@ CASE_RESULTS = {
     "test_run_cases",
     "card_run_probes",
     "difficulty_rating_draws",
+    "lab_revision_workers",
+    "lab_connections",
+    "lab_operations",
 }
 
 

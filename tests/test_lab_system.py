@@ -172,19 +172,19 @@ def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
 def test_the_route_answers_the_run_or_why_the_system_was_refused(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     client = browsing(database, USER, features=["lab"])
-    body = {"system": CHAIN.model_dump(), "inputs": {"n": 3}}
+    body = {"client_id": "c1", "system": CHAIN.model_dump(), "inputs": {"n": 3}}
 
     ran = client.post("/api/lab/requests", json=body)
     assert ran.status_code == 200 and ran.json()["output"] == 8
 
-    refused = client.post("/api/lab/requests", json=body | {"inputs": {}})
+    refused = client.post("/api/lab/requests", json=body | {"client_id": "c2", "inputs": {}})
     assert (refused.status_code, refused.json()) == (422, {"detail": "The request gives no n."})
 
 
 def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypatch):
     monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
     client = browsing(database, USER, features=["lab"])
-    body = {"system": SINGLE.model_dump(), "inputs": {"n": 3}}
+    body = {"client_id": "c1", "system": SINGLE.model_dump(), "inputs": {"n": 3}}
 
     failed = client.post("/api/lab/requests", json=body)
     assert failed.status_code == 503
@@ -194,7 +194,9 @@ def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypat
 def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     client = browsing(database, USER, features=["lab"])
-    ran = client.post("/api/lab/requests", json=client.get("/api/lab/starter").json())
+    ran = client.post(
+        "/api/lab/requests", json=client.get("/api/lab/starter").json() | {"client_id": "c1"}
+    )
     assert ran.status_code == 200 and ran.json()["output"] == "The maximum pressure is 6 bar."
 
 

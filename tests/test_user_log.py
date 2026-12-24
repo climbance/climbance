@@ -178,6 +178,8 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
         "limit_raises": [],
         "module_orders": [],
         "setting_changes": [],
+        "lab_revisions": [],
+        "lab_requests": [],
     }
 
 
@@ -211,6 +213,11 @@ def test_erasing_counts_what_left_each_table(practised):
         "run_faults": 0,
         "card_run_probes": 0,
         "card_runs": 0,
+        "lab_operations": 0,
+        "lab_requests": 0,
+        "lab_connections": 0,
+        "lab_revision_workers": 0,
+        "lab_revisions": 0,
         "answers": 1,
         "stints": 1,
         "module_status_changes": 1,

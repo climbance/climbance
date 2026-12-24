@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel
 from sqlalchemy import Boolean, Column, DateTime, Enum, Float, Integer, String, Table
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
 from climb.schema import MachineProvenance
 from climb.schema.authored import Authored
@@ -107,15 +107,15 @@ def _typed(column: Column[Any], annotation: object) -> bool:
         annotation = typing.get_args(annotation)[0]
     if annotation is Any:
         # JSON of any shape: a stored `null` is a value, so NOT NULL still holds
-        return isinstance(kind, JSONB)
+        return isinstance(kind, JSON)
     if typing.get_origin(annotation) is dict or _authored(annotation):
         # any shape, or a seeded row's authored structure: `database/README.md`
-        return isinstance(kind, JSONB)
+        return isinstance(kind, JSON)
     if typing.get_origin(annotation) is list:
         (item,) = typing.get_args(annotation)
         if item is Any or typing.get_origin(item) is dict:
             # a list of JSON objects, such as an extraction task's schema
-            return isinstance(kind, JSONB)
+            return isinstance(kind, JSON)
         return isinstance(kind, ARRAY) and _typed(Column("item", kind.item_type), item)
     if isinstance(annotation, type) and issubclass(annotation, StrEnum):
         return isinstance(kind, Enum) and list(kind.enums) == [

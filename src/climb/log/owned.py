@@ -18,6 +18,14 @@ from climb.knowledge.table import (
     setting_changes,
     stints,
 )
+from climb.lab.store import LabHistory
+from climb.lab.table import (
+    lab_connections,
+    lab_operations,
+    lab_requests,
+    lab_revision_workers,
+    lab_revisions,
+)
 from climb.log.assistant import events_for, suggestions_for, turns
 from climb.log.assistant.table import (
     assistant_requests,
@@ -93,6 +101,7 @@ from climb.schema import (
     Timer,
 )
 from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
+from climb.schema.lab import LabRequest, LabRevision
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -144,6 +153,9 @@ class UserLog(BaseModel):
     limit_raises: list[LimitRaise]
     module_orders: list[ModuleOrder]
     setting_changes: list[SettingChange]
+    # the lab's history: `api/lab.md`
+    lab_revisions: list[LabRevision] = []
+    lab_requests: list[LabRequest] = []
 
 
 def whole_log(root: Database, user_id: str) -> UserLog:
@@ -198,6 +210,8 @@ def _export(root: Database, user_id: str) -> UserLog:
             "run_faults": RunFaultLog(root).for_user(user_id),
             "test_runs": TestRunLog(root).for_user(user_id),
             "calls": called,
+            "lab_revisions": LabHistory(root).revisions(user_id),
+            "lab_requests": LabHistory(root).requests(user_id),
             # rows, each validated into the record its field names
             **{name: _knowledge(root, table, user_id) for name, table in KNOWLEDGE.items()},
         }
@@ -248,6 +262,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     timed = select(timers.c.id).where(timers.c.user_id == user_id)
     recalled = select(recall_attempts.c.id).where(recall_attempts.c.user_id == user_id)
     practised = select(recall_practices.c.id).where(recall_practices.c.user_id == user_id)
+    built = select(lab_revisions.c.id).where(lab_revisions.c.user_id == user_id)
+    asked = select(lab_requests.c.id).where(lab_requests.c.user_id == user_id)
     counted: dict[str, int] = {}
     # the one delete the append-only tables let through, and for this
     # transaction alone
@@ -297,6 +313,11 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (run_faults, run_faults.c.user_id == user_id),
         (card_run_probes, card_run_probes.c.card_run_id.in_(started)),
         (card_runs, card_runs.c.user_id == user_id),
+        (lab_operations, lab_operations.c.request_id.in_(asked)),
+        (lab_requests, lab_requests.c.user_id == user_id),
+        (lab_connections, lab_connections.c.revision_id.in_(built)),
+        (lab_revision_workers, lab_revision_workers.c.revision_id.in_(built)),
+        (lab_revisions, lab_revisions.c.user_id == user_id),
         *((table, table.c.user_id == user_id) for table in KNOWLEDGE.values()),
     ):
         counted[table.name] = conn.execute(delete(table).where(where)).rowcount

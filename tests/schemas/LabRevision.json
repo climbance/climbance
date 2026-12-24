@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "LabConnection": {
+      "description": "`source` is a system input, or a worker whose output is passed.",
+      "properties": {
+        "input": {
+          "title": "Input",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "worker": {
+          "title": "Worker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "worker",
+        "input"
+      ],
+      "title": "LabConnection",
+      "type": "object"
+    },
+    "LabWorker": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "code"
+      ],
+      "title": "LabWorker",
+      "type": "object"
+    }
+  },
+  "description": "One fixed version of a learner's system. `revision` is its hash.",
+  "properties": {
+    "connections": {
+      "items": {
+        "$ref": "#/$defs/LabConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "output": {
+      "title": "Output",
+      "type": "string"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "string"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    },
+    "workers": {
+      "items": {
+        "$ref": "#/$defs/LabWorker"
+      },
+      "title": "Workers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "user_id",
+    "revision",
+    "inputs",
+    "output",
+    "workers",
+    "connections"
+  ],
+  "title": "LabRevision",
+  "type": "object"
+}
