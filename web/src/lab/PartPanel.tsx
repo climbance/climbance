@@ -1,16 +1,18 @@
 import { LAB_WORDS } from '@climb/core'
-import type { Ref } from 'react'
+import { useRef, type RefObject } from 'react'
 
-import { CodeEditor } from '@/components/CodeEditor'
+import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { PythonCode } from '@/components/PythonCode'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { Answered } from '@/lab/answered'
 import type { Editable, Edited } from '@/lab/edits'
+import { CodeActions } from '@/lab/CodeActions'
 import { keyOf, type Part } from '@/lab/part'
 import { Answer, Output, Readings } from '@/lab/Readings'
 import { Value } from '@/lab/Value'
+import { cn } from '@/lib/utils'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
 export function PartPanel({
@@ -25,10 +27,11 @@ export function PartPanel({
   unreadable,
   edited,
   latest,
+  codeActions,
 }: {
   part: Part | null
   // takes the focus as a part opens
-  heading: Ref<HTMLHeadingElement>
+  heading: RefObject<HTMLHeadingElement | null>
   // what the author edits, by a part's key
   parts: ReadonlyMap<string, Edited>
   statusOf: (part: Edited) => 'saved' | 'saving' | 'unsaved' | null
@@ -41,7 +44,11 @@ export function PartPanel({
   // by a part's key
   edited: ReadonlySet<string>
   latest: Answered | null
+  // for an open function: its lab, and the code Discard returns to
+  codeActions: false | undefined | { lab: string; ran?: string }
 }) {
+  const editors = useRef(new Map<string, EditorHandle>())
+
   const held = part ? parts.get(keyOf(part)) : undefined
   const status = held && statusOf(held)
   const wrong = part?.of === 'input' && unreadable.includes(part.name)
@@ -54,11 +61,29 @@ export function PartPanel({
       }}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
+      {/* a phone gives a function's presses a row of their own, so its name reads whole */}
       {part ? (
-        <div className="flex h-8 shrink-0 items-center border-b text-meta">
-          <h2 ref={heading} tabIndex={-1} className="flex h-full min-w-0 flex-1 items-center px-3 text-meta font-medium -outline-offset-3!">
+        <div className="flex shrink-0 flex-wrap items-center justify-end border-b text-meta">
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            className={cn(
+              'flex h-8 min-w-0 flex-1 items-center px-3 text-meta font-medium -outline-offset-3!',
+              codeActions && 'max-sm:basis-full',
+            )}
+          >
             <span className="truncate">{LAB_WORDS.part[part.of](part.name)}</span>
           </h2>
+          {codeActions && held && !held.conflict && (
+            <CodeActions
+              key={part.name}
+              {...codeActions}
+              worker={part.name}
+              text={held.text}
+              onReplace={(code) => editors.current.get(part.name)?.replace(code, false)}
+              onGone={() => heading.current?.focus()}
+            />
+          )}
           {status && <span className="shrink-0 px-3 text-muted-foreground">{LAB_WORDS.saved[status]}</span>}
         </div>
       ) : (
@@ -70,6 +95,9 @@ export function PartPanel({
       {[...parts.values()].filter((each) => each.part.of === 'worker').map(({ part: { name }, text, replaced, part: worker }) => (
         <div key={`${name}:${replaced}`} data-worker={name} hidden={part?.of !== 'worker' || part.name !== name} className="min-h-0 flex-1">
           <CodeEditor
+            handle={(editor) => {
+              if (editor) editors.current.set(name, editor)
+            }}
             initial={() => text}
             onChange={(code) => onEdit(worker, code)}
             onSubmit={onSend}

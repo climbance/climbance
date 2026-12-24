@@ -7,7 +7,7 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { editedParts, newer, type Answered } from '@/lab/answered'
+import { editedParts, newer, ranCode, type Answered, type Codes } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account } from '@/lab/edits'
@@ -36,7 +36,7 @@ const ACCOUNT: Account = {
 
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
+export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered | null; starter: Codes }) {
   const system = useMemo(
     () => ({
       inputs: lab.inputs.map(({ name }) => name),
@@ -163,8 +163,8 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
   }
 
   const edited = useMemo(
-    () => editedParts(parts, inputs.values, latest),
-    [parts, inputs, latest],
+    () => editedParts(parts, inputs.values, latest, starter),
+    [parts, inputs, latest, starter],
   )
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -222,6 +222,12 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
       unreadable={unreadable}
       edited={edited}
       latest={latest}
+      codeActions={
+        part?.of === 'worker' && {
+          lab: lab.id,
+          ran: ranCode(part.name, latest, starter),
+        }
+      }
     />
   )
   return (

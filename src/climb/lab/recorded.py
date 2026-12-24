@@ -8,8 +8,8 @@ from typing import Any
 from anyio.to_thread import run_sync
 from pydantic import BaseModel, JsonValue
 
-from climb.lab.current import LabStore, Versions, system_of
-from climb.lab.store import AlreadyRecorded, LabHistory
+from climb.lab.current import LabMissing, LabStore, Versions, system_of
+from climb.lab.store import AlreadyRecorded, LabHistory, WorkerRevision
 from climb.lab.system import Connection, InvalidSystem, System, run_request
 from climb.schema.lab import LabRequest
 from climb.storage import Database
@@ -73,6 +73,13 @@ def latest(root: Database, user_id: str, lab_id: str) -> RecordedRequest | None:
     history = LabHistory(root)
     record = history.latest(LabStore(root).get(user_id, lab_id).id)
     return None if record is None else _read(history, record)
+
+
+def revisions(root: Database, user_id: str, lab_id: str, worker: str) -> list[WorkerRevision]:
+    lab = LabStore(root).get(user_id, lab_id)
+    if worker not in {each.name for each in lab.workers}:
+        raise LabMissing(worker)
+    return LabHistory(root).codes(lab.id, worker)
 
 
 def _fits(inputs: dict[str, JsonValue]) -> None:

@@ -1137,6 +1137,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/workers/{name}/revisions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Worker Revisions */
+    get: operations['worker_revisions_api_labs__lab_id__workers__name__revisions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4083,6 +4100,21 @@ export interface components {
       version: number;
     };
     /**
+     * WorkerRevision
+     * @description One code a worker had in the lab's revisions, and when it first did.
+     */
+    WorkerRevision: {
+      /** Number */
+      number: number;
+      /** Code */
+      code: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
      * WritingState
      * @description How far a problem has been written. One state per step that can fail,
      *     in the order `cli/generation/states.md` gives; `landed` is where
@@ -6165,6 +6197,38 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  worker_revisions_api_labs__lab_id__workers__name__revisions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkerRevision'][];
         };
       };
       /** @description Validation Error */

@@ -77,7 +77,7 @@ def test_one_system_sent_twice_is_one_revision(lab, database):
     send(lab, SINGLE, "c1")
     second = send(lab, SINGLE, "c2", n=5).json()
 
-    assert (counted(database, lab_requests), counted(database, lab_revisions)) == (2, 1)
+    assert (counted(database, lab_requests), counted(database, lab_revisions)) == (2, 2)
     assert latest(lab).json() == second
 
 
@@ -109,7 +109,7 @@ def test_a_refused_system_and_a_failed_sandbox_leave_no_record(lab, database, mo
     monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
     assert send(lab, SINGLE).status_code == 503
 
-    assert (counted(database, lab_requests), counted(database, lab_revisions)) == (0, 0)
+    assert (counted(database, lab_requests), counted(database, lab_revisions)) == (0, 1)
 
 
 @pytest.mark.parametrize(
@@ -170,6 +170,7 @@ def test_an_operation_reads_back_by_its_own_revision(lab, database):
             text(
                 "INSERT INTO lab_revisions (id, created_at, lab_id, revision, inputs, output)"
                 " SELECT 'later', now(), lab_id, :hash, inputs, output FROM lab_revisions"
+                " WHERE id = (SELECT revision_id FROM lab_requests)"
             ),
             {"hash": edited.revision},
         )
@@ -241,15 +242,15 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
     kept = send(other, CHAIN).json()
 
     read = whole_log(database, USER)
-    (revision,), (request,) = read.lab_revisions, read.lab_requests
+    (_, revision), (request,) = read.lab_revisions, read.lab_requests
     assert [each.name for each in revision.workers] == list(CHAIN.workers)
     assert [each.worker for each in request.operations] == ["a", "b"]
     assert [[each.name for each in one.inputs] for one in read.labs] == [["n"]]
 
     left = erased(database, USER)
     assert {name: rows for name, rows in left.items() if name.startswith("lab_")} == {
-        "lab_operations": 2, "lab_requests": 1, "lab_revision_connections": 2,
-        "lab_revision_workers": 2, "lab_revisions": 1,
+        "lab_operations": 2, "lab_requests": 1, "lab_revision_connections": 5,
+        "lab_revision_workers": 4, "lab_revisions": 2,
         "lab_connections": 2, "lab_inputs": 1, "lab_workers": 2,
     }  # fmt: skip
     assert latest(lab).json() is None
@@ -260,7 +261,7 @@ def test_a_revision_names_an_output_among_its_workers(lab, database):
     """Checked as the transaction commits, since the revision comes first."""
     send(lab, SINGLE)
     columns = "id, created_at, lab_id, revision, inputs, output"
-    row = "SELECT 'other', now(), lab_id, 'r', inputs, 'missing' FROM lab_revisions"
+    row = "SELECT 'other', now(), lab_id, 'r', inputs, 'missing' FROM lab_revisions LIMIT 1"
     with pytest.raises(IntegrityError, match="lab_revisions_output_fkey"), database.begin() as conn:
         conn.execute(text(f"INSERT INTO lab_revisions ({columns}) {row}"))
 

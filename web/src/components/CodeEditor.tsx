@@ -7,7 +7,11 @@ import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } fro
 import { editorLook, readOnlyLook } from '@/components/editorLook'
 
 // replacing the document is one transaction, so the editor's undo takes it back
-export type EditorHandle = { replace: (code: string) => void; insert: (code: string) => void }
+export type EditorHandle = {
+  // `focus` off leaves a phone's keyboard down
+  replace: (code: string, focus?: boolean) => void
+  insert: (code: string) => void
+}
 
 type Props = {
   // read once, at mount: a function lets a remounted editor take what was
@@ -48,11 +52,11 @@ export function CodeEditor({
   const host = useRef<HTMLDivElement>(null)
   const live = useRef<EditorView | null>(null)
   useImperativeHandle(handle, () => ({
-    replace(code) {
+    replace(code, focus = true) {
       const view = live.current
       if (!view) return
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } })
-      view.focus()
+      if (focus) view.focus()
     },
     insert(code) {
       const view = live.current

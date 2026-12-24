@@ -10,8 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, switched_on
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
-from climb.lab.recorded import INPUTS_BYTES, RecordedRequest, answered, latest
+from climb.lab.recorded import INPUTS_BYTES, RecordedRequest, answered, latest, revisions
 from climb.lab.session import SessionFailed
+from climb.lab.store import WorkerRevision
 from climb.lab.system import InvalidSystem
 from climb.schema.lab import Lab
 
@@ -113,5 +114,13 @@ async def requested(lab_id: str, body: LabSend, root: Root, user_id: UserId) -> 
 def latest_request(lab_id: str, root: Root, user_id: UserId) -> RecordedRequest | None:
     try:
         return latest(root, user_id, lab_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+@router.get("/labs/{lab_id}/workers/{name}/revisions")
+def worker_revisions(lab_id: str, name: str, root: Root, user_id: UserId) -> list[WorkerRevision]:
+    try:
+        return revisions(root, user_id, lab_id, name)
     except LabMissing:
         raise HTTPException(404, MISSING) from None

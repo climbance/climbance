@@ -42,8 +42,9 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
   appears while the user types, and goes once a request runs the edit or the
-  user undoes it. Before the first request, the dot marks a
-  part edited since the starter was copied.
+  user undoes it. Before the first request, a function is
+  compared with the starter. An input is marked once edited, since the history
+  keeps no input's first text.
 - **A refused system leaves the traces in place.** The reason reads above the
   answer. A refused request ran no operation to show.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
@@ -85,6 +86,21 @@ The account holds the lab, and the page saves each edit to it.
   than the page shows.
 - **The panel's heading says whether the part is saved.** No message announces
   a save, since one follows each pause.
+
+## Discarding and restoring code
+
+A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them.
+
+- **Discard returns the code to what the latest request ran**, or to the starter
+  before any request. It shows while the function has a dot.
+- **Versions lists each different code the function ran with**, newest first.
+  Choosing one puts the code in the editor and runs nothing.
+- **Undo stands in Discard's place after either**, until the user types or opens
+  another part. A confirmation would ask before every use of a step that can be
+  taken back.
+- **The editor takes the new code as one change**, so its own undo reverses it.
+- **An input offers neither.** The history keeps an input's value and not the
+  text as typed.
 
 ## The diagram
 

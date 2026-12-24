@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { LAB_WORDS, NOT_FOUND } from '@climb/core'
-import { act } from 'react'
+import { act, type Ref } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -12,14 +12,25 @@ const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
-// a press types into the editor, and the text it opened with reads back
-vi.mock('@/components/CodeEditor', () => ({
-  CodeEditor: ({ initial, onChange }: { initial: () => string; onChange: (code: string) => void }) => (
-    <button data-editor onClick={() => onChange('edited')}>
-      {initial()}
-    </button>
-  ),
-}))
+// a press types into the editor, and the text it holds reads back
+vi.mock('@/components/CodeEditor', async () => {
+  const { useImperativeHandle, useState } = await import('react')
+  return {
+    CodeEditor: ({ initial, onChange, handle }: { initial: () => string; onChange: (code: string) => void; handle?: Ref<{ replace: (code: string) => void }> }) => {
+      const [text, setText] = useState(initial)
+      const replace = (code: string) => {
+        setText(code)
+        onChange(code)
+      }
+      useImperativeHandle(handle, () => ({ replace }))
+      return (
+        <button data-editor onClick={() => replace('edited')}>
+          {text}
+        </button>
+      )
+    },
+  }
+})
 
 const system = (workers: string[], links: [string, string][], output: string): LabSystem => ({
   inputs: ['text'],
@@ -63,6 +74,8 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 // the lab the account holds and its latest request, as the engine keeps them
 let account: Lab
 let recorded: LabRequest | null
+// each code its worker ran with, oldest first
+let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', connections, output,
   workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
@@ -82,6 +95,8 @@ function answer(failing?: string) {
   )
   const { connections, output } = account
   recorded = ran({ inputs: Object.keys(inputs), workers, connections, output }, inputs, failing)
+  for (const [name, code] of Object.entries(workers))
+    if (!revisions[name].includes(code)) revisions[name].push(code)
   return { data: recorded, response: { status: 200 } }
 }
 
@@ -121,9 +136,12 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   if (shown && !kept) {
     account = lab(shown, inputs)
     recorded = null
+    revisions = Object.fromEntries(Object.entries(shown.workers).map(([name, code]) => [name, [code]]))
   }
-  api.GET.mockImplementation(async (path: string) => {
+  api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { name: string } } }) => {
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
+    if (path.endsWith('/revisions'))
+      return { data: revisions[asked!.params!.path.name].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.endsWith('/latest')) return { data: recorded }
     return shown ? { data: account } : { error: { detail: 'Not Found' } }
   })
@@ -452,6 +470,70 @@ it.each([
   // answered, so the next send is a request of its own
   await page.send()
   expect(new Set(ids()).size).toBe(3)
+})
+
+const named = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('button, [role=menuitem]')].find((each) => each.textContent?.trim() === name)
+const click = (name: string) => act(async () => named(name)!.click())
+const versions = async () => {
+  await act(async () => {
+    named(`${LAB_WORDS.versions} ▾`)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  })
+  return [...document.querySelectorAll('[role=menuitem]')].map((each) => each.textContent)
+}
+
+it('discards an edit to the starter before any request, and undoes it', async () => {
+  const page = await render(CHAIN)
+  await page.open('worker-a')
+  expect(named(LAB_WORDS.discard)).toBeUndefined()
+  await page.edit(0)
+  await click(LAB_WORDS.discard)
+  expect(page.editors()[0].textContent).toBe('code of a')
+  expect(marks(page)).toEqual([])
+  await click(LAB_WORDS.undo)
+  expect(page.editors()[0].textContent).toBe('edited')
+  expect(marks(page)).toEqual(['a'])
+  expect(named(LAB_WORDS.undo)).toBeUndefined()
+
+  await click(LAB_WORDS.discard)
+  await cleanup()
+  expect(account.workers[0].code).toBe('code of a')
+  expect(marks(await again(CHAIN))).toEqual([])
+})
+
+it('discards an edit to what the latest request ran, and offers no undo elsewhere', async () => {
+  const page = await render(CHAIN)
+  await page.edit(0)
+  await page.send()
+  elsewhere('a', 'theirs')
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await page.open('worker-a')
+  await click(LAB_WORDS.discard)
+  expect(page.editors()[0].textContent).toBe('edited')
+  await page.open('worker-b')
+  await page.open('worker-a')
+  expect(named(LAB_WORDS.undo)).toBeUndefined()
+})
+
+it('lists the code a function ran with, newest first, and restores one without running it', async () => {
+  const page = await render(CHAIN)
+  await page.open('worker-a')
+  await page.edit(0)
+  await page.send()
+  api.POST.mockClear()
+  const listed = await versions()
+  expect(listed).toEqual([LAB_WORDS.version(2, 'x').replace('x', ''), LAB_WORDS.version(1, '')].map((each) => expect.stringContaining(each)))
+  await click(LAB_WORDS.version(1, ''))
+  expect(page.editors()[0].textContent).toBe('code of a')
+  expect(marks(page)).toEqual(['a'])
+  expect(api.POST).not.toHaveBeenCalled()
+  // the closing menu returns the focus a moment later
+  await vi.waitFor(() => expect(document.activeElement).toBe(named(`${LAB_WORDS.versions} ▾`)))
+  await click(LAB_WORDS.undo)
+  expect(page.editors()[0].textContent).toBe('edited')
+  expect(marks(page)).toEqual([])
+  // the press is gone, so the heading takes the focus
+  expect(document.activeElement).toBe(page.panel().querySelector('h2'))
 })
 
 it('says where the record cut an output', async () => {

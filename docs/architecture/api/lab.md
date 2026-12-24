@@ -12,6 +12,9 @@ of this application.
   without a check of its own.
 - **`GET …/requests/latest` answers the lab's latest request, or null.** It
   reads the record and runs no worker.
+- **`GET …/workers/{name}/revisions` lists each different code the worker had
+  in the lab's revisions**, numbered from 1, oldest first. An edit no request
+  ran is not listed.
 
 ## A user's labs
 
@@ -22,6 +25,8 @@ place.
 - **`GET /api/lab` answers the user's lab, copied from the starter on the first
   visit.** A later starter changes no existing lab. No route creates a second
   lab yet.
+- **A new lab records the starter as its first revision**, so an edit made
+  before any request can be discarded.
 - **Every other route names its lab, as `/api/labs/{lab_id}/…`.** Another
   user's lab reads as missing.
 - **`PUT` on `…/workers/{name}` and `…/inputs/{name}` saves one part**, with

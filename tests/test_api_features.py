@@ -15,6 +15,7 @@ GATED = [
     ("POST", "/api/labs/l1/requests", {}),
     ("GET", "/api/labs/l1/requests/latest", None),
     ("PUT", "/api/labs/l1/workers/a", {}),
+    ("GET", "/api/labs/l1/workers/a/revisions", None),
     ("PUT", "/api/labs/l1/inputs/a", {}),
 ]
 

@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import JsonValue
+from pydantic import BaseModel, JsonValue
 from sqlalchemy import Column, ColumnElement, Connection, Select, Table, null, select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -30,6 +30,14 @@ class AlreadyRecorded(Exception):
     """Another send of the same id was recorded first."""
 
 
+class WorkerRevision(BaseModel):
+    """One code a worker had in the lab's revisions, and when it first did."""
+
+    number: int
+    code: str
+    created_at: datetime
+
+
 class LabHistory:
     """Append-only: a revision and a request are each written once, whole."""
 
@@ -40,7 +48,7 @@ class LabHistory:
         self, lab_id: str, client_id: str, system: System, inputs: dict[str, Any], run: SystemRun
     ) -> LabRequest:
         with self.root.begin() as conn:
-            revision_id = _revision(conn, lab_id, system)
+            revision_id = revised(conn, lab_id, system)
             request_id = new_id()
             added = conn.execute(
                 insert(lab_requests)
@@ -93,6 +101,23 @@ class LabHistory:
         with self.root.connect() as conn:
             return _revisions(conn, lab_revisions.c.lab_id.in_(owned_labs(user_id)))
 
+    def codes(self, lab_id: str, worker: str) -> list[WorkerRevision]:
+        """Each different code the worker was recorded with, oldest first."""
+        query = (
+            select(lab_revision_workers.c.code, lab_revisions.c.created_at)
+            .join(lab_revisions, lab_revisions.c.id == lab_revision_workers.c.revision_id)
+            .where(lab_revisions.c.lab_id == lab_id, lab_revision_workers.c.name == worker)
+            .order_by(lab_revisions.c.appended)
+        )
+        with self.root.connect() as conn:
+            first: dict[str, datetime] = {}
+            for code, created_at in conn.execute(query):
+                first.setdefault(code, created_at)
+        return [
+            WorkerRevision(number=number, code=code, created_at=created_at)
+            for number, (code, created_at) in enumerate(first.items(), 1)
+        ]
+
     def ran(self, request: LabRequest) -> dict[str, LabRevision]:
         """Each revision the request's operations ran on, by its id."""
         named = {request.revision_id, *(each.revision_id for each in request.operations)}
@@ -118,7 +143,7 @@ def kept(output: JsonValue) -> tuple[JsonValue, int | None]:
     return encoded[:OUTPUT_KEPT].decode(errors="ignore"), size
 
 
-def _revision(conn: Connection, lab_id: str, system: System) -> str:
+def revised(conn: Connection, lab_id: str, system: System) -> str:
     """The id of the system's revision, stored where the lab had none."""
     named = (lab_revisions.c.lab_id == lab_id) & (lab_revisions.c.revision == system.revision)
     held = select(lab_revisions.c.id).where(named)

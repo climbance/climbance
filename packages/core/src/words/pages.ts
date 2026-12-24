@@ -87,6 +87,12 @@ export const LAB_WORDS = {
     mine: 'Keep mine',
     theirs: 'Use the saved one',
   },
+  // back to the code the latest request ran, or to code that ran before
+  discard: 'Discard',
+  undo: 'Undo',
+  versions: 'Versions',
+  listing: 'Loading…',
+  version: (number: number, when: string) => `Version ${number} · ${number === 1 ? 'starter' : when}`,
   refreshed: 'The lab changed on another device, and the page now shows it. Send the request again.',
   send: 'Send the request',
   sending: 'The system is working…',

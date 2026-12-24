@@ -107,5 +107,34 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
     assert other.get("/api/lab").json()["id"] != lab_id
     assert other.put(f"/api/labs/{lab_id}/workers/ranker", json=edit).status_code == 404
     assert other.get(f"/api/labs/{lab_id}/requests/latest").status_code == 404
+    assert other.get(f"/api/labs/{lab_id}/workers/ranker/revisions").status_code == 404
     assert other.post(f"/api/labs/{lab_id}/requests", json=send).status_code == 404
     assert held(lab)["ranker"]["version"] == 1
+
+
+def codes(client, worker: str) -> list[tuple[int, str]]:
+    path = f"/api/labs/{client.get('/api/lab').json()['id']}/workers/{worker}/revisions"
+    return [(each["number"], each["code"]) for each in client.get(path).json()]
+
+
+def test_a_new_lab_lists_the_starter_as_each_worker_s_first_revision(lab):
+    for name, code in STARTER.system.workers.items():
+        assert codes(lab, name) == [(1, code)]
+    lab_id = lab.get("/api/lab").json()["id"]
+    assert lab.get(f"/api/labs/{lab_id}/workers/missing/revisions").status_code == 404
+
+
+def test_a_worker_lists_each_code_that_ran_once(lab):
+    """An edit no request ran is not one, nor is an edit to another worker."""
+    laid(lab, CHAIN)
+    sent(lab, "c1")
+    first = held(lab)["a"]["code"]
+    second = "def a(n):\n    return n + 10\n"
+    put(lab, "workers/a", json={"code": "unsent", "version": 1})
+    put(lab, "workers/a", json={"code": second, "version": 2})
+    sent(lab, "c2")
+    put(lab, "workers/a", json={"code": first, "version": 3})
+    sent(lab, "c3")
+
+    assert codes(lab, "a") == [(1, first), (2, second)]
+    assert len(codes(lab, "b")) == 1

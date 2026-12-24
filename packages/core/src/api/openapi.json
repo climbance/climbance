@@ -2736,6 +2736,58 @@
           }
         }
       }
+    },
+    "/api/labs/{lab_id}/workers/{name}/revisions": {
+      "get": {
+        "summary": "Worker Revisions",
+        "operationId": "worker_revisions_api_labs__lab_id__workers__name__revisions_get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkerRevision"
+                  },
+                  "title": "Response Worker Revisions Api Labs  Lab Id  Workers  Name  Revisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10661,6 +10713,31 @@
           "version"
         ],
         "title": "WorkerEdit"
+      },
+      "WorkerRevision": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "code",
+          "created_at"
+        ],
+        "title": "WorkerRevision",
+        "description": "One code a worker had in the lab's revisions, and when it first did."
       },
       "WritingState": {
         "type": "string",

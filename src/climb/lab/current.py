@@ -10,7 +10,7 @@ from sqlalchemy import Column, Connection, Table, func, insert, select, update
 
 from climb.ids import new_id
 from climb.lab.starter import STARTER, Starter
-from climb.lab.store import owned_labs
+from climb.lab.store import owned_labs, revised
 from climb.lab.system import Connection as SystemConnection
 from climb.lab.system import InvalidSystem, System
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
@@ -132,6 +132,8 @@ def _copied(conn: Connection, user_id: str, starter: Starter) -> None:
         )
     )
     filled(conn, lab_id, starter)
+    # the code an edit made before any request is discarded to
+    revised(conn, lab_id, system)
 
 
 def filled(conn: Connection, lab_id: str, starter: Starter) -> None:
