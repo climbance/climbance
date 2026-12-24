@@ -40,7 +40,7 @@ export function PartPanel({
   unreadable: string[]
   // by a part's key
   edited: ReadonlySet<string>
-  latest?: Answered
+  latest: Answered | null
 }) {
   const held = part ? parts.get(keyOf(part)) : undefined
   const status = held && statusOf(held)

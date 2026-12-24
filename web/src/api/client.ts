@@ -54,8 +54,6 @@ export type Feature = components['schemas']['Feature']
 export type Lab = components['schemas']['Lab']
 export type LabSystem = components['schemas']['System']
 export type LabRequest = components['schemas']['RecordedRequest']
-// what the lab's page reads of a request
-export type SystemRun = Pick<LabRequest, 'system' | 'inputs' | 'output' | 'error' | 'traces'>
 export type Trace = components['schemas']['RecordedTrace']
 
 export function candidates(technique: string, signal: AbortSignal) {

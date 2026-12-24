@@ -31,7 +31,7 @@ import { shapeOf } from '@/lab/shape'
 import { fitted, kept, opening, panned, revealing, zoomed, type Size, type View } from '@/lab/view'
 import { cn } from '@/lib/utils'
 
-type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest?: Answered }
+type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest: Answered | null }
 
 // how far an arrow key moves the canvas, and a press of a button zooms it
 const STEP = 48

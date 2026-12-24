@@ -27,6 +27,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
 
 - **The page draws whatever system the API serves.** It reads the workers, the
   inputs and the traces from the data, and knows no system by name.
+- **The page calls a worker a function.** Every worker is one today, and a
+  system used as a worker would read by another name.
 - **The user edits code and inputs alone.** The page has no control to add or
   remove a worker or a connection.
 - **An edit applies from the next request.** A request loads the lab as it
@@ -40,14 +42,26 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
   appears while the user types, and goes once a request runs the edit or the
-  user undoes it. The tab keeps what last ran, so a reload keeps the
-  dots. Before the first request, the lab as the tab opened it is compared.
+  user undoes it. Before the first request, the dot marks a
+  part edited since the starter was copied.
 - **A refused system leaves the traces in place.** The reason reads above the
   answer. A refused request ran no operation to show.
-- **The traces end with the page.** A reload keeps the edits and loses them.
-  **Planned**: the page opens on the latest request the engine recorded.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
+
+## Reopening the lab
+
+- **The page opens on the latest request the engine recorded**, over the lab as
+  it is now. A reload or another device then shows the same values, answer and
+  dots, and no worker runs. The browser stores none of them, since a stored
+  copy could disagree with the record.
+- **A page turned back to reads the latest request again**, since another device
+  can have sent one.
+- **A send whose answer was lost keeps its id for the next send.** The engine
+  then answers from the record if the first send ran. An edit in between gives
+  the next send an id of its own.
+- **A value cut in the record says so under it.** The engine keeps the start of
+  a long output, which would otherwise read as the whole.
 
 ## Saving an edit
 

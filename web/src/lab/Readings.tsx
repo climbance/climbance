@@ -12,9 +12,13 @@ import { cn } from '@/lib/utils'
 // each is memoised: the page renders on every keystroke, and an output can be
 // long. All three read the latest request
 
-export const Answer = memo(function Answer({ latest: { output, error } }: { latest: Answered }) {
-  return error == null ? (
-    <Value of={output} />
+export const Answer = memo(function Answer({ latest }: { latest: Answered }) {
+  const trace = traceOf(latest.system.output, latest)
+  return latest.error == null ? (
+    <>
+      <Value of={latest.output} />
+      <Cut from={trace?.cut_from} />
+    </>
   ) : (
     <p className="text-meta text-destructive">{LAB_WORDS.noAnswer}</p>
   )
@@ -61,6 +65,7 @@ export const Readings = memo(function Readings({
             <dt className="text-meta text-muted-foreground">{name}</dt>
             <dd>
               <Value of={value} />
+              {trace.cut_inputs.includes(name) && <Note>{LAB_WORDS.cutInput}</Note>}
             </dd>
           </div>
         ))}
@@ -84,7 +89,10 @@ export const Readings = memo(function Readings({
 
 const Returned = ({ trace }: { trace: Trace }) =>
   trace.error == null ? (
-    <Value of={trace.output} />
+    <>
+      <Value of={trace.output} />
+      <Cut from={trace.cut_from} />
+    </>
   ) : (
     <pre className="max-h-64 overflow-auto rounded-md bg-error-container p-3 font-mono text-code break-words whitespace-pre-wrap text-on-error-container">
       {trace.error}
@@ -95,6 +103,12 @@ const Heading = ({ children }: { children: string }) => (
   <h3 className="text-meta font-medium">{children}</h3>
 )
 
-const NotReached = () => (
-  <p className="text-meta text-muted-foreground">{LAB_WORDS.notReached}</p>
+const Note = ({ children }: { children: string }) => (
+  <p className="text-meta text-muted-foreground">{children}</p>
 )
+
+// the record keeps the start of a long output
+const Cut = ({ from }: { from?: number | null }) =>
+  from == null ? null : <Note>{LAB_WORDS.cut(from)}</Note>
+
+const NotReached = () => <Note>{LAB_WORDS.notReached}</Note>

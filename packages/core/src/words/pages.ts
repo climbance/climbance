@@ -68,10 +68,10 @@ export const LAB_WORDS = {
   fit: 'Fit',
   // the side panel, holding the part selected on the canvas
   panel: 'Part',
-  choose: 'Choose a worker or a value to open it.',
+  choose: 'Choose a function or a value to open it.',
   part: {
     input: (name: string) => `Input ${name}`,
-    worker: (name: string) => `Worker ${name}`,
+    worker: (name: string) => `Function ${name}`,
     output: (name: string) => `Output of ${name}`,
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
@@ -91,15 +91,18 @@ export const LAB_WORDS = {
   send: 'Send the request',
   sending: 'The system is working…',
   notJson: 'This input has to be JSON.',
-  empty: 'Send the request to see what each worker receives and returns.',
+  empty: 'Send the request to see what each function receives and returns.',
   answer: 'Answer',
-  noAnswer: 'No answer: a worker failed.',
+  noAnswer: 'No answer: a function failed.',
   code: 'Code that ran',
   inputs: 'Inputs',
   output: 'Output',
   notReached: 'Did not run.',
   took: (seconds: number) => `${Number(seconds.toPrecision(2))} simulated s`,
   more: (count: number) => `${count} more not shown`,
+  // the record keeps the start of a long output
+  cut: (bytes: number) => `Only the start of this ${Math.round(bytes / 1024)} KB value was kept.`,
+  cutInput: 'Only the start of this value was kept. The function received all of it.',
 } as const;
 
 // the board

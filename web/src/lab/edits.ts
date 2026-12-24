@@ -155,9 +155,7 @@ export class Edits {
       }
       this.fail(null)
     } catch (failure) {
-      // a request that never reached the server
-      const lost = failure instanceof TypeError
-      this.fail(lost ? 'Connect to the internet and try again.' : (failure as Error).message)
+      this.fail(whyFailed(failure))
       this.schedule(RETRY)
     }
   }
@@ -225,6 +223,10 @@ export class Edits {
     }
   }
 }
+
+// a TypeError is a request that lost its connection
+export const whyFailed = (failure: unknown) =>
+  failure instanceof TypeError ? 'Connect to the internet and try again.' : (failure as Error).message
 
 // the part, once the account is heard to hold `saved`
 function merged(held: Edited, saved: Version): Edited {

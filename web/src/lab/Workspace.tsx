@@ -1,5 +1,5 @@
 import { LAB_WORDS } from '@climb/core'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
 import { api, type Lab } from '@/api/client'
@@ -7,10 +7,10 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { editedParts, type Answered } from '@/lab/answered'
+import { editedParts, newer, type Answered } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
-import { inputsOf, keepRan, ranOf, type Draft } from '@/lab/draft'
-import { Edits, type Account } from '@/lab/edits'
+import { inputsOf, type Draft } from '@/lab/draft'
+import { Edits, whyFailed, type Account } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
@@ -36,7 +36,7 @@ const ACCOUNT: Account = {
 
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ lab }: { lab: Lab }) {
+export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
   const system = useMemo(
     () => ({
       inputs: lab.inputs.map(({ name }) => name),
@@ -55,14 +55,15 @@ export function Workspace({ lab }: { lab: Lab }) {
     return { workers: texts('worker'), inputs: texts('input') }
   }, [parts])
   const conflicts = edits.conflicts()
-  const [ran, setRan] = useState(() => ranOf(lab))
-  useEffect(() => keepRan(lab.id, ran), [lab, ran])
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
   const [show, setShow] = useState({ name: LAB_WORDS.system as string, at: 0 })
   const heading = useRef<HTMLHeadingElement>(null)
   const press = useRef<HTMLButtonElement>(null)
-  const [latest, setLatest] = useState<Answered>()
+  const [latest, setLatest] = useState(opened)
+  // a send whose answer was lost. Sent again unchanged, it keeps its id, so the
+  // engine answers from the record where the first one ran
+  const lost = useRef<{ id: string; versions: string } | null>(null)
   const [refused, setRefused] = useState<string | null>(null)
   const [unreadable, setUnreadable] = useState<string[]>([])
   const [sending, setSending] = useState(false)
@@ -77,6 +78,25 @@ export function Workspace({ lab }: { lab: Lab }) {
   }, [sent, sending])
 
   const inputs = useMemo(() => inputsOf(lab, draft), [lab, draft])
+
+  // the latest request, which another device may have sent
+  const reread = useCallback(async () => {
+    try {
+      const { data } = await api.GET('/api/labs/{lab_id}/requests/latest', {
+        params: { path: { lab_id: lab.id } },
+      })
+      if (data) setLatest((held) => newer(held, data))
+    } catch {
+      // the values shown stay
+    }
+  }, [lab])
+  useEffect(() => {
+    const seen = () => {
+      if (document.visibilityState === 'visible') void reread()
+    }
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [reread])
 
   // rendered at once, since what takes the focus next has to be on screen
   const turnTo = (name: string, change = () => {}) =>
@@ -119,19 +139,23 @@ export function Workspace({ lab }: { lab: Lab }) {
       const [conflict] = edits.conflicts()
       if (conflict) return select(conflict.part)
       if (edits.failed !== null) return setRefused(edits.failed)
+      const versions = edits.versions()
+      const asked = JSON.stringify(versions)
+      const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
+      lost.current = { id, versions: asked }
       const { data, error, response } = await api.POST('/api/labs/{lab_id}/requests', {
         params: { path: { lab_id: lab.id } },
-        body: { client_id: crypto.randomUUID(), versions: edits.versions() },
+        body: { client_id: id, versions },
       })
-      if (data) {
-        setLatest(data)
-        setRan({ workers: data.system.workers, inputs: data.inputs })
-      } else if (response.status === MOVED) {
-        await edits.refresh()
+      // a gateway's error can hide an answer, as a lost connection does
+      if (response.status < 500) lost.current = null
+      if (data) setLatest((held) => newer(held, data))
+      else if (response.status === MOVED) {
+        await Promise.all([edits.refresh(), reread()])
         setRefused(LAB_WORDS.refreshed)
       } else setRefused(described(error))
     } catch (failure) {
-      setRefused(described(failure))
+      setRefused(whyFailed(failure))
     } finally {
       busy.current = false
       setSending(false)
@@ -139,8 +163,8 @@ export function Workspace({ lab }: { lab: Lab }) {
   }
 
   const edited = useMemo(
-    () => editedParts({ workers: draft.workers, inputs: inputs.values }, ran),
-    [draft, inputs, ran],
+    () => editedParts(parts, inputs.values, latest),
+    [parts, inputs, latest],
   )
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">

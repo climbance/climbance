@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { Lab, LabRequest, LabSystem, SystemRun } from '@/api/client'
+import type { Lab, LabRequest, LabSystem } from '@/api/client'
 import { LabPage } from '@/lab/LabPage'
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
@@ -35,12 +35,15 @@ const BRANCHES = system(
   'c',
 )
 
+let count = 0
 // each worker returns its own code and what it received, so an edit shows
 // downstream. `failing` names a worker that fails, ending the request
-function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): SystemRun {
-  const sent = { system: asked, inputs: given }
+function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): LabRequest {
+  // a second apart, so each is later than the one before
+  const created_at = new Date(1_800_000_000_000 + 1000 * ++count).toISOString()
+  const sent = { id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given }
   const values: Record<string, unknown> = { ...given }
-  const traces: SystemRun['traces'] = []
+  const traces: LabRequest['traces'] = []
   for (const worker of Object.keys(asked.workers)) {
     const received = Object.fromEntries(
       asked.connections.filter((each) => each.worker === worker).map((each) => [each.input, values[each.source]]),
@@ -57,8 +60,9 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): S
   return { ...sent, output: values[asked.output] as string, error: null, traces }
 }
 
-// the lab the account holds, as the engine keeps it
+// the lab the account holds and its latest request, as the engine keeps them
 let account: Lab
+let recorded: LabRequest | null
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', connections, output,
   workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
@@ -77,7 +81,8 @@ function answer(failing?: string) {
     account.inputs.map(({ name, text, kind }) => [name, kind === 'text' ? text : JSON.parse(text)]),
   )
   const { connections, output } = account
-  return { data: ran({ inputs: Object.keys(inputs), workers, connections, output }, inputs, failing) }
+  recorded = ran({ inputs: Object.keys(inputs), workers, connections, output }, inputs, failing)
+  return { data: recorded, response: { status: 200 } }
 }
 
 // another device's save of a worker
@@ -113,9 +118,13 @@ afterEach(async () => {
 })
 
 async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { text: 'hello' }, kept = false) {
-  if (shown && !kept) account = lab(shown, inputs)
+  if (shown && !kept) {
+    account = lab(shown, inputs)
+    recorded = null
+  }
   api.GET.mockImplementation(async (path: string) => {
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
+    if (path.endsWith('/latest')) return { data: recorded }
     return shown ? { data: account } : { error: { detail: 'Not Found' } }
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
@@ -375,18 +384,88 @@ it('sends nothing while an edit cannot be saved', async () => {
   expect(page.panel().textContent).toContain(LAB_WORDS.saved.unsaved)
 })
 
-it('marks after a reload only what no request ran', async () => {
-  const marks = (page: Awaited<ReturnType<typeof render>>) =>
-    [...page.host.querySelectorAll('[data-edited]')].map((each) => each.parentElement!.textContent)
+const marks = (page: Awaited<ReturnType<typeof render>>) =>
+  [...page.host.querySelectorAll('[data-edited]')].map((each) => each.parentElement!.textContent)
+
+it('opens on the latest request, over the lab as it is, and runs nothing', async () => {
+  const page = await render(CHAIN)
+  await page.send()
+  await page.edit(1)
+  await cleanup()
+  api.POST.mockClear()
+  // a second browser holds nothing of this one
+  sessionStorage.clear()
+  localStorage.clear()
+
+  const reopened = await again(CHAIN)
+  expect(reopened.strip().textContent).toContain('code of b(code of a(hello))')
+  expect(reopened.names()).toContain(say.output('a'))
+  expect(marks(reopened)).toEqual(['b'])
+  await reopened.open('worker-b')
+  expect(reopened.panel().textContent).toContain(LAB_WORDS.code)
+  expect(api.POST).not.toHaveBeenCalled()
+})
+
+it('marks an edit after a reload before any request', async () => {
   const page = await render(CHAIN)
   await page.edit(0)
+  await cleanup()
+  expect(marks(await again(CHAIN))).toEqual(['a'])
+})
+
+it('shows a request another device sent, once the page is turned back to', async () => {
+  const page = await render(SINGLE)
   await page.send()
+  elsewhere('a', 'theirs')
+  answer()
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(page.strip().textContent).toContain('theirs(hello)')
+  expect(marks(page)).toEqual([])
+})
+
+it('keeps a later request over a slow answer about an earlier one', async () => {
+  const page = await render(SINGLE)
+  await page.send()
+  const earlier = recorded
+  await page.edit(0)
+  await page.send()
+  recorded = earlier
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(page.strip().textContent).toContain('edited(hello)')
+})
+
+it.each([
+  ['a lost connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ['a gateway error', () => Promise.resolve({ error: 'Bad Gateway', response: { status: 502 } })],
+])('sends the same id again after %s, until something changes', async (_, losing) => {
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
+  const page = await render(SINGLE)
+  const ids = () => api.POST.mock.calls.map(([, { body }]) => body.client_id)
+  api.POST.mockImplementationOnce(losing).mockImplementationOnce(losing)
+  await page.send()
+  expect(page.host.querySelector('[role=alert]')?.textContent).not.toContain('Failed to fetch')
+  await page.send()
+  expect(ids()[1]).toBe(ids()[0])
+  await page.edit(0)
+  await page.send()
+  expect(ids()[2]).not.toBe(ids()[0])
+  // answered, so the next send is a request of its own
+  await page.send()
+  expect(new Set(ids()).size).toBe(3)
+})
+
+it('says where the record cut an output', async () => {
+  const page = await render(CHAIN)
+  await page.send()
+  recorded!.traces[0].cut_from = recorded!.traces[1].cut_from = 204_800
+  recorded!.traces[1].cut_inputs = ['from_a']
   await cleanup()
   const reopened = await again(CHAIN)
-  expect(marks(reopened)).toEqual([])
-  await reopened.edit(1)
-  await cleanup()
-  expect(marks(await again(CHAIN))).toEqual(['b'])
+  expect(reopened.strip().textContent).toContain(LAB_WORDS.cut(204_800))
+  await reopened.open('worker-b')
+  expect(reopened.panel().textContent).toContain(LAB_WORDS.cutInput)
+  await reopened.open('output-a')
+  expect(reopened.panel().textContent).toContain(LAB_WORDS.cut(204_800))
 })
 
 it('reads as a missing page to a user the lab does not answer', async () => {
