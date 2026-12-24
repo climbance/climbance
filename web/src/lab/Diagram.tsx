@@ -7,14 +7,16 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
 } from 'react'
 
 import type { LabStarter, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import type { Answered } from '@/lab/compare'
+import type { Answered, Mark } from '@/lab/compare'
 import { layoutSystem, type Layout } from '@/lab/layout'
+import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
   coloursOf,
   drawConnection,
@@ -26,7 +28,7 @@ import {
   type WorkerState,
 } from '@/lab/parts'
 import { shapeOf } from '@/lab/shape'
-import { fitted, kept, opening, panned, zoomed, type Size, type View } from '@/lab/view'
+import { fitted, kept, opening, panned, revealing, zoomed, type Size, type View } from '@/lab/view'
 import { cn } from '@/lib/utils'
 
 type Shown = { workers: Record<string, string>; inputs: LabStarter['inputs']; latest?: Answered }
@@ -42,7 +44,19 @@ const ARROWS: Record<string, Point> = {
 }
 
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/README.md`
-export function Diagram({ system, ...shown }: { system: LabSystem } & Shown) {
+export function Diagram({
+  system,
+  selected,
+  onSelect,
+  marks,
+  ...shown
+}: {
+  system: LabSystem
+  selected: Part | null
+  onSelect: (part: Part | null) => void
+  // by a part's key
+  marks: ReadonlyMap<string, Mark>
+} & Shown) {
   const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer), [system])
   const surface = useRef<HTMLElement>(null)
   const { view, size, change, fit } = useView(surface, layout)
@@ -56,21 +70,46 @@ export function Diagram({ system, ...shown }: { system: LabSystem } & Shown) {
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
   const dots = dotStep(view.scale)
+  const traces = useMemo(() => new Map(latest?.run.traces.map((trace) => [trace.worker, trace])), [latest])
+  const places = useMemo(
+    () => placesOf(layout, new Set([...traces.values()].filter(({ error }) => error == null).map(({ worker }) => worker))),
+    [layout, traces],
+  )
+  // the names stand in the layout's order: the inputs, the workers, the answer
+  const named = [
+    ...layout.inputs.map(({ name }) => keyOf({ of: 'input', name })),
+    ...layout.workers.map(({ name }) => keyOf({ of: 'worker', name })),
+    keyOf({ of: 'answer', name: '' }),
+  ]
+  const says = (part: Part) => {
+    const mark = marks.get(keyOf(part))
+    return [
+      LAB_WORDS.part[part.of](part.name),
+      part.of === 'worker' && traces.get(part.name)?.error != null && LAB_WORDS.failed,
+      mark && LAB_WORDS.marks[mark],
+    ]
+      .filter(Boolean)
+      .join(', ')
+  }
   return (
-    <div className="relative h-full overflow-hidden rounded-lg bg-card">
+    <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card">
       <section
         ref={surface}
         aria-label={LAB_WORDS.system}
         // the arrow keys pan it
         tabIndex={0}
+        onClick={(event) => {
+          if (!(event.target as Element).closest('button')) onSelect(null)
+        }}
         onKeyDown={(event) => {
+          if (event.key === 'Escape') onSelect(null)
           const by = ARROWS[event.key]
           if (!by || event.altKey || event.ctrlKey || event.metaKey) return
           event.preventDefault()
           change((before) => panned(before, by))
         }}
         {...drag}
-        className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3 active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-none overflow-clip bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3 active:cursor-grabbing"
         style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
@@ -82,16 +121,46 @@ export function Diagram({ system, ...shown }: { system: LabSystem } & Shown) {
             <p
               key={index}
               title={text}
+              // a part's press says its name
+              aria-hidden={of === 'name' || undefined}
               className={cn(
-                'absolute truncate',
+                'absolute flex items-center',
                 of === 'name'
-                  ? 'text-center text-body font-semibold'
-                  : 'text-right text-meta text-muted-foreground',
+                  ? 'justify-center text-body font-semibold'
+                  : 'justify-end text-meta text-muted-foreground',
               )}
               style={{ left: x, top: y, width, height }}
             >
-              {text}
+              {/* the mark stands past the name, which keeps its place and its width */}
+              <span className="relative max-w-full">
+                <span className="block truncate">{text}</span>
+                {of === 'name' && marks.has(named[index]) && (
+                  <span
+                    data-mark={marks.get(named[index])}
+                    className="absolute top-1/2 left-full ml-0.5 size-[7px] -translate-y-1/2 rounded-full border-[1.5px] border-foreground bg-card data-[mark=moved]:bg-foreground"
+                  />
+                )}
+              </span>
             </p>
+          ))}
+          {places.map(({ part, box }) => (
+            <button
+              key={keyOf(part)}
+              id={`part-${keyOf(part)}`}
+              type="button"
+              aria-label={says(part)}
+              // says what a mark means to a pointer too
+              title={says(part)}
+              aria-pressed={selected !== null && keyOf(selected) === keyOf(part)}
+              onClick={() => onSelect(part)}
+              onFocus={(event) => {
+                // a press is under the pointer already, and would move with it
+                if (event.currentTarget.matches(':focus-visible'))
+                  change((before) => revealing(before, box, size))
+              }}
+              className="absolute cursor-pointer rounded-md hover:bg-foreground/8 aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-primary"
+              style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+            />
           ))}
         </div>
       </section>
@@ -189,9 +258,14 @@ function viewOf(chosen: View | 'opening' | 'fitted', system: Size, canvas: Size)
   return chosen === 'fitted' ? fitted(system, canvas) : kept(chosen, system, canvas)
 }
 
-// one pointer pans, and two pan and zoom round the point between them
+// how far a pointer moves before a press becomes a drag
+const SLACK = { mouse: 4, touch: 10 }
+
+// one pointer pans, and two pan and zoom round the point between them. A
+// pointer is captured once it drags: the capture would take a part's click
 function useDrag(change: Change) {
   const held = useRef(new Map<number, Point>())
+  const dragging = useRef(false)
   const grip = () => {
     const points = [...held.current.values()].slice(0, 2)
     const [one, other = one] = points
@@ -204,21 +278,42 @@ function useDrag(change: Change) {
   return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return
-      event.currentTarget.setPointerCapture(event.pointerId)
       held.current.set(event.pointerId, pointIn(event.currentTarget, event))
+      dragging.current = held.current.size > 1
+      if (dragging.current)
+        for (const id of held.current.keys()) event.currentTarget.setPointerCapture(id)
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
-      if (!held.current.has(event.pointerId)) return
+      const from = held.current.get(event.pointerId)
+      if (!from) return
+      const to = pointIn(event.currentTarget, event)
+      if (!dragging.current) {
+        const slack = event.pointerType === 'mouse' ? SLACK.mouse : SLACK.touch
+        if (Math.hypot(to.x - from.x, to.y - from.y) < slack) return
+        dragging.current = true
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
       const before = grip()
-      held.current.set(event.pointerId, pointIn(event.currentTarget, event))
+      held.current.set(event.pointerId, to)
       const after = grip()
       const by = { x: after.at.x - before.at.x, y: after.at.y - before.at.y }
       const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1
       change((view) => zoomed(panned(view, by), after.at, factor))
     },
+    // a pointer not captured can leave and be let go elsewhere
+    onPointerLeave: (event: PointerEvent<HTMLElement>) => {
+      if (!event.currentTarget.hasPointerCapture(event.pointerId)) release(event)
+    },
     onPointerUp: release,
     onPointerCancel: release,
-    onLostPointerCapture: release,
+    // a finger starts captured by the part under it, whose loss is this one's gain
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.target === event.currentTarget) release(event)
+    },
+    // a drag that ends on a part opens nothing; the keyboard's click has no detail
+    onClickCapture: (event: MouseEvent) => {
+      if (dragging.current && event.detail > 0) event.stopPropagation()
+    },
   }
 }
 

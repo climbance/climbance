@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { fitted, kept, opening, panned, zoomed } from '@/lab/view'
+import { fitted, kept, opening, panned, zoomed, revealing } from '@/lab/view'
 
 const SYSTEM = { width: 600, height: 200 }
 const DESK = { width: 800, height: 700 }
@@ -36,4 +36,15 @@ it.each([
   [{ x: -1e4, y: -1e4 }, { x: -536, y: -136 }],
 ])('keeps part of the system in the canvas, panned by %j', (by, at) => {
   expect(kept(panned({ x: 0, y: 0, scale: 1 }, by), SYSTEM, DESK)).toMatchObject(at)
+})
+
+it('moves just enough to show a part whole', () => {
+  const canvas = { width: 400, height: 300 }
+  const view = { x: 0, y: 0, scale: 2 }
+  const at = (x: number, y: number) => revealing(view, { x, y, width: 50, height: 20 }, canvas)
+  expect(at(50, 50)).toEqual(view)
+  expect(at(200, 50)).toEqual({ x: -116, y: 0, scale: 2 })
+  expect(at(-30, 160)).toEqual({ x: 76, y: -76, scale: 2 })
+  // too wide to show whole, it shows from its start
+  expect(revealing(view, { x: 100, y: 50, width: 900, height: 20 }, canvas).x).toBe(-184)
 })

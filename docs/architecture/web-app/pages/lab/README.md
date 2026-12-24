@@ -17,18 +17,19 @@ where a user edits a system's workers and sends requests through it.
 - **The editor waits for the API's answer**, so a user the API refuses never
   sees it.
 - **The draft is kept in the browser tab's session storage.** It holds each
-  worker's code and each input's text. It survives a reload and a visit to
-  another page, and ends with the tab. The first visit opens on the starter
-  system. A draft of an earlier starter is dropped, since two systems can share
-  a worker's name alone.
+  worker's code and each input's text, beside the code and the inputs the last
+  answered request ran. It survives a reload and a visit to another page, and
+  ends with the tab. The first visit opens on the starter system. A draft of an
+  earlier starter is dropped, since two systems can share a worker's name
+  alone.
 - **The lab is loaded when first opened**, since the editor is a large part of
   the bundle.
 
 ## A request and its traces
 
-The canvas takes most of the page. The panel beside it has two tabs: Workers,
-with a tab per worker, and Request. A phone shows the canvas or one of the
-panel's tabs at a time. A send opens Request, where the results read.
+The canvas takes most of the page. A strip under it holds the press that sends
+a request and the answers. The panel beside it shows the part selected on the
+canvas. A phone shows the canvas with its strip, or the panel.
 
 - **The page draws whatever system the API serves.** It reads the workers, the
   inputs and the traces from the data, and knows no system by name.
@@ -39,12 +40,22 @@ panel's tabs at a time. A send opens Request, where the results read.
 - **An input is typed as text where its sample is text, and as JSON
   otherwise.** A question typed with quotation marks around it would read as a
   mistake.
-- **The latest request reads beside the one before it.** Each operation is
-  tagged where its code, its inputs or its output changed. A changed input is
-  tagged too, since another question could otherwise read as the effect of an
-  edit. A part that stayed the same reads once.
-- **A refused system leaves the traces in place.** The reason reads above
-  them. A refused request ran no operation to compare.
+- **The latest answer reads beside the previous one, with no part selected.**
+  The two show even when they are equal, so an edit that changed nothing
+  reads as such. The strip keeps one height, so an answer never moves the
+  system.
+- **A hollow dot marks a worker or an input edited since the last request that
+  ran.** The dot appears while the user types, and goes once a request runs the
+  edit or the user undoes it. A reload keeps the dots as they were. Before the
+  first request, the draft is compared with the starter.
+- **A solid dot marks each value that differs between the two latest
+  requests**: an input's, a worker's output or the answer. An edit that changed
+  no output leaves no dot, so the user sees that it had no effect. The panel
+  tags whether a worker's code, inputs or output changed.
+- **An edited name shows the hollow dot alone.** Two dots on one name would
+  have to be told apart by their order.
+- **A refused system leaves the traces in place.** The reason reads above the
+  answers. A refused request ran no operation to compare.
 - **The traces end with the page.** A reload keeps the draft and loses them,
   since nothing stores a request yet.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
@@ -90,7 +101,30 @@ The system is drawn on a canvas, with its names in HTML over it.
   reused, so either colour can change alone. Each of the two tokens holds 3:1
   contrast on a panel, since a thin outline carries the state.
 
-**Planned:** a part opens from the canvas.
+## Opening a part
+
+A press on a part of the diagram opens the part in the panel.
+`web/src/lab/part.ts` lists the parts and the area each press takes.
+
+- **The lab opens with no part selected.** The page knows no worker to prefer.
+- **A worker opens its code to edit, over what it did in the latest request.**
+  The inputs, the output and the code that ran each read beside the previous
+  request's where they differ, and once where they are equal.
+- **Every worker's editor stays mounted**, so another selection keeps the undo
+  history.
+- **An input opens for editing, and any other value opens to read.** A send
+  with an unreadable input opens that input.
+- **Each part is a button over the canvas**, since a canvas offers nothing to a
+  keyboard or a screen reader. The buttons stand in the order a request reaches
+  the parts. A part that takes the keyboard's focus is panned into view.
+- **An opened part takes the focus, and Escape returns it** to the button on
+  the canvas. The editor keeps the Tab key for indenting, so Escape is the
+  keyboard's way out.
+- **A click beside the parts clears the selection**, as on a whiteboard, and so
+  does Escape on the canvas. A drag keeps the selection.
+- **A press becomes a drag after 4 px with a mouse and 10 px with a finger.**
+  The canvas captures the pointer only then, since a captured pointer's click
+  never reaches the button.
 
 ## The import boundary
 

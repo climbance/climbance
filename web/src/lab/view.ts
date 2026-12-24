@@ -55,3 +55,18 @@ export function kept(view: View, system: Size, canvas: Size): View {
     y: axis(view.y, system.height * view.scale, canvas.height),
   }
 }
+
+const CLEAR = 16
+// moved just enough that a part under the keyboard shows whole
+export function revealing(view: View, box: Point & Size, canvas: Size): View {
+  const axis = (at: number, start: number, length: number, room: number) => {
+    const from = at + start * view.scale
+    const past = from + length * view.scale + CLEAR - room
+    return from < CLEAR || past > from - CLEAR ? at + CLEAR - from : at - Math.max(0, past)
+  }
+  return {
+    ...view,
+    x: axis(view.x, box.x, box.width, canvas.width),
+    y: axis(view.y, box.y, box.height, canvas.height),
+  }
+}

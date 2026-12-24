@@ -110,7 +110,7 @@ flowchart TB
         web_author["Web author pages<br/>The author area: the inbox, the content browser, and the product, generation and spend pages."]
         web_design_system["Web design system<br/>The tokens, the shadcn components and the shared shapes every web page is built from."]
         web_areas["Web page areas<br/>The header, the body, the act, the panels and the section bar a web page is laid out in."]
-        web_lab["Web lab<br/>The AI Engineering home, and the lab: a system drawn on a canvas, beside its workers' code, a request and what each operation did."]
+        web_lab["Web lab<br/>The AI Engineering home, and the lab: a system drawn on a canvas, over its latest answers and beside the part selected on it."]
         web_practice["Web practice pages<br/>The board, a technique's problems and the problem listing."]
         web_cards["Web card pages<br/>The cards, a card's ladder and templates, and a recall."]
         web_sitting["Web sitting<br/>A picked problem's page: its record, the statement, the editor, the timer, the submissions, the review and the retirement request."]

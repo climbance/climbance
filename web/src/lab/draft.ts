@@ -6,7 +6,7 @@ const KEY = 'climb.lab.system'
 // each worker's code and each input's text, by name
 export type Draft = { workers: Record<string, string>; inputs: Record<string, string> }
 
-export function opening({ system, inputs }: LabStarter): Draft {
+function opening({ system, inputs }: LabStarter): Draft {
   return {
     workers: system.workers,
     inputs: Object.fromEntries(
@@ -18,19 +18,28 @@ export function opening({ system, inputs }: LabStarter): Draft {
   }
 }
 
+// the code and the inputs the last answered request ran, the starter's before one
+export type Ran = { workers: Record<string, string>; inputs: LabStarter['inputs'] }
+export type Kept = { draft: Draft; ran: Ran }
+
 // a draft of another system is dropped: its workers may share a name alone
-export function draftOf(starter: LabStarter): Draft | null {
+export function keptOf(starter: LabStarter): Kept {
+  const fresh = {
+    draft: opening(starter),
+    ran: { workers: starter.system.workers, inputs: starter.inputs },
+  }
   try {
     const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null')
-    return kept?.of === JSON.stringify(starter) ? kept.draft : null
+    if (kept?.of !== JSON.stringify(starter)) return fresh
+    return { draft: kept.draft, ran: kept.ran ?? fresh.ran }
   } catch {
-    return null
+    return fresh
   }
 }
 
-export function keepDraft(starter: LabStarter, draft: Draft): void {
+export function keep(starter: LabStarter, kept: Kept): void {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ of: JSON.stringify(starter), draft }))
+    sessionStorage.setItem(KEY, JSON.stringify({ of: JSON.stringify(starter), ...kept }))
   } catch {
     // a browser refusing storage costs the draft on reload, not the editing
   }
