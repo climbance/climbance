@@ -111,6 +111,29 @@ const elsewhere = (name: string, code: string) => {
   }
 }
 
+// the lab's stream, which tells what the account holds as it opens
+const streams = new Set<FakeStream>()
+class FakeStream {
+  static OPEN = 1
+  static CLOSED = 2
+  readyState = 1
+  onopen = () => {}
+  onerror = () => {}
+  onmessage: (event: { data: string }) => void = () => {}
+  constructor() {
+    streams.add(this)
+    queueMicrotask(() => this.tell())
+  }
+  tell() {
+    if (streams.has(this)) this.onmessage({ data: JSON.stringify(recorded) })
+  }
+  close() {
+    this.readyState = 2
+    streams.delete(this)
+  }
+}
+const tellAll = () => act(async () => streams.forEach((stream) => stream.tell()))
+
 let cleanup = async () => {}
 beforeEach(() => {
   sessionStorage.clear()
@@ -150,6 +173,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('EventSource', FakeStream)
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
@@ -561,36 +585,114 @@ it('reads as a missing page to a user the lab does not answer', async () => {
 
 // the lab's request, begun and with nothing run yet
 const begun = (whole: LabRequest): LabRequest => ({
-  ...whole, state: 'running', ended: null, output: null,
+  ...whole, state: 'running', ended: null, output: null, clock: 0, clock_until: 1,
   traces: whole.traces.map((each) => ({
     ...each, state: 'receiving', started: null, ended: null, output: null, simulated_seconds: null,
   })),
 })
 
-it('follows a request until it ends, and takes no other send meanwhile', async () => {
+// sends a request that is still running once the send is answered
+const starts = () => {
+  const whole = answer().data
+  recorded = begun(whole)
+  return whole
+}
+
+it('follows a request another page started, to its end', async () => {
+  const page = await render(CHAIN)
+  const whole = starts()
+  await tellAll()
+  expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.running)
+  expect(named(LAB_WORDS.send)).toBeUndefined()
+
+  // the first function has returned, and the second has not
+  recorded = { ...recorded!, clock: 1.25, clock_until: 2.25, traces: [whole.traces[0], recorded!.traces[1]] }
+  await tellAll()
+  expect(page.names()).toContain(say.output('a'))
+  await page.open('worker-b')
+  expect(page.panel().textContent).toContain(LAB_WORDS.unanswered.running)
+
+  recorded = whole
+  await tellAll()
+  expect(page.strip().textContent).toContain('code of b(code of a(hello))')
+  expect(page.strip().textContent).toContain(LAB_WORDS.elapsed(3))
+  expect(named(LAB_WORDS.send)).toBeDefined()
+})
+
+it('cancels the running request, whoever sent it', async () => {
   const page = await render(SINGLE)
+  starts()
+  await tellAll()
+  api.POST.mockImplementationOnce(async (path: string, { params }: { params: { path: { request_id: string } } }) => {
+    expect(path).toContain('/cancel')
+    expect(params.path.request_id).toBe(recorded!.id)
+    recorded = { ...recorded!, state: 'cancelled', ended: 1 }
+    return { data: recorded, response: { status: 200 } }
+  })
+  await click(LAB_WORDS.cancel)
+  expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.cancelled)
+  expect(document.activeElement).toBe(named(LAB_WORDS.send))
+})
+
+it('ignores the second press of a double press on Send', async () => {
+  await render(SINGLE)
+  starts()
+  await tellAll()
+  await act(async () => named(LAB_WORDS.cancel)!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 })))
+  expect(api.POST).not.toHaveBeenCalled()
+})
+
+it('asks for the lab again while its stream is down, and stops once it is back', async () => {
+  const page = await render(SINGLE)
+  const whole = starts()
+  await tellAll()
   vi.useFakeTimers()
   try {
-    let whole: LabRequest
-    api.POST.mockImplementation(async () => {
-      whole = answer().data
-      recorded = begun(whole)
-      return { data: recorded, response: { status: 200 } }
-    })
-    await page.send()
-    expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.running)
-    await page.send()
-    expect(api.POST).toHaveBeenCalledTimes(1)
-
-    recorded = whole!
+    const [stream] = streams
+    stream.readyState = 0
+    stream.onerror()
+    recorded = whole
     await act(() => vi.advanceTimersByTimeAsync(600))
     expect(page.strip().textContent).toContain('code of a(hello)')
+
+    stream.readyState = 1
+    stream.onopen()
     const reads = api.GET.mock.calls.length
-    await act(() => vi.advanceTimersByTimeAsync(3000))
+    await act(() => vi.advanceTimersByTimeAsync(20_000))
     expect(api.GET.mock.calls.length).toBe(reads)
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('opens a refused stream anew', async () => {
+  await render(SINGLE)
+  vi.useFakeTimers()
+  try {
+    const [stream] = streams
+    stream.readyState = 2
+    stream.onerror()
+    await act(() => vi.advanceTimersByTimeAsync(600))
+    expect([...streams].filter((each) => each !== stream)).toHaveLength(1)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('watches no lab while the page is hidden or gone', async () => {
+  await render(SINGLE)
+  const visible = vi.spyOn(document, 'visibilityState', 'get')
+  const turned = (to: DocumentVisibilityState) =>
+    act(async () => {
+      visible.mockReturnValue(to)
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  await turned('hidden')
+  expect(streams.size).toBe(0)
+  await turned('visible')
+  expect(streams.size).toBe(1)
+  await cleanup()
+  expect(streams.size).toBe(0)
 })
 
 it('opens on a request still running, and says when the server stopped it', async () => {

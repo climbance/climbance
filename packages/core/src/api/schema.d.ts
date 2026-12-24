@@ -1154,7 +1154,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/labs/{lab_id}/requests/{request_id}/changes': {
+  '/api/labs/{lab_id}/changes': {
     parameters: {
       query?: never;
       header?: never;
@@ -1162,7 +1162,7 @@ export interface paths {
       cookie?: never;
     };
     /** Changes */
-    get: operations['changes_api_labs__lab_id__requests__request_id__changes_get'];
+    get: operations['changes_api_labs__lab_id__changes_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -6368,13 +6368,12 @@ export interface operations {
       };
     };
   };
-  changes_api_labs__lab_id__requests__request_id__changes_get: {
+  changes_api_labs__lab_id__changes_get: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         lab_id: string;
-        request_id: string;
       };
       cookie?: never;
     };

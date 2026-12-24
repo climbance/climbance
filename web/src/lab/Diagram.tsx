@@ -14,7 +14,7 @@ import {
 
 import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import { tracesOf, type Answered } from '@/lab/answered'
+import { clockOf, litAt, tracesOf, type Answered } from '@/lab/answered'
 import { layoutSystem, type Layout } from '@/lab/layout'
 import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
@@ -25,7 +25,6 @@ import {
   drawWorker,
   type Pen,
   type Point,
-  type WorkerState,
 } from '@/lab/parts'
 import { shapeOf } from '@/lab/shape'
 import { fitted, kept, opening, panned, revealing, zoomed, type Size, type View } from '@/lab/view'
@@ -65,7 +64,14 @@ export function Diagram({
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
   useEffect(() => {
-    if (canvas.current) draw(canvas.current, layout, view, size, { workers, inputs, latest })
+    let frame = 0
+    const paint = () => {
+      if (!canvas.current) return
+      const fading = draw(canvas.current, layout, view, size, { workers, inputs, latest })
+      if (fading) frame = requestAnimationFrame(paint)
+    }
+    paint()
+    return () => cancelAnimationFrame(frame)
   }, [layout, view, size, theme, workers, inputs, latest])
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
@@ -181,9 +187,10 @@ export function Diagram({
 // crowd or thin out
 const dotStep = (scale: number) => 16 * scale * 2 ** -Math.round(Math.log2(scale))
 
-function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size, shown: Shown) {
+// answers whether a function is still fading, so the next frame differs
+function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size, shown: Shown): boolean {
   const g = canvas.getContext('2d')
-  if (!g) return
+  if (!g) return false
   const { workers, inputs, latest } = shown
   const density = view.scale * devicePixelRatio
   canvas.width = size.width * devicePixelRatio
@@ -191,6 +198,8 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size,
   g.setTransform(density, 0, 0, density, view.x * devicePixelRatio, view.y * devicePixelRatio)
   const pen: Pen = { g, colours: coloursOf(canvas.parentElement!), scale: density }
   const traces = tracesOf(latest)
+  const clock = latest ? clockOf(latest) : 0
+  let fading = false
   for (const { ports } of layout.workers) drawRail(pen, ports)
   for (const { route } of layout.connections) drawConnection(pen, route)
   // an input typed as unreadable JSON has no value, and draws as anything else
@@ -198,12 +207,15 @@ function draw(canvas: HTMLCanvasElement, layout: Layout, view: View, size: Size,
   layout.workers.forEach(({ name, at, output }, index) => {
     const trace = traces.get(name)
     const failed = trace?.error != null
-    const state: WorkerState = failed ? 'failed' : trace ? 'done' : 'idle'
-    drawWorker(pen, at, state, workers[name], view.scale)
-    // a failed worker's trace holds a null output, which is no value
-    if (trace && !failed)
+    const lit = latest ? litAt(clock, latest, latest.traces.find(({ worker }) => worker === name)) : 0
+    fading ||= lit > 0 && trace !== undefined
+    drawWorker(pen, at, { failed, lit }, workers[name], view.scale)
+    // a failed worker's trace holds a null output, which is no value. The
+    // answer is drawn once it has arrived
+    if (trace && !failed && (output || latest?.state === 'finished'))
       drawItem(pen, output ?? layout.answer, shapeOf(trace.output), false, layout.inputs.length + index)
   })
+  return fading
 }
 
 type Change = (to: (before: View) => View) => void

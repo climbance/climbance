@@ -1,9 +1,29 @@
-import type { LabRequest } from '@/api/client'
+import type { LabRequest, Trace } from '@/api/client'
 import type { Edited } from '@/lab/edits'
 import { keyOf } from '@/lab/part'
 
-// one request as the engine recorded it, which may still be running
-export type Answered = LabRequest
+// one request as the engine recorded it, which may still be running, and when
+// this page heard it, on the browser's own clock
+export type Answered = LabRequest & { heard: number }
+export const heard = (request: LabRequest): Answered => ({ ...request, heard: performance.now() })
+
+// the lab's simulated time. It counts up from what the engine said, and never
+// past the moment the engine gave
+export const clockOf = ({ state, clock, clock_until, heard }: Answered) =>
+  state === 'running' ? Math.min(clock_until, clock + (performance.now() - heard) / 1000) : clock
+
+// simulated seconds a function stays lit after it returns. Most take a few
+// milliseconds, which nobody would see
+const FADE = 0.6
+
+// how brightly a function is lit, from 0 to 1
+export function litAt(clock: number, { state }: Answered, trace?: Trace) {
+  if (state !== 'running' || !trace) return 0
+  if (trace.state === 'working') return 1
+  return trace.state === 'finished' && trace.ended !== null
+    ? Math.max(0, 1 - (clock - trace.ended) / FADE)
+    : 0
+}
 
 // the operations whose code ran to its end, by worker. The others are still to
 // run, or never will
@@ -20,7 +40,8 @@ export const traceOf = (worker: string, latest: Answered) => tracesOf(latest).ge
 export function newer(held: Answered | null, read: Answered) {
   if (!held) return read
   // two reads of one request can arrive the other way round
-  if (held.id === read.id) return held.state === 'running' ? read : held
+  if (held.id === read.id)
+    return held.state === 'running' && (read.state !== 'running' || read.clock >= held.clock) ? read : held
   return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
 }
 

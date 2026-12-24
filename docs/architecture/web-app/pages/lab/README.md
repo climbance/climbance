@@ -38,9 +38,6 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **The page shows the latest request alone.** The lab shows the system as it
   stands. A comparison with an earlier request answers a specific question, so
   the page leaves it out.
-- **The page follows a running request to its end**, and asks for it twice a
-  second. Each function's result shows once its operation has ended. The press
-  to send waits, since a lab runs one request at a time.
 - **The strip keeps one height**, so an answer never moves the system.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
@@ -53,14 +50,34 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
 
+## A running request
+
+- **Every open page of a lab shows the same run.** A visible page watches the
+  lab's [stream of changes](../../../api/lab-requests.md#the-routes), so a
+  request sent on a phone shows on an open laptop. A page turned back to opens
+  the stream again and reads the present state.
+- **A page whose stream dropped reads the latest request itself** until the
+  stream is back: twice a second while a request runs, and every 5 seconds
+  otherwise.
+- **The strip shows the simulated time since the request started.** It counts
+  up between two changes and never past `clock_until`, so the page shows no
+  moment the engine has not reached.
+- **A function is amber while it works, and fades over 0.6 simulated seconds
+  once it returns.** Most functions work for a few milliseconds, which nobody
+  would see.
+- **A function's output shows once it returns, and the answer once it is
+  delivered.** The output of the function that gives the answer opens from its
+  panel meanwhile.
+- **Cancel takes the place of the press that sends**, since a lab runs one
+  request at a time. The second press of a double press on Send is ignored,
+  because it would land on Cancel.
+
 ## Reopening the lab
 
 - **The page opens on the latest request the engine recorded**, over the lab as
   it is now. A reload or another device then shows the same values, answer and
   dots, and no worker runs. The browser stores none of them, since a stored
   copy could disagree with the record.
-- **A page turned back to reads the latest request again**, since another device
-  can have sent one. A request still running is followed as one sent here.
 - **A send whose answer was lost keeps its id for the next send.** The engine
   then answers from the record if the first send ran. An edit in between gives
   the next send an id of its own.

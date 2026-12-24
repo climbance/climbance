@@ -6,6 +6,7 @@ import contextlib
 import json
 import logging
 from collections.abc import AsyncGenerator
+from typing import NamedTuple
 
 from anyio import CancelScope
 from anyio.to_thread import run_sync
@@ -13,7 +14,7 @@ from pydantic import JsonValue
 
 from climb.lab.clock import Clock
 from climb.lab.current import LabMissing, LabStore, Versions, system_of
-from climb.lab.flow import Plan, flowed
+from climb.lab.flow import Plan, Step, flowed
 from climb.lab.recorded import RecordedRequest, read
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
@@ -41,11 +42,12 @@ class Live:
         # recorded, or refused
         self.answered = asyncio.Event()
         self.over = asyncio.Event()
-        self.changed = asyncio.Event()
 
-    def tell(self) -> None:
-        self.changed.set()
-        self.changed = asyncio.Event()
+
+class Told(NamedTuple):
+    """One change in a lab: its latest request, or none before any."""
+
+    latest: RecordedRequest | None
 
 
 class LabRuns:
@@ -57,6 +59,8 @@ class LabRuns:
         self._history = LabHistory(root)
         self._steps = LabSteps(root)
         self._live: dict[str, Live] = {}
+        # set at the lab's next change, by the lab's id
+        self._changed: dict[str, asyncio.Event] = {}
         # a task nothing names can be collected before it ends
         self._tasks: set[asyncio.Task[None]] = set()
 
@@ -102,6 +106,7 @@ class LabRuns:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         live.answered.set()
+        self._tell(lab_id)
         return await run_sync(self.get, user_id, lab_id, live.request_id)
 
     def latest(self, user_id: str, lab_id: str) -> RecordedRequest | None:
@@ -124,24 +129,22 @@ class LabRuns:
             await live.over.wait()
         return await run_sync(self.get, user_id, lab_id, request_id)
 
-    async def changes(
-        self, user_id: str, lab_id: str, request_id: str
-    ) -> AsyncGenerator[RecordedRequest | None]:
-        """The request as it is, then again at each change until it ends. None
-        where nothing changed for a while."""
+    async def changes(self, user_id: str, lab_id: str) -> AsyncGenerator[Told | None]:
+        """The lab's latest request as it is, then again at each change, for as
+        long as the caller reads."""
         while True:
-            live = self._live.get(lab_id)
             # taken before the read, so a change during it is not missed
-            changed = live.changed if live is not None else asyncio.Event()
-            now = await run_sync(self.get, user_id, lab_id, request_id)
-            yield now
-            if now.state is not RequestState.RUNNING:
-                return
+            changed = self._changed.setdefault(lab_id, asyncio.Event())
+            yield Told(await run_sync(self.latest, user_id, lab_id))
             while not changed.is_set():
                 try:
                     await asyncio.wait_for(changed.wait(), SILENT_SECONDS)
                 except TimeoutError:
                     yield None
+
+    def _tell(self, lab_id: str) -> None:
+        if (changed := self._changed.pop(lab_id, None)) is not None:
+            changed.set()
 
     async def _ran(
         self, lab_id: str, live: Live, request_id: str, plan: Plan, broker: str | None
@@ -149,14 +152,19 @@ class LabRuns:
         clock = live.clock
         assert clock is not None
         state = RequestState.CANCELLED
+
+        async def record(step: Step) -> None:
+            await run_sync(self._steps.step, request_id, step)
+            self._tell(lab_id)
+
         try:
             with live.scope:
                 try:
                     state = await flowed(
                         plan,
                         clock,
-                        lambda step: run_sync(self._steps.step, request_id, step),
-                        live.tell,
+                        record,
+                        lambda: self._tell(lab_id),
                         broker=broker,
                     )
                 except SessionFailed as fault:
@@ -175,7 +183,7 @@ class LabRuns:
         del self._live[lab_id]
         live.answered.set()
         live.over.set()
-        live.tell()
+        self._tell(lab_id)
 
     def _sent(self, lab_id: str, client_id: str) -> RecordedRequest | None:
         record = self._history.sent(lab_id, client_id)

@@ -71,6 +71,9 @@ def main() -> None:
         factory=True,
         host="127.0.0.1",
         port=PORT,
+        # a page watching a lab holds its response open, which a reload would
+        # wait for
+        timeout_graceful_shutdown=1,
         reload=args.reload,
         reload_dirs=["src"] if args.reload else None,
     )

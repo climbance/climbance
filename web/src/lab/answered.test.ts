@@ -1,0 +1,42 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import type { LabRequest, Trace } from '@/api/client'
+import { clockOf, heard, litAt, newer } from '@/lab/answered'
+
+const request = (given: Partial<LabRequest>) =>
+  heard({ id: 'r1', created_at: '2026-12-24T10:00:00Z', state: 'running', clock: 4, clock_until: 5, ...given } as LabRequest)
+
+let now = 1000
+beforeEach(() => void vi.spyOn(performance, 'now').mockImplementation(() => now))
+afterEach(() => void vi.restoreAllMocks())
+
+it('counts the time up to the moment the engine gave, and no further', () => {
+  const running = request({})
+  expect(clockOf(running)).toBe(4)
+  now += 400
+  expect(clockOf(running)).toBeCloseTo(4.4)
+  now += 60_000
+  expect(clockOf(running)).toBe(5)
+  expect(clockOf(request({ state: 'finished' }))).toBe(4)
+})
+
+it('lights a function at work, and fades it once it has returned', () => {
+  const running = request({})
+  const trace = (given: Partial<Trace>) => given as Trace
+  expect(litAt(4, running, trace({ state: 'receiving', ended: null }))).toBe(0)
+  expect(litAt(4, running, trace({ state: 'working', ended: null }))).toBe(1)
+  const done = trace({ state: 'finished', ended: 4 })
+  expect(litAt(4, running, done)).toBe(1)
+  expect(litAt(4.3, running, done)).toBeCloseTo(0.5)
+  expect(litAt(5, running, done)).toBe(0)
+  // an ended request leaves nothing lit
+  expect(litAt(4, request({ state: 'finished' }), done)).toBe(0)
+})
+
+it('keeps the later of two reads of one request', () => {
+  const [early, late, done] = [request({}), request({ clock: 4.5 }), request({ state: 'finished' })]
+  expect(newer(early, late)).toBe(late)
+  expect(newer(late, early)).toBe(late)
+  expect(newer(late, done)).toBe(done)
+  expect(newer(done, late)).toBe(done)
+})

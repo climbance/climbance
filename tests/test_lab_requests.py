@@ -1,6 +1,7 @@
 import json
 import time
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -185,15 +186,77 @@ def test_a_sandbox_lost_midway_interrupts_the_request(lab, monkeypatch):
     assert run(lab, SINGLE)["state"] == "interrupted"
 
 
-def test_the_changes_of_a_request_are_told_until_it_ends(lab):
-    first = send(lab, CHAIN).json()
-    path = f"/api/labs/{latest_lab(lab)}/requests/{first['id']}/changes"
-    with lab.stream("GET", path) as stream:
-        told = [json.loads(line[6:]) for line in stream.iter_lines() if line.startswith("data: ")]
+@pytest.fixture
+def watched(database, serve):
+    """Two browsers of one user over a real server, since the test client reads
+    no response that stays open."""
+    named(database, USER)
+    app = create_app(database, features=["lab"])
+    app.state.lab_runs.pace = 20
+    base, cookies = serve(app), {SESSION_COOKIE: opened(database, USER)}
+    with (
+        httpx.Client(base_url=base, cookies=cookies, timeout=10) as laptop,
+        httpx.Client(base_url=base, cookies=cookies, timeout=10) as phone,
+    ):
+        yield laptop, phone
 
-    assert stream.headers["content-type"].startswith("text/event-stream")
-    assert told[-1] == latest(lab).json() and told[-1]["state"] == "finished"
-    assert all(each["state"] == "running" for each in told[:-1])
+
+def told(stream):
+    """Each change a lab's stream tells, as it comes."""
+    for line in stream.iter_lines():
+        if line.startswith("data: "):
+            yield json.loads(line[6:])
+
+
+def start(client):
+    lab = client.get("/api/lab").json()
+    versions = {
+        of: {each["name"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")
+    }
+    body = {"client_id": uuid4().hex, "versions": versions}
+    return client.post(f"/api/labs/{lab['id']}/requests", json=body).json()
+
+
+def until_ended(changes):
+    seen = []
+    for each in changes:
+        seen.append(each)
+        if each["state"] != "running":
+            return seen
+
+
+def test_a_page_watching_the_lab_sees_each_request_from_its_start(watched):
+    """Over one stream, open before the first request and after it."""
+    laptop, phone = watched
+    with laptop.stream("GET", f"/api/labs/{latest_lab(laptop)}/changes") as stream:
+        changes = told(stream)
+        assert stream.headers["content-type"].startswith("text/event-stream")
+        assert next(changes) is None
+        for _ in range(2):
+            sent_id = start(phone)["id"]
+            seen = until_ended(changes)
+            assert {each["id"] for each in seen} == {sent_id}
+            assert seen[-1] == latest(phone).json() and seen[-1]["state"] == "finished"
+            clocks = [each["clock"] for each in seen]
+            assert clocks == sorted(clocks)
+
+
+def test_a_cancel_reaches_a_page_that_watches(watched):
+    laptop, phone = watched
+    root = f"/api/labs/{latest_lab(laptop)}"
+    with laptop.stream("GET", f"{root}/changes") as stream:
+        changes = told(stream)
+        assert next(changes) is None
+        phone.post(f"{root}/requests/{start(phone)['id']}/cancel", json={})
+        assert until_ended(changes)[-1]["state"] == "cancelled"
+
+
+def test_a_page_that_joins_midway_reads_what_has_happened(watched):
+    laptop, phone = watched
+    began = start(phone)
+    with laptop.stream("GET", f"/api/labs/{latest_lab(laptop)}/changes") as stream:
+        first = next(told(stream))
+    assert first["id"] == began["id"] and first["clock"] >= began["clock"]
 
 
 def test_a_running_request_says_how_far_its_clock_runs(slow):
@@ -202,13 +265,12 @@ def test_a_running_request_says_how_far_its_clock_runs(slow):
     assert [(each["source"], each["arrives"]) for each in first["deliveries"]] == [("n", 1)]
 
 
-@pytest.mark.parametrize("path", ["{}/cancel", "{}/changes"])
-def test_another_user_s_request_is_not_found(lab, database, path):
+def test_another_user_neither_cancels_nor_watches(lab, database):
     mine = run(lab, SINGLE)
-    route = f"/api/labs/{latest_lab(lab)}/requests/{path.format(mine['id'])}"
+    root = f"/api/labs/{latest_lab(lab)}"
     other = browsing(database, OTHER)
-    asked = other.post(route, json={}) if path.endswith("cancel") else other.get(route)
-    assert asked.status_code == 404
+    assert other.post(f"{root}/requests/{mine['id']}/cancel", json={}).status_code == 404
+    assert other.get(f"{root}/changes").status_code == 404
 
 
 def test_a_refused_system_and_a_failed_sandbox_leave_no_record(lab, database, monkeypatch):

@@ -1,7 +1,6 @@
 import type { Shape } from '@/lab/shape'
 
 export type Point = { x: number; y: number }
-export type WorkerState = 'idle' | 'busy' | 'done' | 'failed'
 
 const TOKENS = {
   fill: '--card',
@@ -37,10 +36,16 @@ const LINE = 5.9
 const LEFT = -24
 const KEYWORD = /^(def|for|in|if|not|return|import|from|while|else|class)$/
 
-// code braces round the first lines of the worker's own code, centred on `at`
-export function drawWorker(pen: Pen, at: Point, state: WorkerState, code: string, zoom = 1) {
+// code braces round the first lines of the worker's own code, centred on `at`.
+// `lit` goes from 0 at rest to 1 at work
+export function drawWorker(
+  pen: Pen,
+  at: Point,
+  { failed, lit }: { failed: boolean; lit: number },
+  code: string,
+  zoom = 1,
+) {
   const { g, colours } = pen
-  const edge = state === 'busy' ? colours.active : state === 'failed' ? colours.failed : colours.rest
   const lines = code.trim().split('\n')
   const right = lines.length > SHOWN ? 25.4 : 26.5
   // marks turn into text as the worker is zoomed in
@@ -51,7 +56,8 @@ export function drawWorker(pen: Pen, at: Point, state: WorkerState, code: string
     fill(g, colours.fill)
     for (const side of [-1, 1]) {
       brace(g, side)
-      stroke(g, edge, 1.5)
+      stroke(g, failed ? colours.failed : colours.rest, 1.5)
+      if (lit > 0) stroke(g, colours.active, 1.5 + lit, lit)
     }
     g.beginPath()
     g.rect(-28.5, -27, 57, 54)

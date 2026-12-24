@@ -5,12 +5,12 @@ time, and what it records.
 
 ## The routes
 
-| Route under `/api/labs/{id}/requests` | Answers |
+| Route under `/api/labs/{id}` | Answers |
 |---|---|
-| `POST` | The request as it starts |
-| `GET /latest` | The lab's latest request, running or ended, or null |
-| `GET /{request}/changes` | The request, then again at each change until it ends |
-| `POST /{request}/cancel` | The request once it has ended |
+| `POST /requests` | The request as it starts |
+| `GET /requests/latest` | The lab's latest request, running or ended, or null |
+| `POST /requests/{request}/cancel` | The request once it has ended |
+| `GET /changes` | The latest request, then again at each change in the lab |
 
 - **A send is answered once the system is accepted.** One session loads the
   code of every worker, so a wrong system is refused with a 422 before the
@@ -24,10 +24,16 @@ time, and what it records.
   can then be repeated.
 - **A cancelled request keeps the results it had.** Cancelling a request that
   has ended changes nothing.
+- **A lab has one stream of changes, which every page of the lab watches.** It
+  sends the latest request as it is, then again at each change. It stays open
+  between requests, so a page sees a request another device sent. Reading it
+  changes nothing in the lab.
 - **The changes are server-sent events, each holding the whole request.** A
-  page that lost its connection reads the route again and misses nothing. A
-  request with large values sends them again at each change. The page does not
-  read this route yet, and asks for the latest request twice a second.
+  page that lost its connection opens the stream again and misses nothing. A
+  request with large values sends them again at each change.
+- **A stopping server waits 8 seconds for open streams, then closes them.**
+  Docker kills a container after 10 seconds. The development server waits 1
+  second, since every reload would wait for an open page.
 
 ## The lab's clock
 

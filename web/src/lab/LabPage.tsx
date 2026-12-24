@@ -4,7 +4,7 @@ import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { WorkspaceFrame } from '@/components/CodingWorkspace'
 import { Loaded } from '@/components/Loaded'
-import type { Codes } from '@/lab/answered'
+import { heard, type Codes } from '@/lab/answered'
 import { Workspace } from '@/lab/Workspace'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -27,7 +27,7 @@ async function opened(signal: AbortSignal) {
     if (!data) return { error: unlisted }
     if (data.length > 0) starter[name] = data[0].code
   }
-  return { data: { lab, latest, starter } }
+  return { data: { lab, latest: latest && heard(latest), starter } }
 }
 
 // `web-app/pages/lab/README.md`. The editor waits for the API's answer, so a

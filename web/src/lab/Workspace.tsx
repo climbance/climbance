@@ -2,22 +2,21 @@ import { LAB_WORDS } from '@climb/core'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { api, type Lab } from '@/api/client'
+import { api, type Lab, type LabRequest } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { editedParts, newer, ranCode, type Answered, type Codes } from '@/lab/answered'
+import { clockOf, editedParts, heard, newer, ranCode, type Answered, type Codes } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
+import { watch } from '@/lab/watch'
 
 const MOVED = 409
-// how often a running request is read again
-const EVERY = 500
 const ACCOUNT: Account = {
   async read() {
     const { data, error } = await api.GET('/api/lab')
@@ -72,49 +71,35 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   // read at once, where state waits for a render: the key can repeat
   const busy = useRef(false)
   const [sent, setSent] = useState(0)
+  const acted = useRef(false)
 
   const inputs = useMemo(() => inputsOf(lab, draft), [lab, draft])
 
+  const hear = useCallback((read: LabRequest) => setLatest((held) => newer(held, heard(read))), [])
   // the latest request, which another device may have sent
   const reread = useCallback(async () => {
     try {
       const { data } = await api.GET('/api/labs/{lab_id}/requests/latest', {
         params: { path: { lab_id: lab.id } },
       })
-      if (data) setLatest((held) => newer(held, data))
+      if (data) hear(data)
       return data
     } catch {
       return undefined // the values shown stay
     }
-  }, [lab])
+  }, [lab, hear])
+  useEffect(
+    () => watch(lab.id, hear, async () => (await reread())?.state === 'running'),
+    [lab, hear, reread],
+  )
   const running = latest?.state === 'running' ? latest.id : null
-  const working = sending || running !== null
-  useEffect(() => {
-    if (running === null) return
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let left = false
-    const again = () => {
-      timer = setTimeout(() => void reread().then(() => left || again()), EVERY)
-    }
-    again()
-    return () => {
-      left = true
-      clearTimeout(timer)
-    }
-  }, [running, reread])
-  useEffect(() => {
-    const seen = () => {
-      if (document.visibilityState === 'visible') void reread()
-    }
-    document.addEventListener('visibilitychange', seen)
-    return () => document.removeEventListener('visibilitychange', seen)
-  }, [reread])
+  const [cancelling, setCancelling] = useState(false)
 
   // a busy press is disabled, and a phone hides the editor a send came from:
   // either leaves the keyboard nowhere
   useEffect(() => {
-    if (sent > 0 && !working && document.activeElement === document.body) press.current?.focus()
-  }, [sent, working])
+    if (acted.current && !sending && !cancelling && document.activeElement === document.body) press.current?.focus()
+  }, [sending, cancelling, running])
 
   // rendered at once, since what takes the focus next has to be on screen
   const turnTo = (name: string, change = () => {}) =>
@@ -146,7 +131,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       document.getElementById(`input-${inputs.unreadable[0]}`)?.focus()
       return
     }
-    busy.current = true
+    busy.current = acted.current = true
     setSent(sent + 1)
     setSending(true)
     setRefused(null)
@@ -167,7 +152,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       })
       // a gateway's error can hide an answer, as a lost connection does
       if (response.status < 500) lost.current = null
-      if (data) setLatest((held) => newer(held, data))
+      if (data) hear(data)
       else if (response.status === MOVED) {
         const [now] = await Promise.all([reread(), edits.refresh()])
         // another tab's request, which this page now follows
@@ -178,6 +163,24 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     } finally {
       busy.current = false
       setSending(false)
+    }
+  }
+
+  async function cancel() {
+    if (running === null) return
+    acted.current = true
+    setCancelling(true)
+    setRefused(null)
+    try {
+      const { data, error } = await api.POST('/api/labs/{lab_id}/requests/{request_id}/cancel', {
+        params: { path: { lab_id: lab.id, request_id: running } },
+      })
+      if (data) hear(data)
+      else setRefused(described(error))
+    } catch (failure) {
+      setRefused(whyFailed(failure))
+    } finally {
+      setCancelling(false)
     }
   }
 
@@ -202,12 +205,25 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         className="flex h-56 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-44 sm:flex-row"
       >
         <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start">
-          <Button ref={press} busy={working} onClick={() => void send()}>
-            {LAB_WORDS.send}
-          </Button>
-          <span aria-live="polite" className="text-meta text-muted-foreground">
-            {working && LAB_WORDS.sending}
-          </span>
+          {running === null ? (
+            <Button ref={press} busy={sending} onClick={() => void send()}>
+              {LAB_WORDS.send}
+            </Button>
+          ) : (
+            <Button
+              ref={press}
+              variant="outline"
+              busy={cancelling}
+              // a double press on Send lands its second here
+              onClick={({ detail }) => detail < 2 && void cancel()}
+            >
+              {LAB_WORDS.cancel}
+            </Button>
+          )}
+          <div className="text-meta text-muted-foreground">
+            <p aria-live="polite">{(sending || running !== null) && LAB_WORDS.sending}</p>
+            {latest && !(sending && running === null) && <Elapsed latest={latest} />}
+          </div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {conflicts.map(({ part: changed }) => (
@@ -260,6 +276,18 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       show={show}
     />
   )
+}
+
+// the simulated time since the request started
+function Elapsed({ latest }: { latest: Answered }) {
+  const [, tick] = useState(0)
+  const running = latest.state === 'running'
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => tick((count) => count + 1), 100)
+    return () => clearInterval(timer)
+  }, [running])
+  return <p className="tabular-nums">{LAB_WORDS.elapsed(clockOf(latest) - latest.started)}</p>
 }
 
 // brought into view: the press stays in reach while the pane is scrolled away

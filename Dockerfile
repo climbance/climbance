@@ -49,4 +49,6 @@ USER engine
 EXPOSE 8000
 # 0.0.0.0 inside the container, which `deploy/compose.yaml` publishes on the
 # server's loopback address alone
-CMD ["uvicorn", "--factory", "climb.api.__main__:app", "--host", "0.0.0.0", "--port", "8000"]
+# a page watching a lab holds its response open, and a stop would wait for it.
+# Under the 10 seconds docker allows before it kills the process
+CMD ["uvicorn", "--factory", "climb.api.__main__:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "8"]

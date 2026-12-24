@@ -1,6 +1,7 @@
 """The lab's routes: `api/lab.md`. The router's dependency guards every route
 on it, so a route added here needs no check of its own."""
 
+import contextlib
 import logging
 import os
 from collections.abc import AsyncGenerator
@@ -13,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from climb.api.context import Feature, Root, UserId, switched_on
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
 from climb.lab.recorded import RecordedRequest
-from climb.lab.running import INPUTS_BYTES, LabRuns
+from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
@@ -138,27 +139,31 @@ async def cancelled(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -
         raise HTTPException(404, MISSING) from None
 
 
-@router.get("/labs/{lab_id}/requests/{request_id}/changes")
-async def changes(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -> StreamingResponse:
-    seen = runs.changes(user_id, lab_id, request_id)
+@router.get("/labs/{lab_id}/changes")
+async def changes(lab_id: str, runs: Runs, user_id: UserId) -> StreamingResponse:
+    told = runs.changes(user_id, lab_id)
     try:
-        first = await anext(seen)
+        first = await anext(told)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
 
     async def events() -> AsyncGenerator[str]:
         yield _event(first)
-        async for each in seen:
-            yield _event(each)
+        # the account can be erased while a page watches
+        with contextlib.suppress(LabMissing):
+            async for each in told:
+                yield _event(each)
 
     # no-transform: a proxy that compresses the stream would hold events back
     headers = {"cache-control": "no-cache, no-transform"}
     return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
-def _event(request: RecordedRequest | None) -> str:
+def _event(told: Told | None) -> str:
     # a line starting with a colon is a comment, which a reader skips
-    return ":\n\n" if request is None else f"data: {request.model_dump_json()}\n\n"
+    if told is None:
+        return ":\n\n"
+    return f"data: {'null' if told.latest is None else told.latest.model_dump_json()}\n\n"
 
 
 @router.get("/labs/{lab_id}/workers/{name}/revisions")

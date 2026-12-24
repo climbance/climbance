@@ -96,6 +96,8 @@ export const LAB_WORDS = {
   refreshed: 'The lab changed on another device, and the page now shows it. Send the request again.',
   send: 'Send the request',
   sending: 'The system is working…',
+  cancel: 'Cancel',
+  elapsed: (seconds: number) => `${seconds.toFixed(1)} simulated s`,
   notJson: 'This input has to be JSON.',
   empty: 'Send the request to see what each function receives and returns.',
   answer: 'Answer',

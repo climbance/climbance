@@ -2785,10 +2785,10 @@
         }
       }
     },
-    "/api/labs/{lab_id}/requests/{request_id}/changes": {
+    "/api/labs/{lab_id}/changes": {
       "get": {
         "summary": "Changes",
-        "operationId": "changes_api_labs__lab_id__requests__request_id__changes_get",
+        "operationId": "changes_api_labs__lab_id__changes_get",
         "parameters": [
           {
             "name": "lab_id",
@@ -2797,15 +2797,6 @@
             "schema": {
               "type": "string",
               "title": "Lab Id"
-            }
-          },
-          {
-            "name": "request_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Request Id"
             }
           }
         ],
