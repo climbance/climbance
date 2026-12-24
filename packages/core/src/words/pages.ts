@@ -62,6 +62,9 @@ export const LAB = 'Lab';
 export const LAB_LINE = 'Build and run your own AI lab.';
 export const OPEN_LAB = 'Open your lab';
 export const LAB_WORDS = {
+  system: 'System',
+  // the side panel, whose two tabs follow
+  panel: 'Workers and request',
   workers: 'Workers',
   request: 'Request',
   send: 'Send the request',

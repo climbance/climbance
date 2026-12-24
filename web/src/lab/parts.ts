@@ -104,14 +104,18 @@ function brace(g: CanvasRenderingContext2D, side: number) {
   g.bezierCurveTo(side * 30, 25, side * 31, 31, side * 21, 31)
 }
 
-// a thin line from an output, its small dot, to a named input, its ring
-export function drawConnection({ g, colours }: Pen, from: Point, to: Point) {
-  const reach = Math.max(12, Math.abs(to.x - from.x) * 0.37)
-  g.save()
-  g.lineCap = 'round'
+// a thin line from an output, its small dot, to a named input, its ring.
+// `route` alternates straight and curved, as `layout.ts` gives
+export function drawConnection({ g, colours }: Pen, route: Point[]) {
+  const [from, to] = [route[0], route[route.length - 1]]
   g.beginPath()
   g.moveTo(from.x, from.y)
-  g.bezierCurveTo(from.x + reach, from.y, to.x - reach, to.y, to.x, to.y)
+  route.slice(1).forEach((point, index) => {
+    const before = route[index]
+    const middle = (before.x + point.x) / 2
+    if (index % 2) g.bezierCurveTo(middle, before.y, middle, point.y, point.x, point.y)
+    else g.lineTo(point.x, point.y)
+  })
   stroke(g, colours.line, 1.1)
   circle(g, from.x, from.y, 2.6)
   fill(g, colours.rest)
@@ -120,7 +124,15 @@ export function drawConnection({ g, colours }: Pen, from: Point, to: Point) {
   stroke(g, colours.rest, 1.1)
   circle(g, to.x, to.y, 1.3)
   fill(g, colours.rest, 0.5)
-  g.restore()
+}
+
+// joins the inputs of a worker that has several, drawn under their rings
+export function drawRail({ g, colours }: Pen, ports: Point[]) {
+  if (ports.length < 2) return
+  g.beginPath()
+  g.moveTo(ports[0].x, ports[0].y)
+  g.lineTo(ports[ports.length - 1].x, ports[ports.length - 1].y)
+  stroke(g, colours.rest, 1.1)
 }
 
 // one value, centred on `at`. `seed` keeps an item's own marks as it moves

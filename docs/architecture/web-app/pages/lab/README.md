@@ -26,8 +26,9 @@ where a user edits a system's workers and sends requests through it.
 
 ## A request and its traces
 
-The workers stand beside the request, one tab per worker. A phone shows one of
-the two panes at a time.
+The canvas takes most of the page. The panel beside it has two tabs: Workers,
+with a tab per worker, and Request. A phone shows the canvas or one of the
+panel's tabs at a time. A send opens Request, where the results read.
 
 - **The page draws whatever system the API serves.** It reads the workers, the
   inputs and the traces from the data, and knows no system by name.
@@ -49,11 +50,23 @@ the two panes at a time.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
   output can weigh a megabyte, which would hold up the page.
 
-## Planned: the diagram
+## The diagram
 
-The lab draws its system as a diagram. `web/src/lab/parts.ts` draws each part
-on a canvas, and no page shows the parts yet.
+The system is drawn on a canvas, with its names in HTML over it.
+`web/src/lab/layout.ts` places the parts and `web/src/lab/parts.ts` draws them.
 
+- **Parts stand from left to right by what each receives from.** The system's
+  inputs stand first. A worker stands one column past its last source, and a
+  place named Answer stands last. The page computes the places, since a system
+  stores none.
+- **A connection never crosses a part or a name.** It curves only in the gap
+  between two columns. A connection that skips a column passes it in a lane
+  kept free, which the connections from one source share.
+- **A value rests where it was produced.** An input's value is the one typed
+  now, and a worker's is its output in the latest request. The output worker's
+  value rests at the Answer place alone, so it is drawn once.
+- **A failed worker shows no value.** Its trace holds a null output, which
+  would read as a returned null.
 - **An item's shape shows the structure of its actual value**: text, a record,
   a list, a number or anything else. A worker returning text where a number was
   expected then shows a page. A declared type is not read, since types are
@@ -62,11 +75,15 @@ on a canvas, and no page shows the parts yet.
   line that ran or failed.
 - **A done worker looks like an idle one.** The output beside the worker shows
   the difference.
+- **The system is scaled to fit, with a worker between 48 and 77 px wide.** A
+  worker's marks blur when it is smaller. A system too large to fit scrolls.
 - **Colour shows a part's state, through two tokens of the diagram's own.**
   `lab-rest` is a part at rest and `lab-active` a part working or moving. A
   failed part reads in `destructive`. The timed-out verdict's amber is not
   reused, so either colour can change alone. Each of the two tokens holds 3:1
   contrast on a panel, since a thin outline carries the state.
+
+**Planned:** the canvas pans and zooms, and a part opens from the canvas.
 
 ## The import boundary
 

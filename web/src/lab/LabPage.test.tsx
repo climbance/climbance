@@ -128,6 +128,21 @@ it.each([
   expect(first).toContain('0.25 → 0.25 simulated s')
 })
 
+it('names every part and connected input on the canvas', async () => {
+  const page = await render(CHAIN)
+  const names = [...page.host.querySelectorAll(`[aria-label=${LAB_WORDS.system}] p`)].map((each) => each.textContent)
+  expect(names).toEqual(['text', 'a', 'b', LAB_WORDS.answer, 'from_text', 'from_a'])
+})
+
+it('opens the request on a send, with the focus on its press', async () => {
+  const page = await render(SINGLE)
+  const request = page.host.querySelector<HTMLElement>('#panel-request')!
+  expect(request.hidden).toBe(true)
+  await page.send()
+  expect(request.hidden).toBe(false)
+  expect(document.activeElement?.textContent).toBe(LAB_WORDS.send)
+})
+
 it('marks a changed input, so another question does not read as an edit', async () => {
   const page = await render(SINGLE)
   await page.send()
