@@ -85,7 +85,8 @@ time, and what it records.
 
 ## A wait for a model
 
-[A call to a model](lab.md#a-call-to-a-model) gives what the worker's code sees.
+[A call to a model](lab-models.md#a-call-to-a-model) gives what the worker's
+code sees.
 
 - **A call has a simulated wait, set as it is sent.** The provider's real speed
   then changes no simulated time. An operation takes the time of its code and

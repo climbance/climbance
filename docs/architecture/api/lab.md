@@ -140,46 +140,7 @@ The entry process reads one JSON line at a time and answers each with one line:
 ← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
 ```
 
-## A call to a model
-
-A worker's code calls a model and waits for its reply:
-
-```python
-from lab import call_model
-
-
-def answer(passage, question):
-    reply = call_model(f"{passage}\n\n{question}", tier="small")
-    return reply.text
-```
-
-- **No model is connected yet.** `LabRuns` takes the models, and the server
-  gives none, so each call raises `ModelError` there. The tests use a fake
-  model. **Planned**: a real model for each tier.
-- **The code names a tier, `small` or `large`, and no default stands in for
-  it.** Choosing the tier is one of the main decisions in a lab.
-- **The reply is an object with a `text`.** The tokens or the cost of a call
-  can then join it without a change in any worker's code.
-- **The API makes the call.** The sandbox has no network and no credentials, so
-  the entry process writes the call as a line and reads the reply as one.
-- **The sandbox stays open during the wait.** Running the code again with the
-  replies it already had could take another path, since code can read the clock
-  or a random number. It would also count its first part twice.
-- **A failed call raises `ModelError`, which the code can catch.** An unknown
-  tier, and a prompt or a reply over 1 MiB, fail the call too.
-- **The 5 seconds cover every part of the code together, and no wait.** A loop
-  of calls would otherwise get 5 new seconds after each reply.
-- **An operation has 300 seconds of real time, its waits included.** Past them
-  it answers an error that says so, and the session ends. A loop of calls would
-  otherwise hold the broker's slot.
-- **A call is refused while the code loads.** Loading comes before the request
-  is recorded, and again for each operation.
-- **A call is refused from any thread but the worker's own.** The limit is held
-  on that thread alone. Two calls would also wait on one line.
-- **The API checks the sandbox's lines itself.** The worker shares a process
-  with the entry process and could write a line of its own. The API measures
-  the code's time, the operation's time and each text. A second line during a
-  wait stops the worker.
+`call` is a worker's [call to a model](lab-models.md).
 
 ## The import boundary
 

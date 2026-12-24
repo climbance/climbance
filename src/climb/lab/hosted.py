@@ -1,0 +1,115 @@
+"""The hosted model of each tier: `docs/architecture/api/lab-models.md`."""
+
+import asyncio
+import logging
+import re
+from collections.abc import Awaitable
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from climb.calls import Reply
+from climb.calls.openrouter import status
+from climb.lab.models import CallFailed, Tier
+from climb.schema.configuration import Configuration
+
+# one call in real time, its retries included
+CALL_SECONDS = 60.0
+# the pauses between tries, short enough for that limit
+BACKOFF = (1.0, 3.0, 8.0)
+# a reply and the thinking before it
+REPLY_TOKENS = 4000
+
+# what a provider says of a prompt longer than its model reads, beside the 400
+TOO_LONG = re.compile(r"context.{0,20}(length|window|limit)|too (long|large|many tokens)", re.I)
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Hosted:
+    """`seconds`, and `per_thousand` characters of prompt, make the simulated
+    wait."""
+
+    configuration: Configuration
+    seconds: float
+    per_thousand: float
+
+
+# measured: `docs/architecture/api/lab-models.md`, The models
+MODELS = {
+    Tier.SMALL: Hosted(
+        Configuration(
+            model="openai/gpt-oss-120b", effort="low", pin="coreweave/fp4", temperature=0
+        ),
+        seconds=4.0,
+        per_thousand=0.025,
+    ),
+    # it takes no temperature, and a request naming one reaches no endpoint
+    Tier.LARGE: Hosted(
+        Configuration(model="mistralai/mistral-5-flash", effort="low", pin="mistral/zdr"),
+        seconds=7.5,
+        per_thousand=0.005,
+    ),
+}
+
+
+class Transport(Protocol):
+    """`climb.calls.openrouter.AsyncOpenRouter`, called without a system
+    prompt."""
+
+    def __call__(
+        self,
+        *,
+        system: None,
+        content: str,
+        model: str,
+        effort: str,
+        pin: str,
+        temperature: float | None,
+        max_tokens: int,
+    ) -> Awaitable[Reply]: ...
+
+
+class HostedModels:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def wait(self, tier: Tier, prompt: str) -> float:
+        model = MODELS[tier]
+        return round(model.seconds + model.per_thousand * len(prompt) / 1000, 1)
+
+    async def reply(self, tier: Tier, prompt: str) -> str:
+        """`CallFailed` says what the learner can act on. The provider's own
+        words can hold details of the account, so they go to the log."""
+        named: dict[str, Any] = MODELS[tier].configuration.model_dump()
+        limit = asyncio.timeout(CALL_SECONDS)
+        try:
+            async with limit:
+                # the learner's prompt alone: nothing reaches a model unseen
+                reply = await self._transport(
+                    system=None, content=prompt, max_tokens=REPLY_TOKENS, **named
+                )
+        except Exception as fault:
+            logger.warning("a lab call to the %s model failed: %r", tier, fault)
+            if limit.expired():
+                said = f"The {tier} model did not reply within {CALL_SECONDS:g} seconds."
+            else:
+                said = _said(tier, fault)
+            raise CallFailed(said) from fault
+        if reply.stop_reason == "length":
+            raise CallFailed(
+                f"The {tier} model's reply was cut off at {REPLY_TOKENS} tokens, "
+                "its thinking included."
+            )
+        if not reply.text or not reply.text.strip():
+            raise CallFailed(f"The {tier} model returned an empty reply.")
+        return reply.text
+
+
+def _said(tier: Tier, fault: Exception) -> str:
+    code = status(fault)
+    if code in (400, 413) and TOO_LONG.search(str(fault)):
+        return f"The prompt is too long for the {tier} model."
+    if code == 429:
+        return f"The {tier} model is too busy. Try again later."
+    return f"The {tier} model's provider failed. Try again later."

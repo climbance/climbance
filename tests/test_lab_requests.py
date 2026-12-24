@@ -530,7 +530,7 @@ class Silent:
 def test_a_call_fails_in_the_code_while_the_lab_has_no_models(lab):
     done = run(lab, ASKS, n="a")
     assert done["state"] == "failed"
-    assert "lab.ModelError: The lab has no models connected yet." in done["error"]
+    assert "lab.ModelError: This server has no models connected." in done["error"]
 
 
 def test_a_cancel_during_a_wait_ends_the_request_and_the_call(lab):

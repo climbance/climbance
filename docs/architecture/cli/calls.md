@@ -66,6 +66,8 @@ The asynchronous client awaits each delay, so other requests can proceed.
 - **A 404 reporting no endpoints gets one retry after five seconds** within
   the same five-request limit. A pinned endpoint can temporarily disappear.
   A missing model can return the same message.
+- **A caller can give shorter delays.** The lab does, since its worker waits
+  60 seconds at most for a reply.
 - **Other errors and exhausted retries reach the caller.** Repeating an
   invalid request would only delay the failure.
 

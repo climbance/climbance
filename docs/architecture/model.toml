@@ -651,6 +651,7 @@ src = [
     "src/climb/lab/clock.py",
     "src/climb/lab/current.py",
     "src/climb/lab/flow.py",
+    "src/climb/lab/hosted.py",
     "src/climb/lab/models.py",
     "src/climb/lab/recorded.py",
     "src/climb/lab/running.py",
@@ -1440,7 +1441,7 @@ technology = "docker pull"
 [[relation]]
 from = "api"
 to = "model-router"
-label = "sends each call an assisted sitting's assistant makes"
+label = "sends each call an assisted sitting's assistant makes, and each call a lab's worker makes"
 access = "reads"
 technology = "chat completions"
 

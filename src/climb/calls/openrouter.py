@@ -75,11 +75,13 @@ class _Router[T](ABC):
     client: Any
     # Called on the requesting thread as a transient failure is waited out.
     on_retry: Callable[[Retry], None] | None = None
+    # the pauses between requests, and so how many there are
+    backoff: tuple[float, ...] = BACKOFF
 
     def __call__(
         self,
         *,
-        system: str,
+        system: str | None,
         content: str,
         model: str,
         effort: str,
@@ -106,14 +108,14 @@ class _Router[T](ABC):
                 "json_schema": {"name": FORMAT, "strict": True, "schema": schema},
             }
 
+        messages = [{"role": "user", "content": content}]
+        if system is not None:
+            messages.insert(0, {"role": "system", "content": system})
         return self.send(
             pin=pin,
             model=model,
             max_tokens=max_tokens,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": content},
-            ],
+            messages=messages,
             extra_body=body,
             **request,
         )
@@ -124,6 +126,7 @@ class _Router[T](ABC):
 
 @dataclass
 class _Attempts:
+    backoff: tuple[float, ...]
     tries: int = 0
     rerouted: bool = False
     started: float = 0
@@ -137,13 +140,13 @@ class _Attempts:
 
     def retry(self, exc: Exception, pin: str, model: str) -> Retry:
         stamp(exc, Trace(requests=self.tries, request_ms=since(self.started)))
-        if self.tries > len(BACKOFF):
+        if self.tries > len(self.backoff):
             raise exc
         if unrouted(exc) and not self.rerouted:
             self.rerouted = True
-            pause, of = BACKOFF[0], self.tries + 1
+            pause, of = self.backoff[0], self.tries + 1
         elif transient(exc):
-            pause, of = BACKOFF[self.tries - 1], len(BACKOFF) + 1
+            pause, of = self.backoff[self.tries - 1], len(self.backoff) + 1
         else:
             raise exc
         return Retry(status(exc), model, pin, self.tries, of, pause, str(exc))
@@ -151,7 +154,7 @@ class _Attempts:
 
 class OpenRouter(_Router[Reply]):
     def send(self, *, pin: str, model: str, **request: object) -> Reply:
-        attempts = _Attempts()
+        attempts = _Attempts(self.backoff)
         while True:
             attempts.start()
             try:
@@ -167,7 +170,7 @@ class OpenRouter(_Router[Reply]):
 
 class AsyncOpenRouter(_Router[Coroutine[Any, Any, Reply]]):
     async def send(self, *, pin: str, model: str, **request: object) -> Reply:
-        attempts = _Attempts()
+        attempts = _Attempts(self.backoff)
         while True:
             attempts.start()
             try:

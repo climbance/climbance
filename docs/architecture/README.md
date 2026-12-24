@@ -46,7 +46,7 @@ flowchart TB
     author -->|"authors cards and modules [git]"| content_repo
     engine -.->|"runs the sign-in flow [OpenID Connect, OAuth]"| identity_providers
     engine -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
-    engine -.->|"sends each call an assisted sitting's assistant makes [chat completions]; sends every model call served over an API [chat completions]; sends each request, pinned to one endpoint"| model_router
+    engine -.->|"sends each call an assisted sitting's assistant makes, and each call a lab's worker makes [chat completions]; sends every model call served over an API [chat completions]; sends each request, pinned to one endpoint"| model_router
     engine -.->|"sends generation's calls [claude -p, codex exec]; runs each call through a CLI, pinned to its version"| subscriptions
     engine -.->|"seeds cards and modules from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| engine
@@ -89,7 +89,7 @@ flowchart TB
     api -->|"asks for one run: code, arguments, cap [HTTP, private network]"| broker
     broker -->|"starts one container per run, the run on standard input [docker run -i]"| sandbox
     broker -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
-    api -.->|"sends each call an assisted sitting's assistant makes [chat completions]"| model_router
+    api -.->|"sends each call an assisted sitting's assistant makes, and each call a lab's worker makes [chat completions]"| model_router
     cli -.->|"sends every model call served over an API [chat completions]"| model_router
     cli -.->|"sends generation's calls [claude -p, codex exec]"| subscriptions
     cli -->|"writes the corpus and the by-hand records [SSH tunnel]"| database

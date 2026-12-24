@@ -1,5 +1,5 @@
-"""The calls to a model a worker's code makes: `docs/architecture/api/lab.md`,
-A call to a model."""
+"""The calls to a model a worker's code makes:
+`docs/architecture/api/lab-models.md`."""
 
 import json
 from collections.abc import Callable, Coroutine
@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 # one prompt or one reply, encoded: an output's limit too
 TEXT_BYTES = 1 << 20
-NO_MODELS = "The lab has no models connected yet."
+NO_MODELS = "This server has no models connected."
 
 
 class Tier(StrEnum):

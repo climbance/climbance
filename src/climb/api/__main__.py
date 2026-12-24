@@ -18,6 +18,7 @@ from climb.api.context import features_named
 from climb.api.signin import SignIn
 from climb.calls import BASE_URL
 from climb.calls.openrouter import AsyncOpenRouter
+from climb.lab.hosted import BACKOFF, HostedModels
 from climb.storage import Database
 
 # the port `web/vite.config.ts` proxies `/api` to
@@ -48,10 +49,15 @@ async def _models(app: FastAPI) -> AsyncGenerator[None]:
 
     async with AsyncOpenAI(api_key=key, base_url=BASE_URL) as client:
         app.state.ai_transport = AsyncOpenRouter(client)
+        # the client retries on its own too, which the lab's limit on a call
+        # leaves no time for
+        once = client.with_options(max_retries=0)
+        app.state.lab_runs.models = HostedModels(AsyncOpenRouter(once, backoff=BACKOFF))
         try:
             yield
         finally:
             app.state.ai_transport = None
+            app.state.lab_runs.models = None
 
 
 def main() -> None:
