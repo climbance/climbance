@@ -7,14 +7,14 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { marksOf, type Answered } from '@/lab/compare'
+import { editedParts, type Answered } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, keep, keptOf, type Draft } from '@/lab/draft'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
-import { Answers } from '@/lab/Readings'
+import { Answer } from '@/lab/Readings'
 
-// any system on its canvas, over its answers and beside the part selected on
+// any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ starter }: { starter: LabStarter }) {
   const { system } = starter
@@ -27,7 +27,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
   const [show, setShow] = useState({ name: LAB_WORDS.system as string, at: 0 })
   const heading = useRef<HTMLHeadingElement>(null)
   const press = useRef<HTMLButtonElement>(null)
-  const [answered, setAnswered] = useState<Answered[]>([])
+  const [latest, setLatest] = useState<Answered>()
   const [refused, setRefused] = useState<string | null>(null)
   const [unreadable, setUnreadable] = useState<string[]>([])
   const [sending, setSending] = useState(false)
@@ -89,10 +89,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
         body: { system: asked, inputs: inputs.values },
       })
       if (data) {
-        setAnswered((before) => [
-          { at: sent, system: asked, inputs: inputs.values, run: data },
-          ...before.slice(0, 1),
-        ])
+        setLatest({ system: asked, inputs: inputs.values, run: data })
         setRan({ workers: asked.workers, inputs: inputs.values })
       } else setRefused(described(error))
     } catch (failure) {
@@ -103,10 +100,9 @@ export function Workspace({ starter }: { starter: LabStarter }) {
     }
   }
 
-  const [latest, previous] = answered
-  const marks = useMemo(
-    () => marksOf({ workers: draft.workers, inputs: inputs.values }, ran, latest, previous),
-    [draft, inputs, ran, latest, previous],
+  const edited = useMemo(
+    () => editedParts({ workers: draft.workers, inputs: inputs.values }, ran),
+    [draft, inputs, ran],
   )
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -114,7 +110,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
         system={system}
         selected={part}
         onSelect={select}
-        marks={marks}
+        edited={edited}
         workers={draft.workers}
         inputs={inputs.values}
         latest={latest}
@@ -122,7 +118,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
       {/* one height with and without an answer, so the system keeps its place */}
       <section
         aria-label={LAB_WORDS.answer}
-        className="flex h-64 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-52 sm:flex-row"
+        className="flex h-56 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-44 sm:flex-row"
       >
         <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start">
           <Button ref={press} busy={sending} onClick={() => void send()}>
@@ -137,7 +133,7 @@ export function Workspace({ starter }: { starter: LabStarter }) {
           {latest ? (
             <>
               <h2 className="text-meta font-medium">{LAB_WORDS.answer}</h2>
-              <Answers latest={latest} previous={previous} />
+              <Answer latest={latest} />
             </>
           ) : (
             <p className="text-meta text-muted-foreground sm:py-2">{LAB_WORDS.empty}</p>
@@ -155,8 +151,8 @@ export function Workspace({ starter }: { starter: LabStarter }) {
       onSend={() => void send()}
       onLeave={leave}
       unreadable={unreadable}
+      edited={edited}
       latest={latest}
-      previous={previous}
     />
   )
   return (

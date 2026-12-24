@@ -4,10 +4,10 @@ import type { Ref } from 'react'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Textarea } from '@/components/ui/textarea'
-import type { Answered } from '@/lab/compare'
+import type { Answered } from '@/lab/answered'
 import type { Draft } from '@/lab/draft'
-import type { Part } from '@/lab/part'
-import { Answers, Output, Readings } from '@/lab/Readings'
+import { keyOf, type Part } from '@/lab/part'
+import { Answer, Output, Readings } from '@/lab/Readings'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
 export function PartPanel({
@@ -18,8 +18,8 @@ export function PartPanel({
   onSend,
   onLeave,
   unreadable,
+  edited,
   latest,
-  previous,
 }: {
   part: Part | null
   // takes the focus as a part opens
@@ -29,8 +29,9 @@ export function PartPanel({
   onSend: () => void
   onLeave: () => void
   unreadable: string[]
+  // by a part's key
+  edited: ReadonlySet<string>
   latest?: Answered
-  previous?: Answered
 }) {
   const wrong = part?.of === 'input' && unreadable.includes(part.name)
   return (
@@ -63,8 +64,7 @@ export function PartPanel({
       {part?.of === 'worker' && (
         <div className="max-h-1/2 shrink-0 overflow-auto border-t p-4">
           {latest ? (
-            // a request's own key, so the code opens where this edit changed it
-            <Readings key={`${latest.at}:${part.name}`} worker={part.name} latest={latest} previous={previous} />
+            <Readings key={part.name} worker={part.name} latest={latest} edited={edited.has(keyOf(part))} />
           ) : (
             <Unsent />
           )}
@@ -89,9 +89,9 @@ export function PartPanel({
           {!latest ? (
             <Unsent />
           ) : part.of === 'output' ? (
-            <Output worker={part.name} latest={latest} previous={previous} />
+            <Output worker={part.name} latest={latest} />
           ) : (
-            <Answers latest={latest} previous={previous} />
+            <Answer latest={latest} />
           )}
         </div>
       )}

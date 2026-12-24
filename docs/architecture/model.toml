@@ -1194,7 +1194,7 @@ id = "web-lab"
 kind = "component"
 container = "web-app"
 name = "Web lab"
-role = "The AI Engineering home, and the lab: a system drawn on a canvas, over its latest answers and beside the part selected on it."
+role = "The AI Engineering home, and the lab: a system drawn on a canvas, over its latest answer and beside the part selected on it."
 doc = "web-app/pages/lab/README.md"
 src = ["web/src/lab/*"]
 

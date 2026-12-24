@@ -14,7 +14,7 @@ import {
 
 import type { LabStarter, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import type { Answered, Mark } from '@/lab/compare'
+import type { Answered } from '@/lab/answered'
 import { layoutSystem, type Layout } from '@/lab/layout'
 import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
@@ -48,14 +48,14 @@ export function Diagram({
   system,
   selected,
   onSelect,
-  marks,
+  edited,
   ...shown
 }: {
   system: LabSystem
   selected: Part | null
   onSelect: (part: Part | null) => void
   // by a part's key
-  marks: ReadonlyMap<string, Mark>
+  edited: ReadonlySet<string>
 } & Shown) {
   const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer), [system])
   const surface = useRef<HTMLElement>(null)
@@ -81,16 +81,14 @@ export function Diagram({
     ...layout.workers.map(({ name }) => keyOf({ of: 'worker', name })),
     keyOf({ of: 'answer', name: '' }),
   ]
-  const says = (part: Part) => {
-    const mark = marks.get(keyOf(part))
-    return [
+  const says = (part: Part) =>
+    [
       LAB_WORDS.part[part.of](part.name),
       part.of === 'worker' && traces.get(part.name)?.error != null && LAB_WORDS.failed,
-      mark && LAB_WORDS.marks[mark],
+      edited.has(keyOf(part)) && LAB_WORDS.edited,
     ]
       .filter(Boolean)
       .join(', ')
-  }
   return (
     <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card">
       <section
@@ -134,10 +132,10 @@ export function Diagram({
               {/* the mark stands past the name, which keeps its place and its width */}
               <span className="relative max-w-full">
                 <span className="block truncate">{text}</span>
-                {of === 'name' && marks.has(named[index]) && (
+                {of === 'name' && edited.has(named[index]) && (
                   <span
-                    data-mark={marks.get(named[index])}
-                    className="absolute top-1/2 left-full ml-0.5 size-[7px] -translate-y-1/2 rounded-full border-[1.5px] border-foreground bg-card data-[mark=moved]:bg-foreground"
+                    data-edited
+                    className="absolute top-1/2 left-full ml-0.5 size-[7px] -translate-y-1/2 rounded-full border-[1.5px] border-foreground bg-card"
                   />
                 )}
               </span>
@@ -149,7 +147,7 @@ export function Diagram({
               id={`part-${keyOf(part)}`}
               type="button"
               aria-label={says(part)}
-              // says what a mark means to a pointer too
+              // says what the dot means to a pointer too
               title={says(part)}
               aria-pressed={selected !== null && keyOf(selected) === keyOf(part)}
               onClick={() => onSelect(part)}

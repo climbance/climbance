@@ -76,23 +76,18 @@ export const LAB_WORDS = {
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
   failed: 'failed',
-  marks: { edited: 'edited, not sent', moved: 'different from the previous request' },
+  edited: 'edited, not sent',
   send: 'Send the request',
   sending: 'The system is working…',
   notJson: 'This input has to be JSON.',
   empty: 'Send the request to see what each worker receives and returns.',
-  latest: 'Latest',
-  previous: 'Previous',
   answer: 'Answer',
   noAnswer: 'No answer: a worker failed.',
   code: 'Code that ran',
   inputs: 'Inputs',
   output: 'Output',
   notReached: 'Did not run.',
-  changed: { code: 'code changed', inputs: 'inputs changed', output: 'output changed' },
-  // the previous request's duration, then the latest's
-  took: (seconds: number[]) =>
-    `${seconds.map((each) => Number(each.toPrecision(2))).join(' → ')} simulated s`,
+  took: (seconds: number) => `${Number(seconds.toPrecision(2))} simulated s`,
   more: (count: number) => `${count} more not shown`,
 } as const;
 

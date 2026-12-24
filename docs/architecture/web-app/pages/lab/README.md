@@ -28,7 +28,7 @@ where a user edits a system's workers and sends requests through it.
 ## A request and its traces
 
 The canvas takes most of the page. A strip under it holds the press that sends
-a request and the answers. The panel beside it shows the part selected on the
+a request and the answer. The panel beside it shows the part selected on the
 canvas. A phone shows the canvas with its strip, or the panel.
 
 - **The page draws whatever system the API serves.** It reads the workers, the
@@ -40,22 +40,17 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **An input is typed as text where its sample is text, and as JSON
   otherwise.** A question typed with quotation marks around it would read as a
   mistake.
-- **The latest answer reads beside the previous one, with no part selected.**
-  The two show even when they are equal, so an edit that changed nothing
-  reads as such. The strip keeps one height, so an answer never moves the
-  system.
+- **The page shows the latest request alone.** The lab shows the system as it
+  stands. A comparison with an earlier request answers a specific question, so
+  the page leaves it out.
+- **The strip keeps one height**, so an answer never moves the system.
 - **A hollow dot marks a worker or an input edited since the last request that
-  ran.** The dot appears while the user types, and goes once a request runs the
-  edit or the user undoes it. A reload keeps the dots as they were. Before the
-  first request, the draft is compared with the starter.
-- **A solid dot marks each value that differs between the two latest
-  requests**: an input's, a worker's output or the answer. An edit that changed
-  no output leaves no dot, so the user sees that it had no effect. The panel
-  tags whether a worker's code, inputs or output changed.
-- **An edited name shows the hollow dot alone.** Two dots on one name would
-  have to be told apart by their order.
+  ran.** The values on the canvas came from the code before the edit. The dot
+  appears while the user types, and goes once a request runs the edit or the
+  user undoes it. A reload keeps the dots as they were. Before the first
+  request, the draft is compared with the starter.
 - **A refused system leaves the traces in place.** The reason reads above the
-  answers. A refused request ran no operation to compare.
+  answer. A refused request ran no operation to show.
 - **The traces end with the page.** A reload keeps the draft and loses them,
   since nothing stores a request yet.
 - **A block draws the first 20,000 characters of a value, or 200 items.** An
@@ -108,8 +103,8 @@ A press on a part of the diagram opens the part in the panel.
 
 - **The lab opens with no part selected.** The page knows no worker to prefer.
 - **A worker opens its code to edit, over what it did in the latest request.**
-  The inputs, the output and the code that ran each read beside the previous
-  request's where they differ, and once where they are equal.
+  An error reads above the inputs, which can fill the panel. The code that ran
+  is offered only while the editor holds other code.
 - **Every worker's editor stays mounted**, so another selection keeps the undo
   history.
 - **An input opens for editing, and any other value opens to read.** A send
