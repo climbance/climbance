@@ -1,3 +1,4 @@
+import asyncio
 import json
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ from starlette.testclient import WebSocketTestSession
 
 from climb.broker import create_app
 from climb.broker.container import IMAGE, Finished, docker, kill, remove_leftovers
+from climb.lab.models import ModelCall
 from climb.lab.session import opened
 from climb.runner.ai import Socket, through_broker
 
@@ -27,6 +29,10 @@ LAB_WORKERS = {
         "import socket\n\n\ndef reach():\n    try:\n"
         "        socket.create_connection(('1.1.1.1', 53), timeout=1).close()\n"
         "    except OSError:\n        return 'refused'\n    return 'allowed'\n"
+    ),
+    "ask": (
+        "from lab import call_model\n\n\n"
+        "def ask(prompt):\n    return call_model(prompt, tier='small').text\n"
     ),
     "spin": "def spin():\n    while True:\n        pass\n",
     "hog": "def hog():\n    return len(bytearray(1 << 30))\n",
@@ -348,14 +354,21 @@ async def test_a_lab_session_runs_its_workers_confined(
 ):
     """The same workers answer as they do in a local subprocess, and reach no
     network from the container."""
+
+    async def answer(call: ModelCall, _: float) -> str:
+        await asyncio.sleep(0.5)
+        return call.prompt.upper()
+
     async with opened(LAB_WORKERS, broker=serve(cast(FastAPI, sandbox.app))) as lab:
         confined = await lab.run("reach", {})
         doubled = await lab.run("double", {"n": 21})
+        asked = await lab.run("ask", {"prompt": "a"}, answer)
         endless = await lab.run("spin", {})
         after = await lab.run("double", {"n": 1})
         hogged = await lab.run("hog", {})
     assert confined.output == "refused", confined.error
     assert (doubled.output, after.output) == (42, 2)
-    assert doubled.elapsed_ms is not None and doubled.elapsed_ms < 100
+    assert doubled.elapsed_ms < 100
+    assert asked.output == "A" and asked.elapsed_ms < 100
     assert "ran past its limit" in (endless.error or "")
     assert "out of memory" in (hogged.error or "")

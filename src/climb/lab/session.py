@@ -7,15 +7,18 @@ import json
 import os
 import signal
 import sys
+import time
 from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Protocol
 
 from anyio import CancelScope
-from pydantic import BaseModel, JsonValue, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import WebSocketException
+
+from climb.lab.models import Answer, CallFailed, ModelCall, fitting, unanswered
 
 ENTRY = Path(__file__).with_name("entry.py")
 
@@ -23,6 +26,9 @@ LIMIT_MS = 5000
 # past the limit the entry process enforces: a worker stuck where no Python
 # signal handler runs, or one that swallowed the signal
 SLACK_SECONDS = 2.0
+# one operation in real time, its waits for a model included. The broker's own
+# limit on a session is above it
+OPERATION_SECONDS = 300.0
 # the broker's wait for the slot and its container's start, copied rather than
 # imported: nothing imports the process holding the container runtime's socket
 START_SECONDS = 30 + 10
@@ -44,6 +50,8 @@ class Loaded(BaseModel):
     with a default. `unreached` marks one that an earlier worker kept from
     loading."""
 
+    model_config = ConfigDict(extra="forbid")
+
     inputs: list[str] = []
     optional: list[str] = []
     error: str | None = None
@@ -51,15 +59,55 @@ class Loaded(BaseModel):
 
 
 class Operation(BaseModel):
-    """`elapsed_ms` is absent where the worker's process ended with it."""
+    """`elapsed_ms` is the time of the worker's code, without its waits."""
+
+    model_config = ConfigDict(extra="forbid")
 
     output: JsonValue = None
     error: str | None = None
-    elapsed_ms: float | None = None
+    elapsed_ms: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+
+
+class Called(BaseModel):
+    """A worker's call to a model, after `elapsed_ms` of its code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    call: ModelCall
+    elapsed_ms: float = Field(ge=0, allow_inf_nan=False)
+
+
+LOADED = TypeAdapter[Loaded](Loaded)
+OPERATED = TypeAdapter[Called | Operation](Called | Operation)
 
 
 class ProcessEnded(Exception):
     """The workers' process ended on its own."""
+
+
+class Stopped(Exception):
+    """The worker's error, where its process is of no further use."""
+
+
+class CodeTime:
+    """How long an operation's code has run, without its waits. The sandbox
+    reports it, and shares a process with the worker, so the figure is held
+    between its last one and the time measured here."""
+
+    def __init__(self) -> None:
+        self.elapsed_ms = 0.0
+        self.measured_ms = 0.0
+        self._since = time.perf_counter()
+
+    def resumed(self) -> None:
+        self._since = time.perf_counter()
+
+    def paused(self, reported_ms: float | None = None) -> None:
+        """With no figure reported, the time measured since the last one."""
+        ran = (time.perf_counter() - self._since) * 1000
+        self.measured_ms += ran
+        reported = self.elapsed_ms + ran if reported_ms is None else reported_ms
+        self.elapsed_ms = min(max(reported, self.elapsed_ms), self.measured_ms)
 
 
 class Channel(Protocol):
@@ -80,16 +128,26 @@ class Session:
         self._ended = False
         self._one = asyncio.Lock()
 
-    async def run(self, worker: str, inputs: Mapping[str, JsonValue]) -> Operation:
-        """One operation. A worker that ends its process, or has to be stopped,
-        ends the session with it."""
+    async def run(
+        self, worker: str, inputs: Mapping[str, JsonValue], answer: Answer = unanswered
+    ) -> Operation:
+        """One operation, each of its calls to a model answered by `answer`. A
+        worker that ends its process, or has to be stopped, ends the session."""
         if error := self.loaded[worker].error:
             return Operation(error=error)
         async with self._one:
             if self._ended:
                 raise SessionFailed("the session has ended")
-            await self._channel.send(json.dumps({"worker": worker, "inputs": dict(inputs)}))
-            return await self._answer(worker, Operation)
+            code = CodeTime()
+            try:
+                return await self._operated(worker, inputs, answer, code)
+            except Stopped as stopped:
+                await self._end()
+                return Operation(error=str(stopped), elapsed_ms=code.elapsed_ms)
+            except BaseException:
+                # a later answer would be read as the next operation's
+                await self._end()
+                raise
 
     async def load(self, workers: Mapping[str, str]) -> None:
         await self._channel.send(json.dumps({"workers": dict(workers), "limit_ms": self._limit_ms}))
@@ -101,30 +159,91 @@ class Session:
         for name in workers:
             if self._ended:
                 self.loaded[name] = Loaded(error=UNREACHED, unreached=True)
-            else:
-                self.loaded[name] = await self._answer(name, Loaded)
+                continue
+            try:
+                self.loaded[name] = await self._line(name, LOADED, self._most_seconds)
+            except Stopped as stopped:
+                await self._end()
+                self.loaded[name] = Loaded(error=str(stopped))
 
-    async def _answer[T: (Loaded, Operation)](self, worker: str, kind: type[T]) -> T:
+    @property
+    def _most_seconds(self) -> float:
+        return self._limit_ms / 1000 + SLACK_SECONDS
+
+    async def _operated(
+        self, worker: str, inputs: Mapping[str, JsonValue], answer: Answer, code: CodeTime
+    ) -> Operation:
+        line: dict[str, Any] = {"worker": worker, "inputs": dict(inputs)}
+        whole = asyncio.timeout(OPERATION_SECONDS)
         try:
-            async with asyncio.timeout(self._limit_ms / 1000 + SLACK_SECONDS):
-                return kind.model_validate_json(await self._channel.receive())
+            async with whole:
+                while True:
+                    code.resumed()
+                    await self._channel.send(json.dumps(line))
+                    left = self._most_seconds - code.measured_ms / 1000
+                    try:
+                        said = await self._line(worker, OPERATED, left)
+                    except BaseException:
+                        code.paused()
+                        raise
+                    code.paused(said.elapsed_ms)
+                    if isinstance(said, Operation):
+                        return said.model_copy(update={"elapsed_ms": code.elapsed_ms})
+                    line = await self._answered(worker, answer, said.call, code.elapsed_ms)
         except TimeoutError:
-            error = f"{worker} ran past its limit of {self._limit_ms} ms and was stopped."
+            if not whole.expired():
+                raise
+            raise Stopped(
+                f"{worker} ran past the limit of {OPERATION_SECONDS:g} seconds of real time, "
+                "its waits for a model included."
+            ) from None
+
+    async def _answered(
+        self, worker: str, answer: Answer, call: ModelCall, elapsed_ms: float
+    ) -> dict[str, Any]:
+        """The line that answers the call. The sandbox has nothing to say until
+        it is sent, so a line before that is a second call."""
+
+        async def replied() -> str:
+            fitting(call.prompt, "prompt")
+            return fitting(await answer(call, elapsed_ms), "reply")
+
+        listening = asyncio.create_task(self._channel.receive())
+        replying = asyncio.create_task(replied())
+        try:
+            await asyncio.wait({listening, replying}, return_when=asyncio.FIRST_COMPLETED)
+            if listening.done():
+                listening.result()
+                raise Stopped(f"{worker} went on while it waited for a model, and was stopped.")
+            return {"text": replying.result()}
         except ProcessEnded as ended:
-            error = f"{worker} ended the session's process: {ended}."
+            raise Stopped(_exited(worker, ended)) from ended
+        except CallFailed as failed:
+            return {"failed": str(failed)}
+        finally:
+            listening.cancel()
+            replying.cancel()
+            await asyncio.gather(listening, replying, return_exceptions=True)
+
+    async def _line[T](self, worker: str, kind: TypeAdapter[T], seconds: float) -> T:
+        try:
+            async with asyncio.timeout(seconds):
+                return kind.validate_json(await self._channel.receive())
+        except TimeoutError:
+            said = f"{worker} ran past its limit of {self._limit_ms} ms and was stopped."
+            raise Stopped(said) from None
+        except ProcessEnded as ended:
+            raise Stopped(_exited(worker, ended)) from ended
         except ValidationError as unreadable:
-            await self._end()
             raise SessionFailed("the session answered an unreadable line") from unreadable
-        except BaseException:
-            # a later answer would be read as the next operation's
-            await self._end()
-            raise
-        await self._end()
-        return kind(error=error)
 
     async def _end(self) -> None:
         self._ended = True
         await self._channel.close()
+
+
+def _exited(worker: str, ended: ProcessEnded) -> str:
+    return f"{worker} ended the session's process: {ended}."
 
 
 @asynccontextmanager

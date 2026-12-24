@@ -10,6 +10,7 @@ from pydantic import JsonValue
 
 from climb.ids import new_id
 from climb.lab.clock import Clock
+from climb.lab.models import NO_MODELS, CallFailed, LabModels, ModelCall, Tier
 from climb.lab.session import Operation, opened
 from climb.lab.system import System, operation_order
 from climb.schema.lab import RequestState
@@ -130,6 +131,36 @@ class Plan:
             self.answered = arrives
 
 
+class Working:
+    """One operation's simulated time, its code running ahead of the clock.
+    `onwards` lets the clock run to a moment."""
+
+    def __init__(
+        self, start: float, models: LabModels | None, onwards: Callable[[float], None]
+    ) -> None:
+        self._start = start
+        self._waited = 0.0
+        self._models = models
+        self._onwards = onwards
+
+    def at(self, elapsed_ms: float) -> float:
+        """The moment after this much code, and every wait so far."""
+        return self._start + self._waited + elapsed_ms * SIMULATED_SECONDS_PER_MS
+
+    async def answer(self, call: ModelCall, elapsed_ms: float) -> str:
+        """The reply as soon as it is there. The clock runs no further than
+        the moment it is due, so a late one stops it."""
+        if call.tier not in Tier:
+            tiers = " or ".join(repr(str(each)) for each in Tier)
+            raise CallFailed(f"There is no model tier {call.tier!r}. Use {tiers}.")
+        if self._models is None:
+            raise CallFailed(NO_MODELS)
+        tier = Tier(call.tier)
+        self._waited += self._models.wait(tier, call.prompt)
+        self._onwards(self.at(elapsed_ms))
+        return await self._models.reply(tier, call.prompt)
+
+
 async def flowed(
     plan: Plan,
     clock: Clock,
@@ -137,6 +168,7 @@ async def flowed(
     advanced: Callable[[], None] = lambda: None,
     *,
     broker: str | None = None,
+    models: LabModels | None = None,
 ) -> RequestState:
     """Runs every operation, and returns once the answer has arrived. `advanced`
     is told each time the clock is given a further moment to run to."""
@@ -149,8 +181,9 @@ async def flowed(
     while (operation := plan.next()) is not None:
         start = max(at, operation.ready)
         onwards(start)
-        done, took = await _worked(plan.system, operation, start, clock, record, broker)
-        at = start + took
+        working = Working(start, models, onwards)
+        done = await _worked(plan.system, operation, start, clock, record, broker, working)
+        at = working.at(done.elapsed_ms)
         onwards(at)
         await clock.reached()
         await record(plan.ended(operation, at, done))
@@ -168,17 +201,14 @@ async def _worked(
     clock: Clock,
     record: Callable[[Step], Awaitable[None]],
     broker: str | None,
-) -> tuple[Operation, float]:
-    """The operation's result, and its simulated duration. The sandbox starts
-    while the last input is on its way, and is gone once the code has run."""
+    working: Working,
+) -> Operation:
+    """The operation's result. The sandbox starts while the last input is on its
+    way, and is gone once the code has run."""
     worker = operation.worker
     asked = time.perf_counter()
     async with opened({worker: system.workers[worker]}, broker=broker) as session:
         logger.info("a lab sandbox was ready in %d ms", (time.perf_counter() - asked) * 1000)
         await clock.reached()
         await record(Step(at=start, started=operation.id))
-        sent = time.perf_counter()
-        done = await session.run(worker, operation.given)
-        # a worker that ended its process reported no time of its own
-        took = (time.perf_counter() - sent) * 1000 if done.elapsed_ms is None else done.elapsed_ms
-    return done, took * SIMULATED_SECONDS_PER_MS
+        return await session.run(worker, operation.given, working.answer)

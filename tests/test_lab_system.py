@@ -18,6 +18,7 @@ from climb.lab import flow, system
 from climb.lab.clock import Clock
 from climb.lab.current import LabStore, filled
 from climb.lab.flow import NewDelivery, NewValue, Plan, Step, flowed
+from climb.lab.models import CallFailed, LabModels, Tier
 from climb.lab.session import opened
 from climb.lab.starter import STARTER, Starter
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
@@ -110,14 +111,23 @@ class Ran:
         self.steps: list[Step] = []
         self.state: RequestState | None = None
 
-    async def through(self, asked: System, inputs: dict[str, Any], broker: str | None = None):
+    async def through(
+        self,
+        asked: System,
+        inputs: dict[str, Any],
+        broker: str | None = None,
+        *,
+        clock: Clock | None = None,
+        models: LabModels | None = None,
+    ):
         plan = Plan(asked, 0.0)
         self.steps = [plan.begun(inputs)]
 
         async def record(step: Step) -> None:
             self.steps.append(step)
 
-        self.state = await flowed(plan, Clock(0.0, FAST), record, broker=broker)
+        clock = clock or Clock(0.0, FAST)
+        self.state = await flowed(plan, clock, record, broker=broker, models=models)
         return self
 
     @property
@@ -414,3 +424,87 @@ async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right(
 
     assert await right(given) == ["north"]
     assert await right(edited) == list(pressures)
+
+
+class Fake:
+    """Every call waits `wait` simulated seconds. `delays` are the real seconds
+    of each reply, and a missing one fails."""
+
+    def __init__(self, clock: Clock, wait: float, *delays: float | None) -> None:
+        self.clock, self.seconds, self.delays = clock, wait, list(delays)
+        self.tiers: list[Tier] = []
+        # the clock and the moment it runs to, as each call is sent and answered
+        self.sent: list[tuple[float, float]] = []
+        self.answered: list[tuple[float, float]] = []
+
+    def wait(self, tier: Tier, prompt: str) -> float:
+        return self.seconds
+
+    async def reply(self, tier: Tier, prompt: str) -> str:
+        self.tiers.append(tier)
+        self.sent.append((self.clock.now, self.clock.until))
+        delay = self.delays.pop(0)
+        await asyncio.sleep(delay or 0)
+        self.answered.append((self.clock.now, self.clock.until))
+        if delay is None:
+            raise CallFailed("The provider is down.")
+        return f"{tier} {prompt}"
+
+
+ASKS = built(
+    {
+        "ask": "from lab import call_model\n\n\ndef ask(n):\n"
+        "    first = call_model(n, tier='small').text\n"
+        "    return call_model(first, tier='large').text\n"
+    },
+    "n > ask.n",
+    output="ask",
+)
+
+
+@pytest.mark.parametrize("skipped", [False, True], ids=["normal speed", "fast-forward"])
+async def test_each_wait_joins_the_simulated_duration(skipped: bool, broker: str | None):
+    """The first reply is early and the second late, at 10,000 simulated
+    seconds a second."""
+    clock = Clock(0.0, 1e4)
+    if skipped:
+        clock.skip()
+    models = Fake(clock, 4000, 0.0, 0.9)
+    ran = await Ran().through(ASKS, {"n": "a"}, broker, clock=clock, models=models)
+
+    assert (ran.state, ran.output) == (RequestState.FINISHED, "large small a")
+    assert models.tiers == [Tier.SMALL, Tier.LARGE]
+    assert 8000 < ran.steps[-1].at - ran.started()["ask"] < 8200
+    if not skipped:
+        # the code went on before the first reply was due
+        assert models.sent[1][0] < 4000
+    # and the clock stood still at the moment the late one was due
+    now, due = models.answered[1]
+    assert now == due and 8000 < due < 8200
+
+
+async def test_a_failed_call_reaches_the_code_once_it_is_due():
+    clock = Clock(0.0, FAST)
+    ran = await Ran().through(ASKS, {"n": "a"}, clock=clock, models=Fake(clock, 4000, None))
+    assert ran.state is RequestState.FAILED
+    assert "The provider is down." in (ran.steps[-1].error or "")
+    assert 4000 < ran.steps[-1].at < 4200
+
+
+async def test_a_crash_after_a_wait_keeps_the_wait():
+    code = ASKS.workers["ask"].replace("    return", "    import os; os._exit(3)\n    return")
+    clock = Clock(0.0, FAST)
+    asked = built({"ask": code}, "n > ask.n", output="ask")
+    ran = await Ran().through(asked, {"n": "a"}, clock=clock, models=Fake(clock, 4000, 0.3))
+    assert "exit 3" in (ran.steps[-1].error or "")
+    # 300 real ms of waiting would be 300 simulated seconds of code
+    assert 4000 < ran.steps[-1].at < 4300
+
+
+async def test_an_unknown_tier_is_refused_and_waits_for_nothing():
+    code = "from lab import call_model\n\n\ndef ask(n):\n    call_model(n, tier='huge')\n"
+    clock = Clock(0.0, FAST)
+    asked = built({"ask": code}, "n > ask.n", output="ask")
+    ran = await Ran().through(asked, {"n": "a"}, clock=clock, models=Fake(clock, 4000))
+    assert "There is no model tier 'huge'. Use 'small' or 'large'." in (ran.steps[-1].error or "")
+    assert ran.steps[-1].at < 1000

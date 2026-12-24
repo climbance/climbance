@@ -86,5 +86,6 @@ broker's source. No field of a request names an image, a mount or a capability.
   lab opens to learners, and a lab that changes verdicts moves to a server of
   its own.
 - **The caller ends a lab session by closing the connection.** The broker also
-  ends a session open for over 120 seconds past its container's start, so no
-  caller holds the slot for good.
+  ends a session open for over 330 seconds past its container's start, so no
+  caller holds the slot for good. That is above the 300 seconds the lab gives
+  one operation, which can wait for a model with its sandbox open.

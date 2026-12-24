@@ -651,6 +651,7 @@ src = [
     "src/climb/lab/clock.py",
     "src/climb/lab/current.py",
     "src/climb/lab/flow.py",
+    "src/climb/lab/models.py",
     "src/climb/lab/recorded.py",
     "src/climb/lab/running.py",
     "src/climb/lab/session.py",

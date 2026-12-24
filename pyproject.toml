@@ -304,6 +304,8 @@ ignore_names = [
     "cut_inputs",
     # pytest reads the plugins a conftest names, and calls its hooks by name
     "pytest_plugins",
+    # a traceback reads them to name a function and an error
+    "__qualname__", "__module__",
     # uvicorn's server reads it to stop
     "should_exit",
     "pytest_*",

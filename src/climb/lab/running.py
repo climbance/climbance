@@ -15,6 +15,7 @@ from pydantic import JsonValue
 from climb.lab.clock import Clock
 from climb.lab.current import LabMissing, LabStore, Versions, system_of
 from climb.lab.flow import Plan, Step, flowed
+from climb.lab.models import LabModels
 from climb.lab.recorded import RecordedRequest, read
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
@@ -51,10 +52,12 @@ class Told(NamedTuple):
 
 
 class LabRuns:
-    """`pace` is simulated seconds per real second."""
+    """`pace` is simulated seconds per real second. With no `models`, a call to
+    a model fails in the worker's code."""
 
-    def __init__(self, root: Database, pace: float = 1.0) -> None:
+    def __init__(self, root: Database, pace: float = 1.0, models: LabModels | None = None) -> None:
         self.pace = pace
+        self.models = models
         self._labs = LabStore(root)
         self._history = LabHistory(root)
         self._steps = LabSteps(root)
@@ -175,6 +178,7 @@ class LabRuns:
                         record,
                         lambda: self._tell(lab_id),
                         broker=broker,
+                        models=self.models,
                     )
                 except SessionFailed as fault:
                     logger.warning("a lab request lost its sandbox: %s", fault)

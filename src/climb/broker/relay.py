@@ -21,9 +21,11 @@ AI_OUTPUT = 256 << 20
 # one line: an `embed` call carries a corpus's texts
 AI_LINE = 64 << 20
 # the same three for a lab session, whose caller ends it. The seconds are a
-# backstop, so no caller holds the slot for good
-LAB_SECONDS = 120 + STARTUP_MS / 1000
-LAB_OUTPUT = 64 << 20
+# backstop, so no caller holds the slot for good: above the lab's own limit of
+# 300 on one operation, and the loading before it
+LAB_SECONDS = 330 + STARTUP_MS / 1000
+# every prompt a worker sends counts, beside its output
+LAB_OUTPUT = 256 << 20
 LAB_LINE = 4 << 20
 # the tail of the entry process's standard error a failed run reports
 STDERR_TAIL = 2000

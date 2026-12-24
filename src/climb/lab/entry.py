@@ -11,13 +11,16 @@ import linecache
 import os
 import signal
 import sys
+import threading
 import time
 import traceback
 from collections.abc import Callable
+from dataclasses import dataclass
 from types import FrameType, ModuleType
 from typing import IO, Any
 
-# one operation's output, encoded, and the part of an error that is kept
+# one operation's output or one call's prompt, encoded, and the part of an
+# error that is kept
 OUTPUT_BYTES = 1 << 20
 ERROR_CHARS = 4000
 
@@ -26,26 +29,100 @@ class Expired(BaseException):
     """Outside `Exception`, so a worker catching that cannot swallow it."""
 
 
-def _expire(_signum: int, _frame: FrameType | None) -> None:
-    raise Expired
-
-
 class Timer:
-    """One call under the limit, and how long it took."""
+    """The limit on one run of a worker's code, and how long the code took.
+    `pause` and `resume` leave a wait out of both."""
 
     def __init__(self, limit_ms: int) -> None:
         self.limit_ms = limit_ms
         self.elapsed_ms = 0.0
-        signal.signal(signal.SIGALRM, _expire)
+        self._since = 0
+        self._running = False
+        signal.signal(signal.SIGALRM, self._expire)
 
     def run[T](self, call: Callable[[], T]) -> T:
-        signal.setitimer(signal.ITIMER_REAL, self.limit_ms / 1000)
-        started = time.perf_counter_ns()
+        self.elapsed_ms = 0.0
+        self.resume()
         try:
             return call()
         finally:
-            self.elapsed_ms = (time.perf_counter_ns() - started) / 1e6
+            self.pause()
+
+    def pause(self) -> None:
+        if self._running:
+            self._running = False
+            self.elapsed_ms += (time.perf_counter_ns() - self._since) / 1e6
             signal.setitimer(signal.ITIMER_REAL, 0)
+
+    def resume(self) -> None:
+        left = self.limit_ms - self.elapsed_ms
+        # a timer set to zero never fires
+        if left <= 0:
+            raise Expired
+        self._running, self._since = True, time.perf_counter_ns()
+        signal.setitimer(signal.ITIMER_REAL, left / 1000)
+
+    def _expire(self, _signum: int, _frame: FrameType | None) -> None:
+        # one that fires as the code pauses is caught by `resume`
+        if self._running:
+            raise Expired
+
+
+class ModelError(Exception):
+    """A call to a model that failed or was refused."""
+
+
+@dataclass(frozen=True)
+class Reply:
+    """An object, so that what a call used can join the text later."""
+
+    text: str
+
+
+class Models:
+    """The worker's calls, one line out and one line back. `open` while an
+    operation runs. The lab checks each call again on its own side."""
+
+    def __init__(self, timer: Timer, into: IO[str], send: Callable[[str], None]) -> None:
+        self.open = False
+        self._timer, self._into, self._send = timer, into, send
+
+    def call(self, prompt: object, tier: object) -> Reply:
+        if threading.current_thread() is not threading.main_thread():
+            raise ModelError("call_model cannot be called from another thread.")
+        if not self.open:
+            raise ModelError("call_model works only while the function runs, not as it loads.")
+        if not isinstance(prompt, str) or not isinstance(tier, str):
+            raise TypeError("call_model takes the prompt and the tier as text.")
+        # refuses half of a surrogate pair, which no reader of the line accepts
+        prompt.encode()
+        if len(json.dumps(prompt)) > OUTPUT_BYTES:
+            raise ModelError(f"The prompt is over the limit of {OUTPUT_BYTES} bytes.")
+        self._timer.pause()
+        asked = {"call": {"prompt": prompt, "tier": tier}, "elapsed_ms": self._timer.elapsed_ms}
+        self._send(json.dumps(asked))
+        answer = json.loads(self._into.readline())
+        self._timer.resume()
+        if "failed" in answer:
+            raise ModelError(answer["failed"])
+        return Reply(answer["text"])
+
+
+def lab_module(models: Models) -> ModuleType:
+    """What a worker imports as `lab`."""
+
+    # keyword-only, so that later options join it in any order
+    def call_model(prompt: str, *, tier: str) -> Reply:
+        """Ask the small or the large model, and wait for its reply."""
+        return models.call(prompt, tier)
+
+    module = ModuleType("lab")
+    # an error names a function by its qualified name, and a class by its module
+    call_model.__qualname__ = "call_model"
+    for each in (call_model, ModelError, Reply):
+        each.__module__ = "lab"
+        setattr(module, each.__name__, each)
+    return module
 
 
 def public_function(tree: ast.Module) -> str:
@@ -139,6 +216,8 @@ def serve(into: IO[str], out: IO[str]) -> None:
 
     header = json.loads(into.readline())
     timer = Timer(header["limit_ms"])
+    models = Models(timer, into, send)
+    sys.modules["lab"] = lab_module(models)
     # thrown away: the first call after a container boots otherwise runs on
     # pages gVisor has not touched yet
     operate(lambda: 0, "", {}, timer)
@@ -154,7 +233,10 @@ def serve(into: IO[str], out: IO[str]) -> None:
 
     for line in into:
         asked = json.loads(line)
-        send(operate(workers[asked["worker"]], asked["worker"], asked["inputs"], timer))
+        models.open = True
+        answer = operate(workers[asked["worker"]], asked["worker"], asked["inputs"], timer)
+        models.open = False
+        send(answer)
 
 
 if __name__ == "__main__":

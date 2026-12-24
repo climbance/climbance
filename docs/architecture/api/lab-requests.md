@@ -72,9 +72,9 @@ time, and what it records.
   yet, and the API logs each start.
 - **The sandbox ends as soon as the code has run.** The broker has one slot for
   every lab, so a request holding its sandbox through the simulated time would
-  keep every other lab waiting.
-- **A worker that ended its own process took the time the API waited for it**,
-  since the sandbox reported none.
+  keep every other lab waiting. A real wait for a model does hold the slot.
+- **A worker that ended its own process took the time the API measured**, since
+  the sandbox reported none. Its waits for a model count as simulated waits.
 - **One API process runs the requests, in memory.** A second process would read
   the first one's requests as abandoned. The deployment runs one.
 - **A request the server stopped running is interrupted.** The next read or send
@@ -82,6 +82,26 @@ time, and what it records.
   recorded step. A sandbox that fails midway interrupts its request too. An
   interrupted request is not started again.
 - **Leaving the page changes nothing.** The request runs to its end.
+
+## A wait for a model
+
+[A call to a model](lab.md#a-call-to-a-model) gives what the worker's code sees.
+
+- **A call has a simulated wait, set as it is sent.** The provider's real speed
+  then changes no simulated time. An operation takes the time of its code and
+  the wait of each call.
+- **The code runs ahead of the clock.** It goes on as soon as the real reply is
+  there, so the sandbox stays open for real work and real waits alone. A call
+  carries the time of the code before it, which gives the moment it was sent.
+- **The clock runs to the moment the reply is due, and stops there for a late
+  one.** Fast-forward reaches that moment at once and makes no reply arrive
+  sooner.
+- **A cancel during a wait ends the call, the sandbox and the request.** The
+  request ends at the time the clock shows.
+- **A server that stops during a wait interrupts the request.** The reply is
+  lost, and the broker stops the sandbox once the connection has closed.
+- **The calls are not recorded yet.** The record holds the operation, whose
+  duration includes its waits.
 
 ## The recorded requests
 
