@@ -12,11 +12,12 @@ from anyio import CancelScope
 from anyio.to_thread import run_sync
 from pydantic import JsonValue
 
+from climb.lab.calling import LabCalling
 from climb.lab.clock import Clock
 from climb.lab.current import LabMissing, LabStore, Versions, system_of
 from climb.lab.flow import Plan, Step, flowed
-from climb.lab.models import LabModels
-from climb.lab.recorded import RecordedRequest, read
+from climb.lab.models import Asking, LabModels
+from climb.lab.recorded import RecordedRequest, RecordedTexts, read, read_texts
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
 from climb.lab.store import LabHistory
@@ -40,6 +41,9 @@ class Live:
         self.request_id: str | None = None
         self.clock: Clock | None = None
         self.scope = CancelScope()
+        # when a call is sent and when its reply is due, which the page is told
+        # as the clock gets there
+        self.moments: list[float] = []
         # recorded, or refused
         self.answered = asyncio.Event()
         self.over = asyncio.Event()
@@ -61,6 +65,7 @@ class LabRuns:
         self._labs = LabStore(root)
         self._history = LabHistory(root)
         self._steps = LabSteps(root)
+        self._calling = LabCalling(root)
         self._live: dict[str, Live] = {}
         # set at the lab's next change, by the lab's id
         self._changed: dict[str, asyncio.Event] = {}
@@ -123,6 +128,19 @@ class LabRuns:
             raise LabMissing(request_id)
         return self._read(record)
 
+    def texts(self, user_id: str, lab_id: str, request_id: str, call_id: str) -> RecordedTexts:
+        """What a call sent and what came back, as far as the page sees it."""
+        self._labs.get(user_id, lab_id)
+        record = self._history.request(lab_id, request_id)
+        live = self._live.get(lab_id)
+        clock = live.clock if live is not None and live.request_id == request_id else None
+        if record is not None and record.state is not RequestState.RUNNING:
+            clock = None
+        texts = None if record is None else read_texts(self._history, record, call_id, clock)
+        if texts is None:
+            raise LabMissing(call_id)
+        return texts
+
     async def cancel(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
         """The request once it has ended, whichever way it did."""
         await run_sync(self.get, user_id, lab_id, request_id)
@@ -147,12 +165,27 @@ class LabRuns:
         while True:
             # taken before the read, so a change during it is not missed
             changed = self._changed.setdefault(lab_id, asyncio.Event())
+            live, moment = self._live.get(lab_id), self._moment(lab_id)
             yield Told(await run_sync(self.latest, user_id, lab_id))
             while not changed.is_set():
+                left = SILENT_SECONDS
+                if live is not None and live.clock is not None and moment is not None:
+                    left = live.clock.seconds_to(moment)
                 try:
-                    await asyncio.wait_for(changed.wait(), SILENT_SECONDS)
+                    await asyncio.wait_for(changed.wait(), min(left, SILENT_SECONDS))
                 except TimeoutError:
+                    if left <= SILENT_SECONDS and moment is not None:
+                        break
                     yield None
+
+    def _moment(self, lab_id: str) -> float | None:
+        """The next moment on the lab's clock at which a call changes for the
+        page."""
+        live = self._live.get(lab_id)
+        if live is None or live.clock is None:
+            return None
+        now = live.clock.now
+        return min((each for each in live.moments if each > now), default=None)
 
     def _tell(self, lab_id: str) -> None:
         if (changed := self._changed.pop(lab_id, None)) is not None:
@@ -169,6 +202,10 @@ class LabRuns:
             await run_sync(self._steps.step, request_id, step)
             self._tell(lab_id)
 
+        async def ask(models: LabModels, call: Asking) -> str:
+            live.moments += [call.sent, call.due]
+            return await self._calling.ask(models, request_id, call, lambda: self._tell(lab_id))
+
         try:
             with live.scope:
                 try:
@@ -179,6 +216,7 @@ class LabRuns:
                         lambda: self._tell(lab_id),
                         broker=broker,
                         models=self.models,
+                        ask=ask,
                     )
                 except SessionFailed as fault:
                     logger.warning("a lab request lost its sandbox: %s", fault)

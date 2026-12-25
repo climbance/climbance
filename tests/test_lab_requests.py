@@ -1,6 +1,4 @@
-import asyncio
 import json
-import threading
 import time
 from contextlib import asynccontextmanager
 from uuid import uuid4
@@ -13,7 +11,6 @@ from sqlalchemy import func, insert, select, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 from test_lab_system import (
     ADD,
-    ASKS,
     BRANCHES,
     CHAIN,
     FAILS,
@@ -455,7 +452,8 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
 
     left = erased(database, USER)
     assert {name: rows for name, rows in left.items() if name.startswith("lab_")} == {
-        "lab_deliveries": 3, "lab_values": 3, "lab_operations": 2, "lab_requests": 1,
+        "lab_deliveries": 3, "lab_values": 3, "lab_model_calls": 0,
+        "lab_operations": 2, "lab_requests": 1,
         "lab_revision_connections": 5,
         "lab_revision_workers": 4, "lab_revisions": 2,
         "lab_connections": 2, "lab_inputs": 1, "lab_workers": 2,
@@ -506,53 +504,3 @@ def test_a_send_whose_connection_dropped_is_recorded(database, serve):
         ) != "finished" and time.monotonic() < deadline:
             time.sleep(0.05)
     assert kept["output"] == 3
-
-
-class Silent:
-    """A model that never replies, and says once a call has reached it."""
-
-    def __init__(self) -> None:
-        self.called = threading.Event()
-        self.ended = threading.Event()
-
-    def wait(self, tier, prompt) -> float:
-        return 5
-
-    async def reply(self, tier, prompt) -> str:
-        self.called.set()
-        try:
-            await asyncio.sleep(60)
-        finally:
-            self.ended.set()
-        return ""
-
-
-def test_a_call_fails_in_the_code_while_the_lab_has_no_models(lab):
-    done = run(lab, ASKS, n="a")
-    assert done["state"] == "failed"
-    assert "lab.ModelError: This server has no models connected." in done["error"]
-
-
-def test_a_cancel_during_a_wait_ends_the_request_and_the_call(lab):
-    models = lab.app.state.lab_runs.models = Silent()
-    asked = send(lab, ASKS, n="a").json()
-    assert models.called.wait(10)
-    path = f"/api/labs/{latest_lab(lab)}/requests/{asked['id']}/cancel"
-    done = lab.post(path, json={}).json()
-
-    assert done["state"] == "cancelled" and models.ended.is_set()
-    assert [each["state"] for each in done["traces"]] == ["cancelled"]
-    # the clock stood at the moment the reply was due
-    assert 6 <= done["ended"] < 500
-    lab.app.state.lab_runs.models = None
-    assert sent(lab, "c2").json()["started"] == done["ended"]
-
-
-def test_a_server_stopped_during_a_wait_leaves_the_request_interrupted(database):
-    with practising(database, USER) as client:
-        models = client.app.state.lab_runs.models = Silent()
-        send(client, ASKS, n="a")
-        assert models.called.wait(10)
-    with practising(database, USER) as client:
-        read = latest(client).json()
-        assert read["state"] == "interrupted" and read["ended"] == 1

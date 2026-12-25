@@ -2,6 +2,8 @@ from sqlalchemy import CheckConstraint, Column, Double, ForeignKey, Index, Integ
 
 from climb.storage import appended_column, metadata, timestamp
 
+# written finished, or as it is sent and completed once: the trigger
+# `completed_once` refuses any other change
 calls = Table(
     "calls",
     metadata,
@@ -28,8 +30,8 @@ calls = Table(
     Column("request_ms", Integer),
     Column("user_id", Text, ForeignKey("users.id")),
     # the record's own rules, held where a writer skipping the model meets them
-    CheckConstraint("(response IS NULL) <> (error IS NULL)", name="answered_or_failed"),
+    CheckConstraint("response IS NULL OR error IS NULL", name="answered_or_failed"),
     CheckConstraint("prompt <> '' AND prompt_hash <> ''", name="prompt_named"),
-    # the daily cap counts one user's calls since a moment
+    # one user's calls, for the export and the erasure
     Index(None, "user_id", "created_at"),
 )

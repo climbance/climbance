@@ -54,7 +54,7 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
   const created_at = new Date(1_800_000_000_000 + 1000 * ++count).toISOString()
   const sent = {
     id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given,
-    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [],
+    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [], cost: 0, uncosted: 0,
   }
   const values: Record<string, unknown> = { ...given }
   const traces: LabRequest['traces'] = []
@@ -67,7 +67,7 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
     traces.push({
       worker, revision: 'r', inputs: received as never, output: failed ? null : (values[worker] as string),
       error: failed ? 'KeyError: 1' : null, simulated_seconds: 0.25,
-      cut_inputs: [], cut_from: null, state: failed ? 'failed' : 'finished', started: 1, ended: 1.25,
+      cut_inputs: [], cut_from: null, state: failed ? 'failed' : 'finished', started: 1, ended: 1.25, calls: [],
     })
     if (failed) return { ...sent, state: 'failed', output: null, error: 'KeyError: 1', traces }
   }

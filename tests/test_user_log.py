@@ -216,6 +216,7 @@ def test_erasing_counts_what_left_each_table(practised):
         "card_runs": 0,
         "lab_deliveries": 0,
         "lab_values": 0,
+        "lab_model_calls": 0,
         "lab_operations": 0,
         "lab_requests": 0,
         "lab_revision_connections": 0,

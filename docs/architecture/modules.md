@@ -121,7 +121,6 @@ flowchart LR
     climb_board --> climb_glicko
     climb_board --> climb_grouping
     climb_board --> climb_ratings
-    climb_calls --> climb_caps
     climb_cards --> climb_mutation
     climb_cards --> climb_techniques
     climb_classifier --> climb_calls

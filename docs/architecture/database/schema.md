@@ -53,6 +53,7 @@ flowchart LR
             lab_connections
             lab_deliveries
             lab_inputs
+            lab_model_calls
             lab_operations
             lab_requests
             lab_revision_connections
@@ -184,6 +185,7 @@ flowchart LR
     lab_deliveries --> lab_operations
     lab_deliveries --> lab_values
     lab_inputs --> labs
+    lab_model_calls --> lab_operations
     lab_operations --> lab_requests
     lab_operations --> lab_revision_workers
     lab_requests --> lab_revisions
@@ -275,6 +277,7 @@ flowchart LR
 | `lab_connections` | Lab | (`lab_id`, `worker`) → `lab_workers` |
 | `lab_deliveries` | Lab | `operation_id` → `lab_operations`, `value_id` → `lab_values` |
 | `lab_inputs` | Lab | `lab_id` → `labs` |
+| `lab_model_calls` | Lab | `call_id` → `calls`, `operation_id` → `lab_operations` |
 | `lab_operations` | Lab | (`revision_id`, `worker`) → `lab_revision_workers`, `request_id` → `lab_requests` |
 | `lab_requests` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
 | `lab_revision_connections` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |

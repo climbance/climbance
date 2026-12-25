@@ -4,6 +4,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Call(BaseModel):
+    """With neither a response nor an error, one that has not finished: it
+    waits for its model, or the server stopped before the reply."""
+
     model_config = ConfigDict(frozen=True)
 
     id: str
@@ -33,7 +36,6 @@ class Call(BaseModel):
 
     @model_validator(mode="after")
     def _answered_or_failed(self) -> Call:
-        """Rejects a call carrying both a response and an error, or neither."""
-        if (self.response is None) == (self.error is None):
-            raise ValueError("a call carries either a response or an error")
+        if self.response is not None and self.error is not None:
+            raise ValueError("a call carries a response or an error, never both")
         return self

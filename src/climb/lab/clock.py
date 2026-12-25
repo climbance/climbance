@@ -31,6 +31,10 @@ class Clock:
         """From here on, each moment is reached as soon as it is known."""
         self._skipping.set()
 
+    def seconds_to(self, moment: float) -> float:
+        """The real seconds left, were the clock free to run there."""
+        return max(0.0, moment - self.now) / self._pace
+
     async def reached(self) -> None:
         while (left := self.until - self.now) > 0:
             with contextlib.suppress(TimeoutError):

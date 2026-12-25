@@ -135,6 +135,37 @@ class LabDelivery(BaseModel):
     arrives: float
 
 
+class Tier(StrEnum):
+    """The choice of model a worker's code names in each call."""
+
+    SMALL = "small"
+    LARGE = "large"
+
+
+class CallState(StrEnum):
+    WAITING = "waiting"
+    ANSWERED = "answered"
+    # the worker's code received an error
+    FAILED = "failed"
+    # the operation ended before the reply came
+    UNANSWERED = "unanswered"
+
+
+class LabModelCall(BaseModel):
+    """One operation's use of a call in the call log. `sent` and `due` are
+    simulated time, and `error` is as the worker's code received it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    call_id: str
+    operation_id: str
+    tier: Tier
+    sent: float
+    due: float
+    state: CallState
+    error: str | None = None
+
+
 class LabRequest(BaseModel):
     """One request through a lab: `api/lab-requests.md`."""
 
@@ -152,15 +183,18 @@ class LabRequest(BaseModel):
     operations: list[LabOperation]
     values: list[LabValue]
     deliveries: list[LabDelivery]
+    model_calls: list[LabModelCall] = []
 
 
 __all__ = [
+    "CallState",
     "EditedWorker",
     "InputKind",
     "Lab",
     "LabConnection",
     "LabDelivery",
     "LabInput",
+    "LabModelCall",
     "LabOperation",
     "LabRequest",
     "LabRevision",
@@ -168,4 +202,5 @@ __all__ = [
     "LabWorker",
     "OperationState",
     "RequestState",
+    "Tier",
 ]

@@ -54,6 +54,7 @@ from climb.lab.table import (
     lab_connections,
     lab_deliveries,
     lab_inputs,
+    lab_model_calls,
     lab_operations,
     lab_requests,
     lab_revision_connections,
@@ -169,6 +170,7 @@ from climb.schema.lab import (
     LabConnection,
     LabDelivery,
     LabInput,
+    LabModelCall,
     LabOperation,
     LabRequest,
     LabRevision,
@@ -304,7 +306,11 @@ STORED: list[Stored] = [
     Stored(EditedWorker, lab_workers, structural=frozenset({"lab_id", "position"})),
     Stored(LabInput, lab_inputs, structural=frozenset({"lab_id", "position"})),
     Stored(LabConnection, lab_connections, structural=frozenset({"lab_id", "position"})),
-    Stored(LabRequest, lab_requests, elsewhere=frozenset({"operations", "values", "deliveries"})),
+    Stored(
+        LabRequest,
+        lab_requests,
+        elsewhere=frozenset({"operations", "values", "deliveries", "model_calls"}),
+    ),
     Stored(
         LabOperation,
         lab_operations,
@@ -312,6 +318,7 @@ STORED: list[Stored] = [
     ),
     Stored(LabValue, lab_values, structural=frozenset({"request_id"})),
     Stored(LabDelivery, lab_deliveries),
+    Stored(LabModelCall, lab_model_calls),
 ]
 
 
@@ -535,12 +542,10 @@ def test_a_list_of_records_must_name_its_child_table():
         mismatches(Stored(Shape, shape_table()))
 
 
-def test_a_call_is_refused_in_the_database_unless_it_answered_or_failed():
-    """`Call` rejects both and neither, and a writer that skips the model meets
+def test_a_call_holding_a_reply_and_an_error_is_refused_in_the_database():
+    """`Call` rejects both, and a writer that skips the model meets
     the same rule in the table."""
-    assert (
-        checks(calls)["calls_answered_or_failed_check"] == "(response IS NULL) <> (error IS NULL)"
-    )
+    assert checks(calls)["calls_answered_or_failed_check"] == "response IS NULL OR error IS NULL"
 
 
 def checks(table: Table) -> dict[str, str]:
@@ -813,7 +818,6 @@ APPEND_ONLY = {
     "assistant_turns",
     "assistant_suggestions",
     "suggestion_events",
-    "calls",
     "test_cases",
     "solutions",
     "solution_claims",
@@ -850,6 +854,8 @@ APPEND_ONLY = {
 }
 # written as they begin, and closed to change once they end
 COMPLETED_ONCE = {"lab_requests", "lab_operations"}
+# as those, with a delete refused by the append-only trigger
+CALLS = {"calls", "lab_model_calls"}
 
 
 def test_every_append_only_table_and_no_other_keeps_its_append_order():
@@ -857,7 +863,7 @@ def test_every_append_only_table_and_no_other_keeps_its_append_order():
     `created_at` by it. A table revised in place has no such order to keep."""
     ordered = {name for name, table in metadata.tables.items() if "appended" in table.c}
 
-    assert ordered == APPEND_ONLY | COMPLETED_ONCE
+    assert ordered == APPEND_ONLY | COMPLETED_ONCE | CALLS
 
 
 # the rows a parent is stored with, append-only as the parent is: a run's case
@@ -886,15 +892,15 @@ def test_every_append_only_table_refuses_a_rewrite_in_the_database(database):
             )
         ).scalars()
 
-        assert set(guarded) == APPEND_ONLY | CASE_RESULTS
+        assert set(guarded) == APPEND_ONLY | CASE_RESULTS | CALLS
 
 
 @pytest.mark.parametrize(
     ("statement", "op"),
-    [("UPDATE calls SET model = 'another'", "UPDATE"), ("DELETE FROM calls", "DELETE")],
+    [("UPDATE attempts SET code = 'another'", "UPDATE"), ("DELETE FROM attempts", "DELETE")],
 )
 def test_an_append_only_row_is_neither_updated_nor_deleted(database, statement, op):
-    refused = pytest.raises(ProgrammingError, match=f"calls is append-only: {op} refused")
+    refused = pytest.raises(ProgrammingError, match=f"attempts is append-only: {op} refused")
     with refused, database.begin() as conn:
         conn.execute(text(statement))
 

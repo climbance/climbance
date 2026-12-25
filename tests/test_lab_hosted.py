@@ -9,7 +9,8 @@ from climb.calls import OpenRouter, ProviderError, Reply
 from climb.calls.openrouter import AsyncOpenRouter
 from climb.lab import hosted
 from climb.lab.hosted import MODELS, REPLY_TOKENS, HostedModels
-from climb.lab.models import CallFailed, Tier
+from climb.lab.models import CallFailed
+from climb.schema.lab import Tier
 
 
 class Provider:
@@ -37,7 +38,7 @@ class Provider:
 )
 async def test_each_tier_asks_its_own_pinned_model(tier, model, pin, temperature):
     provider = Provider(Reply(text="4", stop_reason="stop"))
-    assert await HostedModels(provider).reply(tier, "2 + 2?") == "4"
+    assert (await HostedModels(provider).reply(tier, "2 + 2?")).text == "4"
     assert provider.asked == [
         {
             "system": None,

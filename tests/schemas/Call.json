@@ -1,4 +1,5 @@
 {
+  "description": "With neither a response nor an error, one that has not finished: it\nwaits for its model, or the server stopped before the reply.",
   "properties": {
     "cost": {
       "anyOf": [

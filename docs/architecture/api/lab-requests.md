@@ -11,6 +11,7 @@ time, and what it records.
 | `GET /requests/latest` | The lab's latest request, running or ended, or null |
 | `POST /requests/{request}/cancel` | The request once it has ended |
 | `POST /requests/{request}/fast-forward` | The request as it is, its simulated waiting over |
+| `GET /requests/{request}/calls/{call}` | The prompt a call sent and the reply it got |
 | `GET /changes` | The latest request, then again at each change in the lab |
 
 - **A send is answered once the system is accepted.** One session loads the
@@ -97,12 +98,12 @@ code sees.
 - **The clock runs to the moment the reply is due, and stops there for a late
   one.** Fast-forward reaches that moment at once and makes no reply arrive
   sooner.
-- **A cancel during a wait ends the call, the sandbox and the request.** The
-  request ends at the time the clock shows.
+- **A cancel during a wait ends the sandbox and the request at once.** The
+  request ends at the time the clock shows. The [call](lab-calls.md) goes on
+  without it.
 - **A server that stops during a wait interrupts the request.** The reply is
   lost, and the broker stops the sandbox once the connection has closed.
-- **The calls are not recorded yet.** The record holds the operation, whose
-  duration includes its waits.
+- **[Lab calls](lab-calls.md) gives how each call is recorded and shown.**
 
 ## The recorded requests
 

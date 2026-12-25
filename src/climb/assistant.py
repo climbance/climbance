@@ -11,9 +11,9 @@ from climb.assistant_reply import suggestions_in
 from climb.calls.ask import call_result
 from climb.calls.store import CallLog
 from climb.calls.transport import Reply, Transport
-from climb.caps import calls_capped
+from climb.caps import ASSISTANT_CAPS, capped
 from climb.ids import new_id
-from climb.log.assistant import append_turn
+from climb.log.assistant import append_turn, turns_since
 from climb.log.assistant.table import assistant_requests
 from climb.log.users import lock_user
 from climb.schema import Configuration
@@ -96,8 +96,12 @@ def reserve(
         ).scalar_one_or_none()
         if claimed is None:
             raise Refused("An assistant request is already running.")
-    calls = CallLog(root)
-    calls_capped(lambda since: calls.made_by(user_id, since), datetime.now(UTC))
+    capped(
+        lambda since: turns_since(root, user_id, since),
+        datetime.now(UTC),
+        "assistant messages",
+        ASSISTANT_CAPS,
+    )
     return PendingTurn(request_id, sitting_id, user_id, message, content, input_bound)
 
 

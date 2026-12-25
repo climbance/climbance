@@ -1,6 +1,6 @@
-from datetime import datetime
+from typing import Any
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import insert, select, update
 
 from climb.calls.table import calls
 from climb.schema import Call
@@ -32,10 +32,8 @@ class CallLog:
             row = conn.execute(select(calls).where(calls.c.id == id)).mappings().first()
             return None if row is None else Call.model_validate(dict(row))
 
-    def made_by(self, user_id: str, since: datetime) -> int:
-        with self.root.connect() as conn:
-            return conn.execute(
-                select(func.count())
-                .select_from(calls)
-                .where(calls.c.user_id == user_id, calls.c.created_at >= since)
-            ).scalar_one()
+    def finish(self, id: str, outcome: dict[str, Any]) -> None:
+        """Completes a call stored as it was sent. One erased meanwhile stays
+        erased."""
+        with self.root.begin() as conn:
+            conn.execute(update(calls).where(calls.c.id == id).values(outcome))

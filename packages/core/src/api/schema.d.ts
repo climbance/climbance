@@ -1137,6 +1137,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/requests/{request_id}/calls/{call_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Call Texts */
+    get: operations['call_texts_api_labs__lab_id__requests__request_id__calls__call_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/requests/{request_id}/cancel': {
     parameters: {
       query?: never;
@@ -1698,7 +1715,11 @@ export interface components {
       /** Problem Title */
       problem_title: string | null;
     };
-    /** Call */
+    /**
+     * Call
+     * @description With neither a response nor an error, one that has not finished: it
+     *     waits for its model, or the server stopped before the reply.
+     */
     Call: {
       /** Id */
       id: string;
@@ -1753,6 +1774,11 @@ export interface components {
      * @enum {string}
      */
     CallSite: 'generator' | 'screen' | 'blind' | 'discrimination' | 'inputs' | 'naive';
+    /**
+     * CallState
+     * @enum {string}
+     */
+    CallState: 'waiting' | 'answered' | 'failed' | 'unanswered';
     /**
      * Candidate
      * @description A problem offered for a drill. The statement is left out: the clock
@@ -2368,6 +2394,25 @@ export interface components {
       version: number;
     };
     /**
+     * LabModelCall
+     * @description One operation's use of a call in the call log. `sent` and `due` are
+     *     simulated time, and `error` is as the worker's code received it.
+     */
+    LabModelCall: {
+      /** Call Id */
+      call_id: string;
+      /** Operation Id */
+      operation_id: string;
+      tier: components['schemas']['Tier'];
+      /** Sent */
+      sent: number;
+      /** Due */
+      due: number;
+      state: components['schemas']['CallState'];
+      /** Error */
+      error?: string | null;
+    };
+    /**
      * LabOperation
      * @description `started` and `ended` are simulated time, on the lab's clock.
      */
@@ -2415,6 +2460,11 @@ export interface components {
       values: components['schemas']['LabValue'][];
       /** Deliveries */
       deliveries: components['schemas']['LabDelivery'][];
+      /**
+       * Model Calls
+       * @default []
+       */
+      model_calls: components['schemas']['LabModelCall'][];
     };
     /**
      * LabRevision
@@ -3162,6 +3212,32 @@ export interface components {
       verified: boolean;
     };
     /**
+     * RecordedCall
+     * @description One call to a model. The page sees it once it was sent on the lab's
+     *     clock, and its outcome once the reply is due. `cost` is in dollars, and
+     *     none where the provider reported none.
+     */
+    RecordedCall: {
+      /** Id */
+      id: string;
+      tier: components['schemas']['Tier'];
+      /** Model */
+      model: string;
+      /** Sent */
+      sent: number;
+      /** Due */
+      due: number;
+      state: components['schemas']['CallState'];
+      /** Error */
+      error: string | null;
+      /** Input Tokens */
+      input_tokens: number | null;
+      /** Output Tokens */
+      output_tokens: number | null;
+      /** Cost */
+      cost: number | null;
+    };
+    /**
      * RecordedDelivery
      * @description `source` is a system input or a worker. With no `worker`, the delivery
      *     is the answer's.
@@ -3182,7 +3258,8 @@ export interface components {
      * RecordedRequest
      * @description `error` is the failing worker's. `clock` is the lab's simulated time as
      *     this was read, and it runs no further than `clock_until` before the next
-     *     step.
+     *     step. `cost` is the dollars known so far, and `uncosted` counts the calls
+     *     of an ended request whose cost is unknown.
      */
     RecordedRequest: {
       /** Id */
@@ -3215,6 +3292,20 @@ export interface components {
       traces: components['schemas']['RecordedTrace'][];
       /** Deliveries */
       deliveries: components['schemas']['RecordedDelivery'][];
+      /** Cost */
+      cost: number;
+      /** Uncosted */
+      uncosted: number;
+    };
+    /**
+     * RecordedTexts
+     * @description `reply` is what the model wrote, cut off or whole.
+     */
+    RecordedTexts: {
+      /** Prompt */
+      prompt: string;
+      /** Reply */
+      reply: string | null;
     };
     /**
      * RecordedTrace
@@ -3245,6 +3336,8 @@ export interface components {
       error: string | null;
       /** Simulated Seconds */
       simulated_seconds: number | null;
+      /** Calls */
+      calls: components['schemas']['RecordedCall'][];
     };
     /**
      * ReferenceOutcome
@@ -4039,6 +4132,12 @@ export interface components {
       /** Cases */
       cases: unknown[][];
     };
+    /**
+     * Tier
+     * @description The choice of model a worker's code names in each call.
+     * @enum {string}
+     */
+    Tier: 'small' | 'large';
     /** Timer */
     Timer: {
       /** Id */
@@ -6360,6 +6459,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  call_texts_api_labs__lab_id__requests__request_id__calls__call_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        request_id: string;
+        call_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedTexts'];
         };
       };
       /** @description Validation Error */

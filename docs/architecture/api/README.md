@@ -38,19 +38,17 @@ proxies `/api` to the API. Deployed, the API serves the built files beside
 
 ## Model calls
 
-- **The model calls a user's requests make are capped at 50 a day.** The
-  model budget is shared by every account, and one account calling without a
-  cap could spend the budget of all the others. The sitting assistant uses
-  this allowance.
-- **The engine checks the cap before sending a request.** A call that
-  names a `user_id` past the cap is refused unsent and leaves no call record.
-- **The cap is counted from the call log, over the user's own calls of the
-  last 24 hours.** Each call a request makes carries the account in
-  `user_id`, as `../cli/calls.md` gives. A call `climb` makes names no
-  account, so the author's generation and evals never count against a user.
-- **A call past the cap is refused with a 429 and the message "50 model calls
-  a day is the cap".** The run caps in `submission.md` answer the same way,
-  and the web app shows the message as it shows a run cap's.
+- **A user can send the sitting assistant 50 messages a day.** The model budget
+  is shared by every account, and one account without a cap could spend it all.
+- **The engine checks the cap before sending a request.** A message past the cap
+  is refused unsent and leaves no call record.
+- **The cap counts the user's assistant turns of the last 24 hours.** It names
+  the calls it counts, so another part's calls never use the allowance.
+- **The lab's calls have no cap yet.** [Lab models](lab-models.md#the-models)
+  gives what is needed first.
+- **A message past the cap is refused with a 429 and the message "50 assistant
+  messages a day is the cap".** The run caps in `submission.md` answer the same
+  way, and the web app shows the message as it shows a run cap's.
 
 ## Routes that wait
 

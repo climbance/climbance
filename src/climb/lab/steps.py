@@ -64,7 +64,7 @@ class LabSteps:
 
     def step(self, request_id: str, step: Step) -> None:
         with self.root.begin() as conn:
-            lab_id, revision_id = _running(conn, request_id)
+            lab_id, revision_id = running(conn, request_id)
             _written(conn, request_id, revision_id, step)
             conn.execute(update(labs).where(labs.c.id == lab_id).values(clock=step.at))
 
@@ -76,7 +76,7 @@ class LabSteps:
             RequestState.INTERRUPTED: OperationState.INTERRUPTED,
         }.get(state, OperationState.CANCELLED)
         with self.root.begin() as conn:
-            lab_id, _ = _running(conn, request_id)
+            lab_id, _ = running(conn, request_id)
             clock = select(labs.c.clock).where(labs.c.id == lab_id)
             ended = max(conn.execute(clock).scalar_one(), at or 0.0)
             conn.execute(
@@ -101,7 +101,7 @@ def _locked(conn: Connection, lab_id: str) -> float:
     return clock
 
 
-def _running(conn: Connection, request_id: str) -> tuple[str, str]:
+def running(conn: Connection, request_id: str) -> tuple[str, str]:
     """The lab and the revision of a request that has not ended."""
     named = select(lab_requests.c.lab_id, lab_requests.c.revision_id).where(
         lab_requests.c.id == request_id, lab_requests.c.state == RequestState.RUNNING

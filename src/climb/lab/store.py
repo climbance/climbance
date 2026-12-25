@@ -10,10 +10,12 @@ from pydantic import BaseModel, JsonValue
 from sqlalchemy import Column, ColumnElement, Connection, Select, Table, select, text
 from sqlalchemy.dialects.postgresql import insert
 
+from climb.calls.table import calls
 from climb.ids import new_id
 from climb.lab.system import System
 from climb.lab.table import (
     lab_deliveries,
+    lab_model_calls,
     lab_operations,
     lab_requests,
     lab_revision_connections,
@@ -34,6 +36,16 @@ class WorkerRevision(BaseModel):
     number: int
     code: str
     created_at: datetime
+
+
+class CallUsage(BaseModel):
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    cost: float | None
+
+
+USAGE = [calls.c.id, *(calls.c[name] for name in CallUsage.model_fields)]
 
 
 class LabHistory:
@@ -86,6 +98,22 @@ class LabHistory:
         named = {request.revision_id, *(each.revision_id for each in request.operations)}
         with self.root.connect() as conn:
             return {each.id: each for each in _revisions(conn, among(lab_revisions.c.id, named))}
+
+    def usages(self, request: LabRequest) -> dict[str, CallUsage]:
+        """What the log holds of each call but its texts, by the call's id."""
+        named = {each.call_id for each in request.model_calls}
+        if not named:
+            return {}
+        with self.root.connect() as conn:
+            rows = _rows(conn, select(*USAGE).where(among(calls.c.id, named)))
+        return {row["id"]: CallUsage.model_validate(row) for row in rows}
+
+    def texts(self, call_id: str) -> tuple[str, str | None]:
+        """A call's prompt, and its reply where it has one."""
+        with self.root.connect() as conn:
+            query = select(calls.c.prompt, calls.c.response).where(calls.c.id == call_id)
+            prompt, response = conn.execute(query).one()
+        return prompt, response
 
     def _one(self, *where: ColumnElement[bool]) -> LabRequest | None:
         # one snapshot: a running request is written between two queries
@@ -154,6 +182,12 @@ def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]
         lab_deliveries.c.value_id,
         [one for held in values.values() for one in held],
     )
+    called = _children(
+        conn,
+        lab_model_calls,
+        lab_model_calls.c.operation_id,
+        [one for held in operations.values() for one in held],
+    )
     return [
         LabRequest.model_validate(
             {
@@ -161,6 +195,9 @@ def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]
                 "operations": operations[row["id"]],
                 "values": values[row["id"]],
                 "deliveries": [each for value in values[row["id"]] for each in sent[value["id"]]],
+                "model_calls": [
+                    each for one in operations[row["id"]] for each in called[one["id"]]
+                ],
             }
         )
         for row in rows

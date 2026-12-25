@@ -2737,6 +2737,63 @@
         }
       }
     },
+    "/api/labs/{lab_id}/requests/{request_id}/calls/{call_id}": {
+      "get": {
+        "summary": "Call Texts",
+        "operationId": "call_texts_api_labs__lab_id__requests__request_id__calls__call_id__get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedTexts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/requests/{request_id}/cancel": {
       "post": {
         "summary": "Cancelled",
@@ -4668,7 +4725,8 @@
           "prompt",
           "prompt_hash"
         ],
-        "title": "Call"
+        "title": "Call",
+        "description": "With neither a response nor an error, one that has not finished: it\nwaits for its model, or the server stopped before the reply."
       },
       "CallSite": {
         "type": "string",
@@ -4682,6 +4740,16 @@
         ],
         "title": "CallSite",
         "description": "The calls writing a problem takes. `Bench` names one configuration per\nentry, and a test pins the two lists together."
+      },
+      "CallState": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "answered",
+          "failed",
+          "unanswered"
+        ],
+        "title": "CallState"
       },
       "Candidate": {
         "properties": {
@@ -6225,6 +6293,54 @@
         "title": "LabInput",
         "description": "`text` is as typed, so it may not be readable as its kind yet."
       },
+      "LabModelCall": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "operation_id": {
+            "type": "string",
+            "title": "Operation Id"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "sent": {
+            "type": "number",
+            "title": "Sent"
+          },
+          "due": {
+            "type": "number",
+            "title": "Due"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallState"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "operation_id",
+          "tier",
+          "sent",
+          "due",
+          "state"
+        ],
+        "title": "LabModelCall",
+        "description": "One operation's use of a call in the call log. `sent` and `due` are\nsimulated time, and `error` is as the worker's code received it."
+      },
       "LabOperation": {
         "properties": {
           "id": {
@@ -6347,6 +6463,14 @@
             },
             "type": "array",
             "title": "Deliveries"
+          },
+          "model_calls": {
+            "items": {
+              "$ref": "#/components/schemas/LabModelCall"
+            },
+            "type": "array",
+            "title": "Model Calls",
+            "default": []
           }
         },
         "type": "object",
@@ -8282,6 +8406,91 @@
         "title": "Recalled",
         "description": "One template's recall state: the last reproduction of it, and nothing\nof the ones before, which stay in the log."
       },
+      "RecordedCall": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "sent": {
+            "type": "number",
+            "title": "Sent"
+          },
+          "due": {
+            "type": "number",
+            "title": "Due"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallState"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tier",
+          "model",
+          "sent",
+          "due",
+          "state",
+          "error",
+          "input_tokens",
+          "output_tokens",
+          "cost"
+        ],
+        "title": "RecordedCall",
+        "description": "One call to a model. The page sees it once it was sent on the lab's\nclock, and its outcome once the reply is due. `cost` is in dollars, and\nnone where the provider reported none."
+      },
       "RecordedDelivery": {
         "properties": {
           "source": {
@@ -8408,6 +8617,14 @@
             },
             "type": "array",
             "title": "Deliveries"
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
+          },
+          "uncosted": {
+            "type": "integer",
+            "title": "Uncosted"
           }
         },
         "type": "object",
@@ -8425,10 +8642,38 @@
           "output",
           "error",
           "traces",
-          "deliveries"
+          "deliveries",
+          "cost",
+          "uncosted"
         ],
         "title": "RecordedRequest",
-        "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep."
+        "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep. `cost` is the dollars known so far, and `uncosted` counts the calls\nof an ended request whose cost is unknown."
+      },
+      "RecordedTexts": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt",
+          "reply"
+        ],
+        "title": "RecordedTexts",
+        "description": "`reply` is what the model wrote, cut off or whole."
       },
       "RecordedTrace": {
         "properties": {
@@ -8514,6 +8759,13 @@
               }
             ],
             "title": "Simulated Seconds"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedCall"
+            },
+            "type": "array",
+            "title": "Calls"
           }
         },
         "type": "object",
@@ -8528,7 +8780,8 @@
           "output",
           "cut_from",
           "error",
-          "simulated_seconds"
+          "simulated_seconds",
+          "calls"
         ],
         "title": "RecordedTrace",
         "description": "One operation. `inputs` holds each value sent to it so far. `cut_from`\nis the output's full size in bytes where a part was kept, and `cut_inputs`\nnames the inputs a cut output reached."
@@ -10567,6 +10820,15 @@
           "cases"
         ],
         "title": "Testing"
+      },
+      "Tier": {
+        "type": "string",
+        "enum": [
+          "small",
+          "large"
+        ],
+        "title": "Tier",
+        "description": "The choice of model a worker's code names in each call."
       },
       "Timer": {
         "properties": {

@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
-from climb.schema.lab import InputKind, OperationState, RequestState
+from climb.schema.lab import CallState, InputKind, OperationState, RequestState, Tier
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
 labs = Table(
@@ -201,4 +201,21 @@ lab_deliveries = Table(
     UniqueConstraint("operation_id", "input"),
     CheckConstraint("(operation_id IS NULL) = (input IS NULL)", name="to_an_input_or_the_answer"),
     CheckConstraint("arrives >= sent", name="time_counted"),
+)
+
+# written as the call is sent and completed once: the trigger `completed_once`
+# refuses a change to any other field, and to a row that is not waiting
+lab_model_calls = Table(
+    "lab_model_calls",
+    metadata,
+    Column("call_id", Text, ForeignKey("calls.id"), primary_key=True),
+    appended_column(),
+    Column("operation_id", Text, ForeignKey("lab_operations.id"), nullable=False, index=True),
+    Column("tier", enumerated(Tier), nullable=False),
+    Column("sent", Double, nullable=False),
+    Column("due", Double, nullable=False),
+    Column("state", enumerated(CallState), nullable=False),
+    Column("error", Text),
+    CheckConstraint("(error IS NOT NULL) = (state = 'failed')", name="error_where_failed"),
+    CheckConstraint("due >= sent", name="time_counted"),
 )

@@ -24,6 +24,7 @@ from climb.lab.table import (
     lab_connections,
     lab_deliveries,
     lab_inputs,
+    lab_model_calls,
     lab_operations,
     lab_requests,
     lab_revision_connections,
@@ -277,6 +278,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     sent = select(lab_values.c.id).where(lab_values.c.request_id.in_(asked))
     # a running request writes under this lock, so none adds a row meanwhile
     conn.execute(owned.with_for_update())
+    worked = select(lab_operations.c.id).where(lab_operations.c.request_id.in_(asked))
     counted: dict[str, int] = {}
     # the one delete the append-only tables let through, and for this
     # transaction alone
@@ -328,6 +330,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (card_runs, card_runs.c.user_id == user_id),
         (lab_deliveries, lab_deliveries.c.value_id.in_(sent)),
         (lab_values, lab_values.c.request_id.in_(asked)),
+        (lab_model_calls, lab_model_calls.c.operation_id.in_(worked)),
         (lab_operations, lab_operations.c.request_id.in_(asked)),
         (lab_requests, lab_requests.c.lab_id.in_(owned)),
         (lab_revision_connections, lab_revision_connections.c.revision_id.in_(built)),

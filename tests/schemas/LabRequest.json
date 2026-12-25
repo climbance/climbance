@@ -1,5 +1,15 @@
 {
   "$defs": {
+    "CallState": {
+      "enum": [
+        "waiting",
+        "answered",
+        "failed",
+        "unanswered"
+      ],
+      "title": "CallState",
+      "type": "string"
+    },
     "LabDelivery": {
       "description": "To one input of an operation, or to the answer where none is named.",
       "properties": {
@@ -51,6 +61,55 @@
         "arrives"
       ],
       "title": "LabDelivery",
+      "type": "object"
+    },
+    "LabModelCall": {
+      "description": "One operation's use of a call in the call log. `sent` and `due` are\nsimulated time, and `error` is as the worker's code received it.",
+      "properties": {
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "due": {
+          "title": "Due",
+          "type": "number"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "operation_id": {
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "sent": {
+          "title": "Sent",
+          "type": "number"
+        },
+        "state": {
+          "$ref": "#/$defs/CallState"
+        },
+        "tier": {
+          "$ref": "#/$defs/Tier"
+        }
+      },
+      "required": [
+        "call_id",
+        "operation_id",
+        "tier",
+        "sent",
+        "due",
+        "state"
+      ],
+      "title": "LabModelCall",
       "type": "object"
     },
     "LabOperation": {
@@ -193,9 +252,18 @@
       ],
       "title": "RequestState",
       "type": "string"
+    },
+    "Tier": {
+      "description": "The choice of model a worker's code names in each call.",
+      "enum": [
+        "small",
+        "large"
+      ],
+      "title": "Tier",
+      "type": "string"
     }
   },
-  "description": "One request through a lab: `api/lab.md`, The recorded requests.",
+  "description": "One request through a lab: `api/lab-requests.md`.",
   "properties": {
     "client_id": {
       "title": "Client Id",
@@ -232,6 +300,14 @@
     "lab_id": {
       "title": "Lab Id",
       "type": "string"
+    },
+    "model_calls": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LabModelCall"
+      },
+      "title": "Model Calls",
+      "type": "array"
     },
     "operations": {
       "items": {

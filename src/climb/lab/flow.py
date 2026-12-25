@@ -10,10 +10,18 @@ from pydantic import JsonValue
 
 from climb.ids import new_id
 from climb.lab.clock import Clock
-from climb.lab.models import NO_MODELS, CallFailed, LabModels, ModelCall, Tier
+from climb.lab.models import (
+    NO_MODELS,
+    Ask,
+    Asking,
+    CallFailed,
+    LabModels,
+    ModelCall,
+    unrecorded,
+)
 from climb.lab.session import Operation, opened
 from climb.lab.system import System, operation_order
-from climb.schema.lab import RequestState
+from climb.schema.lab import RequestState, Tier
 
 # execution to simulated time: one real millisecond is one simulated second
 SIMULATED_SECONDS_PER_MS = 1.0
@@ -136,8 +144,15 @@ class Working:
     `onwards` lets the clock run to a moment."""
 
     def __init__(
-        self, start: float, models: LabModels | None, onwards: Callable[[float], None]
+        self,
+        operation_id: str,
+        start: float,
+        models: LabModels | None,
+        ask: Ask,
+        onwards: Callable[[float], None],
     ) -> None:
+        self._operation_id = operation_id
+        self._ask = ask
         self._start = start
         self._waited = 0.0
         self._models = models
@@ -155,10 +170,15 @@ class Working:
             raise CallFailed(f"There is no model tier {call.tier!r}. Use {tiers}.")
         if self._models is None:
             raise CallFailed(NO_MODELS)
+        if not call.prompt:
+            raise CallFailed("The prompt is empty.")
         tier = Tier(call.tier)
+        sent = self.at(elapsed_ms)
         self._waited += self._models.wait(tier, call.prompt)
-        self._onwards(self.at(elapsed_ms))
-        return await self._models.reply(tier, call.prompt)
+        due = self.at(elapsed_ms)
+        self._onwards(due)
+        asking = Asking(self._operation_id, tier, call.prompt, sent, due)
+        return await self._ask(self._models, asking)
 
 
 async def flowed(
@@ -169,6 +189,7 @@ async def flowed(
     *,
     broker: str | None = None,
     models: LabModels | None = None,
+    ask: Ask = unrecorded,
 ) -> RequestState:
     """Runs every operation, and returns once the answer has arrived. `advanced`
     is told each time the clock is given a further moment to run to."""
@@ -181,7 +202,7 @@ async def flowed(
     while (operation := plan.next()) is not None:
         start = max(at, operation.ready)
         onwards(start)
-        working = Working(start, models, onwards)
+        working = Working(operation.id, start, models, ask, onwards)
         done = await _worked(plan.system, operation, start, clock, record, broker, working)
         at = working.at(done.elapsed_ms)
         onwards(at)

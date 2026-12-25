@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, switched_on
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
-from climb.lab.recorded import RecordedRequest
+from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
@@ -141,6 +141,16 @@ def latest_request(lab_id: str, runs: Runs, user_id: UserId) -> RecordedRequest 
         return runs.latest(user_id, lab_id)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+
+
+@router.get("/labs/{lab_id}/requests/{request_id}/calls/{call_id}")
+def call_texts(
+    lab_id: str, request_id: str, call_id: str, runs: Runs, user_id: UserId
+) -> RecordedTexts:
+    try:
+        return runs.texts(user_id, lab_id, request_id, call_id)
+    except LabMissing:
+        raise HTTPException(404, "There is no such call.") from None
 
 
 @router.post("/labs/{lab_id}/requests/{request_id}/cancel")

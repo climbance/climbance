@@ -1,16 +1,17 @@
 import asyncio
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 from anyio.to_thread import current_default_thread_limiter
-from helpers import PROVENANCE, browsing, seed_problem
+from helpers import PROVENANCE, a_call, browsing, seed_problem
 from sqlalchemy import func, insert, select
 
 from climb.api import create_app
 from climb.api.context import SESSION_COOKIE, Feature
+from climb.calls import CallLog
 from climb.calls.transport import Reply
 from climb.cases import CaseLog
 from climb.log import SittingStore
@@ -240,9 +241,12 @@ def test_reclaiming_an_abandoned_request_still_checks_the_daily_cap(database, mo
                 user_id=USER, request_id="abandoned", expires_at=func.now()
             )
         )
-    monkeypatch.setattr("climb.caps.CALL_CAPS", ((timedelta(days=1), 1, "a day"),))
+    # another part's call for this user, which the cap does not count
+    CallLog(database).append(a_call("c-lab", user_id=USER, created_at=datetime.now(UTC)))
+    monkeypatch.setattr("climb.assistant.ASSISTANT_CAPS", ((timedelta(days=1), 1, "a day"),))
     assert client.post(path, json=body).status_code == 200
-    assert client.post(path, json=body).status_code == 429
+    refused = client.post(path, json=body)
+    assert refused.status_code == 429 and "assistant messages a day is the cap" in refused.text
     model.assert_awaited_once()
     with database.connect() as conn:
         assert conn.execute(select(assistant_requests)).first() is None

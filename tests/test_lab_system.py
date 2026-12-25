@@ -14,16 +14,19 @@ from sqlalchemy import delete, update
 
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
+from climb.calls import Reply
 from climb.lab import flow, system
 from climb.lab.clock import Clock
 from climb.lab.current import LabStore, filled
 from climb.lab.flow import NewDelivery, NewValue, Plan, Step, flowed
-from climb.lab.models import CallFailed, LabModels, Tier
+from climb.lab.hosted import MODELS
+from climb.lab.models import CallFailed, LabModels
 from climb.lab.session import opened
 from climb.lab.starter import STARTER, Starter
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
-from climb.schema.lab import RequestState
+from climb.schema import Configuration
+from climb.schema.lab import RequestState, Tier
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -440,7 +443,10 @@ class Fake:
     def wait(self, tier: Tier, prompt: str) -> float:
         return self.seconds
 
-    async def reply(self, tier: Tier, prompt: str) -> str:
+    def configuration(self, tier: Tier) -> Configuration:
+        return MODELS[tier].configuration
+
+    async def reply(self, tier: Tier, prompt: str) -> Reply:
         self.tiers.append(tier)
         self.sent.append((self.clock.now, self.clock.until))
         delay = self.delays.pop(0)
@@ -448,7 +454,7 @@ class Fake:
         self.answered.append((self.clock.now, self.clock.until))
         if delay is None:
             raise CallFailed("The provider is down.")
-        return f"{tier} {prompt}"
+        return Reply(text=f"{tier} {prompt}")
 
 
 ASKS = built(

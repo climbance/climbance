@@ -12,9 +12,16 @@ holds nothing about what the answer was for.
   absence lets a second domain reuse the log without being taught anything, and
   keeps the run loop's decisions in the domain where they belong.
 - **A call made for a user's request names the account in `user_id`.** The
-  account is the one fact about the caller a call holds. The daily cap in
-  `../api/README.md` counts it, and a user's erasure deletes the call with the
-  log. A call `climb` makes leaves `user_id` empty.
+  account is the one fact about the caller a call holds. The user's export
+  carries the call, and an erasure deletes it with the log. A call `climb` makes
+  leaves `user_id` empty.
+- **A part that uses calls keeps a record of its own naming them.** An
+  assistant turn and a [lab call](../api/lab-calls.md) are two. A quota or a
+  sum over one part's calls is read through that part's record.
+- **A call is written finished, or as it is sent and then completed once.** With
+  neither a response nor an error, it has not finished. A trigger refuses every
+  other change. The lab writes a call as it is sent. Every other part writes it
+  finished.
 - **The prompt is stored whole, beside its prompt hash.** The record therefore
   hashes to its own key, and a renderer that changes later cannot make an old
   record unreadable. The prompt is inline rather than deduplicated into a store
@@ -30,8 +37,6 @@ holds nothing about what the answer was for.
 - **The log records total wait, request count and final request time.**
   Total wait includes earlier requests and backoff.
 - **The classifier checks claims to decide what needs another pass.**
-  The [assistant](../api/README.md#model-calls) reads the call log itself
-  to enforce the user's daily allowance.
 
 ## The transport
 

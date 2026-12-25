@@ -9,8 +9,9 @@ from typing import Any, Protocol
 
 from climb.calls import Reply
 from climb.calls.openrouter import status
-from climb.lab.models import CallFailed, Tier
+from climb.lab.models import CallFailed
 from climb.schema.configuration import Configuration
+from climb.schema.lab import Tier
 
 # one call in real time, its retries included
 CALL_SECONDS = 60.0
@@ -78,7 +79,10 @@ class HostedModels:
         model = MODELS[tier]
         return round(model.seconds + model.per_thousand * len(prompt) / 1000, 1)
 
-    async def reply(self, tier: Tier, prompt: str) -> str:
+    def configuration(self, tier: Tier) -> Configuration:
+        return MODELS[tier].configuration
+
+    async def reply(self, tier: Tier, prompt: str) -> Reply:
         """`CallFailed` says what the learner can act on. The provider's own
         words can hold details of the account, so they go to the log."""
         named: dict[str, Any] = MODELS[tier].configuration.model_dump()
@@ -99,11 +103,12 @@ class HostedModels:
         if reply.stop_reason == "length":
             raise CallFailed(
                 f"The {tier} model's reply was cut off at {REPLY_TOKENS} tokens, "
-                "its thinking included."
+                "its thinking included.",
+                reply,
             )
         if not reply.text or not reply.text.strip():
-            raise CallFailed(f"The {tier} model returned an empty reply.")
-        return reply.text
+            raise CallFailed(f"The {tier} model returned an empty reply.", reply)
+        return reply
 
 
 def _said(tier: Tier, fault: Exception) -> str:

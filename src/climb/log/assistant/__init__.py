@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, insert, select
+from sqlalchemy import ColumnElement, func, insert, select
 
 from climb.ids import new_id
 from climb.log.assistant.table import (
@@ -9,6 +9,7 @@ from climb.log.assistant.table import (
     assisted_runs,
     suggestion_events,
 )
+from climb.log.table import sittings
 from climb.schema.assistant import AssistantTurn, Suggestion, SuggestionAction, SuggestionEvent
 from climb.storage import Database
 
@@ -21,6 +22,15 @@ def turns(root: Database, *sitting_ids: str) -> list[AssistantTurn]:
     )
     with root.connect() as conn:
         return [AssistantTurn.model_validate(dict(row)) for row in conn.execute(query).mappings()]
+
+
+def turns_since(root: Database, user_id: str, since: datetime) -> int:
+    with root.connect() as conn:
+        return conn.execute(
+            select(func.count())
+            .select_from(assistant_turns.join(sittings))
+            .where(sittings.c.user_id == user_id, assistant_turns.c.created_at >= since)
+        ).scalar_one()
 
 
 def append_turn(root: Database, turn: AssistantTurn, suggestions: list[Suggestion]) -> None:

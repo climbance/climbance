@@ -169,9 +169,7 @@ def test_the_hash_ignores_what_the_hash_cannot_see(tmp_path):
     assert prompt_hash("sys", "body") != prompt_hash("other", "body")
 
 
-def test_a_call_carries_an_outcome_or_it_is_not_a_call():
-    with pytest.raises(ValueError, match="response or an error"):
-        recorded(model="m", effort="low", prompt="p", prompt_hash="h")
+def test_a_call_carries_a_response_or_an_error_and_never_both():
     with pytest.raises(ValueError, match="response or an error"):
         recorded(model="m", effort="low", prompt="p", prompt_hash="h", response="r", error="e")
 

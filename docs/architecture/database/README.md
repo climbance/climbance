@@ -42,12 +42,13 @@ class links to the file that specifies the record.
 | [Attempts](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt verifications](../api/attempt-log.md) | user | private | append-only | the store |
 | [Attempt claims](../api/attempt-claims.md) | user | private | append-only | the store |
-| [Calls](../cli/calls.md) | product, or user where only a user's record names the call | global, or private with that record | append-only | the store |
+| [Calls](../cli/calls.md) | product, or user where only a user's record names the call | global, or private with that record | append-only, a call sent unfinished once it has finished | the store |
 | [Users](../api/sign-in.md) | user | private | created once | the store |
 | [Identities](../api/sign-in.md) | user | private | revised in place: the email at each sign-in | the store |
 | [Sessions](../api/sign-in.md) | user | private | revised in place: last use and revocation | the store |
 | [Labs](../api/lab.md#a-users-labs) | user | private | revised in place | the store |
 | [Lab revisions and requests](../api/lab-requests.md#the-recorded-requests) | user | private | append-only, a request once it has ended | the store |
+| [Lab calls](../api/lab-calls.md) | user | private | append-only once finished | the store |
 | [Self-labels](../api/self-labels.md) | user | private | append-only | the store |
 | [Answers, stints, module statuses, focuses, lesson marks, setting changes, limit raises, module orders](../api/knowledge-log.md) | user | private | append-only | the store |
 
