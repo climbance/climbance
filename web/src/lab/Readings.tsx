@@ -6,6 +6,7 @@ import type { Trace } from '@/api/client'
 import { Disclosure } from '@/components/Disclosure'
 import { PythonCode } from '@/components/PythonCode'
 import { traceOf, type Answered } from '@/lab/answered'
+import { Calls } from '@/lab/Calls'
 import { Value } from '@/lab/Value'
 import { cn } from '@/lib/utils'
 
@@ -30,23 +31,26 @@ export const Answer = memo(function Answer({ latest }: { latest: Answered }) {
 // what a worker returned, wherever its value was opened from
 export const Output = memo(function Output({ worker, latest }: { worker: string; latest: Answered }) {
   const trace = traceOf(worker, latest)
-  return trace ? <Returned trace={trace} /> : <NotReached latest={latest} />
+  return trace ? <Returned trace={trace} /> : <NotReached worker={worker} latest={latest} />
 })
 
 // what one worker did, under its editor
 export const Readings = memo(function Readings({
+  lab,
   worker,
   latest,
   edited,
 }: {
+  lab: string
   worker: string
   latest: Answered
   // the editor holds other code than the code that ran
   edited: boolean
 }) {
   const trace = traceOf(worker, latest)
-  if (!trace) return <NotReached latest={latest} />
-  const returned = (
+  // a function that has not returned can have called a model
+  const calls = latest.traces.find((each) => each.worker === worker)?.calls ?? []
+  const returned = trace && (
     <>
       <Heading>{LAB_WORDS.output}</Heading>
       <Returned trace={trace} />
@@ -54,27 +58,39 @@ export const Readings = memo(function Readings({
   )
   return (
     <div className="flex flex-col gap-2">
-      {trace.simulated_seconds != null && (
+      {trace?.simulated_seconds != null && (
         <p className="text-right text-meta text-muted-foreground">
           {LAB_WORDS.took(trace.simulated_seconds)}
         </p>
       )}
       {/* a failure first: the inputs under it can fill the panel */}
-      {trace.error != null && returned}
-      <Heading>{LAB_WORDS.inputs}</Heading>
-      <dl className="flex flex-col gap-2">
-        {Object.entries(trace.inputs).map(([name, value]) => (
-          <div key={name}>
-            <dt className="text-meta text-muted-foreground">{name}</dt>
-            <dd>
-              <Value of={value} />
-              {trace.cut_inputs.includes(name) && <Note>{LAB_WORDS.cutInput}</Note>}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {trace.error == null && returned}
-      {edited && (
+      {trace?.error != null && returned}
+      {!trace && <NotReached worker={worker} latest={latest} />}
+      {/* one place in the tree, so an opened call stays open as the function returns */}
+      {calls.length > 0 && (
+        <>
+          <Heading>{LAB_WORDS.calls}</Heading>
+          <Calls calls={calls} lab={lab} request={latest.id} />
+        </>
+      )}
+      {trace && (
+        <>
+          <Heading>{LAB_WORDS.inputs}</Heading>
+          <dl className="flex flex-col gap-2">
+            {Object.entries(trace.inputs).map(([name, value]) => (
+              <div key={name}>
+                <dt className="text-meta text-muted-foreground">{name}</dt>
+                <dd>
+                  <Value of={value} />
+                  {trace.cut_inputs.includes(name) && <Note>{LAB_WORDS.cutInput}</Note>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {trace && trace.error == null && returned}
+      {trace && edited && (
         <Disclosure
           summary={(open) => (
             <span className="flex items-center gap-1 text-meta font-medium">
@@ -114,6 +130,8 @@ const Note = ({ children }: { children: string }) => (
 const Cut = ({ from }: { from?: number | null }) =>
   from == null ? null : <Note>{LAB_WORDS.cut(from)}</Note>
 
-const NotReached = ({ latest }: { latest: Answered }) => (
-  <Note>{latest.state === 'running' ? LAB_WORDS.unanswered.running : LAB_WORDS.notReached}</Note>
-)
+function NotReached({ worker, latest }: { worker: string; latest: Answered }) {
+  if (latest.state === 'running') return <Note>{LAB_WORDS.unanswered.running}</Note>
+  const started = latest.traces.some((each) => each.worker === worker && each.started !== null)
+  return <Note>{started ? LAB_WORDS.stopped : LAB_WORDS.notReached}</Note>
+}

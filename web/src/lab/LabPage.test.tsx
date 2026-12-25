@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { Lab, LabRequest, LabSystem } from '@/api/client'
+import type { Lab, LabRequest, LabSystem, ModelCall } from '@/api/client'
 import { LabPage } from '@/lab/LabPage'
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
@@ -54,7 +54,7 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
   const created_at = new Date(1_800_000_000_000 + 1000 * ++count).toISOString()
   const sent = {
     id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given,
-    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [], cost: 0, uncosted: 0,
+    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [],
   }
   const values: Record<string, unknown> = { ...given }
   const traces: LabRequest['traces'] = []
@@ -77,6 +77,8 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 // the lab the account holds and its latest request, as the engine keeps them
 let account: Lab
 let recorded: LabRequest | null
+// what each call sent and got back, by its id
+let texts: Record<string, { prompt: string; reply: string | null; real_seconds: number | null }>
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
@@ -138,6 +140,7 @@ const tellAll = () => act(async () => streams.forEach((stream) => stream.tell())
 
 let cleanup = async () => {}
 beforeEach(() => {
+  texts = {}
   sessionStorage.clear()
   localStorage.clear()
   api.POST.mockReset()
@@ -170,6 +173,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
     if (path.endsWith('/revisions'))
       return { data: revisions[asked!.params!.path.name].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
+    if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/latest')) return { data: recorded }
     return shown ? { data: account } : { error: { detail: 'Not Found' } }
   })
@@ -757,4 +761,113 @@ it('keeps the choice of movement after a reload', async () => {
   await cleanup()
   await render(SINGLE)
   expect(toggle().getAttribute('aria-checked')).toBe('false')
+})
+
+const made = (id: string, given: Partial<ModelCall> = {}): ModelCall => ({
+  id, tier: 'small', model: 'maker/a-model', sent: 1, due: 5, state: 'answered', error: null,
+  input_tokens: 1200, output_tokens: 34, ...given,
+})
+// the latest request, its one function having made these calls
+const called = (state: 'working' | 'finished' | 'cancelled', ...calls: ModelCall[]) => {
+  const whole = recorded!
+  const [trace] = whole.traces
+  recorded = {
+    ...whole,
+    state: state === 'working' ? 'running' : state,
+    traces: [{ ...trace, state, ...(state !== 'finished' && { ended: null, output: null, simulated_seconds: null }), calls }],
+  }
+}
+const row = (number: number, tier: string) =>
+  [...document.querySelectorAll<HTMLElement>('button')].find((each) => each.textContent!.startsWith(LAB_WORDS.call(number, tier)))!
+
+it('lists the calls a function made, and opens one on its texts', async () => {
+  const page = await render(SINGLE)
+  answer()
+  texts = {
+    c1: { prompt: 'Say\n"5"', reply: '{"a":[1]}', real_seconds: 2.34 },
+    c2: { prompt: 'again', reply: 'half', real_seconds: 9 },
+  }
+  called('finished', made('c1'), made('c2', { tier: 'large', state: 'failed', error: 'It was cut off.', input_tokens: null, output_tokens: null }))
+  await tellAll()
+  await page.open('worker-a')
+  expect(row(1, 'small').textContent).toContain(LAB_WORDS.tokens(1200, 34))
+  expect(row(1, 'small').textContent).toContain(LAB_WORDS.took(4))
+  expect(row(2, 'large').textContent).toContain(LAB_WORDS.callState.failed)
+  expect(row(2, 'large').textContent).toContain(LAB_WORDS.tokensUnknown)
+  expect(page.strip().textContent).toContain(LAB_WORDS.usage('small', LAB_WORDS.tokens(1200, 34), true))
+  expect(page.strip().textContent).toContain(LAB_WORDS.usageUnknown('large'))
+  // no text is read before a press
+  expect(api.GET.mock.calls.some(([path]) => String(path).includes('/calls/'))).toBe(false)
+
+  await act(async () => row(1, 'small').click())
+  const blocks = () => [...page.panel().querySelectorAll('pre')].map((each) => each.textContent)
+  expect(page.panel().textContent).toContain('maker/a-model')
+  expect(page.panel().textContent).toContain(LAB_WORDS.realWait(2.34))
+  expect(blocks()).toContain('Say\n"5"')
+  expect(blocks()).toContain('{\n  "a": [\n    1\n  ]\n}')
+  await act(async () => named(LAB_WORDS.exactText)!.click())
+  expect(blocks()).toContain('{"a":[1]}')
+
+  await act(async () => row(2, 'large').click())
+  expect(page.panel().textContent).toContain('It was cut off.')
+  expect(blocks()).toContain('half')
+})
+
+it('keeps an opened call open as its reply comes and the function returns', async () => {
+  const page = await render(SINGLE)
+  answer()
+  texts = { c1: { prompt: 'why?', reply: null, real_seconds: null } }
+  called('working', made('c1', { state: 'waiting', input_tokens: null, output_tokens: null }))
+  await tellAll()
+  await page.open('worker-a')
+  await act(async () => row(1, 'small').click())
+  expect(row(1, 'small').textContent).toContain(LAB_WORDS.callState.waiting)
+  expect(page.panel().textContent).toContain('why?')
+
+  texts = { c1: { prompt: 'why?', reply: 'because', real_seconds: 1 } }
+  called('finished', made('c1'))
+  await tellAll()
+  expect(page.panel().textContent).toContain('because')
+})
+
+it('shows the calls of a cancelled function, and the tokens they report late', async () => {
+  const page = await render(SINGLE)
+  answer()
+  const call = made('c1', { state: 'unanswered', input_tokens: null, output_tokens: null })
+  called('cancelled', call)
+  await tellAll()
+  await page.open('worker-a')
+  expect(page.panel().textContent).toContain(LAB_WORDS.stopped)
+  expect(row(1, 'small').textContent).toContain(LAB_WORDS.callState.unanswered)
+  called('cancelled', { ...call, input_tokens: 7, output_tokens: 9 })
+  await tellAll()
+  expect(row(1, 'small').textContent).toContain(LAB_WORDS.tokens(7, 9))
+})
+
+it('shows a long text from its start, and whole on a press', async () => {
+  const page = await render(SINGLE)
+  answer()
+  texts = { c1: { prompt: 'x'.repeat(20_001), reply: '', real_seconds: 1 } }
+  called('finished', made('c1'))
+  await tellAll()
+  await page.open('worker-a')
+  await act(async () => row(1, 'small').click())
+  const longest = () => Math.max(...[...page.panel().querySelectorAll('pre')].map((each) => each.textContent!.length))
+  expect(longest()).toBe(20_000)
+  await act(async () => named(LAB_WORDS.showAll(20_001))!.click())
+  expect(longest()).toBe(20_001)
+})
+
+it('reads a text holding JSON apart from an object, and keeps the quotes of "5"', async () => {
+  const page = await render(SINGLE, { text: '{"a": "b"}' })
+  await page.send()
+  await page.open('worker-a')
+  const inputs = () => page.panel().querySelector('dl')!.textContent
+  expect(inputs()).toContain('"a": "b"')
+  expect(inputs()).toContain(LAB_WORDS.jsonText)
+  await page.type('5')
+  await page.send()
+  await page.open('worker-a')
+  expect(inputs()).toContain('"5"')
+  expect(inputs()).not.toContain(LAB_WORDS.jsonText)
 })

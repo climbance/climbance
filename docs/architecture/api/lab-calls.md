@@ -45,6 +45,10 @@ How the API records each [call to a model](lab-models.md) that a request of the
   sends the whole request at each change, and one prompt can be 1 MiB. A route
   of its own answers the texts of one call.
 - **A request that ended early can hold calls the page never sees.** The code
-  sent them ahead of the clock. The request's `cost` counts them, and
-  `uncosted` is the number of its calls with an unknown cost.
+  sent them ahead of the clock. The call log and the spend page count them.
+- **The page reads tokens and no cost.** A learner's unit follows from the
+  tokens and the tier. The author pays a provider in dollars, and only
+  the [spend page](../web-app/pages/author/spend/README.md) shows them.
+- **An opened call gives the provider's real time**, apart from the simulated
+  wait set as the call was sent.
 - **Reading a request calls no model.**

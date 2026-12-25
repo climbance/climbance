@@ -118,6 +118,32 @@ export const LAB_WORDS = {
   inputs: 'Inputs',
   output: 'Output',
   notReached: 'Did not run.',
+  // the request ended while the function worked
+  stopped: 'Stopped before it returned.',
+  calls: 'Model calls',
+  call: (number: number, tier: string) => `${number}. ${tier}`,
+  callState: {
+    waiting: 'waiting',
+    answered: '',
+    failed: 'failed',
+    unanswered: 'no reply received',
+  },
+  prompt: 'Prompt',
+  reply: 'Reply',
+  callError: 'Error the function received',
+  loadingCall: 'Loading the call…',
+  tokens: (input: number, output: number) =>
+    `${input.toLocaleString('en-US')} tokens in, ${output.toLocaleString('en-US')} out`,
+  tokensUnknown: 'tokens unknown',
+  // over a request's calls of one tier, where some reported no tokens
+  usage: (tier: string, tokens: string, whole: boolean) => `${tier}: ${whole ? '' : 'at least '}${tokens}`,
+  usageUnknown: (tier: string) => `${tier}: tokens unknown`,
+  // how long the provider took, apart from the simulated wait
+  realWait: (seconds: number) => `${seconds.toFixed(1)} real s`,
+  exactText: 'Show the exact text',
+  indented: 'Show it indented',
+  showAll: (count: number) => `Show all ${count.toLocaleString('en-US')} characters`,
+  jsonText: 'Text containing JSON',
   took: (seconds: number) => `${Number(seconds.toPrecision(2))} simulated s`,
   more: (count: number) => `${count} more not shown`,
   // the record keeps the start of a long output

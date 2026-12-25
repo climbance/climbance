@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
 export function PartPanel({
+  lab,
   part,
   heading,
   parts,
@@ -30,6 +31,7 @@ export function PartPanel({
   latest,
   codeActions,
 }: {
+  lab: string
   part: Part | null
   // takes the focus as a part opens
   heading: RefObject<HTMLHeadingElement | null>
@@ -47,8 +49,8 @@ export function PartPanel({
   // why each function was refused, by its name
   faults: ReadonlyMap<string, string[]>
   latest: Answered | null
-  // for an open function: its lab, and the code Discard returns to
-  codeActions: false | undefined | { lab: string; ran?: string }
+  // for an open function: the code Discard returns to
+  codeActions: false | undefined | { ran?: string }
 }) {
   const editors = useRef(new Map<string, EditorHandle>())
 
@@ -81,6 +83,7 @@ export function PartPanel({
             <CodeActions
               key={part.name}
               {...codeActions}
+              lab={lab}
               worker={part.name}
               text={held.text}
               onReplace={(code) => editors.current.get(part.name)?.replace(code, false)}
@@ -118,7 +121,7 @@ export function PartPanel({
             </div>
           )}
           {latest ? (
-            <Readings key={part.name} worker={part.name} latest={latest} edited={edited.has(keyOf(part))} />
+            <Readings key={part.name} lab={lab} worker={part.name} latest={latest} edited={edited.has(keyOf(part))} />
           ) : (
             <Unsent />
           )}

@@ -8462,17 +8462,6 @@
               }
             ],
             "title": "Output Tokens"
-          },
-          "cost": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cost"
           }
         },
         "type": "object",
@@ -8485,11 +8474,10 @@
           "state",
           "error",
           "input_tokens",
-          "output_tokens",
-          "cost"
+          "output_tokens"
         ],
         "title": "RecordedCall",
-        "description": "One call to a model. The page sees it once it was sent on the lab's\nclock, and its outcome once the reply is due. `cost` is in dollars, and\nnone where the provider reported none."
+        "description": "One call to a model. The page sees it once it was sent on the lab's\nclock, and its outcome once the reply is due. The tokens are none where the\nprovider reported none."
       },
       "RecordedDelivery": {
         "properties": {
@@ -8617,14 +8605,6 @@
             },
             "type": "array",
             "title": "Deliveries"
-          },
-          "cost": {
-            "type": "number",
-            "title": "Cost"
-          },
-          "uncosted": {
-            "type": "integer",
-            "title": "Uncosted"
           }
         },
         "type": "object",
@@ -8642,12 +8622,10 @@
           "output",
           "error",
           "traces",
-          "deliveries",
-          "cost",
-          "uncosted"
+          "deliveries"
         ],
         "title": "RecordedRequest",
-        "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep. `cost` is the dollars known so far, and `uncosted` counts the calls\nof an ended request whose cost is unknown."
+        "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep."
       },
       "RecordedTexts": {
         "properties": {
@@ -8665,15 +8643,27 @@
               }
             ],
             "title": "Reply"
+          },
+          "real_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Real Seconds"
           }
         },
         "type": "object",
         "required": [
           "prompt",
-          "reply"
+          "reply",
+          "real_seconds"
         ],
         "title": "RecordedTexts",
-        "description": "`reply` is what the model wrote, cut off or whole."
+        "description": "`reply` is what the model wrote, cut off or whole, and `real_seconds` how\nlong it took on no clock of the lab's."
       },
       "RecordedTrace": {
         "properties": {

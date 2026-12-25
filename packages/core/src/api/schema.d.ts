@@ -3214,8 +3214,8 @@ export interface components {
     /**
      * RecordedCall
      * @description One call to a model. The page sees it once it was sent on the lab's
-     *     clock, and its outcome once the reply is due. `cost` is in dollars, and
-     *     none where the provider reported none.
+     *     clock, and its outcome once the reply is due. The tokens are none where the
+     *     provider reported none.
      */
     RecordedCall: {
       /** Id */
@@ -3234,8 +3234,6 @@ export interface components {
       input_tokens: number | null;
       /** Output Tokens */
       output_tokens: number | null;
-      /** Cost */
-      cost: number | null;
     };
     /**
      * RecordedDelivery
@@ -3258,8 +3256,7 @@ export interface components {
      * RecordedRequest
      * @description `error` is the failing worker's. `clock` is the lab's simulated time as
      *     this was read, and it runs no further than `clock_until` before the next
-     *     step. `cost` is the dollars known so far, and `uncosted` counts the calls
-     *     of an ended request whose cost is unknown.
+     *     step.
      */
     RecordedRequest: {
       /** Id */
@@ -3292,20 +3289,19 @@ export interface components {
       traces: components['schemas']['RecordedTrace'][];
       /** Deliveries */
       deliveries: components['schemas']['RecordedDelivery'][];
-      /** Cost */
-      cost: number;
-      /** Uncosted */
-      uncosted: number;
     };
     /**
      * RecordedTexts
-     * @description `reply` is what the model wrote, cut off or whole.
+     * @description `reply` is what the model wrote, cut off or whole, and `real_seconds` how
+     *     long it took on no clock of the lab's.
      */
     RecordedTexts: {
       /** Prompt */
       prompt: string;
       /** Reply */
       reply: string | null;
+      /** Real Seconds */
+      real_seconds: number | null;
     };
     /**
      * RecordedTrace

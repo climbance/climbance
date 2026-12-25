@@ -7,7 +7,7 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { clockOf, editedParts, faultsOf, heard, newer, ranCode, type Answered, type Codes, type Refused } from '@/lab/answered'
+import { clockOf, editedParts, faultsOf, heard, newer, ranCode, usageOf, type Answered, type Codes, type Refused } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
@@ -249,7 +249,12 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
           )}
           <div className="text-meta text-muted-foreground">
             <p aria-live="polite">{(sending || running !== null) && LAB_WORDS.sending}</p>
-            {latest && !(sending && running === null) && <Elapsed latest={latest} />}
+            {latest && !(sending && running === null) && (
+              <>
+                <Elapsed latest={latest} />
+                <Usage latest={latest} />
+              </>
+            )}
           </div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -273,6 +278,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   )
   const panel = (
     <PartPanel
+      lab={lab.id}
       part={part}
       heading={heading}
       parts={parts}
@@ -287,7 +293,6 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       latest={latest}
       codeActions={
         part?.of === 'worker' && {
-          lab: lab.id,
           ran: ranCode(part.name, latest, starter),
         }
       }
@@ -317,6 +322,16 @@ function Elapsed({ latest }: { latest: Answered }) {
   }, [running])
   return <p className="tabular-nums">{LAB_WORDS.elapsed(clockOf(latest) - latest.started)}</p>
 }
+
+// the tokens of each tier the request called
+const Usage = ({ latest }: { latest: Answered }) =>
+  usageOf(latest).map(({ tier, tokens, whole }) => (
+    <p key={tier} className="tabular-nums">
+      {tokens
+        ? LAB_WORDS.usage(tier, LAB_WORDS.tokens(tokens.input, tokens.output), whole)
+        : LAB_WORDS.usageUnknown(tier)}
+    </p>
+  ))
 
 // brought into view: the press stays in reach while the pane is scrolled away
 function Refusal({ children }: { children: string }) {

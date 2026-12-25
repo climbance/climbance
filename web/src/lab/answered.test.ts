@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { LabRequest, Trace } from '@/api/client'
-import { clockOf, heard, litAt, newer } from '@/lab/answered'
+import type { LabRequest, ModelCall, Trace } from '@/api/client'
+import { clockOf, heard, litAt, newer, usageOf } from '@/lab/answered'
 
 const request = (given: Partial<LabRequest>) =>
-  heard({ id: 'r1', created_at: '2026-12-24T10:00:00Z', state: 'running', clock: 4, clock_until: 5, ...given } as LabRequest)
+  heard({ traces: [] as Trace[], id: 'r1', created_at: '2026-12-24T10:00:00Z', state: 'running', clock: 4, clock_until: 5, ...given } as LabRequest)
 
 let now = 1000
 beforeEach(() => void vi.spyOn(performance, 'now').mockImplementation(() => now))
@@ -39,4 +39,25 @@ it('keeps the later of two reads of one request', () => {
   expect(newer(late, early)).toBe(late)
   expect(newer(late, done)).toBe(done)
   expect(newer(done, late)).toBe(done)
+})
+
+const calling = (...calls: Partial<ModelCall>[]) => ({
+  traces: [{ calls: calls.map((call) => ({ tier: 'small', state: 'answered', input_tokens: null, output_tokens: null, ...call })) } as Trace],
+})
+
+it('takes the tokens an ended request reports late', () => {
+  const ended = (call: Partial<ModelCall>) => request({ state: 'cancelled', ...calling({ state: 'unanswered', ...call }) })
+  const [before, after] = [ended({}), ended({ input_tokens: 7, output_tokens: 9 })]
+  expect(newer(before, after)).toBe(after)
+  expect(newer(after, before)).toBe(after)
+})
+
+it('sums the tokens by tier, and says where a call reported none', () => {
+  const used = { input_tokens: 7, output_tokens: 9 }
+  expect(usageOf(request({}))).toEqual([])
+  expect(usageOf(request(calling(used, used, { state: 'failed' }, { ...used, tier: 'large' }, { state: 'waiting' })))).toEqual([
+    { tier: 'small', tokens: { input: 14, output: 18 }, whole: false },
+    { tier: 'large', tokens: { input: 7, output: 9 }, whole: true },
+  ])
+  expect(usageOf(request(calling({ state: 'failed' })))).toEqual([{ tier: 'small', tokens: null, whole: false }])
 })

@@ -21,8 +21,8 @@ from climb.schema.lab import (
 
 class RecordedCall(BaseModel):
     """One call to a model. The page sees it once it was sent on the lab's
-    clock, and its outcome once the reply is due. `cost` is in dollars, and
-    none where the provider reported none."""
+    clock, and its outcome once the reply is due. The tokens are none where the
+    provider reported none."""
 
     id: str
     tier: Tier
@@ -33,14 +33,15 @@ class RecordedCall(BaseModel):
     error: str | None
     input_tokens: int | None
     output_tokens: int | None
-    cost: float | None
 
 
 class RecordedTexts(BaseModel):
-    """`reply` is what the model wrote, cut off or whole."""
+    """`reply` is what the model wrote, cut off or whole, and `real_seconds` how
+    long it took on no clock of the lab's."""
 
     prompt: str
     reply: str | None
+    real_seconds: float | None
 
 
 class RecordedTrace(BaseModel):
@@ -76,8 +77,7 @@ class RecordedDelivery(BaseModel):
 class RecordedRequest(BaseModel):
     """`error` is the failing worker's. `clock` is the lab's simulated time as
     this was read, and it runs no further than `clock_until` before the next
-    step. `cost` is the dollars known so far, and `uncosted` counts the calls
-    of an ended request whose cost is unknown."""
+    step."""
 
     id: str
     created_at: datetime
@@ -93,8 +93,6 @@ class RecordedRequest(BaseModel):
     error: str | None
     traces: list[RecordedTrace]
     deliveries: list[RecordedDelivery]
-    cost: float
-    uncosted: int
 
 
 def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) -> RecordedRequest:
@@ -112,12 +110,6 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
     called = [
         (each.operation_id, _called(each, usages[each.call_id], now, record)) for each in made
     ]
-    if clock is None:
-        # the code ran ahead of the clock, so a request that stopped early has
-        # calls the page never sees, and they cost as much
-        costs = [each.cost for each in usages.values()]
-    else:
-        costs = [call.cost for _, call in called if call is not None]
     traces: list[RecordedTrace] = []
     for each in record.operations:
         given = {
@@ -179,8 +171,6 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
             )
             for each in record.deliveries
         ],
-        cost=sum(cost for cost in costs if cost is not None),
-        uncosted=0 if clock is not None else costs.count(None),
     )
 
 
@@ -199,9 +189,11 @@ def read_texts(
     )
     if seen is None:
         return None
-    prompt, reply = history.texts(call_id)
-    came = seen.state in (CallState.ANSWERED, CallState.FAILED)
-    return RecordedTexts(prompt=prompt, reply=reply if came else None)
+    prompt, reply, elapsed_ms = history.texts(call_id)
+    if seen.state not in (CallState.ANSWERED, CallState.FAILED):
+        return RecordedTexts(prompt=prompt, reply=None, real_seconds=None)
+    real_seconds = None if elapsed_ms is None else elapsed_ms / 1000
+    return RecordedTexts(prompt=prompt, reply=reply, real_seconds=real_seconds)
 
 
 def _called(
@@ -224,7 +216,6 @@ def _called(
         error=call.error if state is CallState.FAILED else None,
         input_tokens=used and used.input_tokens,
         output_tokens=used and used.output_tokens,
-        cost=used and used.cost,
     )
 
 

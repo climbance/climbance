@@ -172,8 +172,8 @@ A press on a part of the diagram opens the part in the panel.
 
 - **The lab opens with no part selected.**
 - **A worker opens its code to edit, over what it did in the latest request.**
-  An error reads above the inputs, which can fill the panel. The code that ran
-  is offered only while the editor holds other code.
+  An error reads first, then its [model calls](model-calls.md), then the inputs.
+  The code that ran is offered only while the editor holds other code.
 - **Every worker's editor stays mounted**, so another selection keeps the undo
   history.
 - **An input opens for editing, and any other value opens to read.** A send

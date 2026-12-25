@@ -1,4 +1,4 @@
-import type { LabRequest, Trace } from '@/api/client'
+import type { LabRequest, ModelCall, Trace } from '@/api/client'
 import type { Edited } from '@/lab/edits'
 import { keyOf } from '@/lab/part'
 
@@ -36,12 +36,38 @@ export const tracesOf = (latest: Answered | null) =>
 
 export const traceOf = (worker: string, latest: Answered) => tracesOf(latest).get(worker)
 
+export type Tokens = { input: number; output: number }
+// none where the provider reported none
+export const tokensOf = ({ input_tokens, output_tokens }: ModelCall): Tokens | null =>
+  input_tokens == null || output_tokens == null ? null : { input: input_tokens, output: output_tokens }
+
+// the tokens of each tier the request called, over the calls the page sees.
+// `whole` is false where a call that ended reported none
+export function usageOf({ traces }: Answered) {
+  const tiers = new Map<ModelCall['tier'], { tokens: Tokens | null; whole: boolean }>()
+  for (const call of traces.flatMap(({ calls }) => calls)) {
+    if (call.state === 'waiting') continue
+    const { tokens: sum, whole } = tiers.get(call.tier) ?? { tokens: null, whole: true }
+    const more = tokensOf(call)
+    tiers.set(call.tier, {
+      tokens: more ? { input: (sum?.input ?? 0) + more.input, output: (sum?.output ?? 0) + more.output } : sum,
+      whole: whole && more !== null,
+    })
+  }
+  return [...tiers].map(([tier, usage]) => ({ tier, ...usage }))
+}
+
+const reported = ({ traces }: Answered) => traces.flatMap(({ calls }) => calls).filter(tokensOf).length
+
 // a slow answer about an earlier request never replaces a later one
 export function newer(held: Answered | null, read: Answered) {
   if (!held) return read
   // two reads of one request can arrive the other way round
-  if (held.id === read.id)
-    return held.state === 'running' && (read.state !== 'running' || read.clock >= held.clock) ? read : held
+  if (held.id === read.id) {
+    if (held.state === 'running') return read.state !== 'running' || read.clock >= held.clock ? read : held
+    // a call outlives a cancelled request, and reports its tokens later
+    return read.state !== 'running' && reported(read) > reported(held) ? read : held
+  }
   return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
 }
 

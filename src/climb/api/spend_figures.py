@@ -4,7 +4,7 @@
 from datetime import datetime, timedelta
 
 from pydantic import BaseModel
-from sqlalchemy import func, literal, select, union_all
+from sqlalchemy import Text, cast, func, literal, select, union_all
 
 from climb.calls.table import calls
 from climb.lab.table import lab_model_calls
@@ -40,7 +40,9 @@ def spend_figures(root: Database, now: datetime) -> SpendFigures:
         select(attempt_claims.c.call_id, literal("classifier")),
         select(solution_claims.c.call_id, literal("classifier")),
         select(template_matches.c.call_id, literal("matcher")),
-        select(lab_model_calls.c.call_id, literal("lab")),
+        select(
+            lab_model_calls.c.call_id, ("lab · " + cast(lab_model_calls.c.tier, Text)).label("part")
+        ),
     ).subquery("cited")
     # one part per call, so a call two records cite is counted once
     parts = (

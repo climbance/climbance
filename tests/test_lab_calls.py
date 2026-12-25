@@ -99,9 +99,17 @@ def until(client: TestClient, ready):
     return read
 
 
-def texts(client: TestClient, request, call):
+def opened_call(client: TestClient, request, call):
     path = f"/api/labs/{latest_lab(client)}/requests/{request['id']}/calls/{call['id']}"
     return client.get(path)
+
+
+def texts(client: TestClient, request, call):
+    """The two texts, the real wait told exactly where a reply came."""
+    read = opened_call(client, request, call).json()
+    seconds = read.pop("real_seconds")
+    assert (seconds is not None) == (call["state"] in ("answered", "failed"))
+    return read
 
 
 def logged_by(database, user_id: str = USER) -> list[Call]:
@@ -123,12 +131,14 @@ def test_a_reopened_request_shows_its_calls_and_calls_no_model(lab, database):
         ("large", "mistralai/mistral-5-flash", "answered"),
     ]
     assert first["due"] - first["sent"] == pytest.approx(5) and first["due"] <= second["sent"]
-    assert (first["input_tokens"], first["output_tokens"], first["cost"]) == (7, 9, 0.25)
-    assert (done["output"], done["cost"], done["uncosted"]) == ("c", 0.75, 0)
-    assert texts(lab, done, first).json() == {"prompt": "a", "reply": "b"}
-    assert texts(lab, done, second).json() == {"prompt": "b", "reply": "c"}
+    assert (first["input_tokens"], first["output_tokens"]) == (7, 9)
+    assert done["output"] == "c"
+    assert texts(lab, done, first) == {"prompt": "a", "reply": "b"}
+    assert texts(lab, done, second) == {"prompt": "b", "reply": "c"}
     # the whole request goes to the page at each change, so it holds no text
     assert "prompt" not in first and "reply" not in first
+    # the lab shows tokens, and the spend page alone shows dollars
+    assert "cost" not in first and "cost" not in done
 
     with practising(database, USER) as another:
         assert latest(another).json() == done
@@ -147,24 +157,24 @@ def test_a_lab_s_call_joins_the_call_log(lab, database):
     )  # fmt: skip
     assert call.elapsed_ms is not None
     read = spend_figures(database, datetime.now(UTC))
-    assert [(one.part, one.calls, one.cost) for one in read.spend] == [("lab", 1, 0.25)]
+    assert [(one.part, one.calls, one.cost) for one in read.spend] == [("lab · large", 1, 0.25)]
 
 
 @pytest.mark.parametrize("text", ["half an ans", None])
-def test_a_reply_the_code_never_got_still_counts_its_cost(lab, database, text):
+def test_a_reply_the_code_never_got_keeps_its_usage(lab, database, text):
     modelled(lab, CallFailed(CUT, reply(text, stop="length")))
     done = run(lab)
     (call,) = done["traces"][0]["calls"]
 
     assert done["state"] == "failed" and CUT in done["error"]
-    assert (call["state"], call["error"], call["cost"]) == ("failed", CUT, 0.25)
-    assert (done["cost"], call["output_tokens"]) == (0.25, 9)
-    assert texts(lab, done, call).json() == {"prompt": "a", "reply": text}
+    assert (call["state"], call["error"], call["output_tokens"]) == ("failed", CUT, 9)
+    assert texts(lab, done, call) == {"prompt": "a", "reply": text}
     (logged,) = logged_by(database)
     assert (logged.stop_reason, logged.error) == ("length", None if text else CUT)
+    assert logged.cost == 0.25
 
 
-def test_a_call_that_brought_nothing_has_an_unknown_cost(lab, database):
+def test_a_call_that_brought_nothing_has_an_unknown_usage(lab, database):
     """And the provider's words stay out of both records."""
     failure = CallFailed("The provider failed.")
     failure.__cause__ = ProviderError("account a-17", 502)
@@ -172,7 +182,7 @@ def test_a_call_that_brought_nothing_has_an_unknown_cost(lab, database):
     done = run(lab)
     (call,) = done["traces"][0]["calls"]
 
-    assert (call["cost"], done["cost"], done["uncosted"]) == (None, 0, 1)
+    assert (call["input_tokens"], call["output_tokens"]) == (None, None)
     (logged,) = logged_by(database)
     assert (logged.error, logged.cost) == ("The provider failed.", None)
     assert "a-17" not in whole_log(database, USER).model_dump_json()
@@ -185,15 +195,16 @@ def test_a_cancelled_call_finishes_after_its_request(lab, database):
     path = f"/api/labs/{latest_lab(lab)}/requests/{asked['id']}/cancel"
     done = lab.post(path, json={}).json()
     (call,) = done["traces"][0]["calls"]
-    assert (done["state"], call["state"], done["uncosted"]) == ("cancelled", "unanswered", 1)
+    assert (done["state"], call["state"]) == ("cancelled", "unanswered")
+    assert call["output_tokens"] is None
 
     models.let_go.set()
-    later = until(lab, lambda read: read["uncosted"] == 0)
+    later = until(lab, lambda read: read["traces"][0]["calls"][0]["output_tokens"])
     (call,) = later["traces"][0]["calls"]
     assert (later["state"], later["ended"]) == ("cancelled", done["ended"])
-    assert (call["state"], call["cost"], later["cost"]) == ("unanswered", 0.25, 0.25)
+    assert (call["state"], call["output_tokens"]) == ("unanswered", 9)
     # the code never had this reply
-    assert texts(lab, later, call).json() == {"prompt": "a", "reply": None}
+    assert texts(lab, later, call) == {"prompt": "a", "reply": None}
     assert logged_by(database)[0].response == "b"
 
 
@@ -205,15 +216,12 @@ def test_a_call_the_code_made_ahead_of_the_clock_waits_to_be_shown(lab):
     read = until(lab, lambda read: len(models.prompts) == 2 and read["traces"][0]["calls"])
 
     (call,) = read["traces"][0]["calls"]
-    assert (call["state"], call["cost"], read["cost"]) == ("waiting", None, 0)
-    assert texts(lab, read, call).json() == {"prompt": "a", "reply": None}
+    assert (call["state"], call["output_tokens"]) == ("waiting", None)
+    assert texts(lab, read, call) == {"prompt": "a", "reply": None}
 
     path = f"/api/labs/{latest_lab(lab)}/requests/{asked['id']}/cancel"
     done = lab.post(path, json={}).json()
-    done = until(lab, lambda read: read["uncosted"] == 0)
     assert len(done["traces"][0]["calls"]) == 1
-    # the hidden call was paid for too
-    assert done["cost"] == 0.5
 
 
 def test_a_restart_during_a_call_leaves_it_unfinished(database):
@@ -223,7 +231,7 @@ def test_a_restart_during_a_call_leaves_it_unfinished(database):
         assert models.called.wait(10)
     with practising(database, USER) as client:
         read = latest(client).json()
-        assert (read["state"], read["cost"], read["uncosted"]) == ("interrupted", 0, 1)
+        assert read["state"] == "interrupted"
         assert sent(client, "c1").json()["id"] == read["id"]
     (call,) = logged_by(database)
     assert (call.prompt, call.response, call.error, call.cost) == ("a", None, None, None)
@@ -263,7 +271,7 @@ def test_a_text_the_database_refuses_is_recorded_readable(lab):
     done = run(lab, built({"ask": code}, "n > ask.n", output="ask"))
     assert done["output"] == "p\0q"
     (call,) = done["traces"][0]["calls"]
-    assert texts(lab, done, call).json() == {"prompt": "x\\0y", "reply": "p\\0q"}
+    assert texts(lab, done, call) == {"prompt": "x\\0y", "reply": "p\\0q"}
 
 
 def test_an_empty_prompt_is_refused_unsent(lab, database):
@@ -277,7 +285,7 @@ def test_a_call_is_read_by_its_owner_and_through_its_own_request(lab, database):
     modelled(lab, reply("b"), reply("c"))
     first, second = run(lab), run(lab, client_id="c2")
     (call,) = first["traces"][0]["calls"]
-    assert texts(lab, second, call).status_code == 404
+    assert opened_call(lab, second, call).status_code == 404
     path = f"/api/labs/{latest_lab(lab)}/requests/{first['id']}/calls/{call['id']}"
     assert browsing(database, OTHER).get(path).status_code == 404
 

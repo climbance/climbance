@@ -42,7 +42,6 @@ class CallUsage(BaseModel):
     model: str
     input_tokens: int | None
     output_tokens: int | None
-    cost: float | None
 
 
 USAGE = [calls.c.id, *(calls.c[name] for name in CallUsage.model_fields)]
@@ -108,12 +107,13 @@ class LabHistory:
             rows = _rows(conn, select(*USAGE).where(among(calls.c.id, named)))
         return {row["id"]: CallUsage.model_validate(row) for row in rows}
 
-    def texts(self, call_id: str) -> tuple[str, str | None]:
-        """A call's prompt, and its reply where it has one."""
+    def texts(self, call_id: str) -> tuple[str, str | None, int | None]:
+        """A call's prompt, its reply and its real milliseconds, where it has
+        them."""
         with self.root.connect() as conn:
-            query = select(calls.c.prompt, calls.c.response).where(calls.c.id == call_id)
-            prompt, response = conn.execute(query).one()
-        return prompt, response
+            query = select(calls.c.prompt, calls.c.response, calls.c.elapsed_ms)
+            prompt, response, elapsed = conn.execute(query.where(calls.c.id == call_id)).one()
+        return prompt, response, elapsed
 
     def _one(self, *where: ColumnElement[bool]) -> LabRequest | None:
         # one snapshot: a running request is written between two queries
