@@ -379,13 +379,13 @@ def test_two_labs_run_at_once(database, broker, monkeypatch):
         monkeypatch.setenv("CLIMB_BROKER", broker)
     with practising(database, USER) as one, practising(database, OTHER) as other:
         for client in (one, other):
-            client.app.state.lab_runs.pace = 1
+            client.app.state.lab_runs.pace = 0.5
         began = time.monotonic()
         for client in (one, other):
             assert send(client, SINGLE).status_code == 200
         assert [ended(client)["state"] for client in (one, other)] == ["finished"] * 2
-    # each takes two deliveries, a second each: over four, had one waited
-    assert time.monotonic() - began < 3.8
+    # each takes two deliveries, two seconds each: over eight, had one waited
+    assert time.monotonic() - began < 7.8
 
 
 def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypatch):
