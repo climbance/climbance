@@ -21,8 +21,9 @@ def answer(passage, question):
   raises `ModelError`. [The models](#the-models) gives the others.
 - **The code names a tier, `small` or `large`, and no default stands in for
   it.** Choosing the tier is one of the main decisions in a lab.
-- **The reply is an object with a `text`.** The tokens or the cost of a call
-  can then join it without a change in any worker's code.
+- **The reply is an object with a `text` and
+  [its tokens](#the-tokens-of-a-call).** A worker that returns it whole passes
+  on a record of the three fields.
 - **The API makes the call.** The sandbox has no network and no credentials, so
   the entry process writes the call as a line and reads the reply as one.
 - **The sandbox stays open during the wait.** Running the code again with the
@@ -43,6 +44,43 @@ def answer(passage, question):
   with the entry process and could write a line of its own. The API measures
   the code's time, the operation's time and each text. A second line during a
   wait stops the worker.
+
+## The tokens of a call
+
+A reply holds `input_tokens` and `output_tokens`, the counts the page shows for
+the call. A loop of calls can then stop at a limit of its own:
+
+```python
+from lab import ModelError, call_model
+
+
+def answer(question):
+    used, text = 0, ""
+    for _ in range(10):
+        try:
+            reply = call_model(f"{question}\n\nDraft:\n{text}", tier="small")
+            text = reply.text
+            used += reply.input_tokens + reply.output_tokens
+        except ModelError as error:
+            used += (error.input_tokens or 0) + (error.output_tokens or 0)
+        if used > 20_000:
+            break
+    return text
+```
+
+- **The output count includes the model's thinking**, so a short text can have
+  a large count.
+- **A count is `None` where the provider reported none.** Zero would let a loop
+  run past its limit. Adding `None` stops the loop with an error.
+- **`ModelError` holds the same counts.** A reply cut off, empty or too long to
+  pass on was used all the same. A provider that failed or took too long
+  reports none, so its counts are `None`.
+- **A call never sent has counts of 0.** An unknown tier and an empty prompt
+  are two of those, and so is a `ModelError` a worker raises itself.
+- **A loop needs a limit on its steps too.** A call that took too long can use
+  tokens nobody reports.
+- **The reply holds no cost in dollars.** Code that read one would depend on a
+  provider's prices.
 
 ## The models
 

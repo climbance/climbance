@@ -507,6 +507,19 @@ async def test_a_crash_after_a_wait_keeps_the_wait():
     assert 4000 < ran.steps[-1].at < 4300
 
 
+@pytest.mark.parametrize("call", ["n, tier='huge'", "'', tier='small'"])
+async def test_a_call_never_sent_used_no_tokens(call: str):
+    code = (
+        "from lab import ModelError, call_model\n\n\ndef ask(n):\n    try:\n"
+        f"        call_model({call})\n    except ModelError as error:\n"
+        "        raise ValueError([error.input_tokens, error.output_tokens]) from None\n"
+    )
+    clock = Clock(0.0, FAST)
+    asked = built({"ask": code}, "n > ask.n", output="ask")
+    ran = await Ran().through(asked, {"n": "a"}, clock=clock, models=Fake(clock, 4000))
+    assert "ValueError: [0, 0]" in (ran.steps[-1].error or "")
+
+
 async def test_an_unknown_tier_is_refused_and_waits_for_nothing():
     code = "from lab import call_model\n\n\ndef ask(n):\n    call_model(n, tier='huge')\n"
     clock = Clock(0.0, FAST)

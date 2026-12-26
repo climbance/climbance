@@ -344,3 +344,22 @@ def test_a_page_watching_is_told_as_a_call_is_sent_and_as_its_reply_is_due(datab
                     break
     assert seen[:2] == [[], ["waiting"]]
     assert ["answered", "waiting"] in seen and seen[-1] == ["answered", "answered"]
+
+
+def test_the_code_reads_the_tokens_the_page_shows(lab, database):
+    """A reply cut off is counted too, though the code never got it."""
+    counting = built(
+        {"ask": "from lab import ModelError, call_model\n\n\ndef ask(n):\n"
+                "    reply = call_model(n, tier='small')\n"
+                "    try:\n        call_model(n, tier='large')\n"
+                "    except ModelError as error:\n"
+                "        both = reply, error\n"
+                "        return [[each.input_tokens, each.output_tokens] for each in both]\n"},
+        "n > ask.n",
+        output="ask",
+    )  # fmt: skip
+    modelled(lab, reply("b"), CallFailed(CUT, reply(None, stop="length")))
+    done = run(lab, counting)
+    calls = done["traces"][0]["calls"]
+    assert done["output"] == [[7, 9], [7, 9]]
+    assert done["output"] == [[each["input_tokens"], each["output_tokens"]] for each in calls]

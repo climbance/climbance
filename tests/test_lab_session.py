@@ -8,8 +8,9 @@ from fastapi import FastAPI
 
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
+from climb.calls import Reply
 from climb.lab import session
-from climb.lab.models import TEXT_BYTES, CallFailed, ModelCall
+from climb.lab.models import TEXT_BYTES, CallFailed, CallRefused, ModelCall
 from climb.lab.session import CodeTime, Session, SessionFailed, opened
 
 DOUBLE = "def double(n):\n    return _twice(n)\n\n\ndef _twice(n):\n    return n * 2\n"
@@ -171,11 +172,11 @@ def asking(line: str, before: str = "pass") -> str:
     )
 
 
-async def upper(call: ModelCall, _: float) -> str:
-    return call.prompt.upper() + "!"
+async def upper(call: ModelCall, _: float) -> Reply:
+    return Reply(text=call.prompt.upper() + "!", input_tokens=7, output_tokens=9)
 
 
-async def refusing(_: ModelCall, __: float) -> str:
+async def refusing(_: ModelCall, __: float) -> Reply:
     raise CallFailed("The provider is down.")
 
 
@@ -183,7 +184,7 @@ async def test_a_worker_goes_on_with_each_reply_a_model_gives_it(broker: str | N
     calls: list[tuple[str, str]] = []
     code_ms: list[float] = []
 
-    async def answer(call: ModelCall, elapsed_ms: float) -> str:
+    async def answer(call: ModelCall, elapsed_ms: float) -> Reply:
         calls.append((call.prompt, call.tier))
         code_ms.append(elapsed_ms)
         await asyncio.sleep(0.2)
@@ -220,7 +221,7 @@ async def test_a_failed_call_is_an_exception_the_code_can_catch(broker: str | No
         ("call_model(1, tier='small')", "takes the prompt and the tier as text"),
         ("call_model('\\ud800', tier='small')", "UnicodeEncodeError"),
         (f"call_model('x' * {TEXT_BYTES}, tier='small')", "The prompt is over the limit"),
-        ("return call_model('a', tier='small')", "Reply is not JSON serializable"),
+        ("return object()", "Object of type object is not JSON serializable"),
     ],
 )
 async def test_a_wrong_call_says_why_and_the_session_goes_on(line: str, said: str):
@@ -230,11 +231,58 @@ async def test_a_wrong_call_says_why_and_the_session_goes_on(line: str, said: st
 
 
 async def test_a_reply_over_the_limit_fails_the_call():
-    async def long(_: ModelCall, __: float) -> str:
-        return "x" * TEXT_BYTES
+    async def long(_: ModelCall, __: float) -> Reply:
+        return Reply(text="x" * TEXT_BYTES, input_tokens=7, output_tokens=9)
 
     async with opened({"ask": asking("call_model('a', tier='small')")}) as lab:
         assert "The reply is over the limit" in ((await lab.run("ask", {}, long)).error or "")
+
+
+COUNTS = """from lab import ModelError, call_model
+
+
+def ask(own):
+    try:
+        if own:
+            raise ModelError("mine")
+        used = call_model("a", tier="small")
+    except ModelError as error:
+        used = error
+    return [used.input_tokens, used.output_tokens]
+"""
+
+
+@pytest.mark.parametrize(
+    ("outcome", "counts"),
+    [
+        (Reply(text="b", input_tokens=7, output_tokens=9), [7, 9]),
+        (Reply(text="b"), [None, None]),
+        (Reply(text="x" * TEXT_BYTES, input_tokens=7, output_tokens=9), [7, 9]),
+        (CallFailed("cut off", Reply(text=None, input_tokens=7, output_tokens=9)), [7, 9]),
+        (CallFailed("The provider is down."), [None, None]),
+        (CallRefused("The prompt is empty."), [0, 0]),
+    ],
+    ids=["a reply", "no counts", "too long", "cut off", "no reply", "never sent"],
+)
+async def test_the_code_receives_the_tokens_of_each_call(
+    outcome: Reply | CallFailed, counts: list[int | None], broker: str | None
+):
+    async def answer(_: ModelCall, __: float) -> Reply:
+        if isinstance(outcome, CallFailed):
+            raise outcome
+        return outcome
+
+    async with opened({"ask": COUNTS}, broker=broker) as lab:
+        done = await lab.run("ask", {"own": False}, answer)
+        # an error the code raises itself used none
+        own = await lab.run("ask", {"own": True}, answer)
+    assert (done.output, done.error, own.output) == (counts, None, [0, 0])
+
+
+async def test_a_reply_returned_whole_goes_on_as_its_fields():
+    async with opened({"ask": asking("return [call_model('a', tier='small')]")}) as lab:
+        done = await lab.run("ask", {}, upper)
+    assert done.output == [{"text": "A!", "input_tokens": 7, "output_tokens": 9}]
 
 
 async def test_a_call_while_the_code_loads_is_refused(broker: str | None):
@@ -258,7 +306,7 @@ async def test_a_call_from_another_thread_is_refused():
 
 
 async def test_the_limit_counts_every_part_of_the_code_and_no_wait(broker: str | None):
-    async def slowly(call: ModelCall, elapsed_ms: float) -> str:
+    async def slowly(call: ModelCall, elapsed_ms: float) -> Reply:
         await asyncio.sleep(0.5)
         return await upper(call, elapsed_ms)
 
@@ -274,9 +322,9 @@ async def test_the_limit_counts_every_part_of_the_code_and_no_wait(broker: str |
 async def test_a_loop_of_calls_ends_at_the_operation_s_real_time(
     broker: str | None, monkeypatch: pytest.MonkeyPatch
 ):
-    async def slowly(_: ModelCall, __: float) -> str:
+    async def slowly(_: ModelCall, __: float) -> Reply:
         await asyncio.sleep(0.05)
-        return ""
+        return Reply(text="")
 
     monkeypatch.setattr(session, "OPERATION_SECONDS", 0.5)
     code = asking("while True: call_model('a', tier='small')")
@@ -296,9 +344,9 @@ async def test_a_loop_of_calls_ends_at_the_operation_s_real_time(
     ids=["after a wait", "during a wait"],
 )
 async def test_a_crash_leaves_the_waits_out_of_the_code_s_time(line: str, broker: str | None):
-    async def slowly(_: ModelCall, __: float) -> str:
+    async def slowly(_: ModelCall, __: float) -> Reply:
         await asyncio.sleep(1)
-        return ""
+        return Reply(text="")
 
     async with opened({"ask": asking(line)}, broker=broker) as lab:
         done = await lab.run("ask", {}, slowly)
@@ -309,12 +357,12 @@ async def test_a_crash_leaves_the_waits_out_of_the_code_s_time(line: str, broker
 async def test_a_cancel_during_a_wait_ends_the_call_and_the_session():
     ended = asyncio.Event()
 
-    async def never(_: ModelCall, __: float) -> str:
+    async def never(_: ModelCall, __: float) -> Reply:
         try:
             await asyncio.sleep(60)
         finally:
             ended.set()
-        return ""
+        return Reply(text="")
 
     async with opened({"ask": asking("call_model('a', tier='small')")}) as lab:
         with pytest.raises(TimeoutError):
@@ -356,9 +404,9 @@ async def scripted(*lines: object) -> tuple[Session, Scripted]:
 
 
 async def test_a_second_call_during_a_wait_stops_the_worker():
-    async def slowly(_: ModelCall, __: float) -> str:
+    async def slowly(_: ModelCall, __: float) -> Reply:
         await asyncio.sleep(1)
-        return ""
+        return Reply(text="")
 
     lab, _ = await scripted(called(), called())
     assert "went on while it waited" in ((await lab.run("ask", {}, slowly)).error or "")

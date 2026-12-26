@@ -136,7 +136,7 @@ The entry process reads one JSON line at a time and answers each with one line:
 ← {"inputs": ["<parameter>"], "optional": []} or {"error": "..."}, a line per worker
 → {"worker": "<name>", "inputs": {"<parameter>": ...}}
 ← {"call": {"prompt": "...", "tier": "small"}, "elapsed_ms": 0.4}, for each call to a model
-→ {"text": "..."} or {"failed": "..."}
+→ {"text": "...", "input_tokens": 9, "output_tokens": 4}, or "failed" in place of "text"
 ← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
 ```
 

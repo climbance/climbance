@@ -23,12 +23,12 @@ class LabCalling:
     def __init__(self, root: Database) -> None:
         self._root = root
         # a task nothing names can be collected before it ends
-        self._tasks: set[asyncio.Task[str | CallFailed]] = set()
+        self._tasks: set[asyncio.Task[Reply | CallFailed]] = set()
 
     async def ask(
         self, models: LabModels, request_id: str, call: Asking, told: Callable[[], None]
-    ) -> str:
-        """The reply's text. A caller cancelled meanwhile leaves the call to
+    ) -> Reply:
+        """The reply. A caller cancelled meanwhile leaves the call to
         finish, since the model charges for it either way. `told` hears that
         the record changed."""
         left = asyncio.Event()
@@ -51,7 +51,7 @@ class LabCalling:
         call: Asking,
         told: Callable[[], None],
         left: asyncio.Event,
-    ) -> str | CallFailed:
+    ) -> Reply | CallFailed:
         call_id = await run_sync(self._sent, request_id, call, models.configuration(call.tier))
         told()
         started = monotonic()
@@ -67,7 +67,7 @@ class LabCalling:
             state, error = CallState.UNANSWERED, None
         await run_sync(self._finished, call_id, fields, state, error)
         told()
-        return outcome if isinstance(outcome, CallFailed) else outcome.text or ""
+        return outcome
 
     def _sent(self, request_id: str, call: Asking, configuration: Configuration) -> str:
         """Raises `RequestOver` where the request has ended, so a call is never

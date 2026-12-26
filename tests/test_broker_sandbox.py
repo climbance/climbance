@@ -17,6 +17,7 @@ from starlette.testclient import WebSocketTestSession
 
 from climb.broker import create_app
 from climb.broker.container import IMAGE, Finished, docker, kill, remove_leftovers
+from climb.calls import Reply
 from climb.lab.models import ModelCall
 from climb.lab.session import opened
 from climb.runner.ai import Socket, through_broker
@@ -355,9 +356,9 @@ async def test_a_lab_session_runs_its_workers_confined(
     """The same workers answer as they do in a local subprocess, and reach no
     network from the container."""
 
-    async def answer(call: ModelCall, _: float) -> str:
+    async def answer(call: ModelCall, _: float) -> Reply:
         await asyncio.sleep(0.5)
-        return call.prompt.upper()
+        return Reply(text=call.prompt.upper())
 
     async with opened(LAB_WORKERS, broker=serve(cast(FastAPI, sandbox.app))) as lab:
         confined = await lab.run("reach", {})

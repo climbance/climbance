@@ -8,13 +8,14 @@ from dataclasses import dataclass, field
 
 from pydantic import JsonValue
 
+from climb.calls import Reply
 from climb.ids import new_id
 from climb.lab.clock import Clock
 from climb.lab.models import (
     NO_MODELS,
     Ask,
     Asking,
-    CallFailed,
+    CallRefused,
     LabModels,
     ModelCall,
     unrecorded,
@@ -162,16 +163,16 @@ class Working:
         """The moment after this much code, and every wait so far."""
         return self._start + self._waited + elapsed_ms * SIMULATED_SECONDS_PER_MS
 
-    async def answer(self, call: ModelCall, elapsed_ms: float) -> str:
+    async def answer(self, call: ModelCall, elapsed_ms: float) -> Reply:
         """The reply as soon as it is there. The clock runs no further than
         the moment it is due, so a late one stops it."""
         if call.tier not in Tier:
             tiers = " or ".join(repr(str(each)) for each in Tier)
-            raise CallFailed(f"There is no model tier {call.tier!r}. Use {tiers}.")
+            raise CallRefused(f"There is no model tier {call.tier!r}. Use {tiers}.")
         if self._models is None:
-            raise CallFailed(NO_MODELS)
+            raise CallRefused(NO_MODELS)
         if not call.prompt:
-            raise CallFailed("The prompt is empty.")
+            raise CallRefused("The prompt is empty.")
         tier = Tier(call.tier)
         sent = self.at(elapsed_ms)
         self._waited += self._models.wait(tier, call.prompt)

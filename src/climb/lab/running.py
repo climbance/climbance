@@ -12,6 +12,7 @@ from anyio import CancelScope
 from anyio.to_thread import run_sync
 from pydantic import JsonValue
 
+from climb.calls import Reply
 from climb.lab.calling import LabCalling
 from climb.lab.clock import Clock
 from climb.lab.current import LabMissing, LabStore, Versions, system_of
@@ -202,7 +203,7 @@ class LabRuns:
             await run_sync(self._steps.step, request_id, step)
             self._tell(lab_id)
 
-        async def ask(models: LabModels, call: Asking) -> str:
+        async def ask(models: LabModels, call: Asking) -> Reply:
             live.moments += [call.sent, call.due]
             return await self._calling.ask(models, request_id, call, lambda: self._tell(lab_id))
 

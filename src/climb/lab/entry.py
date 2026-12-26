@@ -15,7 +15,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from types import FrameType, ModuleType
 from typing import IO, Any
 
@@ -69,14 +69,19 @@ class Timer:
 
 
 class ModelError(Exception):
-    """A call to a model that failed or was refused."""
+    """A call to a model that failed or was refused. It used no tokens unless
+    the lab says otherwise, and none is a count nobody reported."""
+
+    input_tokens: int | None = 0
+    output_tokens: int | None = 0
 
 
 @dataclass(frozen=True)
 class Reply:
-    """An object, so that what a call used can join the text later."""
-
     text: str
+    # none where the provider reported none
+    input_tokens: int | None
+    output_tokens: int | None
 
 
 class Models:
@@ -103,9 +108,12 @@ class Models:
         self._send(json.dumps(asked))
         answer = json.loads(self._into.readline())
         self._timer.resume()
+        used = answer["input_tokens"], answer["output_tokens"]
         if "failed" in answer:
-            raise ModelError(answer["failed"])
-        return Reply(answer["text"])
+            failed = ModelError(answer["failed"])
+            failed.input_tokens, failed.output_tokens = used
+            raise failed
+        return Reply(answer["text"], *used)
 
 
 def lab_module(models: Models) -> ModuleType:
@@ -179,9 +187,16 @@ def described(error: BaseException, name: str, limit_ms: int) -> str:
         return f"{type(error).__name__} in {name}"
 
 
+def fields(output: object) -> dict[str, Any]:
+    """A reply returned whole goes on as its fields."""
+    if isinstance(output, Reply):
+        return asdict(output)
+    raise TypeError(f"Object of type {type(output).__name__} is not JSON serializable")
+
+
 def encoded(output: object) -> str:
     try:
-        line = json.dumps(output, allow_nan=False)
+        line = json.dumps(output, allow_nan=False, default=fields)
     except (TypeError, ValueError, RecursionError) as error:
         raise ValueError(f"The output cannot be sent as JSON: {error}") from None
     if len(line) > OUTPUT_BYTES:

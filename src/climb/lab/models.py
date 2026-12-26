@@ -34,6 +34,26 @@ class CallFailed(Exception):
         super().__init__(said)
         self.reply = reply
 
+    @property
+    def used(self) -> dict[str, int | None]:
+        return used(self.reply)
+
+
+class CallRefused(CallFailed):
+    """A call never sent, which used nothing."""
+
+    @property
+    def used(self) -> dict[str, int | None]:
+        return {"input_tokens": 0, "output_tokens": 0}
+
+
+def used(reply: Reply | None) -> dict[str, int | None]:
+    """The counts a worker's code receives, none where nothing reported them."""
+    return {
+        "input_tokens": reply and reply.input_tokens,
+        "output_tokens": reply and reply.output_tokens,
+    }
+
 
 @dataclass(frozen=True)
 class Asking:
@@ -58,23 +78,21 @@ class LabModels(Protocol):
         ...
 
 
-# a call, and the milliseconds of code before it, to the reply's text
-type Answer = Callable[[ModelCall, float], Coroutine[Any, Any, str]]
+# a call, and the milliseconds of code before it, to the reply
+type Answer = Callable[[ModelCall, float], Coroutine[Any, Any, Reply]]
 
 
-# sends a call through the models, to the reply's text
-type Ask = Callable[[LabModels, Asking], Coroutine[Any, Any, str]]
+# sends a call through the models
+type Ask = Callable[[LabModels, Asking], Coroutine[Any, Any, Reply]]
 
 
-async def unrecorded(models: LabModels, call: Asking) -> str:
-    return (await models.reply(call.tier, call.prompt)).text or ""
+async def unrecorded(models: LabModels, call: Asking) -> Reply:
+    return await models.reply(call.tier, call.prompt)
 
 
-async def unanswered(_call: ModelCall, _elapsed_ms: float) -> str:
-    raise CallFailed(NO_MODELS)
+async def unanswered(_call: ModelCall, _elapsed_ms: float) -> Reply:
+    raise CallRefused(NO_MODELS)
 
 
-def fitting(text: str, what: str) -> str:
-    if len(json.dumps(text)) > TEXT_BYTES:
-        raise CallFailed(f"The {what} is over the limit of {TEXT_BYTES} bytes.")
-    return text
+def too_long(text: str) -> bool:
+    return len(json.dumps(text)) > TEXT_BYTES

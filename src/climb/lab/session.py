@@ -18,7 +18,16 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, Valid
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import WebSocketException
 
-from climb.lab.models import Answer, CallFailed, ModelCall, fitting, unanswered
+from climb.lab.models import (
+    TEXT_BYTES,
+    Answer,
+    CallFailed,
+    CallRefused,
+    ModelCall,
+    too_long,
+    unanswered,
+    used,
+)
 
 ENTRY = Path(__file__).with_name("entry.py")
 
@@ -204,9 +213,13 @@ class Session:
         """The line that answers the call. The sandbox has nothing to say until
         it is sent, so a line before that is a second call."""
 
-        async def replied() -> str:
-            fitting(call.prompt, "prompt")
-            return fitting(await answer(call, elapsed_ms), "reply")
+        async def replied() -> dict[str, Any]:
+            if too_long(call.prompt):
+                raise CallRefused(f"The prompt is over the limit of {TEXT_BYTES} bytes.")
+            reply = await answer(call, elapsed_ms)
+            if too_long(reply.text or ""):
+                raise CallFailed(f"The reply is over the limit of {TEXT_BYTES} bytes.", reply)
+            return {"text": reply.text or ""} | used(reply)
 
         listening = asyncio.create_task(self._channel.receive())
         replying = asyncio.create_task(replied())
@@ -215,11 +228,11 @@ class Session:
             if listening.done():
                 listening.result()
                 raise Stopped(f"{worker} went on while it waited for a model, and was stopped.")
-            return {"text": replying.result()}
+            return replying.result()
         except ProcessEnded as ended:
             raise Stopped(_exited(worker, ended)) from ended
         except CallFailed as failed:
-            return {"failed": str(failed)}
+            return {"failed": str(failed)} | failed.used
         finally:
             listening.cancel()
             replying.cancel()
