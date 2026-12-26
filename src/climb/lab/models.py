@@ -2,7 +2,7 @@
 `docs/architecture/api/lab-models.md`."""
 
 import json
-from collections.abc import Callable, Coroutine
+from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 from climb.calls import Reply
 from climb.schema.configuration import Configuration
-from climb.schema.lab import Tier
+from climb.schema.lab import Expects, Tier
 
 # one prompt or one reply, encoded: an output's limit too
 TEXT_BYTES = 1 << 20
@@ -24,6 +24,16 @@ class ModelCall(BaseModel):
 
     prompt: str
     tier: str
+    expects: Expects | None = None
+
+    @property
+    def read(self) -> str:
+        return read_by_model(self.prompt, self.expects)
+
+
+def read_by_model(prompt: str, expects: Expects | None) -> str:
+    """All that uses input tokens: a schema is sent beside the prompt."""
+    return prompt + (json.dumps(expects) if isinstance(expects, dict) else "")
 
 
 class CallFailed(Exception):
@@ -64,16 +74,21 @@ class Asking:
     prompt: str
     sent: float
     due: float
+    expects: Expects | None = None
+
+    @property
+    def read(self) -> str:
+        return read_by_model(self.prompt, self.expects)
 
 
 class LabModels(Protocol):
-    def wait(self, tier: Tier, prompt: str) -> float:
-        """The call's simulated seconds, set as it is sent."""
+    def wait(self, tier: Tier, read: str) -> float:
+        """The call's simulated seconds, by all that the model reads."""
         ...
 
     def configuration(self, tier: Tier) -> Configuration: ...
 
-    async def reply(self, tier: Tier, prompt: str) -> Reply:
+    async def reply(self, tier: Tier, prompt: str, expects: Expects | None = None) -> Reply:
         """A reply with a text, or `CallFailed`."""
         ...
 
@@ -82,13 +97,45 @@ class LabModels(Protocol):
 type Answer = Callable[[ModelCall, float], Coroutine[Any, Any, Reply]]
 
 
+# hears whether a reply matched its class, and otherwise why not
+type Checked = Callable[[str | None], Awaitable[None]]
+
+
 # sends a call through the models, and says so once nothing refused it
 type Ask = Callable[[LabModels, Asking, Callable[[], None]], Coroutine[Any, Any, Reply]]
 
 
 async def unrecorded(models: LabModels, call: Asking, admitted: Callable[[], None]) -> Reply:
     admitted()
-    return await models.reply(call.tier, call.prompt)
+    return await replied(models, call)
+
+
+async def replied(models: LabModels, call: Asking) -> Reply:
+    """The reply, which parses where the call asked for JSON. Whether it matches
+    a class is the sandbox's to say, since the class is there alone."""
+    reply = await models.reply(call.tier, call.prompt, call.expects)
+    if call.expects is not None and (fault := json_fault(reply.text or "")):
+        raise CallFailed(fault, reply)
+    return reply
+
+
+def json_fault(text: str) -> str | None:
+    try:
+        json.loads(text, parse_constant=_refused)
+    except RecursionError:
+        return "The reply is JSON nested too deep to read."
+    except ValueError as fault:
+        if text.lstrip()[:1] in ("{", "["):
+            return f"The reply is not valid JSON: {fault}."
+        return "Expected JSON, received text."
+    return None
+
+
+def _refused(constant: str) -> None:
+    raise ValueError(f"{constant} is no JSON value")
+
+
+async def unheard(_said: str | None) -> None: ...
 
 
 async def unanswered(_call: ModelCall, _elapsed_ms: float) -> Reply:

@@ -212,6 +212,10 @@ class LabRuns:
                 models, request_id, call, sent, lambda: self._tell(lab_id)
             )
 
+        async def checked(said: str | None) -> None:
+            await self._calling.checked(request_id, said)
+            self._tell(lab_id)
+
         try:
             with live.scope:
                 try:
@@ -223,10 +227,13 @@ class LabRuns:
                         broker=broker,
                         models=self.models,
                         ask=ask,
+                        checked=checked,
                     )
                 except SessionFailed as fault:
                     logger.warning("a lab request lost its sandbox: %s", fault)
                     state = RequestState.INTERRUPTED
+            # a reply whose check never ended reached the code all the same
+            await self._calling.checked(request_id, None)
             await run_sync(self._steps.end, request_id, state, clock.now)
         except RequestOver:
             pass

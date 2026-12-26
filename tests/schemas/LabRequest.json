@@ -10,6 +10,21 @@
       "title": "CallState",
       "type": "string"
     },
+    "Expects": {
+      "anyOf": [
+        {
+          "const": true,
+          "type": "boolean"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "JsonValue": {},
     "LabDelivery": {
       "description": "To one input of an operation, or to the answer where none is named.",
       "properties": {
@@ -85,6 +100,17 @@
           ],
           "default": null,
           "title": "Error"
+        },
+        "expects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expects"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "operation_id": {
           "title": "Operation Id",

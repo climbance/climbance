@@ -17,7 +17,7 @@ import traceback
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from types import FrameType, ModuleType
-from typing import IO, Any
+from typing import IO, Any, Protocol, TypeGuard, cast
 
 # one operation's output or one call's prompt, encoded, and the part of an
 # error that is kept
@@ -74,6 +74,8 @@ class ModelError(Exception):
 
     input_tokens: int | None = 0
     output_tokens: int | None = 0
+    # what the model wrote, where it wrote anything
+    text: str | None = None
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,49 @@ class Reply:
     # none where the provider reported none
     input_tokens: int | None
     output_tokens: int | None
+    # no field, so a reply to a call without `json` goes on as it always did
+    data = None
+
+
+@dataclass(frozen=True)
+class JsonReply(Reply):
+    data: object  # pyright: ignore[reportIncompatibleVariableOverride]
+
+
+class Form(Protocol):
+    """What is used of a Pydantic class."""
+
+    __name__: str
+
+    def model_json_schema(self) -> dict[str, Any]: ...
+
+    def model_validate_json(self, _text: str, /) -> object: ...
+
+
+def is_class(value: object) -> TypeGuard[Form]:
+    """Whether `value` is a Pydantic class. The worker imported Pydantic if it
+    is, and the entry process never does: that takes longer than most code."""
+    pydantic = sys.modules.get("pydantic")
+    return (
+        pydantic is not None and isinstance(value, type) and issubclass(value, pydantic.BaseModel)
+    )
+
+
+def schema_of(form: Form) -> dict[str, Any]:
+    schema: dict[str, Any] = form.model_json_schema()
+    if "$ref" in schema:
+        # a class that contains itself: one provider refuses a reference here
+        name = schema.pop("$ref").rpartition("/")[2]
+        schema = schema["$defs"][name] | schema
+    json.dumps(schema, ensure_ascii=False).encode()
+    return schema
+
+
+def mismatch(form: Form, faulty: list[Any]) -> str:
+    """Where a reply departs from its class, in Pydantic's words."""
+    faults = [f"{'.'.join(map(str, each['loc'])) or 'the reply'}: {each['msg']}" for each in faulty]
+    more = f" And {len(faults) - 5} more." if len(faults) > 5 else ""
+    return f"The reply does not match {form.__name__}. {'; '.join(faults[:5])}.{more}"
 
 
 class Models:
@@ -92,37 +137,69 @@ class Models:
         self.open = False
         self._timer, self._into, self._send = timer, into, send
 
-    def call(self, prompt: object, tier: object) -> Reply:
+    def call(self, prompt: object, tier: object, form: object) -> Reply:
         if threading.current_thread() is not threading.main_thread():
             raise ModelError("call_model cannot be called from another thread.")
         if not self.open:
             raise ModelError("call_model works only while the function runs, not as it loads.")
         if not isinstance(prompt, str) or not isinstance(tier, str):
             raise TypeError("call_model takes the prompt and the tier as text.")
+        if form is False:
+            form = None
+        if form is not None and form is not True and not is_class(form):
+            raise TypeError(
+                "json takes True or a Pydantic class."
+                + (" Describe the reply as a class, not as a schema." * isinstance(form, dict))
+            )
         # refuses half of a surrogate pair, which no reader of the line accepts
         prompt.encode()
-        if len(json.dumps(prompt)) > OUTPUT_BYTES:
+        expects = schema_of(form) if is_class(form) else form
+        call = json.dumps({"prompt": prompt, "tier": tier, "expects": expects})
+        if len(call) > OUTPUT_BYTES + 100:
             raise ModelError(f"The prompt is over the limit of {OUTPUT_BYTES} bytes.")
         self._timer.pause()
-        asked = {"call": {"prompt": prompt, "tier": tier}, "elapsed_ms": self._timer.elapsed_ms}
-        self._send(json.dumps(asked))
+        self._send(f'{{"call": {call}, "elapsed_ms": {self._timer.elapsed_ms}}}')
         answer = json.loads(self._into.readline())
         self._timer.resume()
         used = answer["input_tokens"], answer["output_tokens"]
         if "failed" in answer:
             failed = ModelError(answer["failed"])
             failed.input_tokens, failed.output_tokens = used
+            failed.text = answer["text"]
             raise failed
-        return Reply(answer["text"], *used)
+        if form is None:
+            return Reply(answer["text"], *used)
+        if is_class(form):
+            return JsonReply(answer["text"], *used, self._matched(form, answer["text"], used))
+        return JsonReply(answer["text"], *used, json.loads(answer["text"]))
+
+    def _matched(self, form: Form, text: str, used: tuple[int | None, int | None]) -> object:
+        """The reply as an object of its class. The lab hears whether it was
+        one, since only this process has the class."""
+        data, said = None, None
+        try:
+            data = form.model_validate_json(text)
+        except sys.modules["pydantic"].ValidationError as error:
+            said = mismatch(form, error.errors(include_url=False))
+        self._timer.pause()
+        self._send(json.dumps({"checked": said, "elapsed_ms": self._timer.elapsed_ms}))
+        self._timer.resume()
+        if said is None:
+            return data
+        failed = ModelError(said)
+        failed.input_tokens, failed.output_tokens = used
+        failed.text = text
+        raise failed
 
 
 def lab_module(models: Models) -> ModuleType:
     """What a worker imports as `lab`."""
 
     # keyword-only, so that later options join it in any order
-    def call_model(prompt: str, *, tier: str) -> Reply:
-        """Ask the small or the large model, and wait for its reply."""
-        return models.call(prompt, tier)
+    def call_model(prompt: str, *, tier: str, json: object = None) -> Reply:
+        """Ask the small or the large model, and wait for its reply. `json` is
+        True for any JSON, or a Pydantic class the reply has to match."""
+        return models.call(prompt, tier, json)
 
     module = ModuleType("lab")
     # an error names a function by its qualified name, and a class by its module
@@ -188,9 +265,12 @@ def described(error: BaseException, name: str, limit_ms: int) -> str:
 
 
 def fields(output: object) -> dict[str, Any]:
-    """A reply returned whole goes on as its fields."""
+    """A reply returned whole goes on as its fields, and so does an object of a
+    Pydantic class."""
     if isinstance(output, Reply):
         return asdict(output)
+    if is_class(type(output)):
+        return cast(Any, output).model_dump(mode="json")
     raise TypeError(f"Object of type {type(output).__name__} is not JSON serializable")
 
 

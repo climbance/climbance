@@ -8,12 +8,15 @@ How the API records each [call to a model](lab-models.md) that a request of the
 | Table | Holds |
 |---|---|
 | `calls` | The [call log](../cli/calls.md)'s record: the prompt, the reply, the exact model, the tokens, the cost and the user |
-| `lab_model_calls` | The lab's use of that call: its operation, its tier, when it was sent and due on the lab's clock, its state, and the error the code received |
+| `lab_model_calls` | The lab's use of that call: its operation, its tier, when it was sent and due on the lab's clock, its state, the error the code received, and the JSON it asked for |
 
 - **A call is recorded before it is sent, and completed once.** A server that
   stops during the call then leaves a trace of it. Its cost stays unknown.
 - **A call is refused unsent where its request has ended.** The record and the
   request's state are read under one lock.
+- **A reply checked against a class completes its two records apart.** The
+  tokens are stored as the reply comes, and the state once the sandbox says
+  whether it matched.
 - **A cancelled request ends at once, and its call goes on.** The model charges
   for the call either way, so the API waits for the reported cost. The call
   ends as `unanswered`, since the code never received the reply.

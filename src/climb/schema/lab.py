@@ -1,8 +1,8 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, JsonValue
 
 
 class LabWorker(BaseModel):
@@ -151,6 +151,10 @@ class CallState(StrEnum):
     UNANSWERED = "unanswered"
 
 
+# the JSON a call asked for: any, or by the schema of the worker's class
+type Expects = Literal[True] | dict[str, JsonValue]
+
+
 class LabModelCall(BaseModel):
     """One operation's use of a call in the call log. `sent` and `due` are
     simulated time, and `error` is as the worker's code received it."""
@@ -164,6 +168,8 @@ class LabModelCall(BaseModel):
     due: float
     state: CallState
     error: str | None = None
+    # none for a call that asked for text
+    expects: Expects | None = None
 
 
 class LabRequest(BaseModel):

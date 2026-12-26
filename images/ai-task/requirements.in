@@ -1,2 +1,4 @@
-# what an AI task's component may import beside the standard library
+# what an AI task's component and a lab's function may import beside the
+# standard library
 numpy==2.5.5
+pydantic==2.14.4

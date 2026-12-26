@@ -3,7 +3,7 @@
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import ColumnElement, Connection, case, func, select
+from sqlalchemy import ColumnElement, Connection, Text, case, cast, func, select
 
 from climb.calls.table import calls
 from climb.lab.hosted import MODELS
@@ -17,11 +17,11 @@ PERIOD = timedelta(hours=24)
 CHARACTERS_PER_TOKEN = 4
 
 
-def afforded(conn: Connection, user_id: str, tier: Tier, prompt: str, now: datetime) -> None:
-    """Raises `CallRefused` where the credits left do not cover the prompt.
+def afforded(conn: Connection, user_id: str, tier: Tier, read: str, now: datetime) -> None:
+    """Raises `CallRefused` where the credits left do not cover what is read.
     Until the transaction ends, no other call of the user's is checked."""
     conn.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"lab.credits.{user_id}"))))
-    needed = len(prompt) / CHARACTERS_PER_TOKEN * MODELS[tier].credits.input / 1000
+    needed = len(read) / CHARACTERS_PER_TOKEN * MODELS[tier].credits.input / 1000
     over = used(conn, user_id, now) + needed - ALLOWANCE
     if over <= 0:
         return
@@ -61,7 +61,8 @@ def _counted(user_id: str, now: datetime) -> tuple[ColumnElement[bool], ...]:
 def _charge() -> ColumnElement[float]:
     """A call's credits. One that failed with no usage reported is free, and
     any other input nobody counted is estimated."""
-    estimate = func.length(calls.c.prompt) / float(CHARACTERS_PER_TOKEN)
+    schema = func.coalesce(func.length(cast(lab_model_calls.c.expects, Text)), 0)
+    estimate = (func.length(calls.c.prompt) + schema) / float(CHARACTERS_PER_TOKEN)
     read = case(
         (calls.c.input_tokens.is_not(None), calls.c.input_tokens),
         (calls.c.elapsed_ms.is_(None) | calls.c.response.is_not(None), estimate),

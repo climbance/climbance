@@ -39,6 +39,7 @@ class Scripted:
     def __init__(self, *outcomes: Reply | CallFailed, wait: float = 5, held: bool = False) -> None:
         self.outcomes, self.seconds = list(outcomes), wait
         self.prompts: list[str] = []
+        self.expected: list[object] = []
         self.called = threading.Event()
         self.let_go = threading.Event()
         if not held:
@@ -50,8 +51,9 @@ class Scripted:
     def wait(self, tier, prompt) -> float:
         return self.seconds
 
-    async def reply(self, tier, prompt) -> Reply:
+    async def reply(self, tier, prompt, expects=None) -> Reply:
         self.prompts.append(prompt)
+        self.expected.append(expects)
         self.called.set()
         while not self.let_go.is_set():
             await asyncio.sleep(0.01)
@@ -133,8 +135,8 @@ def test_a_reopened_request_shows_its_calls_and_calls_no_model(lab, database):
     assert first["due"] - first["sent"] == pytest.approx(5) and first["due"] <= second["sent"]
     assert (first["input_tokens"], first["output_tokens"]) == (7, 9)
     assert done["output"] == "c"
-    assert texts(lab, done, first) == {"prompt": "a", "reply": "b"}
-    assert texts(lab, done, second) == {"prompt": "b", "reply": "c"}
+    assert texts(lab, done, first) == {"prompt": "a", "expects": None, "reply": "b"}
+    assert texts(lab, done, second) == {"prompt": "b", "expects": None, "reply": "c"}
     # the whole request goes to the page at each change, so it holds no text
     assert "prompt" not in first and "reply" not in first
     # the lab shows tokens, and the spend page alone shows dollars
@@ -168,7 +170,7 @@ def test_a_reply_the_code_never_got_keeps_its_usage(lab, database, text):
 
     assert done["state"] == "failed" and CUT in done["error"]
     assert (call["state"], call["error"], call["output_tokens"]) == ("failed", CUT, 9)
-    assert texts(lab, done, call) == {"prompt": "a", "reply": text}
+    assert texts(lab, done, call) == {"prompt": "a", "expects": None, "reply": text}
     (logged,) = logged_by(database)
     assert (logged.stop_reason, logged.error) == ("length", None if text else CUT)
     assert logged.cost == 0.25
@@ -204,7 +206,7 @@ def test_a_cancelled_call_finishes_after_its_request(lab, database):
     assert (later["state"], later["ended"]) == ("cancelled", done["ended"])
     assert (call["state"], call["output_tokens"]) == ("unanswered", 9)
     # the code never had this reply
-    assert texts(lab, later, call) == {"prompt": "a", "reply": None}
+    assert texts(lab, later, call) == {"prompt": "a", "expects": None, "reply": None}
     assert logged_by(database)[0].response == "b"
 
 
@@ -217,7 +219,7 @@ def test_a_call_the_code_made_ahead_of_the_clock_waits_to_be_shown(lab):
 
     (call,) = read["traces"][0]["calls"]
     assert (call["state"], call["output_tokens"]) == ("waiting", None)
-    assert texts(lab, read, call) == {"prompt": "a", "reply": None}
+    assert texts(lab, read, call) == {"prompt": "a", "expects": None, "reply": None}
 
     path = f"/api/labs/{latest_lab(lab)}/requests/{asked['id']}/cancel"
     done = lab.post(path, json={}).json()
@@ -271,7 +273,7 @@ def test_a_text_the_database_refuses_is_recorded_readable(lab):
     done = run(lab, built({"ask": code}, "n > ask.n", output="ask"))
     assert done["output"] == "p\0q"
     (call,) = done["traces"][0]["calls"]
-    assert texts(lab, done, call) == {"prompt": "x\\0y", "reply": "p\\0q"}
+    assert texts(lab, done, call) == {"prompt": "x\\0y", "expects": None, "reply": "p\\0q"}
 
 
 def test_an_empty_prompt_is_refused_unsent(lab, database):

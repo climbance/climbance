@@ -140,6 +140,8 @@ export const LAB_WORDS = {
   prompt: 'Prompt',
   reply: 'Reply',
   callError: 'Error the function received',
+  asked: 'JSON asked for',
+  anyJson: 'Any JSON',
   loadingCall: 'Loading the call…',
   tokens: (input: number, output: number) =>
     `${input.toLocaleString('en-US')} tokens in, ${output.toLocaleString('en-US')} out`,

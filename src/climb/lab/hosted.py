@@ -11,7 +11,7 @@ from climb.calls import Reply
 from climb.calls.openrouter import status
 from climb.lab.models import CallFailed
 from climb.schema.configuration import Configuration
-from climb.schema.lab import Tier
+from climb.schema.lab import Expects, Tier
 
 # one call in real time, its retries included
 CALL_SECONDS = 60.0
@@ -79,6 +79,9 @@ class Transport(Protocol):
         pin: str,
         temperature: float | None,
         max_tokens: int,
+        schema: dict[str, Any] | None = None,
+        name: str = ...,
+        json_object: bool = False,
     ) -> Awaitable[Reply]: ...
 
 
@@ -86,17 +89,21 @@ class HostedModels:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
 
-    def wait(self, tier: Tier, prompt: str) -> float:
+    def wait(self, tier: Tier, read: str) -> float:
         model = MODELS[tier]
-        return round(model.seconds + model.per_thousand * len(prompt) / 1000, 1)
+        return round(model.seconds + model.per_thousand * len(read) / 1000, 1)
 
     def configuration(self, tier: Tier) -> Configuration:
         return MODELS[tier].configuration
 
-    async def reply(self, tier: Tier, prompt: str) -> Reply:
+    async def reply(self, tier: Tier, prompt: str, expects: Expects | None = None) -> Reply:
         """`CallFailed` says what the learner can act on. The provider's own
         words can hold details of the account, so they go to the log."""
         named: dict[str, Any] = MODELS[tier].configuration.model_dump()
+        if expects is True:
+            named["json_object"] = True
+        elif expects is not None:
+            named |= {"schema": expects, "name": "reply"}
         limit = asyncio.timeout(CALL_SECONDS)
         try:
             async with limit:
@@ -109,7 +116,7 @@ class HostedModels:
             if limit.expired():
                 said = f"The {tier} model did not reply within {CALL_SECONDS:g} seconds."
             else:
-                said = _said(tier, fault)
+                said = _said(tier, fault, expects)
             raise CallFailed(said) from fault
         if reply.stop_reason == "length":
             raise CallFailed(
@@ -122,10 +129,12 @@ class HostedModels:
         return reply
 
 
-def _said(tier: Tier, fault: Exception) -> str:
+def _said(tier: Tier, fault: Exception, expects: Expects | None) -> str:
     code = status(fault)
     if code in (400, 413) and TOO_LONG.search(str(fault)):
         return f"The prompt is too long for the {tier} model."
+    if code == 400 and isinstance(expects, dict):
+        return f"The {tier} model's provider refused the class for the reply. Try a simpler one."
     if code == 429:
         return f"The {tier} model is too busy. Try again later."
     return f"The {tier} model's provider failed. Try again later."

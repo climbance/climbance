@@ -26,7 +26,7 @@ from climb.lab.starter import STARTER, Starter
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
 from climb.schema import Configuration
-from climb.schema.lab import RequestState, Tier
+from climb.schema.lab import Expects, RequestState, Tier
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -446,7 +446,7 @@ class Fake:
     def configuration(self, tier: Tier) -> Configuration:
         return MODELS[tier].configuration
 
-    async def reply(self, tier: Tier, prompt: str) -> Reply:
+    async def reply(self, tier: Tier, prompt: str, expects: Expects | None = None) -> Reply:
         self.tiers.append(tier)
         self.sent.append((self.clock.now, self.clock.until))
         delay = self.delays.pop(0)

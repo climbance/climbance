@@ -10,6 +10,7 @@ from climb.lab.store import CallUsage, LabHistory
 from climb.lab.system import Connection, System
 from climb.schema.lab import (
     CallState,
+    Expects,
     LabModelCall,
     LabOperation,
     LabRequest,
@@ -36,10 +37,12 @@ class RecordedCall(BaseModel):
 
 
 class RecordedTexts(BaseModel):
-    """`reply` is what the model wrote, cut off or whole, and `real_seconds` how
-    long it took on no clock of the lab's."""
+    """All the model was sent, `expects` included. `reply` is what the model
+    wrote, cut off or whole, and `real_seconds` how long it took on no clock of
+    the lab's."""
 
     prompt: str
+    expects: Expects | None
     reply: str | None
     real_seconds: float | None
 
@@ -190,10 +193,13 @@ def read_texts(
     if seen is None:
         return None
     prompt, reply, elapsed_ms = history.texts(call_id)
+    expects: Expects | None = next(
+        each.expects for each in record.model_calls if each.call_id == call_id
+    )
     if seen.state not in (CallState.ANSWERED, CallState.FAILED):
-        return RecordedTexts(prompt=prompt, reply=None, real_seconds=None)
+        return RecordedTexts(prompt=prompt, expects=expects, reply=None, real_seconds=None)
     real_seconds = None if elapsed_ms is None else elapsed_ms / 1000
-    return RecordedTexts(prompt=prompt, reply=reply, real_seconds=real_seconds)
+    return RecordedTexts(prompt=prompt, expects=expects, reply=reply, real_seconds=real_seconds)
 
 
 def _called(

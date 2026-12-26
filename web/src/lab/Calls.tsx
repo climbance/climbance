@@ -49,7 +49,7 @@ function used(call: ModelCall) {
   return tokens ? LAB_WORDS.tokens(tokens.input, tokens.output) : LAB_WORDS.tokensUnknown
 }
 
-type Texts = { prompt: string; reply: string | null; real_seconds: number | null }
+type Texts = { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }
 
 function Opened({ call, lab, request }: { call: ModelCall; lab: string; request: string }) {
   const [texts, setTexts] = useState<Texts | null>(null)
@@ -93,6 +93,16 @@ function Opened({ call, lab, request }: { call: ModelCall; lab: string; request:
         <>
           <Title>{LAB_WORDS.prompt}</Title>
           <Written of={texts.prompt} indent={false} />
+          {texts.expects !== null && (
+            <>
+              <Title>{LAB_WORDS.asked}</Title>
+              {texts.expects === true ? (
+                <p className="text-meta">{LAB_WORDS.anyJson}</p>
+              ) : (
+                <Written of={JSON.stringify(texts.expects, null, 2)} indent={false} />
+              )}
+            </>
+          )}
           {texts.reply !== null && (
             <>
               <Title>{LAB_WORDS.reply}</Title>

@@ -21,7 +21,8 @@ ROUTING = {"require_parameters": True, "allow_fallbacks": False}
 # The effort recorded for a model asked for none; some reject the parameter.
 UNSENT = "default"
 
-# The name reaches the model, so it says what the object is.
+# The name reaches the model, so it says what the object is: a caller names
+# another where the object is no verdict.
 FORMAT = "verdict"
 
 BACKOFF = (5.0, 15.0, 30.0, 60.0)
@@ -88,6 +89,8 @@ class _Router[T](ABC):
         pin: str,
         temperature: float | None = None,
         schema: dict[str, Any] | None = None,
+        name: str = FORMAT,
+        json_object: bool = False,
         max_tokens: int = MAX_TOKENS,
     ) -> T:
         # `order` is what makes a model id resolve to one build; without it the
@@ -105,8 +108,10 @@ class _Router[T](ABC):
         if schema is not None:
             request["response_format"] = {
                 "type": "json_schema",
-                "json_schema": {"name": FORMAT, "strict": True, "schema": schema},
+                "json_schema": {"name": name, "strict": True, "schema": schema},
             }
+        elif json_object:
+            request["response_format"] = {"type": "json_object"}
 
         messages = [{"role": "user", "content": content}]
         if system is not None:

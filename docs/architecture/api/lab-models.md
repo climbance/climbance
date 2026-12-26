@@ -45,6 +45,49 @@ def answer(passage, question):
   the code's time, the operation's time and each text. A second line during a
   wait stops the worker.
 
+## Asking for JSON
+
+`json` asks for JSON in place of text. `True` takes any JSON, and a Pydantic
+class takes a reply that matches it:
+
+```python
+from pydantic import BaseModel
+
+from lab import call_model
+
+
+class Answer(BaseModel):
+    text: str
+    quote: str
+
+
+def answer(report, question):
+    reply = call_model(f"{report}\n\n{question}", tier="small", json=Answer)
+    return reply.data
+```
+
+- **`reply.data` holds the parsed value, or an object of the class.** `text`
+  keeps the reply as it was written. Without `json`, `data` is `None`.
+- **A reply that is not JSON, or does not match, raises `ModelError`.** The
+  error names the field, and its `text` holds the reply. The lab never asks
+  again by itself, since each call uses credits.
+- **The provider enforces the setting, and the lab checks every reply.** The
+  provider receives the JSON Schema that Pydantic makes from the class. `NaN`
+  and `Infinity` are no JSON.
+- **`True` can bring a list wrapped in an object.** The providers' JSON mode is
+  made for objects. A worker that needs a list names a class holding one.
+- **The API parses the reply, and the sandbox checks it against the class.** The
+  API never loads a learner's code, and a check counts as the code's own time.
+- **A schema written as a dict is refused.** Pydantic cannot check a reply
+  against one, so the lab would need a second checker.
+- **The schema counts as input**: in the credits, the wait and the 1 MiB.
+- **A class that contains itself has its schema rewritten.** Pydantic puts a
+  reference at the top, which Mistral refused on 2026-12-26.
+- **A worker imports Pydantic at the top of its file.** Loading is no part of
+  the operation. The import takes about 60 ms, a minute of simulated time.
+- **An object of a class goes on as JSON** where a worker returns it, alone or
+  inside a list or a record.
+
 ## The tokens of a call
 
 A reply holds `input_tokens` and `output_tokens`, the counts the page shows for

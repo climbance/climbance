@@ -108,7 +108,7 @@ def _typed(column: Column[Any], annotation: object) -> bool:
     if annotation is Any:
         # JSON of any shape: a stored `null` is a value, so NOT NULL still holds
         return isinstance(kind, JSON)
-    if typing.get_origin(annotation) is dict or _authored(annotation):
+    if _object(annotation) or _authored(annotation):
         # any shape, or a seeded row's authored structure: `database/README.md`
         return isinstance(kind, JSON)
     if typing.get_origin(annotation) is list:
@@ -133,6 +133,12 @@ def _typed(column: Column[Any], annotation: object) -> bool:
     if annotation is datetime:
         return isinstance(kind, DateTime) and kind.timezone
     return False
+
+
+def _object(annotation: object) -> bool:
+    """A JSON object, or an alias for one among other shapes."""
+    alias = typing.get_args(getattr(annotation, "__value__", None))
+    return any(typing.get_origin(one) is dict for one in (annotation, *alias))
 
 
 def _authored(annotation: object) -> bool:

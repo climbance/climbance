@@ -2089,6 +2089,11 @@ export interface components {
       /** Stack */
       stack?: string | null;
     };
+    Expects:
+      | true
+      | {
+          [key: string]: components['schemas']['JsonValue'];
+        };
     /**
      * Failure
      * @description The first case a submission failed, shown whole, as `flows/drill-loop.md`
@@ -2411,6 +2416,7 @@ export interface components {
       state: components['schemas']['CallState'];
       /** Error */
       error?: string | null;
+      expects?: components['schemas']['Expects'] | null;
     };
     /**
      * LabOperation
@@ -3292,12 +3298,14 @@ export interface components {
     };
     /**
      * RecordedTexts
-     * @description `reply` is what the model wrote, cut off or whole, and `real_seconds` how
-     *     long it took on no clock of the lab's.
+     * @description All the model was sent, `expects` included. `reply` is what the model
+     *     wrote, cut off or whole, and `real_seconds` how long it took on no clock of
+     *     the lab's.
      */
     RecordedTexts: {
       /** Prompt */
       prompt: string;
+      expects: components['schemas']['Expects'] | null;
       /** Reply */
       reply: string | null;
       /** Real Seconds */

@@ -5582,6 +5582,20 @@
         "title": "ErrorReport",
         "description": "An error a client met and did not handle. It carries no code the user\ntyped."
       },
+      "Expects": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "const": true
+          },
+          {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object"
+          }
+        ]
+      },
       "Failure": {
         "properties": {
           "case_id": {
@@ -6327,6 +6341,16 @@
               }
             ],
             "title": "Error"
+          },
+          "expects": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Expects"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8633,6 +8657,16 @@
             "type": "string",
             "title": "Prompt"
           },
+          "expects": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Expects"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reply": {
             "anyOf": [
               {
@@ -8659,11 +8693,12 @@
         "type": "object",
         "required": [
           "prompt",
+          "expects",
           "reply",
           "real_seconds"
         ],
         "title": "RecordedTexts",
-        "description": "`reply` is what the model wrote, cut off or whole, and `real_seconds` how\nlong it took on no clock of the lab's."
+        "description": "All the model was sent, `expects` included. `reply` is what the model\nwrote, cut off or whole, and `real_seconds` how long it took on no clock of\nthe lab's."
       },
       "RecordedTrace": {
         "properties": {

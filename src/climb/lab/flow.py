@@ -16,8 +16,10 @@ from climb.lab.models import (
     Ask,
     Asking,
     CallRefused,
+    Checked,
     LabModels,
     ModelCall,
+    unheard,
     unrecorded,
 )
 from climb.lab.session import Operation, opened
@@ -175,8 +177,8 @@ class Working:
             raise CallRefused("The prompt is empty.")
         tier = Tier(call.tier)
         sent = self.at(elapsed_ms)
-        wait = self._models.wait(tier, call.prompt)
-        asking = Asking(self._operation_id, tier, call.prompt, sent, sent + wait)
+        wait = self._models.wait(tier, call.read)
+        asking = Asking(self._operation_id, tier, call.prompt, sent, sent + wait, call.expects)
 
         def admitted() -> None:
             # a refused call takes no simulated time
@@ -195,6 +197,7 @@ async def flowed(
     broker: str | None = None,
     models: LabModels | None = None,
     ask: Ask = unrecorded,
+    checked: Checked = unheard,
 ) -> RequestState:
     """Runs every operation, and returns once the answer has arrived. `advanced`
     is told each time the clock is given a further moment to run to."""
@@ -208,7 +211,7 @@ async def flowed(
         start = max(at, operation.ready)
         onwards(start)
         working = Working(operation.id, start, models, ask, onwards)
-        done = await _worked(plan.system, operation, start, clock, record, broker, working)
+        done = await _worked(plan.system, operation, start, clock, record, broker, working, checked)
         at = working.at(done.elapsed_ms)
         onwards(at)
         await clock.reached()
@@ -228,6 +231,7 @@ async def _worked(
     record: Callable[[Step], Awaitable[None]],
     broker: str | None,
     working: Working,
+    checked: Checked,
 ) -> Operation:
     """The operation's result. The sandbox starts while the last input is on its
     way, and is gone once the code has run."""
@@ -237,4 +241,4 @@ async def _worked(
         logger.info("a lab sandbox was ready in %d ms", (time.perf_counter() - asked) * 1000)
         await clock.reached()
         await record(Step(at=start, started=operation.id))
-        return await session.run(worker, operation.given, working.answer)
+        return await session.run(worker, operation.given, working.answer, checked)

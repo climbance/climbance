@@ -78,7 +78,7 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 let account: Lab
 let recorded: LabRequest | null
 // what each call sent and got back, by its id
-let texts: Record<string, { prompt: string; reply: string | null; real_seconds: number | null }>
+let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
@@ -780,12 +780,30 @@ const called = (state: 'working' | 'finished' | 'cancelled', ...calls: ModelCall
 const row = (number: number, tier: string) =>
   [...document.querySelectorAll<HTMLElement>('button')].find((each) => each.textContent!.startsWith(LAB_WORDS.call(number, tier)))!
 
+it('shows the JSON a call asked for under its prompt', async () => {
+  const page = await render(SINGLE)
+  answer()
+  texts = {
+    c1: { prompt: 'why?', expects: true, reply: '{}', real_seconds: 1 },
+    c2: { prompt: 'why?', expects: { title: 'Answer' }, reply: '{}', real_seconds: 1 },
+  }
+  called('finished', made('c1'), made('c2', { state: 'failed', error: 'text: Field required.' }))
+  await tellAll()
+  await page.open('worker-a')
+  expect(document.body.textContent).not.toContain(LAB_WORDS.asked)
+  await act(async () => row(1, 'small').click())
+  expect(document.body.textContent).toContain(LAB_WORDS.asked + LAB_WORDS.anyJson)
+  await act(async () => row(2, 'small').click())
+  expect(document.body.textContent).toContain('"title": "Answer"')
+  expect(document.body.textContent).toContain('text: Field required.')
+})
+
 it('lists the calls a function made, and opens one on its texts', async () => {
   const page = await render(SINGLE)
   answer()
   texts = {
-    c1: { prompt: 'Say\n"5"', reply: '{"a":[1]}', real_seconds: 2.34 },
-    c2: { prompt: 'again', reply: 'half', real_seconds: 9 },
+    c1: { prompt: 'Say\n"5"', expects: null, reply: '{"a":[1]}', real_seconds: 2.34 },
+    c2: { prompt: 'again', expects: null, reply: 'half', real_seconds: 9 },
   }
   called('finished', made('c1'), made('c2', { tier: 'large', state: 'failed', error: 'It was cut off.', input_tokens: null, output_tokens: null }))
   await tellAll()
@@ -816,7 +834,7 @@ it('lists the calls a function made, and opens one on its texts', async () => {
 it('keeps an opened call open as its reply comes and the function returns', async () => {
   const page = await render(SINGLE)
   answer()
-  texts = { c1: { prompt: 'why?', reply: null, real_seconds: null } }
+  texts = { c1: { prompt: 'why?', expects: null, reply: null, real_seconds: null } }
   called('working', made('c1', { state: 'waiting', input_tokens: null, output_tokens: null }))
   await tellAll()
   await page.open('worker-a')
@@ -824,7 +842,7 @@ it('keeps an opened call open as its reply comes and the function returns', asyn
   expect(row(1, 'small').textContent).toContain(LAB_WORDS.callState.waiting)
   expect(page.panel().textContent).toContain('why?')
 
-  texts = { c1: { prompt: 'why?', reply: 'because', real_seconds: 1 } }
+  texts = { c1: { prompt: 'why?', expects: null, reply: 'because', real_seconds: 1 } }
   called('finished', made('c1'))
   await tellAll()
   expect(page.panel().textContent).toContain('because')
@@ -847,7 +865,7 @@ it('shows the calls of a cancelled function, and the tokens they report late', a
 it('shows a long text from its start, and whole on a press', async () => {
   const page = await render(SINGLE)
   answer()
-  texts = { c1: { prompt: 'x'.repeat(20_001), reply: '', real_seconds: 1 } }
+  texts = { c1: { prompt: 'x'.repeat(20_001), expects: null, reply: '', real_seconds: 1 } }
   called('finished', made('c1'))
   await tellAll()
   await page.open('worker-a')

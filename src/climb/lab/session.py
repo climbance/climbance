@@ -23,9 +23,11 @@ from climb.lab.models import (
     Answer,
     CallFailed,
     CallRefused,
+    Checked,
     ModelCall,
     too_long,
     unanswered,
+    unheard,
     used,
 )
 
@@ -86,8 +88,17 @@ class Called(BaseModel):
     elapsed_ms: float = Field(ge=0, allow_inf_nan=False)
 
 
+class CheckedReply(BaseModel):
+    """Whether the last reply matched the class its call named, and why not."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    checked: str | None
+    elapsed_ms: float = Field(ge=0, allow_inf_nan=False)
+
+
 LOADED = TypeAdapter[Loaded](Loaded)
-OPERATED = TypeAdapter[Called | Operation](Called | Operation)
+OPERATED = TypeAdapter[Called | CheckedReply | Operation](Called | CheckedReply | Operation)
 
 
 class ProcessEnded(Exception):
@@ -138,7 +149,11 @@ class Session:
         self._one = asyncio.Lock()
 
     async def run(
-        self, worker: str, inputs: Mapping[str, JsonValue], answer: Answer = unanswered
+        self,
+        worker: str,
+        inputs: Mapping[str, JsonValue],
+        answer: Answer = unanswered,
+        checked: Checked = unheard,
     ) -> Operation:
         """One operation, each of its calls to a model answered by `answer`. A
         worker that ends its process, or has to be stopped, ends the session."""
@@ -149,7 +164,7 @@ class Session:
                 raise SessionFailed("the session has ended")
             code = CodeTime()
             try:
-                return await self._operated(worker, inputs, answer, code)
+                return await self._operated(worker, inputs, answer, checked, code)
             except Stopped as stopped:
                 await self._end()
                 return Operation(error=str(stopped), elapsed_ms=code.elapsed_ms)
@@ -180,15 +195,21 @@ class Session:
         return self._limit_ms / 1000 + SLACK_SECONDS
 
     async def _operated(
-        self, worker: str, inputs: Mapping[str, JsonValue], answer: Answer, code: CodeTime
+        self,
+        worker: str,
+        inputs: Mapping[str, JsonValue],
+        answer: Answer,
+        checked: Checked,
+        code: CodeTime,
     ) -> Operation:
-        line: dict[str, Any] = {"worker": worker, "inputs": dict(inputs)}
+        line: dict[str, Any] | None = {"worker": worker, "inputs": dict(inputs)}
         whole = asyncio.timeout(OPERATION_SECONDS)
         try:
             async with whole:
                 while True:
-                    code.resumed()
-                    await self._channel.send(json.dumps(line))
+                    if line is not None:
+                        code.resumed()
+                        await self._channel.send(json.dumps(line))
                     left = self._most_seconds - code.measured_ms / 1000
                     try:
                         said = await self._line(worker, OPERATED, left)
@@ -198,6 +219,12 @@ class Session:
                     code.paused(said.elapsed_ms)
                     if isinstance(said, Operation):
                         return said.model_copy(update={"elapsed_ms": code.elapsed_ms})
+                    if isinstance(said, CheckedReply):
+                        # the code goes on without an answer to it
+                        line = None
+                        code.resumed()
+                        await checked(said.checked)
+                        continue
                     line = await self._answered(worker, answer, said.call, code.elapsed_ms)
         except TimeoutError:
             if not whole.expired():
@@ -214,8 +241,11 @@ class Session:
         it is sent, so a line before that is a second call."""
 
         async def replied() -> dict[str, Any]:
-            if too_long(call.prompt):
+            if too_long(call.read):
                 raise CallRefused(f"The prompt is over the limit of {TEXT_BYTES} bytes.")
+            # the store refuses one in a JSON value
+            if call.expects is not None and "\\u0000" in json.dumps(call.expects):
+                raise CallRefused("The class for the reply holds a null character.")
             reply = await answer(call, elapsed_ms)
             if too_long(reply.text or ""):
                 raise CallFailed(f"The reply is over the limit of {TEXT_BYTES} bytes.", reply)
@@ -232,7 +262,9 @@ class Session:
         except ProcessEnded as ended:
             raise Stopped(_exited(worker, ended)) from ended
         except CallFailed as failed:
-            return {"failed": str(failed)} | failed.used
+            text = failed.reply and failed.reply.text
+            kept = None if text is None or too_long(text) else text
+            return {"failed": str(failed), "text": kept} | failed.used
         finally:
             listening.cancel()
             replying.cancel()

@@ -216,6 +216,8 @@ lab_model_calls = Table(
     Column("due", Double, nullable=False),
     Column("state", enumerated(CallState), nullable=False),
     Column("error", Text),
+    # true for any JSON, or a schema, and null for text
+    Column("expects", JSON(none_as_null=True)),
     CheckConstraint("(error IS NOT NULL) = (state = 'failed')", name="error_where_failed"),
     CheckConstraint("due >= sent", name="time_counted"),
 )

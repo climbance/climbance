@@ -135,8 +135,9 @@ The entry process reads one JSON line at a time and answers each with one line:
 ← {"ready": true}
 ← {"inputs": ["<parameter>"], "optional": []} or {"error": "..."}, a line per worker
 → {"worker": "<name>", "inputs": {"<parameter>": ...}}
-← {"call": {"prompt": "...", "tier": "small"}, "elapsed_ms": 0.4}, for each call to a model
-→ {"text": "...", "input_tokens": 9, "output_tokens": 4}, or "failed" in place of "text"
+← {"call": {"prompt": "...", "tier": "small", "expects": null}, "elapsed_ms": 0.4}, for each call to a model
+→ {"text": "...", "input_tokens": 9, "output_tokens": 4}, with "failed" where it did
+← {"checked": null, "elapsed_ms": 0.6}, or why a reply did not match its class
 ← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
 ```
 

@@ -109,7 +109,7 @@ broker starts. The model gateway answers every model call the run makes.
 - **An AI run starts from an image of its own, with the submission's flags
   and `PYTHONHASHSEED` set.** `images/ai-task` builds the image on the
   submission's base image, so both runs use one interpreter. The image adds
-  numpy, installed by hash, and no engine code.
+  numpy and Pydantic, installed by hash, and no engine code.
 - **The broker names the AI run's image by the digest its build printed.**
   The `ai-task image` workflow builds the image for amd64 and arm64 and
   pushes it to ghcr, where the package is public. A rebuild moves nothing

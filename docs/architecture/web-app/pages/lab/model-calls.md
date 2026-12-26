@@ -16,15 +16,18 @@ model in the latest request. `web/src/lab/Calls.tsx` draws them.
   object or a list opens indented, with a press for the exact text. Any other
   reply reads as received. A code fence round JSON stays, since the function
   received it too.
-- **The page recognises JSON by parsing the text.** A function has no way to
-  declare that it wants JSON.
+- **JSON the call asked for stands under its prompt**, as any JSON or as the
+  schema of a class. The model received the schema too.
+- **The page recognises JSON by parsing the text.** A model can write JSON
+  in reply to a call that did not ask for it.
 - **An input or an output that is a text holding JSON says so under it.** It
   would otherwise read as an object.
 - **The strip gives the request's tokens by tier**, over the calls the page
   shows. It says "at least" where a call reported none.
 - **An ended request takes tokens reported later.** A call outlives the request
   that was cancelled.
-- **The page never says that a reply is wrong.** It has nothing to judge one by.
+- **The page says that a reply is wrong only where it is not the JSON asked
+  for.** The call then failed. The page has nothing else to judge one by.
 
 ## Models on the diagram
 
