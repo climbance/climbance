@@ -82,11 +82,12 @@ class LabModels(Protocol):
 type Answer = Callable[[ModelCall, float], Coroutine[Any, Any, Reply]]
 
 
-# sends a call through the models
-type Ask = Callable[[LabModels, Asking], Coroutine[Any, Any, Reply]]
+# sends a call through the models, and says so once nothing refused it
+type Ask = Callable[[LabModels, Asking, Callable[[], None]], Coroutine[Any, Any, Reply]]
 
 
-async def unrecorded(models: LabModels, call: Asking) -> Reply:
+async def unrecorded(models: LabModels, call: Asking, admitted: Callable[[], None]) -> Reply:
+    admitted()
     return await models.reply(call.tier, call.prompt)
 
 

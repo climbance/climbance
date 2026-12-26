@@ -113,5 +113,34 @@ def answer(question):
   read as a whole one.
 - **An error is in the lab's own words, and the provider's go to the API's
   log.** They can hold details of the account.
-- **No limit on spending exists yet.** The author alone reaches the lab. A limit
-  is needed before a deployment switches the `lab` feature on.
+
+## The credits
+
+A loop in a worker's code can make thousands of calls. Each user has 10,000
+credits for the calls of the last 24 hours, in real time, across all their labs.
+
+| Credits for 1,000 tokens | Input | Output |
+|---|---|---|
+| `small` | 1 | 6 |
+| `large` | 7 | 20 |
+
+- **`MODELS` holds the rates, close to the ratios of the providers' prices.**
+  They change with a decision and not with a price. On 2026-12-26 a credit cost
+  the author at most $0.00003, so one user's 24 hours cost about $0.30.
+- **A call is sent where the credits left cover its input.** The output can take
+  them below zero. Reserving the longest reply would refuse calls the credits
+  could probably pay for.
+- **The input is estimated at four characters a token until the reply.** A call
+  a restart cut short keeps that estimate, and so does a reply without counts.
+- **A failed call costs the tokens the provider reported**, and nothing where it
+  reported none.
+- **A refused call raises `ModelError`, which says when it can be made.** It is
+  not recorded and takes no simulated time.
+- **The credits are added up from the recorded calls at each new one.** A stored
+  balance could disagree with them. A lock for the user holds from that sum to
+  the call's own record, so two labs cannot spend the same credits.
+- **The sum takes the lab's calls alone.** The assistant of a sitting has a
+  limit of its own.
+- **No limit covers all users together.** The cost grows with their number, and
+  an erased account starts again with all its credits. A limit on the whole
+  server is needed before learners reach the lab.

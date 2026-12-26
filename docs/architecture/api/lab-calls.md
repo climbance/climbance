@@ -31,7 +31,8 @@ How the API records each [call to a model](lab-models.md) that a request of the
 - **A null character, and half of a surrogate pair, are stored escaped.** A
   text column refuses each. The model and the code receive the original.
 - **A call that was never sent leaves no record.** An unknown tier, an empty
-  prompt and a server without models are such calls. The operation's error
+  prompt, a server without models and too few
+  [credits](lab-models.md#the-credits) are the reasons. The operation's error
   names the reason where the code does not catch it.
 
 ## The calls a page sees

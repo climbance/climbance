@@ -38,10 +38,6 @@ Engineering module, and for a run under the harness. Every file in
 - **Operation**: one lab worker's work on one request or input.
 - **Lab session**: a set of lab workers loaded in one sandbox, running one
   operation at a time until the caller ends it.
-- **Tier** (model tier): `small` or `large`, the choice of model a worker's
-  code names in each call.
-- **Due**: the simulated moment a model's reply reaches the lab, set as the
-  call is sent.
 - **Trace**: the record of one operation: its worker, revision, inputs, output
   or error, and simulated duration.
 - **Revision**: a fixed version of one system, named by a hash of its code and
@@ -50,6 +46,15 @@ Engineering module, and for a run under the harness. Every file in
   execution takes one simulated second, and so does one delivery.
 - **Delivery**: one value on its way to one input of a worker, or to the
   answer.
+
+## The lab's models
+
+- **Tier** (model tier): `small` or `large`, the choice of model a worker's
+  code names in each call.
+- **Credit**: the unit a call to a model is charged in, by its tier and its
+  tokens. [The lab's models](../../api/lab-models.md#the-credits) have a limit.
+- **Due**: the simulated moment a model's reply reaches the lab, set as the
+  call is sent.
 
 ## Planned
 

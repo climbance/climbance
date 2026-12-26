@@ -27,6 +27,14 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
+class Credits:
+    """The rate for 1,000 tokens."""
+
+    input: int
+    output: int
+
+
+@dataclass(frozen=True)
 class Hosted:
     """`seconds`, and `per_thousand` characters of prompt, make the simulated
     wait."""
@@ -34,6 +42,7 @@ class Hosted:
     configuration: Configuration
     seconds: float
     per_thousand: float
+    credits: Credits
 
 
 # measured: `docs/architecture/api/lab-models.md`, The models
@@ -44,12 +53,14 @@ MODELS = {
         ),
         seconds=4.0,
         per_thousand=0.025,
+        credits=Credits(input=1, output=6),
     ),
     # it takes no temperature, and a request naming one reaches no endpoint
     Tier.LARGE: Hosted(
         Configuration(model="mistralai/mistral-5-flash", effort="low", pin="mistral/zdr"),
         seconds=7.5,
         per_thousand=0.005,
+        credits=Credits(input=7, output=20),
     ),
 }
 

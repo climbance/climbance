@@ -11,7 +11,8 @@ from sqlalchemy import insert, select, update
 
 from climb.calls import CallLog, Reply, recorded
 from climb.calls.ask import asked, finished
-from climb.lab.models import Asking, CallFailed, LabModels
+from climb.lab.credits import afforded
+from climb.lab.models import Asking, CallFailed, CallRefused, LabModels
 from climb.lab.steps import running
 from climb.lab.table import lab_model_calls, labs
 from climb.schema import Configuration
@@ -26,13 +27,18 @@ class LabCalling:
         self._tasks: set[asyncio.Task[Reply | CallFailed]] = set()
 
     async def ask(
-        self, models: LabModels, request_id: str, call: Asking, told: Callable[[], None]
+        self,
+        models: LabModels,
+        request_id: str,
+        call: Asking,
+        admitted: Callable[[], None],
+        told: Callable[[], None],
     ) -> Reply:
         """The reply. A caller cancelled meanwhile leaves the call to
-        finish, since the model charges for it either way. `told` hears that
-        the record changed."""
+        finish, since the model charges for it either way. `admitted` hears
+        that the call is recorded, and `told` that its record changed."""
         left = asyncio.Event()
-        task = asyncio.create_task(self._made(models, request_id, call, told, left))
+        task = asyncio.create_task(self._made(models, request_id, call, admitted, told, left))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         try:
@@ -49,10 +55,16 @@ class LabCalling:
         models: LabModels,
         request_id: str,
         call: Asking,
+        admitted: Callable[[], None],
         told: Callable[[], None],
         left: asyncio.Event,
     ) -> Reply | CallFailed:
-        call_id = await run_sync(self._sent, request_id, call, models.configuration(call.tier))
+        try:
+            call_id = await run_sync(self._sent, request_id, call, models.configuration(call.tier))
+        except CallRefused as refused:
+            return refused
+        if not left.is_set():
+            admitted()
         told()
         started = monotonic()
         outcome: Reply | CallFailed
@@ -71,11 +83,12 @@ class LabCalling:
 
     def _sent(self, request_id: str, call: Asking, configuration: Configuration) -> str:
         """Raises `RequestOver` where the request has ended, so a call is never
-        sent for it."""
+        sent for it, and `CallRefused` where the credits do not cover it."""
         with self._root.transaction(), self._root.begin() as conn:
             lab_id, _ = running(conn, request_id)
             owner = conn.execute(select(labs.c.user_id).where(labs.c.id == lab_id)).scalar_one()
             sent = recorded(**asked(None, _storable(call.prompt), configuration, owner))
+            afforded(conn, owner, call.tier, call.prompt, sent.created_at)
             CallLog(self._root).append(sent)
             conn.execute(
                 insert(lab_model_calls).values(

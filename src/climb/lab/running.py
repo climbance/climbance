@@ -5,7 +5,7 @@ import asyncio
 import contextlib
 import json
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from typing import NamedTuple
 
 from anyio import CancelScope
@@ -203,9 +203,14 @@ class LabRuns:
             await run_sync(self._steps.step, request_id, step)
             self._tell(lab_id)
 
-        async def ask(models: LabModels, call: Asking) -> Reply:
-            live.moments += [call.sent, call.due]
-            return await self._calling.ask(models, request_id, call, lambda: self._tell(lab_id))
+        async def ask(models: LabModels, call: Asking, admitted: Callable[[], None]) -> Reply:
+            def sent() -> None:
+                live.moments += [call.sent, call.due]
+                admitted()
+
+            return await self._calling.ask(
+                models, request_id, call, sent, lambda: self._tell(lab_id)
+            )
 
         try:
             with live.scope:

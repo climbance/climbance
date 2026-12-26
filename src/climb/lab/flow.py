@@ -175,11 +175,15 @@ class Working:
             raise CallRefused("The prompt is empty.")
         tier = Tier(call.tier)
         sent = self.at(elapsed_ms)
-        self._waited += self._models.wait(tier, call.prompt)
-        due = self.at(elapsed_ms)
-        self._onwards(due)
-        asking = Asking(self._operation_id, tier, call.prompt, sent, due)
-        return await self._ask(self._models, asking)
+        wait = self._models.wait(tier, call.prompt)
+        asking = Asking(self._operation_id, tier, call.prompt, sent, sent + wait)
+
+        def admitted() -> None:
+            # a refused call takes no simulated time
+            self._waited += wait
+            self._onwards(asking.due)
+
+        return await self._ask(self._models, asking, admitted)
 
 
 async def flowed(
