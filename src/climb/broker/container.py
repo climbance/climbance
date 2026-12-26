@@ -22,7 +22,7 @@ IMAGE = f"python:3.15.2-slim@{DIGEST}"
 # an AI task's image: the same interpreter and the libraries an AI task's
 # interface allows, built from `images/ai-task` and pinned as the workflow
 # building it printed. The index's digest, as above
-AI_DIGEST = "sha256:d01ca140de01b30c40d5641755168427958c0282c8802f5c28649f497343f359"
+AI_DIGEST = "sha256:a87d8c949ac7315a1c1a437947ec22cfb51aaabb2bd690068a2c629960d72605"
 AI_IMAGE = f"ghcr.io/climbance/climbance/ai-task@{AI_DIGEST}"
 
 # read as a file rather than imported: importing it would load the runner's

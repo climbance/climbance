@@ -35,6 +35,11 @@ LAB_WORKERS = {
         "from lab import call_model\n\n\n"
         "def ask(prompt):\n    return call_model(prompt, tier='small').text\n"
     ),
+    "count": (
+        "from pydantic import BaseModel\n\nfrom lab import call_model\n\n\n"
+        "class Count(BaseModel):\n    n: int\n\n\n"
+        "def count(prompt):\n    return call_model(prompt, tier='small', json=Count).data\n"
+    ),
     "spin": "def spin():\n    while True:\n        pass\n",
     "hog": "def hog():\n    return len(bytearray(1 << 30))\n",
 }
@@ -360,10 +365,15 @@ async def test_a_lab_session_runs_its_workers_confined(
         await asyncio.sleep(0.5)
         return Reply(text=call.prompt.upper())
 
+    async def lowered(call: ModelCall, _: float) -> Reply:
+        return Reply(text=call.prompt.lower())
+
     async with opened(LAB_WORKERS, broker=serve(cast(FastAPI, sandbox.app))) as lab:
         confined = await lab.run("reach", {})
         doubled = await lab.run("double", {"n": 21})
         asked = await lab.run("ask", {"prompt": "a"}, answer)
+        # Pydantic comes with the image, and a local run would not miss it
+        counted = await lab.run("count", {"prompt": '{"N": 3}'}, lowered)
         endless = await lab.run("spin", {})
         after = await lab.run("double", {"n": 1})
         hogged = await lab.run("hog", {})
@@ -371,5 +381,6 @@ async def test_a_lab_session_runs_its_workers_confined(
     assert (doubled.output, after.output) == (42, 2)
     assert doubled.elapsed_ms < 100
     assert asked.output == "A" and asked.elapsed_ms < 100
+    assert counted.output == {"n": 3}, counted.error
     assert "ran past its limit" in (endless.error or "")
     assert "out of memory" in (hogged.error or "")
