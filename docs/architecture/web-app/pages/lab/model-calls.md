@@ -56,3 +56,26 @@ large model's symbol is larger. `web/src/lab/network.ts` draws it.
   the error, and its panel shows it.
 - **A press on a model opens its function.** A model is no part of the system.
   The function's own button names the tiers for a screen reader.
+
+## Marks in the code
+
+The function editor underlines a mistake in a call to a model.
+`web/src/lab/marks.ts` adds the marks to the lab's editor alone.
+
+- **Every use of `call_model` shows a model on the diagram or has a mark.** The
+  page would otherwise give no sign of a call it could read. A trace that finds
+  neither a tier nor a mistake shows both models.
+- **Each use is traced on its own**, so a correct call hides no mistake in
+  another. One call can have a model and a mark, where one of two texts names no
+  tier.
+- **A mark stands only on a certain mistake**: a text that names no tier, a
+  missing tier, a tier passed by its place, or a missing import. `None` and a
+  number are marked where the call finds no other value.
+- **A mark stands where the mistake is written**, which can be a variable's
+  line.
+- **The marks follow the code in the editor, and the diagram the saved code.**
+  The two agree once an edit is saved.
+- **The marks wait for a pause in the typing.** A half-written text is no
+  mistake.
+- **A marked function can be sent.** The marked line may never run.
+- **F8 goes to the next mark and shows its message**, as a pointer over it does.

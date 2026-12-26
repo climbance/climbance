@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import type { Answered } from '@/lab/answered'
 import type { Editable, Edited } from '@/lab/edits'
 import { CodeActions } from '@/lab/CodeActions'
+import { callMarks } from '@/lab/marks'
 import { keyOf, type Part } from '@/lab/part'
 import { Answer, Output, Readings } from '@/lab/Readings'
 import { Value } from '@/lab/Value'
@@ -108,6 +109,7 @@ export function PartPanel({
             onChange={(code) => onEdit(worker, code)}
             onSubmit={onSend}
             autoFocus={false}
+            extensions={callMarks}
           />
         </div>
       ))}

@@ -77,6 +77,13 @@ export const LAB_WORDS = {
     output: (name: string) => `Output of ${name}`,
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
+  // on a mistake in a call to a model, over the code
+  marks: {
+    noTier: (written: string) => `There is no ${written} model. Use 'small' or 'large'.`,
+    missing: "Add tier='small' or tier='large'.",
+    byName: (written: string) => `Write tier=${written}.`,
+    noImport: (line: string) => `Add: ${line}`,
+  },
   // of the models a function's code can call
   uses: (tiers: string[]) => `can call the ${tiers.join(' and the ')} model`,
   failed: 'failed',
