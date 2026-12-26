@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { LabRequest, ModelCall, Trace } from '@/api/client'
-import { clockOf, heard, litAt, newer, usageOf } from '@/lab/answered'
+import { clockOf, heard, litAt, newer, usageOf, waitOf } from '@/lab/answered'
 
 const request = (given: Partial<LabRequest>) =>
   heard({ traces: [] as Trace[], id: 'r1', created_at: '2026-12-24T10:00:00Z', state: 'running', clock: 4, clock_until: 5, ...given } as LabRequest)
@@ -60,4 +60,16 @@ it('sums the tokens by tier, and says where a call reported none', () => {
     { tier: 'large', tokens: { input: 7, output: 9 }, whole: true },
   ])
   expect(usageOf(request(calling({ state: 'failed' })))).toEqual([{ tier: 'small', tokens: null, whole: false }])
+})
+
+it('tells how much of a call\'s wait has passed, and stays full while the reply is late', () => {
+  const [trace] = calling({ state: 'waiting', sent: 4, due: 8 }).traces
+  const at = (clock: number, given: Partial<Trace> = {}, state: LabRequest['state'] = 'running') =>
+    waitOf(clock, request({ state }), { ...trace, state: 'working', ...given })
+  expect(at(6)).toEqual({ tier: 'small', share: 0.5 })
+  expect(at(9)).toEqual({ tier: 'small', share: 1 })
+  expect(at(3)).toBeNull()
+  expect(at(6, { calls: [] })).toBeNull()
+  // a cancelled request leaves nothing waiting
+  expect(at(6, {}, 'cancelled')).toBeNull()
 })

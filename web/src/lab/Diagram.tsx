@@ -15,9 +15,10 @@ import {
 import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { clockOf, litAt, tracesOf, type Answered } from '@/lab/answered'
+import { clockOf, litAt, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { layoutSystem, type Layout } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
+import { drawModel } from '@/lab/network'
 import { keyOf, placesOf, type Part } from '@/lab/part'
 import {
   coloursOf,
@@ -30,6 +31,7 @@ import {
   type Point,
 } from '@/lab/parts'
 import { shapeOf } from '@/lab/shape'
+import type { Tier } from '@/lab/tiers'
 import { fitted, kept, opening, panned, revealing, zoomed, type Size, type View } from '@/lab/view'
 import { cn } from '@/lib/utils'
 
@@ -48,18 +50,21 @@ const ARROWS: Record<string, Point> = {
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/README.md`
 export function Diagram({
   system,
+  tiers,
   selected,
   onSelect,
   edited,
   ...shown
 }: {
   system: LabSystem
+  // the models each worker's saved code can call
+  tiers: Record<string, Tier[]>
   selected: Part | null
   onSelect: (part: Part | null) => void
   // by a part's key
   edited: ReadonlySet<string>
 } & Shown) {
-  const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer), [system])
+  const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer, tiers), [system, tiers])
   const surface = useRef<HTMLElement>(null)
   const { view, size, change, fit } = useView(surface, layout)
   const drag = useDrag(change)
@@ -79,7 +84,7 @@ export function Diagram({
       const clock = latest ? clockOf(latest) : 0
       const travelling = travellingAt(layout, latest, clock, moves)
       setCovered(coveredBy(travelling, layout.labels).join())
-      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest, faults }, clock, travelling)
+      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest, faults }, clock, travelling, moves)
       if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
@@ -103,6 +108,7 @@ export function Diagram({
   const says = (part: Part) =>
     [
       LAB_WORDS.part[part.of](part.name),
+      part.of === 'worker' && tiers[part.name]?.length > 0 && LAB_WORDS.uses(tiers[part.name]),
       part.of === 'worker' && traces.get(part.name)?.error != null && LAB_WORDS.failed,
       part.of === 'worker' && faults.has(part.name) && LAB_WORDS.refused,
       edited.has(keyOf(part)) && LAB_WORDS.edited,
@@ -162,6 +168,23 @@ export function Diagram({
               </span>
             </p>
           ))}
+          {/* a pointer's way to the function from its model. The function's own
+              press says the tiers, and is the one a keyboard reaches */}
+          {layout.workers.flatMap(({ name, models }) =>
+            models.map(({ tier, at, radius }) => (
+              <button
+                key={`${name} ${tier}`}
+                data-model={`${name} ${tier}`}
+                type="button"
+                tabIndex={-1}
+                aria-hidden
+                title={LAB_WORDS.uses([tier])}
+                onClick={() => onSelect({ of: 'worker', name })}
+                className="absolute cursor-pointer rounded-full hover:bg-foreground/8"
+                style={{ left: at.x - radius, top: at.y - radius, width: radius * 2, height: radius * 2 }}
+              />
+            )),
+          )}
           {places.map(({ part, box }) => (
             <button
               key={keyOf(part)}
@@ -223,6 +246,7 @@ function draw(
   shown: Shown,
   clock: number,
   travelling: Travelling[],
+  moves: boolean,
 ): boolean {
   const g = canvas.getContext('2d')
   if (!g) return false
@@ -238,11 +262,17 @@ function draw(
   for (const { route } of layout.connections) drawConnection(pen, route)
   // an input typed as unreadable JSON has no value, and draws as anything else
   layout.inputs.forEach(({ name, at }, seed) => drawItem(pen, at, shapeOf(inputs[name]), false, seed))
-  layout.workers.forEach(({ name, at, output }, index) => {
+  layout.workers.forEach(({ name, at, output, models }, index) => {
     const trace = traces.get(name)
     const failed = trace?.error != null
-    const lit = latest ? litAt(clock, latest, latest.traces.find(({ worker }) => worker === name)) : 0
+    const own = latest?.traces.find(({ worker }) => worker === name)
+    const wait = latest && waitOf(clock, latest, own)
+    // a function waits while its model works. The code can have lost the model
+    // since the send, and the function then stays lit
+    const waits = wait !== null && models.some(({ tier }) => tier === wait.tier)
+    const lit = latest && !waits ? litAt(clock, latest, own) : 0
     fading ||= lit > 0 && trace !== undefined
+    for (const model of models) drawModel(pen, at, model, wait?.tier === model.tier ? wait.share : null, moves)
     drawWorker(pen, at, { failed: failed || faults.has(name), lit }, workers[name], view.scale)
     // a failed worker's trace holds a null output, which is no value. The
     // answer is drawn once it has arrived

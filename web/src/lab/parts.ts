@@ -216,7 +216,7 @@ function page(g: CanvasRenderingContext2D) {
   g.closePath()
 }
 
-function placed(g: CanvasRenderingContext2D, at: Point, draw: () => void) {
+export function placed(g: CanvasRenderingContext2D, at: Point, draw: () => void) {
   g.save()
   g.translate(at.x, at.y)
   g.lineCap = 'round'
@@ -224,19 +224,19 @@ function placed(g: CanvasRenderingContext2D, at: Point, draw: () => void) {
   g.restore()
 }
 
-function faded(g: CanvasRenderingContext2D, alpha: number, draw: () => void) {
+export function faded(g: CanvasRenderingContext2D, alpha: number, draw: () => void) {
   const before = g.globalAlpha
   g.globalAlpha = before * alpha
   draw()
   g.globalAlpha = before
 }
 
-function fill(g: CanvasRenderingContext2D, colour: string, alpha = 1) {
+export function fill(g: CanvasRenderingContext2D, colour: string, alpha = 1) {
   g.fillStyle = colour
   faded(g, alpha, () => g.fill())
 }
 
-function stroke(g: CanvasRenderingContext2D, colour: string, width: number, alpha = 1) {
+export function stroke(g: CanvasRenderingContext2D, colour: string, width: number, alpha = 1) {
   g.strokeStyle = colour
   g.lineWidth = width
   faded(g, alpha, () => g.stroke())
@@ -247,21 +247,21 @@ function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
   g.roundRect(x, y, w, h, r)
 }
 
-function circle(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+export function circle(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.beginPath()
   g.arc(x, y, r, 0, Math.PI * 2)
 }
 
 // never under half a screen pixel, where a line would fade out
-const hairline = ({ scale }: Pen, width: number) => Math.max(width, 0.5 / scale)
+export const hairline = ({ scale }: Pen, width: number) => Math.max(width, 0.5 / scale)
 
 // the same number from 0 to 1 for the same pair, so a redraw does not flicker
-function vary(a: number, b: number): number {
+export function vary(a: number, b: number): number {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
   return s - Math.floor(s)
 }
 
-function ramp(value: number, from: number, to: number): number {
+export function ramp(value: number, from: number, to: number): number {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
   return t * t * (3 - 2 * t)
 }

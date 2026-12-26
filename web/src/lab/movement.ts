@@ -29,7 +29,9 @@ export function travellingAt(layout: Layout, latest: Answered | null, clock: num
 
 // whether time alone changes the drawing before the engine's next word
 export const underWay = (latest: Answered | null, clock: number) =>
-  latest?.state === 'running' && latest.deliveries.some(({ arrives }) => clock < arrives)
+  latest?.state === 'running' &&
+  (latest.deliveries.some(({ arrives }) => clock < arrives) ||
+    latest.traces.some(({ calls }) => calls.some(({ state, due }) => state === 'waiting' && clock < due)))
 
 const CURVE = 16
 

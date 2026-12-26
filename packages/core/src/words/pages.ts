@@ -77,6 +77,8 @@ export const LAB_WORDS = {
     output: (name: string) => `Output of ${name}`,
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
+  // of the models a function's code can call
+  uses: (tiers: string[]) => `can call the ${tiers.join(' and the ')} model`,
   failed: 'failed',
   // by a refused send, before anything ran
   refused: 'cannot run',

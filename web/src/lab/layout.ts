@@ -1,17 +1,21 @@
 import type { LabSystem } from '@/api/client'
 import type { Point } from '@/lab/parts'
+import type { Tier } from '@/lab/tiers'
 
 // in the units `parts.ts` draws in. The widths of a character are the
 // interface's mono face at the name's and the input's type size
 const NAME = { char: 7.8, height: 20, most: 132 }
 const INPUT = { char: 7.2, height: 16, most: 96 }
 const WORKER = { half: 37, top: 31, port: 41 }
+// a model hangs below its function, on a line of this length
+const MODEL = { radius: { small: 20, large: 31 }, line: 16, gap: 12 }
 const ITEM = { half: 9, port: 14 }
 const PORT_STEP = 24
 const GUTTER = 48
 const GAP = 16
 const MARGIN = 24
 
+export type Model = { tier: Tier; at: Point; radius: number }
 export type Box = { x: number; y: number; width: number; height: number }
 export type Label = Box & { text: string; of: 'name' | 'input' }
 // straight between points 0 and 1, a curve from 1 to 2, straight again from
@@ -23,7 +27,7 @@ export type Layout = {
   height: number
   inputs: { name: string; at: Point }[]
   // `output` is where the worker's value rests, null where the answer holds it
-  workers: { name: string; at: Point; ports: Point[]; output: Point | null }[]
+  workers: { name: string; at: Point; ports: Point[]; output: Point | null; models: Model[] }[]
   answer: Point
   labels: Label[]
   // `worker` is null on the connection to the answer
@@ -46,7 +50,7 @@ type Node = {
 }
 
 // parts from left to right by what each receives from, the answer last
-export function layoutSystem(system: LabSystem, answerName: string): Layout {
+export function layoutSystem(system: LabSystem, answerName: string, tiers: Record<string, Tier[]> = {}): Layout {
   const links: Link[] = [
     ...system.connections,
     { source: system.output, worker: null, input: null },
@@ -64,7 +68,7 @@ export function layoutSystem(system: LabSystem, answerName: string): Layout {
   for (const name of system.inputs) nodes.set(name, add(0, itemRoom(name)))
   for (const name of Object.keys(system.workers)) {
     const inputs = system.connections.filter(({ worker }) => worker === name)
-    nodes.set(name, add(columnOf.get(name)!, workerRoom(name, inputs.map(({ input }) => input))))
+    nodes.set(name, add(columnOf.get(name)!, workerRoom(name, inputs.map(({ input }) => input), tiers[name] ?? [])))
   }
   const answer = add(last, itemRoom(answerName))
 
@@ -132,6 +136,7 @@ export function layoutSystem(system: LabSystem, answerName: string): Layout {
         at: at(node),
         ports: node.into.map((_, index) => ({ x: node.x - WORKER.port, y: portY(node, index) })),
         output: name === system.output ? null : { x: node.x + WORKER.port + ITEM.half + 5, y: node.y },
+        models: modelsAt(node, tiers[name] ?? []),
       }
     }),
     answer: at(answer),
@@ -165,16 +170,31 @@ function itemRoom(name: string) {
   return { up: ITEM.half + 4 + NAME.height, down: ITEM.half, left: side, right: side }
 }
 
-function workerRoom(name: string, inputs: string[]) {
-  const side = widthOf(name, NAME) / 2
+function workerRoom(name: string, inputs: string[], tiers: Tier[]) {
+  const side = Math.max(widthOf(name, NAME), rowOf(tiers)) / 2
   const ports = ((inputs.length - 1) / 2) * PORT_STEP
   return {
     // the name stands clear of the braces and of the top input's name
     up: Math.max(WORKER.top + 4, ports + 2 + INPUT.height) + NAME.height,
-    down: Math.max(WORKER.top, ports + 4),
+    down: Math.max(WORKER.top, ports + 4) + (tiers.length > 0 ? MODEL.line + tallest(tiers) : 0),
     left: Math.max(side, ...inputs.map((input) => WORKER.port + 6 + widthOf(input, INPUT))),
     right: Math.max(side, WORKER.port + ITEM.half * 2 + 8),
   }
+}
+
+const tallest = (tiers: Tier[]) => Math.max(...tiers.map((tier) => MODEL.radius[tier] * 2))
+const rowOf = (tiers: Tier[]) =>
+  tiers.reduce((sum, tier) => sum + MODEL.radius[tier] * 2, 0) + Math.max(0, tiers.length - 1) * MODEL.gap
+
+// side by side under the function, level at the top
+function modelsAt(node: Node, tiers: Tier[]): Model[] {
+  let x = node.x - rowOf(tiers) / 2
+  return tiers.map((tier) => {
+    const radius = MODEL.radius[tier]
+    const model = { tier, at: { x: x + radius, y: node.y + node.down - tallest(tiers) + radius }, radius }
+    x += radius * 2 + MODEL.gap
+    return model
+  })
 }
 
 // each part's column: inputs in the first, a worker one past its last source

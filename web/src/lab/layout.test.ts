@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 
 import type { LabSystem } from '@/api/client'
 import { layoutSystem, type Box, type Layout } from '@/lab/layout'
+import type { Tier } from '@/lab/tiers'
 
 // each link reads `source worker input`
 function system(inputs: string[], workers: string[], links: string[], output: string): LabSystem {
@@ -67,6 +68,9 @@ function boxes(layout: Layout) {
   return [
     ...layout.inputs.map(({ name, at }) => ({ name: `input ${name}`, box: round(at, 9), of: null })),
     ...layout.workers.map(({ name, at }) => ({ name: `worker ${name}`, box: round(at, 37, 31), of: null })),
+    ...layout.workers.flatMap(({ name, models }) =>
+      models.map(({ tier, at, radius }) => ({ name: `${tier} model of ${name}`, box: round(at, radius), of: null })),
+    ),
     ...layout.workers.flatMap(({ name, output }) =>
       output ? [{ name: `output of ${name}`, box: round(output, 9), of: name }] : [],
     ),
@@ -75,18 +79,25 @@ function boxes(layout: Layout) {
   ]
 }
 
-const each = Object.entries(SYSTEMS)
+// each system as it is, with a model under every function, and with two
+const each = Object.entries(SYSTEMS).flatMap(([name, shown]) =>
+  ([[], ['small'], ['small', 'large']] as Tier[][]).map((tiers): [string, LabSystem, Record<string, Tier[]>] => [
+    [name, ...tiers].join(', '),
+    shown,
+    Object.fromEntries(Object.keys(shown.workers).map((worker) => [worker, tiers])),
+  ]),
+)
 
-it.each(each)('draws %s with no part or name over another', (_, shown) => {
-  const drawn = boxes(layoutSystem(shown, 'Answer'))
+it.each(each)('draws %s with no part or name over another', (_, shown, tiers) => {
+  const drawn = boxes(layoutSystem(shown, 'Answer', tiers))
   const over = drawn.flatMap((one, index) =>
     drawn.slice(index + 1).filter((other) => meet(one.box, other.box)).map((other) => [one.name, other.name]),
   )
   expect(over).toEqual([])
 })
 
-it.each(each)('draws %s with no connection through a part or a name', (_, shown) => {
-  const layout = layoutSystem(shown, 'Answer')
+it.each(each)('draws %s with no connection through a part or a name', (_, shown, tiers) => {
+  const layout = layoutSystem(shown, 'Answer', tiers)
   const through = layout.connections.flatMap(({ source, route }) =>
     route.slice(1).flatMap((point, index) => {
       const before = route[index]
@@ -101,8 +112,8 @@ it.each(each)('draws %s with no connection through a part or a name', (_, shown)
   expect(through).toEqual([])
 })
 
-it.each(each)('draws %s from left to right, the answer last, inside its size', (_, shown) => {
-  const layout = layoutSystem(shown, 'Answer')
+it.each(each)('draws %s from left to right, the answer last, inside its size', (_, shown, tiers) => {
+  const layout = layoutSystem(shown, 'Answer', tiers)
   const x = new Map([...layout.inputs, ...layout.workers].map(({ name, at }) => [name, at.x]))
   for (const { source, worker } of shown.connections) expect(x.get(source)).toBeLessThan(x.get(worker)!)
   expect(Math.max(...x.values())).toBeLessThan(layout.answer.x)
@@ -124,4 +135,13 @@ it('draws a chain of workers level', () => {
 it('rests the output once, at the answer', () => {
   const { workers } = layoutSystem(SYSTEMS['the starter'], 'Answer')
   expect(workers.map(({ output }) => output === null)).toEqual([false, true])
+})
+
+it('hangs the models under their function, the larger for the large one', () => {
+  const { workers } = layoutSystem(SYSTEMS['the starter'], 'Answer', { splitter: ['small', 'large'] })
+  const [{ at, models }, ranker] = workers
+  expect(ranker.models).toEqual([])
+  expect(models.map(({ tier }) => tier)).toEqual(['small', 'large'])
+  expect(models[1].radius).toBeGreaterThan(models[0].radius)
+  for (const model of models) expect(model.at.y - model.radius).toBeGreaterThan(at.y + 31)
 })

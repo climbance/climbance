@@ -14,6 +14,7 @@ import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { Answer } from '@/lab/Readings'
+import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
 
 const MOVED = 409
@@ -54,6 +55,20 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   useEffect(() => edits.start(), [edits])
   const parts = useSyncExternalStore(edits.subscribe, edits.snapshot)
   const draft = useMemo<Draft>(() => ({ workers: textsOf(parts, 'worker'), inputs: textsOf(parts, 'input') }), [parts])
+  // from the saved code alone, so every page showing the lab shows the same. A
+  // text, so an edit that changes no tier moves nothing
+  const calling = useMemo(
+    () =>
+      JSON.stringify(
+        Object.fromEntries(
+          [...parts.values()]
+            .filter(({ part }) => part.of === 'worker')
+            .map(({ part, saved, conflict }) => [part.name, tiersOf((conflict ?? saved).text)]),
+        ),
+      ),
+    [parts],
+  )
+  const tiers = useMemo<Record<string, Tier[]>>(() => JSON.parse(calling), [calling])
   const conflicts = edits.conflicts()
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
@@ -207,6 +222,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     <div className="flex h-full min-h-0 flex-col gap-2">
       <Diagram
         system={system}
+        tiers={tiers}
         selected={part}
         onSelect={select}
         edited={edited}

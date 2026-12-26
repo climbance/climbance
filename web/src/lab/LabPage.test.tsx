@@ -871,3 +871,26 @@ it('reads a text holding JSON apart from an object, and keeps the quotes of "5"'
   expect(inputs()).toContain('"5"')
   expect(inputs()).not.toContain(LAB_WORDS.jsonText)
 })
+
+const CALLS = (tier: string) => `from lab import call_model\ndef f(text):\n    return call_model(text, tier="${tier}").text`
+const models = () => [...document.querySelectorAll<HTMLElement>('[data-model]')]
+
+it('shows a model under the function whose saved code calls it, before any request', async () => {
+  const page = await render({ ...CHAIN, workers: { a: CALLS('large'), b: 'def f(from_a): ...' } })
+  expect(models().map((each) => each.dataset.model)).toEqual(['a large'])
+  expect(page.part('worker-a').getAttribute('aria-label')).toContain(LAB_WORDS.uses(['large']))
+  expect(page.part('worker-b').getAttribute('aria-label')).not.toContain('model')
+  // a press on the model opens its function
+  await act(async () => models()[0].click())
+  expect(page.panel().textContent).toContain(say.worker('a'))
+})
+
+it('takes the model away once code without the call is saved', async () => {
+  const page = await render({ ...SINGLE, workers: { a: CALLS('small') } })
+  await page.edit(0)
+  // typed, and not saved yet
+  expect(models()).toHaveLength(1)
+  await page.send()
+  expect(account.workers[0].code).toBe('edited')
+  expect(models()).toHaveLength(0)
+})

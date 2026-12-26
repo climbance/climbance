@@ -21,7 +21,7 @@ const layout = layoutSystem(system, 'Answer')
 const routeTo = (worker: string | null, input: string | null) =>
   layout.connections.find((each) => each.worker === worker && each.input === input)!.route
 
-const trace = (worker: string, started: number | null, output: unknown = null) => ({ worker, started, output })
+const trace = (worker: string, started: number | null, output: unknown = null) => ({ worker, started, output, calls: [] as object[] })
 const request = (given: object) =>
   heard({
     state: 'running', inputs: { report: 'a report', question: 'why?' },
@@ -102,4 +102,11 @@ it.each([[true, false], [false, true]])('follows the system until the author cho
   expect(movementChosen()).toBe(moves)
   keepMovement(!moves)
   expect(movementChosen()).toBe(!moves)
+})
+
+it('draws on while a call waits for its reply, and rests once it is due', () => {
+  const calling = { ...trace('split', 11), calls: [{ state: 'waiting', sent: 11, due: 15 }] }
+  const waiting = request({ deliveries: [], traces: [calling] })
+  expect(underWay(waiting, 12)).toBe(true)
+  expect(underWay(waiting, 15)).toBe(false)
 })

@@ -16,6 +16,14 @@ export const clockOf = ({ state, clock, clock_until, heard }: Answered) =>
 // milliseconds, which nobody would see
 const FADE = 0.6
 
+// the call a function waits on, and how much of its simulated wait has passed
+export function waitOf(clock: number, { state }: Answered, trace?: Trace) {
+  const call = state === 'running' && trace?.state === 'working' && trace.calls.find((each) => each.state === 'waiting')
+  if (!call || clock < call.sent) return null
+  const share = call.due > call.sent ? (clock - call.sent) / (call.due - call.sent) : 1
+  return { tier: call.tier, share: Math.min(1, share) }
+}
+
 // how brightly a function is lit, from 0 to 1
 export function litAt(clock: number, { state }: Answered, trace?: Trace) {
   if (state !== 'running' || !trace) return 0
