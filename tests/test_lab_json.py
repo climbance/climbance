@@ -10,7 +10,7 @@ from climb.calls import Reply
 from climb.calls.openrouter import AsyncOpenRouter
 from climb.lab.credits import used
 from climb.lab.hosted import HostedModels
-from climb.lab.models import CallFailed, CallRefused, ModelCall
+from climb.lab.models import CallFailed, CallRefused, ModelCall, json_fault
 from climb.lab.session import opened
 from climb.schema.lab import Tier
 
@@ -248,3 +248,7 @@ async def test_the_request_carries_the_format(asked, sent):
 
     await Router(None)(system=None, content="a", model="m", effort="low", pin="p", **asked)
     assert seen.get("response_format") == sent
+
+
+def test_json_nested_too_deep_is_a_fault_and_no_crash():
+    assert "nested too deep" in (json_fault("[" * 500_000) or "")
