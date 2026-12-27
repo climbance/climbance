@@ -1,5 +1,5 @@
 import { LAB_WORDS } from '@climb/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { api, type Lab, type LabPlaces, type LabSystem } from '@/api/client'
 import { arranged } from '@/lab/arrange'
@@ -11,47 +11,116 @@ const RETRY = 10_000
 const placedWhole = (held: LabPlaces, system: LabSystem): held is Places =>
   !!held.answer && [...system.inputs, ...Object.keys(system.workers)].every((id) => id in held.parts)
 
-// where the lab's parts stand. A lab that has no places is given some here,
-// once: `web-app/pages/lab/canvas.md`
-export function usePlaces(lab: Lab, system: LabSystem) {
-  const [places, setPlaces] = useState<Places>(() => {
-    const { parts, answer } = lab.places
-    if (placedWhole(lab.places, system)) return lab.places
-    const tiers = Object.fromEntries(lab.workers.map(({ id, code }) => [id, tiersOf(code)]))
-    const given = arranged(system, LAB_WORDS.answer, tiers)
-    return { parts: { ...given.parts, ...parts }, answer: answer ?? given.answer }
-  })
-  // what the account holds, unless the lab is still to be placed there
-  const hear = useCallback(
-    (read: LabPlaces) => {
-      if (placedWhole(read, system))
-        setPlaces((held) => (JSON.stringify(held) === JSON.stringify(read) ? held : read))
-    },
-    [system],
-  )
-  const first = useRef(placedWhole(lab.places, system) ? null : places)
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let left = false
-    async function save() {
-      if (!first.current) return
-      const { data, response } = await api
-        .PUT('/api/labs/{lab_id}/places', {
-          params: { path: { lab_id: lab.id } },
-          body: { ...first.current, unplaced_only: true },
-        })
-        .catch(() => ({ data: undefined, response: null }))
-      if (data) {
-        first.current = null
-        // another device may have placed the lab first
-        hear(data)
-      } else if (!left && (!response || response.status >= 500)) timer = setTimeout(() => void save(), RETRY)
+export type Moves = { parts: Places['parts']; answer?: Places['answer'] }
+type Save = Moves & { unplaced_only: boolean }
+
+export const over = (held: Places, { parts, answer }: Moves): Places => ({
+  parts: { ...held.parts, ...parts },
+  answer: answer ?? held.answer,
+})
+
+// where the parts of one lab stand. A lab that has no places is given some
+// here, once: `web-app/pages/lab/canvas.md`
+class Stands {
+  shown: Places
+  // what the account holds, and the saves it has not confirmed, oldest first
+  private held: Places
+  private unsaved: Save[] = []
+  private confirmed = 0
+  private saving = false
+  private open = false
+  private timer: ReturnType<typeof setTimeout> | undefined
+  private listeners = new Set<() => void>()
+  private readonly lab: Lab
+  private readonly system: LabSystem
+
+  constructor(lab: Lab, system: LabSystem) {
+    this.lab = lab
+    this.system = system
+    if (placedWhole(lab.places, system)) this.held = lab.places
+    else {
+      const tiers = Object.fromEntries(lab.workers.map(({ id, code }) => [id, tiersOf(code)]))
+      const given = arranged(system, LAB_WORDS.answer, tiers)
+      const { parts, answer } = lab.places
+      this.held = over(given, { parts, answer: answer ?? undefined })
+      this.unsaved.push({ ...this.held, unplaced_only: true })
     }
-    void save()
+    this.shown = this.held
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+  snapshot = () => this.shown
+
+  start = () => {
+    this.open = true
+    void this.flush()
     return () => {
-      left = true
-      clearTimeout(timer)
+      this.open = false
+      clearTimeout(this.timer)
     }
-  }, [lab, hear])
-  return { places, hear }
+  }
+
+  move = (moves: Moves) => {
+    const last = this.unsaved.at(-1)
+    // joins the save still waiting for its turn, so a held key sends few
+    if (last && !last.unplaced_only && !(this.saving && this.unsaved.length === 1))
+      this.unsaved[this.unsaved.length - 1] = { ...joined(last, moves), unplaced_only: false }
+    else this.unsaved.push({ ...moves, unplaced_only: false })
+    this.show()
+    void this.flush()
+  }
+
+  // called before the lab is read again, and the answer with what was read. A
+  // read that a save overtook is older than what the account now holds
+  rereading = () => {
+    const before = this.confirmed
+    return (read: LabPlaces) => {
+      if (before !== this.confirmed || !placedWhole(read, this.system)) return
+      this.held = read
+      this.show()
+    }
+  }
+
+  private async flush() {
+    if (this.saving) return
+    clearTimeout(this.timer)
+    this.saving = true
+    while (this.unsaved.length > 0) {
+      const { data, response } = await api
+        .PUT('/api/labs/{lab_id}/places', { params: { path: { lab_id: this.lab.id } }, body: this.unsaved[0] })
+        .catch(() => ({ data: undefined, response: null }))
+      if (!data && (!response || response.status >= 500)) {
+        if (this.open) this.timer = setTimeout(() => void this.flush(), RETRY)
+        break
+      }
+      // a refused save is dropped, and its parts go back
+      this.unsaved.shift()
+      this.confirmed++
+      if (data && placedWhole(data, this.system)) this.held = data
+      this.show()
+    }
+    this.saving = false
+  }
+
+  private show() {
+    const next = this.unsaved.reduce(over, this.held)
+    // the same object while nothing moved, so nothing is laid out again
+    if (JSON.stringify(next) === JSON.stringify(this.shown)) return
+    this.shown = next
+    for (const listener of this.listeners) listener()
+  }
+}
+
+const joined = (one: Moves, next: Moves): Moves => ({
+  parts: { ...one.parts, ...next.parts },
+  answer: next.answer ?? one.answer,
+})
+
+export function usePlaces(lab: Lab, system: LabSystem) {
+  const [stands] = useState(() => new Stands(lab, system))
+  useEffect(() => stands.start(), [stands])
+  return { places: useSyncExternalStore(stands.subscribe, stands.snapshot), move: stands.move, rereading: stands.rereading }
 }

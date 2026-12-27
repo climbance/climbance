@@ -22,6 +22,30 @@ The lab holds a place for each part and for the Answer, in steps of a grid.
   visit could undo a newer one.
 - **A page turned back to shows the places the account holds.**
 
+## Moving the parts
+
+The learner decides where the parts stand. `web/src/lab/gestures.ts` follows
+the pointer.
+
+- **A mouse that drags a part moves it, and one that drags empty canvas pans.**
+  A finger always pans. Parts fill much of a phone, so a pan would often move
+  one by accident.
+- **Shift-click selects a part to move with others.** The selection is apart
+  from the part the panel shows, which stays open. A plain click ends the
+  selection.
+- **Dragging a selected part moves the selection.** Dragging any other part
+  moves that part alone. An output moves with its function.
+- **Alt and an arrow key move the selection one step**, or the focused part
+  where nothing is selected. A pointer is then not needed.
+- **The view holds still while parts move.** The opening view follows the
+  system's size, and would slide the canvas under the pointer.
+- **Escape puts the dragged parts back.**
+- **Tidy arranges the parts as in a new lab, and fits the system in the view.**
+  Only Tidy and the learner's own moves change a place.
+- **A move is saved as the pointer lets go, one save at a time.** Moves made
+  while a save runs go together in the next one. A page that rereads the lab
+  keeps each move the account has not confirmed.
+
 ## The diagram
 
 The system is drawn on a canvas, with its names in HTML over it.
@@ -62,5 +86,3 @@ The system is drawn on a canvas, with its names in HTML over it.
   its inputs, and **Fit** shows it whole, however small.
 - **A worker's marks turn into its code from 1.3 times normal size.** The code
   tells workers apart, and the editor is the place to read it.
-- **Planned:** the learner drags the parts. The page offers no way to move one
-  yet.

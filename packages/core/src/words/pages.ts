@@ -66,6 +66,7 @@ export const LAB_WORDS = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Fit',
+  tidy: 'Tidy',
   // whether a value slides along its connection
   movement: 'Movement',
   // the side panel, holding the part selected on the canvas
@@ -90,6 +91,7 @@ export const LAB_WORDS = {
   // by a refused send, before anything ran
   refused: 'cannot run',
   edited: 'edited, not sent',
+  selected: 'selected',
   // whether the account holds the part as the page shows it
   saved: { saved: 'Saved', saving: 'Saving…', unsaved: 'Not saved yet: kept in this browser' },
   // two devices edited one part

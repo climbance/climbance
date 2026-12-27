@@ -27,8 +27,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
 
 - **The page draws whatever system the API serves**, and knows none by name.
 - **The page calls a worker a function**, since every worker is one today.
-- **The user edits code and inputs alone.** The page has no control to add or
-  remove a worker or a connection.
+- **The user edits code and inputs, and moves the parts.** The page has no
+  control to add or remove a worker or a connection.
 - **An edit applies from the next request.** A request loads the lab as it
   starts, so an edit made while the system works leaves that request unchanged.
 - **An input is typed as text or as JSON, by its kind.** A question typed with

@@ -357,6 +357,151 @@ it('shows a part another device moved, once the page is turned back to', async (
   expect(placings()).toEqual([])
 })
 
+// the account takes each save of places as the engine does
+const takesMoves = () =>
+  api.PUT.mockImplementation(async (_: string, { body }: { body: Lab['places'] }) => {
+    const { parts, answer } = account.places
+    account = { ...account, places: { parts: { ...parts, ...body.parts }, answer: body.answer ?? answer } }
+    return { data: account.places, response: { status: 200 } }
+  })
+type Page = Awaited<ReturnType<typeof render>>
+const point = (type: string, target: Element, x: number, y: number, pointerType = 'mouse') =>
+  act(async () => void target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientX: x, clientY: y, pointerType })))
+const scaleOf = (page: Page) => Number(/scale\((.+)\)/.exec(viewOf(page))![1])
+const viewOf = (page: Page) => page.part('worker-a').parentElement!.style.transform
+// presses a part and moves by steps of the grid, without letting go
+async function drag(page: Page, key: string, x: number, y: number, pointerType = 'mouse') {
+  const step = 16 * scaleOf(page)
+  await point('pointerdown', page.part(key), 100, 100, pointerType)
+  for (const share of [0.5, 1]) await point('pointermove', page.part(key), 100 + x * step * share, 100 + y * step * share, pointerType)
+}
+const drop = (page: Page, key: string) => point('pointerup', page.part(key), 0, 0)
+const shiftClick = (page: Page, key: string) =>
+  act(async () => void page.part(key).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+const by = ({ x, y }: { x: number; y: number }, dx: number, dy: number) => ({ x: x + dx, y: y + dy })
+
+it('moves a dragged part, holds the view still and saves once it is let go', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const { a } = account.places.parts
+  const [view, before] = [viewOf(page), lefts(page)]
+  await drag(page, 'worker-a', 3, -20)
+  expect(viewOf(page)).toBe(view)
+  expect(lefts(page)[1]).toBe(before[1] + 48)
+  expect(placings()).toEqual([])
+  await drop(page, 'worker-a')
+  expect(placings()).toEqual([{ parts: { a: by(a, 3, -20) }, unplaced_only: false }])
+  expect(lefts(page)[1]).toBe(before[1] + 48)
+  expect(lefts(page)[2]).toBe(before[2])
+})
+
+it('moves the parts selected with Shift together, and another part alone', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const { parts, answer } = account.places
+  await page.open('worker-b')
+  await shiftClick(page, 'worker-a')
+  await shiftClick(page, 'answer-')
+  await shiftClick(page, 'input-text')
+  await shiftClick(page, 'input-text')
+  // the panel keeps the part it has open
+  expect(page.panel().textContent).toContain(titled('b'))
+  expect(page.names()).toContain(`${say.worker('a')}, ${LAB_WORDS.selected}`)
+  await drag(page, 'answer-', 2, 1)
+  await drop(page, 'answer-')
+  await drag(page, 'worker-b', 0, 4)
+  await drop(page, 'worker-b')
+  expect(placings()).toEqual([
+    { parts: { a: by(parts.a, 2, 1) }, answer: by(answer!, 2, 1), unplaced_only: false },
+    { parts: { b: by(parts.b, 0, 4) }, unplaced_only: false },
+  ])
+})
+
+it('puts the parts back on Escape, and leaves the panel open', async () => {
+  const page = await render(CHAIN)
+  await page.open('worker-b')
+  const before = lefts(page)
+  await drag(page, 'worker-a', 5, 5)
+  await press('Escape', page.part('worker-a'))
+  expect(lefts(page)).toEqual(before)
+  await point('pointermove', page.part('worker-a'), 400, 400)
+  await drop(page, 'worker-a')
+  expect(lefts(page)).toEqual(before)
+  expect(placings()).toEqual([])
+  expect(page.part('worker-b').getAttribute('aria-pressed')).toBe('true')
+})
+
+it('pans when a finger drags a part', async () => {
+  const page = await render(CHAIN)
+  const [view, before] = [viewOf(page), lefts(page)]
+  await drag(page, 'worker-a', 4, 0, 'touch')
+  await point('pointerup', page.part('worker-a'), 0, 0, 'touch')
+  expect(viewOf(page)).not.toBe(view)
+  expect(lefts(page)).toEqual(before)
+  expect(placings()).toEqual([])
+})
+
+it('moves the selection, or the focused part, with Alt and an arrow key', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const { a, b } = account.places.parts
+  const arrow = (key: string, on: string) =>
+    act(async () => void page.part(on).dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, bubbles: true })))
+  await arrow('ArrowRight', 'worker-a')
+  await shiftClick(page, 'worker-b')
+  await arrow('ArrowUp', 'worker-a')
+  expect(account.places.parts).toMatchObject({ a: by(a, 1, 0), b: by(b, 0, -1) })
+})
+
+it('keeps a move while it is saved, whatever a reread says, and saves in order', async () => {
+  const page = await render(CHAIN)
+  const { a } = account.places.parts
+  const before = lefts(page)
+  const answers: (() => void)[] = []
+  api.PUT.mockImplementation((_: string, { body }: { body: Lab['places'] }) =>
+    new Promise((resolve) =>
+      answers.push(() => {
+        account = { ...account, places: { ...account.places, parts: { ...account.places.parts, ...body.parts } } }
+        resolve({ data: account.places, response: { status: 200 } })
+      }),
+    ),
+  )
+  for (const x of [1, 1, 1]) {
+    await drag(page, 'worker-a', x, 0)
+    await drop(page, 'worker-a')
+  }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(lefts(page)[1]).toBe(before[1] + 48)
+  // one save at a time, the two that waited as one
+  expect(placings()).toHaveLength(1)
+  await act(async () => answers[0]())
+  expect(lefts(page)[1]).toBe(before[1] + 48)
+  await act(async () => answers[1]())
+  expect(placings().map(({ parts }) => parts.a)).toEqual([by(a, 1, 0), by(a, 3, 0)])
+
+  // a read that began before a save, and ends after it
+  const stale = account
+  let read = () => {}
+  api.GET.mockImplementationOnce(() => new Promise((resolve) => (read = () => resolve({ data: stale }))))
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await drag(page, 'worker-a', 1, 0)
+  await drop(page, 'worker-a')
+  await act(async () => answers[2]())
+  await act(async () => read())
+  expect(lefts(page)[1]).toBe(before[1] + 64)
+})
+
+it('tidies the parts back to the layout of a new lab', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const [given, before] = [account.places, lefts(page)]
+  await drag(page, 'worker-a', 9, 9)
+  await drop(page, 'worker-a')
+  await act(async () => [...page.host.querySelectorAll('button')].find((each) => each.textContent === LAB_WORDS.tidy)!.click())
+  expect(account.places).toEqual(given)
+  expect(lefts(page)).toEqual(before)
+})
+
 it('names every part and connected input on the canvas', async () => {
   const page = await render(CHAIN)
   const names = [...page.host.querySelectorAll(`[aria-label=${LAB_WORDS.system}] p`)].map((each) => each.textContent)

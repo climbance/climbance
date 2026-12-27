@@ -53,12 +53,13 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     }),
     [lab],
   )
-  const { places, hear: hearPlaces } = usePlaces(lab, system)
+  const { places, move, rereading } = usePlaces(lab, system)
   const [edits] = useState(
     () =>
       new Edits(lab, {
         ...ACCOUNT,
         async read(id) {
+          const hearPlaces = rereading()
           const read = await ACCOUNT.read(id)
           hearPlaces(read.places)
           return read
@@ -236,6 +237,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       <Diagram
         system={system}
         places={places}
+        onMove={move}
         tiers={tiers}
         selected={part}
         onSelect={select}

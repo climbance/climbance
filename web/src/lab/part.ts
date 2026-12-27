@@ -1,4 +1,4 @@
-import type { Box, Layout } from '@/lab/layout'
+import type { Box, Layout, Places } from '@/lab/layout'
 import type { Point } from '@/lab/parts'
 
 // what a press on the canvas opens: a worker, or a value where it rests. An
@@ -6,6 +6,19 @@ import type { Point } from '@/lab/parts'
 export type Part = { of: 'input' | 'worker' | 'output' | 'answer'; id: string }
 
 export const keyOf = ({ of, id }: Part) => `${of}-${id}`
+
+// what moves when this part is dragged: an output stands beside its worker
+export const movableOf = ({ of, id }: Part) => keyOf({ of: of === 'output' ? 'worker' : of, id })
+
+// the new places of the parts with these keys, `by` steps of the grid away
+export function movedBy({ parts, answer }: Places, keys: ReadonlySet<string>, by: Point): { parts: Places['parts']; answer?: Point } {
+  const to = ({ x, y }: Point) => ({ x: x + by.x, y: y + by.y })
+  const moves = (id: string) => keys.has(keyOf({ of: 'input', id })) || keys.has(keyOf({ of: 'worker', id }))
+  return {
+    parts: Object.fromEntries(Object.entries(parts).flatMap(([id, at]) => (moves(id) ? [[id, to(at)]] : []))),
+    ...(keys.has(keyOf({ of: 'answer', id: '' })) && { answer: to(answer) }),
+  }
+}
 
 const WORKER = { half: 37, down: 31 }
 // wider than the item it holds, which is 18 units
