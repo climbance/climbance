@@ -23,7 +23,7 @@ from climb.lab.table import (
     lab_workers,
     labs,
 )
-from climb.schema.lab import InputKind, Lab
+from climb.schema.lab import InputKind, Lab, LabPlaces
 from climb.storage import Database
 
 
@@ -119,6 +119,7 @@ class LabStore:
                         "workers": _parts(conn, lab_workers, row["id"]),
                         "inputs": _parts(conn, lab_inputs, row["id"]),
                         "connections": _connections(conn, row["id"]),
+                        "places": _places(conn, row["id"]),
                     }
                 )
                 for row in conn.execute(query).mappings().all()
@@ -151,6 +152,32 @@ class LabStore:
                 update(table).where(part).values({column.name: text, "version": version + 1})
             )
         return version + 1
+
+    def save_places(
+        self, user_id: str, lab_id: str, places: LabPlaces, *, unplaced_only: bool
+    ) -> LabPlaces:
+        """The places the lab then holds. `unplaced_only` leaves each part that
+        has a place where it stands."""
+        with self.root.begin() as conn:
+            # locked, so of two pages placing a new lab the first one does
+            owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
+            if conn.execute(owned).first() is None:
+                raise LabMissing(lab_id)
+            known = set(conn.scalars(select(lab_parts.c.id).where(lab_parts.c.lab_id == lab_id)))
+            if unknown := places.parts.keys() - known:
+                raise LabMissing(min(unknown))
+            for part_id, place in places.parts.items():
+                part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
+                if unplaced_only:
+                    part &= lab_parts.c.x.is_(None)
+                conn.execute(update(lab_parts).where(part).values(x=place.x, y=place.y))
+            if places.answer:
+                lab = labs.c.id == lab_id
+                if unplaced_only:
+                    lab &= labs.c.answer_x.is_(None)
+                stands = {"answer_x": places.answer.x, "answer_y": places.answer.y}
+                conn.execute(update(labs).where(lab).values(stands))
+            return _places(conn, lab_id)
 
 
 def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue]]:
@@ -235,6 +262,20 @@ def _parts(conn: Connection, table: Table, lab_id: str) -> list[dict[str, Any]]:
         .order_by(lab_parts.c.position)
     )
     return [dict(row) for row in conn.execute(query).mappings()]
+
+
+def _places(conn: Connection, lab_id: str) -> LabPlaces:
+    placed = select(lab_parts.c.id, lab_parts.c.x, lab_parts.c.y).where(
+        lab_parts.c.lab_id == lab_id, lab_parts.c.x.is_not(None)
+    )
+    answer = select(labs.c.answer_x, labs.c.answer_y).where(labs.c.id == lab_id)
+    x, y = conn.execute(answer).one()
+    return LabPlaces.model_validate(
+        {
+            "parts": {part_id: {"x": x, "y": y} for part_id, x, y in conn.execute(placed)},
+            "answer": None if x is None else {"x": x, "y": y},
+        }
+    )
 
 
 def _connections(conn: Connection, lab_id: str) -> list[dict[str, Any]]:

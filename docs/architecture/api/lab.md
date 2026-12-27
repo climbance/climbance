@@ -32,6 +32,15 @@ them, edited in place.
 - **`PUT` on `…/workers/{id}` and `…/inputs/{id}` saves one part**, with
   the version the edit was made on. A save on an older version is refused with
   a 409, since another device saved the part first.
+- **Each part has its own version**, so edits to different parts never
+  conflict.
+- **A save repeated after its answer was lost changes nothing.** The part
+  already holds the text.
+- **An input's text is kept as typed**, readable or not. Its `kind` says
+  whether a request reads the text as text or as JSON.
+
+## The parts of a lab
+
 - **Each worker and each input is a part with an id of its own.** Connections,
   revisions, operations and the routes name a part by its id. A renamed worker
   then keeps its connections, its earlier code and its past requests.
@@ -41,12 +50,16 @@ them, edited in place.
 - **An id is unique within its lab, and so is a name.** The engine mints the
   ids as it copies a scenario. A scenario names its parts, since people write
   it.
-- **Each part has its own version**, so edits to different parts never
-  conflict.
-- **A save repeated after its answer was lost changes nothing.** The part
-  already holds the text.
-- **An input's text is kept as typed**, readable or not. Its `kind` says
-  whether a request reads the text as text or as JSON.
+- **`PUT /api/labs/{lab_id}/places` saves where parts stand on the canvas**, for
+  every part moved together. `lab_parts` holds a part's place, and `labs` holds
+  the Answer's, since the Answer is not a part.
+- **A place has no version, and the last move of a part stands.** A lost move
+  costs one drag, where a lost edit of code costs work.
+- **A place is outside the revision and the part's version**, so a move never
+  blocks a request.
+- **A lab is created with no places, and the first page to open it gives them.**
+  That page sends `unplaced_only`, which leaves every part that has a place. A
+  second page opening the lab at once then reads the first one's places.
 
 ## Scenarios
 

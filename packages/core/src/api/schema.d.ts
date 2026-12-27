@@ -1155,6 +1155,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/places': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Places Saved */
+    put: operations['places_saved_api_labs__lab_id__places_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/requests': {
     parameters: {
       query?: never;
@@ -2416,6 +2433,12 @@ export interface components {
       inputs: components['schemas']['LabInput'][];
       /** Connections */
       connections: components['schemas']['LabConnection'][];
+      /**
+       * @default {
+       *       "parts": {}
+       *     }
+       */
+      places: components['schemas']['LabPlaces'];
     };
     /**
      * LabConnection
@@ -2517,6 +2540,20 @@ export interface components {
       id: string;
       /** Name */
       name: string;
+    };
+    /**
+     * LabPlaces
+     * @description Each part's place by its id. A part no page has placed yet is absent.
+     */
+    LabPlaces: {
+      /**
+       * Parts
+       * @default {}
+       */
+      parts: {
+        [key: string]: components['schemas']['Place'];
+      };
+      answer?: components['schemas']['Place'] | null;
     };
     /**
      * LabRequest
@@ -2956,6 +2993,12 @@ export interface components {
       inputs: components['schemas']['LabInput'][];
       /** Connections */
       connections: components['schemas']['LabConnection'][];
+      /**
+       * @default {
+       *       "parts": {}
+       *     }
+       */
+      places: components['schemas']['LabPlaces'];
       about: components['schemas']['ScenarioShown'] | null;
     };
     /**
@@ -3005,6 +3048,35 @@ export interface components {
        * @default false
        */
       retired: boolean;
+    };
+    /**
+     * Place
+     * @description The centre of a part on the canvas, in steps of its grid.
+     */
+    Place: {
+      /** X */
+      x: number;
+      /** Y */
+      y: number;
+    };
+    /**
+     * PlacesEdit
+     * @description The places of the parts moved together.
+     */
+    PlacesEdit: {
+      /**
+       * Parts
+       * @default {}
+       */
+      parts: {
+        [key: string]: components['schemas']['Place'];
+      };
+      answer?: components['schemas']['Place'] | null;
+      /**
+       * Unplaced Only
+       * @default false
+       */
+      unplaced_only: boolean;
     };
     /**
      * Practice
@@ -6667,6 +6739,41 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Saved'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  places_saved_api_labs__lab_id__places_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlacesEdit'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LabPlaces'];
         };
       };
       /** @description Validation Error */

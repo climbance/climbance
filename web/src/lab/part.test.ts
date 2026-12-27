@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 
 import type { LabSystem } from '@/api/client'
+import { arranged } from '@/lab/arrange'
 import { layoutSystem } from '@/lab/layout'
 import { keyOf, placesOf } from '@/lab/part'
 
@@ -16,7 +17,7 @@ const system: LabSystem = {
   output: 'last',
   names: { text: 'text', question: 'question', last: 'last', first: 'first' },
 }
-const layout = layoutSystem(system, 'Answer')
+const layout = layoutSystem(system, 'Answer', {}, arranged(system, 'Answer'))
 
 it('lists the parts in the order a request reaches them, an output after its worker', () => {
   const keys = (resting: string[]) => placesOf(layout, new Set(resting)).map(({ part }) => keyOf(part))

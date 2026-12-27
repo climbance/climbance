@@ -13,6 +13,7 @@ import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
+import { usePlaces } from '@/lab/places'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
@@ -52,7 +53,18 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     }),
     [lab],
   )
-  const [edits] = useState(() => new Edits(lab, ACCOUNT))
+  const { places, hear: hearPlaces } = usePlaces(lab, system)
+  const [edits] = useState(
+    () =>
+      new Edits(lab, {
+        ...ACCOUNT,
+        async read(id) {
+          const read = await ACCOUNT.read(id)
+          hearPlaces(read.places)
+          return read
+        },
+      }),
+  )
   useEffect(() => edits.start(), [edits])
   const parts = useSyncExternalStore(edits.subscribe, edits.snapshot)
   const draft = useMemo<Draft>(() => ({ workers: textsOf(parts, 'worker'), inputs: textsOf(parts, 'input') }), [parts])
@@ -223,6 +235,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     <div className="flex h-full min-h-0 flex-col gap-2">
       <Diagram
         system={system}
+        places={places}
         tiers={tiers}
         selected={part}
         onSelect={select}

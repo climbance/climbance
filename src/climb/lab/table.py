@@ -33,6 +33,10 @@ labs = Table(
     Column("output", Text, nullable=False),
     # simulated seconds
     Column("clock", Double, nullable=False, server_default="0"),
+    # null until a page places the lab, as a part's `x` and `y` are
+    Column("answer_x", Integer),
+    Column("answer_y", Integer),
+    CheckConstraint("(answer_x IS NULL) = (answer_y IS NULL)", name="answer_placed_whole"),
     UniqueConstraint("user_id", "client_id"),
     # deferred: a lab is stored before its workers
     ForeignKeyConstraint(
@@ -70,6 +74,9 @@ lab_parts = Table(
     Column("kind", enumerated(PartKind), nullable=False),
     Column("name", Text, nullable=False),
     Column("position", Integer, nullable=False),
+    Column("x", Integer),
+    Column("y", Integer),
+    CheckConstraint("(x IS NULL) = (y IS NULL)", name="placed_whole"),
     UniqueConstraint("lab_id", "name"),
 )
 

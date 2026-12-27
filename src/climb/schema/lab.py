@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 
 class PartKind(StrEnum):
@@ -54,6 +54,24 @@ class LabInput(LabPart):
     version: int
 
 
+class Place(BaseModel):
+    """The centre of a part on the canvas, in steps of its grid."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    x: int = Field(ge=-10_000, le=10_000)
+    y: int = Field(ge=-10_000, le=10_000)
+
+
+class LabPlaces(BaseModel):
+    """Each part's place by its id. A part no page has placed yet is absent."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    parts: dict[str, Place] = {}
+    answer: Place | None = None
+
+
 # a stored lab names its scenario by this, so it never changes
 OPEN_LAB_ID = "open-lab"
 
@@ -76,6 +94,7 @@ class Lab(BaseModel):
     workers: list[EditedWorker]
     inputs: list[LabInput]
     connections: list[LabConnection]
+    places: LabPlaces = LabPlaces()
 
 
 class LabChallenge(BaseModel):

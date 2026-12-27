@@ -128,42 +128,10 @@ A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them.
 - **An input offers neither.** The history keeps an input's value and not the
   text as typed.
 
-## The diagram
+## The canvas
 
-The system is drawn on a canvas, with its names in HTML over it.
-`web/src/lab/layout.ts` places the parts and `web/src/lab/parts.ts` draws them.
-
-- **Parts stand from left to right by what each receives from.** The system's
-  inputs stand first. A worker stands one column past its last source, and a
-  place named Answer stands last. The page computes the places, since a system
-  stores none.
-- **A connection never crosses a part or a name.** It curves only between two
-  columns. It passes a column it skips in a free lane, one lane per source.
-- **A value rests where it was produced.** An input's value is the one typed
-  now, and a worker's is its output in the latest request. The output worker's
-  value rests at the Answer place alone, so it is drawn once.
-- **A failed worker shows no value.** Its trace holds a null output, which
-  would read as a returned null.
-- **An item's shape shows the structure of its actual value**: text, a record,
-  a list, a number or anything else. A declared type is not read, since types
-  are optional and can be wrong.
-- **A worker highlights no line of its code.** A trace has no field for the
-  line that ran or failed.
-- **A done worker looks like an idle one**, but for the output beside it.
-- **The canvas pans and zooms as a whiteboard does.** A drag, a scroll or an
-  arrow key pans. A pinch, or a scroll with Ctrl or Cmd held, zooms round the
-  pointer. Part of the system always stays in the canvas.
-- **The lab opens on the whole system, with a worker at least 48 px wide.** A
-  worker's marks blur when it is smaller. A system too wide for that opens on
-  its inputs, and **Fit** shows it whole, however small.
-- **A worker's marks turn into its code from 1.3 times normal size.** The code
-  tells workers apart, and the editor is the place to read it.
-- **No part can be dragged**, since a system stores no positions.
-- **Colour shows a part's state, through two tokens of the diagram's own.**
-  `lab-rest` is a part at rest and `lab-active` a part working or moving. A
-  failed part reads in `destructive`. The timed-out verdict's amber is not
-  reused, so either colour can change alone. Each of the two tokens holds 3:1
-  contrast on a panel, since a thin outline carries the state.
+[The canvas](canvas.md) gives where the parts stand, how the system is drawn
+and how the view moves.
 
 ## Opening a part
 

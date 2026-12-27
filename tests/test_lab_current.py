@@ -346,3 +346,59 @@ def test_a_connection_to_a_missing_part_is_refused_by_the_store(lab, database, e
     laid(lab, CHAIN)
     with pytest.raises(IntegrityError, match="lab_connections"), database.begin() as conn:
         conn.execute(text(f"UPDATE lab_connections SET {end} = 'gone' WHERE worker = 'b'"))
+
+
+def placed(client, lab_id: str, parts: dict[str, tuple[int, int]], answer=None, **body):
+    def place(at):
+        return {"x": at[0], "y": at[1]}
+
+    asked = {"parts": {part: place(at) for part, at in parts.items()}, **body}
+    if answer:
+        asked["answer"] = place(answer)
+    return client.put(f"/api/labs/{lab_id}/places", json=asked)
+
+
+def test_a_new_lab_is_placed_once(lab, database):
+    """Two devices open it at once, and the second reads the first's places."""
+    before = lab.get("/api/lab").json()
+    assert before["places"] == {"parts": {}, "answer": None}
+    ids = [each["id"] for each in (*before["inputs"], *before["workers"])]
+    first = placed(lab, before["id"], {each: (1, 2) for each in ids}, (9, 2), unplaced_only=True)
+    second = placed(lab, before["id"], {each: (5, 5) for each in ids}, (5, 5), unplaced_only=True)
+
+    held = lab.get("/api/lab").json()["places"]
+    assert first.json() == second.json() == held
+    assert held == {"parts": {each: {"x": 1, "y": 2} for each in ids}, "answer": {"x": 9, "y": 2}}
+
+
+def test_two_devices_moving_parts_keep_both_and_the_last_move_of_one_part(lab):
+    lab_id = laid(lab, CHAIN)
+    placed(lab, lab_id, {"n": (0, 0), "a": (5, 0), "b": (9, 0)}, (14, 0))
+    placed(lab, lab_id, {"a": (5, 3)})
+    placed(lab, lab_id, {"b": (9, -3)})
+    placed(lab, lab_id, {"a": (6, 4)})
+
+    held = lab.get("/api/lab").json()["places"]
+    assert [(each["x"], each["y"]) for each in held["parts"].values()].count((0, 0)) == 1
+    assert held["parts"]["a"] == {"x": 6, "y": 4} and held["parts"]["b"] == {"x": 9, "y": -3}
+    assert held["answer"] == {"x": 14, "y": 0}
+
+
+def test_a_move_neither_blocks_a_request_nor_makes_a_revision(lab):
+    lab_id = laid(lab, SINGLE)
+    shown = versions(lab.get("/api/lab").json())
+    path = f"/api/labs/{lab_id}/requests"
+    lab.post(path, json={"client_id": "c1", "versions": shown})
+    first = ended(lab)
+    placed(lab, lab_id, {"add": (3, 3)}, (8, 8))
+
+    assert lab.post(path, json={"client_id": "c2", "versions": shown}).status_code == 200
+    assert ended(lab)["revision"] == first["revision"]
+
+
+def test_a_move_of_a_missing_part_saves_none_of_its_places(lab, database):
+    lab_id = laid(lab, SINGLE)
+    assert placed(lab, lab_id, {"add": (1, 1), "gone": (2, 2)}).status_code == 404
+    assert placed(browsing(database, OTHER), lab_id, {"add": (1, 1)}).status_code == 404
+    assert placed(lab, lab_id, {"add": (10_001, 1)}).status_code == 422
+    assert lab.get("/api/lab").json()["places"]["parts"] == {}

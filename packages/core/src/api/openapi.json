@@ -2760,6 +2760,55 @@
         }
       }
     },
+    "/api/labs/{lab_id}/places": {
+      "put": {
+        "summary": "Places Saved",
+        "operationId": "places_saved_api_labs__lab_id__places_put",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacesEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPlaces"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/requests": {
       "post": {
         "summary": "Requested",
@@ -6329,6 +6378,12 @@
             },
             "type": "array",
             "title": "Connections"
+          },
+          "places": {
+            "$ref": "#/components/schemas/LabPlaces",
+            "default": {
+              "parts": {}
+            }
           }
         },
         "type": "object",
@@ -6607,6 +6662,32 @@
         ],
         "title": "LabPart",
         "description": "`id` stays through a rename, and other records name the part by it."
+      },
+      "LabPlaces": {
+        "properties": {
+          "parts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "object",
+            "title": "Parts",
+            "default": {}
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LabPlaces",
+        "description": "Each part's place by its id. A part no page has placed yet is absent."
       },
       "LabRequest": {
         "properties": {
@@ -7663,6 +7744,12 @@
             "type": "array",
             "title": "Connections"
           },
+          "places": {
+            "$ref": "#/components/schemas/LabPlaces",
+            "default": {
+              "parts": {}
+            }
+          },
           "about": {
             "anyOf": [
               {
@@ -7805,6 +7892,62 @@
         ],
         "title": "Picked",
         "description": "The problem a user picked, before its statement is served. The statement\nis left out, as a candidate's is."
+      },
+      "Place": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Place",
+        "description": "The centre of a part on the canvas, in steps of its grid."
+      },
+      "PlacesEdit": {
+        "properties": {
+          "parts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "object",
+            "maxProperties": 64,
+            "title": "Parts",
+            "default": {}
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unplaced_only": {
+            "type": "boolean",
+            "title": "Unplaced Only",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PlacesEdit",
+        "description": "The places of the parts moved together."
       },
       "Practice": {
         "properties": {

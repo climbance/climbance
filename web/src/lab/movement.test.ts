@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 import type { LabRequest, LabSystem } from '@/api/client'
 import { heard } from '@/lab/answered'
+import { arranged } from '@/lab/arrange'
 import { layoutSystem } from '@/lab/layout'
 import { along, coveredBy, keepMovement, movementChosen, travellingAt, underWay } from '@/lab/movement'
 
@@ -18,7 +19,7 @@ const system: LabSystem = {
   output: 'join',
   names: { report: 'report', question: 'question', split: 'split', join: 'join' },
 }
-const layout = layoutSystem(system, 'Answer')
+const layout = layoutSystem(system, 'Answer', {}, arranged(system, 'Answer'))
 const routeTo = (worker: string | null, input: string | null) =>
   layout.connections.find((each) => each.worker === worker && each.input === input)!.route
 

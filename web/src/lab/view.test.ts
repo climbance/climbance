@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { fitted, kept, opening, panned, zoomed, revealing } from '@/lab/view'
 
-const SYSTEM = { width: 600, height: 200 }
+const SYSTEM = { x: 0, y: 0, width: 600, height: 200 }
 const DESK = { width: 800, height: 700 }
 const PHONE = { width: 370, height: 600 }
 
@@ -29,6 +29,17 @@ it('opens a system too wide to read on its inputs, and fits it whole when asked'
   const { x, scale } = fitted(SYSTEM, PHONE)
   expect(x).toBeCloseTo(0)
   expect(SYSTEM.width * scale).toBeCloseTo(PHONE.width)
+})
+
+it('shows a system the same wherever it starts', () => {
+  const moved = { ...SYSTEM, x: -300, y: 50 }
+  for (const canvas of [DESK, PHONE])
+    for (const [shown, before] of [opening, fitted].map((view) => [view(moved, canvas), view(SYSTEM, canvas)])) {
+      expect(shown.x - 300 * shown.scale).toBeCloseTo(before.x)
+      expect(shown.y + 50 * shown.scale).toBeCloseTo(before.y)
+    }
+  const far = kept({ x: 1e4, y: -1e4, scale: 1 }, moved, DESK)
+  expect(far).toMatchObject({ x: 736 + 300, y: -136 - 50 })
 })
 
 it.each([

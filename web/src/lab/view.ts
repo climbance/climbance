@@ -1,3 +1,4 @@
+import type { Box } from '@/lab/layout'
 import type { Point } from '@/lab/parts'
 
 export type Size = { width: number; height: number }
@@ -16,22 +17,22 @@ const within = (value: number, least: number, most: number) => Math.max(least, M
 const whole = (system: Size, canvas: Size) =>
   Math.min(canvas.width / system.width, canvas.height / system.height)
 
-function centred(system: Size, canvas: Size, scale: number): View {
+function centred(system: Box, canvas: Size, scale: number): View {
   return {
-    x: (canvas.width - system.width * scale) / 2,
-    y: (canvas.height - system.height * scale) / 2,
+    x: (canvas.width - system.width * scale) / 2 - system.x * scale,
+    y: (canvas.height - system.height * scale) / 2 - system.y * scale,
     scale,
   }
 }
 
 // the whole system, however small it reads
-export const fitted = (system: Size, canvas: Size): View =>
+export const fitted = (system: Box, canvas: Size): View =>
   centred(system, canvas, within(whole(system, canvas), LEAST, OPENING.most))
 
 // a system too large to read whole opens on its inputs, at the left
-export function opening(system: Size, canvas: Size): View {
+export function opening(system: Box, canvas: Size): View {
   const view = centred(system, canvas, within(whole(system, canvas), OPENING.least, OPENING.most))
-  return { ...view, x: Math.max(0, view.x) }
+  return { ...view, x: Math.max(0 - system.x * view.scale, view.x) }
 }
 
 export const panned = (view: View, by: Point): View => ({ ...view, x: view.x + by.x, y: view.y + by.y })
@@ -44,15 +45,15 @@ export function zoomed(view: View, at: Point, factor: number): View {
 }
 
 // the view moved back where the system would leave the canvas
-export function kept(view: View, system: Size, canvas: Size): View {
-  const axis = (at: number, length: number, room: number) => {
+export function kept(view: View, system: Box, canvas: Size): View {
+  const axis = (at: number, start: number, length: number, room: number) => {
     const edge = Math.min(KEPT, length, room)
-    return within(at, edge - length, room - edge)
+    return within(at, edge - length - start, room - edge - start)
   }
   return {
     ...view,
-    x: axis(view.x, system.width * view.scale, canvas.width),
-    y: axis(view.y, system.height * view.scale, canvas.height),
+    x: axis(view.x, system.x * view.scale, system.width * view.scale, canvas.width),
+    y: axis(view.y, system.y * view.scale, system.height * view.scale, canvas.height),
   }
 }
 

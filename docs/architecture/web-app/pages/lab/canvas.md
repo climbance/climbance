@@ -1,0 +1,66 @@
+# The lab's canvas
+
+Where the parts of a lab stand on its page, and how the system is drawn.
+
+## Where the parts stand
+
+The lab holds a place for each part and for the Answer, in steps of a grid.
+`web/src/lab/places.ts` reads and saves them.
+
+- **A step is 16 units, the spacing of the canvas's dots at normal size.** A
+  part's centre stands on a dot.
+- **The page places a lab that has no places, once, and saves them.** The
+  layout needs the width of each name and the models each function calls, which
+  the page alone works out. `web/src/lab/arrange.ts` holds it.
+- **A new lab's parts stand from left to right by what each receives from.**
+  The system's inputs stand first. A worker stands one column past its last
+  source, and the Answer stands last.
+- **An edit to the code moves no part.** A function that gains a model can then
+  reach over the part below it.
+- **A failed save of the places is tried again every 10 seconds while the page
+  is open.** The browser keeps none of them. An old placing saved on a later
+  visit could undo a newer one.
+- **A page turned back to shows the places the account holds.**
+
+## The diagram
+
+The system is drawn on a canvas, with its names in HTML over it.
+`web/src/lab/layout.ts` works out the drawing from the lab's places, and
+`web/src/lab/parts.ts` draws it.
+
+- **A connection passes round the parts and names in its way**, wherever the
+  parts stand. `web/src/lab/route.ts` finds the way. A connection crosses a
+  part only where it finds no way round.
+- **Two sources never share a level stretch while another way is free**, since
+  the two connections would read as one.
+- **A worker's inputs stand in the order of their sources' heights**, so its
+  connections rarely cross.
+- **A value rests where it was produced.** An input's value is the one typed
+  now, and a worker's is its output in the latest request. The output worker's
+  value rests at the Answer place alone, so it is drawn once.
+- **A failed worker shows no value.** Its trace holds a null output, which
+  would read as a returned null.
+- **An item's shape shows the structure of its actual value**: text, a record,
+  a list, a number or anything else. A declared type is not read, since types
+  are optional and can be wrong.
+- **A worker highlights no line of its code.** A trace has no field for the
+  line that ran or failed.
+- **A done worker looks like an idle one**, but for the output beside it.
+- **Colour shows a part's state, through two tokens of the diagram's own.**
+  `lab-rest` is a part at rest and `lab-active` a part working or moving. A
+  failed part reads in `destructive`. The timed-out verdict's amber is not
+  reused, so either colour can change alone. Each of the two tokens holds 3:1
+  contrast on a panel, since a thin outline carries the state.
+
+## The view
+
+- **The canvas pans and zooms as a whiteboard does.** A drag, a scroll or an
+  arrow key pans. A pinch, or a scroll with Ctrl or Cmd held, zooms round the
+  pointer. Part of the system always stays in the canvas.
+- **The lab opens on the whole system, with a worker at least 48 px wide.** A
+  worker's marks blur when it is smaller. A system too wide for that opens on
+  its inputs, and **Fit** shows it whole, however small.
+- **A worker's marks turn into its code from 1.3 times normal size.** The code
+  tells workers apart, and the editor is the place to read it.
+- **Planned:** the learner drags the parts. The page offers no way to move one
+  yet.

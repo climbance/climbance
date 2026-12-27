@@ -21,7 +21,7 @@ from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
 from climb.lab.system import InvalidSystem, Reason
-from climb.schema.lab import Lab
+from climb.schema.lab import Lab, LabPlaces, Place
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
 
@@ -142,6 +142,22 @@ def input_saved(lab_id: str, part_id: str, body: InputEdit, root: Root, user_id:
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
+
+
+class PlacesEdit(LabPlaces):
+    """The places of the parts moved together."""
+
+    parts: dict[str, Place] = Field(default={}, max_length=64)
+    # a page placing a new lab, which moves no part already placed
+    unplaced_only: bool = False
+
+
+@router.put("/labs/{lab_id}/places")
+def places_saved(lab_id: str, body: PlacesEdit, root: Root, user_id: UserId) -> LabPlaces:
+    try:
+        return LabStore(root).save_places(user_id, lab_id, body, unplaced_only=body.unplaced_only)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
 
 
 class LabSend(BaseModel):

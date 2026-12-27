@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { Lab, LabRequest, LabSystem, ModelCall } from '@/api/client'
+import { arranged } from '@/lab/arrange'
 import { LabPage } from '@/lab/LabPage'
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
@@ -85,14 +86,18 @@ let recorded: LabRequest | null
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
-const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
+const lab = (shown: LabSystem, samples: LabRequest['inputs']): Lab => {
+  const { inputs, workers, connections, output } = shown
+  return {
+  places: arranged(shown, LAB_WORDS.answer),
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
   workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1 })),
   inputs: inputs.map((id) => {
     const text = typeof samples[id] === 'string'
     return { id, name: titled(id), version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[id]) : JSON.stringify(samples[id]) }
   }),
-})
+  }
+}
 const REFUSED = { error: { detail: 'moved' }, response: { status: 409 } }
 const refusal = (...reasons: { text: string; worker: string | null }[]) => ({
   error: { detail: reasons.map(({ text }) => text).join('\n'), reasons }, response: { status: 422 },
@@ -293,6 +298,63 @@ it('shows what a function did under the name it was given since', async () => {
   await page.open('worker-a')
   expect(page.panel().textContent).toContain('by_heading')
   expect(page.panel().textContent).toContain('code of a(hello)')
+})
+
+const PLACES = '/api/labs/{lab_id}/places'
+const lefts = (page: Awaited<ReturnType<typeof render>>) =>
+  ['input-text', 'worker-a', 'worker-b', 'answer-'].map((key) => parseFloat(page.part(key).style.left))
+const placings = () => api.PUT.mock.calls.filter(([path]) => path === PLACES).map(([, { body }]) => body)
+// a lab the account holds no places of, and what the account answers a placing
+async function unplaced(answer: (body: Lab['places']) => unknown) {
+  await render(CHAIN)
+  await cleanup()
+  const given = account.places
+  account = { ...account, places: { parts: {} } }
+  api.PUT.mockReset()
+  api.PUT.mockImplementation(async (_: string, { body }: { body: Lab['places'] }) => answer(body))
+  return given
+}
+
+it('places a lab that has no places, once', async () => {
+  const given = await unplaced(({ parts, answer }) => {
+    account = { ...account, places: { parts, answer } }
+    return { data: account.places, response: { status: 200 } }
+  })
+  const page = await render(CHAIN, undefined, true)
+  expect(placings()).toEqual([{ ...given, unplaced_only: true }])
+  const before = lefts(page)
+  expect(before).toEqual([...before].sort((one, other) => one - other))
+  await cleanup()
+  expect(lefts(await render(CHAIN, undefined, true))).toEqual(before)
+  expect(placings()).toHaveLength(1)
+})
+
+it('shows the places another device gave the lab first', async () => {
+  const given = await unplaced(() => ({ data: { ...given, answer: { x: -40, y: 0 } }, response: { status: 200 } }))
+  const [text, , , answer] = lefts(await render(CHAIN, undefined, true))
+  expect(answer).toBeLessThan(text)
+})
+
+it('tries to place the lab again after a failure', async () => {
+  vi.useFakeTimers()
+  try {
+    await unplaced(() => Promise.reject(new TypeError('Failed to fetch')))
+    await render(CHAIN, undefined, true)
+    expect(placings()).toHaveLength(1)
+    await act(() => vi.advanceTimersByTimeAsync(10_000))
+    expect(placings()).toHaveLength(2)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('shows a part another device moved, once the page is turned back to', async () => {
+  const page = await render(CHAIN)
+  const [, before] = lefts(page)
+  account = { ...account, places: { ...account.places, parts: { ...account.places.parts, a: { x: -20, y: 3 } } } }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(lefts(page)[1]).toBeLessThan(before)
+  expect(placings()).toEqual([])
 })
 
 it('names every part and connected input on the canvas', async () => {

@@ -93,6 +93,57 @@
       ],
       "title": "LabInput",
       "type": "object"
+    },
+    "LabPlaces": {
+      "additionalProperties": false,
+      "description": "Each part's place by its id. A part no page has placed yet is absent.",
+      "properties": {
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Place"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Place"
+          },
+          "default": {},
+          "title": "Parts",
+          "type": "object"
+        }
+      },
+      "title": "LabPlaces",
+      "type": "object"
+    },
+    "Place": {
+      "additionalProperties": false,
+      "description": "The centre of a part on the canvas, in steps of its grid.",
+      "properties": {
+        "x": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "title": "Y",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Place",
+      "type": "object"
     }
   },
   "description": "One lab of a user, as it is now. `scenario` is the id of the one it was\ncreated from.",
@@ -140,6 +191,13 @@
     "output": {
       "title": "Output",
       "type": "string"
+    },
+    "places": {
+      "$ref": "#/$defs/LabPlaces",
+      "default": {
+        "answer": null,
+        "parts": {}
+      }
     },
     "scenario": {
       "default": "open-lab",

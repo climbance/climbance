@@ -16,7 +16,7 @@ import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { clockOf, litAt, tracesOf, waitOf, type Answered } from '@/lab/answered'
-import { layoutSystem, type Layout } from '@/lab/layout'
+import { GRID, layoutSystem, type Box, type Layout, type Places } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { drawModel } from '@/lab/network'
 import { keyOf, placesOf, type Part } from '@/lab/part'
@@ -47,9 +47,10 @@ const ARROWS: Record<string, Point> = {
   ArrowDown: { x: 0, y: -STEP },
 }
 
-// the system on a canvas, its names in HTML over it: `web-app/pages/lab/README.md`
+// the system on a canvas, its names in HTML over it: `web-app/pages/lab/canvas.md`
 export function Diagram({
   system,
+  places: stands,
   tiers,
   selected,
   onSelect,
@@ -57,6 +58,7 @@ export function Diagram({
   ...shown
 }: {
   system: LabSystem
+  places: Places
   // the models each worker's saved code can call
   tiers: Record<string, Tier[]>
   selected: Part | null
@@ -64,7 +66,7 @@ export function Diagram({
   // by a part's key
   edited: ReadonlySet<string>
 } & Shown) {
-  const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer, tiers), [system, tiers])
+  const layout = useMemo(() => layoutSystem(system, LAB_WORDS.answer, tiers, stands), [system, tiers, stands])
   const surface = useRef<HTMLElement>(null)
   const { view, size, change, fit } = useView(surface, layout)
   const drag = useDrag(change)
@@ -134,7 +136,7 @@ export function Diagram({
         }}
         {...drag}
         className="absolute inset-0 cursor-grab touch-none overflow-clip bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3 active:cursor-grabbing"
-        style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
+        style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x - dots / 2}px ${view.y - dots / 2}px` }}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <div
@@ -233,8 +235,8 @@ export function Diagram({
 }
 
 // the dots move and grow with the system, and double their step rather than
-// crowd or thin out
-const dotStep = (scale: number) => 16 * scale * 2 ** -Math.round(Math.log2(scale))
+// crowd or thin out. A part stands on one, which its tile centres
+const dotStep = (scale: number) => GRID * scale * 2 ** -Math.round(Math.log2(scale))
 
 // answers whether a function is still fading, so the next frame differs
 function draw(
@@ -330,7 +332,7 @@ function useView(surface: RefObject<HTMLElement | null>, layout: Layout) {
   return { view, size, change, fit: () => setChosen('fitted') }
 }
 
-function viewOf(chosen: View | 'opening' | 'fitted', system: Size, canvas: Size): View {
+function viewOf(chosen: View | 'opening' | 'fitted', system: Box, canvas: Size): View {
   if (chosen === 'opening') return opening(system, canvas)
   return chosen === 'fitted' ? fitted(system, canvas) : kept(chosen, system, canvas)
 }
