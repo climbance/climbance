@@ -199,6 +199,11 @@ def watched(database, serve):
         httpx.Client(base_url=base, cookies=cookies, timeout=10) as phone,
     ):
         yield laptop, phone
+        # the server outlives the test, and a request still running would write
+        # as the next test empties the tables
+        if (left := latest(laptop).json()) and left["state"] == "running":
+            path = f"/api/labs/{latest_lab(laptop)}/requests/{left['id']}/cancel"
+            assert laptop.post(path, json={}).status_code == 200
 
 
 def told(stream):
