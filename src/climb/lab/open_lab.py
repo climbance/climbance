@@ -1,8 +1,8 @@
-"""The system the lab opens on: `docs/architecture/api/lab.md`, The starter."""
+"""The open lab's scenario: `docs/architecture/api/lab.md`, The open lab."""
 
-from pydantic import BaseModel, JsonValue
-
+from climb.lab.scenario import Scenario, ScenarioType
 from climb.lab.system import Connection, System
+from climb.schema.lab import OPEN_LAB_ID
 
 SPLITTER = '''\
 def split(report: str) -> list[str]:
@@ -50,14 +50,11 @@ The station is inspected twice a year.
 The maximum pressure is 5 bar."""
 
 
-class Starter(BaseModel):
-    """The system the lab opens on, and the inputs of its first request."""
-
-    system: System
-    inputs: dict[str, JsonValue]
-
-
-STARTER = Starter(
+OPEN_LAB = Scenario(
+    id=OPEN_LAB_ID,
+    type=ScenarioType.OPEN_LAB,
+    title="Open lab",
+    description="Build and test your own systems. There is no goal to reach.",
     system=System(
         inputs=["report", "question"],
         workers={"splitter": SPLITTER, "ranker": RANKER},

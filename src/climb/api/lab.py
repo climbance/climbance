@@ -15,6 +15,7 @@ from climb.api.context import Feature, Root, UserId, switched_on
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
+from climb.lab.scenario import ListedLab, OpenedLab, Scenarios
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
@@ -34,14 +35,54 @@ def _runs(request: Request) -> LabRuns:
 
 type Runs = Annotated[LabRuns, Depends(_runs)]
 
+
+def _scenarios(request: Request) -> Scenarios:
+    return request.app.state.lab_scenarios
+
+
+type Known = Annotated[Scenarios, Depends(_scenarios)]
+
 BUSY = "A request is already running in this lab."
 MOVED = "The lab changed on another device."
 MISSING = "There is no such lab."
 
 
 @router.get("/lab")
-def lab(root: Root, user_id: UserId) -> Lab:
-    return LabStore(root).opened(user_id)
+def latest_lab(root: Root, user_id: UserId, known: Known) -> OpenedLab:
+    return _opened(LabStore(root).opened(user_id), known)
+
+
+@router.get("/labs")
+def listed(root: Root, user_id: UserId, known: Known) -> list[ListedLab]:
+    return LabStore(root).listed(user_id, known)
+
+
+class LabCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # minted by the page, so a repeated create makes one lab
+    client_id: ClientId
+    scenario: str
+
+
+@router.post("/labs")
+def created(body: LabCreate, root: Root, user_id: UserId, known: Known) -> OpenedLab:
+    if (scenario := known.get(body.scenario)) is None:
+        raise HTTPException(404, "There is no such scenario.")
+    return _opened(LabStore(root).created(user_id, scenario, body.client_id), known)
+
+
+@router.get("/labs/{lab_id}")
+def one_lab(lab_id: str, root: Root, user_id: UserId, known: Known) -> OpenedLab:
+    try:
+        return _opened(LabStore(root).get(user_id, lab_id), known)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+def _opened(lab: Lab, known: Scenarios) -> OpenedLab:
+    scenario = known.get(lab.scenario)
+    return OpenedLab(**dict(lab), about=scenario.shown if scenario else None)
 
 
 # no null character, which a text column refuses

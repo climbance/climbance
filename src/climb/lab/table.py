@@ -25,9 +25,14 @@ labs = Table(
     Column("id", Text, primary_key=True),
     Column("created_at", timestamp(), nullable=False),
     Column("user_id", Text, ForeignKey("users.id"), nullable=False, index=True),
+    # no foreign key: a lab outlives a scenario the engine drops
+    Column("scenario", Text, nullable=False),
+    # minted by the page. None on a lab a first visit created
+    Column("client_id", Text),
     Column("output", Text, nullable=False),
     # simulated seconds
     Column("clock", Double, nullable=False, server_default="0"),
+    UniqueConstraint("user_id", "client_id"),
     # deferred: a lab is stored before its workers
     ForeignKeyConstraint(
         ["id", "output"],

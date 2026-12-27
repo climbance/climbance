@@ -37,6 +37,7 @@ WEB = {
     "author/problems": "The author pages",
     "ai-engineering": "The AI Engineering home",
     "ai-engineering/lab": "The lab",
+    "ai-engineering/lab/:labId": "The lab",
 }
 # routes that serve no row: the page answering a path nothing else does, and
 # redirects

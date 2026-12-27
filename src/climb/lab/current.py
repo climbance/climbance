@@ -2,18 +2,20 @@
 labs."""
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
-from sqlalchemy import Column, Connection, Table, func, insert, select, update
+from sqlalchemy import Column, ColumnElement, Connection, Table, func, insert, select, update
 
 from climb.ids import new_id
-from climb.lab.starter import STARTER, Starter
+from climb.lab.open_lab import OPEN_LAB
+from climb.lab.scenario import ListedLab, Scenario, Scenarios
 from climb.lab.store import owned_labs, revised
 from climb.lab.system import Connection as SystemConnection
 from climb.lab.system import InvalidSystem, Reason, System
-from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
+from climb.lab.table import lab_connections, lab_inputs, lab_requests, lab_workers, labs
 from climb.schema.lab import InputKind, Lab
 from climb.storage import Database
 
@@ -39,26 +41,66 @@ class LabStore:
     def __init__(self, root: Database) -> None:
         self.root = root
 
-    def opened(self, user_id: str, starter: Starter = STARTER) -> Lab:
-        """The user's lab, copied from the starter on the first visit."""
-        if not (held := self.all(user_id)):
+    def opened(self, user_id: str, scenario: Scenario = OPEN_LAB) -> Lab:
+        """The user's latest lab, or one created on the first visit."""
+        if not (held := self._used(user_id)):
             with self.root.begin() as conn:
-                # two tabs on a first visit would copy the starter twice
-                conn.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"lab.{user_id}"))))
+                _one_at_a_time(conn, user_id)
                 if conn.execute(owned_labs(user_id)).first() is None:
-                    _copied(conn, user_id, starter)
-            held = self.all(user_id)
-        return held[0]
+                    _copied(conn, user_id, scenario)
+            held = self._used(user_id)
+        return self.get(user_id, held[0][0])
+
+    def created(self, user_id: str, scenario: Scenario, client_id: str) -> Lab:
+        """A new lab, or the one this `client_id` created before."""
+        with self.root.begin() as conn:
+            _one_at_a_time(conn, user_id)
+            before = select(labs.c.id).where(
+                labs.c.user_id == user_id, labs.c.client_id == client_id
+            )
+            lab_id = conn.scalar(before) or _copied(conn, user_id, scenario, client_id)
+        return self.get(user_id, lab_id)
+
+    def listed(self, user_id: str, scenarios: Scenarios) -> list[ListedLab]:
+        """The latest used first."""
+        return [
+            ListedLab(
+                id=lab_id,
+                created_at=created_at,
+                used_at=used_at,
+                scenario=found.shown if (found := scenarios.get(scenario)) else None,
+            )
+            for lab_id, created_at, scenario, used_at in self._used(user_id)
+        ]
+
+    def _used(self, user_id: str) -> list[tuple[str, datetime, str, datetime]]:
+        sent = (
+            select(func.max(lab_requests.c.created_at))
+            .where(lab_requests.c.lab_id == labs.c.id)
+            .scalar_subquery()
+        )
+        # of the two, the one that is not null where no request was sent
+        used = func.greatest(labs.c.created_at, sent).label("used_at")
+        query = (
+            select(labs.c.id, labs.c.created_at, labs.c.scenario, used)
+            .where(labs.c.user_id == user_id)
+            .order_by(used.desc(), labs.c.id)
+        )
+        with self.root.connect() as conn:
+            return [(row[0], row[1], row[2], row[3]) for row in conn.execute(query)]
 
     def get(self, user_id: str, lab_id: str) -> Lab:
         """Raises `LabMissing` for another user's lab too."""
-        found = next((each for each in self.all(user_id) if each.id == lab_id), None)
-        if found is None:
+        found = self._read((labs.c.user_id == user_id) & (labs.c.id == lab_id))
+        if not found:
             raise LabMissing(lab_id)
-        return found
+        return found[0]
 
     def all(self, user_id: str) -> list[Lab]:
-        query = select(labs).where(labs.c.user_id == user_id).order_by(labs.c.created_at)
+        return self._read(labs.c.user_id == user_id)
+
+    def _read(self, which: ColumnElement[bool]) -> list[Lab]:
+        query = select(labs).where(which).order_by(labs.c.created_at)
         with self.root.connect() as conn:
             return [
                 Lab.model_validate(
@@ -123,25 +165,37 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
     return system, values
 
 
-def _copied(conn: Connection, user_id: str, starter: Starter) -> None:
-    system = starter.system
+def _one_at_a_time(conn: Connection, user_id: str) -> None:
+    # two tabs on a first visit, or a create sent twice, would make two labs
+    conn.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"lab.{user_id}"))))
+
+
+def _copied(
+    conn: Connection, user_id: str, scenario: Scenario, client_id: str | None = None
+) -> str:
+    system = scenario.system
     lab_id = new_id()
     conn.execute(
         insert(labs).values(
-            id=lab_id, created_at=datetime.now(UTC), user_id=user_id, output=system.output
+            id=lab_id,
+            created_at=datetime.now(UTC),
+            user_id=user_id,
+            scenario=scenario.id,
+            client_id=client_id,
+            output=system.output,
         )
     )
-    filled(conn, lab_id, starter)
+    filled(conn, lab_id, system, scenario.inputs)
     # the code an edit made before any request is discarded to
     revised(conn, lab_id, system)
+    return lab_id
 
 
-def filled(conn: Connection, lab_id: str, starter: Starter) -> None:
-    """Each part of the starter, stored in a lab that has none."""
-    system = starter.system
+def filled(conn: Connection, lab_id: str, system: System, inputs: Mapping[str, JsonValue]) -> None:
+    """Each part of the system, stored in a lab that has none."""
     for table, rows in (
         (lab_workers, [{"name": name, "code": code} for name, code in system.workers.items()]),
-        (lab_inputs, [{"name": name, **_typed(starter.inputs[name])} for name in system.inputs]),
+        (lab_inputs, [{"name": name, **_typed(inputs[name])} for name in system.inputs]),
         (lab_connections, [each.model_dump() for each in system.connections]),
     ):
         versioned = {"version": 1} if "version" in table.c else {}

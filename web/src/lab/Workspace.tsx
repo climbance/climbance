@@ -19,8 +19,8 @@ import { watch } from '@/lab/watch'
 
 const MOVED = 409
 const ACCOUNT: Account = {
-  async read() {
-    const { data, error } = await api.GET('/api/lab')
+  async read(lab) {
+    const { data, error } = await api.GET('/api/labs/{lab_id}', { params: { path: { lab_id: lab } } })
     if (!data) throw new Error(described(error))
     return data
   },

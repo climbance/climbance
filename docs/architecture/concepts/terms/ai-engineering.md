@@ -47,6 +47,13 @@ Engineering module, and for a run under the harness. Every file in
 - **Delivery**: one value on its way to one input of a worker, or to the
   answer.
 
+## Scenarios
+
+- **Scenario**: what a lab starts from: a first system, its sample inputs, a
+  title, a description and, on a challenge, a goal.
+- **Challenge**: a scenario with a goal to reach.
+- **Open lab**: a scenario with no goal, for free experiments.
+
 ## The lab's models
 
 - **Tier** (model tier): `small` or `large`, the choice of model a worker's

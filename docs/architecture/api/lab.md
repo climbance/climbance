@@ -20,11 +20,13 @@ A user can have several labs, each with its own system and history. The tables
 `labs`, `lab_workers`, `lab_inputs` and `lab_connections` hold them, edited in
 place.
 
-- **`GET /api/lab` answers the user's lab, copied from the starter on the first
-  visit.** A later starter changes no existing lab. No route creates a second
-  lab yet.
-- **A new lab records the starter as its first revision**, so an edit made
-  before any request can be discarded.
+- **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
+  when it is created and when a request is sent. An edit does not count, since
+  an edit stores no time.
+- **`GET /api/lab` answers the lab last used**, and creates an open lab for a
+  user with none. The lab's page opens on it.
+- **`GET /api/labs/{lab_id}` answers one lab.** An open page rereads its lab
+  there, since the lab last used can be another one.
 - **Every other route names its lab, as `/api/labs/{lab_id}/…`.** Another
   user's lab reads as missing.
 - **`PUT` on `…/workers/{name}` and `…/inputs/{name}` saves one part**, with
@@ -36,6 +38,27 @@ place.
   already holds the text.
 - **An input's text is kept as typed**, readable or not. Its `kind` says
   whether a request reads the text as text or as JSON.
+
+## Scenarios
+
+A lab starts from a scenario: a first system, a sample of each of its inputs,
+a title and a description. The code that runs a system never asks which
+scenario its lab came from.
+
+- **A scenario is a challenge or an open lab.** A challenge states a goal in
+  one or two sentences. An open lab has none, and one with a goal is refused.
+- **`POST /api/labs` creates a lab from a scenario.** Starting a scenario again
+  creates another lab and keeps the earlier one.
+- **The page mints `client_id`, and a repeated id answers the lab it created.**
+  A double press, or a create whose answer was lost, then leaves one lab.
+- **A lab keeps its own copy of the scenario's system.** A later change to the
+  scenario leaves the learner's work alone.
+- **A lab stores the scenario's id, and its goal is read from the scenario.** A
+  corrected goal then reaches the labs already started.
+- **A lab whose scenario is gone still opens**, with `about` null. The stored
+  id is no foreign key, so a scenario can be dropped.
+- **A new lab records the system as its first revision**, so an edit made
+  before any request can be discarded.
 
 ## A request through a system
 
@@ -78,19 +101,20 @@ and answers from the record. The engine names no particular system.
   the broker runs one session at a time. A cap is needed before a deployment
   switches the `lab` feature on.
 
-## The starter
+## The open lab
 
-A splitter turns a report into passages, and a ranker returns the passage that
-shares the most words with the question. The code that runs a system knows
-nothing of the starter, so another starter is a change of data.
+The open lab's scenario is in the engine, in `src/climb/lab/open_lab.py`, so a
+copy of the engine without the private content has a lab. A splitter turns a
+report into passages, and a ranker returns the passage that shares the most
+words with the question.
 
-- **The starter answers its sample question wrongly on purpose.** The splitter
+- **The system answers its sample question wrongly on purpose.** The splitter
   separates each heading from its text, so every pressure passage scores the
   same and the ranker returns the first. The learner finds the cause in the
   traces and repairs the splitter.
 - **The sample question names a section other than the first**, since the
-  starter is right about the first one by chance.
-- **The starter's code and report say nothing of the flaw.** A hint would
+  system is right about the first one by chance.
+- **The system's code and report say nothing of the flaw.** A hint would
   leave the learner nothing to find.
 - **The report is short enough to read in full.** The lab does not say that an
   answer is wrong, so the learner checks the answer against the report.

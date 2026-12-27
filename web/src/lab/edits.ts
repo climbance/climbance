@@ -18,7 +18,7 @@ export type Edited = {
 }
 
 export type Account = {
-  read: () => Promise<Lab>
+  read: (lab: string) => Promise<Lab>
   // the new version, or none where another device saved the part first
   save: (lab: string, part: Editable, text: string, version: number) => Promise<number | null>
 }
@@ -129,7 +129,7 @@ export class Edits {
   // what other devices saved, leaving the parts edited here alone
   async refresh() {
     try {
-      this.merge(await this.account.read())
+      this.merge(await this.account.read(this.lab))
     } catch {
       return // the next save says why
     }
@@ -143,7 +143,7 @@ export class Edits {
         const { part, text, saved } = next
         const version = await this.account.save(this.lab, part, text, saved.version)
         if (version === null) {
-          this.merge(await this.account.read())
+          this.merge(await this.account.read(this.lab))
           const now = this.parts.get(keyOf(part))!
           // refused for no newer version, so another try would never end
           if (!now.conflict && now.saved.version === saved.version && now.text !== now.saved.text)
@@ -161,7 +161,6 @@ export class Edits {
   }
 
   private merge(lab: Lab) {
-    if (lab.id !== this.lab) throw new Error('The lab was replaced. Reload the page.')
     for (const [part, saved] of versionsOf(lab)) {
       const held = this.parts.get(keyOf(part))
       if (held) this.put(merged(held, saved))

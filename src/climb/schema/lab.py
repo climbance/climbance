@@ -45,14 +45,22 @@ class LabInput(BaseModel):
     version: int
 
 
+# a stored lab names its scenario by this, so it never changes
+OPEN_LAB_ID = "open-lab"
+
+
 class Lab(BaseModel):
-    """One lab of a user, as it is now."""
+    """One lab of a user, as it is now. `scenario` is the id of the one it was
+    created from."""
 
     model_config = ConfigDict(frozen=True)
 
     id: str
     created_at: datetime
     user_id: str
+    scenario: str = OPEN_LAB_ID
+    # none on the lab a first visit created
+    client_id: str | None = None
     output: str
     # the simulated time its last recorded step happened at
     clock: float = 0

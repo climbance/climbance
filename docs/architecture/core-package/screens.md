@@ -38,7 +38,7 @@ Every screen the web app holds, in one inventory. A page's own file under
 | A subtopic | `/knowledge/:module/:sub` |
 | A lesson | inline on its subtopic's page, where `/knowledge/:module/lessons/:lesson` redirects |
 | The AI Engineering home | `/ai-engineering` |
-| The lab | `/ai-engineering/lab` |
+| The lab | `/ai-engineering/lab`, `/ai-engineering/lab/:labId` |
 | The settings | `/settings` |
 | The login | `/login` |
 | The privacy policy | `/privacy` |

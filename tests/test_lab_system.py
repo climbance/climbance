@@ -21,8 +21,9 @@ from climb.lab.current import LabStore, filled
 from climb.lab.flow import NewDelivery, NewValue, Plan, Step, flowed
 from climb.lab.hosted import MODELS
 from climb.lab.models import CallFailed, LabModels
+from climb.lab.open_lab import OPEN_LAB
+from climb.lab.scenario import Scenario
 from climb.lab.session import opened
-from climb.lab.starter import STARTER, Starter
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
 from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
 from climb.schema import Configuration
@@ -62,6 +63,16 @@ BRANCHES = built(
 )  # fmt: skip
 
 
+def scenario(system: System = SINGLE, **changed: JsonValue) -> Scenario:
+    """A challenge, each input 3."""
+    given: dict[str, Any] = {
+        "id": "add-one", "type": "challenge", "title": "Add one",
+        "description": "A sum is wrong.", "goal": "Every sum is right.",
+        "system": system, "inputs": dict.fromkeys(system.inputs, 3),
+    }  # fmt: skip
+    return Scenario(**given | changed)
+
+
 def sent(client: TestClient, client_id: str = "c1"):
     """A request through the lab as the page that just loaded it shows it."""
     lab = client.get("/api/lab").json()
@@ -80,7 +91,7 @@ def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
         for table in (lab_connections, lab_inputs, lab_workers):
             conn.execute(delete(table).where(table.c.lab_id == lab_id))
         conn.execute(update(labs).where(labs.c.id == lab_id).values(output=system.output))
-        filled(conn, lab_id, Starter(system=system, inputs=inputs or {"n": 3}))
+        filled(conn, lab_id, system, inputs or {"n": 3})
     return lab_id
 
 
@@ -396,7 +407,7 @@ def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypat
     assert "127.0.0.1" not in failed.text
 
 
-def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
+def test_the_open_lab_answers_its_own_sample_request(database, monkeypatch):
     """In about three simulated seconds, one a delivery."""
     monkeypatch.delenv("CLIMB_BROKER", raising=False)
     with practising(database, USER) as client:
@@ -406,13 +417,13 @@ def test_the_starter_answers_its_own_sample_request(database, monkeypatch):
     assert 3 <= ran["ended"] < 4 and len(ran["deliveries"]) == 4
 
 
-async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right():
-    """The starter is right about the first section alone, whatever is asked."""
+async def test_an_edit_to_the_open_lab_s_splitter_alone_makes_every_answer_right():
+    """The system is right about the first section alone, whatever is asked."""
     by_section = (
         "def split(report):\n"
         "    return ['#' + part for part in report.split('#') if part.strip()]\n"
     )
-    given = STARTER.system
+    given = OPEN_LAB.system
     edited = given.model_copy(update={"workers": given.workers | {"splitter": by_section}})
     pressures = {"north": 6, "south": 4, "east": 9, "west": 5}
 
@@ -420,7 +431,7 @@ async def test_an_edit_to_the_starter_s_splitter_alone_makes_every_answer_right(
         found = []
         for name, bar in pressures.items():
             question = f"What is the maximum pressure at pump station {name}?"
-            done = await Ran().through(asked, STARTER.inputs | {"question": question})
+            done = await Ran().through(asked, OPEN_LAB.inputs | {"question": question})
             if f"{bar} bar" in str(done.output):
                 found.append(name)
         return found

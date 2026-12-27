@@ -2,7 +2,7 @@
 import { LAB_WORDS, NOT_FOUND } from '@climb/core'
 import { act, type Ref } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { Lab, LabRequest, LabSystem, ModelCall } from '@/api/client'
@@ -82,7 +82,7 @@ let texts: Record<string, { prompt: string; expects: true | Record<string, unkno
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
-  id: 'l1', user_id: 'u-4f9c2a', created_at: '', clock: 0, connections, output,
+  id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
   workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
   inputs: inputs.map((name) => {
     const text = typeof samples[name] === 'string'
@@ -163,7 +163,9 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { text: 'hello' }, kept = false) {
+const Address = () => <output>{useLocation().pathname}</output>
+
+async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { text: 'hello' }, kept = false, at = '/ai-engineering/lab/l1') {
   if (shown && !kept) {
     account = lab(shown, inputs)
     recorded = null
@@ -183,7 +185,17 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
-  await act(async () => root.render(<MemoryRouter><LabPage /></MemoryRouter>))
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={[at]}>
+        <Routes>
+          <Route path="ai-engineering/lab" element={<LabPage />} />
+          <Route path="ai-engineering/lab/:labId" element={<LabPage />} />
+        </Routes>
+        <Address />
+      </MemoryRouter>,
+    ),
+  )
   cleanup = async () => {
     await act(async () => root.unmount())
     host.remove()
@@ -247,6 +259,17 @@ it('shows the latest request alone, and the code that ran once the editor holds 
   expect(page.panel().textContent).not.toContain(LAB_WORDS.code)
   expect(page.strip().textContent).toContain('edited(hello)')
   expect(page.strip().textContent).not.toContain('code of a(hello)')
+})
+
+it('opens the lab last used at its own address, and reads that lab alone from then on', async () => {
+  const page = await render(SINGLE, undefined, false, '/ai-engineering/lab')
+  expect(page.host.querySelector('output')?.textContent).toBe('/ai-engineering/lab/l1')
+  expect(page.editors()).toHaveLength(1)
+  api.GET.mockClear()
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  const read = api.GET.mock.calls.map(([path, asked]) => [path, asked?.params?.path.lab_id])
+  expect(read).toContainEqual(['/api/labs/{lab_id}', 'l1'])
+  expect(read.map(([path]) => path)).not.toContain('/api/lab')
 })
 
 it('names every part and connected input on the canvas', async () => {

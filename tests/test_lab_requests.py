@@ -20,6 +20,7 @@ from test_lab_system import (
     ended,
     laid,
     practising,
+    scenario,
     send,
     sent,
 )
@@ -29,7 +30,6 @@ from climb.api.context import SESSION_COOKIE
 from climb.lab import flow, running
 from climb.lab.current import LabStore, filled
 from climb.lab.session import SessionFailed
-from climb.lab.starter import Starter
 from climb.lab.store import OUTPUT_KEPT
 from climb.lab.table import lab_requests, lab_revisions, labs
 from climb.log import erased, named, opened, whole_log
@@ -434,13 +434,15 @@ def test_a_lab_is_its_owner_s_alone(lab, database):
 
 def test_each_lab_keeps_its_own_history(lab, database):
     """One id may name a request in each, and neither lab reads the other's."""
-    first = run(lab, SINGLE)
+    first, first_id = run(lab, SINGLE), lab.get("/api/lab").json()["id"]
     second_id = "l2"
     with database.begin() as conn:
         conn.execute(
-            insert(labs).values(id=second_id, created_at=func.now(), user_id=USER, output="b")
+            insert(labs).values(
+                id=second_id, created_at=func.now(), user_id=USER, scenario="s", output="b"
+            )
         )
-        filled(conn, second_id, Starter(system=CHAIN, inputs={"n": 3}))
+        filled(conn, second_id, CHAIN, {"n": 3})
     path = f"/api/labs/{second_id}/requests"
     assert lab.get(f"{path}/latest").json() is None
 
@@ -449,7 +451,7 @@ def test_each_lab_keeps_its_own_history(lab, database):
     second = ended(lab, second_id)
     assert second["output"] == 8 and second["id"] != first["id"]
     assert lab.get(f"{path}/latest").json() == second
-    assert latest(lab).json() == first
+    assert lab.get(f"/api/labs/{first_id}/requests/latest").json() == first
 
 
 def test_the_lab_joins_the_export_and_the_erasure(lab, database):
@@ -502,7 +504,7 @@ def test_a_send_whose_connection_dropped_is_recorded(database, serve):
         cookies={SESSION_COOKIE: opened(database, USER)},
     )
     system = built({"a": slow}, "n > a.n", output="a")
-    lab_id = LabStore(database).opened(USER, Starter(system=system, inputs={"n": 3})).id
+    lab_id = LabStore(database).opened(USER, scenario(system)).id
     versions = {"workers": {"a": 1}, "inputs": {"n": 1}}
     with client:
         with pytest.raises(httpx.ReadTimeout):

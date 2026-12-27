@@ -1,11 +1,14 @@
 # The AI Engineering pages
 
-The section's home at `/ai-engineering`, and the lab at `/ai-engineering/lab`,
-where a user edits a system's workers and sends requests through it.
+The section's home at `/ai-engineering`, and a lab at
+`/ai-engineering/lab/:labId`, where a user edits a system's workers and sends
+requests through it.
 
-- **The home holds one press, which opens the lab.** The lab's symbol leads to
-  the app's root, so a root opening the lab would leave the user no way out.
-- **The home reads in the page frame with no sidebar.**
+- **The home holds one press, which opens the lab**, and has no sidebar. The
+  lab's symbol leads to the app's root, so a root opening the lab would leave
+  the user no way out.
+- **Each lab has its own address**, so two tabs can hold two labs and a reload
+  keeps the same one. `/ai-engineering/lab` leads to the lab last used.
 - **The `lab` feature decides who reads the two pages.**
   `../../../api/lab.md` gives who they are. Another user reads the not-found
   page, and the main navigation shows that user no AI Engineering entry.
@@ -14,8 +17,7 @@ where a user edits a system's workers and sends requests through it.
   `../shell/README.md` gives the toolbar.
 - **The editor waits for the API's answer**, so a user the API refuses never
   sees it.
-- **The lab is loaded when first opened**, since the editor is a large part of
-  the bundle.
+- **The lab is loaded when first opened**, since its editor is large.
 
 ## A request and its traces
 
@@ -24,8 +26,7 @@ a request and the answer. The panel beside it shows the part selected on the
 canvas. A phone shows the canvas with its strip, or the panel.
 
 - **The page draws whatever system the API serves**, and knows none by name.
-- **The page calls a worker a function.** Every worker is one today, and a
-  system used as a worker would read by another name.
+- **The page calls a worker a function**, since every worker is one today.
 - **The user edits code and inputs alone.** The page has no control to add or
   remove a worker or a connection.
 - **An edit applies from the next request.** A request loads the lab as it
@@ -38,9 +39,9 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **A hollow dot marks a worker or an input edited since the last request that
   ran.** The values on the canvas came from the code before the edit. The dot
   appears while the user types, and goes once a request runs the edit or the
-  user undoes it. Before the first request, a function is
-  compared with the starter. An input is marked once edited, since the history
-  keeps no input's first text.
+  user undoes it. Before the first request, a function is compared with its
+  first code. An input is marked once edited, since the history keeps no
+  input's first text.
 - **A refused system leaves the traces in place**, since it ran no operation.
   The reasons read above the answer. A function at fault turns red, and its
   panel gives its reasons, while it holds the code that was refused.
@@ -104,22 +105,21 @@ The account holds the lab, and the page saves each edit to it.
   belongs to one user of the browser.
 - **A failed save is tried again every 10 seconds**, and once the connection
   returns.
-- **A page turned back to shows what other devices saved**, except in a part
-  with an unsaved edit.
+- **The panel's heading says whether the part is saved**, and a page turned back
+  to shows what other devices saved, except in a part with an unsaved edit.
 - **Two devices that edit one part leave the choice to the user.** The panel
   shows both versions until the user keeps one. Merging two edits of Python by
   machine could give code neither device held.
 - **A request waits for the edits to be saved.** It is not sent while a save
   fails or a version waits for a choice, since the account would run other code
   than the page shows.
-- **The panel's heading says whether the part is saved.**
 
 ## Discarding and restoring code
 
 A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them.
 
-- **Discard returns the code to what the latest request ran**, or to the starter
-  before any request. It shows while the function has a dot.
+- **Discard returns the code to what the latest request ran**, or to its
+  first code before any request. It shows while the function has a dot.
 - **Versions lists each different code the function ran with**, newest first.
   Choosing one puts the code in the editor and runs nothing.
 - **Undo stands in Discard's place after either**, until the user types or opens

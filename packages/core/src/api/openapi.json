@@ -2509,15 +2509,112 @@
     },
     "/api/lab": {
       "get": {
-        "summary": "Lab",
-        "operationId": "lab_api_lab_get",
+        "summary": "Latest Lab",
+        "operationId": "latest_lab_api_lab_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Lab"
+                  "$ref": "#/components/schemas/OpenedLab"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs": {
+      "get": {
+        "summary": "Listed",
+        "operationId": "listed_api_labs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListedLab"
+                  },
+                  "type": "array",
+                  "title": "Response Listed Api Labs Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Created",
+        "operationId": "created_api_labs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedLab"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}": {
+      "get": {
+        "summary": "One Lab",
+        "operationId": "one_lab_api_labs__lab_id__get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedLab"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -6160,6 +6257,22 @@
             "type": "string",
             "title": "User Id"
           },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario",
+            "default": "open-lab"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "output": {
             "type": "string",
             "title": "Output"
@@ -6202,7 +6315,7 @@
           "connections"
         ],
         "title": "Lab",
-        "description": "One lab of a user, as it is now."
+        "description": "One lab of a user, as it is now. `scenario` is the id of the one it was\ncreated from."
       },
       "LabConnection": {
         "properties": {
@@ -6227,6 +6340,24 @@
         ],
         "title": "LabConnection",
         "description": "`source` is a system input, or a worker whose output is passed."
+      },
+      "LabCreate": {
+        "properties": {
+          "client_id": {
+            "$ref": "#/components/schemas/ClientId"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_id",
+          "scenario"
+        ],
+        "title": "LabCreate"
       },
       "LabDelivery": {
         "properties": {
@@ -7008,6 +7139,43 @@
         "title": "ListedCard",
         "description": "A card as its row on the cards list reads: no brief and no form, which\nits own page shows."
       },
+      "ListedLab": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Used At"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioShown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "used_at",
+          "scenario"
+        ],
+        "title": "ListedLab",
+        "description": "`scenario` is none once the engine holds it no more."
+      },
       "Listing": {
         "properties": {
           "rows": {
@@ -7377,6 +7545,91 @@
         ],
         "title": "OpenGrade",
         "description": "An open question's grade, from the points ticked:\n`content-repo/questions.md`."
+      },
+      "OpenedLab": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario",
+            "default": "open-lab"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "clock": {
+            "type": "number",
+            "title": "Clock",
+            "default": 0
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/EditedWorker"
+            },
+            "type": "array",
+            "title": "Workers"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/LabInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "title": "Connections"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioShown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "user_id",
+          "output",
+          "workers",
+          "inputs",
+          "connections",
+          "about"
+        ],
+        "title": "OpenedLab"
       },
       "OperationState": {
         "type": "string",
@@ -9227,6 +9480,54 @@
           "version"
         ],
         "title": "Saved"
+      },
+      "ScenarioShown": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "description"
+        ],
+        "title": "ScenarioShown",
+        "description": "What a page reads of a scenario."
+      },
+      "ScenarioType": {
+        "type": "string",
+        "enum": [
+          "challenge",
+          "open_lab"
+        ],
+        "title": "ScenarioType"
       },
       "Seated": {
         "properties": {

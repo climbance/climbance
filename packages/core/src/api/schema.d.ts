@@ -1059,8 +1059,43 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Lab */
-    get: operations['lab_api_lab_get'];
+    /** Latest Lab */
+    get: operations['latest_lab_api_lab_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listed */
+    get: operations['listed_api_labs_get'];
+    put?: never;
+    /** Created */
+    post: operations['created_api_labs_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One Lab */
+    get: operations['one_lab_api_labs__lab_id__get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2329,7 +2364,8 @@ export interface components {
     JsonValue: unknown;
     /**
      * Lab
-     * @description One lab of a user, as it is now.
+     * @description One lab of a user, as it is now. `scenario` is the id of the one it was
+     *     created from.
      */
     Lab: {
       /** Id */
@@ -2341,6 +2377,13 @@ export interface components {
       created_at: string;
       /** User Id */
       user_id: string;
+      /**
+       * Scenario
+       * @default open-lab
+       */
+      scenario: string;
+      /** Client Id */
+      client_id?: string | null;
       /** Output */
       output: string;
       /**
@@ -2366,6 +2409,12 @@ export interface components {
       worker: string;
       /** Input */
       input: string;
+    };
+    /** LabCreate */
+    LabCreate: {
+      client_id: components['schemas']['ClientId'];
+      /** Scenario */
+      scenario: string;
     };
     /**
      * LabDelivery
@@ -2663,6 +2712,25 @@ export interface components {
        */
       continue_studying: boolean;
     };
+    /**
+     * ListedLab
+     * @description `scenario` is none once the engine holds it no more.
+     */
+    ListedLab: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Used At
+       * Format: date-time
+       */
+      used_at: string;
+      scenario: components['schemas']['ScenarioShown'] | null;
+    };
     /** Listing */
     Listing: {
       /** Rows */
@@ -2823,6 +2891,39 @@ export interface components {
      * @enum {string}
      */
     OpenGrade: 'k' | 'p' | 'n';
+    /** OpenedLab */
+    OpenedLab: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string;
+      /**
+       * Scenario
+       * @default open-lab
+       */
+      scenario: string;
+      /** Client Id */
+      client_id?: string | null;
+      /** Output */
+      output: string;
+      /**
+       * Clock
+       * @default 0
+       */
+      clock: number;
+      /** Workers */
+      workers: components['schemas']['EditedWorker'][];
+      /** Inputs */
+      inputs: components['schemas']['LabInput'][];
+      /** Connections */
+      connections: components['schemas']['LabConnection'][];
+      about: components['schemas']['ScenarioShown'] | null;
+    };
     /**
      * OperationState
      * @enum {string}
@@ -3535,6 +3636,26 @@ export interface components {
       /** Version */
       version: number;
     };
+    /**
+     * ScenarioShown
+     * @description What a page reads of a scenario.
+     */
+    ScenarioShown: {
+      /** Id */
+      id: string;
+      type: components['schemas']['ScenarioType'];
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Goal */
+      goal?: string | null;
+    };
+    /**
+     * ScenarioType
+     * @enum {string}
+     */
+    ScenarioType: 'challenge' | 'open_lab';
     /**
      * Seated
      * @description A stored sitting read by its id, with its problem's statement.
@@ -6318,7 +6439,7 @@ export interface operations {
       };
     };
   };
-  lab_api_lab_get: {
+  latest_lab_api_lab_get: {
     parameters: {
       query?: never;
       header?: never;
@@ -6333,7 +6454,91 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Lab'];
+          'application/json': components['schemas']['OpenedLab'];
+        };
+      };
+    };
+  };
+  listed_api_labs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListedLab'][];
+        };
+      };
+    };
+  };
+  created_api_labs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LabCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpenedLab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  one_lab_api_labs__lab_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpenedLab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

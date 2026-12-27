@@ -61,7 +61,7 @@ const TermsPage = lazy(() => import('@/pages/TermsPage').then((m) => ({ default:
 function App() {
   const sitting = useMatch('/algorithms/problems/:problemSlug') !== null
   const recall = useMatch('/algorithms/cards/:slug/recall/*') !== null
-  const lab = useMatch(LAB_PATH) !== null
+  const lab = useMatch(`${LAB_PATH}/:labId?`) !== null
   // a sitting and the lab fill the window under their own toolbar:
   // `web-app/pages/shell/`
   const workspace = sitting || recall || lab
@@ -108,6 +108,7 @@ function App() {
               <Route path="knowledge/:module/exam" element={<ExamPage />} />
               <Route path="ai-engineering" element={<HomePage />} />
               <Route path="ai-engineering/lab" element={<LabPage />} />
+              <Route path="ai-engineering/lab/:labId" element={<LabPage />} />
               <Route path="start" element={<HomeRedirect />} />
               <Route path="settings" element={<SettingsPage />} />
               {/* one layout, so the navigation's column stays mounted between author pages */}

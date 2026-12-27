@@ -85,8 +85,20 @@
       "type": "object"
     }
   },
-  "description": "One lab of a user, as it is now.",
+  "description": "One lab of a user, as it is now. `scenario` is the id of the one it was\ncreated from.",
   "properties": {
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Client Id"
+    },
     "clock": {
       "default": 0,
       "title": "Clock",
@@ -117,6 +129,11 @@
     },
     "output": {
       "title": "Output",
+      "type": "string"
+    },
+    "scenario": {
+      "default": "open-lab",
+      "title": "Scenario",
       "type": "string"
     },
     "user_id": {
