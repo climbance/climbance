@@ -6,6 +6,10 @@
           "title": "Code",
           "type": "string"
         },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
         "name": {
           "title": "Name",
           "type": "string"
@@ -16,6 +20,7 @@
         }
       },
       "required": [
+        "id",
         "name",
         "code",
         "version"
@@ -33,7 +38,7 @@
       "type": "string"
     },
     "LabConnection": {
-      "description": "`source` is a system input, or a worker whose output is passed.",
+      "description": "`source` is a system input, or a worker whose output is passed. Both\nends are ids, and `input` a parameter's name.",
       "properties": {
         "input": {
           "title": "Input",
@@ -59,6 +64,10 @@
     "LabInput": {
       "description": "`text` is as typed, so it may not be readable as its kind yet.",
       "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
         "kind": {
           "$ref": "#/$defs/InputKind"
         },
@@ -76,6 +85,7 @@
         }
       },
       "required": [
+        "id",
         "name",
         "text",
         "kind",

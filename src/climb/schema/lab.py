@@ -5,15 +5,27 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, JsonValue
 
 
-class LabWorker(BaseModel):
+class PartKind(StrEnum):
+    INPUT = "input"
+    WORKER = "worker"
+
+
+class LabPart(BaseModel):
+    """`id` stays through a rename, and other records name the part by it."""
+
     model_config = ConfigDict(frozen=True)
 
+    id: str
     name: str
+
+
+class LabWorker(LabPart):
     code: str
 
 
 class LabConnection(BaseModel):
-    """`source` is a system input, or a worker whose output is passed."""
+    """`source` is a system input, or a worker whose output is passed. Both
+    ends are ids, and `input` a parameter's name."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -34,12 +46,9 @@ class EditedWorker(LabWorker):
     version: int
 
 
-class LabInput(BaseModel):
+class LabInput(LabPart):
     """`text` is as typed, so it may not be readable as its kind yet."""
 
-    model_config = ConfigDict(frozen=True)
-
-    name: str
     text: str
     kind: InputKind
     version: int
@@ -78,7 +87,7 @@ class LabRevision(BaseModel):
     created_at: datetime
     lab_id: str
     revision: str
-    inputs: list[str]
+    inputs: list[LabPart]
     output: str
     workers: list[LabWorker]
     connections: list[LabConnection]
@@ -118,14 +127,14 @@ class LabOperation(BaseModel):
 
 
 class LabValue(BaseModel):
-    """Given to the request under `name`, or returned by an operation.
+    """Given to the request by the input `part_id`, or returned by an operation.
     `cut_from` is the full size in bytes, where a part is kept."""
 
     model_config = ConfigDict(frozen=True)
 
     id: str
     operation_id: str | None = None
-    name: str | None = None
+    part_id: str | None = None
     value: Any
     cut_from: int | None = None
 
@@ -210,11 +219,13 @@ __all__ = [
     "LabInput",
     "LabModelCall",
     "LabOperation",
+    "LabPart",
     "LabRequest",
     "LabRevision",
     "LabValue",
     "LabWorker",
     "OperationState",
+    "PartKind",
     "RequestState",
     "Tier",
 ]

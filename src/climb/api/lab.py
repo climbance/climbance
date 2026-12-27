@@ -108,11 +108,11 @@ class Saved(BaseModel):
     version: int
 
 
-@router.put("/labs/{lab_id}/workers/{name}")
-def worker_saved(lab_id: str, name: str, body: WorkerEdit, root: Root, user_id: UserId) -> Saved:
+@router.put("/labs/{lab_id}/workers/{part_id}")
+def worker_saved(lab_id: str, part_id: str, body: WorkerEdit, root: Root, user_id: UserId) -> Saved:
     try:
         return Saved(
-            version=LabStore(root).save_worker(user_id, lab_id, name, body.code, body.version)
+            version=LabStore(root).save_worker(user_id, lab_id, part_id, body.code, body.version)
         )
     except LabMissing:
         raise HTTPException(404, MISSING) from None
@@ -120,11 +120,11 @@ def worker_saved(lab_id: str, name: str, body: WorkerEdit, root: Root, user_id: 
         raise HTTPException(409, MOVED) from None
 
 
-@router.put("/labs/{lab_id}/inputs/{name}")
-def input_saved(lab_id: str, name: str, body: InputEdit, root: Root, user_id: UserId) -> Saved:
+@router.put("/labs/{lab_id}/inputs/{part_id}")
+def input_saved(lab_id: str, part_id: str, body: InputEdit, root: Root, user_id: UserId) -> Saved:
     try:
         return Saved(
-            version=LabStore(root).save_input(user_id, lab_id, name, body.text, body.version)
+            version=LabStore(root).save_input(user_id, lab_id, part_id, body.text, body.version)
         )
     except LabMissing:
         raise HTTPException(404, MISSING) from None
@@ -239,12 +239,14 @@ def _event(told: Told | None) -> str:
     return f"data: {'null' if told.latest is None else told.latest.model_dump_json()}\n\n"
 
 
-@router.get("/labs/{lab_id}/workers/{name}/revisions")
-def worker_revisions(lab_id: str, name: str, root: Root, user_id: UserId) -> list[WorkerRevision]:
+@router.get("/labs/{lab_id}/workers/{part_id}/revisions")
+def worker_revisions(
+    lab_id: str, part_id: str, root: Root, user_id: UserId
+) -> list[WorkerRevision]:
     try:
         lab = LabStore(root).get(user_id, lab_id)
-        if name not in {each.name for each in lab.workers}:
-            raise LabMissing(name)
-        return LabHistory(root).codes(lab.id, name)
+        if part_id not in {each.id for each in lab.workers}:
+            raise LabMissing(part_id)
+        return LabHistory(root).codes(lab.id, part_id)
     except LabMissing:
         raise HTTPException(404, MISSING) from None

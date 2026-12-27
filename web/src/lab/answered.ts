@@ -91,7 +91,7 @@ export function faultsOf(refused: Refused | null, codes: Codes) {
   return faults
 }
 
-// each worker's code, by name
+// each worker's code, by id
 export type Codes = Record<string, string>
 
 // the code an edit is measured against, and discarded to
@@ -107,11 +107,11 @@ export function editedParts(
   latest: Answered | null,
   starter: Codes,
 ): Set<string> {
-  const differs = ({ part: { of, name }, text, saved }: Edited) => {
-    if (of === 'worker') return text !== ranCode(name, latest, starter)
+  const differs = ({ part: { of, id }, text, saved }: Edited) => {
+    if (of === 'worker') return text !== ranCode(id, latest, starter)
     // the history keeps no input's first text
     if (!latest) return saved.version > 1 || text !== saved.text
-    return JSON.stringify(inputs[name]) !== JSON.stringify(latest.inputs[name])
+    return JSON.stringify(inputs[id]) !== JSON.stringify(latest.inputs[id])
   }
   return new Set([...parts.values()].filter(differs).map(({ part }) => keyOf(part)))
 }

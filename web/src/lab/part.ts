@@ -1,10 +1,11 @@
 import type { Box, Layout } from '@/lab/layout'
 import type { Point } from '@/lab/parts'
 
-// what a press on the canvas opens: a worker, or a value where it rests
-export type Part = { of: 'input' | 'worker' | 'output' | 'answer'; name: string }
+// what a press on the canvas opens: a worker, or a value where it rests. An
+// output has its worker's id, and the answer an empty one
+export type Part = { of: 'input' | 'worker' | 'output' | 'answer'; id: string }
 
-export const keyOf = ({ of, name }: Part) => `${of}-${name}`
+export const keyOf = ({ of, id }: Part) => `${of}-${id}`
 
 const WORKER = { half: 37, down: 31 }
 // wider than the item it holds, which is 18 units
@@ -31,22 +32,22 @@ export function placesOf(layout: Layout, resting: ReadonlySet<string>): Place[] 
   const before = layout.inputs.length
   // a stable sort: a worker's output is listed after it, so its press lies on top
   const placed: { at: Point; parts: Place[] }[] = [
-    ...layout.inputs.map(({ name, at }, index) => ({
+    ...layout.inputs.map(({ id, at }, index) => ({
       at,
-      parts: [{ part: { of: 'input' as const, name }, box: named(index, at, ITEM) }],
+      parts: [{ part: { of: 'input' as const, id }, box: named(index, at, ITEM) }],
     })),
-    ...layout.workers.map(({ name, at, output }, index) => ({
+    ...layout.workers.map(({ id, at, output }, index) => ({
       at,
       parts: [
-        { part: { of: 'worker' as const, name }, box: named(before + index, at, WORKER) },
-        ...(output && resting.has(name) ? [{ part: { of: 'output' as const, name }, box: around(output) }] : []),
+        { part: { of: 'worker' as const, id }, box: named(before + index, at, WORKER) },
+        ...(output && resting.has(id) ? [{ part: { of: 'output' as const, id }, box: around(output) }] : []),
       ],
     })),
     {
       at: layout.answer,
       parts: [
         {
-          part: { of: 'answer' as const, name: '' },
+          part: { of: 'answer' as const, id: '' },
           box: named(before + layout.workers.length, layout.answer, ITEM),
         },
       ],

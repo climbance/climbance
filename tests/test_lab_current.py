@@ -1,13 +1,24 @@
 import pytest
 from helpers import browsing
 from pydantic import ValidationError
-from sqlalchemy import func, select
-from test_lab_system import CHAIN, SINGLE, ended, laid, practising, scenario, sent
+from sqlalchemy import func, select, text, update
+from sqlalchemy.exc import IntegrityError
+from test_lab_system import (
+    CHAIN,
+    SINGLE,
+    ended,
+    id_of,
+    laid,
+    practising,
+    scenario,
+    sent,
+    versions,
+)
 
 from climb.lab.current import LabStore
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ScenarioType
-from climb.lab.table import labs
+from climb.lab.table import lab_parts, labs
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -34,7 +45,12 @@ def test_the_first_visit_creates_an_open_lab(lab, database):
 
     system = OPEN_LAB.system.model_dump()
     assert {each["name"]: each["code"] for each in shown["workers"]} == system["workers"]
-    assert shown["connections"] == system["connections"]
+    names = {each["id"]: each["name"] for of in ("workers", "inputs") for each in shown[of]}
+    assert [
+        each | {"source": names[each["source"]], "worker": names[each["worker"]]}
+        for each in shown["connections"]
+    ] == system["connections"]
+    assert names[shown["output"]] == system["output"]
     assert {each["name"]: each["text"] for each in shown["inputs"]} == OPEN_LAB.inputs
     assert lab.get("/api/lab").json() == shown
     with database.connect() as conn:
@@ -54,7 +70,8 @@ def test_labs_from_two_scenarios_are_edited_apart(lab):
     known(lab, scenario())
     free, task = create(lab, "open-lab", "c1").json(), create(lab, "add-one", "c2").json()
     edit = {"code": "mine", "version": 1}
-    assert lab.put(f"/api/labs/{task['id']}/workers/add", json=edit).status_code == 200
+    path = f"/api/labs/{task['id']}/workers/{id_of(task, 'add')}"
+    assert lab.put(path, json=edit).status_code == 200
 
     assert lab.get(f"/api/labs/{free['id']}").json() == free
     assert lab.get(f"/api/labs/{task['id']}").json()["workers"][0]["code"] == "mine"
@@ -90,7 +107,7 @@ def test_the_lab_last_used_is_listed_first_and_opens(lab):
     assert order() == [free["id"], task["id"]]
     assert lab.get("/api/lab").json()["id"] == free["id"]
 
-    body = {"client_id": "r1", "versions": {"workers": {"add": 1}, "inputs": {"n": 1}}}
+    body = {"client_id": "r1", "versions": versions(task)}
     assert lab.post(f"/api/labs/{task['id']}/requests", json=body).status_code == 200
     ended(lab, task["id"])
     assert order() == [task["id"], free["id"]]
@@ -194,16 +211,17 @@ def test_a_part_the_lab_lacks_and_a_null_character_are_refused(lab):
 
 
 def test_another_user_s_lab_reads_as_missing(lab, database):
-    lab_id = lab.get("/api/lab").json()["id"]
+    mine = lab.get("/api/lab").json()
+    lab_id, ranker = mine["id"], id_of(mine, "ranker")
     other = browsing(database, OTHER)
     edit = {"version": 1, "code": "mine"}
     send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}}}
 
     assert other.get("/api/lab").json()["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404
-    assert other.put(f"/api/labs/{lab_id}/workers/ranker", json=edit).status_code == 404
+    assert other.put(f"/api/labs/{lab_id}/workers/{ranker}", json=edit).status_code == 404
     assert other.get(f"/api/labs/{lab_id}/requests/latest").status_code == 404
-    assert other.get(f"/api/labs/{lab_id}/workers/ranker/revisions").status_code == 404
+    assert other.get(f"/api/labs/{lab_id}/workers/{ranker}/revisions").status_code == 404
     assert other.post(f"/api/labs/{lab_id}/requests", json=send).status_code == 404
     assert held(lab)["ranker"]["version"] == 1
 
@@ -214,8 +232,9 @@ def codes(client, worker: str) -> list[tuple[int, str]]:
 
 
 def test_a_new_lab_lists_its_first_code_as_each_worker_s_first_revision(lab):
+    shown = lab.get("/api/lab").json()
     for name, code in OPEN_LAB.system.workers.items():
-        assert codes(lab, name) == [(1, code)]
+        assert codes(lab, id_of(shown, name)) == [(1, code)]
     lab_id = lab.get("/api/lab").json()["id"]
     assert lab.get(f"/api/labs/{lab_id}/workers/missing/revisions").status_code == 404
 
@@ -237,3 +256,53 @@ def test_a_worker_lists_each_code_that_ran_once(lab):
 
     assert codes(lab, "a") == [(1, first), (2, second)]
     assert len(codes(lab, "b")) == 1
+
+
+def renamed(database, lab_id: str, part_id: str, name: str) -> None:
+    named = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
+    with database.begin() as conn:
+        conn.execute(update(lab_parts).where(named).values(name=name))
+
+
+def test_a_renamed_worker_keeps_its_connections_versions_and_requests(lab, database):
+    before = lab.get("/api/lab").json()
+    splitter = id_of(before, "splitter")
+    sent(lab, "c1")
+    ran = ended(lab)
+    renamed(database, before["id"], splitter, "by_heading")
+
+    after = lab.get("/api/lab").json()
+    assert id_of(after, "by_heading") == splitter
+    assert after["connections"] == before["connections"]
+    assert codes(lab, splitter) == [(1, OPEN_LAB.system.workers["splitter"])]
+    # the record keeps the name the request ran under
+    held = lab.get(f"/api/labs/{before['id']}/requests/latest").json()
+    assert held == ran and held["system"]["names"][splitter] == "splitter"
+
+    sent(lab, "c2")
+    again = ended(lab)
+    assert (again["output"], again["system"]["names"][splitter]) == (ran["output"], "by_heading")
+    assert again["revision"] != ran["revision"]
+
+
+def test_the_first_name_again_is_the_first_revision_again(lab, database):
+    lab_id = laid(lab, CHAIN)
+    revisions = []
+    for turn, name in enumerate(["a", "other", "a"]):
+        renamed(database, lab_id, "a", name)
+        sent(lab, f"c{turn}")
+        revisions.append(ended(lab)["revision"])
+    assert revisions[0] == revisions[2] != revisions[1]
+
+
+def test_two_parts_of_a_lab_never_share_a_name(lab, database):
+    lab_id = laid(lab, CHAIN)
+    with pytest.raises(IntegrityError, match="lab_parts_lab_id_name_key"):
+        renamed(database, lab_id, "a", "n")
+
+
+@pytest.mark.parametrize("end", ["source", "worker"])
+def test_a_connection_to_a_missing_part_is_refused_by_the_store(lab, database, end):
+    laid(lab, CHAIN)
+    with pytest.raises(IntegrityError, match="lab_connections"), database.begin() as conn:
+        conn.execute(text(f"UPDATE lab_connections SET {end} = 'gone' WHERE worker = 'b'"))

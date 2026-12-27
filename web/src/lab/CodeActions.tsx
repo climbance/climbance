@@ -52,8 +52,8 @@ export function CodeActions({
   async function list() {
     setListed(null)
     try {
-      const { data, error } = await api.GET('/api/labs/{lab_id}/workers/{name}/revisions', {
-        params: { path: { lab_id: lab, name: worker } },
+      const { data, error } = await api.GET('/api/labs/{lab_id}/workers/{part_id}/revisions', {
+        params: { path: { lab_id: lab, part_id: worker } },
       })
       setListed(data ? data.toReversed() : described(error))
     } catch (failure) {

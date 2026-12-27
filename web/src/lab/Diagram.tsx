@@ -101,16 +101,16 @@ export function Diagram({
   )
   // the names stand in the layout's order: the inputs, the workers, the answer
   const named = [
-    ...layout.inputs.map(({ name }) => keyOf({ of: 'input', name })),
-    ...layout.workers.map(({ name }) => keyOf({ of: 'worker', name })),
-    keyOf({ of: 'answer', name: '' }),
+    ...layout.inputs.map(({ id }) => keyOf({ of: 'input', id })),
+    ...layout.workers.map(({ id }) => keyOf({ of: 'worker', id })),
+    keyOf({ of: 'answer', id: '' }),
   ]
   const says = (part: Part) =>
     [
-      LAB_WORDS.part[part.of](part.name),
-      part.of === 'worker' && tiers[part.name]?.length > 0 && LAB_WORDS.uses(tiers[part.name]),
-      part.of === 'worker' && traces.get(part.name)?.error != null && LAB_WORDS.failed,
-      part.of === 'worker' && faults.has(part.name) && LAB_WORDS.refused,
+      LAB_WORDS.part[part.of](system.names[part.id]),
+      part.of === 'worker' && tiers[part.id]?.length > 0 && LAB_WORDS.uses(tiers[part.id]),
+      part.of === 'worker' && traces.get(part.id)?.error != null && LAB_WORDS.failed,
+      part.of === 'worker' && faults.has(part.id) && LAB_WORDS.refused,
       edited.has(keyOf(part)) && LAB_WORDS.edited,
     ]
       .filter(Boolean)
@@ -170,16 +170,16 @@ export function Diagram({
           ))}
           {/* a pointer's way to the function from its model. The function's own
               press says the tiers, and is the one a keyboard reaches */}
-          {layout.workers.flatMap(({ name, models }) =>
+          {layout.workers.flatMap(({ id, models }) =>
             models.map(({ tier, at, radius }) => (
               <button
-                key={`${name} ${tier}`}
-                data-model={`${name} ${tier}`}
+                key={`${id} ${tier}`}
+                data-model={`${id} ${tier}`}
                 type="button"
                 tabIndex={-1}
                 aria-hidden
                 title={LAB_WORDS.uses([tier])}
-                onClick={() => onSelect({ of: 'worker', name })}
+                onClick={() => onSelect({ of: 'worker', id })}
                 className="absolute cursor-pointer rounded-full hover:bg-foreground/8"
                 style={{ left: at.x - radius, top: at.y - radius, width: radius * 2, height: radius * 2 }}
               />
@@ -261,11 +261,11 @@ function draw(
   for (const { ports } of layout.workers) drawRail(pen, ports)
   for (const { route } of layout.connections) drawConnection(pen, route)
   // an input typed as unreadable JSON has no value, and draws as anything else
-  layout.inputs.forEach(({ name, at }, seed) => drawItem(pen, at, shapeOf(inputs[name]), false, seed))
-  layout.workers.forEach(({ name, at, output, models }, index) => {
-    const trace = traces.get(name)
+  layout.inputs.forEach(({ id, at }, seed) => drawItem(pen, at, shapeOf(inputs[id]), false, seed))
+  layout.workers.forEach(({ id, at, output, models }, index) => {
+    const trace = traces.get(id)
     const failed = trace?.error != null
-    const own = latest?.traces.find(({ worker }) => worker === name)
+    const own = latest?.traces.find(({ worker }) => worker === id)
     const wait = latest && waitOf(clock, latest, own)
     // a function waits while its model works. The code can have lost the model
     // since the send, and the function then stays lit
@@ -273,13 +273,13 @@ function draw(
     const lit = latest && !waits ? litAt(clock, latest, own) : 0
     fading ||= lit > 0 && trace !== undefined
     for (const model of models) drawModel(pen, at, model, wait?.tier === model.tier ? wait.share : null, moves)
-    drawWorker(pen, at, { failed: failed || faults.has(name), lit }, workers[name], view.scale)
+    drawWorker(pen, at, { failed: failed || faults.has(id), lit }, workers[id], view.scale)
     // a failed worker's trace holds a null output, which is no value. The
     // answer is drawn once it has arrived
     if (trace && !failed && (output || latest?.state === 'finished'))
       drawItem(pen, output ?? layout.answer, shapeOf(trace.output), false, layout.inputs.length + index)
   })
-  const sources = [...layout.inputs, ...layout.workers].map(({ name }) => name)
+  const sources = [...layout.inputs, ...layout.workers].map(({ id }) => id)
   for (const { source, value, at, moving } of travelling)
     drawItem(pen, at, shapeOf(value), moving, sources.indexOf(source))
   return fading

@@ -16,6 +16,7 @@ const system: LabSystem = {
     { source: 'question', worker: 'join', input: 'question' },
   ],
   output: 'join',
+  names: { report: 'report', question: 'question', split: 'split', join: 'join' },
 }
 const layout = layoutSystem(system, 'Answer')
 const routeTo = (worker: string | null, input: string | null) =>

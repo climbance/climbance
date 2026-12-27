@@ -32,11 +32,15 @@ vi.mock('@/components/CodeEditor', async () => {
   }
 })
 
+// each part is called otherwise than its id, so neither can stand for the other
+const titled = (id: string) => `${id}_name`
+const namesOf = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, titled(id)]))
 const system = (workers: string[], links: [string, string][], output: string): LabSystem => ({
   inputs: ['text'],
-  workers: Object.fromEntries(workers.map((name) => [name, `code of ${name}`])),
+  workers: Object.fromEntries(workers.map((id) => [id, `code of ${id}`])),
   connections: links.map(([source, worker]) => ({ source, worker, input: `from_${source}` })),
   output,
+  names: namesOf(['text', ...workers]),
 })
 const SINGLE = system(['a'], [['text', 'a']], 'a')
 const CHAIN = system(['a', 'b'], [['text', 'a'], ['a', 'b']], 'b')
@@ -83,10 +87,10 @@ let texts: Record<string, { prompt: string; expects: true | Record<string, unkno
 let revisions: Record<string, string[]>
 const lab = ({ inputs, workers, connections, output }: LabSystem, samples: LabRequest['inputs']): Lab => ({
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
-  workers: Object.entries(workers).map(([name, code]) => ({ name, code, version: 1 })),
-  inputs: inputs.map((name) => {
-    const text = typeof samples[name] === 'string'
-    return { name, version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[name]) : JSON.stringify(samples[name]) }
+  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1 })),
+  inputs: inputs.map((id) => {
+    const text = typeof samples[id] === 'string'
+    return { id, name: titled(id), version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[id]) : JSON.stringify(samples[id]) }
   }),
 })
 const REFUSED = { error: { detail: 'moved' }, response: { status: 409 } }
@@ -96,22 +100,23 @@ const refusal = (...reasons: { text: string; worker: string | null }[]) => ({
 
 // what the engine answers a request through the lab it holds
 function answer(failing?: string) {
-  const workers = Object.fromEntries(account.workers.map(({ name, code }) => [name, code]))
+  const workers = Object.fromEntries(account.workers.map(({ id, code }) => [id, code]))
   const inputs = Object.fromEntries(
-    account.inputs.map(({ name, text, kind }) => [name, kind === 'text' ? text : JSON.parse(text)]),
+    account.inputs.map(({ id, text, kind }) => [id, kind === 'text' ? text : JSON.parse(text)]),
   )
   const { connections, output } = account
-  recorded = ran({ inputs: Object.keys(inputs), workers, connections, output }, inputs, failing)
-  for (const [name, code] of Object.entries(workers))
-    if (!revisions[name].includes(code)) revisions[name].push(code)
+  const names = namesOf([...Object.keys(inputs), ...Object.keys(workers)])
+  recorded = ran({ inputs: Object.keys(inputs), workers, connections, output, names }, inputs, failing)
+  for (const [id, code] of Object.entries(workers))
+    if (!revisions[id].includes(code)) revisions[id].push(code)
   return { data: recorded, response: { status: 200 } }
 }
 
 // another device's save of a worker
-const elsewhere = (name: string, code: string) => {
+const elsewhere = (id: string, code: string) => {
   account = {
     ...account,
-    workers: account.workers.map((each) => (each.name === name ? { name, code, version: each.version + 1 } : each)),
+    workers: account.workers.map((each) => (each.id === id ? { ...each, code, version: each.version + 1 } : each)),
   }
 }
 
@@ -145,16 +150,16 @@ beforeEach(() => {
   localStorage.clear()
   api.POST.mockReset()
   api.PUT.mockReset()
-  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { name: string } }; body: { code?: string; text?: string; version: number } }) => {
+  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { code?: string; text?: string; version: number } }) => {
     const of = path.includes('workers') ? 'workers' : 'inputs'
-    const held = account[of].find(({ name }) => name === params.path.name)!
+    const held = account[of].find(({ id }) => id === params.path.part_id)!
     if (held.version !== body.version) return REFUSED
     const saved = { ...held, ...body, version: held.version + 1 }
     account = { ...account, [of]: account[of].map((each) => (each === held ? saved : each)) }
     return { data: { version: saved.version }, response: { status: 200 } }
   })
   api.POST.mockImplementation(async (_: string, { body }: { body: { versions: { workers: Record<string, number> } } }) =>
-    account.workers.every(({ name, version }) => body.versions.workers[name] === version) ? answer() : REFUSED,
+    account.workers.every(({ id, version }) => body.versions.workers[id] === version) ? answer() : REFUSED,
   )
 })
 afterEach(async () => {
@@ -169,12 +174,12 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   if (shown && !kept) {
     account = lab(shown, inputs)
     recorded = null
-    revisions = Object.fromEntries(Object.entries(shown.workers).map(([name, code]) => [name, [code]]))
+    revisions = Object.fromEntries(Object.entries(shown.workers).map(([id, code]) => [id, [code]]))
   }
-  api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { name: string } } }) => {
+  api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { part_id: string } } }) => {
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
     if (path.endsWith('/revisions'))
-      return { data: revisions[asked!.params!.path.name].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
+      return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/latest')) return { data: recorded }
     return shown ? { data: account } : { error: { detail: 'Not Found' } }
@@ -228,7 +233,13 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   }
 }
 
-const say = LAB_WORDS.part
+// what the page says of a part, by its id
+const say = {
+  input: (id: string) => LAB_WORDS.part.input(titled(id)),
+  worker: (id: string) => LAB_WORDS.part.worker(titled(id)),
+  output: (id: string) => LAB_WORDS.part.output(titled(id)),
+  answer: LAB_WORDS.part.answer,
+}
 const press = (key: string, target: Element) =>
   act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
 
@@ -272,10 +283,22 @@ it('opens the lab last used at its own address, and reads that lab alone from th
   expect(read.map(([path]) => path)).not.toContain('/api/lab')
 })
 
+it('shows what a function did under the name it was given since', async () => {
+  await (await render(CHAIN)).send()
+  await cleanup()
+  account = { ...account, workers: account.workers.map((each) => (each.id === 'a' ? { ...each, name: 'by_heading' } : each)) }
+  const page = await render(CHAIN, undefined, true)
+  expect(page.names()).toContain(LAB_WORDS.part.output('by_heading'))
+  expect(page.names()).not.toContain(say.worker('a'))
+  await page.open('worker-a')
+  expect(page.panel().textContent).toContain('by_heading')
+  expect(page.panel().textContent).toContain('code of a(hello)')
+})
+
 it('names every part and connected input on the canvas', async () => {
   const page = await render(CHAIN)
   const names = [...page.host.querySelectorAll(`[aria-label=${LAB_WORDS.system}] p`)].map((each) => each.textContent)
-  expect(names).toEqual(['text', 'a', 'b', LAB_WORDS.answer, 'from_text', 'from_a'])
+  expect(names).toEqual([titled('text'), titled('a'), titled('b'), LAB_WORDS.answer, 'from_text', 'from_a'])
 })
 
 it('opens nothing at first, then the pressed part alone', async () => {
@@ -338,20 +361,20 @@ it('marks an edit until a request runs it or it is undone', async () => {
   const marked = () => [...page.host.querySelectorAll('[data-edited]')].map((each) => each.parentElement!.textContent)
   // before any request, against the lab as it opened
   await page.edit(1)
-  expect(marked()).toEqual(['b'])
+  expect(marked()).toEqual([titled('b')])
   expect(page.names()).toContain(`${say.worker('b')}, ${LAB_WORDS.edited}`)
   // a refused request ran nothing
   api.POST.mockResolvedValueOnce(refusal({ text: 'refused', worker: null }))
   await page.send()
-  expect(marked()).toEqual(['b'])
+  expect(marked()).toEqual([titled('b')])
   await page.send()
   expect(marked()).toEqual([])
 
   await page.edit(0)
   await page.type('other')
-  expect(marked()).toEqual(['text', 'a'])
+  expect(marked()).toEqual([titled('text'), titled('a')])
   await page.type('hello')
-  expect(marked()).toEqual(['a'])
+  expect(marked()).toEqual([titled('a')])
   await page.send()
   expect(marked()).toEqual([])
 })
@@ -464,7 +487,7 @@ it.each([
   expect(api.POST).not.toHaveBeenCalled()
   // the part opens on both versions
   expect(page.panel().textContent).toContain('theirs')
-  expect(page.panel().textContent).toContain(LAB_WORDS.conflict.says('a'))
+  expect(page.panel().textContent).toContain(LAB_WORDS.conflict.says(titled('a')))
   await act(async () =>
     [...page.panel().querySelectorAll('button')].find((each) => each.textContent === choice)!.click(),
   )
@@ -501,7 +524,7 @@ it('opens on the latest request, over the lab as it is, and runs nothing', async
   const reopened = await again(CHAIN)
   expect(reopened.strip().textContent).toContain('code of b(code of a(hello))')
   expect(reopened.names()).toContain(say.output('a'))
-  expect(marks(reopened)).toEqual(['b'])
+  expect(marks(reopened)).toEqual([titled('b')])
   await reopened.open('worker-b')
   expect(reopened.panel().textContent).toContain(LAB_WORDS.code)
   expect(api.POST).not.toHaveBeenCalled()
@@ -511,7 +534,7 @@ it('marks an edit after a reload before any request', async () => {
   const page = await render(CHAIN)
   await page.edit(0)
   await cleanup()
-  expect(marks(await again(CHAIN))).toEqual(['a'])
+  expect(marks(await again(CHAIN))).toEqual([titled('a')])
 })
 
 it('shows a request another device sent, once the page is turned back to', async () => {
@@ -575,7 +598,7 @@ it('discards an edit to the starter before any request, and undoes it', async ()
   expect(marks(page)).toEqual([])
   await click(LAB_WORDS.undo)
   expect(page.editors()[0].textContent).toBe('edited')
-  expect(marks(page)).toEqual(['a'])
+  expect(marks(page)).toEqual([titled('a')])
   expect(named(LAB_WORDS.undo)).toBeUndefined()
 
   await click(LAB_WORDS.discard)
@@ -608,7 +631,7 @@ it('lists the code a function ran with, newest first, and restores one without r
   expect(listed).toEqual([LAB_WORDS.version(2, 'x').replace('x', ''), LAB_WORDS.version(1, '')].map((each) => expect.stringContaining(each)))
   await click(LAB_WORDS.version(1, ''))
   expect(page.editors()[0].textContent).toBe('code of a')
-  expect(marks(page)).toEqual(['a'])
+  expect(marks(page)).toEqual([titled('a')])
   expect(api.POST).not.toHaveBeenCalled()
   // the closing menu returns the focus a moment later
   await vi.waitFor(() => expect(document.activeElement).toBe(named(`${LAB_WORDS.versions} ▾`)))

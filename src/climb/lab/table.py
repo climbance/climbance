@@ -14,9 +14,9 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSON
+from sqlalchemy.dialects.postgresql import JSON
 
-from climb.schema.lab import CallState, InputKind, OperationState, RequestState, Tier
+from climb.schema.lab import CallState, InputKind, OperationState, PartKind, RequestState, Tier
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
 labs = Table(
@@ -36,7 +36,7 @@ labs = Table(
     # deferred: a lab is stored before its workers
     ForeignKeyConstraint(
         ["id", "output"],
-        ["lab_workers.lab_id", "lab_workers.name"],
+        ["lab_workers.lab_id", "lab_workers.id"],
         name="labs_output_fkey",
         use_alter=True,
         deferrable=True,
@@ -44,26 +44,38 @@ labs = Table(
     ),
 )
 
+# an id is unique in its lab alone, since a page can mint one
+lab_parts = Table(
+    "lab_parts",
+    metadata,
+    Column("lab_id", Text, ForeignKey("labs.id"), primary_key=True),
+    Column("id", Text, primary_key=True),
+    Column("kind", enumerated(PartKind), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("position", Integer, nullable=False),
+    UniqueConstraint("lab_id", "name"),
+)
+
 lab_workers = Table(
     "lab_workers",
     metadata,
-    Column("lab_id", Text, ForeignKey("labs.id"), primary_key=True),
-    Column("name", Text, primary_key=True),
-    Column("position", Integer, nullable=False),
+    Column("lab_id", Text, primary_key=True),
+    Column("id", Text, primary_key=True),
     Column("code", Text, nullable=False),
     Column("version", Integer, nullable=False),
+    ForeignKeyConstraint(["lab_id", "id"], ["lab_parts.lab_id", "lab_parts.id"]),
     CheckConstraint("version > 0", name="version_counted"),
 )
 
 lab_inputs = Table(
     "lab_inputs",
     metadata,
-    Column("lab_id", Text, ForeignKey("labs.id"), primary_key=True),
-    Column("name", Text, primary_key=True),
-    Column("position", Integer, nullable=False),
+    Column("lab_id", Text, primary_key=True),
+    Column("id", Text, primary_key=True),
     Column("text", Text, nullable=False),
     Column("kind", enumerated(InputKind), nullable=False),
     Column("version", Integer, nullable=False),
+    ForeignKeyConstraint(["lab_id", "id"], ["lab_parts.lab_id", "lab_parts.id"]),
     CheckConstraint("version > 0", name="version_counted"),
 )
 
@@ -75,7 +87,13 @@ lab_connections = Table(
     Column("input", Text, primary_key=True),
     Column("position", Integer, nullable=False),
     Column("source", Text, nullable=False),
-    ForeignKeyConstraint(["lab_id", "worker"], ["lab_workers.lab_id", "lab_workers.name"]),
+    ForeignKeyConstraint(["lab_id", "worker"], ["lab_workers.lab_id", "lab_workers.id"]),
+    # named: the convention names a key by its first column, as the one above
+    ForeignKeyConstraint(
+        ["lab_id", "source"],
+        ["lab_parts.lab_id", "lab_parts.id"],
+        name="lab_connections_source_fkey",
+    ),
 )
 
 lab_revisions = Table(
@@ -86,13 +104,12 @@ lab_revisions = Table(
     Column("created_at", timestamp(), nullable=False),
     Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
     Column("revision", Text, nullable=False),
-    Column("inputs", ARRAY(Text), nullable=False),
     Column("output", Text, nullable=False),
     UniqueConstraint("lab_id", "revision"),
     # deferred: a revision is stored before the workers it names
     ForeignKeyConstraint(
         ["id", "output"],
-        ["lab_revision_workers.revision_id", "lab_revision_workers.name"],
+        ["lab_revision_workers.revision_id", "lab_revision_workers.id"],
         name="lab_revisions_output_fkey",
         use_alter=True,
         deferrable=True,
@@ -100,13 +117,25 @@ lab_revisions = Table(
     ),
 )
 
+lab_revision_parts = Table(
+    "lab_revision_parts",
+    metadata,
+    Column("revision_id", Text, ForeignKey("lab_revisions.id"), primary_key=True),
+    Column("id", Text, primary_key=True),
+    Column("kind", enumerated(PartKind), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("position", Integer, nullable=False),
+)
+
 lab_revision_workers = Table(
     "lab_revision_workers",
     metadata,
-    Column("revision_id", Text, ForeignKey("lab_revisions.id"), primary_key=True),
-    Column("name", Text, primary_key=True),
-    Column("position", Integer, nullable=False),
+    Column("revision_id", Text, primary_key=True),
+    Column("id", Text, primary_key=True),
     Column("code", Text, nullable=False),
+    ForeignKeyConstraint(
+        ["revision_id", "id"], ["lab_revision_parts.revision_id", "lab_revision_parts.id"]
+    ),
 )
 
 lab_revision_connections = Table(
@@ -119,7 +148,12 @@ lab_revision_connections = Table(
     Column("source", Text, nullable=False),
     ForeignKeyConstraint(
         ["revision_id", "worker"],
-        ["lab_revision_workers.revision_id", "lab_revision_workers.name"],
+        ["lab_revision_workers.revision_id", "lab_revision_workers.id"],
+    ),
+    ForeignKeyConstraint(
+        ["revision_id", "source"],
+        ["lab_revision_parts.revision_id", "lab_revision_parts.id"],
+        name="lab_revision_connections_source_fkey",
     ),
 )
 
@@ -165,7 +199,7 @@ lab_operations = Table(
     Column("error", Text),
     ForeignKeyConstraint(
         ["revision_id", "worker"],
-        ["lab_revision_workers.revision_id", "lab_revision_workers.name"],
+        ["lab_revision_workers.revision_id", "lab_revision_workers.id"],
     ),
     CheckConstraint(
         "(ended IS NULL) = (state IN ('receiving', 'working'))", name="ended_unless_open"
@@ -185,12 +219,13 @@ lab_values = Table(
     appended_column(),
     Column("request_id", Text, ForeignKey("lab_requests.id"), nullable=False, index=True),
     Column("operation_id", Text, ForeignKey("lab_operations.id"), unique=True),
-    Column("name", Text),
+    # the input it was given by, in the request's revision
+    Column("part_id", Text),
     # JSON, where JSONB reorders an object's fields and refuses a null
     # character. A worker's None is a JSON null
     Column("value", JSON(none_as_null=False), nullable=False),
     Column("cut_from", Integer),
-    CheckConstraint("(operation_id IS NULL) <> (name IS NULL)", name="given_or_returned"),
+    CheckConstraint("(operation_id IS NULL) <> (part_id IS NULL)", name="given_or_returned"),
 )
 
 lab_deliveries = Table(

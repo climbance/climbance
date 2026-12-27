@@ -1104,7 +1104,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/labs/{lab_id}/workers/{name}': {
+  '/api/labs/{lab_id}/workers/{part_id}': {
     parameters: {
       query?: never;
       header?: never;
@@ -1113,7 +1113,7 @@ export interface paths {
     };
     get?: never;
     /** Worker Saved */
-    put: operations['worker_saved_api_labs__lab_id__workers__name__put'];
+    put: operations['worker_saved_api_labs__lab_id__workers__part_id__put'];
     post?: never;
     delete?: never;
     options?: never;
@@ -1121,7 +1121,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/labs/{lab_id}/inputs/{name}': {
+  '/api/labs/{lab_id}/inputs/{part_id}': {
     parameters: {
       query?: never;
       header?: never;
@@ -1130,7 +1130,7 @@ export interface paths {
     };
     get?: never;
     /** Input Saved */
-    put: operations['input_saved_api_labs__lab_id__inputs__name__put'];
+    put: operations['input_saved_api_labs__lab_id__inputs__part_id__put'];
     post?: never;
     delete?: never;
     options?: never;
@@ -1240,7 +1240,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/labs/{lab_id}/workers/{name}/revisions': {
+  '/api/labs/{lab_id}/workers/{part_id}/revisions': {
     parameters: {
       query?: never;
       header?: never;
@@ -1248,7 +1248,7 @@ export interface paths {
       cookie?: never;
     };
     /** Worker Revisions */
-    get: operations['worker_revisions_api_labs__lab_id__workers__name__revisions_get'];
+    get: operations['worker_revisions_api_labs__lab_id__workers__part_id__revisions_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2101,6 +2101,8 @@ export interface components {
     };
     /** EditedWorker */
     EditedWorker: {
+      /** Id */
+      id: string;
       /** Name */
       name: string;
       /** Code */
@@ -2400,7 +2402,8 @@ export interface components {
     };
     /**
      * LabConnection
-     * @description `source` is a system input, or a worker whose output is passed.
+     * @description `source` is a system input, or a worker whose output is passed. Both
+     *     ends are ids, and `input` a parameter's name.
      */
     LabConnection: {
       /** Source */
@@ -2439,6 +2442,8 @@ export interface components {
      * @description `text` is as typed, so it may not be readable as its kind yet.
      */
     LabInput: {
+      /** Id */
+      id: string;
       /** Name */
       name: string;
       /** Text */
@@ -2485,6 +2490,16 @@ export interface components {
       ended?: number | null;
       /** Error */
       error?: string | null;
+    };
+    /**
+     * LabPart
+     * @description `id` stays through a rename, and other records name the part by it.
+     */
+    LabPart: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
     };
     /**
      * LabRequest
@@ -2538,7 +2553,7 @@ export interface components {
       /** Revision */
       revision: string;
       /** Inputs */
-      inputs: string[];
+      inputs: components['schemas']['LabPart'][];
       /** Output */
       output: string;
       /** Workers */
@@ -2553,7 +2568,7 @@ export interface components {
     };
     /**
      * LabValue
-     * @description Given to the request under `name`, or returned by an operation.
+     * @description Given to the request by the input `part_id`, or returned by an operation.
      *     `cut_from` is the full size in bytes, where a part is kept.
      */
     LabValue: {
@@ -2561,8 +2576,8 @@ export interface components {
       id: string;
       /** Operation Id */
       operation_id?: string | null;
-      /** Name */
-      name?: string | null;
+      /** Part Id */
+      part_id?: string | null;
       /** Value */
       value: unknown;
       /** Cut From */
@@ -2570,6 +2585,8 @@ export interface components {
     };
     /** LabWorker */
     LabWorker: {
+      /** Id */
+      id: string;
       /** Name */
       name: string;
       /** Code */
@@ -3224,7 +3241,7 @@ export interface components {
     RatingSource: 'user' | 'judge';
     /**
      * Reason
-     * @description `worker` names the worker at fault, where there is one.
+     * @description `worker` is the id of the worker at fault, where there is one.
      */
     Reason: {
       /** Text */
@@ -3414,9 +3431,9 @@ export interface components {
     };
     /**
      * RecordedTrace
-     * @description One operation. `inputs` holds each value sent to it so far. `cut_from`
-     *     is the output's full size in bytes where a part was kept, and `cut_inputs`
-     *     names the inputs a cut output reached.
+     * @description One operation. `inputs` holds each value sent to it so far, by its
+     *     parameter. `cut_from` is the output's full size in bytes where a part was
+     *     kept, and `cut_inputs` names the inputs a cut output reached.
      */
     RecordedTrace: {
       /** Worker */
@@ -4069,7 +4086,11 @@ export interface components {
         [key: string]: number;
       };
     };
-    /** System */
+    /**
+     * System
+     * @description Every field but `names` refers to a part by its id. A part that `names`
+     *     leaves out is called by its id, as each part of a scenario is.
+     */
     System: {
       /** Inputs */
       inputs: components['schemas']['Name'][];
@@ -4080,6 +4101,13 @@ export interface components {
       /** Connections */
       connections: components['schemas']['Connection'][];
       output: components['schemas']['Name'];
+      /**
+       * Names
+       * @default {}
+       */
+      names: {
+        [key: string]: components['schemas']['Name'];
+      };
     };
     /**
      * Taken
@@ -4449,7 +4477,7 @@ export interface components {
     };
     /**
      * Versions
-     * @description The version of each part a page shows, by the part's name.
+     * @description The version of each part a page shows, by the part's id.
      */
     Versions: {
       /** Workers */
@@ -6543,13 +6571,13 @@ export interface operations {
       };
     };
   };
-  worker_saved_api_labs__lab_id__workers__name__put: {
+  worker_saved_api_labs__lab_id__workers__part_id__put: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         lab_id: string;
-        name: string;
+        part_id: string;
       };
       cookie?: never;
     };
@@ -6579,13 +6607,13 @@ export interface operations {
       };
     };
   };
-  input_saved_api_labs__lab_id__inputs__name__put: {
+  input_saved_api_labs__lab_id__inputs__part_id__put: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         lab_id: string;
-        name: string;
+        part_id: string;
       };
       cookie?: never;
     };
@@ -6809,13 +6837,13 @@ export interface operations {
       };
     };
   };
-  worker_revisions_api_labs__lab_id__workers__name__revisions_get: {
+  worker_revisions_api_labs__lab_id__workers__part_id__revisions_get: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         lab_id: string;
-        name: string;
+        part_id: string;
       };
       cookie?: never;
     };

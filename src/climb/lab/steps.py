@@ -152,11 +152,11 @@ def _written(conn: Connection, request_id: str, revision_id: str, step: Step) ->
             conn.execute(insert(lab_operations), new)
     for each in step.values:
         # an input is never cut: the lab opens on it again
-        value, cut_from = (each.value, None) if each.name is not None else kept(each.value)
+        value, cut_from = (each.value, None) if each.part_id is not None else kept(each.value)
         conn.execute(
             insert(lab_values).values(
                 id=each.id, request_id=request_id, operation_id=each.operation_id,
-                name=each.name, value=value, cut_from=cut_from,
+                part_id=each.part_id, value=value, cut_from=cut_from,
             )
         )  # fmt: skip
     if step.deliveries:

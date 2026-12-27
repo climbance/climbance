@@ -14,6 +14,7 @@ const system: LabSystem = {
     { source: 'question', worker: 'last', input: 'question' },
   ],
   output: 'last',
+  names: { text: 'text', question: 'question', last: 'last', first: 'first' },
 }
 const layout = layoutSystem(system, 'Answer')
 
@@ -29,7 +30,7 @@ it('gives each press its part, its name and at least 24 units', () => {
   for (const { part, box } of placesOf(layout, new Set(['first']))) {
     expect(Math.min(box.width, box.height), keyOf(part)).toBeGreaterThanOrEqual(24)
     if (part.of !== 'worker') continue
-    const { at } = layout.workers.find(({ name }) => name === part.name)!
+    const { at } = layout.workers.find(({ id }) => id === part.id)!
     expect(box.x).toBeLessThanOrEqual(at.x - 37)
     expect(box.y + box.height).toBe(at.y + 31)
   }

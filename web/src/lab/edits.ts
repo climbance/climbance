@@ -106,7 +106,7 @@ export class Edits {
       Object.fromEntries(
         [...this.parts.values()]
           .filter(({ part }) => part.of === kind)
-          .map(({ part, saved }) => [part.name, saved.version]),
+          .map(({ part, saved }) => [part.id, saved.version]),
       )
     return { workers: of('worker'), inputs: of('input') }
   }
@@ -239,9 +239,9 @@ function merged(held: Edited, saved: Version): Edited {
 }
 
 const versionsOf = (lab: Lab): [Editable, Version][] => [
-  ...lab.inputs.map(({ name, text, version }): [Editable, Version] => [{ of: 'input', name }, { text, version }]),
-  ...lab.workers.map(({ name, code, version }): [Editable, Version] => [
-    { of: 'worker', name },
+  ...lab.inputs.map(({ id, text, version }): [Editable, Version] => [{ of: 'input', id }, { text, version }]),
+  ...lab.workers.map(({ id, code, version }): [Editable, Version] => [
+    { of: 'worker', id },
     { text: code, version },
   ]),
 ]

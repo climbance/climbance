@@ -19,12 +19,13 @@ from climb.lab.table import (
     lab_operations,
     lab_requests,
     lab_revision_connections,
+    lab_revision_parts,
     lab_revision_workers,
     lab_revisions,
     lab_values,
     labs,
 )
-from climb.schema.lab import LabRequest, LabRevision
+from climb.schema.lab import LabRequest, LabRevision, PartKind
 from climb.storage import Database, among
 
 OUTPUT_KEPT = 64 << 10
@@ -80,7 +81,7 @@ class LabHistory:
         query = (
             select(lab_revision_workers.c.code, lab_revisions.c.created_at)
             .join(lab_revisions, lab_revisions.c.id == lab_revision_workers.c.revision_id)
-            .where(lab_revisions.c.lab_id == lab_id, lab_revision_workers.c.name == worker)
+            .where(lab_revisions.c.lab_id == lab_id, lab_revision_workers.c.id == worker)
             .order_by(lab_revisions.c.appended)
         )
         with self.root.connect() as conn:
@@ -147,7 +148,7 @@ def revised(conn: Connection, lab_id: str, system: System) -> str:
         insert(lab_revisions)
         .values(
             id=minted, created_at=datetime.now(UTC), lab_id=lab_id, revision=system.revision,
-            inputs=system.inputs, output=system.output,
+            output=system.output,
         )
         .on_conflict_do_nothing(index_elements=["lab_id", "revision"])
         .returning(lab_revisions.c.id)
@@ -155,10 +156,13 @@ def revised(conn: Connection, lab_id: str, system: System) -> str:
     if added.scalar() is None:
         return conn.execute(held).scalar_one()
     conn.execute(
+        insert(lab_revision_parts), [{"revision_id": minted, **each} for each in parts_of(system)]
+    )
+    conn.execute(
         insert(lab_revision_workers),
         [
-            {"revision_id": minted, "position": position, "name": name, "code": code}
-            for position, (name, code) in enumerate(system.workers.items())
+            {"revision_id": minted, "id": part, "code": code}
+            for part, code in system.workers.items()
         ],
     )
     if system.connections:
@@ -170,6 +174,18 @@ def revised(conn: Connection, lab_id: str, system: System) -> str:
             ],
         )
     return minted
+
+
+def parts_of(system: System) -> list[dict[str, Any]]:
+    """The row of each part, in the system's order."""
+    kinds = [
+        *((each, PartKind.INPUT) for each in system.inputs),
+        *((each, PartKind.WORKER) for each in system.workers),
+    ]
+    return [
+        {"id": part, "kind": kind, "name": system.name_of(part), "position": position}
+        for position, (part, kind) in enumerate(kinds)
+    ]
 
 
 def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]:
@@ -206,13 +222,27 @@ def _requests(conn: Connection, *where: ColumnElement[bool]) -> list[LabRequest]
 
 def _revisions(conn: Connection, *where: ColumnElement[bool]) -> list[LabRevision]:
     rows = _rows(conn, select(lab_revisions).where(*where).order_by(lab_revisions.c.appended))
-    workers = _children(conn, lab_revision_workers, lab_revision_workers.c.revision_id, rows)
+    parts = _children(conn, lab_revision_parts, lab_revision_parts.c.revision_id, rows)
+    named = among(lab_revision_workers.c.revision_id, parts)
+    codes = {
+        (each["revision_id"], each["id"]): each["code"]
+        for each in _rows(conn, select(lab_revision_workers).where(named))
+    }
     connections = _children(
         conn, lab_revision_connections, lab_revision_connections.c.revision_id, rows
     )
     return [
         LabRevision.model_validate(
-            {**row, "workers": workers[row["id"]], "connections": connections[row["id"]]}
+            {
+                **row,
+                "inputs": [each for each in parts[row["id"]] if each["kind"] is PartKind.INPUT],
+                "workers": [
+                    {**each, "code": codes[row["id"], each["id"]]}
+                    for each in parts[row["id"]]
+                    if each["kind"] is PartKind.WORKER
+                ],
+                "connections": connections[row["id"]],
+            }
         )
         for row in rows
     ]

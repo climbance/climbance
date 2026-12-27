@@ -25,7 +25,7 @@ from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import Scenario
 from climb.lab.session import opened
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
-from climb.lab.table import lab_connections, lab_inputs, lab_workers, labs
+from climb.lab.table import lab_connections, lab_inputs, lab_parts, lab_workers, labs
 from climb.schema import Configuration
 from climb.schema.lab import Expects, RequestState, Tier
 
@@ -73,22 +73,30 @@ def scenario(system: System = SINGLE, **changed: JsonValue) -> Scenario:
     return Scenario(**given | changed)
 
 
+def versions(lab: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """The version of each part of a lab as the API answers it."""
+    return {of: {each["id"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")}
+
+
+def id_of(lab: dict[str, Any], name: str) -> str:
+    (found,) = [each["id"] for each in (*lab["workers"], *lab["inputs"]) if each["name"] == name]
+    return found
+
+
 def sent(client: TestClient, client_id: str = "c1"):
     """A request through the lab as the page that just loaded it shows it."""
     lab = client.get("/api/lab").json()
-    versions = {
-        of: {each["name"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")
-    }
-    body = {"client_id": client_id, "versions": versions}
+    body = {"client_id": client_id, "versions": versions(lab)}
     return client.post(f"/api/labs/{lab['id']}/requests", json=body)
 
 
 def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
-    """The user's lab, its parts replaced by this system and these inputs."""
+    """The user's lab, its parts replaced by this system and these inputs. Each
+    part's id is its name."""
     root, user_id = client.app.state.root, client.get("/api/me").json()["user_id"]
     lab_id = LabStore(root).opened(user_id).id
     with root.begin() as conn:
-        for table in (lab_connections, lab_inputs, lab_workers):
+        for table in (lab_connections, lab_inputs, lab_workers, lab_parts):
             conn.execute(delete(table).where(table.c.lab_id == lab_id))
         conn.execute(update(labs).where(labs.c.id == lab_id).values(output=system.output))
         filled(conn, lab_id, system, inputs or {"n": 3})
@@ -364,8 +372,40 @@ def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
         BRANCHES.model_copy(update={"output": "a"}),
         BRANCHES.model_copy(update={"connections": BRANCHES.connections[1:]}),
         BRANCHES.model_copy(update={"workers": BRANCHES.workers | {"a": DOUBLE}}),
+        BRANCHES.model_copy(update={"names": {"a": "first"}}),
     ]
-    assert len({each.revision for each in [BRANCHES, *edited]}) == 4
+    assert len({each.revision for each in [BRANCHES, *edited]}) == 5
+
+
+def test_a_copy_has_ids_of_its_own_and_runs_in_the_same_order():
+    """Two labs of one scenario give the same simulated times."""
+    one, other = BRANCHES.copied(), BRANCHES.copied()
+    assert not {*one.names} & {*other.names, *BRANCHES.workers, *BRANCHES.inputs}
+    for each in (one, other):
+        order = [each.name_of(part) for part in operation_order(each)]
+        assert order == operation_order(BRANCHES)
+        assert [each.name_of(part) for part in each.workers] == list(BRANCHES.workers)
+        assert each.name_of(each.output) == BRANCHES.output
+
+
+async def test_a_reason_says_the_name_and_gives_the_id(broker: str | None):
+    called = {"w1": "first", "w2": "second", "i1": "n"}
+    crossed = built({"w1": ADD, "w2": ADD}, "i1 > w1.n", "w1 > w2.n", output="w2", inputs="i1")
+    unfit = crossed.model_copy(update={"names": called, "connections": crossed.connections[:1]})
+    with pytest.raises(InvalidSystem) as refused:
+        await accepted(unfit, broker=broker)
+    (reason,) = refused.value.reasons
+    assert (reason.text, reason.worker) == ("second has no connection to its input n.", "w2")
+
+    failing = crossed.model_copy(update={"names": called, "workers": {"w1": FAILS, "w2": ADD}})
+    ran = await Ran().through(failing, {"i1": 3}, broker)
+    assert '"<first>"' in (ran.steps[-1].error or "")
+
+
+def test_two_parts_of_one_name_are_refused():
+    twice = CHAIN.model_copy(update={"names": {"a": "same", "b": "same"}})
+    with pytest.raises(InvalidSystem, match="same names two things"):
+        operation_order(twice)
 
 
 def test_the_route_answers_the_start_or_why_the_system_was_refused(database, monkeypatch):

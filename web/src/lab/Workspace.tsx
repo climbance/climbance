@@ -24,12 +24,12 @@ const ACCOUNT: Account = {
     if (!data) throw new Error(described(error))
     return data
   },
-  async save(lab, { of, name }, text, version) {
-    const params = { path: { lab_id: lab, name } }
+  async save(lab, { of, id }, text, version) {
+    const params = { path: { lab_id: lab, part_id: id } }
     const { data, error, response } =
       of === 'worker'
-        ? await api.PUT('/api/labs/{lab_id}/workers/{name}', { params, body: { code: text, version } })
-        : await api.PUT('/api/labs/{lab_id}/inputs/{name}', { params, body: { text, version } })
+        ? await api.PUT('/api/labs/{lab_id}/workers/{part_id}', { params, body: { code: text, version } })
+        : await api.PUT('/api/labs/{lab_id}/inputs/{part_id}', { params, body: { text, version } })
     if (data) return data.version
     if (response.status === MOVED) return null
     throw new Error(described(error))
@@ -37,17 +37,18 @@ const ACCOUNT: Account = {
 }
 
 const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =>
-  Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.name, text]))
+  Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.id, text]))
 
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered | null; starter: Codes }) {
   const system = useMemo(
     () => ({
-      inputs: lab.inputs.map(({ name }) => name),
-      workers: Object.fromEntries(lab.workers.map(({ name, code }) => [name, code])),
+      inputs: lab.inputs.map(({ id }) => id),
+      workers: Object.fromEntries(lab.workers.map(({ id, code }) => [id, code])),
       connections: lab.connections,
       output: lab.output,
+      names: Object.fromEntries([...lab.inputs, ...lab.workers].map(({ id, name }) => [id, name])),
     }),
     [lab],
   )
@@ -63,7 +64,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         Object.fromEntries(
           [...parts.values()]
             .filter(({ part }) => part.of === 'worker')
-            .map(({ part, saved, conflict }) => [part.name, tiersOf((conflict ?? saved).text)]),
+            .map(({ part, saved, conflict }) => [part.id, tiersOf((conflict ?? saved).text)]),
         ),
       ),
     [parts],
@@ -137,14 +138,14 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     turnTo(LAB_WORDS.system)
     const opener = document.getElementById(`part-${keyOf(part)}`)
     // a value's press goes with the value, once a later request has none
-    ;(opener ?? document.getElementById(`part-${keyOf({ of: 'worker', name: part.name })}`))?.focus()
+    ;(opener ?? document.getElementById(`part-${keyOf({ of: 'worker', id: part.id })}`))?.focus()
   }
 
   async function send() {
     if (busy.current || running !== null) return
     setUnreadable(inputs.unreadable)
     if (inputs.unreadable.length > 0) {
-      select({ of: 'input', name: inputs.unreadable[0] })
+      select({ of: 'input', id: inputs.unreadable[0] })
       document.getElementById(`input-${inputs.unreadable[0]}`)?.focus()
       return
     }
@@ -276,7 +277,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {conflicts.map(({ part: changed }) => (
             <Button key={keyOf(changed)} variant="outline" size="compact" className="self-start" onClick={() => select(changed)}>
-              {LAB_WORDS.conflict.choose(changed.name)}
+              {LAB_WORDS.conflict.choose(system.names[changed.id])}
             </Button>
           ))}
           {refused !== null && <Refusal key={sent}>{refused.text}</Refusal>}
@@ -296,6 +297,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     <PartPanel
       lab={lab.id}
       part={part}
+      names={system.names}
       heading={heading}
       parts={parts}
       statusOf={edits.status}
@@ -309,7 +311,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       latest={latest}
       codeActions={
         part?.of === 'worker' && {
-          ran: ranCode(part.name, latest, starter),
+          ran: ranCode(part.id, latest, starter),
         }
       }
     />

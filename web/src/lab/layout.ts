@@ -25,12 +25,12 @@ export type Route = Point[]
 export type Layout = {
   width: number
   height: number
-  inputs: { name: string; at: Point }[]
+  inputs: { id: string; at: Point }[]
   // `output` is where the worker's value rests, null where the answer holds it
-  workers: { name: string; at: Point; ports: Point[]; output: Point | null; models: Model[] }[]
+  workers: { id: string; at: Point; ports: Point[]; output: Point | null; models: Model[] }[]
   answer: Point
   labels: Label[]
-  // `worker` is null on the connection to the answer
+  // both ends are ids. `worker` is null on the connection to the answer
   connections: { source: string; worker: string | null; input: string | null; route: Route }[]
 }
 
@@ -65,10 +65,10 @@ export function layoutSystem(system: LabSystem, answerName: string, tiers: Recor
   }
 
   const nodes = new Map<string, Node>()
-  for (const name of system.inputs) nodes.set(name, add(0, itemRoom(name)))
-  for (const name of Object.keys(system.workers)) {
-    const inputs = system.connections.filter(({ worker }) => worker === name)
-    nodes.set(name, add(columnOf.get(name)!, workerRoom(name, inputs.map(({ input }) => input), tiers[name] ?? [])))
+  for (const id of system.inputs) nodes.set(id, add(0, itemRoom(system.names[id])))
+  for (const id of Object.keys(system.workers)) {
+    const inputs = system.connections.filter(({ worker }) => worker === id)
+    nodes.set(id, add(columnOf.get(id)!, workerRoom(system.names[id], inputs.map(({ input }) => input), tiers[id] ?? [])))
   }
   const answer = add(last, itemRoom(answerName))
 
@@ -128,20 +128,20 @@ export function layoutSystem(system: LabSystem, answerName: string, tiers: Recor
   return {
     width: x - GUTTER + MARGIN,
     height: Math.max(...columns.flat().map((node) => node.y + node.down)) + MARGIN,
-    inputs: system.inputs.map((name) => ({ name, at: at(nodes.get(name)!) })),
-    workers: Object.keys(system.workers).map((name) => {
-      const node = nodes.get(name)!
+    inputs: system.inputs.map((id) => ({ id, at: at(nodes.get(id)!) })),
+    workers: Object.keys(system.workers).map((id) => {
+      const node = nodes.get(id)!
       return {
-        name,
+        id,
         at: at(node),
         ports: node.into.map((_, index) => ({ x: node.x - WORKER.port, y: portY(node, index) })),
-        output: name === system.output ? null : { x: node.x + WORKER.port + ITEM.half + 5, y: node.y },
-        models: modelsAt(node, tiers[name] ?? []),
+        output: id === system.output ? null : { x: node.x + WORKER.port + ITEM.half + 5, y: node.y },
+        models: modelsAt(node, tiers[id] ?? []),
       }
     }),
     answer: at(answer),
     labels: [
-      ...[...nodes].map(([name, node]) => named(name, node)),
+      ...[...nodes].map(([id, node]) => named(system.names[id], node)),
       named(answerName, answer),
       ...connections.flatMap(({ input, route }) => {
         if (input === null) return []
@@ -199,13 +199,13 @@ function modelsAt(node: Node, tiers: Tier[]): Model[] {
 
 // each part's column: inputs in the first, a worker one past its last source
 function ranks(system: LabSystem): Map<string, number> {
-  const found = new Map(system.inputs.map((name) => [name, 0]))
-  const rank = (name: string): number => {
-    const known = found.get(name)
+  const found = new Map(system.inputs.map((id) => [id, 0]))
+  const rank = (id: string): number => {
+    const known = found.get(id)
     if (known !== undefined) return known
-    const sources = system.connections.filter(({ worker }) => worker === name)
+    const sources = system.connections.filter(({ worker }) => worker === id)
     const column = 1 + Math.max(0, ...sources.map(({ source }) => rank(source)))
-    found.set(name, column)
+    found.set(id, column)
     return column
   }
   Object.keys(system.workers).forEach(rank)

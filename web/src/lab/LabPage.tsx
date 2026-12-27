@@ -21,13 +21,13 @@ async function opened(id: string, signal: AbortSignal) {
   if (latest === undefined) return { error: unread }
   const starter: Codes = {}
   // each function's first revision, which nothing needs once a request ran
-  for (const { name } of latest ? [] : lab.workers) {
-    const { data, error: unlisted } = await api.GET('/api/labs/{lab_id}/workers/{name}/revisions', {
-      params: { path: { lab_id: lab.id, name } },
+  for (const { id: worker } of latest ? [] : lab.workers) {
+    const { data, error: unlisted } = await api.GET('/api/labs/{lab_id}/workers/{part_id}/revisions', {
+      params: { path: { lab_id: lab.id, part_id: worker } },
       signal,
     })
     if (!data) return { error: unlisted }
-    if (data.length > 0) starter[name] = data[0].code
+    if (data.length > 0) starter[worker] = data[0].code
   }
   return { data: { lab, latest: latest && heard(latest), starter } }
 }

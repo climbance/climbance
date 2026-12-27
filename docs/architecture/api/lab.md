@@ -10,15 +10,15 @@ of this application.
   alone, and a signed-in learner receives 404.
 - **The feature check sits on the router**, so a route added later is guarded
   without a check of its own.
-- **`GET …/workers/{name}/revisions` lists each different code the worker had
+- **`GET …/workers/{id}/revisions` lists each different code the worker had
   in the lab's revisions**, numbered from 1, oldest first. An edit no request
   ran is not listed.
 
 ## A user's labs
 
 A user can have several labs, each with its own system and history. The tables
-`labs`, `lab_workers`, `lab_inputs` and `lab_connections` hold them, edited in
-place.
+`labs`, `lab_parts`, `lab_workers`, `lab_inputs` and `lab_connections` hold
+them, edited in place.
 
 - **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
   when it is created and when a request is sent. An edit does not count, since
@@ -29,9 +29,18 @@ place.
   there, since the lab last used can be another one.
 - **Every other route names its lab, as `/api/labs/{lab_id}/…`.** Another
   user's lab reads as missing.
-- **`PUT` on `…/workers/{name}` and `…/inputs/{name}` saves one part**, with
+- **`PUT` on `…/workers/{id}` and `…/inputs/{id}` saves one part**, with
   the version the edit was made on. A save on an older version is refused with
   a 409, since another device saved the part first.
+- **Each worker and each input is a part with an id of its own.** Connections,
+  revisions, operations and the routes name a part by its id. A renamed worker
+  then keeps its connections, its earlier code and its past requests.
+- **`lab_parts` holds the id, the kind and the name of every part, and a table
+  per kind the rest.** A connection can start at a part of any kind, and a
+  foreign key needs one table to point to.
+- **An id is unique within its lab, and so is a name.** The engine mints the
+  ids as it copies a scenario. A scenario names its parts, since people write
+  it.
 - **Each part has its own version**, so edits to different parts never
   conflict.
 - **A save repeated after its answer was lost changes nothing.** The part
@@ -76,13 +85,13 @@ and answers from the record. The engine names no particular system.
   in the lab is refused with a 409. The request would otherwise run code
   the page does not show.
 - **A connection starts at a system input or at a worker, and ends at one
-  named input of a worker.** It delivers the value unchanged. System inputs
-  and workers share one set of names, so `source` names one thing.
+  named input of a worker.** It delivers the value unchanged. The store
+  refuses a connection from or to a part the lab does not have.
 - **A wrong system is refused with a 422 before any operation starts.** The
   message lists the reasons, one per line. A loop, an unknown name or two
   connections to one input is refused before the sandbox starts.
-- **Each reason names the worker at fault**, or none where the reason concerns
-  the whole system. A worker that hangs or crashes as it loads ends the
+- **Each reason gives the id of the worker at fault**, or none where the reason
+  concerns the whole system. A worker that hangs or crashes as it loads ends the
   session, so the later workers do not load. Their reasons name no worker.
 - **A worker's own inputs are checked once the session has loaded it.** The API
   process never parses a learner's code. An input with a default can stay
@@ -93,8 +102,8 @@ and answers from the record. The engine names no particular system.
 - **Each operation runs in a session of its own.** A worker's globals never
   reach the next request, or another worker.
 - **A revision is a hash of the system's code, connections, inputs and
-  output.** Undoing an edit gives the earlier revision again, where a running
-  number would name one system twice.
+  output, with the id and the name of each part.** Undoing an edit gives the
+  earlier revision again, where a running number would name one system twice.
 - **[Lab requests](lab-requests.md) gives how a request runs**: the lab's
   clock, the order of the operations and what is recorded.
 - **No cap counts a user's requests.** The author alone reaches the route, and
@@ -125,7 +134,8 @@ A session runs a set of workers in one sandbox. A worker is a piece of Python
 the learner wrote, and an operation is one worker's work on one set of inputs.
 
 - **A session knows workers by name and nothing of the system they belong
-  to.** The caller chooses the workers, the order of the operations and each
+  to.** A worker's errors say its name, and an id would tell the learner
+  nothing. The caller chooses the workers, the order of the operations and each
   operation's inputs. A system can then change shape with no change here.
 - **The caller ends the session.** Closing it stops the process and frees the
   broker's slot.

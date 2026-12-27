@@ -14,6 +14,7 @@ function system(inputs: string[], workers: string[], links: string[], output: st
       return { source, worker, input }
     }),
     output,
+    names: Object.fromEntries([...inputs, ...workers].map((id) => [id, id])),
   }
 }
 
@@ -66,13 +67,13 @@ const meet = (one: Box, other: Box) =>
 // everything drawn but the connections. `of` names the part a value rests at
 function boxes(layout: Layout) {
   return [
-    ...layout.inputs.map(({ name, at }) => ({ name: `input ${name}`, box: round(at, 9), of: null })),
-    ...layout.workers.map(({ name, at }) => ({ name: `worker ${name}`, box: round(at, 37, 31), of: null })),
-    ...layout.workers.flatMap(({ name, models }) =>
-      models.map(({ tier, at, radius }) => ({ name: `${tier} model of ${name}`, box: round(at, radius), of: null })),
+    ...layout.inputs.map(({ id, at }) => ({ name: `input ${id}`, box: round(at, 9), of: null })),
+    ...layout.workers.map(({ id, at }) => ({ name: `worker ${id}`, box: round(at, 37, 31), of: null })),
+    ...layout.workers.flatMap(({ id, models }) =>
+      models.map(({ tier, at, radius }) => ({ name: `${tier} model of ${id}`, box: round(at, radius), of: null })),
     ),
-    ...layout.workers.flatMap(({ name, output }) =>
-      output ? [{ name: `output of ${name}`, box: round(output, 9), of: name }] : [],
+    ...layout.workers.flatMap(({ id, output }) =>
+      output ? [{ name: `output of ${id}`, box: round(output, 9), of: id }] : [],
     ),
     { name: 'the answer', box: round(layout.answer, 9), of: null },
     ...layout.labels.map((label) => ({ name: `label ${label.text}`, box: label as Box, of: null })),
@@ -114,7 +115,7 @@ it.each(each)('draws %s with no connection through a part or a name', (_, shown,
 
 it.each(each)('draws %s from left to right, the answer last, inside its size', (_, shown, tiers) => {
   const layout = layoutSystem(shown, 'Answer', tiers)
-  const x = new Map([...layout.inputs, ...layout.workers].map(({ name, at }) => [name, at.x]))
+  const x = new Map([...layout.inputs, ...layout.workers].map(({ id, at }) => [id, at.x]))
   for (const { source, worker } of shown.connections) expect(x.get(source)).toBeLessThan(x.get(worker)!)
   expect(Math.max(...x.values())).toBeLessThan(layout.answer.x)
   for (const { box } of boxes(layout)) {

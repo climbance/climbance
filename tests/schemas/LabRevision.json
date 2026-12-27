@@ -1,7 +1,7 @@
 {
   "$defs": {
     "LabConnection": {
-      "description": "`source` is a system input, or a worker whose output is passed.",
+      "description": "`source` is a system input, or a worker whose output is passed. Both\nends are ids, and `input` a parameter's name.",
       "properties": {
         "input": {
           "title": "Input",
@@ -24,10 +24,11 @@
       "title": "LabConnection",
       "type": "object"
     },
-    "LabWorker": {
+    "LabPart": {
+      "description": "`id` stays through a rename, and other records name the part by it.",
       "properties": {
-        "code": {
-          "title": "Code",
+        "id": {
+          "title": "Id",
           "type": "string"
         },
         "name": {
@@ -36,6 +37,29 @@
         }
       },
       "required": [
+        "id",
+        "name"
+      ],
+      "title": "LabPart",
+      "type": "object"
+    },
+    "LabWorker": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
         "name",
         "code"
       ],
@@ -63,7 +87,7 @@
     },
     "inputs": {
       "items": {
-        "type": "string"
+        "$ref": "#/$defs/LabPart"
       },
       "title": "Inputs",
       "type": "array"

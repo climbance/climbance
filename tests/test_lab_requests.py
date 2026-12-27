@@ -18,11 +18,13 @@ from test_lab_system import (
     SINGLE,
     built,
     ended,
+    id_of,
     laid,
     practising,
     scenario,
     send,
     sent,
+    versions,
 )
 
 from climb.api import create_app
@@ -86,7 +88,10 @@ def test_a_request_reads_back_whole_once_it_has_ended(lab, monkeypatch, system):
 
     assert latest(lab).json() == done
     assert (started["id"], started["state"], done["state"]) == (done["id"], "running", "finished")
-    assert (done["system"], done["revision"]) == (system.model_dump(), system.revision)
+    whole = system.model_copy(
+        update={"names": {each: each for each in (*system.inputs, *system.workers)}}
+    )
+    assert (done["system"], done["revision"]) == (whole.model_dump(), system.revision)
     assert done["inputs"] == {"n": 3} and done["clock"] == done["ended"]
 
 
@@ -215,10 +220,7 @@ def told(stream):
 
 def start(client):
     lab = client.get("/api/lab").json()
-    versions = {
-        of: {each["name"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")
-    }
-    body = {"client_id": uuid4().hex, "versions": versions}
+    body = {"client_id": uuid4().hex, "versions": versions(lab)}
     return client.post(f"/api/labs/{lab['id']}/requests", json=body).json()
 
 
@@ -299,7 +301,8 @@ def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
     laptop, phone = watched
     root = f"/api/labs/{latest_lab(laptop)}"
     code = "import time\n\n\ndef split(report):\n    time.sleep(1)\n    return []\n"
-    phone.put(f"{root}/workers/splitter", json={"code": code, "version": 1})
+    splitter = id_of(phone.get("/api/lab").json(), "splitter")
+    phone.put(f"{root}/workers/{splitter}", json={"code": code, "version": 1})
     with laptop.stream("GET", f"{root}/changes") as stream:
         changes = told(stream)
         assert next(changes) is None
@@ -451,8 +454,8 @@ def test_each_lab_keeps_its_own_history(lab, database):
     path = f"/api/labs/{second_id}/requests"
     assert lab.get(f"{path}/latest").json() is None
 
-    versions = {"workers": {"a": 1, "b": 1}, "inputs": {"n": 1}}
-    lab.post(path, json={"client_id": "c1", "versions": versions})
+    shown = {"workers": {"a": 1, "b": 1}, "inputs": {"n": 1}}
+    lab.post(path, json={"client_id": "c1", "versions": shown})
     second = ended(lab, second_id)
     assert second["output"] == 8 and second["id"] != first["id"]
     assert lab.get(f"{path}/latest").json() == second
@@ -474,9 +477,9 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
     assert {name: rows for name, rows in left.items() if name.startswith("lab_")} == {
         "lab_deliveries": 3, "lab_values": 3, "lab_model_calls": 0,
         "lab_operations": 2, "lab_requests": 1,
-        "lab_revision_connections": 5,
+        "lab_revision_connections": 5, "lab_revision_parts": 7,
         "lab_revision_workers": 4, "lab_revisions": 2,
-        "lab_connections": 2, "lab_inputs": 1, "lab_workers": 2,
+        "lab_connections": 2, "lab_inputs": 1, "lab_workers": 2, "lab_parts": 3,
     }  # fmt: skip
     assert latest(lab).json() is None
     assert latest(browsing(database, OTHER)).json() == kept
@@ -495,8 +498,8 @@ def test_an_account_is_erased_while_its_request_runs(slow, database):
 def test_a_revision_names_an_output_among_its_workers(lab, database):
     """Checked as the transaction commits, since the revision comes first."""
     run(lab, SINGLE)
-    columns = "id, created_at, lab_id, revision, inputs, output"
-    row = "SELECT 'other', now(), lab_id, 'r', inputs, 'missing' FROM lab_revisions LIMIT 1"
+    columns = "id, created_at, lab_id, revision, output"
+    row = "SELECT 'other', now(), lab_id, 'r', 'missing' FROM lab_revisions LIMIT 1"
     with pytest.raises(IntegrityError, match="lab_revisions_output_fkey"), database.begin() as conn:
         conn.execute(text(f"INSERT INTO lab_revisions ({columns}) {row}"))
 
@@ -509,13 +512,13 @@ def test_a_send_whose_connection_dropped_is_recorded(database, serve):
         cookies={SESSION_COOKIE: opened(database, USER)},
     )
     system = built({"a": slow}, "n > a.n", output="a")
-    lab_id = LabStore(database).opened(USER, scenario(system)).id
-    versions = {"workers": {"a": 1}, "inputs": {"n": 1}}
+    held = LabStore(database).opened(USER, scenario(system))
+    lab_id, shown = held.id, versions(held.model_dump())
     with client:
         with pytest.raises(httpx.ReadTimeout):
             client.post(
                 f"/api/labs/{lab_id}/requests",
-                json={"client_id": "c1", "versions": versions},
+                json={"client_id": "c1", "versions": shown},
                 timeout=0.4,
             )
         deadline = time.monotonic() + 10

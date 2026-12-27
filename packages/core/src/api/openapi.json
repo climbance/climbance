@@ -2622,10 +2622,10 @@
         }
       }
     },
-    "/api/labs/{lab_id}/workers/{name}": {
+    "/api/labs/{lab_id}/workers/{part_id}": {
       "put": {
         "summary": "Worker Saved",
-        "operationId": "worker_saved_api_labs__lab_id__workers__name__put",
+        "operationId": "worker_saved_api_labs__lab_id__workers__part_id__put",
         "parameters": [
           {
             "name": "lab_id",
@@ -2637,12 +2637,12 @@
             }
           },
           {
-            "name": "name",
+            "name": "part_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Name"
+              "title": "Part Id"
             }
           }
         ],
@@ -2680,10 +2680,10 @@
         }
       }
     },
-    "/api/labs/{lab_id}/inputs/{name}": {
+    "/api/labs/{lab_id}/inputs/{part_id}": {
       "put": {
         "summary": "Input Saved",
-        "operationId": "input_saved_api_labs__lab_id__inputs__name__put",
+        "operationId": "input_saved_api_labs__lab_id__inputs__part_id__put",
         "parameters": [
           {
             "name": "lab_id",
@@ -2695,12 +2695,12 @@
             }
           },
           {
-            "name": "name",
+            "name": "part_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Name"
+              "title": "Part Id"
             }
           }
         ],
@@ -3024,10 +3024,10 @@
         }
       }
     },
-    "/api/labs/{lab_id}/workers/{name}/revisions": {
+    "/api/labs/{lab_id}/workers/{part_id}/revisions": {
       "get": {
         "summary": "Worker Revisions",
-        "operationId": "worker_revisions_api_labs__lab_id__workers__name__revisions_get",
+        "operationId": "worker_revisions_api_labs__lab_id__workers__part_id__revisions_get",
         "parameters": [
           {
             "name": "lab_id",
@@ -3039,12 +3039,12 @@
             }
           },
           {
-            "name": "name",
+            "name": "part_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Name"
+              "title": "Part Id"
             }
           }
         ],
@@ -3058,7 +3058,7 @@
                   "items": {
                     "$ref": "#/components/schemas/WorkerRevision"
                   },
-                  "title": "Response Worker Revisions Api Labs  Lab Id  Workers  Name  Revisions Get"
+                  "title": "Response Worker Revisions Api Labs  Lab Id  Workers  Part Id  Revisions Get"
                 }
               }
             }
@@ -5613,6 +5613,10 @@
       },
       "EditedWorker": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -5628,6 +5632,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "name",
           "code",
           "version"
@@ -6339,7 +6344,7 @@
           "input"
         ],
         "title": "LabConnection",
-        "description": "`source` is a system input, or a worker whose output is passed."
+        "description": "`source` is a system input, or a worker whose output is passed. Both\nends are ids, and `input` a parameter's name."
       },
       "LabCreate": {
         "properties": {
@@ -6412,6 +6417,10 @@
       },
       "LabInput": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -6430,6 +6439,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "name",
           "text",
           "kind",
@@ -6557,6 +6567,25 @@
         "title": "LabOperation",
         "description": "`started` and `ended` are simulated time, on the lab's clock."
       },
+      "LabPart": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LabPart",
+        "description": "`id` stays through a rename, and other records name the part by it."
+      },
       "LabRequest": {
         "properties": {
           "id": {
@@ -6665,7 +6694,7 @@
           },
           "inputs": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/LabPart"
             },
             "type": "array",
             "title": "Inputs"
@@ -6737,7 +6766,7 @@
             ],
             "title": "Operation Id"
           },
-          "name": {
+          "part_id": {
             "anyOf": [
               {
                 "type": "string"
@@ -6746,7 +6775,7 @@
                 "type": "null"
               }
             ],
-            "title": "Name"
+            "title": "Part Id"
           },
           "value": {
             "title": "Value"
@@ -6769,10 +6798,14 @@
           "value"
         ],
         "title": "LabValue",
-        "description": "Given to the request under `name`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept."
+        "description": "Given to the request by the input `part_id`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept."
       },
       "LabWorker": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -6784,6 +6817,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "name",
           "code"
         ],
@@ -8481,7 +8515,7 @@
           "text"
         ],
         "title": "Reason",
-        "description": "`worker` names the worker at fault, where there is one."
+        "description": "`worker` is the id of the worker at fault, where there is one."
       },
       "RecallAttempt": {
         "properties": {
@@ -9062,7 +9096,7 @@
           "calls"
         ],
         "title": "RecordedTrace",
-        "description": "One operation. `inputs` holds each value sent to it so far. `cut_from`\nis the output's full size in bytes where a part was kept, and `cut_inputs`\nnames the inputs a cut output reached."
+        "description": "One operation. `inputs` holds each value sent to it so far, by its\nparameter. `cut_from` is the output's full size in bytes where a part was\nkept, and `cut_inputs` names the inputs a cut output reached."
       },
       "ReferenceOutcome": {
         "type": "string",
@@ -10671,6 +10705,18 @@
           },
           "output": {
             "$ref": "#/components/schemas/Name"
+          },
+          "names": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "type": "object",
+            "maxProperties": 64,
+            "title": "Names",
+            "default": {}
           }
         },
         "additionalProperties": false,
@@ -10681,7 +10727,8 @@
           "connections",
           "output"
         ],
-        "title": "System"
+        "title": "System",
+        "description": "Every field but `names` refers to a part by its id. A part that `names`\nleaves out is called by its id, as each part of a scenario is."
       },
       "Taken": {
         "properties": {
@@ -11686,7 +11733,7 @@
           "inputs"
         ],
         "title": "Versions",
-        "description": "The version of each part a page shows, by the part's name."
+        "description": "The version of each part a page shows, by the part's id."
       },
       "Waiting": {
         "properties": {

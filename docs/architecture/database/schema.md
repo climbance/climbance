@@ -55,8 +55,10 @@ flowchart LR
             lab_inputs
             lab_model_calls
             lab_operations
+            lab_parts
             lab_requests
             lab_revision_connections
+            lab_revision_parts
             lab_revision_workers
             lab_revisions
             lab_values
@@ -181,22 +183,26 @@ flowchart LR
     focuses --> modules
     focuses --> subtopics
     focuses --> topics
+    lab_connections --> lab_parts
     lab_connections --> lab_workers
     lab_deliveries --> lab_operations
     lab_deliveries --> lab_values
-    lab_inputs --> labs
+    lab_inputs --> lab_parts
     lab_model_calls --> lab_operations
     lab_operations --> lab_requests
     lab_operations --> lab_revision_workers
+    lab_parts --> labs
     lab_requests --> lab_revisions
     lab_requests --> labs
+    lab_revision_connections --> lab_revision_parts
     lab_revision_connections --> lab_revision_workers
-    lab_revision_workers --> lab_revisions
+    lab_revision_parts --> lab_revisions
+    lab_revision_workers --> lab_revision_parts
     lab_revisions --> lab_revision_workers
     lab_revisions --> labs
     lab_values --> lab_operations
     lab_values --> lab_requests
-    lab_workers --> labs
+    lab_workers --> lab_parts
     labs --> lab_workers
     lesson_marks --> lessons
     lessons --> modules
@@ -274,17 +280,19 @@ flowchart LR
 | `feedback` | Feedback | `user_id` → `users` |
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
-| `lab_connections` | Lab | (`lab_id`, `worker`) → `lab_workers` |
+| `lab_connections` | Lab | (`lab_id`, `source`) → `lab_parts`, (`lab_id`, `worker`) → `lab_workers` |
 | `lab_deliveries` | Lab | `operation_id` → `lab_operations`, `value_id` → `lab_values` |
-| `lab_inputs` | Lab | `lab_id` → `labs` |
+| `lab_inputs` | Lab | (`lab_id`, `id`) → `lab_parts` |
 | `lab_model_calls` | Lab | `call_id` → `calls`, `operation_id` → `lab_operations` |
 | `lab_operations` | Lab | (`revision_id`, `worker`) → `lab_revision_workers`, `request_id` → `lab_requests` |
+| `lab_parts` | Lab | `lab_id` → `labs` |
 | `lab_requests` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
-| `lab_revision_connections` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |
-| `lab_revision_workers` | Lab | `revision_id` → `lab_revisions` |
+| `lab_revision_connections` | Lab | (`revision_id`, `source`) → `lab_revision_parts`, (`revision_id`, `worker`) → `lab_revision_workers` |
+| `lab_revision_parts` | Lab | `revision_id` → `lab_revisions` |
+| `lab_revision_workers` | Lab | (`revision_id`, `id`) → `lab_revision_parts` |
 | `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
 | `lab_values` | Lab | `operation_id` → `lab_operations`, `request_id` → `lab_requests` |
-| `lab_workers` | Lab | `lab_id` → `labs` |
+| `lab_workers` | Lab | (`lab_id`, `id`) → `lab_parts` |
 | `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |

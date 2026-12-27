@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 export function PartPanel({
   lab,
   part,
+  names,
   heading,
   parts,
   statusOf,
@@ -34,6 +35,8 @@ export function PartPanel({
 }: {
   lab: string
   part: Part | null
+  // what each part is called, by its id
+  names: Record<string, string>
   // takes the focus as a part opens
   heading: RefObject<HTMLHeadingElement | null>
   // what the author edits, by a part's key
@@ -47,7 +50,7 @@ export function PartPanel({
   unreadable: string[]
   // by a part's key
   edited: ReadonlySet<string>
-  // why each function was refused, by its name
+  // why each function was refused, by its id
   faults: ReadonlyMap<string, string[]>
   latest: Answered | null
   // for an open function: the code Discard returns to
@@ -57,7 +60,7 @@ export function PartPanel({
 
   const held = part ? parts.get(keyOf(part)) : undefined
   const status = held && statusOf(held)
-  const wrong = part?.of === 'input' && unreadable.includes(part.name)
+  const wrong = part?.of === 'input' && unreadable.includes(part.id)
   return (
     <section
       aria-label={LAB_WORDS.panel}
@@ -78,16 +81,16 @@ export function PartPanel({
               codeActions && 'max-sm:basis-full',
             )}
           >
-            <span className="truncate">{LAB_WORDS.part[part.of](part.name)}</span>
+            <span className="truncate">{LAB_WORDS.part[part.of](names[part.id])}</span>
           </h2>
           {codeActions && held && !held.conflict && (
             <CodeActions
-              key={part.name}
+              key={part.id}
               {...codeActions}
               lab={lab}
-              worker={part.name}
+              worker={part.id}
               text={held.text}
-              onReplace={(code) => editors.current.get(part.name)?.replace(code, false)}
+              onReplace={(code) => editors.current.get(part.id)?.replace(code, false)}
               onGone={() => heading.current?.focus()}
             />
           )}
@@ -96,14 +99,14 @@ export function PartPanel({
       ) : (
         <p className="p-4 text-meta text-muted-foreground">{LAB_WORDS.choose}</p>
       )}
-      {held?.conflict && <Conflict held={held} onChoose={onChoose} />}
+      {held?.conflict && <Conflict held={held} name={names[held.part.id]} onChoose={onChoose} />}
       {/* each stays mounted, so another selection keeps its undo history. A
           text replaced from another device mounts a new editor */}
-      {[...parts.values()].filter((each) => each.part.of === 'worker').map(({ part: { name }, text, replaced, part: worker }) => (
-        <div key={`${name}:${replaced}`} data-worker={name} hidden={part?.of !== 'worker' || part.name !== name} className="min-h-0 flex-1">
+      {[...parts.values()].filter((each) => each.part.of === 'worker').map(({ part: { id }, text, replaced, part: worker }) => (
+        <div key={`${id}:${replaced}`} data-worker={id} hidden={part?.of !== 'worker' || part.id !== id} className="min-h-0 flex-1">
           <CodeEditor
             handle={(editor) => {
-              if (editor) editors.current.set(name, editor)
+              if (editor) editors.current.set(id, editor)
             }}
             initial={() => text}
             onChange={(code) => onEdit(worker, code)}
@@ -115,15 +118,15 @@ export function PartPanel({
       ))}
       {part?.of === 'worker' && (
         <div className="max-h-1/2 shrink-0 space-y-3 overflow-auto border-t p-4">
-          {faults.has(part.name) && (
+          {faults.has(part.id) && (
             <div className="space-y-1 break-words whitespace-pre-wrap">
-              {faults.get(part.name)!.map((reason) => (
+              {faults.get(part.id)!.map((reason) => (
                 <ErrorLine key={reason}>{reason}</ErrorLine>
               ))}
             </div>
           )}
           {latest ? (
-            <Readings key={part.name} lab={lab} worker={part.name} latest={latest} edited={edited.has(keyOf(part))} />
+            <Readings key={part.id} lab={lab} worker={part.id} latest={latest} edited={edited.has(keyOf(part))} />
           ) : (
             <Unsent />
           )}
@@ -132,8 +135,8 @@ export function PartPanel({
       {held && part?.of === 'input' && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
           <Textarea
-            id={`input-${part.name}`}
-            aria-label={LAB_WORDS.part.input(part.name)}
+            id={`input-${part.id}`}
+            aria-label={LAB_WORDS.part.input(names[part.id])}
             value={held.text}
             onChange={(event) => onEdit(held.part, event.target.value)}
             aria-invalid={wrong || undefined}
@@ -148,7 +151,7 @@ export function PartPanel({
           {!latest ? (
             <Unsent />
           ) : part.of === 'output' ? (
-            <Output worker={part.name} latest={latest} />
+            <Output worker={part.id} latest={latest} />
           ) : (
             <Answer latest={latest} />
           )}
@@ -161,15 +164,17 @@ export function PartPanel({
 // two devices edited the part, and neither version is dropped unasked
 function Conflict({
   held: { part, conflict },
+  name,
   onChoose,
 }: {
   held: Edited
+  name: string
   onChoose: (part: Editable, mine: boolean) => void
 }) {
   const words = LAB_WORDS.conflict
   return (
-    <div role="group" aria-label={words.choose(part.name)} className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-auto border-b p-4">
-      <p className="text-meta">{words.says(part.name)}</p>
+    <div role="group" aria-label={words.choose(name)} className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-auto border-b p-4">
+      <p className="text-meta">{words.says(name)}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="compact" onClick={() => onChoose(part, true)}>
           {words.mine}

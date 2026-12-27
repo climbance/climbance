@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Lab } from '@/api/client'
 import { Edits, type Account, type Editable } from '@/lab/edits'
 
-const A: Editable = { of: 'worker', name: 'a' }
-const TEXT: Editable = { of: 'input', name: 'text' }
+const A: Editable = { of: 'worker', id: 'a' }
+const TEXT: Editable = { of: 'input', id: 'text' }
 
 // an account two devices can reach
 function held() {
@@ -15,12 +15,12 @@ function held() {
   ])
   const lab = (id = 'l1'): Lab => ({
     id, user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, output: 'a', connections: [],
-    workers: [{ name: 'a', code: parts.get('a')!.text, version: parts.get('a')!.version }],
-    inputs: [{ name: 'text', kind: 'text', ...parts.get('text')! }],
+    workers: [{ id: 'a', name: 'first', code: parts.get('a')!.text, version: parts.get('a')!.version }],
+    inputs: [{ id: 'text', name: 'words', kind: 'text', ...parts.get('text')! }],
   })
-  const save = vi.fn<Account['save']>(async (_, { name }, text, version) => {
-    if (parts.get(name)!.version !== version) return null
-    parts.set(name, { text, version: version + 1 })
+  const save = vi.fn<Account['save']>(async (_, { id }, text, version) => {
+    if (parts.get(id)!.version !== version) return null
+    parts.set(id, { text, version: version + 1 })
     return version + 1
   })
   const open = (id?: string) => new Edits(lab(id), { read: async () => lab(id), save })

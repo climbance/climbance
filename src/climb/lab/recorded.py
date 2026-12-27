@@ -48,9 +48,9 @@ class RecordedTexts(BaseModel):
 
 
 class RecordedTrace(BaseModel):
-    """One operation. `inputs` holds each value sent to it so far. `cut_from`
-    is the output's full size in bytes where a part was kept, and `cut_inputs`
-    names the inputs a cut output reached."""
+    """One operation. `inputs` holds each value sent to it so far, by its
+    parameter. `cut_from` is the output's full size in bytes where a part was
+    kept, and `cut_inputs` names the inputs a cut output reached."""
 
     worker: str
     revision: str
@@ -149,12 +149,13 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
         created_at=record.created_at,
         revision=held.revision,
         system=System(
-            inputs=held.inputs,
-            workers={each.name: each.code for each in held.workers},
+            inputs=[each.id for each in held.inputs],
+            workers={each.id: each.code for each in held.workers},
             connections=[Connection(**each.model_dump()) for each in held.connections],
             output=held.output,
+            names={each.id: each.name for each in (*held.inputs, *held.workers)},
         ),
-        inputs={each.name: each.value for each in record.values if each.name is not None},
+        inputs={each.part_id: each.value for each in record.values if each.part_id is not None},
         state=record.state,
         started=record.started,
         ended=record.ended,
@@ -165,7 +166,7 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
         traces=traces,
         deliveries=[
             RecordedDelivery(
-                source=values[each.value_id].name
+                source=values[each.value_id].part_id
                 or workers[values[each.value_id].operation_id or ""],
                 worker=None if each.operation_id is None else workers[each.operation_id],
                 input=each.input,

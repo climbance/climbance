@@ -203,7 +203,7 @@
       "type": "object"
     },
     "LabValue": {
-      "description": "Given to the request under `name`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept.",
+      "description": "Given to the request by the input `part_id`, or returned by an operation.\n`cut_from` is the full size in bytes, where a part is kept.",
       "properties": {
         "cut_from": {
           "anyOf": [
@@ -221,18 +221,6 @@
           "title": "Id",
           "type": "string"
         },
-        "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Name"
-        },
         "operation_id": {
           "anyOf": [
             {
@@ -244,6 +232,18 @@
           ],
           "default": null,
           "title": "Operation Id"
+        },
+        "part_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part Id"
         },
         "value": {
           "title": "Value"

@@ -36,12 +36,12 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class NewValue:
-    """Given to the request under `name`, or returned by an operation."""
+    """Given to the request by the input `part_id`, or an operation's result."""
 
     id: str
     value: JsonValue
     operation_id: str | None = None
-    name: str | None = None
+    part_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -102,8 +102,8 @@ class Plan:
         for each in self._waiting.values():
             if each.awaited == 0:
                 step.operations[each.id] = each.worker
-        for name, value in inputs.items():
-            self._sent(step, name, NewValue(id=new_id(), name=name, value=value))
+        for part, value in inputs.items():
+            self._sent(step, part, NewValue(id=new_id(), part_id=part, value=value))
         return step
 
     def next(self) -> Planned | None:
@@ -235,9 +235,11 @@ async def _worked(
 ) -> Operation:
     """The operation's result. The sandbox starts while the last input is on its
     way, and is gone once the code has run."""
-    worker = operation.worker
+    code = system.workers[operation.worker]
+    # the name its errors say
+    worker = system.name_of(operation.worker)
     asked = time.perf_counter()
-    async with opened({worker: system.workers[worker]}, broker=broker) as session:
+    async with opened({worker: code}, broker=broker) as session:
         logger.info("a lab sandbox was ready in %d ms", (time.perf_counter() - asked) * 1000)
         await clock.reached()
         await record(Step(at=start, started=operation.id))
