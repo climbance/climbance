@@ -241,6 +241,19 @@ def test_a_page_watching_the_lab_sees_each_request_from_its_start(watched):
             assert clocks == sorted(clocks)
 
 
+async def test_a_change_the_page_already_read_is_not_sent_again(lab, database, monkeypatch):
+    """An end is stored before it is told, and a read can fall between."""
+    monkeypatch.setattr(running, "SILENT_SECONDS", 0.05)
+    done = run(lab, SINGLE)
+    runs = running.LabRuns(database)
+    changes = runs.changes(USER, latest_lab(lab))
+    first = await anext(changes)
+    assert first and first.latest and first.latest.id == done["id"]
+    runs._tell(latest_lab(lab))
+    assert await anext(changes) is None
+    await changes.aclose()
+
+
 def test_a_cancel_reaches_a_page_that_watches(watched):
     laptop, phone = watched
     root = f"/api/labs/{latest_lab(laptop)}"

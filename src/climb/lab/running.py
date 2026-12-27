@@ -163,11 +163,16 @@ class LabRuns:
     async def changes(self, user_id: str, lab_id: str) -> AsyncGenerator[Told | None]:
         """The lab's latest request as it is, then again at each change, for as
         long as the caller reads."""
+        last: Told | None = None
         while True:
             # taken before the read, so a change during it is not missed
             changed = self._changed.setdefault(lab_id, asyncio.Event())
             live, moment = self._live.get(lab_id), self._moment(lab_id)
-            yield Told(await run_sync(self.latest, user_id, lab_id))
+            told = Told(await run_sync(self.latest, user_id, lab_id))
+            # an end is stored before it is told, and a read can fall between
+            if told != last:
+                yield told
+            last = told
             while not changed.is_set():
                 left = SILENT_SECONDS
                 if live is not None and live.clock is not None and moment is not None:
