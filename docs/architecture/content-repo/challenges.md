@@ -1,0 +1,71 @@
+# Challenges
+
+The lab's challenges are authored in `content/challenges/` and seeded into the
+`lab_challenges` table. A challenge is a [scenario](../api/lab.md#scenarios)
+with a goal. The engine's one scenario of its own is the open lab.
+
+## The files
+
+A challenge is one folder, and the folder's name is its slug.
+
+```text
+content/challenges/<slug>/
+  challenge.toml   the title, the description, the goal, the inputs and the connections
+  splitter.py      the function splitter
+  report.md        a sample that is too long for the TOML
+```
+
+```toml
+title = "…"
+description = "…"
+goal = "…"
+draft = true          # optional
+output = "splitter"   # the function whose output is the answer
+
+[inputs]
+report = { file = "report.md" }
+
+[[connections]]
+source = "report"
+worker = "splitter"
+input = "report"
+```
+
+- **A slug names one challenge for good**, since a lab stores the slug it
+  started from. The slug `open-lab` is refused.
+- **A function has one name.** `splitter.py` has to define `splitter`, so the
+  canvas and the code call the function the same.
+- **Parts are named by name.** The engine mints an id for each part when it
+  copies a challenge into a lab.
+- **An input is its sample, or the file holding the sample.** A `.md` or `.txt`
+  file is read as text, without the line break that ends it. A `.json` file is
+  read as JSON, which can hold a null where TOML cannot.
+- **An unknown field and an unread file are refused**, since either can be a
+  misspelled name. Names starting with a dot or an underscore are skipped.
+
+## The seed
+
+`just seed-challenges` seeds the whole folder into the store `DATABASE_URL`
+names. It prints a summary, and exits with 1 when a challenge was refused.
+
+- **A challenge's system is checked as a request's is.** The check loads the
+  functions in a local subprocess and calls none of them.
+- **A refused challenge is reported with its reason, and the others are
+  seeded.** The stored version of a refused challenge stays.
+- **A challenge whose folder is gone is retired.** Nobody can start it, and the
+  labs it started keep its title and goal. A folder that comes back is offered
+  again.
+- **A source with no challenge in it is refused**, so that a wrong path retires
+  nothing.
+- **A lab keeps the system it was created with.** A corrected title or goal
+  reaches the labs already started.
+- **The system and the samples are stored as JSON in the challenge's row.** No
+  record refers to a part of a challenge.
+
+## What a user can start
+
+- **`GET /api/lab/scenarios` lists the open lab, then the challenges by
+  slug.** It answers the id, the type, the title, the description and the goal
+  of each, and leaves the system out.
+- **A draft is listed for the author alone**, and nobody else can start it.
+- **A store with no challenge offers the open lab alone.**

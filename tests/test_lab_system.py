@@ -27,7 +27,7 @@ from climb.lab.session import opened
 from climb.lab.system import InvalidSystem, System, accepted, operation_order
 from climb.lab.table import lab_connections, lab_inputs, lab_parts, lab_workers, labs
 from climb.schema import Configuration
-from climb.schema.lab import Expects, RequestState, Tier
+from climb.schema.lab import Expects, LabChallenge, RequestState, Tier
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -71,6 +71,12 @@ def scenario(system: System = SINGLE, **changed: JsonValue) -> Scenario:
         "system": system, "inputs": dict.fromkeys(system.inputs, 3),
     }  # fmt: skip
     return Scenario(**given | changed)
+
+
+def challenge(of: Scenario) -> LabChallenge:
+    """The scenario as the seed stores it."""
+    held = of.model_dump(exclude={"type"})
+    return LabChallenge(**held, draft=False, retired=False)
 
 
 def versions(lab: dict[str, Any]) -> dict[str, dict[str, int]]:

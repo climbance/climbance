@@ -17,6 +17,10 @@ in the store. Check the JSON summary even on failure. A card batch can store
 accepted cards and exit with a rejection for another card. A re-seed keeps
 the identities of cards and templates with the same slugs.
 
+Run `just seed-challenges` to publish the lab's challenges.
+[Challenges](../content-repo/challenges.md#the-seed) gives what it refuses and
+retires.
+
 ## Knowledge modules
 
 - **A seeded row a log record references is retired, never deleted.** This

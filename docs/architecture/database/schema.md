@@ -145,6 +145,7 @@ flowchart LR
             cards
             concepts
             diagrams
+            lab_challenges
             lessons
             modules
             questions
@@ -280,6 +281,7 @@ flowchart LR
 | `feedback` | Feedback | `user_id` → `users` |
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
+| `lab_challenges` | Seed |  |
 | `lab_connections` | Lab | (`lab_id`, `source`) → `lab_parts`, (`lab_id`, `worker`) → `lab_workers` |
 | `lab_deliveries` | Lab | `operation_id` → `lab_operations`, `value_id` → `lab_values` |
 | `lab_inputs` | Lab | (`lab_id`, `id`) → `lab_parts` |

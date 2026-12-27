@@ -51,6 +51,7 @@ from climb.knowledge.table import (
     topics,
 )
 from climb.lab.table import (
+    lab_challenges,
     lab_connections,
     lab_deliveries,
     lab_inputs,
@@ -169,6 +170,7 @@ from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, Sugge
 from climb.schema.lab import (
     EditedWorker,
     Lab,
+    LabChallenge,
     LabConnection,
     LabDelivery,
     LabInput,
@@ -311,6 +313,7 @@ STORED: list[Stored] = [
         lab_revision_connections,
         structural=frozenset({"revision_id", "position"}),
     ),
+    Stored(LabChallenge, lab_challenges),
     Stored(Lab, labs, elsewhere=frozenset({"workers", "inputs", "connections"})),
     Stored(LabPart, lab_parts, structural=frozenset({"lab_id", "kind", "position"})),
     Stored(

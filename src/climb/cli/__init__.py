@@ -40,10 +40,11 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     seed_parser = command(sub, "seed", "seed authored content into the store")
-    seed_parser.add_argument("kind", choices=["cards", "knowledge"])
+    seed_parser.add_argument("kind", choices=["cards", "knowledge", "challenges"])
     seed_parser.add_argument(
         "source",
-        help="cards: a JSON file or a directory of them; knowledge: a module's directory",
+        help="cards: a JSON file or a directory of them; knowledge: a module's directory;"
+        " challenges: the directory of all of them",
     )
 
     claim_parser = command(sub, "claim", "name the techniques a piece of code used")

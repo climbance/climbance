@@ -54,7 +54,7 @@ class Scenario(ScenarioShown):
         return ScenarioShown(**{name: getattr(self, name) for name in ScenarioShown.model_fields})
 
 
-type Scenarios = Mapping[str, Scenario]
+type Scenarios = Mapping[str, ScenarioShown]
 
 
 class ListedLab(BaseModel):

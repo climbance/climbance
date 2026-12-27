@@ -11,11 +11,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from climb.api.context import Feature, Root, UserId, switched_on
+from climb.api.context import Feature, Root, UserId, author, switched_on
+from climb.lab.challenges import ScenarioStore
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
-from climb.lab.scenario import ListedLab, OpenedLab, Scenarios
+from climb.lab.scenario import ListedLab, OpenedLab, Scenarios, ScenarioShown
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
@@ -36,8 +37,8 @@ def _runs(request: Request) -> LabRuns:
 type Runs = Annotated[LabRuns, Depends(_runs)]
 
 
-def _scenarios(request: Request) -> Scenarios:
-    return request.app.state.lab_scenarios
+def _scenarios(root: Root) -> Scenarios:
+    return ScenarioStore(root).shown()
 
 
 type Known = Annotated[Scenarios, Depends(_scenarios)]
@@ -50,6 +51,12 @@ MISSING = "There is no such lab."
 @router.get("/lab")
 def latest_lab(root: Root, user_id: UserId, known: Known) -> OpenedLab:
     return _opened(LabStore(root).opened(user_id), known)
+
+
+@router.get("/lab/scenarios")
+def scenarios(request: Request, root: Root, user_id: UserId) -> list[ScenarioShown]:
+    # without the systems: a page reads one in the lab it was copied to
+    return ScenarioStore(root).offered(drafts=author(request, user_id))
 
 
 @router.get("/labs")
@@ -66,10 +73,16 @@ class LabCreate(BaseModel):
 
 
 @router.post("/labs")
-def created(body: LabCreate, root: Root, user_id: UserId, known: Known) -> OpenedLab:
-    if (scenario := known.get(body.scenario)) is None:
+def created(
+    body: LabCreate, request: Request, root: Root, user_id: UserId, known: Known
+) -> OpenedLab:
+    drafts = author(request, user_id)
+    scenario = ScenarioStore(root).startable(body.scenario, drafts=drafts)
+    # asked even with no scenario: a repeated create answers the lab it made
+    lab = LabStore(root).created(user_id, scenario, body.client_id)
+    if lab is None:
         raise HTTPException(404, "There is no such scenario.")
-    return _opened(LabStore(root).created(user_id, scenario, body.client_id), known)
+    return _opened(lab, known)
 
 
 @router.get("/labs/{lab_id}")
@@ -81,8 +94,7 @@ def one_lab(lab_id: str, root: Root, user_id: UserId, known: Known) -> OpenedLab
 
 
 def _opened(lab: Lab, known: Scenarios) -> OpenedLab:
-    scenario = known.get(lab.scenario)
-    return OpenedLab(**dict(lab), about=scenario.shown if scenario else None)
+    return OpenedLab(**dict(lab), about=known.get(lab.scenario))
 
 
 # no null character, which a text column refuses

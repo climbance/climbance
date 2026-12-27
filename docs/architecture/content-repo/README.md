@@ -1,8 +1,8 @@
 # Content repository
 
-The private repository under `content/`, where the author writes the cards and
-the knowledge modules. The seed stores both in Postgres, and the engine reads
-them from there.
+The private repository under `content/`, where the author writes the cards, the
+knowledge modules and the lab's challenges. The seed stores them in Postgres,
+and the engine reads them from there.
 
 | File | Holds |
 |---|---|
@@ -12,6 +12,7 @@ them from there.
 | [`modules.md`](modules.md) | A module's topics, subtopics and levels, where its authoring rules live, its diagrams |
 | [`questions.md`](questions.md) | A question's formats, its key and its grading |
 | [`lessons.md`](lessons.md) | Lessons and their pretests |
+| [`challenges.md`](challenges.md) | A challenge's files, its seed and who can start it |
 
 ## Cards are ingested from files
 

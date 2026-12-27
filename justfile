@@ -117,6 +117,11 @@ seed-module name="py":
     uv run climb module check {{ name }}
     uv run climb seed knowledge content/modules/{{ name }}
 
+# Seed every challenge of the lab. One whose folder is gone is retired, so the
+# source is the whole folder.
+seed-challenges source="content/challenges":
+    uv run climb seed challenges {{ source }}
+
 # --- practice ---
 
 # The drill loop: the API and the Vite dev server together, the dev server

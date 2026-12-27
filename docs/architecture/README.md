@@ -48,7 +48,7 @@ flowchart TB
     engine -.->|"pulls the submission image by digest, through the host's daemon [docker pull]"| image_registry
     engine -.->|"sends each call an assisted sitting's assistant makes, and each call a lab's worker makes [chat completions]; sends every model call served over an API [chat completions]; sends each request, pinned to one endpoint"| model_router
     engine -.->|"sends generation's calls [claude -p, codex exec]; runs each call through a CLI, pinned to its version"| subscriptions
-    engine -.->|"seeds cards and modules from content/"| content_repo
+    engine -.->|"seeds cards, modules and challenges from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| engine
     engine -->|"is dumped on a schedule and copied off the server [pg_dump]"| offsite_dumps
 ```
@@ -93,7 +93,7 @@ flowchart TB
     cli -.->|"sends every model call served over an API [chat completions]"| model_router
     cli -.->|"sends generation's calls [claude -p, codex exec]"| subscriptions
     cli -->|"writes the corpus and the by-hand records [SSH tunnel]"| database
-    cli -.->|"seeds cards and modules from content/"| content_repo
+    cli -.->|"seeds cards, modules and challenges from content/"| content_repo
     image_registry -->|"supplies the image the server deploys [docker pull by digest]"| api
     database -->|"is dumped on a schedule and copied off the server [pg_dump]"| offsite_dumps
 ```
@@ -281,12 +281,12 @@ flowchart TB
         eval_set["Eval set<br/>Holds the hand-claimed attempts adjudicated against a frontier model, and scores each classifier configuration against them."]
         generation["Generation<br/>Writes each problem through its six call sites, and lands it with its cases and its solutions."]
         difficulty["Difficulty<br/>Judges each statement's rating, corrects it to the contest scale on the anchors, and stores each problem's rating."]
-        seed["Seed<br/>Reads the authored cards and modules from content/, and refreshes the content tables from them."]
+        seed["Seed<br/>Reads the authored cards, modules and challenges from content/, and refreshes the content tables from them."]
         seam_checks["Seam checks<br/>Lists the stored rows breaking each hand-off between two features, read-only."]
         matcher["Matcher<br/>Reads a canonical beside its statement and names the card templates it displays."]
         calls["Calls<br/>Sends every model call through one transport, each pinned to one endpoint, and appends it to the call log."]
     end
-    seed -.->|"seeds cards and modules from content/"| content_repo
+    seed -.->|"seeds cards, modules and challenges from content/"| content_repo
     seed -->|"refreshes the content tables"| database
     classifier -->|"asks which techniques the code used"| calls
     classifier -->|"appends a machine attempt claim"| database
@@ -360,7 +360,7 @@ and each component is a file named by its id.
 | [`sandbox/`](sandbox/README.md) | The container a run happens in, a child per case, gVisor, the model gateway, and generation's recordings |
 | [`database/`](database/README.md) | The one Postgres store, the data-class table as an index of every record, the tables and the migrations, the schema graph of every table's foreign keys and owner, generated from the declared tables, and the seam rules: each hand-off between two features as a set of rows that should be empty |
 | [`proxy/`](proxy/README.md) | Caddy, its certificates and why it serves no files |
-| [`content-repo/`](content-repo/README.md) | Cards, the card graph, how a card and a subtopic share a technique, modules, questions, lessons |
+| [`content-repo/`](content-repo/README.md) | Cards, the card graph, how a card and a subtopic share a technique, modules, questions, lessons, the lab's challenges |
 | [`core-package/`](core-package/README.md) | The three layers of the shared core, the fixtures, every screen of the web app, and the knowledge module's rules |
 | [`shared-editor/`](shared-editor/README.md) | The CodeMirror setup for editing Python that the web app imports |
 | [`web-app/`](web-app/README.md) | App routes, the shared shell and layout, page behavior, and the design system |

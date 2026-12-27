@@ -58,15 +58,18 @@ class LabStore:
             held = self._used(user_id)
         return self.get(user_id, held[0][0])
 
-    def created(self, user_id: str, scenario: Scenario, client_id: str) -> Lab:
-        """A new lab, or the one this `client_id` created before."""
+    def created(self, user_id: str, scenario: Scenario | None, client_id: str) -> Lab | None:
+        """A new lab, or the one this `client_id` created before. None where
+        there is neither."""
         with self.root.begin() as conn:
             _one_at_a_time(conn, user_id)
             before = select(labs.c.id).where(
                 labs.c.user_id == user_id, labs.c.client_id == client_id
             )
-            lab_id = conn.scalar(before) or _copied(conn, user_id, scenario, client_id)
-        return self.get(user_id, lab_id)
+            lab_id = conn.scalar(before)
+            if lab_id is None and scenario is not None:
+                lab_id = _copied(conn, user_id, scenario, client_id)
+        return None if lab_id is None else self.get(user_id, lab_id)
 
     def listed(self, user_id: str, scenarios: Scenarios) -> list[ListedLab]:
         """The latest used first."""
@@ -75,7 +78,7 @@ class LabStore:
                 id=lab_id,
                 created_at=created_at,
                 used_at=used_at,
-                scenario=found.shown if (found := scenarios.get(scenario)) else None,
+                scenario=scenarios.get(scenario),
             )
             for lab_id, created_at, scenario, used_at in self._used(user_id)
         ]

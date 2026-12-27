@@ -64,8 +64,12 @@ scenario its lab came from.
   scenario leaves the learner's work alone.
 - **A lab stores the scenario's id, and its goal is read from the scenario.** A
   corrected goal then reaches the labs already started.
-- **A lab whose scenario is gone still opens**, with `about` null. The stored
-  id is no foreign key, so a scenario can be dropped.
+- **The challenges are [seeded](../content-repo/challenges.md) from the private
+  content.** A retired challenge can no longer be started, and its labs keep
+  its title and goal. A create repeated after the retirement still answers its
+  lab.
+- **A lab whose scenario the store lacks still opens**, with `about` null. The
+  stored id is no foreign key, since the open lab has no row.
 - **A new lab records the system as its first revision**, so an edit made
   before any request can be discarded.
 

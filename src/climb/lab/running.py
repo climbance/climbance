@@ -92,7 +92,7 @@ class LabRuns:
         # ends a request a stopped server left running, which would refuse this
         await run_sync(self.latest, user_id, lab_id)
         system, inputs = system_of(lab, versions)
-        _fits(inputs)
+        fits(inputs)
         if lab_id in self._live:
             raise Busy(lab_id)
         # held from here, so a second send meanwhile loads no code
@@ -274,7 +274,7 @@ class LabRuns:
         return read(self._history, record, live.clock)
 
 
-def _fits(inputs: dict[str, JsonValue]) -> None:
+def fits(inputs: dict[str, JsonValue]) -> None:
     try:
         size = len(json.dumps(inputs, ensure_ascii=False, allow_nan=False).encode())
     except ValueError as unwritable:

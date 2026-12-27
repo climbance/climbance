@@ -1,0 +1,191 @@
+import asyncio
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from commands import connected, run_cli
+from helpers import authoring
+
+from climb.lab.challenges import ScenarioStore
+from climb.lab.seed import FILE, NoChallenges, read_challenge, seed_challenges
+
+CONTENT = Path(__file__).parents[1] / "content" / "challenges"
+
+TOML = """
+title = "Add one"
+description = "A sum is wrong."
+goal = "Every sum is right."
+output = "add"
+{extra}
+[inputs]
+n = {n}
+{more}
+[[connections]]
+source = "n"
+worker = "add"
+input = "n"
+"""
+ADD = "def add(n):\n    return n + 2\n"
+
+
+def authored(source: Path, slug: str = "add-one", *, code=ADD, n="3", extra="", more="", **files):
+    """A challenge's folder. `files` are others in it, `__` for the dot."""
+    folder = source / slug
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / FILE).write_text(TOML.format(n=n, extra=extra, more=more))
+    (folder / "add.py").write_text(code)
+    for name, content in files.items():
+        (folder / name.replace("__", ".")).write_text(content)
+    return folder
+
+
+def seeded(source: Path, database):
+    return asyncio.run(seed_challenges(source, root=database))
+
+
+def test_a_seeded_challenge_is_offered_and_starts_a_lab(database, tmp_path):
+    authored(tmp_path)
+    assert seeded(tmp_path, database).ingested == ["add-one"]
+    assert seeded(tmp_path, database).unchanged == ["add-one"]
+
+    author = authoring(database, "local")
+    assert [each["id"] for each in author.get("/api/lab/scenarios").json()] == [
+        "open-lab",
+        "add-one",
+    ]
+    lab = author.post("/api/labs", json={"scenario": "add-one", "client_id": "c1"}).json()
+    assert [(each["name"], each["code"]) for each in lab["workers"]] == [("add", ADD)]
+    assert [(each["name"], each["text"]) for each in lab["inputs"]] == [("n", "3")]
+
+
+def test_a_corrected_goal_reaches_a_lab_and_its_code_stays(database, tmp_path):
+    folder = authored(tmp_path)
+    seeded(tmp_path, database)
+    author = authoring(database, "local")
+    before = author.post("/api/labs", json={"scenario": "add-one", "client_id": "c1"}).json()
+
+    corrected = (folder / FILE).read_text().replace("Every sum is right.", "Add one.")
+    authored(tmp_path, code=ADD.replace("2", "3"))
+    (folder / FILE).write_text(corrected)
+    assert seeded(tmp_path, database).updated == ["add-one"]
+
+    after = author.get(f"/api/labs/{before['id']}").json()
+    assert after == before | {"about": before["about"] | {"goal": "Add one."}}
+
+
+def test_a_challenge_is_retired_with_its_folder_and_comes_back(database, tmp_path):
+    authored(tmp_path)
+    authored(tmp_path, "add-two")
+    seeded(tmp_path, database)
+    store = ScenarioStore(database)
+
+    shutil.rmtree(tmp_path / "add-two")
+    assert seeded(tmp_path, database).retired == ["add-two"]
+    assert seeded(tmp_path, database).retired == []
+    assert store.startable("add-two", drafts=True) is None
+    assert "add-two" in store.shown()
+
+    authored(tmp_path, "add-two")
+    assert seeded(tmp_path, database).updated == ["add-two"]
+    assert store.startable("add-two", drafts=False) is not None
+
+
+def test_a_refused_challenge_stays_as_stored_and_the_others_are_seeded(database, tmp_path):
+    authored(tmp_path)
+    seeded(tmp_path, database)
+    before = ScenarioStore(database).challenges()["add-one"]
+
+    authored(tmp_path, code="def add(m):\n    return m\n")
+    authored(tmp_path, "add-two")
+    result = seeded(tmp_path, database)
+
+    assert (result.ingested, result.retired) == (["add-two"], [])
+    (refused,) = result.refused
+    assert refused.challenge == "add-one" and "no connection to its input m" in refused.reason
+    assert ScenarioStore(database).challenges()["add-one"] == before
+
+
+def test_a_sample_that_changes_its_type_alone_is_an_update(database, tmp_path):
+    """Python takes 1 and true for equal."""
+    authored(tmp_path, n="1")
+    seeded(tmp_path, database)
+    authored(tmp_path, n="true")
+    assert seeded(tmp_path, database).updated == ["add-one"]
+
+
+@pytest.mark.parametrize(
+    ("changed", "said"),
+    [
+        ({"slug": "open-lab"}, "the engine's own"),
+        ({"slug": "Add_One"}, "pattern"),
+        ({"extra": "cases = []"}, "cases"),
+        ({"extra": "names = {}"}, "names"),
+        ({"extra": 'draft = "perhaps"'}, "draft"),
+        ({"code": "def other(n):\n    return n\n"}, "add.py holds def other"),
+        ({"code": "def add(n:\n"}, "did not load"),
+        ({"n": '{ file = "gone.md" }'}, "gone.md, which is not in the folder"),
+        ({"n": '{ file = "../add-one/add.py" }'}, "not in the folder"),
+        ({"n": '{ file = "n.csv" }', "n__csv": "1"}, "not a .md, .txt or .json file"),
+        ({"n__md": "1"}, "no input reads n.md"),
+        ({"n": '"\\u0000"'}, "null character"),
+        ({"n": "nan"}, "cannot be kept as JSON"),
+        ({"more": "m = 1", "n": '"' + "a" * (1 << 20) + '"'}, "over the limit"),
+        ({"n": ""}, "Invalid value"),
+    ],
+)
+def test_a_wrong_challenge_is_refused_with_its_reason(database, tmp_path, changed, said):
+    authored(tmp_path, **{"slug": "add-one"} | changed)
+    (refused,) = seeded(tmp_path, database).refused
+    assert said in refused.reason
+    assert ScenarioStore(database).challenges() == {}
+
+
+def test_a_folder_without_its_toml_is_refused(database, tmp_path):
+    authored(tmp_path)
+    (tmp_path / "empty").mkdir()
+    assert [each.reason for each in seeded(tmp_path, database).refused] == [f"no {FILE}"]
+
+
+@pytest.mark.parametrize(
+    ("file", "content", "sample"),
+    [("n__md", "one\n\n", "one\n"), ("n__txt", "one", "one"), ("n__json", "[null]", [None])],
+)
+def test_an_input_is_read_from_its_file(tmp_path, file, content, sample):
+    """One line break ends a text file, and any other is the sample's own."""
+    n = f'{{ file = "{file.replace("__", ".")}" }}'
+    folder = authored(tmp_path, n=n, **{file: content, "__DS_Store": ""})
+    assert asyncio.run(read_challenge(folder)).inputs == {"n": sample}
+
+
+def test_a_source_with_no_challenge_retires_nothing(database, tmp_path):
+    authored(tmp_path / "right")
+    seeded(tmp_path / "right", database)
+    (tmp_path / "wrong" / "module").mkdir(parents=True)
+
+    with pytest.raises(NoChallenges):
+        seeded(tmp_path / "wrong", database)
+    assert not ScenarioStore(database).challenges()["add-one"].retired
+
+
+def test_the_command_prints_its_summary_and_fails_on_a_refusal(
+    database, tmp_path, monkeypatch, capsys
+):
+    connected(database, monkeypatch)
+    authored(tmp_path)
+    run_cli(monkeypatch, "seed", "challenges", str(tmp_path))
+    assert json.loads(capsys.readouterr().out)["ingested"] == ["add-one"]
+
+    authored(tmp_path, code="")
+    with pytest.raises(SystemExit) as refused:
+        run_cli(monkeypatch, "seed", "challenges", str(tmp_path))
+    assert refused.value.code == 1
+
+    with pytest.raises(SystemExit) as missing:
+        run_cli(monkeypatch, "seed", "challenges", str(tmp_path / "gone"))
+    assert missing.value.code == 2
+
+
+@pytest.mark.skipif(not CONTENT.is_dir(), reason="the content is private")
+def test_the_authored_challenges_are_all_accepted(database):
+    assert seeded(CONTENT, database).refused == []

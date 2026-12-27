@@ -1,0 +1,51 @@
+{
+  "description": "A seeded challenge. `system` names its parts by name, and is read\nthrough `climb.lab.system`.",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "draft": {
+      "title": "Draft",
+      "type": "boolean"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "inputs": {
+      "additionalProperties": true,
+      "title": "Inputs",
+      "type": "object"
+    },
+    "retired": {
+      "title": "Retired",
+      "type": "boolean"
+    },
+    "system": {
+      "additionalProperties": true,
+      "title": "System",
+      "type": "object"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "description",
+    "goal",
+    "system",
+    "inputs",
+    "draft",
+    "retired"
+  ],
+  "title": "LabChallenge",
+  "type": "object"
+}

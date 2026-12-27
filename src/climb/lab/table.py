@@ -2,6 +2,7 @@
 write changes: `docs/architecture/api/lab.md`."""
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Column,
     Double,
@@ -42,6 +43,22 @@ labs = Table(
         deferrable=True,
         initially="DEFERRED",
     ),
+)
+
+# labs name a challenge without a key, since the open lab has no row
+lab_challenges = Table(
+    "lab_challenges",
+    metadata,
+    # the slug of its folder
+    Column("id", Text, primary_key=True),
+    Column("title", Text, nullable=False),
+    Column("description", Text, nullable=False),
+    Column("goal", Text, nullable=False),
+    # JSON, where JSONB loses the order of the functions and a sample's fields
+    Column("system", JSON, nullable=False),
+    Column("inputs", JSON, nullable=False),
+    Column("draft", Boolean, nullable=False),
+    Column("retired", Boolean, nullable=False),
 )
 
 # an id is unique in its lab alone, since a page can mint one

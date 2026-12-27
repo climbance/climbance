@@ -1,11 +1,12 @@
 import pytest
-from helpers import browsing
+from helpers import authoring, browsing
 from pydantic import ValidationError
-from sqlalchemy import func, select, text, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from test_lab_system import (
     CHAIN,
     SINGLE,
+    challenge,
     ended,
     id_of,
     laid,
@@ -15,10 +16,11 @@ from test_lab_system import (
     versions,
 )
 
+from climb.lab.challenges import ScenarioStore
 from climb.lab.current import LabStore
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ScenarioType
-from climb.lab.table import lab_parts, labs
+from climb.lab.table import lab_challenges, lab_parts, labs
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -58,8 +60,13 @@ def test_the_first_visit_creates_an_open_lab(lab, database):
 
 
 def known(client, *scenarios) -> None:
-    """The scenarios the engine holds from now on."""
-    client.app.state.lab_scenarios = {each.id: each for each in (OPEN_LAB, *scenarios)}
+    """The challenges the store offers from now on."""
+    store = ScenarioStore(client.app.state.root)
+    kept = [each.id for each in scenarios]
+    store.write(
+        [challenge(each) for each in scenarios],
+        retired=[each for each in store.challenges() if each not in kept],
+    )
 
 
 def create(client, scenario_id: str, client_id: str):
@@ -124,13 +131,46 @@ def test_a_corrected_goal_reaches_a_lab_and_its_system_stays(lab):
     assert after["workers"] == before["workers"]
 
 
-def test_a_lab_opens_once_its_scenario_is_gone(lab):
+def test_a_lab_keeps_the_goal_of_a_retired_challenge(lab):
     known(lab, scenario())
     before = create(lab, "add-one", "c1").json()
     known(lab)
 
+    assert create(lab, "add-one", "c2").status_code == 404
+    # a create whose answer was lost before the retirement
+    assert create(lab, "add-one", "c1").json() == before
+    assert lab.get(f"/api/labs/{before['id']}").json() == before
+    listed = [each["scenario"]["goal"] for each in lab.get("/api/labs").json()]
+    assert listed == ["Every sum is right."]
+
+
+def test_a_lab_opens_with_its_scenario_missing(lab, database):
+    known(lab, scenario())
+    before = create(lab, "add-one", "c1").json()
+    with database.begin() as conn:
+        conn.execute(delete(lab_challenges))
+
     assert lab.get(f"/api/labs/{before['id']}").json() == before | {"about": None}
     assert [each["scenario"] for each in lab.get("/api/labs").json()] == [None]
+
+
+def test_a_draft_is_the_author_s_alone(lab, database):
+    drafted = challenge(scenario()).model_copy(update={"draft": True})
+    ScenarioStore(database).write([drafted], retired=[])
+
+    shown = lab.get("/api/lab/scenarios").json()
+    assert [each["id"] for each in shown] == ["open-lab"]
+    assert create(lab, "add-one", "c1").status_code == 404
+
+    author = authoring(database, "local")
+    author.app.state.dev_user = "local"
+    offered = author.get("/api/lab/scenarios").json()
+    # the system stays out, whatever the scenario
+    assert [set(each) for each in offered] == [
+        {"id", "type", "title", "description", "goal"} for _ in offered
+    ]
+    assert [each["id"] for each in offered] == ["open-lab", "add-one"]
+    assert create(author, "add-one", "c1").json()["about"] == offered[1]
 
 
 @pytest.mark.parametrize(

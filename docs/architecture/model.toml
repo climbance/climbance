@@ -651,6 +651,7 @@ src = [
     "src/climb/lab/clock.py",
     "src/climb/lab/current.py",
     "src/climb/lab/calling.py",
+    "src/climb/lab/challenges.py",
     "src/climb/lab/credits.py",
     "src/climb/lab/flow.py",
     "src/climb/lab/hosted.py",
@@ -792,7 +793,7 @@ id = "seed"
 kind = "component"
 container = "cli"
 name = "Seed"
-role = "Reads the authored cards and modules from `content/`, and refreshes the content tables from them."
+role = "Reads the authored cards, modules and challenges from `content/`, and refreshes the content tables from them."
 doc = "cli/seed.md"
 src = [
     "src/climb/cards/**",
@@ -810,11 +811,12 @@ src = [
     "src/climb/cli/seed.py",
     "src/climb/schema/authored.py",
     "src/climb/schema/card.py",
+    "src/climb/lab/seed.py",
     "src/climb/schema/seed.py",
 ]
 tables = [
-    "card_requirements", "card_templates", "cards", "concepts", "diagrams", "lessons", "modules",
-    "questions", "subtopics", "template_cases", "topics",
+    "card_requirements", "card_templates", "cards", "concepts", "diagrams", "lab_challenges",
+    "lessons", "modules", "questions", "subtopics", "template_cases", "topics",
 ]
 
 [[element]]
@@ -1472,7 +1474,7 @@ technology = "SSH tunnel"
 [[relation]]
 from = "seed"
 to = "content-repo"
-label = "seeds cards and modules from `content/`"
+label = "seeds cards, modules and challenges from `content/`"
 access = "reads"
 
 [[relation]]

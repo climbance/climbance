@@ -2525,6 +2525,28 @@
         }
       }
     },
+    "/api/lab/scenarios": {
+      "get": {
+        "summary": "Scenarios",
+        "operationId": "scenarios_api_lab_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioShown"
+                  },
+                  "type": "array",
+                  "title": "Response Scenarios Api Lab Scenarios Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs": {
       "get": {
         "summary": "Listed",

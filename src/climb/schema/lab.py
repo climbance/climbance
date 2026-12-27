@@ -78,6 +78,24 @@ class Lab(BaseModel):
     connections: list[LabConnection]
 
 
+class LabChallenge(BaseModel):
+    """A seeded challenge. `system` names its parts by name, and is read
+    through `climb.lab.system`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    title: str
+    description: str
+    goal: str
+    system: dict[str, Any]
+    inputs: dict[str, Any]
+    # shown to the author alone
+    draft: bool
+    # its folder is gone: no longer offered, and kept for the labs it started
+    retired: bool
+
+
 class LabRevision(BaseModel):
     """One fixed version of a learner's system. `revision` is its hash."""
 
@@ -214,6 +232,7 @@ __all__ = [
     "EditedWorker",
     "InputKind",
     "Lab",
+    "LabChallenge",
     "LabConnection",
     "LabDelivery",
     "LabInput",
