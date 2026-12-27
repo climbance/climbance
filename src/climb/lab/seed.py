@@ -4,6 +4,8 @@
 import ast
 import json
 import tomllib
+from collections import Counter
+from collections.abc import Collection
 from pathlib import Path
 from typing import Annotated
 
@@ -26,6 +28,7 @@ from climb.schema.lab import OPEN_LAB_ID, LabChallenge
 from climb.storage import Database
 
 FILE = "challenge.toml"
+ORDER = "order.toml"
 SLUG = TypeAdapter(Annotated[str, Field(max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")])
 
 # no null character, which a text column refuses
@@ -48,6 +51,12 @@ class ChallengeFile(BaseModel):
     output: Name
 
 
+class OrderFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    order: list[str]
+
+
 class RefusedChallenge(BaseModel):
     challenge: str
     reason: str
@@ -61,8 +70,8 @@ class ChallengeSeedResult(BaseModel):
     refused: list[RefusedChallenge] = []
 
 
-class NoChallenges(ValueError):
-    """The folder holds none, so it is likely the wrong one."""
+class WrongSource(ValueError):
+    """The folder as a whole is refused, and nothing is stored."""
 
 
 async def seed_challenges(source: Path, *, root: Database) -> ChallengeSeedResult:
@@ -70,7 +79,8 @@ async def seed_challenges(source: Path, *, root: Database) -> ChallengeSeedResul
     retired."""
     folders = {each.name: each for each in sorted(source.iterdir()) if each.is_dir()}
     if not any((folder / FILE).is_file() for folder in folders.values()):
-        raise NoChallenges(f"{source} holds no folder with a {FILE}")
+        raise WrongSource(f"{source} holds no folder with a {FILE}")
+    order = _ordered(source, folders)
 
     store = ScenarioStore(root)
     stored = store.challenges()
@@ -78,7 +88,9 @@ async def seed_challenges(source: Path, *, root: Database) -> ChallengeSeedResul
     changed: list[LabChallenge] = []
     for slug, folder in folders.items():
         try:
-            read = await read_challenge(folder)
+            if slug not in order:
+                raise ValueError(f"{ORDER} does not name it")
+            read = await read_challenge(folder, order.index(slug))
         # a wrong value, system, function, TOML or JSON
         except (ValueError, OSError) as wrong:
             result.refused.append(RefusedChallenge(challenge=slug, reason=_reason(wrong)))
@@ -97,7 +109,21 @@ async def seed_challenges(source: Path, *, root: Database) -> ChallengeSeedResul
     return result
 
 
-async def read_challenge(folder: Path) -> LabChallenge:
+def _ordered(source: Path, folders: Collection[str]) -> list[str]:
+    try:
+        order = OrderFile.model_validate(tomllib.loads((source / ORDER).read_text())).order
+    except FileNotFoundError:
+        raise WrongSource(f"{source} holds no {ORDER}") from None
+    except ValueError as wrong:
+        raise WrongSource(f"{ORDER}: {_reason(wrong)}") from None
+    if gone := [slug for slug in order if slug not in folders]:
+        raise WrongSource(f"{ORDER} names {', '.join(gone)}, which has no folder")
+    if twice := [slug for slug, times in Counter(order).items() if times > 1]:
+        raise WrongSource(f"{ORDER} names {', '.join(twice)} twice")
+    return order
+
+
+async def read_challenge(folder: Path, position: int) -> LabChallenge:
     slug = SLUG.validate_python(folder.name)
     if slug == OPEN_LAB_ID:
         raise ValueError(f"{slug} is the engine's own scenario")
@@ -132,7 +158,7 @@ async def read_challenge(folder: Path) -> LabChallenge:
         inputs=inputs,
     )
     held = scenario.model_dump(exclude={"type": True, "system": {"names"}})
-    return LabChallenge(**held, draft=authored.draft, retired=False)
+    return LabChallenge(**held, draft=authored.draft, position=position, retired=False)
 
 
 def _named(inputs: dict[str, JsonValue]) -> dict[str, str]:

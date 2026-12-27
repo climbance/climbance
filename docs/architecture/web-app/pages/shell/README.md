@@ -72,8 +72,7 @@ the error screen that replaces a page that threw.
 - **The toolbar links back to the source.** Regular practice puts the
   problem title above its statement. Other workspaces show their title in
   the toolbar. Every toolbar opens with the brand's symbol at 24px, before
-  the link back. The lab has no link back, since its symbol leads to the
-  app's home. Session controls, the theme menu and the account menu follow.
+  the link back. Session controls, the theme menu and the account menu follow.
 - **On a desk the panels fill the window, and each scrolls on its own.**
   The brief reads on the left, and the editor and its actions on the right.
   An assisted sitting adds a third column for the assistant. The page itself

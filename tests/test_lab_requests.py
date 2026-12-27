@@ -17,6 +17,7 @@ from test_lab_system import (
     PAIR,
     SINGLE,
     built,
+    current,
     ended,
     id_of,
     laid,
@@ -47,11 +48,11 @@ def direct(monkeypatch):
 
 def latest(client: TestClient):
     """The latest request of the user's one lab."""
-    return client.get(f"/api/labs/{client.get('/api/lab').json()['id']}/requests/latest")
+    return client.get(f"/api/labs/{current(client)['id']}/requests/latest")
 
 
 def latest_lab(client: TestClient) -> str:
-    return client.get("/api/lab").json()["id"]
+    return current(client)["id"]
 
 
 def counted(database, table) -> int:
@@ -219,7 +220,7 @@ def told(stream):
 
 
 def start(client):
-    lab = client.get("/api/lab").json()
+    lab = current(client)
     body = {"client_id": uuid4().hex, "versions": versions(lab)}
     return client.post(f"/api/labs/{lab['id']}/requests", json=body).json()
 
@@ -303,7 +304,7 @@ def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
     laptop, phone = watched
     root = f"/api/labs/{latest_lab(laptop)}"
     code = "import time\n\n\ndef split(report):\n    time.sleep(1)\n    return []\n"
-    splitter = id_of(phone.get("/api/lab").json(), "splitter")
+    splitter = id_of(current(phone), "splitter")
     phone.put(f"{root}/workers/{splitter}", json={"code": code, "version": 1})
     with laptop.stream("GET", f"{root}/changes") as stream:
         changes = told(stream)
@@ -444,7 +445,7 @@ def test_a_lab_is_its_owner_s_alone(lab, database):
 
 def test_each_lab_keeps_its_own_history(lab, database):
     """One id may name a request in each, and neither lab reads the other's."""
-    first, first_id = run(lab, SINGLE), lab.get("/api/lab").json()["id"]
+    first, first_id = run(lab, SINGLE), current(lab)["id"]
     second_id = "l2"
     with database.begin() as conn:
         conn.execute(
@@ -514,7 +515,8 @@ def test_a_send_whose_connection_dropped_is_recorded(database, serve):
         cookies={SESSION_COOKIE: opened(database, USER)},
     )
     system = built({"a": slow}, "n > a.n", output="a")
-    held = LabStore(database).opened(USER, scenario(system))
+    held = LabStore(database).created(USER, scenario(system), "c1")
+    assert held is not None
     lab_id, shown = held.id, versions(held.model_dump())
     with client:
         with pytest.raises(httpx.ReadTimeout):

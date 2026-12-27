@@ -62,6 +62,7 @@ lab_challenges = Table(
     Column("system", JSON, nullable=False),
     Column("inputs", JSON, nullable=False),
     Column("draft", Boolean, nullable=False),
+    Column("position", Integer, nullable=False),
     Column("retired", Boolean, nullable=False),
 )
 

@@ -90,6 +90,7 @@ flowchart LR
         core_graph["graph"]
         core_grid["grid"]
         core_home["home"]
+        core_labstart["labstart"]
         core_layout["layout"]
         core_learner["learner"]
         core_lessonbank["lessonbank"]
@@ -179,6 +180,8 @@ flowchart LR
     core_fundamentals --> core_studynext
     core_home --> core_queue
     core_home --> core_screens
+    core_labstart --> core_api
+    core_labstart --> core_words
     core_layout --> core_types
     core_learner --> core_home
     core_lessonbank --> core_bank

@@ -1009,6 +1009,7 @@ src = [
     "packages/core/src/cardpage.*",
     "packages/core/src/cardgraph.*",
     "packages/core/src/cardroute.*",
+    "packages/core/src/labstart.*",
     "packages/core/src/listing.*",
     "packages/core/src/reading.*",
     "packages/core/src/sections.*",
@@ -1215,7 +1216,7 @@ id = "web-lab"
 kind = "component"
 container = "web-app"
 name = "Web lab"
-role = "The AI Engineering home, and the lab: a system drawn on a canvas, over its latest answer and beside the part selected on it."
+role = "The AI Engineering home, where a lab is started, and the lab: a system drawn on a canvas, over its latest answer and beside the part selected on it."
 doc = "web-app/pages/lab/README.md"
 src = ["web/src/lab/*"]
 
@@ -1870,7 +1871,7 @@ access = "reads"
 [[relation]]
 from = "web-lab"
 to = "lab"
-label = "reads and edits the lab, and sends requests through it"
+label = "starts, reads and edits the labs, and sends requests through them"
 access = "writes"
 
 [[relation]]

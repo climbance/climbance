@@ -22,6 +22,10 @@
       "title": "Inputs",
       "type": "object"
     },
+    "position": {
+      "title": "Position",
+      "type": "integer"
+    },
     "retired": {
       "title": "Retired",
       "type": "boolean"
@@ -44,6 +48,7 @@
     "system",
     "inputs",
     "draft",
+    "position",
     "retired"
   ],
   "title": "LabChallenge",

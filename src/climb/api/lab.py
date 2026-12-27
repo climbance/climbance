@@ -16,7 +16,7 @@ from climb.lab.challenges import ScenarioStore
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
-from climb.lab.scenario import ListedLab, OpenedLab, Scenarios, ScenarioShown
+from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
 from climb.lab.session import SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
@@ -48,13 +48,8 @@ MOVED = "The lab changed on another device."
 MISSING = "There is no such lab."
 
 
-@router.get("/lab")
-def latest_lab(root: Root, user_id: UserId, known: Known) -> OpenedLab:
-    return _opened(LabStore(root).opened(user_id), known)
-
-
 @router.get("/lab/scenarios")
-def scenarios(request: Request, root: Root, user_id: UserId) -> list[ScenarioShown]:
+def scenarios(request: Request, root: Root, user_id: UserId) -> list[OfferedScenario]:
     # without the systems: a page reads one in the lab it was copied to
     return ScenarioStore(root).offered(drafts=author(request, user_id))
 

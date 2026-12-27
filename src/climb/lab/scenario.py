@@ -37,6 +37,11 @@ class ScenarioShown(BaseModel):
         return self
 
 
+class OfferedScenario(ScenarioShown):
+    # offered to the author alone
+    draft: bool
+
+
 class Scenario(ScenarioShown):
     """`inputs` holds the sample of each system input."""
 

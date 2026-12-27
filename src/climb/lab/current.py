@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from sqlalchemy import Column, ColumnElement, Connection, Table, func, insert, select, update
 
 from climb.ids import new_id
-from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ListedLab, Scenario, Scenarios
 from climb.lab.store import owned_labs, parts_of, revised
 from climb.lab.system import Connection as SystemConnection
@@ -47,16 +46,6 @@ class Versions(BaseModel):
 class LabStore:
     def __init__(self, root: Database) -> None:
         self.root = root
-
-    def opened(self, user_id: str, scenario: Scenario = OPEN_LAB) -> Lab:
-        """The user's latest lab, or one created on the first visit."""
-        if not (held := self._used(user_id)):
-            with self.root.begin() as conn:
-                _one_at_a_time(conn, user_id)
-                if conn.execute(owned_labs(user_id)).first() is None:
-                    _copied(conn, user_id, scenario)
-            held = self._used(user_id)
-        return self.get(user_id, held[0][0])
 
     def created(self, user_id: str, scenario: Scenario | None, client_id: str) -> Lab | None:
         """A new lab, or the one this `client_id` created before. None where
@@ -204,7 +193,7 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
 
 
 def _one_at_a_time(conn: Connection, user_id: str) -> None:
-    # two tabs on a first visit, or a create sent twice, would make two labs
+    # a create sent twice at once would make two labs
     conn.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"lab.{user_id}"))))
 
 

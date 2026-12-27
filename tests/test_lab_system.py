@@ -17,7 +17,7 @@ from climb.broker.container import LAB_ENTRY
 from climb.calls import Reply
 from climb.lab import flow, system
 from climb.lab.clock import Clock
-from climb.lab.current import LabStore, filled
+from climb.lab.current import filled
 from climb.lab.flow import NewDelivery, NewValue, Plan, Step, flowed
 from climb.lab.hosted import MODELS
 from climb.lab.models import CallFailed, LabModels
@@ -76,7 +76,15 @@ def scenario(system: System = SINGLE, **changed: JsonValue) -> Scenario:
 def challenge(of: Scenario) -> LabChallenge:
     """The scenario as the seed stores it."""
     held = of.model_dump(exclude={"type"})
-    return LabChallenge(**held, draft=False, retired=False)
+    return LabChallenge(**held, draft=False, position=0, retired=False)
+
+
+def current(client) -> dict[str, Any]:
+    """The lab last used, or a first open lab."""
+    if labs := client.get("/api/labs").json():
+        return client.get(f"/api/labs/{labs[0]['id']}").json()
+    body = {"scenario": OPEN_LAB.id, "client_id": "first"}
+    return client.post("/api/labs", json=body).json()
 
 
 def versions(lab: dict[str, Any]) -> dict[str, dict[str, int]]:
@@ -91,7 +99,7 @@ def id_of(lab: dict[str, Any], name: str) -> str:
 
 def sent(client: TestClient, client_id: str = "c1"):
     """A request through the lab as the page that just loaded it shows it."""
-    lab = client.get("/api/lab").json()
+    lab = current(client)
     body = {"client_id": client_id, "versions": versions(lab)}
     return client.post(f"/api/labs/{lab['id']}/requests", json=body)
 
@@ -99,8 +107,7 @@ def sent(client: TestClient, client_id: str = "c1"):
 def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
     """The user's lab, its parts replaced by this system and these inputs. Each
     part's id is its name."""
-    root, user_id = client.app.state.root, client.get("/api/me").json()["user_id"]
-    lab_id = LabStore(root).opened(user_id).id
+    root, lab_id = client.app.state.root, current(client)["id"]
     with root.begin() as conn:
         for table in (lab_connections, lab_inputs, lab_workers, lab_parts):
             conn.execute(delete(table).where(table.c.lab_id == lab_id))
@@ -124,7 +131,7 @@ def practising(database, user_id: str) -> Generator[TestClient]:
 
 def ended(client: TestClient, lab_id: str | None = None):
     """The lab's latest request, once it has ended."""
-    path = f"/api/labs/{lab_id or client.get('/api/lab').json()['id']}/requests/latest"
+    path = f"/api/labs/{lab_id or current(client)['id']}/requests/latest"
     deadline = time.monotonic() + 20
     while (read := client.get(path).json()) and read["state"] == "running":
         assert time.monotonic() < deadline, read

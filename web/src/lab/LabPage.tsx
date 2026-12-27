@@ -1,13 +1,14 @@
-import { LAB, OF } from '@climb/core'
-import { Navigate, useParams } from 'react-router'
+import { OF, SECTION_AI_ENGINEERING, labTitle } from '@climb/core'
+import { useParams } from 'react-router'
 
 import { api } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { WorkspaceFrame } from '@/components/CodingWorkspace'
+import { BackLink } from '@/components/BackLink'
 import { Loaded } from '@/components/Loaded'
 import { heard, type Codes } from '@/lab/answered'
 import { Workspace } from '@/lab/Workspace'
-import { LAB_PATH } from '@/lib/navSections'
+import { AI_ENGINEERING } from '@/lib/features'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // the lab with its latest request, so the values are there as it opens
@@ -37,17 +38,9 @@ type Opened = NonNullable<Awaited<ReturnType<typeof opened>>['data']>
 // `web-app/pages/lab/README.md`. The editor waits for the API's answer, so a
 // session the API refuses never sees one
 export function LabPage() {
-  const { labId } = useParams()
+  const { labId = '' } = useParams()
   const me = useLoaded((signal) => api.GET('/api/me', { signal }), 'me')
-  const lab = useLoaded<Opened | string>(
-    // with no id in the address, the lab last used, whose own address then opens
-    async (signal) => {
-      if (labId) return opened(labId, signal)
-      const { data, error } = await api.GET('/api/lab', { signal })
-      return data ? { data: data.id } : { error }
-    },
-    `lab ${labId ?? ''}`,
-  )
+  const lab = useLoaded<Opened>((signal) => opened(labId, signal), `lab ${labId}`)
   if (me.data && !me.data.features.includes('lab'))
     return (
       <div className="p-gutter">
@@ -55,10 +48,12 @@ export function LabPage() {
       </div>
     )
   const state = me.data ? lab : { retry: me.retry, error: me.error, data: undefined }
-  if (typeof state.data === 'string') return <Navigate to={`${LAB_PATH}/${state.data}`} replace />
 
   return (
-    <WorkspaceFrame title={LAB}>
+    <WorkspaceFrame
+      navigation={<BackLink to={AI_ENGINEERING} label={SECTION_AI_ENGINEERING} />}
+      title={labTitle(state.data?.lab.about)}
+    >
       {state.data ? (
         <Workspace key={state.data.lab.id} lab={state.data.lab} opened={state.data.latest} starter={state.data.starter} />
       ) : (

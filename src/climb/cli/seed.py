@@ -9,7 +9,7 @@ from typing import Any
 
 from climb.cards import CardStore, seed_cards
 from climb.knowledge import read_module, seed_module, seeded_modules, seeded_subtopics
-from climb.lab.seed import NoChallenges, seed_challenges
+from climb.lab.seed import WrongSource, seed_challenges
 from climb.lab.session import SessionFailed
 from climb.storage import Database
 
@@ -65,7 +65,7 @@ def _module(source: str, parser: argparse.ArgumentParser, root: Database) -> Non
 def _challenges(source: str, parser: argparse.ArgumentParser, root: Database) -> None:
     try:
         result = asyncio.run(seed_challenges(Path(source), root=root))
-    except (OSError, NoChallenges, SessionFailed) as exc:
+    except (OSError, WrongSource, SessionFailed) as exc:
         parser.exit(2, f"seed: {exc}\n")
     print(result.model_dump_json(indent=2))
     if result.refused:

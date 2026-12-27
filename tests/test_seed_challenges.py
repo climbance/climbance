@@ -8,7 +8,7 @@ from commands import connected, run_cli
 from helpers import authoring
 
 from climb.lab.challenges import ScenarioStore
-from climb.lab.seed import FILE, NoChallenges, read_challenge, seed_challenges
+from climb.lab.seed import FILE, ORDER, WrongSource, read_challenge, seed_challenges
 
 CONTENT = Path(__file__).parents[1] / "content" / "challenges"
 
@@ -40,7 +40,13 @@ def authored(source: Path, slug: str = "add-one", *, code=ADD, n="3", extra="", 
     return folder
 
 
-def seeded(source: Path, database):
+def ordered(source: Path, *slugs: str) -> None:
+    (source / ORDER).write_text(f"order = {json.dumps(slugs)}")
+
+
+def seeded(source: Path, database, *order: str):
+    """In this order, or by slug."""
+    ordered(source, *(order or sorted(each.name for each in source.iterdir() if each.is_dir())))
     return asyncio.run(seed_challenges(source, root=database))
 
 
@@ -50,10 +56,8 @@ def test_a_seeded_challenge_is_offered_and_starts_a_lab(database, tmp_path):
     assert seeded(tmp_path, database).unchanged == ["add-one"]
 
     author = authoring(database, "local")
-    assert [each["id"] for each in author.get("/api/lab/scenarios").json()] == [
-        "open-lab",
-        "add-one",
-    ]
+    offered = author.get("/api/lab/scenarios").json()
+    assert [each["id"] for each in offered] == ["add-one", "open-lab"]
     lab = author.post("/api/labs", json={"scenario": "add-one", "client_id": "c1"}).json()
     assert [(each["name"], each["code"]) for each in lab["workers"]] == [("add", ADD)]
     assert [(each["name"], each["text"]) for each in lab["inputs"]] == [("n", "3")]
@@ -147,6 +151,45 @@ def test_a_folder_without_its_toml_is_refused(database, tmp_path):
     assert [each.reason for each in seeded(tmp_path, database).refused] == [f"no {FILE}"]
 
 
+def test_the_challenges_are_offered_in_the_authored_order(database, tmp_path):
+    for slug in ("a", "b", "c"):
+        authored(tmp_path, slug)
+    seeded(tmp_path, database, "c", "a", "b")
+
+    def offered() -> list[str]:
+        return [each.id for each in ScenarioStore(database).offered(drafts=False)]
+
+    assert offered() == ["c", "a", "b", "open-lab"]
+    assert seeded(tmp_path, database, "b", "a", "c").updated == ["b", "c"]
+    assert offered() == ["b", "a", "c", "open-lab"]
+
+
+def test_a_challenge_the_order_leaves_out_is_refused(database, tmp_path):
+    authored(tmp_path)
+    authored(tmp_path, "add-two")
+    (refused,) = seeded(tmp_path, database, "add-one").refused
+    assert (refused.challenge, refused.reason) == ("add-two", f"{ORDER} does not name it")
+
+
+@pytest.mark.parametrize(
+    ("order", "said"),
+    [
+        (None, "holds no order.toml"),
+        ('order = ["add-one", "gone"]', "names gone, which has no folder"),
+        ('order = ["add-one", "add-one"]', "names add-one twice"),
+        ("order = 1", "valid list"),
+        ("order", "order.toml: "),
+    ],
+)
+def test_a_wrong_order_stores_nothing(database, tmp_path, order, said):
+    authored(tmp_path)
+    if order is not None:
+        (tmp_path / ORDER).write_text(order)
+    with pytest.raises(WrongSource, match=said):
+        asyncio.run(seed_challenges(tmp_path, root=database))
+    assert ScenarioStore(database).challenges() == {}
+
+
 @pytest.mark.parametrize(
     ("file", "content", "sample"),
     [("n__md", "one\n\n", "one\n"), ("n__txt", "one", "one"), ("n__json", "[null]", [None])],
@@ -155,7 +198,7 @@ def test_an_input_is_read_from_its_file(tmp_path, file, content, sample):
     """One line break ends a text file, and any other is the sample's own."""
     n = f'{{ file = "{file.replace("__", ".")}" }}'
     folder = authored(tmp_path, n=n, **{file: content, "__DS_Store": ""})
-    assert asyncio.run(read_challenge(folder)).inputs == {"n": sample}
+    assert asyncio.run(read_challenge(folder, 0)).inputs == {"n": sample}
 
 
 def test_a_source_with_no_challenge_retires_nothing(database, tmp_path):
@@ -163,7 +206,7 @@ def test_a_source_with_no_challenge_retires_nothing(database, tmp_path):
     seeded(tmp_path / "right", database)
     (tmp_path / "wrong" / "module").mkdir(parents=True)
 
-    with pytest.raises(NoChallenges):
+    with pytest.raises(WrongSource):
         seeded(tmp_path / "wrong", database)
     assert not ScenarioStore(database).challenges()["add-one"].retired
 
@@ -173,6 +216,7 @@ def test_the_command_prints_its_summary_and_fails_on_a_refusal(
 ):
     connected(database, monkeypatch)
     authored(tmp_path)
+    ordered(tmp_path, "add-one")
     run_cli(monkeypatch, "seed", "challenges", str(tmp_path))
     assert json.loads(capsys.readouterr().out)["ingested"] == ["add-one"]
 
@@ -188,4 +232,4 @@ def test_the_command_prints_its_summary_and_fails_on_a_refusal(
 
 @pytest.mark.skipif(not CONTENT.is_dir(), reason="the content is private")
 def test_the_authored_challenges_are_all_accepted(database):
-    assert seeded(CONTENT, database).refused == []
+    assert asyncio.run(seed_challenges(CONTENT, root=database)).refused == []

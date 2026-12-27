@@ -2507,24 +2507,6 @@
         }
       }
     },
-    "/api/lab": {
-      "get": {
-        "summary": "Latest Lab",
-        "operationId": "latest_lab_api_lab_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OpenedLab"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/lab/scenarios": {
       "get": {
         "summary": "Scenarios",
@@ -2536,7 +2518,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ScenarioShown"
+                    "$ref": "#/components/schemas/OfferedScenario"
                   },
                   "type": "array",
                   "title": "Response Scenarios Api Lab Scenarios Get"
@@ -7672,6 +7654,50 @@
         ],
         "title": "Offered",
         "description": "What the login page offers."
+      },
+      "OfferedScenario": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "draft": {
+            "type": "boolean",
+            "title": "Draft"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "description",
+          "draft"
+        ],
+        "title": "OfferedScenario"
       },
       "OpenGrade": {
         "type": "string",

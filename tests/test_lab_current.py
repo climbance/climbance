@@ -7,6 +7,7 @@ from test_lab_system import (
     CHAIN,
     SINGLE,
     challenge,
+    current,
     ended,
     id_of,
     laid,
@@ -17,7 +18,6 @@ from test_lab_system import (
 )
 
 from climb.lab.challenges import ScenarioStore
-from climb.lab.current import LabStore
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ScenarioType
 from climb.lab.table import lab_challenges, lab_parts, labs
@@ -34,16 +34,16 @@ def lab(database, monkeypatch):
 
 
 def put(client, part: str, json: dict):
-    return client.put(f"/api/labs/{client.get('/api/lab').json()['id']}/{part}", json=json)
+    return client.put(f"/api/labs/{current(client)['id']}/{part}", json=json)
 
 
 def held(client) -> dict:
-    shown = client.get("/api/lab").json()
+    shown = current(client)
     return {each["name"]: each for of in ("workers", "inputs") for each in shown[of]}
 
 
-def test_the_first_visit_creates_an_open_lab(lab, database):
-    shown = lab.get("/api/lab").json()
+def test_an_open_lab_copies_its_scenario(lab, database):
+    shown = current(lab)
 
     system = OPEN_LAB.system.model_dump()
     assert {each["name"]: each["code"] for each in shown["workers"]} == system["workers"]
@@ -54,7 +54,7 @@ def test_the_first_visit_creates_an_open_lab(lab, database):
     ] == system["connections"]
     assert names[shown["output"]] == system["output"]
     assert {each["name"]: each["text"] for each in shown["inputs"]} == OPEN_LAB.inputs
-    assert lab.get("/api/lab").json() == shown
+    assert current(lab) == shown
     with database.connect() as conn:
         assert conn.execute(select(func.count()).select_from(labs)).scalar() == 1
 
@@ -103,7 +103,7 @@ def test_an_unknown_scenario_creates_no_lab(lab):
     assert lab.get("/api/labs").json() == []
 
 
-def test_the_lab_last_used_is_listed_first_and_opens(lab):
+def test_the_lab_last_used_is_listed_first(lab):
     """A request counts as use, and so does the creation."""
     known(lab, scenario())
     task, free = create(lab, "add-one", "c1").json(), create(lab, "open-lab", "c2").json()
@@ -112,13 +112,11 @@ def test_the_lab_last_used_is_listed_first_and_opens(lab):
         return [each["id"] for each in lab.get("/api/labs").json()]
 
     assert order() == [free["id"], task["id"]]
-    assert lab.get("/api/lab").json()["id"] == free["id"]
 
     body = {"client_id": "r1", "versions": versions(task)}
     assert lab.post(f"/api/labs/{task['id']}/requests", json=body).status_code == 200
     ended(lab, task["id"])
     assert order() == [task["id"], free["id"]]
-    assert lab.get("/api/lab").json()["id"] == task["id"]
 
 
 def test_a_corrected_goal_reaches_a_lab_and_its_system_stays(lab):
@@ -167,10 +165,12 @@ def test_a_draft_is_the_author_s_alone(lab, database):
     offered = author.get("/api/lab/scenarios").json()
     # the system stays out, whatever the scenario
     assert [set(each) for each in offered] == [
-        {"id", "type", "title", "description", "goal"} for _ in offered
+        {"id", "type", "title", "description", "goal", "draft"} for _ in offered
     ]
-    assert [each["id"] for each in offered] == ["open-lab", "add-one"]
-    assert create(author, "add-one", "c1").json()["about"] == offered[1]
+    assert [each["id"] for each in offered] == ["add-one", "open-lab"]
+    assert [each["draft"] for each in offered] == [True, False]
+    about = create(author, "add-one", "c1").json()["about"]
+    assert about | {"draft": True} == offered[0]
 
 
 @pytest.mark.parametrize(
@@ -187,13 +187,6 @@ def test_a_scenario_with_a_wrong_goal_or_inputs_is_refused(wrong):
     """A goal belongs to a challenge alone, and each input needs a sample."""
     with pytest.raises(ValidationError):
         scenario(**wrong)
-
-
-def test_a_later_scenario_changes_no_lab(lab, database):
-    before = lab.get("/api/lab").json()
-
-    after = LabStore(database).opened(USER, scenario())
-    assert after.model_dump(mode="json") | {"about": before["about"]} == before
 
 
 def test_an_input_is_typed_as_its_sample_is(lab):
@@ -251,13 +244,13 @@ def test_a_part_the_lab_lacks_and_a_null_character_are_refused(lab):
 
 
 def test_another_user_s_lab_reads_as_missing(lab, database):
-    mine = lab.get("/api/lab").json()
+    mine = current(lab)
     lab_id, ranker = mine["id"], id_of(mine, "ranker")
     other = browsing(database, OTHER)
     edit = {"version": 1, "code": "mine"}
     send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}}}
 
-    assert other.get("/api/lab").json()["id"] != lab_id
+    assert current(other)["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404
     assert other.put(f"/api/labs/{lab_id}/workers/{ranker}", json=edit).status_code == 404
     assert other.get(f"/api/labs/{lab_id}/requests/latest").status_code == 404
@@ -267,15 +260,15 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
 
 
 def codes(client, worker: str) -> list[tuple[int, str]]:
-    path = f"/api/labs/{client.get('/api/lab').json()['id']}/workers/{worker}/revisions"
+    path = f"/api/labs/{current(client)['id']}/workers/{worker}/revisions"
     return [(each["number"], each["code"]) for each in client.get(path).json()]
 
 
 def test_a_new_lab_lists_its_first_code_as_each_worker_s_first_revision(lab):
-    shown = lab.get("/api/lab").json()
+    shown = current(lab)
     for name, code in OPEN_LAB.system.workers.items():
         assert codes(lab, id_of(shown, name)) == [(1, code)]
-    lab_id = lab.get("/api/lab").json()["id"]
+    lab_id = current(lab)["id"]
     assert lab.get(f"/api/labs/{lab_id}/workers/missing/revisions").status_code == 404
 
 
@@ -305,13 +298,13 @@ def renamed(database, lab_id: str, part_id: str, name: str) -> None:
 
 
 def test_a_renamed_worker_keeps_its_connections_versions_and_requests(lab, database):
-    before = lab.get("/api/lab").json()
+    before = current(lab)
     splitter = id_of(before, "splitter")
     sent(lab, "c1")
     ran = ended(lab)
     renamed(database, before["id"], splitter, "by_heading")
 
-    after = lab.get("/api/lab").json()
+    after = current(lab)
     assert id_of(after, "by_heading") == splitter
     assert after["connections"] == before["connections"]
     assert codes(lab, splitter) == [(1, OPEN_LAB.system.workers["splitter"])]
@@ -360,13 +353,13 @@ def placed(client, lab_id: str, parts: dict[str, tuple[int, int]], answer=None, 
 
 def test_a_new_lab_is_placed_once(lab, database):
     """Two devices open it at once, and the second reads the first's places."""
-    before = lab.get("/api/lab").json()
+    before = current(lab)
     assert before["places"] == {"parts": {}, "answer": None}
     ids = [each["id"] for each in (*before["inputs"], *before["workers"])]
     first = placed(lab, before["id"], {each: (1, 2) for each in ids}, (9, 2), unplaced_only=True)
     second = placed(lab, before["id"], {each: (5, 5) for each in ids}, (5, 5), unplaced_only=True)
 
-    held = lab.get("/api/lab").json()["places"]
+    held = current(lab)["places"]
     assert first.json() == second.json() == held
     assert held == {"parts": {each: {"x": 1, "y": 2} for each in ids}, "answer": {"x": 9, "y": 2}}
 
@@ -378,7 +371,7 @@ def test_two_devices_moving_parts_keep_both_and_the_last_move_of_one_part(lab):
     placed(lab, lab_id, {"b": (9, -3)})
     placed(lab, lab_id, {"a": (6, 4)})
 
-    held = lab.get("/api/lab").json()["places"]
+    held = current(lab)["places"]
     assert [(each["x"], each["y"]) for each in held["parts"].values()].count((0, 0)) == 1
     assert held["parts"]["a"] == {"x": 6, "y": 4} and held["parts"]["b"] == {"x": 9, "y": -3}
     assert held["answer"] == {"x": 14, "y": 0}
@@ -386,7 +379,7 @@ def test_two_devices_moving_parts_keep_both_and_the_last_move_of_one_part(lab):
 
 def test_a_move_neither_blocks_a_request_nor_makes_a_revision(lab):
     lab_id = laid(lab, SINGLE)
-    shown = versions(lab.get("/api/lab").json())
+    shown = versions(current(lab))
     path = f"/api/labs/{lab_id}/requests"
     lab.post(path, json={"client_id": "c1", "versions": shown})
     first = ended(lab)
@@ -401,4 +394,4 @@ def test_a_move_of_a_missing_part_saves_none_of_its_places(lab, database):
     assert placed(lab, lab_id, {"add": (1, 1), "gone": (2, 2)}).status_code == 404
     assert placed(browsing(database, OTHER), lab_id, {"add": (1, 1)}).status_code == 404
     assert placed(lab, lab_id, {"add": (10_001, 1)}).status_code == 422
-    assert lab.get("/api/lab").json()["places"]["parts"] == {}
+    assert current(lab)["places"]["parts"] == {}

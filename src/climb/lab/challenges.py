@@ -5,7 +5,7 @@ from sqlalchemy import ColumnElement, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from climb.lab.open_lab import OPEN_LAB
-from climb.lab.scenario import Scenario, ScenarioShown, ScenarioType
+from climb.lab.scenario import OfferedScenario, Scenario, ScenarioShown, ScenarioType
 from climb.lab.table import lab_challenges
 from climb.schema.lab import LabChallenge
 from climb.storage import Database
@@ -24,11 +24,21 @@ class ScenarioStore:
 
     def shown(self) -> dict[str, ScenarioShown]:
         """Every scenario a lab may have started from, a retired one too."""
-        return {each.id: each for each in [OPEN_LAB.shown, *self._shown()]}
+        with self.root.connect() as conn:
+            rows = conn.execute(select(*SHOWN)).mappings().all()
+        held = [ScenarioShown(type=ScenarioType.CHALLENGE, **row) for row in rows]
+        return {each.id: each for each in [OPEN_LAB.shown, *held]}
 
-    def offered(self, *, drafts: bool) -> list[ScenarioShown]:
-        """What a user can start, the open lab first."""
-        return [OPEN_LAB.shown, *self._shown(*_offered(drafts))]
+    def offered(self, *, drafts: bool) -> list[OfferedScenario]:
+        """What a user can start: the challenges in their order, then the open
+        lab."""
+        query = select(*SHOWN, lab_challenges.c.draft).where(*_offered(drafts))
+        # by id too: a refused challenge keeps the place another one now has
+        ordered = query.order_by(lab_challenges.c.position, lab_challenges.c.id)
+        with self.root.connect() as conn:
+            rows = conn.execute(ordered).mappings().all()
+        held = [OfferedScenario(type=ScenarioType.CHALLENGE, **row) for row in rows]
+        return [*held, OfferedScenario(**OPEN_LAB.shown.model_dump(), draft=False)]
 
     def startable(self, scenario_id: str, *, drafts: bool) -> Scenario | None:
         if scenario_id == OPEN_LAB.id:
@@ -38,7 +48,7 @@ class ScenarioStore:
             row = conn.execute(query).mappings().first()
         if row is None:
             return None
-        held = LabChallenge.model_validate(row).model_dump(exclude={"draft", "retired"})
+        held = LabChallenge.model_validate(row).model_dump(exclude={"draft", "position", "retired"})
         return Scenario(type=ScenarioType.CHALLENGE, **held)
 
     def challenges(self) -> dict[str, LabChallenge]:
@@ -54,12 +64,6 @@ class ScenarioStore:
                 conn.execute(added.on_conflict_do_update(index_elements=["id"], set_=row))
             gone = lab_challenges.c.id.in_(retired)
             conn.execute(update(lab_challenges).where(gone).values(retired=True))
-
-    def _shown(self, *where: ColumnElement[bool]) -> list[ScenarioShown]:
-        query = select(*SHOWN).where(*where).order_by(lab_challenges.c.id)
-        with self.root.connect() as conn:
-            rows = conn.execute(query).mappings().all()
-        return [ScenarioShown(type=ScenarioType.CHALLENGE, **row) for row in rows]
 
 
 def _offered(drafts: bool) -> list[ColumnElement[bool]]:

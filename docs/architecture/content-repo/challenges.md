@@ -43,6 +43,21 @@ input = "report"
 - **An unknown field and an unread file are refused**, since either can be a
   misspelled name. Names starting with a dot or an underscore are skipped.
 
+## The order
+
+`content/challenges/order.toml` lists the slugs in the order the
+[start screen](../web-app/pages/lab/start.md) shows them, the first being the
+one it suggests to a new user.
+
+```toml
+order = ["<slug>", "<slug>"]
+```
+
+- **One list holds the order**, since a number in each challenge would mean
+  renumbering at every insertion.
+- **A challenge the list leaves out is refused.** A list naming a slug twice, or
+  one with no folder, refuses the whole source.
+
 ## The seed
 
 `just seed-challenges` seeds the whole folder into the store `DATABASE_URL`
@@ -64,8 +79,8 @@ names. It prints a summary, and exits with 1 when a challenge was refused.
 
 ## What a user can start
 
-- **`GET /api/lab/scenarios` lists the open lab, then the challenges by
-  slug.** It answers the id, the type, the title, the description and the goal
-  of each, and leaves the system out.
+- **`GET /api/lab/scenarios` lists the challenges in their order, then the
+  open lab.** It answers the id, the type, the title, the description and the
+  goal of each, and whether it is a draft. It leaves the system out.
 - **A draft is listed for the author alone**, and nobody else can start it.
 - **A store with no challenge offers the open lab alone.**

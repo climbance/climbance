@@ -23,10 +23,7 @@ them, edited in place.
 - **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
   when it is created and when a request is sent. An edit does not count, since
   an edit stores no time.
-- **`GET /api/lab` answers the lab last used**, and creates an open lab for a
-  user with none. The lab's page opens on it.
-- **`GET /api/labs/{lab_id}` answers one lab.** An open page rereads its lab
-  there, since the lab last used can be another one.
+- **`GET /api/labs/{lab_id}` answers one lab.**
 - **Every other route names its lab, as `/api/labs/{lab_id}/…`.** Another
   user's lab reads as missing.
 - **`PUT` on `…/workers/{id}` and `…/inputs/{id}` saves one part**, with

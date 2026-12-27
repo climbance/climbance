@@ -187,7 +187,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
       return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/latest')) return { data: recorded }
-    return shown ? { data: account } : { error: { detail: 'Not Found' } }
+    return shown ? { data: { ...account, about: { title: 'Add one' } } } : { error: { detail: 'Not Found' } }
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -199,7 +199,6 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
     root.render(
       <MemoryRouter initialEntries={[at]}>
         <Routes>
-          <Route path="ai-engineering/lab" element={<LabPage />} />
           <Route path="ai-engineering/lab/:labId" element={<LabPage />} />
         </Routes>
         <Address />
@@ -277,15 +276,16 @@ it('shows the latest request alone, and the code that ran once the editor holds 
   expect(page.strip().textContent).not.toContain('code of a(hello)')
 })
 
-it('opens the lab last used at its own address, and reads that lab alone from then on', async () => {
-  const page = await render(SINGLE, undefined, false, '/ai-engineering/lab')
-  expect(page.host.querySelector('output')?.textContent).toBe('/ai-engineering/lab/l1')
+it('names its scenario beside the way back, and rereads its own lab', async () => {
+  const page = await render(SINGLE)
+  expect(page.host.querySelector('h1')?.textContent).toBe('Add one')
+  const back = [...page.host.querySelectorAll('header a')].find((each) => each.textContent === 'AI Engineering')
+  expect(back?.getAttribute('href')).toBe('/ai-engineering')
   expect(page.editors()).toHaveLength(1)
   api.GET.mockClear()
   await act(async () => document.dispatchEvent(new Event('visibilitychange')))
   const read = api.GET.mock.calls.map(([path, asked]) => [path, asked?.params?.path.lab_id])
   expect(read).toContainEqual(['/api/labs/{lab_id}', 'l1'])
-  expect(read.map(([path]) => path)).not.toContain('/api/lab')
 })
 
 it('shows what a function did under the name it was given since', async () => {

@@ -1052,23 +1052,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/lab': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Latest Lab */
-    get: operations['latest_lab_api_lab_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/lab/scenarios': {
     parameters: {
       query?: never;
@@ -2954,6 +2937,20 @@ export interface components {
       providers: components['schemas']['Provider'][];
       /** Dev Login */
       dev_login: string | null;
+    };
+    /** OfferedScenario */
+    OfferedScenario: {
+      /** Id */
+      id: string;
+      type: components['schemas']['ScenarioType'];
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Goal */
+      goal?: string | null;
+      /** Draft */
+      draft: boolean;
     };
     /**
      * OpenGrade
@@ -6556,26 +6553,6 @@ export interface operations {
       };
     };
   };
-  latest_lab_api_lab_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['OpenedLab'];
-        };
-      };
-    };
-  };
   scenarios_api_lab_scenarios_get: {
     parameters: {
       query?: never;
@@ -6591,7 +6568,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ScenarioShown'][];
+          'application/json': components['schemas']['OfferedScenario'][];
         };
       };
     };

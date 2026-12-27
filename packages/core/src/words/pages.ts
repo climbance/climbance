@@ -50,6 +50,7 @@ export const OF = {
   queue: 'the queue',
   author: 'the author pages',
   lab: 'the lab',
+  labs: 'the labs',
 } as const;
 
 export const COPY = 'Copy';
@@ -60,7 +61,17 @@ export const AUTHOR_TITLE = 'Author';
 // the learner's lab: `web-app/pages/lab/`
 export const LAB = 'Lab';
 export const LAB_LINE = 'Build and run your own AI lab.';
-export const OPEN_LAB = 'Open your lab';
+export const LAB_START = {
+  last: 'Last used',
+  challenges: 'Challenges',
+  earlier: 'Earlier labs',
+  draft: 'draft',
+  goal: 'Goal:',
+  start: 'Start',
+  proceed: 'Continue',
+  again: 'Start again',
+  used: (when: string) => `Used ${when}`,
+} as const;
 export const LAB_WORDS = {
   system: 'System',
   zoomIn: 'Zoom in',

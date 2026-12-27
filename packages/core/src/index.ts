@@ -58,6 +58,7 @@ export * from './sync';
 export * from './learner';
 export * from './engine';
 export * from './listing';
+export * from './labstart';
 export * from './recall';
 export * from './recallscreen';
 export * from './sitting';

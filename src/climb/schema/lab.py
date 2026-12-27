@@ -111,6 +111,8 @@ class LabChallenge(BaseModel):
     inputs: dict[str, Any]
     # shown to the author alone
     draft: bool
+    # its place in the authored order
+    position: int
     # its folder is gone: no longer offered, and kept for the labs it started
     retired: bool
 

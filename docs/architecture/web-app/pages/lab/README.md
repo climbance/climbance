@@ -4,11 +4,11 @@ The section's home at `/ai-engineering`, and a lab at
 `/ai-engineering/lab/:labId`, where a user edits a system's workers and sends
 requests through it.
 
-- **The home holds one press, which opens the lab**, and has no sidebar. The
-  lab's symbol leads to the app's root, so a root opening the lab would leave
-  the user no way out.
+- **The home is the [start screen](start.md)**, and has no sidebar.
 - **Each lab has its own address**, so two tabs can hold two labs and a reload
-  keeps the same one. `/ai-engineering/lab` leads to the lab last used.
+  keeps the same one.
+- **The toolbar names the lab's scenario, after a link back to the start
+  screen.** A lab whose scenario is gone reads "Lab".
 - **The `lab` feature decides who reads the two pages.**
   `../../../api/lab.md` gives who they are. Another user reads the not-found
   page, and the main navigation shows that user no AI Engineering entry.
