@@ -116,6 +116,9 @@ export const LAB_WORDS = {
   // back to the code the latest request ran, or to code that ran before
   discard: 'Discard',
   undo: 'Undo',
+  // of the latest change on the canvas, or of none
+  undoes: (change: string | null) => (change ? `Undo ${change}` : 'Nothing to undo'),
+  redoes: (change: string | null) => (change ? `Redo ${change}` : 'Nothing to redo'),
   versions: 'Versions',
   listing: 'Loading…',
   version: (number: number, when: string) => `Version ${number} · ${number === 1 ? 'starter' : when}`,

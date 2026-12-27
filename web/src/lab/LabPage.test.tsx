@@ -502,6 +502,80 @@ it('tidies the parts back to the layout of a new lab', async () => {
   expect(lefts(page)).toEqual(before)
 })
 
+const pressKey = (target: Element, given: KeyboardEventInit) =>
+  act(async () => void target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...given })))
+const labelled = (page: Page, label: string) => page.host.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!
+
+it('undoes and redoes a move and a tidy, and keeps the code typed since', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const given = account.places
+  expect(labelled(page, LAB_WORDS.undoes(null)).getAttribute('aria-disabled')).toBe('true')
+  // nothing to tidy yet, so nothing to undo
+  const tidy = () => act(async () => [...page.host.querySelectorAll('button')].find((each) => each.textContent === LAB_WORDS.tidy)!.click())
+  await tidy()
+  expect(placings()).toEqual([])
+  expect(labelled(page, LAB_WORDS.undoes(null))).toBeTruthy()
+
+  await drag(page, 'worker-a', 3, 5)
+  await drop(page, 'worker-a')
+  const moved = account.places
+  await tidy()
+  await page.edit(0)
+  await act(async () => labelled(page, LAB_WORDS.undoes('tidy')).click())
+  expect(account.places).toEqual(moved)
+  await act(async () => labelled(page, LAB_WORDS.undoes('move')).click())
+  expect(account.places).toEqual(given)
+  expect(page.editors()[0].textContent).toBe('edited')
+  await act(async () => labelled(page, LAB_WORDS.redoes('move')).click())
+  expect(account.places).toEqual(moved)
+  await act(async () => labelled(page, LAB_WORDS.redoes('tidy')).click())
+  expect(account.places).toEqual(given)
+})
+
+it('undoes a run of arrow keys as one, with the keys of either system', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const { a } = account.places.parts
+  const canvas = page.part('worker-a')
+  for (let step = 0; step < 3; step++) await pressKey(canvas, { key: 'ArrowRight', altKey: true })
+  await pressKey(canvas, { key: 'z', metaKey: true })
+  expect(account.places.parts.a).toEqual(a)
+  await pressKey(document.body, { key: 'Z', metaKey: true, shiftKey: true })
+  expect(account.places.parts.a).toEqual(by(a, 3, 0))
+  // the same key of a Cyrillic keyboard
+  await pressKey(canvas, { key: 'я', code: 'KeyZ', ctrlKey: true })
+  expect(account.places.parts.a).toEqual(a)
+  await pressKey(canvas, { key: 'y', ctrlKey: true })
+  expect(account.places.parts.a).toEqual(by(a, 3, 0))
+})
+
+it('leaves the undo keys alone in the panel and during a drag', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  await drag(page, 'worker-a', 3, 0)
+  await drop(page, 'worker-a')
+  await page.open('worker-b')
+  const moved = account.places
+  await pressKey(page.panel().querySelector('h2')!, { key: 'z', metaKey: true })
+  await drag(page, 'worker-b', 1, 0)
+  await pressKey(page.part('worker-b'), { key: 'z', metaKey: true })
+  await press('Escape', page.part('worker-b'))
+  expect(account.places).toEqual(moved)
+})
+
+it('puts a part back that another device moved since', async () => {
+  const page = await render(CHAIN)
+  takesMoves()
+  const { a, b } = account.places.parts
+  await drag(page, 'worker-a', 3, 0)
+  await drop(page, 'worker-a')
+  account = { ...account, places: { ...account.places, parts: { ...account.places.parts, a: by(a, 9, 9), b: by(b, 9, 9) } } }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true })
+  expect(account.places.parts).toMatchObject({ a, b: by(b, 9, 9) })
+})
+
 it('names every part and connected input on the canvas', async () => {
   const page = await render(CHAIN)
   const names = [...page.host.querySelectorAll(`[aria-label=${LAB_WORDS.system}] p`)].map((each) => each.textContent)

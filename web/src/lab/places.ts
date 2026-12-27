@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { api, type Lab, type LabPlaces, type LabSystem } from '@/api/client'
 import { arranged } from '@/lab/arrange'
 import type { Places } from '@/lab/layout'
+import type { Point } from '@/lab/parts'
 import { tiersOf } from '@/lab/tiers'
 
 const RETRY = 10_000
@@ -118,6 +119,19 @@ const joined = (one: Moves, next: Moves): Moves => ({
   parts: { ...one.parts, ...next.parts },
   answer: next.answer ?? one.answer,
 })
+
+// where the parts of `moves` stand now, or nothing where none would move
+export function standing(held: Places, moves: Moves): Moves | null {
+  const before: Moves = {
+    parts: Object.fromEntries(Object.keys(moves.parts).map((id) => [id, held.parts[id]])),
+    ...(moves.answer && { answer: held.answer }),
+  }
+  const same = (one: Point, other: Point) => one.x === other.x && one.y === other.y
+  const still =
+    Object.entries(moves.parts).every(([id, at]) => same(at, held.parts[id])) &&
+    (!moves.answer || same(moves.answer, held.answer))
+  return still ? null : before
+}
 
 export function usePlaces(lab: Lab, system: LabSystem) {
   const [stands] = useState(() => new Stands(lab, system))

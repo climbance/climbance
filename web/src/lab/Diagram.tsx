@@ -1,6 +1,6 @@
 import { LAB_WORDS } from '@climb/core'
-import { Minus, Plus } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Minus, Plus, Redo2, Undo2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { LabRequest, LabSystem } from '@/api/client'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch'
 import { clockOf, litAt, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
+import type { History } from '@/lab/history'
 import { GRID, layoutSystem, type Layout, type Places } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { drawModel } from '@/lab/network'
@@ -41,6 +42,9 @@ const ARROWS: Record<string, Point> = {
   ArrowDown: { x: 0, y: -STEP },
 }
 
+// where an undo is of something else, or would move a part unseen
+const ELSEWHERE = `[aria-label="${LAB_WORDS.panel}"], input, textarea, [contenteditable], [role=dialog], [role=menu]`
+
 type Carried = { keys: ReadonlySet<string>; by: Point }
 
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/canvas.md`
@@ -48,6 +52,7 @@ export function Diagram({
   system,
   places: stands,
   onMove,
+  history,
   tiers,
   selected,
   onSelect,
@@ -56,7 +61,9 @@ export function Diagram({
 }: {
   system: LabSystem
   places: Places
-  onMove: (moves: Moves) => void
+  // `run` names the moves undone as one when each soon follows the last
+  onMove: (name: string, moves: Moves, run?: string) => void
+  history: History
   // the models each worker's saved code can call
   tiers: Record<string, Tier[]>
   selected: Part | null
@@ -92,11 +99,26 @@ export function Diagram({
     },
     end(kept) {
       const held = carry.current
-      if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) onMove(movedBy(stands, held.keys, held.by))
+      if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) onMove('move', movedBy(stands, held.keys, held.by))
       show(null)
       hold(false)
     },
   })
+  const changes = useSyncExternalStore(history.subscribe, history.snapshot)
+  useEffect(() => {
+    const pressed = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
+      const key = event.key.toLowerCase()
+      // a keyboard of another alphabet names the key by its place
+      const is = (letter: string) => key === letter || (key > '~' && event.code === `Key${letter.toUpperCase()}`)
+      const act = is('z') ? (event.shiftKey ? history.redo : history.undo) : is('y') && event.ctrlKey ? history.redo : null
+      if (!act || carry.current || (event.target instanceof Element && event.target.closest(ELSEWHERE))) return
+      event.preventDefault()
+      act()
+    }
+    window.addEventListener('keydown', pressed)
+    return () => window.removeEventListener('keydown', pressed)
+  }, [history])
   const toggle = (key: string) =>
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -177,7 +199,7 @@ export function Diagram({
             event.preventDefault()
             if (keys.size === 0) return
             hold(false)
-            onMove(movedBy(stands, keys, { x: -Math.sign(by.x), y: -Math.sign(by.y) }))
+            onMove('move', movedBy(stands, keys, { x: -Math.sign(by.x), y: -Math.sign(by.y) }), [...keys].sort().join())
             return
           }
           if (!by || event.altKey || event.ctrlKey || event.metaKey) return
@@ -261,7 +283,7 @@ export function Diagram({
           ))}
         </div>
       </section>
-      <div className="absolute bottom-3 left-3 flex gap-1 bg-card">
+      <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1 bg-card">
         <Button variant="outline" size="icon" aria-label={LAB_WORDS.zoomOut} title={LAB_WORDS.zoomOut} onClick={() => zoom(1 / ZOOM)}>
           <Minus />
         </Button>
@@ -274,12 +296,32 @@ export function Diagram({
         <Button
           variant="outline"
           onClick={() => {
-            onMove(arranged(system, LAB_WORDS.answer, tiers))
+            onMove('tidy', arranged(system, LAB_WORDS.answer, tiers))
             fit()
           }}
         >
           {LAB_WORDS.tidy}
         </Button>
+        {(
+          [
+            [Undo2, LAB_WORDS.undoes(changes.undo), changes.undo, history.undo],
+            [Redo2, LAB_WORDS.redoes(changes.redo), changes.redo, history.redo],
+          ] as const
+        ).map(([Icon, label, change, act], index) => (
+          <Button
+            key={index}
+            variant="outline"
+            size="icon"
+            aria-label={label}
+            title={label}
+            // keeps the focus, which a disabled press would lose
+            aria-disabled={change === null}
+            className="aria-disabled:opacity-50"
+            onClick={act}
+          >
+            <Icon />
+          </Button>
+        ))}
         <label className="flex cursor-pointer items-center gap-2 px-2 text-meta">
           {LAB_WORDS.movement}
           <Switch

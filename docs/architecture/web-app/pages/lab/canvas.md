@@ -46,6 +46,23 @@ the pointer.
   while a save runs go together in the next one. A page that rereads the lab
   keeps each move the account has not confirmed.
 
+## Undoing a change
+
+`web/src/lab/history.ts` keeps the changes this page made on the canvas.
+
+- **One list holds every kind of change**, so Undo takes back the latest one.
+  Moving and tidying are the first two kinds. The editor keeps its own undo for
+  typing, and undoing a change leaves the code as it is.
+- **The list lives in the page and ends with it.** The account stores none of
+  it. An undo on one device would otherwise take back a change made on another,
+  which the user cannot see happening.
+- **Undo puts a moved part back even when another device moved it since.** An
+  undo is a move, and the last move of a part stands.
+- **Several steps by key are one change**, until a pause of a second or another
+  change.
+- **The undo keys act outside the panel alone.** The editor and Discard have an
+  undo of their own there.
+
 ## The diagram
 
 The system is drawn on a canvas, with its names in HTML over it.

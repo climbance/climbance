@@ -11,9 +11,10 @@ import { clockOf, editedParts, faultsOf, heard, newer, ranCode, usageOf, type An
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
+import { History } from '@/lab/history'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
-import { usePlaces } from '@/lab/places'
+import { standing, usePlaces, type Moves } from '@/lab/places'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
@@ -54,6 +55,13 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     [lab],
   )
   const { places, move, rereading } = usePlaces(lab, system)
+  const [history] = useState(() => new History())
+  function arrange(name: string, moves: Moves, run?: string) {
+    const before = standing(places, moves)
+    if (!before) return
+    move(moves)
+    history.did({ name, undo: () => move(before), redo: () => move(moves) }, run)
+  }
   const [edits] = useState(
     () =>
       new Edits(lab, {
@@ -237,7 +245,8 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       <Diagram
         system={system}
         places={places}
-        onMove={move}
+        onMove={arrange}
+        history={history}
         tiers={tiers}
         selected={part}
         onSelect={select}
