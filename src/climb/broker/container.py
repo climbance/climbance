@@ -56,8 +56,11 @@ PROCESSES = "256"
 # one core, so a run leaves the rest to the API and Postgres. A single-threaded
 # `solve` uses no more, and gVisor's own threads share the quota
 CPUS = "1"
-# a lab session's weight when every core is busy, under docker's default of 1024
-LAB_CPU_SHARES = "512"
+# lab sessions open at once. A session waiting for a model takes memory alone
+LAB_SLOTS = 4
+# a lab session's weight when every core is busy. All of them together stay
+# under docker's default of 1024, a submission's weight
+LAB_CPU_SHARES = str(512 // LAB_SLOTS)
 # docker's options, so they sit before the image: after it they would be
 # arguments to `python`
 FLAGS = (

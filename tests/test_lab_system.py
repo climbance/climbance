@@ -436,7 +436,7 @@ def test_the_route_answers_the_start_or_why_the_system_was_refused(database, mon
 
 
 def test_two_labs_run_at_once(database, broker, monkeypatch):
-    """Through the broker too, whose one slot both labs share."""
+    """Through the broker too, whose slots every lab shares."""
     if broker is None:
         monkeypatch.delenv("CLIMB_BROKER", raising=False)
     else:

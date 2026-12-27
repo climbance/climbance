@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from climb.broker.container import (
+    LAB_SLOTS,
     Clear,
     Execute,
     Pull,
@@ -76,6 +77,7 @@ def create_app(
     wait_seconds: float = WAIT_SECONDS,
     ai_spawn: Spawn = ai_command,
     lab_spawn: Spawn = lab_command,
+    lab_slots: int = LAB_SLOTS,
 ) -> FastAPI:
     @asynccontextmanager
     async def started(_: FastAPI) -> AsyncGenerator[None]:
@@ -89,11 +91,11 @@ def create_app(
     app = FastAPI(title="Climbance broker", lifespan=started)
     app.state.execute = execute
     app.state.stop = stop
-    # a slot each, so a lab session holds up no submission:
+    # slots of their own, so a lab session holds up no submission:
     # `broker/README.md`. The broker is one process, so a lock holds for every
     # API worker
     app.state.submission_slot = asyncio.Lock()
-    app.state.lab_slot = asyncio.Lock()
+    app.state.lab_slots = asyncio.Semaphore(lab_slots)
     app.state.wait_seconds = wait_seconds
     app.state.ai_spawn = ai_spawn
     app.state.lab_spawn = lab_spawn

@@ -20,7 +20,7 @@ print("call", flush=True)
 sys.stdin.readline()
 """
 
-type Broker = Callable[[float], TestClient]
+type Broker = Callable[..., TestClient]
 
 
 class Containers:
@@ -40,10 +40,11 @@ def containers() -> Containers:
 
 @pytest.fixture
 def broker(containers: Containers) -> Iterator[Broker]:
-    """A broker refusing a run that waited the given seconds."""
+    """A broker refusing a run that waited the given seconds, with one lab slot
+    unless more are given."""
     clients: list[TestClient] = []
 
-    def started(wait_seconds: float) -> TestClient:
+    def started(wait_seconds: float, lab_slots: int = 1) -> TestClient:
         app = create_app(
             execute=lambda *_: Finished("exited", 0, RETURNED, b""),
             stop=containers.stopped.append,
@@ -52,6 +53,7 @@ def broker(containers: Containers) -> Iterator[Broker]:
             wait_seconds=wait_seconds,
             ai_spawn=containers.spawn,
             lab_spawn=containers.spawn,
+            lab_slots=lab_slots,
         )
         clients.append(TestClient(app).__enter__())
         return clients[-1]
@@ -86,14 +88,19 @@ def test_an_ai_run_waits_for_the_submission_slot_and_not_the_lab_s(broker: Broke
         assert client.post("/run", json=RUN).status_code == 503
 
 
-def test_a_second_lab_run_is_refused_while_the_first_holds_the_slot(
+def test_lab_runs_wait_side_by_side_until_every_slot_is_taken(
     broker: Broker, containers: Containers
 ):
-    client = broker(0.2)
+    client = broker(0.2, lab_slots=2)
     with lab_run(client) as first, lab_run(client) as second:
-        assert first.receive_json() == {"line": "call"}
-        assert "refused" in second.receive_json()
-    assert len(containers.started) == 1
+        for each in (first, second):
+            assert each.receive_json() == {"line": "call"}
+        with lab_run(client) as third:
+            assert "refused" in third.receive_json()
+        assert len(containers.started) == 2
+        first.close()
+        with lab_run(client) as later:
+            assert later.receive_json() == {"line": "call"}
 
 
 def test_a_caller_leaving_mid_reply_frees_the_lab_slot(broker: Broker, containers: Containers):

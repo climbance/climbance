@@ -121,7 +121,7 @@ and answers from the record. The engine names no particular system.
 - **[Lab requests](lab-requests.md) gives how a request runs**: the lab's
   clock, the order of the operations and what is recorded.
 - **No cap counts a user's requests.** The author alone reaches the route, and
-  the broker runs one session at a time. A cap is needed before a deployment
+  the broker runs four sessions at a time. A cap is needed before a deployment
   switches the `lab` feature on.
 
 ## The open lab

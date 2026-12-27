@@ -71,7 +71,7 @@ flowchart TB
         shared_editor["Shared editor<br/>packages/editor: the CodeMirror setup for editing Python, imported by the web app."]
         proxy["Caddy<br/>Terminates TLS, keeps the certificates on a volume, and passes every request to the API."]
         api["API<br/>Python and FastAPI: answers JSON under /api, serves the web app's files, signs users in and records the log."]
-        broker["Broker<br/>Holds the container runtime's socket, admits one submission and one lab session at a time, and starts each one's sandbox."]
+        broker["Broker<br/>Holds the container runtime's socket, admits one submission and up to four lab sessions at a time, and starts each one's sandbox."]
         sandbox["Sandbox<br/>One container per run under gVisor, no network, read-only root; its entry process forks a child per case, or loads a lab session's workers."]
         database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
         cli["Command line<br/>climb, run by the author off the server: generation, the by-hand passes, seeding, difficulty ratings and the corpus copy; it runs each draft's solutions in a local subprocess, never through the broker."]
@@ -184,7 +184,7 @@ The API's components, and what each reads and writes.
 flowchart TB
     identity_providers["Google and GitHub<br/>Hold each identity and its login; the engine stores no password."]
     web_app["Web app<br/>Vite, React and TypeScript, built to static files; the pages a learner uses in a browser."]
-    broker["Broker<br/>Holds the container runtime's socket, admits one submission and one lab session at a time, and starts each one's sandbox."]
+    broker["Broker<br/>Holds the container runtime's socket, admits one submission and up to four lab sessions at a time, and starts each one's sandbox."]
     database["Postgres<br/>The one store: the corpus, the content, every user's log and the call log."]
     subgraph api["API"]
         sitting["Sitting<br/>Groups a user's submissions and test runs on a problem into sittings, by a gap or a timer start; keeps the timer the user starts, and the assisted sittings' records."]

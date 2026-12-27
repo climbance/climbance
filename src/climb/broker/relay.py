@@ -54,10 +54,12 @@ async def ai_run(socket: WebSocket) -> None:
 async def lab_run(socket: WebSocket) -> None:
     state = socket.app.state
     limits = Limits(LAB_SECONDS, LAB_OUTPUT, LAB_LINE)
-    await _admitted(socket, state.lab_slot, state.lab_spawn, limits)
+    await _admitted(socket, state.lab_slots, state.lab_spawn, limits)
 
 
-async def _admitted(socket: WebSocket, slot: asyncio.Lock, spawn: Spawn, limits: Limits) -> None:
+async def _admitted(
+    socket: WebSocket, slot: asyncio.Lock | asyncio.Semaphore, spawn: Spawn, limits: Limits
+) -> None:
     """The first message is the entry process's header, and each later one a
     line for its standard input. Each reply is `{"line": ...}`, and the last
     `{"exit": ...}`."""
@@ -71,7 +73,7 @@ async def _admitted(socket: WebSocket, slot: asyncio.Lock, spawn: Spawn, limits:
     except TimeoutError:
         first.cancel()
         await _close(
-            socket, {"refused": f"another run held the sandbox past {state.wait_seconds} s"}
+            socket, {"refused": f"other runs held the sandbox past {state.wait_seconds} s"}
         )
         return
     try:

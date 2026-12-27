@@ -71,9 +71,14 @@ time, and what it records.
   container was ready after 118 ms at the median and 207 ms at most, over ten
   starts on a 12-core laptop without gVisor. The server's figure is not measured
   yet, and the API logs each start.
-- **The sandbox ends as soon as the code has run.** The broker has one slot for
-  every lab, so a request holding its sandbox through the simulated time would
-  keep every other lab waiting. A real wait for a model does hold the slot.
+- **The sandbox ends as soon as the code has run.** The broker has four slots
+  for every lab, and a request holding its sandbox through the simulated time
+  would keep other labs waiting. A real wait for a model does hold a slot.
+- **The sandbox stays open during a real wait for a model.** The alternative
+  ends it at the call, and runs the code again with the recorded replies. That
+  holds no memory, and code reading a random number or the clock could take
+  another path. The choice is made again before the lab opens to learners. A
+  worker's code reads the same under either.
 - **A worker that ended its own process took the time the API measured**, since
   the sandbox reported none. Its waits for a model count as simulated waits.
 - **One API process runs the requests, in memory.** A second process would read

@@ -22,9 +22,11 @@ Lab work can now execute beside a submission and compete with it for
 the CPU. This decision accepts that risk to remove the wait, and limits the
 risk in two ways:
 
-- Each workload starts with one slot, 1 vCPU and 512 MiB of memory.
-- The lab's sandbox has the lower CPU priority, so a submission is served
-  first when the processors are busy.
+- Each workload starts with one slot, 1 vCPU and 512 MiB of memory. On
+  28 December 2026 the lab went to four slots, each with these limits. One lab
+  waiting for a model had held up every other lab.
+- The lab's sandboxes together have the lower CPU priority, so a submission is
+  served first when the processors are busy.
 
 An [AI run](../concepts/terms/ai-engineering.md) under the harness stays under
 the submission lock. Only lab work uses the new queue.

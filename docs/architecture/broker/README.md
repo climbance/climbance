@@ -76,10 +76,15 @@ broker's source. No field of a request names an image, a mount or a capability.
 
 - **A lab session is one WebSocket, `/lab-run`, relayed as an AI run is.** The
   first message carries the workers' code. `../api/lab.md` gives the lines.
-- **Lab sessions have a slot of their own, one session at a time.** A session
-  opens before its worker's inputs arrive, and under one shared slot every
-  submission would wait meanwhile. A session waiting for the slot is refused
-  past the same bound as a submission.
+- **Lab sessions have four slots of their own.** A session opens before its
+  worker's inputs arrive, and under one shared slot every submission would wait
+  meanwhile. A session that finds every slot taken waits, and is refused past
+  the same bound as a submission.
+- **The number of slots bounds the memory, 2 GiB for four sessions at their
+  limit.** A session waiting for a model takes memory and almost no processor
+  time, so one slot made every lab wait for the others' models. Four is a
+  starting number. The memory of a waiting session under gVisor is measured
+  before the lab opens to learners.
 - **A lab session gets a lower CPU priority than a submission.** The two can
   run together and share the server's cores, which can move a submission's wall
   clock. The effect on verdicts is not measured yet. It is measured before the

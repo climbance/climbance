@@ -130,7 +130,7 @@ def test_a_lab_session_holds_a_submission_s_flags_at_a_lower_priority():
     lab = lab_command("run")
     options = lab[: lab.index(AI_IMAGE)]
     submission = _options(command("run"))
-    assert options[:4] == [*submission[:2], "--cpu-shares", "512"]
+    assert options[:4] == [*submission[:2], "--cpu-shares", "128"]
     assert options[4 : len(submission) + 2] == submission[2:]
     assert lab[lab.index(AI_IMAGE) :] == [AI_IMAGE, "python", "-c", LAB_ENTRY]
 
