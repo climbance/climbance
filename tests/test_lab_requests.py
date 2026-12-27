@@ -192,12 +192,12 @@ def test_a_sandbox_lost_midway_interrupts_the_request(lab, monkeypatch):
 
 
 @pytest.fixture
-def watched(database, serve):
+def watched(database, serve, request):
     """Two browsers of one user over a real server, since the test client reads
-    no response that stays open."""
+    no response that stays open. The parameter is the clock's pace."""
     named(database, USER)
     app = create_app(database, features=["lab"])
-    app.state.lab_runs.pace = 20
+    app.state.lab_runs.pace = getattr(request, "param", 20)
     base, cookies = serve(app), {SESSION_COOKIE: opened(database, USER)}
     with (
         httpx.Client(base_url=base, cookies=cookies, timeout=10) as laptop,
@@ -261,6 +261,8 @@ async def test_a_change_the_page_already_read_is_not_sent_again(lab, database, m
     await changes.aclose()
 
 
+# at 20 the request can end before a busy machine sends the cancel
+@pytest.mark.parametrize("watched", [1], indirect=True)
 def test_a_cancel_reaches_a_page_that_watches(watched):
     laptop, phone = watched
     root = f"/api/labs/{latest_lab(laptop)}"
