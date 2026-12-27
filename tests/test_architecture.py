@@ -1,9 +1,10 @@
 import ast
 import inspect
 import re
+import subprocess
+import sys
 from pathlib import Path
 
-from importlinter.cli import lint_imports
 from pydantic import BaseModel
 
 import climb.schema as schema
@@ -97,7 +98,10 @@ def test_the_import_contracts_hold():
     transport and vocabulary sit under it, stores are independent, each
     container's code is imported by its own package alone, and neither the
     broker nor the sandbox's entry process imports the engine."""
-    assert lint_imports(config_filename=str(ROOT / "pyproject.toml"), no_cache=True) == 0
+    # a process of its own: the command turns off every logger already made
+    lint = [Path(sys.executable).with_name("lint-imports"), "--no-cache"]
+    done = subprocess.run(lint, cwd=ROOT, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 def test_no_source_module_is_over_the_line_limit():
