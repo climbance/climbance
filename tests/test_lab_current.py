@@ -247,9 +247,8 @@ def test_applying_stores_the_inputs_of_the_code(lab):
         {"name": "step", "optional": True},
         {"name": "other", "optional": False},
     ]
-    refused = sent(lab)
-    assert refused.status_code == 422
-    assert refused.json()["detail"] == "add has no connection to its input other."
+    sent(lab)
+    assert ended(lab)["idle"] == [{"worker": "add", "missing": ["other"], "cause": "add"}]
 
 
 @pytest.mark.parametrize(
@@ -266,8 +265,7 @@ def test_code_that_cannot_load_is_refused_with_its_line(lab, code, said):
     save(lab, "add", code)
     refused = apply(lab, "add", 2)
 
-    (reason,) = refused.json()["reasons"]
-    assert (refused.status_code, reason["worker"]) == (422, "add") and said in reason["text"]
+    assert refused.status_code == 422 and said in refused.json()["detail"]
     add = held(lab)["add"]
     assert (add["code"], add["draft"], add["version"]) == (SINGLE.workers["add"], code, 1)
     sent(lab)

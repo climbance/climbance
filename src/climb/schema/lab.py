@@ -19,8 +19,20 @@ class LabPart(BaseModel):
     name: str
 
 
+class WorkerInput(BaseModel):
+    """A parameter of a worker's function. One with a default is `optional`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    optional: bool = False
+
+
 class LabWorker(LabPart):
+    """`inputs` are those of `code`."""
+
     code: str
+    inputs: list[WorkerInput]
 
 
 class LabConnection(BaseModel):
@@ -41,22 +53,11 @@ class InputKind(StrEnum):
     JSON = "json"
 
 
-class WorkerInput(BaseModel):
-    """A parameter of a worker's function. One with a default is `optional`."""
-
-    model_config = ConfigDict(frozen=True)
-
-    name: str
-    optional: bool = False
-
-
 class EditedWorker(LabWorker):
-    """`code` is what a request runs, and `inputs` are that code's own. `draft`
-    is the code as typed, which may not load."""
+    """`draft` is the code as typed, which may not load."""
 
     # counted up as the draft is applied
     version: int
-    inputs: list[WorkerInput]
     draft: str
     # counted up by each saved edit
     draft_version: int
@@ -104,7 +105,8 @@ class Lab(BaseModel):
     scenario: str = OPEN_LAB_ID
     # none on the lab a first visit created
     client_id: str | None = None
-    output: str
+    # the worker whose output is the answer, or none
+    output: str | None = None
     # the simulated time its last recorded step happened at
     clock: float = 0
     workers: list[EditedWorker]
@@ -145,7 +147,7 @@ class LabRevision(BaseModel):
     lab_id: str
     revision: str
     inputs: list[LabPart]
-    output: str
+    output: str | None = None
     workers: list[LabWorker]
     connections: list[LabConnection]
 

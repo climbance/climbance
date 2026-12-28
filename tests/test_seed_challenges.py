@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from commands import connected, run_cli
-from helpers import authoring
+from helpers import authoring, browsing
 
 from climb.lab.challenges import ScenarioStore
 from climb.lab.seed import FILE, ORDER, WrongSource, read_challenge, seed_challenges
@@ -106,8 +106,25 @@ def test_a_refused_challenge_stays_as_stored_and_the_others_are_seeded(database,
 
     assert (result.ingested, result.retired) == (["add-two"], [])
     (refused,) = result.refused
-    assert refused.challenge == "add-one" and "no connection to its input m" in refused.reason
+    assert (
+        refused.challenge == "add-one" and "input n, which its code does not have" in refused.reason
+    )
     assert ScenarioStore(database).challenges()["add-one"] == before
+
+
+def test_a_challenge_can_start_from_its_inputs_alone(database, tmp_path):
+    folder = tmp_path / "build-it"
+    folder.mkdir()
+    (folder / "challenge.toml").write_text(
+        'title = "a"\ndescription = "b"\ngoal = "c"\n\n[inputs]\nn = 3\n'
+    )
+    (tmp_path / "order.toml").write_text('order = ["build-it"]\n')
+
+    assert seeded(tmp_path, database).ingested == ["build-it"]
+    with browsing(database, "u-4f9c2a", features=["lab"]) as client:
+        body = {"scenario": "build-it", "client_id": "c1"}
+        made = client.post("/api/labs", json=body).json()
+    assert (made["output"], made["workers"], len(made["inputs"])) == (None, [], 1)
 
 
 def test_a_sample_that_changes_its_type_alone_is_an_update(database, tmp_path):

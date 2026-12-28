@@ -83,6 +83,8 @@ class Planned:
 
 
 class Plan:
+    """Of a system whose every worker can start."""
+
     def __init__(self, system: System, at: float) -> None:
         self.system = system
         self.at = at

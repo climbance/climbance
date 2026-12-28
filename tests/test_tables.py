@@ -61,6 +61,7 @@ from climb.lab.table import (
     lab_requests,
     lab_revision_connections,
     lab_revision_parts,
+    lab_revision_worker_inputs,
     lab_revision_workers,
     lab_revisions,
     lab_values,
@@ -308,7 +309,12 @@ STORED: list[Stored] = [
         LabWorker,
         lab_revision_workers,
         structural=frozenset({"revision_id"}),
-        elsewhere=frozenset({"name"}),
+        elsewhere=frozenset({"name", "inputs"}),
+    ),
+    Stored(
+        WorkerInput,
+        lab_revision_worker_inputs,
+        structural=frozenset({"revision_id", "worker", "position"}),
     ),
     Stored(
         LabConnection,
@@ -913,6 +919,7 @@ CASE_RESULTS = {
     "difficulty_rating_draws",
     "lab_revision_parts",
     "lab_revision_workers",
+    "lab_revision_worker_inputs",
     "lab_revision_connections",
 }
 

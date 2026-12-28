@@ -63,15 +63,13 @@ UNREACHED = "an earlier function stopped the check."
 
 class Loaded(BaseModel):
     """A worker's inputs, or why it could not load. `optional` names the inputs
-    with a default. `unreached` marks one that an earlier worker kept from
-    loading."""
+    with a default."""
 
     model_config = ConfigDict(extra="forbid")
 
     inputs: list[str] = []
     optional: list[str] = []
     error: str | None = None
-    unreached: bool = False
 
     @property
     def parameters(self) -> list[WorkerInput]:
@@ -191,7 +189,7 @@ class Session:
             raise SessionFailed(f"the session did not start: {fault}") from fault
         for name in workers:
             if self._ended:
-                self.loaded[name] = Loaded(error=UNREACHED, unreached=True)
+                self.loaded[name] = Loaded(error=UNREACHED)
                 continue
             try:
                 self.loaded[name] = await self._line(name, LOADED, self._most_seconds)

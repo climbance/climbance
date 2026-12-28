@@ -59,12 +59,12 @@ export function arranged(system: LabSystem, answerName: string, tiers: Record<st
   const top = Math.min(...columns.flat().map((node) => node.y - node.up))
   let x = 0
   for (const column of columns) {
-    const left = Math.max(...column.map((node) => node.left))
+    const left = Math.max(0, ...column.map((node) => node.left))
     for (const node of column) {
       node.x = x + left
       node.y -= top
     }
-    x += left + Math.max(...column.map((node) => node.right)) + GUTTER
+    x += left + Math.max(0, ...column.map((node) => node.right)) + GUTTER
   }
   const at = (node: Node) => ({ x: Math.round(node.x / GRID), y: Math.round(node.y / GRID) })
   return { parts: Object.fromEntries([...nodes].map(([id, node]) => [id, at(node)])), answer: at(answer) }

@@ -103,16 +103,15 @@ and answers from the record. The engine names no particular system.
 - **A connection starts at a system input or at a worker, and ends at one
   named input of a worker.** It delivers the value unchanged. The store
   refuses a connection from or to a part the lab does not have.
-- **A wrong system is refused with a 422 before any operation starts.** The
-  message lists the reasons, one per line.
-- **Each reason gives the id of the worker at fault**, or none where the reason
-  concerns the whole system.
-- **The connections are checked against the stored [inputs of each
-  worker](lab-code.md#the-inputs-of-a-worker).** An input with a default can
-  stay unconnected.
+- **A wrong system is refused with a 422 before any operation starts**, such as
+  one whose connections form a loop. The message lists the reasons, one per
+  line.
+- **An [unfinished system](lab-requests.md#an-unfinished-system) runs as far as
+  it can.** A worker that misses a required input is left out.
 - **A failing worker ends the request.** Its error is the request's, and the
   operations that had not run are cancelled.
-- **Every worker runs, including one whose output nothing receives.**
+- **A worker whose output nothing receives runs too**, and fails the request if
+  it fails.
 - **Each operation runs in a session of its own.** A worker's globals never
   reach the next request, or another worker.
 - **A revision is a hash of the system's code, connections, inputs and

@@ -7,7 +7,7 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { clockOf, editedParts, faultsOf, heard, newer, usageOf, type Answered, type Refused } from '@/lab/answered'
+import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
@@ -143,8 +143,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
   // a send whose answer was lost. Sent again unchanged, it keeps its id, so the
   // engine answers from the record where the first one ran
   const lost = useRef<{ id: string; versions: string } | null>(null)
-  const [refused, setRefusal] = useState<Refused | null>(null)
-  const setRefused = (text: string | null) => setRefusal(text === null ? null : { text, reasons: [], codes: {} })
+  const [refused, setRefused] = useState<string | null>(null)
   // why a draft was not applied, by its function's id, while the draft stands
   const [unapplied, setUnapplied] = useState<Record<string, { why: string; text: string }>>({})
   const [applying, setApplying] = useState<ReadonlySet<string>>(new Set())
@@ -253,7 +252,6 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
       }
       await naming.settled()
       const versions = { ...edits.versions(), names: naming.snapshot() }
-      const codes = codesOf(edits.snapshot())
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
@@ -268,7 +266,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         const [now] = await Promise.all([reread(), edits.refresh()])
         // another tab's request, which this page now follows
         setRefused(now?.state === 'running' ? described(error) : LAB_WORDS.refreshed)
-      } else setRefusal({ text: described(error), reasons: (error && 'reasons' in error && error.reasons) || [], codes })
+      } else setRefused(described(error))
     } catch (failure) {
       setRefused(whyFailed(failure))
     } finally {
@@ -310,14 +308,9 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     () => editedParts(parts, inputs.values, latest),
     [parts, inputs, latest],
   )
-  const faults = useMemo(() => faultsOf(refused, codes), [refused, codes])
-  // over the editor, the draft's own refusal too, until the draft changes
-  const reasons = useMemo(() => {
-    const all = new Map(faults)
-    for (const [id, { why, text }] of Object.entries(unapplied))
-      if (draft.workers[id] === text) all.set(id, [why, ...(faults.get(id) ?? [])])
-    return all
-  }, [faults, unapplied, draft])
+  // why the open draft was refused, until it changes
+  const refusal = part ? unapplied[part.id] : undefined
+  const why = part && refusal?.text === draft.workers[part.id] ? (refusal?.why ?? null) : null
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">
       <Diagram
@@ -333,7 +326,6 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
           setNamed(id)
         }}
         edited={edited}
-        faults={faults}
         workers={codes}
         inputs={inputs.values}
         latest={latest}
@@ -387,11 +379,11 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
             </Button>
           ))}
           {unnamed !== null && <Refusal>{unnamed}</Refusal>}
-          {refused !== null && <Refusal key={sent}>{refused.text}</Refusal>}
+          {refused !== null && <Refusal key={sent}>{refused}</Refusal>}
           {latest ? (
             <>
               <h2 className="text-meta font-medium">{LAB_WORDS.answer}</h2>
-              <Answer latest={latest} />
+              <Answer latest={latest} names={names} />
             </>
           ) : (
             <p className="text-meta text-muted-foreground sm:py-2">{LAB_WORDS.empty}</p>
@@ -424,7 +416,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
       onLeave={leave}
       unreadable={unreadable}
       applying={applying}
-      faults={reasons}
+      unapplied={why}
       latest={latest}
     />
   )

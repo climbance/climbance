@@ -44,6 +44,7 @@
       "type": "object"
     },
     "LabWorker": {
+      "description": "`inputs` are those of `code`.",
       "properties": {
         "code": {
           "title": "Code",
@@ -53,6 +54,13 @@
           "title": "Id",
           "type": "string"
         },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/WorkerInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
         "name": {
           "title": "Name",
           "type": "string"
@@ -61,9 +69,29 @@
       "required": [
         "id",
         "name",
-        "code"
+        "code",
+        "inputs"
       ],
       "title": "LabWorker",
+      "type": "object"
+    },
+    "WorkerInput": {
+      "description": "A parameter of a worker's function. One with a default is `optional`.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "WorkerInput",
       "type": "object"
     }
   },
@@ -97,8 +125,16 @@
       "type": "string"
     },
     "output": {
-      "title": "Output",
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output"
     },
     "revision": {
       "title": "Revision",
@@ -118,7 +154,6 @@
     "lab_id",
     "revision",
     "inputs",
-    "output",
     "workers",
     "connections"
   ],

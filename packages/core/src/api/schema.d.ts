@@ -2164,8 +2164,7 @@ export interface components {
     };
     /**
      * EditedWorker
-     * @description `code` is what a request runs, and `inputs` are that code's own. `draft`
-     *     is the code as typed, which may not load.
+     * @description `draft` is the code as typed, which may not load.
      */
     EditedWorker: {
       /** Id */
@@ -2174,10 +2173,10 @@ export interface components {
       name: string;
       /** Code */
       code: string;
-      /** Version */
-      version: number;
       /** Inputs */
       inputs: components['schemas']['WorkerInput'][];
+      /** Version */
+      version: number;
       /** Draft */
       draft: string;
       /** Draft Version */
@@ -2392,6 +2391,20 @@ export interface components {
       /** Text */
       text: string;
     };
+    /**
+     * Idle
+     * @description A worker a request leaves out. `missing` names its required inputs with
+     *     no connection. `cause` is the worker that misses one: itself, or the first
+     *     it waits for.
+     */
+    Idle: {
+      /** Worker */
+      worker: string;
+      /** Missing */
+      missing: string[];
+      /** Cause */
+      cause: string;
+    };
     /** InboxFigures */
     InboxFigures: {
       /** Period Days */
@@ -2460,7 +2473,7 @@ export interface components {
       /** Client Id */
       client_id?: string | null;
       /** Output */
-      output: string;
+      output?: string | null;
       /**
        * Clock
        * @default 0
@@ -2648,7 +2661,7 @@ export interface components {
       /** Inputs */
       inputs: components['schemas']['LabPart'][];
       /** Output */
-      output: string;
+      output?: string | null;
       /** Workers */
       workers: components['schemas']['LabWorker'][];
       /** Connections */
@@ -2676,7 +2689,10 @@ export interface components {
       /** Cut From */
       cut_from?: number | null;
     };
-    /** LabWorker */
+    /**
+     * LabWorker
+     * @description `inputs` are those of `code`.
+     */
     LabWorker: {
       /** Id */
       id: string;
@@ -2684,6 +2700,8 @@ export interface components {
       name: string;
       /** Code */
       code: string;
+      /** Inputs */
+      inputs: components['schemas']['WorkerInput'][];
     };
     /**
      * Label
@@ -3034,7 +3052,7 @@ export interface components {
       /** Client Id */
       client_id?: string | null;
       /** Output */
-      output: string;
+      output?: string | null;
       /**
        * Clock
        * @default 0
@@ -3382,16 +3400,6 @@ export interface components {
      */
     RatingSource: 'user' | 'judge';
     /**
-     * Reason
-     * @description `worker` is the id of the worker at fault, where there is one.
-     */
-    Reason: {
-      /** Text */
-      text: string;
-      /** Worker */
-      worker?: string | null;
-    };
-    /**
      * RecallAttempt
      * @description A form typed into a blank file and run against the template's cases.
      */
@@ -3555,6 +3563,8 @@ export interface components {
       traces: components['schemas']['RecordedTrace'][];
       /** Deliveries */
       deliveries: components['schemas']['RecordedDelivery'][];
+      /** Idle */
+      idle: components['schemas']['Idle'][];
     };
     /**
      * RecordedTexts
@@ -3615,16 +3625,6 @@ export interface components {
       client_id: string;
       /** Reason */
       reason: string;
-    };
-    /**
-     * Refused
-     * @description `detail` holds every reason's text, as each refusal's does.
-     */
-    Refused: {
-      /** Detail */
-      detail: string;
-      /** Reasons */
-      reasons: components['schemas']['Reason'][];
     };
     /**
      * Reproduction
@@ -4242,7 +4242,7 @@ export interface components {
       };
       /** Connections */
       connections: components['schemas']['Connection'][];
-      output: components['schemas']['Name'];
+      output?: components['schemas']['Name'] | null;
       /**
        * Names
        * @default {}
@@ -6790,13 +6790,13 @@ export interface operations {
           'application/json': components['schemas']['EditedWorker'];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Validation Error */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Refused'];
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
@@ -6932,13 +6932,13 @@ export interface operations {
           'application/json': components['schemas']['RecordedRequest'];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Validation Error */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Refused'];
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

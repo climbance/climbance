@@ -23,9 +23,9 @@ from sqlalchemy import (
 
 from climb.ids import new_id
 from climb.lab.scenario import ListedLab, Scenario, Scenarios
-from climb.lab.store import owned_labs, parts_of, revised
+from climb.lab.store import owned_labs, parts_of, revised, taken
 from climb.lab.system import Connection as SystemConnection
-from climb.lab.system import InvalidSystem, Reason, System, WorkerInputs
+from climb.lab.system import InvalidSystem, System, WorkerInputs
 from climb.lab.table import (
     lab_connections,
     lab_inputs,
@@ -169,7 +169,7 @@ class LabStore:
             _saved(conn, user_id, lab_id, *saved, part_id, code, version)
             of = lab_worker_inputs.c
             conn.execute(delete(lab_worker_inputs).where(of.lab_id == lab_id, of.worker == part_id))
-            if rows := _taken(part_id, inputs):
+            if rows := taken(part_id, inputs):
                 conn.execute(insert(lab_worker_inputs), [{"lab_id": lab_id, **row} for row in rows])
 
     def rename(self, user_id: str, lab_id: str, part_id: str, name: str) -> str:
@@ -253,7 +253,7 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
         try:
             values[each.id] = each.text if each.kind is InputKind.TEXT else json.loads(each.text)
         except ValueError:
-            raise InvalidSystem(Reason(text=f"The input {each.name} is not JSON.")) from None
+            raise InvalidSystem(f"The input {each.name} is not JSON.") from None
     return system, values
 
 
@@ -307,7 +307,7 @@ def _copied(
     takes = {each: scenario.worker_inputs[system.name_of(each)] for each in system.workers}
     filled(conn, lab_id, system, samples, takes)
     # the first code each worker's versions list
-    revised(conn, lab_id, system)
+    revised(conn, lab_id, system, takes)
     return lab_id
 
 
@@ -331,7 +331,7 @@ def filled(
         ),
         (
             lab_worker_inputs,
-            [row for part in system.workers for row in _taken(part, worker_inputs[part])],
+            [row for part in system.workers for row in taken(part, worker_inputs[part])],
         ),
         (lab_inputs, [_first(part, **_typed(inputs[part])) for part in system.inputs]),
         (lab_connections, [{"position": at, **each} for at, each in enumerate(connections)]),
@@ -342,12 +342,6 @@ def filled(
 
 def _first(part_id: str, **fields: str | int) -> dict[str, Any]:
     return {"id": part_id, "version": 1, **fields}
-
-
-def _taken(worker: str, inputs: Sequence[WorkerInput]) -> list[dict[str, Any]]:
-    return [
-        {"worker": worker, "position": at, **each.model_dump()} for at, each in enumerate(inputs)
-    ]
 
 
 def _typed(sample: JsonValue) -> dict[str, str]:

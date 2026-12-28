@@ -1,5 +1,8 @@
+import { LAB_WORDS } from '@climb/core'
+
 import type { LabRequest, ModelCall, Trace } from '@/api/client'
 import type { Edited } from '@/lab/edits'
+import type { Naming } from '@/lab/names'
 import { keyOf } from '@/lab/part'
 
 // one request as the engine recorded it, which may still be running, and when
@@ -79,20 +82,23 @@ export function newer(held: Answered | null, read: Answered) {
   return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
 }
 
-// why a send was refused before it ran, and the applied code of each worker
-export type Refused = { text: string; reasons: { text: string; worker?: string | null }[]; codes: Codes }
-
-// each worker at fault, with its reasons, while it holds the code refused
-export function faultsOf(refused: Refused | null, codes: Codes) {
-  const faults = new Map<string, string[]>()
-  for (const { text, worker } of refused?.reasons ?? [])
-    if (worker != null && refused!.codes[worker] === codes[worker])
-      faults.set(worker, [...(faults.get(worker) ?? []), text])
-  return faults
+// why a function did not run, or null where it was not left out
+export function idleWhy(worker: string, latest: Pick<Answered, 'idle'>, names: Naming): string | null {
+  const found = latest.idle.find((each) => each.worker === worker)
+  if (!found) return null
+  if (found.missing.length > 0) return LAB_WORDS.idle.missing(names[worker], found.missing)
+  return `${LAB_WORDS.idle.waits(names[worker], names[found.cause])} ${idleWhy(found.cause, latest, names)}`
 }
 
-// each worker's code, by id
-export type Codes = Record<string, string>
+// why a finished request has no answer, or null where it has one. A function
+// that returned None did answer
+export function unansweredWhy(latest: Answered, names: Naming): string | null {
+  if (latest.state !== 'finished' || latest.deliveries.some(({ worker }) => worker === null)) return null
+  const { output } = latest.system
+  const cause = latest.idle.find(({ worker }) => worker === output)?.cause
+  const why = cause === undefined ? LAB_WORDS.idle.unconnected : idleWhy(cause, latest, names)
+  return LAB_WORDS.idle.answer(why!)
+}
 
 // the parts marked on the canvas, by key: a function whose draft differs from
 // its applied code, and an input that differs from what the latest request ran

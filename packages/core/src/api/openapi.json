@@ -2730,14 +2730,14 @@
             }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Refused"
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Unprocessable Content"
+            }
           }
         }
       }
@@ -2944,14 +2944,14 @@
             }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Refused"
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Unprocessable Content"
+            }
           }
         }
       }
@@ -5829,16 +5829,16 @@
             "type": "string",
             "title": "Code"
           },
-          "version": {
-            "type": "integer",
-            "title": "Version"
-          },
           "inputs": {
             "items": {
               "$ref": "#/components/schemas/WorkerInput"
             },
             "type": "array",
             "title": "Inputs"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
           },
           "draft": {
             "type": "string",
@@ -5854,13 +5854,13 @@
           "id",
           "name",
           "code",
-          "version",
           "inputs",
+          "version",
           "draft",
           "draft_version"
         ],
         "title": "EditedWorker",
-        "description": "`code` is what a request runs, and `inputs` are that code's own. `draft`\nis the code as typed, which may not load."
+        "description": "`draft` is the code as typed, which may not load."
       },
       "ErrorReport": {
         "properties": {
@@ -6349,6 +6349,33 @@
         ],
         "title": "Hinted"
       },
+      "Idle": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "cause": {
+            "type": "string",
+            "title": "Cause"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "missing",
+          "cause"
+        ],
+        "title": "Idle",
+        "description": "A worker a request leaves out. `missing` names its required inputs with\nno connection. `cause` is the worker that misses one: itself, or the first\nit waits for."
+      },
       "InboxFigures": {
         "properties": {
           "period_days": {
@@ -6502,7 +6529,14 @@
             "title": "Client Id"
           },
           "output": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Output"
           },
           "clock": {
@@ -6543,7 +6577,6 @@
           "id",
           "created_at",
           "user_id",
-          "output",
           "workers",
           "inputs",
           "connections"
@@ -6955,7 +6988,14 @@
             "title": "Inputs"
           },
           "output": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Output"
           },
           "workers": {
@@ -6980,7 +7020,6 @@
           "lab_id",
           "revision",
           "inputs",
-          "output",
           "workers",
           "connections"
         ],
@@ -7068,15 +7107,24 @@
           "code": {
             "type": "string",
             "title": "Code"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerInput"
+            },
+            "type": "array",
+            "title": "Inputs"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "code"
+          "code",
+          "inputs"
         ],
-        "title": "LabWorker"
+        "title": "LabWorker",
+        "description": "`inputs` are those of `code`."
       },
       "Label": {
         "properties": {
@@ -7911,7 +7959,14 @@
             "title": "Client Id"
           },
           "output": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Output"
           },
           "clock": {
@@ -7962,7 +8017,6 @@
           "id",
           "created_at",
           "user_id",
-          "output",
           "workers",
           "inputs",
           "connections",
@@ -8853,31 +8907,6 @@
         ],
         "title": "RatingSource"
       },
-      "Reason": {
-        "properties": {
-          "text": {
-            "type": "string",
-            "title": "Text"
-          },
-          "worker": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Worker"
-          }
-        },
-        "type": "object",
-        "required": [
-          "text"
-        ],
-        "title": "Reason",
-        "description": "`worker` is the id of the worker at fault, where there is one."
-      },
       "RecallAttempt": {
         "properties": {
           "cap_ms": {
@@ -9277,6 +9306,13 @@
             },
             "type": "array",
             "title": "Deliveries"
+          },
+          "idle": {
+            "items": {
+              "$ref": "#/components/schemas/Idle"
+            },
+            "type": "array",
+            "title": "Idle"
           }
         },
         "type": "object",
@@ -9294,7 +9330,8 @@
           "output",
           "error",
           "traces",
-          "deliveries"
+          "deliveries",
+          "idle"
         ],
         "title": "RecordedRequest",
         "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep."
@@ -9486,28 +9523,6 @@
           "reason"
         ],
         "title": "Refusal"
-      },
-      "Refused": {
-        "properties": {
-          "detail": {
-            "type": "string",
-            "title": "Detail"
-          },
-          "reasons": {
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            },
-            "type": "array",
-            "title": "Reasons"
-          }
-        },
-        "type": "object",
-        "required": [
-          "detail",
-          "reasons"
-        ],
-        "title": "Refused",
-        "description": "`detail` holds every reason's text, as each refusal's does."
       },
       "Reproduction": {
         "properties": {
@@ -11065,7 +11080,14 @@
             "title": "Connections"
           },
           "output": {
-            "$ref": "#/components/schemas/Name"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "names": {
             "additionalProperties": {
@@ -11085,8 +11107,7 @@
         "required": [
           "inputs",
           "workers",
-          "connections",
-          "output"
+          "connections"
         ],
         "title": "System",
         "description": "Every field but `names` refers to a part by its id. A part that `names`\nleaves out is called by its id, as each part of a scenario is."

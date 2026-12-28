@@ -45,8 +45,9 @@ class ChallengeFile(BaseModel):
     goal: Prose
     draft: bool = False
     inputs: dict[Name, JsonValue]
-    connections: list[Connection]
-    output: Name
+    connections: list[Connection] = []
+    # a challenge can start with nothing that answers
+    output: Name | None = None
 
 
 class OrderFile(BaseModel):

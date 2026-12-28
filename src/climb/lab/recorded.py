@@ -7,7 +7,7 @@ from pydantic import BaseModel, JsonValue
 
 from climb.lab.clock import Clock
 from climb.lab.store import CallUsage, LabHistory
-from climb.lab.system import Connection, System
+from climb.lab.system import Connection, Idle, System, idle
 from climb.schema.lab import (
     CallState,
     Expects,
@@ -96,6 +96,8 @@ class RecordedRequest(BaseModel):
     error: str | None
     traces: list[RecordedTrace]
     deliveries: list[RecordedDelivery]
+    # the workers the request left out
+    idle: list[Idle]
 
 
 def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) -> RecordedRequest:
@@ -144,17 +146,18 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
     answer = next(
         (values[each.value_id] for each in record.deliveries if not each.operation_id), None
     )
+    system = System(
+        inputs=[each.id for each in held.inputs],
+        workers={each.id: each.code for each in held.workers},
+        connections=[Connection(**each.model_dump()) for each in held.connections],
+        output=held.output,
+        names={each.id: each.name for each in (*held.inputs, *held.workers)},
+    )
     return RecordedRequest(
         id=record.id,
         created_at=record.created_at,
         revision=held.revision,
-        system=System(
-            inputs=[each.id for each in held.inputs],
-            workers={each.id: each.code for each in held.workers},
-            connections=[Connection(**each.model_dump()) for each in held.connections],
-            output=held.output,
-            names={each.id: each.name for each in (*held.inputs, *held.workers)},
-        ),
+        system=system,
         inputs={each.part_id: each.value for each in record.values if each.part_id is not None},
         state=record.state,
         started=record.started,
@@ -175,6 +178,7 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
             )
             for each in record.deliveries
         ],
+        idle=idle(system, {each.id: each.inputs for each in held.workers}),
     )
 
 

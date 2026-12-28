@@ -102,8 +102,6 @@ export const LAB_WORDS = {
   // of the models a function's code can call
   uses: (tiers: string[]) => `can call the ${tiers.join(' and the ')} model`,
   failed: 'failed',
-  // by a refused send, before anything ran
-  refused: 'cannot run',
   edited: { worker: 'edited, not applied', input: 'edited, not sent' },
   selected: 'selected',
   // whether the account holds the part as the page shows it
@@ -149,6 +147,14 @@ export const LAB_WORDS = {
   inputs: 'Inputs',
   output: 'Output',
   notReached: 'Did not run.',
+  // of a function a request left out, by the names of its unconnected inputs
+  idle: {
+    missing: (name: string, inputs: string[]) =>
+      `${name} has no connection to its input${inputs.length > 1 ? 's' : ''} ${inputs.join(', ')}.`,
+    waits: (name: string, cause: string) => `${name} needs a value from ${cause}, which did not run.`,
+    unconnected: 'no function is connected to the answer.',
+    answer: (why: string) => `No answer: ${why}`,
+  },
   // the request ended while the function worked
   stopped: 'Stopped before it returned.',
   calls: 'Model calls',

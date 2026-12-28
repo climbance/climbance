@@ -29,7 +29,7 @@ import type { Tier } from '@/lab/tiers'
 import { panned, revealing, zoomed, type Size, type View } from '@/lab/view'
 import { cn } from '@/lib/utils'
 
-type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest: Answered | null; faults: ReadonlyMap<string, unknown> }
+type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest: Answered | null }
 
 // how far an arrow key moves the canvas, and a press of a button zooms it
 const STEP = 48
@@ -126,7 +126,7 @@ export function Diagram({
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)
   const theme = useThemeChange()
-  const { workers, inputs, latest, faults } = shown
+  const { workers, inputs, latest } = shown
   const [moves, setMoves] = useState(movementChosen)
   // the labels under a travelling value, by index. A string, so an equal one
   // renders nothing
@@ -140,12 +140,12 @@ export function Diagram({
       const clock = latest ? clockOf(latest) : 0
       const travelling = travellingAt(layout, latest, clock, moves)
       setCovered(coveredBy(travelling, layout.labels).join())
-      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest, faults }, clock, travelling, moves)
+      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest }, clock, travelling, moves)
       if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
     return () => cancelAnimationFrame(frame)
-  }, [layout, view, size, theme, workers, inputs, latest, faults, moves])
+  }, [layout, view, size, theme, workers, inputs, latest, moves])
   const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
@@ -171,7 +171,6 @@ export function Diagram({
       LAB_WORDS.part[part.of](system.names[part.id]),
       part.of === 'worker' && tiers[part.id]?.length > 0 && LAB_WORDS.uses(tiers[part.id]),
       part.of === 'worker' && traces.get(part.id)?.error != null && LAB_WORDS.failed,
-      part.of === 'worker' && faults.has(part.id) && LAB_WORDS.refused,
       edited.has(keyOf(part)) && LAB_WORDS.edited[part.of === 'input' ? 'input' : 'worker'],
       chosen.has(keyOf(part)) && LAB_WORDS.selected,
     ]
@@ -364,7 +363,7 @@ function draw(
 ): boolean {
   const g = canvas.getContext('2d')
   if (!g) return false
-  const { workers, inputs, latest, faults } = shown
+  const { workers, inputs, latest } = shown
   const density = view.scale * devicePixelRatio
   canvas.width = size.width * devicePixelRatio
   canvas.height = size.height * devicePixelRatio
@@ -387,7 +386,7 @@ function draw(
     const lit = latest && !waits ? litAt(clock, latest, own) : 0
     fading ||= lit > 0 && trace !== undefined
     for (const model of models) drawModel(pen, at, model, wait?.tier === model.tier ? wait.share : null, moves)
-    drawWorker(pen, at, { failed: failed || faults.has(id), lit }, workers[id], view.scale)
+    drawWorker(pen, at, { failed, lit }, workers[id], view.scale)
     // a failed worker's trace holds a null output, which is no value. The
     // answer is drawn once it has arrived
     if (trace && !failed && (output || latest?.state === 'finished'))

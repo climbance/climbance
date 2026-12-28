@@ -132,7 +132,7 @@ def test_a_repeated_send_answers_from_the_record(lab, database, monkeypatch):
     """Even once the lab was edited, since the first send ran."""
     first = run(lab, SINGLE)
     laid(lab, CHAIN)
-    monkeypatch.setattr(running, "runnable", None)
+    monkeypatch.setattr(running, "startable", None)
 
     assert sent(lab).json() == first
     assert counted(database, lab_requests) == 1
@@ -352,7 +352,7 @@ def test_another_user_neither_changes_nor_watches_a_request(lab, database):
 
 
 def test_a_refused_system_leaves_no_record(lab, database):
-    assert send(lab, built({"add": ADD}, output="add")).status_code == 422
+    assert send(lab, built({"add": ADD}, "add > add.n", output="add")).status_code == 422
     assert (counted(database, lab_requests), counted(database, lab_revisions)) == (0, 1)
 
 
@@ -389,7 +389,7 @@ def test_an_error_with_a_null_character_is_recorded(lab):
 
 
 def test_inputs_over_the_limit_are_refused_before_a_worker_runs(lab, monkeypatch):
-    monkeypatch.setattr(running, "runnable", None)
+    monkeypatch.setattr(running, "startable", None)
 
     assert send(lab, SINGLE, n="x" * running.INPUTS_BYTES).status_code == 422
 
@@ -482,7 +482,7 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
         "lab_deliveries": 3, "lab_values": 3, "lab_model_calls": 0,
         "lab_operations": 2, "lab_requests": 1,
         "lab_revision_connections": 5, "lab_revision_parts": 7,
-        "lab_revision_workers": 4, "lab_revisions": 2,
+        "lab_revision_worker_inputs": 6, "lab_revision_workers": 4, "lab_revisions": 2,
         "lab_connections": 2, "lab_inputs": 1,
         "lab_worker_inputs": 3, "lab_workers": 2, "lab_parts": 3,
     }  # fmt: skip

@@ -39,6 +39,11 @@ Engineering module, and for a run under the harness. Every file in
 - **Worker's draft**: a lab worker's code as the learner types it, which runs
   once it is [applied](../../api/lab-code.md). Distinct from a problem's draft
   and from a challenge offered to the author alone.
+
+## Operations and time
+
+- **Idle** (idle worker): a lab worker a request leaves out, since a required
+  input of it, or of a worker it receives from, has no connection.
 - **Operation**: one lab worker's work on one request or input.
 - **Lab session**: a set of lab workers loaded in one sandbox, running one
   operation at a time until the caller ends it.

@@ -1,7 +1,7 @@
 {
   "$defs": {
     "EditedWorker": {
-      "description": "`code` is what a request runs, and `inputs` are that code's own. `draft`\nis the code as typed, which may not load.",
+      "description": "`draft` is the code as typed, which may not load.",
       "properties": {
         "code": {
           "title": "Code",
@@ -39,8 +39,8 @@
         "id",
         "name",
         "code",
-        "version",
         "inputs",
+        "version",
         "draft",
         "draft_version"
       ],
@@ -227,8 +227,16 @@
       "type": "array"
     },
     "output": {
-      "title": "Output",
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output"
     },
     "places": {
       "$ref": "#/$defs/LabPlaces",
@@ -258,7 +266,6 @@
     "id",
     "created_at",
     "user_id",
-    "output",
     "workers",
     "inputs",
     "connections"

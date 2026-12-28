@@ -11,7 +11,7 @@ A challenge is one folder, and the folder's name is its slug.
 ```text
 content/challenges/<slug>/
   challenge.toml   the title, the description, the goal, the inputs and the connections
-  splitter.py      the function splitter
+  splitter.py      the code of the function splitter
   report.md        a sample that is too long for the TOML
 ```
 
@@ -20,7 +20,7 @@ title = "…"
 description = "…"
 goal = "…"
 draft = true          # optional
-output = "splitter"   # the function whose output is the answer
+output = "splitter"   # optional: the function whose output is the answer
 
 [inputs]
 report = { file = "report.md" }
@@ -33,8 +33,9 @@ input = "report"
 
 - **A slug names one challenge for good**, since a lab stores the slug it
   started from. The slug `open-lab` is refused.
-- **A function has one name.** `splitter.py` has to define `splitter`, so the
-  canvas and the code call the function the same.
+- **A file's name is the function's name on the canvas.** The code in it
+  defines `run`, as [all lab code
+  does](../api/lab-code.md#the-name-of-a-worker).
 - **Parts are named by name.** The engine mints an id for each part when it
   copies a challenge into a lab.
 - **An input is its sample, or the file holding the sample.** A `.md` or `.txt`
@@ -63,7 +64,12 @@ order = ["<slug>", "<slug>"]
 `just seed-challenges` seeds the whole folder into the store `DATABASE_URL`
 names. It prints a summary, and exits with 1 when a challenge was refused.
 
-- **A challenge's system is checked as a request's is.** The check loads the
+- **A challenge can start
+  [unfinished](../api/lab-requests.md#an-unfinished-system)**, also with its
+  inputs alone. The learner then builds the system.
+- **A connection to an input the code lacks is refused.** A request ignores such
+  a connection, but in a file it is a misspelled name.
+- **The seed checks a challenge's system.** The check loads the
   functions in a local subprocess and calls none of them. The inputs it finds
   are stored with the challenge, and each lab copies them.
 - **A refused challenge is reported with its reason, and the others are

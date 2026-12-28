@@ -43,7 +43,7 @@ export type Room = { up: number; down: number; left: number; right: number }
 
 export const linksOf = (system: LabSystem): Link[] => [
   ...system.connections,
-  { source: system.output, worker: null, input: null },
+  ...(system.output == null ? [] : [{ source: system.output, worker: null, input: null }]),
 ]
 
 // the system drawn with each part at its place, wherever that is
@@ -109,7 +109,9 @@ export function layoutSystem(
       ...workers.flatMap(({ into, ports }) =>
         into.map((link, index) => ({ link, to: { ...ports[index], lead: 6 + widthOf(link.input!, INPUT) } })),
       ),
-      { link: links.at(-1)!, to: { x: answer.x - ITEM.port, y: answer.y, lead: 6 } },
+      ...links
+        .filter(({ worker }) => worker === null)
+        .map((link) => ({ link, to: { x: answer.x - ITEM.port, y: answer.y, lead: 6 } })),
     ].map(({ link, to }) => ({ link, source: link.source, from: starts.get(link.source)!, to })),
     obstacles,
   )

@@ -22,7 +22,7 @@ from climb.lab.recorded import RecordedRequest, RecordedTexts, read, read_texts
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
 from climb.lab.store import LabHistory
-from climb.lab.system import InvalidSystem, Reason, runnable
+from climb.lab.system import InvalidSystem, startable
 from climb.schema.lab import LabRequest, RequestState
 from climb.storage import Database
 
@@ -95,12 +95,13 @@ class LabRuns:
         fits(inputs)
         if lab_id in self._live:
             raise Busy(lab_id)
-        runnable(system, {each.id: each.inputs for each in lab.workers})
+        worker_inputs = {each.id: each.inputs for each in lab.workers}
+        startable(system, worker_inputs)
         # held from here, so a second send meanwhile is refused
         live = self._live[lab_id] = Live(client_id)
         try:
             live.request_id, plan = await run_sync(
-                self._steps.begin, lab_id, client_id, system, inputs
+                self._steps.begin, lab_id, client_id, system, worker_inputs, inputs
             )
         except AlreadyRecorded:
             self._left(lab_id, live)
@@ -279,6 +280,6 @@ def fits(inputs: dict[str, JsonValue]) -> None:
         size = len(json.dumps(inputs, ensure_ascii=False, allow_nan=False).encode())
     except ValueError as unwritable:
         said = f"The inputs cannot be kept as JSON: {unwritable}"
-        raise InvalidSystem(Reason(text=said)) from None
+        raise InvalidSystem(said) from None
     if size > INPUTS_BYTES:
-        raise InvalidSystem(Reason(text=f"The inputs are over the limit of {INPUTS_BYTES} bytes."))
+        raise InvalidSystem(f"The inputs are over the limit of {INPUTS_BYTES} bytes.")

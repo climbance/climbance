@@ -59,7 +59,9 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
   const created_at = new Date(1_800_000_000_000 + 1000 * ++count).toISOString()
   const sent = {
     id: `r${count}`, created_at, revision: 'r', system: asked, inputs: given,
-    started: 0, ended: 3, clock: 3, clock_until: 3, deliveries: [],
+    started: 0, ended: 3, clock: 3, clock_until: 3, idle: [],
+    // the answer's own, which tells it from a request without one
+    deliveries: [{ source: asked.output!, worker: null, input: null, sent: 2, arrives: 3 }],
   }
   const values: Record<string, unknown> = { ...given }
   const traces: LabRequest['traces'] = []
@@ -76,7 +78,7 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
     })
     if (failed) return { ...sent, state: 'failed', output: null, error: 'KeyError: 1', traces }
   }
-  return { ...sent, state: 'finished', output: values[asked.output] as string, error: null, traces }
+  return { ...sent, state: 'finished', output: values[asked.output!] as string, error: null, traces }
 }
 
 // the lab the account holds and its latest request, as the engine keeps them
@@ -99,9 +101,7 @@ const lab = (shown: LabSystem, samples: LabRequest['inputs']): Lab => {
   }
 }
 const REFUSED = { error: { detail: 'moved' }, response: { status: 409 } }
-const refusal = (...reasons: { text: string; worker: string | null }[]) => ({
-  error: { detail: reasons.map(({ text }) => text).join('\n'), reasons }, response: { status: 422 },
-})
+const refusal = (detail: string) => ({ error: { detail }, response: { status: 422 } })
 
 // what the engine answers a request through the lab it holds
 function answer(failing?: string) {
@@ -809,14 +809,12 @@ it('says why a draft was refused, keeps it and sends nothing', async () => {
   const page = await render(SINGLE)
   await page.open('worker-a')
   await page.edit(0)
-  api.POST.mockResolvedValueOnce(refusal({ text: 'a did not load: line 3', worker: 'a' }))
+  api.POST.mockResolvedValueOnce(refusal('a did not load: line 3'))
   await page.send()
   expect(sends()).toEqual([])
   expect(page.host.querySelector('[role=alert]')?.textContent).toBe('a did not load: line 3')
   expect(page.panel().textContent).toContain('a did not load: line 3')
   expect(page.editors()[0].textContent).toBe('edited')
-  // the code requests run is as good as before
-  expect(page.names().join()).not.toContain(LAB_WORDS.refused)
   // the reason goes with the draft it is about
   await click(LAB_WORDS.discard)
   expect(page.panel().textContent).not.toContain('did not load')
@@ -866,7 +864,7 @@ it('says why a system was refused, and keeps the traces it had', async () => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(SINGLE)
   await page.send()
-  api.POST.mockResolvedValueOnce(refusal({ text: 'a has no connection to its input n.', worker: 'a' }))
+  api.POST.mockResolvedValueOnce(refusal('a has no connection to its input n.'))
   await page.send()
   expect(page.host.querySelector('[role=alert]')?.textContent).toBe('a has no connection to its input n.')
   expect(page.strip().textContent).toContain('code of a(hello)')
@@ -875,31 +873,40 @@ it('says why a system was refused, and keeps the traces it had', async () => {
   expect(page.host.querySelector('[role=alert]')).toBeNull()
 })
 
-it('marks the function a refusal is about, until its code changes', async () => {
-  const page = await render(SINGLE)
-  await page.send()
-  const mark = `${say.worker('a')}, ${LAB_WORDS.refused}`
-  const renamed = [{ text: 'a has no connection to its input m.', worker: 'a' }, { text: 'a has no input text.', worker: 'a' }]
-  api.POST.mockResolvedValueOnce(refusal(...renamed))
-  await page.send()
-  expect(page.names()).toContain(mark)
-  // what it returned before stays
-  expect(page.strip().textContent).toContain('code of a(hello)')
-  await page.open('worker-a')
-  for (const { text } of renamed) expect(page.panel().textContent).toContain(text)
+// another request, sent after the recorded one
+const later = (): LabRequest => ({ ...recorded!, id: `r${++count}`, created_at: new Date(1_800_000_000_000 + 1000 * count).toISOString() })
 
-  elsewhere('a', 'mended')
-  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
-  expect(page.names()).not.toContain(mark)
-  expect(page.panel().textContent).not.toContain(renamed[0].text)
+it('says why a function did not run, by the names the parts have now', async () => {
+  const page = await render(CHAIN)
+  await page.send()
+  const left = [
+    { worker: 'a', missing: ['n', 'm'], cause: 'a' },
+    { worker: 'b', missing: [], cause: 'a' },
+  ]
+  recorded = { ...later(), output: null, traces: [], deliveries: [], idle: left }
+  await tellAll()
+  const why = `${titled('a')} has no connection to its inputs n, m.`
+  expect(page.strip().textContent).toContain(`No answer: ${why}`)
+  await page.open('worker-b')
+  expect(page.panel().textContent).toContain(`${titled('b')} needs a value from ${titled('a')}, which did not run. ${why}`)
+  await page.open('answer-')
+  expect(page.panel().textContent).toContain(`No answer: ${why}`)
 })
 
-it('marks no function for a reason about the whole system', async () => {
+it('tells a request without an answer from one that answered None', async () => {
   const page = await render(SINGLE)
-  api.POST.mockResolvedValueOnce(refusal({ text: 'The connections form a loop: a → a.', worker: null }))
   await page.send()
-  expect(page.names().join()).not.toContain(LAB_WORDS.refused)
-  expect(page.strip().textContent).toContain('form a loop')
+  recorded = { ...later(), output: null }
+  await tellAll()
+  expect(page.strip().textContent).not.toContain('No answer')
+  recorded = { ...later(), output: null, deliveries: [], system: { ...recorded.system, output: null } }
+  await tellAll()
+  expect(page.strip().textContent).toContain(LAB_WORDS.idle.unconnected)
+})
+
+it('draws a lab with no function, whose answer is not connected', async () => {
+  const page = await render({ ...system([], [], ''), output: null })
+  expect(page.names()).toEqual([say.input('text'), LAB_WORDS.part.answer()])
 })
 
 it('reads an input as JSON where its sample is no text', async () => {

@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from climb.calls.table import calls
 from climb.ids import new_id
-from climb.lab.system import System
+from climb.lab.system import System, WorkerInputs
 from climb.lab.table import (
     lab_deliveries,
     lab_model_calls,
@@ -20,12 +20,13 @@ from climb.lab.table import (
     lab_requests,
     lab_revision_connections,
     lab_revision_parts,
+    lab_revision_worker_inputs,
     lab_revision_workers,
     lab_revisions,
     lab_values,
     labs,
 )
-from climb.schema.lab import LabRequest, LabRevision, PartKind
+from climb.schema.lab import LabRequest, LabRevision, PartKind, WorkerInput
 from climb.storage import Database, among
 
 OUTPUT_KEPT = 64 << 10
@@ -137,7 +138,7 @@ def kept(output: JsonValue) -> tuple[JsonValue, int | None]:
     return encoded[:OUTPUT_KEPT].decode(errors="ignore"), size
 
 
-def revised(conn: Connection, lab_id: str, system: System) -> str:
+def revised(conn: Connection, lab_id: str, system: System, inputs: WorkerInputs) -> str:
     """The id of the system's revision, stored where the lab had none."""
     named = (lab_revisions.c.lab_id == lab_id) & (lab_revisions.c.revision == system.revision)
     held = select(lab_revisions.c.id).where(named)
@@ -155,24 +156,21 @@ def revised(conn: Connection, lab_id: str, system: System) -> str:
     )  # fmt: skip
     if added.scalar() is None:
         return conn.execute(held).scalar_one()
-    conn.execute(
-        insert(lab_revision_parts), [{"revision_id": minted, **each} for each in parts_of(system)]
-    )
-    conn.execute(
-        insert(lab_revision_workers),
-        [
-            {"revision_id": minted, "id": part, "code": code}
-            for part, code in system.workers.items()
-        ],
-    )
-    if system.connections:
-        conn.execute(
-            insert(lab_revision_connections),
-            [
-                {"revision_id": minted, "position": position, **each.model_dump()}
-                for position, each in enumerate(system.connections)
-            ],
-        )
+    connections = [each.model_dump() for each in system.connections]
+    for table, rows in (
+        (lab_revision_parts, parts_of(system)),
+        (
+            lab_revision_workers,
+            [{"id": part, "code": code} for part, code in system.workers.items()],
+        ),
+        (
+            lab_revision_worker_inputs,
+            [row for part in system.workers for row in taken(part, inputs[part])],
+        ),
+        (lab_revision_connections, [{"position": at, **row} for at, row in enumerate(connections)]),
+    ):
+        if rows:
+            conn.execute(insert(table), [{"revision_id": minted, **row} for row in rows])
     return minted
 
 
@@ -185,6 +183,12 @@ def parts_of(system: System) -> list[dict[str, Any]]:
     return [
         {"id": part, "kind": kind, "name": system.name_of(part), "position": position}
         for position, (part, kind) in enumerate(kinds)
+    ]
+
+
+def taken(worker: str, inputs: Sequence[WorkerInput]) -> list[dict[str, Any]]:
+    return [
+        {"worker": worker, "position": at, **each.model_dump()} for at, each in enumerate(inputs)
     ]
 
 
@@ -228,6 +232,9 @@ def _revisions(conn: Connection, *where: ColumnElement[bool]) -> list[LabRevisio
         (each["revision_id"], each["id"]): each["code"]
         for each in _rows(conn, select(lab_revision_workers).where(named))
     }
+    takes = _children(
+        conn, lab_revision_worker_inputs, lab_revision_worker_inputs.c.revision_id, rows
+    )
     connections = _children(
         conn, lab_revision_connections, lab_revision_connections.c.revision_id, rows
     )
@@ -237,7 +244,11 @@ def _revisions(conn: Connection, *where: ColumnElement[bool]) -> list[LabRevisio
                 **row,
                 "inputs": [each for each in parts[row["id"]] if each["kind"] is PartKind.INPUT],
                 "workers": [
-                    {**each, "code": codes[row["id"], each["id"]]}
+                    {
+                        **each,
+                        "code": codes[row["id"], each["id"]],
+                        "inputs": [one for one in takes[row["id"]] if one["worker"] == each["id"]],
+                    }
                     for each in parts[row["id"]]
                     if each["kind"] is PartKind.WORKER
                 ],

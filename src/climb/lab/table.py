@@ -30,7 +30,8 @@ labs = Table(
     Column("scenario", Text, nullable=False),
     # minted by the page. None on a lab a first visit created
     Column("client_id", Text),
-    Column("output", Text, nullable=False),
+    # none where no worker gives the answer
+    Column("output", Text),
     # simulated seconds
     Column("clock", Double, nullable=False, server_default="0"),
     # null until a page places the lab, as a part's `x` and `y` are
@@ -147,7 +148,7 @@ lab_revisions = Table(
     Column("created_at", timestamp(), nullable=False),
     Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
     Column("revision", Text, nullable=False),
-    Column("output", Text, nullable=False),
+    Column("output", Text),
     UniqueConstraint("lab_id", "revision"),
     # deferred: a revision is stored before the workers it names
     ForeignKeyConstraint(
@@ -178,6 +179,21 @@ lab_revision_workers = Table(
     Column("code", Text, nullable=False),
     ForeignKeyConstraint(
         ["revision_id", "id"], ["lab_revision_parts.revision_id", "lab_revision_parts.id"]
+    ),
+)
+
+# the parameters of the worker's code, which say why it was idle
+lab_revision_worker_inputs = Table(
+    "lab_revision_worker_inputs",
+    metadata,
+    Column("revision_id", Text, primary_key=True),
+    Column("worker", Text, primary_key=True),
+    Column("name", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("optional", Boolean, nullable=False),
+    ForeignKeyConstraint(
+        ["revision_id", "worker"],
+        ["lab_revision_workers.revision_id", "lab_revision_workers.id"],
     ),
 )
 

@@ -46,6 +46,20 @@ the pointer.
   while a save runs go together in the next one. A page that rereads the lab
   keeps each move the account has not confirmed.
 
+## Renaming a function
+
+A function's name stands in the panel's heading, and `PartName.tsx` edits it.
+[Lab code](../../../api/lab-code.md#the-name-of-a-worker) gives the names it
+takes.
+
+- **The pencil beside the name edits it**, and so does a double click on the
+  name on the canvas.
+- **Enter saves the name, and so does leaving the field.** Escape keeps the old
+  name.
+- **A refused name stays in the field with its reason**, ready to correct.
+- **A rename is undone [as a move is](#undoing-a-change)**, and
+  leaves the code as it is.
+
 ## Undoing a change
 
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.

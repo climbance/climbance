@@ -8,7 +8,7 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, author, switched_on
@@ -21,7 +21,7 @@ from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
 from climb.lab.session import SandboxBusy, SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
-from climb.lab.system import InvalidSystem, Reason
+from climb.lab.system import InvalidSystem
 from climb.schema.lab import EditedWorker, Lab, LabPlaces, Place
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
@@ -128,18 +128,6 @@ def draft_saved(lab_id: str, part_id: str, body: DraftEdit, root: Root, user_id:
         raise HTTPException(409, MOVED) from None
 
 
-class Refused(BaseModel):
-    """`detail` holds every reason's text, as each refusal's does."""
-
-    detail: str
-    reasons: list[Reason]
-
-
-def _refused(invalid: InvalidSystem) -> JSONResponse:
-    refused = Refused(detail=str(invalid), reasons=list(invalid.reasons))
-    return JSONResponse(refused.model_dump(), 422)
-
-
 class DraftApply(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -148,21 +136,17 @@ class DraftApply(BaseModel):
 
 
 # async: loading the code waits on the broker, `api/README.md`, Routes that wait
-@router.post(
-    "/labs/{lab_id}/workers/{part_id}/apply",
-    response_model=EditedWorker,
-    responses={422: {"model": Refused}},
-)
+@router.post("/labs/{lab_id}/workers/{part_id}/apply")
 async def draft_applied(
     lab_id: str, part_id: str, body: DraftApply, root: Root, user_id: UserId
-) -> EditedWorker | JSONResponse:
+) -> EditedWorker:
     broker = os.environ.get("CLIMB_BROKER")
     try:
         return await applied(
             LabStore(root), user_id, lab_id, part_id, body.draft_version, broker=broker
         )
     except InvalidSystem as invalid:
-        return _refused(invalid)
+        raise HTTPException(422, str(invalid)) from None
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:
@@ -228,12 +212,8 @@ class LabSend(BaseModel):
     versions: Versions
 
 
-@router.post(
-    "/labs/{lab_id}/requests", response_model=RecordedRequest, responses={422: {"model": Refused}}
-)
-async def requested(
-    lab_id: str, body: LabSend, runs: Runs, user_id: UserId
-) -> RecordedRequest | JSONResponse:
+@router.post("/labs/{lab_id}/requests")
+async def requested(lab_id: str, body: LabSend, runs: Runs, user_id: UserId) -> RecordedRequest:
     try:
         return await runs.send(
             user_id,
@@ -243,7 +223,7 @@ async def requested(
             broker=os.environ.get("CLIMB_BROKER"),
         )
     except InvalidSystem as invalid:
-        return _refused(invalid)
+        raise HTTPException(422, str(invalid)) from None
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:

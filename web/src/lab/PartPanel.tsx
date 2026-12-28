@@ -34,7 +34,7 @@ export function PartPanel({
   onLeave,
   unreadable,
   applying,
-  faults,
+  unapplied,
   latest,
 }: {
   lab: string
@@ -61,8 +61,8 @@ export function PartPanel({
   unreadable: string[]
   // the functions whose draft is being applied, by id
   applying: ReadonlySet<string>
-  // why each function's draft or applied code was refused, by its id
-  faults: ReadonlyMap<string, string[]>
+  // why the open function's draft was refused
+  unapplied: string | null
   latest: Answered | null
 }) {
   const editors = useRef(new Map<string, EditorHandle>())
@@ -134,15 +134,13 @@ export function PartPanel({
       ))}
       {part?.of === 'worker' && (
         <div className="max-h-1/2 shrink-0 space-y-3 overflow-auto border-t p-4">
-          {faults.has(part.id) && (
-            <div className="space-y-1 break-words whitespace-pre-wrap">
-              {faults.get(part.id)!.map((reason) => (
-                <ErrorLine key={reason}>{reason}</ErrorLine>
-              ))}
+          {unapplied !== null && (
+            <div className="break-words whitespace-pre-wrap">
+              <ErrorLine>{unapplied}</ErrorLine>
             </div>
           )}
           {latest ? (
-            <Readings key={part.id} lab={lab} worker={part.id} latest={latest} edited={held?.text !== latest.system.workers[part.id]} />
+            <Readings key={part.id} lab={lab} worker={part.id} latest={latest} names={names} edited={held?.text !== latest.system.workers[part.id]} />
           ) : (
             <Unsent />
           )}
@@ -167,9 +165,9 @@ export function PartPanel({
           {!latest ? (
             <Unsent />
           ) : part.of === 'output' ? (
-            <Output worker={part.id} latest={latest} />
+            <Output worker={part.id} latest={latest} names={names} />
           ) : (
-            <Answer latest={latest} />
+            <Answer latest={latest} names={names} />
           )}
         </div>
       )}

@@ -6,7 +6,7 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-// the panel's heading, where a function is renamed: `web-app/pages/lab/README.md`
+// the panel's heading, where a function is renamed: `web-app/pages/lab/canvas.md`
 export function PartName({
   title,
   heading,

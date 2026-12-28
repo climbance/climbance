@@ -15,8 +15,8 @@ time, and what it records.
 | `GET /changes` | The latest request, then again at each change in the lab |
 
 - **A send is answered once the system is accepted, and starts no sandbox.** The
-  code loaded as it was [applied](lab-code.md), so a wrong system is refused
-  from the stored inputs. The request then runs apart from the browser's
+  code loaded as it was [applied](lab-code.md), so the stored inputs decide
+  what runs. The request then runs apart from the browser's
   connection.
 - **A lab runs one request at a time.** A second send is refused with a 409. An
   index on `lab_requests` holds the rule in the database too.
@@ -57,6 +57,29 @@ time, and what it records.
 - **An answer gives the clock twice.** `clock` is the time as it was read, and
   `clock_until` the moment the clock runs to before the next step. A page can
   move a value between the two without asking again.
+
+## An unfinished system
+
+A system is unfinished most of the time someone builds it. `startable` in
+`src/climb/lab/system.py` gives the part of a system that a request runs.
+
+- **A worker is idle where a required input has no connection.** The stored
+  [inputs of its code](lab-code.md#the-inputs-of-a-worker) say which inputs are
+  required.
+- **A worker that receives from an idle worker is idle too**, also through an
+  optional input. A worker starts when every connected input has its value.
+- **A connection to an input the code lacks carries nothing.** The learner can
+  remove a parameter first and the connection later. A loop through that
+  connection is no loop.
+- **An idle worker receives no value and has no operation.** The end of the
+  request would otherwise record its work as cancelled.
+- **The answer can come from no worker, or from an idle one.** The request then
+  ends as finished, with no delivery to the answer. A worker that returned None
+  has a delivery.
+- **`idle` lists each idle worker, its unconnected inputs and the cause.** The
+  cause is the worker that misses an input: itself, or the first it waits for.
+- **The reasons are worked out from the revision, which keeps the inputs of each
+  worker.** A later edit of the lab then changes no earlier request.
 
 ## A running request
 
@@ -118,6 +141,7 @@ A request is recorded as it runs, one transaction a step.
 | `lab_revisions` | One version of a system, once per lab, and its output worker |
 | `lab_revision_parts` | Each input and each worker of a revision, with its id and its name then |
 | `lab_revision_workers` | The code of each worker of a revision |
+| `lab_revision_worker_inputs` | Each input of that code, and whether it has a default |
 | `lab_revision_connections` | Each connection of a revision |
 | `lab_requests` | The revision a request runs on, its state, and when it started and ended |
 | `lab_operations` | Each operation: its worker, state, start, end and error |

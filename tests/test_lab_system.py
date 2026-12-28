@@ -25,7 +25,15 @@ from climb.lab.models import CallFailed, LabModels
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import Scenario
 from climb.lab.session import opened
-from climb.lab.system import InvalidSystem, System, accepted, operation_order, runnable
+from climb.lab.system import (
+    Connection,
+    InvalidSystem,
+    System,
+    accepted,
+    idle,
+    operation_order,
+    startable,
+)
 from climb.lab.table import (
     lab_connections,
     lab_inputs,
@@ -47,7 +55,9 @@ PAIR = "def run(left, right):\n    return [left, right]\n"
 FAILS = "def run(n):\n    raise KeyError(n)\n"
 
 
-def built(workers: dict[str, str], *connections: str, output: str, inputs: str = "n") -> System:
+def built(
+    workers: dict[str, str], *connections: str, output: str | None, inputs: str = "n"
+) -> System:
     """A system, each connection written `source > worker.input`."""
     ends = [each.replace(" > ", ".").split(".") for each in connections]
     return System.model_validate(
@@ -365,7 +375,6 @@ async def test_a_misdescribed_system_is_refused_before_a_sandbox_starts(
 @pytest.mark.parametrize(
     ("asked", "said"),
     [
-        (built({"a": ADD, "b": PAIR}, "n > a.n", "a > b.left", output="b"), "input right"),
         (built({"a": ADD}, "n > a.n", "n > a.to", output="a"), "a's input to, which its code"),
         (built({"a": ADD, "b": "x = 1\n"}, "n > a.n", output="a"), "b did not load: .*has none"),
     ],
@@ -381,23 +390,12 @@ async def test_connections_a_worker_s_code_does_not_fit_are_refused_before_any_o
 CRASHES = "import os\n\n\ndef run(n):\n    return n\n\n\nos._exit(3)\n"
 
 
-@pytest.mark.parametrize(
-    ("asked", "at_fault"),
-    [
-        (built({"a": ADD, "b": "def run(:\n"}, "n > a.n", "a > b.n", output="b"), ["b"]),
-        # a renamed parameter: one reason for each name
-        (built({"a": ADD}, "n > a.m", output="a"), ["a", "a"]),
-        # the crash keeps `b` from loading, which is no fault of `b`
-        (built({"a": CRASHES, "b": ADD}, "n > a.n", "a > b.n", output="b"), ["a", None]),
-        (built({"a": ADD}, "a > a.n", output="a"), [None]),
-    ],
-)
-async def test_a_refusal_names_the_worker_at_fault(
-    asked: System, at_fault: list[str | None], broker: str | None
-):
+async def test_a_worker_that_ends_its_process_keeps_the_next_from_loading(broker: str | None):
+    asked = built({"a": CRASHES, "b": ADD}, "n > a.n", "a > b.n", output="b")
     with pytest.raises(InvalidSystem) as refused:
         await accepted(asked, broker=broker)
-    assert [each.worker for each in refused.value.reasons] == at_fault
+    first, second = str(refused.value).splitlines()
+    assert first.startswith("a did not load") and second.startswith("b did not load")
 
 
 def test_a_revision_names_what_the_system_is_and_not_how_it_is_listed():
@@ -429,14 +427,15 @@ def test_a_copy_has_ids_of_its_own_and_runs_in_the_same_order():
         assert each.name_of(each.output) == BRANCHES.output
 
 
-async def test_a_reason_says_the_name_and_gives_the_id(broker: str | None):
+async def test_a_reason_says_the_name(broker: str | None):
     called = {"w1": "first", "w2": "second", "i1": "n"}
     crossed = built({"w1": ADD, "w2": ADD}, "i1 > w1.n", "w1 > w2.n", output="w2", inputs="i1")
-    unfit = crossed.model_copy(update={"names": called, "connections": crossed.connections[:1]})
+    wrong = [crossed.connections[0], Connection(source="w1", worker="w2", input="m")]
+    unfit = crossed.model_copy(update={"names": called, "connections": wrong})
     with pytest.raises(InvalidSystem) as refused:
         await accepted(unfit, broker=broker)
-    (reason,) = refused.value.reasons
-    assert (reason.text, reason.worker) == ("second has no connection to its input n.", "w2")
+    said = "A connection ends at second's input m, which its code does not have."
+    assert str(refused.value) == said
 
     failing = crossed.model_copy(update={"names": called, "workers": {"w1": FAILS, "w2": ADD}})
     ran = await Ran().through(failing, {"i1": 3}, broker)
@@ -447,28 +446,41 @@ async def test_the_open_lab_lists_the_inputs_its_code_has():
     assert await accepted(OPEN_LAB.system) == OPEN_LAB.worker_inputs
 
 
+PAIRED = built({"a": ADD, "b": PAIR}, "n > a.n", "a > b.left", output="b")
+
+
 @pytest.mark.parametrize(
-    "asked",
+    ("asked", "runs", "left"),
     [
-        SINGLE,
-        BRANCHES,
-        built({"a": ADD, "b": PAIR}, "n > a.n", "a > b.left", output="b"),
-        built({"a": ADD}, "n > a.to", output="a"),
-        built({"a": ADD}, "a > a.n", output="a"),
+        (BRANCHES, ["a", "b", "join"], []),
+        (PAIRED, ["a"], [("b", ["right"], "b")]),
+        # fed by an idle function, through an optional input too
+        (
+            built({"a": ADD, "b": ADD, "c": DOUBLE}, "n > b.n", "a > b.by", "b > c.n", output="c"),
+            [],
+            [("a", ["n"], "a"), ("b", [], "a"), ("c", [], "a")],
+        ),
+        # connections to inputs the code lacks, one of them closing a loop
+        (built({"a": ADD}, "n > a.n", "a > a.gone", output="a"), ["a"], []),
+        (built({"a": ADD}, "n > a.gone", output="a"), [], [("a", ["n"], "a")]),
+        (built({"a": ADD, "b": DOUBLE}, "n > a.n", "n > b.n", output="a"), ["a", "b"], []),
+        (built({"a": ADD}, "n > a.n", output=None), ["a"], []),
+        (built({}, output=None), [], []),
     ],
 )
-async def test_the_stored_inputs_decide_as_a_session_would(asked: System):
-    """A send starts no sandbox to check the system."""
-    loaded = known = None
-    try:
-        await accepted(asked)
-    except InvalidSystem as invalid:
-        loaded = str(invalid)
-    try:
-        runnable(asked, taken(asked))
-    except InvalidSystem as invalid:
-        known = str(invalid)
-    assert loaded == known
+def test_a_request_leaves_out_what_cannot_start(asked: System, runs, left):
+    known = taken(asked)
+    starting = startable(asked, known)
+
+    assert operation_order(starting) == runs
+    assert [(each.worker, each.missing, each.cause) for each in idle(asked, known)] == left
+    assert starting.output == (asked.output if asked.output in runs else None)
+
+
+def test_a_loop_is_refused_before_a_request_starts():
+    looping = built({"a": ADD, "b": ADD}, "a > b.n", "b > a.n", output="a")
+    with pytest.raises(InvalidSystem, match="form a loop"):
+        startable(looping, taken(looping))
 
 
 def test_two_parts_of_one_name_are_refused():
@@ -483,12 +495,39 @@ def test_the_route_answers_the_start_or_why_the_system_was_refused(database, mon
         assert send(client, CHAIN).status_code == 200
         assert ended(client)["output"] == 8
 
-        unread = built({"add": ADD}, "n > add.n", output="add", inputs="n m")
-        refused = send(client, unread.model_copy(update={"connections": []}), "c2", n=1, m=2)
-        said = "add has no connection to its input n."
-        assert (refused.status_code, refused.json()) == (
-            422, {"detail": said, "reasons": [{"text": said, "worker": "add"}]}
-        )  # fmt: skip
+        refused = send(client, built({"add": ADD}, "add > add.n", output="add"), "c2")
+        said = "The connections form a loop: add → add."
+        assert (refused.status_code, refused.json()) == (422, {"detail": said})
+
+
+def test_an_unfinished_system_runs_what_it_can(database, monkeypatch):
+    """The reasons are the request's own, whatever the lab becomes later."""
+    monkeypatch.delenv("CLIMB_BROKER", raising=False)
+    with practising(database, USER) as client:
+        assert send(client, PAIRED).status_code == 200
+        ran = ended(client)
+        assert (ran["state"], ran["output"]) == ("finished", None)
+        assert ran["idle"] == [{"worker": "b", "missing": ["right"], "cause": "b"}]
+        # nothing is sent to the idle function, or recorded of it
+        assert [each["worker"] for each in ran["traces"]] == ["a"]
+        assert [each["worker"] for each in ran["deliveries"]] == ["a"]
+
+        laid(client, SINGLE)
+        assert ended(client) == ran
+
+        send(client, built({}, output=None), "c2")
+        assert (ended(client)["state"], ended(client)["traces"]) == ("finished", [])
+
+
+def test_the_open_lab_answers_beside_an_idle_function(database, monkeypatch):
+    monkeypatch.delenv("CLIMB_BROKER", raising=False)
+    starter = OPEN_LAB.system
+    added = starter.model_copy(update={"workers": starter.workers | {"idle": DOUBLE}})
+    with practising(database, USER) as client:
+        send(client, added, **OPEN_LAB.inputs)
+        ran = ended(client)
+    assert ran["output"] == "The maximum pressure is 6 bar."
+    assert [each["worker"] for each in ran["idle"]] == ["idle"]
 
 
 def test_two_labs_run_at_once(database, broker, monkeypatch):

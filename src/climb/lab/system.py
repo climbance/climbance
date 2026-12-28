@@ -21,19 +21,11 @@ type Code = Annotated[str, Field(max_length=65_536)]
 type WorkerInputs = Mapping[str, list[WorkerInput]]
 
 
-class Reason(BaseModel):
-    """`worker` is the id of the worker at fault, where there is one."""
-
-    text: str
-    worker: str | None = None
-
-
 class InvalidSystem(ValueError):
     """Why a system, or a request to it, cannot run. One reason per line."""
 
-    def __init__(self, *reasons: Reason) -> None:
-        super().__init__("\n".join(each.text for each in reasons))
-        self.reasons = reasons
+    def __init__(self, *reasons: str) -> None:
+        super().__init__("\n".join(reasons))
 
 
 class Connection(BaseModel):
@@ -46,6 +38,16 @@ class Connection(BaseModel):
     input: Name
 
 
+class Idle(BaseModel):
+    """A worker a request leaves out. `missing` names its required inputs with
+    no connection. `cause` is the worker that misses one: itself, or the first
+    it waits for."""
+
+    worker: str
+    missing: list[str]
+    cause: str
+
+
 class System(BaseModel):
     """Every field but `names` refers to a part by its id. A part that `names`
     leaves out is called by its id, as each part of a scenario is."""
@@ -56,8 +58,8 @@ class System(BaseModel):
     # each worker's code
     workers: dict[Name, Code] = Field(max_length=32)
     connections: list[Connection] = Field(max_length=256)
-    # the worker whose output is the system's
-    output: Name
+    # the worker whose output is the system's. None where nothing answers
+    output: Name | None = None
     names: dict[Name, Name] = Field(default={}, max_length=64)
 
     def name_of(self, part: str) -> str:
@@ -73,7 +75,7 @@ class System(BaseModel):
                 Connection(source=ids[each.source], worker=ids[each.worker], input=each.input)
                 for each in self.connections
             ],
-            output=ids[self.output],
+            output=None if self.output is None else ids[self.output],
             names={ids[each]: self.name_of(each) for each in ids},
         )
 
@@ -93,19 +95,23 @@ class System(BaseModel):
 
 
 async def accepted(system: System, *, broker: str | None = None) -> WorkerInputs:
-    """Each worker's inputs, by its id, once a session has loaded its code.
-    Refuses a system that cannot run."""
+    """Each worker's inputs, by its id, once a session has loaded its code. An
+    input can be left unconnected, and a connection to no input is refused."""
     operation_order(system)
     # the sandbox knows a worker by its name, which its errors say
     called = {system.name_of(each): code for each, code in system.workers.items()}
     async with opened(called, broker=broker) as session:
         loaded = {each: session.loaded[system.name_of(each)] for each in system.workers}
-    problems: list[Reason] = []
-    for part, worker in loaded.items():
-        if worker.error is not None:
-            problems.append(_unloaded(system.name_of(part), part, worker))
-        else:
-            problems += _unfit(system, part, worker.parameters)
+    problems = [
+        _unloaded(system.name_of(part), worker)
+        for part, worker in loaded.items()
+        if worker.error is not None
+    ] or [
+        f"A connection ends at {system.name_of(each.worker)}'s input {each.input}, "
+        "which its code does not have."
+        for each in system.connections
+        if not _takes(loaded[each.worker].parameters, each)
+    ]
     _refuse(problems)
     return {part: worker.parameters for part, worker in loaded.items()}
 
@@ -117,15 +123,51 @@ async def inputs_of(
     async with opened({name: code}, broker=broker) as session:
         worker = session.loaded[name]
     if worker.error is not None:
-        raise InvalidSystem(_unloaded(name, part, worker))
+        raise InvalidSystem(_unloaded(name, worker))
     return worker.parameters
 
 
-def runnable(system: System, inputs: WorkerInputs) -> None:
-    """Refuses a system that cannot run, from the inputs its code is known to
-    have."""
-    operation_order(system)
-    _refuse([each for part in system.workers for each in _unfit(system, part, inputs[part])])
+def startable(system: System, inputs: WorkerInputs) -> System:
+    """The part of the system a request runs, from the inputs its code is known
+    to have. Refuses one whose description is wrong or that loops."""
+    fitting = _fitting(system, inputs)
+    operation_order(fitting)
+    left = {each.worker for each in idle(system, inputs)}
+    return system.model_copy(
+        update={
+            "workers": {part: code for part, code in system.workers.items() if part not in left},
+            "connections": [each for each in fitting.connections if each.worker not in left],
+            "output": None if system.output in left else system.output,
+        }
+    )
+
+
+def idle(system: System, inputs: WorkerInputs) -> list[Idle]:
+    """Each worker a request leaves out, after those it receives from."""
+    fitting = _fitting(system, inputs)
+    found: dict[str, Idle] = {}
+    for part in operation_order(fitting):
+        into = {each.input: each.source for each in fitting.connections if each.worker == part}
+        required = [each.name for each in inputs[part] if not each.optional]
+        missing = [name for name in required if name not in into]
+        causes = [found[source].cause for source in into.values() if source in found]
+        if missing or causes:
+            found[part] = Idle(worker=part, missing=missing, cause=part if missing else causes[0])
+    return list(found.values())
+
+
+def _fitting(system: System, inputs: WorkerInputs) -> System:
+    """Without the connections to an input the code lacks."""
+    kept = [
+        each
+        for each in system.connections
+        if each.worker not in inputs or _takes(inputs[each.worker], each)
+    ]
+    return system.model_copy(update={"connections": kept})
+
+
+def _takes(inputs: Sequence[WorkerInput], connection: Connection) -> bool:
+    return any(each.name == connection.input for each in inputs)
 
 
 def operation_order(system: System) -> list[str]:
@@ -141,18 +183,18 @@ def operation_order(system: System) -> list[str]:
         return list(TopologicalSorter(sources).static_order())
     except CycleError as loop:
         said = f"The connections form a loop: {' → '.join(map(system.name_of, loop.args[1]))}."
-        raise InvalidSystem(Reason(text=said)) from None
+        raise InvalidSystem(said) from None
 
 
-def _refuse(reasons: list[Reason]) -> None:
+def _refuse(reasons: list[str]) -> None:
     if reasons:
         raise InvalidSystem(*reasons)
 
 
-def _misdescribed(system: System) -> list[Reason]:
+def _misdescribed(system: System) -> list[str]:
     called = Counter(system.name_of(each) for each in (*system.inputs, *system.workers))
     problems = [
-        Reason(text=f"{name} names two things in the system.")
+        f"{name} names two things in the system."
         for name, times in sorted(called.items())
         if times > 1
     ]
@@ -160,40 +202,19 @@ def _misdescribed(system: System) -> list[Reason]:
     for each in system.connections:
         if each.source not in system.workers and each.source not in system.inputs:
             said = f"A connection starts at {each.source}, which is not in the system."
-            problems.append(Reason(text=said))
+            problems.append(said)
         if each.worker not in system.workers:
             said = f"A connection ends at {each.worker}, which is not a worker."
-            problems.append(Reason(text=said))
+            problems.append(said)
         if (each.worker, each.input) in connected:
             said = f"{system.name_of(each.worker)} has two connections to its input {each.input}."
-            problems.append(Reason(text=said, worker=each.worker))
+            problems.append(said)
         connected.add((each.worker, each.input))
-    if system.output not in system.workers:
+    if system.output is not None and system.output not in system.workers:
         said = f"The output comes from {system.output}, which is not a worker."
-        problems.append(Reason(text=said))
+        problems.append(said)
     return problems
 
 
-def _unloaded(name: str, part: str, worker: Loaded) -> Reason:
-    said = f"{name} did not load: {worker.error}"
-    return Reason(text=said, worker=None if worker.unreached else part)
-
-
-def _unfit(system: System, part: str, inputs: Sequence[WorkerInput]) -> list[Reason]:
-    """Where the connections and one worker's own inputs disagree."""
-    name = system.name_of(part)
-    connected = {each.input for each in system.connections if each.worker == part}
-    return [
-        *(
-            Reason(text=f"{name} has no connection to its input {each.name}.", worker=part)
-            for each in inputs
-            if each.name not in connected and not each.optional
-        ),
-        *(
-            Reason(
-                text=f"A connection ends at {name}'s input {each}, which its code does not have.",
-                worker=part,
-            )
-            for each in sorted(connected - {each.name for each in inputs})
-        ),
-    ]
+def _unloaded(name: str, worker: Loaded) -> str:
+    return f"{name} did not load: {worker.error}"

@@ -10,7 +10,7 @@ from sqlalchemy import Connection, insert, select, update
 from climb.ids import new_id
 from climb.lab.flow import Plan, Step
 from climb.lab.store import kept, revised
-from climb.lab.system import System
+from climb.lab.system import System, WorkerInputs, startable
 from climb.lab.table import (
     lab_deliveries,
     lab_operations,
@@ -39,7 +39,12 @@ class LabSteps:
         self.root = root
 
     def begin(
-        self, lab_id: str, client_id: str, system: System, inputs: dict[str, JsonValue]
+        self,
+        lab_id: str,
+        client_id: str,
+        system: System,
+        worker_inputs: WorkerInputs,
+        inputs: dict[str, JsonValue],
     ) -> tuple[str, Plan]:
         """The request's id and its plan, its inputs already on their way."""
         with self.root.begin() as conn:
@@ -49,7 +54,7 @@ class LabSteps:
                 raise AlreadyRecorded(client_id)
             if conn.execute(held.where(lab_requests.c.state == RequestState.RUNNING)).first():
                 raise Busy(lab_id)
-            revision_id = revised(conn, lab_id, system)
+            revision_id = revised(conn, lab_id, system, worker_inputs)
             request_id = new_id()
             conn.execute(
                 insert(lab_requests).values(
@@ -58,7 +63,7 @@ class LabSteps:
                     state=RequestState.RUNNING, started=at,
                 )
             )  # fmt: skip
-            plan = Plan(system, at)
+            plan = Plan(startable(system, worker_inputs), at)
             _written(conn, request_id, revision_id, plan.begun(inputs))
         return request_id, plan
 

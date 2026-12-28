@@ -31,7 +31,7 @@ answer is the worker.
   then says that the lab is busy.
 - **An apply repeated after its answer was lost changes nothing.**
 - **Code that no longer fits its connections is applied.** The learner may
-  change the connections next, and a request says what is missing.
+  change the connections next, and a request says which input is missing.
 - **An apply records no revision.** A request records one when it runs the code.
 
 ## The inputs of a worker
@@ -41,8 +41,9 @@ order, and whether each has a default.
 
 - **They are stored as the code is applied**, since the session that loads the
   code reads them. The API process never parses a learner's code.
-- **A request's connections are checked against them**, so a send starts no
-  sandbox for the check.
+- **They decide which workers [a request can
+  run](lab-requests.md#an-unfinished-system)**, so a send starts no sandbox for
+  the check.
 - **A new lab copies them from its scenario.** The seed stores a challenge's
   with it. The open lab lists its own, and a test compares them with its code.
 

@@ -44,10 +44,15 @@ canvas. A phone shows the canvas with its strip, or the panel.
   the first request, an input is marked once edited, since the history keeps no
   input's first text.
 - **A refused system leaves the traces in place**, since it ran no operation.
-  The reasons read above the answer. A function at fault turns red, and its
-  panel gives its reasons, until other code is applied to it.
+  The reasons read above the answer.
 - **A block draws the first 20,000 characters of a value, or 200 items**, since
   an output can weigh a megabyte.
+
+### A request without an answer
+
+- **The answer's place says why there is none.** It names the function that
+  misses an input, which can stand several functions earlier.
+- **A function the request left out gives its reason in its panel.**
 
 ## A running request
 
@@ -130,20 +135,6 @@ applies them.
   does not turn red, since requests still run its applied code.
 - **An apply that finds the lab busy says so there too**, and keeps the draft.
 - **The canvas follows the applied code**, so it shows what a request would run.
-
-## Renaming a function
-
-A function's name stands in the panel's heading, and `PartName.tsx` edits it.
-[Lab code](../../../api/lab-code.md#the-name-of-a-worker) gives the names it
-takes.
-
-- **The pencil beside the name edits it**, and so does a double click on the
-  name on the canvas.
-- **Enter saves the name, and so does leaving the field.** Escape keeps the old
-  name.
-- **A refused name stays in the field with its reason**, ready to correct.
-- **A rename is undone [on the canvas](canvas.md#undoing-a-change)**, and
-  leaves the code as it is.
 
 ## Discarding and restoring code
 

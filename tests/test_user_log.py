@@ -221,6 +221,7 @@ def test_erasing_counts_what_left_each_table(practised):
         "lab_requests": 0,
         "lab_revision_connections": 0,
         "lab_revision_parts": 0,
+        "lab_revision_worker_inputs": 0,
         "lab_revision_workers": 0,
         "lab_revisions": 0,
         "lab_connections": 0,
