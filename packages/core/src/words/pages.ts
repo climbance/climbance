@@ -264,6 +264,9 @@ export const LAB_WORDS = {
     right: 'right',
     wrong: 'wrong',
     calledLarge: 'called the large model',
+    // beside the answer of a later request
+    answered: 'Answer in the check',
+    again: 'Send this case again',
     expected: 'Expected answer',
     // the fact any short quote of the source has to hold
     quoteWith: (fact: string, from: string) => `a quote from ${from} with “${fact}”`,

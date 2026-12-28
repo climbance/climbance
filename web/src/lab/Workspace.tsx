@@ -12,7 +12,7 @@ import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/la
 import { caseOf, caseRow, newerCheck, sentBy } from '@/lab/checked'
 import { CANVAS, Diagram } from '@/lab/Diagram'
 import { copiesAt, type Copy } from '@/lab/copying'
-import { inputsOf, type Draft } from '@/lab/draft'
+import { inputsOf, retyped, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { EndCheck } from '@/lab/EndCheck'
 import { Goal, type Asked } from '@/lab/Goal'
@@ -430,13 +430,18 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   const lost = useRef<{ id: string; versions: string } | null>(null)
   const [check, setCheck] = useState(checked)
   const checking = check?.state === 'running' ? check.id : null
-  // the case opened to read, until another request or check starts
+  // the case open in the report until another check starts. The page draws it
+  // until another request does
   const [opening, setOpening] = useState<{ request: Answered; over?: string; check?: string } | null>(null)
-  const openCase = opening && opening.over === latest?.id && opening.check === check?.id ? opening.request : null
+  const row = opening?.check === check?.id ? (opening?.request ?? null) : null
+  const rowAt = caseOf(check, row)
+  const openCase = opening?.over === latest?.id ? row : null
   // the request the page draws
   const shown = openCase ?? latest
   const shownCase = useMemo(() => caseOf(check, shown), [check, shown])
   const wanted = useRef('')
+  // the part last closed, which a send still applies
+  const behind = useRef<Part | null>(null)
   const [unread, setUnread] = useState<string | null>(null)
   const reportHeading = useRef<HTMLHeadingElement>(null)
   // an edit that would end the running check, until the user answers
@@ -497,14 +502,20 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
 
   function select(next: Part | null) {
     setNamed(null)
-    if (!next) return setPart(null)
+    if (!next) return close()
+    behind.current = null
     turnTo(LAB_WORDS.panel, () => setPart(next))
     heading.current?.focus()
   }
 
+  function close() {
+    if (part) behind.current = part
+    setPart(null)
+  }
+
   async function readCase(at: number) {
     const id = check!.cases[at].request_id
-    const closes = openCase?.id === id
+    const closes = row?.id === id
     wanted.current = closes ? '' : id
     setUnread(null)
     if (closes) return setOpening(null)
@@ -527,7 +538,7 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   // the check's report, in place of the open part
   function report(at?: number) {
     setNamed(null)
-    turnTo(LAB_WORDS.panel, () => setPart(null))
+    turnTo(LAB_WORDS.panel, close)
     const row = at === undefined ? null : document.getElementById(caseRow(at))
     ;(row ?? reportHeading.current)?.focus()
   }
@@ -569,14 +580,31 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
     return why
   }
 
+  // puts the case's inputs in the lab, and sends it
+  function sendCase(given: Answered['inputs']) {
+    if (busy.current || working !== null) return
+    const changed = retyped(lab, textsOf(edits.snapshot(), 'input'), given)
+    // leaves an input typed in since, and is dropped once none is left
+    const swap = (from: 'before' | 'after', to: 'before' | 'after') => () => {
+      const held = changed.filter((each) => edits.snapshot().get(keyOf({ of: 'input', id: each.id }))?.text === each[from])
+      if (held.length === 0) return false
+      for (const each of held) edits.edit({ of: 'input', id: each.id }, each[to])
+    }
+    const put = swap('before', 'after')
+    if (put() !== false) history.did({ name: 'inputs', undo: swap('after', 'before'), redo: put })
+    void send('requests')
+  }
+
   // a request, or a check of the system
   async function send(to: 'requests' | 'checks') {
     if (busy.current || working !== null) return
-    // a check sends the inputs of its cases
-    if (to === 'requests') setUnreadable(inputs.unreadable)
-    if (to === 'requests' && inputs.unreadable.length > 0) {
-      select({ of: 'input', id: inputs.unreadable[0] })
-      document.getElementById(`input-${inputs.unreadable[0]}`)?.focus()
+    // a check sends the inputs of its cases. Read anew: a case sent again has
+    // just replaced them
+    const { unreadable } = inputsOf(lab, { workers: {}, inputs: textsOf(edits.snapshot(), 'input') })
+    if (to === 'requests') setUnreadable(unreadable)
+    if (to === 'requests' && unreadable.length > 0) {
+      select({ of: 'input', id: unreadable[0] })
+      document.getElementById(`input-${unreadable[0]}`)?.focus()
       return
     }
     busy.current = acted.current = true
@@ -590,7 +618,8 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
       // the engine runs the lab the account holds: its inputs, and the code
       // that was applied
       await edits.flush()
-      const open = part && edits.snapshot().get(keyOf(part))
+      const last = part ?? behind.current
+      const open = last && edits.snapshot().get(keyOf(last))
       const runs = [...edits.snapshot().values()].filter((each) => each.part.of === 'input' || each === open)
       const conflict = runs.find((each) => each.conflict)
       if (conflict) return select(conflict.part)
@@ -676,7 +705,7 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   // why the open draft was refused, until it changes
   const refusal = part ? unapplied[part.id] : undefined
   // a request can name a function removed since
-  const called = useMemo(() => ({ ...shown?.system.names, ...names }), [shown, names])
+  const called = useMemo(() => ({ ...row?.system.names, ...shown?.system.names, ...names }), [row, shown, names])
   const why = part && refusal?.text === draft.workers[part.id] ? (refusal?.why ?? null) : null
   const canvas = (
     // a phone scrolls it, since an open goal leaves the diagram too little height
@@ -800,7 +829,8 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
       applying={applying}
       unapplied={why}
       latest={shown}
-      reading={openCase && shownCase !== null ? { back: LAB_WORDS.check.back(shownCase + 1), onBack: () => report(shownCase) } : null}
+      reading={openCase !== null}
+      back={rowAt === null ? null : { label: LAB_WORDS.check.back(rowAt + 1), onBack: () => report(rowAt) }}
       system={system}
       onConnect={(name, changes) => asks(() => connect(name, changes))}
       onCopy={(id) => {
@@ -824,10 +854,12 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
           <Report
             check={check}
             heading={reportHeading}
-            open={openCase && shownCase}
-            answer={openCase && <Answer latest={openCase} names={called} />}
+            open={rowAt}
+            answer={row && <Answer latest={row} names={called} />}
             unread={unread}
             onOpen={(at) => void readCase(at)}
+            free={working === null && !sending}
+            onSend={() => row && sendCase(row.inputs)}
           />
         )
       }

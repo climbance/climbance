@@ -132,9 +132,10 @@ applies them.
 
 - **Apply, ⌘Enter and ⌘S apply the open function.** Ctrl replaces ⌘ elsewhere.
   ⌘S works anywhere in a function's panel, and never opens the browser's dialog.
-- **Sending a request applies the open function first.** The page sends nothing
-  if that code is refused, since the request would run code the user believes
-  replaced. The other drafts stay drafts.
+- **Sending a request applies the open function first**, or the last one closed
+  where no part is open. The page sends nothing if that code is refused, since
+  the request would run code the user believes replaced. The other drafts stay
+  drafts.
 - **A refusal reads under the editor until the draft changes.** The function
   does not turn red, since requests still run its applied code.
 - **An apply that finds the lab busy says so there too**, and keeps the draft.

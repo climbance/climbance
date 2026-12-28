@@ -76,4 +76,16 @@ the goal keeps its own panel.
 - **A part opened meanwhile offers the way back to the case.**
 - **The case's inputs are read and not edited.** The typed inputs stay as they
   are. The code stays editable, so the user can repair it while reading.
-- **Another request or check closes the case**, and so does a reload.
+- **Another request takes the canvas and the strip, and leaves the case open in
+  the report.** Its expected answer then stands beside the new answer. Another
+  check closes the case, and so does a reload.
+
+## Sending a case again
+
+- **An open case has a press that puts its inputs in the lab and sends them.** A
+  right case has it too, since a repair can break one.
+- **The inputs stay in the lab**, so the next send repeats the question from any
+  panel.
+- **No verdict is given on the new answer.** Only a check judges.
+- **Undo brings the earlier inputs back as one change.** An input typed in since
+  keeps its text, and the change is dropped once no input is left to restore.

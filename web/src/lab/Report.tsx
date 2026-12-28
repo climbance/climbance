@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from 'react'
 
 import type { LabCheck } from '@/api/client'
 import { ErrorLine } from '@/components/ErrorLine'
+import { Button } from '@/components/ui/button'
 import { caseRow, expectedIn, resultOf } from '@/lab/checked'
 import { cn } from '@/lib/utils'
 
@@ -18,6 +19,8 @@ export function Report({
   answer,
   unread,
   onOpen,
+  free,
+  onSend,
 }: {
   check: LabCheck
   // takes the focus as the verdict is pressed
@@ -29,6 +32,9 @@ export function Report({
   unread: string | null
   // told of a press on a case, open or not
   onOpen: (at: number) => void
+  // the lab runs nothing, so the open case can be sent again
+  free: boolean
+  onSend: () => void
 }) {
   const limited = check.requirements.some(({ most }) => most !== null)
   return (
@@ -57,7 +63,7 @@ export function Report({
                   {each.right ? words.right : words.wrong}
                 </span>
               </button>
-              {open === at && <OpenCase check={check} of={each} answer={answer} />}
+              {open === at && <OpenCase check={check} of={each} answer={answer} free={free} onSend={onSend} />}
             </li>
           ))}
         </ol>
@@ -66,11 +72,23 @@ export function Report({
   )
 }
 
-function OpenCase({ check, of, answer }: { check: LabCheck; of: LabCheck['cases'][number]; answer: ReactNode }) {
+function OpenCase({
+  check,
+  of,
+  answer,
+  free,
+  onSend,
+}: {
+  check: LabCheck
+  of: LabCheck['cases'][number]
+  answer: ReactNode
+  free: boolean
+  onSend: () => void
+}) {
   return (
     <div className="flex flex-col gap-2 border-b px-4 pt-2 pb-4">
       {check.outdated && <p>{words.older}</p>}
-      <h3 className="font-medium">{LAB_WORDS.answer}</h3>
+      <h3 className="font-medium">{words.answered}</h3>
       {answer}
       {of.failure === 'too_long' && <p>{words.tooLong}</p>}
       {!of.right && (
@@ -90,6 +108,9 @@ function OpenCase({ check, of, answer }: { check: LabCheck; of: LabCheck['cases'
           </ul>
         </>
       )}
+      <Button variant="outline" className="mt-1 self-start" disabled={!free} onClick={onSend}>
+        {words.again}
+      </Button>
     </div>
   )
 }

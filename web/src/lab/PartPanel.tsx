@@ -41,6 +41,7 @@ export function PartPanel({
   unapplied,
   latest,
   reading,
+  back,
   report,
   system,
   onConnect,
@@ -77,8 +78,10 @@ export function PartPanel({
   // why the open function's draft was refused
   unapplied: string | null
   latest: Answered | null
-  // the open case, whose inputs are read and not edited
-  reading: { back: string; onBack: () => void } | null
+  // the page draws the open case, whose inputs are read and not edited
+  reading: boolean
+  // from the part to the case open in the report
+  back: { label: string; onBack: () => void } | null
   // the latest check, shown while no part is open
   report: ReactNode
   // the lab's functions and connections, as the canvas shows them
@@ -90,7 +93,7 @@ export function PartPanel({
   unwired: string | null
 }) {
   const held = part ? parts.get(keyOf(part)) : undefined
-  const given = reading !== null && part?.of === 'input'
+  const given = reading && part?.of === 'input'
   const status = held && !given && statusOf(held)
   const wrong = !given && part?.of === 'input' && unreadable.includes(part.id)
   return (
@@ -107,10 +110,10 @@ export function PartPanel({
       }}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
-      {part && reading && (
-        <Button variant="ghost" className="shrink-0 justify-start border-b-border px-2" onClick={reading.onBack}>
+      {part && back && (
+        <Button variant="ghost" className="shrink-0 justify-start border-b-border px-2" onClick={back.onBack}>
           <ChevronLeft />
-          {reading.back}
+          {back.label}
         </Button>
       )}
       {/* a phone gives a function's presses a row of their own, so its name reads whole */}

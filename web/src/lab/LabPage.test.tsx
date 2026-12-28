@@ -1912,15 +1912,18 @@ it('gives no expected answer for a right case', async () => {
   expect(page.panel().textContent).not.toContain(CHECK.expected)
 })
 
-it('leaves an open case for a new request or a new check', async () => {
+it('draws a new request beside the open case, and closes it for a new check', async () => {
   const { page, rows, open } = await afterCheck()
   const opened = () => rows().filter((each) => each.getAttribute('aria-expanded') === 'true')
   await open(0)
   recorded = { ...recorded!, id: 'r9', created_at: '2027-02-01T08:00:00Z', started: 40 }
   await tellAll()
-  expect(opened()).toEqual([])
+  expect(opened()).toEqual([rows()[0]])
+  expect(page.panel().textContent).toContain('answer of c0')
+  expect(page.strip().textContent).not.toContain(CHECK.answer(1))
   await open(1)
   expect(opened()).toEqual([rows()[1]])
+  expect(page.strip().textContent).toContain(CHECK.answer(2))
   verified = checking(0, 0, 'running', { id: 'k2', created_at: '2027-02-01T09:00:00Z' })
   await tellAll()
   expect(rows()).toEqual([])
@@ -1943,4 +1946,43 @@ it('marks the cases that called the large model where the goal limits it', async
   const cases = checking(10, 0).cases.map((each, at) => ({ ...each, called_large: at === 3 }))
   const { rows } = await afterCheck({ ...limit, cases })
   expect(rows().map((each) => each.textContent!.includes(CHECK.calledLarge)).indexOf(true)).toBe(3)
+})
+
+it('sends an open case again with the code left open, and undoes its inputs', async () => {
+  const { page, rows, open } = await afterCheck()
+  await page.open('worker-a')
+  await page.edit(0)
+  await click(CHECK.failed(8, 10))
+  await open(0)
+  const again = recorded!
+  await click(CHECK.again)
+  expect(account.workers[0].code).toBe('edited')
+  expect(account.inputs[0].text).toBe('question of c0')
+  expect(recorded).not.toBe(again)
+  expect(page.strip().textContent).toContain('edited(question of c0)')
+  expect(rows()[0].getAttribute('aria-expanded')).toBe('true')
+  expect(page.panel().textContent).toContain(CHECK.answered)
+
+  const typed = () => page.panel().querySelector('textarea')!.value
+  await page.open('input-text')
+  expect(typed()).toBe('question of c0')
+  await act(async () => page.host.querySelector<HTMLElement>(`[aria-label="${LAB_WORDS.undoes('inputs')}"]`)!.click())
+  expect(typed()).toBe('hello')
+})
+
+it('keeps an input typed in since, over the undo of a case sent again', async () => {
+  const { page, open } = await afterCheck()
+  await open(0)
+  await click(CHECK.again)
+  await page.type('newer')
+  await act(async () => page.host.querySelector<HTMLElement>(`[aria-label="${LAB_WORDS.undoes('inputs')}"]`)!.click())
+  expect(page.panel().querySelector('textarea')!.value).toBe('newer')
+})
+
+it('sends no case again while a request runs', async () => {
+  const { open } = await afterCheck()
+  await open(0)
+  recorded = { ...begun(recorded!), id: 'r9', created_at: '2027-02-01T08:00:00Z' }
+  await tellAll()
+  expect((named(CHECK.again) as HTMLButtonElement).disabled).toBe(true)
 })
