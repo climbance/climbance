@@ -6,10 +6,10 @@ import { sourceOf, type Wired } from '@/lab/wires'
 
 // functions placed on the canvas: `web-app/pages/lab/placing.md`
 
-// the connections of a function, which come back with it
-export const linesOf = ({ connections, output }: Wired, id: string) => ({
-  connections: connections.filter(({ source, worker }) => source === id || worker === id),
-  answers: output === id,
+// the connections of these functions, which come back with them
+export const linesOf = ({ connections, output }: Wired, ids: string[]) => ({
+  connections: connections.filter(({ source, worker }) => ids.includes(source) || ids.includes(worker)),
+  answer: output !== null && ids.includes(output) ? output : null,
 })
 
 // as `climb.lab.placing` writes it

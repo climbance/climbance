@@ -18,7 +18,8 @@ from climb.lab.connecting import ConnectionChanges, reconnected
 from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
 from climb.lab.placing import (
     NewWorker,
-    RestoredWorker,
+    RemovedWorkers,
+    RestoredWorkers,
     WorkersFull,
     placed,
     removed,
@@ -239,20 +240,18 @@ def worker_placed(lab_id: str, body: NewWorker, root: Root, user_id: UserId) -> 
         raise HTTPException(422, str(full)) from None
 
 
-@router.delete("/labs/{lab_id}/workers/{part_id}")
-def worker_removed(lab_id: str, part_id: str, root: Root, user_id: UserId) -> Lab:
+@router.post("/labs/{lab_id}/workers/remove")
+def workers_removed(lab_id: str, body: RemovedWorkers, root: Root, user_id: UserId) -> Lab:
     try:
-        return removed(LabStore(root), user_id, lab_id, part_id)
+        return removed(LabStore(root), user_id, lab_id, body)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
 
 
-@router.post("/labs/{lab_id}/workers/{part_id}/restore")
-def worker_restored(
-    lab_id: str, part_id: str, body: RestoredWorker, root: Root, user_id: UserId
-) -> Lab:
+@router.post("/labs/{lab_id}/workers/restore")
+def workers_restored(lab_id: str, body: RestoredWorkers, root: Root, user_id: UserId) -> Lab:
     try:
-        return restored(LabStore(root), user_id, lab_id, part_id, body)
+        return restored(LabStore(root), user_id, lab_id, body)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except (NameRefused, WorkersFull, InvalidSystem) as refused:

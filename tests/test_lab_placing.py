@@ -1,7 +1,18 @@
 import pytest
 from test_lab_connecting import change, lines, save
 from test_lab_current import OTHER, USER
-from test_lab_system import ADD, CHAIN, SINGLE, built, current, ended, laid, practising, sent
+from test_lab_system import (
+    ADD,
+    BRANCHES,
+    CHAIN,
+    SINGLE,
+    built,
+    current,
+    ended,
+    laid,
+    practising,
+    sent,
+)
 
 from climb.lab.placing import _free, _parameter
 
@@ -13,14 +24,20 @@ def lab(database, monkeypatch):
         yield client
 
 
-def call(client, method: str, path: str = "", lab_id: str | None = None, **body):
-    lab_id = lab_id or current(client)["id"]
-    json = {"json": body} if method == "POST" else {}
-    return client.request(method, f"/api/labs/{lab_id}/workers{path}", **json)
+def call(client, path: str = "", lab_id: str | None = None, **body):
+    return client.post(f"/api/labs/{lab_id or current(client)['id']}/workers{path}", json=body)
 
 
 def place(client, part_id: str = "new", source: str | None = None, **more):
-    return call(client, "POST", id=part_id, place={"x": 4, "y": -2}, source=source, **more)
+    return call(client, id=part_id, place={"x": 4, "y": -2}, source=source, **more)
+
+
+def remove(client, *workers: str, **more):
+    return call(client, "/remove", workers=workers, **more)
+
+
+def restore(client, *workers: str, **more):
+    return call(client, "/restore", workers=workers, **more)
 
 
 def worker(client, part_id: str = "new"):
@@ -49,7 +66,7 @@ def test_a_function_placed_alone_takes_a_value_and_a_free_name(lab):
     laid(lab, SINGLE)
     for each in ("one", "two", "three"):
         place(lab, each)
-    call(lab, "DELETE", "/two")
+    remove(lab, "two")
     place(lab, "four")
     assert worker(lab, "one")["code"] == "def run(value):\n    return value\n"
     names = [each["name"] for each in current(lab)["workers"]]
@@ -68,12 +85,12 @@ def test_a_repeated_save_changes_nothing(lab):
     place(lab, source="n")
     shown = current(lab)
     assert place(lab, source="n").json()["workers"] == shown["workers"]
-    call(lab, "DELETE", "/new")
+    remove(lab, "new")
     gone = current(lab)
-    assert place(lab, source="n").status_code == call(lab, "DELETE", "/new").status_code == 200
+    assert place(lab, source="n").status_code == remove(lab, "new").status_code == 200
     assert current(lab) == gone
     for _ in range(2):
-        call(lab, "POST", "/new/restore", connections=shown["connections"])
+        restore(lab, "new", connections=shown["connections"])
     assert current(lab) == shown
 
 
@@ -91,9 +108,9 @@ def test_a_lab_holds_32_functions(lab):
         422, "A lab holds at most 32 functions.",
     )  # fmt: skip
     # a removed one leaves room, and needs it again to come back
-    call(lab, "DELETE", "/last")
+    remove(lab, "last")
     assert place(lab, "more").status_code == 200
-    assert call(lab, "POST", "/last/restore").status_code == 422
+    assert restore(lab, "last").status_code == 422
 
 
 def test_a_removed_function_comes_back_with_its_code_and_lines(lab):
@@ -102,12 +119,12 @@ def test_a_removed_function_comes_back_with_its_code_and_lines(lab):
     lab.put(f"/api/labs/{current(lab)['id']}/workers/b", json=edit)
     before = current(lab)
 
-    assert call(lab, "DELETE", "/b").status_code == 200
+    assert remove(lab, "b").status_code == 200
     after = current(lab)
     assert [each["id"] for each in after["workers"]] == ["a"]
     assert (lines(lab), after["output"]) == ({"n > a.n"}, None)
     assert "b" not in after["places"]["parts"]
-    call(lab, "POST", "/b/restore", connections=before["connections"], answers=True)
+    restore(lab, "b", connections=before["connections"], answer="b")
     assert current(lab)["workers"] == before["workers"]
     assert (lines(lab), current(lab)["output"]) == ({"n > a.n", "a > b.n"}, "b")
 
@@ -115,32 +132,32 @@ def test_a_removed_function_comes_back_with_its_code_and_lines(lab):
 def test_a_return_leaves_what_another_device_connected_meanwhile(lab):
     laid(lab, CHAIN)
     had = current(lab)["connections"]
-    call(lab, "DELETE", "/a")
+    remove(lab, "a")
     save(lab, change("b.n", None, "n"), answer={"old": "b", "new": None})
-    call(lab, "POST", "/a/restore", connections=had, answers=True)
+    restore(lab, "a", connections=had, answer="a")
     assert (lines(lab), current(lab)["output"]) == ({"n > a.n", "n > b.n"}, "a")
 
 
 def test_a_return_is_refused_where_its_name_is_taken_or_its_lines_loop(lab):
     laid(lab, CHAIN)
-    call(lab, "DELETE", "/a")
+    remove(lab, "a")
     lab_id = current(lab)["id"]
     lab.put(f"/api/labs/{lab_id}/workers/b/name", json={"name": "a"})
-    refused = call(lab, "POST", "/a/restore")
+    refused = restore(lab, "a")
     assert (refused.status_code, refused.json()["detail"]) == (
         422, "The lab already has a part called a.",
     )  # fmt: skip
     lab.put(f"/api/labs/{lab_id}/workers/b/name", json={"name": "b"})
     ends = (("a", "b"), ("b", "a"))
     loop = [{"source": source, "worker": to, "input": "n"} for source, to in ends]
-    assert "loop" in call(lab, "POST", "/a/restore", connections=loop).json()["detail"]
+    assert "loop" in restore(lab, "a", connections=loop).json()["detail"]
     assert worker(lab, "a") is None
 
 
 def test_a_request_finishes_with_a_function_removed_meanwhile(lab):
     laid(lab, CHAIN)
     assert sent(lab).json()["state"] == "running"
-    call(lab, "DELETE", "/b")
+    remove(lab, "b")
     done = ended(lab)
     assert (done["state"], done["output"]) == ("finished", 8)
     assert "b" in done["system"]["workers"]
@@ -149,11 +166,46 @@ def test_a_request_finishes_with_a_function_removed_meanwhile(lab):
 def test_only_a_function_of_the_users_own_lab_is_removed(lab, database):
     laid(lab, SINGLE)
     lab_id = current(lab)["id"]
-    assert call(lab, "DELETE", "/n").status_code == 404
-    assert call(lab, "POST", "/n/restore").status_code == 404
+    assert remove(lab, "n").status_code == 404
+    assert restore(lab, "n").status_code == 404
     with practising(database, OTHER) as other:
-        assert call(other, "DELETE", "/add", lab_id=lab_id).status_code == 404
-        assert call(other, "POST", "/add/restore", lab_id=lab_id).status_code == 404
+        assert remove(other, "add", lab_id=lab_id).status_code == 404
+        assert restore(other, "add", lab_id=lab_id).status_code == 404
         body = {"id": "new", "place": {"x": 0, "y": 0}}
-        assert call(other, "POST", lab_id=lab_id, **body).status_code == 404
+        assert call(other, lab_id=lab_id, **body).status_code == 404
     assert worker(lab, "add") is not None
+
+
+def test_functions_removed_together_come_back_with_the_lines_between_them(lab):
+    laid(lab, BRANCHES)
+    assert sent(lab).status_code == 200
+    before, first = current(lab), ended(lab)
+
+    remove(lab, "a", "join")
+    assert (lines(lab), current(lab)["output"]) == ({"n > b.n"}, None)
+    restore(lab, "a", "join", connections=before["connections"], answer="join")
+    assert lines(lab) == {"n > a.n", "n > b.n", "a > join.left", "b > join.right"}
+    # the system it was before, which a later request runs as the same revision
+    sent(lab, "c2")
+    again = ended(lab)
+    assert again["id"] != first["id"] and again["revision"] == first["revision"]
+
+
+def test_functions_go_and_come_back_all_or_none(lab):
+    laid(lab, BRANCHES)
+    assert remove(lab, "a", "n").status_code == 404
+    assert len(current(lab)["workers"]) == 3
+    remove(lab, "a", "b")
+    lab.put(f"/api/labs/{current(lab)['id']}/workers/join/name", json={"name": "b"})
+    assert restore(lab, "a", "b").status_code == 422
+    assert [each["id"] for each in current(lab)["workers"]] == ["join"]
+
+
+def test_two_removed_functions_of_one_name_do_not_come_back_together(lab):
+    laid(lab, SINGLE)
+    place(lab, "one")
+    remove(lab, "one")
+    place(lab, "two")
+    remove(lab, "two")
+    refused = restore(lab, "one", "two").json()["detail"]
+    assert refused == "The lab already has a part called function."

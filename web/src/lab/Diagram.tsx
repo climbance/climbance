@@ -55,6 +55,10 @@ const ARROWS: Record<string, Point> = {
 // where an undo is of something else, or would move a part unseen
 const ELSEWHERE = `[aria-label="${LAB_WORDS.panel}"], input, textarea, [contenteditable], [role=dialog], [role=menu]`
 
+// where a press of Delete is of the parts, apart from the canvas: the heading of
+// the part the panel shows, or nothing
+const ON_PART = `[aria-label="${LAB_WORDS.panel}"] h2, body`
+
 type Carried = { keys: ReadonlySet<string>; by: Point }
 type Pulled = Pull & { at: Point }
 
@@ -71,6 +75,7 @@ export function Diagram({
   onSelect,
   onName,
   onPlace,
+  onRemove,
   edited,
   ...shown
 }: {
@@ -89,6 +94,8 @@ export function Diagram({
   onName: (id: string) => void
   // places a function on a step of the grid, connected to `source`
   onPlace: (at: Point, source: string | null) => void
+  // removes these functions. None where only parts that stay were asked for
+  onRemove: (ids: string[]) => void
   // by a part's key
   edited: ReadonlySet<string>
 } & Shown) {
@@ -205,6 +212,25 @@ export function Diagram({
     const { left, top } = surface.current!.getBoundingClientRect()
     return { x: (clientX - left - view.x) / view.scale, y: (clientY - top - view.y) / view.scale }
   }
+  useEffect(() => {
+    const pressed = (event: KeyboardEvent) => {
+      // a Mac's delete key is a Backspace
+      if (!['Delete', 'Backspace'].includes(event.key) || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      if (event.defaultPrevented || carry.current || pulling.current || asking || aiming) return
+      if (!(event.target instanceof Element && (surface.current?.contains(event.target) || event.target.matches(ON_PART)))) return
+      // a value is no part to remove
+      const focused = event.target.id.startsWith('part-output-') ? null : movableAt(event.target)
+      const one = focused === undefined && selected && selected.of !== 'output' ? keyOf(selected) : focused
+      const keys = chosen.size > 0 ? [...chosen] : one ? [one] : []
+      if (keys.length === 0) return
+      event.preventDefault()
+      // what has the focus can go, and the undo key is heard here
+      surface.current?.focus()
+      onRemove(Object.keys(system.workers).filter((id) => keys.includes(keyOf({ of: 'worker', id }))))
+    }
+    window.addEventListener('keydown', pressed)
+    return () => window.removeEventListener('keydown', pressed)
+  })
   const toggle = (key: string) =>
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)

@@ -1115,8 +1115,7 @@ export interface paths {
     /** Draft Saved */
     put: operations['draft_saved_api_labs__lab_id__workers__part_id__put'];
     post?: never;
-    /** Worker Removed */
-    delete: operations['worker_removed_api_labs__lab_id__workers__part_id__delete'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1224,7 +1223,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/labs/{lab_id}/workers/{part_id}/restore': {
+  '/api/labs/{lab_id}/workers/remove': {
     parameters: {
       query?: never;
       header?: never;
@@ -1233,8 +1232,25 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Worker Restored */
-    post: operations['worker_restored_api_labs__lab_id__workers__part_id__restore_post'];
+    /** Workers Removed */
+    post: operations['workers_removed_api_labs__lab_id__workers_remove_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/workers/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Workers Restored */
+    post: operations['workers_restored_api_labs__lab_id__workers_restore_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3723,6 +3739,13 @@ export interface components {
       reason: string;
     };
     /**
+     * RemovedWorkers
+     * @description Removed together or not at all.
+     */
+    RemovedWorkers: {
+      workers: components['schemas']['Workers'];
+    };
+    /**
      * Reproduction
      * @description What the trainer sends: the form as typed, and the hints taken before
      *     it ran.
@@ -3784,20 +3807,18 @@ export interface components {
       used_by: string;
     };
     /**
-     * RestoredWorker
-     * @description The connections it had, and whether it gave the answer.
+     * RestoredWorkers
+     * @description With the connections they had. `answer` is the one that gave the lab's
+     *     answer, or none.
      */
-    RestoredWorker: {
+    RestoredWorkers: {
+      workers: components['schemas']['Workers'];
       /**
        * Connections
        * @default []
        */
       connections: components['schemas']['LabConnection'][];
-      /**
-       * Answers
-       * @default false
-       */
-      answers: boolean;
+      answer?: components['schemas']['Name'] | null;
     };
     /** Retention */
     Retention: {
@@ -4816,6 +4837,7 @@ export interface components {
        */
       created_at: string;
     };
+    Workers: components['schemas']['Name'][];
     /**
      * WritingState
      * @description How far a problem has been written. One state per step that can fail,
@@ -6894,38 +6916,6 @@ export interface operations {
       };
     };
   };
-  worker_removed_api_labs__lab_id__workers__part_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        lab_id: string;
-        part_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Lab'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
   draft_applied_api_labs__lab_id__workers__part_id__apply_post: {
     parameters: {
       query?: never;
@@ -7139,19 +7129,53 @@ export interface operations {
       };
     };
   };
-  worker_restored_api_labs__lab_id__workers__part_id__restore_post: {
+  workers_removed_api_labs__lab_id__workers_remove_post: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         lab_id: string;
-        part_id: string;
       };
       cookie?: never;
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['RestoredWorker'];
+        'application/json': components['schemas']['RemovedWorkers'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Lab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  workers_restored_api_labs__lab_id__workers_restore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RestoredWorkers'];
       };
     };
     responses: {

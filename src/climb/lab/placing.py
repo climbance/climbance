@@ -30,13 +30,23 @@ class NewWorker(BaseModel):
     source: Name | None = None
 
 
-class RestoredWorker(BaseModel):
-    """The connections it had, and whether it gave the answer."""
+type Workers = Annotated[list[Name], Field(min_length=1, max_length=WORKERS)]
+
+
+class RemovedWorkers(BaseModel):
+    """Removed together or not at all."""
 
     model_config = ConfigDict(extra="forbid")
 
+    workers: Workers
+
+
+class RestoredWorkers(RemovedWorkers):
+    """With the connections they had. `answer` is the one that gave the lab's
+    answer, or none."""
+
     connections: list[LabConnection] = Field(default=[], max_length=1024)
-    answers: bool = False
+    answer: Name | None = None
 
 
 def placed(store: LabStore, user_id: str, lab_id: str, new: NewWorker) -> Lab:
@@ -44,76 +54,72 @@ def placed(store: LabStore, user_id: str, lab_id: str, new: NewWorker) -> Lab:
     with store.root.begin() as conn:
         locked(conn, user_id, lab_id)
         lab = _read(store, conn, lab_id)
-        if _kind(conn, lab_id, new.id) is not None:
+        # a removed one too
+        part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == new.id)
+        if conn.execute(select(lab_parts.c.id).where(part)).first() is not None:
             return lab
-        _refuse_full(lab)
+        if len(lab.workers) >= WORKERS:
+            raise WorkersFull
         names = {each.id: each.name for each in (*lab.inputs, *lab.workers)}
         if new.source is not None and new.source not in names:
             raise Moved(new.source)
         takes = "value" if new.source is None else _parameter(names[new.source])
         code = f"def run({takes}):\n    return {takes}\n"
         last = select(func.max(lab_parts.c.position)).where(lab_parts.c.lab_id == lab_id)
-        part = {
+        row = {
             "id": new.id, "kind": PartKind.WORKER, "name": _free(set(names.values())),
             "position": conn.execute(last).scalar_one() + 1, "x": new.place.x, "y": new.place.y,
         }  # fmt: skip
         worker = {"id": new.id, "code": code, "version": 1, "draft": code, "draft_version": 1}
         given = {"worker": new.id, "name": takes, "position": 0, "optional": False}
-        for table, row in ((lab_parts, part), (lab_workers, worker), (lab_worker_inputs, given)):
-            conn.execute(insert(table).values(lab_id=lab_id, **row))
+        for table, one in ((lab_parts, row), (lab_workers, worker), (lab_worker_inputs, given)):
+            conn.execute(insert(table).values(lab_id=lab_id, **one))
         if new.source is not None:
             store_lines(conn, lab_id, {}, {(new.id, takes): new.source})
         return _read(store, conn, lab_id)
 
 
-def removed(store: LabStore, user_id: str, lab_id: str, part_id: str) -> Lab:
-    """The lab without the worker and its connections. The worker's code stays
+def removed(store: LabStore, user_id: str, lab_id: str, gone: RemovedWorkers) -> Lab:
+    """The lab without the workers and their connections. Their code stays
     stored."""
     with store.root.begin() as conn:
         locked(conn, user_id, lab_id)
-        if _kind(conn, lab_id, part_id) is not PartKind.WORKER:
-            raise LabMissing(part_id)
-        _mark(conn, lab_id, part_id, removed=True)
+        _mark(conn, lab_id, gone.workers, removed=True)
         of = lab_connections.c
-        ends = (of.worker == part_id) | (of.source == part_id)
+        ends = of.worker.in_(gone.workers) | of.source.in_(gone.workers)
         conn.execute(delete(lab_connections).where(of.lab_id == lab_id, ends))
-        answers = (labs.c.id == lab_id) & (labs.c.output == part_id)
+        answers = (labs.c.id == lab_id) & labs.c.output.in_(gone.workers)
         conn.execute(update(labs).where(answers).values(output=None))
         return _read(store, conn, lab_id)
 
 
-def restored(store: LabStore, user_id: str, lab_id: str, part_id: str, had: RestoredWorker) -> Lab:
-    """The lab with the worker again. A connection to an input that another
+def restored(store: LabStore, user_id: str, lab_id: str, back: RestoredWorkers) -> Lab:
+    """The lab with the workers again. A connection to an input that another
     device connected meanwhile stays away."""
     with store.root.begin() as conn:
         locked(conn, user_id, lab_id)
-        if _kind(conn, lab_id, part_id) is not PartKind.WORKER:
-            raise LabMissing(part_id)
         before = _read(store, conn, lab_id)
-        if any(each.id == part_id for each in before.workers):
-            return before
-        _refuse_full(before)
-        part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
-        name = conn.execute(select(lab_parts.c.name).where(part)).scalar_one()
-        if any(each.name == name for each in (*before.inputs, *before.workers)):
-            raise NameRefused(TAKEN.format(name))
-        _mark(conn, lab_id, part_id, removed=False)
+        absent = set(back.workers) - {each.id for each in before.workers}
+        if len(before.workers) + len(absent) > WORKERS:
+            raise WorkersFull
+        _refuse_taken(conn, before, absent)
+        _mark(conn, lab_id, back.workers, removed=False)
         lab = _read(store, conn, lab_id)
         workers = {each.id for each in lab.workers}
         sources = workers | {each.id for each in lab.inputs}
         held = {(each.worker, each.input): each.source for each in lab.connections}
         own = {
             (each.worker, each.input): each.source
-            for each in had.connections
-            if part_id in (each.worker, each.source)
+            for each in back.connections
+            if absent & {each.worker, each.source}
             and each.worker in workers
             and each.source in sources
         }
         lines = own | held
         refuse_loop(lab, lines)
         store_lines(conn, lab_id, held, lines)
-        if had.answers and lab.output is None:
-            conn.execute(update(labs).where(labs.c.id == lab_id).values(output=part_id))
+        if back.answer in absent and lab.output is None:
+            conn.execute(update(labs).where(labs.c.id == lab_id).values(output=back.answer))
         return _read(store, conn, lab_id)
 
 
@@ -121,20 +127,28 @@ def _read(store: LabStore, conn: Connection, lab_id: str) -> Lab:
     return store.read(conn, labs.c.id == lab_id)[0]
 
 
-def _kind(conn: Connection, lab_id: str, part_id: str) -> PartKind | None:
-    """Of a removed part too."""
-    part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
-    return conn.execute(select(lab_parts.c.kind).where(part)).scalar()
+def _mark(conn: Connection, lab_id: str, workers: list[str], *, removed: bool) -> None:
+    """Raises `LabMissing` where the lab never had one of the workers."""
+    of = lab_parts.c
+    these = (of.lab_id == lab_id) & (of.kind == PartKind.WORKER) & of.id.in_(workers)
+    marked = conn.scalars(update(lab_parts).where(these).values(removed=removed).returning(of.id))
+    if unknown := set(workers) - set(marked):
+        raise LabMissing(min(unknown))
 
 
-def _mark(conn: Connection, lab_id: str, part_id: str, *, removed: bool) -> None:
-    part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
-    conn.execute(update(lab_parts).where(part).values(removed=removed))
-
-
-def _refuse_full(lab: Lab) -> None:
-    if len(lab.workers) >= WORKERS:
-        raise WorkersFull
+def _refuse_taken(conn: Connection, lab: Lab, absent: set[str]) -> None:
+    of = lab_parts.c
+    names = (
+        select(of.name)
+        .where(of.lab_id == lab.id, of.id.in_(absent), of.removed)
+        .order_by(of.position)
+    )
+    taken = {each.name for each in (*lab.inputs, *lab.workers)}
+    for name in conn.scalars(names):
+        if name in taken:
+            raise NameRefused(TAKEN.format(name))
+        # two removed one after the other can share a name
+        taken.add(name)
 
 
 def _free(names: set[str]) -> str:

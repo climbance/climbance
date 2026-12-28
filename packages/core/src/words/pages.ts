@@ -132,6 +132,7 @@ export const LAB_WORDS = {
     // beside a connection let go there, and of the menu that opens
     here: 'Choose what to place here',
   },
+  fixed: "The lab's inputs and the Answer cannot be removed.",
   // of the inputs a connection waits for the code to have
   waiting: {
     pointed: 'Apply the code to connect',

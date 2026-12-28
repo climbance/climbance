@@ -10,7 +10,7 @@ import { arranged } from '@/lab/arrange'
 import { goalFolded } from '@/lab/folded'
 import { LabPage } from '@/lab/LabPage'
 
-const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() }))
+const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
@@ -1020,32 +1020,29 @@ it('deletes a connection whose end is pulled off, and undoes it unless another d
 // the account adds, removes and brings back functions as the engine does
 function takesFunctions() {
   const gone = new Map<string, Lab['workers'][number]>()
-  const lab = () => ({ data: account, response: { status: 200 } })
-  type Asked = { params: { path: { part_id: string } }; body: { id: string; place: { x: number; y: number }; source: string | null; connections: Lab['connections'] } }
+  type Asked = { body: { id: string; place: { x: number; y: number }; workers: string[]; connections: Lab['connections']; answer: string | null } }
   const others = api.POST.getMockImplementation()!
   api.POST.mockImplementation(async (path: string, asked: Asked) => {
-    const { params, body } = asked
+    const { body } = asked
     if (path === '/api/labs/{lab_id}/workers') {
       const code = 'def run(value):\n    return value\n'
       const made = { id: body.id, name: 'function', code, version: 1, draft: code, draft_version: 1, inputs: [{ name: 'value', optional: false }] }
       account = { ...account, workers: [...account.workers, made], places: { ...account.places, parts: { ...account.places.parts, [body.id]: body.place } } }
-      return lab()
-    }
-    if (!path.endsWith('/restore')) return others(path, asked)
-    const back = gone.get(params.path.part_id)!
-    if (account.workers.some(({ name }) => name === back.name)) return refusal('taken')
-    account = { ...account, workers: [...account.workers, back], connections: [...account.connections, ...body.connections] }
-    return lab()
-  })
-  api.DELETE.mockImplementation(async (_: string, { params }: Asked) => {
-    const { part_id: id } = params.path
-    gone.set(id, account.workers.find((each) => each.id === id)!)
-    account = {
-      ...account,
-      workers: account.workers.filter((each) => each.id !== id),
-      connections: account.connections.filter(({ source, worker }) => source !== id && worker !== id),
-    }
-    return lab()
+    } else if (path.endsWith('/remove')) {
+      const going = (id: string | null) => id !== null && body.workers.includes(id)
+      account.workers.filter(({ id }) => going(id)).forEach((each) => gone.set(each.id, each))
+      account = {
+        ...account,
+        output: going(account.output!) ? null : account.output,
+        workers: account.workers.filter(({ id }) => !going(id)),
+        connections: account.connections.filter(({ source, worker }) => !going(source) && !going(worker)),
+      }
+    } else if (path.endsWith('/restore')) {
+      const back = body.workers.map((id) => gone.get(id)!)
+      if (account.workers.some(({ name }) => back.some((each) => each.name === name))) return refusal('taken')
+      account = { ...account, output: account.output ?? body.answer, workers: [...account.workers, ...back], connections: [...account.connections, ...body.connections] }
+    } else return others(path, asked)
+    return { data: account, response: { status: 200 } }
   })
 }
 const placeOne = async (page: Page) => {
@@ -1089,6 +1086,62 @@ it('asks again for a function whose answer was lost, by the same id', async () =
   const [first, second] = api.POST.mock.calls
   expect(first).toEqual(second)
   expect(functions(page)).toHaveLength(1)
+})
+
+const removals = () => api.POST.mock.calls.filter(([path]) => path.endsWith('/remove')).map(([, { body }]) => body.workers)
+
+it('removes the selected functions in one save, leaves a selected input, and undoes it', async () => {
+  const page = await render(CHAIN)
+  takesFunctions()
+  const before = account
+  for (const key of ['worker-a', 'input-text', 'worker-b'])
+    await act(async () => page.part(key).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+  await press('Delete', page.part('worker-a'))
+  expect(removals()).toEqual([['a', 'b']])
+  expect(page.names()).toEqual([expect.stringContaining(say.input('text')), say.answer()])
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(LAB_WORDS.system)
+  await pressKey(document.activeElement!, { key: 'z', metaKey: true })
+  expect(account).toEqual(before)
+})
+
+it('removes the open function from its heading, and the focused one before it', async () => {
+  const page = await render(CHAIN)
+  takesFunctions()
+  await page.open('worker-a')
+  await press('Backspace', page.editors()[0])
+  expect(removals()).toEqual([])
+  await press('Backspace', page.part('worker-b'))
+  await press('Backspace', page.panel().querySelector('h2')!)
+  expect(removals()).toEqual([['b'], ['a']])
+  expect(page.panel().textContent).toContain(LAB_WORDS.choose)
+})
+
+it('says that an input and the Answer stay, and removes nothing for a value', async () => {
+  const page = await render(SINGLE)
+  takesFunctions()
+  await page.send()
+  await press('Delete', page.part('input-text'))
+  expect(alert(page)).toBe(LAB_WORDS.fixed)
+  await press('Delete', page.part('answer-'))
+  await press('Delete', page.host.querySelector(`section[aria-label=${LAB_WORDS.system}]`)!)
+  expect(removals()).toEqual([])
+})
+
+it('removes a function once for two presses, and says why it could not', async () => {
+  const page = await render(CHAIN)
+  takesFunctions()
+  const answers = api.POST.getMockImplementation()!
+  api.POST.mockRejectedValue(new TypeError())
+  await press('Delete', page.part('worker-b'))
+  expect(alert(page)).toBe('Connect to the internet and try again.')
+  expect(page.part('worker-b')).toBeTruthy()
+  api.POST.mockReset()
+  api.POST.mockImplementation(answers)
+  const b = page.part('worker-b')
+  await act(async () => {
+    for (const _ of [1, 2]) b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }))
+  })
+  expect(removals()).toEqual([['b']])
 })
 
 it('drops a function another device removed, and shows one it placed', async () => {

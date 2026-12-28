@@ -2682,52 +2682,6 @@
             }
           }
         }
-      },
-      "delete": {
-        "summary": "Worker Removed",
-        "operationId": "worker_removed_api_labs__lab_id__workers__part_id__delete",
-        "parameters": [
-          {
-            "name": "lab_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Lab Id"
-            }
-          },
-          {
-            "name": "part_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Part Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Lab"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/labs/{lab_id}/workers/{part_id}/apply": {
@@ -3051,10 +3005,10 @@
         }
       }
     },
-    "/api/labs/{lab_id}/workers/{part_id}/restore": {
+    "/api/labs/{lab_id}/workers/remove": {
       "post": {
-        "summary": "Worker Restored",
-        "operationId": "worker_restored_api_labs__lab_id__workers__part_id__restore_post",
+        "summary": "Workers Removed",
+        "operationId": "workers_removed_api_labs__lab_id__workers_remove_post",
         "parameters": [
           {
             "name": "lab_id",
@@ -3064,14 +3018,54 @@
               "type": "string",
               "title": "Lab Id"
             }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovedWorkers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lab"
+                }
+              }
+            }
           },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/workers/restore": {
+      "post": {
+        "summary": "Workers Restored",
+        "operationId": "workers_restored_api_labs__lab_id__workers_restore_post",
+        "parameters": [
           {
-            "name": "part_id",
+            "name": "lab_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Part Id"
+              "title": "Lab Id"
             }
           }
         ],
@@ -3080,7 +3074,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoredWorker"
+                "$ref": "#/components/schemas/RestoredWorkers"
               }
             }
           }
@@ -9861,6 +9855,20 @@
         ],
         "title": "Refusal"
       },
+      "RemovedWorkers": {
+        "properties": {
+          "workers": {
+            "$ref": "#/components/schemas/Workers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workers"
+        ],
+        "title": "RemovedWorkers",
+        "description": "Removed together or not at all."
+      },
       "Reproduction": {
         "properties": {
           "code": {
@@ -9992,8 +10000,11 @@
         "title": "Requirement",
         "description": "One edge of the card graph: `content-repo/card-graph.md` gives what it\nasserts."
       },
-      "RestoredWorker": {
+      "RestoredWorkers": {
         "properties": {
+          "workers": {
+            "$ref": "#/components/schemas/Workers"
+          },
           "connections": {
             "items": {
               "$ref": "#/components/schemas/LabConnection"
@@ -10003,16 +10014,24 @@
             "title": "Connections",
             "default": []
           },
-          "answers": {
-            "type": "boolean",
-            "title": "Answers",
-            "default": false
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "RestoredWorker",
-        "description": "The connections it had, and whether it gave the answer."
+        "required": [
+          "workers"
+        ],
+        "title": "RestoredWorkers",
+        "description": "With the connections they had. `answer` is the one that gave the lab's\nanswer, or none."
       },
       "Retention": {
         "properties": {
@@ -12652,6 +12671,14 @@
         ],
         "title": "WorkerRevision",
         "description": "One code a worker had in the lab's revisions, and when it first did."
+      },
+      "Workers": {
+        "items": {
+          "$ref": "#/components/schemas/Name"
+        },
+        "type": "array",
+        "maxItems": 32,
+        "minItems": 1
       },
       "WritingState": {
         "type": "string",

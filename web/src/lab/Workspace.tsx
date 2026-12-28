@@ -214,24 +214,40 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   }
   async function place(at: Point, source: string | null) {
     const id = crypto.randomUUID()
-    const path = { lab_id: lab.id, part_id: id }
+    const path = { lab_id: lab.id }
     const body = { id, place: at, source }
     if (!(await reshape(() => api.POST('/api/labs/{lab_id}/workers', { params: { path }, body })))) return
     edit(id)
-    let had = linesOf(wires.snapshot(), id)
-    history.did({
-      name: 'place',
-      async undo() {
+    const { leave, back } = removal([id])
+    history.did({ name: 'place', undo: leave, redo: back })
+  }
+  // takes these functions off the lab, and brings them back as they were
+  function removal(ids: string[]) {
+    const path = { lab_id: lab.id }
+    let had = linesOf(wires.snapshot(), ids)
+    return {
+      async leave() {
         followed.current()
-        await edits.settled({ of: 'worker', id })
+        for (const id of ids) await edits.settled({ of: 'worker', id })
         return reshape(() => {
           // gone already where an earlier try was stored
-          if (edits.snapshot().has(keyOf({ of: 'worker', id }))) had = linesOf(wires.snapshot(), id)
-          return api.DELETE('/api/labs/{lab_id}/workers/{part_id}', { params: { path } })
+          if (ids.every((id) => edits.snapshot().has(keyOf({ of: 'worker', id })))) had = linesOf(wires.snapshot(), ids)
+          return api.POST('/api/labs/{lab_id}/workers/remove', { params: { path }, body: { workers: ids } })
         })
       },
-      redo: () => reshape(() => api.POST('/api/labs/{lab_id}/workers/{part_id}/restore', { params: { path }, body: had })),
-    })
+      back: () => reshape(() => api.POST('/api/labs/{lab_id}/workers/restore', { params: { path }, body: { workers: ids, ...had } })),
+    }
+  }
+  // the functions being removed, which a second press leaves alone
+  const leaving = useRef(new Set<string>())
+  async function remove(asked: string[]) {
+    if (asked.length === 0) return setUnwired(LAB_WORDS.fixed)
+    const ids = asked.filter((id) => !leaving.current.has(id))
+    if (ids.length === 0) return
+    const { leave, back } = removal(ids)
+    ids.forEach((id) => leaving.current.add(id))
+    if (await leave()) history.did({ name: 'remove', undo: back, redo: leave })
+    ids.forEach((id) => leaving.current.delete(id))
   }
   const [edits] = useState(
     () =>
@@ -548,6 +564,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         onSelect={select}
         onName={edit}
         onPlace={(at, source) => void place(at, source)}
+        onRemove={(ids) => void remove(ids)}
         edited={edited}
         workers={codes}
         inputs={inputs.values}

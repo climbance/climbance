@@ -6,8 +6,8 @@ functions to it and removes them. `src/climb/lab/placing.py` holds the changes.
 | Route | Does |
 |---|---|
 | `POST /api/labs/{lab_id}/workers` | Adds a function at a place, connected to a source or to none |
-| `DELETE /api/labs/{lab_id}/workers/{id}` | Removes a function and its connections |
-| `POST /api/labs/{lab_id}/workers/{id}/restore` | Brings a removed function back |
+| `POST /api/labs/{lab_id}/workers/remove` | Removes functions and their connections |
+| `POST /api/labs/{lab_id}/workers/restore` | Brings removed functions back |
 
 Each answers the whole lab as it then is, and each repeated after its answer was
 lost changes nothing.
@@ -32,6 +32,10 @@ lost changes nothing.
 
 ## A removed function
 
+- **Several functions are removed together or not at all**, and come back in the
+  same way. Half of a selection would be a system the user never chose.
+- **A return gives the lab its earlier revision again**, since each function
+  keeps its id, its name and its code.
 - **The function stays stored and is marked `removed` on `lab_parts`**, with its
   id, its applied code and its draft. An undo then brings back the code typed
   since the function was placed.

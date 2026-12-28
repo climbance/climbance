@@ -25,7 +25,7 @@ it('tells a new function from one with other code or a connection', () => {
 it('finds the connections that go with a function', () => {
   const out = { source: 'a', worker: 'b', input: 'n' }
   const other = { source: 'text', worker: 'b', input: 'm' }
-  expect(linesOf({ connections: [line, out, other], output: 'a' }, 'a')).toEqual({ connections: [line, out], answers: true })
+  expect(linesOf({ connections: [line, out, other], output: 'a' }, ['a'])).toEqual({ connections: [line, out], answer: 'a' })
 })
 
 it('stands a function on the grid, right of the connection that enters it', () => {

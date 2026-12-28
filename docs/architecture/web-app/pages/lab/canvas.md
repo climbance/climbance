@@ -119,9 +119,10 @@ to it. `web/src/lab/parameters.ts` changes the first line of `run`, and
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.
 
 - **One list holds every kind of change**, so Undo takes back the latest one.
-  Moving, tidying, renaming, connecting and [placing](placing.md) are the
-  kinds. The editor keeps its own undo for typing. Only the undo of [an added
-  input](#an-input-added-to-the-code) changes code.
+  Moving, tidying, renaming, connecting, [placing and
+  removing](placing.md) are the kinds. The editor keeps its own undo for
+  typing. Only the undo of [an added input](#an-input-added-to-the-code)
+  changes code.
 - **The list lives in the page and ends with it.** The account stores none of
   it. An undo on one device would otherwise take back a change made on another,
   which the user cannot see happening.
