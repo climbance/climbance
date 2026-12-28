@@ -41,5 +41,39 @@ a check. `web/src/lab/checked.ts` holds what the page says of one.
 - **A verdict on an earlier system says that the system has changed**, and
   loses its colour. The engine compares what the two systems run, so a new name
   or a moved part changes nothing.
+- **A page that shows a case says so.** After a check, the lab's latest request
+  is the last case, which ran on other inputs than those typed.
 - **A check leaves the inputs unmarked.** The dot on an input compares it with
   the latest request, which after a check holds the inputs of a case.
+
+## The report
+
+The panel beside the canvas shows the check's report while no part is open.
+`web/src/lab/Report.tsx` draws it. The report has the panel's full height, and
+the goal keeps its own panel.
+
+- **The report stands there as soon as a check starts**, and lists the cases
+  once the check has ended. An open part stays open.
+- **The verdict in the goal's top line opens the report**, in place of an open
+  part. On a phone it turns to the panel's tab.
+- **A case is named by the inputs that differ between the cases**, so a report
+  that every case shares is left out.
+- **A goal with a limit on the large model marks the cases that called it.** A
+  check can fail on the limit with every answer right.
+- **A press opens a case under its row**, and a second press closes it. A right
+  case opens too, to compare with a wrong one.
+- **A wrong case shows its answer over the expected one**, then the requirements
+  it missed. A right case gives no expected answer.
+- **An expected quote reads as a quote with its fact.** Any short quote that
+  holds the fact passes, and the fact alone would read as the whole quote.
+- **A wrong quote says why it is wrong.** One changed word makes a quote
+  inexact, and a reader would miss it.
+
+## An open case
+
+- **The canvas and the part panel show the case's request**, in place of the
+  latest one. The heading over the answer names the case.
+- **A part opened meanwhile offers the way back to the case.**
+- **The case's inputs are read and not edited.** The typed inputs stay as they
+  are. The code stays editable, so the user can repair it while reading.
+- **Another request or check closes the case**, and so does a reload.

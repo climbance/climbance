@@ -12,6 +12,7 @@ time, and what it records.
 | `POST /requests/{request}/cancel` | The request once it has ended |
 | `POST /requests/{request}/fast-forward` | The request as it is, its simulated waiting over |
 | `GET /requests/{request}/calls/{call}` | The prompt a call sent and the reply it got |
+| `GET /requests/{request}` | One recorded request, such as a case of a [check](lab-checks.md) |
 | `GET /changes` | The latest request and the latest [check](lab-checks.md), then again at each change in the lab |
 
 - **A send is answered once the system is accepted, and starts no sandbox.** The

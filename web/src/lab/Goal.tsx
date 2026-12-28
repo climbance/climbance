@@ -25,6 +25,7 @@ export function Goal({
   check,
   free,
   onCheck,
+  onReport,
 }: {
   lab: string
   asked: Asked
@@ -32,6 +33,8 @@ export function Goal({
   // the lab runs nothing, so a check can start
   free: boolean
   onCheck: () => void
+  // opens the check's report
+  onReport: () => void
 }) {
   const note = noteOf(check)
   return (
@@ -44,7 +47,13 @@ export function Goal({
           has_cases && (
             <div className="flex items-center gap-3 pr-2 max-sm:w-full max-sm:justify-between max-sm:pb-2 max-sm:pl-3">
               <span role="status" className={cn('tabular-nums', check && !check.outdated && TONE[check.state])}>
-                {check && resultOf(check)}
+                {check && check.state !== 'running' && check.cases.length > 0 ? (
+                  <button type="button" onClick={onReport} className="touch-target relative underline underline-offset-4">
+                    {resultOf(check)}
+                  </button>
+                ) : (
+                  check && resultOf(check)
+                )}
               </span>
               <Button variant="outline" busy={check?.state === 'running'} disabled={!free} onClick={onCheck}>
                 {LAB_WORDS.check.start}

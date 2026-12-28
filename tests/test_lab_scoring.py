@@ -67,6 +67,22 @@ def test_a_quote_is_a_short_part_of_the_source_with_its_fact(quote):
 
 
 @pytest.mark.parametrize(
+    ("quote", "why"),
+    [
+        (NOTE, "too_long"),
+        ("A tank at Elm Yard holds 2.4 m of water", "not_exact"),
+        ("The new lid costs 12,500 crowns.", "no_fact"),
+        (LEVEL, None),
+        (None, None),
+    ],
+)
+def test_a_wrong_quote_says_why(quote, why):
+    held = scoring()
+    found = held.quotes(held.cases[0], {"value": "2.4 m", "quote": quote})
+    assert found == ({} if why is None else {"quote": why})
+
+
+@pytest.mark.parametrize(
     "quote",
     [NOTE, "a", "", None, "The note says 2.4 m.", "The new lid costs 12,500 crowns.", ["2.4 m"]],
 )

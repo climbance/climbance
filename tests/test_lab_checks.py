@@ -357,6 +357,30 @@ def test_an_ended_check_says_whether_what_runs_has_changed(lab, edit, outdated):
     assert latest(lab)["outdated"] is outdated
 
 
+def test_each_case_is_told_by_the_inputs_that_differ(lab):
+    """The input that every case shares is left out."""
+    system = built({"add": ADD}, "n > add.n", "by > add.by", output="add", inputs="n by")
+    cases = [{"inputs": {"n": n, "by": 1}, "answer": {"number": n + 1}} for n in range(10)]
+    scoring = Scoring.model_validate({"judges": [{"judges": "answer"}], "cases": cases})
+    held = scoring.model_dump(mode="json", exclude_none=True)
+    of = scenario(system, requirements=["The sum is right."])
+    kept = challenge(of).model_copy(update={"scoring": held})
+    ScenarioStore(lab.app.state.root).write([kept], retired=[])
+    assert create(lab, "add-one", "first").status_code == 200
+    laid(lab, system, n=3, by=1)
+    assert [each["asked"] for each in checked(lab)["cases"]] == [[str(n)] for n in range(10)]
+
+
+def test_a_case_s_request_is_read_alone(lab, database):
+    challenged(lab, wrong_under(1))
+    first = checked(lab)["cases"][0]["request_id"]
+    path = f"/api/labs/{current(lab)['id']}/requests/{first}"
+    read = lab.get(path).json()
+    assert (read["id"], read["output"], read["inputs"]) == (first, 0, {"n": 0})
+    with practising(database, OTHER) as other:
+        assert other.get(path).status_code == 404
+
+
 def test_the_lab_says_whether_it_can_be_checked(lab):
     challenged(lab)
     assert current(lab)["about"]["has_cases"] is True

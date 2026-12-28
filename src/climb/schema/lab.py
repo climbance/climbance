@@ -329,6 +329,15 @@ class CaseFailure(StrEnum):
     TOO_LONG = "too_long"
 
 
+class QuoteMiss(StrEnum):
+    """Why a quote was wrong, by the first of these that holds."""
+
+    TOO_LONG = "too_long"
+    # it is no part of the input quoted
+    NOT_EXACT = "not_exact"
+    NO_FACT = "no_fact"
+
+
 class LabCheckCase(BaseModel):
     """One case's result. `expected` is as it was, since the cases can change,
     and `missed` names the check's requirements by their place."""
@@ -338,6 +347,8 @@ class LabCheckCase(BaseModel):
     request_id: str
     expected: Any
     missed: list[int]
+    # why each wrong quote was wrong, by its field
+    quotes: dict[str, QuoteMiss] = {}
     failure: CaseFailure | None = None
     called_large: bool
 
@@ -392,6 +403,7 @@ __all__ = [
     "LabWorkerRevision",
     "OperationState",
     "PartKind",
+    "QuoteMiss",
     "RequestState",
     "Tier",
     "WorkerInput",

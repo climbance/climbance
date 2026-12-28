@@ -1,5 +1,6 @@
 """The recorded checks of a lab: `docs/architecture/api/lab-checks.md`."""
 
+import json
 from collections import defaultdict
 from datetime import UTC, datetime
 from typing import Any
@@ -19,6 +20,7 @@ from climb.lab.table import (
     lab_model_calls,
     lab_operations,
     lab_requests,
+    lab_values,
 )
 from climb.schema.lab import (
     CaseFailure,
@@ -26,9 +28,12 @@ from climb.schema.lab import (
     CheckStopped,
     LabCheck,
     LabCheckCase,
+    QuoteMiss,
     Tier,
 )
 from climb.storage import Database, among
+
+ASKED_CHARS = 200
 
 
 class RecordedRequirement(BaseModel):
@@ -42,11 +47,15 @@ class RecordedRequirement(BaseModel):
 
 class RecordedCase(BaseModel):
     """`expected` is given where the answer was wrong. `tokens` leaves out the
-    calls whose provider reported none."""
+    calls whose provider reported none. `asked` holds the start of each input
+    that differs between the cases, once the check has ended."""
 
     request_id: str
+    asked: list[str]
     right: bool
     missed: list[int]
+    # why each wrong quote was wrong, by its field
+    quotes: dict[str, QuoteMiss]
     failure: CaseFailure | None
     expected: JsonValue
     called_large: bool
@@ -138,7 +147,9 @@ class CheckStore:
                 return None
             check = _checks(conn, lab_checks.c.id == found)[0]
             asked = [each.request_id for each in check.cases]
-            return _read(check, _seconds(conn, asked), _tokens(conn, asked))
+            # not at each change of a running check: an input can be long
+            differing = {} if check.state is CheckState.RUNNING else _asked(conn, asked)
+            return _read(check, _seconds(conn, asked), _tokens(conn, asked), differing)
 
     def revision_of(self, check_id: str) -> str:
         with self.root.connect() as conn:
@@ -197,14 +208,35 @@ def _tokens(conn: Connection, requests: list[str]) -> dict[str, dict[Tier, int]]
     return found
 
 
+def _asked(conn: Connection, requests: list[str]) -> dict[str, list[str]]:
+    of = lab_values.c
+    query = select(of.part_id, of.request_id, of.value).where(
+        among(of.request_id, requests), of.part_id.is_not(None)
+    )
+    parts: dict[str, dict[str, str]] = defaultdict(dict)
+    for part, request, value in conn.execute(query.order_by(of.appended)):
+        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        parts[part][request] = text
+    differing = [each for each in parts.values() if len(set(each.values())) > 1]
+    return {
+        request: [each[request][:ASKED_CHARS] for each in differing if request in each]
+        for request in requests
+    }
+
+
 def _read(
-    check: LabCheck, seconds: dict[str, float], tokens: dict[str, dict[Tier, int]]
+    check: LabCheck,
+    seconds: dict[str, float],
+    tokens: dict[str, dict[Tier, int]],
+    asked: dict[str, list[str]],
 ) -> RecordedCheck:
     cases = [
         RecordedCase(
             request_id=each.request_id,
+            asked=asked.get(each.request_id, []),
             right=not each.missed,
             missed=each.missed,
+            quotes=each.quotes,
             failure=each.failure,
             expected=each.expected if each.missed else None,
             called_large=each.called_large,

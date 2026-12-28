@@ -90,6 +90,8 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 let account: Lab
 let recorded: LabRequest | null
 let verified: LabCheck | null
+// a case's request, by its id
+let ofCase: (id: string) => LabRequest
 // the scenario the lab was started from
 const OPEN = { title: 'Add one', description: 'Try things.', goal: null as string | null, requirements: [] as string[], has_cases: false }
 let about: typeof OPEN | null = OPEN
@@ -226,6 +228,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/checks/latest')) return { data: verified }
     if (path.endsWith('/latest')) return { data: recorded }
+    if (path.endsWith('/requests/{request_id}')) return { data: ofCase((asked!.params!.path as unknown as { request_id: string }).request_id) }
     return shown ? { data: { ...account, about } } : { error: { detail: 'Not Found' } }
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
@@ -1750,7 +1753,7 @@ function checking(cases: number, wrong: number, state: LabCheck['state'] = 'runn
     id: 'k1', created_at: '2027-01-15T08:00:00Z', state, stopped: null, started: 3, ended: state === 'running' ? null : 33, outdated: false,
     right: cases - wrong, needed: 9, total: 10, requirements: [{ text: QUOTE, cases: wrong, most: null }],
     cases: Array.from({ length: cases }, (_, at) => ({
-      request_id: `c${at}`, right: at >= wrong, missed: at < wrong ? [0] : [], failure: null, expected: null,
+      request_id: `c${at}`, asked: [`question ${at + 1}`], right: at >= wrong, missed: at < wrong ? [0] : [], quotes: {}, failure: null, expected: null,
       called_large: false, simulated_seconds: 3, tokens: {},
     })),
     ...more,
@@ -1862,4 +1865,82 @@ it('offers no check where the lab has no cases', async () => {
   about = { ...ASKED, has_cases: false }
   await render(SINGLE)
   expect(named(CHECK.start)).toBeUndefined()
+})
+
+// a lab whose latest request is the last case of an ended check
+async function afterCheck(more: Partial<LabCheck> = {}) {
+  about = ASKED
+  const page = await render(SINGLE)
+  await page.send()
+  const whole = recorded!
+  ofCase = (id) => ({ ...whole, id, inputs: { text: `question of ${id}` }, output: `answer of ${id}` })
+  recorded = { ...ofCase('c9'), started: 30 }
+  verified = checking(10, 2, 'failed', more)
+  await tellAll()
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
+  const rows = () => [...page.panel().querySelectorAll<HTMLElement>('ol button[aria-expanded]')]
+  return { page, rows, open: (at: number) => act(async () => rows()[at].click()) }
+}
+
+it('opens a wrong case under its row, and its own inputs from there', async () => {
+  const { page, rows, open } = await afterCheck()
+  expect(rows()[0].textContent).toBe('1question 1wrong')
+  expect(page.strip().textContent).toContain(CHECK.answer(10))
+  const expected = { value: '7.3 bar', quote: { quote_with: '7.3 bar', from: 'report' } }
+  verified = { ...verified!, cases: verified!.cases.map((each) => (each.right ? each : { ...each, expected, quotes: { quote: 'not_exact' } })) }
+  await tellAll()
+  await open(0)
+  for (const each of ['answer of c0', 'value: 7.3 bar', `quote: ${CHECK.quoteWith('7.3 bar', 'report')}`, CHECK.quotes.not_exact('report'), QUOTE])
+    expect(page.panel().textContent).toContain(each)
+  expect(page.strip().textContent).toContain(CHECK.answer(1))
+  await page.open('input-text')
+  expect(page.panel().textContent).toContain('question of c0')
+  expect(page.panel().querySelector('textarea')).toBeNull()
+
+  await click(CHECK.back(1))
+  expect(document.activeElement).toBe(rows()[0])
+  await open(0)
+  expect(rows()[0].getAttribute('aria-expanded')).toBe('false')
+  await page.open('input-text')
+  expect(page.panel().querySelector('textarea')!.value).toBe('hello')
+})
+
+it('gives no expected answer for a right case', async () => {
+  const { page, open } = await afterCheck()
+  await open(5)
+  expect(page.panel().textContent).toContain('answer of c5')
+  expect(page.panel().textContent).not.toContain(CHECK.expected)
+})
+
+it('leaves an open case for a new request or a new check', async () => {
+  const { page, rows, open } = await afterCheck()
+  const opened = () => rows().filter((each) => each.getAttribute('aria-expanded') === 'true')
+  await open(0)
+  recorded = { ...recorded!, id: 'r9', created_at: '2027-02-01T08:00:00Z', started: 40 }
+  await tellAll()
+  expect(opened()).toEqual([])
+  await open(1)
+  expect(opened()).toEqual([rows()[1]])
+  verified = checking(0, 0, 'running', { id: 'k2', created_at: '2027-02-01T09:00:00Z' })
+  await tellAll()
+  expect(rows()).toEqual([])
+  expect(page.panel().textContent).toContain(CHECK.running(0, 10, 0))
+})
+
+it('keeps an open part as a check ends, and returns to the report from the verdict', async () => {
+  const { page, rows } = await afterCheck()
+  await page.open('worker-a')
+  verified = checking(10, 3, 'failed', { id: 'k2', created_at: '2027-02-01T09:00:00Z' })
+  await tellAll()
+  expect(rows()).toEqual([])
+  await click(CHECK.failed(7, 10))
+  expect(rows()).toHaveLength(10)
+  expect(document.activeElement?.textContent).toContain(CHECK.report)
+})
+
+it('marks the cases that called the large model where the goal limits it', async () => {
+  const limit = { requirements: [{ text: QUOTE, cases: 6, most: 5 }] }
+  const cases = checking(10, 0).cases.map((each, at) => ({ ...each, called_large: at === 3 }))
+  const { rows } = await afterCheck({ ...limit, cases })
+  expect(rows().map((each) => each.textContent!.includes(CHECK.calledLarge)).indexOf(true)).toBe(3)
 })

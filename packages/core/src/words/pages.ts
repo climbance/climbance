@@ -244,6 +244,26 @@ export const LAB_WORDS = {
     missed: (cases: number) => (cases === 0 ? 'met in every case' : `missed in ${cases} ${cases === 1 ? 'case' : 'cases'}`),
     called: (cases: number, most: number) =>
       `${cases} ${cases === 1 ? 'case' : 'cases'} called it, and at most ${most} may`,
+    report: 'Check',
+    cases: 'Cases of the check',
+    // over the answer of the request a case sent
+    answer: (number: number) => `Answer, case ${number} of the check`,
+    // from a part back to the case it was opened from
+    back: (number: number) => `Back to case ${number}`,
+    right: 'right',
+    wrong: 'wrong',
+    calledLarge: 'called the large model',
+    expected: 'Expected answer',
+    // the fact any short quote of the source has to hold
+    quoteWith: (fact: string, from: string) => `a quote from ${from} with “${fact}”`,
+    quotes: {
+      too_long: (from: string) => `The quote is longer than 200 characters. Give a shorter part of ${from}.`,
+      not_exact: (from: string) => `The quote is not in ${from} word for word.`,
+      no_fact: (from: string) => `The quote is in ${from}, but it does not hold the answer.`,
+    },
+    misses: 'Missed requirements',
+    tooLong: 'The answer was too long to be judged.',
+    older: 'The system has changed since this case ran.',
     stopped: {
       provider: 'A model’s provider failed. You can check again.',
       credits: 'The credits for the models ran out, so check again later.',

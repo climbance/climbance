@@ -1291,6 +1291,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/requests/{request_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One Request */
+    get: operations['one_request_api_labs__lab_id__requests__request_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/requests/{request_id}/calls/{call_id}': {
     parameters: {
       query?: never;
@@ -2712,6 +2729,13 @@ export interface components {
       expected: unknown;
       /** Missed */
       missed: number[];
+      /**
+       * Quotes
+       * @default {}
+       */
+      quotes: {
+        [key: string]: components['schemas']['QuoteMiss'];
+      };
       failure?: components['schemas']['CaseFailure'] | null;
       /** Called Large */
       called_large: boolean;
@@ -3668,6 +3692,12 @@ export interface components {
      * @enum {string}
      */
     Provider: 'google' | 'github';
+    /**
+     * QuoteMiss
+     * @description Why a quote was wrong, by the first of these that holds.
+     * @enum {string}
+     */
+    QuoteMiss: 'too_long' | 'not_exact' | 'no_fact';
     /** RandomProblem */
     RandomProblem: {
       /** Problem Id */
@@ -3799,15 +3829,22 @@ export interface components {
     /**
      * RecordedCase
      * @description `expected` is given where the answer was wrong. `tokens` leaves out the
-     *     calls whose provider reported none.
+     *     calls whose provider reported none. `asked` holds the start of each input
+     *     that differs between the cases, once the check has ended.
      */
     RecordedCase: {
       /** Request Id */
       request_id: string;
+      /** Asked */
+      asked: string[];
       /** Right */
       right: boolean;
       /** Missed */
       missed: number[];
+      /** Quotes */
+      quotes: {
+        [key: string]: components['schemas']['QuoteMiss'];
+      };
       failure: components['schemas']['CaseFailure'] | null;
       expected: components['schemas']['JsonValue'];
       /** Called Large */
@@ -7512,6 +7549,38 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  one_request_api_labs__lab_id__requests__request_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedRequest'];
         };
       };
       /** @description Validation Error */

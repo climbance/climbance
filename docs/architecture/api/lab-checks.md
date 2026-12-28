@@ -25,6 +25,9 @@ through the system of a [lab](lab.md), and what it records of each check.
 - **An ended check says whether the lab's system has changed since**, as
   `outdated`. The API compares what a request runs with the check's revision on
   each read, so an edit undone makes the verdict current again.
+- **An ended check gives the start of each case's inputs**, as `asked`, for the
+  inputs that differ between its cases. A running check leaves them out, since
+  the stream sends it after every case.
 - **The lab's scenario says whether it can be checked**, as `has_cases`.
 
 ## Running the cases
@@ -85,6 +88,10 @@ through the system of a [lab](lab.md), and what it records of each check.
   the cases change, so the cases need no versions.
 - **The time and the tokens are read from the case's request**, which holds them
   already.
+- **An expected quote is stored as `{"quote_with": fact, "from": input}`**,
+  since any short quote that holds the fact passes.
+- **Why a wrong quote was wrong is stored too**, as `quotes`: it is too long,
+  not exact, or without its fact. The rules can change after the check.
 - **The page receives an expected answer for a wrong case alone.** The others
   would tell the learner what the next check expects. The account's export holds
   them all.

@@ -17,6 +17,8 @@ from pydantic import (
     model_validator,
 )
 
+from climb.schema.lab import QuoteMiss
+
 CASES = 10
 # a model can answer differently on each run
 RIGHT = 9
@@ -43,7 +45,7 @@ class AnyRule(Authored):
         return []
 
     @property
-    def shown(self) -> str | float | None:
+    def shown(self) -> JsonValue:
         """The expected value as a report shows it."""
         return next(iter(self.expected), None)
 
@@ -92,12 +94,21 @@ class QuoteRule(AnyRule):
     def expected(self) -> list[str]:
         return [self.fact]
 
+    @property
+    def shown(self) -> JsonValue:
+        # the fact alone would read as the whole quote
+        return {"quote_with": self.fact, "from": self.quote_from}
+
     def passes(self, given: object, inputs: Inputs) -> bool:
-        if not isinstance(given, str) or len(given) > QUOTE_CHARS:
-            return False
-        source = inputs.get(self.quote_from)
-        quote = plain(given)
-        return isinstance(source, str) and plain(self.fact) in quote and quote in plain(source)
+        return isinstance(given, str) and self.miss(given, inputs) is None
+
+    def miss(self, given: str, inputs: Inputs) -> QuoteMiss | None:
+        if len(given) > QUOTE_CHARS:
+            return QuoteMiss.TOO_LONG
+        source, quote = inputs.get(self.quote_from), plain(given)
+        if not isinstance(source, str) or quote not in plain(source):
+            return QuoteMiss.NOT_EXACT
+        return None if plain(self.fact) in quote else QuoteMiss.NO_FACT
 
 
 class NullRule(AnyRule):
@@ -200,8 +211,7 @@ class Scoring(Authored):
 
     def missed(self, case: Case, given: object) -> list[int]:
         """The requirements an answer missed, by their place. None is right."""
-        whole = {ANSWER: given} if case.answer is not None else given
-        held = cast("dict[str, object]", whole) if isinstance(whole, dict) else {}
+        held = _fields(case, given)
         return sorted(
             {
                 self._judged_by(name, rule)
@@ -210,12 +220,27 @@ class Scoring(Authored):
             }
         )
 
+    def quotes(self, case: Case, given: object) -> dict[str, QuoteMiss]:
+        """Why each wrong quote of an answer was wrong, by its field."""
+        held = _fields(case, given)
+        found = {
+            name: rule.miss(quote, case.inputs)
+            for name, rule in case.rules.items()
+            if isinstance(rule, QuoteRule) and isinstance(quote := held.get(name), str)
+        }
+        return {name: miss for name, miss in found.items() if miss is not None}
+
     def _judged_by(self, name: str, rule: Rule) -> int:
         at = named_at(self.judges, NULLS) if isinstance(rule, NullRule) else None
         at = named_at(self.judges, name) if at is None else at
         if at is None:
             raise ValueError(f"no requirement judges {name}")
         return at
+
+
+def _fields(case: Case, given: object) -> dict[str, object]:
+    whole = {ANSWER: given} if case.answer is not None else given
+    return cast("dict[str, object]", whole) if isinstance(whole, dict) else {}
 
 
 def named_at(judges: list[Judge], name: str) -> int | None:

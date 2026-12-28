@@ -9,7 +9,7 @@ import type { EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
-import { newerCheck, sentBy } from '@/lab/checked'
+import { caseOf, caseRow, newerCheck, sentBy } from '@/lab/checked'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
@@ -26,6 +26,7 @@ import { linesOf, presentIn, untouchedIn } from '@/lab/placing'
 import type { Point } from '@/lab/parts'
 import type { Adding, Adds } from '@/lab/pulling'
 import { Answer } from '@/lab/Readings'
+import { Report } from '@/lab/Report'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { appliedRenames, draftRenames, following, seenNow, waitsOf, type Drafted, type Renamed, type Seen, type Takes } from '@/lab/waiting'
 import { watch } from '@/lab/watch'
@@ -401,6 +402,15 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   const lost = useRef<{ id: string; versions: string } | null>(null)
   const [check, setCheck] = useState(checked)
   const checking = check?.state === 'running' ? check.id : null
+  // the case opened to read, until another request or check starts
+  const [opening, setOpening] = useState<{ request: Answered; over?: string; check?: string } | null>(null)
+  const openCase = opening && opening.over === latest?.id && opening.check === check?.id ? opening.request : null
+  // the request the page draws
+  const shown = openCase ?? latest
+  const shownCase = useMemo(() => caseOf(check, shown), [check, shown])
+  const wanted = useRef('')
+  const [unread, setUnread] = useState<string | null>(null)
+  const reportHeading = useRef<HTMLHeadingElement>(null)
   // an edit that would end the running check, until the user answers
   const [ending, setEnding] = useState<(() => void) | null>(null)
   const asks = (edit: () => void) => (checking === null ? edit() : setEnding(() => edit))
@@ -462,6 +472,36 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
     if (!next) return setPart(null)
     turnTo(LAB_WORDS.panel, () => setPart(next))
     heading.current?.focus()
+  }
+
+  async function readCase(at: number) {
+    const id = check!.cases[at].request_id
+    const closes = openCase?.id === id
+    wanted.current = closes ? '' : id
+    setUnread(null)
+    if (closes) return setOpening(null)
+    const opened = { over: latest?.id, check: check!.id }
+    try {
+      const { data, error } = await api.GET('/api/labs/{lab_id}/requests/{request_id}', {
+        params: { path: { lab_id: lab.id, request_id: id } },
+      })
+      // another case was pressed meanwhile
+      if (wanted.current !== id) return
+      if (!data) return setUnread(described(error))
+      flushSync(() => setOpening({ request: heard(data), ...opened }))
+      // the case that closed above it moved the row
+      void document.getElementById(caseRow(at))?.scrollIntoView({ block: 'nearest' })
+    } catch (failure) {
+      if (wanted.current === id) setUnread(whyFailed(failure))
+    }
+  }
+
+  // the check's report, in place of the open part
+  function report(at?: number) {
+    setNamed(null)
+    turnTo(LAB_WORDS.panel, () => setPart(null))
+    const row = at === undefined ? null : document.getElementById(caseRow(at))
+    ;(row ?? reportHeading.current)?.focus()
   }
 
   // opens a function on its name
@@ -602,19 +642,19 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   }
 
   const edited = useMemo(
-    () => editedParts(parts, inputs.values, latest, sentBy(check, latest)),
-    [parts, inputs, latest, check],
+    () => editedParts(parts, inputs.values, latest, openCase !== null || sentBy(check, latest)),
+    [parts, inputs, latest, check, openCase],
   )
   // why the open draft was refused, until it changes
   const refusal = part ? unapplied[part.id] : undefined
-  // the latest request can name a function removed since
-  const called = useMemo(() => ({ ...latest?.system.names, ...names }), [latest, names])
+  // a request can name a function removed since
+  const called = useMemo(() => ({ ...shown?.system.names, ...names }), [shown, names])
   const why = part && refusal?.text === draft.workers[part.id] ? (refusal?.why ?? null) : null
   const canvas = (
     // a phone scrolls it, since an open goal leaves the diagram too little height
     <div className="flex h-full min-h-0 flex-col gap-2 max-sm:overflow-y-auto">
       <EndCheck edit={ending} onAnswer={() => setEnding(null)} />
-      {asked && <Goal lab={lab.id} asked={asked} check={check} free={working === null && !sending} onCheck={() => void send('checks')} />}
+      {asked && <Goal lab={lab.id} asked={asked} check={check} free={working === null && !sending} onCheck={() => void send('checks')} onReport={() => report()} />}
       <Diagram
         system={system}
         places={places}
@@ -632,8 +672,8 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
         onRemove={(ids) => (connected(ids) ? asks(() => void remove(ids)) : void remove(ids))}
         edited={edited}
         workers={codes}
-        inputs={inputs.values}
-        latest={latest}
+        inputs={openCase?.inputs ?? inputs.values}
+        latest={shown}
       />
       {/* one height with and without an answer, so the system keeps its place */}
       <section
@@ -669,10 +709,10 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
           )}
           <div className="text-meta text-muted-foreground">
             <p aria-live="polite">{checking !== null ? LAB_WORDS.check.working : (sending || running !== null) && LAB_WORDS.sending}</p>
-            {latest && !(sending && running === null) && (
+            {shown && !(sending && running === null) && (
               <>
-                <Elapsed latest={latest} />
-                <Usage latest={latest} />
+                <Elapsed latest={shown} />
+                <Usage latest={shown} />
               </>
             )}
           </div>
@@ -686,10 +726,10 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
           {unnamed !== null && <Refusal>{unnamed}</Refusal>}
           {unwired !== null && <Refusal>{unwired}</Refusal>}
           {refused !== null && <Refusal key={sent}>{refused}</Refusal>}
-          {latest ? (
+          {shown ? (
             <>
-              <h2 className="text-meta font-medium">{LAB_WORDS.answer}</h2>
-              <Answer latest={latest} names={called} />
+              <h2 className="text-meta font-medium">{shownCase === null ? LAB_WORDS.answer : LAB_WORDS.check.answer(shownCase + 1)}</h2>
+              <Answer latest={shown} names={called} />
             </>
           ) : (
             <p className="text-meta text-muted-foreground sm:py-2">{LAB_WORDS.empty}</p>
@@ -726,7 +766,20 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
       unreadable={unreadable}
       applying={applying}
       unapplied={why}
-      latest={latest}
+      latest={shown}
+      reading={openCase && shownCase !== null ? { back: LAB_WORDS.check.back(shownCase + 1), onBack: () => report(shownCase) } : null}
+      report={
+        check && (
+          <Report
+            check={check}
+            heading={reportHeading}
+            open={openCase && shownCase}
+            answer={openCase && <Answer latest={openCase} names={called} />}
+            unread={unread}
+            onOpen={(at) => void readCase(at)}
+          />
+        )
+      }
     />
   )
   return (

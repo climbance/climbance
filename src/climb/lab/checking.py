@@ -199,6 +199,7 @@ def judged(record: LabRequest, scoring: Scoring, case: Case) -> LabCheckCase:
         request_id=record.id,
         expected=case.expected,
         missed=scoring.missed(case, NO_ANSWER if failure is not None else given),
+        quotes={} if failure is not None else scoring.quotes(case, given),
         failure=failure,
         called_large=any(each.tier is Tier.LARGE for each in record.model_calls),
     )

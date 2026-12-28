@@ -37,6 +37,34 @@ export function metIn(check: LabCheck | null, text: string): string | null {
   return check.state === 'running' && found.cases === 0 ? null : words.missed(found.cases)
 }
 
+// the case a request was sent for, by its place in the check
+export function caseOf(check: LabCheck | null, request: Pick<LabRequest, 'id'> | null) {
+  const at = check && request ? check.cases.findIndex(({ request_id }) => request_id === request.id) : -1
+  return at < 0 ? null : at
+}
+export const caseRow = (at: number) => `case-${at}`
+
+interface Quoted { quote_with: string; from: string }
+const isQuoted = (value: unknown): value is Quoted => typeof value === 'object' && value !== null && 'quote_with' in value
+
+const oneExpected = (value: unknown): string => {
+  if (isQuoted(value)) return words.quoteWith(value.quote_with, value.from)
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
+// what a case expected, a line for each field of the answer, and why its quote
+// was wrong
+export function expectedIn({ expected, quotes }: LabCheck['cases'][number]): { line: string; why: string | null }[] {
+  const whole = typeof expected !== 'object' || expected === null || isQuoted(expected)
+  return (whole ? [['answer', expected] as const] : Object.entries(expected)).map(([field, value]) => {
+    const miss = quotes[field]
+    return {
+      line: whole ? oneExpected(value) : `${field}: ${oneExpected(value)}`,
+      why: miss && isQuoted(value) ? words.quotes[miss](value.from) : null,
+    }
+  })
+}
+
 // why there is no verdict, or that the verdict is about an earlier system
 export function noteOf(check: LabCheck | null): string | null {
   if (check?.stopped) return words.stopped[check.stopped]

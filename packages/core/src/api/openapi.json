@@ -3199,6 +3199,54 @@
         }
       }
     },
+    "/api/labs/{lab_id}/requests/{request_id}": {
+      "get": {
+        "summary": "One Request",
+        "operationId": "one_request_api_labs__lab_id__requests__request_id__get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/requests/{request_id}/calls/{call_id}": {
       "get": {
         "summary": "Call Texts",
@@ -7196,6 +7244,14 @@
             "type": "array",
             "title": "Missed"
           },
+          "quotes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuoteMiss"
+            },
+            "type": "object",
+            "title": "Quotes",
+            "default": {}
+          },
           "failure": {
             "anyOf": [
               {
@@ -9631,6 +9687,16 @@
         "title": "Provider",
         "description": "Who holds an identity and its login: `api/sign-in.md`."
       },
+      "QuoteMiss": {
+        "type": "string",
+        "enum": [
+          "too_long",
+          "not_exact",
+          "no_fact"
+        ],
+        "title": "QuoteMiss",
+        "description": "Why a quote was wrong, by the first of these that holds."
+      },
       "RandomProblem": {
         "properties": {
           "problem_id": {
@@ -9962,6 +10028,13 @@
             "type": "string",
             "title": "Request Id"
           },
+          "asked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Asked"
+          },
           "right": {
             "type": "boolean",
             "title": "Right"
@@ -9972,6 +10045,13 @@
             },
             "type": "array",
             "title": "Missed"
+          },
+          "quotes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuoteMiss"
+            },
+            "type": "object",
+            "title": "Quotes"
           },
           "failure": {
             "anyOf": [
@@ -10008,8 +10088,10 @@
         "type": "object",
         "required": [
           "request_id",
+          "asked",
           "right",
           "missed",
+          "quotes",
           "failure",
           "expected",
           "called_large",
@@ -10017,7 +10099,7 @@
           "tokens"
         ],
         "title": "RecordedCase",
-        "description": "`expected` is given where the answer was wrong. `tokens` leaves out the\ncalls whose provider reported none."
+        "description": "`expected` is given where the answer was wrong. `tokens` leaves out the\ncalls whose provider reported none. `asked` holds the start of each input\nthat differs between the cases, once the check has ended."
       },
       "RecordedCheck": {
         "properties": {

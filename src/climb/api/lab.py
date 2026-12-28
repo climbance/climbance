@@ -342,6 +342,14 @@ def latest_request(lab_id: str, runs: Runs, user_id: UserId) -> RecordedRequest 
         raise HTTPException(404, MISSING) from None
 
 
+@router.get("/labs/{lab_id}/requests/{request_id}")
+def one_request(lab_id: str, request_id: str, runs: Runs, user_id: UserId) -> RecordedRequest:
+    try:
+        return runs.get(user_id, lab_id, request_id)
+    except LabMissing:
+        raise HTTPException(404, "There is no such request.") from None
+
+
 @router.get("/labs/{lab_id}/requests/{request_id}/calls/{call_id}")
 def call_texts(
     lab_id: str, request_id: str, call_id: str, runs: Runs, user_id: UserId

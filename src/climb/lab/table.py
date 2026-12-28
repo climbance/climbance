@@ -416,6 +416,7 @@ lab_check_cases = Table(
     # None where null is expected, a JSON null
     Column("expected", JSON(none_as_null=False), nullable=False),
     Column("missed", ARRAY(Integer), nullable=False),
+    Column("quotes", JSON, nullable=False, server_default="{}"),
     Column("failure", enumerated(CaseFailure)),
     Column("called_large", Boolean, nullable=False),
 )

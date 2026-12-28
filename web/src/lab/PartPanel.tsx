@@ -1,5 +1,6 @@
 import { LAB_WORDS } from '@climb/core'
-import type { KeyboardEvent, RefObject } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -37,6 +38,8 @@ export function PartPanel({
   applying,
   unapplied,
   latest,
+  reading,
+  report,
 }: {
   lab: string
   part: Part | null
@@ -67,10 +70,15 @@ export function PartPanel({
   // why the open function's draft was refused
   unapplied: string | null
   latest: Answered | null
+  // the open case, whose inputs are read and not edited
+  reading: { back: string; onBack: () => void } | null
+  // the latest check, shown while no part is open
+  report: ReactNode
 }) {
   const held = part ? parts.get(keyOf(part)) : undefined
-  const status = held && statusOf(held)
-  const wrong = part?.of === 'input' && unreadable.includes(part.id)
+  const given = reading !== null && part?.of === 'input'
+  const status = held && !given && statusOf(held)
+  const wrong = !given && part?.of === 'input' && unreadable.includes(part.id)
   return (
     <section
       aria-label={LAB_WORDS.panel}
@@ -85,6 +93,12 @@ export function PartPanel({
       }}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
+      {part && reading && (
+        <Button variant="ghost" className="shrink-0 justify-start border-b-border px-2" onClick={reading.onBack}>
+          <ChevronLeft />
+          {reading.back}
+        </Button>
+      )}
       {/* a phone gives a function's presses a row of their own, so its name reads whole */}
       {part ? (
         <div className="flex shrink-0 flex-wrap items-center justify-end border-b text-meta">
@@ -114,7 +128,7 @@ export function PartPanel({
           {status && <span className="shrink-0 px-3 text-muted-foreground">{LAB_WORDS.saved[status]}</span>}
         </div>
       ) : (
-        <p className="p-4 text-meta text-muted-foreground">{LAB_WORDS.choose}</p>
+        (report ?? <p className="p-4 text-meta text-muted-foreground">{LAB_WORDS.choose}</p>)
       )}
       {held?.conflict && <Conflict held={held} name={names[held.part.id]} onChoose={onChoose} />}
       {/* each stays mounted, so another selection keeps its undo history. A
@@ -147,7 +161,12 @@ export function PartPanel({
           )}
         </div>
       )}
-      {held && part?.of === 'input' && (
+      {given && (
+        <div className="min-h-0 flex-1 overflow-auto p-4">
+          <Value of={latest?.inputs[part.id]} />
+        </div>
+      )}
+      {held && !given && part?.of === 'input' && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
           <Textarea
             id={`input-${part.id}`}
