@@ -50,6 +50,27 @@ it('takes back a run as one, until a pause, another run or an undo', () => {
   }
 })
 
+it('keeps a change whose undo was refused, and drops one overtaken by another', async () => {
+  const history = new History()
+  let answer: (done: boolean) => void = () => {}
+  const step = () => new Promise<boolean>((resolve) => (answer = resolve))
+  const says = async (done: boolean) => {
+    answer(done)
+    await Promise.resolve()
+    return history.snapshot()
+  }
+  history.did({ name: 'rename', undo: step, redo: step })
+  history.undo()
+  expect(await says(false)).toEqual({ undo: 'rename', redo: null })
+  history.undo()
+  expect(await says(true)).toEqual({ undo: null, redo: 'rename' })
+  history.redo()
+  expect(await says(true)).toEqual({ undo: 'rename', redo: null })
+  history.undo()
+  history.did({ name: 'move', undo: () => {}, redo: () => {} })
+  expect(await says(true)).toEqual({ undo: 'move', redo: null })
+})
+
 it('keeps the latest hundred changes', () => {
   const { history, set, value } = counting()
   for (let to = 1; to <= 101; to++) set(to)

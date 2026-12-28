@@ -51,13 +51,15 @@ the pointer.
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.
 
 - **One list holds every kind of change**, so Undo takes back the latest one.
-  Moving and tidying are the first two kinds. The editor keeps its own undo for
-  typing, and undoing a change leaves the code as it is.
+  Moving, tidying and renaming are the kinds today. The editor keeps its own
+  undo for typing, and undoing a change leaves the code as it is.
 - **The list lives in the page and ends with it.** The account stores none of
   it. An undo on one device would otherwise take back a change made on another,
   which the user cannot see happening.
 - **Undo puts a moved part back even when another device moved it since.** An
   undo is a move, and the last move of a part stands.
+- **An undo the engine refuses stays in the list.** Another part can have taken
+  the old name since. The strip says why, and the user can undo again.
 - **Several steps by key are one change**, until a pause of a second or another
   change.
 - **The undo keys act outside the panel alone.** The editor and Discard have an

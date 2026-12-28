@@ -6,7 +6,7 @@ import pytest
 
 from climb.lab import entry
 
-FAILS = "def first(items):\n    return _head(items)\n\n\ndef _head(items):\n    return items[0]\n"
+FAILS = "def run(items):\n    return _head(items)\n\n\ndef _head(items):\n    return items[0]\n"
 
 
 def served(workers: dict[str, str], *asked: tuple[str, dict[str, Any]]) -> list[dict[str, Any]]:
@@ -25,7 +25,7 @@ def test_the_session_answers_a_line_for_its_start_each_worker_and_each_operation
     )
     assert ready == {"ready": True}
     assert first == {"inputs": ["items"], "optional": []}
-    assert "this code has none" in broken["error"]
+    assert "needs a function called run" in broken["error"]
     assert output["output"] == 7 and output["elapsed_ms"] >= 0
     assert "output" not in error
 
@@ -39,12 +39,12 @@ def test_an_error_shows_the_worker_s_own_lines_and_no_other():
 
 @pytest.mark.parametrize("header", ["*parts", "**options"])
 def test_a_variadic_parameter_is_no_named_input(header: str):
-    _, loaded = served({"f": f"def f(a, {header}):\n    pass\n"})
+    _, loaded = served({"f": f"def run(a, {header}):\n    pass\n"})
     assert loaded == {"inputs": ["a"], "optional": []}
 
 
 def test_an_input_with_a_default_is_optional():
-    _, loaded = served({"f": "def f(a, b=None, *, c, d=1):\n    pass\n"})
+    _, loaded = served({"f": "def run(a, b=None, *, c, d=1):\n    pass\n"})
     assert loaded == {"inputs": ["a", "b", "c", "d"], "optional": ["b", "d"]}
 
 
@@ -57,13 +57,13 @@ def test_an_input_with_a_default_is_optional():
     ],
 )
 def test_an_output_that_cannot_be_sent_is_the_operation_s_error(output: str, said: str):
-    *_, answer = served({"f": f"def f():\n    return {output}\n"}, ("f", {}))
+    *_, answer = served({"f": f"def run():\n    return {output}\n"}, ("f", {}))
     assert said in answer["error"]
 
 
 def test_an_operation_past_the_limit_is_interrupted_though_it_catches_exceptions():
     code = (
-        "def f():\n    while True:\n        try:\n            while True:\n"
+        "def run():\n    while True:\n        try:\n            while True:\n"
         "                pass\n        except Exception:\n            pass\n"
     )
     *_, answer = served({"f": code}, ("f", {}))
@@ -74,7 +74,7 @@ def test_an_operation_past_the_limit_is_interrupted_though_it_catches_exceptions
 def test_an_error_that_cannot_be_printed_still_names_its_kind():
     code = (
         "class Silent(Exception):\n    @property\n    def __notes__(self):\n"
-        "        raise ValueError\n\n\ndef f():\n    raise Silent\n"
+        "        raise ValueError\n\n\ndef run():\n    raise Silent\n"
     )
     *_, answer = served({"f": code}, ("f", {}))
     assert "Silent" in answer["error"]
@@ -85,7 +85,7 @@ def test_a_dataclass_in_a_worker_finds_its_module():
     code = (
         "from __future__ import annotations\nfrom dataclasses import asdict, dataclass\n\n\n"
         "@dataclass\nclass Passage:\n    text: str\n\n\n"
-        "def f(text):\n    return asdict(Passage(text))\n"
+        "def run(text):\n    return asdict(Passage(text))\n"
     )
     *_, answer = served({"f": code}, ("f", {"text": "a"}))
     assert answer["output"] == {"text": "a"}
@@ -101,7 +101,7 @@ class Tree(BaseModel):
     parts: list["Tree"] = []
 
 
-def f(form):
+def run(form):
     form = {"class": Tree, "any": True, "off": False, "dict": {}}[form]
     try:
         return call_model("a", tier="small", json=form)

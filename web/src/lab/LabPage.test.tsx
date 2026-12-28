@@ -592,6 +592,96 @@ it('puts a part back that another device moved since', async () => {
   expect(account.places.parts).toMatchObject({ a, b: by(b, 9, 9) })
 })
 
+const NAME = '/api/labs/{lab_id}/workers/{part_id}/name'
+const TAKEN = 'The lab already has a part called taken.'
+const takesNames = () =>
+  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { name: string } }) => {
+    if (path !== NAME) throw new Error(path)
+    if (body.name === 'taken') return { error: { detail: TAKEN }, response: { status: 422 } }
+    changed(params.path.part_id, () => ({ name: body.name }))
+    return { data: body, response: { status: 200 } }
+  })
+const field = (page: Page) => page.host.querySelector<HTMLInputElement>(`input[aria-label="${LAB_WORDS.name}"]`)
+const pencil = (page: Page, name: string) => act(async () => labelled(page, LAB_WORDS.rename(name)).click())
+const write = (page: Page, text: string) =>
+  act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field(page)!, text)
+    field(page)!.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+it('renames a function in the heading, and undoes it', async () => {
+  const page = await render(CHAIN)
+  takesNames()
+  await page.open('worker-a')
+  await pencil(page, titled('a'))
+  expect(field(page)!.value).toBe(titled('a'))
+  await write(page, 'by_heading')
+  await pressKey(field(page)!, { key: 'Enter' })
+  expect(field(page)).toBeNull()
+  expect(document.activeElement?.textContent).toBe(LAB_WORDS.part.worker('by_heading'))
+  expect(page.names()).toContain(LAB_WORDS.part.worker('by_heading'))
+
+  await act(async () => labelled(page, LAB_WORDS.undoes('rename')).click())
+  expect(page.names()).toContain(say.worker('a'))
+  await act(async () => labelled(page, LAB_WORDS.redoes('rename')).click())
+  expect(account.workers[0].name).toBe('by_heading')
+  await page.send()
+  expect(sends()[0][1].body.versions.names).toEqual({ text: titled('text'), a: 'by_heading', b: titled('b') })
+})
+
+it('keeps a refused name to correct, and Escape leaves the old one', async () => {
+  const page = await render(CHAIN)
+  takesNames()
+  await page.open('worker-a')
+  await pencil(page, titled('a'))
+  await write(page, 'taken')
+  await pressKey(field(page)!, { key: 'Enter' })
+  expect(page.panel().querySelector('[role=alert]')?.textContent).toContain(TAKEN)
+  await pressKey(field(page)!, { key: 'Escape' })
+  expect(field(page)).toBeNull()
+  expect(page.panel().querySelector('h2')?.textContent).toBe(say.worker('a'))
+  expect(labelled(page, LAB_WORDS.undoes(null))).toBeTruthy()
+})
+
+it('says why an undo of a rename failed, and offers it again', async () => {
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+  const page = await render(CHAIN)
+  takesNames()
+  await page.open('worker-a')
+  await pencil(page, titled('a'))
+  await write(page, 'by_heading')
+  await pressKey(field(page)!, { key: 'Enter' })
+  const undo = () => act(async () => labelled(page, LAB_WORDS.undoes('rename')).click())
+  api.PUT.mockResolvedValueOnce({ error: { detail: TAKEN }, response: { status: 422 } })
+  await undo()
+  expect(page.strip().textContent).toContain(TAKEN)
+  await undo()
+  expect(page.strip().textContent).not.toContain(TAKEN)
+  expect(page.names()).toContain(say.worker('a'))
+})
+
+it('edits the name a double click lands on, and saves it as another part is opened', async () => {
+  const page = await render(CHAIN)
+  takesNames()
+  const twice = (key: string, clientY: number) =>
+    act(async () => void page.part(key).dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientY })))
+  await twice('worker-a', 60)
+  await twice('input-text', 2)
+  expect(field(page)).toBeNull()
+  await twice('worker-a', 2)
+  await write(page, 'by_heading')
+  await act(async () => field(page)!.blur())
+  await page.open('worker-b')
+  expect(page.names()).toContain(LAB_WORDS.part.worker('by_heading'))
+})
+
+it('shows the name another device gave', async () => {
+  const page = await render(CHAIN)
+  changed('a', () => ({ name: 'elsewhere' }))
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(page.names()).toContain(LAB_WORDS.part.worker('elsewhere'))
+})
+
 it('names every part and connected input on the canvas', async () => {
   const page = await render(CHAIN)
   const names = [...page.host.querySelectorAll(`[aria-label=${LAB_WORDS.system}] p`)].map((each) => each.textContent)

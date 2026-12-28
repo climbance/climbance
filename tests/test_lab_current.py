@@ -221,9 +221,9 @@ def test_an_input_is_typed_as_its_sample_is(lab):
 def test_a_request_runs_applied_code_and_leaves_the_other_draft(lab):
     """Two functions were edited, and one of them applied."""
     laid(lab, CHAIN)
-    code = "def a(n):\n    return n + 10\n"
+    code = "def run(n):\n    return n + 10\n"
     assert save(lab, "a", code).json() == {"version": 2}
-    assert save(lab, "b", "def b(n):\n    return 0\n").json() == {"version": 2}
+    assert save(lab, "b", "def run(n):\n    return 0\n").json() == {"version": 2}
     assert put(lab, "inputs/n", json={"text": "5", "version": 1}).status_code == 200
     applied = apply(lab, "a", 2)
 
@@ -240,7 +240,7 @@ def test_applying_stores_the_inputs_of_the_code(lab):
     assert held(lab)["add"]["inputs"] == [
         {"name": "n", "optional": False}, {"name": "by", "optional": True}
     ]  # fmt: skip
-    edited(lab, "add", "def add(n, *more, step=1, other):\n    return n\n")
+    edited(lab, "add", "def run(n, *more, step=1, other):\n    return n\n")
 
     assert held(lab)["add"]["inputs"] == [
         {"name": "n", "optional": False},
@@ -255,9 +255,9 @@ def test_applying_stores_the_inputs_of_the_code(lab):
 @pytest.mark.parametrize(
     ("code", "said"),
     [
-        ("def add(n):\n    return n\n\ndef oops(:\n", 'File "<add>", line 4'),
-        ("import re\n\nre.gone\n\ndef add(n):\n    return n\n", 'File "<add>", line 3'),
-        ("x = 1\n", "this code has none"),
+        ("def run(n):\n    return n\n\ndef oops(:\n", 'File "<add>", line 4'),
+        ("import re\n\nre.gone\n\ndef run(n):\n    return n\n", 'File "<add>", line 3'),
+        ("x = 1\n", "needs a function called run"),
     ],
 )
 def test_code_that_cannot_load_is_refused_with_its_line(lab, code, said):
@@ -291,7 +291,7 @@ def full(serve):
 
 def test_an_apply_that_gets_no_slot_says_so_and_keeps_the_draft(lab, monkeypatch, full):
     laid(lab, SINGLE)
-    code = "def add(n):\n    return 0\n"
+    code = "def run(n):\n    return 0\n"
     save(lab, "add", code)
     monkeypatch.setenv("CLIMB_BROKER", full)
     busy = apply(lab, "add", 2)
@@ -302,7 +302,7 @@ def test_an_apply_that_gets_no_slot_says_so_and_keeps_the_draft(lab, monkeypatch
 
 def test_an_apply_with_no_sandbox_says_nothing_of_the_server(lab, monkeypatch):
     laid(lab, SINGLE)
-    save(lab, "add", "def add(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 0\n")
     monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
     failed = apply(lab, "add", 2)
     assert failed.status_code == 503 and "127.0.0.1" not in failed.text
@@ -310,21 +310,21 @@ def test_an_apply_with_no_sandbox_says_nothing_of_the_server(lab, monkeypatch):
 
 def test_an_apply_of_a_draft_the_page_does_not_show_is_refused(lab):
     laid(lab, SINGLE)
-    save(lab, "add", "def add(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 0\n")
     assert apply(lab, "add", 1).status_code == 409
     assert held(lab)["add"]["version"] == 1
 
 
 def test_an_apply_repeated_after_its_answer_was_lost_changes_nothing(lab):
     laid(lab, SINGLE)
-    save(lab, "add", "def add(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 0\n")
     first = apply(lab, "add", 2)
     assert first.json()["version"] == 2 and apply(lab, "add", 2).json() == first.json()
 
 
 def test_a_draft_typed_while_the_code_loads_is_not_applied(lab, monkeypatch):
     laid(lab, SINGLE)
-    save(lab, "add", "def add(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 0\n")
     load, root, lab_id = applying.inputs_of, lab.app.state.root, current(lab)["id"]
 
     async def typed(*given, **where):
@@ -339,11 +339,11 @@ def test_a_draft_typed_while_the_code_loads_is_not_applied(lab, monkeypatch):
 
 def test_of_two_devices_applying_at_once_the_first_stands(lab, monkeypatch):
     laid(lab, SINGLE)
-    save(lab, "add", "def add(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 0\n")
     load, root, lab_id = applying.inputs_of, lab.app.state.root, current(lab)["id"]
 
     async def other(*given, **where):
-        LabStore(root).apply_code(USER, lab_id, "add", "def add(n):\n    return 9\n", [], 1)
+        LabStore(root).apply_code(USER, lab_id, "add", "def run(n):\n    return 9\n", [], 1)
         return await load(*given, **where)
 
     monkeypatch.setattr(applying, "inputs_of", other)
@@ -380,8 +380,8 @@ def test_a_save_repeated_after_its_answer_was_lost_changes_nothing(lab):
 def test_a_request_from_an_older_page_is_refused(lab):
     """It would run code the page does not show."""
     lab_id = laid(lab, SINGLE)
-    edited(lab, "add", "def add(n):\n    return 0\n")
-    stale = {"workers": {"add": 1}, "inputs": {"n": 1}}
+    edited(lab, "add", "def run(n):\n    return 0\n")
+    stale = {"workers": {"add": 1}, "inputs": {"n": 1}, "names": {"add": "add", "n": "n"}}
 
     refused = lab.post(f"/api/labs/{lab_id}/requests", json={"client_id": "c1", "versions": stale})
     assert refused.status_code == 409
@@ -401,7 +401,7 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
     lab_id, ranker = mine["id"], id_of(mine, "ranker")
     other = browsing(database, OTHER)
     edit = {"draft_version": 1, "draft": "mine"}
-    send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}}}
+    send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}, "names": {}}}
 
     assert current(other)["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404
@@ -433,8 +433,8 @@ def test_a_worker_lists_each_code_that_ran_once(lab):
     sent(lab, "c1")
     ended(lab)
     first = held(lab)["a"]["code"]
-    second = "def a(n):\n    return n + 10\n"
-    edited(lab, "a", "def a(n):\n    return 'never ran'\n")
+    second = "def run(n):\n    return n + 10\n"
+    edited(lab, "a", "def run(n):\n    return 'never ran'\n")
     edited(lab, "a", second)
     sent(lab, "c2")
     ended(lab)
@@ -550,3 +550,66 @@ def test_a_move_of_a_missing_part_saves_none_of_its_places(lab, database):
     assert placed(browsing(database, OTHER), lab_id, {"add": (1, 1)}).status_code == 404
     assert placed(lab, lab_id, {"add": (10_001, 1)}).status_code == 422
     assert current(lab)["places"]["parts"] == {}
+
+
+def rename(client, part_id: str, name: str):
+    return put(client, f"workers/{part_id}/name", {"name": name})
+
+
+def test_a_rename_changes_the_name_alone(lab):
+    """The next request runs under the new name."""
+    lab_id = laid(lab, CHAIN)
+    sent(lab)
+    ended(lab, lab_id)
+    before = current(lab)
+
+    assert rename(lab, "a", " by_heading ").json() == {"name": "by_heading"}
+    renamed = [
+        each | {"name": "by_heading"} if each["id"] == "a" else each for each in before["workers"]
+    ]
+    assert current(lab) == before | {"workers": renamed}
+
+    sent(lab, "c2")
+    latest = ended(lab, lab_id)
+    assert latest["output"] == 8 and latest["system"]["names"]["a"] == "by_heading"
+    assert codes(lab, "a") == [(1, CHAIN.workers["a"])]
+
+
+@pytest.mark.parametrize(
+    ("name", "said"),
+    [
+        ("b", "already has a part called b"),
+        ("n", "already has a part called n"),
+        ("by heading", "letters, digits and underscores"),
+        ("2nd", "cannot start with a digit"),
+        ("", "letters, digits and underscores"),
+        ("a\0", "letters, digits and underscores"),
+        ("class", "a word of Python"),
+        ("a" * 65, "at most 64 characters"),
+    ],
+)
+def test_a_name_that_cannot_be_used_is_refused(lab, name: str, said: str):
+    laid(lab, CHAIN)
+
+    refused = rename(lab, "a", name)
+    assert refused.status_code == 422 and said in refused.json()["detail"]
+    assert "a" in held(lab)
+    assert rename(lab, "a", "a").status_code == 200
+
+
+def test_a_rename_reaches_the_user_s_own_functions_alone(lab, database):
+    lab_id = laid(lab, SINGLE)
+
+    assert rename(lab, "n", "m").status_code == rename(lab, "gone", "m").status_code == 404
+    other = browsing(database, OTHER)
+    taken = other.put(f"/api/labs/{lab_id}/workers/add/name", json={"name": "m"})
+    assert taken.status_code == 404
+
+
+def test_a_request_from_a_page_showing_an_older_name_is_refused(lab):
+    lab_id = laid(lab, SINGLE)
+    shown = versions(current(lab))
+    rename(lab, "add", "plus")
+
+    refused = lab.post(f"/api/labs/{lab_id}/requests", json={"client_id": "c1", "versions": shown})
+    assert refused.status_code == 409

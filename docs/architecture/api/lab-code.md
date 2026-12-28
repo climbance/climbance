@@ -45,3 +45,22 @@ order, and whether each has a default.
   sandbox for the check.
 - **A new lab copies them from its scenario.** The seed stores a challenge's
   with it. The open lab lists its own, and a test compares them with its code.
+
+## The name of a worker
+
+A worker has a name on the canvas, and its code always defines `run`.
+
+- **The code never holds the worker's name.** A rename then changes no code, and
+  code copied to another worker runs there unchanged. A name in the `def` line
+  could also differ from the one on the canvas.
+- **`PUT /api/labs/{lab_id}/workers/{id}/name` renames a worker**, and answers
+  the name as stored. It starts no sandbox and changes no version.
+- **A name is one Python takes for a parameter, of at most 64 characters.** An
+  input can be named after the worker it receives from, and a model can choose
+  a tool by its name. Another name is refused with a 422 that says why.
+- **Two parts of a lab never share a name**, whether workers or inputs.
+- **The last rename stands**, also where another device renamed the worker.
+- **A request names the parts as the page shows them, in `versions.names`.** It
+  is refused with a 409 where a name differs, since the traces would otherwise
+  name parts the page does not show.
+- **A revision keeps the names it ran with.**

@@ -13,15 +13,15 @@ from climb.lab import session
 from climb.lab.models import TEXT_BYTES, CallFailed, CallRefused, ModelCall
 from climb.lab.session import CodeTime, Session, SessionFailed, opened
 
-DOUBLE = "def double(n):\n    return _twice(n)\n\n\ndef _twice(n):\n    return n * 2\n"
-JOIN = "def join(left: str, right: str = '!') -> str:\n    return left + right\n"
-ENDLESS = "def spin():\n    while True:\n        pass\n"
+DOUBLE = "def run(n):\n    return twice(n)\n\n\ndef twice(n):\n    return n * 2\n"
+JOIN = "def run(left: str, right: str = '!') -> str:\n    return left + right\n"
+ENDLESS = "def run():\n    while True:\n        pass\n"
 # swallows the entry process's own alarm
 STUBBORN = (
-    "def spin():\n    while True:\n        try:\n            while True:\n"
+    "def run():\n    while True:\n        try:\n            while True:\n"
     "                pass\n        except BaseException:\n            pass\n"
 )
-EXITS = "import os\n\n\ndef leave():\n    os._exit(3)\n"
+EXITS = "import os\n\n\ndef run():\n    os._exit(3)\n"
 
 
 @pytest.fixture(scope="module", params=["direct", "through the broker"])
@@ -55,14 +55,14 @@ async def test_any_set_of_workers_runs_in_any_order(broker: str | None):
 
 
 async def test_a_worker_stays_loaded_between_operations(broker: str | None):
-    counts = "_seen = []\n\n\ndef count():\n    _seen.append(1)\n    return len(_seen)\n"
+    counts = "_seen = []\n\n\ndef run():\n    _seen.append(1)\n    return len(_seen)\n"
     async with opened({"count": counts}, broker=broker) as lab:
         assert [(await lab.run("count", {})).output for _ in range(3)] == [1, 2, 3]
 
 
 async def test_the_duration_covers_the_worker_s_code_alone():
     """A load that takes longer than the operation would otherwise count."""
-    slow = "import time\ntime.sleep(0.3)\n\n\ndef nap():\n    time.sleep(0.05)\n"
+    slow = "import time\ntime.sleep(0.3)\n\n\ndef run():\n    time.sleep(0.05)\n"
     async with opened({"nap": slow}) as lab:
         took = (await lab.run("nap", {})).elapsed_ms
     assert took is not None and 50 <= took < 300
@@ -71,11 +71,10 @@ async def test_the_duration_covers_the_worker_s_code_alone():
 @pytest.mark.parametrize(
     ("code", "said"),
     [
-        ("def _helper():\n    pass\n", "this code has none"),
-        ("def a():\n    pass\n\n\ndef b():\n    pass\n", "this code has 2: a, b"),
-        ("def broken(:\n", "SyntaxError"),
-        ("1 / 0\n\n\ndef a():\n    pass\n", "ZeroDivisionError"),
-        ("while True:\n    pass\n\n\ndef a():\n    pass\n", "ran past its limit of 200 ms"),
+        ("def helper():\n    pass\n", "needs a function called run"),
+        ("def run(:\n", "SyntaxError"),
+        ("1 / 0\n\n\ndef run():\n    pass\n", "ZeroDivisionError"),
+        ("while True:\n    pass\n\n\ndef run():\n    pass\n", "ran past its limit of 200 ms"),
     ],
 )
 async def test_a_worker_that_cannot_load_says_why_and_leaves_the_rest(code: str, said: str):
@@ -85,7 +84,7 @@ async def test_a_worker_that_cannot_load_says_why_and_leaves_the_rest(code: str,
 
 
 async def test_an_imported_function_is_not_the_worker_s_own():
-    code = "from textwrap import dedent\n\n\ndef clean(text):\n    return dedent(text)\n"
+    code = "from textwrap import dedent\n\n\ndef run(text):\n    return dedent(text)\n"
     async with opened({"clean": code}) as lab:
         assert (await lab.run("clean", {"text": "  a"})).output == "a"
 
@@ -93,12 +92,12 @@ async def test_an_imported_function_is_not_the_worker_s_own():
 @pytest.mark.parametrize(
     ("code", "said"),
     [
-        ("def f():\n    return _g()\n\n\ndef _g():\n    raise KeyError('k')\n", "in _g\n"),
-        ("def f(missing):\n    pass\n", "missing"),
-        ("def f():\n    return {1, 2}\n", "cannot be sent as JSON"),
-        ("def f():\n    return float('nan')\n", "cannot be sent as JSON"),
-        ("def f():\n    return 'x' * (2 << 20)\n", "over the limit"),
-        ("def f():\n    raise SystemExit\n", "SystemExit"),
+        ("def run():\n    return _g()\n\n\ndef _g():\n    raise KeyError('k')\n", "in _g\n"),
+        ("def run(missing):\n    pass\n", "missing"),
+        ("def run():\n    return {1, 2}\n", "cannot be sent as JSON"),
+        ("def run():\n    return float('nan')\n", "cannot be sent as JSON"),
+        ("def run():\n    return 'x' * (2 << 20)\n", "over the limit"),
+        ("def run():\n    raise SystemExit\n", "SystemExit"),
         (ENDLESS, "ran past its limit of 200 ms"),
     ],
 )
@@ -127,7 +126,7 @@ async def test_a_worker_that_takes_the_process_down_ends_the_session(
 
 
 async def test_a_print_never_lands_among_the_results(broker: str | None):
-    code = "def talk():\n    print('{\"output\": 1}', flush=True)\n    return 2\n"
+    code = "def run():\n    print('{\"output\": 1}', flush=True)\n    return 2\n"
     async with opened({"talk": code}, broker=broker) as lab:
         assert (await lab.run("talk", {})).output == 2
 
@@ -158,7 +157,7 @@ async def test_a_session_ended_frees_the_broker_s_slot(broker: str | None):
 TWICE = """from lab import call_model
 
 
-def ask(prompt):
+def run(prompt):
     first = call_model(prompt, tier="small")
     return [first.text, call_model(first.text, tier="large").text]
 """
@@ -168,7 +167,7 @@ def asking(line: str, before: str = "pass") -> str:
     """A worker that runs `line` with `call_model` and `ModelError` at hand."""
     return (
         "import os, threading, time\n\nfrom lab import ModelError, call_model\n\n\n"
-        f"def ask():\n    {before}\n    {line}\n"
+        f"def run():\n    {before}\n    {line}\n"
     )
 
 
@@ -201,7 +200,7 @@ async def test_a_worker_goes_on_with_each_reply_a_model_gives_it(broker: str | N
 
 async def test_a_failed_call_is_an_exception_the_code_can_catch(broker: str | None):
     caught = (
-        "from lab import ModelError, call_model\n\n\ndef ask():\n    try:\n"
+        "from lab import ModelError, call_model\n\n\ndef run():\n    try:\n"
         "        call_model('a', tier='small')\n    except ModelError as error:\n"
         "        return str(error)\n"
     )
@@ -241,7 +240,7 @@ async def test_a_reply_over_the_limit_fails_the_call():
 COUNTS = """from lab import ModelError, call_model
 
 
-def ask(own):
+def run(own):
     try:
         if own:
             raise ModelError("mine")
@@ -288,7 +287,7 @@ async def test_a_reply_returned_whole_goes_on_as_its_fields():
 async def test_a_call_while_the_code_loads_is_refused(broker: str | None):
     """Loading comes before the request is recorded, and again for each
     operation."""
-    code = "from lab import call_model\n\ncall_model('a', tier='small')\n\n\ndef ask():\n    pass\n"
+    code = "from lab import call_model\n\ncall_model('a', tier='small')\n\n\ndef run():\n    pass\n"
     async with opened({"ask": code, "double": DOUBLE}, broker=broker) as lab:
         assert "not as it loads" in (lab.loaded["ask"].error or "")
         assert (await lab.run("double", {"n": 2})).output == 4

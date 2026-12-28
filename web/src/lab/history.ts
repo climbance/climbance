@@ -1,5 +1,7 @@
-// one change on the canvas, by the name its undo is offered under
-export type Change = { name: string; undo: () => void; redo: () => void }
+// one change on the canvas, by the name its undo is offered under. A step the
+// account can refuse answers whether it was taken
+type Step = () => void | Promise<boolean>
+export type Change = { name: string; undo: Step; redo: Step }
 
 const KEPT = 100
 const PAUSE = 1000
@@ -11,6 +13,9 @@ export class History {
   private future: Change[] = []
   // the run the latest change belongs to, and when it was made
   private run: { of: string; at: number } | null = null
+  private stepping = false
+  // counted up as a change is made
+  private made = 0
   private listeners = new Set<() => void>()
   private next: { undo: string | null; redo: string | null } = { undo: null, redo: null }
 
@@ -28,24 +33,39 @@ export class History {
     if (joins) this.past[this.past.length - 1] = { ...change, undo: last.undo }
     else this.past = [...this.past, change].slice(-KEPT)
     this.future = []
+    this.made++
     this.run = run === undefined ? null : { of: run, at: Date.now() }
     this.tell()
   }
 
-  undo = () => {
-    const change = this.past.pop()
-    if (!change) return
-    this.future.push(change)
+  undo = () => this.step('undo')
+  redo = () => this.step('redo')
+
+  private step(way: 'undo' | 'redo') {
+    const change = (way === 'undo' ? this.past : this.future).at(-1)
+    // one at a time, so each starts from where the last one ended
+    if (!change || this.stepping) return
     this.run = null
-    change.undo()
-    this.tell()
+    const taken = change[way]()
+    if (!taken) return this.turn(change, way)
+    this.stepping = true
+    const { made } = this
+    void taken.then((done) => {
+      this.stepping = false
+      // a refused step stays to be tried again
+      if (done) this.turn(change, way, made === this.made)
+    })
   }
 
-  redo = () => {
-    const change = this.future.pop()
-    if (!change) return
-    this.past.push(change)
-    change.redo()
+  // a change made meanwhile leaves nothing to redo
+  private turn(change: Change, way: 'undo' | 'redo', latest = true) {
+    if (way === 'undo') {
+      this.past = this.past.filter((each) => each !== change)
+      if (latest) this.future.push(change)
+    } else if (latest) {
+      this.future.pop()
+      this.past.push(change)
+    }
     this.tell()
   }
 

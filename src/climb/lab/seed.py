@@ -1,7 +1,6 @@
 """Challenges read from their folders and stored:
 `docs/architecture/content-repo/challenges.md`."""
 
-import ast
 import json
 import tomllib
 from collections import Counter
@@ -20,7 +19,6 @@ from pydantic import (
 )
 
 from climb.lab.challenges import ScenarioStore
-from climb.lab.entry import public_function
 from climb.lab.running import fits
 from climb.lab.scenario import Scenario, ScenarioType
 from climb.lab.system import Connection, Name, System, accepted
@@ -145,9 +143,6 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
         inputs=list(inputs), workers=codes, connections=authored.connections, output=authored.output
     )
     worker_inputs = await accepted(system)
-    for name, code in codes.items():
-        if (function := public_function(ast.parse(code))) != name:
-            raise ValueError(f"{name}.py holds def {function}, and needs def {name}")
     scenario = Scenario(
         id=slug,
         type=ScenarioType.CHALLENGE,

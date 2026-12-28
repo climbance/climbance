@@ -26,7 +26,7 @@ source = "n"
 worker = "add"
 input = "n"
 """
-ADD = "def add(n):\n    return n + 2\n"
+ADD = "def run(n):\n    return n + 2\n"
 
 
 def authored(source: Path, slug: str = "add-one", *, code=ADD, n="3", extra="", more="", **files):
@@ -100,7 +100,7 @@ def test_a_refused_challenge_stays_as_stored_and_the_others_are_seeded(database,
     seeded(tmp_path, database)
     before = ScenarioStore(database).challenges()["add-one"]
 
-    authored(tmp_path, code="def add(m):\n    return m\n")
+    authored(tmp_path, code="def run(m):\n    return m\n")
     authored(tmp_path, "add-two")
     result = seeded(tmp_path, database)
 
@@ -126,8 +126,8 @@ def test_a_sample_that_changes_its_type_alone_is_an_update(database, tmp_path):
         ({"extra": "cases = []"}, "cases"),
         ({"extra": "names = {}"}, "names"),
         ({"extra": 'draft = "perhaps"'}, "draft"),
-        ({"code": "def other(n):\n    return n\n"}, "add.py holds def other"),
-        ({"code": "def add(n:\n"}, "did not load"),
+        ({"code": "def other(n):\n    return n\n"}, "needs a function called run"),
+        ({"code": "def run(n:\n"}, "did not load"),
         ({"n": '{ file = "gone.md" }'}, "gone.md, which is not in the folder"),
         ({"n": '{ file = "../add-one/add.py" }'}, "not in the folder"),
         ({"n": '{ file = "n.csv" }', "n__csv": "1"}, "not a .md, .txt or .json file"),

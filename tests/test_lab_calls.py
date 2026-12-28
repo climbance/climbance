@@ -70,7 +70,7 @@ def reply(text: str | None, cost: float | None = 0.25, stop: str = "stop") -> Re
 
 
 ONCE = built(
-    {"ask": "from lab import call_model\n\n\ndef ask(n):\n"
+    {"ask": "from lab import call_model\n\n\ndef run(n):\n"
             "    return call_model(n, tier='large').text\n"},
     "n > ask.n",
     output="ask",
@@ -351,7 +351,7 @@ def test_a_page_watching_is_told_as_a_call_is_sent_and_as_its_reply_is_due(datab
 def test_the_code_reads_the_tokens_the_page_shows(lab, database):
     """A reply cut off is counted too, though the code never got it."""
     counting = built(
-        {"ask": "from lab import ModelError, call_model\n\n\ndef ask(n):\n"
+        {"ask": "from lab import ModelError, call_model\n\n\ndef run(n):\n"
                 "    reply = call_model(n, tier='small')\n"
                 "    try:\n        call_model(n, tier='large')\n"
                 "    except ModelError as error:\n"

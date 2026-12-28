@@ -7,7 +7,7 @@ import type { Tier } from '@/lab/tiers'
 export const GRID = 16
 // the widths of a character are the interface's mono face at the name's and
 // the input's type size
-const NAME = { char: 7.8, height: 20, most: 132 }
+export const NAME = { char: 7.8, height: 20, most: 132 }
 const INPUT = { char: 7.2, height: 16, most: 96 }
 const WORKER = { half: 37, top: 31, port: 41 }
 // a model hangs below its function, on a line of this length

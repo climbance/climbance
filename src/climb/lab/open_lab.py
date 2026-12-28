@@ -5,7 +5,7 @@ from climb.lab.system import Connection, System
 from climb.schema.lab import OPEN_LAB_ID, WorkerInput
 
 SPLITTER = '''\
-def split(report: str) -> list[str]:
+def run(report: str) -> list[str]:
     """Split a report into passages, one per paragraph."""
     return [part.strip() for part in report.split("\\n\\n") if part.strip()]
 '''
@@ -14,13 +14,13 @@ RANKER = '''\
 import re
 
 
-def rank(passages: list[str], question: str) -> str:
+def run(passages: list[str], question: str) -> str:
     """Return the passage that shares the most words with the question."""
-    asked = _words(question)
-    return max(passages, key=lambda passage: len(asked & _words(passage)))
+    asked = words(question)
+    return max(passages, key=lambda passage: len(asked & words(passage)))
 
 
-def _words(text: str) -> set[str]:
+def words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 '''
 

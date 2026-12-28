@@ -13,13 +13,13 @@ from climb.lab.models import CallFailed, CallRefused
 from climb.schema.lab import Tier
 
 SMALL = built(
-    {"ask": "from lab import call_model\n\n\ndef ask(n):\n"
+    {"ask": "from lab import call_model\n\n\ndef run(n):\n"
             "    return call_model(n, tier='small').text\n"},
     "n > ask.n",
     output="ask",
 )  # fmt: skip
 ENDLESS = built(
-    {"ask": "from lab import ModelError, call_model\n\n\ndef ask(n):\n    made = 0\n"
+    {"ask": "from lab import ModelError, call_model\n\n\ndef run(n):\n    made = 0\n"
             "    while True:\n        try:\n            call_model(n, tier='small')\n"
             "            made += 1\n        except ModelError as error:\n"
             "            return [made, str(error), error.input_tokens]\n"},

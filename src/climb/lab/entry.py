@@ -24,6 +24,9 @@ from typing import IO, Any, Protocol, TypeGuard, cast
 OUTPUT_BYTES = 1 << 20
 ERROR_CHARS = 4000
 
+# the function an operation calls, whatever the worker is named
+MAIN = "run"
+
 
 class Expired(BaseException):
     """Outside `Exception`, so a worker catching that cannot swallow it."""
@@ -210,33 +213,18 @@ def lab_module(models: Models) -> ModuleType:
     return module
 
 
-def public_function(tree: ast.Module) -> str:
-    """The name of the worker's one public function."""
-    names = {
-        node.name
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name[0] != "_"
-    }
-    if not names:
-        raise ValueError("A worker needs one public function, and this code has none.")
-    if len(names) > 1:
-        raise ValueError(
-            f"A worker needs one public function, and this code has {len(names)}: "
-            f"{', '.join(sorted(names))}. Start a helper's name with an underscore."
-        )
-    return names.pop()
-
-
 def load(name: str, code: str) -> Callable[..., Any]:
     source = f"<{name}>"
     # a compiled string has no file a traceback could read its lines from
     linecache.cache[source] = (len(code), None, code.splitlines(keepends=True), source)
     tree = ast.parse(code, source)
-    function = public_function(tree)
     # registered under its own name: `dataclasses` looks its class's module up
     module = sys.modules[source] = ModuleType(source)
     exec(compile(tree, source, "exec"), module.__dict__)
-    return module.__dict__[function]
+    function = module.__dict__.get(MAIN)
+    if not callable(function):
+        raise ValueError(f"The code needs a function called {MAIN}, and has none.")
+    return function
 
 
 def inputs_of(function: Callable[..., Any]) -> dict[str, list[str]]:

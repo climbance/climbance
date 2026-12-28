@@ -25,23 +25,23 @@ from climb.runner.ai import Socket, through_broker
 DOUBLE = "def solve(n):\n    return n * 2\n"
 
 LAB_WORKERS = {
-    "double": DOUBLE.replace("solve", "double"),
+    "double": DOUBLE.replace("solve", "run"),
     "reach": (
-        "import socket\n\n\ndef reach():\n    try:\n"
+        "import socket\n\n\ndef run():\n    try:\n"
         "        socket.create_connection(('1.1.1.1', 53), timeout=1).close()\n"
         "    except OSError:\n        return 'refused'\n    return 'allowed'\n"
     ),
     "ask": (
         "from lab import call_model\n\n\n"
-        "def ask(prompt):\n    return call_model(prompt, tier='small').text\n"
+        "def run(prompt):\n    return call_model(prompt, tier='small').text\n"
     ),
     "count": (
         "from pydantic import BaseModel\n\nfrom lab import call_model\n\n\n"
         "class Count(BaseModel):\n    n: int\n\n\n"
-        "def count(prompt):\n    return call_model(prompt, tier='small', json=Count).data\n"
+        "def run(prompt):\n    return call_model(prompt, tier='small', json=Count).data\n"
     ),
-    "spin": "def spin():\n    while True:\n        pass\n",
-    "hog": "def hog():\n    return len(bytearray(1 << 30))\n",
+    "spin": "def run():\n    while True:\n        pass\n",
+    "hog": "def run():\n    return len(bytearray(1 << 30))\n",
 }
 
 TASK = Path(__file__).parent.parent / "packages/harness/tests/retrieval/task.json"

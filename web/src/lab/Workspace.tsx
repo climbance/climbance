@@ -12,6 +12,7 @@ import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { History } from '@/lab/history'
+import { Names } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { standing, usePlaces, type Moves } from '@/lab/places'
@@ -49,6 +50,18 @@ const ACCOUNT: Account = {
   },
 }
 
+async function renamed(lab: string, part: string, name: string) {
+  try {
+    const { data, error } = await api.PUT('/api/labs/{lab_id}/workers/{part_id}/name', {
+      params: { path: { lab_id: lab, part_id: part } },
+      body: { name },
+    })
+    return data ?? { refused: described(error) }
+  } catch (failure) {
+    return { refused: whyFailed(failure) }
+  }
+}
+
 const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =>
   Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.id, text]))
 
@@ -58,15 +71,17 @@ const codesOf = (parts: ReadonlyMap<string, Edited>) =>
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
+  const [naming] = useState(() => new Names(lab, (part, name) => renamed(lab.id, part, name)))
+  const names = useSyncExternalStore(naming.subscribe, naming.snapshot)
   const system = useMemo(
     () => ({
       inputs: lab.inputs.map(({ id }) => id),
       workers: Object.fromEntries(lab.workers.map(({ id, code }) => [id, code])),
       connections: lab.connections,
       output: lab.output,
-      names: Object.fromEntries([...lab.inputs, ...lab.workers].map(({ id, name }) => [id, name])),
+      names,
     }),
-    [lab],
+    [lab, names],
   )
   const { places, move, rereading } = usePlaces(lab, system)
   const [history] = useState(() => new History())
@@ -76,14 +91,33 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     move(moves)
     history.did({ name, undo: () => move(before), redo: () => move(moves) }, run)
   }
+  // the function whose name is being edited, and why a rename asked for
+  // outside its field failed
+  const [named, setNamed] = useState<string | null>(null)
+  const [unnamed, setUnnamed] = useState<string | null>(null)
+  async function rename(id: string, name: string) {
+    const before = naming.snapshot()[id]
+    const why = await naming.rename(id, name)
+    if (why !== null) return why
+    setUnnamed(null)
+    const after = naming.snapshot()[id]
+    const to = (name: string) => async () => {
+      const why = await naming.rename(id, name)
+      setUnnamed(why)
+      return why === null
+    }
+    if (after !== before) history.did({ name: 'rename', undo: to(before), redo: to(after) })
+    return null
+  }
   const [edits] = useState(
     () =>
       new Edits(lab, {
         ...ACCOUNT,
         async read(id) {
-          const hearPlaces = rereading()
+          const [hearPlaces, hearNames] = [rereading(), naming.rereading()]
           const read = await ACCOUNT.read(id)
           hearPlaces(read.places)
+          hearNames(read)
           return read
         },
       }),
@@ -159,6 +193,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     })
 
   function select(next: Part | null) {
+    setNamed(null)
     if (!next) return setPart(null)
     turnTo(LAB_WORDS.panel, () => setPart(next))
     heading.current?.focus()
@@ -180,7 +215,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     const done = await edits.apply(of)
     flushSync(() => setApplying((held) => new Set([...held].filter((id) => id !== of.id))))
     if (done.ended === 'applied') return null
-    const why = 'why' in done ? done.why : done.ended === 'moved' ? LAB_WORDS.reapply : LAB_WORDS.conflict.says(system.names[of.id])
+    const why = 'why' in done ? done.why : done.ended === 'moved' ? LAB_WORDS.reapply : LAB_WORDS.conflict.says(names[of.id])
     // a conflict shows both versions, which say it already
     if (done.ended !== 'conflict') {
       const text = done.ended === 'refused' ? done.text : edits.snapshot().get(keyOf(of))!.text
@@ -201,6 +236,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     setSent(sent + 1)
     setSending(true)
     setRefused(null)
+    setUnnamed(null)
     turnTo(LAB_WORDS.system)
     try {
       // the engine runs the lab the account holds: its inputs, and the code
@@ -215,7 +251,8 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         const why = await apply(open.part)
         if (why !== null) return setRefused(why)
       }
-      const versions = edits.versions()
+      await naming.settled()
+      const versions = { ...edits.versions(), names: naming.snapshot() }
       const codes = codesOf(edits.snapshot())
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
@@ -291,6 +328,10 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         tiers={tiers}
         selected={part}
         onSelect={select}
+        onName={(id) => {
+          select({ of: 'worker', id })
+          setNamed(id)
+        }}
         edited={edited}
         faults={faults}
         workers={codes}
@@ -342,9 +383,10 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {conflicts.map(({ part: changed }) => (
             <Button key={keyOf(changed)} variant="outline" size="compact" className="self-start" onClick={() => select(changed)}>
-              {LAB_WORDS.conflict.choose(system.names[changed.id])}
+              {LAB_WORDS.conflict.choose(names[changed.id])}
             </Button>
           ))}
+          {unnamed !== null && <Refusal>{unnamed}</Refusal>}
           {refused !== null && <Refusal key={sent}>{refused.text}</Refusal>}
           {latest ? (
             <>
@@ -362,7 +404,11 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     <PartPanel
       lab={lab.id}
       part={part}
-      names={system.names}
+      names={names}
+      naming={named !== null && part?.id === named}
+      onNaming={(on) => setNamed(on && part ? part.id : null)}
+      onRename={rename}
+      onUnnamed={setUnnamed}
       heading={heading}
       parts={parts}
       statusOf={edits.status}

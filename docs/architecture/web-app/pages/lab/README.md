@@ -131,6 +131,20 @@ applies them.
 - **An apply that finds the lab busy says so there too**, and keeps the draft.
 - **The canvas follows the applied code**, so it shows what a request would run.
 
+## Renaming a function
+
+A function's name stands in the panel's heading, and `PartName.tsx` edits it.
+[Lab code](../../../api/lab-code.md#the-name-of-a-worker) gives the names it
+takes.
+
+- **The pencil beside the name edits it**, and so does a double click on the
+  name on the canvas.
+- **Enter saves the name, and so does leaving the field.** Escape keeps the old
+  name.
+- **A refused name stays in the field with its reason**, ready to correct.
+- **A rename is undone [on the canvas](canvas.md#undoing-a-change)**, and
+  leaves the code as it is.
+
 ## Discarding and restoring code
 
 A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them,

@@ -277,7 +277,7 @@ def test_a_cancel_reaches_a_page_that_watches(watched):
 
 
 # 50 ms of work, which a page at normal speed watches for 50 seconds
-SLOW = "import time\n\n\ndef a(n):\n    time.sleep(0.05)\n    return n + 1\n"
+SLOW = "import time\n\n\ndef run(n):\n    time.sleep(0.05)\n    return n + 1\n"
 
 
 def test_fast_forward_ends_the_waiting_and_keeps_the_simulated_times(slow):
@@ -305,7 +305,7 @@ def test_fast_forward_ends_the_waiting_and_keeps_the_simulated_times(slow):
 def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
     laptop, phone = watched
     root = f"/api/labs/{latest_lab(laptop)}"
-    code = "import time\n\n\ndef split(report):\n    time.sleep(1)\n    return []\n"
+    code = "import time\n\n\ndef run(report):\n    time.sleep(1)\n    return []\n"
     splitter = id_of(current(phone), "splitter")
     phone.put(f"{root}/workers/{splitter}", json={"draft": code, "draft_version": 1})
     applying = phone.post(f"{root}/workers/{splitter}/apply", json={"draft_version": 2})
@@ -357,10 +357,10 @@ def test_a_refused_system_leaves_no_record(lab, database):
 
 
 @pytest.mark.parametrize(
-    "code", ["def a(n):\n    return 'é' * n\n", "def a(n):\n    return ['é' * n]\n"]
+    "code", ["def run(n):\n    return 'é' * n\n", "def run(n):\n    return ['é' * n]\n"]
 )
 def test_a_long_output_is_cut_in_the_record_and_whole_for_the_next_worker(lab, code):
-    size = "def b(v):\n    return len(v if isinstance(v, str) else v[0])\n"
+    size = "def run(v):\n    return len(v if isinstance(v, str) else v[0])\n"
     system = built({"a": code, "b": size}, "n > a.n", "a > b.v", output="b")
     sent = run(lab, system, n=OUTPUT_KEPT)
 
@@ -374,8 +374,8 @@ def test_a_long_output_is_cut_in_the_record_and_whole_for_the_next_worker(lab, c
 
 def test_values_read_back_as_the_worker_returned_them(lab):
     """The order of an object's fields, a null character and a null."""
-    code = "def a(n):\n    return {'z': 'x\\0y', 'a': None, 'm': 1.0}\n"
-    none = "def b(v):\n    return None\n"
+    code = "def run(n):\n    return {'z': 'x\\0y', 'a': None, 'm': 1.0}\n"
+    none = "def run(v):\n    return None\n"
     sent = run(lab, built({"a": code, "b": none}, "n > a.n", "a > b.v", output="b"))
 
     assert json.dumps(sent["traces"][0]["output"]) == json.dumps({"z": "x\0y", "a": None, "m": 1.0})
@@ -383,7 +383,7 @@ def test_values_read_back_as_the_worker_returned_them(lab):
 
 
 def test_an_error_with_a_null_character_is_recorded(lab):
-    code = "def a(n):\n    raise ValueError('x\\0y')\n"
+    code = "def run(n):\n    raise ValueError('x\\0y')\n"
 
     assert "x\\0y" in run(lab, built({"a": code}, "n > a.n", output="a"))["error"]
 
@@ -458,7 +458,7 @@ def test_each_lab_keeps_its_own_history(lab, database):
     path = f"/api/labs/{second_id}/requests"
     assert lab.get(f"{path}/latest").json() is None
 
-    shown = {"workers": {"a": 1, "b": 1}, "inputs": {"n": 1}}
+    shown = versions(lab.get(f"/api/labs/{second_id}").json())
     lab.post(path, json={"client_id": "c1", "versions": shown})
     second = ended(lab, second_id)
     assert second["output"] == 8 and second["id"] != first["id"]

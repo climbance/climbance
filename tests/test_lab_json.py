@@ -41,7 +41,7 @@ BAD = '{"findings": [{"kind": "printed", "count": "many"}, {"kind": "typed", "co
 
 
 def asking(line: str) -> str:
-    return f"{HEAD}def ask(n):\n    try:\n        {line}\n    except ModelError as error:\n" + (
+    return f"{HEAD}def run(n):\n    try:\n        {line}\n    except ModelError as error:\n" + (
         "        return [str(error), error.text, error.input_tokens]\n"
     )
 
@@ -155,7 +155,7 @@ def test_two_calls_in_a_row_each_keep_their_own_check(lab):
 def test_code_that_stops_during_the_check_received_the_reply(lab):
     line = "return call_model(n, tier='small', json=Odd).data"
     odd = "class Odd(Finding):\n    def model_post_init(self, _):\n        raise KeyError('odd')\n"
-    code = asking(line).replace("def ask", f"{odd}\n\ndef ask")
+    code = asking(line).replace("def run", f"{odd}\n\ndef run")
     modelled(lab, replied('{"kind": "printed", "count": 1}'))
     done = run(lab, built({"ask": code}, "n > ask.n", output="ask"))
     assert "KeyError: 'odd'" in done["error"]
@@ -185,7 +185,7 @@ async def test_anything_but_true_and_a_class_is_refused_unsent(given: str, said:
 
 async def test_a_class_the_store_would_refuse_is_refused_unsent():
     code = asking("call_model(n, tier='small', json=Null)").replace(
-        "def ask", 'class Null(BaseModel):\n    """a\\0b"""\n\n\ndef ask'
+        "def run", 'class Null(BaseModel):\n    """a\\0b"""\n\n\ndef run'
     )
 
     async def answer(_: ModelCall, __: float) -> Reply:

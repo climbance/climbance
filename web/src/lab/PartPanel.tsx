@@ -10,16 +10,21 @@ import type { Answered } from '@/lab/answered'
 import type { Editable, Edited } from '@/lab/edits'
 import { CodeActions } from '@/lab/CodeActions'
 import { callMarks } from '@/lab/marks'
+import type { Naming } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
+import { PartName } from '@/lab/PartName'
 import { Answer, Output, Readings } from '@/lab/Readings'
 import { Value } from '@/lab/Value'
-import { cn } from '@/lib/utils'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
 export function PartPanel({
   lab,
   part,
   names,
+  naming,
+  onNaming,
+  onRename,
+  onUnnamed,
   heading,
   parts,
   statusOf,
@@ -35,7 +40,14 @@ export function PartPanel({
   lab: string
   part: Part | null
   // what each part is called, by its id
-  names: Record<string, string>
+  names: Naming
+  // whether the function's name is being edited
+  naming: boolean
+  onNaming: (on: boolean) => void
+  // why the function was not renamed, or null where it was
+  onRename: (id: string, name: string) => Promise<string | null>
+  // told of a rename refused after its field was left
+  onUnnamed: (why: string) => void
   // takes the focus as a part opens
   heading: RefObject<HTMLHeadingElement | null>
   // what the author edits, by a part's key
@@ -75,16 +87,16 @@ export function PartPanel({
       {/* a phone gives a function's presses a row of their own, so its name reads whole */}
       {part ? (
         <div className="flex shrink-0 flex-wrap items-center justify-end border-b text-meta">
-          <h2
-            ref={heading}
-            tabIndex={-1}
-            className={cn(
-              'flex h-8 min-w-0 flex-1 items-center px-3 text-meta font-medium -outline-offset-3!',
-              part.of === 'worker' && 'max-sm:basis-full',
-            )}
-          >
-            <span className="truncate">{LAB_WORDS.part[part.of](names[part.id])}</span>
-          </h2>
+          <PartName
+            key={keyOf(part)}
+            title={LAB_WORDS.part[part.of](names[part.id])}
+            heading={heading}
+            name={part.of === 'worker' ? names[part.id] : null}
+            naming={naming}
+            onNaming={onNaming}
+            onRename={(name) => onRename(part.id, name)}
+            onLost={onUnnamed}
+          />
           {held?.applied && !held.conflict && (
             <CodeActions
               key={part.id}

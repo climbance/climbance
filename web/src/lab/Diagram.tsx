@@ -9,7 +9,7 @@ import { clockOf, litAt, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
-import { GRID, layoutSystem, type Layout, type Places } from '@/lab/layout'
+import { GRID, layoutSystem, NAME, type Layout, type Places } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { drawModel } from '@/lab/network'
 import { keyOf, movableOf, movedBy, placesOf, type Part } from '@/lab/part'
@@ -56,6 +56,7 @@ export function Diagram({
   tiers,
   selected,
   onSelect,
+  onName,
   edited,
   ...shown
 }: {
@@ -68,6 +69,8 @@ export function Diagram({
   tiers: Record<string, Tier[]>
   selected: Part | null
   onSelect: (part: Part | null) => void
+  // edits a function's name
+  onName: (id: string) => void
   // by a part's key
   edited: ReadonlySet<string>
 } & Shown) {
@@ -272,6 +275,11 @@ export function Diagram({
               title={says(part)}
               aria-pressed={selected !== null && keyOf(selected) === keyOf(part)}
               onClick={({ shiftKey }) => (shiftKey ? toggle(movableOf(part)) : open(part))}
+              onDoubleClick={({ currentTarget, clientY, shiftKey }) => {
+                // the name stands at the top of the press
+                const down = (clientY - currentTarget.getBoundingClientRect().top) / view.scale
+                if (part.of === 'worker' && !shiftKey && down <= NAME.height) onName(part.id)
+              }}
               onFocus={(event) => {
                 // a press is under the pointer already, and would move with it
                 if (event.currentTarget.matches(':focus-visible'))

@@ -1155,6 +1155,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/workers/{part_id}/name': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Worker Renamed */
+    put: operations['worker_renamed_api_labs__lab_id__workers__part_id__name_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/places': {
     parameters: {
       query?: never;
@@ -4614,6 +4631,10 @@ export interface components {
       inputs: {
         [key: string]: number;
       };
+      /** Names */
+      names: {
+        [key: string]: string;
+      };
     };
     /**
      * Waiting
@@ -4645,6 +4666,11 @@ export interface components {
        * @default false
        */
       optional: boolean;
+    };
+    /** WorkerName */
+    WorkerName: {
+      /** Name */
+      name: string;
     };
     /**
      * WorkerRevision
@@ -6798,6 +6824,42 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Saved'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  worker_renamed_api_labs__lab_id__workers__part_id__name_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        part_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WorkerName'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkerName'];
         };
       };
       /** @description Validation Error */

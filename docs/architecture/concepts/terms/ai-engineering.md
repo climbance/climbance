@@ -33,8 +33,8 @@ Engineering module, and for a run under the harness. Every file in
   a named input of a worker.
 - **Lab worker** (worker): the part of a system that takes inputs and returns an
   output. Every worker today is a function.
-- **Function**: a lab worker that is learner-written Python. Its code holds one
-  public function, whose parameters are its inputs.
+- **Function**: a lab worker that is learner-written Python. Its code
+  defines `run`, whose parameters are its inputs.
 - **Applied code**: the code of a lab worker that requests run.
 - **Worker's draft**: a lab worker's code as the learner types it, which runs
   once it is [applied](../../api/lab-code.md). Distinct from a problem's draft

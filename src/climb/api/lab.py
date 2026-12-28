@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from climb.api.context import Feature, Root, UserId, author, switched_on
 from climb.lab.applying import applied
 from climb.lab.challenges import ScenarioStore
-from climb.lab.current import LabMissing, LabStore, Moved, Versions
+from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
@@ -184,6 +184,24 @@ def input_saved(lab_id: str, part_id: str, body: InputEdit, root: Root, user_id:
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
+
+
+class WorkerName(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(max_length=1024)
+
+
+@router.put("/labs/{lab_id}/workers/{part_id}/name")
+def worker_renamed(
+    lab_id: str, part_id: str, body: WorkerName, root: Root, user_id: UserId
+) -> WorkerName:
+    try:
+        return WorkerName(name=LabStore(root).rename(user_id, lab_id, part_id, body.name))
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except NameRefused as refused:
+        raise HTTPException(422, str(refused)) from None
 
 
 class PlacesEdit(LabPlaces):

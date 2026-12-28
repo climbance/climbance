@@ -89,6 +89,9 @@ export const LAB_WORDS = {
     output: (name: string) => `Output of ${name}`,
     answer: () => 'Answer',
   } satisfies Record<string, (name: string) => string>,
+  rename: (name: string) => `Rename ${name}`,
+  // of the field a function is renamed in
+  name: 'Name of the function',
   // on a mistake in a call to a model, over the code
   marks: {
     noTier: (written: string) => `There is no ${written} model. Use 'small' or 'large'.`,

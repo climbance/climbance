@@ -153,9 +153,9 @@ the learner wrote, and an operation is one worker's work on one set of inputs.
   operation's inputs. A system can then change shape with no change here.
 - **The caller ends the session.** Closing it stops the process and frees the
   broker's slot.
-- **A worker is the one public function in its code, and its parameters are
-  its named inputs.** A helper's name starts with an underscore. Code with no
-  public function, or with several, answers an error that says so.
+- **A worker's code defines a function called `run`, whose parameters are the
+  worker's named inputs.** Code without `run` answers an error that says so.
+  [Lab code](lab-code.md#the-name-of-a-worker) gives the reason.
 - **Every worker is loaded once, in one process.** A worker's globals
   last until the session ends. A process per worker was rejected for
   now, since the workers of one session belong to one learner. A worker that

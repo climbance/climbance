@@ -41,10 +41,10 @@ USER = "u-4f9c2a"
 OTHER = "u-b71e03"
 # simulated seconds per real second
 FAST = 1e6
-ADD = "def add(n, by=1):\n    return n + by\n"
-DOUBLE = "def double(n):\n    return n * 2\n"
-PAIR = "def pair(left, right):\n    return [left, right]\n"
-FAILS = "def fail(n):\n    raise KeyError(n)\n"
+ADD = "def run(n, by=1):\n    return n + by\n"
+DOUBLE = "def run(n):\n    return n * 2\n"
+PAIR = "def run(left, right):\n    return [left, right]\n"
+FAILS = "def run(n):\n    raise KeyError(n)\n"
 
 
 def built(workers: dict[str, str], *connections: str, output: str, inputs: str = "n") -> System:
@@ -111,9 +111,13 @@ def current(client) -> dict[str, Any]:
     return client.post("/api/labs", json=body).json()
 
 
-def versions(lab: dict[str, Any]) -> dict[str, dict[str, int]]:
-    """The version of each part of a lab as the API answers it."""
-    return {of: {each["id"]: each["version"] for each in lab[of]} for of in ("workers", "inputs")}
+def versions(lab: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The version and the name of each part of a lab as the API answers it."""
+    kinds = ("workers", "inputs")
+    names = {each["id"]: each["name"] for of in kinds for each in lab[of]}
+    return {of: {each["id"]: each["version"] for each in lab[of]} for of in kinds} | {
+        "names": names
+    }
 
 
 def id_of(lab: dict[str, Any], name: str) -> str:
@@ -275,7 +279,7 @@ async def test_a_failing_worker_ends_the_request_with_its_error(broker: str | No
 
 
 async def test_a_millisecond_of_work_is_a_simulated_second():
-    nap = "import time\n\n\ndef nap(n):\n    time.sleep(n)\n"
+    nap = "import time\n\n\ndef run(n):\n    time.sleep(n)\n"
     ran = await Ran().through(built({"nap": nap}, "n > nap.n", output="nap"), {"n": 0.05})
     assert 50 <= ran.steps[-1].at - ran.started()["nap"] < 1000
 
@@ -304,7 +308,7 @@ async def test_two_workers_ready_at_once_run_one_after_the_other():
 
 
 async def test_a_worker_with_no_input_starts_at_once():
-    asked = built({"add": "def add(n=1):\n    return n\n"}, output="add")
+    asked = built({"add": "def run(n=1):\n    return n\n"}, output="add")
     ran = await Ran().through(asked, {"n": 3})
     assert ran.started() == {"add": 0} and ran.output == 1
 
@@ -332,7 +336,7 @@ async def test_the_clock_waits_for_a_sandbox_that_starts_late(monkeypatch: pytes
 
 
 async def test_a_worker_keeps_nothing_between_requests():
-    counts = "_seen = []\n\n\ndef count(n):\n    _seen.append(n)\n    return len(_seen)\n"
+    counts = "_seen = []\n\n\ndef run(n):\n    _seen.append(n)\n    return len(_seen)\n"
     asked = built({"count": counts}, "n > count.n", output="count")
     assert [(await Ran().through(asked, {"n": 0})).output for _ in range(2)] == [1, 1]
 
@@ -374,13 +378,13 @@ async def test_connections_a_worker_s_code_does_not_fit_are_refused_before_any_o
         await accepted(asked)
 
 
-CRASHES = "import os\n\n\ndef a(n):\n    return n\n\n\nos._exit(3)\n"
+CRASHES = "import os\n\n\ndef run(n):\n    return n\n\n\nos._exit(3)\n"
 
 
 @pytest.mark.parametrize(
     ("asked", "at_fault"),
     [
-        (built({"a": ADD, "b": "def b(:\n"}, "n > a.n", "a > b.n", output="b"), ["b"]),
+        (built({"a": ADD, "b": "def run(:\n"}, "n > a.n", "a > b.n", output="b"), ["b"]),
         # a renamed parameter: one reason for each name
         (built({"a": ADD}, "n > a.m", output="a"), ["a", "a"]),
         # the crash keeps `b` from loading, which is no fault of `b`
@@ -517,8 +521,7 @@ def test_the_open_lab_answers_its_own_sample_request(database, monkeypatch):
 async def test_an_edit_to_the_open_lab_s_splitter_alone_makes_every_answer_right():
     """The system is right about the first section alone, whatever is asked."""
     by_section = (
-        "def split(report):\n"
-        "    return ['#' + part for part in report.split('#') if part.strip()]\n"
+        "def run(report):\n    return ['#' + part for part in report.split('#') if part.strip()]\n"
     )
     given = OPEN_LAB.system
     edited = given.model_copy(update={"workers": given.workers | {"splitter": by_section}})
@@ -567,7 +570,7 @@ class Fake:
 
 ASKS = built(
     {
-        "ask": "from lab import call_model\n\n\ndef ask(n):\n"
+        "ask": "from lab import call_model\n\n\ndef run(n):\n"
         "    first = call_model(n, tier='small').text\n"
         "    return call_model(first, tier='large').text\n"
     },
@@ -618,7 +621,7 @@ async def test_a_crash_after_a_wait_keeps_the_wait():
 @pytest.mark.parametrize("call", ["n, tier='huge'", "'', tier='small'"])
 async def test_a_call_never_sent_used_no_tokens(call: str):
     code = (
-        "from lab import ModelError, call_model\n\n\ndef ask(n):\n    try:\n"
+        "from lab import ModelError, call_model\n\n\ndef run(n):\n    try:\n"
         f"        call_model({call})\n    except ModelError as error:\n"
         "        raise ValueError([error.input_tokens, error.output_tokens]) from None\n"
     )
@@ -629,7 +632,7 @@ async def test_a_call_never_sent_used_no_tokens(call: str):
 
 
 async def test_an_unknown_tier_is_refused_and_waits_for_nothing():
-    code = "from lab import call_model\n\n\ndef ask(n):\n    call_model(n, tier='huge')\n"
+    code = "from lab import call_model\n\n\ndef run(n):\n    call_model(n, tier='huge')\n"
     clock = Clock(0.0, FAST)
     asked = built({"ask": code}, "n > ask.n", output="ask")
     ran = await Ran().through(asked, {"n": "a"}, clock=clock, models=Fake(clock, 4000))

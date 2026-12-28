@@ -2800,6 +2800,64 @@
         }
       }
     },
+    "/api/labs/{lab_id}/workers/{part_id}/name": {
+      "put": {
+        "summary": "Worker Renamed",
+        "operationId": "worker_renamed_api_labs__lab_id__workers__part_id__name_put",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Part Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerName"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/places": {
       "put": {
         "summary": "Places Saved",
@@ -12027,13 +12085,22 @@
             "type": "object",
             "maxProperties": 32,
             "title": "Inputs"
+          },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 64,
+            "title": "Names"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "workers",
-          "inputs"
+          "inputs",
+          "names"
         ],
         "title": "Versions",
         "description": "The version of each part a page shows, by the part's id. A worker's is\nthat of its applied code."
@@ -12104,6 +12171,21 @@
         ],
         "title": "WorkerInput",
         "description": "A parameter of a worker's function. One with a default is `optional`."
+      },
+      "WorkerName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "WorkerName"
       },
       "WorkerRevision": {
         "properties": {

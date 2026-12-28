@@ -2,6 +2,8 @@
 labs."""
 
 import json
+import keyword
+import unicodedata
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
@@ -33,8 +35,11 @@ from climb.lab.table import (
     lab_workers,
     labs,
 )
-from climb.schema.lab import EditedWorker, InputKind, Lab, LabPlaces, WorkerInput
+from climb.schema.lab import EditedWorker, InputKind, Lab, LabPlaces, PartKind, WorkerInput
 from climb.storage import Database
+
+# as `climb.lab.system.Name`
+NAME_CHARS = 64
 
 
 class Moved(Exception):
@@ -45,6 +50,10 @@ class LabMissing(Exception):
     """The user has no such lab, or the lab no such part."""
 
 
+class NameRefused(ValueError):
+    """The name is not one a part can have, or another part has it."""
+
+
 class Versions(BaseModel):
     """The version of each part a page shows, by the part's id. A worker's is
     that of its applied code."""
@@ -53,6 +62,8 @@ class Versions(BaseModel):
 
     workers: dict[str, int] = Field(max_length=32)
     inputs: dict[str, int] = Field(max_length=32)
+    # what the page calls each part
+    names: dict[str, str] = Field(max_length=64)
 
 
 class LabStore:
@@ -161,6 +172,24 @@ class LabStore:
             if rows := _taken(part_id, inputs):
                 conn.execute(insert(lab_worker_inputs), [{"lab_id": lab_id, **row} for row in rows])
 
+    def rename(self, user_id: str, lab_id: str, part_id: str, name: str) -> str:
+        """The worker's name as stored. The last rename of a worker stands."""
+        name = named(name)
+        with self.root.begin() as conn:
+            # locked: of two parts given one name at once, one is refused
+            owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
+            if conn.execute(owned).first() is None:
+                raise LabMissing(lab_id)
+            held = select(lab_parts.c.id, lab_parts.c.kind, lab_parts.c.name)
+            parts = conn.execute(held.where(lab_parts.c.lab_id == lab_id)).all()
+            if (part_id, PartKind.WORKER) not in {(each.id, each.kind) for each in parts}:
+                raise LabMissing(part_id)
+            if any(each.name == name and each.id != part_id for each in parts):
+                raise NameRefused(f"The lab already has a part called {name}.")
+            part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
+            conn.execute(update(lab_parts).where(part).values(name=name))
+        return name
+
     def save_places(
         self, user_id: str, lab_id: str, places: LabPlaces, *, unplaced_only: bool
     ) -> LabPlaces:
@@ -188,19 +217,36 @@ class LabStore:
             return _places(conn, lab_id)
 
 
+def named(name: str) -> str:
+    """The name as Python reads it."""
+    name = unicodedata.normalize("NFKC", name.strip())
+    if len(name) > NAME_CHARS:
+        raise NameRefused(f"A name has at most {NAME_CHARS} characters.")
+    if not name.isidentifier():
+        raise NameRefused(
+            "A name uses letters, digits and underscores, and cannot start with a digit."
+        )
+    if keyword.iskeyword(name):
+        raise NameRefused(f"{name} is a word of Python itself.")
+    return name
+
+
 def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue]]:
     """The system and the inputs a request runs, where the page shows the lab
     as it is."""
-    if {each.id: each.version for each in lab.workers} != versions.workers or {
-        each.id: each.version for each in lab.inputs
-    } != versions.inputs:
+    now = Versions(
+        workers={each.id: each.version for each in lab.workers},
+        inputs={each.id: each.version for each in lab.inputs},
+        names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
+    )
+    if now != versions:
         raise Moved("the lab")
     system = System(
         inputs=[each.id for each in lab.inputs],
         workers={each.id: each.code for each in lab.workers},
         connections=[SystemConnection(**each.model_dump()) for each in lab.connections],
         output=lab.output,
-        names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
+        names=now.names,
     )
     values: dict[str, JsonValue] = {}
     for each in lab.inputs:
