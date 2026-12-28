@@ -144,6 +144,13 @@ export function layoutSystem(
   }
 }
 
+// where the connections of an input or a worker start
+export function startOf({ inputs, workers }: Layout, id: string): Point {
+  const input = inputs.find((each) => each.id === id)
+  const { x, y } = input ? input.at : workers.find((each) => each.id === id)!.at
+  return { x: x + (input ? ITEM.port : WORKER.port), y }
+}
+
 const widthOf = (text: string, { char, most }: typeof NAME) => Math.min(most, Math.ceil(text.length * char) + 2)
 const around = ({ x, y }: Point, half: number, tall = half): Box => ({ x: x - half, y: y - tall, width: half * 2, height: tall * 2 })
 

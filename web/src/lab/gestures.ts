@@ -80,21 +80,32 @@ const SLACK = { mouse: 4, touch: 10 }
 // the part a pointer or the focus is on, by its key
 export const movableAt = (target: EventTarget) => (target as Element).closest<HTMLElement>('[data-moves]')?.dataset.moves
 
-// how a drag that starts on a part is followed, `by` in the system's units
+// what a drag takes hold of: a part by its key, or what `data-pulls` names
+export type Grip = { part: string } | { pull: string }
+
+function gripAt(target: EventTarget): Grip | null {
+  const pull = (target as Element).closest<HTMLElement>('[data-pulls]')?.dataset.pulls
+  if (pull !== undefined) return { pull }
+  const part = movableAt(target)
+  return part === undefined ? null : { part }
+}
+
+// how a drag that starts on a part is followed, in the system's units: how far
+// the pointer went, and where it is
 export type Mover = {
-  start: (key: string) => void
-  to: (by: Point) => void
+  start: (grip: Grip) => void
+  to: (by: Point, at: Point) => void
   end: (kept: boolean) => void
 }
 
 // one pointer pans, and two pan and zoom round the point between them. A mouse
-// or a pen that starts on a part moves it. A pointer is captured once it
+// or a pen that starts on a part moves it, or pulls a connection. A pointer is captured once it
 // drags: the capture would take a part's click
 export function useDrag(change: Change, view: View, mover: Mover) {
   const held = useRef(new Map<number, Point>())
   const dragging = useRef(false)
   // the part pressed, and whether it moves, was put back, or neither yet
-  const moving = useRef<{ key: string; pointer: number; from: Point; state: 'pressed' | 'moving' | 'over' } | null>(null)
+  const moving = useRef<{ grip: Grip; pointer: number; from: Point; state: 'pressed' | 'moving' | 'over' } | null>(null)
   const unit = (at: Point): Point => ({ x: (at.x - view.x) / view.scale, y: (at.y - view.y) / view.scale })
   const latest = useRef(mover)
   useEffect(() => void (latest.current = mover))
@@ -114,7 +125,7 @@ export function useDrag(change: Change, view: View, mover: Mover) {
     window.addEventListener('keydown', escaped, true)
     return () => window.removeEventListener('keydown', escaped, true)
   }, [finish])
-  const grip = () => {
+  const hands = () => {
     const points = [...held.current.values()].slice(0, 2)
     const [one, other = one] = points
     return {
@@ -134,9 +145,9 @@ export function useDrag(change: Change, view: View, mover: Mover) {
       if (moving.current) return
       held.current.set(event.pointerId, pointIn(event.currentTarget, event))
       dragging.current = held.current.size > 1
-      const key = movableAt(event.target)
-      if (key !== undefined && event.pointerType !== 'touch' && !dragging.current)
-        moving.current = { key, pointer: event.pointerId, from: unit(pointIn(event.currentTarget, event)), state: 'pressed' }
+      const grip = gripAt(event.target)
+      if (grip && event.pointerType !== 'touch' && !dragging.current)
+        moving.current = { grip, pointer: event.pointerId, from: unit(pointIn(event.currentTarget, event)), state: 'pressed' }
       if (dragging.current)
         for (const id of held.current.keys()) event.currentTarget.setPointerCapture(id)
     },
@@ -151,18 +162,18 @@ export function useDrag(change: Change, view: View, mover: Mover) {
         event.currentTarget.setPointerCapture(event.pointerId)
         if (moving.current) {
           moving.current.state = 'moving'
-          mover.start(moving.current.key)
+          mover.start(moving.current.grip)
         }
       }
       if (moving.current) {
         const now = unit(to)
         const { from: began, state } = moving.current
-        if (state === 'moving') mover.to({ x: now.x - began.x, y: now.y - began.y })
+        if (state === 'moving') mover.to({ x: now.x - began.x, y: now.y - began.y }, now)
         return
       }
-      const before = grip()
+      const before = hands()
       held.current.set(event.pointerId, to)
-      const after = grip()
+      const after = hands()
       const by = { x: after.at.x - before.at.x, y: after.at.y - before.at.y }
       const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1
       change((view) => zoomed(panned(view, by), after.at, factor))

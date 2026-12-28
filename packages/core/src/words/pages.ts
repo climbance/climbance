@@ -106,6 +106,21 @@ export const LAB_WORDS = {
   unconnected: (inputs: string[]) => `no connection to ${inputs.join(', ')}`,
   // of the inputs a connection still names and the code no longer has
   loose: (inputs: string[]) => `the code has no input ${inputs.join(', ')}`,
+  // beside the pointer while a connection is pulled: what letting go does
+  pull: {
+    start: 'Pull to connect',
+    connects: (input: string) => `Connect to ${input}`,
+    answers: 'Connect to the answer',
+    replaces: (name: string) => `Replace the line from ${name}`,
+    deletes: 'Delete the line',
+    stays: 'Leave the line as it was',
+    same: 'Already connected',
+    full: 'No empty input here',
+    loop: 'This would make a loop',
+    noInput: 'Only a function can give the answer',
+    gone: 'The code no longer has this input',
+  },
+  rewired: 'Another device changed this connection, so your change was not made. The page now shows the saved one.',
   edited: { worker: 'edited, not applied', input: 'edited, not sent' },
   selected: 'selected',
   // whether the account holds the part as the page shows it

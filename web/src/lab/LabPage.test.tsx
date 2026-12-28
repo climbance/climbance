@@ -950,6 +950,79 @@ it('keeps the latest answer once another function is connected to it', async () 
   expect(page.panel().textContent).toContain('code of b(')
 })
 
+const CONNECTIONS = '/api/labs/{lab_id}/connections'
+type Changes = { inputs: { worker: string; input: string; old: string | null; new: string | null }[] }
+// the account changes the source of an input as the engine does
+const takesLines = () =>
+  api.PUT.mockImplementation(async (path: string, { body }: { body: Changes }) => {
+    if (path !== CONNECTIONS) throw new Error(path)
+    let { connections } = account
+    for (const { worker, input, old, new: source } of body.inputs) {
+      const held = connections.find((each) => each.worker === worker && each.input === input)
+      if ((held?.source ?? null) !== old) return REFUSED
+      connections = connections.filter((each) => each !== held)
+      if (source !== null) connections = [...connections, { worker, input, source }]
+    }
+    account = { ...account, connections }
+    return { data: { connections, output: account.output }, response: { status: 200 } }
+  })
+// pulls the end of the connection to b off, and lets go over empty canvas
+async function pullOff(page: Page) {
+  const end = page.host.querySelector('[data-pulls*=\'"worker":"b"\']')!
+  await point('pointerdown', end, 100, 100)
+  // the canvas has no size here, so every place on it is at its origin
+  await point('pointermove', end, 0, 0)
+}
+const alert = (page: Page) => page.host.querySelector('[role=alert]')?.textContent
+
+it('deletes a connection whose end is pulled off, and undoes it unless another device changed it', async () => {
+  const page = await render(CHAIN)
+  takesLines()
+  const before = account.connections
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(2000)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2000)
+  await pullOff(page)
+  expect(page.host.querySelector('[data-hint]')?.textContent).toBe(LAB_WORDS.pull.deletes)
+  await press('Escape', page.part('worker-a'))
+  await point('pointerup', page.part('worker-a'), 0, 0)
+  expect([page.host.querySelector('[data-hint]'), account.connections]).toEqual([null, before])
+
+  const off = async () => {
+    await pullOff(page)
+    await point('pointerup', page.part('worker-a'), 0, 0)
+  }
+  await off()
+  expect(account.connections).toEqual(before.slice(0, 1))
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true })
+  expect(account.connections).toEqual(before)
+
+  await off()
+  const theirs = [...before.slice(0, 1), { worker: 'b', input: 'from_a', source: 'text' }]
+  account = { ...account, connections: theirs }
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true })
+  expect(alert(page)).toBe(LAB_WORDS.rewired)
+  expect(account.connections).toEqual(theirs)
+  // the page shows the other device's, and offers that undo no more
+  await page.send()
+  expect([alert(page), recorded!.system.connections]).toEqual([undefined, theirs])
+  expect(labelled(page, LAB_WORDS.undoes(null))).toBeTruthy()
+})
+
+it('sends nothing while a changed connection cannot be saved', async () => {
+  const page = await render(CHAIN)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(2000)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2000)
+  api.PUT.mockRejectedValue(new TypeError())
+  await pullOff(page)
+  await point('pointerup', page.part('worker-a'), 0, 0)
+  await page.send()
+  expect(alert(page)).toBe('Connect to the internet and try again.')
+  expect(sends()).toHaveLength(0)
+  takesLines()
+  await page.send()
+  expect(recorded!.system.connections).toEqual(CHAIN.connections.slice(0, 1))
+})
+
 it('draws a lab with no function, whose answer is not connected', async () => {
   const page = await render({ ...system([], [], ''), output: null })
   expect(page.names()).toEqual([say.input('text'), LAB_WORDS.part.answer()])

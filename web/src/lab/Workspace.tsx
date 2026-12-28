@@ -11,7 +11,7 @@ import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/la
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
-import { History } from '@/lab/history'
+import { History, type Change } from '@/lab/history'
 import { Names } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
@@ -19,6 +19,7 @@ import { standing, systemOf, usePlaces, type Moves } from '@/lab/places'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
+import { reversed, Wires, type SourceChange } from '@/lab/wires'
 
 const MOVED = 409
 const REFUSED = 422
@@ -68,15 +69,14 @@ const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =
 const codesOf = (parts: ReadonlyMap<string, Edited>) =>
   Object.fromEntries([...parts.values()].flatMap(({ part, applied }) => (applied ? [[part.id, applied.text]] : [])))
 
-const wiredOf = ({ connections, output }: Lab) => ({ connections, output: output ?? null })
-
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
   const [naming] = useState(() => new Names(lab, (part, name) => renamed(lab.id, part, name)))
   const names = useSyncExternalStore(naming.subscribe, naming.snapshot)
-  // the connections as last read, and the function that answers
-  const [wired, setWired] = useState(() => wiredOf(lab))
+  const [wires] = useState(() => new Wires(lab))
+  useEffect(() => wires.start(), [wires])
+  const wired = useSyncExternalStore(wires.subscribe, wires.snapshot)
   const { places, move, rereading } = usePlaces(lab)
   const [history] = useState(() => new History())
   function arrange(name: string, moves: Moves, run?: string) {
@@ -84,6 +84,27 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     if (!before) return
     move(moves)
     history.did({ name, undo: () => move(before), redo: () => move(moves) }, run)
+  }
+  // why the latest change of a connection was not made
+  const [unwired, setUnwired] = useState<string | null>(null)
+  function connect(name: string, changes: SourceChange[]) {
+    const save = (made: SourceChange[]) => {
+      setUnwired(null)
+      void wires.change(made).then((why) => {
+        if (why === null) return
+        setUnwired(why)
+        history.drop(change)
+        void edits.refresh()
+      })
+    }
+    const step = (made: SourceChange[]) => () => {
+      if (wires.fits(made)) return save(made)
+      setUnwired(LAB_WORDS.rewired)
+      return false
+    }
+    const change: Change = { name, undo: step(reversed(changes)), redo: step(changes) }
+    save(changes)
+    history.did(change)
   }
   // the function whose name is being edited, and why a rename asked for
   // outside its field failed
@@ -108,11 +129,11 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
       new Edits(lab, {
         ...ACCOUNT,
         async read(id) {
-          const [hearPlaces, hearNames] = [rereading(), naming.rereading()]
+          const [hearPlaces, hearNames, hearWires] = [rereading(), naming.rereading(), wires.rereading()]
           const read = await ACCOUNT.read(id)
           hearPlaces(read.places)
           hearNames(read)
-          setWired((held) => (JSON.stringify(wiredOf(read)) === JSON.stringify(held) ? held : wiredOf(read)))
+          hearWires(read)
           return read
         },
       }),
@@ -236,6 +257,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     setSending(true)
     setRefused(null)
     setUnnamed(null)
+    setUnwired(null)
     turnTo(LAB_WORDS.system)
     try {
       // the engine runs the lab the account holds: its inputs, and the code
@@ -251,7 +273,12 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         if (why !== null) return setRefused(why)
       }
       await naming.settled()
-      const versions = { ...edits.versions(), names: naming.snapshot(), ...wired }
+      const unsaved = await wires.settled()
+      if (unsaved !== null) {
+        setUnwired(null)
+        return setRefused(unsaved)
+      }
+      const versions = { ...edits.versions(), names: naming.snapshot(), ...wires.snapshot() }
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
@@ -317,6 +344,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         system={system}
         places={places}
         onMove={arrange}
+        onConnect={connect}
         history={history}
         tiers={tiers}
         selected={part}
@@ -379,6 +407,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
             </Button>
           ))}
           {unnamed !== null && <Refusal>{unnamed}</Refusal>}
+          {unwired !== null && <Refusal>{unwired}</Refusal>}
           {refused !== null && <Refusal key={sent}>{refused}</Refusal>}
           {latest ? (
             <>

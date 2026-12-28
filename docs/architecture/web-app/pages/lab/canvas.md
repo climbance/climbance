@@ -34,7 +34,9 @@ the pointer.
   from the part the panel shows, which stays open. A plain click ends the
   selection.
 - **Dragging a selected part moves the selection.** Dragging any other part
-  moves that part alone. An output moves with its function.
+  moves that part alone.
+- **A system input moves by its name**, since a drag of its dot [pulls a
+  connection](#pulling-a-connection).
 - **Alt and an arrow key move the selection one step**, or the focused part
   where nothing is selected. A pointer is then not needed.
 - **The view holds still while parts move.** The opening view follows the
@@ -60,13 +62,40 @@ takes.
 - **A rename is undone [as a move is](#undoing-a-change)**, and
   leaves the code as it is.
 
+## Pulling a connection
+
+`web/src/lab/pulling.ts` gives what letting go would do, and
+`web/src/lab/wires.ts` saves it.
+
+- **A mouse pulls from the spot right of a function, or from a system input's
+  dot.** The spot is there with or without a value. A finger and the keyboard
+  have no way to pull yet.
+- **The end of a connection is pulled to another input to move it**, and to
+  empty canvas to delete it. One at an input the code lost is pulled the same
+  way.
+- **Words beside the pointer say what letting go would do**, and the empty
+  inputs the connection can go to are ringed.
+- **An input takes a drop on its ring or its name.** The ring alone is a few
+  pixels wide once the system is zoomed out.
+- **A drop on a function's body goes to its first empty required input.** Only
+  a drop on the input itself replaces a connection, so none is lost by a drop
+  that was not aimed at it.
+- **An end let go on its own function stays as it was**, so a small slip
+  changes nothing.
+- **A connection that would close a loop is not made.** The page finds the loop
+  by the [engine's rule](../../../api/lab.md#changing-a-connection), and the
+  engine checks again.
+- **A change shows at once, and is tried again every 10 seconds while the page
+  is open.** The browser keeps none, as for the places. A request waits until
+  the changes are saved.
+
 ## Undoing a change
 
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.
 
 - **One list holds every kind of change**, so Undo takes back the latest one.
-  Moving, tidying and renaming are the kinds today. The editor keeps its own
-  undo for typing, and undoing a change leaves the code as it is.
+  Moving, tidying, renaming and connecting are the kinds today. The editor
+  keeps its own undo for typing, and undoing a change leaves the code as it is.
 - **The list lives in the page and ends with it.** The account stores none of
   it. An undo on one device would otherwise take back a change made on another,
   which the user cannot see happening.
@@ -74,6 +103,10 @@ takes.
   undo is a move, and the last move of a part stands.
 - **An undo the engine refuses stays in the list.** Another part can have taken
   the old name since. The strip says why, and the user can undo again.
+- **An undo of a connection another device changed since is dropped.** The strip
+  says why, and the connection stays as the other device left it. Kept in the
+  list, that undo would stand in the way of every earlier one. The same holds
+  for a connection the engine refused.
 - **Several steps by key are one change**, until a pause of a second or another
   change.
 - **The undo keys act outside the panel alone.** The editor and Discard have an

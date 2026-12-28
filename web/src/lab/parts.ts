@@ -114,18 +114,10 @@ function brace(g: CanvasRenderingContext2D, side: number) {
 // `route` alternates straight and curved, as `layout.ts` gives. A `loose` one
 // ends in a red cross
 export function drawConnection({ g, colours }: Pen, route: Point[], loose: boolean) {
-  const [from, to] = [route[0], route[route.length - 1]]
-  g.beginPath()
-  g.moveTo(from.x, from.y)
-  route.slice(1).forEach((point, index) => {
-    const before = route[index]
-    const middle = (before.x + point.x) / 2
-    if (index % 2) g.bezierCurveTo(middle, before.y, middle, point.y, point.x, point.y)
-    else g.lineTo(point.x, point.y)
-  })
+  const to = route[route.length - 1]
+  follow(g, route)
   stroke(g, colours.line, 1.1)
-  circle(g, from.x, from.y, 2.6)
-  fill(g, colours.rest)
+  drawStart({ g, colours }, route[0])
   if (loose) {
     g.beginPath()
     for (const side of [-1, 1]) {
@@ -137,6 +129,33 @@ export function drawConnection({ g, colours }: Pen, route: Point[], loose: boole
   drawRing({ g, colours }, to, false)
   circle(g, to.x, to.y, 1.3)
   fill(g, colours.rest, 0.5)
+}
+
+function follow(g: CanvasRenderingContext2D, route: Point[]) {
+  g.beginPath()
+  g.moveTo(route[0].x, route[0].y)
+  route.slice(1).forEach((point, index) => {
+    const before = route[index]
+    const middle = (before.x + point.x) / 2
+    if (index % 2) g.bezierCurveTo(middle, before.y, middle, point.y, point.x, point.y)
+    else g.lineTo(point.x, point.y)
+  })
+}
+
+// where a connection starts, or can be pulled from
+export function drawStart({ g, colours }: Pick<Pen, 'g' | 'colours'>, { x, y }: Point) {
+  circle(g, x, y, 2.6)
+  fill(g, colours.rest)
+}
+
+// a connection still held by the pointer
+export function drawPulled({ g, colours }: Pen, from: Point, to: Point) {
+  follow(g, [from, { x: from.x + 6, y: from.y }, { x: to.x - 6, y: to.y }, to])
+  stroke(g, colours.active, 1.6)
+  for (const end of [from, to]) {
+    circle(g, end.x, end.y, 2.6)
+    fill(g, colours.active)
+  }
 }
 
 // an input, empty until a connection fills it

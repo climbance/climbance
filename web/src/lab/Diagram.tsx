@@ -9,7 +9,7 @@ import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered
 import { arranged } from '@/lab/arrange'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
-import { GRID, layoutSystem, NAME, portsOf, type Drawn, type Layout, type Places, type Port } from '@/lab/layout'
+import { GRID, layoutSystem, NAME, portsOf, startOf, type Drawn, type Layout, type Places, type Port } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { drawModel } from '@/lab/network'
 import { keyOf, movableOf, movedBy, placesOf, type Part } from '@/lab/part'
@@ -17,17 +17,21 @@ import {
   coloursOf,
   drawConnection,
   drawItem,
+  drawPulled,
   drawRail,
   drawRing,
+  drawStart,
   drawWorker,
   type Colours,
   type Pen,
   type Point,
 } from '@/lab/parts'
 import { over, type Moves } from '@/lab/places'
+import { endsOf, openTo, outcomeOf, targetAt, type Outcome, type Pull } from '@/lab/pulling'
 import { shapeOf } from '@/lab/shape'
 import type { Tier } from '@/lab/tiers'
 import { panned, revealing, zoomed, type Size, type View } from '@/lab/view'
+import { sameEnd, type End, type SourceChange } from '@/lab/wires'
 import { cn } from '@/lib/utils'
 
 type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest: Answered | null }
@@ -47,12 +51,14 @@ const ARROWS: Record<string, Point> = {
 const ELSEWHERE = `[aria-label="${LAB_WORDS.panel}"], input, textarea, [contenteditable], [role=dialog], [role=menu]`
 
 type Carried = { keys: ReadonlySet<string>; by: Point }
+type Pulled = Pull & { at: Point }
 
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/canvas.md`
 export function Diagram({
   system,
   places: stands,
   onMove,
+  onConnect,
   history,
   tiers,
   selected,
@@ -65,6 +71,7 @@ export function Diagram({
   places: Places
   // `run` names the moves undone as one when each soon follows the last
   onMove: (name: string, moves: Moves, run?: string) => void
+  onConnect: (name: string, changes: SourceChange[]) => void
   history: History
   // the models each worker's applied code can call
   tiers: Record<string, Tier[]>
@@ -89,19 +96,47 @@ export function Diagram({
     const now = carried ? over(stands, movedBy(stands, carried.keys, carried.by)) : stands
     return layoutSystem(system, LAB_WORDS.answer, tiers, now)
   }, [system, tiers, stands, carried])
+  // the connection being pulled, read as the pointer lets go as `carry` is
+  const [pulled, setPulled] = useState<Pulled | null>(null)
+  const pulling = useRef<Pulled | null>(null)
+  const pull = (next: Pulled | null) => {
+    pulling.current = next
+    setPulled(next)
+  }
   const surface = useRef<HTMLElement>(null)
   const { view, size, change, hold, fit } = useView(surface, layout)
+  const resting = useMemo(() => restingOf(shown.latest, system.output), [shown.latest, system.output])
+  const places = useMemo(() => placesOf(layout, resting), [layout, resting])
+  const ends = useMemo(() => endsOf(layout), [layout])
+  const ending = ({ at, ...pull }: Pulled): Outcome => {
+    const [x, y] = [at.x * view.scale + view.x, at.y * view.scale + view.y]
+    // let go outside the canvas, which is not its empty part
+    const outside = x < 0 || y < 0 || x > size.width || y > size.height
+    return outcomeOf(system, pull, outside ? { of: 'part' } : targetAt(at, ends, places))
+  }
   const drag = useDrag(change, view, {
-    start(key) {
+    start(grip) {
       hold(true)
+      if ('pull' in grip) {
+        const held: Pull = JSON.parse(grip.pull)
+        return pull({ ...held, at: startOf(layout, held.source) })
+      }
+      const key = grip.part
       show({ keys: chosen.has(key) ? chosen : new Set([key]), by: STILL })
     },
-    to(by) {
+    to(by, at) {
+      if (pulling.current) return pull({ ...pulling.current, at })
       const steps = { x: Math.round(by.x / GRID), y: Math.round(by.y / GRID) }
       const held = carry.current
       if (held && (held.by.x !== steps.x || held.by.y !== steps.y)) show({ ...held, by: steps })
     },
     end(kept) {
+      if (pulling.current) {
+        const { name, changes } = ending(pulling.current)
+        if (kept && name) onConnect(name, changes)
+        pull(null)
+        return hold(false)
+      }
       const held = carry.current
       if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) onMove('move', movedBy(stands, held.keys, held.by))
       show(null)
@@ -116,7 +151,7 @@ export function Diagram({
       // a keyboard of another alphabet names the key by its place
       const is = (letter: string) => key === letter || (key > '~' && event.code === `Key${letter.toUpperCase()}`)
       const act = is('z') ? (event.shiftKey ? history.redo : history.undo) : is('y') && event.ctrlKey ? history.redo : null
-      if (!act || carry.current || (event.target instanceof Element && event.target.closest(ELSEWHERE))) return
+      if (!act || carry.current || pulling.current || (event.target instanceof Element && event.target.closest(ELSEWHERE))) return
       event.preventDefault()
       act()
     }
@@ -126,7 +161,16 @@ export function Diagram({
   const toggle = (key: string) =>
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)
-  const resting = useMemo(() => restingOf(shown.latest, system.output), [shown.latest, system.output])
+  const outcome = pulled && ending(pulled)
+  // the line lands on the input it would connect to
+  const landing = outcome?.end && ends.find(({ end }) => sameEnd(end, outcome.end!))?.at
+  const line = useMemo(
+    () => (pulled ? { from: startOf(layout, pulled.source), to: landing ?? pulled.at } : null),
+    [layout, pulled, landing],
+  )
+  // the connection whose end is pulled is drawn as the pulled line alone
+  const lifted = pulled?.from
+  const drawnLayout = useMemo(() => (lifted ? without(layout, lifted) : layout), [layout, lifted])
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
   const [moves, setMoves] = useState(movementChosen)
@@ -140,23 +184,19 @@ export function Diagram({
     let frame = 0
     const paint = () => {
       const clock = latest ? clockOf(latest) : 0
-      const travelling = travellingAt(layout, latest, clock, moves)
+      const travelling = travellingAt(drawnLayout, latest, clock, moves)
       setCovered(coveredBy(travelling, layout.labels).join())
-      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest }, resting, clock, travelling, moves)
+      const fading = draw(drawn, colours, drawnLayout, line, view, size, { workers, inputs, latest }, resting, clock, travelling, moves)
       if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
     return () => cancelAnimationFrame(frame)
-  }, [layout, view, size, theme, workers, inputs, latest, resting, moves])
+  }, [layout, drawnLayout, line, view, size, theme, workers, inputs, latest, resting, moves])
   const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
   const dots = dotStep(view.scale)
   const traces = useMemo(() => tracesOf(latest), [latest])
-  const places = useMemo(
-    () => placesOf(layout, resting),
-    [layout, resting],
-  )
   // the names stand in the layout's order: the inputs, the workers, the answer
   const named = [
     ...layout.inputs.map(({ id }) => keyOf({ of: 'input', id })),
@@ -179,6 +219,20 @@ export function Diagram({
     ]
       .filter(Boolean)
       .join(', ')
+  // where a pointer pulls from. A keyboard has no way to pull yet
+  const handle = (key: string, pull: Pull, { x, y }: Point, half: number, part: Part) => (
+    <button
+      key={key}
+      data-pulls={JSON.stringify(pull)}
+      type="button"
+      tabIndex={-1}
+      aria-hidden
+      title={LAB_WORDS.pull.start}
+      onClick={({ shiftKey }) => (shiftKey ? toggle(movableOf(part)) : open(part))}
+      className="absolute cursor-crosshair rounded-full hover:bg-foreground/8"
+      style={{ left: x - half, top: y - 12, width: half * 2, height: 24 }}
+    />
+  )
   return (
     <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card">
       <section
@@ -270,6 +324,7 @@ export function Diagram({
               key={keyOf(part)}
               id={`part-${keyOf(part)}`}
               data-moves={movableOf(part)}
+              data-pulls={part.of === 'output' ? JSON.stringify({ source: part.id, from: null }) : undefined}
               data-selected={chosen.has(keyOf(part)) || undefined}
               type="button"
               aria-label={says(part)}
@@ -291,7 +346,32 @@ export function Diagram({
               style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
             />
           ))}
+          {layout.inputs.map(({ id, at }) => handle(`input ${id}`, { source: id, from: null }, at, 12, { of: 'input', id }))}
+          {layout.workers.map(
+            ({ id, output }) =>
+              // a value there is pulled by its own press
+              !resting.has(id) && handle(`worker ${id}`, { source: id, from: null }, output, 14, { of: 'worker', id }),
+          )}
+          {layout.connections.map(({ source, worker, input }) => {
+            const { at } = ends.find(({ end }) => sameEnd(end, { worker, input }))!
+            const part: Part = worker === null ? { of: 'answer', id: '' } : { of: 'worker', id: worker }
+            return handle(`end ${worker} ${input}`, { source, from: { worker, input } }, { x: at.x - 3, y: at.y }, 8, part)
+          })}
+          {pulled &&
+            openTo(system, pulled, ends).map(({ end, at }) => (
+              <span
+                key={`${end.worker} ${end.input}`}
+                data-open
+                className="pointer-events-none absolute size-4 rounded-full border-2 border-(--lab-active)"
+                style={{ left: at.x - 8, top: at.y - 8 }}
+              />
+            ))}
         </div>
+        {pulled && outcome?.says && (
+          <Hint at={{ x: pulled.at.x * view.scale + view.x, y: pulled.at.y * view.scale + view.y }} size={size}>
+            {outcome.says}
+          </Hint>
+        )}
       </section>
       <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1 bg-card">
         <Button variant="outline" size="icon" aria-label={LAB_WORDS.zoomOut} title={LAB_WORDS.zoomOut} onClick={() => zoom(1 / ZOOM)}>
@@ -348,6 +428,30 @@ export function Diagram({
   )
 }
 
+// below the pointer and right of it, since the line and the inputs' names are on
+// its left. On the other side where the canvas ends
+const Hint = ({ at, size, children }: { at: Point; size: Size; children: string }) => (
+  <p
+    data-hint
+    className="pointer-events-none absolute rounded-md border bg-card px-2 py-1 text-meta whitespace-nowrap"
+    style={{
+      ...(at.x < size.width - 280 ? { left: at.x + 14 } : { right: size.width - at.x + 14 }),
+      ...(at.y < size.height - 60 ? { top: at.y + 14 } : { bottom: size.height - at.y + 14 }),
+    }}
+  >
+    {children}
+  </p>
+)
+
+const without = (layout: Layout, end: End): Layout => ({
+  ...layout,
+  connections: layout.connections.filter((each) => !sameEnd(each, end)),
+  workers: layout.workers.map((worker) => ({
+    ...worker,
+    ports: worker.ports.map((port) => (sameEnd({ worker: worker.id, input: port.input }, end) ? { ...port, source: null } : port)),
+  })),
+})
+
 // what a worker's inputs show by their rings and crosses alone
 function wanting(ports: Port[]) {
   const names = (which: (port: Port) => boolean) => ports.filter(which).map(({ input }) => input)
@@ -365,6 +469,7 @@ function draw(
   canvas: HTMLCanvasElement,
   colours: Colours,
   layout: Layout,
+  line: { from: Point; to: Point } | null,
   view: View,
   size: Size,
   shown: Shown,
@@ -387,6 +492,7 @@ function draw(
   for (const { ports } of layout.workers)
     for (const { source, optional, at } of ports) if (source === null) drawRing(pen, at, optional)
   for (const { route, loose } of layout.connections) drawConnection(pen, route, loose)
+  for (const { id } of layout.workers) drawStart(pen, startOf(layout, id))
   // an input typed as unreadable JSON has no value, and draws as anything else
   layout.inputs.forEach(({ id, at }, seed) => drawItem(pen, at, shapeOf(inputs[id]), false, seed))
   layout.workers.forEach(({ id, at, output, models }, index) => {
@@ -409,6 +515,7 @@ function draw(
   if (answering) drawItem(pen, layout.answer, shapeOf(answering.output), false, sources.indexOf(answering.worker))
   for (const { source, value, at, moving } of travelling)
     drawItem(pen, at, shapeOf(value), moving, sources.indexOf(source))
+  if (line) drawPulled(pen, line.from, line.to)
   return fading
 }
 

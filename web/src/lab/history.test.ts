@@ -77,3 +77,13 @@ it('keeps the latest hundred changes', () => {
   for (let press = 0; press < 200; press++) history.undo()
   expect(value()).toBe(1)
 })
+
+it('drops a change whose step can never be taken, and reaches the one before', () => {
+  const { history, set, value } = counting()
+  set(1)
+  history.did({ name: 'gone', undo: () => false, redo: () => false })
+  history.undo()
+  expect([value(), history.snapshot()]).toEqual([1, { undo: 'to 1', redo: null }])
+  history.undo()
+  expect(value()).toBe(0)
+})

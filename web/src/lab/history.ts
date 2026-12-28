@@ -1,6 +1,7 @@
 // one change on the canvas, by the name its undo is offered under. A step the
-// account can refuse answers whether it was taken
-type Step = () => void | Promise<boolean>
+// account can refuse answers whether it was taken. One that answers false at
+// once can never be, and its change is dropped
+type Step = () => void | false | Promise<boolean>
 export type Change = { name: string; undo: Step; redo: Step }
 
 const KEPT = 100
@@ -38,6 +39,13 @@ export class History {
     this.tell()
   }
 
+  // the account refused it, so there is nothing to undo or redo
+  drop(change: Change) {
+    this.past = this.past.filter((each) => each !== change)
+    this.future = this.future.filter((each) => each !== change)
+    this.tell()
+  }
+
   undo = () => this.step('undo')
   redo = () => this.step('redo')
 
@@ -47,6 +55,7 @@ export class History {
     if (!change || this.stepping) return
     this.run = null
     const taken = change[way]()
+    if (taken === false) return this.drop(change)
     if (!taken) return this.turn(change, way)
     this.stepping = true
     const { made } = this
