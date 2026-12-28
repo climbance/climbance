@@ -172,7 +172,7 @@ def test_a_draft_is_the_author_s_alone(lab, database):
     offered = author.get("/api/lab/scenarios").json()
     # the system stays out, whatever the scenario
     assert [set(each) for each in offered] == [
-        {"id", "type", "title", "description", "goal", "draft"} for _ in offered
+        {"id", "type", "title", "description", "goal", "requirements", "draft"} for _ in offered
     ]
     assert [each["id"] for each in offered] == ["add-one", "open-lab"]
     assert [each["draft"] for each in offered] == [True, False]
@@ -186,6 +186,7 @@ def test_a_draft_is_the_author_s_alone(lab, database):
         {"goal": None},
         {"goal": " "},
         {"type": ScenarioType.OPEN_LAB},
+        {"type": ScenarioType.OPEN_LAB, "goal": None, "requirements": ["One is added."]},
         {"inputs": {}},
         {"inputs": {"n": 1, "m": 2}},
     ],

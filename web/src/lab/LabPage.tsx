@@ -1,12 +1,13 @@
 import { OF, SECTION_AI_ENGINEERING, labTitle } from '@climb/core'
 import { useParams } from 'react-router'
 
-import { api } from '@/api/client'
+import { api, type OpenedLab } from '@/api/client'
 import { useLoaded } from '@/api/useLoaded'
 import { WorkspaceFrame } from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
 import { Loaded } from '@/components/Loaded'
 import { heard } from '@/lab/answered'
+import type { Asked } from '@/lab/Goal'
 import { Workspace } from '@/lab/Workspace'
 import { AI_ENGINEERING } from '@/lib/features'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -22,6 +23,10 @@ async function opened(id: string, signal: AbortSignal) {
   if (latest === undefined) return { error: unread }
   return { data: { lab, latest: latest && heard(latest) } }
 }
+
+// none in the open lab, or once the scenario is gone
+const askedBy = (about: OpenedLab['about']): Asked | null =>
+  about?.goal ? { description: about.description, goal: about.goal, requirements: about.requirements } : null
 
 type Opened = NonNullable<Awaited<ReturnType<typeof opened>>['data']>
 
@@ -45,7 +50,7 @@ export function LabPage() {
       title={labTitle(state.data?.lab.about)}
     >
       {state.data ? (
-        <Workspace key={state.data.lab.id} lab={state.data.lab} opened={state.data.latest} />
+        <Workspace key={state.data.lab.id} lab={state.data.lab} asked={askedBy(state.data.lab.about)} opened={state.data.latest} />
       ) : (
         <div className="px-4">
           <Loaded of={OF.lab} state={state}>

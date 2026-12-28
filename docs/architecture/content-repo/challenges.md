@@ -10,7 +10,7 @@ A challenge is one folder, and the folder's name is its slug.
 
 ```text
 content/challenges/<slug>/
-  challenge.toml   the title, the description, the goal, the inputs and the connections
+  challenge.toml   the title, the goal, its requirements, the inputs and the connections
   splitter.py      the code of the function splitter
   report.md        a sample that is too long for the TOML
 ```
@@ -19,6 +19,7 @@ content/challenges/<slug>/
 title = "…"
 description = "…"
 goal = "…"
+requirements = ["…", "…"]
 draft = true          # optional
 output = "splitter"   # optional: the function whose output is the answer
 
@@ -31,6 +32,8 @@ worker = "splitter"
 input = "report"
 ```
 
+- **The goal is one sentence, and one to five requirements say what it takes.**
+  Each requirement is one condition, so that a check can give each a verdict.
 - **A slug names one challenge for good**, since a lab stores the slug it
   started from. The slug `open-lab` is refused.
 - **A file's name is the function's name on the canvas.** The code in it
@@ -79,15 +82,16 @@ names. It prints a summary, and exits with 1 when a challenge was refused.
   again.
 - **A source with no challenge in it is refused**, so that a wrong path retires
   nothing.
-- **A lab keeps the system it was created with.** A corrected title or goal
-  reaches the labs already started.
+- **A lab keeps the system it was created with.** A corrected title, goal
+  or requirement reaches the labs already started.
 - **The system and the samples are stored as JSON in the challenge's row.** No
   record refers to a part of a challenge.
 
 ## What a user can start
 
 - **`GET /api/lab/scenarios` lists the challenges in their order, then the
-  open lab.** It answers the id, the type, the title, the description and the
-  goal of each, and whether it is a draft. It leaves the system out.
+  open lab.** It answers the id, the type, the title, the description, the
+  goal and the requirements of each, and whether it is a draft. It leaves the
+  system out.
 - **A draft is listed for the author alone**, and nobody else can start it.
 - **A store with no challenge offers the open lab alone.**

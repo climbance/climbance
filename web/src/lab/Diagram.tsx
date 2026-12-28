@@ -234,7 +234,7 @@ export function Diagram({
     />
   )
   return (
-    <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card">
+    <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card max-sm:min-h-64">
       <section
         ref={surface}
         aria-label={LAB_WORDS.system}

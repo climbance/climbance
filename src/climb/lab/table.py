@@ -15,7 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSON
+from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
 from climb.schema.lab import CallState, InputKind, OperationState, PartKind, RequestState, Tier
 from climb.storage import appended_column, enumerated, metadata, timestamp
@@ -59,6 +59,7 @@ lab_challenges = Table(
     Column("title", Text, nullable=False),
     Column("description", Text, nullable=False),
     Column("goal", Text, nullable=False),
+    Column("requirements", ARRAY(Text), nullable=False),
     # JSON, where JSONB loses the order of the functions and a sample's fields
     Column("system", JSON, nullable=False),
     Column("inputs", JSON, nullable=False),

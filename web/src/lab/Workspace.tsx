@@ -11,6 +11,7 @@ import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/la
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
+import { Goal, type Asked } from '@/lab/Goal'
 import { History, type Change } from '@/lab/history'
 import { Names } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
@@ -71,7 +72,7 @@ const codesOf = (parts: ReadonlyMap<string, Edited>) =>
 
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
+export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | null; opened: Answered | null }) {
   const [naming] = useState(() => new Names(lab, (part, name) => renamed(lab.id, part, name)))
   const names = useSyncExternalStore(naming.subscribe, naming.snapshot)
   const [wires] = useState(() => new Wires(lab))
@@ -339,7 +340,9 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
   const refusal = part ? unapplied[part.id] : undefined
   const why = part && refusal?.text === draft.workers[part.id] ? (refusal?.why ?? null) : null
   const canvas = (
-    <div className="flex h-full min-h-0 flex-col gap-2">
+    // a phone scrolls it, since an open goal leaves the diagram too little height
+    <div className="flex h-full min-h-0 flex-col gap-2 max-sm:overflow-y-auto">
+      {asked && <Goal lab={lab.id} asked={asked} />}
       <Diagram
         system={system}
         places={places}

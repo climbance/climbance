@@ -15,6 +15,7 @@ SHOWN = (
     lab_challenges.c.title,
     lab_challenges.c.description,
     lab_challenges.c.goal,
+    lab_challenges.c.requirements,
 )
 
 

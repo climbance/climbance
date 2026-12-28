@@ -73,6 +73,8 @@ export const LAB_START = {
   used: (when: string) => `Used ${when}`,
 } as const;
 export const LAB_WORDS = {
+  // what a challenge asks for, over the canvas
+  goal: 'Goal',
   system: 'System',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',

@@ -61,6 +61,8 @@ Engineering module, and for a run under the harness. Every file in
 - **Scenario**: what a lab starts from: a first system, its sample inputs, a
   title, a description and, on a challenge, a goal.
 - **Challenge**: a scenario with a goal to reach, seeded from `content/`.
+- **Challenge requirement** (the lab's requirement): one condition a system
+  has to meet to reach the goal. Distinct from a card's requirement.
 - **Open lab**: a scenario with no goal, for free experiments.
 
 ## The lab's models

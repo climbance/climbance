@@ -134,6 +134,7 @@ class LabChallenge(BaseModel):
     title: str
     description: str
     goal: str
+    requirements: list[str] = []
     system: dict[str, Any]
     inputs: dict[str, Any]
     # the inputs of each worker's code, by the worker's name

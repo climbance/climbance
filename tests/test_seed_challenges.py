@@ -16,6 +16,7 @@ TOML = """
 title = "Add one"
 description = "A sum is wrong."
 goal = "Every sum is right."
+requirements = ["One is added."]
 output = "add"
 {extra}
 [inputs]
@@ -63,6 +64,15 @@ def test_a_seeded_challenge_is_offered_and_starts_a_lab(database, tmp_path):
     assert [(each["name"], each["text"]) for each in lab["inputs"]] == [("n", "3")]
 
 
+@pytest.mark.parametrize("wrong", ["[]", '[" "]', json.dumps(["a"] * 6)])
+def test_a_challenge_needs_one_to_five_requirements(database, tmp_path, wrong):
+    folder = authored(tmp_path)
+    toml = (folder / FILE).read_text()
+    (folder / FILE).write_text(toml.replace('["One is added."]', wrong))
+    (refused,) = seeded(tmp_path, database).refused
+    assert "requirements" in refused.reason
+
+
 def test_a_corrected_goal_reaches_a_lab_and_its_code_stays(database, tmp_path):
     folder = authored(tmp_path)
     seeded(tmp_path, database)
@@ -70,12 +80,15 @@ def test_a_corrected_goal_reaches_a_lab_and_its_code_stays(database, tmp_path):
     before = author.post("/api/labs", json={"scenario": "add-one", "client_id": "c1"}).json()
 
     corrected = (folder / FILE).read_text().replace("Every sum is right.", "Add one.")
+    corrected = corrected.replace("One is added.", "Two is not.")
     authored(tmp_path, code=ADD.replace("2", "3"))
     (folder / FILE).write_text(corrected)
     assert seeded(tmp_path, database).updated == ["add-one"]
 
     after = author.get(f"/api/labs/{before['id']}").json()
-    assert after == before | {"about": before["about"] | {"goal": "Add one."}}
+    assert after == before | {
+        "about": before["about"] | {"goal": "Add one.", "requirements": ["Two is not."]}
+    }
 
 
 def test_a_challenge_is_retired_with_its_folder_and_comes_back(database, tmp_path):
@@ -116,7 +129,7 @@ def test_a_challenge_can_start_from_its_inputs_alone(database, tmp_path):
     folder = tmp_path / "build-it"
     folder.mkdir()
     (folder / "challenge.toml").write_text(
-        'title = "a"\ndescription = "b"\ngoal = "c"\n\n[inputs]\nn = 3\n'
+        'title = "a"\ndescription = "b"\ngoal = "c"\nrequirements = ["d"]\n\n[inputs]\nn = 3\n'
     )
     (tmp_path / "order.toml").write_text('order = ["build-it"]\n')
 

@@ -43,6 +43,7 @@ class ChallengeFile(BaseModel):
     title: Prose
     description: Prose
     goal: Prose
+    requirements: Annotated[list[Prose], Field(min_length=1, max_length=5)]
     draft: bool = False
     inputs: dict[Name, JsonValue]
     connections: list[Connection] = []
@@ -150,6 +151,7 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
         title=authored.title,
         description=authored.description,
         goal=authored.goal,
+        requirements=authored.requirements,
         system=system,
         inputs=inputs,
         worker_inputs=dict(worker_inputs),

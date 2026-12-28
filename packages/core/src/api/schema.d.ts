@@ -3069,6 +3069,11 @@ export interface components {
       description: string;
       /** Goal */
       goal?: string | null;
+      /**
+       * Requirements
+       * @default []
+       */
+      requirements: string[];
       /** Draft */
       draft: boolean;
     };
@@ -3855,6 +3860,11 @@ export interface components {
       description: string;
       /** Goal */
       goal?: string | null;
+      /**
+       * Requirements
+       * @default []
+       */
+      requirements: string[];
     };
     /**
      * ScenarioType

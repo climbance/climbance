@@ -95,7 +95,7 @@ a title and a description. The code that runs a system never asks which
 scenario its lab came from.
 
 - **A scenario is a challenge or an open lab.** A challenge states a goal in
-  one or two sentences. An open lab has none, and one with a goal is refused.
+  one sentence and its requirements as a list. An open lab has neither.
 - **`POST /api/labs` creates a lab from a scenario.** Starting a scenario again
   creates another lab and keeps the earlier one.
 - **The page mints `client_id`, and a repeated id answers the lab it created.**

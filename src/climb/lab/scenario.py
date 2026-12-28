@@ -25,15 +25,17 @@ class ScenarioShown(BaseModel):
     type: ScenarioType
     title: str
     description: str
-    # one or two sentences, on a challenge alone
+    # one sentence, on a challenge alone
     goal: str | None = None
+    # what the goal takes, each with a verdict of its own; none in an open lab
+    requirements: list[str] = []
 
     @model_validator(mode="after")
     def _a_goal_on_a_challenge_alone(self) -> Self:
         if self.type is ScenarioType.CHALLENGE and not (self.goal and self.goal.strip()):
             raise ValueError("a challenge needs a goal")
-        if self.type is ScenarioType.OPEN_LAB and self.goal is not None:
-            raise ValueError("an open lab has no goal")
+        if self.type is ScenarioType.OPEN_LAB and (self.goal is not None or self.requirements):
+            raise ValueError("an open lab has no goal and no requirements")
         return self
 
 

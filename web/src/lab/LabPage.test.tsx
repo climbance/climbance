@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { Lab, LabRequest, LabSystem, ModelCall } from '@/api/client'
 import { arranged } from '@/lab/arrange'
+import { goalFolded } from '@/lab/folded'
 import { LabPage } from '@/lab/LabPage'
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
@@ -84,6 +85,9 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 // the lab the account holds and its latest request, as the engine keeps them
 let account: Lab
 let recorded: LabRequest | null
+// the scenario the lab was started from
+const OPEN = { title: 'Add one', description: 'Try things.', goal: null as string | null, requirements: [] as string[] }
+let about: typeof OPEN | null = OPEN
 // what each call sent and got back, by its id
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
 // each code its worker ran with, oldest first
@@ -159,6 +163,7 @@ const tellAll = () => act(async () => streams.forEach((stream) => stream.tell())
 
 let cleanup = async () => {}
 beforeEach(() => {
+  about = OPEN
   texts = {}
   sessionStorage.clear()
   localStorage.clear()
@@ -209,7 +214,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
       return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/latest')) return { data: recorded }
-    return shown ? { data: { ...account, about: { title: 'Add one' } } } : { error: { detail: 'Not Found' } }
+    return shown ? { data: { ...account, about } } : { error: { detail: 'Not Found' } }
   })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -1553,4 +1558,27 @@ it('takes the model away once code without the call is applied', async () => {
   await click(LAB_WORDS.apply)
   expect(account.workers[0].code).toBe('edited')
   expect(models()).toHaveLength(0)
+})
+
+it('shows the goal until it is folded, and keeps the fold for that lab', async () => {
+  about = { ...OPEN, goal: 'Every answer comes from the report.', requirements: ['A quote supports it.', 'Or null.'] }
+  const goal = (page: Awaited<ReturnType<typeof render>>) => page.host.querySelector(`section[aria-label=${LAB_WORDS.goal}]`)!
+  const page = await render(SINGLE)
+  expect(goal(page).textContent).toContain('Try things.')
+  expect([...goal(page).querySelectorAll('li')].map((each) => each.textContent)).toEqual(about.requirements)
+  await act(async () => goal(page).querySelector('button')!.click())
+  expect(goal(page).textContent).toBe(`${LAB_WORDS.goal}Every answer comes from the report.`)
+  await cleanup()
+  const again = goal(await render(SINGLE, undefined, true))
+  expect(again.querySelector('button')!.getAttribute('aria-expanded')).toBe('false')
+  expect(goalFolded('l2')).toBe(false)
+})
+
+it('shows no goal in an open lab, or once the scenario is gone', async () => {
+  for (const none of [OPEN, null]) {
+    about = none
+    const page = await render(SINGLE)
+    expect(page.host.querySelector(`section[aria-label=${LAB_WORDS.goal}]`)).toBeNull()
+    await cleanup()
+  }
 })

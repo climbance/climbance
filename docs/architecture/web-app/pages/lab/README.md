@@ -9,6 +9,7 @@ requests through it.
   keeps the same one.
 - **The toolbar names the lab's scenario, after a link back to the start
   screen.** A lab whose scenario is gone reads "Lab".
+- **A challenge's [goal](goal.md) stands above the canvas.**
 - **The `lab` feature decides who reads the two pages.**
   `../../../api/lab.md` gives who they are. Another user reads the not-found
   page, and the main navigation shows that user no AI Engineering entry.

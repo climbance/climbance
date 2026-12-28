@@ -16,7 +16,8 @@ returns to one. `packages/core/src/labstart.ts` computes what it lists, and
 - **A row says when its lab was used**: minutes or hours ago, then the date and
   the time. Two labs from one scenario share a title, so the time tells them
   apart.
-- **A challenge's row shows its goal.** The lab itself shows only the title.
+- **A challenge's row shows its goal.** The lab shows it
+  [above the canvas](goal.md).
 - **A draft carries a tag**, and only the author is offered it.
 - **A second press while a lab is being created does nothing.** A press after a
   lost answer sends the same `client_id`, so the engine answers the lab it

@@ -8045,6 +8045,14 @@
             ],
             "title": "Goal"
           },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements",
+            "default": []
+          },
           "draft": {
             "type": "boolean",
             "title": "Draft"
@@ -10062,6 +10070,14 @@
               }
             ],
             "title": "Goal"
+          },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements",
+            "default": []
           }
         },
         "additionalProperties": false,

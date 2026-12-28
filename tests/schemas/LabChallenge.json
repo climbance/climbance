@@ -47,6 +47,14 @@
       "title": "Position",
       "type": "integer"
     },
+    "requirements": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
     "retired": {
       "title": "Retired",
       "type": "boolean"
