@@ -2682,6 +2682,52 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Worker Removed",
+        "operationId": "worker_removed_api_labs__lab_id__workers__part_id__delete",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Part Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lab"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/labs/{lab_id}/workers/{part_id}/apply": {
@@ -2939,6 +2985,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LabConnections"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/workers": {
+      "post": {
+        "summary": "Worker Placed",
+        "operationId": "worker_placed_api_labs__lab_id__workers_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWorker"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lab"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/workers/{part_id}/restore": {
+      "post": {
+        "summary": "Worker Restored",
+        "operationId": "worker_restored_api_labs__lab_id__workers__part_id__restore_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Part Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoredWorker"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lab"
                 }
               }
             }
@@ -7944,6 +8097,38 @@
         "title": "Named",
         "description": "One template of the card, as the trainer lists it: what it is called,\nwhether it is optional, and whether a case can check a reproduction of\nit."
       },
+      "NewWorker": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[\\w-]+$",
+            "title": "Id"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "place"
+        ],
+        "title": "NewWorker",
+        "description": "`source` is the part whose value its input takes, or none."
+      },
       "Next": {
         "properties": {
           "kind": {
@@ -9806,6 +9991,28 @@
         ],
         "title": "Requirement",
         "description": "One edge of the card graph: `content-repo/card-graph.md` gives what it\nasserts."
+      },
+      "RestoredWorker": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "maxItems": 1024,
+            "title": "Connections",
+            "default": []
+          },
+          "answers": {
+            "type": "boolean",
+            "title": "Answers",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RestoredWorker",
+        "description": "The connections it had, and whether it gave the answer."
       },
       "Retention": {
         "properties": {

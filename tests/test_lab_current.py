@@ -484,7 +484,7 @@ def test_the_first_name_again_is_the_first_revision_again(lab, database):
 
 def test_two_parts_of_a_lab_never_share_a_name(lab, database):
     lab_id = laid(lab, CHAIN)
-    with pytest.raises(IntegrityError, match="lab_parts_lab_id_name_key"):
+    with pytest.raises(IntegrityError, match="lab_parts_name_idx"):
         renamed(database, lab_id, "a", "n")
 
 

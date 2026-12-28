@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 
 import type { LabRequest } from '@/api/client'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
 import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
@@ -28,6 +29,7 @@ import {
   type Point,
 } from '@/lab/parts'
 import { over, type Moves } from '@/lab/places'
+import { stepAt } from '@/lab/placing'
 import { endsOf, openTo, outcomeOf, plusesOf, targetAt, type Adding, type Adds, type Outcome, type Pull } from '@/lab/pulling'
 import { shapeOf } from '@/lab/shape'
 import type { Tier } from '@/lab/tiers'
@@ -41,6 +43,8 @@ type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; la
 const STEP = 48
 const ZOOM = 1.25
 const STILL: Point = { x: 0, y: 0 }
+// how near its start a new connection let go was only a slip
+const SLIP = 32
 const ARROWS: Record<string, Point> = {
   ArrowLeft: { x: STEP, y: 0 },
   ArrowRight: { x: -STEP, y: 0 },
@@ -66,6 +70,7 @@ export function Diagram({
   selected,
   onSelect,
   onName,
+  onPlace,
   edited,
   ...shown
 }: {
@@ -82,11 +87,17 @@ export function Diagram({
   onSelect: (part: Part | null) => void
   // edits a function's name
   onName: (id: string) => void
+  // places a function on a step of the grid, connected to `source`
+  onPlace: (at: Point, source: string | null) => void
   // by a part's key
   edited: ReadonlySet<string>
 } & Shown) {
   // the parts to move together, by key. Apart from the part the panel shows
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
+  const [picked, setChosen] = useState<ReadonlySet<string>>(new Set())
+  const chosen = useMemo(() => {
+    const stands = new Set([...system.inputs.map((id) => `input-${id}`), ...Object.keys(system.workers).map((id) => `worker-${id}`), 'answer-'])
+    return new Set([...picked].filter((key) => stands.has(key)))
+  }, [picked, system])
   // what a drag carries, and how many steps of the grid it has gone
   const [carried, setCarried] = useState<Carried | null>(null)
   // read as the pointer lets go, which can come before the last step renders
@@ -100,12 +111,35 @@ export function Diagram({
     return layoutSystem(system, LAB_WORDS.answer, tiers, now)
   }, [system, tiers, stands, carried])
   // the connection being pulled, read as the pointer lets go as `carry` is
-  const [pulled, setPulled] = useState<Pulled | null>(null)
+  const [held, setPulled] = useState<Pulled | null>(null)
   const pulling = useRef<Pulled | null>(null)
   const pull = (next: Pulled | null) => {
     pulling.current = next
     setPulled(next)
   }
+  // another device can remove the part it is pulled from
+  const pulled = held && (system.inputs.includes(held.source) || held.source in system.workers) ? held : null
+  // the connection let go over empty canvas, while its menu is open
+  const [asking, setAsking] = useState<{ source: string; at: Point } | null>(null)
+  // whether the next click places a function, and where the pointer is
+  const [aiming, setAiming] = useState(false)
+  const [aim, setAim] = useState<Point | null>(null)
+  const stopAiming = () => {
+    setAiming(false)
+    setAim(null)
+  }
+  useEffect(() => {
+    if (!aiming) return
+    // before the panel or the canvas hears the key
+    const escaped = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      stopAiming()
+    }
+    window.addEventListener('keydown', escaped, true)
+    return () => window.removeEventListener('keydown', escaped, true)
+  }, [aiming])
   const surface = useRef<HTMLElement>(null)
   const { view, size, change, hold, fit } = useView(surface, layout)
   const resting = useMemo(() => restingOf(shown.latest, system.output), [shown.latest, system.output])
@@ -115,7 +149,9 @@ export function Diagram({
     const [x, y] = [at.x * view.scale + view.x, at.y * view.scale + view.y]
     // let go outside the canvas, which is not its empty part
     const outside = x < 0 || y < 0 || x > size.width || y > size.height
-    return outcomeOf(system, pull, outside ? { of: 'part' } : targetAt(at, ends, places, plusesOf(system, pull, layout)), adding)
+    const start = startOf(layout, pull.source)
+    const slipped = !pull.from && Math.hypot(at.x - start.x, at.y - start.y) < SLIP
+    return outcomeOf(system, pull, outside || slipped ? { of: 'part' } : targetAt(at, ends, places, plusesOf(system, pull, layout)), adding)
   }
   const drag = useDrag(change, view, {
     start(grip) {
@@ -135,10 +171,12 @@ export function Diagram({
     },
     end(kept) {
       if (pulling.current) {
-        const { name, changes, adds } = ending(pulling.current)
+        const { source, at } = pulling.current
+        const { name, changes, adds, places } = ending(pulling.current)
         pull(null)
         hold(false)
         if (kept && name) onConnect(name, changes, adds)
+        if (kept && places) setAsking({ source, at })
         return
       }
       const held = carry.current
@@ -162,6 +200,11 @@ export function Diagram({
     window.addEventListener('keydown', pressed)
     return () => window.removeEventListener('keydown', pressed)
   }, [history])
+  // where the pointer is, in the system's units
+  const unitAt = ({ clientX, clientY }: { clientX: number; clientY: number }): Point => {
+    const { left, top } = surface.current!.getBoundingClientRect()
+    return { x: (clientX - left - view.x) / view.scale, y: (clientY - top - view.y) / view.scale }
+  }
   const toggle = (key: string) =>
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -173,8 +216,11 @@ export function Diagram({
     : outcome?.end && ends.find(({ end }) => sameEnd(end, outcome.end!))?.at
   const [landsX, landsY] = [landing?.x, landing?.y]
   const line = useMemo(
-    () => (pulled ? { from: startOf(layout, pulled.source), to: { x: landsX ?? pulled.at.x, y: landsY ?? pulled.at.y } } : null),
-    [layout, pulled, landsX, landsY],
+    () => {
+      const drawn = pulled ?? asking
+      return drawn && { from: startOf(layout, drawn.source), to: { x: landsX ?? drawn.at.x, y: landsY ?? drawn.at.y } }
+    },
+    [layout, pulled, asking, landsX, landsY],
   )
   // the connection whose end is pulled is drawn as the pulled line alone
   const lifted = pulled?.from
@@ -249,7 +295,14 @@ export function Diagram({
         // the arrow keys pan it
         tabIndex={0}
         onClick={(event) => {
+          const at = aiming ? unitAt(event) : null
+          stopAiming()
           if ((event.target as Element).closest('button')) return
+          if (at) {
+            // the view would follow the larger system
+            hold(false)
+            return onPlace(stepAt(at, false), null)
+          }
           setChosen(new Set())
           onSelect(null)
         }}
@@ -274,7 +327,14 @@ export function Diagram({
           change((before) => panned(before, by))
         }}
         {...drag}
-        className="absolute inset-0 cursor-grab touch-none overflow-clip bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3 active:cursor-grabbing"
+        onPointerMove={(event) => {
+          drag.onPointerMove(event)
+          if (aiming && event.pointerType !== 'touch') setAim(unitAt(event))
+        }}
+        className={cn(
+          'absolute inset-0 touch-none overflow-clip bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3',
+          aiming ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing',
+        )}
         style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x - dots / 2}px ${view.y - dots / 2}px` }}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
@@ -387,6 +447,13 @@ export function Diagram({
             const part: Part = worker === null ? { of: 'answer', id: '' } : { of: 'worker', id: worker }
             return handle(`end ${worker} ${input}`, { source, from: { worker, input } }, { x: at.x - 3, y: at.y }, 8, part, waits === undefined ? undefined : LAB_WORDS.waiting.pointed)
           })}
+          {aim && (
+            <span
+              data-aim
+              className="pointer-events-none absolute h-[62px] w-[74px] rounded-md border-2 border-dashed border-(--lab-active)"
+              style={{ left: stepAt(aim, false).x * GRID - 37, top: stepAt(aim, false).y * GRID - 31 }}
+            />
+          )}
           {pluses.map(({ id, at }) => (
             <span
               key={id}
@@ -416,7 +483,38 @@ export function Diagram({
           </Hint>
         )}
       </section>
+      <DropdownMenu open={asking !== null} onOpenChange={(open) => !open && setAsking(null)}>
+        <DropdownMenuTrigger
+          aria-hidden
+          tabIndex={-1}
+          className="pointer-events-none absolute size-px"
+          style={asking ? { left: asking.at.x * view.scale + view.x, top: asking.at.y * view.scale + view.y } : undefined}
+        />
+        <DropdownMenuContent
+          aria-label={LAB_WORDS.place.here}
+          // clear of the pointer, which would choose the row it lies on
+          sideOffset={14}
+          onCloseAutoFocus={(event) => {
+            // to the canvas, unless the new function's name has it
+            event.preventDefault()
+            if (document.activeElement === document.body) surface.current?.focus()
+          }}
+        >
+          <DropdownMenuItem onSelect={() => asking && onPlace(stepAt(asking.at, true), asking.source)}>
+            {LAB_WORDS.place.function}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1 bg-card">
+        <Button
+          variant="outline"
+          title={LAB_WORDS.place.start}
+          aria-pressed={aiming}
+          className="aria-pressed:border-(--lab-active) aria-pressed:text-(--lab-active)"
+          onClick={() => (aiming ? stopAiming() : setAiming(true))}
+        >
+          {LAB_WORDS.place.function}
+        </Button>
         <Button variant="outline" size="icon" aria-label={LAB_WORDS.zoomOut} title={LAB_WORDS.zoomOut} onClick={() => zoom(1 / ZOOM)}>
           <Minus />
         </Button>

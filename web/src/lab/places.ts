@@ -43,11 +43,10 @@ class Stands {
   private timer: ReturnType<typeof setTimeout> | undefined
   private listeners = new Set<() => void>()
   private readonly lab: Lab
-  private readonly system: Drawn
 
   constructor(lab: Lab) {
     this.lab = lab
-    const system = (this.system = systemOf(lab))
+    const system = systemOf(lab)
     if (placedWhole(lab.places, system)) this.held = lab.places
     else {
       const tiers = Object.fromEntries(lab.workers.map(({ id, code }) => [id, tiersOf(code)]))
@@ -89,10 +88,17 @@ class Stands {
   rereading = () => {
     const before = this.confirmed
     return (read: LabPlaces) => {
-      if (before !== this.confirmed || !placedWhole(read, this.system)) return
-      this.held = read
-      this.show()
+      if (before === this.confirmed) this.hold(read)
     }
+  }
+
+  // takes the places of the parts this page has not placed
+  gain = ({ parts }: LabPlaces) => this.hold({ parts: { ...parts, ...this.held.parts } })
+
+  // a part the answer lacks keeps its place, since the part can be newer
+  private hold({ parts, answer }: LabPlaces) {
+    this.held = over(this.held, { parts: parts ?? {}, answer: answer ?? undefined })
+    this.show()
   }
 
   private async flush() {
@@ -110,8 +116,8 @@ class Stands {
       // a refused save is dropped, and its parts go back
       this.unsaved.shift()
       this.confirmed++
-      if (data && placedWhole(data, this.system)) this.held = data
-      this.show()
+      if (data) this.hold(data)
+      else this.show()
     }
     this.saving = false
   }
@@ -146,5 +152,5 @@ export function standing(held: Places, moves: Moves): Moves | null {
 export function usePlaces(lab: Lab) {
   const [stands] = useState(() => new Stands(lab))
   useEffect(() => stands.start(), [stands])
-  return { places: useSyncExternalStore(stands.subscribe, stands.snapshot), move: stands.move, rereading: stands.rereading }
+  return { places: useSyncExternalStore(stands.subscribe, stands.snapshot), move: stands.move, gain: stands.gain, rereading: stands.rereading }
 }

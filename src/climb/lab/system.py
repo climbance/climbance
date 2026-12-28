@@ -17,6 +17,8 @@ from climb.schema.lab import WorkerInput
 # no null character, which a text column refuses
 type Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[^\x00]+$")]
 type Code = Annotated[str, Field(max_length=65_536)]
+# the most workers of one system
+WORKERS = 32
 # by the worker's id
 type WorkerInputs = Mapping[str, list[WorkerInput]]
 
@@ -56,7 +58,7 @@ class System(BaseModel):
 
     inputs: list[Name] = Field(max_length=32)
     # each worker's code
-    workers: dict[Name, Code] = Field(max_length=32)
+    workers: dict[Name, Code] = Field(max_length=WORKERS)
     connections: list[Connection] = Field(max_length=256)
     # the worker whose output is the system's. None where nothing answers
     output: Name | None = None

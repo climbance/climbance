@@ -1115,7 +1115,8 @@ export interface paths {
     /** Draft Saved */
     put: operations['draft_saved_api_labs__lab_id__workers__part_id__put'];
     post?: never;
-    delete?: never;
+    /** Worker Removed */
+    delete: operations['worker_removed_api_labs__lab_id__workers__part_id__delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1200,6 +1201,40 @@ export interface paths {
     /** Connections Saved */
     put: operations['connections_saved_api_labs__lab_id__connections_put'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/workers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Worker Placed */
+    post: operations['worker_placed_api_labs__lab_id__workers_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/workers/{part_id}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Worker Restored */
+    post: operations['worker_restored_api_labs__lab_id__workers__part_id__restore_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3027,6 +3062,16 @@ export interface components {
       recallable: boolean;
     };
     /**
+     * NewWorker
+     * @description `source` is the part whose value its input takes, or none.
+     */
+    NewWorker: {
+      /** Id */
+      id: string;
+      place: components['schemas']['Place'];
+      source?: components['schemas']['Name'] | null;
+    };
+    /**
      * Next
      * @description The spaced check a template waits for, or a graduated card's next due
      *     recall. `owed` is the check's alone.
@@ -3737,6 +3782,22 @@ export interface components {
       template: string;
       /** Used By */
       used_by: string;
+    };
+    /**
+     * RestoredWorker
+     * @description The connections it had, and whether it gave the answer.
+     */
+    RestoredWorker: {
+      /**
+       * Connections
+       * @default []
+       */
+      connections: components['schemas']['LabConnection'][];
+      /**
+       * Answers
+       * @default false
+       */
+      answers: boolean;
     };
     /** Retention */
     Retention: {
@@ -6833,6 +6894,38 @@ export interface operations {
       };
     };
   };
+  worker_removed_api_labs__lab_id__workers__part_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        part_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Lab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   draft_applied_api_labs__lab_id__workers__part_id__apply_post: {
     parameters: {
       query?: never;
@@ -6998,6 +7091,77 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LabConnections'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  worker_placed_api_labs__lab_id__workers_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewWorker'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Lab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  worker_restored_api_labs__lab_id__workers__part_id__restore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        part_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RestoredWorker'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Lab'];
         };
       };
       /** @description Validation Error */

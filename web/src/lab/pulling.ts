@@ -9,8 +9,9 @@ import { sameEnd, sourceOf, type End, type SourceChange } from '@/lab/wires'
 export type Pull = { source: string; from: End | null }
 // what the pointer is over. A `part` takes no connection
 export type Target = { of: 'end'; end: End } | { of: 'plus'; id: string } | { of: 'worker'; id: string } | { of: 'canvas' } | { of: 'part' }
-// what letting go does, in words and as changes. `end` is where the line lands
-export type Outcome = { says: string | null; name?: 'connect' | 'move' | 'delete'; changes: SourceChange[]; end?: End; adds?: Adds }
+// what letting go does, in words and as changes. `end` is where the line lands,
+// and `places` that it asks what to place there
+export type Outcome = { says: string | null; name?: 'connect' | 'move' | 'delete'; changes: SourceChange[]; end?: End; adds?: Adds; places?: true }
 // a parameter the worker's draft is given for the connection
 export type Adds = { worker: string; input: string }
 // the name a new input would have, or why the draft takes none
@@ -45,10 +46,11 @@ const within = ({ x, y }: Point, box: Box) => x >= box.x && x < box.x + box.widt
 
 export type Plus = { id: string; at: Point }
 
-// where each worker that makes no loop offers a new input: below the others
+// where each worker that makes no loop offers a new input: below the others. An
+// untouched one offers the input it has
 export const plusesOf = (system: Drawn, pull: Pull, { workers }: Layout): Plus[] =>
   workers
-    .filter(({ id }) => !loops(system, pull, { worker: id, input: null }))
+    .filter(({ id }) => !system.untouched?.includes(id) && !loops(system, pull, { worker: id, input: null }))
     .map(({ id, at, ports }) => {
       const lowest = Math.max(...ports.map((port) => port.at.y))
       return { id, at: { x: at.x - 41, y: ports.length > 0 ? lowest + PORT_STEP : at.y } }
@@ -72,7 +74,7 @@ export function outcomeOf(system: Drawn, pull: Pull, target: Target, adding?: Ad
   const stays: Outcome = { says: WORDS.stays, changes: [], end: from ?? undefined }
   const freed = from ? [{ ...from, old: source, new: null }] : []
   if (target.of === 'part') return nothing(null)
-  if (target.of === 'canvas') return from ? { says: WORDS.deletes, name: 'delete', changes: freed } : nothing(null)
+  if (target.of === 'canvas') return from ? { says: WORDS.deletes, name: 'delete', changes: freed } : { says: LAB_WORDS.place.here, changes: [], places: true }
   if (target.of === 'plus') {
     const given = adding?.(target.id, source) ?? { why: WORDS.broken }
     if ('why' in given) return nothing(given.why)

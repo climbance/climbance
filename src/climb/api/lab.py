@@ -16,6 +16,14 @@ from climb.lab.applying import applied
 from climb.lab.challenges import ScenarioStore
 from climb.lab.connecting import ConnectionChanges, reconnected
 from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
+from climb.lab.placing import (
+    NewWorker,
+    RestoredWorker,
+    WorkersFull,
+    placed,
+    removed,
+    restored,
+)
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
@@ -217,6 +225,38 @@ def connections_saved(
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
+
+
+@router.post("/labs/{lab_id}/workers")
+def worker_placed(lab_id: str, body: NewWorker, root: Root, user_id: UserId) -> Lab:
+    try:
+        return placed(LabStore(root), user_id, lab_id, body)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
+    except WorkersFull as full:
+        raise HTTPException(422, str(full)) from None
+
+
+@router.delete("/labs/{lab_id}/workers/{part_id}")
+def worker_removed(lab_id: str, part_id: str, root: Root, user_id: UserId) -> Lab:
+    try:
+        return removed(LabStore(root), user_id, lab_id, part_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+@router.post("/labs/{lab_id}/workers/{part_id}/restore")
+def worker_restored(
+    lab_id: str, part_id: str, body: RestoredWorker, root: Root, user_id: UserId
+) -> Lab:
+    try:
+        return restored(LabStore(root), user_id, lab_id, part_id, body)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except (NameRefused, WorkersFull, InvalidSystem) as refused:
+        raise HTTPException(422, str(refused)) from None
 
 
 class LabSend(BaseModel):

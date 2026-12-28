@@ -47,6 +47,9 @@ export class Wires {
   // the saves the account has not confirmed, oldest first
   private unsaved: Save[] = []
   private confirmed = 0
+  // counted up as a part is added or removed, which makes a read of the lab
+  // under way older than what the page shows
+  reshaped = 0
   private saving: Promise<void> | null = null
   private failed: string | null = null
   private open = false
@@ -88,7 +91,10 @@ export class Wires {
   // tries every unsaved change now. Answers why one is not saved, or null
   async settled(): Promise<string | null> {
     const waiting = [...this.unsaved]
-    if (waiting.length === 0) return null
+    if (waiting.length === 0) {
+      await this.saving
+      return null
+    }
     await this.flush()
     return waiting.find(({ refused }) => refused !== null)?.refused ?? (this.unsaved.length > 0 ? this.failed : null)
   }
@@ -104,9 +110,28 @@ export class Wires {
     }
   }
 
+  // a change of the lab's parts, after every save made before it and ahead of
+  // those made meanwhile. `ask` answers the lab, or null where nothing changed,
+  // and `heard` takes it to the page's other parts
+  async apart(ask: () => Promise<Lab | null>, heard: (read: Lab) => void) {
+    await this.settled()
+    while (this.saving) await this.saving
+    this.saving = ask().then((read) => {
+      if (read) {
+        this.reshaped++
+        this.confirmed++
+        heard(read)
+        this.held = wiredOf(read)
+        this.show()
+      }
+      return this.saveAll()
+    })
+    await this.saving
+  }
+
   private flush(): Promise<void> {
     clearTimeout(this.timer)
-    if (this.unsaved.length === 0) return Promise.resolve()
+    if (this.unsaved.length === 0) return this.saving ?? Promise.resolve()
     this.saving ??= this.saveAll()
     return this.saving
   }

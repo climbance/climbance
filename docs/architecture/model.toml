@@ -659,6 +659,7 @@ src = [
     "src/climb/lab/hosted.py",
     "src/climb/lab/models.py",
     "src/climb/lab/open_lab.py",
+    "src/climb/lab/placing.py",
     "src/climb/lab/recorded.py",
     "src/climb/lab/running.py",
     "src/climb/lab/scenario.py",

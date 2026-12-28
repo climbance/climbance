@@ -328,7 +328,11 @@ STORED: list[Stored] = [
         structural=frozenset({"answer_x", "answer_y"}),
         elsewhere=frozenset({"workers", "inputs", "connections", "places"}),
     ),
-    Stored(LabPart, lab_parts, structural=frozenset({"lab_id", "kind", "position", "x", "y"})),
+    Stored(
+        LabPart,
+        lab_parts,
+        structural=frozenset({"lab_id", "kind", "position", "x", "y", "removed"}),
+    ),
     Stored(
         EditedWorker,
         lab_workers,

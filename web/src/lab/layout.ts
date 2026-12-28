@@ -44,6 +44,8 @@ export type Drawn = LabSystem & {
   // by worker, the inputs its draft alone has and a connection waits for, each
   // with the name the draft gives it now
   waits?: Record<string, Record<string, string>>
+  // the workers that still hold a new one's code and receive nothing
+  untouched?: string[]
 }
 
 // one input of a worker, `y` from the worker's centre. A loose one has a

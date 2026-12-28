@@ -48,6 +48,7 @@ from climb.storage import Database
 
 # as `climb.lab.system.Name`
 NAME_CHARS = 64
+TAKEN = "The lab already has a part called {}."
 
 
 class Moved(Exception):
@@ -189,15 +190,13 @@ class LabStore:
         name = named(name)
         with self.root.begin() as conn:
             # locked: of two parts given one name at once, one is refused
-            owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
-            if conn.execute(owned).first() is None:
-                raise LabMissing(lab_id)
+            locked(conn, user_id, lab_id)
             held = select(lab_parts.c.id, lab_parts.c.kind, lab_parts.c.name)
-            parts = conn.execute(held.where(lab_parts.c.lab_id == lab_id)).all()
+            parts = conn.execute(held.where(_standing(lab_id))).all()
             if (part_id, PartKind.WORKER) not in {(each.id, each.kind) for each in parts}:
                 raise LabMissing(part_id)
             if any(each.name == name and each.id != part_id for each in parts):
-                raise NameRefused(f"The lab already has a part called {name}.")
+                raise NameRefused(TAKEN.format(name))
             part = (lab_parts.c.lab_id == lab_id) & (lab_parts.c.id == part_id)
             conn.execute(update(lab_parts).where(part).values(name=name))
         return name
@@ -209,10 +208,8 @@ class LabStore:
         has a place where it stands."""
         with self.root.begin() as conn:
             # locked, so of two pages placing a new lab the first one does
-            owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
-            if conn.execute(owned).first() is None:
-                raise LabMissing(lab_id)
-            known = set(conn.scalars(select(lab_parts.c.id).where(lab_parts.c.lab_id == lab_id)))
+            locked(conn, user_id, lab_id)
+            known = set(conn.scalars(select(lab_parts.c.id).where(_standing(lab_id))))
             if unknown := places.parts.keys() - known:
                 raise LabMissing(min(unknown))
             for part_id, place in places.parts.items():
@@ -227,6 +224,18 @@ class LabStore:
                 stands = {"answer_x": places.answer.x, "answer_y": places.answer.y}
                 conn.execute(update(labs).where(lab).values(stands))
             return _places(conn, lab_id)
+
+
+def locked(conn: Connection, user_id: str, lab_id: str) -> None:
+    """Holds the user's lab until the transaction ends."""
+    owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
+    if conn.execute(owned).first() is None:
+        raise LabMissing(lab_id)
+
+
+def _standing(lab_id: str) -> ColumnElement[bool]:
+    """The lab's parts, without the removed ones."""
+    return (lab_parts.c.lab_id == lab_id) & ~lab_parts.c.removed
 
 
 def named(name: str) -> str:
@@ -374,7 +383,7 @@ def _parts(conn: Connection, table: Table, lab_id: str) -> list[dict[str, Any]]:
     query = (
         select(table, lab_parts.c.name)
         .join(lab_parts, (lab_parts.c.lab_id == table.c.lab_id) & (lab_parts.c.id == table.c.id))
-        .where(table.c.lab_id == lab_id)
+        .where(_standing(lab_id))
         .order_by(lab_parts.c.position)
     )
     return [dict(row) for row in conn.execute(query).mappings()]
@@ -391,7 +400,7 @@ def _workers(conn: Connection, lab_id: str) -> list[dict[str, Any]]:
 
 def _places(conn: Connection, lab_id: str) -> LabPlaces:
     placed = select(lab_parts.c.id, lab_parts.c.x, lab_parts.c.y).where(
-        lab_parts.c.lab_id == lab_id, lab_parts.c.x.is_not(None)
+        _standing(lab_id), lab_parts.c.x.is_not(None)
     )
     answer = select(labs.c.answer_x, labs.c.answer_y).where(labs.c.id == lab_id)
     x, y = conn.execute(answer).one()

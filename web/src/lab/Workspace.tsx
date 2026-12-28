@@ -18,7 +18,9 @@ import { Names } from '@/lab/names'
 import { parametersOf, withoutParameter, withParameter } from '@/lab/parameters'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
-import { standing, systemOf, usePlaces, type Moves } from '@/lab/places'
+import { standing, usePlaces, type Moves } from '@/lab/places'
+import { linesOf, presentIn, untouchedIn } from '@/lab/placing'
+import type { Point } from '@/lab/parts'
 import type { Adding, Adds } from '@/lab/pulling'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
@@ -84,7 +86,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   const [wires] = useState(() => new Wires(lab))
   useEffect(() => wires.start(), [wires])
   const wired = useSyncExternalStore(wires.subscribe, wires.snapshot)
-  const { places, move, rereading } = usePlaces(lab)
+  const { places, move, gain, rereading } = usePlaces(lab)
   const [history] = useState(() => new History())
   function arrange(name: string, moves: Moves, run?: string) {
     const before = standing(places, moves)
@@ -92,7 +94,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     move(moves)
     history.did({ name, undo: () => move(before), redo: () => move(moves) }, run)
   }
-  // why the latest change of a connection was not made
+  // why the latest change of a connection or of the parts was not made
   const [unwired, setUnwired] = useState<string | null>(null)
   function rewire(made: SourceChange[], refused?: () => void) {
     setUnwired(null)
@@ -176,25 +178,76 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     if (why !== null) return why
     setUnnamed(null)
     const after = naming.snapshot()[id]
-    const to = (name: string) => async () => {
-      const why = await naming.rename(id, name)
+    const taken = (why: string | null) => {
       setUnnamed(why)
       return why === null
     }
+    // of a function another device removed, never
+    const to = (name: string) => () => edits.snapshot().has(keyOf({ of: 'worker', id })) && naming.rename(id, name).then(taken)
     if (after !== before) history.did({ name: 'rename', undo: to(before), redo: to(after) })
     return null
+  }
+  // whether the account changed the lab's parts. A connection lost on the way is
+  // asked once more, since the account does nothing twice
+  async function reshape(ask: () => Promise<{ data?: Lab; error?: unknown }>) {
+    let why: string | null = null
+    setUnwired(null)
+    await wires.apart(async () => {
+      try {
+        const { data, error } = await ask().catch(ask)
+        if (data) return data
+        why = described(error)
+      } catch (failure) {
+        why = whyFailed(failure)
+      }
+      return null
+    }, (read) => {
+      gain(read.places)
+      naming.gain(read)
+      edits.hear(read)
+    })
+    if (why !== null) {
+      setUnwired(why)
+      void edits.refresh()
+    }
+    return why === null
+  }
+  async function place(at: Point, source: string | null) {
+    const id = crypto.randomUUID()
+    const path = { lab_id: lab.id, part_id: id }
+    const body = { id, place: at, source }
+    if (!(await reshape(() => api.POST('/api/labs/{lab_id}/workers', { params: { path }, body })))) return
+    edit(id)
+    let had = linesOf(wires.snapshot(), id)
+    history.did({
+      name: 'place',
+      async undo() {
+        followed.current()
+        await edits.settled({ of: 'worker', id })
+        return reshape(() => {
+          // gone already where an earlier try was stored
+          if (edits.snapshot().has(keyOf({ of: 'worker', id }))) had = linesOf(wires.snapshot(), id)
+          return api.DELETE('/api/labs/{lab_id}/workers/{part_id}', { params: { path } })
+        })
+      },
+      redo: () => reshape(() => api.POST('/api/labs/{lab_id}/workers/{part_id}/restore', { params: { path }, body: had })),
+    })
   }
   const [edits] = useState(
     () =>
       new Edits(lab, {
         ...ACCOUNT,
         async read(id) {
-          const [hearPlaces, hearNames, hearWires] = [rereading(), naming.rereading(), wires.rereading()]
-          const read = await ACCOUNT.read(id)
-          hearPlaces(read.places)
-          hearNames(read)
-          hearWires(read)
-          return read
+          for (;;) {
+            const before = wires.reshaped
+            const [hearPlaces, hearNames, hearWires] = [rereading(), naming.rereading(), wires.rereading()]
+            const read = await ACCOUNT.read(id)
+            if (before !== wires.reshaped) continue
+            hearPlaces(read.places)
+            hearNames(read)
+            hearWires(read)
+            return read
+          }
         },
       }),
   )
@@ -259,12 +312,27 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       followed.current()
     }
   }, [])
-  const system = useMemo(
-    () => ({ ...systemOf(lab), ...wired, names, takes, waits: JSON.parse(waiting) }),
-    [lab, wired, names, takes, waiting],
-  )
+  // as texts, so a move or a letter typed lays nothing out again
+  const present = JSON.stringify(presentIn(lab, Object.keys(takes), places.parts, names))
+  const untouched = JSON.stringify(untouchedIn(parts.values(), wired))
+  const system = useMemo(() => {
+    const { inputs, workers }: ReturnType<typeof presentIn> = JSON.parse(present)
+    const stands = (id: string) => inputs.includes(id) || workers.includes(id)
+    return {
+      inputs,
+      workers: Object.fromEntries(workers.map((id) => [id, ''])),
+      connections: wired.connections.filter(({ source, worker }) => stands(source) && stands(worker)),
+      output: wired.output !== null && stands(wired.output) ? wired.output : null,
+      names,
+      takes,
+      waits: JSON.parse(waiting),
+      untouched: JSON.parse(untouched),
+    }
+  }, [present, wired, names, takes, waiting, untouched])
   const conflicts = edits.conflicts()
-  const [part, setPart] = useState<Part | null>(null)
+  const [chosen, setPart] = useState<Part | null>(null)
+  // none once its function is removed
+  const part = chosen && (chosen.of === 'answer' || parts.has(keyOf({ ...chosen, of: chosen.of === 'output' ? 'worker' : chosen.of }))) ? chosen : null
   // the pane a phone shows
   const [show, setShow] = useState({ name: LAB_WORDS.system as string, at: 0 })
   const heading = useRef<HTMLHeadingElement>(null)
@@ -328,6 +396,12 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     heading.current?.focus()
   }
 
+  // opens a function on its name
+  function edit(id: string) {
+    select({ of: 'worker', id })
+    setNamed(id)
+  }
+
   // back to the press the part was opened with
   function leave() {
     if (!part) return
@@ -353,7 +427,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     const why = 'why' in done ? done.why : done.ended === 'moved' ? LAB_WORDS.reapply : LAB_WORDS.conflict.says(names[of.id])
     // a conflict shows both versions, which say it already
     if (done.ended !== 'conflict') {
-      const text = done.ended === 'refused' ? done.text : edits.snapshot().get(keyOf(of))!.text
+      const text = done.ended === 'refused' ? done.text : (edits.snapshot().get(keyOf(of))?.text ?? '')
       setUnapplied((held) => ({ ...held, [of.id]: { why, text } }))
     }
     return why
@@ -393,7 +467,10 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         setUnwired(null)
         return setRefused(unsaved)
       }
-      const versions = { ...edits.versions(), names: naming.snapshot(), ...wires.snapshot() }
+      const shown = edits.versions()
+      // a removed function keeps its name here
+      const named = Object.entries(naming.snapshot()).filter(([id]) => id in shown.workers || id in shown.inputs)
+      const versions = { ...shown, names: Object.fromEntries(named), ...wires.snapshot() }
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
@@ -452,6 +529,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   )
   // why the open draft was refused, until it changes
   const refusal = part ? unapplied[part.id] : undefined
+  // the latest request can name a function removed since
+  const called = useMemo(() => ({ ...latest?.system.names, ...names }), [latest, names])
   const why = part && refusal?.text === draft.workers[part.id] ? (refusal?.why ?? null) : null
   const canvas = (
     // a phone scrolls it, since an open goal leaves the diagram too little height
@@ -467,10 +546,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         tiers={tiers}
         selected={part}
         onSelect={select}
-        onName={(id) => {
-          select({ of: 'worker', id })
-          setNamed(id)
-        }}
+        onName={edit}
+        onPlace={(at, source) => void place(at, source)}
         edited={edited}
         workers={codes}
         inputs={inputs.values}
@@ -530,7 +607,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
           {latest ? (
             <>
               <h2 className="text-meta font-medium">{LAB_WORDS.answer}</h2>
-              <Answer latest={latest} names={names} />
+              <Answer latest={latest} names={called} />
             </>
           ) : (
             <p className="text-meta text-muted-foreground sm:py-2">{LAB_WORDS.empty}</p>
@@ -543,7 +620,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     <PartPanel
       lab={lab.id}
       part={part}
-      names={names}
+      names={called}
       naming={named !== null && part?.id === named}
       onNaming={(on) => setNamed(on && part ? part.id : null)}
       onRename={rename}

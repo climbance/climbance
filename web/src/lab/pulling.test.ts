@@ -39,7 +39,7 @@ it.each<[string, Pull, Target, string | null, unknown[]]>([
   ['the answer', from('c'), { of: 'end', end: ANSWER }, WORDS.replaces('ranker'), [{ ...ANSWER, old: 'b', new: 'c' }]],
   ['the answer, from a lab input', from('text'), { of: 'end', end: ANSWER }, WORDS.noInput, []],
   ['a lost input', from('a'), at('b', 'old'), WORDS.gone, []],
-  ['empty canvas', from('a'), { of: 'canvas' }, null, []],
+  ['empty canvas', from('a'), { of: 'canvas' }, LAB_WORDS.place.here, []],
   ['another part', MOVED, { of: 'part' }, null, []],
   ['its own input', MOVED, at('b', 'x'), WORDS.stays, []],
   ['the body it ended at', MOVED, { of: 'worker', id: 'b' }, WORDS.stays, []],
@@ -100,4 +100,8 @@ it('offers a new input below the others, but to no function it would loop throug
 it('takes no connection to an input that waits for its code', () => {
   const waits = { ...SYSTEM, waits: { b: { old: 'old' } } }
   expect(outcomeOf(waits, from('a'), at('b', 'old')).says).toBe(LAB_WORDS.waiting.pointed)
+})
+
+it('offers no second input on a function no one has touched', () => {
+  expect(plusesOf({ ...SYSTEM, untouched: ['c'] }, from('b'), LAYOUT)).toEqual([])
 })

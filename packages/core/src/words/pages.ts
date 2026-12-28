@@ -125,6 +125,13 @@ export const LAB_WORDS = {
     broken: 'The first line of its code has to be fixed before it can take an input',
     undecided: 'Choose a version of its code before it can take an input',
   },
+  // of a new part on the canvas
+  place: {
+    function: 'Function',
+    start: 'Place a function',
+    // beside a connection let go there, and of the menu that opens
+    here: 'Choose what to place here',
+  },
   // of the inputs a connection waits for the code to have
   waiting: {
     pointed: 'Apply the code to connect',
@@ -154,7 +161,9 @@ export const LAB_WORDS = {
   redoes: (change: string | null) => (change ? `Redo ${change}` : 'Nothing to redo'),
   versions: 'Versions',
   listing: 'Loading…',
-  version: (number: number, when: string) => `Version ${number} · ${number === 1 ? 'starter' : when}`,
+  // of a new function, before a request
+  unversioned: 'No request has run this function yet.',
+  version: (number: number, when: string) => `Version ${number} · ${number === 1 ? 'first' : when}`,
   refreshed: 'The lab changed on another device, and the page now shows it. Send the request again.',
   send: 'Send the request',
   sending: 'The system is working…',

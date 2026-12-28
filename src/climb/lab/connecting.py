@@ -6,12 +6,15 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, delete, insert, select, update
 
-from climb.lab.current import LabMissing, LabStore, Moved
-from climb.lab.store import owned_labs
+from climb.lab.current import LabMissing, LabStore, Moved, locked
 from climb.lab.system import Connection as SystemConnection
 from climb.lab.system import InvalidSystem, Name, System, WorkerInputs, startable
 from climb.lab.table import lab_connections, labs
 from climb.schema.lab import Lab, LabConnections
+
+# a worker's input, and the source of each
+type End = tuple[str, str]
+type Lines = dict[End, str]
 
 
 class SourceChange(BaseModel):
@@ -50,21 +53,19 @@ def reconnected(
     another source than the page showed."""
     with store.root.begin() as conn:
         # locked: of two devices' changes that close a loop, one is refused
-        owned = owned_labs(user_id).where(labs.c.id == lab_id).with_for_update()
-        if conn.execute(owned).first() is None:
-            raise LabMissing(lab_id)
+        locked(conn, user_id, lab_id)
         lab = store.read(conn, labs.c.id == lab_id)[0]
         _known(lab, changes)
         held = {(each.worker, each.input): each.source for each in lab.connections}
         output = _changed(lab.output, changes.answer) if changes.answer else lab.output
-        after: dict[tuple[str, str], str | None] = {**held}
+        after: dict[End, str | None] = {**held}
         for each in changes.inputs:
             after[each.worker, each.input] = _changed(held.get((each.worker, each.input)), each)
         lines = {end: source for end, source in after.items() if source is not None}
         # a line taken away closes no loop, and can be how one is repaired
         if lines.items() - held.items():
-            _refuse_loop(lab, lines)
-        _store(conn, lab_id, held, lines)
+            refuse_loop(lab, lines)
+        store_lines(conn, lab_id, held, lines)
         if output != lab.output:
             conn.execute(update(labs).where(labs.c.id == lab_id).values(output=output))
         now = store.read(conn, labs.c.id == lab_id)[0]
@@ -89,7 +90,7 @@ def _changed(held: str | None, change: SourceChange) -> str | None:
     return change.new
 
 
-def _refuse_loop(lab: Lab, lines: dict[tuple[str, str], str]) -> None:
+def refuse_loop(lab: Lab, lines: Lines) -> None:
     takes: WorkerInputs = {each.id: each.inputs for each in lab.workers}
     system = System(
         inputs=[each.id for each in lab.inputs],
@@ -103,11 +104,11 @@ def _refuse_loop(lab: Lab, lines: dict[tuple[str, str], str]) -> None:
     startable(system, takes)
 
 
-def _store(
+def store_lines(
     conn: Connection,
     lab_id: str,
-    held: dict[tuple[str, str], str],
-    lines: dict[tuple[str, str], str],
+    held: Lines,
+    lines: Lines,
 ) -> None:
     of = lab_connections.c
     last = select(of.position).where(of.lab_id == lab_id).order_by(of.position.desc()).limit(1)

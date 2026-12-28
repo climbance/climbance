@@ -10,7 +10,7 @@ import { arranged } from '@/lab/arrange'
 import { goalFolded } from '@/lab/folded'
 import { LabPage } from '@/lab/LabPage'
 
-const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn() }))
+const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
@@ -1015,6 +1015,98 @@ it('deletes a connection whose end is pulled off, and undoes it unless another d
   await page.send()
   expect([alert(page), recorded!.system.connections]).toEqual([undefined, theirs])
   expect(labelled(page, LAB_WORDS.undoes(null))).toBeTruthy()
+})
+
+// the account adds, removes and brings back functions as the engine does
+function takesFunctions() {
+  const gone = new Map<string, Lab['workers'][number]>()
+  const lab = () => ({ data: account, response: { status: 200 } })
+  type Asked = { params: { path: { part_id: string } }; body: { id: string; place: { x: number; y: number }; source: string | null; connections: Lab['connections'] } }
+  const others = api.POST.getMockImplementation()!
+  api.POST.mockImplementation(async (path: string, asked: Asked) => {
+    const { params, body } = asked
+    if (path === '/api/labs/{lab_id}/workers') {
+      const code = 'def run(value):\n    return value\n'
+      const made = { id: body.id, name: 'function', code, version: 1, draft: code, draft_version: 1, inputs: [{ name: 'value', optional: false }] }
+      account = { ...account, workers: [...account.workers, made], places: { ...account.places, parts: { ...account.places.parts, [body.id]: body.place } } }
+      return lab()
+    }
+    if (!path.endsWith('/restore')) return others(path, asked)
+    const back = gone.get(params.path.part_id)!
+    if (account.workers.some(({ name }) => name === back.name)) return refusal('taken')
+    account = { ...account, workers: [...account.workers, back], connections: [...account.connections, ...body.connections] }
+    return lab()
+  })
+  api.DELETE.mockImplementation(async (_: string, { params }: Asked) => {
+    const { part_id: id } = params.path
+    gone.set(id, account.workers.find((each) => each.id === id)!)
+    account = {
+      ...account,
+      workers: account.workers.filter((each) => each.id !== id),
+      connections: account.connections.filter(({ source, worker }) => source !== id && worker !== id),
+    }
+    return lab()
+  })
+}
+const placeOne = async (page: Page) => {
+  await act(async () => page.host.querySelector<HTMLElement>(`[title="${LAB_WORDS.place.start}"]`)!.click())
+  await act(async () => page.host.querySelector<HTMLElement>(`section[aria-label=${LAB_WORDS.system}]`)!.click())
+}
+const functions = (page: Page) => page.names().filter((each) => each!.startsWith(LAB_WORDS.part.worker('function')))
+
+it('places a function, and undoes it with the code typed since', async () => {
+  const page = await render(SINGLE)
+  takesFunctions()
+  await placeOne(page)
+  expect(functions(page)).toHaveLength(1)
+  expect((document.activeElement as HTMLInputElement).value).toBe('function')
+  await page.edit(1)
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true })
+  expect(functions(page)).toEqual([])
+  expect(page.panel().textContent).toContain(LAB_WORDS.choose)
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true, shiftKey: true })
+  expect(functions(page)).toEqual([`${LAB_WORDS.part.worker('function')}, ${LAB_WORDS.unconnected(['value'])}, ${LAB_WORDS.edited.worker}`])
+})
+
+it('says why a function cannot come back, and offers it again', async () => {
+  const page = await render(SINGLE)
+  takesFunctions()
+  await placeOne(page)
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true })
+  changed('a', () => ({ name: 'function' }))
+  await pressKey(page.part('worker-a'), { key: 'z', metaKey: true, shiftKey: true })
+  expect(alert(page)).toBe('taken')
+  expect(labelled(page, LAB_WORDS.redoes('place'))).toBeTruthy()
+})
+
+it('asks again for a function whose answer was lost, by the same id', async () => {
+  const page = await render(SINGLE)
+  takesFunctions()
+  const answers = api.POST.getMockImplementation()!
+  api.POST.mockImplementationOnce(async () => Promise.reject(new TypeError()))
+  api.POST.mockImplementation(answers)
+  await placeOne(page)
+  const [first, second] = api.POST.mock.calls
+  expect(first).toEqual(second)
+  expect(functions(page)).toHaveLength(1)
+})
+
+it('drops a function another device removed, and shows one it placed', async () => {
+  const page = await render(CHAIN)
+  takesFunctions()
+  await page.open('worker-b')
+  const added = { ...account.workers[1], id: 'c', name: 'function' }
+  account = {
+    ...account,
+    output: null,
+    workers: [account.workers[0], added],
+    connections: account.connections.slice(0, 1),
+    places: { ...account.places, parts: { ...account.places.parts, c: { x: 40, y: 0 } } },
+  }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(page.part('worker-b')).toBeNull()
+  expect(functions(page)).toHaveLength(1)
+  expect(page.panel().textContent).toContain(LAB_WORDS.choose)
 })
 
 it('sends nothing while a changed connection cannot be saved', async () => {

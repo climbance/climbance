@@ -80,8 +80,16 @@ lab_parts = Table(
     Column("position", Integer, nullable=False),
     Column("x", Integer),
     Column("y", Integer),
+    # taken off the canvas, and kept for an undo
+    Column("removed", Boolean, nullable=False, server_default="false"),
     CheckConstraint("(x IS NULL) = (y IS NULL)", name="placed_whole"),
-    UniqueConstraint("lab_id", "name"),
+)
+Index(
+    "lab_parts_name_idx",
+    lab_parts.c.lab_id,
+    lab_parts.c.name,
+    unique=True,
+    postgresql_where=text("NOT removed"),
 )
 
 lab_workers = Table(

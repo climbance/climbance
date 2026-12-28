@@ -52,6 +52,12 @@ export class Names {
     }
   }
 
+  // takes the names of the parts this page has not heard of
+  gain(read: Lab) {
+    this.confirmed++
+    this.show({ ...namesOf(read), ...this.shown })
+  }
+
   private show(next: Naming) {
     // the same object while no name changed, so nothing is laid out again
     if (JSON.stringify(next) === JSON.stringify(this.shown)) return

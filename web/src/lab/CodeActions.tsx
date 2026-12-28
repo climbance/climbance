@@ -86,7 +86,7 @@ export function CodeActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-96 w-auto min-w-48">
-          {Array.isArray(listed) ? (
+          {Array.isArray(listed) && listed.length > 0 ? (
             listed.map(({ number, code, created_at }) => (
               <DropdownMenuItem key={number} onSelect={() => replace(code)}>
                 <Check aria-hidden className={code === text ? '' : 'invisible'} />
@@ -94,7 +94,7 @@ export function CodeActions({
               </DropdownMenuItem>
             ))
           ) : (
-            <DropdownMenuItem disabled>{listed ?? LAB_WORDS.listing}</DropdownMenuItem>
+            <DropdownMenuItem disabled>{Array.isArray(listed) ? LAB_WORDS.unversioned : (listed ?? LAB_WORDS.listing)}</DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

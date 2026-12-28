@@ -57,19 +57,16 @@ export class Edits {
   constructor(lab: Lab, account: Account) {
     this.lab = lab.id
     this.account = account
-    this.parts = new Map(
-      versionsOf(lab).map(([part, saved, applied]) => {
-        const kept = this.kept(part)
-        const held: Edited = { part, text: kept?.text ?? saved.text, saved, applied, replaced: 0 }
-        if (kept) this.written.set(this.key(part), kept.text)
-        // an edit an earlier visit never saw confirmed, on a version since passed
-        const passed = kept && kept.text !== saved.text && kept.version !== saved.version
-        return [
-          keyOf(part),
-          passed ? { ...held, saved: { text: saved.text, version: kept.version }, conflict: saved } : held,
-        ]
-      }),
-    )
+    this.parts = new Map(versionsOf(lab).map((each) => [keyOf(each[0]), this.opened(...each)]))
+  }
+
+  private opened(part: Editable, saved: Version, applied?: Applied): Edited {
+    const kept = this.kept(part)
+    const held: Edited = { part, text: kept?.text ?? saved.text, saved, applied, replaced: 0 }
+    if (kept) this.written.set(this.key(part), kept.text)
+    // an edit an earlier visit never saw confirmed, on a version since passed
+    const passed = kept && kept.text !== saved.text && kept.version !== saved.version
+    return passed ? { ...held, saved: { text: saved.text, version: kept.version }, conflict: saved } : held
   }
 
   subscribe = (listener: () => void) => {
@@ -151,9 +148,18 @@ export class Edits {
     return run
   }
 
+  // once nothing typed into the part is on its way to the account
+  async settled(part: Editable) {
+    await this.flush()
+    await this.applying.get(keyOf(part))
+  }
+
   private async applyOne(part: Editable): Promise<Applying> {
     await this.flush()
-    const { text, saved, applied, conflict } = this.parts.get(keyOf(part))!
+    const held = this.parts.get(keyOf(part))
+    // removed on another device
+    if (!held) return { ended: 'moved' }
+    const { text, saved, applied, conflict } = held
     if (conflict) return { ended: 'conflict' }
     if (saved.text === applied?.text && saved.text === text) return { ended: 'applied' }
     // typed on during the save is no failure: the draft saved is applied
@@ -162,10 +168,12 @@ export class Edits {
       const now = await this.account.apply(this.lab, part, saved.version)
       if (now === null) {
         await this.refresh()
-        return { ended: this.parts.get(keyOf(part))!.conflict ? 'conflict' : 'moved' }
+        return { ended: this.parts.get(keyOf(part))?.conflict ? 'conflict' : 'moved' }
       }
       if ('refused' in now) return { ended: 'refused', why: now.refused, text: saved.text }
-      this.put({ ...this.parts.get(keyOf(part))!, applied: now })
+      const after = this.parts.get(keyOf(part))
+      if (!after) return { ended: 'moved' }
+      this.put({ ...after, applied: now })
       return { ended: 'applied' }
     } catch (failure) {
       return { ended: 'failed', why: whyFailed(failure) }
@@ -175,7 +183,7 @@ export class Edits {
   // what other devices saved, leaving the parts edited here alone
   async refresh() {
     try {
-      this.merge(await this.account.read(this.lab))
+      this.hear(await this.account.read(this.lab))
     } catch {
       return // the next save says why
     }
@@ -189,15 +197,17 @@ export class Edits {
         const { part, text, saved } = next
         const version = await this.account.save(this.lab, part, text, saved.version)
         if (version === null) {
-          this.merge(await this.account.read(this.lab))
-          const now = this.parts.get(keyOf(part))!
+          this.hear(await this.account.read(this.lab))
+          const now = this.parts.get(keyOf(part))
+          if (!now) continue
           // refused for no newer version, so another try would never end
           if (!now.conflict && now.saved.version === saved.version && now.text !== now.saved.text)
             throw new Error('The lab was replaced. Reload the page.')
           continue
         }
         // typed on meanwhile: the part stays unsaved, on the new version
-        this.put({ ...this.parts.get(keyOf(part))!, saved: { text, version } })
+        const now = this.parts.get(keyOf(part))
+        if (now) this.put({ ...now, saved: { text, version } })
       }
       this.fail(null)
     } catch (failure) {
@@ -206,10 +216,20 @@ export class Edits {
     }
   }
 
-  private merge(lab: Lab) {
-    for (const [part, saved, applied] of versionsOf(lab)) {
+  // the lab as the account holds it, with the parts added and removed since
+  hear(lab: Lab) {
+    const read = versionsOf(lab)
+    const keys = new Set(read.map(([part]) => keyOf(part)))
+    if ([...this.parts.keys()].some((key) => !keys.has(key))) {
+      this.parts = new Map([...this.parts].filter(([key]) => keys.has(key)))
+      this.tell()
+    }
+    for (const [part, saved, applied] of read) {
       const held = this.parts.get(keyOf(part))
-      if (!held) continue
+      if (!held) {
+        this.put(this.opened(part, saved, applied))
+        continue
+      }
       // read before an apply that has since been confirmed
       const passed = held.applied && applied && applied.version < held.applied.version
       this.put({ ...merged(held, saved), applied: passed ? held.applied : applied })

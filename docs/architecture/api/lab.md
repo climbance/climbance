@@ -47,7 +47,8 @@ A user can have several labs, each with its own system and history. The tables
   per kind the rest.** A connection can start at a part of any kind, and a
   foreign key needs one table to point to.
 - **An id is unique within its lab, and so is a name.** The engine mints the
-  ids as it copies a scenario. A scenario names its parts, since people write
+  ids as it copies a scenario, and the page that of [a function it
+  adds](lab-placing.md). A scenario names its parts, since people write
   it.
 - **`PUT /api/labs/{lab_id}/places` saves where parts stand on the canvas**, for
   every part moved together. `lab_parts` holds a part's place, and `labs` holds
