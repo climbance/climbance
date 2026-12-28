@@ -12,7 +12,7 @@ from climb.ids import new_id
 from climb.lab.scoring import CASES, RIGHT, Scoring
 from climb.lab.steps import Busy, RequestOver, locked_clock
 from climb.lab.store import owned_labs, revised
-from climb.lab.system import System, WorkerInputs
+from climb.lab.system import System
 from climb.lab.table import (
     lab_check_cases,
     lab_checks,
@@ -82,7 +82,6 @@ class CheckStore:
         lab_id: str,
         client_id: str,
         system: System,
-        worker_inputs: WorkerInputs,
         requirements: list[str],
         scoring: Scoring,
     ) -> str:
@@ -96,7 +95,7 @@ class CheckStore:
             conn.execute(
                 insert(lab_checks).values(
                     id=check_id, created_at=datetime.now(UTC), lab_id=lab_id, client_id=client_id,
-                    revision_id=revised(conn, lab_id, system, worker_inputs),
+                    revision_id=revised(conn, lab_id, system),
                     state=CheckState.RUNNING, started=at, requirements=requirements,
                     large_model_at=limit and limit[0], large_model_cases=limit and limit[1],
                 )

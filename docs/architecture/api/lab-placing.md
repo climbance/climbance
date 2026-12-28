@@ -60,6 +60,6 @@ lost changes nothing.
   where the lab is full.
 - **A running request finishes with the system it started with**, and earlier
   requests still open. They read the lab's revisions, which no removal changes.
-- **An export leaves a removed function out**, since it holds the lab as it is.
-  Its code is in the export where a request ran it. Erasing the account deletes
-  it.
+- **An export leaves a removed function out of the lab**, which it holds as it
+  is. The function's revisions are in the export. Erasing the account deletes
+  them.

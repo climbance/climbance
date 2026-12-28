@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from helpers import browsing
 from pydantic import JsonValue
-from sqlalchemy import delete, update
+from sqlalchemy import delete, text, update
 
 from climb.broker import create_app
 from climb.broker.container import LAB_ENTRY
@@ -38,7 +38,6 @@ from climb.lab.table import (
     lab_connections,
     lab_inputs,
     lab_parts,
-    lab_worker_inputs,
     lab_workers,
     labs,
 )
@@ -125,7 +124,9 @@ def versions(lab: dict[str, Any]) -> dict[str, Any]:
     """What a page showing the lab sends with a request."""
     kinds = ("workers", "inputs")
     names = {each["id"]: each["name"] for of in kinds for each in lab[of]}
-    return {of: {each["id"]: each["version"] for each in lab[of]} for of in kinds} | {
+    return {
+        "workers": {each["id"]: each["worker_revision"] for each in lab["workers"]},
+        "inputs": {each["id"]: each["version"] for each in lab["inputs"]},
         "names": names,
         "connections": lab["connections"],
         "output": lab["output"],
@@ -149,8 +150,11 @@ def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
     part's id is its name."""
     root, lab_id = client.app.state.root, current(client)["id"]
     with root.begin() as conn:
-        for table in (lab_connections, lab_inputs, lab_worker_inputs, lab_workers, lab_parts):
+        # past the keys: earlier requests name the revisions of these parts
+        conn.execute(text("SET LOCAL session_replication_role = replica"))
+        for table in (lab_connections, lab_inputs, lab_workers, lab_parts):
             conn.execute(delete(table).where(table.c.lab_id == lab_id))
+        conn.execute(text("SET LOCAL session_replication_role = origin"))
         conn.execute(update(labs).where(labs.c.id == lab_id).values(output=system.output))
         filled(conn, lab_id, system, inputs or {"n": 3}, taken(system))
     return lab_id

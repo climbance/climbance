@@ -10,15 +10,12 @@ of this application.
   alone, and a signed-in learner receives 404.
 - **The feature check sits on the router**, so a route added later is guarded
   without a check of its own.
-- **`GET …/workers/{id}/revisions` lists each different code the worker had
-  in the lab's revisions**, numbered from 1, oldest first. Code no request ran
-  is not listed.
 
 ## A user's labs
 
 A user can have several labs, each with its own system and history. The tables
-`labs`, `lab_parts`, `lab_workers`, `lab_worker_inputs`, `lab_inputs` and
-`lab_connections` hold them, edited in place.
+`labs`, `lab_parts`, `lab_workers`, `lab_inputs` and `lab_connections` hold
+them, edited in place.
 
 - **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
   when it is created and when a request is sent. An edit does not count, since
@@ -112,8 +109,9 @@ scenario its lab came from.
   lab.
 - **A lab whose scenario the store lacks still opens**, with `about` null. The
   stored id is no foreign key, since the open lab has no row.
-- **A new lab records the system as its first revision**, so a worker's
-  versions begin with its first code.
+- **A new lab records the system as its first revision**, and the code of each
+  worker as that [worker's first
+  revision](lab-code.md#the-revisions-of-a-worker).
 
 ## A request through a system
 
@@ -132,10 +130,10 @@ and answers from the record. The engine names no particular system.
 }
 ```
 
-- **A request names the version of each part its page shows**, a worker's being
-  that of its applied code, with the names and the connections. A lab that
-  differs refuses the request with a 409. The request would otherwise run a
-  system the page does not show.
+- **A request names each worker's revision and each input's version as its page
+  shows them**, with the names and the connections. A lab that differs refuses
+  the request with a 409. The request would otherwise run a system the page does
+  not show.
 - **A connection starts at a system input or at a worker, and ends at one
   named input of a worker.** It delivers the value unchanged. The store
   refuses a connection from or to a part the lab does not have.

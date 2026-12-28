@@ -79,7 +79,7 @@ class LabChecks:
         check = self._runs.checking[lab_id] = Checking()
         self._systems[lab_id] = runs(lab)
         try:
-            begun = lab_id, client_id, system, takes, requirements, scoring
+            begun = lab_id, client_id, system, requirements, scoring
             check_id = await run_sync(self._store.begin, *begun)
         except BaseException:
             self._left(lab_id, check)

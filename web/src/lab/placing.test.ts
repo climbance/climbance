@@ -8,7 +8,7 @@ const part = (text: string, code = text, inputs = ['value']): Edited => ({
   part: { of: 'worker', id: 'a' },
   text,
   saved: { text, version: 1 },
-  applied: { text: code, version: 1, inputs: inputs.map((name) => ({ name, optional: false })) },
+  applied: { text: code, revision: 1, inputs: inputs.map((name) => ({ name, optional: false })) },
   replaced: 0,
 })
 const line = { source: 'text', worker: 'a', input: 'value' }

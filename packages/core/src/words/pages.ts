@@ -166,7 +166,6 @@ export const LAB_WORDS = {
   versions: 'Versions',
   listing: 'Loading…',
   // of a new function, before a request
-  unversioned: 'No request has run this function yet.',
   version: (number: number, when: string) => `Version ${number} · ${number === 1 ? 'first' : when}`,
   refreshed: 'The lab changed on another device, and the page now shows it. Send the request again.',
   send: 'Send the request',

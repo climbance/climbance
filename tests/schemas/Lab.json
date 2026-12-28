@@ -30,17 +30,17 @@
           "title": "Name",
           "type": "string"
         },
-        "version": {
-          "title": "Version",
+        "worker_revision": {
+          "title": "Worker Revision",
           "type": "integer"
         }
       },
       "required": [
         "id",
         "name",
+        "worker_revision",
         "code",
         "inputs",
-        "version",
         "draft",
         "draft_version"
       ],

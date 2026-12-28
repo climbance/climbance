@@ -57,7 +57,7 @@ export type LabPlaces = components['schemas']['LabPlaces']
 export type LabSystem = components['schemas']['System']
 export type LabRequest = components['schemas']['RecordedRequest']
 export type LabCheck = components['schemas']['RecordedCheck']
-export type WorkerRevision = components['schemas']['WorkerRevision']
+export type WorkerRevision = components['schemas']['LabWorkerRevision']
 export type Trace = components['schemas']['RecordedTrace']
 export type ModelCall = components['schemas']['RecordedCall']
 

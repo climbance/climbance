@@ -141,8 +141,7 @@ A request is recorded as it runs, one transaction a step.
 |---|---|
 | `lab_revisions` | One version of a system, once per lab, and its output worker |
 | `lab_revision_parts` | Each input and each worker of a revision, with its id and its name then |
-| `lab_revision_workers` | The code of each worker of a revision |
-| `lab_revision_worker_inputs` | Each input of that code, and whether it has a default |
+| `lab_revision_workers` | The [revision of each worker](lab-code.md#the-revisions-of-a-worker) in a revision of the lab |
 | `lab_revision_connections` | Each connection of a revision |
 | `lab_requests` | The revision a request runs on, its state, and when it started and ended |
 | `lab_operations` | Each operation: its worker, state, start, end and error |

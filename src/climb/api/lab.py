@@ -33,9 +33,9 @@ from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
 from climb.lab.session import SandboxBusy, SessionFailed
 from climb.lab.steps import Busy
-from climb.lab.store import LabHistory, WorkerRevision
+from climb.lab.store import LabHistory
 from climb.lab.system import InvalidSystem
-from climb.schema.lab import EditedWorker, Lab, LabConnections, LabPlaces, Place
+from climb.schema.lab import EditedWorker, Lab, LabConnections, LabPlaces, LabWorkerRevision, Place
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
 
@@ -163,6 +163,8 @@ class DraftApply(BaseModel):
 
     # of the draft the page shows, which is the one applied
     draft_version: int
+    # the one the page shows, whose place the draft takes
+    worker_revision: int
 
 
 # async: loading the code waits on the broker, `api/README.md`, Routes that wait
@@ -173,7 +175,13 @@ async def draft_applied(
     broker = os.environ.get("CLIMB_BROKER")
     try:
         worker = await applied(
-            LabStore(root), user_id, lab_id, part_id, body.draft_version, broker=broker
+            LabStore(root),
+            user_id,
+            lab_id,
+            part_id,
+            body.draft_version,
+            body.worker_revision,
+            broker=broker,
         )
         await checks.edited(user_id, lab_id)
         return worker
@@ -447,7 +455,7 @@ def _event(told: Told | None, before: Told | None) -> str:
 @router.get("/labs/{lab_id}/workers/{part_id}/revisions")
 def worker_revisions(
     lab_id: str, part_id: str, root: Root, user_id: UserId
-) -> list[WorkerRevision]:
+) -> list[LabWorkerRevision]:
     try:
         lab = LabStore(root).get(user_id, lab_id)
         if part_id not in {each.id for each in lab.workers}:

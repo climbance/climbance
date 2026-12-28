@@ -14,6 +14,7 @@ async def applied(
     lab_id: str,
     part_id: str,
     draft_version: int,
+    worker_revision: int,
     *,
     broker: str | None = None,
 ) -> EditedWorker:
@@ -23,7 +24,9 @@ async def applied(
     # also an apply repeated after its answer was lost
     if worker.draft == worker.code:
         return worker
+    if worker.worker_revision != worker_revision:
+        raise Moved(part_id)
     inputs = await inputs_of(part_id, worker.name, worker.draft, broker=broker)
     # the code that loaded: the draft can have changed meanwhile
-    await run_sync(labs.apply_code, user_id, lab_id, part_id, worker.draft, inputs, worker.version)
+    await run_sync(labs.apply_code, user_id, lab_id, part_id, worker.draft, inputs, worker_revision)
     return await run_sync(labs.worker, user_id, lab_id, part_id)

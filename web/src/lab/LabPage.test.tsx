@@ -95,7 +95,7 @@ const OPEN = { title: 'Add one', description: 'Try things.', goal: null as strin
 let about: typeof OPEN | null = OPEN
 // what each call sent and got back, by its id
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
-// each code its worker ran with, oldest first
+// each code its worker had applied, oldest first
 let revisions: Record<string, string[]>
 // the inputs of a function's code: those its connections reach
 const takes = (links: LabSystem['connections'], id: string) =>
@@ -105,7 +105,7 @@ const lab = (shown: LabSystem, samples: LabRequest['inputs']): Lab => {
   return {
   places: arranged({ ...shown, takes: Object.fromEntries(Object.keys(workers).map((id) => [id, takes(connections, id)])) }, LAB_WORDS.answer),
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
-  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1, inputs: takes(connections, id), draft: code, draft_version: 1 })),
+  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, worker_revision: 1, inputs: takes(connections, id), draft: code, draft_version: 1 })),
   inputs: inputs.map((id) => {
     const text = typeof samples[id] === 'string'
     return { id, name: titled(id), version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[id]) : JSON.stringify(samples[id]) }
@@ -138,7 +138,7 @@ const typedElsewhere = (id: string, draft: string) =>
 // and its apply
 const elsewhere = (id: string, code: string) => {
   typedElsewhere(id, code)
-  changed(id, ({ version }) => ({ code, version: version + 1 }))
+  changed(id, ({ worker_revision }) => ({ code, worker_revision: worker_revision + 1 }))
 }
 const APPLY = '/api/labs/{lab_id}/workers/{part_id}/apply'
 const sends = () => api.POST.mock.calls.filter(([path]) => path !== APPLY)
@@ -192,15 +192,16 @@ beforeEach(() => {
     account = { ...account, inputs: account.inputs.map((each) => (each === held ? saved : each)) }
     return { data: { version: saved.version }, response: { status: 200 } }
   })
-  api.POST.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft_version: number; versions: { workers: Record<string, number>; connections: Lab['connections']; output: string | null } } }) => {
+  api.POST.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft_version: number; worker_revision: number; versions: { workers: Record<string, number>; connections: Lab['connections']; output: string | null } } }) => {
     if (path !== APPLY)
-      return account.workers.every(({ id, version }) => body.versions.workers[id] === version) &&
+      return account.workers.every(({ id, worker_revision }) => body.versions.workers[id] === worker_revision) &&
         JSON.stringify([body.versions.connections, body.versions.output]) === JSON.stringify([account.connections, account.output])
         ? answer()
         : REFUSED
     const { part_id: id } = params.path
-    if (account.workers.find((each) => each.id === id)!.draft_version !== body.draft_version) return REFUSED
-    changed(id, ({ code, draft, version }) => ({ code: draft, version: code === draft ? version : version + 1 }))
+    const held = account.workers.find((each) => each.id === id)!
+    if (held.draft_version !== body.draft_version || held.worker_revision !== body.worker_revision) return REFUSED
+    changed(id, ({ code, draft, worker_revision: now }) => ({ code: draft, worker_revision: code === draft ? now : now + 1 }))
     return { data: account.workers.find((each) => each.id === id), response: { status: 200 } }
   })
 })
@@ -221,7 +222,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
   api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { part_id: string } } }) => {
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
     if (path.endsWith('/revisions'))
-      return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
+      return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ revision: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
     if (path.endsWith('/checks/latest')) return { data: verified }
     if (path.endsWith('/latest')) return { data: recorded }
@@ -934,7 +935,7 @@ it('says which inputs of a function are empty, and which its code has lost', asy
   account = {
     ...account,
     workers: account.workers.map((each) =>
-      each.id === 'b' ? { ...each, version: 2, inputs: [{ name: 'texts', optional: false }, { name: 'limit', optional: true }] } : each,
+      each.id === 'b' ? { ...each, worker_revision: 2, inputs: [{ name: 'texts', optional: false }, { name: 'limit', optional: true }] } : each,
     ),
   }
   await act(async () => document.dispatchEvent(new Event('visibilitychange')))
@@ -1033,7 +1034,7 @@ function takesFunctions() {
     const { body } = asked
     if (path === '/api/labs/{lab_id}/workers') {
       const code = 'def run(value):\n    return value\n'
-      const made = { id: body.id, name: 'function', code, version: 1, draft: code, draft_version: 1, inputs: [{ name: 'value', optional: false }] }
+      const made = { id: body.id, name: 'function', code, worker_revision: 1, draft: code, draft_version: 1, inputs: [{ name: 'value', optional: false }] }
       account = { ...account, workers: [...account.workers, made], places: { ...account.places, parts: { ...account.places.parts, [body.id]: body.place } } }
     } else if (path.endsWith('/remove')) {
       const going = (id: string | null) => id !== null && body.workers.includes(id)
@@ -1378,7 +1379,7 @@ it('discards a draft to the applied code, run or not, and offers no undo elsewhe
   expect(named(LAB_WORDS.undo)).toBeUndefined()
 })
 
-it('lists the code a function ran with, newest first, and restores one without running it', async () => {
+it('lists the code a function had, newest first, and restores one without running it', async () => {
   const page = await render(CHAIN)
   await page.open('worker-a')
   await page.edit(0)

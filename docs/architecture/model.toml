@@ -676,8 +676,8 @@ src = [
 tables = [
     "lab_check_cases", "lab_checks", "lab_connections", "lab_deliveries", "lab_inputs", "lab_model_calls", "lab_operations",
     "lab_parts", "lab_requests", "lab_revision_connections", "lab_revision_parts",
-    "lab_revision_worker_inputs", "lab_revision_workers", "lab_revisions", "lab_values",
-    "lab_worker_inputs", "lab_workers", "labs",
+    "lab_revision_workers", "lab_revisions", "lab_values",
+    "lab_worker_revision_inputs", "lab_worker_revisions", "lab_workers", "labs",
 ]
 
 [[element]]

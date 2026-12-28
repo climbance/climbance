@@ -8,7 +8,7 @@ import { keyOf, type Part } from '@/lab/part'
 export type Editable = Part & { of: 'input' | 'worker' }
 type Version = { text: string; version: number }
 // the code requests run, and its inputs
-export type Applied = Version & { inputs: Lab['workers'][number]['inputs'] }
+export type Applied = { text: string; revision: number; inputs: Lab['workers'][number]['inputs'] }
 export type Edited = {
   part: Editable
   text: string
@@ -26,9 +26,9 @@ export type Account = {
   read: (lab: string) => Promise<Lab>
   // the new version, or none where another device saved the part first
   save: (lab: string, part: Editable, text: string, version: number) => Promise<number | null>
-  // applies a function's saved draft, of this version. None where another
-  // device changed the function first
-  apply: (lab: string, part: Editable, version: number) => Promise<Applied | { refused: string } | null>
+  // applies a function's saved draft, of this version, over the revision the
+  // page shows. None where another device changed the function first
+  apply: (lab: string, part: Editable, version: number, revision: number) => Promise<Applied | { refused: string } | null>
 }
 
 // how an apply ended. A refusal is of the code `text`
@@ -48,6 +48,9 @@ export class Edits {
   private timer: ReturnType<typeof setTimeout> | undefined
   private saving: Promise<void> | null = null
   private applying = new Map<string, Promise<Applying>>()
+  // counts the applies confirmed, and holds the count at each function's last
+  private applies = 0
+  private appliedAt = new Map<string, number>()
   // what this tab stored in the browser, so it removes no other tab's edit
   private written = new Map<string, string>()
 
@@ -112,13 +115,14 @@ export class Edits {
     if (mine) this.schedule(0)
   }
 
-  // the version of each part a request would run, as the page shows it
+  // the revision of each function and the version of each input a request would
+  // run, as the page shows them
   versions() {
     const of = (kind: string) =>
       Object.fromEntries(
         [...this.parts.values()]
           .filter(({ part }) => part.of === kind)
-          .map(({ part, saved, applied }) => [part.id, (applied ?? saved).version]),
+          .map(({ part, saved, applied }) => [part.id, applied?.revision ?? saved.version]),
       )
     return { workers: of('worker'), inputs: of('input') }
   }
@@ -161,11 +165,11 @@ export class Edits {
     if (!held) return { ended: 'moved' }
     const { text, saved, applied, conflict } = held
     if (conflict) return { ended: 'conflict' }
-    if (saved.text === applied?.text && saved.text === text) return { ended: 'applied' }
+    if (!applied || (saved.text === applied.text && saved.text === text)) return { ended: 'applied' }
     // typed on during the save is no failure: the draft saved is applied
     if (saved.text !== text && this.failed !== null) return { ended: 'failed', why: this.failed }
     try {
-      const now = await this.account.apply(this.lab, part, saved.version)
+      const now = await this.account.apply(this.lab, part, saved.version, applied.revision)
       if (now === null) {
         await this.refresh()
         return { ended: this.parts.get(keyOf(part))?.conflict ? 'conflict' : 'moved' }
@@ -173,6 +177,7 @@ export class Edits {
       if ('refused' in now) return { ended: 'refused', why: now.refused, text: saved.text }
       const after = this.parts.get(keyOf(part))
       if (!after) return { ended: 'moved' }
+      this.appliedAt.set(keyOf(part), ++this.applies)
       this.put({ ...after, applied: now })
       return { ended: 'applied' }
     } catch (failure) {
@@ -183,7 +188,7 @@ export class Edits {
   // what other devices saved, leaving the parts edited here alone
   async refresh() {
     try {
-      this.hear(await this.account.read(this.lab))
+      await this.reread()
     } catch {
       return // the next save says why
     }
@@ -197,7 +202,7 @@ export class Edits {
         const { part, text, saved } = next
         const version = await this.account.save(this.lab, part, text, saved.version)
         if (version === null) {
-          this.hear(await this.account.read(this.lab))
+          await this.reread()
           const now = this.parts.get(keyOf(part))
           if (!now) continue
           // refused for no newer version, so another try would never end
@@ -216,8 +221,20 @@ export class Edits {
     }
   }
 
+  // called before the lab is asked for, and the answer with what was read. It
+  // keeps the code of a function applied meanwhile, which the read can lack
+  rereading() {
+    const before = this.applies
+    return (lab: Lab) => this.hear(lab, before)
+  }
+
+  private async reread() {
+    const hear = this.rereading()
+    hear(await this.account.read(this.lab))
+  }
+
   // the lab as the account holds it, with the parts added and removed since
-  hear(lab: Lab) {
+  private hear(lab: Lab, before: number) {
     const read = versionsOf(lab)
     const keys = new Set(read.map(([part]) => keyOf(part)))
     if ([...this.parts.keys()].some((key) => !keys.has(key))) {
@@ -230,8 +247,7 @@ export class Edits {
         this.put(this.opened(part, saved, applied))
         continue
       }
-      // read before an apply that has since been confirmed
-      const passed = held.applied && applied && applied.version < held.applied.version
+      const passed = (this.appliedAt.get(keyOf(part)) ?? 0) > before
       this.put({ ...merged(held, saved), applied: passed ? held.applied : applied })
     }
   }
@@ -309,9 +325,9 @@ function merged(held: Edited, saved: Version): Edited {
 
 const versionsOf = (lab: Lab): [Editable, Version, Applied?][] => [
   ...lab.inputs.map(({ id, text, version }): [Editable, Version] => [{ of: 'input', id }, { text, version }]),
-  ...lab.workers.map(({ id, code, version, inputs, draft, draft_version }): [Editable, Version, Applied] => [
+  ...lab.workers.map(({ id, code, worker_revision, inputs, draft, draft_version }): [Editable, Version, Applied] => [
     { of: 'worker', id },
     { text: draft, version: draft_version },
-    { text: code, version, inputs },
+    { text: code, revision: worker_revision, inputs },
   ]),
 ]

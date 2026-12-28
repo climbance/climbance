@@ -61,11 +61,11 @@ flowchart LR
             lab_requests
             lab_revision_connections
             lab_revision_parts
-            lab_revision_worker_inputs
             lab_revision_workers
             lab_revisions
             lab_values
-            lab_worker_inputs
+            lab_worker_revision_inputs
+            lab_worker_revisions
             lab_workers
             labs
         end
@@ -206,14 +206,17 @@ flowchart LR
     lab_revision_connections --> lab_revision_parts
     lab_revision_connections --> lab_revision_workers
     lab_revision_parts --> lab_revisions
-    lab_revision_worker_inputs --> lab_revision_workers
     lab_revision_workers --> lab_revision_parts
+    lab_revision_workers --> lab_revisions
+    lab_revision_workers --> lab_worker_revisions
     lab_revisions --> lab_revision_workers
     lab_revisions --> labs
     lab_values --> lab_operations
     lab_values --> lab_requests
-    lab_worker_inputs --> lab_workers
+    lab_worker_revision_inputs --> lab_worker_revisions
+    lab_worker_revisions --> lab_parts
     lab_workers --> lab_parts
+    lab_workers --> lab_worker_revisions
     labs --> lab_workers
     lesson_marks --> lessons
     lessons --> modules
@@ -303,12 +306,12 @@ flowchart LR
 | `lab_requests` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
 | `lab_revision_connections` | Lab | (`revision_id`, `source`) → `lab_revision_parts`, (`revision_id`, `worker`) → `lab_revision_workers` |
 | `lab_revision_parts` | Lab | `revision_id` → `lab_revisions` |
-| `lab_revision_worker_inputs` | Lab | (`revision_id`, `worker`) → `lab_revision_workers` |
-| `lab_revision_workers` | Lab | (`revision_id`, `id`) → `lab_revision_parts` |
+| `lab_revision_workers` | Lab | (`lab_id`, `id`, `worker_revision`) → `lab_worker_revisions`, (`revision_id`, `id`) → `lab_revision_parts`, (`revision_id`, `lab_id`) → `lab_revisions` |
 | `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
 | `lab_values` | Lab | `operation_id` → `lab_operations`, `request_id` → `lab_requests` |
-| `lab_worker_inputs` | Lab | (`lab_id`, `worker`) → `lab_workers` |
-| `lab_workers` | Lab | (`lab_id`, `id`) → `lab_parts` |
+| `lab_worker_revision_inputs` | Lab | (`lab_id`, `worker`, `worker_revision`) → `lab_worker_revisions` |
+| `lab_worker_revisions` | Lab | (`lab_id`, `worker`) → `lab_parts` |
+| `lab_workers` | Lab | (`lab_id`, `id`) → `lab_parts`, (`lab_id`, `id`, `worker_revision`) → `lab_worker_revisions` |
 | `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |
 | `lessons` | Seed | `module_id` → `modules` |

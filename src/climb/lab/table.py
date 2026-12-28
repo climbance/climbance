@@ -103,32 +103,62 @@ Index(
     postgresql_where=text("NOT removed"),
 )
 
+# each code the worker had applied, numbered from 1 for each worker. The code it
+# had before is the revision it had before
+lab_worker_revisions = Table(
+    "lab_worker_revisions",
+    metadata,
+    Column("lab_id", Text, primary_key=True),
+    Column("worker", Text, primary_key=True),
+    Column("revision", Integer, primary_key=True, autoincrement=False),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("code", Text, nullable=False),
+    ForeignKeyConstraint(["lab_id", "worker"], ["lab_parts.lab_id", "lab_parts.id"]),
+    CheckConstraint("revision > 0", name="revision_counted"),
+)
+
+# the parameters of the code. No connection refers to one: the code can lose a
+# parameter that a connection ends at
+lab_worker_revision_inputs = Table(
+    "lab_worker_revision_inputs",
+    metadata,
+    Column("lab_id", Text, primary_key=True),
+    Column("worker", Text, primary_key=True),
+    Column("worker_revision", Integer, primary_key=True, autoincrement=False),
+    Column("name", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("optional", Boolean, nullable=False),
+    ForeignKeyConstraint(
+        ["lab_id", "worker", "worker_revision"],
+        [
+            "lab_worker_revisions.lab_id",
+            "lab_worker_revisions.worker",
+            "lab_worker_revisions.revision",
+        ],
+    ),
+)
+
 lab_workers = Table(
     "lab_workers",
     metadata,
     Column("lab_id", Text, primary_key=True),
     Column("id", Text, primary_key=True),
     # what a request runs, where `draft` is the code as typed
-    Column("code", Text, nullable=False),
-    Column("version", Integer, nullable=False),
+    Column("worker_revision", Integer, nullable=False),
     Column("draft", Text, nullable=False),
     Column("draft_version", Integer, nullable=False),
     ForeignKeyConstraint(["lab_id", "id"], ["lab_parts.lab_id", "lab_parts.id"]),
-    CheckConstraint("version > 0", name="version_counted"),
+    ForeignKeyConstraint(
+        ["lab_id", "id", "worker_revision"],
+        [
+            "lab_worker_revisions.lab_id",
+            "lab_worker_revisions.worker",
+            "lab_worker_revisions.revision",
+        ],
+        name="lab_workers_worker_revision_fkey",
+    ),
     CheckConstraint("draft_version > 0", name="draft_version_counted"),
-)
-
-# the parameters of the worker's applied code. No connection refers to one: the
-# code can lose a parameter that a connection ends at
-lab_worker_inputs = Table(
-    "lab_worker_inputs",
-    metadata,
-    Column("lab_id", Text, primary_key=True),
-    Column("worker", Text, primary_key=True),
-    Column("name", Text, primary_key=True),
-    Column("position", Integer, nullable=False),
-    Column("optional", Boolean, nullable=False),
-    ForeignKeyConstraint(["lab_id", "worker"], ["lab_workers.lab_id", "lab_workers.id"]),
 )
 
 lab_inputs = Table(
@@ -170,6 +200,8 @@ lab_revisions = Table(
     Column("revision", Text, nullable=False),
     Column("output", Text),
     UniqueConstraint("lab_id", "revision"),
+    # for the key of `lab_revision_workers`
+    UniqueConstraint("id", "lab_id"),
     # deferred: a revision is stored before the workers it names
     ForeignKeyConstraint(
         ["id", "output"],
@@ -196,24 +228,25 @@ lab_revision_workers = Table(
     metadata,
     Column("revision_id", Text, primary_key=True),
     Column("id", Text, primary_key=True),
-    Column("code", Text, nullable=False),
+    # the revision's own lab, which the key of the worker's revision needs
+    Column("lab_id", Text, nullable=False),
+    Column("worker_revision", Integer, nullable=False),
     ForeignKeyConstraint(
         ["revision_id", "id"], ["lab_revision_parts.revision_id", "lab_revision_parts.id"]
     ),
-)
-
-# the parameters of the worker's code, which say why it was idle
-lab_revision_worker_inputs = Table(
-    "lab_revision_worker_inputs",
-    metadata,
-    Column("revision_id", Text, primary_key=True),
-    Column("worker", Text, primary_key=True),
-    Column("name", Text, primary_key=True),
-    Column("position", Integer, nullable=False),
-    Column("optional", Boolean, nullable=False),
     ForeignKeyConstraint(
-        ["revision_id", "worker"],
-        ["lab_revision_workers.revision_id", "lab_revision_workers.id"],
+        ["revision_id", "lab_id"],
+        ["lab_revisions.id", "lab_revisions.lab_id"],
+        name="lab_revision_workers_lab_id_fkey",
+    ),
+    ForeignKeyConstraint(
+        ["lab_id", "id", "worker_revision"],
+        [
+            "lab_worker_revisions.lab_id",
+            "lab_worker_revisions.worker",
+            "lab_worker_revisions.revision",
+        ],
+        name="lab_revision_workers_worker_revision_fkey",
     ),
 )
 

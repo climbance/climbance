@@ -28,6 +28,7 @@ from climb.lab.current import LabStore
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ScenarioType
 from climb.lab.table import lab_challenges, lab_parts, labs
+from climb.log import whole_log
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -202,15 +203,17 @@ def save(client, part: str, draft: str, version: int = 1):
     return put(client, f"workers/{part}", json={"draft": draft, "draft_version": version})
 
 
-def apply(client, part: str, version: int):
+def apply(client, part: str, version: int, over: int = 1):
+    """`over` is the revision the page shows."""
     path = f"/api/labs/{current(client)['id']}/workers/{part}/apply"
-    return client.post(path, json={"draft_version": version})
+    return client.post(path, json={"draft_version": version, "worker_revision": over})
 
 
 def edited(client, part: str, code: str) -> None:
     """The part's code, saved and applied."""
-    saved = save(client, part, code, held(client)[part]["draft_version"]).json()
-    assert apply(client, part, saved["version"]).status_code == 200
+    shown = held(client)[part]
+    saved = save(client, part, code, shown["draft_version"]).json()
+    assert apply(client, part, saved["version"], shown["worker_revision"]).status_code == 200
 
 
 def test_an_input_is_typed_as_its_sample_is(lab):
@@ -231,8 +234,8 @@ def test_a_request_runs_applied_code_and_leaves_the_other_draft(lab):
 
     a, b = held(lab)["a"], held(lab)["b"]
     assert applied.json() == a
-    assert (a["code"], a["draft"], a["version"], a["draft_version"]) == (code, code, 2, 2)
-    assert (b["code"], b["version"]) == (CHAIN.workers["b"], 1) and "return 0" in b["draft"]
+    assert (a["code"], a["draft"], a["worker_revision"], a["draft_version"]) == (code, code, 2, 2)
+    assert (b["code"], b["worker_revision"]) == (CHAIN.workers["b"], 1) and "return 0" in b["draft"]
     sent(lab)
     assert ended(lab)["output"] == 30
 
@@ -269,7 +272,7 @@ def test_code_that_cannot_load_is_refused_with_its_line(lab, code, said):
 
     assert refused.status_code == 422 and said in refused.json()["detail"]
     add = held(lab)["add"]
-    assert (add["code"], add["draft"], add["version"]) == (SINGLE.workers["add"], code, 1)
+    assert (add["code"], add["draft"], add["worker_revision"]) == (SINGLE.workers["add"], code, 1)
     sent(lab)
     assert ended(lab)["output"] == 4
 
@@ -297,7 +300,7 @@ def test_an_apply_that_gets_no_slot_says_so_and_keeps_the_draft(lab, monkeypatch
     busy = apply(lab, "add", 2)
 
     assert busy.status_code == 503 and "The lab is busy." in busy.json()["detail"]
-    assert (held(lab)["add"]["draft"], held(lab)["add"]["version"]) == (code, 1)
+    assert (held(lab)["add"]["draft"], held(lab)["add"]["worker_revision"]) == (code, 1)
 
 
 def test_an_apply_with_no_sandbox_says_nothing_of_the_server(lab, monkeypatch):
@@ -312,14 +315,14 @@ def test_an_apply_of_a_draft_the_page_does_not_show_is_refused(lab):
     laid(lab, SINGLE)
     save(lab, "add", "def run(n):\n    return 0\n")
     assert apply(lab, "add", 1).status_code == 409
-    assert held(lab)["add"]["version"] == 1
+    assert held(lab)["add"]["worker_revision"] == 1
 
 
 def test_an_apply_repeated_after_its_answer_was_lost_changes_nothing(lab):
     laid(lab, SINGLE)
     save(lab, "add", "def run(n):\n    return 0\n")
     first = apply(lab, "add", 2)
-    assert first.json()["version"] == 2 and apply(lab, "add", 2).json() == first.json()
+    assert first.json()["worker_revision"] == 2 and apply(lab, "add", 2).json() == first.json()
 
 
 def test_a_draft_typed_while_the_code_loads_is_not_applied(lab, monkeypatch):
@@ -402,11 +405,12 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
     other = browsing(database, OTHER)
     edit = {"draft_version": 1, "draft": "mine"}
     send = {"client_id": "c1", "versions": versions(mine)}
+    draft = {"draft_version": 1, "worker_revision": 1}
 
     assert current(other)["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404
     assert other.put(f"/api/labs/{lab_id}/workers/{ranker}", json=edit).status_code == 404
-    applying = other.post(f"/api/labs/{lab_id}/workers/{ranker}/apply", json={"draft_version": 1})
+    applying = other.post(f"/api/labs/{lab_id}/workers/{ranker}/apply", json=draft)
     assert applying.status_code == 404
     assert other.get(f"/api/labs/{lab_id}/requests/latest").status_code == 404
     assert other.get(f"/api/labs/{lab_id}/workers/{ranker}/revisions").status_code == 404
@@ -416,7 +420,7 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
 
 def codes(client, worker: str) -> list[tuple[int, str]]:
     path = f"/api/labs/{current(client)['id']}/workers/{worker}/revisions"
-    return [(each["number"], each["code"]) for each in client.get(path).json()]
+    return [(each["revision"], each["code"]) for each in client.get(path).json()]
 
 
 def test_a_new_lab_lists_its_first_code_as_each_worker_s_first_revision(lab):
@@ -427,23 +431,45 @@ def test_a_new_lab_lists_its_first_code_as_each_worker_s_first_revision(lab):
     assert lab.get(f"/api/labs/{lab_id}/workers/missing/revisions").status_code == 404
 
 
-def test_a_worker_lists_each_code_that_ran_once(lab):
-    """An edit no request ran is not one, nor is an edit to another worker."""
+def test_each_code_applied_is_one_revision_whether_it_ran_or_not(lab):
+    """The same code again is the revision it was, and the other worker keeps
+    its own."""
     laid(lab, CHAIN)
-    sent(lab, "c1")
-    ended(lab)
     first = held(lab)["a"]["code"]
-    second = "def run(n):\n    return n + 10\n"
-    edited(lab, "a", "def run(n):\n    return 'never ran'\n")
-    edited(lab, "a", second)
-    sent(lab, "c2")
-    ended(lab)
-    edited(lab, "a", first)
-    sent(lab, "c3")
-    ended(lab)
+    second, third = (f"def run(n):\n    return n + {by}\n" for by in (10, 20))
+    for code, revision in ((second, 2), (third, 3), (first, 1), (third, 3)):
+        edited(lab, "a", code)
+        assert held(lab)["a"]["worker_revision"] == revision
+    assert codes(lab, "a") == [(1, first), (2, second), (3, third)]
+    assert [number for number, _ in codes(lab, "b")] == [1]
+    assert held(lab)["b"]["worker_revision"] == 1
 
-    assert codes(lab, "a") == [(1, first), (2, second)]
-    assert len(codes(lab, "b")) == 1
+
+def test_a_request_names_the_revision_of_each_worker(lab, database):
+    """An apply after it changes neither the record nor the other worker."""
+    laid(lab, CHAIN)
+    edited(lab, "a", "def run(n):\n    return n + 10\n")
+    sent(lab)
+    ran = ended(lab)
+    edited(lab, "a", "def run(n):\n    return n + 20\n")
+    assert ended(lab) == ran and ran["output"] == 26
+    latest = whole_log(database, USER).lab_revisions[-1]
+    assert {each.id: each.worker_revision for each in latest.workers} == {"a": 2, "b": 1}
+
+
+def test_an_apply_over_a_revision_the_page_does_not_show_is_refused(lab):
+    laid(lab, SINGLE)
+    edited(lab, "add", "def run(n):\n    return 0\n")
+    save(lab, "add", "def run(n):\n    return 9\n", 2)
+    assert apply(lab, "add", 3, over=1).status_code == 409
+    assert held(lab)["add"]["worker_revision"] == 2
+
+
+def test_a_worker_s_revision_is_one_it_has(lab, database):
+    laid(lab, CHAIN)
+    wrong = "UPDATE lab_workers SET worker_revision = 7 WHERE id = 'a'"
+    with pytest.raises(IntegrityError, match="worker_revision_fkey"), database.begin() as conn:
+        conn.execute(text(wrong))
 
 
 def renamed(database, lab_id: str, part_id: str, name: str) -> None:

@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "WorkerInput": {
+      "description": "A parameter of a worker's function. One with a default is `optional`.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "WorkerInput",
+      "type": "object"
+    }
+  },
+  "description": "One code a worker had applied. `revision` counts from 1 for each\nworker.",
+  "properties": {
+    "code": {
+      "title": "Code",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/WorkerInput"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "lab_id": {
+      "title": "Lab Id",
+      "type": "string"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "integer"
+    },
+    "worker": {
+      "title": "Worker",
+      "type": "string"
+    }
+  },
+  "required": [
+    "lab_id",
+    "worker",
+    "revision",
+    "created_at",
+    "code",
+    "inputs"
+  ],
+  "title": "LabWorkerRevision",
+  "type": "object"
+}

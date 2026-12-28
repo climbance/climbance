@@ -33,11 +33,11 @@ from climb.lab.table import (
     lab_requests,
     lab_revision_connections,
     lab_revision_parts,
-    lab_revision_worker_inputs,
     lab_revision_workers,
     lab_revisions,
     lab_values,
-    lab_worker_inputs,
+    lab_worker_revision_inputs,
+    lab_worker_revisions,
     lab_workers,
     labs,
 )
@@ -116,7 +116,7 @@ from climb.schema import (
     Timer,
 )
 from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
-from climb.schema.lab import Lab, LabCheck, LabRequest, LabRevision
+from climb.schema.lab import Lab, LabCheck, LabRequest, LabRevision, LabWorkerRevision
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -170,6 +170,7 @@ class UserLog(BaseModel):
     setting_changes: list[SettingChange]
     # the labs as they are, and their history: `api/lab.md`
     labs: list[Lab] = []
+    lab_worker_revisions: list[LabWorkerRevision] = []
     lab_revisions: list[LabRevision] = []
     lab_requests: list[LabRequest] = []
     lab_checks: list[LabCheck] = []
@@ -228,6 +229,7 @@ def _export(root: Database, user_id: str) -> UserLog:
             "test_runs": TestRunLog(root).for_user(user_id),
             "calls": called,
             "labs": LabStore(root).all(user_id),
+            "lab_worker_revisions": LabHistory(root).worker_revisions(user_id),
             "lab_revisions": LabHistory(root).revisions(user_id),
             "lab_requests": LabHistory(root).requests(user_id),
             "lab_checks": CheckStore(root).of(user_id),
@@ -346,14 +348,14 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (lab_operations, lab_operations.c.request_id.in_(asked)),
         (lab_requests, lab_requests.c.lab_id.in_(owned)),
         (lab_revision_connections, lab_revision_connections.c.revision_id.in_(built)),
-        (lab_revision_worker_inputs, lab_revision_worker_inputs.c.revision_id.in_(built)),
         (lab_revision_workers, lab_revision_workers.c.revision_id.in_(built)),
         (lab_revision_parts, lab_revision_parts.c.revision_id.in_(built)),
         (lab_revisions, lab_revisions.c.lab_id.in_(owned)),
         (lab_connections, lab_connections.c.lab_id.in_(owned)),
         (lab_inputs, lab_inputs.c.lab_id.in_(owned)),
-        (lab_worker_inputs, lab_worker_inputs.c.lab_id.in_(owned)),
         (lab_workers, lab_workers.c.lab_id.in_(owned)),
+        (lab_worker_revision_inputs, lab_worker_revision_inputs.c.lab_id.in_(owned)),
+        (lab_worker_revisions, lab_worker_revisions.c.lab_id.in_(owned)),
         (lab_parts, lab_parts.c.lab_id.in_(owned)),
         (labs, labs.c.user_id == user_id),
         *((table, table.c.user_id == user_id) for table in KNOWLEDGE.values()),

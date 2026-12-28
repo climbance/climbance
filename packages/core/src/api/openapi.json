@@ -3613,7 +3613,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/WorkerRevision"
+                    "$ref": "#/components/schemas/LabWorkerRevision"
                   },
                   "title": "Response Worker Revisions Api Labs  Lab Id  Workers  Part Id  Revisions Get"
                 }
@@ -6205,12 +6205,17 @@
           "draft_version": {
             "type": "integer",
             "title": "Draft Version"
+          },
+          "worker_revision": {
+            "type": "integer",
+            "title": "Worker Revision"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "draft_version"
+          "draft_version",
+          "worker_revision"
         ],
         "title": "DraftApply"
       },
@@ -6274,6 +6279,10 @@
             "type": "string",
             "title": "Name"
           },
+          "worker_revision": {
+            "type": "integer",
+            "title": "Worker Revision"
+          },
           "code": {
             "type": "string",
             "title": "Code"
@@ -6284,10 +6293,6 @@
             },
             "type": "array",
             "title": "Inputs"
-          },
-          "version": {
-            "type": "integer",
-            "title": "Version"
           },
           "draft": {
             "type": "string",
@@ -6302,9 +6307,9 @@
         "required": [
           "id",
           "name",
+          "worker_revision",
           "code",
           "inputs",
-          "version",
           "draft",
           "draft_version"
         ],
@@ -7776,6 +7781,10 @@
             "type": "string",
             "title": "Name"
           },
+          "worker_revision": {
+            "type": "integer",
+            "title": "Worker Revision"
+          },
           "code": {
             "type": "string",
             "title": "Code"
@@ -7792,11 +7801,55 @@
         "required": [
           "id",
           "name",
+          "worker_revision",
           "code",
           "inputs"
         ],
         "title": "LabWorker",
-        "description": "`inputs` are those of `code`."
+        "description": "`code` and `inputs` are those of the worker's revision."
+      },
+      "LabWorkerRevision": {
+        "properties": {
+          "lab_id": {
+            "type": "string",
+            "title": "Lab Id"
+          },
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lab_id",
+          "worker",
+          "revision",
+          "created_at",
+          "code",
+          "inputs"
+        ],
+        "title": "LabWorkerRevision",
+        "description": "One code a worker had applied. `revision` counts from 1 for each\nworker."
       },
       "Label": {
         "properties": {
@@ -13014,6 +13067,14 @@
             "title": "Labs",
             "default": []
           },
+          "lab_worker_revisions": {
+            "items": {
+              "$ref": "#/components/schemas/LabWorkerRevision"
+            },
+            "type": "array",
+            "title": "Lab Worker Revisions",
+            "default": []
+          },
           "lab_revisions": {
             "items": {
               "$ref": "#/components/schemas/LabRevision"
@@ -13162,7 +13223,7 @@
           "output"
         ],
         "title": "Versions",
-        "description": "The lab as a page shows it: the version of each part, by the part's id,\nand the connections. A worker's version is that of its applied code."
+        "description": "The lab as a page shows it: the revision of each worker and the version\nof each input, by the part's id, and the connections."
       },
       "Waiting": {
         "properties": {
@@ -13245,31 +13306,6 @@
           "name"
         ],
         "title": "WorkerName"
-      },
-      "WorkerRevision": {
-        "properties": {
-          "number": {
-            "type": "integer",
-            "title": "Number"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "number",
-          "code",
-          "created_at"
-        ],
-        "title": "WorkerRevision",
-        "description": "One code a worker had in the lab's revisions, and when it first did."
       },
       "Workers": {
         "items": {

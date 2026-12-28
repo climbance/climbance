@@ -146,8 +146,9 @@ beside Apply. Each changes the draft alone.
 
 - **Discard returns the draft to the applied code.** It shows while the function
   has a dot.
-- **Versions lists each different code the function ran with**, newest first.
-  Choosing one puts the code in the editor, ready to apply.
+- **Versions lists each different code the function had applied**, newest first,
+  whether a request ran it or not. Choosing one puts the code in the editor,
+  ready to apply.
 - **Undo stands in Discard's place after either**, until the user types or opens
   another part. No confirmation is asked, since the step can be taken back.
 - **The editor takes the new code as one change**, so its own undo reverses it.

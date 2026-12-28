@@ -63,11 +63,11 @@ from climb.lab.table import (
     lab_requests,
     lab_revision_connections,
     lab_revision_parts,
-    lab_revision_worker_inputs,
     lab_revision_workers,
     lab_revisions,
     lab_values,
-    lab_worker_inputs,
+    lab_worker_revision_inputs,
+    lab_worker_revisions,
     lab_workers,
     labs,
 )
@@ -187,6 +187,7 @@ from climb.schema.lab import (
     LabRevision,
     LabValue,
     LabWorker,
+    LabWorkerRevision,
     WorkerInput,
 )
 from climb.solution_claims.table import solution_claims
@@ -312,13 +313,13 @@ STORED: list[Stored] = [
     Stored(
         LabWorker,
         lab_revision_workers,
-        structural=frozenset({"revision_id"}),
-        elsewhere=frozenset({"name", "inputs"}),
+        structural=frozenset({"revision_id", "lab_id"}),
+        elsewhere=frozenset({"name", "code", "inputs"}),
     ),
     Stored(
         WorkerInput,
-        lab_revision_worker_inputs,
-        structural=frozenset({"revision_id", "worker", "position"}),
+        lab_worker_revision_inputs,
+        structural=frozenset({"lab_id", "worker", "worker_revision", "position"}),
     ),
     Stored(
         LabConnection,
@@ -341,13 +342,9 @@ STORED: list[Stored] = [
         EditedWorker,
         lab_workers,
         structural=frozenset({"lab_id"}),
-        elsewhere=frozenset({"name", "inputs"}),
+        elsewhere=frozenset({"name", "code", "inputs"}),
     ),
-    Stored(
-        WorkerInput,
-        lab_worker_inputs,
-        structural=frozenset({"lab_id", "worker", "position"}),
-    ),
+    Stored(LabWorkerRevision, lab_worker_revisions, elsewhere=frozenset({"inputs"})),
     Stored(
         LabInput,
         lab_inputs,
@@ -900,6 +897,7 @@ APPEND_ONLY = {
     "module_orders",
     "setting_changes",
     "lab_revisions",
+    "lab_worker_revisions",
     "lab_values",
     "lab_deliveries",
 }
@@ -929,7 +927,7 @@ CASE_RESULTS = {
     "difficulty_rating_draws",
     "lab_revision_parts",
     "lab_revision_workers",
-    "lab_revision_worker_inputs",
+    "lab_worker_revision_inputs",
     "lab_revision_connections",
     "lab_check_cases",
 }

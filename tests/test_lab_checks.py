@@ -20,7 +20,6 @@ from test_lab_system import (
     practising,
     scenario,
     sent,
-    taken,
     versions,
 )
 
@@ -258,7 +257,7 @@ def test_no_free_sandbox_ends_the_check(lab, monkeypatch):
 def test_a_check_a_stopped_server_left_running_ends_as_it_is_read(lab, database):
     lab_id = challenged(lab)
     store = CheckStore(database)
-    store.begin(lab_id, "k1", SINGLE, taken(SINGLE), ["The sum is right."], scored())
+    store.begin(lab_id, "k1", SINGLE, ["The sum is right."], scored())
 
     read = latest(lab)
     assert (read["state"], read["stopped"]) == ("no_verdict", "server")
@@ -288,7 +287,7 @@ def edit_code(client):
     path = f"/api/labs/{current(client)['id']}/workers/a"
     draft = {"draft": "def run(n):\n    return n\n", "draft_version": 1}
     version = client.put(path, json=draft).json()["version"]
-    return client.post(f"{path}/apply", json={"draft_version": version})
+    return client.post(f"{path}/apply", json={"draft_version": version, "worker_revision": 1})
 
 
 def rename(client, part: str, name: str):

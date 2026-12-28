@@ -2311,6 +2311,8 @@ export interface components {
     DraftApply: {
       /** Draft Version */
       draft_version: number;
+      /** Worker Revision */
+      worker_revision: number;
     };
     /** DraftCount */
     DraftCount: {
@@ -2336,12 +2338,12 @@ export interface components {
       id: string;
       /** Name */
       name: string;
+      /** Worker Revision */
+      worker_revision: number;
       /** Code */
       code: string;
       /** Inputs */
       inputs: components['schemas']['WorkerInput'][];
-      /** Version */
-      version: number;
       /** Draft */
       draft: string;
       /** Draft Version */
@@ -2925,13 +2927,37 @@ export interface components {
     };
     /**
      * LabWorker
-     * @description `inputs` are those of `code`.
+     * @description `code` and `inputs` are those of the worker's revision.
      */
     LabWorker: {
       /** Id */
       id: string;
       /** Name */
       name: string;
+      /** Worker Revision */
+      worker_revision: number;
+      /** Code */
+      code: string;
+      /** Inputs */
+      inputs: components['schemas']['WorkerInput'][];
+    };
+    /**
+     * LabWorkerRevision
+     * @description One code a worker had applied. `revision` counts from 1 for each
+     *     worker.
+     */
+    LabWorkerRevision: {
+      /** Lab Id */
+      lab_id: string;
+      /** Worker */
+      worker: string;
+      /** Revision */
+      revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
       /** Code */
       code: string;
       /** Inputs */
@@ -4979,6 +5005,11 @@ export interface components {
        */
       labs: components['schemas']['Lab'][];
       /**
+       * Lab Worker Revisions
+       * @default []
+       */
+      lab_worker_revisions: components['schemas']['LabWorkerRevision'][];
+      /**
        * Lab Revisions
        * @default []
        */
@@ -5009,8 +5040,8 @@ export interface components {
     };
     /**
      * Versions
-     * @description The lab as a page shows it: the version of each part, by the part's id,
-     *     and the connections. A worker's version is that of its applied code.
+     * @description The lab as a page shows it: the revision of each worker and the version
+     *     of each input, by the part's id, and the connections.
      */
     Versions: {
       /** Workers */
@@ -5065,21 +5096,6 @@ export interface components {
     WorkerName: {
       /** Name */
       name: string;
-    };
-    /**
-     * WorkerRevision
-     * @description One code a worker had in the lab's revisions, and when it first did.
-     */
-    WorkerRevision: {
-      /** Number */
-      number: number;
-      /** Code */
-      code: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
     };
     Workers: components['schemas']['Name'][];
     /**
@@ -7785,7 +7801,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['WorkerRevision'][];
+          'application/json': components['schemas']['LabWorkerRevision'][];
         };
       };
       /** @description Validation Error */

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { whyFailed } from '@/lab/edits'
 
-// applies a function's draft, discards it or brings back code that ran. The
+// applies a function's draft, discards it or brings back an earlier code. The
 // last two change the draft alone, and either can be undone:
 // `web-app/pages/lab/README.md`
 export function CodeActions({
@@ -86,15 +86,15 @@ export function CodeActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-96 w-auto min-w-48">
-          {Array.isArray(listed) && listed.length > 0 ? (
-            listed.map(({ number, code, created_at }) => (
-              <DropdownMenuItem key={number} onSelect={() => replace(code)}>
+          {Array.isArray(listed) ? (
+            listed.map(({ revision, code, created_at }) => (
+              <DropdownMenuItem key={revision} onSelect={() => replace(code)}>
                 <Check aria-hidden className={code === text ? '' : 'invisible'} />
-                {LAB_WORDS.version(number, moment(created_at))}
+                {LAB_WORDS.version(revision, moment(created_at))}
               </DropdownMenuItem>
             ))
           ) : (
-            <DropdownMenuItem disabled>{Array.isArray(listed) ? LAB_WORDS.unversioned : (listed ?? LAB_WORDS.listing)}</DropdownMenuItem>
+            <DropdownMenuItem disabled>{listed ?? LAB_WORDS.listing}</DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

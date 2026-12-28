@@ -62,6 +62,10 @@ test('places a function with the button, and brings its code back on redo', asyn
   await expect(name(lab)).toBeFocused()
   await lab.keyboard.press('Enter')
   await expect(code(lab)).toContainText('def run(value):')
+  // applied as it is placed, so it has a first version before any request
+  await lab.getByRole('button', { name: 'Versions' }).click()
+  await expect(lab.getByRole('menuitem')).toHaveText(['Version 1 · first'])
+  await lab.keyboard.press('Escape')
   await code(lab).click()
   await lab.keyboard.press('ControlOrMeta+End')
   await lab.keyboard.type('# mine')

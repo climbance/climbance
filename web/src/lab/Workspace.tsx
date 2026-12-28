@@ -51,12 +51,12 @@ const ACCOUNT: Account = {
     if (response.status === MOVED) return null
     throw new Error(described(error))
   },
-  async apply(lab, { id }, version) {
+  async apply(lab, { id }, version, revision) {
     const { data, error, response } = await api.POST('/api/labs/{lab_id}/workers/{part_id}/apply', {
       params: { path: { lab_id: lab, part_id: id } },
-      body: { draft_version: version },
+      body: { draft_version: version, worker_revision: revision },
     })
-    if (data) return { text: data.code, version: data.version, inputs: data.inputs }
+    if (data) return { text: data.code, revision: data.worker_revision, inputs: data.inputs }
     if (response.status === MOVED) return null
     if (response.status === REFUSED) return { refused: described(error) }
     throw new Error(described(error))
@@ -205,7 +205,9 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
   async function reshape(ask: () => Promise<{ data?: Lab; error?: unknown; response: Response }>, moved?: () => void) {
     let why: string | null = null
     setUnwired(null)
+    let hear: ReturnType<typeof edits.rereading>
     await wires.apart(async () => {
+      hear = edits.rereading()
       try {
         const { data, error, response } = await ask().catch(ask)
         if (data) return data
@@ -218,7 +220,7 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
     }, (read) => {
       gain(read.places)
       naming.gain(read)
-      edits.hear(read)
+      hear(read)
     })
     if (why !== null) {
       setUnwired(why)

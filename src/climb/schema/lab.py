@@ -29,8 +29,23 @@ class WorkerInput(BaseModel):
 
 
 class LabWorker(LabPart):
-    """`inputs` are those of `code`."""
+    """`code` and `inputs` are those of the worker's revision."""
 
+    worker_revision: int
+    code: str
+    inputs: list[WorkerInput]
+
+
+class LabWorkerRevision(BaseModel):
+    """One code a worker had applied. `revision` counts from 1 for each
+    worker."""
+
+    model_config = ConfigDict(frozen=True)
+
+    lab_id: str
+    worker: str
+    revision: int
+    created_at: datetime
     code: str
     inputs: list[WorkerInput]
 
@@ -65,8 +80,6 @@ class InputKind(StrEnum):
 class EditedWorker(LabWorker):
     """`draft` is the code as typed, which may not load."""
 
-    # counted up as the draft is applied
-    version: int
     draft: str
     # counted up by each saved edit
     draft_version: int
@@ -376,6 +389,7 @@ __all__ = [
     "LabRevision",
     "LabValue",
     "LabWorker",
+    "LabWorkerRevision",
     "OperationState",
     "PartKind",
     "RequestState",

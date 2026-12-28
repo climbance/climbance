@@ -54,7 +54,7 @@ class LabSteps:
                 raise AlreadyRecorded(client_id)
             if conn.execute(held.where(lab_requests.c.state == RequestState.RUNNING)).first():
                 raise Busy(lab_id)
-            revision_id = revised(conn, lab_id, system, worker_inputs)
+            revision_id = revised(conn, lab_id, system)
             request_id = new_id()
             conn.execute(
                 insert(lab_requests).values(

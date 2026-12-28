@@ -15,6 +15,7 @@ from test_lab_system import (
 )
 
 from climb.lab.placing import _free, _parameter
+from climb.log import whole_log
 
 
 @pytest.fixture
@@ -52,7 +53,7 @@ def test_a_function_is_placed_with_its_line_and_passes_the_value_on(lab):
     }
     code = "def run(add):\n    return add\n"
     assert worker(lab) == {
-        "id": "new", "name": "function", "code": code, "version": 1, "draft": code,
+        "id": "new", "name": "function", "code": code, "worker_revision": 1, "draft": code,
         "draft_version": 1, "inputs": [{"name": "add", "optional": False}],
     }  # fmt: skip
     assert current(lab)["places"]["parts"]["new"] == {"x": 4, "y": -2}
@@ -127,6 +128,24 @@ def test_a_removed_function_comes_back_with_its_code_and_lines(lab):
     restore(lab, "b", connections=before["connections"], answer="b")
     assert current(lab)["workers"] == before["workers"]
     assert (lines(lab), current(lab)["output"]) == ({"n > a.n", "a > b.n"}, "b")
+
+
+def test_a_removed_function_keeps_its_revisions(lab, database):
+    laid(lab, SINGLE)
+    place(lab)
+    path = f"/api/labs/{current(lab)['id']}/workers/new"
+    lab.put(path, json={"draft": "def run():\n    return 1\n", "draft_version": 1})
+    applied = lab.post(f"{path}/apply", json={"draft_version": 2, "worker_revision": 1})
+    assert applied.json()["worker_revision"] == 2
+    listed = lab.get(f"{path}/revisions").json()
+    assert [each["revision"] for each in listed] == [1, 2]
+
+    remove(lab, "new")
+    kept = [each for each in whole_log(database, USER).lab_worker_revisions if each.worker == "new"]
+    assert [each.code for each in kept] == [each["code"] for each in listed]
+    restore(lab, "new")
+    assert worker(lab) == applied.json()
+    assert lab.get(f"{path}/revisions").json() == listed
 
 
 def test_a_return_leaves_what_another_device_connected_meanwhile(lab):

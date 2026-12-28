@@ -308,7 +308,9 @@ def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
     code = "import time\n\n\ndef run(report):\n    time.sleep(1)\n    return []\n"
     splitter = id_of(current(phone), "splitter")
     phone.put(f"{root}/workers/{splitter}", json={"draft": code, "draft_version": 1})
-    applying = phone.post(f"{root}/workers/{splitter}/apply", json={"draft_version": 2})
+    applying = phone.post(
+        f"{root}/workers/{splitter}/apply", json={"draft_version": 2, "worker_revision": 1}
+    )
     assert applying.status_code == 200
     with laptop.stream("GET", f"{root}/changes") as stream:
         changes = told(stream)
@@ -483,9 +485,10 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
         "lab_deliveries": 3, "lab_values": 3, "lab_model_calls": 0,
         "lab_operations": 2, "lab_requests": 1,
         "lab_revision_connections": 5, "lab_revision_parts": 7,
-        "lab_revision_worker_inputs": 6, "lab_revision_workers": 4, "lab_revisions": 2,
+        "lab_revision_workers": 4, "lab_revisions": 2,
         "lab_connections": 2, "lab_inputs": 1,
-        "lab_worker_inputs": 3, "lab_workers": 2, "lab_parts": 3,
+        "lab_worker_revision_inputs": 6, "lab_worker_revisions": 4,
+        "lab_workers": 2, "lab_parts": 3,
     }  # fmt: skip
     assert latest(lab).json() is None
     assert latest(browsing(database, OTHER)).json() == kept

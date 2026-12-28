@@ -51,6 +51,9 @@ Engineering module, and for a run under the harness. Every file in
   or error, and simulated duration.
 - **Revision**: a fixed version of one system, named by a hash of its code and
   connections. A request creates one when it runs an edited system.
+- **Worker's revision**: one code a lab worker had
+  [applied](../../api/lab-code.md#the-revisions-of-a-worker), numbered from 1
+  for each worker. Versions lists them in the lab.
 - **Simulated time**: the lab's own clock. One millisecond of a worker's
   execution takes one simulated second, and so does one delivery.
 - **Delivery**: one value on its way to one input of a worker, or to the

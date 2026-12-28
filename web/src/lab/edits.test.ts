@@ -13,10 +13,12 @@ function held() {
     ['a', { text: 'code', version: 1 }],
     ['text', { text: 'hello', version: 1 }],
   ])
-  let code: Applied = { text: 'code', version: 1, inputs: [] }
+  // each code applied, in the order of its revisions
+  const codes = ['code']
+  let code: Applied = { text: 'code', revision: 1, inputs: [] }
   const lab = (id = 'l1'): Lab => ({
     id, user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, output: 'a', connections: [], places: { parts: {} },
-    workers: [{ id: 'a', name: 'first', code: code.text, version: code.version, inputs: code.inputs, draft: parts.get('a')!.text, draft_version: parts.get('a')!.version }],
+    workers: [{ id: 'a', name: 'first', code: code.text, worker_revision: code.revision, inputs: code.inputs, draft: parts.get('a')!.text, draft_version: parts.get('a')!.version }],
     inputs: [{ id: 'text', name: 'words', kind: 'text', ...parts.get('text')! }],
   })
   const save = vi.fn<Account['save']>(async (_, { id }, text, version) => {
@@ -24,15 +26,17 @@ function held() {
     parts.set(id, { text, version: version + 1 })
     return version + 1
   })
-  const apply = vi.fn<Account['apply']>(async (_, { id }, version) => {
+  const apply = vi.fn<Account['apply']>(async (_, { id }, version, revision) => {
     const { text, version: now } = parts.get(id)!
-    if (now !== version) return null
+    if (now !== version || code.revision !== revision) return null
     if (text === 'broken') return { refused: 'line 1' }
-    if (text !== code.text) code = { text, version: code.version + 1, inputs: [{ name: text, optional: false }] }
+    if (!codes.includes(text)) codes.push(text)
+    if (text !== code.text) code = { text, revision: codes.indexOf(text) + 1, inputs: [{ name: text, optional: false }] }
     return code
   })
-  const open = (id?: string) => new Edits(lab(id), { read: async () => lab(id), save, apply })
-  return { parts, save, apply, open }
+  const read = vi.fn<Account['read']>(async (id) => lab(id))
+  const open = (id?: string) => new Edits(lab(id), { read, save, apply })
+  return { parts, read, save, apply, open }
 }
 const shown = (edits: Edits, name = 'worker-a') => edits.parts.get(name)!
 
@@ -140,10 +144,10 @@ it('applies the saved draft, and the text a request runs stays until then', asyn
   const edits = open()
   edits.edit(A, 'mine')
   await edits.flush()
-  expect(shown(edits)).toMatchObject({ text: 'mine', applied: { text: 'code', version: 1 } })
+  expect(shown(edits)).toMatchObject({ text: 'mine', applied: { text: 'code', revision: 1 } })
   expect(await edits.apply(A)).toEqual({ ended: 'applied' })
   // with the inputs of the code it applied
-  expect(shown(edits).applied).toEqual({ text: 'mine', version: 2, inputs: [{ name: 'mine', optional: false }] })
+  expect(shown(edits).applied).toEqual({ text: 'mine', revision: 2, inputs: [{ name: 'mine', optional: false }] })
   expect(edits.versions().workers).toEqual({ a: 2 })
   // nothing is left to apply
   await edits.apply(A)
@@ -159,7 +163,30 @@ it('applies what was typed during an apply with the next one', async () => {
   edits.edit(A, 'second')
   await Promise.all([first, edits.apply(A)])
   expect(apply.mock.calls.map(([, , version]) => version)).toEqual([2, 3])
-  expect(shown(edits).applied).toMatchObject({ text: 'second', version: 3 })
+  expect(shown(edits).applied).toMatchObject({ text: 'second', revision: 3 })
+})
+
+it('keeps code applied during a read that lacks it, also where its revision is an earlier one', async () => {
+  const { read, open } = held()
+  const edits = open()
+  const typed = async (text: string) => {
+    edits.edit(A, text)
+    await edits.apply(A)
+  }
+  await typed('second')
+  // the lab as it is now, answered late
+  const late = await read('l1')
+  let answer!: (lab: Lab) => void
+  read.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+  const reading = edits.refresh()
+  await typed('code')
+  answer(late)
+  await reading
+  expect(shown(edits).applied).toMatchObject({ text: 'code', revision: 1 })
+  // a later read is newer than the apply
+  read.mockResolvedValueOnce(late)
+  await edits.refresh()
+  expect(shown(edits).applied).toMatchObject({ text: 'second', revision: 2 })
 })
 
 it('keeps the draft where an apply is refused or fails', async () => {

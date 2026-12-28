@@ -44,7 +44,7 @@
       "type": "object"
     },
     "LabWorker": {
-      "description": "`inputs` are those of `code`.",
+      "description": "`code` and `inputs` are those of the worker's revision.",
       "properties": {
         "code": {
           "title": "Code",
@@ -64,11 +64,16 @@
         "name": {
           "title": "Name",
           "type": "string"
+        },
+        "worker_revision": {
+          "title": "Worker Revision",
+          "type": "integer"
         }
       },
       "required": [
         "id",
         "name",
+        "worker_revision",
         "code",
         "inputs"
       ],

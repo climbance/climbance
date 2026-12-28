@@ -14,7 +14,6 @@ from sqlalchemy import (
     ColumnElement,
     Connection,
     Table,
-    delete,
     func,
     insert,
     select,
@@ -23,7 +22,15 @@ from sqlalchemy import (
 
 from climb.ids import new_id
 from climb.lab.scenario import ListedLab, Scenario, Scenarios
-from climb.lab.store import owned_labs, parts_of, revised, taken
+from climb.lab.store import (
+    among_revisions,
+    coded,
+    owned_labs,
+    parts_of,
+    recorded,
+    revised,
+    worker_revisions,
+)
 from climb.lab.system import Connection as SystemConnection
 from climb.lab.system import InvalidSystem, System, WorkerInputs, startable
 from climb.lab.table import (
@@ -31,7 +38,6 @@ from climb.lab.table import (
     lab_inputs,
     lab_parts,
     lab_requests,
-    lab_worker_inputs,
     lab_workers,
     labs,
 )
@@ -65,8 +71,8 @@ class NameRefused(ValueError):
 
 
 class Versions(BaseModel):
-    """The lab as a page shows it: the version of each part, by the part's id,
-    and the connections. A worker's version is that of its applied code."""
+    """The lab as a page shows it: the revision of each worker and the version
+    of each input, by the part's id, and the connections."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -174,17 +180,21 @@ class LabStore:
         part_id: str,
         code: str,
         inputs: Sequence[WorkerInput],
-        version: int,
+        replaced: int,
     ) -> None:
-        """`inputs` are those of `code`, and `version` that of the code it
-        replaces."""
-        saved = lab_workers.c.code, lab_workers.c.version
+        """`inputs` are those of `code`, and `replaced` is the revision whose
+        place it takes."""
+        part = (lab_workers.c.lab_id == lab_id) & (lab_workers.c.id == part_id)
         with self.root.begin() as conn:
-            _saved(conn, user_id, lab_id, *saved, part_id, code, version)
-            of = lab_worker_inputs.c
-            conn.execute(delete(lab_worker_inputs).where(of.lab_id == lab_id, of.worker == part_id))
-            if rows := taken(part_id, inputs):
-                conn.execute(insert(lab_worker_inputs), [{"lab_id": lab_id, **row} for row in rows])
+            locked(conn, user_id, lab_id)
+            held = conn.scalar(select(lab_workers.c.worker_revision).where(part))
+            if held is None:
+                raise LabMissing(part_id)
+            revision = recorded(conn, lab_id, part_id, code, inputs)
+            # unless another device applied the same code
+            if held not in (replaced, revision):
+                raise Moved(part_id)
+            conn.execute(update(lab_workers).where(part).values(worker_revision=revision))
 
     def rename(self, user_id: str, lab_id: str, part_id: str, name: str) -> str:
         """The worker's name as stored. The last rename of a worker stands."""
@@ -260,7 +270,7 @@ def _ordered(connections: Sequence[LabConnection]) -> list[LabConnection]:
 def system_of(lab: Lab, versions: Versions) -> System:
     """The system a request runs, where the page shows the lab as it is."""
     now = Versions(
-        workers={each.id: each.version for each in lab.workers},
+        workers={each.id: each.worker_revision for each in lab.workers},
         inputs={each.id: each.version for each in lab.inputs},
         names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
         connections=_ordered(lab.connections),
@@ -351,8 +361,7 @@ def _copied(
     samples = {each: scenario.inputs[system.name_of(each)] for each in system.inputs}
     takes = {each: scenario.worker_inputs[system.name_of(each)] for each in system.workers}
     filled(conn, lab_id, system, samples, takes)
-    # the first code each worker's versions list
-    revised(conn, lab_id, system, takes)
+    revised(conn, lab_id, system)
     return lab_id
 
 
@@ -365,28 +374,29 @@ def filled(
 ) -> None:
     """Each part of the system, stored in a lab that has none."""
     connections = [each.model_dump() for each in system.connections]
+    if parts := parts_of(system):
+        conn.execute(insert(lab_parts), [{"lab_id": lab_id, **row} for row in parts])
+    for part, code in system.workers.items():
+        add_worker(conn, lab_id, part, code, worker_inputs[part])
+    samples = [{"id": part, "version": 1, **_typed(inputs[part])} for part in system.inputs]
     for table, rows in (
-        (lab_parts, parts_of(system)),
-        (
-            lab_workers,
-            [
-                _first(part, code=code, draft=code, draft_version=1)
-                for part, code in system.workers.items()
-            ],
-        ),
-        (
-            lab_worker_inputs,
-            [row for part in system.workers for row in taken(part, worker_inputs[part])],
-        ),
-        (lab_inputs, [_first(part, **_typed(inputs[part])) for part in system.inputs]),
+        (lab_inputs, samples),
         (lab_connections, [{"position": at, **each} for at, each in enumerate(connections)]),
     ):
         if rows:
             conn.execute(insert(table), [{"lab_id": lab_id, **row} for row in rows])
 
 
-def _first(part_id: str, **fields: str | int) -> dict[str, Any]:
-    return {"id": part_id, "version": 1, **fields}
+def add_worker(
+    conn: Connection, lab_id: str, part_id: str, code: str, inputs: Sequence[WorkerInput]
+) -> None:
+    """The worker of a stored part, its draft the same code."""
+    revision = recorded(conn, lab_id, part_id, code, inputs)
+    conn.execute(
+        insert(lab_workers).values(
+            lab_id=lab_id, id=part_id, worker_revision=revision, draft=code, draft_version=1
+        )
+    )
 
 
 def _typed(sample: JsonValue) -> dict[str, str]:
@@ -407,12 +417,10 @@ def _parts(conn: Connection, table: Table, lab_id: str) -> list[dict[str, Any]]:
 
 
 def _workers(conn: Connection, lab_id: str) -> list[dict[str, Any]]:
-    held = select(lab_worker_inputs).where(lab_worker_inputs.c.lab_id == lab_id)
-    inputs: dict[str, list[dict[str, Any]]] = {}
-    for row in conn.execute(held.order_by(lab_worker_inputs.c.position)).mappings():
-        inputs.setdefault(row["worker"], []).append(dict(row))
-    workers = _parts(conn, lab_workers, lab_id)
-    return [each | {"inputs": inputs.get(each["id"], [])} for each in workers]
+    of = lab_workers.c
+    named = select(of.lab_id, of.id, of.worker_revision).where(of.lab_id == lab_id)
+    held = {each.worker: each for each in worker_revisions(conn, among_revisions(named))}
+    return [each | coded(held[each["id"]]) for each in _parts(conn, lab_workers, lab_id)]
 
 
 def _places(conn: Connection, lab_id: str) -> LabPlaces:

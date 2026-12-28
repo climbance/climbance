@@ -8,10 +8,19 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from climb.lab.connecting import ConnectionChanges, refuse_loop, rewired, store_lines
-from climb.lab.current import TAKEN, LabMissing, LabStore, Moved, NameRefused, locked, named
+from climb.lab.current import (
+    TAKEN,
+    LabMissing,
+    LabStore,
+    Moved,
+    NameRefused,
+    add_worker,
+    locked,
+    named,
+)
 from climb.lab.system import WORKERS, Name
-from climb.lab.table import lab_connections, lab_parts, lab_worker_inputs, lab_workers, labs
-from climb.schema.lab import Lab, LabConnection, PartKind, Place
+from climb.lab.table import lab_connections, lab_parts, labs
+from climb.schema.lab import Lab, LabConnection, PartKind, Place, WorkerInput
 
 
 class WorkersFull(ValueError):
@@ -74,10 +83,8 @@ def placed(store: LabStore, user_id: str, lab_id: str, new: NewWorker) -> Lab:
             "id": new.id, "kind": PartKind.WORKER, "name": _free(set(names.values())),
             "position": conn.execute(last).scalar_one() + 1, "x": new.place.x, "y": new.place.y,
         }  # fmt: skip
-        worker = {"id": new.id, "code": code, "version": 1, "draft": code, "draft_version": 1}
-        given = {"worker": new.id, "name": takes, "position": 0, "optional": False}
-        for table, one in ((lab_parts, row), (lab_workers, worker), (lab_worker_inputs, given)):
-            conn.execute(insert(table).values(lab_id=lab_id, **one))
+        conn.execute(insert(lab_parts).values(lab_id=lab_id, **row))
+        add_worker(conn, lab_id, new.id, code, [WorkerInput(name=takes)])
         if new.source is not None:
             store_lines(conn, lab_id, {}, {(new.id, takes): new.source})
         return rewired(store, conn, lab_id, new.changes)
