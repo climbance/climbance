@@ -74,6 +74,11 @@ def answer(report, question):
 - **The provider enforces the setting, and the lab checks every reply.** The
   provider receives the JSON Schema that Pydantic makes from the class. `NaN`
   and `Infinity` are no JSON.
+- **A field of the wrong type can fill a reply with blank space.** Asked how
+  many visits there were, with `value: str`, the small model wants to write a
+  number and the class allows text alone. On 2026-12-28 all 18 such calls wrote
+  blanks up to the limit of 4,000 tokens. With a number type, or a prompt that
+  asks for quotes, all 18 were right. The error names this cause.
 - **`True` can bring a list wrapped in an object.** The providers' JSON mode is
   made for objects. A worker that needs a list names a class holding one.
 - **The API parses the reply, and the sandbox checks it against the class.** The

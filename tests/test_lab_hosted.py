@@ -79,6 +79,30 @@ async def test_a_failure_says_what_happened_and_nothing_of_the_provider_s(reply,
         assert repr(reply) in caplog.text
 
 
+BLANK = Reply(text='{ "value":' + "  \r\n\n" * 900, stop_reason="length", output_tokens=4000)
+CUT = Reply(text='{ "value": "a long ans' + " " * 20, stop_reason="length")
+
+
+@pytest.mark.parametrize(
+    ("reply", "expects", "said"),
+    [
+        (BLANK, {"type": "object"}, "blank space .* Give the field a number type"),
+        (BLANK, True, "blank space .* Say in the prompt which JSON"),
+        (BLANK, None, "reply was cut off at 4000 tokens"),
+        (CUT, {"type": "object"}, "reply was cut off at 4000 tokens"),
+        (CUT, True, "reply was cut off at 4000 tokens"),
+    ],
+    ids=["blank class", "blank json", "blank text", "long class", "long json"],
+)
+async def test_a_json_reply_that_ran_on_in_blanks_says_so(reply, expects, said):
+    """Its tokens were used all the same, so the reply stays on the failure."""
+    provider = Provider(reply)
+    with pytest.raises(CallFailed, match=said) as failed:
+        await HostedModels(provider).reply(Tier.SMALL, "a", expects)
+    assert failed.value.reply is reply
+    assert len(provider.asked) == 1
+
+
 async def test_a_call_past_its_time_fails(monkeypatch):
     monkeypatch.setattr(hosted, "CALL_SECONDS", 0.05)
     slow = Provider(Reply(text="4"), seconds=5)

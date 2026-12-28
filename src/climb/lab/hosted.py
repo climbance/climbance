@@ -19,6 +19,8 @@ CALL_SECONDS = 60.0
 BACKOFF = (1.0, 3.0, 8.0)
 # a reply and the thinking before it
 REPLY_TOKENS = 4000
+# the characters at the end of a cut JSON reply that show it ran on in blanks
+BLANK = 200
 
 # what a provider says of a prompt longer than its model reads, beside the 400
 TOO_LONG = re.compile(r"context.{0,20}(length|window|limit)|too (long|large|many tokens)", re.I)
@@ -119,6 +121,8 @@ class HostedModels:
                 said = _said(tier, fault, expects)
             raise CallFailed(said) from fault
         if reply.stop_reason == "length":
+            if expects is not None and _ran_blank(reply.text or ""):
+                raise CallFailed(_blank(tier, expects), reply)
             raise CallFailed(
                 f"The {tier} model's reply was cut off at {REPLY_TOKENS} tokens, "
                 "its thinking included.",
@@ -127,6 +131,23 @@ class HostedModels:
         if not reply.text or not reply.text.strip():
             raise CallFailed(f"The {tier} model returned an empty reply.", reply)
         return reply
+
+
+def _ran_blank(text: str) -> bool:
+    return len(text) - len(text.rstrip()) >= BLANK
+
+
+def _blank(tier: Tier, expects: Expects) -> str:
+    advice = (
+        "Say in the prompt which JSON to write."
+        if expects is True
+        else "This can happen when a field takes only text and the model wants to write a number. "
+        "Give the field a number type, or ask for the value in quotes."
+    )
+    return (
+        f"The {tier} model wrote blank space in its JSON until it was cut off "
+        f"at {REPLY_TOKENS} tokens. {advice}"
+    )
 
 
 def _said(tier: Tier, fault: Exception, expects: Expects | None) -> str:
