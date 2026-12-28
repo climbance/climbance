@@ -56,12 +56,16 @@ class RecordedCase(BaseModel):
 
 class RecordedCheck(BaseModel):
     """A check as the lab's page reads it. `needed` is how many of `total` have
-    to be right."""
+    to be right. `outdated` says that the lab's system has changed since, and
+    `started` and `ended` are simulated time."""
 
     id: str
     created_at: datetime
     state: CheckState
     stopped: CheckStopped | None
+    started: float
+    ended: float | None
+    outdated: bool = False
     right: int
     needed: int
     total: int
@@ -137,6 +141,11 @@ class CheckStore:
             asked = [each.request_id for each in check.cases]
             return _read(check, _seconds(conn, asked), _tokens(conn, asked))
 
+    def revision_of(self, check_id: str) -> str:
+        with self.root.connect() as conn:
+            query = select(lab_checks.c.revision_id).where(lab_checks.c.id == check_id)
+            return conn.execute(query).scalar_one()
+
     def of(self, user_id: str) -> list[LabCheck]:
         with self.root.connect() as conn:
             return _checks(conn, lab_checks.c.lab_id.in_(owned_labs(user_id)))
@@ -211,6 +220,8 @@ def _read(
         created_at=check.created_at,
         state=check.state,
         stopped=check.stopped,
+        started=check.started,
+        ended=check.ended,
         right=sum(each.right for each in cases),
         needed=RIGHT,
         total=CASES,

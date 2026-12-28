@@ -291,6 +291,17 @@ def edit_code(client):
     return client.post(f"{path}/apply", json={"draft_version": version})
 
 
+def rename(client, part: str, name: str):
+    path = f"/api/labs/{current(client)['id']}/workers/{part}/name"
+    return client.put(path, json={"name": name})
+
+
+def place(client, part: str):
+    """With no input connected, so a request leaves it out."""
+    path = f"/api/labs/{current(client)['id']}/workers"
+    return client.post(path, json={"id": part, "place": {"x": 0, "y": 0}})
+
+
 def remove(client):
     path = f"/api/labs/{current(client)['id']}/workers/remove"
     return client.post(path, json={"workers": ["b"]})
@@ -328,6 +339,30 @@ def test_other_edits_leave_the_check_running(slow):
     # it has no input connected, so a request leaves it out
     assert slow.post(f"{root}/workers", json={"id": "w1", "place": place}).status_code == 200
     assert latest(slow)["state"] == "running"
+
+
+@pytest.mark.parametrize(
+    ("edit", "outdated"),
+    [
+        (edit_code, True),
+        (remove, True),
+        (lambda client: rename(client, "a", "renamed"), False),
+        (lambda client: place(client, "w1"), False),
+    ],
+    ids=["code", "removed", "renamed", "idle"],
+)
+def test_an_ended_check_says_whether_what_runs_has_changed(lab, edit, outdated):
+    challenged(lab, CHAIN)
+    assert checked(lab)["outdated"] is False
+    assert edit(lab).status_code == 200
+    assert latest(lab)["outdated"] is outdated
+
+
+def test_the_lab_says_whether_it_can_be_checked(lab):
+    challenged(lab)
+    assert current(lab)["about"]["has_cases"] is True
+    challenged(lab, scoring=False)
+    assert current(lab)["about"]["has_cases"] is False
 
 
 def test_a_running_check_refuses_any_other_run(slow):

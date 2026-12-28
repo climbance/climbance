@@ -3279,6 +3279,11 @@ export interface components {
        * @default []
        */
       requirements: string[];
+      /**
+       * Has Cases
+       * @default false
+       */
+      has_cases: boolean;
       /** Draft */
       draft: boolean;
     };
@@ -3791,7 +3796,8 @@ export interface components {
     /**
      * RecordedCheck
      * @description A check as the lab's page reads it. `needed` is how many of `total` have
-     *     to be right.
+     *     to be right. `outdated` says that the lab's system has changed since, and
+     *     `started` and `ended` are simulated time.
      */
     RecordedCheck: {
       /** Id */
@@ -3803,6 +3809,15 @@ export interface components {
       created_at: string;
       state: components['schemas']['CheckState'];
       stopped: components['schemas']['CheckStopped'] | null;
+      /** Started */
+      started: number;
+      /** Ended */
+      ended: number | null;
+      /**
+       * Outdated
+       * @default false
+       */
+      outdated: boolean;
       /** Right */
       right: number;
       /** Needed */
@@ -4166,6 +4181,11 @@ export interface components {
        * @default []
        */
       requirements: string[];
+      /**
+       * Has Cases
+       * @default false
+       */
+      has_cases: boolean;
     };
     /**
      * ScenarioType

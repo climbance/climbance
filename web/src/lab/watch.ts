@@ -1,4 +1,4 @@
-import type { LabRequest } from '@/api/client'
+import type { LabCheck, LabRequest } from '@/api/client'
 
 // how often the lab is read again while its stream is down
 const RUNNING = 500
@@ -6,8 +6,12 @@ const IDLE = 5000
 
 // follows a lab while the page is visible: `web-app/pages/lab/README.md`, A
 // running request. The browser reopens a stream that drops. `read` stands in
-// for it meanwhile, and answers whether a request is running
-export function watch(lab: string, tell: (latest: LabRequest) => void, read: () => Promise<boolean>) {
+// for it meanwhile, and answers whether a request or a check is running
+export function watch(
+  lab: string,
+  tell: { latest: (read: LabRequest) => void; check: (read: LabCheck) => void },
+  read: () => Promise<boolean>,
+) {
   let stream: EventSource | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let left = false
@@ -36,8 +40,10 @@ export function watch(lab: string, tell: (latest: LabRequest) => void, read: () 
     stream.onmessage = ({ data }) => {
       clearTimeout(timer)
       const latest = JSON.parse(data) as LabRequest | null
-      if (latest) tell(latest)
+      if (latest) tell.latest(latest)
     }
+    // an event of its own: `api/lab-checks.md`, The routes
+    stream.addEventListener('check', ({ data }) => tell.check(JSON.parse(data) as LabCheck))
   }
   const seen = () => (document.visibilityState === 'visible' ? open() : close())
 

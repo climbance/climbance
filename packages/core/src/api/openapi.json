@@ -8619,6 +8619,11 @@
             "title": "Requirements",
             "default": []
           },
+          "has_cases": {
+            "type": "boolean",
+            "title": "Has Cases",
+            "default": false
+          },
           "draft": {
             "type": "boolean",
             "title": "Draft"
@@ -9985,6 +9990,26 @@
               }
             ]
           },
+          "started": {
+            "type": "number",
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated",
+            "default": false
+          },
           "right": {
             "type": "integer",
             "title": "Right"
@@ -10018,6 +10043,8 @@
           "created_at",
           "state",
           "stopped",
+          "started",
+          "ended",
           "right",
           "needed",
           "total",
@@ -10025,7 +10052,7 @@
           "cases"
         ],
         "title": "RecordedCheck",
-        "description": "A check as the lab's page reads it. `needed` is how many of `total` have\nto be right."
+        "description": "A check as the lab's page reads it. `needed` is how many of `total` have\nto be right. `outdated` says that the lab's system has changed since, and\n`started` and `ended` are simulated time."
       },
       "RecordedDelivery": {
         "properties": {
@@ -10863,6 +10890,11 @@
             "type": "array",
             "title": "Requirements",
             "default": []
+          },
+          "has_cases": {
+            "type": "boolean",
+            "title": "Has Cases",
+            "default": false
           }
         },
         "additionalProperties": false,

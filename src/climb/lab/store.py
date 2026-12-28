@@ -77,6 +77,10 @@ class LabHistory:
         with self.root.connect() as conn:
             return _revisions(conn, lab_revisions.c.lab_id.in_(owned_labs(user_id)))
 
+    def revision(self, revision_id: str) -> LabRevision:
+        with self.root.connect() as conn:
+            return _revisions(conn, lab_revisions.c.id == revision_id)[0]
+
     def codes(self, lab_id: str, worker: str) -> list[WorkerRevision]:
         """Each different code the worker was recorded with, oldest first."""
         query = (

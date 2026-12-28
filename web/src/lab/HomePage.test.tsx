@@ -11,9 +11,9 @@ const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }))
 vi.mock('@/api/client', () => ({ api }))
 
 const TASK: OfferedScenario = {
-  id: 'pump', type: 'challenge', title: 'Pump pressure', description: 'About a report.', goal: 'Answer it.', requirements: ['It is right.'], draft: true,
+  id: 'pump', type: 'challenge', title: 'Pump pressure', description: 'About a report.', goal: 'Answer it.', requirements: ['It is right.'], has_cases: true, draft: true,
 }
-const OPEN: OfferedScenario = { id: 'open-lab', type: 'open_lab', title: 'Open lab', description: 'No goal.', goal: null, requirements: [], draft: false }
+const OPEN: OfferedScenario = { id: 'open-lab', type: 'open_lab', title: 'Open lab', description: 'No goal.', goal: null, requirements: [], has_cases: false, draft: false }
 const lab = (id: string, scenario: OfferedScenario): ListedLab => ({
   id, created_at: '2026-12-20T10:00:00Z', used_at: '2026-12-20T10:00:00Z', scenario,
 })

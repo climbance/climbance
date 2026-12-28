@@ -2,16 +2,18 @@ import { LAB_WORDS } from '@climb/core'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { api, type Lab, type LabRequest } from '@/api/client'
+import { api, type Lab, type LabCheck, type LabRequest } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import type { EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
+import { newerCheck, sentBy } from '@/lab/checked'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
+import { EndCheck } from '@/lab/EndCheck'
 import { Goal, type Asked } from '@/lab/Goal'
 import { History, type Change } from '@/lab/history'
 import { takes as takesOver, type Line } from '@/lab/inserting'
@@ -81,7 +83,7 @@ const codesOf = (parts: ReadonlyMap<string, Edited>) =>
 
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | null; opened: Answered | null }) {
+export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: Asked | null; opened: Answered | null; checked: LabCheck | null }) {
   const [naming] = useState(() => new Names(lab, (part, name) => renamed(lab.id, part, name)))
   const names = useSyncExternalStore(naming.subscribe, naming.snapshot)
   const [wires] = useState(() => new Wires(lab))
@@ -129,6 +131,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     }
     const change: Change = {
       name,
+      ends: true,
       undo() {
         followed.current()
         const back = reversed(done.changes)
@@ -236,6 +239,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     made.current.push(done)
     const change: Change = {
       name: line ? 'insert' : 'place',
+      ends: body.source !== null,
       // of a connection another device changed since, never
       undo: () => leave(() => history.drop(change)),
       redo: () => back(() => history.drop(change)),
@@ -269,6 +273,10 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       },
     }
   }
+  function connected(ids: string[]) {
+    const { connections, answer } = linesOf(wires.snapshot(), ids)
+    return connections.length > 0 || answer !== null
+  }
   // the functions being removed, which a second press leaves alone
   const leaving = useRef(new Set<string>())
   async function remove(asked: string[]) {
@@ -276,8 +284,9 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     const ids = asked.filter((id) => !leaving.current.has(id))
     if (ids.length === 0) return
     const { leave, back } = removal(ids)
+    const ends = connected(ids)
     ids.forEach((id) => leaving.current.add(id))
-    if (await leave()) history.did({ name: 'remove', undo: () => back(), redo: () => leave() })
+    if (await leave()) history.did({ name: 'remove', ends, undo: () => back(), redo: () => leave() })
     ids.forEach((id) => leaving.current.delete(id))
   }
   const [edits] = useState(
@@ -388,6 +397,12 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   // a send whose answer was lost. Sent again unchanged, it keeps its id, so the
   // engine answers from the record where the first one ran
   const lost = useRef<{ id: string; versions: string } | null>(null)
+  const [check, setCheck] = useState(checked)
+  const checking = check?.state === 'running' ? check.id : null
+  // an edit that would end the running check, until the user answers
+  const [ending, setEnding] = useState<(() => void) | null>(null)
+  const asks = (edit: () => void) => (checking === null ? edit() : setEnding(() => edit))
+  useEffect(() => history.guard(asks))
   const [refused, setRefused] = useState<string | null>(null)
   // why a draft was not applied, by its function's id, while the draft stands
   const [unapplied, setUnapplied] = useState<Record<string, { why: string; text: string }>>({})
@@ -402,32 +417,36 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   const inputs = useMemo(() => inputsOf(lab, draft), [lab, draft])
 
   const hear = useCallback((read: LabRequest) => setLatest((held) => newer(held, heard(read))), [])
-  // the latest request, which another device may have sent
+  const hearCheck = useCallback((read: LabCheck) => setCheck((held) => newerCheck(held, read)), [])
+  // the latest request and check, which another device may have started. Answers
+  // whether either runs
   const reread = useCallback(async () => {
+    const asked = { params: { path: { lab_id: lab.id } } }
     try {
-      const { data } = await api.GET('/api/labs/{lab_id}/requests/latest', {
-        params: { path: { lab_id: lab.id } },
-      })
+      const [{ data: verdict }, { data }] = await Promise.all([
+        api.GET('/api/labs/{lab_id}/checks/latest', asked),
+        api.GET('/api/labs/{lab_id}/requests/latest', asked),
+      ])
+      if (verdict) hearCheck(verdict)
       if (data) hear(data)
-      return data
+      return data?.state === 'running' || verdict?.state === 'running'
     } catch {
-      return undefined // the values shown stay
+      return false // the values shown stay
     }
-  }, [lab, hear])
-  useEffect(
-    () => watch(lab.id, hear, async () => (await reread())?.state === 'running'),
-    [lab, hear, reread],
-  )
+  }, [lab, hear, hearCheck])
+  useEffect(() => watch(lab.id, { latest: hear, check: hearCheck }, reread), [lab, hear, hearCheck, reread])
   const running = latest?.state === 'running' ? latest.id : null
   const [cancelling, setCancelling] = useState(false)
-  // the request this page pressed Fast-forward for
+  // the request or the check the lab is at work on
+  const working = checking ?? running
+  // the one this page pressed Fast-forward for
   const [hurried, setHurried] = useState<string | null>(null)
 
   // a busy press is disabled, and a phone hides the editor a send came from:
   // either leaves the keyboard nowhere
   useEffect(() => {
-    if (acted.current && !sending && !cancelling && document.activeElement === document.body) press.current?.focus()
-  }, [sending, cancelling, running])
+    if (acted.current && !sending && !cancelling && document.activeElement?.matches('body, :disabled')) press.current?.focus()
+  }, [sending, cancelling, working])
 
   // rendered at once, since what takes the focus next has to be on screen
   const turnTo = (name: string, change = () => {}) =>
@@ -480,10 +499,12 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     return why
   }
 
-  async function send() {
-    if (busy.current || running !== null) return
-    setUnreadable(inputs.unreadable)
-    if (inputs.unreadable.length > 0) {
+  // a request, or a check of the system
+  async function send(to: 'requests' | 'checks') {
+    if (busy.current || working !== null) return
+    // a check sends the inputs of its cases
+    if (to === 'requests') setUnreadable(inputs.unreadable)
+    if (to === 'requests' && inputs.unreadable.length > 0) {
       select({ of: 'input', id: inputs.unreadable[0] })
       document.getElementById(`input-${inputs.unreadable[0]}`)?.focus()
       return
@@ -518,20 +539,21 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       // a removed function keeps its name here
       const named = Object.entries(naming.snapshot()).filter(([id]) => id in shown.workers || id in shown.inputs)
       const versions = { ...shown, names: Object.fromEntries(named), ...wires.snapshot() }
-      const asked = JSON.stringify(versions)
+      const asked = JSON.stringify([to, versions])
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
-      const { data, error, response } = await api.POST('/api/labs/{lab_id}/requests', {
-        params: { path: { lab_id: lab.id } },
-        body: { client_id: id, versions },
-      })
+      const body = { params: { path: { lab_id: lab.id } }, body: { client_id: id, versions } }
+      const { heard, error, response } = await (to === 'checks'
+        ? api.POST('/api/labs/{lab_id}/checks', body).then(({ data, ...rest }) => ({ ...rest, heard: data && (() => hearCheck(data)) }))
+        : api.POST('/api/labs/{lab_id}/requests', body).then(({ data, ...rest }) => ({ ...rest, heard: data && (() => hear(data)) })))
       // a gateway's error can hide an answer, as a lost connection does
       if (response.status < 500) lost.current = null
-      if (data) hear(data)
+      if (heard) heard()
       else if (response.status === MOVED) {
-        const [now] = await Promise.all([reread(), edits.refresh()])
-        // another tab's request, which this page now follows
-        setRefused(now?.state === 'running' ? described(error) : LAB_WORDS.refreshed)
+        const [works] = await Promise.all([reread(), edits.refresh()])
+        // another tab's request or check, which this page now follows
+        const refreshed = to === 'checks' ? LAB_WORDS.check.refreshed : LAB_WORDS.refreshed
+        setRefused(works ? described(error) : refreshed)
       } else setRefused(described(error))
     } catch (failure) {
       setRefused(whyFailed(failure))
@@ -546,6 +568,13 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     acted.current = true
     setRefused(null)
     try {
+      if (id === checking) {
+        const params = { path: { lab_id: lab.id, check_id: id } }
+        const { data, error } = await api.POST(`/api/labs/{lab_id}/checks/{check_id}/${act}`, { params })
+        if (data) hearCheck(data)
+        else setRefused(described(error))
+        return data !== undefined
+      }
       const { data, error } = await api.POST(`/api/labs/{lab_id}/requests/{request_id}/${act}`, {
         params: { path: { lab_id: lab.id, request_id: id } },
       })
@@ -571,8 +600,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   }
 
   const edited = useMemo(
-    () => editedParts(parts, inputs.values, latest),
-    [parts, inputs, latest],
+    () => editedParts(parts, inputs.values, latest, sentBy(check, latest)),
+    [parts, inputs, latest, check],
   )
   // why the open draft was refused, until it changes
   const refusal = part ? unapplied[part.id] : undefined
@@ -582,21 +611,23 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   const canvas = (
     // a phone scrolls it, since an open goal leaves the diagram too little height
     <div className="flex h-full min-h-0 flex-col gap-2 max-sm:overflow-y-auto">
-      {asked && <Goal lab={lab.id} asked={asked} />}
+      <EndCheck edit={ending} onAnswer={() => setEnding(null)} />
+      {asked && <Goal lab={lab.id} asked={asked} check={check} free={working === null && !sending} onCheck={() => void send('checks')} />}
       <Diagram
         system={system}
         places={places}
         onMove={arrange}
-        onConnect={(name, changes, adds) => connect(name, changes, { adds })}
+        // a connection to an input the applied code lacks carries nothing yet
+        onConnect={(name, changes, adds) => (adds ? connect(name, changes, { adds }) : asks(() => connect(name, changes)))}
         adding={adding}
         history={history}
         tiers={tiers}
         selected={part}
         onSelect={select}
         onName={edit}
-        onPlace={(at, source, line) => void place(at, source, line)}
-        onInsert={(moves, changes) => connect('insert', changes, { moves })}
-        onRemove={(ids) => void remove(ids)}
+        onPlace={(at, source, line) => (source !== null || line ? asks(() => void place(at, source, line)) : void place(at, source))}
+        onInsert={(moves, changes) => asks(() => connect('insert', changes, { moves }))}
+        onRemove={(ids) => (connected(ids) ? asks(() => void remove(ids)) : void remove(ids))}
         edited={edited}
         workers={codes}
         inputs={inputs.values}
@@ -608,8 +639,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         className="flex h-56 shrink-0 flex-col gap-3 overflow-auto rounded-lg bg-card p-3 sm:h-44 sm:flex-row"
       >
         <div className="flex shrink-0 items-center gap-3 sm:w-56 sm:flex-col sm:items-start">
-          {running === null ? (
-            <Button ref={press} busy={sending} onClick={() => void send()}>
+          {working === null ? (
+            <Button ref={press} busy={sending} onClick={() => void send('requests')}>
               {LAB_WORDS.send}
             </Button>
           ) : (
@@ -619,23 +650,23 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
                 variant="outline"
                 busy={cancelling}
                 // a double press on Send lands its second here
-                onClick={({ detail }) => detail < 2 && void cancel(running)}
+                onClick={({ detail }) => detail < 2 && void cancel(working)}
               >
                 {LAB_WORDS.cancel}
               </Button>
               <Button
                 variant="outline"
                 // keeps the focus, which would else move to Cancel
-                aria-disabled={hurried === running}
+                aria-disabled={hurried === working}
                 className="aria-disabled:opacity-50"
-                onClick={() => void fastForward(running)}
+                onClick={() => void fastForward(working)}
               >
                 {LAB_WORDS.fastForward}
               </Button>
             </div>
           )}
           <div className="text-meta text-muted-foreground">
-            <p aria-live="polite">{(sending || running !== null) && LAB_WORDS.sending}</p>
+            <p aria-live="polite">{checking !== null ? LAB_WORDS.check.working : (sending || running !== null) && LAB_WORDS.sending}</p>
             {latest && !(sending && running === null) && (
               <>
                 <Elapsed latest={latest} />
@@ -683,9 +714,11 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       onApply={async (of) => {
         const { text, applied } = parts.get(keyOf(of))!
         if (text === applied?.text) return
-        await apply(of)
-        // the press was disabled or is gone, which leaves the keyboard nowhere
-        if (document.activeElement === document.body) heading.current?.focus()
+        asks(async () => {
+          await apply(of)
+          // the press was disabled or is gone, which leaves the keyboard nowhere
+          if (document.activeElement === document.body) heading.current?.focus()
+        })
       }}
       onLeave={leave}
       unreadable={unreadable}

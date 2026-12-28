@@ -121,9 +121,12 @@ export function editedParts(
   parts: ReadonlyMap<string, Edited>,
   inputs: Answered['inputs'],
   latest: Answered | null,
+  // a check sent the latest request, with the inputs of a case
+  checked = false,
 ): Set<string> {
   const differs = ({ part: { of, id }, text, saved, applied }: Edited) => {
     if (of === 'worker') return text !== applied?.text
+    if (checked) return false
     // the history keeps no input's first text
     if (!latest) return saved.version > 1 || text !== saved.text
     return JSON.stringify(inputs[id]) !== JSON.stringify(latest.inputs[id])

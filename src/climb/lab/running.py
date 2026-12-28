@@ -16,7 +16,7 @@ from climb.calls import Reply
 from climb.lab.calling import LabCalling
 from climb.lab.checks import CheckStore, RecordedCheck
 from climb.lab.clock import Clock
-from climb.lab.current import LabMissing, LabStore, Versions, system_of, values_of
+from climb.lab.current import LabMissing, LabStore, Versions, runs, system_of, values_of
 from climb.lab.flow import Plan, Step, flowed
 from climb.lab.models import Asking, CallFailed, LabModels
 from climb.lab.recorded import RecordedRequest, RecordedTexts, read, read_texts
@@ -181,12 +181,19 @@ class LabRuns:
     def check(self, user_id: str, lab_id: str, check_id: str | None = None) -> RecordedCheck | None:
         """The check, or the lab's latest one. One a stopped server left running
         ends here."""
-        self._labs.get(user_id, lab_id)
+        lab = self._labs.get(user_id, lab_id)
         found = self._checks.read(lab_id, check_id)
-        if found is None or found.state is not CheckState.RUNNING or lab_id in self.checking:
-            return found
-        self._checks.end(found.id, CheckState.NO_VERDICT, CheckStopped.SERVER)
-        return self._checks.read(lab_id, check_id)
+        if found is None:
+            return None
+        if found.state is CheckState.RUNNING:
+            if lab_id in self.checking:
+                return found
+            self._checks.end(found.id, CheckState.NO_VERDICT, CheckStopped.SERVER)
+            found = self._checks.read(lab_id, found.id)
+            if found is None:
+                raise LabMissing(lab_id)
+        checked = self._history.revision(self._checks.revision_of(found.id))
+        return found.model_copy(update={"outdated": runs(lab) != runs(checked)})
 
     def get(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
         self._labs.get(user_id, lab_id)

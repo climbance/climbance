@@ -417,26 +417,30 @@ async def changes(lab_id: str, runs: Runs, user_id: UserId) -> StreamingResponse
 
     async def events() -> AsyncGenerator[str]:
         yield _event(first, None)
-        check = first and first.check
+        before = first
         # the account can be erased while a page watches
         with contextlib.suppress(LabMissing):
             async for each in told:
-                yield _event(each, check)
-                check = each.check if each else check
+                yield _event(each, before)
+                before = each or before
 
     # no-transform: a proxy that compresses the stream would hold events back
     headers = {"cache-control": "no-cache, no-transform"}
     return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
-def _event(told: Told | None, before: RecordedCheck | None) -> str:
+def _event(told: Told | None, before: Told | None) -> str:
     # a line starting with a colon is a comment, which a reader skips
     if told is None:
         return ":\n\n"
-    said = f"data: {'null' if told.latest is None else told.latest.model_dump_json()}\n\n"
-    # named, so a page that knows no check ignores it
-    if told.check is not None and told.check != before:
-        said += f"event: check\ndata: {told.check.model_dump_json()}\n\n"
+    said = ""
+    # first, so a page knows the check whose request it reads next
+    if told.check is not None and (before is None or told.check != before.check):
+        said = f"event: check\ndata: {told.check.model_dump_json()}\n\n"
+    # a request can hold megabytes, and an edit changes the check alone
+    if before is None or told.latest != before.latest:
+        latest = "null" if told.latest is None else told.latest.model_dump_json()
+        said += f"data: {latest}\n\n"
     return said
 
 

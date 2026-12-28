@@ -29,6 +29,8 @@ class ScenarioShown(BaseModel):
     goal: str | None = None
     # what the goal takes, a condition each; none in an open lab
     requirements: list[str] = []
+    # whether a lab of it can be checked
+    has_cases: bool = False
 
     @model_validator(mode="after")
     def _a_goal_on_a_challenge_alone(self) -> Self:

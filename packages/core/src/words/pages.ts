@@ -230,6 +230,38 @@ export const LAB_WORDS = {
   // the record keeps the start of a long output
   cut: (bytes: number) => `Only the start of this ${Math.round(bytes / 1024)} KB value was kept.`,
   cutInput: 'Only the start of this value was kept. The function received all of it.',
+  // of the challenge's cases, sent through the system
+  check: {
+    start: 'Check',
+    working: 'Checking the system…',
+    running: (done: number, total: number, right: number) => `${done} of ${total} cases done, ${right} right`,
+    passed: (right: number, total: number) => `Passed: ${right} of ${total} cases right`,
+    failed: (right: number, total: number) => `Failed: ${right} of ${total} cases right`,
+    // the answers were right, and the limit did not hold
+    overused: 'Failed: too many cases called the large model',
+    unjudged: 'No verdict',
+    // over a verdict that is about an earlier system
+    outdated: 'The system has changed since this check. Check it again for a new verdict.',
+    missed: (cases: number) => (cases === 0 ? 'met in every case' : `missed in ${cases} ${cases === 1 ? 'case' : 'cases'}`),
+    called: (cases: number, most: number) =>
+      `${cases} ${cases === 1 ? 'case' : 'cases'} called it, and at most ${most} may`,
+    stopped: {
+      provider: 'A model’s provider failed. You can check again.',
+      credits: 'The credits for the models ran out, so check again later.',
+      no_models: 'No model is connected to this server.',
+      sandbox: 'The lab was busy or lost its sandbox. You can check again.',
+      server: 'The server stopped during the check. You can check again.',
+      cancelled: 'The check was cancelled. You can check again.',
+      edited: 'The system changed during the check. You can check again.',
+    },
+    refreshed: 'The lab changed on another device, and the page now shows it. Check it again.',
+    ends: {
+      title: 'End the check?',
+      says: 'This edit changes the system being checked, so the check would end without a verdict.',
+      stay: 'Keep checking',
+      go: 'Edit and end the check',
+    },
+  },
 } as const;
 
 // the board

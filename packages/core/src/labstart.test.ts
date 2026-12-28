@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { labStart, labTitle, usedAgo, type ListedLab, type OfferedScenario } from './labstart';
 
 const offered = (id: string, type: OfferedScenario['type'] = 'challenge'): OfferedScenario => ({
-  id, type, title: id, description: '', goal: type === 'challenge' ? 'Reach it.' : null, requirements: [], draft: false,
+  id, type, title: id, description: '', goal: type === 'challenge' ? 'Reach it.' : null, requirements: [], has_cases: false, draft: false,
 });
 const OPEN = offered('open-lab', 'open_lab');
 const SCENARIOS = [offered('first'), offered('second'), OPEN];

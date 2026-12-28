@@ -1,7 +1,10 @@
 import { LAB_WORDS } from '@climb/core'
 import { ChevronRight } from 'lucide-react'
 
+import type { LabCheck } from '@/api/client'
 import { Disclosure } from '@/components/Disclosure'
+import { Button } from '@/components/ui/button'
+import { metIn, noteOf, resultOf } from '@/lab/checked'
 import { goalFolded, keepGoalFolded } from '@/lab/folded'
 import { cn } from '@/lib/utils'
 
@@ -10,15 +13,45 @@ export interface Asked {
   description: string
   goal: string
   requirements: string[]
+  // whether the lab can be checked
+  has_cases: boolean
 }
 
-export function Goal({ lab, asked: { description, goal, requirements } }: { lab: string; asked: Asked }) {
+const TONE: Partial<Record<LabCheck['state'], string>> = { passed: 'text-verdict-passed', failed: 'text-verdict-wrong' }
+
+export function Goal({
+  lab,
+  asked: { description, goal, requirements, has_cases },
+  check,
+  free,
+  onCheck,
+}: {
+  lab: string
+  asked: Asked
+  check: LabCheck | null
+  // the lab runs nothing, so a check can start
+  free: boolean
+  onCheck: () => void
+}) {
+  const note = noteOf(check)
   return (
     <section aria-label={LAB_WORDS.goal} className="shrink-0 rounded-lg bg-card text-meta">
       <Disclosure
         defaultOpen={!goalFolded(lab)}
         onOpenChange={(open) => keepGoalFolded(lab, !open)}
-        className="items-center gap-1 rounded-lg px-3 py-2"
+        className="min-w-0 items-center gap-1 rounded-lg px-3 py-2"
+        aside={
+          has_cases && (
+            <div className="flex items-center gap-3 pr-2 max-sm:w-full max-sm:justify-between max-sm:pb-2 max-sm:pl-3">
+              <span role="status" className={cn('tabular-nums', check && !check.outdated && TONE[check.state])}>
+                {check && resultOf(check)}
+              </span>
+              <Button variant="outline" busy={check?.state === 'running'} disabled={!free} onClick={onCheck}>
+                {LAB_WORDS.check.start}
+              </Button>
+            </div>
+          )
+        }
         summary={(open) => (
           <>
             <ChevronRight className={cn('size-4 shrink-0 transition-transform', open && 'rotate-90')} />
@@ -32,11 +65,18 @@ export function Goal({ lab, asked: { description, goal, requirements } }: { lab:
           <p className="font-medium">{goal}</p>
           {requirements.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-5">
-              {requirements.map((each) => (
-                <li key={each}>{each}</li>
-              ))}
+              {requirements.map((each) => {
+                const met = metIn(check, each)
+                return (
+                  <li key={each}>
+                    {each}
+                    {met && <span className="block text-muted-foreground">{met}</span>}
+                  </li>
+                )
+              })}
             </ul>
           )}
+          {note && <p>{note}</p>}
         </div>
       </Disclosure>
     </section>

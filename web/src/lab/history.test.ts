@@ -87,3 +87,18 @@ it('drops a change whose step can never be taken, and reaches the one before', (
   history.undo()
   expect(value()).toBe(0)
 })
+
+it('asks before a step that would end a check, and takes it on a yes', () => {
+  const history = new History()
+  const undone: string[] = []
+  const change = (name: string, ends: boolean) => ({ name, ends, undo: () => void undone.push(name), redo: () => {} })
+  let go = () => {}
+  history.guard((step) => void (go = step))
+  history.did(change('connect', true))
+  history.did(change('move', false))
+  history.undo()
+  history.undo()
+  expect(undone).toEqual(['move'])
+  go()
+  expect(undone).toEqual(['move', 'connect'])
+})

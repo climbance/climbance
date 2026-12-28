@@ -14,5 +14,7 @@ scenario's description, its goal and the goal's requirements.
 - **A phone shows the whole goal, and scrolls the page past it.** The canvas
   keeps a height the parts fit in. A wider screen scrolls a long goal inside
   the panel.
+- **The top line holds the [Check](check.md) button and the verdict**, folded or
+  open.
 - **An open lab shows no panel**, since it has no goal. A lab whose scenario is
   gone shows none either.

@@ -6,8 +6,9 @@ from datetime import datetime
 from pydantic import BaseModel, JsonValue
 
 from climb.lab.clock import Clock
+from climb.lab.current import system_now
 from climb.lab.store import CallUsage, LabHistory
-from climb.lab.system import Connection, Idle, System, idle
+from climb.lab.system import Idle, System, idle
 from climb.schema.lab import (
     CallState,
     Expects,
@@ -146,13 +147,7 @@ def read(history: LabHistory, record: LabRequest, clock: Clock | None = None) ->
     answer = next(
         (values[each.value_id] for each in record.deliveries if not each.operation_id), None
     )
-    system = System(
-        inputs=[each.id for each in held.inputs],
-        workers={each.id: each.code for each in held.workers},
-        connections=[Connection(**each.model_dump()) for each in held.connections],
-        output=held.output,
-        names={each.id: each.name for each in (*held.inputs, *held.workers)},
-    )
+    system = system_now(held)
     return RecordedRequest(
         id=record.id,
         created_at=record.created_at,

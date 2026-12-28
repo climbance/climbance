@@ -25,7 +25,7 @@ from climb.ids import new_id
 from climb.lab.scenario import ListedLab, Scenario, Scenarios
 from climb.lab.store import owned_labs, parts_of, revised, taken
 from climb.lab.system import Connection as SystemConnection
-from climb.lab.system import InvalidSystem, System, WorkerInputs
+from climb.lab.system import InvalidSystem, System, WorkerInputs, startable
 from climb.lab.table import (
     lab_connections,
     lab_inputs,
@@ -41,6 +41,7 @@ from climb.schema.lab import (
     Lab,
     LabConnection,
     LabPlaces,
+    LabRevision,
     PartKind,
     WorkerInput,
 )
@@ -271,7 +272,8 @@ def system_of(lab: Lab, versions: Versions) -> System:
     return system_now(lab)
 
 
-def system_now(lab: Lab) -> System:
+def system_now(lab: Lab | LabRevision) -> System:
+    """The system as the lab holds it, or as a revision kept it."""
     return System(
         inputs=[each.id for each in lab.inputs],
         workers={each.id: each.code for each in lab.workers},
@@ -279,6 +281,14 @@ def system_now(lab: Lab) -> System:
         output=lab.output,
         names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
     )
+
+
+def runs(lab: Lab | LabRevision) -> tuple[object, ...]:
+    """What a request runs, to compare with another system's. The names of the
+    parts change nothing."""
+    ran = startable(system_now(lab), {each.id: each.inputs for each in lab.workers})
+    lines = {(each.worker, each.input, each.source) for each in ran.connections}
+    return ran.workers, lines, ran.output
 
 
 def values_of(lab: Lab) -> dict[str, JsonValue]:

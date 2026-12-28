@@ -12,21 +12,23 @@ import { Workspace } from '@/lab/Workspace'
 import { AI_ENGINEERING } from '@/lib/features'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
-// the lab with its latest request, so the values are there as it opens
+// the lab with its latest request and check, so the values are there as it opens
 async function opened(id: string, signal: AbortSignal) {
   const { data: lab, error } = await api.GET('/api/labs/{lab_id}', { params: { path: { lab_id: id } }, signal })
   if (!lab) return { error }
-  const { data: latest, error: unread } = await api.GET('/api/labs/{lab_id}/requests/latest', {
-    params: { path: { lab_id: lab.id } },
-    signal,
-  })
+  const asked = { params: { path: { lab_id: lab.id } }, signal }
+  const [{ data: latest, error: unread }, { data: check, error: unchecked }] = await Promise.all([
+    api.GET('/api/labs/{lab_id}/requests/latest', asked),
+    api.GET('/api/labs/{lab_id}/checks/latest', asked),
+  ])
   if (latest === undefined) return { error: unread }
-  return { data: { lab, latest: latest && heard(latest) } }
+  if (check === undefined) return { error: unchecked }
+  return { data: { lab, latest: latest && heard(latest), check } }
 }
 
 // none in the open lab, or once the scenario is gone
 const askedBy = (about: OpenedLab['about']): Asked | null =>
-  about?.goal ? { description: about.description, goal: about.goal, requirements: about.requirements } : null
+  about?.goal ? { ...about, goal: about.goal } : null
 
 type Opened = NonNullable<Awaited<ReturnType<typeof opened>>['data']>
 
@@ -50,7 +52,13 @@ export function LabPage() {
       title={labTitle(state.data?.lab.about)}
     >
       {state.data ? (
-        <Workspace key={state.data.lab.id} lab={state.data.lab} asked={askedBy(state.data.lab.about)} opened={state.data.latest} />
+        <Workspace
+          key={state.data.lab.id}
+          lab={state.data.lab}
+          asked={askedBy(state.data.lab.about)}
+          opened={state.data.latest}
+          checked={state.data.check}
+        />
       ) : (
         <div className="px-4">
           <Loaded of={OF.lab} state={state}>

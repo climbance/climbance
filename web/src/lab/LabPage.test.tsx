@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { Lab, LabRequest, LabSystem, ModelCall } from '@/api/client'
+import type { Lab, LabCheck, LabRequest, LabSystem, ModelCall } from '@/api/client'
 import { arranged } from '@/lab/arrange'
 import { goalFolded } from '@/lab/folded'
 import { LabPage } from '@/lab/LabPage'
@@ -89,8 +89,9 @@ function ran(asked: LabSystem, given: LabRequest['inputs'], failing?: string): L
 // the lab the account holds and its latest request, as the engine keeps them
 let account: Lab
 let recorded: LabRequest | null
+let verified: LabCheck | null
 // the scenario the lab was started from
-const OPEN = { title: 'Add one', description: 'Try things.', goal: null as string | null, requirements: [] as string[] }
+const OPEN = { title: 'Add one', description: 'Try things.', goal: null as string | null, requirements: [] as string[], has_cases: false }
 let about: typeof OPEN | null = OPEN
 // what each call sent and got back, by its id
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
@@ -151,11 +152,16 @@ class FakeStream {
   onopen = () => {}
   onerror = () => {}
   onmessage: (event: { data: string }) => void = () => {}
+  oncheck: (event: { data: string }) => void = () => {}
+  addEventListener(_: 'check', heard: (event: { data: string }) => void) {
+    this.oncheck = heard
+  }
   constructor() {
     streams.add(this)
     queueMicrotask(() => this.tell())
   }
   tell() {
+    if (streams.has(this) && verified) this.oncheck({ data: JSON.stringify(verified) })
     if (streams.has(this)) this.onmessage({ data: JSON.stringify(recorded) })
   }
   close() {
@@ -209,7 +215,7 @@ const Address = () => <output>{useLocation().pathname}</output>
 async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { text: 'hello' }, kept = false, at = '/ai-engineering/lab/l1') {
   if (shown && !kept) {
     account = lab(shown, inputs)
-    recorded = null
+    recorded = verified = null
     revisions = Object.fromEntries(Object.entries(shown.workers).map(([id, code]) => [id, [code]]))
   }
   api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { part_id: string } } }) => {
@@ -217,6 +223,7 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
     if (path.endsWith('/revisions'))
       return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ number: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
     if (path.includes('/calls/')) return { data: texts[(asked!.params!.path as unknown as { call_id: string }).call_id] }
+    if (path.endsWith('/checks/latest')) return { data: verified }
     if (path.endsWith('/latest')) return { data: recorded }
     return shown ? { data: { ...account, about } } : { error: { detail: 'Not Found' } }
   })
@@ -1544,6 +1551,7 @@ it('watches no lab while the page is hidden or gone', async () => {
 
 it('opens on a request still running, and says when the server stopped it', async () => {
   await render(SINGLE)
+  await cleanup()
   recorded = { ...begun(answer().data), state: 'interrupted', ended: 1 }
   const page = await render(SINGLE, undefined, true)
   expect(page.strip().textContent).toContain(LAB_WORDS.unanswered.interrupted)
@@ -1730,4 +1738,127 @@ it('shows no goal in an open lab, or once the scenario is gone', async () => {
     expect(page.host.querySelector(`section[aria-label=${LAB_WORDS.goal}]`)).toBeNull()
     await cleanup()
   }
+})
+
+const QUOTE = 'A quote supports it.'
+const ASKED = { ...OPEN, goal: 'Every answer comes from the report.', requirements: [QUOTE], has_cases: true }
+const goalOf = (page: Awaited<ReturnType<typeof render>>) => page.host.querySelector(`section[aria-label=${LAB_WORDS.goal}]`)!
+// a check after `cases` of its ten, `wrong` of them wrong
+function checking(cases: number, wrong: number, state: LabCheck['state'] = 'running', more: Partial<LabCheck> = {}): LabCheck {
+  return {
+    id: 'k1', created_at: '2027-01-15T08:00:00Z', state, stopped: null, started: 3, ended: state === 'running' ? null : 33, outdated: false,
+    right: cases - wrong, needed: 9, total: 10, requirements: [{ text: QUOTE, cases: wrong, most: null }],
+    cases: Array.from({ length: cases }, (_, at) => ({
+      request_id: `c${at}`, right: at >= wrong, missed: at < wrong ? [0] : [], failure: null, expected: null,
+      called_large: false, simulated_seconds: 3, tokens: {},
+    })),
+    ...more,
+  }
+}
+const { check: CHECK } = LAB_WORDS
+
+it('applies the open function and checks the lab, though an input is no JSON', async () => {
+  about = ASKED
+  const page = await render(SINGLE, { text: 3 })
+  await page.type('{')
+  await page.open('worker-a')
+  await page.edit(0)
+  const post = api.POST.getMockImplementation()!
+  api.POST.mockImplementation(async (path: string, asked: never) => {
+    if (!path.endsWith('/checks')) return post(path, asked)
+    expect(account.workers[0].code).toBe('edited')
+    verified = checking(0, 0)
+    return { data: verified, response: { status: 200 } }
+  })
+  named(CHECK.start)!.focus()
+  await click(CHECK.start)
+  expect(goalOf(page).textContent).toContain(CHECK.running(0, 10, 0))
+  expect(named(LAB_WORDS.send)).toBeUndefined()
+  expect(document.activeElement).toBe(named(LAB_WORDS.cancel))
+})
+
+it('follows a check to its verdict, folded too, and after a reload', async () => {
+  about = ASKED
+  const page = await render(SINGLE)
+  verified = checking(4, 1)
+  await tellAll()
+  expect(page.strip().textContent).toContain(CHECK.working)
+  expect(goalOf(page).textContent).toContain(CHECK.missed(1))
+
+  verified = checking(10, 2, 'failed')
+  await tellAll()
+  await act(async () => goalOf(page).querySelector('button')!.click())
+  expect(goalOf(page).textContent).toContain(CHECK.failed(8, 10))
+  await cleanup()
+  const again = await render(SINGLE, undefined, true)
+  expect(goalOf(again).textContent).toContain(CHECK.failed(8, 10))
+  await act(async () => goalOf(again).querySelector('button')!.click())
+  expect(goalOf(again).textContent).toContain(CHECK.missed(2))
+  expect(named(LAB_WORDS.send)).toBeDefined()
+})
+
+it('says why there is no verdict, and that a verdict is about an earlier system', async () => {
+  about = ASKED
+  const page = await render(SINGLE)
+  verified = checking(3, 1, 'no_verdict', { stopped: 'provider' })
+  await tellAll()
+  expect(goalOf(page).textContent).toContain(CHECK.stopped.provider)
+  expect(goalOf(page).textContent).not.toContain(CHECK.missed(1))
+  verified = checking(10, 0, 'passed', { id: 'k2', outdated: true })
+  await tellAll()
+  expect(goalOf(page).textContent).toContain(CHECK.outdated)
+})
+
+it('cancels and fast-forwards the whole check', async () => {
+  about = ASKED
+  await render(SINGLE)
+  verified = checking(2, 0)
+  starts()
+  await tellAll()
+  const asked: string[] = []
+  api.POST.mockImplementation(async (path: string, { params }: { params: { path: { check_id: string } } }) => {
+    asked.push(`${path.split('/').at(-1)} ${params.path.check_id}`)
+    if (path.endsWith('/cancel')) verified = checking(2, 0, 'no_verdict', { stopped: 'cancelled' })
+    recorded = { ...recorded!, state: 'cancelled' }
+    return { data: verified, response: { status: 200 } }
+  })
+  await click(LAB_WORDS.fastForward)
+  await click(LAB_WORDS.cancel)
+  await tellAll()
+  expect(asked).toEqual(['fast-forward k1', 'cancel k1'])
+  expect(named(LAB_WORDS.send)).toBeDefined()
+})
+
+it('asks before applying code during a check, and applies it on a yes', async () => {
+  about = ASKED
+  const page = await render(SINGLE)
+  verified = checking(2, 0)
+  await tellAll()
+  await page.open('worker-a')
+  await page.edit(0)
+  const answer = (text: string) =>
+    act(async () => [...document.querySelectorAll<HTMLElement>('[role=alertdialog] button')].find((each) => each.textContent === text)!.click())
+  await click(LAB_WORDS.apply)
+  await answer(CHECK.ends.stay)
+  expect(account.workers[0].code).toBe('code of a')
+  await click(LAB_WORDS.apply)
+  await answer(CHECK.ends.go)
+  expect(account.workers[0].code).toBe('edited')
+  expect(document.querySelector('[role=alertdialog]')).toBeNull()
+})
+
+it('marks no input as edited for a check that sent its own', async () => {
+  about = ASKED
+  const page = await render(SINGLE)
+  await page.send()
+  recorded = { ...recorded!, id: 'c9', started: 30, inputs: { text: 'of a case' } }
+  verified = checking(10, 0, 'passed')
+  await tellAll()
+  expect(page.part('input-text').getAttribute('aria-label')).not.toContain(LAB_WORDS.edited.input)
+})
+
+it('offers no check where the lab has no cases', async () => {
+  about = { ...ASKED, has_cases: false }
+  await render(SINGLE)
+  expect(named(CHECK.start)).toBeUndefined()
 })

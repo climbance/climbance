@@ -10,7 +10,7 @@ from pydantic import JsonValue
 from climb.ids import new_id
 from climb.lab.challenges import ScenarioStore
 from climb.lab.checks import CheckStore, RecordedCheck, verdict
-from climb.lab.current import LabMissing, LabStore, Versions, system_now, system_of
+from climb.lab.current import LabMissing, LabStore, Versions, runs, system_of
 from climb.lab.running import Checking, LabRuns, Live
 from climb.lab.scoring import NO_ANSWER, Case, Scoring
 from climb.lab.steps import Busy, RequestOver
@@ -45,7 +45,7 @@ class LabChecks:
         self._history = LabHistory(root)
         self._store = CheckStore(root)
         # what each running check runs, by the lab's id
-        self._systems: dict[str, tuple[System, WorkerInputs]] = {}
+        self._systems: dict[str, tuple[object, ...]] = {}
         # a task nothing names can be collected before it ends
         self._tasks: set[asyncio.Task[None]] = set()
 
@@ -77,7 +77,7 @@ class LabChecks:
             raise Busy(lab_id)
         # held from here, as a request holds its lab
         check = self._runs.checking[lab_id] = Checking()
-        self._systems[lab_id] = system, takes
+        self._systems[lab_id] = runs(lab)
         try:
             begun = lab_id, client_id, system, takes, requirements, scoring
             check_id = await run_sync(self._store.begin, *begun)
@@ -110,12 +110,13 @@ class LabChecks:
     async def edited(self, user_id: str, lab_id: str) -> None:
         """Ends the check of a system that is no longer the lab's. A name, or a
         worker that a request leaves out, changes nothing it checked."""
+        # an ended check says whether the system changed since
+        self._runs.tell(lab_id)
         check, checked = self._runs.checking.get(lab_id), self._systems.get(lab_id)
         if check is None or checked is None:
             return
         lab = await run_sync(self._labs.get, user_id, lab_id)
-        now = system_now(lab), {each.id: each.inputs for each in lab.workers}
-        if _runs(*now) != _runs(*checked):
+        if runs(lab) != checked:
             check.stop(CheckStopped.EDITED)
 
     async def _running(self, user_id: str, lab_id: str, check_id: str) -> Checking | None:
@@ -222,10 +223,3 @@ def _given(lab: Lab, case: Case) -> dict[str, JsonValue]:
     if ids.keys() != case.inputs.keys():
         raise InvalidSystem(CHANGED)
     return {ids[name]: value for name, value in case.inputs.items()}
-
-
-def _runs(system: System, takes: WorkerInputs) -> tuple[object, ...]:
-    """What a request runs, without the names."""
-    ran = startable(system, takes)
-    lines = {(each.worker, each.input, each.source) for each in ran.connections}
-    return ran.workers, lines, ran.output

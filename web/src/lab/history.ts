@@ -2,7 +2,8 @@
 // account can refuse answers whether it was taken. One that answers false at
 // once can never be, and its change is dropped
 type Step = () => void | false | Promise<boolean>
-export type Change = { name: string; undo: Step; redo: Step }
+// `ends`: taking it back or making it again would end a running check
+export type Change = { name: string; undo: Step; redo: Step; ends?: boolean }
 
 const KEPT = 100
 const PAUSE = 1000
@@ -18,6 +19,7 @@ export class History {
   // counted up as a change is made
   private made = 0
   private listeners = new Set<() => void>()
+  private asks = (go: () => void) => go()
   private next: { undo: string | null; redo: string | null } = { undo: null, redo: null }
 
   subscribe = (listener: () => void) => {
@@ -25,6 +27,11 @@ export class History {
     return () => void this.listeners.delete(listener)
   }
   snapshot = () => this.next
+
+  // `asks` hears a step that would end a check, and runs it or not
+  guard(asks: (go: () => void) => void) {
+    this.asks = asks
+  }
 
   // made already. Changes of one `run`, each soon after the last, are undone
   // as one
@@ -53,6 +60,11 @@ export class History {
     const change = (way === 'undo' ? this.past : this.future).at(-1)
     // one at a time, so each starts from where the last one ended
     if (!change || this.stepping) return
+    if (change.ends) this.asks(() => this.take(change, way))
+    else this.take(change, way)
+  }
+
+  private take(change: Change, way: 'undo' | 'redo') {
     this.run = null
     const taken = change[way]()
     if (taken === false) return this.drop(change)

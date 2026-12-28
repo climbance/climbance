@@ -21,7 +21,11 @@ through the system of a [lab](lab.md), and what it records of each check.
   keeps the inputs it was created with, and the cases name the new ones.
 - **The stream of changes tells the check as an event named `check`.** The
   latest request stays the unnamed event, so a page built before the check
-  still reads the stream.
+  still reads the stream. Each event is sent when what it holds changed.
+- **An ended check says whether the lab's system has changed since**, as
+  `outdated`. The API compares what a request runs with the check's revision on
+  each read, so an edit undone makes the verdict current again.
+- **The lab's scenario says whether it can be checked**, as `has_cases`.
 
 ## Running the cases
 

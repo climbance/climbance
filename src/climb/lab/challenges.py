@@ -17,6 +17,7 @@ SHOWN = (
     lab_challenges.c.description,
     lab_challenges.c.goal,
     lab_challenges.c.requirements,
+    lab_challenges.c.scoring.is_not(None).label("has_cases"),
 )
 
 # a scenario never holds how its answers are judged
