@@ -1,37 +1,49 @@
 import { expect, it } from 'vitest'
 
-import type { LabSystem } from '@/api/client'
 import { arranged } from '@/lab/arrange'
-import { GRID, layoutSystem, type Box, type Layout } from '@/lab/layout'
+import { GRID, layoutSystem, portsOf, type Box, type Drawn, type Layout } from '@/lab/layout'
 import type { Tier } from '@/lab/tiers'
 
 // each link reads `source worker input`
-function system(inputs: string[], workers: string[], links: string[], output: string): LabSystem {
+function system(inputs: string[], workers: string[], links: string[], output: string | null): Drawn {
+  const connections = links.map((link) => {
+    const [source, worker, input] = link.split(' ')
+    return { source, worker, input }
+  })
   return {
     inputs,
     workers: Object.fromEntries(workers.map((name) => [name, ''])),
-    connections: links.map((link) => {
-      const [source, worker, input] = link.split(' ')
-      return { source, worker, input }
-    }),
+    connections,
+    // no more than the connections reach
+    takes: Object.fromEntries(
+      workers.map((name) => [name, connections.filter(({ worker }) => worker === name).map(({ input }) => ({ name: input, optional: false }))]),
+    ),
     output,
     names: Object.fromEntries([...inputs, ...workers].map((id) => [id, id])),
   }
 }
 
 // as a new lab is drawn
-const placed = (shown: LabSystem, answer: string, tiers: Record<string, Tier[]> = {}) =>
+const placed = (shown: Drawn, answer: string, tiers: Record<string, Tier[]> = {}) =>
   layoutSystem(shown, answer, tiers, arranged(shown, answer, tiers))
 
 const LONG = 'a_name_far_longer_than_the_room_the_diagram_keeps_for_one'
-const SYSTEMS: Record<string, LabSystem> = {
+const STARTER = system(
+  ['report', 'question'],
+  ['splitter', 'ranker'],
+  ['report splitter report', 'splitter ranker passages', 'question ranker question'],
+  'ranker',
+)
+const named = (...names: string[]) => names.map((name) => ({ name, optional: false }))
+const SYSTEMS: Record<string, Drawn> = {
   'a single worker': system(['text'], ['count'], ['text count text'], 'count'),
-  'the starter': system(
-    ['report', 'question'],
-    ['splitter', 'ranker'],
-    ['report splitter report', 'splitter ranker passages', 'question ranker question'],
-    'ranker',
-  ),
+  'the starter': STARTER,
+  'the starter with a renamed and an empty input': {
+    ...STARTER,
+    takes: { splitter: named('report'), ranker: [...named('texts', 'question'), { name: 'limit', optional: true }] },
+  },
+  'a system without connections': { ...system(['text'], ['a', 'b'], [], null), takes: { a: named('n'), b: [] } },
+  'a loop the code ignores': { ...system(['text'], ['a', 'b'], ['a b n', 'b a old'], 'b'), takes: { a: named('n'), b: named('n') } },
   'five workers that branch': system(
     ['report', 'question'],
     ['split', 'clean', 'rank', 'count', 'reply'],
@@ -87,7 +99,7 @@ function boxes(layout: Layout) {
 
 // each system as it is, with a model under every function, and with two
 const each = Object.entries(SYSTEMS).flatMap(([name, shown]) =>
-  ([[], ['small'], ['small', 'large']] as Tier[][]).map((tiers): [string, LabSystem, Record<string, Tier[]>] => [
+  ([[], ['small'], ['small', 'large']] as Tier[][]).map((tiers): [string, Drawn, Record<string, Tier[]>] => [
     [name, ...tiers].join(', '),
     shown,
     Object.fromEntries(Object.keys(shown.workers).map((worker) => [worker, tiers])),
@@ -121,7 +133,8 @@ it.each(each)('draws %s with no connection through a part or a name', (_, shown,
 it.each(each)('draws %s from left to right, the answer last, inside its size', (_, shown, tiers) => {
   const layout = placed(shown, 'Answer', tiers)
   const x = new Map([...layout.inputs, ...layout.workers].map(({ id, at }) => [id, at.x]))
-  for (const { source, worker } of shown.connections) expect(x.get(source)).toBeLessThan(x.get(worker)!)
+  for (const { source, worker, loose } of layout.connections)
+    if (worker !== null && !loose) expect(x.get(source)).toBeLessThan(x.get(worker)!)
   expect(Math.max(...x.values())).toBeLessThan(layout.answer.x)
   for (const { box } of boxes(layout)) {
     expect(box.x).toBeGreaterThanOrEqual(layout.x)
@@ -129,7 +142,7 @@ it.each(each)('draws %s from left to right, the answer last, inside its size', (
     expect(box.x + box.width).toBeLessThanOrEqual(layout.x + layout.width)
     expect(box.y + box.height).toBeLessThanOrEqual(layout.y + layout.height)
   }
-  expect(layout.connections).toHaveLength(shown.connections.length + 1)
+  expect(layout.connections).toHaveLength(shown.connections.length + (shown.output === null ? 0 : 1))
 })
 
 it('draws a chain of workers level', () => {
@@ -139,9 +152,19 @@ it('draws a chain of workers level', () => {
   expect(starter.workers[0].at.y).toBeCloseTo(starter.inputs[0].at.y)
 })
 
-it('rests the output once, at the answer', () => {
-  const { workers } = placed(SYSTEMS['the starter'], 'Answer')
-  expect(workers.map(({ output }) => output === null)).toEqual([false, true])
+it('keeps the inputs in the order of the code, and a lost one apart below them', () => {
+  const ports = portsOf(SYSTEMS['the starter with a renamed and an empty input'], 'ranker')
+  expect(ports.map(({ input, source, optional, loose }) => [input, source, optional, loose])).toEqual([
+    ['texts', null, false, false], ['question', 'question', false, false], ['limit', null, true, false],
+    ['passages', 'splitter', false, true],
+  ])
+  const gaps = ports.slice(1).map(({ y }, index) => y - ports[index].y)
+  expect(gaps[2]).toBeGreaterThan(gaps[1])
+  // the source of an input says nothing of its place
+  const { connections, ...turned } = STARTER
+  const swapped = connections.map((each) => (each.worker === 'ranker' ? { ...each, source: each.source === 'question' ? 'splitter' : 'question' } : each))
+  const heights = (shown: Drawn) => portsOf(shown, 'ranker').map(({ input, y }) => [input, y])
+  expect(heights({ ...turned, connections: swapped })).toEqual(heights(STARTER))
 })
 
 it('hangs the models under their function, the larger for the large one', () => {
@@ -173,10 +196,10 @@ it('joins the ends of every connection however the parts stand', () => {
       answer: { x: -30, y: 2 },
     }
     const { connections, workers, answer } = layoutSystem(shown, 'Answer', {}, places)
-    expect(connections).toHaveLength(shown.connections.length + 1)
+    expect(connections).toHaveLength(shown.connections.length + (shown.output === null ? 0 : 1))
     for (const { worker, route } of connections) {
       expect(route.length % 2).toBe(0)
-      const ends = worker === null ? [{ x: answer.x - 14, y: answer.y }] : workers.find(({ id }) => id === worker)!.ports
+      const ends = worker === null ? [{ x: answer.x - 14, y: answer.y }] : workers.find(({ id }) => id === worker)!.ports.map(({ at }) => at)
       expect(ends).toContainEqual(route.at(-1))
       // level, but for the curves
       for (let index = 0; index < route.length; index += 2) expect(route[index].y).toBe(route[index + 1].y)

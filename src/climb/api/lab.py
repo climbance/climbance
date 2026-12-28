@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from climb.api.context import Feature, Root, UserId, author, switched_on
 from climb.lab.applying import applied
 from climb.lab.challenges import ScenarioStore
+from climb.lab.connecting import ConnectionChanges, reconnected
 from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
@@ -22,7 +23,7 @@ from climb.lab.session import SandboxBusy, SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
 from climb.lab.system import InvalidSystem
-from climb.schema.lab import EditedWorker, Lab, LabPlaces, Place
+from climb.schema.lab import EditedWorker, Lab, LabConnections, LabPlaces, Place
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
 
@@ -202,6 +203,20 @@ def places_saved(lab_id: str, body: PlacesEdit, root: Root, user_id: UserId) -> 
         return LabStore(root).save_places(user_id, lab_id, body, unplaced_only=body.unplaced_only)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+
+
+@router.put("/labs/{lab_id}/connections")
+def connections_saved(
+    lab_id: str, body: ConnectionChanges, root: Root, user_id: UserId
+) -> LabConnections:
+    try:
+        return reconnected(LabStore(root), user_id, lab_id, body)
+    except InvalidSystem as invalid:
+        raise HTTPException(422, str(invalid)) from None
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
 
 
 class LabSend(BaseModel):

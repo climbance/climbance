@@ -1,5 +1,5 @@
 """A session of workers, in the broker's container or in a local subprocess:
-`docs/architecture/api/lab.md`."""
+`docs/architecture/api/lab-sessions.md`."""
 
 import asyncio
 import contextlib

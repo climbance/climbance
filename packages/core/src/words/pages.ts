@@ -102,6 +102,10 @@ export const LAB_WORDS = {
   // of the models a function's code can call
   uses: (tiers: string[]) => `can call the ${tiers.join(' and the ')} model`,
   failed: 'failed',
+  // of a function's required inputs without a connection, by name
+  unconnected: (inputs: string[]) => `no connection to ${inputs.join(', ')}`,
+  // of the inputs a connection still names and the code no longer has
+  loose: (inputs: string[]) => `the code has no input ${inputs.join(', ')}`,
   edited: { worker: 'edited, not applied', input: 'edited, not sent' },
   selected: 'selected',
   // whether the account holds the part as the page shows it

@@ -70,8 +70,8 @@ capabilities. Limits on memory, processes and time hold it.
   since the container has one CPU.
 - **The entry process loads every worker itself and forks no child per
   operation.** Under gVisor a fresh process made a short lookup about 30 times
-  slower, which would distort the duration. `../api/lab.md` gives what a
-  worker can then do to its session.
+  slower, which would distort the duration. `../api/lab-sessions.md` gives what
+  a worker can then do to its session.
 
 ## Model access in an AI run
 

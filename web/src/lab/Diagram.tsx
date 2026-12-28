@@ -2,14 +2,14 @@ import { LAB_WORDS } from '@climb/core'
 import { Minus, Plus, Redo2, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
-import type { LabRequest, LabSystem } from '@/api/client'
+import type { LabRequest } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { clockOf, litAt, tracesOf, waitOf, type Answered } from '@/lab/answered'
+import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
-import { GRID, layoutSystem, NAME, type Layout, type Places } from '@/lab/layout'
+import { GRID, layoutSystem, NAME, portsOf, type Drawn, type Layout, type Places, type Port } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
 import { drawModel } from '@/lab/network'
 import { keyOf, movableOf, movedBy, placesOf, type Part } from '@/lab/part'
@@ -18,6 +18,7 @@ import {
   drawConnection,
   drawItem,
   drawRail,
+  drawRing,
   drawWorker,
   type Colours,
   type Pen,
@@ -60,7 +61,7 @@ export function Diagram({
   edited,
   ...shown
 }: {
-  system: LabSystem
+  system: Drawn
   places: Places
   // `run` names the moves undone as one when each soon follows the last
   onMove: (name: string, moves: Moves, run?: string) => void
@@ -125,6 +126,7 @@ export function Diagram({
   const toggle = (key: string) =>
     setChosen((held) => new Set(held.has(key) ? [...held].filter((each) => each !== key) : [...held, key]))
   const canvas = useRef<HTMLCanvasElement>(null)
+  const resting = useMemo(() => restingOf(shown.latest, system.output), [shown.latest, system.output])
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
   const [moves, setMoves] = useState(movementChosen)
@@ -140,20 +142,20 @@ export function Diagram({
       const clock = latest ? clockOf(latest) : 0
       const travelling = travellingAt(layout, latest, clock, moves)
       setCovered(coveredBy(travelling, layout.labels).join())
-      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest }, clock, travelling, moves)
+      const fading = draw(drawn, colours, layout, view, size, { workers, inputs, latest }, resting, clock, travelling, moves)
       if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
     return () => cancelAnimationFrame(frame)
-  }, [layout, view, size, theme, workers, inputs, latest, moves])
+  }, [layout, view, size, theme, workers, inputs, latest, resting, moves])
   const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
   const dots = dotStep(view.scale)
   const traces = useMemo(() => tracesOf(latest), [latest])
   const places = useMemo(
-    () => placesOf(layout, new Set([...traces.values()].filter(({ error }) => error == null).map(({ worker }) => worker))),
-    [layout, traces],
+    () => placesOf(layout, resting),
+    [layout, resting],
   )
   // the names stand in the layout's order: the inputs, the workers, the answer
   const named = [
@@ -171,6 +173,7 @@ export function Diagram({
       LAB_WORDS.part[part.of](system.names[part.id]),
       part.of === 'worker' && tiers[part.id]?.length > 0 && LAB_WORDS.uses(tiers[part.id]),
       part.of === 'worker' && traces.get(part.id)?.error != null && LAB_WORDS.failed,
+      ...(part.of === 'worker' ? wanting(portsOf(system, part.id)) : []),
       edited.has(keyOf(part)) && LAB_WORDS.edited[part.of === 'input' ? 'input' : 'worker'],
       chosen.has(keyOf(part)) && LAB_WORDS.selected,
     ]
@@ -220,14 +223,14 @@ export function Diagram({
           {layout.labels.map(({ text, of, x, y, width, height }, index) => (
             <p
               key={index}
-              title={text}
+              title={of === 'loose' ? LAB_WORDS.loose([text]) : text}
               // a part's press says its name
               aria-hidden={of === 'name' || undefined}
               className={cn(
                 'absolute flex items-center',
                 of === 'name'
                   ? 'justify-center text-body font-semibold'
-                  : 'justify-end text-meta text-muted-foreground transition-opacity',
+                  : cn('justify-end text-meta transition-opacity', of === 'loose' ? 'text-destructive' : 'text-muted-foreground'),
                 under.has(index) && 'opacity-25',
               )}
               style={{ left: x, top: y, width, height }}
@@ -345,6 +348,14 @@ export function Diagram({
   )
 }
 
+// what a worker's inputs show by their rings and crosses alone
+function wanting(ports: Port[]) {
+  const names = (which: (port: Port) => boolean) => ports.filter(which).map(({ input }) => input)
+  const empty = names(({ source, optional }) => source === null && !optional)
+  const loose = names((port) => port.loose)
+  return [empty.length > 0 && LAB_WORDS.unconnected(empty), loose.length > 0 && LAB_WORDS.loose(loose)]
+}
+
 // the dots move and grow with the system, and double their step rather than
 // crowd or thin out. A part stands on one, which its tile centres
 const dotStep = (scale: number) => GRID * scale * 2 ** -Math.round(Math.log2(scale))
@@ -357,6 +368,7 @@ function draw(
   view: View,
   size: Size,
   shown: Shown,
+  resting: ReadonlySet<string>,
   clock: number,
   travelling: Travelling[],
   moves: boolean,
@@ -371,8 +383,10 @@ function draw(
   const pen: Pen = { g, colours, scale: density }
   const traces = tracesOf(latest)
   let fading = false
-  for (const { ports } of layout.workers) drawRail(pen, ports)
-  for (const { route } of layout.connections) drawConnection(pen, route)
+  for (const { ports } of layout.workers) drawRail(pen, ports.filter(({ loose }) => !loose).map(({ at }) => at))
+  for (const { ports } of layout.workers)
+    for (const { source, optional, at } of ports) if (source === null) drawRing(pen, at, optional)
+  for (const { route, loose } of layout.connections) drawConnection(pen, route, loose)
   // an input typed as unreadable JSON has no value, and draws as anything else
   layout.inputs.forEach(({ id, at }, seed) => drawItem(pen, at, shapeOf(inputs[id]), false, seed))
   layout.workers.forEach(({ id, at, output, models }, index) => {
@@ -387,12 +401,12 @@ function draw(
     fading ||= lit > 0 && trace !== undefined
     for (const model of models) drawModel(pen, at, model, wait?.tier === model.tier ? wait.share : null, moves)
     drawWorker(pen, at, { failed, lit }, workers[id], view.scale)
-    // a failed worker's trace holds a null output, which is no value. The
-    // answer is drawn once it has arrived
-    if (trace && !failed && (output || latest?.state === 'finished'))
-      drawItem(pen, output ?? layout.answer, shapeOf(trace.output), false, layout.inputs.length + index)
+    // a failed worker's trace holds a null output, which is no value
+    if (trace && resting.has(id)) drawItem(pen, output, shapeOf(trace.output), false, layout.inputs.length + index)
   })
   const sources = [...layout.inputs, ...layout.workers].map(({ id }) => id)
+  const answering = answeringOf(latest)
+  if (answering) drawItem(pen, layout.answer, shapeOf(answering.output), false, sources.indexOf(answering.worker))
   for (const { source, value, at, moving } of travelling)
     drawItem(pen, at, shapeOf(value), moving, sources.indexOf(source))
   return fading

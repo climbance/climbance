@@ -60,6 +60,34 @@ A user can have several labs, each with its own system and history. The tables
   That page sends `unplaced_only`, which leaves every part that has a place. A
   second page opening the lab at once then reads the first one's places.
 
+## Changing a connection
+
+`PUT /api/labs/{lab_id}/connections` changes the source of one or more inputs,
+and of the answer. `src/climb/lab/connecting.py` holds it.
+
+```json
+{"inputs": [{"worker": "<ranker>", "input": "passages", "old": "<splitter>", "new": null},
+            {"worker": "<ranker>", "input": "texts", "old": null, "new": "<splitter>"}],
+ "answer": {"old": "<ranker>", "new": "<judge>"}}
+```
+
+- **Each change names the source the page showed and the new one.** A null
+  `old` is an empty input, and a null `new` deletes the connection.
+- **Another source in the lab than `old` refuses the save with a 409.** The
+  connections need no version, and two devices that change different inputs
+  keep both changes.
+- **An input that already has the new source counts as saved**, so a save
+  repeated after its answer was lost changes nothing.
+- **The changes of one save are stored together or not at all.** A connection
+  moved to another input is two changes, and half of them would lose it.
+- **A new connection that closes a loop is refused with a 422**, which names the
+  functions in the loop. A save that only deletes is not checked, since it can
+  be how a loop is repaired. Applied code can close a loop too, by gaining an
+  input, so a request checks again.
+- **A connection to an input the code lacks is accepted.** Undo has to bring
+  back such a connection once it was deleted, and a request ignores it.
+- **The answer comes from a worker**, never from one of the system's inputs.
+
 ## Scenarios
 
 A lab starts from a scenario: a first system, a sample of each of its inputs,
@@ -93,13 +121,19 @@ and answers from the record. The engine names no particular system.
 ```json
 {
   "client_id": "<minted by the page>",
-  "versions": {"workers": {"splitter": 4}, "inputs": {"report": 1}}
+  "versions": {
+    "workers": {"<splitter>": 4}, "inputs": {"<report>": 1},
+    "names": {"<splitter>": "splitter", "<report>": "report"},
+    "connections": [{"source": "<report>", "worker": "<splitter>", "input": "report"}],
+    "output": "<splitter>"
+  }
 }
 ```
 
 - **A request names the version of each part its page shows**, a worker's being
-  that of its applied code. Another version in the lab is refused with a 409.
-  The request would otherwise run code the page does not show.
+  that of its applied code, with the names and the connections. A lab that
+  differs refuses the request with a 409. The request would otherwise run a
+  system the page does not show.
 - **A connection starts at a system input or at a worker, and ends at one
   named input of a worker.** It delivers the value unchanged. The store
   refuses a connection from or to a part the lab does not have.
@@ -117,6 +151,7 @@ and answers from the record. The engine names no particular system.
 - **A revision is a hash of the system's code, connections, inputs and
   output, with the id and the name of each part.** Undoing an edit gives the
   earlier revision again, where a running number would name one system twice.
+- **[Lab sessions](lab-sessions.md) gives how the sandbox runs the workers.**
 - **[Lab requests](lab-requests.md) gives how a request runs**: the lab's
   clock, the order of the operations and what is recorded.
 - **No cap counts a user's requests.** The author alone reaches the route, and
@@ -140,55 +175,6 @@ words with the question.
   leave the learner nothing to find.
 - **The report is short enough to read in full.** The lab does not say that an
   answer is wrong, so the learner checks the answer against the report.
-
-## A session of workers
-
-A session runs a set of workers in one sandbox. A worker is a piece of Python
-the learner wrote, and an operation is one worker's work on one set of inputs.
-
-- **A session knows workers by name and nothing of the system they belong
-  to.** A worker's errors say its name, and an id would tell the learner
-  nothing. The caller chooses the workers, the order of the operations and each
-  operation's inputs. A system can then change shape with no change here.
-- **The caller ends the session.** Closing it stops the process and frees the
-  broker's slot.
-- **A worker's code defines a function called `run`, whose parameters are the
-  worker's named inputs.** Code without `run` answers an error that says so.
-  [Lab code](lab-code.md#the-name-of-a-worker) gives the reason.
-- **Every worker is loaded once, in one process.** A worker's globals
-  last until the session ends. A process per worker was rejected for
-  now, since the workers of one session belong to one learner. A worker that
-  interferes with another misleads only its own author.
-- **A duration is the elapsed time of the worker's function alone.** Loading
-  the code, starting the container, encoding the output, relaying it and
-  waiting for a model are left out. The session answers milliseconds, and the
-  conversion to simulated time belongs to the code that runs a system.
-- **An operation answers its output or an error.** The output has to be JSON
-  under 1 MiB. An exception answers its traceback over the worker's own lines,
-  and the session goes on.
-- **An operation whose code runs for more than 5 seconds answers an error, and
-  the session goes on.** The entry process interrupts the worker. A worker that
-  ignores the interruption is stopped with its process, which ends the session.
-- **A worker that exits or exhausts the memory ends the session.** The
-  operation answers an error naming the worker.
-- **A session runs through the broker where its caller names one, and in a
-  local subprocess otherwise.** The entry process is the same, so a
-  worker answers the same output in each.
-
-The entry process reads one JSON line at a time and answers each with one line:
-
-```text
-→ {"workers": {"<name>": "<code>"}, "limit_ms": 5000}
-← {"ready": true}
-← {"inputs": ["<parameter>"], "optional": []} or {"error": "..."}, a line per worker
-→ {"worker": "<name>", "inputs": {"<parameter>": ...}}
-← {"call": {"prompt": "...", "tier": "small", "expects": null}, "elapsed_ms": 0.4}, for each call to a model
-→ {"text": "...", "input_tokens": 9, "output_tokens": 4}, with "failed" where it did
-← {"checked": null, "elapsed_ms": 0.6}, or why a reply did not match its class
-← {"output": ..., "elapsed_ms": 1.2} or {"error": "...", "elapsed_ms": 1.2}
-```
-
-`call` is a worker's [call to a model](lab-models.md).
 
 ## The import boundary
 

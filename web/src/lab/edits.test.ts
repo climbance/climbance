@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { Lab } from '@/api/client'
-import { Edits, type Account, type Editable } from '@/lab/edits'
+import { Edits, type Account, type Editable, type Applied } from '@/lab/edits'
 
 const A: Editable = { of: 'worker', id: 'a' }
 const TEXT: Editable = { of: 'input', id: 'text' }
@@ -13,10 +13,10 @@ function held() {
     ['a', { text: 'code', version: 1 }],
     ['text', { text: 'hello', version: 1 }],
   ])
-  let code = { text: 'code', version: 1 }
+  let code: Applied = { text: 'code', version: 1, inputs: [] }
   const lab = (id = 'l1'): Lab => ({
     id, user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, output: 'a', connections: [], places: { parts: {} },
-    workers: [{ id: 'a', name: 'first', code: code.text, version: code.version, inputs: [], draft: parts.get('a')!.text, draft_version: parts.get('a')!.version }],
+    workers: [{ id: 'a', name: 'first', code: code.text, version: code.version, inputs: code.inputs, draft: parts.get('a')!.text, draft_version: parts.get('a')!.version }],
     inputs: [{ id: 'text', name: 'words', kind: 'text', ...parts.get('text')! }],
   })
   const save = vi.fn<Account['save']>(async (_, { id }, text, version) => {
@@ -28,7 +28,7 @@ function held() {
     const { text, version: now } = parts.get(id)!
     if (now !== version) return null
     if (text === 'broken') return { refused: 'line 1' }
-    if (text !== code.text) code = { text, version: code.version + 1 }
+    if (text !== code.text) code = { text, version: code.version + 1, inputs: [{ name: text, optional: false }] }
     return code
   })
   const open = (id?: string) => new Edits(lab(id), { read: async () => lab(id), save, apply })
@@ -142,7 +142,8 @@ it('applies the saved draft, and the text a request runs stays until then', asyn
   await edits.flush()
   expect(shown(edits)).toMatchObject({ text: 'mine', applied: { text: 'code', version: 1 } })
   expect(await edits.apply(A)).toEqual({ ended: 'applied' })
-  expect(shown(edits).applied).toEqual({ text: 'mine', version: 2 })
+  // with the inputs of the code it applied
+  expect(shown(edits).applied).toEqual({ text: 'mine', version: 2, inputs: [{ name: 'mine', optional: false }] })
   expect(edits.versions().workers).toEqual({ a: 2 })
   // nothing is left to apply
   await edits.apply(A)
@@ -158,7 +159,7 @@ it('applies what was typed during an apply with the next one', async () => {
   edits.edit(A, 'second')
   await Promise.all([first, edits.apply(A)])
   expect(apply.mock.calls.map(([, , version]) => version)).toEqual([2, 3])
-  expect(shown(edits).applied).toEqual({ text: 'second', version: 3 })
+  expect(shown(edits).applied).toMatchObject({ text: 'second', version: 3 })
 })
 
 it('keeps the draft where an apply is refused or fails', async () => {

@@ -15,7 +15,7 @@ import { History } from '@/lab/history'
 import { Names } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
-import { standing, usePlaces, type Moves } from '@/lab/places'
+import { standing, systemOf, usePlaces, type Moves } from '@/lab/places'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
@@ -43,7 +43,7 @@ const ACCOUNT: Account = {
       params: { path: { lab_id: lab, part_id: id } },
       body: { draft_version: version },
     })
-    if (data) return { text: data.code, version: data.version }
+    if (data) return { text: data.code, version: data.version, inputs: data.inputs }
     if (response.status === MOVED) return null
     if (response.status === REFUSED) return { refused: described(error) }
     throw new Error(described(error))
@@ -68,22 +68,16 @@ const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =
 const codesOf = (parts: ReadonlyMap<string, Edited>) =>
   Object.fromEntries([...parts.values()].flatMap(({ part, applied }) => (applied ? [[part.id, applied.text]] : [])))
 
+const wiredOf = ({ connections, output }: Lab) => ({ connections, output: output ?? null })
+
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
 export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
   const [naming] = useState(() => new Names(lab, (part, name) => renamed(lab.id, part, name)))
   const names = useSyncExternalStore(naming.subscribe, naming.snapshot)
-  const system = useMemo(
-    () => ({
-      inputs: lab.inputs.map(({ id }) => id),
-      workers: Object.fromEntries(lab.workers.map(({ id, code }) => [id, code])),
-      connections: lab.connections,
-      output: lab.output,
-      names,
-    }),
-    [lab, names],
-  )
-  const { places, move, rereading } = usePlaces(lab, system)
+  // the connections as last read, and the function that answers
+  const [wired, setWired] = useState(() => wiredOf(lab))
+  const { places, move, rereading } = usePlaces(lab)
   const [history] = useState(() => new History())
   function arrange(name: string, moves: Moves, run?: string) {
     const before = standing(places, moves)
@@ -118,6 +112,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
           const read = await ACCOUNT.read(id)
           hearPlaces(read.places)
           hearNames(read)
+          setWired((held) => (JSON.stringify(wiredOf(read)) === JSON.stringify(held) ? held : wiredOf(read)))
           return read
         },
       }),
@@ -133,6 +128,11 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
     [codes],
   )
   const tiers = useMemo<Record<string, Tier[]>>(() => JSON.parse(calling), [calling])
+  const taking = useMemo(
+    () => JSON.stringify(Object.fromEntries([...parts.values()].flatMap(({ part, applied }) => (applied ? [[part.id, applied.inputs]] : [])))),
+    [parts],
+  )
+  const system = useMemo(() => ({ ...systemOf(lab), ...wired, names, takes: JSON.parse(taking) }), [lab, wired, names, taking])
   const conflicts = edits.conflicts()
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
@@ -251,7 +251,7 @@ export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }
         if (why !== null) return setRefused(why)
       }
       await naming.settled()
-      const versions = { ...edits.versions(), names: naming.snapshot() }
+      const versions = { ...edits.versions(), names: naming.snapshot(), ...wired }
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }

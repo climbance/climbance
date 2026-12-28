@@ -29,7 +29,7 @@ const MARK = 10
 export type Place = { part: Part; box: Box }
 
 // each part with the box its press takes, its name included, in the order the
-// request reaches them. `resting` names the workers whose output is drawn
+// request reaches them. `resting` names the workers whose output is drawn beside them
 export function placesOf(layout: Layout, resting: ReadonlySet<string>): Place[] {
   const names = layout.labels.filter((label) => label.of === 'name')
   const named = (index: number, at: Point, { half, down }: typeof ITEM): Box => {
@@ -53,7 +53,7 @@ export function placesOf(layout: Layout, resting: ReadonlySet<string>): Place[] 
       at,
       parts: [
         { part: { of: 'worker' as const, id }, box: named(before + index, at, WORKER) },
-        ...(output && resting.has(id) ? [{ part: { of: 'output' as const, id }, box: around(output) }] : []),
+        ...(resting.has(id) ? [{ part: { of: 'output' as const, id }, box: around(output) }] : []),
       ],
     })),
     {

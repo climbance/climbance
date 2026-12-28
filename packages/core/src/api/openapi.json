@@ -2907,6 +2907,55 @@
         }
       }
     },
+    "/api/labs/{lab_id}/connections": {
+      "put": {
+        "summary": "Connections Saved",
+        "operationId": "connections_saved_api_labs__lab_id__connections_put",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabConnections"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/requests": {
       "post": {
         "summary": "Requested",
@@ -5667,6 +5716,33 @@
         "title": "Connection",
         "description": "`source` is a system input, or a worker whose output is passed."
       },
+      "ConnectionChanges": {
+        "properties": {
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/InputChange"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Inputs",
+            "default": []
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ConnectionChanges",
+        "description": "Saved together or not at all, so a line that moves is never lost."
+      },
       "CorpusRow": {
         "properties": {
           "card_slug": {
@@ -6452,6 +6528,45 @@
         ],
         "title": "InboxFigures"
       },
+      "InputChange": {
+        "properties": {
+          "old": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worker": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "input": {
+            "$ref": "#/components/schemas/Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "old",
+          "new",
+          "worker",
+          "input"
+        ],
+        "title": "InputChange"
+      },
       "InputEdit": {
         "properties": {
           "text": {
@@ -6607,6 +6722,35 @@
         ],
         "title": "LabConnection",
         "description": "`source` is a system input, or a worker whose output is passed. Both\nends are ids, and `input` a parameter's name."
+      },
+      "LabConnections": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "title": "Connections"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "connections",
+          "output"
+        ],
+        "title": "LabConnections",
+        "description": "`output` is the worker whose output is the answer, or none."
       },
       "LabCreate": {
         "properties": {
@@ -10345,6 +10489,38 @@
         "title": "SolutionRole",
         "description": "Stored rather than inferred: all three pass the same cases."
       },
+      "SourceChange": {
+        "properties": {
+          "old": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "old",
+          "new"
+        ],
+        "title": "SourceChange",
+        "description": "`old` is the source the page showed. None stands for no connection."
+      },
       "SpendFigures": {
         "properties": {
           "period_days": {
@@ -12114,6 +12290,25 @@
             "type": "object",
             "maxProperties": 64,
             "title": "Names"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/LabConnection"
+            },
+            "type": "array",
+            "maxItems": 1024,
+            "title": "Connections"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
           }
         },
         "additionalProperties": false,
@@ -12121,10 +12316,12 @@
         "required": [
           "workers",
           "inputs",
-          "names"
+          "names",
+          "connections",
+          "output"
         ],
         "title": "Versions",
-        "description": "The version of each part a page shows, by the part's id. A worker's is\nthat of its applied code."
+        "description": "The lab as a page shows it: the version of each part, by the part's id,\nand the connections. A worker's version is that of its applied code."
       },
       "Waiting": {
         "properties": {

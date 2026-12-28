@@ -379,7 +379,7 @@ def test_a_request_from_an_older_page_is_refused(lab):
     """It would run code the page does not show."""
     lab_id = laid(lab, SINGLE)
     edited(lab, "add", "def run(n):\n    return 0\n")
-    stale = {"workers": {"add": 1}, "inputs": {"n": 1}, "names": {"add": "add", "n": "n"}}
+    stale = versions(current(lab)) | {"workers": {"add": 1}}
 
     refused = lab.post(f"/api/labs/{lab_id}/requests", json={"client_id": "c1", "versions": stale})
     assert refused.status_code == 409
@@ -399,7 +399,7 @@ def test_another_user_s_lab_reads_as_missing(lab, database):
     lab_id, ranker = mine["id"], id_of(mine, "ranker")
     other = browsing(database, OTHER)
     edit = {"draft_version": 1, "draft": "mine"}
-    send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}, "names": {}}}
+    send = {"client_id": "c1", "versions": versions(mine)}
 
     assert current(other)["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404

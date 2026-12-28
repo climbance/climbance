@@ -45,6 +45,21 @@ export const tracesOf = (latest: Answered | null) =>
       .map((trace) => [trace.worker, trace]),
   )
 
+// the workers whose value rests beside them. The Answer place holds the value of
+// the one that answered, for as long as it stays connected there
+export const restingOf = (latest: Answered | null, output: string | null | undefined) =>
+  new Set(
+    [...tracesOf(latest).values()]
+      .filter(({ worker, error }) => error == null && !(worker === output && worker === latest!.system.output))
+      .map(({ worker }) => worker),
+  )
+
+// the operation whose value the Answer place holds, until the next request
+export function answeringOf(latest: Answered | null) {
+  const trace = latest?.state === 'finished' && latest.system.output != null && traceOf(latest.system.output, latest)
+  return trace && trace.error == null ? trace : null
+}
+
 export const traceOf = (worker: string, latest: Answered) => tracesOf(latest).get(worker)
 
 export type Tokens = { input: number; output: number }

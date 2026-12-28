@@ -7,13 +7,15 @@ import { keyOf, type Part } from '@/lab/part'
 
 export type Editable = Part & { of: 'input' | 'worker' }
 type Version = { text: string; version: number }
+// the code requests run, and its inputs
+export type Applied = Version & { inputs: Lab['workers'][number]['inputs'] }
 export type Edited = {
   part: Editable
   text: string
   // what the account held when last heard from
   saved: Version
   // the code requests run, for a function. Its draft is `saved`
-  applied?: Version
+  applied?: Applied
   // the version another device saved meanwhile, until the author chooses
   conflict?: Version
   // counted up as the text is replaced from outside its editor
@@ -26,7 +28,7 @@ export type Account = {
   save: (lab: string, part: Editable, text: string, version: number) => Promise<number | null>
   // applies a function's saved draft, of this version. None where another
   // device changed the function first
-  apply: (lab: string, part: Editable, version: number) => Promise<Version | { refused: string } | null>
+  apply: (lab: string, part: Editable, version: number) => Promise<Applied | { refused: string } | null>
 }
 
 // how an apply ended. A refusal is of the code `text`
@@ -285,11 +287,11 @@ function merged(held: Edited, saved: Version): Edited {
   return { ...held, conflict: saved }
 }
 
-const versionsOf = (lab: Lab): [Editable, Version, Version?][] => [
+const versionsOf = (lab: Lab): [Editable, Version, Applied?][] => [
   ...lab.inputs.map(({ id, text, version }): [Editable, Version] => [{ of: 'input', id }, { text, version }]),
-  ...lab.workers.map(({ id, code, version, draft, draft_version }): [Editable, Version, Version] => [
+  ...lab.workers.map(({ id, code, version, inputs, draft, draft_version }): [Editable, Version, Applied] => [
     { of: 'worker', id },
     { text: draft, version: draft_version },
-    { text: code, version },
+    { text: code, version, inputs },
   ]),
 ]

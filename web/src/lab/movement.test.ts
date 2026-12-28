@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { LabRequest, LabSystem } from '@/api/client'
+import type { LabRequest } from '@/api/client'
 import { heard } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
-import { layoutSystem } from '@/lab/layout'
+import { layoutSystem, type Drawn } from '@/lab/layout'
 import { along, coveredBy, keepMovement, movementChosen, travellingAt, underWay } from '@/lab/movement'
 
 // `join` takes the question at once and the pages from `split`
-const system: LabSystem = {
+const system: Drawn = {
   inputs: ['report', 'question'],
   workers: { split: '', join: '' },
   connections: [
@@ -16,6 +16,7 @@ const system: LabSystem = {
     { source: 'split', worker: 'join', input: 'pages' },
     { source: 'question', worker: 'join', input: 'question' },
   ],
+  takes: { split: [{ name: 'report', optional: false }], join: [{ name: 'pages', optional: false }, { name: 'question', optional: false }] },
   output: 'join',
   names: { report: 'report', question: 'question', split: 'split', join: 'join' },
 }

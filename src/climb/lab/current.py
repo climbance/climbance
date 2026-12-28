@@ -35,7 +35,15 @@ from climb.lab.table import (
     lab_workers,
     labs,
 )
-from climb.schema.lab import EditedWorker, InputKind, Lab, LabPlaces, PartKind, WorkerInput
+from climb.schema.lab import (
+    EditedWorker,
+    InputKind,
+    Lab,
+    LabConnection,
+    LabPlaces,
+    PartKind,
+    WorkerInput,
+)
 from climb.storage import Database
 
 # as `climb.lab.system.Name`
@@ -55,8 +63,8 @@ class NameRefused(ValueError):
 
 
 class Versions(BaseModel):
-    """The version of each part a page shows, by the part's id. A worker's is
-    that of its applied code."""
+    """The lab as a page shows it: the version of each part, by the part's id,
+    and the connections. A worker's version is that of its applied code."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -64,6 +72,9 @@ class Versions(BaseModel):
     inputs: dict[str, int] = Field(max_length=32)
     # what the page calls each part
     names: dict[str, str] = Field(max_length=64)
+    connections: list[LabConnection] = Field(max_length=1024)
+    # the worker whose output is the answer
+    output: str | None
 
 
 class LabStore:
@@ -113,29 +124,30 @@ class LabStore:
 
     def get(self, user_id: str, lab_id: str) -> Lab:
         """Raises `LabMissing` for another user's lab too."""
-        found = self._read((labs.c.user_id == user_id) & (labs.c.id == lab_id))
+        with self.root.connect() as conn:
+            found = self.read(conn, (labs.c.user_id == user_id) & (labs.c.id == lab_id))
         if not found:
             raise LabMissing(lab_id)
         return found[0]
 
     def all(self, user_id: str) -> list[Lab]:
-        return self._read(labs.c.user_id == user_id)
-
-    def _read(self, which: ColumnElement[bool]) -> list[Lab]:
-        query = select(labs).where(which).order_by(labs.c.created_at)
         with self.root.connect() as conn:
-            return [
-                Lab.model_validate(
-                    {
-                        **row,
-                        "workers": _workers(conn, row["id"]),
-                        "inputs": _parts(conn, lab_inputs, row["id"]),
-                        "connections": _connections(conn, row["id"]),
-                        "places": _places(conn, row["id"]),
-                    }
-                )
-                for row in conn.execute(query).mappings().all()
-            ]
+            return self.read(conn, labs.c.user_id == user_id)
+
+    def read(self, conn: Connection, which: ColumnElement[bool]) -> list[Lab]:
+        query = select(labs).where(which).order_by(labs.c.created_at)
+        return [
+            Lab.model_validate(
+                {
+                    **row,
+                    "workers": _workers(conn, row["id"]),
+                    "inputs": _parts(conn, lab_inputs, row["id"]),
+                    "connections": _connections(conn, row["id"]),
+                    "places": _places(conn, row["id"]),
+                }
+            )
+            for row in conn.execute(query).mappings().all()
+        ]
 
     def worker(self, user_id: str, lab_id: str, part_id: str) -> EditedWorker:
         for each in self.get(user_id, lab_id).workers:
@@ -231,6 +243,10 @@ def named(name: str) -> str:
     return name
 
 
+def _ordered(connections: Sequence[LabConnection]) -> list[LabConnection]:
+    return sorted(connections, key=lambda each: (each.worker, each.input, each.source))
+
+
 def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue]]:
     """The system and the inputs a request runs, where the page shows the lab
     as it is."""
@@ -238,8 +254,11 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
         workers={each.id: each.version for each in lab.workers},
         inputs={each.id: each.version for each in lab.inputs},
         names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
+        connections=_ordered(lab.connections),
+        output=lab.output,
     )
-    if now != versions:
+    shown = versions.model_copy(update={"connections": _ordered(versions.connections)})
+    if now != shown:
         raise Moved("the lab")
     system = System(
         inputs=[each.id for each in lab.inputs],

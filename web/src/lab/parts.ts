@@ -111,8 +111,9 @@ function brace(g: CanvasRenderingContext2D, side: number) {
 }
 
 // a thin line from an output, its small dot, to a named input, its ring.
-// `route` alternates straight and curved, as `layout.ts` gives
-export function drawConnection({ g, colours }: Pen, route: Point[]) {
+// `route` alternates straight and curved, as `layout.ts` gives. A `loose` one
+// ends in a red cross
+export function drawConnection({ g, colours }: Pen, route: Point[], loose: boolean) {
   const [from, to] = [route[0], route[route.length - 1]]
   g.beginPath()
   g.moveTo(from.x, from.y)
@@ -125,11 +126,24 @@ export function drawConnection({ g, colours }: Pen, route: Point[]) {
   stroke(g, colours.line, 1.1)
   circle(g, from.x, from.y, 2.6)
   fill(g, colours.rest)
-  circle(g, to.x, to.y, 3.6)
-  fill(g, colours.fill)
-  stroke(g, colours.rest, 1.1)
+  if (loose) {
+    g.beginPath()
+    for (const side of [-1, 1]) {
+      g.moveTo(to.x - 3.4, to.y - side * 3.4)
+      g.lineTo(to.x + 3.4, to.y + side * 3.4)
+    }
+    return stroke(g, colours.failed, 1.6)
+  }
+  drawRing({ g, colours }, to, false)
   circle(g, to.x, to.y, 1.3)
   fill(g, colours.rest, 0.5)
+}
+
+// an input, empty until a connection fills it
+export function drawRing({ g, colours }: Pick<Pen, 'g' | 'colours'>, { x, y }: Point, faint: boolean) {
+  circle(g, x, y, 3.6)
+  fill(g, colours.fill)
+  stroke(g, colours.rest, 1.1, faint ? 0.45 : 1)
 }
 
 // joins the inputs of a worker that has several, drawn under their rings

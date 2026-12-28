@@ -90,11 +90,12 @@ The system is drawn on a canvas, with its names in HTML over it.
   part only where it finds no way round.
 - **Two sources never share a level stretch while another way is free**, since
   the two connections would read as one.
-- **A worker's inputs stand in the order of their sources' heights**, so its
-  connections rarely cross.
 - **A value rests where it was produced.** An input's value is the one typed
   now, and a worker's is its output in the latest request. The output worker's
   value rests at the Answer place alone, so it is drawn once.
+- **The Answer place keeps the latest answer until the next request**, also
+  once another function is connected to it. The one that answered then shows its
+  value beside itself too.
 - **A failed worker shows no value.** Its trace holds a null output, which
   would read as a returned null.
 - **An item's shape shows the structure of its actual value**: text, a record,
@@ -108,6 +109,18 @@ The system is drawn on a canvas, with its names in HTML over it.
   failed part reads in `destructive`. The timed-out verdict's amber is not
   reused, so either colour can change alone. Each of the two tokens holds 3:1
   contrast on a panel, since a thin outline carries the state.
+
+## The inputs of a function
+
+- **A worker shows every input of its applied code, in the order of the
+  code.** An input keeps its place when its source changes. Some connections
+  cross for it.
+- **An empty input is a hollow ring, and a faint one where the input is
+  optional.** The worker's press says the required ones by name.
+- **A connection to an input the code no longer has ends in a red cross.** It
+  stands below the real inputs with the old name, so the learner can find it.
+- **The page shows the connections it last read.** It reads them again when the
+  user returns to it, and when a request is refused as outdated.
 
 ## The view
 

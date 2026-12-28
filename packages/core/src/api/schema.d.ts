@@ -1189,6 +1189,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/connections': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Connections Saved */
+    put: operations['connections_saved_api_labs__lab_id__connections_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/requests': {
     parameters: {
       query?: never;
@@ -2111,6 +2128,18 @@ export interface components {
       worker: components['schemas']['Name'];
       input: components['schemas']['Name'];
     };
+    /**
+     * ConnectionChanges
+     * @description Saved together or not at all, so a line that moves is never lost.
+     */
+    ConnectionChanges: {
+      /**
+       * Inputs
+       * @default []
+       */
+      inputs: components['schemas']['InputChange'][];
+      answer?: components['schemas']['SourceChange'] | null;
+    };
     /** CorpusRow */
     CorpusRow: {
       /** Card Slug */
@@ -2428,6 +2457,13 @@ export interface components {
       /** Faults */
       faults: components['schemas']['FaultRow'][];
     };
+    /** InputChange */
+    InputChange: {
+      old: components['schemas']['Name'] | null;
+      new: components['schemas']['Name'] | null;
+      worker: components['schemas']['Name'];
+      input: components['schemas']['Name'];
+    };
     /** InputEdit */
     InputEdit: {
       /** Text */
@@ -2504,6 +2540,16 @@ export interface components {
       worker: string;
       /** Input */
       input: string;
+    };
+    /**
+     * LabConnections
+     * @description `output` is the worker whose output is the answer, or none.
+     */
+    LabConnections: {
+      /** Connections */
+      connections: components['schemas']['LabConnection'][];
+      /** Output */
+      output: string | null;
     };
     /** LabCreate */
     LabCreate: {
@@ -3970,6 +4016,14 @@ export interface components {
      * @enum {string}
      */
     SolutionRole: 'canonical' | 'reference' | 'naive';
+    /**
+     * SourceChange
+     * @description `old` is the source the page showed. None stands for no connection.
+     */
+    SourceChange: {
+      old: components['schemas']['Name'] | null;
+      new: components['schemas']['Name'] | null;
+    };
     /** SpendFigures */
     SpendFigures: {
       /** Period Days */
@@ -4619,8 +4673,8 @@ export interface components {
     };
     /**
      * Versions
-     * @description The version of each part a page shows, by the part's id. A worker's is
-     *     that of its applied code.
+     * @description The lab as a page shows it: the version of each part, by the part's id,
+     *     and the connections. A worker's version is that of its applied code.
      */
     Versions: {
       /** Workers */
@@ -4635,6 +4689,10 @@ export interface components {
       names: {
         [key: string]: string;
       };
+      /** Connections */
+      connections: components['schemas']['LabConnection'][];
+      /** Output */
+      output: string | null;
     };
     /**
      * Waiting
@@ -6895,6 +6953,41 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LabPlaces'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  connections_saved_api_labs__lab_id__connections_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConnectionChanges'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LabConnections'];
         };
       };
       /** @description Validation Error */

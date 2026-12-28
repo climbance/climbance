@@ -88,12 +88,15 @@ let recorded: LabRequest | null
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
 // each code its worker ran with, oldest first
 let revisions: Record<string, string[]>
+// the inputs of a function's code: those its connections reach
+const takes = (links: LabSystem['connections'], id: string) =>
+  links.filter(({ worker }) => worker === id).map(({ input }) => ({ name: input, optional: false }))
 const lab = (shown: LabSystem, samples: LabRequest['inputs']): Lab => {
   const { inputs, workers, connections, output } = shown
   return {
-  places: arranged(shown, LAB_WORDS.answer),
+  places: arranged({ ...shown, takes: Object.fromEntries(Object.keys(workers).map((id) => [id, takes(connections, id)])) }, LAB_WORDS.answer),
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
-  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1, inputs: [], draft: code, draft_version: 1 })),
+  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1, inputs: takes(connections, id), draft: code, draft_version: 1 })),
   inputs: inputs.map((id) => {
     const text = typeof samples[id] === 'string'
     return { id, name: titled(id), version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[id]) : JSON.stringify(samples[id]) }
@@ -174,9 +177,12 @@ beforeEach(() => {
     account = { ...account, inputs: account.inputs.map((each) => (each === held ? saved : each)) }
     return { data: { version: saved.version }, response: { status: 200 } }
   })
-  api.POST.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft_version: number; versions: { workers: Record<string, number> } } }) => {
+  api.POST.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft_version: number; versions: { workers: Record<string, number>; connections: Lab['connections']; output: string | null } } }) => {
     if (path !== APPLY)
-      return account.workers.every(({ id, version }) => body.versions.workers[id] === version) ? answer() : REFUSED
+      return account.workers.every(({ id, version }) => body.versions.workers[id] === version) &&
+        JSON.stringify([body.versions.connections, body.versions.output]) === JSON.stringify([account.connections, account.output])
+        ? answer()
+        : REFUSED
     const { part_id: id } = params.path
     if (account.workers.find((each) => each.id === id)!.draft_version !== body.draft_version) return REFUSED
     changed(id, ({ code, draft, version }) => ({ code: draft, version: code === draft ? version : version + 1 }))
@@ -902,6 +908,46 @@ it('tells a request without an answer from one that answered None', async () => 
   recorded = { ...later(), output: null, deliveries: [], system: { ...recorded.system, output: null } }
   await tellAll()
   expect(page.strip().textContent).toContain(LAB_WORDS.idle.unconnected)
+})
+
+it('says which inputs of a function are empty, and which its code has lost', async () => {
+  const page = await render(CHAIN)
+  await page.send()
+  const name = () => page.part('worker-b').getAttribute('aria-label')
+  expect(name()).toBe(say.worker('b'))
+  account = {
+    ...account,
+    workers: account.workers.map((each) =>
+      each.id === 'b' ? { ...each, version: 2, inputs: [{ name: 'texts', optional: false }, { name: 'limit', optional: true }] } : each,
+    ),
+  }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  expect(name()).toBe([say.worker('b'), LAB_WORDS.unconnected(['texts']), LAB_WORDS.loose(['from_a'])].join(', '))
+  const labels = [...page.host.querySelectorAll('p[title]')].map((each) => each.textContent)
+  expect(labels).toEqual(expect.arrayContaining(['texts', 'limit', 'from_a']))
+})
+
+it('sends the connections it shows, and shows those of another device once refused', async () => {
+  const page = await render(CHAIN)
+  account = { ...account, connections: account.connections.slice(0, 1), output: 'a' }
+  await page.send()
+  expect(page.host.querySelector('[role=alert]')?.textContent).toBe(LAB_WORDS.refreshed)
+  await page.send()
+  expect(page.host.querySelector('[role=alert]')).toBeNull()
+  expect(recorded!.system.output).toBe('a')
+})
+
+it('keeps the latest answer once another function is connected to it', async () => {
+  const page = await render(CHAIN)
+  await page.send()
+  expect(page.names()).toContain(say.output('a'))
+  expect(page.names()).not.toContain(say.output('b'))
+  account = { ...account, output: 'a' }
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  // each function's own value rests beside it, and the answer is still b's
+  expect(page.names()).toEqual(expect.arrayContaining([say.output('a'), say.output('b')]))
+  await page.open('answer-')
+  expect(page.panel().textContent).toContain('code of b(')
 })
 
 it('draws a lab with no function, whose answer is not connected', async () => {

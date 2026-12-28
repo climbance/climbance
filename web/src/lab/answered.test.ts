@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { LabRequest, ModelCall, Trace } from '@/api/client'
-import { clockOf, heard, litAt, newer, usageOf, waitOf } from '@/lab/answered'
+import { answeringOf, clockOf, heard, litAt, newer, restingOf, usageOf, waitOf } from '@/lab/answered'
 
 const request = (given: Partial<LabRequest>) =>
   heard({ traces: [] as Trace[], id: 'r1', created_at: '2026-12-24T10:00:00Z', state: 'running', clock: 4, clock_until: 5, ...given } as LabRequest)
@@ -72,4 +72,14 @@ it('tells how much of a call\'s wait has passed, and stays full while the reply 
   expect(at(6, { calls: [] })).toBeNull()
   // a cancelled request leaves nothing waiting
   expect(at(6, {}, 'cancelled')).toBeNull()
+})
+
+it('rests the answer at its place alone, until another function is connected there', () => {
+  const traces = ['a', 'b'].map((worker) => ({ worker, state: 'finished', error: null, output: worker }) as Trace)
+  const answered = request({ state: 'finished', traces, system: { output: 'b' } as LabRequest['system'] })
+  expect([...restingOf(answered, 'b')]).toEqual(['a'])
+  expect([...restingOf(answered, 'a')]).toEqual(['a', 'b'])
+  expect(answeringOf(answered)?.worker).toBe('b')
+  expect(answeringOf(request({ traces, system: answered.system }))).toBeNull()
+  expect(answeringOf(request({ state: 'finished', traces: [], system: answered.system }))).toBeNull()
 })

@@ -1,15 +1,25 @@
 import { LAB_WORDS } from '@climb/core'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
-import { api, type Lab, type LabPlaces, type LabSystem } from '@/api/client'
+import { api, type Lab, type LabPlaces } from '@/api/client'
 import { arranged } from '@/lab/arrange'
-import type { Places } from '@/lab/layout'
+import type { Drawn, Places } from '@/lab/layout'
 import type { Point } from '@/lab/parts'
 import { tiersOf } from '@/lab/tiers'
 
 const RETRY = 10_000
 
-const placedWhole = (held: LabPlaces, system: LabSystem): held is Places =>
+// the lab's system as the account holds it
+export const systemOf = ({ inputs, workers, connections, output }: Lab): Drawn => ({
+  inputs: inputs.map(({ id }) => id),
+  workers: Object.fromEntries(workers.map(({ id, code }) => [id, code])),
+  connections,
+  output,
+  names: Object.fromEntries([...inputs, ...workers].map(({ id, name }) => [id, name])),
+  takes: Object.fromEntries(workers.map(({ id, inputs }) => [id, inputs])),
+})
+
+const placedWhole = (held: LabPlaces, system: Drawn): held is Places =>
   !!held.answer && [...system.inputs, ...Object.keys(system.workers)].every((id) => id in held.parts)
 
 export type Moves = { parts: Places['parts']; answer?: Places['answer'] }
@@ -33,11 +43,11 @@ class Stands {
   private timer: ReturnType<typeof setTimeout> | undefined
   private listeners = new Set<() => void>()
   private readonly lab: Lab
-  private readonly system: LabSystem
+  private readonly system: Drawn
 
-  constructor(lab: Lab, system: LabSystem) {
+  constructor(lab: Lab) {
     this.lab = lab
-    this.system = system
+    const system = (this.system = systemOf(lab))
     if (placedWhole(lab.places, system)) this.held = lab.places
     else {
       const tiers = Object.fromEntries(lab.workers.map(({ id, code }) => [id, tiersOf(code)]))
@@ -133,8 +143,8 @@ export function standing(held: Places, moves: Moves): Moves | null {
   return still ? null : before
 }
 
-export function usePlaces(lab: Lab, system: LabSystem) {
-  const [stands] = useState(() => new Stands(lab, system))
+export function usePlaces(lab: Lab) {
+  const [stands] = useState(() => new Stands(lab))
   useEffect(() => stands.start(), [stands])
   return { places: useSyncExternalStore(stands.subscribe, stands.snapshot), move: stands.move, rereading: stands.rereading }
 }

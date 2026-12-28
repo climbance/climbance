@@ -46,6 +46,15 @@ class LabConnection(BaseModel):
     input: str
 
 
+class LabConnections(BaseModel):
+    """`output` is the worker whose output is the answer, or none."""
+
+    model_config = ConfigDict(frozen=True)
+
+    connections: list[LabConnection]
+    output: str | None
+
+
 class InputKind(StrEnum):
     """How an input's text is read."""
 
@@ -275,6 +284,7 @@ __all__ = [
     "Lab",
     "LabChallenge",
     "LabConnection",
+    "LabConnections",
     "LabDelivery",
     "LabInput",
     "LabModelCall",

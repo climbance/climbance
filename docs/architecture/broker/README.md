@@ -75,7 +75,8 @@ broker's source. No field of a request names an image, a mount or a capability.
 ## Relaying a lab session
 
 - **A lab session is one WebSocket, `/lab-run`, relayed as an AI run is.** The
-  first message carries the workers' code. `../api/lab.md` gives the lines.
+  first message carries the workers' code. `../api/lab-sessions.md` gives the
+  lines.
 - **Lab sessions have four slots of their own.** A session opens before its
   worker's inputs arrive, and under one shared slot every submission would wait
   meanwhile. A session that finds every slot taken waits, and is refused past

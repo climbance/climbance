@@ -121,12 +121,14 @@ def current(client) -> dict[str, Any]:
     return client.post("/api/labs", json=body).json()
 
 
-def versions(lab: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """The version and the name of each part of a lab as the API answers it."""
+def versions(lab: dict[str, Any]) -> dict[str, Any]:
+    """What a page showing the lab sends with a request."""
     kinds = ("workers", "inputs")
     names = {each["id"]: each["name"] for of in kinds for each in lab[of]}
     return {of: {each["id"]: each["version"] for each in lab[of]} for of in kinds} | {
-        "names": names
+        "names": names,
+        "connections": lab["connections"],
+        "output": lab["output"],
     }
 
 

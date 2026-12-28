@@ -1,11 +1,10 @@
 import { expect, it } from 'vitest'
 
-import type { LabSystem } from '@/api/client'
 import { arranged } from '@/lab/arrange'
-import { layoutSystem } from '@/lab/layout'
+import { layoutSystem, type Drawn } from '@/lab/layout'
 import { keyOf, placesOf } from '@/lab/part'
 
-const system: LabSystem = {
+const system: Drawn = {
   inputs: ['text', 'question'],
   // listed out of the order a request reaches them
   workers: { last: '', first: '' },
@@ -14,6 +13,7 @@ const system: LabSystem = {
     { source: 'first', worker: 'last', input: 'found' },
     { source: 'question', worker: 'last', input: 'question' },
   ],
+  takes: { first: [{ name: 'text', optional: false }], last: [{ name: 'found', optional: false }, { name: 'question', optional: false }] },
   output: 'last',
   names: { text: 'text', question: 'question', last: 'last', first: 'first' },
 }
@@ -23,8 +23,7 @@ it('lists the parts in the order a request reaches them, an output after its wor
   const keys = (resting: string[]) => placesOf(layout, new Set(resting)).map(({ part }) => keyOf(part))
   expect(keys([]).slice(2)).toEqual(['worker-first', 'worker-last', 'answer-'])
   expect(keys([]).slice(0, 2).sort()).toEqual(['input-question', 'input-text'])
-  // the output worker's value rests at the answer alone
-  expect(keys(['first', 'last']).slice(2)).toEqual(['worker-first', 'output-first', 'worker-last', 'answer-'])
+  expect(keys(['first']).slice(2)).toEqual(['worker-first', 'output-first', 'worker-last', 'answer-'])
 })
 
 it('gives each press its part, its name and at least 24 units', () => {
