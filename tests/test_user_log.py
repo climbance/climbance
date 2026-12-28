@@ -181,6 +181,7 @@ def test_erasing_a_log_leaves_another_user_s_log_whole(practised):
         "labs": [],
         "lab_revisions": [],
         "lab_requests": [],
+        "lab_checks": [],
     }
 
 
@@ -214,6 +215,8 @@ def test_erasing_counts_what_left_each_table(practised):
         "run_faults": 0,
         "card_run_probes": 0,
         "card_runs": 0,
+        "lab_check_cases": 0,
+        "lab_checks": 0,
         "lab_deliveries": 0,
         "lab_values": 0,
         "lab_model_calls": 0,

@@ -654,6 +654,8 @@ src = [
     "src/climb/lab/current.py",
     "src/climb/lab/calling.py",
     "src/climb/lab/challenges.py",
+    "src/climb/lab/checking.py",
+    "src/climb/lab/checks.py",
     "src/climb/lab/credits.py",
     "src/climb/lab/flow.py",
     "src/climb/lab/hosted.py",
@@ -672,7 +674,7 @@ src = [
     "src/climb/schema/lab.py",
 ]
 tables = [
-    "lab_connections", "lab_deliveries", "lab_inputs", "lab_model_calls", "lab_operations",
+    "lab_check_cases", "lab_checks", "lab_connections", "lab_deliveries", "lab_inputs", "lab_model_calls", "lab_operations",
     "lab_parts", "lab_requests", "lab_revision_connections", "lab_revision_parts",
     "lab_revision_worker_inputs", "lab_revision_workers", "lab_revisions", "lab_values",
     "lab_worker_inputs", "lab_workers", "labs",

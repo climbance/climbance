@@ -65,6 +65,9 @@ Engineering module, and for a run under the harness. Every file in
   has to meet to reach the goal. Distinct from a card's requirement.
 - **Challenge case**: inputs for a challenge's system and the answer expected
   for them. Distinct from a problem's test case.
+- **Check** (lab check): one run of a challenge's ten cases through a lab's
+  system. It ends as passed, failed or without a verdict. Distinct from a
+  spaced check and from the module check.
 - **Open lab**: a scenario with no goal, for free experiments.
 
 ## The lab's models

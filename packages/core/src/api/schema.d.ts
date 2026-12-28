@@ -1342,6 +1342,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/checks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Check Started */
+    post: operations['check_started_api_labs__lab_id__checks_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/checks/latest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Latest Check */
+    get: operations['latest_check_api_labs__lab_id__checks_latest_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/checks/{check_id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Check Cancelled */
+    post: operations['check_cancelled_api_labs__lab_id__checks__check_id__cancel_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/checks/{check_id}/fast-forward': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Check Fast Forwarded */
+    post: operations['check_fast_forwarded_api_labs__lab_id__checks__check_id__fast_forward_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/changes': {
     parameters: {
       query?: never;
@@ -2069,6 +2137,12 @@ export interface components {
       run_started_at: string | null;
     };
     /**
+     * CaseFailure
+     * @description Why a case has no answer to score.
+     * @enum {string}
+     */
+    CaseFailure: 'request' | 'no_answer' | 'too_long';
+    /**
      * CaseOutcome
      * @enum {string}
      */
@@ -2092,6 +2166,17 @@ export interface components {
      * @enum {string}
      */
     CaseRule: 'equal' | 'close' | 'unordered' | 'unordered_close';
+    /**
+     * CheckState
+     * @enum {string}
+     */
+    CheckState: 'running' | 'passed' | 'failed' | 'no_verdict';
+    /**
+     * CheckStopped
+     * @description Why a check ended without a verdict.
+     * @enum {string}
+     */
+    CheckStopped: 'provider' | 'credits' | 'no_models' | 'sandbox' | 'server' | 'cancelled' | 'edited';
     /**
      * Chip
      * @description One filter's press, counting what pressing it would leave:
@@ -2580,6 +2665,56 @@ export interface components {
       places: components['schemas']['LabPlaces'];
     };
     /**
+     * LabCheck
+     * @description One check of a system against its challenge: `api/lab-checks.md`.
+     *     `started` and `ended` are simulated time.
+     */
+    LabCheck: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Lab Id */
+      lab_id: string;
+      /** Client Id */
+      client_id: string;
+      /** Revision Id */
+      revision_id: string;
+      state: components['schemas']['CheckState'];
+      stopped?: components['schemas']['CheckStopped'] | null;
+      /** Started */
+      started: number;
+      /** Ended */
+      ended?: number | null;
+      /** Requirements */
+      requirements: string[];
+      /** Large Model At */
+      large_model_at?: number | null;
+      /** Large Model Cases */
+      large_model_cases?: number | null;
+      /** Cases */
+      cases: components['schemas']['LabCheckCase'][];
+    };
+    /**
+     * LabCheckCase
+     * @description One case's result. `expected` is as it was, since the cases can change,
+     *     and `missed` names the check's requirements by their place.
+     */
+    LabCheckCase: {
+      /** Request Id */
+      request_id: string;
+      /** Expected */
+      expected: unknown;
+      /** Missed */
+      missed: number[];
+      failure?: components['schemas']['CaseFailure'] | null;
+      /** Called Large */
+      called_large: boolean;
+    };
+    /**
      * LabConnection
      * @description `source` is a system input, or a worker whose output is passed. Both
      *     ends are ids, and `input` a parameter's name.
@@ -2659,6 +2794,8 @@ export interface components {
       state: components['schemas']['CallState'];
       /** Error */
       error?: string | null;
+      /** Provider Failed */
+      provider_failed?: boolean | null;
       expects?: components['schemas']['Expects'] | null;
     };
     /**
@@ -3622,6 +3759,55 @@ export interface components {
       output_tokens: number | null;
     };
     /**
+     * RecordedCase
+     * @description `expected` is given where the answer was wrong. `tokens` leaves out the
+     *     calls whose provider reported none.
+     */
+    RecordedCase: {
+      /** Request Id */
+      request_id: string;
+      /** Right */
+      right: boolean;
+      /** Missed */
+      missed: number[];
+      failure: components['schemas']['CaseFailure'] | null;
+      expected: components['schemas']['JsonValue'];
+      /** Called Large */
+      called_large: boolean;
+      /** Simulated Seconds */
+      simulated_seconds: number;
+      /** Tokens */
+      tokens: {
+        [key: string]: number;
+      };
+    };
+    /**
+     * RecordedCheck
+     * @description A check as the lab's page reads it. `needed` is how many of `total` have
+     *     to be right.
+     */
+    RecordedCheck: {
+      /** Id */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      state: components['schemas']['CheckState'];
+      stopped: components['schemas']['CheckStopped'] | null;
+      /** Right */
+      right: number;
+      /** Needed */
+      needed: number;
+      /** Total */
+      total: number;
+      /** Requirements */
+      requirements: components['schemas']['RecordedRequirement'][];
+      /** Cases */
+      cases: components['schemas']['RecordedCase'][];
+    };
+    /**
      * RecordedDelivery
      * @description `source` is a system input or a worker. With no `worker`, the delivery
      *     is the answer's.
@@ -3677,6 +3863,19 @@ export interface components {
       deliveries: components['schemas']['RecordedDelivery'][];
       /** Idle */
       idle: components['schemas']['Idle'][];
+    };
+    /**
+     * RecordedRequirement
+     * @description `cases` counts those that missed it. For a limit on the large model, it
+     *     counts those that called it, and `most` is the limit.
+     */
+    RecordedRequirement: {
+      /** Text */
+      text: string;
+      /** Cases */
+      cases: number;
+      /** Most */
+      most: number | null;
     };
     /**
      * RecordedTexts
@@ -4749,6 +4948,11 @@ export interface components {
        * @default []
        */
       lab_requests: components['schemas']['LabRequest'][];
+      /**
+       * Lab Checks
+       * @default []
+       */
+      lab_checks: components['schemas']['LabCheck'][];
     };
     /** ValidationError */
     ValidationError: {
@@ -7349,6 +7553,136 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordedRequest'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  check_started_api_labs__lab_id__checks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LabSend'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedCheck'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  latest_check_api_labs__lab_id__checks_latest_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedCheck'] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  check_cancelled_api_labs__lab_id__checks__check_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        check_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedCheck'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  check_fast_forwarded_api_labs__lab_id__checks__check_id__fast_forward_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        check_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordedCheck'];
         };
       };
       /** @description Validation Error */

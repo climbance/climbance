@@ -14,16 +14,17 @@ from pydantic import JsonValue
 
 from climb.calls import Reply
 from climb.lab.calling import LabCalling
+from climb.lab.checks import CheckStore, RecordedCheck
 from climb.lab.clock import Clock
-from climb.lab.current import LabMissing, LabStore, Versions, system_of
+from climb.lab.current import LabMissing, LabStore, Versions, system_of, values_of
 from climb.lab.flow import Plan, Step, flowed
-from climb.lab.models import Asking, LabModels
+from climb.lab.models import Asking, CallFailed, LabModels
 from climb.lab.recorded import RecordedRequest, RecordedTexts, read, read_texts
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
 from climb.lab.store import LabHistory
-from climb.lab.system import InvalidSystem, startable
-from climb.schema.lab import LabRequest, RequestState
+from climb.lab.system import InvalidSystem, System, WorkerInputs, startable
+from climb.schema.lab import CheckState, CheckStopped, LabRequest, RequestState
 from climb.storage import Database
 
 # the most one worker's output may weigh too
@@ -50,10 +51,43 @@ class Live:
         self.over = asyncio.Event()
 
 
+class Checking:
+    """A running check, which holds its lab between two of its requests."""
+
+    def __init__(self) -> None:
+        self.live: Live | None = None
+        # one press reaches every request left
+        self.fast = False
+        self.stopped: CheckStopped | None = None
+        self.over = asyncio.Event()
+
+    def stop(self, why: CheckStopped) -> None:
+        self.stopped = self.stopped or why
+        if self.live is not None:
+            self.live.scope.cancel()
+
+    def skip(self) -> None:
+        self.fast = True
+        if self.live is not None and self.live.clock is not None:
+            self.live.clock.skip()
+
+    async def follow(self, live: Live) -> None:
+        """Returns once the request is over, with what was asked meanwhile."""
+        self.live = live
+        if self.stopped is not None:
+            live.scope.cancel()
+        if self.fast:
+            self.skip()
+        await live.over.wait()
+        self.live = None
+
+
 class Told(NamedTuple):
-    """One change in a lab: its latest request, or none before any."""
+    """One change in a lab: its latest request and its latest check, or none
+    before any."""
 
     latest: RecordedRequest | None
+    check: RecordedCheck | None = None
 
 
 class LabRuns:
@@ -67,7 +101,10 @@ class LabRuns:
         self._history = LabHistory(root)
         self._steps = LabSteps(root)
         self._calling = LabCalling(root)
+        self._checks = CheckStore(root)
         self._live: dict[str, Live] = {}
+        # by the lab's id, as `_live`
+        self.checking: dict[str, Checking] = {}
         # set at the lab's next change, by the lab's id
         self._changed: dict[str, asyncio.Event] = {}
         # a task nothing names can be collected before it ends
@@ -91,23 +128,41 @@ class LabRuns:
             return before
         # ends a request a stopped server left running, which would refuse this
         await run_sync(self.latest, user_id, lab_id)
-        system, inputs = system_of(lab, versions)
+        system, inputs = system_of(lab, versions), values_of(lab)
         fits(inputs)
-        if lab_id in self._live:
+        if self.busy(lab_id):
             raise Busy(lab_id)
         worker_inputs = {each.id: each.inputs for each in lab.workers}
         startable(system, worker_inputs)
+        try:
+            live = await self.begun(lab_id, client_id, system, worker_inputs, inputs, broker=broker)
+        except AlreadyRecorded:
+            recorded = await run_sync(self._sent, lab_id, client_id)
+            assert recorded is not None
+            return recorded
+        assert live.request_id is not None
+        return await run_sync(self.get, user_id, lab_id, live.request_id)
+
+    def busy(self, lab_id: str) -> bool:
+        return lab_id in self._live or lab_id in self.checking
+
+    async def begun(
+        self,
+        lab_id: str,
+        client_id: str,
+        system: System,
+        worker_inputs: WorkerInputs,
+        inputs: dict[str, JsonValue],
+        *,
+        broker: str | None = None,
+    ) -> Live:
+        """The request, recorded and running. The lab runs no other."""
         # held from here, so a second send meanwhile is refused
         live = self._live[lab_id] = Live(client_id)
         try:
             live.request_id, plan = await run_sync(
                 self._steps.begin, lab_id, client_id, system, worker_inputs, inputs
             )
-        except AlreadyRecorded:
-            self._left(lab_id, live)
-            recorded = await run_sync(self._sent, lab_id, client_id)
-            assert recorded is not None
-            return recorded
         except BaseException:
             self._left(lab_id, live)
             raise
@@ -116,12 +171,22 @@ class LabRuns:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         live.answered.set()
-        self._tell(lab_id)
-        return await run_sync(self.get, user_id, lab_id, live.request_id)
+        self.tell(lab_id)
+        return live
 
     def latest(self, user_id: str, lab_id: str) -> RecordedRequest | None:
         record = self._history.latest(self._labs.get(user_id, lab_id).id)
         return None if record is None else self._read(record)
+
+    def check(self, user_id: str, lab_id: str, check_id: str | None = None) -> RecordedCheck | None:
+        """The check, or the lab's latest one. One a stopped server left running
+        ends here."""
+        self._labs.get(user_id, lab_id)
+        found = self._checks.read(lab_id, check_id)
+        if found is None or found.state is not CheckState.RUNNING or lab_id in self.checking:
+            return found
+        self._checks.end(found.id, CheckState.NO_VERDICT, CheckStopped.SERVER)
+        return self._checks.read(lab_id, check_id)
 
     def get(self, user_id: str, lab_id: str, request_id: str) -> RecordedRequest:
         self._labs.get(user_id, lab_id)
@@ -148,6 +213,8 @@ class LabRuns:
         await run_sync(self.get, user_id, lab_id, request_id)
         live = self._live.get(lab_id)
         if live is not None and live.request_id == request_id:
+            if (check := self.checking.get(lab_id)) is not None:
+                check.stop(CheckStopped.CANCELLED)
             live.scope.cancel()
             await live.over.wait()
         return await run_sync(self.get, user_id, lab_id, request_id)
@@ -157,19 +224,24 @@ class LabRuns:
         await run_sync(self.get, user_id, lab_id, request_id)
         live = self._live.get(lab_id)
         if live is not None and live.request_id == request_id and live.clock is not None:
+            if (check := self.checking.get(lab_id)) is not None:
+                check.skip()
             live.clock.skip()
-            self._tell(lab_id)
+            self.tell(lab_id)
         return await run_sync(self.get, user_id, lab_id, request_id)
 
     async def changes(self, user_id: str, lab_id: str) -> AsyncGenerator[Told | None]:
-        """The lab's latest request as it is, then again at each change, for as
-        long as the caller reads."""
+        """The lab's latest request and check as they are, then again at each
+        change, for as long as the caller reads."""
         last: Told | None = None
         while True:
             # taken before the read, so a change during it is not missed
             changed = self._changed.setdefault(lab_id, asyncio.Event())
             live, moment = self._live.get(lab_id), self._moment(lab_id)
-            told = Told(await run_sync(self.latest, user_id, lab_id))
+            told = Told(
+                await run_sync(self.latest, user_id, lab_id),
+                await run_sync(self.check, user_id, lab_id),
+            )
             # an end is stored before it is told, and a read can fall between
             if told != last:
                 yield told
@@ -194,7 +266,7 @@ class LabRuns:
         now = live.clock.now
         return min((each for each in live.moments if each > now), default=None)
 
-    def _tell(self, lab_id: str) -> None:
+    def tell(self, lab_id: str) -> None:
         if (changed := self._changed.pop(lab_id, None)) is not None:
             changed.set()
 
@@ -207,7 +279,7 @@ class LabRuns:
 
         async def record(step: Step) -> None:
             await run_sync(self._steps.step, request_id, step)
-            self._tell(lab_id)
+            self.tell(lab_id)
 
         async def ask(models: LabModels, call: Asking, admitted: Callable[[], None]) -> Reply:
             def sent() -> None:
@@ -215,12 +287,18 @@ class LabRuns:
                 admitted()
 
             return await self._calling.ask(
-                models, request_id, call, sent, lambda: self._tell(lab_id)
+                models, request_id, call, sent, lambda: self.tell(lab_id)
             )
+
+        def failed(call: CallFailed) -> None:
+            # a provider's failure waits for the answer, which can be right
+            check = self.checking.get(lab_id)
+            if check is not None and call.stops not in (None, CheckStopped.PROVIDER):
+                check.stop(call.stops)
 
         async def checked(said: str | None) -> None:
             await self._calling.checked(request_id, said)
-            self._tell(lab_id)
+            self.tell(lab_id)
 
         try:
             with live.scope:
@@ -229,11 +307,12 @@ class LabRuns:
                         plan,
                         clock,
                         record,
-                        lambda: self._tell(lab_id),
+                        lambda: self.tell(lab_id),
                         broker=broker,
                         models=self.models,
                         ask=ask,
                         checked=checked,
+                        failed=failed,
                     )
                 except SessionFailed as fault:
                     logger.warning("a lab request lost its sandbox: %s", fault)
@@ -253,7 +332,7 @@ class LabRuns:
         del self._live[lab_id]
         live.answered.set()
         live.over.set()
-        self._tell(lab_id)
+        self.tell(lab_id)
 
     def _sent(self, lab_id: str, client_id: str) -> RecordedRequest | None:
         record = self._history.sent(lab_id, client_id)

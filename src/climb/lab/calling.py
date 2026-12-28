@@ -16,7 +16,7 @@ from climb.lab.models import Asking, CallFailed, CallRefused, LabModels, replied
 from climb.lab.steps import running
 from climb.lab.table import lab_model_calls, labs
 from climb.schema import Configuration
-from climb.schema.lab import CallState
+from climb.schema.lab import CallState, CheckStopped
 from climb.storage import Database
 
 # the part of a mismatch that is kept, as of a worker's error
@@ -79,14 +79,16 @@ class LabCalling:
         except CallFailed as failed:
             outcome = failed
         fields = _fields(started, outcome)
-        error = str(outcome) if isinstance(outcome, CallFailed) else None
+        error, faulty = None, None
+        if isinstance(outcome, CallFailed):
+            error, faulty = str(outcome), outcome.stops is CheckStopped.PROVIDER
         state = CallState.ANSWERED if error is None else CallState.FAILED
         if left.is_set():
-            state, error = CallState.UNANSWERED, None
+            state, error, faulty = CallState.UNANSWERED, None, None
         elif error is None and isinstance(call.expects, dict):
             self._unchecked[request_id] = call_id
             state = CallState.WAITING
-        await run_sync(self._finished, call_id, fields, state, error)
+        await run_sync(self._finished, call_id, fields, state, error, faulty)
         told()
         return outcome
 
@@ -96,7 +98,9 @@ class LabCalling:
         if (call_id := self._unchecked.pop(request_id, None)) is not None:
             state = CallState.ANSWERED if said is None else CallState.FAILED
             error = None if said is None else _storable(said[:ERROR_CHARS])
-            await run_sync(self._completed, call_id, state, error)
+            # the code's class refused the reply
+            faulty = None if said is None else False
+            await run_sync(self._completed, call_id, state, error, faulty)
 
     def _sent(self, request_id: str, call: Asking, configuration: Configuration) -> str:
         """Raises `RequestOver` where the request has ended, so a call is never
@@ -116,20 +120,27 @@ class LabCalling:
         return sent.id
 
     def _finished(
-        self, call_id: str, fields: dict[str, Any], state: CallState, error: str | None
+        self,
+        call_id: str,
+        fields: dict[str, Any],
+        state: CallState,
+        error: str | None,
+        faulty: bool | None,
     ) -> None:
         """Apart from the request, which may have ended or been erased."""
         with self._root.transaction():
             if state is not CallState.WAITING:
-                self._completed(call_id, state, error)
+                self._completed(call_id, state, error, faulty)
             CallLog(self._root).finish(call_id, fields)
 
-    def _completed(self, call_id: str, state: CallState, error: str | None) -> None:
+    def _completed(
+        self, call_id: str, state: CallState, error: str | None, faulty: bool | None
+    ) -> None:
         with self._root.begin() as conn:
             conn.execute(
                 update(lab_model_calls)
                 .where(lab_model_calls.c.call_id == call_id)
-                .values(state=state, error=error)
+                .values(state=state, error=error, provider_failed=faulty)
             )
 
 

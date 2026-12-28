@@ -12,14 +12,15 @@ time, and what it records.
 | `POST /requests/{request}/cancel` | The request once it has ended |
 | `POST /requests/{request}/fast-forward` | The request as it is, its simulated waiting over |
 | `GET /requests/{request}/calls/{call}` | The prompt a call sent and the reply it got |
-| `GET /changes` | The latest request, then again at each change in the lab |
+| `GET /changes` | The latest request and the latest [check](lab-checks.md), then again at each change in the lab |
 
 - **A send is answered once the system is accepted, and starts no sandbox.** The
   code loaded as it was [applied](lab-code.md), so the stored inputs decide
   what runs. The request then runs apart from the browser's
   connection.
-- **A lab runs one request at a time.** A second send is refused with a 409. An
-  index on `lab_requests` holds the rule in the database too.
+- **A lab runs one request at a time.** A second send is refused with a 409, and
+  so is any send during a [check](lab-checks.md). An index on `lab_requests`
+  holds the rule in the database too.
 - **The page mints `client_id`, and a repeated id answers that request**, while
   it runs and after, also once the lab was edited. A send whose answer was lost
   can then be repeated.

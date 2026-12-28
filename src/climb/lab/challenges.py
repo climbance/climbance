@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import OfferedScenario, Scenario, ScenarioShown, ScenarioType
+from climb.lab.scoring import Scoring
 from climb.lab.table import lab_challenges
 from climb.schema.lab import LabChallenge
 from climb.storage import Database
@@ -54,6 +55,16 @@ class ScenarioStore:
             return None
         held = LabChallenge.model_validate(row).model_dump(exclude=UNSHOWN)
         return Scenario(type=ScenarioType.CHALLENGE, **held)
+
+    def scored(self, scenario_id: str) -> tuple[list[str], Scoring] | None:
+        """The requirements and the cases of a challenge, a retired one too."""
+        of = lab_challenges.c
+        query = select(of.requirements, of.scoring).where(of.id == scenario_id)
+        with self.root.connect() as conn:
+            row = conn.execute(query).first()
+        if row is None or row.scoring is None:
+            return None
+        return row.requirements, Scoring.model_validate(row.scoring)
 
     def challenges(self) -> dict[str, LabChallenge]:
         with self.root.connect() as conn:

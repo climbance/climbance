@@ -18,6 +18,8 @@ from pydantic import (
 )
 
 CASES = 10
+# a model can answer differently on each run
+RIGHT = 9
 QUOTE_CHARS = 200
 # what a requirement judges, where it is about every null expected
 NULLS = "null"
@@ -40,6 +42,11 @@ class AnyRule(Authored):
         """The texts written in the rule, which have to pass it."""
         return []
 
+    @property
+    def shown(self) -> str | float | None:
+        """The expected value as a report shows it."""
+        return next(iter(self.expected), None)
+
 
 class TextRule(AnyRule):
     text: list[str] = Field(min_length=1)
@@ -58,6 +65,10 @@ class NumberRule(AnyRule):
     number: FiniteFloat
     within: NonNegativeFloat = 0.0
     units: list[str] = []
+
+    @property
+    def shown(self) -> float:
+        return int(self.number) if self.number.is_integer() else self.number
 
     def passes(self, given: object, inputs: Inputs) -> bool:
         if isinstance(given, str):
@@ -138,6 +149,12 @@ class Case(Authored):
     def rules(self) -> dict[str, Rule]:
         return self.fields if self.answer is None else {ANSWER: self.answer}
 
+    @property
+    def expected(self) -> JsonValue:
+        if self.answer is not None:
+            return self.answer.shown
+        return {name: rule.shown for name, rule in self.fields.items()}
+
 
 class Judge(Authored):
     """What one requirement judges: a field, `answer` or `null`, or the most
@@ -170,6 +187,16 @@ class Scoring(Authored):
         if idle := [name for name in named if named_at(self.judges, name) not in met]:
             raise ValueError(f"no case expects what a requirement judges: {', '.join(idle)}")
         return self
+
+    @property
+    def limit(self) -> tuple[int, int] | None:
+        """The requirement on the large model by its place, and its limit."""
+        limits = (
+            (at, each.large_model_cases)
+            for at, each in enumerate(self.judges)
+            if each.large_model_cases is not None
+        )
+        return next(limits, None)
 
     def missed(self, case: Case, given: object) -> list[int]:
         """The requirements an answer missed, by their place. None is right."""

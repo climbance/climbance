@@ -8,7 +8,7 @@ How the API records each [call to a model](lab-models.md) that a request of the
 | Table | Holds |
 |---|---|
 | `calls` | The [call log](../cli/calls.md)'s record: the prompt, the reply, the exact model, the tokens, the cost and the user |
-| `lab_model_calls` | The lab's use of that call: its operation, its tier, when it was sent and due on the lab's clock, its state, the error the code received, and the JSON it asked for |
+| `lab_model_calls` | The lab's use of that call: its operation, its tier, when it was sent and due on the lab's clock, its state, the error the code received, whether the provider caused it, and the JSON it asked for |
 
 - **A call is recorded before it is sent, and completed once.** A server that
   stops during the call then leaves a trace of it. Its cost stays unknown.
@@ -28,6 +28,9 @@ How the API records each [call to a model](lab-models.md) that a request of the
 - **An error is recorded in the lab's own words, in both tables.** The account's
   export carries them, and a provider's words can hold details of the server's
   account.
+- **A failed call says whether its provider caused the failure.** A provider
+  that is down ends a [check](lab-checks.md) without a verdict. A prompt that is
+  too long counts against the system.
 - **A lab call stores none of the model's reasoning.**
   [ADR 0003](../decisions/0003-run-replay.md) keeps it out of the lab's
   history.

@@ -7,6 +7,7 @@ import os
 from collections.abc import AsyncGenerator
 from typing import Annotated
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,6 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from climb.api.context import Feature, Root, UserId, author, switched_on
 from climb.lab.applying import applied
 from climb.lab.challenges import ScenarioStore
+from climb.lab.checking import LabChecks, NothingToCheck
+from climb.lab.checks import RecordedCheck
 from climb.lab.connecting import ConnectionChanges, reconnected
 from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
 from climb.lab.placing import (
@@ -48,6 +51,18 @@ def _runs(request: Request) -> LabRuns:
 type Runs = Annotated[LabRuns, Depends(_runs)]
 
 
+def _checks(request: Request) -> LabChecks:
+    return request.app.state.lab_checks
+
+
+type Checks = Annotated[LabChecks, Depends(_checks)]
+
+
+def _edited(checks: LabChecks, user_id: str, lab_id: str) -> None:
+    """Ends a check whose system the edit changed, from a route on a thread."""
+    from_thread.run(checks.edited, user_id, lab_id)
+
+
 def _scenarios(root: Root) -> Scenarios:
     return ScenarioStore(root).shown()
 
@@ -55,9 +70,14 @@ def _scenarios(root: Root) -> Scenarios:
 type Known = Annotated[Scenarios, Depends(_scenarios)]
 
 BUSY = "A request is already running in this lab."
+CHECKING = "A check is already running in this lab."
 SANDBOX_BUSY = "The lab is busy. Your draft is kept, so apply it again in a moment."
 MOVED = "The lab changed on another device."
 MISSING = "There is no such lab."
+
+
+def _busy(runs: LabRuns, lab_id: str) -> str:
+    return CHECKING if lab_id in runs.checking else BUSY
 
 
 @router.get("/lab/scenarios")
@@ -148,13 +168,15 @@ class DraftApply(BaseModel):
 # async: loading the code waits on the broker, `api/README.md`, Routes that wait
 @router.post("/labs/{lab_id}/workers/{part_id}/apply")
 async def draft_applied(
-    lab_id: str, part_id: str, body: DraftApply, root: Root, user_id: UserId
+    lab_id: str, part_id: str, body: DraftApply, root: Root, checks: Checks, user_id: UserId
 ) -> EditedWorker:
     broker = os.environ.get("CLIMB_BROKER")
     try:
-        return await applied(
+        worker = await applied(
             LabStore(root), user_id, lab_id, part_id, body.draft_version, broker=broker
         )
+        await checks.edited(user_id, lab_id)
+        return worker
     except InvalidSystem as invalid:
         raise HTTPException(422, str(invalid)) from None
     except LabMissing:
@@ -216,10 +238,12 @@ def places_saved(lab_id: str, body: PlacesEdit, root: Root, user_id: UserId) -> 
 
 @router.put("/labs/{lab_id}/connections")
 def connections_saved(
-    lab_id: str, body: ConnectionChanges, root: Root, user_id: UserId
+    lab_id: str, body: ConnectionChanges, root: Root, checks: Checks, user_id: UserId
 ) -> LabConnections:
     try:
-        return reconnected(LabStore(root), user_id, lab_id, body)
+        connections = reconnected(LabStore(root), user_id, lab_id, body)
+        _edited(checks, user_id, lab_id)
+        return connections
     except InvalidSystem as invalid:
         raise HTTPException(422, str(invalid)) from None
     except LabMissing:
@@ -229,9 +253,11 @@ def connections_saved(
 
 
 @router.post("/labs/{lab_id}/workers")
-def worker_placed(lab_id: str, body: NewWorker, root: Root, user_id: UserId) -> Lab:
+def worker_placed(lab_id: str, body: NewWorker, root: Root, checks: Checks, user_id: UserId) -> Lab:
     try:
-        return placed(LabStore(root), user_id, lab_id, body)
+        lab = placed(LabStore(root), user_id, lab_id, body)
+        _edited(checks, user_id, lab_id)
+        return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:
@@ -241,17 +267,25 @@ def worker_placed(lab_id: str, body: NewWorker, root: Root, user_id: UserId) -> 
 
 
 @router.post("/labs/{lab_id}/workers/remove")
-def workers_removed(lab_id: str, body: RemovedWorkers, root: Root, user_id: UserId) -> Lab:
+def workers_removed(
+    lab_id: str, body: RemovedWorkers, root: Root, checks: Checks, user_id: UserId
+) -> Lab:
     try:
-        return removed(LabStore(root), user_id, lab_id, body)
+        lab = removed(LabStore(root), user_id, lab_id, body)
+        _edited(checks, user_id, lab_id)
+        return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
 
 
 @router.post("/labs/{lab_id}/workers/restore")
-def workers_restored(lab_id: str, body: RestoredWorkers, root: Root, user_id: UserId) -> Lab:
+def workers_restored(
+    lab_id: str, body: RestoredWorkers, root: Root, checks: Checks, user_id: UserId
+) -> Lab:
     try:
-        return restored(LabStore(root), user_id, lab_id, body)
+        lab = restored(LabStore(root), user_id, lab_id, body)
+        _edited(checks, user_id, lab_id)
+        return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except (NameRefused, WorkersFull, InvalidSystem) as refused:
@@ -283,7 +317,7 @@ async def requested(lab_id: str, body: LabSend, runs: Runs, user_id: UserId) -> 
     except Moved:
         raise HTTPException(409, MOVED) from None
     except Busy:
-        raise HTTPException(409, BUSY) from None
+        raise HTTPException(409, _busy(runs, lab_id)) from None
 
 
 @router.get("/labs/{lab_id}/requests/latest")
@@ -322,6 +356,51 @@ async def fast_forwarded(
         raise HTTPException(404, MISSING) from None
 
 
+@router.post("/labs/{lab_id}/checks")
+async def check_started(
+    lab_id: str, body: LabSend, runs: Runs, checks: Checks, user_id: UserId
+) -> RecordedCheck:
+    broker = os.environ.get("CLIMB_BROKER")
+    try:
+        return await checks.start(user_id, lab_id, body.client_id, body.versions, broker=broker)
+    except (InvalidSystem, NothingToCheck) as refused:
+        raise HTTPException(422, str(refused)) from None
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
+    except Busy:
+        raise HTTPException(409, _busy(runs, lab_id)) from None
+
+
+@router.get("/labs/{lab_id}/checks/latest")
+def latest_check(lab_id: str, runs: Runs, user_id: UserId) -> RecordedCheck | None:
+    try:
+        return runs.check(user_id, lab_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+@router.post("/labs/{lab_id}/checks/{check_id}/cancel")
+async def check_cancelled(
+    lab_id: str, check_id: str, checks: Checks, user_id: UserId
+) -> RecordedCheck:
+    try:
+        return await checks.cancel(user_id, lab_id, check_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
+@router.post("/labs/{lab_id}/checks/{check_id}/fast-forward")
+async def check_fast_forwarded(
+    lab_id: str, check_id: str, checks: Checks, user_id: UserId
+) -> RecordedCheck:
+    try:
+        return await checks.fast_forward(user_id, lab_id, check_id)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+
+
 @router.get("/labs/{lab_id}/changes")
 async def changes(lab_id: str, runs: Runs, user_id: UserId) -> StreamingResponse:
     told = runs.changes(user_id, lab_id)
@@ -331,22 +410,28 @@ async def changes(lab_id: str, runs: Runs, user_id: UserId) -> StreamingResponse
         raise HTTPException(404, MISSING) from None
 
     async def events() -> AsyncGenerator[str]:
-        yield _event(first)
+        yield _event(first, None)
+        check = first and first.check
         # the account can be erased while a page watches
         with contextlib.suppress(LabMissing):
             async for each in told:
-                yield _event(each)
+                yield _event(each, check)
+                check = each.check if each else check
 
     # no-transform: a proxy that compresses the stream would hold events back
     headers = {"cache-control": "no-cache, no-transform"}
     return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
-def _event(told: Told | None) -> str:
+def _event(told: Told | None, before: RecordedCheck | None) -> str:
     # a line starting with a colon is a comment, which a reader skips
     if told is None:
         return ":\n\n"
-    return f"data: {'null' if told.latest is None else told.latest.model_dump_json()}\n\n"
+    said = f"data: {'null' if told.latest is None else told.latest.model_dump_json()}\n\n"
+    # named, so a page that knows no check ignores it
+    if told.check is not None and told.check != before:
+        said += f"event: check\ndata: {told.check.model_dump_json()}\n\n"
+    return said
 
 
 @router.get("/labs/{lab_id}/workers/{part_id}/revisions")

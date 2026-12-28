@@ -25,6 +25,7 @@ from climb.api.submissions import router as submissions
 from climb.api.writes import router as writes
 from climb.calls import Reply, Transport
 from climb.caps import TooOften
+from climb.lab.checking import LabChecks
 from climb.lab.running import LabRuns
 from climb.log import Faulted
 from climb.sitting import Missing, Refused
@@ -62,6 +63,7 @@ def create_app(
     # none where no router key is set: an assisted sitting is refused
     app.state.ai_transport = ai_transport
     app.state.lab_runs = LabRuns(root)
+    app.state.lab_checks = LabChecks(root, app.state.lab_runs)
     app.middleware("http")(_json_writes)
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(TooOften, _refused)

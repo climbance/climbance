@@ -18,9 +18,12 @@ from climb.knowledge.table import (
     setting_changes,
     stints,
 )
+from climb.lab.checks import CheckStore
 from climb.lab.current import LabStore
 from climb.lab.store import LabHistory
 from climb.lab.table import (
+    lab_check_cases,
+    lab_checks,
     lab_connections,
     lab_deliveries,
     lab_inputs,
@@ -113,7 +116,7 @@ from climb.schema import (
     Timer,
 )
 from climb.schema.assistant import AssistantTurn, AssistedRun, Suggestion, SuggestionEvent
-from climb.schema.lab import Lab, LabRequest, LabRevision
+from climb.schema.lab import Lab, LabCheck, LabRequest, LabRevision
 from climb.storage import Database
 
 # each knowledge table, by the field `UserLog` holds its records in
@@ -169,6 +172,7 @@ class UserLog(BaseModel):
     labs: list[Lab] = []
     lab_revisions: list[LabRevision] = []
     lab_requests: list[LabRequest] = []
+    lab_checks: list[LabCheck] = []
 
 
 def whole_log(root: Database, user_id: str) -> UserLog:
@@ -226,6 +230,7 @@ def _export(root: Database, user_id: str) -> UserLog:
             "labs": LabStore(root).all(user_id),
             "lab_revisions": LabHistory(root).revisions(user_id),
             "lab_requests": LabHistory(root).requests(user_id),
+            "lab_checks": CheckStore(root).of(user_id),
             # rows, each validated into the record its field names
             **{name: _knowledge(root, table, user_id) for name, table in KNOWLEDGE.items()},
         }
@@ -279,6 +284,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
     owned = select(labs.c.id).where(labs.c.user_id == user_id)
     built = select(lab_revisions.c.id).where(lab_revisions.c.lab_id.in_(owned))
     asked = select(lab_requests.c.id).where(lab_requests.c.lab_id.in_(owned))
+    tried = select(lab_checks.c.id).where(lab_checks.c.lab_id.in_(owned))
     sent = select(lab_values.c.id).where(lab_values.c.request_id.in_(asked))
     # a running request writes under this lock, so none adds a row meanwhile
     conn.execute(owned.with_for_update())
@@ -332,6 +338,8 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (run_faults, run_faults.c.user_id == user_id),
         (card_run_probes, card_run_probes.c.card_run_id.in_(started)),
         (card_runs, card_runs.c.user_id == user_id),
+        (lab_check_cases, lab_check_cases.c.check_id.in_(tried)),
+        (lab_checks, lab_checks.c.lab_id.in_(owned)),
         (lab_deliveries, lab_deliveries.c.value_id.in_(sent)),
         (lab_values, lab_values.c.request_id.in_(asked)),
         (lab_model_calls, lab_model_calls.c.operation_id.in_(worked)),

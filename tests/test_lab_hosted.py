@@ -10,7 +10,7 @@ from climb.calls.openrouter import AsyncOpenRouter
 from climb.lab import hosted
 from climb.lab.hosted import MODELS, REPLY_TOKENS, HostedModels
 from climb.lab.models import CallFailed
-from climb.schema.lab import Tier
+from climb.schema.lab import CheckStopped, Tier
 
 
 class Provider:
@@ -58,22 +58,25 @@ class TooLong(Rejected):
 
 
 @pytest.mark.parametrize(
-    ("reply", "said"),
+    ("reply", "said", "stops"),
     [
-        (Reply(text=None, stop_reason="stop"), "returned an empty reply"),
-        (Reply(text=" \n", stop_reason="stop"), "returned an empty reply"),
-        (Reply(text=None, stop_reason="length"), "was cut off at 4000 tokens"),
-        (Reply(text="half an ans", stop_reason="length"), "was cut off at 4000 tokens"),
-        (TooLong(400), "The prompt is too long for the small model."),
-        (Rejected(400), "provider failed"),
-        (Rejected(429), "too busy"),
-        (NotFound("No endpoints found for account a-17"), "provider failed"),
-        (ProviderError("upstream a-17", 502), "provider failed"),
+        (Reply(text=None, stop_reason="stop"), "returned an empty reply", None),
+        (Reply(text=" \n", stop_reason="stop"), "returned an empty reply", None),
+        (Reply(text=None, stop_reason="length"), "was cut off at 4000 tokens", None),
+        (Reply(text="half an ans", stop_reason="length"), "was cut off at 4000 tokens", None),
+        (TooLong(400), "The prompt is too long for the small model.", None),
+        (Rejected(400), "provider failed", CheckStopped.PROVIDER),
+        (Rejected(429), "too busy", CheckStopped.PROVIDER),
+        (NotFound("No endpoints found for account a-17"), "provider failed", CheckStopped.PROVIDER),
+        (ProviderError("upstream a-17", 502), "provider failed", CheckStopped.PROVIDER),
     ],
 )
-async def test_a_failure_says_what_happened_and_nothing_of_the_provider_s(reply, said, caplog):
+async def test_a_failure_says_what_happened_and_nothing_of_the_provider_s(
+    reply, said, stops, caplog
+):
     with caplog.at_level(logging.WARNING), pytest.raises(CallFailed, match=said) as failed:
         await HostedModels(Provider(reply)).reply(Tier.SMALL, "a")
+    assert failed.value.stops is stops
     assert "a-17" not in str(failed.value)
     if isinstance(reply, Exception):
         assert repr(reply) in caplog.text
@@ -106,8 +109,9 @@ async def test_a_json_reply_that_ran_on_in_blanks_says_so(reply, expects, said):
 async def test_a_call_past_its_time_fails(monkeypatch):
     monkeypatch.setattr(hosted, "CALL_SECONDS", 0.05)
     slow = Provider(Reply(text="4"), seconds=5)
-    with pytest.raises(CallFailed, match="did not reply within 0.05 seconds"):
+    with pytest.raises(CallFailed, match="did not reply within 0.05 seconds") as failed:
         await HostedModels(slow).reply(Tier.LARGE, "a")
+    assert failed.value.stops is CheckStopped.PROVIDER
 
 
 def test_the_wait_grows_with_the_prompt():

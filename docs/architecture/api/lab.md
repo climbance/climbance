@@ -156,6 +156,8 @@ and answers from the record. The engine names no particular system.
 - **[Lab sessions](lab-sessions.md) gives how the sandbox runs the workers.**
 - **[Lab requests](lab-requests.md) gives how a request runs**: the lab's
   clock, the order of the operations and what is recorded.
+- **[Lab checks](lab-checks.md) gives how a challenge's cases are run** through
+  a lab's system, and when it passes.
 - **No cap counts a user's requests.** The author alone reaches the route, and
   the broker runs four sessions at a time. A cap is needed before a deployment
   switches the `lab` feature on.

@@ -11,7 +11,7 @@ from climb.calls import Reply
 from climb.calls.openrouter import status
 from climb.lab.models import CallFailed
 from climb.schema.configuration import Configuration
-from climb.schema.lab import Expects, Tier
+from climb.schema.lab import CheckStopped, Expects, Tier
 
 # one call in real time, its retries included
 CALL_SECONDS = 60.0
@@ -117,9 +117,8 @@ class HostedModels:
             logger.warning("a lab call to the %s model failed: %r", tier, fault)
             if limit.expired():
                 said = f"The {tier} model did not reply within {CALL_SECONDS:g} seconds."
-            else:
-                said = _said(tier, fault, expects)
-            raise CallFailed(said) from fault
+                raise CallFailed(said, stops=CheckStopped.PROVIDER) from fault
+            raise _failed(tier, fault, expects) from fault
         if reply.stop_reason == "length":
             if expects is not None and _ran_blank(reply.text or ""):
                 raise CallFailed(_blank(tier, expects), reply)
@@ -150,12 +149,13 @@ def _blank(tier: Tier, expects: Expects) -> str:
     )
 
 
-def _said(tier: Tier, fault: Exception, expects: Expects | None) -> str:
+def _failed(tier: Tier, fault: Exception, expects: Expects | None) -> CallFailed:
     code = status(fault)
     if code in (400, 413) and TOO_LONG.search(str(fault)):
-        return f"The prompt is too long for the {tier} model."
+        return CallFailed(f"The prompt is too long for the {tier} model.")
     if code == 400 and isinstance(expects, dict):
-        return f"The {tier} model's provider refused the class for the reply. Try a simpler one."
-    if code == 429:
-        return f"The {tier} model is too busy. Try again later."
-    return f"The {tier} model's provider failed. Try again later."
+        return CallFailed(
+            f"The {tier} model's provider refused the class for the reply. Try a simpler one."
+        )
+    said = "model is too busy" if code == 429 else "model's provider failed"
+    return CallFailed(f"The {tier} {said}. Try again later.", stops=CheckStopped.PROVIDER)

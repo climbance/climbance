@@ -3352,6 +3352,198 @@
         }
       }
     },
+    "/api/labs/{lab_id}/checks": {
+      "post": {
+        "summary": "Check Started",
+        "operationId": "check_started_api_labs__lab_id__checks_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabSend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedCheck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/checks/latest": {
+      "get": {
+        "summary": "Latest Check",
+        "operationId": "latest_check_api_labs__lab_id__checks_latest_get",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RecordedCheck"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Check Api Labs  Lab Id  Checks Latest Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/checks/{check_id}/cancel": {
+      "post": {
+        "summary": "Check Cancelled",
+        "operationId": "check_cancelled_api_labs__lab_id__checks__check_id__cancel_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Check Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedCheck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/checks/{check_id}/fast-forward": {
+      "post": {
+        "summary": "Check Fast Forwarded",
+        "operationId": "check_fast_forwarded_api_labs__lab_id__checks__check_id__fast_forward_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Check Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedCheck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -5600,6 +5792,16 @@
         "title": "Carry",
         "description": "What the editor may open on, which `flows/drill-loop.md` gives: the last\nattempt's code where it is work in progress, and the bounds the page holds\nits own draft to."
       },
+      "CaseFailure": {
+        "type": "string",
+        "enum": [
+          "request",
+          "no_answer",
+          "too_long"
+        ],
+        "title": "CaseFailure",
+        "description": "Why a case has no answer to score."
+      },
       "CaseOutcome": {
         "type": "string",
         "enum": [
@@ -5682,6 +5884,30 @@
         ],
         "title": "CaseRule",
         "description": "Which comparison decided a returned value: `api/runner.md`."
+      },
+      "CheckState": {
+        "type": "string",
+        "enum": [
+          "running",
+          "passed",
+          "failed",
+          "no_verdict"
+        ],
+        "title": "CheckState"
+      },
+      "CheckStopped": {
+        "type": "string",
+        "enum": [
+          "provider",
+          "credits",
+          "no_models",
+          "sandbox",
+          "server",
+          "cancelled",
+          "edited"
+        ],
+        "title": "CheckStopped",
+        "description": "Why a check ended without a verdict."
       },
       "Chip": {
         "properties": {
@@ -6846,6 +7072,150 @@
         "title": "Lab",
         "description": "One lab of a user, as it is now. `scenario` is the id of the one it was\ncreated from."
       },
+      "LabCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "lab_id": {
+            "type": "string",
+            "title": "Lab Id"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckStopped"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "started": {
+            "type": "number",
+            "title": "Started"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
+          },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "large_model_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Large Model At"
+          },
+          "large_model_cases": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Large Model Cases"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/LabCheckCase"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "lab_id",
+          "client_id",
+          "revision_id",
+          "state",
+          "started",
+          "requirements",
+          "cases"
+        ],
+        "title": "LabCheck",
+        "description": "One check of a system against its challenge: `api/lab-checks.md`.\n`started` and `ended` are simulated time."
+      },
+      "LabCheckCase": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "missed": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Missed"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "called_large": {
+            "type": "boolean",
+            "title": "Called Large"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "expected",
+          "missed",
+          "called_large"
+        ],
+        "title": "LabCheckCase",
+        "description": "One case's result. `expected` is as it was, since the cases can change,\nand `missed` names the check's requirements by their place."
+      },
       "LabConnection": {
         "properties": {
           "source": {
@@ -7035,6 +7405,17 @@
               }
             ],
             "title": "Error"
+          },
+          "provider_failed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Failed"
           },
           "expects": {
             "anyOf": [
@@ -9511,6 +9892,135 @@
         "title": "RecordedCall",
         "description": "One call to a model. The page sees it once it was sent on the lab's\nclock, and its outcome once the reply is due. The tokens are none where the\nprovider reported none."
       },
+      "RecordedCase": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "right": {
+            "type": "boolean",
+            "title": "Right"
+          },
+          "missed": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Missed"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "called_large": {
+            "type": "boolean",
+            "title": "Called Large"
+          },
+          "simulated_seconds": {
+            "type": "number",
+            "title": "Simulated Seconds"
+          },
+          "tokens": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Tier"
+            },
+            "type": "object",
+            "title": "Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "right",
+          "missed",
+          "failure",
+          "expected",
+          "called_large",
+          "simulated_seconds",
+          "tokens"
+        ],
+        "title": "RecordedCase",
+        "description": "`expected` is given where the answer was wrong. `tokens` leaves out the\ncalls whose provider reported none."
+      },
+      "RecordedCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckStopped"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "right": {
+            "type": "integer",
+            "title": "Right"
+          },
+          "needed": {
+            "type": "integer",
+            "title": "Needed"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedRequirement"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedCase"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "state",
+          "stopped",
+          "right",
+          "needed",
+          "total",
+          "requirements",
+          "cases"
+        ],
+        "title": "RecordedCheck",
+        "description": "A check as the lab's page reads it. `needed` is how many of `total` have\nto be right."
+      },
       "RecordedDelivery": {
         "properties": {
           "source": {
@@ -9666,6 +10176,37 @@
         ],
         "title": "RecordedRequest",
         "description": "`error` is the failing worker's. `clock` is the lab's simulated time as\nthis was read, and it runs no further than `clock_until` before the next\nstep."
+      },
+      "RecordedRequirement": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "most": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Most"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "cases",
+          "most"
+        ],
+        "title": "RecordedRequirement",
+        "description": "`cases` counts those that missed it. For a limit on the large model, it\ncounts those that called it, and `most` is the limit."
       },
       "RecordedTexts": {
         "properties": {
@@ -12437,6 +12978,14 @@
             },
             "type": "array",
             "title": "Lab Requests",
+            "default": []
+          },
+          "lab_checks": {
+            "items": {
+              "$ref": "#/components/schemas/LabCheck"
+            },
+            "type": "array",
+            "title": "Lab Checks",
             "default": []
           }
         },

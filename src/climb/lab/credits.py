@@ -9,7 +9,7 @@ from climb.calls.table import calls
 from climb.lab.hosted import MODELS
 from climb.lab.models import CallRefused
 from climb.lab.table import lab_model_calls
-from climb.schema.lab import Tier
+from climb.schema.lab import CheckStopped, Tier
 
 ALLOWANCE = 10_000
 PERIOD = timedelta(hours=24)
@@ -30,7 +30,7 @@ def afforded(conn: Connection, user_id: str, tier: Tier, read: str, now: datetim
     if again is not None:
         # a whole minute, and none too early
         said += f" This call can be made after {again + timedelta(minutes=1):%Y-%m-%d %H:%M} UTC."
-    raise CallRefused(said)
+    raise CallRefused(said, stops=CheckStopped.CREDITS)
 
 
 def used(conn: Connection, user_id: str, now: datetime) -> float:

@@ -48,7 +48,7 @@ class LabSteps:
     ) -> tuple[str, Plan]:
         """The request's id and its plan, its inputs already on their way."""
         with self.root.begin() as conn:
-            at = _locked(conn, lab_id)
+            at = locked_clock(conn, lab_id)
             held = select(lab_requests.c.state).where(lab_requests.c.lab_id == lab_id)
             if conn.execute(held.where(lab_requests.c.client_id == client_id)).first():
                 raise AlreadyRecorded(client_id)
@@ -97,7 +97,7 @@ class LabSteps:
             conn.execute(update(labs).where(labs.c.id == lab_id).values(clock=ended))
 
 
-def _locked(conn: Connection, lab_id: str) -> float:
+def locked_clock(conn: Connection, lab_id: str) -> float:
     """The lab's clock. The lock comes first in every write here and in an
     erasure, so neither meets the other halfway."""
     clock = conn.execute(select(labs.c.clock).where(labs.c.id == lab_id).with_for_update()).scalar()
@@ -113,7 +113,7 @@ def running(conn: Connection, request_id: str) -> tuple[str, str]:
     )
     if (found := conn.execute(named).first()) is None:
         raise RequestOver(request_id)
-    _locked(conn, found.lab_id)
+    locked_clock(conn, found.lab_id)
     if conn.execute(named).first() is None:
         raise RequestOver(request_id)
     return found.lab_id, found.revision_id

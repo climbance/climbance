@@ -4,10 +4,8 @@ A [challenge](challenges.md) has ten cases, each with inputs for its system and
 the answer expected for them. `src/climb/lab/scoring.py` decides whether an
 answer is right.
 
-**Planned:** a check that sends the cases through the user's system. It passes
-with nine right cases, since a model can answer differently on each run. A
-system that is right 95% of the time passes 91% of such checks, and would pass
-60% if all ten had to be right.
+A [check](../api/lab-checks.md) sends the cases through the user's system, and
+passes with nine right cases.
 
 ## The file
 
@@ -84,5 +82,5 @@ Each requirement in `challenge.toml` names one thing:
 - **A field that no requirement judges, a requirement that judges nothing, and
   two that judge the same.**
 
-No route sends the cases or what a requirement judges. The page shows the
-text of each requirement alone.
+No route sends the cases or what a requirement judges. A check's report gives
+the expected answer of each case the system got wrong.

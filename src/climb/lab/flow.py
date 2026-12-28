@@ -15,8 +15,10 @@ from climb.lab.models import (
     NO_MODELS,
     Ask,
     Asking,
+    CallFailed,
     CallRefused,
     Checked,
+    Failed,
     LabModels,
     ModelCall,
     unheard,
@@ -24,7 +26,7 @@ from climb.lab.models import (
 )
 from climb.lab.session import Operation, opened
 from climb.lab.system import System, operation_order
-from climb.schema.lab import RequestState, Tier
+from climb.schema.lab import CheckStopped, RequestState, Tier
 
 # execution to simulated time: one real millisecond is one simulated second
 SIMULATED_SECONDS_PER_MS = 1.0
@@ -155,6 +157,7 @@ class Working:
         models: LabModels | None,
         ask: Ask,
         onwards: Callable[[float], None],
+        failed: Failed,
     ) -> None:
         self._operation_id = operation_id
         self._ask = ask
@@ -162,19 +165,27 @@ class Working:
         self._waited = 0.0
         self._models = models
         self._onwards = onwards
+        self._failed = failed
 
     def at(self, elapsed_ms: float) -> float:
         """The moment after this much code, and every wait so far."""
         return self._start + self._waited + elapsed_ms * SIMULATED_SECONDS_PER_MS
 
     async def answer(self, call: ModelCall, elapsed_ms: float) -> Reply:
+        try:
+            return await self._answered(call, elapsed_ms)
+        except CallFailed as failed:
+            self._failed(failed)
+            raise
+
+    async def _answered(self, call: ModelCall, elapsed_ms: float) -> Reply:
         """The reply as soon as it is there. The clock runs no further than
         the moment it is due, so a late one stops it."""
         if call.tier not in Tier:
             tiers = " or ".join(repr(str(each)) for each in Tier)
             raise CallRefused(f"There is no model tier {call.tier!r}. Use {tiers}.")
         if self._models is None:
-            raise CallRefused(NO_MODELS)
+            raise CallRefused(NO_MODELS, stops=CheckStopped.NO_MODELS)
         if not call.prompt:
             raise CallRefused("The prompt is empty.")
         tier = Tier(call.tier)
@@ -200,6 +211,7 @@ async def flowed(
     models: LabModels | None = None,
     ask: Ask = unrecorded,
     checked: Checked = unheard,
+    failed: Failed = lambda _: None,
 ) -> RequestState:
     """Runs every operation, and returns once the answer has arrived. `advanced`
     is told each time the clock is given a further moment to run to."""
@@ -212,7 +224,7 @@ async def flowed(
     while (operation := plan.next()) is not None:
         start = max(at, operation.ready)
         onwards(start)
-        working = Working(operation.id, start, models, ask, onwards)
+        working = Working(operation.id, start, models, ask, onwards, failed)
         done = await _worked(plan.system, operation, start, clock, record, broker, working, checked)
         at = working.at(done.elapsed_ms)
         onwards(at)

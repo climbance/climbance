@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 from climb.calls import Reply
 from climb.schema.configuration import Configuration
-from climb.schema.lab import Expects, Tier
+from climb.schema.lab import CheckStopped, Expects, Tier
 
 # one prompt or one reply, encoded: an output's limit too
 TEXT_BYTES = 1 << 20
@@ -38,11 +38,15 @@ def read_by_model(prompt: str, expects: Expects | None) -> str:
 
 class CallFailed(Exception):
     """Why a call brought no reply. The worker's code receives it. `reply` is
-    one the model charged for all the same."""
+    one the model charged for all the same, and `stops` why a check says
+    nothing of the system after it. None where the system caused it."""
 
-    def __init__(self, said: str, reply: Reply | None = None) -> None:
+    def __init__(
+        self, said: str, reply: Reply | None = None, stops: CheckStopped | None = None
+    ) -> None:
         super().__init__(said)
         self.reply = reply
+        self.stops = stops
 
     @property
     def used(self) -> dict[str, int | None]:
@@ -138,8 +142,12 @@ def _refused(constant: str) -> None:
 async def unheard(_said: str | None) -> None: ...
 
 
+# hears each call that failed
+type Failed = Callable[[CallFailed], None]
+
+
 async def unanswered(_call: ModelCall, _elapsed_ms: float) -> Reply:
-    raise CallRefused(NO_MODELS)
+    raise CallRefused(NO_MODELS, stops=CheckStopped.NO_MODELS)
 
 
 def too_long(text: str) -> bool:

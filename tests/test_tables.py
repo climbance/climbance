@@ -52,6 +52,8 @@ from climb.knowledge.table import (
 )
 from climb.lab.table import (
     lab_challenges,
+    lab_check_cases,
+    lab_checks,
     lab_connections,
     lab_deliveries,
     lab_inputs,
@@ -173,6 +175,8 @@ from climb.schema.lab import (
     EditedWorker,
     Lab,
     LabChallenge,
+    LabCheck,
+    LabCheckCase,
     LabConnection,
     LabDelivery,
     LabInput,
@@ -364,6 +368,8 @@ STORED: list[Stored] = [
     Stored(LabValue, lab_values, structural=frozenset({"request_id"})),
     Stored(LabDelivery, lab_deliveries),
     Stored(LabModelCall, lab_model_calls),
+    Stored(LabCheck, lab_checks, elsewhere=frozenset({"cases"})),
+    Stored(LabCheckCase, lab_check_cases, structural=frozenset({"check_id", "position"})),
 ]
 
 
@@ -898,7 +904,7 @@ APPEND_ONLY = {
     "lab_deliveries",
 }
 # written as they begin, and closed to change once they end
-COMPLETED_ONCE = {"lab_requests", "lab_operations"}
+COMPLETED_ONCE = {"lab_requests", "lab_operations", "lab_checks"}
 # as those, with a delete refused by the append-only trigger
 CALLS = {"calls", "lab_model_calls"}
 
@@ -925,6 +931,7 @@ CASE_RESULTS = {
     "lab_revision_workers",
     "lab_revision_worker_inputs",
     "lab_revision_connections",
+    "lab_check_cases",
 }
 
 

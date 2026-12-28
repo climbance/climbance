@@ -116,6 +116,18 @@
           "title": "Operation Id",
           "type": "string"
         },
+        "provider_failed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Failed"
+        },
         "sent": {
           "title": "Sent",
           "type": "number"

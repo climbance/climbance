@@ -50,6 +50,8 @@ flowchart LR
             stints
         end
         subgraph lab_tables["Lab"]
+            lab_check_cases
+            lab_checks
             lab_connections
             lab_deliveries
             lab_inputs
@@ -186,6 +188,10 @@ flowchart LR
     focuses --> modules
     focuses --> subtopics
     focuses --> topics
+    lab_check_cases --> lab_checks
+    lab_check_cases --> lab_requests
+    lab_checks --> lab_revisions
+    lab_checks --> labs
     lab_connections --> lab_parts
     lab_connections --> lab_workers
     lab_deliveries --> lab_operations
@@ -286,6 +292,8 @@ flowchart LR
 | `focuses` | Knowledge log | `module_id` → `modules`, `subtopic_id` → `subtopics`, `topic_id` → `topics`, `user_id` → `users` |
 | `identities` | Sign-in | `user_id` → `users` |
 | `lab_challenges` | Seed |  |
+| `lab_check_cases` | Lab | `check_id` → `lab_checks`, `request_id` → `lab_requests` |
+| `lab_checks` | Lab | `lab_id` → `labs`, `revision_id` → `lab_revisions` |
 | `lab_connections` | Lab | (`lab_id`, `source`) → `lab_parts`, (`lab_id`, `worker`) → `lab_workers` |
 | `lab_deliveries` | Lab | `operation_id` → `lab_operations`, `value_id` → `lab_values` |
 | `lab_inputs` | Lab | (`lab_id`, `id`) → `lab_parts` |

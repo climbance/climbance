@@ -1,0 +1,185 @@
+{
+  "$defs": {
+    "CaseFailure": {
+      "description": "Why a case has no answer to score.",
+      "enum": [
+        "request",
+        "no_answer",
+        "too_long"
+      ],
+      "title": "CaseFailure",
+      "type": "string"
+    },
+    "CheckState": {
+      "enum": [
+        "running",
+        "passed",
+        "failed",
+        "no_verdict"
+      ],
+      "title": "CheckState",
+      "type": "string"
+    },
+    "CheckStopped": {
+      "description": "Why a check ended without a verdict.",
+      "enum": [
+        "provider",
+        "credits",
+        "no_models",
+        "sandbox",
+        "server",
+        "cancelled",
+        "edited"
+      ],
+      "title": "CheckStopped",
+      "type": "string"
+    },
+    "LabCheckCase": {
+      "description": "One case's result. `expected` is as it was, since the cases can change,\nand `missed` names the check's requirements by their place.",
+      "properties": {
+        "called_large": {
+          "title": "Called Large",
+          "type": "boolean"
+        },
+        "expected": {
+          "title": "Expected"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "missed": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Missed",
+          "type": "array"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "expected",
+        "missed",
+        "called_large"
+      ],
+      "title": "LabCheckCase",
+      "type": "object"
+    }
+  },
+  "description": "One check of a system against its challenge: `api/lab-checks.md`.\n`started` and `ended` are simulated time.",
+  "properties": {
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/LabCheckCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "client_id": {
+      "title": "Client Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "lab_id": {
+      "title": "Lab Id",
+      "type": "string"
+    },
+    "large_model_at": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Large Model At"
+    },
+    "large_model_cases": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Large Model Cases"
+    },
+    "requirements": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "started": {
+      "title": "Started",
+      "type": "number"
+    },
+    "state": {
+      "$ref": "#/$defs/CheckState"
+    },
+    "stopped": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CheckStopped"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "lab_id",
+    "client_id",
+    "revision_id",
+    "state",
+    "started",
+    "requirements",
+    "cases"
+  ],
+  "title": "LabCheck",
+  "type": "object"
+}

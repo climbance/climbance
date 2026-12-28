@@ -256,9 +256,8 @@ def _ordered(connections: Sequence[LabConnection]) -> list[LabConnection]:
     return sorted(connections, key=lambda each: (each.worker, each.input, each.source))
 
 
-def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue]]:
-    """The system and the inputs a request runs, where the page shows the lab
-    as it is."""
+def system_of(lab: Lab, versions: Versions) -> System:
+    """The system a request runs, where the page shows the lab as it is."""
     now = Versions(
         workers={each.id: each.version for each in lab.workers},
         inputs={each.id: each.version for each in lab.inputs},
@@ -269,20 +268,28 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
     shown = versions.model_copy(update={"connections": _ordered(versions.connections)})
     if now != shown:
         raise Moved("the lab")
-    system = System(
+    return system_now(lab)
+
+
+def system_now(lab: Lab) -> System:
+    return System(
         inputs=[each.id for each in lab.inputs],
         workers={each.id: each.code for each in lab.workers},
         connections=[SystemConnection(**each.model_dump()) for each in lab.connections],
         output=lab.output,
-        names=now.names,
+        names={each.id: each.name for each in (*lab.inputs, *lab.workers)},
     )
+
+
+def values_of(lab: Lab) -> dict[str, JsonValue]:
+    """Each input's value, read from its text."""
     values: dict[str, JsonValue] = {}
     for each in lab.inputs:
         try:
             values[each.id] = each.text if each.kind is InputKind.TEXT else json.loads(each.text)
         except ValueError:
             raise InvalidSystem(f"The input {each.name} is not JSON.") from None
-    return system, values
+    return values
 
 
 def _saved(

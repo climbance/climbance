@@ -259,7 +259,7 @@ async def test_a_change_the_page_already_read_is_not_sent_again(lab, database, m
     changes = runs.changes(USER, latest_lab(lab))
     first = await anext(changes)
     assert first and first.latest and first.latest.id == done["id"]
-    runs._tell(latest_lab(lab))
+    runs.tell(latest_lab(lab))
     assert await anext(changes) is None
     await changes.aclose()
 
@@ -479,6 +479,7 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
 
     left = erased(database, USER)
     assert {name: rows for name, rows in left.items() if name.startswith("lab_")} == {
+        "lab_check_cases": 0, "lab_checks": 0,
         "lab_deliveries": 3, "lab_values": 3, "lab_model_calls": 0,
         "lab_operations": 2, "lab_requests": 1,
         "lab_revision_connections": 5, "lab_revision_parts": 7,

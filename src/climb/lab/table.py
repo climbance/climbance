@@ -17,7 +17,17 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 
-from climb.schema.lab import CallState, InputKind, OperationState, PartKind, RequestState, Tier
+from climb.schema.lab import (
+    CallState,
+    CaseFailure,
+    CheckState,
+    CheckStopped,
+    InputKind,
+    OperationState,
+    PartKind,
+    RequestState,
+    Tier,
+)
 from climb.storage import appended_column, enumerated, metadata, timestamp
 
 labs = Table(
@@ -325,8 +335,54 @@ lab_model_calls = Table(
     Column("due", Double, nullable=False),
     Column("state", enumerated(CallState), nullable=False),
     Column("error", Text),
+    Column("provider_failed", Boolean),
     # true for any JSON, or a schema, and null for text
     Column("expects", JSON(none_as_null=True)),
     CheckConstraint("(error IS NOT NULL) = (state = 'failed')", name="error_where_failed"),
+    CheckConstraint("provider_failed IS NULL OR state = 'failed'", name="fault_where_failed"),
     CheckConstraint("due >= sent", name="time_counted"),
+)
+
+# completed once, as `lab_requests` is
+lab_checks = Table(
+    "lab_checks",
+    metadata,
+    Column("id", Text, primary_key=True),
+    appended_column(),
+    Column("created_at", timestamp(), nullable=False),
+    Column("lab_id", Text, ForeignKey("labs.id"), nullable=False),
+    Column("client_id", Text, nullable=False),
+    Column("revision_id", Text, ForeignKey("lab_revisions.id"), nullable=False, index=True),
+    Column("state", enumerated(CheckState), nullable=False),
+    Column("stopped", enumerated(CheckStopped)),
+    Column("started", Double, nullable=False),
+    Column("ended", Double),
+    Column("requirements", ARRAY(Text), nullable=False),
+    Column("large_model_at", Integer),
+    Column("large_model_cases", Integer),
+    UniqueConstraint("lab_id", "client_id"),
+    CheckConstraint("client_id <> ''", name="client_named"),
+    CheckConstraint("(ended IS NULL) = (state = 'running')", name="ended_unless_running"),
+    CheckConstraint("(stopped IS NOT NULL) = (state = 'no_verdict')", name="stopped_or_judged"),
+    CheckConstraint("ended >= started", name="time_counted"),
+    CheckConstraint("(large_model_at IS NULL) = (large_model_cases IS NULL)", name="limit_whole"),
+)
+Index(
+    "lab_checks_one_running_idx",
+    lab_checks.c.lab_id,
+    unique=True,
+    postgresql_where=text("state = 'running'"),
+)
+
+lab_check_cases = Table(
+    "lab_check_cases",
+    metadata,
+    Column("check_id", Text, ForeignKey("lab_checks.id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("request_id", Text, ForeignKey("lab_requests.id"), nullable=False, unique=True),
+    # None where null is expected, a JSON null
+    Column("expected", JSON(none_as_null=False), nullable=False),
+    Column("missed", ARRAY(Integer), nullable=False),
+    Column("failure", enumerated(CaseFailure)),
+    Column("called_large", Boolean, nullable=False),
 )
