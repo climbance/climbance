@@ -83,7 +83,7 @@ test('copies nothing on Escape, from the editor, or of an input', async ({ lab }
 
   await lab.getByRole('button', { name: /^Input report/ }).click({ position: { x: 8, y: 5 } })
   await lab.keyboard.press(COPY)
-  await expect(lab.getByText("The lab's inputs and the Answer cannot be copied.")).toBeVisible()
+  await expect(lab.getByText("The lab's inputs and the Answer cannot be copied.").filter({ visible: true })).toBeVisible()
   await expect(ghosts(lab)).toHaveCount(0)
   await nothing(lab)
 })
@@ -96,7 +96,7 @@ test('says why where the original was removed on another device', async ({ lab, 
   expect(await lab.request.post(`/api/labs/${id}/workers/remove`, { headers: { origin: baseURL! }, data: { workers: [gone] } })).toBeOK()
   const at = await EMPTY(lab)
   await lab.mouse.click(at.x, at.y)
-  await expect(lab.getByText('A function to copy was removed on another device.')).toBeVisible()
+  await expect(lab.getByText('A function to copy was removed on another device.').filter({ visible: true })).toBeVisible()
   await expect(placed(lab, 'splitter')).toHaveCount(0)
   await expect(placed(lab, 'splitter_2')).toHaveCount(0)
   await nothing(lab)

@@ -1057,7 +1057,7 @@ function takesFunctions() {
   })
 }
 const placeOne = async (page: Page) => {
-  await act(async () => page.host.querySelector<HTMLElement>(`[title="${LAB_WORDS.place.start}"]`)!.click())
+  await act(async () => page.host.querySelector<HTMLElement>(`[title="${LAB_WORDS.place.start}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })))
   await act(async () => page.host.querySelector<HTMLElement>(`section[aria-label=${LAB_WORDS.system}]`)!.click())
 }
 const functions = (page: Page) => page.names().filter((each) => each!.startsWith(LAB_WORDS.part.worker('function')))

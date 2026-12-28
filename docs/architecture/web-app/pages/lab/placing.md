@@ -7,6 +7,8 @@ The [engine's page](../../../api/lab-placing.md) gives what is stored.
 - **The Function button places one where the next click on empty canvas
   lands.** A dashed box follows the pointer. Escape, a second press or a click
   on a part cancels.
+- **Enter or Space on the button places one at once**, in the free spot nearest
+  to the middle of the view. A key names no place on the canvas.
 - **A new connection let go over empty canvas opens a menu of what to place
   there.** The menu holds functions alone today. No row is chosen in
   advance, since a connection does not say what should come next.
@@ -54,6 +56,9 @@ The [engine's page](../../../api/lab-placing.md) gives what is stored.
 
 - **⌘D, or Ctrl+D, shows faint copies at the pointer, and a click places
   them.** Escape or a click on a part cancels.
+- **With no pointer over the canvas, the copies are placed at once**, in the
+  free spot nearest to the originals. `web/src/lab/spots.ts` finds a spot that
+  covers no part and no line.
 - **The key copies the functions selected with Shift.** With nothing selected,
   it copies the function that has the focus, or the one the panel shows.
 - **The key works where Delete does**, on the canvas and on the panel's heading.

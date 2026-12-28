@@ -103,6 +103,12 @@ export function outcomeOf(system: Drawn, pull: Pull, target: Target, adding?: Ad
 export const openTo = (system: Drawn, pull: Pull, ends: Area[]) =>
   ends.filter(({ end, loose }) => !loose && sourceOf(system, end) === null && outcomeOf(system, pull, { of: 'end', end }).changes.length > 0)
 
+// the source an end has, and those a new connection to it could start at
+export const sourcesOf = (system: Drawn, end: End): string[] =>
+  [...system.inputs, ...Object.keys(system.workers)].filter(
+    (source) => sourceOf(system, end) === source || outcomeOf(system, { source, from: null }, { of: 'end', end }).changes.length > 0,
+  )
+
 const takes = (system: Drawn, { worker, input }: End) => system.takes[worker!].some(({ name }) => name === input)
 
 function firstEmpty(system: Drawn, id: string): End | null {

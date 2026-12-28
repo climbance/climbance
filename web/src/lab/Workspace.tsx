@@ -10,8 +10,8 @@ import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
 import { caseOf, caseRow, newerCheck, sentBy } from '@/lab/checked'
-import { Diagram } from '@/lab/Diagram'
-import { type Copy } from '@/lab/copying'
+import { CANVAS, Diagram } from '@/lab/Diagram'
+import { copiesAt, type Copy } from '@/lab/copying'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { EndCheck } from '@/lab/EndCheck'
@@ -27,6 +27,7 @@ import { linesOf, presentIn, untouchedIn } from '@/lab/placing'
 import type { Point } from '@/lab/parts'
 import type { Adding, Adds } from '@/lab/pulling'
 import { Answer } from '@/lab/Readings'
+import { freeSpot } from '@/lab/spots'
 import { Report } from '@/lab/Report'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { appliedRenames, draftRenames, following, seenNow, waitsOf, type Drafted, type Renamed, type Seen, type Takes } from '@/lab/waiting'
@@ -800,6 +801,24 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
       unapplied={why}
       latest={shown}
       reading={openCase && shownCase !== null ? { back: LAB_WORDS.check.back(shownCase + 1), onBack: () => report(shownCase) } : null}
+      system={system}
+      onConnect={(name, changes) => asks(() => connect(name, changes))}
+      onCopy={(id) => {
+        const at = (step: Point) => copiesAt(places, [id], step)
+        const free = freeSpot(system, places, tiers, places.parts[id], { ids: [id], at })
+        void copy([{ id: crypto.randomUUID(), of: id, place: free }], [])
+      }}
+      onRemove={(id) => {
+        const go = () => {
+          // the panel closes with the function
+          turnTo(LAB_WORDS.system)
+          document.getElementById(CANVAS)?.focus()
+          void remove([id])
+        }
+        if (connected([id])) asks(go)
+        else go()
+      }}
+      unwired={unwired}
       report={
         check && (
           <Report

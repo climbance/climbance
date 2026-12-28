@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 
 import { layoutSystem, type Drawn } from '@/lab/layout'
 import { placesOf } from '@/lab/part'
-import { ANSWER, endsOf, openTo, outcomeOf, plusesOf, targetAt, type Pull, type Target } from '@/lab/pulling'
+import { ANSWER, endsOf, openTo, outcomeOf, plusesOf, sourcesOf, targetAt, type Pull, type Target } from '@/lab/pulling'
 
 const WORDS = LAB_WORDS.pull
 const takes = (...names: string[]) => names.map((name) => ({ name, optional: false }))
@@ -104,4 +104,12 @@ it('takes no connection to an input that waits for its code', () => {
 
 it('offers no second input on a function no one has touched', () => {
   expect(plusesOf({ ...SYSTEM, untouched: ['c'] }, from('b'), LAYOUT)).toEqual([])
+})
+
+it('lists the sources an input can have, with no loop and no lab input for the answer', () => {
+  expect(sourcesOf(SYSTEM, { worker: 'a', input: 'x' })).toEqual(['text', 'c'])
+  expect(sourcesOf(SYSTEM, { worker: 'b', input: 'x' })).toEqual(['text', 'a', 'c'])
+  expect(sourcesOf(SYSTEM, ANSWER)).toEqual(['a', 'b', 'c'])
+  // the code has no such input, so it can only lose its line
+  expect(sourcesOf(SYSTEM, { worker: 'b', input: 'old' })).toEqual(['text'])
 })

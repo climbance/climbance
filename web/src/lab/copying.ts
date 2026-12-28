@@ -8,14 +8,19 @@ import type { Point } from '@/lab/parts'
 // a copy by the id the page minted, of the function `of`
 export type Copy = { id: string; of: string; place: Point }
 
-// where the copies stand with their middle at this step of the grid, and the
-// originals' arrangement kept
-export function copiesAt({ parts }: Places, ids: string[], at: Point): Record<string, Point> {
+export function middleOf({ parts }: Places, ids: string[]): Point {
   const middle = (axis: 'x' | 'y') => {
     const all = ids.map((id) => parts[id][axis])
     return Math.round((Math.min(...all) + Math.max(...all)) / 2)
   }
-  const by = { x: at.x - middle('x'), y: at.y - middle('y') }
+  return { x: middle('x'), y: middle('y') }
+}
+
+// where the copies stand with their middle at this step of the grid, and the
+// originals' arrangement kept
+export function copiesAt({ parts, answer }: Places, ids: string[], at: Point): Record<string, Point> {
+  const middle = middleOf({ parts, answer }, ids)
+  const by = { x: at.x - middle.x, y: at.y - middle.y }
   return Object.fromEntries(ids.map((id) => [id, { x: parts[id].x + by.x, y: parts[id].y + by.y }]))
 }
 

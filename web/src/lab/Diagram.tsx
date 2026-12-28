@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Switch } from '@/components/ui/switch'
 import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
-import { among, copiesAt, insertsCopy, type Copy } from '@/lab/copying'
+import { among, copiesAt, insertsCopy, middleOf, type Copy } from '@/lab/copying'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
 import { GRID, layoutSystem, NAME, portsOf, startOf, type Drawn, type Layout, type Places, type Port, type Route } from '@/lab/layout'
@@ -33,6 +33,7 @@ import {
 } from '@/lab/parts'
 import { over, type Moves } from '@/lab/places'
 import { stepAt } from '@/lab/placing'
+import { freeSpot } from '@/lab/spots'
 import { endsOf, openTo, outcomeOf, plusesOf, targetAt, type Adding, type Adds, type Outcome, type Pull } from '@/lab/pulling'
 import { shapeOf } from '@/lab/shape'
 import type { Tier } from '@/lab/tiers'
@@ -42,6 +43,7 @@ import { cn } from '@/lib/utils'
 
 type Shown = { workers: Record<string, string>; inputs: LabRequest['inputs']; latest: Answered | null }
 
+export const CANVAS = 'lab-canvas-surface'
 // how far an arrow key moves the canvas, and a press of a button zooms it
 const STEP = 48
 const ZOOM = 1.25
@@ -259,6 +261,22 @@ export function Diagram({
     const one = focused === undefined && selected && selected.of !== 'output' ? keyOf(selected) : focused
     return chosen.size > 0 ? [...chosen] : one ? [one] : []
   }
+  const putCopies = (ids: string[], step: Point, line?: Line) => {
+    const places = copiesAt(stands, ids, step)
+    const copies = ids.map((of) => ({ id: crypto.randomUUID(), of, place: places[of] }))
+    // shown as selected once the account has stored them
+    setChosen(new Set(copies.length > 1 ? copies.map(({ id }) => keyOf({ of: 'worker', id })) : []))
+    onCopy(copies, line && ids.length === 1 ? insertsCopy(system, line, ids[0], copies[0].id).changes : [])
+  }
+  // in the middle of the view, or near it
+  const placeFree = () => {
+    stopAiming()
+    const middle = { x: (size.width / 2 - view.x) / view.scale, y: (size.height / 2 - view.y) / view.scale }
+    const step = freeSpot(system, stands, tiers, stepAt(middle, false))
+    hold(false)
+    change((before) => revealing(before, { x: step.x * GRID - 64, y: step.y * GRID - 64, width: 128, height: 128 }, size))
+    onPlace(step, null)
+  }
   const functionsIn = (keys: string[]) => Object.keys(system.workers).filter((id) => keys.includes(keyOf({ of: 'worker', id })))
   useEffect(() => {
     const pressed = (event: KeyboardEvent) => {
@@ -281,8 +299,9 @@ export function Diagram({
         if (busy || keys.length === 0) return
         const copies = functionsIn(keys)
         if (copies.length === 0) return onCopy([], [])
+        if (!hovering.current) return putCopies(copies, freeSpot(system, stands, tiers, middleOf(stands, copies), { ids: copies, at: (step) => copiesAt(stands, copies, step) }))
         setAiming({ copies })
-        if (hovering.current) setAim(unitAt(hovering.current))
+        setAim(unitAt(hovering.current))
       }
     }
     window.addEventListener('keydown', pressed)
@@ -325,8 +344,8 @@ export function Diagram({
   const copying = useMemo(() => aiming?.copies?.filter((id) => id in system.workers) ?? null, [aiming, system])
   const aimed = aim && lineUnder(aim)
   // several copies are only placed
-  const insertedAt = (line: Line, id = '') =>
-    !copying ? insertsNew(system, line) : copying.length === 1 ? insertsCopy(system, line, copying[0], id) : null
+  const insertedAt = (line: Line) =>
+    !copying ? insertsNew(system, line) : copying.length === 1 ? insertsCopy(system, line, copying[0], '') : null
   const inserting = carried ? insertionOf(carried, lone, rest) : aimed ? insertedAt(aimed) : null
   const [atX, atY] = aim && copying ? [stepAt(aim, false).x, stepAt(aim, false).y] : [null, null]
   const ghosts = useMemo(() => {
@@ -410,6 +429,7 @@ export function Diagram({
     <div className="relative min-h-0 flex-1 overflow-clip rounded-lg bg-card max-sm:min-h-64">
       <section
         ref={surface}
+        id={CANVAS}
         aria-label={LAB_WORDS.system}
         // the arrow keys pan it
         tabIndex={0}
@@ -422,11 +442,7 @@ export function Diagram({
             hold(false)
             const line = lineUnder(at) ?? undefined
             if (!copying) return onPlace(stepAt(at, false), null, line)
-            const places = copiesAt(stands, copying, stepAt(at, false))
-            const copies = copying.map((of) => ({ id: crypto.randomUUID(), of, place: places[of] }))
-            // shown as selected once the account has stored them
-            setChosen(new Set(copies.length > 1 ? copies.map(({ id }) => keyOf({ of: 'worker', id })) : []))
-            return onCopy(copies, (line && insertedAt(line, copies[0].id)?.changes) ?? [])
+            return putCopies(copying, stepAt(at, false), line)
           }
           setChosen(new Set())
           onSelect(null)
@@ -645,7 +661,12 @@ export function Diagram({
           title={LAB_WORDS.place.start}
           aria-pressed={aiming?.copies === null}
           className="aria-pressed:border-(--lab-active) aria-pressed:text-(--lab-active)"
-          onClick={() => (aiming?.copies === null ? stopAiming() : setAiming({ copies: null }))}
+          onClick={({ detail }) => {
+            // a key's press names no place
+            if (detail === 0) return placeFree()
+            if (aiming?.copies === null) stopAiming()
+            else setAiming({ copies: null })
+          }}
         >
           {LAB_WORDS.place.function}
         </Button>

@@ -31,7 +31,8 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **The page calls a worker a function**, since every worker is one today.
 - **The user edits code and inputs, [places and removes
   functions](placing.md), moves the parts and [connects
-  them](canvas.md#pulling-a-connection).**
+  them](canvas.md#pulling-a-connection).** The [panel](panel.md) does the same
+  without a mouse.
 - **An input's edit counts from the next request, and a function's once it is
   [applied](#applying-code).** A request loads the lab as it starts, so a change
   made while the system works leaves that request unchanged.

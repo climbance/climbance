@@ -69,7 +69,7 @@ takes.
 
 - **A mouse pulls from the spot right of a function, or from a system input's
   dot.** The spot is there with or without a value. A finger and the keyboard
-  have no way to pull yet.
+  use the [panel](panel.md) instead.
 - **The end of a connection is pulled to another input to move it**, and to
   empty canvas to delete it. One at an input the code lost is pulled the same
   way.

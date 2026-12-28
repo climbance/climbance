@@ -1,5 +1,5 @@
 import { LAB_WORDS } from '@climb/core'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Copy, Trash2 } from 'lucide-react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
@@ -10,11 +10,13 @@ import { Textarea } from '@/components/ui/textarea'
 import type { Answered } from '@/lab/answered'
 import type { Editable, Edited } from '@/lab/edits'
 import { CodeActions } from '@/lab/CodeActions'
+import type { Drawn } from '@/lab/layout'
 import { callMarks } from '@/lab/marks'
 import type { Naming } from '@/lab/names'
 import { keyOf, type Part } from '@/lab/part'
 import { PartName } from '@/lab/PartName'
 import { Answer, Output, Readings } from '@/lab/Readings'
+import { Sources, type OnConnect } from '@/lab/Sources'
 import { Value } from '@/lab/Value'
 
 // the part selected on the canvas: `web-app/pages/lab/README.md`
@@ -40,6 +42,11 @@ export function PartPanel({
   latest,
   reading,
   report,
+  system,
+  onConnect,
+  onCopy,
+  onRemove,
+  unwired,
 }: {
   lab: string
   part: Part | null
@@ -74,6 +81,13 @@ export function PartPanel({
   reading: { back: string; onBack: () => void } | null
   // the latest check, shown while no part is open
   report: ReactNode
+  // the lab's functions and connections, as the canvas shows them
+  system: Drawn
+  onConnect: OnConnect
+  onCopy: (id: string) => void
+  onRemove: (id: string) => void
+  // why the latest change of a connection or of the parts was not made
+  unwired: string | null
 }) {
   const held = part ? parts.get(keyOf(part)) : undefined
   const given = reading !== null && part?.of === 'input'
@@ -129,6 +143,29 @@ export function PartPanel({
         </div>
       ) : (
         (report ?? <p className="p-4 text-meta text-muted-foreground">{LAB_WORDS.choose}</p>)
+      )}
+      {part && (part.of === 'answer' || (part.of === 'worker' && part.id in system.workers)) && (
+        <div className="flex max-h-1/3 shrink-0 items-start gap-2 overflow-auto border-b pl-3 text-meta">
+          <div role="group" aria-label={LAB_WORDS.source.group} className="flex min-w-0 flex-1 flex-wrap gap-x-3">
+            <Sources key={keyOf(part)} system={system} worker={part.of === 'worker' ? part.id : null} onConnect={onConnect} heading={heading} />
+          </div>
+          {part.of === 'worker' && (
+            <div className="flex shrink-0">
+              <Button variant="ghost" size="icon" aria-label={LAB_WORDS.copies(names[part.id])} title={LAB_WORDS.copies(names[part.id])} onClick={() => onCopy(part.id)}>
+                <Copy />
+              </Button>
+              <Button variant="ghost" size="icon" aria-label={LAB_WORDS.removes(names[part.id])} title={LAB_WORDS.removes(names[part.id])} onClick={() => onRemove(part.id)}>
+                <Trash2 />
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {/* a phone shows no canvas beside the panel, whose strip says it */}
+      {part && unwired !== null && (
+        <div className="shrink-0 border-b px-4 py-2 sm:hidden">
+          <ErrorLine>{unwired}</ErrorLine>
+        </div>
       )}
       {held?.conflict && <Conflict held={held} name={names[held.part.id]} onChoose={onChoose} />}
       {/* each stays mounted, so another selection keeps its undo history. A

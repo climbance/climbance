@@ -137,6 +137,16 @@ export const LAB_WORDS = {
   },
   fixed: "The lab's inputs and the Answer cannot be removed.",
   uncopied: "The lab's inputs and the Answer cannot be copied.",
+  // of what an input of a function, or the Answer, receives from
+  source: {
+    group: 'Connections',
+    // beside the function the Answer comes from
+    answer: 'receives from',
+    none: 'None',
+    of: (input: string, source: string | null) => `${input} receives from ${source ?? 'nothing'}`,
+  },
+  copies: (name: string) => `Copy ${name}`,
+  removes: (name: string) => `Remove ${name}`,
   // of the inputs a connection waits for the code to have
   waiting: {
     pointed: 'Apply the code to connect',
