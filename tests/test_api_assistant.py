@@ -1,5 +1,7 @@
 import asyncio
 import json
+import threading
+import time
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 
@@ -9,7 +11,7 @@ from anyio.to_thread import current_default_thread_limiter
 from helpers import PROVENANCE, a_call, browsing, seed_problem
 from sqlalchemy import func, insert, select
 
-from climb.api import create_app
+from climb.api import assistant, create_app
 from climb.api.context import SESSION_COOKIE, Feature
 from climb.calls import CallLog
 from climb.calls.transport import Reply
@@ -166,8 +168,19 @@ def test_result_derives_every_suggestion_fate(database):
 
 
 @pytest.mark.parametrize("end", ["reply", "failure", "erase", "cancel"])
-async def test_an_assistant_wait_releases_workers_and_serializes_the_account(database, end):
+async def test_an_assistant_wait_releases_workers_and_serializes_the_account(
+    database, end, monkeypatch
+):
     """A waiting turn holds only its reservation across API workers."""
+    if end == "cancel":
+        finish = assistant.finish
+
+        def slow(*args):
+            # long enough for a route that does not wait to return first
+            time.sleep(0.2)
+            return finish(*args)
+
+        monkeypatch.setattr(assistant, "finish", slow)
     entered, resume, cancelled = asyncio.Event(), asyncio.Event(), asyncio.Event()
 
     async def model(**_):
@@ -224,6 +237,44 @@ async def test_an_assistant_wait_releases_workers_and_serializes_the_account(dat
             assert (await client.post(path, json=body)).status_code == (
                 503 if end == "failure" else 200
             )
+
+
+async def test_a_request_cancelled_at_admission_leaves_no_reservation(database, monkeypatch):
+    """Leaving while the turn is being reserved frees the reservation."""
+    entered, resume, reserved = threading.Event(), threading.Event(), threading.Event()
+    prepare = assistant._prepare
+
+    def held(*args):
+        entered.set()
+        resume.wait(5)
+        try:
+            return prepare(*args)
+        finally:
+            reserved.set()
+
+    monkeypatch.setattr(assistant, "_prepare", held)
+    seed_problem(database, id="double", techniques=["greedy"])
+    browser = browsing(database, USER)
+    model = AsyncMock(return_value=Reply(text="Here."))
+    browser.app.state.ai_transport = model
+    sitting = ok(browser.post("/api/problems/double/sittings", json={"assistance": "assisted"}))
+    path = f"/api/sittings/{sitting['sitting']['id']}/assistant"
+    worker = create_app(database, ai_transport=model, features=[Feature.ASSISTANT])
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=worker),
+        base_url="http://testserver",
+        headers={"cookie": f"{SESSION_COOKIE}={browser.cookies[SESSION_COOKIE]}"},
+    ) as client:
+        first = asyncio.create_task(client.post(path, json={"message": "Hint?", "files": {}}))
+        assert await asyncio.to_thread(entered.wait, 5)
+        first.cancel()
+        asyncio.get_running_loop().call_later(0.2, resume.set)
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        assert await asyncio.to_thread(reserved.wait, 5)
+    model.assert_not_awaited()
+    with database.connect() as conn:
+        assert conn.execute(select(assistant_requests)).first() is None
 
 
 def test_reclaiming_an_abandoned_request_still_checks_the_daily_cap(database, monkeypatch):

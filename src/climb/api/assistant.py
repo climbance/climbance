@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from time import monotonic
 from typing import Annotated, Literal
 
+from anyio import CancelScope
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, JsonValue, StringConstraints
@@ -116,8 +117,10 @@ async def ask_assistant(
     try:
         pending = await asyncio.shield(admission)
     except asyncio.CancelledError:
-        pending = await admission
-        await run_in_threadpool(release, root, user_id, pending.request_id)
+        # shielded: the middleware cancels a left route again at each await
+        with CancelScope(shield=True):
+            pending = await admission
+            await run_in_threadpool(release, root, user_id, pending.request_id)
         raise
     started = monotonic()
     outcome: Reply | BaseException
@@ -125,11 +128,12 @@ async def ask_assistant(
         outcome = await answer(transport, pending)
     except (asyncio.CancelledError, Exception) as exc:
         outcome = exc
-    try:
-        turn = await asyncio.shield(run_in_threadpool(finish, root, pending, started, outcome))
-    except Exception:
-        await run_in_threadpool(release, root, user_id, pending.request_id)
-        raise
+    storing = asyncio.create_task(run_in_threadpool(finish, root, pending, started, outcome))
+    with CancelScope(shield=True):
+        await asyncio.wait({storing})
+        if storing.exception() is not None:
+            await run_in_threadpool(release, root, user_id, pending.request_id)
+    turn = storing.result()
     if isinstance(outcome, asyncio.CancelledError):
         raise outcome
     if turn.reply is None:
