@@ -16,15 +16,19 @@ vi.mock('@/components/AccountMenu', () => ({ AccountMenu: () => null }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
 // a press types into the editor, and the text it holds reads back
 vi.mock('@/components/CodeEditor', async () => {
-  const { useImperativeHandle, useState } = await import('react')
+  const { useImperativeHandle, useRef, useState } = await import('react')
   return {
-    CodeEditor: ({ initial, onChange, onSubmit, handle }: { initial: () => string; onChange: (code: string) => void; onSubmit: () => void; handle?: Ref<{ replace: (code: string) => void }> }) => {
+    CodeEditor: ({ initial, onChange, onSubmit, handle }: { initial: () => string; onChange: (code: string) => void; onSubmit: () => void; handle?: Ref<object> }) => {
       const [text, setText] = useState(initial)
+      const held = useRef(text)
       const replace = (code: string) => {
+        held.current = code
         setText(code)
         onChange(code)
       }
-      useImperativeHandle(handle, () => ({ replace }))
+      const edit = (changes: { from: number; to?: number; insert?: string }[]) =>
+        replace(changes.toReversed().reduce((code, { from, to = from, insert = '' }) => code.slice(0, from) + insert + code.slice(to), held.current))
+      useImperativeHandle(handle, () => ({ replace, edit, select() {} }))
       return (
         <button data-editor onClick={() => replace('edited')} onKeyDown={({ key, metaKey }) => key === 'Enter' && metaKey && onSubmit()}>
           {text}

@@ -84,8 +84,9 @@ and of the answer. `src/climb/lab/connecting.py` holds it.
   functions in the loop. A save that only deletes is not checked, since it can
   be how a loop is repaired. Applied code can close a loop too, by gaining an
   input, so a request checks again.
-- **A connection to an input the code lacks is accepted.** Undo has to bring
-  back such a connection once it was deleted, and a request ignores it.
+- **A connection to an input the applied code lacks is accepted**, and a request
+  ignores it. The input can stand in the draft and wait to be applied. Undo also
+  has to bring back such a connection once it was deleted.
 - **The answer comes from a worker**, never from one of the system's inputs.
 
 ## Scenarios

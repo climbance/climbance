@@ -21,13 +21,14 @@ import {
   drawRail,
   drawRing,
   drawStart,
+  drawWaiting,
   drawWorker,
   type Colours,
   type Pen,
   type Point,
 } from '@/lab/parts'
 import { over, type Moves } from '@/lab/places'
-import { endsOf, openTo, outcomeOf, targetAt, type Outcome, type Pull } from '@/lab/pulling'
+import { endsOf, openTo, outcomeOf, plusesOf, targetAt, type Adding, type Adds, type Outcome, type Pull } from '@/lab/pulling'
 import { shapeOf } from '@/lab/shape'
 import type { Tier } from '@/lab/tiers'
 import { panned, revealing, zoomed, type Size, type View } from '@/lab/view'
@@ -59,6 +60,7 @@ export function Diagram({
   places: stands,
   onMove,
   onConnect,
+  adding,
   history,
   tiers,
   selected,
@@ -71,7 +73,8 @@ export function Diagram({
   places: Places
   // `run` names the moves undone as one when each soon follows the last
   onMove: (name: string, moves: Moves, run?: string) => void
-  onConnect: (name: string, changes: SourceChange[]) => void
+  onConnect: (name: string, changes: SourceChange[], adds?: Adds) => void
+  adding: Adding
   history: History
   // the models each worker's applied code can call
   tiers: Record<string, Tier[]>
@@ -112,7 +115,7 @@ export function Diagram({
     const [x, y] = [at.x * view.scale + view.x, at.y * view.scale + view.y]
     // let go outside the canvas, which is not its empty part
     const outside = x < 0 || y < 0 || x > size.width || y > size.height
-    return outcomeOf(system, pull, outside ? { of: 'part' } : targetAt(at, ends, places))
+    return outcomeOf(system, pull, outside ? { of: 'part' } : targetAt(at, ends, places, plusesOf(system, pull, layout)), adding)
   }
   const drag = useDrag(change, view, {
     start(grip) {
@@ -132,10 +135,11 @@ export function Diagram({
     },
     end(kept) {
       if (pulling.current) {
-        const { name, changes } = ending(pulling.current)
-        if (kept && name) onConnect(name, changes)
+        const { name, changes, adds } = ending(pulling.current)
         pull(null)
-        return hold(false)
+        hold(false)
+        if (kept && name) onConnect(name, changes, adds)
+        return
       }
       const held = carry.current
       if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) onMove('move', movedBy(stands, held.keys, held.by))
@@ -163,10 +167,14 @@ export function Diagram({
   const canvas = useRef<HTMLCanvasElement>(null)
   const outcome = pulled && ending(pulled)
   // the line lands on the input it would connect to
-  const landing = outcome?.end && ends.find(({ end }) => sameEnd(end, outcome.end!))?.at
+  const pluses = pulled ? plusesOf(system, pulled, layout) : []
+  const landing = outcome?.adds
+    ? pluses.find(({ id }) => id === outcome.adds!.worker)?.at
+    : outcome?.end && ends.find(({ end }) => sameEnd(end, outcome.end!))?.at
+  const [landsX, landsY] = [landing?.x, landing?.y]
   const line = useMemo(
-    () => (pulled ? { from: startOf(layout, pulled.source), to: landing ?? pulled.at } : null),
-    [layout, pulled, landing],
+    () => (pulled ? { from: startOf(layout, pulled.source), to: { x: landsX ?? pulled.at.x, y: landsY ?? pulled.at.y } } : null),
+    [layout, pulled, landsX, landsY],
   )
   // the connection whose end is pulled is drawn as the pulled line alone
   const lifted = pulled?.from
@@ -220,14 +228,14 @@ export function Diagram({
       .filter(Boolean)
       .join(', ')
   // where a pointer pulls from. A keyboard has no way to pull yet
-  const handle = (key: string, pull: Pull, { x, y }: Point, half: number, part: Part) => (
+  const handle = (key: string, pull: Pull, { x, y }: Point, half: number, part: Part, title: string = LAB_WORDS.pull.start) => (
     <button
       key={key}
       data-pulls={JSON.stringify(pull)}
       type="button"
       tabIndex={-1}
       aria-hidden
-      title={LAB_WORDS.pull.start}
+      title={title}
       onClick={({ shiftKey }) => (shiftKey ? toggle(movableOf(part)) : open(part))}
       className="absolute cursor-crosshair rounded-full hover:bg-foreground/8"
       style={{ left: x - half, top: y - 12, width: half * 2, height: 24 }}
@@ -277,14 +285,14 @@ export function Diagram({
           {layout.labels.map(({ text, of, x, y, width, height }, index) => (
             <p
               key={index}
-              title={of === 'loose' ? LAB_WORDS.loose([text]) : text}
+              title={of === 'loose' ? LAB_WORDS.loose([text]) : of === 'waiting' ? LAB_WORDS.waiting.pointed : text}
               // a part's press says its name
               aria-hidden={of === 'name' || undefined}
               className={cn(
                 'absolute flex items-center',
                 of === 'name'
                   ? 'justify-center text-body font-semibold'
-                  : cn('justify-end text-meta transition-opacity', of === 'loose' ? 'text-destructive' : 'text-muted-foreground'),
+                  : cn('justify-end text-meta transition-opacity', of === 'loose' ? 'text-destructive' : of === 'waiting' ? 'text-(--lab-active)' : 'text-muted-foreground'),
                 under.has(index) && 'opacity-25',
               )}
               style={{ left: x, top: y, width, height }}
@@ -352,11 +360,46 @@ export function Diagram({
               // a value there is pulled by its own press
               !resting.has(id) && handle(`worker ${id}`, { source: id, from: null }, output, 14, { of: 'worker', id }),
           )}
-          {layout.connections.map(({ source, worker, input }) => {
+          {/* a pointer's way to the code a connection waits for */}
+          <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
+            {layout.connections.map(
+              ({ worker, input, waits, route }) =>
+                waits !== undefined && (
+                  <path
+                    key={`${worker} ${input}`}
+                    data-waiting={waits}
+                    d={pathOf(route)}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      open({ of: 'worker', id: worker! })
+                    }}
+                    className="cursor-pointer fill-none stroke-transparent"
+                    style={{ pointerEvents: 'stroke' }}
+                    strokeWidth={12}
+                  >
+                    <title>{LAB_WORDS.waiting.pointed}</title>
+                  </path>
+                ),
+            )}
+          </svg>
+          {layout.connections.map(({ source, worker, input, waits }) => {
             const { at } = ends.find(({ end }) => sameEnd(end, { worker, input }))!
             const part: Part = worker === null ? { of: 'answer', id: '' } : { of: 'worker', id: worker }
-            return handle(`end ${worker} ${input}`, { source, from: { worker, input } }, { x: at.x - 3, y: at.y }, 8, part)
+            return handle(`end ${worker} ${input}`, { source, from: { worker, input } }, { x: at.x - 3, y: at.y }, 8, part, waits === undefined ? undefined : LAB_WORDS.waiting.pointed)
           })}
+          {pluses.map(({ id, at }) => (
+            <span
+              key={id}
+              data-plus={id}
+              className={cn(
+                'pointer-events-none absolute grid size-[18px] place-items-center rounded-full border bg-card',
+                outcome?.adds?.worker === id && 'border-(--lab-active) text-(--lab-active)',
+              )}
+              style={{ left: at.x - 9, top: at.y - 9 }}
+            >
+              <Plus className="size-3" />
+            </span>
+          ))}
           {pulled &&
             openTo(system, pulled, ends).map(({ end, at }) => (
               <span
@@ -443,6 +486,16 @@ const Hint = ({ at, size, children }: { at: Point; size: Size; children: string 
   </p>
 )
 
+// the points as `drawConnection` joins them
+const pathOf = (route: Point[]) =>
+  route
+    .map(({ x, y }, index) => {
+      if (index === 0) return `M${x} ${y}`
+      const middle = (route[index - 1].x + x) / 2
+      return index % 2 ? `L${x} ${y}` : `C${middle} ${route[index - 1].y} ${middle} ${y} ${x} ${y}`
+    })
+    .join('')
+
 const without = (layout: Layout, end: End): Layout => ({
   ...layout,
   connections: layout.connections.filter((each) => !sameEnd(each, end)),
@@ -456,8 +509,13 @@ const without = (layout: Layout, end: End): Layout => ({
 function wanting(ports: Port[]) {
   const names = (which: (port: Port) => boolean) => ports.filter(which).map(({ input }) => input)
   const empty = names(({ source, optional }) => source === null && !optional)
-  const loose = names((port) => port.loose)
-  return [empty.length > 0 && LAB_WORDS.unconnected(empty), loose.length > 0 && LAB_WORDS.loose(loose)]
+  const loose = names((port) => port.loose && port.waits === undefined)
+  const waiting = ports.flatMap(({ waits }) => waits ?? [])
+  return [
+    empty.length > 0 && LAB_WORDS.unconnected(empty),
+    waiting.length > 0 && LAB_WORDS.waiting.named(waiting),
+    loose.length > 0 && LAB_WORDS.loose(loose),
+  ]
 }
 
 // the dots move and grow with the system, and double their step rather than
@@ -491,7 +549,9 @@ function draw(
   for (const { ports } of layout.workers) drawRail(pen, ports.filter(({ loose }) => !loose).map(({ at }) => at))
   for (const { ports } of layout.workers)
     for (const { source, optional, at } of ports) if (source === null) drawRing(pen, at, optional)
-  for (const { route, loose } of layout.connections) drawConnection(pen, route, loose)
+  for (const { route, loose, waits } of layout.connections)
+    if (waits === undefined) drawConnection(pen, route, loose)
+    else drawWaiting(pen, route)
   for (const { id } of layout.workers) drawStart(pen, startOf(layout, id))
   // an input typed as unreadable JSON has no value, and draws as anything else
   layout.inputs.forEach(({ id, at }, seed) => drawItem(pen, at, shapeOf(inputs[id]), false, seed))

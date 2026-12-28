@@ -89,13 +89,39 @@ takes.
   is open.** The browser keeps none, as for the places. A request waits until
   the changes are saved.
 
+## An input added to the code
+
+While a connection is pulled, each function it can go to shows a **+** below
+its inputs. A drop there adds a parameter to the function's draft and connects
+to it. `web/src/lab/parameters.ts` changes the first line of `run`, and
+`web/src/lab/waiting.ts` follows the names.
+
+- **The parameter is named after the source**, with a number where the code
+  uses the name already. It would hide a helper function of that name.
+- **It stands after the last parameter without a default**, since Python takes
+  no required one after a default. The rest of the code stays as it is.
+- **A draft whose first line cannot be read takes none**, and the words beside
+  the pointer say so.
+- **The connection waits, solid orange, until the code is applied.** The
+  account holds it as any other, and a request ignores it. It turns red once
+  neither the draft nor the applied code has the input.
+- **A connection moves with a renamed parameter.** It is held by the name, so a
+  swap of two parameters changes nothing. One name in the place of another,
+  between the same neighbours, is a rename. The connection turns red where that
+  is unclear.
+- **A waiting connection follows the draft, and a connected one the applied
+  code.** The new name is saved once the typing rests for a second.
+- **Undo removes the connection, and the parameter if it was never applied.**
+  Any other code that uses the name stays.
+
 ## Undoing a change
 
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.
 
 - **One list holds every kind of change**, so Undo takes back the latest one.
   Moving, tidying, renaming and connecting are the kinds today. The editor
-  keeps its own undo for typing, and undoing a change leaves the code as it is.
+  keeps its own undo for typing. Only the undo of [an added
+  input](#an-input-added-to-the-code) changes code.
 - **The list lives in the page and ends with it.** The account stores none of
   it. An undo on one device would otherwise take back a change made on another,
   which the user cannot see happening.

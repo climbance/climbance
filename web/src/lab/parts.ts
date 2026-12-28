@@ -142,6 +142,14 @@ function follow(g: CanvasRenderingContext2D, route: Point[]) {
   })
 }
 
+// a connection that waits for its code: whole, and short of the input
+export function drawWaiting({ g, colours }: Pen, route: Point[]) {
+  const to = route[route.length - 1]
+  follow(g, [...route.slice(0, -1), { x: to.x - 10, y: to.y }])
+  stroke(g, colours.active, 1.4)
+  drawStart({ g, colours }, route[0])
+}
+
 // where a connection starts, or can be pulled from
 export function drawStart({ g, colours }: Pick<Pen, 'g' | 'colours'>, { x, y }: Point) {
   circle(g, x, y, 2.6)

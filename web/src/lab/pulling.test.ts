@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 
 import { layoutSystem, type Drawn } from '@/lab/layout'
 import { placesOf } from '@/lab/part'
-import { ANSWER, endsOf, openTo, outcomeOf, targetAt, type Pull, type Target } from '@/lab/pulling'
+import { ANSWER, endsOf, openTo, outcomeOf, plusesOf, targetAt, type Pull, type Target } from '@/lab/pulling'
 
 const WORDS = LAB_WORDS.pull
 const takes = (...names: string[]) => names.map((name) => ({ name, optional: false }))
@@ -80,4 +80,24 @@ it('opens the empty inputs that make no loop', () => {
   const open = (source: string) => openTo(SYSTEM, from(source), endsOf(LAYOUT)).map(({ end }) => `${end.worker}.${end.input}`)
   expect(open('text')).toEqual(['b.y', 'c.spare', 'c.z'])
   expect(open('b')).toEqual(['c.spare', 'c.z'])
+})
+
+it('offers a new input below the others, but to no function it would loop through', () => {
+  const pluses = plusesOf(SYSTEM, from('b'), LAYOUT)
+  expect(pluses.map(({ id }) => id)).toEqual(['c'])
+  const [{ at: plus }] = pluses
+  const target = targetAt(plus, endsOf(LAYOUT), placesOf(LAYOUT, new Set()), pluses)
+  expect(target).toEqual({ of: 'plus', id: 'c' })
+  expect(outcomeOf(SYSTEM, from('b'), target, () => ({ name: 'ranker' }))).toEqual({
+    says: WORDS.adds('ranker'),
+    name: 'connect',
+    changes: [{ worker: 'c', input: 'ranker', old: null, new: 'b' }],
+    adds: { worker: 'c', input: 'ranker' },
+  })
+  expect(outcomeOf(SYSTEM, from('b'), target, () => ({ why: WORDS.broken }))).toEqual({ says: WORDS.broken, changes: [] })
+})
+
+it('takes no connection to an input that waits for its code', () => {
+  const waits = { ...SYSTEM, waits: { b: { old: 'old' } } }
+  expect(outcomeOf(waits, from('a'), at('b', 'old')).says).toBe(LAB_WORDS.waiting.pointed)
 })

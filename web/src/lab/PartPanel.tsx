@@ -1,5 +1,5 @@
 import { LAB_WORDS } from '@climb/core'
-import { useRef, type KeyboardEvent, type RefObject } from 'react'
+import type { KeyboardEvent, RefObject } from 'react'
 
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -26,6 +26,7 @@ export function PartPanel({
   onRename,
   onUnnamed,
   heading,
+  editors,
   parts,
   statusOf,
   onEdit,
@@ -50,6 +51,8 @@ export function PartPanel({
   onUnnamed: (why: string) => void
   // takes the focus as a part opens
   heading: RefObject<HTMLHeadingElement | null>
+  // each function's editor, by its id
+  editors: RefObject<Map<string, EditorHandle>>
   // what the author edits, by a part's key
   parts: ReadonlyMap<string, Edited>
   statusOf: (part: Edited) => 'saved' | 'saving' | 'unsaved' | null
@@ -65,8 +68,6 @@ export function PartPanel({
   unapplied: string | null
   latest: Answered | null
 }) {
-  const editors = useRef(new Map<string, EditorHandle>())
-
   const held = part ? parts.get(keyOf(part)) : undefined
   const status = held && statusOf(held)
   const wrong = part?.of === 'input' && unreadable.includes(part.id)

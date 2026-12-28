@@ -1,5 +1,5 @@
 import { narrowIndent, pythonEditing } from '@climb/editor'
-import { defaultKeymap, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { defaultKeymap, historyKeymap, indentWithTab, isolateHistory } from '@codemirror/commands'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
@@ -11,6 +11,9 @@ export type EditorHandle = {
   // `focus` off leaves a phone's keyboard down
   replace: (code: string, focus?: boolean) => void
   insert: (code: string) => void
+  // changes parts of the document as one step of its undo
+  edit: (changes: { from: number; to?: number; insert?: string }[]) => void
+  select: (from: number, to: number) => void
 }
 
 type Props = {
@@ -57,6 +60,11 @@ export function CodeEditor({
       if (!view) return
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } })
       if (focus) view.focus()
+    },
+    edit: (changes) => live.current?.dispatch({ changes, annotations: isolateHistory.of('full') }),
+    select(anchor, head) {
+      live.current?.dispatch({ selection: { anchor, head }, scrollIntoView: true })
+      live.current?.focus()
     },
     insert(code) {
       const view = live.current

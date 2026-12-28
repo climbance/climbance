@@ -18,7 +18,7 @@ const MARGIN = 24
 
 export type Model = { tier: Tier; at: Point; radius: number }
 export type Box = { x: number; y: number; width: number; height: number }
-export type Label = Box & { text: string; of: 'name' | 'input' | 'loose' }
+export type Label = Box & { text: string; of: 'name' | 'input' | 'loose' | 'waiting' }
 // straight between points 0 and 1, a curve from 1 to 2, straight again from
 // 2 to 3, and so on
 export type Route = Point[]
@@ -31,7 +31,7 @@ export type Layout = Box & {
   answer: Point
   labels: Label[]
   // both ends are ids. `worker` is null on the connection to the answer
-  connections: { source: string; worker: string | null; input: string | null; loose: boolean; route: Route }[]
+  connections: { source: string; worker: string | null; input: string | null; loose: boolean; waits?: string; route: Route }[]
 }
 
 // every part's place by its id, and the answer's, in steps of the grid
@@ -39,14 +39,20 @@ export type Places = { parts: Record<string, Point>; answer: Point }
 
 // a system as the canvas draws it. `takes` holds the inputs of each worker's
 // applied code
-export type Drawn = LabSystem & { takes: Record<string, Lab['workers'][number]['inputs']> }
+export type Drawn = LabSystem & {
+  takes: Record<string, Lab['workers'][number]['inputs']>
+  // by worker, the inputs its draft alone has and a connection waits for, each
+  // with the name the draft gives it now
+  waits?: Record<string, Record<string, string>>
+}
 
 // one input of a worker, `y` from the worker's centre. A loose one has a
-// connection, and the code no longer has the input
-export type Port = { input: string; optional: boolean; loose: boolean; source: string | null; y: number }
+// connection, and the applied code lacks the input. `waits` is the name a draft
+// gives such an input
+export type Port = { input: string; optional: boolean; loose: boolean; waits?: string; source: string | null; y: number }
 
 // the inputs of the code in its order, then the loose ones, apart
-export function portsOf({ takes, connections }: Drawn, id: string): Port[] {
+export function portsOf({ takes, connections, waits }: Drawn, id: string): Port[] {
   const into = connections.filter(({ worker }) => worker === id)
   const own = (takes[id] ?? []).map(({ name, optional = false }, index, { length }) => ({
     input: name,
@@ -58,7 +64,7 @@ export function portsOf({ takes, connections }: Drawn, id: string): Port[] {
   const below = own.length > 0 ? own.at(-1)!.y + PORT_STEP * 1.5 : 0
   const loose = into
     .filter(({ input }) => !own.some((each) => each.input === input))
-    .map(({ input, source }, index) => ({ input, optional: false, loose: true, source, y: below + index * PORT_STEP }))
+    .map(({ input, source }, index) => ({ input, optional: false, loose: true, waits: waits?.[id]?.[input], source, y: below + index * PORT_STEP }))
   return [...own, ...loose]
 }
 
@@ -98,9 +104,10 @@ export function layoutSystem(
     ...[...inputs, ...workers].map(({ id, at, room }) => named(system.names[id], at, room)),
     named(answerName, answer, itemRoom(answerName)),
     ...workers.flatMap(({ ports }) =>
-      ports.map(({ input, loose, at }): Label => {
-        const width = widthOf(input, INPUT)
-        return { text: input, of: loose ? 'loose' : 'input', x: at.x - 6 - width, y: at.y - 2 - INPUT.height, width, height: INPUT.height }
+      ports.map(({ input, loose, waits, at }): Label => {
+        const text = waits ?? input
+        const width = widthOf(text, INPUT)
+        return { text, of: waits !== undefined ? 'waiting' : loose ? 'loose' : 'input', x: at.x - 6 - width, y: at.y - 2 - INPUT.height, width, height: INPUT.height }
       }),
     ),
   ]
@@ -122,13 +129,13 @@ export function layoutSystem(
   const routes = routed(
     [
       ...workers.flatMap(({ id, ports }) =>
-        ports.flatMap(({ input, loose, source, at }) =>
-          source === null ? [] : [{ link: { source, worker: id, input, loose }, to: { ...at, lead: 6 + widthOf(input, INPUT) } }],
+        ports.flatMap(({ input, loose, waits, source, at }) =>
+          source === null ? [] : [{ link: { source, worker: id, input, loose, waits }, to: { ...at, lead: 6 + widthOf(waits ?? input, INPUT) } }],
         ),
       ),
       ...(system.output == null
         ? []
-        : [{ link: { source: system.output, worker: null, input: null, loose: false }, to: { x: answer.x - ITEM.port, y: answer.y, lead: 6 } }]),
+        : [{ link: { source: system.output, worker: null, input: null, loose: false, waits: undefined }, to: { x: answer.x - ITEM.port, y: answer.y, lead: 6 } }]),
     ].map(({ link, to }) => ({ link, source: link.source, from: starts.get(link.source)!, to })),
     obstacles,
   )
@@ -177,7 +184,7 @@ export function workerRoom(name: string, ports: Port[], tiers: Tier[]): Room {
     // the name stands clear of the braces and of the top input's name
     up: Math.max(WORKER.top + 4, 2 + INPUT.height - Math.min(0, ...heights)) + NAME.height,
     down: Math.max(WORKER.top, ...heights.map((y) => y + 4)) + (tiers.length > 0 ? MODEL.line + tallest(tiers) : 0),
-    left: Math.max(side, ...ports.map(({ input }) => WORKER.port + 6 + widthOf(input, INPUT))),
+    left: Math.max(side, ...ports.map(({ input, waits }) => WORKER.port + 6 + widthOf(waits ?? input, INPUT))),
     right: Math.max(side, WORKER.port + ITEM.half * 2 + 8),
   }
 }

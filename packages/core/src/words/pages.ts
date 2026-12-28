@@ -121,6 +121,14 @@ export const LAB_WORDS = {
     loop: 'This would make a loop',
     noInput: 'Only a function can give the answer',
     gone: 'The code no longer has this input',
+    adds: (input: string) => `Add an input called ${input}`,
+    broken: 'The first line of its code has to be fixed before it can take an input',
+    undecided: 'Choose a version of its code before it can take an input',
+  },
+  // of the inputs a connection waits for the code to have
+  waiting: {
+    pointed: 'Apply the code to connect',
+    named: (inputs: string[]) => `apply the code to connect ${inputs.join(', ')}`,
   },
   rewired: 'Another device changed this connection, so your change was not made. The page now shows the saved one.',
   edited: { worker: 'edited, not applied', input: 'edited, not sent' },

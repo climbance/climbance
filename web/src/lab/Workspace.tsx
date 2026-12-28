@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { api, type Lab, type LabRequest } from '@/api/client'
 import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
+import type { EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
 import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
@@ -14,15 +15,20 @@ import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/la
 import { Goal, type Asked } from '@/lab/Goal'
 import { History, type Change } from '@/lab/history'
 import { Names } from '@/lab/names'
+import { parametersOf, withoutParameter, withParameter } from '@/lab/parameters'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
 import { standing, systemOf, usePlaces, type Moves } from '@/lab/places'
+import type { Adding, Adds } from '@/lab/pulling'
 import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
+import { appliedRenames, draftRenames, following, seenNow, waitsOf, type Drafted, type Renamed, type Seen, type Takes } from '@/lab/waiting'
 import { watch } from '@/lab/watch'
 import { reversed, Wires, type SourceChange } from '@/lab/wires'
 
 const MOVED = 409
+// how long the typing rests before a connection follows a renamed input
+const REST = 1000
 const REFUSED = 422
 const ACCOUNT: Account = {
   async read(lab) {
@@ -88,24 +94,77 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   }
   // why the latest change of a connection was not made
   const [unwired, setUnwired] = useState<string | null>(null)
-  function connect(name: string, changes: SourceChange[]) {
-    const save = (made: SourceChange[]) => {
-      setUnwired(null)
-      void wires.change(made).then((why) => {
-        if (why === null) return
-        setUnwired(why)
-        history.drop(change)
-        void edits.refresh()
-      })
+  function rewire(made: SourceChange[], refused?: () => void) {
+    setUnwired(null)
+    void wires.change(made).then((why) => {
+      if (why === null) return
+      setUnwired(why)
+      refused?.()
+      void edits.refresh()
+    })
+  }
+  // the changes in the history, whose inputs are renamed with the code's
+  const made = useRef<{ changes: SourceChange[]; adds?: Adds }[]>([])
+  const editors = useRef(new Map<string, EditorHandle>())
+  const draftOf = (id: string) => edits.snapshot().get(keyOf({ of: 'worker', id }))!
+  const takenOf = (id: string) => [
+    ...draftOf(id).applied!.inputs.map((input) => input.name),
+    ...wires.snapshot().connections.flatMap(({ worker, input }) => (worker === id ? [input] : [])),
+  ]
+  const adding: Adding = (id, source) => {
+    const { text, conflict } = draftOf(id)
+    if (conflict) return { why: LAB_WORDS.pull.undecided }
+    return withParameter(text, naming.snapshot()[source], takenOf(id)) ?? { why: LAB_WORDS.pull.broken }
+  }
+  function connect(name: string, changes: SourceChange[], adds?: Adds) {
+    const done = { changes, adds }
+    const change: Change = {
+      name,
+      undo() {
+        followed.current()
+        const back = reversed(done.changes)
+        if (!wires.fits(back)) return gone()
+        rewire(back, () => history.drop(change))
+        if (!done.adds) return
+        const { worker, input } = done.adds
+        const { text, applied } = draftOf(worker)
+        // applied, it is a part of the code as any other
+        if (applied!.inputs.some((each) => each.name === input)) return
+        const edits = withoutParameter(text, input)
+        if (edits) editors.current.get(worker)?.edit(edits)
+      },
+      redo() {
+        followed.current()
+        if (!wires.fits(done.changes)) return gone()
+        if (done.adds && !add(done.adds)) return false
+        rewire(done.changes, () => history.drop(change))
+      },
     }
-    const step = (made: SourceChange[]) => () => {
-      if (wires.fits(made)) return save(made)
+    const gone = () => {
       setUnwired(LAB_WORDS.rewired)
-      return false
+      return false as const
     }
-    const change: Change = { name, undo: step(reversed(changes)), redo: step(changes) }
-    save(changes)
+    if (adds) {
+      const at = add(adds)
+      if (!at) return
+      select({ of: 'worker', id: adds.worker })
+      editors.current.get(adds.worker)?.select(at.from, at.to)
+    }
+    rewire(changes, () => history.drop(change))
+    made.current.push(done)
     history.did(change)
+  }
+  // gives the draft the parameter, where it has none of that name
+  function add({ worker, input }: Adds): { from: number; to: number } | null {
+    const { text, conflict } = draftOf(worker)
+    if (parametersOf(text)?.includes(input)) return { from: 0, to: 0 }
+    const given = conflict ? null : withParameter(text, input, null)
+    if (!given) {
+      setUnwired(LAB_WORDS.pull[conflict ? 'undecided' : 'broken'])
+      return null
+    }
+    editors.current.get(worker)?.edit(given.edits)
+    return { from: given.at, to: given.at + input.length }
   }
   // the function whose name is being edited, and why a rename asked for
   // outside its field failed
@@ -154,7 +213,56 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     () => JSON.stringify(Object.fromEntries([...parts.values()].flatMap(({ part, applied }) => (applied ? [[part.id, applied.inputs]] : [])))),
     [parts],
   )
-  const system = useMemo(() => ({ ...systemOf(lab), ...wired, names, takes: JSON.parse(taking) }), [lab, wired, names, taking])
+  const takes = useMemo<Takes>(() => JSON.parse(taking), [taking])
+  const drafted = useMemo<Drafted>(
+    () => Object.fromEntries(Object.entries(draft.workers).map(([id, text]) => [id, parametersOf(text)])),
+    [draft],
+  )
+  const [seen, setSeen] = useState<Seen>({})
+  const known = useMemo(() => seenNow(seen, wired, takes, drafted), [seen, wired, takes, drafted])
+  if (known !== seen) setSeen(known)
+  const waiting = useMemo(() => JSON.stringify(waitsOf(wired, takes, drafted, known)), [wired, takes, drafted, known])
+  // the last move refused, which another try would ask for without end
+  const unmoved = useRef('')
+  // moves each renamed input's connection, in the history too
+  function carry(renamed: Renamed[]) {
+    const moves = following(wires.snapshot(), renamed)
+    const key = JSON.stringify(moves)
+    if (moves.length === 0 || key === unmoved.current) return
+    const rename = (each: { worker: string | null; input: string | null }, back: boolean) => {
+      const found = renamed.find(({ worker, from, to }) => each.worker === worker && each.input === (back ? to : from))
+      if (found) each.input = back ? found.from : found.to
+    }
+    const recorded = (back: boolean) =>
+      made.current.forEach(({ changes, adds }) => [...changes, ...(adds ? [adds] : [])].forEach((each) => rename(each, back)))
+    recorded(false)
+    rewire(moves, () => {
+      unmoved.current = key
+      recorded(true)
+    })
+  }
+  // saves the new names of the inputs a connection waits for
+  const follow = () => carry(draftRenames(JSON.parse(waiting)))
+  const followed = useRef(follow)
+  useEffect(() => void (followed.current = follow))
+  const lagging = useMemo(() => JSON.stringify(draftRenames(JSON.parse(waiting))), [waiting])
+  useEffect(() => {
+    if (lagging === '[]') return
+    const timer = setTimeout(() => followed.current(), REST)
+    return () => clearTimeout(timer)
+  }, [lagging])
+  useEffect(() => {
+    const hidden = () => void (document.visibilityState === 'hidden' && followed.current())
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      document.removeEventListener('visibilitychange', hidden)
+      followed.current()
+    }
+  }, [])
+  const system = useMemo(
+    () => ({ ...systemOf(lab), ...wired, names, takes, waits: JSON.parse(waiting) }),
+    [lab, wired, names, takes, waiting],
+  )
   const conflicts = edits.conflicts()
   const [part, setPart] = useState<Part | null>(null)
   // the pane a phone shows
@@ -233,7 +341,13 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   async function apply(of: Editable): Promise<string | null> {
     setApplying((held) => new Set(held).add(of.id))
     setUnapplied((held) => Object.fromEntries(Object.entries(held).filter(([id]) => id !== of.id)))
+    followed.current()
+    const before = draftOf(of.id).applied!.inputs.map(({ name }) => name)
     const done = await edits.apply(of)
+    if (done.ended === 'applied') {
+      const after = draftOf(of.id).applied!.inputs.map(({ name }) => name)
+      carry(appliedRenames(wires.snapshot(), of.id, before, after))
+    }
     flushSync(() => setApplying((held) => new Set([...held].filter((id) => id !== of.id))))
     if (done.ended === 'applied') return null
     const why = 'why' in done ? done.why : done.ended === 'moved' ? LAB_WORDS.reapply : LAB_WORDS.conflict.says(names[of.id])
@@ -348,6 +462,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         places={places}
         onMove={arrange}
         onConnect={connect}
+        adding={adding}
         history={history}
         tiers={tiers}
         selected={part}
@@ -434,6 +549,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       onRename={rename}
       onUnnamed={setUnnamed}
       heading={heading}
+      editors={editors}
       parts={parts}
       statusOf={edits.status}
       onEdit={(of, text) => edits.edit(of, text)}
