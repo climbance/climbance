@@ -209,6 +209,7 @@ key alone, access is limited to the author.
 ```
 uv run pytest      # the Python suite, integration tests need TEST_DATABASE_URL
 just web-check     # the web app's type check, lint and tests
+just browser-test  # the web app in headless Chrome, needs TEST_DATABASE_URL
 just core-test     # the shared core's and the shared editor's tests
 uv run climb --help
 ```

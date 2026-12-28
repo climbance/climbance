@@ -80,6 +80,13 @@ jobs:
           docker pull "$(uv run python -c 'from climb.broker.container import IMAGE; print(IMAGE)')"
           docker pull "$(uv run python -c 'from climb.broker.container import AI_IMAGE; print(AI_IMAGE)')"
       - run: just ci
+      # the screenshot and the trace of each failed browser test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-tests
+          path: web/test-results
+          if-no-files-found: ignore
       # the lines this push changed, gated apart from the total: a total moves
       # with every commit, so a shortfall there names no commit
       - name: Diff coverage

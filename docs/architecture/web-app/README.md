@@ -15,6 +15,7 @@ page or journey that owns it.
 | [`design-system.md`](design-system.md) | The tokens, the colours, the type and code, the components and the copy |
 | [`diagrams.md`](diagrams.md) | How a diagram and a markdown table in authored prose read |
 | [`brand.md`](brand.md) | The logo, the brand colour and the places the brand appears |
+| [`browser-tests.md`](browser-tests.md) | The tests that run in a real browser: which belong there, how a run works and why Playwright |
 | [`pages/shell/`](pages/shell/README.md) | Navigation, shared layout, account controls and loading states |
 | `pages/<section>/<page>/` | One page each, listed under `## The pages` |
 

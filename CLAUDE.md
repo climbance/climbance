@@ -16,7 +16,8 @@ See `README.md` for what this is.
   the frontend. `just core-test` runs the core's and the editor's tests.
 - `web/` is the frontend: Vite, React and TypeScript, built to static files.
   `npm run build` runs inside `web/`, and `just web-check` runs its type
-  check, lint and tests.
+  check, lint and tests. `just browser-test` runs the few tests that need a
+  real browser.
 - shadcn/ui over Radix, with Tailwind, for the components. `npx shadcn add
   <name>` inside `web/` copies one into `web/src/components/ui/`. Restyle
   through the theme tokens in `web/src/index.css`, not by editing a copied

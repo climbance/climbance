@@ -46,6 +46,11 @@ web-check:
     cd web && npm run --silent lint
     cd web && npm run --silent test
 
+# Test the built pages in headless Chrome, against an engine on a database of
+# its own: `web-app/browser-tests.md`.
+browser-test *args:
+    cd web && npx vite build --logLevel error && npx playwright test {{ args }}
+
 # Rewrite the schema snapshots after an intended tightening; the test holds them otherwise.
 schemas:
     SCHEMA_SNAPSHOT=write uv run pytest -q -n 0 tests/test_schema_additive.py
@@ -84,11 +89,11 @@ fmt:
     uv run ruff format .
 
 # Run the engine, web, shared core and editor checks.
-check: lint typecheck dead web-check core-test test
+check: lint typecheck dead web-check core-test browser-test test
 
 # What CI runs: `check`, with the whole suite gated on coverage. The XML is
 # what CI's diff coverage reads.
-ci: lint typecheck dead web-check core-test (coverage "--cov-report=term-missing:skip-covered" "--cov-report=xml")
+ci: lint typecheck dead web-check core-test browser-test (coverage "--cov-report=term-missing:skip-covered" "--cov-report=xml")
 
 # Enable the pre-commit and commit-msg hooks. Once per clone.
 hooks:
