@@ -11,17 +11,21 @@ never the one DATABASE_URL names.
 
 import hashlib
 import os
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from dotenv import dotenv_values
 from helpers import CALL_ROW
+from psycopg.errors import DeadlockDetected
 from sqlalchemy import Engine, create_engine, insert, make_url, text
+from sqlalchemy.exc import OperationalError
 
 from climb.storage import UTC, Database, metadata
 
 ROOT = Path(__file__).resolve().parent.parent
+EMPTYINGS = 3
 
 
 def server_url() -> str | None:
@@ -36,6 +40,18 @@ def server_url() -> str | None:
 def emptied(engine: Engine) -> None:
     """Every table the migrations created, and the append order restarted, so
     no test reads a row or a number another test left."""
+    for left in reversed(range(EMPTYINGS)):
+        try:
+            return _emptied(engine)
+        except OperationalError as fault:
+            # a write the test left running, over once this gave way to it
+            if not isinstance(fault.orig, DeadlockDetected) or not left:
+                raise
+            # an immediate retry can take the row before the write wakes
+            time.sleep(0.1)
+
+
+def _emptied(engine: Engine) -> None:
     with engine.begin() as conn:
         # DELETE, where TRUNCATE takes a lock and new files per table and costs
         # a tenth of a second under a dozen workers. The replica role skips the

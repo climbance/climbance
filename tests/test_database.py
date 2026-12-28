@@ -1,4 +1,6 @@
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 from database import emptied
 from sqlalchemy import func, insert, inspect, select, text
@@ -93,3 +95,37 @@ def test_a_transaction_held_on_one_thread_is_not_joined_from_another(database):
 def _joined(database):
     with database.begin() as conn:
         return conn
+
+
+BLOCKED = text(
+    "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
+    " AND wait_event_type = 'Lock'"
+)
+
+
+def test_emptying_gives_way_to_a_write_the_test_left_running(database, database_engine):
+    """The write holds a row that the emptying needs, and needs one it holds."""
+    with database_engine.begin() as conn:
+        conn.execute(text("INSERT INTO users VALUES ('u-4f9c2a', now())"))
+        # in the order the emptying takes them
+        tables = conn.execute(
+            text("SELECT tablename FROM pg_tables WHERE tablename IN ('calls', 'users')")
+        ).scalars()
+        first, second = tables
+
+    with ThreadPoolExecutor() as pool, database_engine.connect() as watching:
+        # one transaction would read the activity once
+        watching.execution_options(isolation_level="AUTOCOMMIT")
+        with database_engine.begin() as writing:
+            # the emptying's own wait is then the one refused
+            writing.execute(text("SET LOCAL deadlock_timeout = '20s'"))
+            writing.execute(text(f"SELECT FROM {second} FOR UPDATE"))
+            emptying = pool.submit(emptied, database_engine)
+            deadline = time.monotonic() + 5
+            while not watching.execute(BLOCKED).scalar_one():
+                assert time.monotonic() < deadline
+                time.sleep(0.01)
+            writing.execute(text(f"SELECT FROM {first} FOR UPDATE"))
+        emptying.result(timeout=10)
+        for table in (first, second):
+            assert watching.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0
