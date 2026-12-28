@@ -344,7 +344,13 @@ STORED: list[Stored] = [
         structural=frozenset({"lab_id"}),
         elsewhere=frozenset({"name", "code", "inputs"}),
     ),
-    Stored(LabWorkerRevision, lab_worker_revisions, elsewhere=frozenset({"inputs"})),
+    Stored(
+        LabWorkerRevision,
+        lab_worker_revisions,
+        # `copied` holds both
+        structural=frozenset({"copied_from", "copied_revision"}),
+        elsewhere=frozenset({"inputs", "copied"}),
+    ),
     Stored(
         LabInput,
         lab_inputs,

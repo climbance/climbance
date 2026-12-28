@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { clockOf, editedParts, heard, newer, usageOf, type Answered } from '@/lab/answered'
 import { caseOf, caseRow, newerCheck, sentBy } from '@/lab/checked'
 import { Diagram } from '@/lab/Diagram'
+import { type Copy } from '@/lab/copying'
 import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { EndCheck } from '@/lab/EndCheck'
@@ -244,6 +245,32 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
       name: line ? 'insert' : 'place',
       ends: body.source !== null,
       // of a connection another device changed since, never
+      undo: () => leave(() => history.drop(change)),
+      redo: () => back(() => history.drop(change)),
+    }
+    history.did(change)
+  }
+  // `changes` insert one alone into a connection
+  async function copy(copies: Copy[], changes: SourceChange[]) {
+    followed.current()
+    // the account copies the drafts it holds
+    for (const { of } of copies) {
+      await edits.settled({ of: 'worker', id: of })
+      const held = edits.snapshot().get(keyOf({ of: 'worker', id: of }))
+      const why = held?.conflict ? LAB_WORDS.conflict.choose(names[of]) : held && held.text !== held.saved.text ? edits.failed : null
+      if (why !== null) return setUnwired(why)
+    }
+    // the copy's own input is one of its connections, which come back with it
+    const done = { changes: changes.slice(0, 1) }
+    const params = { path: { lab_id: lab.id } }
+    if (!(await reshape(() => api.POST('/api/labs/{lab_id}/workers/copy', { params, body: { copies, changes: bodyOf(changes) } })))) return
+    const ids = copies.map(({ id }) => id)
+    if (ids.length === 1) edit(ids[0])
+    const { leave, back } = removal(ids, done)
+    made.current.push(done)
+    const change: Change = {
+      name: 'copy',
+      ends: changes.length > 0 || connected(ids),
       undo: () => leave(() => history.drop(change)),
       redo: () => back(() => history.drop(change)),
     }
@@ -669,6 +696,11 @@ export function Workspace({ lab, asked, opened, checked }: { lab: Lab; asked: As
         onName={edit}
         onPlace={(at, source, line) => (source !== null || line ? asks(() => void place(at, source, line)) : void place(at, source))}
         onInsert={(moves, changes) => asks(() => connect('insert', changes, { moves }))}
+        onCopy={(copies, changes) => {
+          if (copies.length === 0) return setUnwired(LAB_WORDS.uncopied)
+          if (changes.length > 0) asks(() => void copy(copies, changes))
+          else void copy(copies, changes)
+        }}
         onRemove={(ids) => (connected(ids) ? asks(() => void remove(ids)) : void remove(ids))}
         edited={edited}
         workers={codes}

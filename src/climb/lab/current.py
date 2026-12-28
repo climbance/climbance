@@ -42,6 +42,7 @@ from climb.lab.table import (
     labs,
 )
 from climb.schema.lab import (
+    CopiedFrom,
     EditedWorker,
     InputKind,
     Lab,
@@ -388,13 +389,21 @@ def filled(
 
 
 def add_worker(
-    conn: Connection, lab_id: str, part_id: str, code: str, inputs: Sequence[WorkerInput]
+    conn: Connection,
+    lab_id: str,
+    part_id: str,
+    code: str,
+    inputs: Sequence[WorkerInput],
+    *,
+    draft: str | None = None,
+    copied: CopiedFrom | None = None,
 ) -> None:
-    """The worker of a stored part, its draft the same code."""
-    revision = recorded(conn, lab_id, part_id, code, inputs)
+    """The worker of a stored part, its draft the same code unless given."""
+    revision = recorded(conn, lab_id, part_id, code, inputs, copied)
+    draft = code if draft is None else draft
     conn.execute(
         insert(lab_workers).values(
-            lab_id=lab_id, id=part_id, worker_revision=revision, draft=code, draft_version=1
+            lab_id=lab_id, id=part_id, worker_revision=revision, draft=draft, draft_version=1
         )
     )
 

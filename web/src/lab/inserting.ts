@@ -38,8 +38,7 @@ const says = (system: Drawn, { source, end }: Line) =>
 export const insertsNew = (system: Drawn, line: Line): Inserting => ({ says: says(system, line), line, changes: [] })
 
 // the first empty required input takes the line, or else the first optional one
-export function insertsHeld(system: Drawn, line: Line, id: string): Inserting {
-  const ports = portsOf(system, id)
+export function insertsHeld(system: Drawn, line: Line, id: string, ports = portsOf(system, id)): Inserting {
   const port = ports.find(({ optional }) => !optional) ?? ports[0]
   if (!port) return { says: LAB_WORDS.place.noInput, line: null, changes: [] }
   return { says: says(system, line), line, changes: [takes(line, id), { worker: id, input: port.input, old: null, new: line.source }] }

@@ -36,6 +36,15 @@ class LabWorker(LabPart):
     inputs: list[WorkerInput]
 
 
+class CopiedFrom(BaseModel):
+    """The worker a copy was made from, and its revision then."""
+
+    model_config = ConfigDict(frozen=True)
+
+    worker: str
+    revision: int
+
+
 class LabWorkerRevision(BaseModel):
     """One code a worker had applied. `revision` counts from 1 for each
     worker."""
@@ -48,6 +57,8 @@ class LabWorkerRevision(BaseModel):
     created_at: datetime
     code: str
     inputs: list[WorkerInput]
+    # on the first revision of a copy
+    copied: CopiedFrom | None = None
 
 
 class LabConnection(BaseModel):

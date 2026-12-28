@@ -1,5 +1,24 @@
 {
   "$defs": {
+    "CopiedFrom": {
+      "description": "The worker a copy was made from, and its revision then.",
+      "properties": {
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "worker": {
+          "title": "Worker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "worker",
+        "revision"
+      ],
+      "title": "CopiedFrom",
+      "type": "object"
+    },
     "WorkerInput": {
       "description": "A parameter of a worker's function. One with a default is `optional`.",
       "properties": {
@@ -25,6 +44,17 @@
     "code": {
       "title": "Code",
       "type": "string"
+    },
+    "copied": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CopiedFrom"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "created_at": {
       "format": "date-time",

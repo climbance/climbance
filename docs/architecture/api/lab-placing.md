@@ -1,11 +1,13 @@
-# Adding and removing a function
+# Adding, copying and removing a function
 
 A [lab](lab.md) starts with the parts of its scenario, and the user adds
-functions to it and removes them. `src/climb/lab/placing.py` holds the changes.
+functions to it, copies them and removes them. `src/climb/lab/placing.py` holds
+the changes, and `src/climb/lab/copying.py` the copies.
 
 | Route | Does |
 |---|---|
 | `POST /api/labs/{lab_id}/workers` | Adds a function at a place, connected to a source or to none |
+| `POST /api/labs/{lab_id}/workers/copy` | Copies functions, each to a place, with the connections between them |
 | `POST /api/labs/{lab_id}/workers/remove` | Removes functions and their connections |
 | `POST /api/labs/{lab_id}/workers/restore` | Brings removed functions back |
 
@@ -29,6 +31,23 @@ lost changes nothing.
   first name that is free.
 - **A lab holds at most 32 functions**, as a system does. One more is refused
   with a 422.
+
+## A copied function
+
+- **The copies, their places and their connections are stored together or not at
+  all.** The page mints each copy's id, so a repeated save adds nothing.
+- **A copy takes the applied code and the draft that the account holds.** The
+  connections between the copied functions are copied, and no others.
+- **A copy has a history of its own**, which starts with its first
+  [revision](lab-code.md#the-revisions-of-a-worker). The original's earlier code
+  is no code the copy had.
+- **The first revision names the original and its revision then**, as
+  `copied_from` and `copied_revision`. The original can change later, so its
+  code no longer shows where the copy came from.
+- **The engine names a copy after its original**, with the next free number:
+  `splitter_2` after `splitter`, and `splitter_3` after `splitter_2`.
+- **A removed original is refused with a 409**, and more than 32 functions with
+  a 422. Half of a selection would be a system the user never chose.
 
 ## Changes to other connections
 

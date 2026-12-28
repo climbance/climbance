@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Switch } from '@/components/ui/switch'
 import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered } from '@/lab/answered'
 import { arranged } from '@/lab/arrange'
+import { among, copiesAt, insertsCopy, type Copy } from '@/lab/copying'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
 import { GRID, layoutSystem, NAME, portsOf, startOf, type Drawn, type Layout, type Places, type Port, type Route } from '@/lab/layout'
@@ -47,6 +48,9 @@ const ZOOM = 1.25
 const STILL: Point = { x: 0, y: 0 }
 // how near its start a new connection let go was only a slip
 const SLIP = 32
+// a keyboard of another alphabet names the key by its place
+const isKey = ({ key, code }: KeyboardEvent, letter: string) =>
+  key.toLowerCase() === letter || (key > '~' && code === `Key${letter.toUpperCase()}`)
 const ARROWS: Record<string, Point> = {
   ArrowLeft: { x: STEP, y: 0 },
   ArrowRight: { x: -STEP, y: 0 },
@@ -79,6 +83,7 @@ export function Diagram({
   onName,
   onPlace,
   onInsert,
+  onCopy,
   onRemove,
   edited,
   ...shown
@@ -101,6 +106,9 @@ export function Diagram({
   onPlace: (at: Point, source: string | null, line?: Line) => void
   // moves a function onto a connection, which `changes` lead through it
   onInsert: (moves: Moves, changes: SourceChange[]) => void
+  // places the copies, and `changes` insert one alone into a connection. None
+  // where only parts that cannot be copied were asked for
+  onCopy: (copies: Copy[], changes: SourceChange[]) => void
   // removes these functions. None where only parts that stay were asked for
   onRemove: (ids: string[]) => void
   // by a part's key
@@ -135,11 +143,14 @@ export function Diagram({
   const pulled = held && (system.inputs.includes(held.source) || held.source in system.workers) ? held : null
   // the connection let go over empty canvas, while its menu is open
   const [asking, setAsking] = useState<{ source: string; at: Point } | null>(null)
-  // whether the next click places a function, and where the pointer is
-  const [aiming, setAiming] = useState(false)
+  // what the next click places, a new function or copies of these, and where the
+  // pointer is
+  const [aiming, setAiming] = useState<{ copies: string[] | null } | null>(null)
   const [aim, setAim] = useState<Point | null>(null)
+  // where a mouse last was over the canvas, in the window's units
+  const hovering = useRef<{ clientX: number; clientY: number } | null>(null)
   const stopAiming = () => {
-    setAiming(false)
+    setAiming(null)
     setAim(null)
   }
   useEffect(() => {
@@ -226,9 +237,7 @@ export function Diagram({
   useEffect(() => {
     const pressed = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
-      const key = event.key.toLowerCase()
-      // a keyboard of another alphabet names the key by its place
-      const is = (letter: string) => key === letter || (key > '~' && event.code === `Key${letter.toUpperCase()}`)
+      const is = (letter: string) => isKey(event, letter)
       const act = is('z') ? (event.shiftKey ? history.redo : history.undo) : is('y') && event.ctrlKey ? history.redo : null
       if (!act || carry.current || pulling.current || (event.target instanceof Element && event.target.closest(ELSEWHERE))) return
       event.preventDefault()
@@ -242,21 +251,39 @@ export function Diagram({
     const { left, top } = surface.current!.getBoundingClientRect()
     return { x: (clientX - left - view.x) / view.scale, y: (clientY - top - view.y) / view.scale }
   }
+  // the parts a key is pressed for, or null where a key is not for the canvas
+  const askedBy = ({ target }: KeyboardEvent): string[] | null => {
+    if (!(target instanceof Element && (surface.current?.contains(target) || target.matches(ON_PART)))) return null
+    // a value is no part of its own
+    const focused = target.id.startsWith('part-output-') ? null : movableAt(target)
+    const one = focused === undefined && selected && selected.of !== 'output' ? keyOf(selected) : focused
+    return chosen.size > 0 ? [...chosen] : one ? [one] : []
+  }
+  const functionsIn = (keys: string[]) => Object.keys(system.workers).filter((id) => keys.includes(keyOf({ of: 'worker', id })))
   useEffect(() => {
     const pressed = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey) return
+      const held = event.metaKey || event.ctrlKey
+      const busy = carry.current || pulling.current || asking || aiming || event.repeat
+      const keys = askedBy(event)
+      if (!keys) return
       // a Mac's delete key is a Backspace
-      if (!['Delete', 'Backspace'].includes(event.key) || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
-      if (event.defaultPrevented || carry.current || pulling.current || asking || aiming) return
-      if (!(event.target instanceof Element && (surface.current?.contains(event.target) || event.target.matches(ON_PART)))) return
-      // a value is no part to remove
-      const focused = event.target.id.startsWith('part-output-') ? null : movableAt(event.target)
-      const one = focused === undefined && selected && selected.of !== 'output' ? keyOf(selected) : focused
-      const keys = chosen.size > 0 ? [...chosen] : one ? [one] : []
-      if (keys.length === 0) return
-      event.preventDefault()
-      // what has the focus can go, and the undo key is heard here
-      surface.current?.focus()
-      onRemove(Object.keys(system.workers).filter((id) => keys.includes(keyOf({ of: 'worker', id }))))
+      if (!held && ['Delete', 'Backspace'].includes(event.key)) {
+        if (busy || keys.length === 0) return
+        event.preventDefault()
+        // what has the focus can go, and the undo key is heard here
+        surface.current?.focus()
+        onRemove(functionsIn(keys))
+      }
+      if (held && !event.shiftKey && isKey(event, 'd')) {
+        // also with nothing to copy: the browser would add a bookmark
+        event.preventDefault()
+        if (busy || keys.length === 0) return
+        const copies = functionsIn(keys)
+        if (copies.length === 0) return onCopy([], [])
+        setAiming({ copies })
+        if (hovering.current) setAim(unitAt(hovering.current))
+      }
     }
     window.addEventListener('keydown', pressed)
     return () => window.removeEventListener('keydown', pressed)
@@ -294,8 +321,19 @@ export function Diagram({
     const { x, y } = stepAt(at, false)
     return lineAt({ x: x * GRID, y: y * GRID }, layout)
   }
+  // another device can remove an original
+  const copying = useMemo(() => aiming?.copies?.filter((id) => id in system.workers) ?? null, [aiming, system])
   const aimed = aim && lineUnder(aim)
-  const inserting = carried ? insertionOf(carried, lone, rest) : aimed ? insertsNew(system, aimed) : null
+  // several copies are only placed
+  const insertedAt = (line: Line, id = '') =>
+    !copying ? insertsNew(system, line) : copying.length === 1 ? insertsCopy(system, line, copying[0], id) : null
+  const inserting = carried ? insertionOf(carried, lone, rest) : aimed ? insertedAt(aimed) : null
+  const [atX, atY] = aim && copying ? [stepAt(aim, false).x, stepAt(aim, false).y] : [null, null]
+  const ghosts = useMemo(() => {
+    if (atX === null || !copying?.length) return null
+    const parts = copiesAt(stands, copying, { x: atX, y: atY })
+    return layoutSystem(among(system, copying), LAB_WORDS.answer, tiers, { ...stands, parts })
+  }, [atX, atY, copying, system, tiers, stands])
   const pointer = carried?.at ?? aim
   // by its value: a line found anew draws nothing again
   const takingKey = JSON.stringify(inserting?.line?.route ?? null)
@@ -321,6 +359,12 @@ export function Diagram({
     paint()
     return () => cancelAnimationFrame(frame)
   }, [layout, drawnLayout, line, taking, view, size, theme, workers, inputs, latest, resting, moves])
+  const ghost = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    if (!ghost.current || !ghosts) return
+    const colours = coloursOf(ghost.current.parentElement!)
+    draw(ghost.current, colours, ghosts, null, null, view, size, { workers, inputs: {}, latest: null }, new Set(), 0, [], false)
+  }, [ghosts, view, size, theme, workers])
   const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
@@ -373,10 +417,16 @@ export function Diagram({
           const at = aiming ? unitAt(event) : null
           stopAiming()
           if ((event.target as Element).closest('button')) return
-          if (at) {
+          if (at && copying?.length !== 0) {
             // the view would follow the larger system
             hold(false)
-            return onPlace(stepAt(at, false), null, lineUnder(at) ?? undefined)
+            const line = lineUnder(at) ?? undefined
+            if (!copying) return onPlace(stepAt(at, false), null, line)
+            const places = copiesAt(stands, copying, stepAt(at, false))
+            const copies = copying.map((of) => ({ id: crypto.randomUUID(), of, place: places[of] }))
+            // shown as selected once the account has stored them
+            setChosen(new Set(copies.length > 1 ? copies.map(({ id }) => keyOf({ of: 'worker', id })) : []))
+            return onCopy(copies, (line && insertedAt(line, copies[0].id)?.changes) ?? [])
           }
           setChosen(new Set())
           onSelect(null)
@@ -404,8 +454,11 @@ export function Diagram({
         {...drag}
         onPointerMove={(event) => {
           drag.onPointerMove(event)
-          if (aiming && event.pointerType !== 'touch') setAim(unitAt(event))
+          if (event.pointerType === 'touch') return
+          hovering.current = { clientX: event.clientX, clientY: event.clientY }
+          if (aiming) setAim(unitAt(event))
         }}
+        onPointerLeave={() => (hovering.current = null)}
         className={cn(
           'absolute inset-0 touch-none overflow-clip bg-[radial-gradient(var(--border)_1px,transparent_1px)] outline-ring select-none focus-visible:outline-3 focus-visible:-outline-offset-3',
           aiming ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing',
@@ -413,6 +466,7 @@ export function Diagram({
         style={{ backgroundSize: `${dots}px ${dots}px`, backgroundPosition: `${view.x - dots / 2}px ${view.y - dots / 2}px` }}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
+        {ghosts && <canvas ref={ghost} data-copies={ghosts.workers.length} aria-hidden className="pointer-events-none absolute inset-0 size-full opacity-50" />}
         <div
           className="absolute top-0 left-0 origin-top-left"
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
@@ -522,7 +576,7 @@ export function Diagram({
             const part: Part = worker === null ? { of: 'answer', id: '' } : { of: 'worker', id: worker }
             return handle(`end ${worker} ${input}`, { source, from: { worker, input } }, { x: at.x - 3, y: at.y }, 8, part, waits === undefined ? undefined : LAB_WORDS.waiting.pointed)
           })}
-          {aim && (
+          {aim && !copying && (
             <span
               data-aim
               className="pointer-events-none absolute h-[62px] w-[74px] rounded-md border-2 border-dashed border-(--lab-active)"
@@ -589,9 +643,9 @@ export function Diagram({
         <Button
           variant="outline"
           title={LAB_WORDS.place.start}
-          aria-pressed={aiming}
+          aria-pressed={aiming?.copies === null}
           className="aria-pressed:border-(--lab-active) aria-pressed:text-(--lab-active)"
-          onClick={() => (aiming ? stopAiming() : setAiming(true))}
+          onClick={() => (aiming?.copies === null ? stopAiming() : setAiming({ copies: null }))}
         >
           {LAB_WORDS.place.function}
         </Button>

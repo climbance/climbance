@@ -656,6 +656,7 @@ src = [
     "src/climb/lab/challenges.py",
     "src/climb/lab/checking.py",
     "src/climb/lab/checks.py",
+    "src/climb/lab/copying.py",
     "src/climb/lab/credits.py",
     "src/climb/lab/flow.py",
     "src/climb/lab/hosted.py",

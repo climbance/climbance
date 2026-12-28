@@ -136,6 +136,7 @@ export const LAB_WORDS = {
     noInput: 'This function has no input, so it cannot be inserted',
   },
   fixed: "The lab's inputs and the Answer cannot be removed.",
+  uncopied: "The lab's inputs and the Answer cannot be copied.",
   // of the inputs a connection waits for the code to have
   waiting: {
     pointed: 'Apply the code to connect',

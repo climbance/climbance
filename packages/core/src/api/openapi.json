@@ -3005,6 +3005,55 @@
         }
       }
     },
+    "/api/labs/{lab_id}/workers/copy": {
+      "post": {
+        "summary": "Workers Copied",
+        "operationId": "workers_copied_api_labs__lab_id__workers_copy_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopiedWorkers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lab"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/labs/{lab_id}/workers/remove": {
       "post": {
         "summary": "Workers Removed",
@@ -6164,6 +6213,72 @@
         "title": "ConnectionChanges",
         "description": "Saved together or not at all, so a line that moves is never lost."
       },
+      "CopiedFrom": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "revision"
+        ],
+        "title": "CopiedFrom",
+        "description": "The worker a copy was made from, and its revision then."
+      },
+      "CopiedWorkers": {
+        "properties": {
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/Copy"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Copies"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/ConnectionChanges",
+            "default": {
+              "inputs": []
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "copies"
+        ],
+        "title": "CopiedWorkers",
+        "description": "Made together or not at all. `changes` are made once the copies are\nthere, as to insert one into a connection."
+      },
+      "Copy": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/NewId"
+          },
+          "of": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "of",
+          "place"
+        ],
+        "title": "Copy"
+      },
       "CorpusRow": {
         "properties": {
           "card_slug": {
@@ -7893,6 +8008,16 @@
             },
             "type": "array",
             "title": "Inputs"
+          },
+          "copied": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopiedFrom"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8581,14 +8706,16 @@
         "title": "Named",
         "description": "One template of the card, as the trainer lists it: what it is called,\nwhether it is optional, and whether a case can check a reproduction of\nit."
       },
+      "NewId": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
       "NewWorker": {
         "properties": {
           "id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[\\w-]+$",
-            "title": "Id"
+            "$ref": "#/components/schemas/NewId"
           },
           "place": {
             "$ref": "#/components/schemas/Place"

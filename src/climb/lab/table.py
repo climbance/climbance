@@ -114,8 +114,21 @@ lab_worker_revisions = Table(
     appended_column(),
     Column("created_at", timestamp(), nullable=False),
     Column("code", Text, nullable=False),
+    # on a copy's first revision: the worker's revision it was made from
+    Column("copied_from", Text),
+    Column("copied_revision", Integer),
     ForeignKeyConstraint(["lab_id", "worker"], ["lab_parts.lab_id", "lab_parts.id"]),
+    ForeignKeyConstraint(
+        ["lab_id", "copied_from", "copied_revision"],
+        [
+            "lab_worker_revisions.lab_id",
+            "lab_worker_revisions.worker",
+            "lab_worker_revisions.revision",
+        ],
+        name="lab_worker_revisions_copied_from_fkey",
+    ),
     CheckConstraint("revision > 0", name="revision_counted"),
+    CheckConstraint("(copied_from IS NULL) = (copied_revision IS NULL)", name="copied_whole"),
 )
 
 # the parameters of the code. No connection refers to one: the code can lose a

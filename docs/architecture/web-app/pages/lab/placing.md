@@ -1,8 +1,8 @@
-# Placing and removing functions
+# Placing, copying and removing functions
 
-How the user adds functions to the [canvas](canvas.md) and removes them.
-[Adding and removing a function](../../../api/lab-placing.md) gives what the
-engine stores.
+How the user adds functions to the [canvas](canvas.md), copies them and removes
+them.
+The [engine's page](../../../api/lab-placing.md) gives what is stored.
 
 - **The Function button places one where the next click on empty canvas
   lands.** A dashed box follows the pointer. Escape, a second press or a click
@@ -47,6 +47,27 @@ engine stores.
   returns a dragged one to its place.
 - **A connection another device changed since takes no function.** The strip
   says why, and a dragged function returns to its place.
+
+## Copying functions
+
+`web/src/lab/copying.ts` places the copies.
+
+- **⌘D, or Ctrl+D, shows faint copies at the pointer, and a click places
+  them.** Escape or a click on a part cancels.
+- **The key copies the functions selected with Shift.** With nothing selected,
+  it copies the function that has the focus, or the one the panel shows.
+- **The key works where Delete does**, on the canvas and on the panel's heading.
+  The page takes the key there also with nothing to copy, since the browser
+  would add a bookmark. The editor keeps the key.
+- **The lab's inputs and the Answer are left out.** The strip says so where
+  nothing else was selected.
+- **A copy has the draft as typed**, so the page saves the draft first. A
+  function with two versions of its draft has to have one chosen before.
+- **Several copies keep the arrangement of the originals and become the
+  selection.** One copy opens in the panel with its name selected.
+- **One copy let go on a connection is
+  [inserted](#inserting-a-function)**, also where the original is connected.
+- **One undo removes all the copies of a click.**
 
 ## Removing functions
 

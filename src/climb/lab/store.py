@@ -37,7 +37,14 @@ from climb.lab.table import (
     lab_worker_revisions,
     labs,
 )
-from climb.schema.lab import LabRequest, LabRevision, LabWorkerRevision, PartKind, WorkerInput
+from climb.schema.lab import (
+    CopiedFrom,
+    LabRequest,
+    LabRevision,
+    LabWorkerRevision,
+    PartKind,
+    WorkerInput,
+)
 from climb.storage import Database, among
 
 OUTPUT_KEPT = 64 << 10
@@ -139,7 +146,12 @@ def kept(output: JsonValue) -> tuple[JsonValue, int | None]:
 
 
 def recorded(
-    conn: Connection, lab_id: str, worker: str, code: str, inputs: Sequence[WorkerInput]
+    conn: Connection,
+    lab_id: str,
+    worker: str,
+    code: str,
+    inputs: Sequence[WorkerInput],
+    copied: CopiedFrom | None = None,
 ) -> int:
     """The worker's revision with this code, stored where it had none. The
     caller holds the lab or the worker, so no other writes one meanwhile."""
@@ -149,9 +161,15 @@ def recorded(
     of = lab_worker_revisions.c
     last = select(func.max(of.revision)).where(of.lab_id == lab_id, of.worker == worker)
     revision = (conn.scalar(last) or 0) + 1
+    made_from = {"copied_from": copied.worker, "copied_revision": copied.revision} if copied else {}
     conn.execute(
         insert(lab_worker_revisions).values(
-            lab_id=lab_id, worker=worker, revision=revision, created_at=datetime.now(UTC), code=code
+            lab_id=lab_id,
+            worker=worker,
+            revision=revision,
+            created_at=datetime.now(UTC),
+            code=code,
+            **made_from,
         )
     )
     named = {"lab_id": lab_id, "worker": worker, "worker_revision": revision}
@@ -185,7 +203,12 @@ def worker_revisions(conn: Connection, which: ColumnElement[bool]) -> list[LabWo
         inputs.setdefault(named, []).append(row)
     return [
         LabWorkerRevision.model_validate(
-            {**row, "inputs": inputs.get((row["lab_id"], row["worker"], row["revision"]), [])}
+            {
+                **row,
+                "inputs": inputs.get((row["lab_id"], row["worker"], row["revision"]), []),
+                "copied": row["copied_from"]
+                and {"worker": row["copied_from"], "revision": row["copied_revision"]},
+            }
         )
         for row in _rows(conn, select(lab_worker_revisions).where(which).order_by(of.appended))
     ]

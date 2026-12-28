@@ -310,7 +310,7 @@ flowchart LR
 | `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
 | `lab_values` | Lab | `operation_id` → `lab_operations`, `request_id` → `lab_requests` |
 | `lab_worker_revision_inputs` | Lab | (`lab_id`, `worker`, `worker_revision`) → `lab_worker_revisions` |
-| `lab_worker_revisions` | Lab | (`lab_id`, `worker`) → `lab_parts` |
+| `lab_worker_revisions` | Lab | (`lab_id`, `copied_from`, `copied_revision`) → `lab_worker_revisions`, (`lab_id`, `worker`) → `lab_parts` |
 | `lab_workers` | Lab | (`lab_id`, `id`) → `lab_parts`, (`lab_id`, `id`, `worker_revision`) → `lab_worker_revisions` |
 | `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |

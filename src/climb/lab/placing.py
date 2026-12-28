@@ -28,14 +28,17 @@ class WorkersFull(ValueError):
         super().__init__(f"A lab holds at most {WORKERS} functions.")
 
 
+# minted by the page, so a repeated save adds one worker
+type NewId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
+
+
 class NewWorker(BaseModel):
     """`source` is the part whose value its input takes, or none. `changes`
     are made once the worker is there, as to insert it into a connection."""
 
     model_config = ConfigDict(extra="forbid")
 
-    # minted by the page, so a repeated save adds one worker
-    id: Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
+    id: NewId
     place: Place
     source: Name | None = None
     changes: ConnectionChanges = ConnectionChanges()

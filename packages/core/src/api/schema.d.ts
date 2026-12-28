@@ -1223,6 +1223,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/labs/{lab_id}/workers/copy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Workers Copied */
+    post: operations['workers_copied_api_labs__lab_id__workers_copy_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/labs/{lab_id}/workers/remove': {
     parameters: {
       query?: never;
@@ -2293,6 +2310,37 @@ export interface components {
       inputs: components['schemas']['InputChange'][];
       answer?: components['schemas']['SourceChange'] | null;
     };
+    /**
+     * CopiedFrom
+     * @description The worker a copy was made from, and its revision then.
+     */
+    CopiedFrom: {
+      /** Worker */
+      worker: string;
+      /** Revision */
+      revision: number;
+    };
+    /**
+     * CopiedWorkers
+     * @description Made together or not at all. `changes` are made once the copies are
+     *     there, as to insert one into a connection.
+     */
+    CopiedWorkers: {
+      /** Copies */
+      copies: components['schemas']['Copy'][];
+      /**
+       * @default {
+       *       "inputs": []
+       *     }
+       */
+      changes: components['schemas']['ConnectionChanges'];
+    };
+    /** Copy */
+    Copy: {
+      id: components['schemas']['NewId'];
+      of: components['schemas']['Name'];
+      place: components['schemas']['Place'];
+    };
     /** CorpusRow */
     CorpusRow: {
       /** Card Slug */
@@ -2986,6 +3034,7 @@ export interface components {
       code: string;
       /** Inputs */
       inputs: components['schemas']['WorkerInput'][];
+      copied?: components['schemas']['CopiedFrom'] | null;
     };
     /**
      * Label
@@ -3264,14 +3313,14 @@ export interface components {
       /** Recallable */
       recallable: boolean;
     };
+    NewId: string;
     /**
      * NewWorker
      * @description `source` is the part whose value its input takes, or none. `changes`
      *     are made once the worker is there, as to insert it into a connection.
      */
     NewWorker: {
-      /** Id */
-      id: string;
+      id: components['schemas']['NewId'];
       place: components['schemas']['Place'];
       source?: components['schemas']['Name'] | null;
       /**
@@ -7403,6 +7452,41 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['NewWorker'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Lab'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  workers_copied_api_labs__lab_id__workers_copy_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CopiedWorkers'];
       };
     };
     responses: {

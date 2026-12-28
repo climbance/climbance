@@ -18,6 +18,7 @@ from climb.lab.challenges import ScenarioStore
 from climb.lab.checking import LabChecks, NothingToCheck
 from climb.lab.checks import RecordedCheck
 from climb.lab.connecting import ConnectionChanges, reconnected
+from climb.lab.copying import CopiedWorkers, OriginalGone, copied
 from climb.lab.current import LabMissing, LabStore, Moved, NameRefused, Versions
 from climb.lab.placing import (
     NewWorker,
@@ -268,6 +269,24 @@ def worker_placed(lab_id: str, body: NewWorker, root: Root, checks: Checks, user
         return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
+    except (WorkersFull, InvalidSystem) as refused:
+        raise HTTPException(422, str(refused)) from None
+
+
+@router.post("/labs/{lab_id}/workers/copy")
+def workers_copied(
+    lab_id: str, body: CopiedWorkers, root: Root, checks: Checks, user_id: UserId
+) -> Lab:
+    try:
+        lab = copied(LabStore(root), user_id, lab_id, body)
+        _edited(checks, user_id, lab_id)
+        return lab
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except OriginalGone as gone:
+        raise HTTPException(409, str(gone)) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
     except (WorkersFull, InvalidSystem) as refused:
