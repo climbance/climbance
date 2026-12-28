@@ -2,27 +2,38 @@
 labs."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
-from sqlalchemy import Column, ColumnElement, Connection, Table, func, insert, select, update
+from sqlalchemy import (
+    Column,
+    ColumnElement,
+    Connection,
+    Table,
+    delete,
+    func,
+    insert,
+    select,
+    update,
+)
 
 from climb.ids import new_id
 from climb.lab.scenario import ListedLab, Scenario, Scenarios
 from climb.lab.store import owned_labs, parts_of, revised
 from climb.lab.system import Connection as SystemConnection
-from climb.lab.system import InvalidSystem, Reason, System
+from climb.lab.system import InvalidSystem, Reason, System, WorkerInputs
 from climb.lab.table import (
     lab_connections,
     lab_inputs,
     lab_parts,
     lab_requests,
+    lab_worker_inputs,
     lab_workers,
     labs,
 )
-from climb.schema.lab import InputKind, Lab, LabPlaces
+from climb.schema.lab import EditedWorker, InputKind, Lab, LabPlaces, WorkerInput
 from climb.storage import Database
 
 
@@ -35,7 +46,8 @@ class LabMissing(Exception):
 
 
 class Versions(BaseModel):
-    """The version of each part a page shows, by the part's id."""
+    """The version of each part a page shows, by the part's id. A worker's is
+    that of its applied code."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -105,7 +117,7 @@ class LabStore:
                 Lab.model_validate(
                     {
                         **row,
-                        "workers": _parts(conn, lab_workers, row["id"]),
+                        "workers": _workers(conn, row["id"]),
                         "inputs": _parts(conn, lab_inputs, row["id"]),
                         "connections": _connections(conn, row["id"]),
                         "places": _places(conn, row["id"]),
@@ -114,33 +126,40 @@ class LabStore:
                 for row in conn.execute(query).mappings().all()
             ]
 
-    def save_worker(self, user_id: str, lab_id: str, part_id: str, code: str, version: int) -> int:
-        return self._saved(user_id, lab_id, lab_workers.c.code, part_id, code, version)
+    def worker(self, user_id: str, lab_id: str, part_id: str) -> EditedWorker:
+        for each in self.get(user_id, lab_id).workers:
+            if each.id == part_id:
+                return each
+        raise LabMissing(part_id)
+
+    def save_draft(self, user_id: str, lab_id: str, part_id: str, draft: str, version: int) -> int:
+        saved = lab_workers.c.draft, lab_workers.c.draft_version
+        with self.root.begin() as conn:
+            return _saved(conn, user_id, lab_id, *saved, part_id, draft, version)
 
     def save_input(self, user_id: str, lab_id: str, part_id: str, text: str, version: int) -> int:
-        return self._saved(user_id, lab_id, lab_inputs.c.text, part_id, text, version)
-
-    def _saved(
-        self, user_id: str, lab_id: str, column: Column[Any], part_id: str, text: str, version: int
-    ) -> int:
-        """The part's new version. A save repeated after its answer was lost
-        finds its own text, and changes nothing."""
-        table = column.table
-        lab = owned_labs(user_id).where(labs.c.id == lab_id).scalar_subquery()
-        part = (table.c.lab_id == lab) & (table.c.id == part_id)
+        saved = lab_inputs.c.text, lab_inputs.c.version
         with self.root.begin() as conn:
-            held = conn.execute(select(table.c.version, column).where(part).with_for_update())
-            row = held.first()
-            if row is None:
-                raise LabMissing(part_id)
-            if row[1] == text:
-                return row[0]
-            if row[0] != version:
-                raise Moved(part_id)
-            conn.execute(
-                update(table).where(part).values({column.name: text, "version": version + 1})
-            )
-        return version + 1
+            return _saved(conn, user_id, lab_id, *saved, part_id, text, version)
+
+    def apply_code(
+        self,
+        user_id: str,
+        lab_id: str,
+        part_id: str,
+        code: str,
+        inputs: Sequence[WorkerInput],
+        version: int,
+    ) -> None:
+        """`inputs` are those of `code`, and `version` that of the code it
+        replaces."""
+        saved = lab_workers.c.code, lab_workers.c.version
+        with self.root.begin() as conn:
+            _saved(conn, user_id, lab_id, *saved, part_id, code, version)
+            of = lab_worker_inputs.c
+            conn.execute(delete(lab_worker_inputs).where(of.lab_id == lab_id, of.worker == part_id))
+            if rows := _taken(part_id, inputs):
+                conn.execute(insert(lab_worker_inputs), [{"lab_id": lab_id, **row} for row in rows])
 
     def save_places(
         self, user_id: str, lab_id: str, places: LabPlaces, *, unplaced_only: bool
@@ -192,6 +211,32 @@ def system_of(lab: Lab, versions: Versions) -> tuple[System, dict[str, JsonValue
     return system, values
 
 
+def _saved(
+    conn: Connection,
+    user_id: str,
+    lab_id: str,
+    column: Column[Any],
+    counted: Column[Any],
+    part_id: str,
+    text: str,
+    version: int,
+) -> int:
+    """The new version, which `counted` holds. A save repeated after its answer
+    was lost finds its own text, and changes nothing."""
+    table = column.table
+    lab = owned_labs(user_id).where(labs.c.id == lab_id).scalar_subquery()
+    part = (table.c.lab_id == lab) & (table.c.id == part_id)
+    row = conn.execute(select(counted, column).where(part).with_for_update()).first()
+    if row is None:
+        raise LabMissing(part_id)
+    if row[1] == text:
+        return row[0]
+    if row[0] != version:
+        raise Moved(part_id)
+    conn.execute(update(table).where(part).values({column: text, counted: version + 1}))
+    return version + 1
+
+
 def _one_at_a_time(conn: Connection, user_id: str) -> None:
     # a create sent twice at once would make two labs
     conn.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"lab.{user_id}"))))
@@ -213,18 +258,35 @@ def _copied(
         )
     )
     samples = {each: scenario.inputs[system.name_of(each)] for each in system.inputs}
-    filled(conn, lab_id, system, samples)
-    # the code an edit made before any request is discarded to
+    takes = {each: scenario.worker_inputs[system.name_of(each)] for each in system.workers}
+    filled(conn, lab_id, system, samples, takes)
+    # the first code each worker's versions list
     revised(conn, lab_id, system)
     return lab_id
 
 
-def filled(conn: Connection, lab_id: str, system: System, inputs: Mapping[str, JsonValue]) -> None:
+def filled(
+    conn: Connection,
+    lab_id: str,
+    system: System,
+    inputs: Mapping[str, JsonValue],
+    worker_inputs: WorkerInputs,
+) -> None:
     """Each part of the system, stored in a lab that has none."""
     connections = [each.model_dump() for each in system.connections]
     for table, rows in (
         (lab_parts, parts_of(system)),
-        (lab_workers, [_first(part, code=code) for part, code in system.workers.items()]),
+        (
+            lab_workers,
+            [
+                _first(part, code=code, draft=code, draft_version=1)
+                for part, code in system.workers.items()
+            ],
+        ),
+        (
+            lab_worker_inputs,
+            [row for part in system.workers for row in _taken(part, worker_inputs[part])],
+        ),
         (lab_inputs, [_first(part, **_typed(inputs[part])) for part in system.inputs]),
         (lab_connections, [{"position": at, **each} for at, each in enumerate(connections)]),
     ):
@@ -232,8 +294,14 @@ def filled(conn: Connection, lab_id: str, system: System, inputs: Mapping[str, J
             conn.execute(insert(table), [{"lab_id": lab_id, **row} for row in rows])
 
 
-def _first(part_id: str, **fields: str) -> dict[str, Any]:
+def _first(part_id: str, **fields: str | int) -> dict[str, Any]:
     return {"id": part_id, "version": 1, **fields}
+
+
+def _taken(worker: str, inputs: Sequence[WorkerInput]) -> list[dict[str, Any]]:
+    return [
+        {"worker": worker, "position": at, **each.model_dump()} for at, each in enumerate(inputs)
+    ]
 
 
 def _typed(sample: JsonValue) -> dict[str, str]:
@@ -251,6 +319,15 @@ def _parts(conn: Connection, table: Table, lab_id: str) -> list[dict[str, Any]]:
         .order_by(lab_parts.c.position)
     )
     return [dict(row) for row in conn.execute(query).mappings()]
+
+
+def _workers(conn: Connection, lab_id: str) -> list[dict[str, Any]]:
+    held = select(lab_worker_inputs).where(lab_worker_inputs.c.lab_id == lab_id)
+    inputs: dict[str, list[dict[str, Any]]] = {}
+    for row in conn.execute(held.order_by(lab_worker_inputs.c.position)).mappings():
+        inputs.setdefault(row["worker"], []).append(dict(row))
+    workers = _parts(conn, lab_workers, lab_id)
+    return [each | {"inputs": inputs.get(each["id"], [])} for each in workers]
 
 
 def _places(conn: Connection, lab_id: str) -> LabPlaces:

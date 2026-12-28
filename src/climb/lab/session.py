@@ -30,6 +30,7 @@ from climb.lab.models import (
     unheard,
     used,
 )
+from climb.schema.lab import WorkerInput
 
 ENTRY = Path(__file__).with_name("entry.py")
 
@@ -53,6 +54,10 @@ class SessionFailed(RuntimeError):
     """The session's own fault, which says nothing about a worker."""
 
 
+class SandboxBusy(SessionFailed):
+    """Every slot stayed taken for as long as a session waits for one."""
+
+
 UNREACHED = "an earlier function stopped the check."
 
 
@@ -67,6 +72,10 @@ class Loaded(BaseModel):
     optional: list[str] = []
     error: str | None = None
     unreached: bool = False
+
+    @property
+    def parameters(self) -> list[WorkerInput]:
+        return [WorkerInput(name=each, optional=each in self.optional) for each in self.inputs]
 
 
 class Operation(BaseModel):
@@ -338,6 +347,8 @@ class BrokerChannel:
             # the host kills a container past its memory limit
             killed = message["exit"] == KILLED
             raise ProcessEnded("out of memory" if killed else f"exit {message['exit']}")
+        if "refused" in message:
+            raise SandboxBusy(f"the broker refused the session: {message['refused']}")
         raise SessionFailed(f"the broker ended the session: {json.dumps(message)[:2000]}")
 
     async def close(self) -> None:

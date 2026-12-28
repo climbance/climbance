@@ -35,6 +35,10 @@ Engineering module, and for a run under the harness. Every file in
   output. Every worker today is a function.
 - **Function**: a lab worker that is learner-written Python. Its code holds one
   public function, whose parameters are its inputs.
+- **Applied code**: the code of a lab worker that requests run.
+- **Worker's draft**: a lab worker's code as the learner types it, which runs
+  once it is [applied](../../api/lab-code.md). Distinct from a problem's draft
+  and from a challenge offered to the author alone.
 - **Operation**: one lab worker's work on one request or input.
 - **Lab session**: a set of lab workers loaded in one sandbox, running one
   operation at a time until the caller ends it.

@@ -1,7 +1,8 @@
 import type { Lab } from '@/api/client'
 import { keyOf, type Part } from '@/lab/part'
 
-// the author's edits to one lab, saved to the account as they are typed:
+// the author's edits to one lab, saved to the account as they are typed. A
+// function's edits stay in its draft until they are applied:
 // `web-app/pages/lab/README.md`, Saving an edit
 
 export type Editable = Part & { of: 'input' | 'worker' }
@@ -11,6 +12,8 @@ export type Edited = {
   text: string
   // what the account held when last heard from
   saved: Version
+  // the code requests run, for a function. Its draft is `saved`
+  applied?: Version
   // the version another device saved meanwhile, until the author chooses
   conflict?: Version
   // counted up as the text is replaced from outside its editor
@@ -21,7 +24,16 @@ export type Account = {
   read: (lab: string) => Promise<Lab>
   // the new version, or none where another device saved the part first
   save: (lab: string, part: Editable, text: string, version: number) => Promise<number | null>
+  // applies a function's saved draft, of this version. None where another
+  // device changed the function first
+  apply: (lab: string, part: Editable, version: number) => Promise<Version | { refused: string } | null>
 }
+
+// how an apply ended. A refusal is of the code `text`
+export type Applying =
+  | { ended: 'applied' | 'conflict' | 'moved' }
+  | { ended: 'refused'; why: string; text: string }
+  | { ended: 'failed'; why: string }
 
 const PAUSE = 1000
 const RETRY = 10_000
@@ -33,6 +45,7 @@ export class Edits {
   private listeners = new Set<() => void>()
   private timer: ReturnType<typeof setTimeout> | undefined
   private saving: Promise<void> | null = null
+  private applying = new Map<string, Promise<Applying>>()
   // what this tab stored in the browser, so it removes no other tab's edit
   private written = new Map<string, string>()
 
@@ -43,9 +56,9 @@ export class Edits {
     this.lab = lab.id
     this.account = account
     this.parts = new Map(
-      versionsOf(lab).map(([part, saved]) => {
+      versionsOf(lab).map(([part, saved, applied]) => {
         const kept = this.kept(part)
-        const held: Edited = { part, text: kept?.text ?? saved.text, saved, replaced: 0 }
+        const held: Edited = { part, text: kept?.text ?? saved.text, saved, applied, replaced: 0 }
         if (kept) this.written.set(this.key(part), kept.text)
         // an edit an earlier visit never saw confirmed, on a version since passed
         const passed = kept && kept.text !== saved.text && kept.version !== saved.version
@@ -100,13 +113,13 @@ export class Edits {
     if (mine) this.schedule(0)
   }
 
-  // the version of each part the account holds, as the page shows it
+  // the version of each part a request would run, as the page shows it
   versions() {
     const of = (kind: string) =>
       Object.fromEntries(
         [...this.parts.values()]
           .filter(({ part }) => part.of === kind)
-          .map(({ part, saved }) => [part.id, saved.version]),
+          .map(({ part, saved, applied }) => [part.id, (applied ?? saved).version]),
       )
     return { workers: of('worker'), inputs: of('input') }
   }
@@ -124,6 +137,37 @@ export class Edits {
     clearTimeout(this.timer)
     this.saving ??= this.saveAll().finally(() => (this.saving = null))
     return this.saving
+  }
+
+  // makes the function's draft the code requests run. A second call waits for
+  // the first, and applies what was typed since
+  async apply(part: Editable): Promise<Applying> {
+    const key = keyOf(part)
+    while (this.applying.has(key)) await this.applying.get(key)
+    const run = this.applyOne(part).finally(() => this.applying.delete(key))
+    this.applying.set(key, run)
+    return run
+  }
+
+  private async applyOne(part: Editable): Promise<Applying> {
+    await this.flush()
+    const { text, saved, applied, conflict } = this.parts.get(keyOf(part))!
+    if (conflict) return { ended: 'conflict' }
+    if (saved.text === applied?.text && saved.text === text) return { ended: 'applied' }
+    // typed on during the save is no failure: the draft saved is applied
+    if (saved.text !== text && this.failed !== null) return { ended: 'failed', why: this.failed }
+    try {
+      const now = await this.account.apply(this.lab, part, saved.version)
+      if (now === null) {
+        await this.refresh()
+        return { ended: this.parts.get(keyOf(part))!.conflict ? 'conflict' : 'moved' }
+      }
+      if ('refused' in now) return { ended: 'refused', why: now.refused, text: saved.text }
+      this.put({ ...this.parts.get(keyOf(part))!, applied: now })
+      return { ended: 'applied' }
+    } catch (failure) {
+      return { ended: 'failed', why: whyFailed(failure) }
+    }
   }
 
   // what other devices saved, leaving the parts edited here alone
@@ -161,9 +205,12 @@ export class Edits {
   }
 
   private merge(lab: Lab) {
-    for (const [part, saved] of versionsOf(lab)) {
+    for (const [part, saved, applied] of versionsOf(lab)) {
       const held = this.parts.get(keyOf(part))
-      if (held) this.put(merged(held, saved))
+      if (!held) continue
+      // read before an apply that has since been confirmed
+      const passed = held.applied && applied && applied.version < held.applied.version
+      this.put({ ...merged(held, saved), applied: passed ? held.applied : applied })
     }
   }
 
@@ -238,10 +285,11 @@ function merged(held: Edited, saved: Version): Edited {
   return { ...held, conflict: saved }
 }
 
-const versionsOf = (lab: Lab): [Editable, Version][] => [
+const versionsOf = (lab: Lab): [Editable, Version, Version?][] => [
   ...lab.inputs.map(({ id, text, version }): [Editable, Version] => [{ of: 'input', id }, { text, version }]),
-  ...lab.workers.map(({ id, code, version }): [Editable, Version] => [
+  ...lab.workers.map(({ id, code, version, draft, draft_version }): [Editable, Version, Version] => [
     { of: 'worker', id },
+    { text: draft, version: draft_version },
     { text: code, version },
   ]),
 ]

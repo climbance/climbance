@@ -144,7 +144,7 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
     system = System(
         inputs=list(inputs), workers=codes, connections=authored.connections, output=authored.output
     )
-    await accepted(system)
+    worker_inputs = await accepted(system)
     for name, code in codes.items():
         if (function := public_function(ast.parse(code))) != name:
             raise ValueError(f"{name}.py holds def {function}, and needs def {name}")
@@ -156,6 +156,7 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
         goal=authored.goal,
         system=system,
         inputs=inputs,
+        worker_inputs=dict(worker_inputs),
     )
     held = scenario.model_dump(exclude={"type": True, "system": {"names"}})
     return LabChallenge(**held, draft=authored.draft, position=position, retired=False)

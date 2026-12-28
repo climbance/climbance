@@ -64,7 +64,7 @@ export function Diagram({
   // `run` names the moves undone as one when each soon follows the last
   onMove: (name: string, moves: Moves, run?: string) => void
   history: History
-  // the models each worker's saved code can call
+  // the models each worker's applied code can call
   tiers: Record<string, Tier[]>
   selected: Part | null
   onSelect: (part: Part | null) => void
@@ -169,7 +169,7 @@ export function Diagram({
       part.of === 'worker' && tiers[part.id]?.length > 0 && LAB_WORDS.uses(tiers[part.id]),
       part.of === 'worker' && traces.get(part.id)?.error != null && LAB_WORDS.failed,
       part.of === 'worker' && faults.has(part.id) && LAB_WORDS.refused,
-      edited.has(keyOf(part)) && LAB_WORDS.edited,
+      edited.has(keyOf(part)) && LAB_WORDS.edited[part.of === 'input' ? 'input' : 'worker'],
       chosen.has(keyOf(part)) && LAB_WORDS.selected,
     ]
       .filter(Boolean)

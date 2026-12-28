@@ -41,9 +41,25 @@ class InputKind(StrEnum):
     JSON = "json"
 
 
+class WorkerInput(BaseModel):
+    """A parameter of a worker's function. One with a default is `optional`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    optional: bool = False
+
+
 class EditedWorker(LabWorker):
-    # counted up by each saved edit
+    """`code` is what a request runs, and `inputs` are that code's own. `draft`
+    is the code as typed, which may not load."""
+
+    # counted up as the draft is applied
     version: int
+    inputs: list[WorkerInput]
+    draft: str
+    # counted up by each saved edit
+    draft_version: int
 
 
 class LabInput(LabPart):
@@ -109,6 +125,8 @@ class LabChallenge(BaseModel):
     goal: str
     system: dict[str, Any]
     inputs: dict[str, Any]
+    # the inputs of each worker's code, by the worker's name
+    worker_inputs: dict[str, list[WorkerInput]]
     # shown to the author alone
     draft: bool
     # its place in the authored order
@@ -268,4 +286,5 @@ __all__ = [
     "PartKind",
     "RequestState",
     "Tier",
+    "WorkerInput",
 ]

@@ -1,5 +1,5 @@
 import { LAB_WORDS } from '@climb/core'
-import { useRef, type RefObject } from 'react'
+import { useRef, type KeyboardEvent, type RefObject } from 'react'
 
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor'
 import { ErrorLine } from '@/components/ErrorLine'
@@ -25,13 +25,12 @@ export function PartPanel({
   statusOf,
   onEdit,
   onChoose,
-  onSend,
+  onApply,
   onLeave,
   unreadable,
-  edited,
+  applying,
   faults,
   latest,
-  codeActions,
 }: {
   lab: string
   part: Part | null
@@ -45,16 +44,14 @@ export function PartPanel({
   onEdit: (part: Editable, text: string) => void
   // keeps the author's version of a part, or takes the saved one
   onChoose: (part: Editable, mine: boolean) => void
-  onSend: () => void
+  onApply: (part: Editable) => void
   onLeave: () => void
   unreadable: string[]
-  // by a part's key
-  edited: ReadonlySet<string>
-  // why each function was refused, by its id
+  // the functions whose draft is being applied, by id
+  applying: ReadonlySet<string>
+  // why each function's draft or applied code was refused, by its id
   faults: ReadonlyMap<string, string[]>
   latest: Answered | null
-  // for an open function: the code Discard returns to
-  codeActions: false | undefined | { ran?: string }
 }) {
   const editors = useRef(new Map<string, EditorHandle>())
 
@@ -67,6 +64,11 @@ export function PartPanel({
       onKeyDown={(event) => {
         // the editor takes an Escape of its own, as to close its completions
         if (event.key === 'Escape' && !event.defaultPrevented && part) onLeave()
+        // also where nothing is left to apply: the browser would save the page
+        if (held && part?.of === 'worker' && savesBy(event)) {
+          event.preventDefault()
+          if (!event.repeat) onApply(held.part)
+        }
       }}
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-card"
     >
@@ -78,15 +80,17 @@ export function PartPanel({
             tabIndex={-1}
             className={cn(
               'flex h-8 min-w-0 flex-1 items-center px-3 text-meta font-medium -outline-offset-3!',
-              codeActions && 'max-sm:basis-full',
+              part.of === 'worker' && 'max-sm:basis-full',
             )}
           >
             <span className="truncate">{LAB_WORDS.part[part.of](names[part.id])}</span>
           </h2>
-          {codeActions && held && !held.conflict && (
+          {held?.applied && !held.conflict && (
             <CodeActions
               key={part.id}
-              {...codeActions}
+              applied={held.applied.text}
+              applying={applying.has(part.id)}
+              onApply={() => onApply(held.part)}
               lab={lab}
               worker={part.id}
               text={held.text}
@@ -110,7 +114,7 @@ export function PartPanel({
             }}
             initial={() => text}
             onChange={(code) => onEdit(worker, code)}
-            onSubmit={onSend}
+            onSubmit={() => onApply(worker)}
             autoFocus={false}
             extensions={callMarks}
           />
@@ -126,7 +130,7 @@ export function PartPanel({
             </div>
           )}
           {latest ? (
-            <Readings key={part.id} lab={lab} worker={part.id} latest={latest} edited={edited.has(keyOf(part))} />
+            <Readings key={part.id} lab={lab} worker={part.id} latest={latest} edited={held?.text !== latest.system.workers[part.id]} />
           ) : (
             <Unsent />
           )}
@@ -160,6 +164,10 @@ export function PartPanel({
     </section>
   )
 }
+
+// ⌘S, or Ctrl+S. By `code` where the keyboard writes another alphabet
+const savesBy = ({ key, code, metaKey, ctrlKey, altKey, shiftKey }: KeyboardEvent) =>
+  (metaKey || ctrlKey) && !altKey && !shiftKey && (key.toLowerCase() === 's' || (key > '~' && code === 'KeyS'))
 
 // two devices edited the part, and neither version is dropped unasked
 function Conflict({

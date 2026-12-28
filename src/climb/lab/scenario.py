@@ -8,7 +8,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, JsonValue, model_validator
 
 from climb.lab.system import System
-from climb.schema.lab import Lab
+from climb.schema.lab import Lab, WorkerInput
 
 
 class ScenarioType(StrEnum):
@@ -43,15 +43,19 @@ class OfferedScenario(ScenarioShown):
 
 
 class Scenario(ScenarioShown):
-    """`inputs` holds the sample of each system input."""
+    """`inputs` holds the sample of each system input, and `worker_inputs` the
+    parameters of each worker's code."""
 
     system: System
     inputs: dict[str, JsonValue]
+    worker_inputs: dict[str, list[WorkerInput]]
 
     @model_validator(mode="after")
     def _a_sample_per_input(self) -> Self:
         if set(self.inputs) != set(self.system.inputs):
             raise ValueError("a sample for each of the system's inputs, and no other")
+        if set(self.worker_inputs) != set(self.system.workers):
+            raise ValueError("the inputs of each of the system's workers, and no other")
         return self
 
     @property

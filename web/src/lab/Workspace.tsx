@@ -7,10 +7,10 @@ import { described } from '@/api/useLoaded'
 import { WorkspacePanes } from '@/components/CodingWorkspace'
 import { ErrorLine } from '@/components/ErrorLine'
 import { Button } from '@/components/ui/button'
-import { clockOf, editedParts, faultsOf, heard, newer, ranCode, usageOf, type Answered, type Codes, type Refused } from '@/lab/answered'
+import { clockOf, editedParts, faultsOf, heard, newer, usageOf, type Answered, type Refused } from '@/lab/answered'
 import { Diagram } from '@/lab/Diagram'
 import { inputsOf, type Draft } from '@/lab/draft'
-import { Edits, whyFailed, type Account, type Edited } from '@/lab/edits'
+import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { History } from '@/lab/history'
 import { keyOf, type Part } from '@/lab/part'
 import { PartPanel } from '@/lab/PartPanel'
@@ -20,6 +20,7 @@ import { tiersOf, type Tier } from '@/lab/tiers'
 import { watch } from '@/lab/watch'
 
 const MOVED = 409
+const REFUSED = 422
 const ACCOUNT: Account = {
   async read(lab) {
     const { data, error } = await api.GET('/api/labs/{lab_id}', { params: { path: { lab_id: lab } } })
@@ -30,10 +31,20 @@ const ACCOUNT: Account = {
     const params = { path: { lab_id: lab, part_id: id } }
     const { data, error, response } =
       of === 'worker'
-        ? await api.PUT('/api/labs/{lab_id}/workers/{part_id}', { params, body: { code: text, version } })
+        ? await api.PUT('/api/labs/{lab_id}/workers/{part_id}', { params, body: { draft: text, draft_version: version } })
         : await api.PUT('/api/labs/{lab_id}/inputs/{part_id}', { params, body: { text, version } })
     if (data) return data.version
     if (response.status === MOVED) return null
+    throw new Error(described(error))
+  },
+  async apply(lab, { id }, version) {
+    const { data, error, response } = await api.POST('/api/labs/{lab_id}/workers/{part_id}/apply', {
+      params: { path: { lab_id: lab, part_id: id } },
+      body: { draft_version: version },
+    })
+    if (data) return { text: data.code, version: data.version }
+    if (response.status === MOVED) return null
+    if (response.status === REFUSED) return { refused: described(error) }
     throw new Error(described(error))
   },
 }
@@ -41,9 +52,12 @@ const ACCOUNT: Account = {
 const textsOf = (parts: ReadonlyMap<string, Edited>, of: Edited['part']['of']) =>
   Object.fromEntries([...parts.values()].filter(({ part }) => part.of === of).map(({ part, text }) => [part.id, text]))
 
+const codesOf = (parts: ReadonlyMap<string, Edited>) =>
+  Object.fromEntries([...parts.values()].flatMap(({ part, applied }) => (applied ? [[part.id, applied.text]] : [])))
+
 // any system on its canvas, over its answer and beside the part selected on
 // it: `web-app/pages/lab/README.md`
-export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered | null; starter: Codes }) {
+export function Workspace({ lab, opened }: { lab: Lab; opened: Answered | null }) {
   const system = useMemo(
     () => ({
       inputs: lab.inputs.map(({ id }) => id),
@@ -77,18 +91,12 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   useEffect(() => edits.start(), [edits])
   const parts = useSyncExternalStore(edits.subscribe, edits.snapshot)
   const draft = useMemo<Draft>(() => ({ workers: textsOf(parts, 'worker'), inputs: textsOf(parts, 'input') }), [parts])
-  // from the saved code alone, so every page showing the lab shows the same. A
-  // text, so an edit that changes no tier moves nothing
+  // the canvas shows what a request would run
+  const codes = useMemo(() => codesOf(parts), [parts])
+  // a text, so code that changes no tier moves nothing
   const calling = useMemo(
-    () =>
-      JSON.stringify(
-        Object.fromEntries(
-          [...parts.values()]
-            .filter(({ part }) => part.of === 'worker')
-            .map(({ part, saved, conflict }) => [part.id, tiersOf((conflict ?? saved).text)]),
-        ),
-      ),
-    [parts],
+    () => JSON.stringify(Object.fromEntries(Object.entries(codes).map(([id, code]) => [id, tiersOf(code)]))),
+    [codes],
   )
   const tiers = useMemo<Record<string, Tier[]>>(() => JSON.parse(calling), [calling])
   const conflicts = edits.conflicts()
@@ -103,6 +111,9 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   const lost = useRef<{ id: string; versions: string } | null>(null)
   const [refused, setRefusal] = useState<Refused | null>(null)
   const setRefused = (text: string | null) => setRefusal(text === null ? null : { text, reasons: [], codes: {} })
+  // why a draft was not applied, by its function's id, while the draft stands
+  const [unapplied, setUnapplied] = useState<Record<string, { why: string; text: string }>>({})
+  const [applying, setApplying] = useState<ReadonlySet<string>>(new Set())
   const [unreadable, setUnreadable] = useState<string[]>([])
   const [sending, setSending] = useState(false)
   // read at once, where state waits for a render: the key can repeat
@@ -162,6 +173,22 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     ;(opener ?? document.getElementById(`part-${keyOf({ of: 'worker', id: part.id })}`))?.focus()
   }
 
+  // why the function's draft was not applied, or null where it was
+  async function apply(of: Editable): Promise<string | null> {
+    setApplying((held) => new Set(held).add(of.id))
+    setUnapplied((held) => Object.fromEntries(Object.entries(held).filter(([id]) => id !== of.id)))
+    const done = await edits.apply(of)
+    flushSync(() => setApplying((held) => new Set([...held].filter((id) => id !== of.id))))
+    if (done.ended === 'applied') return null
+    const why = 'why' in done ? done.why : done.ended === 'moved' ? LAB_WORDS.reapply : LAB_WORDS.conflict.says(system.names[of.id])
+    // a conflict shows both versions, which say it already
+    if (done.ended !== 'conflict') {
+      const text = done.ended === 'refused' ? done.text : edits.snapshot().get(keyOf(of))!.text
+      setUnapplied((held) => ({ ...held, [of.id]: { why, text } }))
+    }
+    return why
+  }
+
   async function send() {
     if (busy.current || running !== null) return
     setUnreadable(inputs.unreadable)
@@ -176,13 +203,20 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
     setRefused(null)
     turnTo(LAB_WORDS.system)
     try {
-      // the engine runs the lab the account holds
+      // the engine runs the lab the account holds: its inputs, and the code
+      // that was applied
       await edits.flush()
-      const [conflict] = edits.conflicts()
+      const open = part && edits.snapshot().get(keyOf(part))
+      const runs = [...edits.snapshot().values()].filter((each) => each.part.of === 'input' || each === open)
+      const conflict = runs.find((each) => each.conflict)
       if (conflict) return select(conflict.part)
-      if (edits.failed !== null) return setRefused(edits.failed)
+      if (edits.failed !== null && runs.some(({ text, saved }) => text !== saved.text)) return setRefused(edits.failed)
+      if (open?.applied && open.text !== open.applied.text) {
+        const why = await apply(open.part)
+        if (why !== null) return setRefused(why)
+      }
       const versions = edits.versions()
-      const codes = textsOf(edits.snapshot(), 'worker')
+      const codes = codesOf(edits.snapshot())
       const asked = JSON.stringify(versions)
       const id = lost.current?.versions === asked ? lost.current.id : crypto.randomUUID()
       lost.current = { id, versions: asked }
@@ -236,10 +270,17 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
   }
 
   const edited = useMemo(
-    () => editedParts(parts, inputs.values, latest, starter),
-    [parts, inputs, latest, starter],
+    () => editedParts(parts, inputs.values, latest),
+    [parts, inputs, latest],
   )
-  const faults = useMemo(() => faultsOf(refused, draft.workers), [refused, draft])
+  const faults = useMemo(() => faultsOf(refused, codes), [refused, codes])
+  // over the editor, the draft's own refusal too, until the draft changes
+  const reasons = useMemo(() => {
+    const all = new Map(faults)
+    for (const [id, { why, text }] of Object.entries(unapplied))
+      if (draft.workers[id] === text) all.set(id, [why, ...(faults.get(id) ?? [])])
+    return all
+  }, [faults, unapplied, draft])
   const canvas = (
     <div className="flex h-full min-h-0 flex-col gap-2">
       <Diagram
@@ -252,7 +293,7 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
         onSelect={select}
         edited={edited}
         faults={faults}
-        workers={draft.workers}
+        workers={codes}
         inputs={inputs.values}
         latest={latest}
       />
@@ -327,17 +368,18 @@ export function Workspace({ lab, opened, starter }: { lab: Lab; opened: Answered
       statusOf={edits.status}
       onEdit={(of, text) => edits.edit(of, text)}
       onChoose={(of, mine) => edits.choose(of, mine)}
-      onSend={() => void send()}
+      onApply={async (of) => {
+        const { text, applied } = parts.get(keyOf(of))!
+        if (text === applied?.text) return
+        await apply(of)
+        // the press was disabled or is gone, which leaves the keyboard nowhere
+        if (document.activeElement === document.body) heading.current?.focus()
+      }}
       onLeave={leave}
       unreadable={unreadable}
-      edited={edited}
-      faults={faults}
+      applying={applying}
+      faults={reasons}
       latest={latest}
-      codeActions={
-        part?.of === 'worker' && {
-          ran: ranCode(part.id, latest, starter),
-        }
-      }
     />
   )
   return (

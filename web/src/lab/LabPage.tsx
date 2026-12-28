@@ -6,7 +6,7 @@ import { useLoaded } from '@/api/useLoaded'
 import { WorkspaceFrame } from '@/components/CodingWorkspace'
 import { BackLink } from '@/components/BackLink'
 import { Loaded } from '@/components/Loaded'
-import { heard, type Codes } from '@/lab/answered'
+import { heard } from '@/lab/answered'
 import { Workspace } from '@/lab/Workspace'
 import { AI_ENGINEERING } from '@/lib/features'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -20,17 +20,7 @@ async function opened(id: string, signal: AbortSignal) {
     signal,
   })
   if (latest === undefined) return { error: unread }
-  const starter: Codes = {}
-  // each function's first revision, which nothing needs once a request ran
-  for (const { id: worker } of latest ? [] : lab.workers) {
-    const { data, error: unlisted } = await api.GET('/api/labs/{lab_id}/workers/{part_id}/revisions', {
-      params: { path: { lab_id: lab.id, part_id: worker } },
-      signal,
-    })
-    if (!data) return { error: unlisted }
-    if (data.length > 0) starter[worker] = data[0].code
-  }
-  return { data: { lab, latest: latest && heard(latest), starter } }
+  return { data: { lab, latest: latest && heard(latest) } }
 }
 
 type Opened = NonNullable<Awaited<ReturnType<typeof opened>>['data']>
@@ -55,7 +45,7 @@ export function LabPage() {
       title={labTitle(state.data?.lab.about)}
     >
       {state.data ? (
-        <Workspace key={state.data.lab.id} lab={state.data.lab} opened={state.data.latest} starter={state.data.starter} />
+        <Workspace key={state.data.lab.id} lab={state.data.lab} opened={state.data.latest} />
       ) : (
         <div className="px-4">
           <Loaded of={OF.lab} state={state}>

@@ -61,6 +61,7 @@ lab_challenges = Table(
     # JSON, where JSONB loses the order of the functions and a sample's fields
     Column("system", JSON, nullable=False),
     Column("inputs", JSON, nullable=False),
+    Column("worker_inputs", JSON, nullable=False),
     Column("draft", Boolean, nullable=False),
     Column("position", Integer, nullable=False),
     Column("retired", Boolean, nullable=False),
@@ -86,10 +87,27 @@ lab_workers = Table(
     metadata,
     Column("lab_id", Text, primary_key=True),
     Column("id", Text, primary_key=True),
+    # what a request runs, where `draft` is the code as typed
     Column("code", Text, nullable=False),
     Column("version", Integer, nullable=False),
+    Column("draft", Text, nullable=False),
+    Column("draft_version", Integer, nullable=False),
     ForeignKeyConstraint(["lab_id", "id"], ["lab_parts.lab_id", "lab_parts.id"]),
     CheckConstraint("version > 0", name="version_counted"),
+    CheckConstraint("draft_version > 0", name="draft_version_counted"),
+)
+
+# the parameters of the worker's applied code. No connection refers to one: the
+# code can lose a parameter that a connection ends at
+lab_worker_inputs = Table(
+    "lab_worker_inputs",
+    metadata,
+    Column("lab_id", Text, primary_key=True),
+    Column("worker", Text, primary_key=True),
+    Column("name", Text, primary_key=True),
+    Column("position", Integer, nullable=False),
+    Column("optional", Boolean, nullable=False),
+    ForeignKeyConstraint(["lab_id", "worker"], ["lab_workers.lab_id", "lab_workers.id"]),
 )
 
 lab_inputs = Table(

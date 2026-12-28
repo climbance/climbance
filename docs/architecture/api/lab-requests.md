@@ -14,11 +14,10 @@ time, and what it records.
 | `GET /requests/{request}/calls/{call}` | The prompt a call sent and the reply it got |
 | `GET /changes` | The latest request, then again at each change in the lab |
 
-- **A send is answered once the system is accepted.** One session loads the
-  code of every worker, so a wrong system is refused with a 422 before the
-  request starts. The request then runs apart from the browser's connection.
-- **A sandbox that fails while the code is loaded answers a 503**, and
-  leaves no record. The API writes the reason to its log.
+- **A send is answered once the system is accepted, and starts no sandbox.** The
+  code loaded as it was [applied](lab-code.md), so a wrong system is refused
+  from the stored inputs. The request then runs apart from the browser's
+  connection.
 - **A lab runs one request at a time.** A second send is refused with a 409. An
   index on `lab_requests` holds the rule in the database too.
 - **The page mints `client_id`, and a repeated id answers that request**, while

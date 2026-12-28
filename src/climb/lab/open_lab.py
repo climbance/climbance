@@ -2,7 +2,7 @@
 
 from climb.lab.scenario import Scenario, ScenarioType
 from climb.lab.system import Connection, System
-from climb.schema.lab import OPEN_LAB_ID
+from climb.schema.lab import OPEN_LAB_ID, WorkerInput
 
 SPLITTER = '''\
 def split(report: str) -> list[str]:
@@ -68,5 +68,9 @@ OPEN_LAB = Scenario(
     inputs={
         "report": REPORT,
         "question": "What is the maximum pressure at pump station south?",
+    },
+    worker_inputs={
+        "splitter": [WorkerInput(name="report")],
+        "ranker": [WorkerInput(name="passages"), WorkerInput(name="question")],
     },
 )

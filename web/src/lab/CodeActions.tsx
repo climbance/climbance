@@ -13,21 +13,26 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { whyFailed } from '@/lab/edits'
 
-// discards a function's edit or brings back code it ran with. Both change the
-// draft alone, and either can be undone: `web-app/pages/lab/README.md`
+// applies a function's draft, discards it or brings back code that ran. The
+// last two change the draft alone, and either can be undone:
+// `web-app/pages/lab/README.md`
 export function CodeActions({
   lab,
   worker,
   text,
-  ran,
+  applied,
+  applying,
+  onApply,
   onReplace,
   onGone,
 }: {
   lab: string
   worker: string
   text: string
-  // the code Discard returns to, unless the history holds none
-  ran?: string
+  // the code requests run, which Discard returns to
+  applied: string
+  applying: boolean
+  onApply: () => void
   onReplace: (code: string) => void
   // the press that held the focus has gone
   onGone: () => void
@@ -46,7 +51,7 @@ export function CodeActions({
     if (!replaced) return
     setReplaced(null)
     onReplace(replaced.before)
-    if (replaced.before === ran) onGone()
+    if (replaced.before === applied) onGone()
   }
 
   async function list() {
@@ -63,9 +68,14 @@ export function CodeActions({
 
   return (
     <>
+      {(applying || text !== applied) && (
+        <Button size="compact" busy={applying} onClick={onApply}>
+          {LAB_WORDS.apply}
+        </Button>
+      )}
       {/* one press for the two, so the focus stays on it */}
-      {(undoable || (ran !== undefined && text !== ran)) && (
-        <Button variant="ghost" size="compact" onClick={() => (undoable ? undo() : replace(ran!))}>
+      {(undoable || text !== applied) && (
+        <Button variant="ghost" size="compact" onClick={() => (undoable ? undo() : replace(applied))}>
           {undoable ? LAB_WORDS.undo : LAB_WORDS.discard}
         </Button>
       )}

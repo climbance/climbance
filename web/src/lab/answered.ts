@@ -79,7 +79,7 @@ export function newer(held: Answered | null, read: Answered) {
   return Date.parse(read.created_at) >= Date.parse(held.created_at) ? read : held
 }
 
-// why a send was refused before it ran, and the code each worker was sent with
+// why a send was refused before it ran, and the applied code of each worker
 export type Refused = { text: string; reasons: { text: string; worker?: string | null }[]; codes: Codes }
 
 // each worker at fault, with its reasons, while it holds the code refused
@@ -94,21 +94,15 @@ export function faultsOf(refused: Refused | null, codes: Codes) {
 // each worker's code, by id
 export type Codes = Record<string, string>
 
-// the code an edit is measured against, and discarded to
-export const ranCode = (worker: string, latest: Answered | null, starter: Codes): string | undefined =>
-  (latest?.system.workers ?? starter)[worker]
-
-// the parts differing from what the latest request ran, by key: the values on
-// the canvas came from that code and those inputs. Before any request, the
-// parts differing from the starter
+// the parts marked on the canvas, by key: a function whose draft differs from
+// its applied code, and an input that differs from what the latest request ran
 export function editedParts(
   parts: ReadonlyMap<string, Edited>,
   inputs: Answered['inputs'],
   latest: Answered | null,
-  starter: Codes,
 ): Set<string> {
-  const differs = ({ part: { of, id }, text, saved }: Edited) => {
-    if (of === 'worker') return text !== ranCode(id, latest, starter)
+  const differs = ({ part: { of, id }, text, saved, applied }: Edited) => {
+    if (of === 'worker') return text !== applied?.text
     // the history keeps no input's first text
     if (!latest) return saved.version > 1 || text !== saved.text
     return JSON.stringify(inputs[id]) !== JSON.stringify(latest.inputs[id])

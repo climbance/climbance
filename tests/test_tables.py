@@ -64,6 +64,7 @@ from climb.lab.table import (
     lab_revision_workers,
     lab_revisions,
     lab_values,
+    lab_worker_inputs,
     lab_workers,
     labs,
 )
@@ -181,6 +182,7 @@ from climb.schema.lab import (
     LabRevision,
     LabValue,
     LabWorker,
+    WorkerInput,
 )
 from climb.solution_claims.table import solution_claims
 from climb.solutions.table import solutions
@@ -325,7 +327,12 @@ STORED: list[Stored] = [
         EditedWorker,
         lab_workers,
         structural=frozenset({"lab_id"}),
-        elsewhere=frozenset({"name"}),
+        elsewhere=frozenset({"name", "inputs"}),
+    ),
+    Stored(
+        WorkerInput,
+        lab_worker_inputs,
+        structural=frozenset({"lab_id", "worker", "position"}),
     ),
     Stored(
         LabInput,

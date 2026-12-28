@@ -34,9 +34,10 @@ model in the latest request. `web/src/lab/Calls.tsx` draws them.
 A model is drawn under each function whose code can call it, one per tier. The
 large model's symbol is larger. `web/src/lab/network.ts` draws it.
 
-- **The saved code decides which models a function has.** A model appears once a
-  saved call names its tier, before any request, and goes with the call. The
-  engine stores no list of them, so each page showing the lab shows the same.
+- **The applied code decides which models a function has.** A model appears once
+  an applied call names its tier, before any request, and goes with the call.
+  The engine stores no list of them, so each page showing the lab shows the
+  same.
 - **`web/src/lab/tiers.ts` reads the code in the page**, with the parser of the
   editor. The API parses no learner code. The parser recovers from a syntax
   error, so half-typed code is read too.
@@ -76,8 +77,8 @@ The function editor underlines a mistake in a call to a model.
   number are marked where the call finds no other value.
 - **A mark stands where the mistake is written**, which can be a variable's
   line.
-- **The marks follow the code in the editor, and the diagram the saved code.**
-  The two agree once an edit is saved.
+- **The marks follow the code in the editor, and the diagram the applied
+  code.** The two agree once the draft is applied.
 - **The marks wait for a pause in the typing.** A half-written text is no
   mistake.
 - **A marked function can be sent.** The marked line may never run.

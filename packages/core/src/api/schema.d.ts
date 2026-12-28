@@ -1112,9 +1112,26 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Worker Saved */
-    put: operations['worker_saved_api_labs__lab_id__workers__part_id__put'];
+    /** Draft Saved */
+    put: operations['draft_saved_api_labs__lab_id__workers__part_id__put'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/labs/{lab_id}/workers/{part_id}/apply': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Draft Applied */
+    post: operations['draft_applied_api_labs__lab_id__workers__part_id__apply_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2108,6 +2125,11 @@ export interface components {
       /** Confirm */
       confirm: string;
     };
+    /** DraftApply */
+    DraftApply: {
+      /** Draft Version */
+      draft_version: number;
+    };
     /** DraftCount */
     DraftCount: {
       state: components['schemas']['WritingState'];
@@ -2116,7 +2138,18 @@ export interface components {
       /** Oldest Days */
       oldest_days: number | null;
     };
-    /** EditedWorker */
+    /** DraftEdit */
+    DraftEdit: {
+      /** Draft */
+      draft: string;
+      /** Draft Version */
+      draft_version: number;
+    };
+    /**
+     * EditedWorker
+     * @description `code` is what a request runs, and `inputs` are that code's own. `draft`
+     *     is the code as typed, which may not load.
+     */
     EditedWorker: {
       /** Id */
       id: string;
@@ -2126,6 +2159,12 @@ export interface components {
       code: string;
       /** Version */
       version: number;
+      /** Inputs */
+      inputs: components['schemas']['WorkerInput'][];
+      /** Draft */
+      draft: string;
+      /** Draft Version */
+      draft_version: number;
     };
     /**
      * ErrorReport
@@ -4563,7 +4602,8 @@ export interface components {
     };
     /**
      * Versions
-     * @description The version of each part a page shows, by the part's id.
+     * @description The version of each part a page shows, by the part's id. A worker's is
+     *     that of its applied code.
      */
     Versions: {
       /** Workers */
@@ -4593,12 +4633,18 @@ export interface components {
       /** Count */
       count: number | null;
     };
-    /** WorkerEdit */
-    WorkerEdit: {
-      /** Code */
-      code: string;
-      /** Version */
-      version: number;
+    /**
+     * WorkerInput
+     * @description A parameter of a worker's function. One with a default is `optional`.
+     */
+    WorkerInput: {
+      /** Name */
+      name: string;
+      /**
+       * Optional
+       * @default false
+       */
+      optional: boolean;
     };
     /**
      * WorkerRevision
@@ -6657,7 +6703,7 @@ export interface operations {
       };
     };
   };
-  worker_saved_api_labs__lab_id__workers__part_id__put: {
+  draft_saved_api_labs__lab_id__workers__part_id__put: {
     parameters: {
       query?: never;
       header?: never;
@@ -6669,7 +6715,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['WorkerEdit'];
+        'application/json': components['schemas']['DraftEdit'];
       };
     };
     responses: {
@@ -6689,6 +6735,42 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  draft_applied_api_labs__lab_id__workers__part_id__apply_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lab_id: string;
+        part_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DraftApply'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EditedWorker'];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Refused'];
         };
       };
     };

@@ -17,7 +17,7 @@ vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
 vi.mock('@/components/CodeEditor', async () => {
   const { useImperativeHandle, useState } = await import('react')
   return {
-    CodeEditor: ({ initial, onChange, handle }: { initial: () => string; onChange: (code: string) => void; handle?: Ref<{ replace: (code: string) => void }> }) => {
+    CodeEditor: ({ initial, onChange, onSubmit, handle }: { initial: () => string; onChange: (code: string) => void; onSubmit: () => void; handle?: Ref<{ replace: (code: string) => void }> }) => {
       const [text, setText] = useState(initial)
       const replace = (code: string) => {
         setText(code)
@@ -25,7 +25,7 @@ vi.mock('@/components/CodeEditor', async () => {
       }
       useImperativeHandle(handle, () => ({ replace }))
       return (
-        <button data-editor onClick={() => replace('edited')}>
+        <button data-editor onClick={() => replace('edited')} onKeyDown={({ key, metaKey }) => key === 'Enter' && metaKey && onSubmit()}>
           {text}
         </button>
       )
@@ -91,7 +91,7 @@ const lab = (shown: LabSystem, samples: LabRequest['inputs']): Lab => {
   return {
   places: arranged(shown, LAB_WORDS.answer),
   id: 'l1', user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, connections, output,
-  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1 })),
+  workers: Object.entries(workers).map(([id, code]) => ({ id, name: titled(id), code, version: 1, inputs: [], draft: code, draft_version: 1 })),
   inputs: inputs.map((id) => {
     const text = typeof samples[id] === 'string'
     return { id, name: titled(id), version: 1, kind: text ? 'text' : 'json', text: text ? String(samples[id]) : JSON.stringify(samples[id]) }
@@ -117,13 +117,19 @@ function answer(failing?: string) {
   return { data: recorded, response: { status: 200 } }
 }
 
-// another device's save of a worker
-const elsewhere = (id: string, code: string) => {
-  account = {
-    ...account,
-    workers: account.workers.map((each) => (each.id === id ? { ...each, code, version: each.version + 1 } : each)),
-  }
+const changed = (id: string, given: (worker: Lab['workers'][number]) => Partial<Lab['workers'][number]>) => {
+  account = { ...account, workers: account.workers.map((each) => (each.id === id ? { ...each, ...given(each) } : each)) }
 }
+// another device's save of a worker's draft
+const typedElsewhere = (id: string, draft: string) =>
+  changed(id, ({ draft_version }) => ({ draft, draft_version: draft_version + 1 }))
+// and its apply
+const elsewhere = (id: string, code: string) => {
+  typedElsewhere(id, code)
+  changed(id, ({ version }) => ({ code, version: version + 1 }))
+}
+const APPLY = '/api/labs/{lab_id}/workers/{part_id}/apply'
+const sends = () => api.POST.mock.calls.filter(([path]) => path !== APPLY)
 
 // the lab's stream, which tells what the account holds as it opens
 const streams = new Set<FakeStream>()
@@ -155,17 +161,27 @@ beforeEach(() => {
   localStorage.clear()
   api.POST.mockReset()
   api.PUT.mockReset()
-  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { code?: string; text?: string; version: number } }) => {
-    const of = path.includes('workers') ? 'workers' : 'inputs'
-    const held = account[of].find(({ id }) => id === params.path.part_id)!
+  api.PUT.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft?: string; draft_version?: number; text?: string; version?: number } }) => {
+    if (path.includes('workers')) {
+      const { id, draft_version } = account.workers.find((each) => each.id === params.path.part_id)!
+      if (draft_version !== body.draft_version) return REFUSED
+      typedElsewhere(id, body.draft!)
+      return { data: { version: draft_version + 1 }, response: { status: 200 } }
+    }
+    const held = account.inputs.find(({ id }) => id === params.path.part_id)!
     if (held.version !== body.version) return REFUSED
     const saved = { ...held, ...body, version: held.version + 1 }
-    account = { ...account, [of]: account[of].map((each) => (each === held ? saved : each)) }
+    account = { ...account, inputs: account.inputs.map((each) => (each === held ? saved : each)) }
     return { data: { version: saved.version }, response: { status: 200 } }
   })
-  api.POST.mockImplementation(async (_: string, { body }: { body: { versions: { workers: Record<string, number> } } }) =>
-    account.workers.every(({ id, version }) => body.versions.workers[id] === version) ? answer() : REFUSED,
-  )
+  api.POST.mockImplementation(async (path: string, { params, body }: { params: { path: { part_id: string } }; body: { draft_version: number; versions: { workers: Record<string, number> } } }) => {
+    if (path !== APPLY)
+      return account.workers.every(({ id, version }) => body.versions.workers[id] === version) ? answer() : REFUSED
+    const { part_id: id } = params.path
+    if (account.workers.find((each) => each.id === id)!.draft_version !== body.draft_version) return REFUSED
+    changed(id, ({ code, draft, version }) => ({ code: draft, version: code === draft ? version : version + 1 }))
+    return { data: account.workers.find((each) => each.id === id), response: { status: 200 } }
+  })
 })
 afterEach(async () => {
   await cleanup()
@@ -636,28 +652,107 @@ it('keeps the open part and the focus through a send', async () => {
   expect(document.activeElement?.textContent).toBe(LAB_WORDS.send)
 })
 
-it('marks an edit until a request runs it or it is undone', async () => {
+it('marks a draft until it is applied, and an input until a request runs it', async () => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(BRANCHES)
   const marked = () => [...page.host.querySelectorAll('[data-edited]')].map((each) => each.parentElement!.textContent)
-  // before any request, against the lab as it opened
   await page.edit(1)
   expect(marked()).toEqual([titled('b')])
-  expect(page.names()).toContain(`${say.worker('b')}, ${LAB_WORDS.edited}`)
-  // a refused request ran nothing
-  api.POST.mockResolvedValueOnce(refusal({ text: 'refused', worker: null }))
+  expect(page.names()).toContain(`${say.worker('b')}, ${LAB_WORDS.edited.worker}`)
+  // a request leaves the draft of a function that is not open
   await page.send()
   expect(marked()).toEqual([titled('b')])
-  await page.send()
+  expect(account.workers[1].code).toBe('code of b')
+  await page.open('worker-b')
+  await click(LAB_WORDS.apply)
   expect(marked()).toEqual([])
+  expect(account.workers[1].code).toBe('edited')
 
   await page.edit(0)
   await page.type('other')
+  expect(page.names()).toContain(`${say.input('text')}, ${LAB_WORDS.edited.input}`)
   expect(marked()).toEqual([titled('text'), titled('a')])
   await page.type('hello')
   expect(marked()).toEqual([titled('a')])
+  await page.type('other')
   await page.send()
-  expect(marked()).toEqual([])
+  expect(marked()).toEqual([titled('a')])
+})
+
+const shortcut = async (target: Element, given: KeyboardEventInit) => {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...given })
+  await act(async () => void target.dispatchEvent(event))
+  return event
+}
+
+it.each([
+  ['⌘Enter', { key: 'Enter', metaKey: true }],
+  ['⌘S', { key: 's', metaKey: true }],
+  ['Ctrl+S on a Cyrillic keyboard', { key: 'ы', code: 'KeyS', ctrlKey: true }],
+])('applies the open function with %s, and sends nothing', async (_, key) => {
+  const page = await render(CHAIN)
+  await page.open('worker-a')
+  await page.edit(0)
+  await page.edit(1)
+  await shortcut(page.editors()[0], key)
+  await act(() => vi.waitFor(() => expect(account.workers.map(({ code }) => code)).toEqual(['edited', 'code of b'])))
+  expect(marks(page)).toEqual([titled('b')])
+  expect(sends()).toEqual([])
+  // nothing is left to apply, and the browser's own dialog stays away
+  api.POST.mockClear()
+  expect((await shortcut(page.editors()[0], { key: 's', metaKey: true })).defaultPrevented).toBe(true)
+  expect(api.POST).not.toHaveBeenCalled()
+})
+
+it('runs the open function’s new code and the other one’s old code', async () => {
+  const page = await render(CHAIN)
+  await page.edit(0)
+  await page.edit(1)
+  await page.open('worker-a')
+  await page.send()
+  expect(page.strip().textContent).toContain('code of b(edited(hello))')
+  expect(marks(page)).toEqual([titled('b')])
+})
+
+it('says why a draft was refused, keeps it and sends nothing', async () => {
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
+  const page = await render(SINGLE)
+  await page.open('worker-a')
+  await page.edit(0)
+  api.POST.mockResolvedValueOnce(refusal({ text: 'a did not load: line 3', worker: 'a' }))
+  await page.send()
+  expect(sends()).toEqual([])
+  expect(page.host.querySelector('[role=alert]')?.textContent).toBe('a did not load: line 3')
+  expect(page.panel().textContent).toContain('a did not load: line 3')
+  expect(page.editors()[0].textContent).toBe('edited')
+  // the code requests run is as good as before
+  expect(page.names().join()).not.toContain(LAB_WORDS.refused)
+  // the reason goes with the draft it is about
+  await click(LAB_WORDS.discard)
+  expect(page.panel().textContent).not.toContain('did not load')
+})
+
+it('says that the lab is busy, and keeps the draft to apply again', async () => {
+  const page = await render(SINGLE)
+  await page.open('worker-a')
+  await page.edit(0)
+  api.POST.mockResolvedValueOnce({ error: { detail: 'The lab is busy.' }, response: { status: 503 } })
+  await click(LAB_WORDS.apply)
+  expect(page.panel().textContent).toContain('The lab is busy.')
+  expect(marks(page)).toEqual([titled('a')])
+  await click(LAB_WORDS.apply)
+  expect(page.panel().textContent).not.toContain('The lab is busy.')
+  expect(account.workers[0].code).toBe('edited')
+})
+
+it('sends past a draft another device changed, unless its function is open', async () => {
+  const page = await render(CHAIN)
+  await page.edit(1)
+  typedElsewhere('b', 'theirs')
+  await page.open('worker-a')
+  await page.send()
+  expect(sends()).toHaveLength(1)
+  expect(page.strip().textContent).toContain('code of b(code of a(hello))')
 })
 
 it('shows a failing worker, and the workers the request never reached', async () => {
@@ -742,7 +837,7 @@ it('saves an edit to the account, and says so', async () => {
   await page.edit(1)
   expect(page.panel().textContent).toContain(LAB_WORDS.saved.saving)
   await cleanup()
-  expect(account.workers.map(({ code }) => code)).toEqual(['code of a', 'edited'])
+  expect(account.workers.map(({ draft }) => draft)).toEqual(['code of a', 'edited'])
   expect((await again(CHAIN)).editors().map((each) => each.textContent)).toEqual(['code of a', 'edited'])
 })
 
@@ -762,11 +857,12 @@ it.each([
   [LAB_WORDS.conflict.theirs, 'theirs'],
 ])('asks which version to keep before a send, and %s', async (choice, kept) => {
   const page = await render(SINGLE)
+  await page.open('worker-a')
   await page.edit(0)
-  elsewhere('a', 'theirs')
+  typedElsewhere('a', 'theirs')
   await page.send()
   expect(api.POST).not.toHaveBeenCalled()
-  // the part opens on both versions
+  // the part shows both versions
   expect(page.panel().textContent).toContain('theirs')
   expect(page.panel().textContent).toContain(LAB_WORDS.conflict.says(titled('a')))
   await act(async () =>
@@ -797,6 +893,7 @@ it('opens on the latest request, over the lab as it is, and runs nothing', async
   await page.send()
   await page.edit(1)
   await cleanup()
+  expect(account.workers[1]).toMatchObject({ code: 'code of b', draft: 'edited' })
   api.POST.mockClear()
   // a second browser holds nothing of this one
   sessionStorage.clear()
@@ -832,6 +929,7 @@ it('keeps a later request over a slow answer about an earlier one', async () => 
   const page = await render(SINGLE)
   await page.send()
   const earlier = recorded
+  await page.open('worker-a')
   await page.edit(0)
   await page.send()
   recorded = earlier
@@ -845,7 +943,8 @@ it.each([
 ])('sends the same id again after %s, until something changes', async (_, losing) => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(async () => {})
   const page = await render(SINGLE)
-  const ids = () => api.POST.mock.calls.map(([, { body }]) => body.client_id)
+  await page.open('worker-a')
+  const ids = () => sends().map(([, { body }]) => body.client_id)
   api.POST.mockImplementationOnce(losing).mockImplementationOnce(losing)
   await page.send()
   expect(page.host.querySelector('[role=alert]')?.textContent).not.toContain('Failed to fetch')
@@ -869,7 +968,7 @@ const versions = async () => {
   return [...document.querySelectorAll('[role=menuitem]')].map((each) => each.textContent)
 }
 
-it('discards an edit to the starter before any request, and undoes it', async () => {
+it('discards a draft before any request, and undoes it', async () => {
   const page = await render(CHAIN)
   await page.open('worker-a')
   expect(named(LAB_WORDS.discard)).toBeUndefined()
@@ -884,19 +983,19 @@ it('discards an edit to the starter before any request, and undoes it', async ()
 
   await click(LAB_WORDS.discard)
   await cleanup()
-  expect(account.workers[0].code).toBe('code of a')
+  expect(account.workers[0].draft).toBe('code of a')
   expect(marks(await again(CHAIN))).toEqual([])
 })
 
-it('discards an edit to what the latest request ran, and offers no undo elsewhere', async () => {
+it('discards a draft to the applied code, run or not, and offers no undo elsewhere', async () => {
   const page = await render(CHAIN)
-  await page.edit(0)
   await page.send()
-  elsewhere('a', 'theirs')
-  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
   await page.open('worker-a')
+  elsewhere('a', 'applied elsewhere')
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await page.edit(0)
   await click(LAB_WORDS.discard)
-  expect(page.editors()[0].textContent).toBe('edited')
+  expect(page.editors()[0].textContent).toBe('applied elsewhere')
   await page.open('worker-b')
   await page.open('worker-a')
   expect(named(LAB_WORDS.undo)).toBeUndefined()
@@ -1220,7 +1319,7 @@ it('reads a text holding JSON apart from an object, and keeps the quotes of "5"'
 const CALLS = (tier: string) => `from lab import call_model\ndef f(text):\n    return call_model(text, tier="${tier}").text`
 const models = () => [...document.querySelectorAll<HTMLElement>('[data-model]')]
 
-it('shows a model under the function whose saved code calls it, before any request', async () => {
+it('shows a model under the function whose applied code calls it, before any request', async () => {
   const page = await render({ ...CHAIN, workers: { a: CALLS('large'), b: 'def f(from_a): ...' } })
   expect(models().map((each) => each.dataset.model)).toEqual(['a large'])
   expect(page.part('worker-a').getAttribute('aria-label')).toContain(LAB_WORDS.uses(['large']))
@@ -1230,12 +1329,12 @@ it('shows a model under the function whose saved code calls it, before any reque
   expect(page.panel().textContent).toContain(say.worker('a'))
 })
 
-it('takes the model away once code without the call is saved', async () => {
+it('takes the model away once code without the call is applied', async () => {
   const page = await render({ ...SINGLE, workers: { a: CALLS('small') } })
+  await page.open('worker-a')
   await page.edit(0)
-  // typed, and not saved yet
   expect(models()).toHaveLength(1)
-  await page.send()
+  await click(LAB_WORDS.apply)
   expect(account.workers[0].code).toBe('edited')
   expect(models()).toHaveLength(0)
 })

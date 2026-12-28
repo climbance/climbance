@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import sys
 import time
@@ -24,10 +25,17 @@ from climb.lab.models import CallFailed, LabModels
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import Scenario
 from climb.lab.session import opened
-from climb.lab.system import InvalidSystem, System, accepted, operation_order
-from climb.lab.table import lab_connections, lab_inputs, lab_parts, lab_workers, labs
+from climb.lab.system import InvalidSystem, System, accepted, operation_order, runnable
+from climb.lab.table import (
+    lab_connections,
+    lab_inputs,
+    lab_parts,
+    lab_worker_inputs,
+    lab_workers,
+    labs,
+)
 from climb.schema import Configuration
-from climb.schema.lab import Expects, LabChallenge, RequestState, Tier
+from climb.schema.lab import Expects, LabChallenge, RequestState, Tier, WorkerInput
 
 USER = "u-4f9c2a"
 OTHER = "u-b71e03"
@@ -63,12 +71,28 @@ BRANCHES = built(
 )  # fmt: skip
 
 
+def taken(system: System) -> dict[str, list[WorkerInput]]:
+    """Each worker's inputs, read from its code as a session would."""
+
+    def of(code: str) -> list[WorkerInput]:
+        functions = [each for each in ast.parse(code).body if isinstance(each, ast.FunctionDef)]
+        given = next(each.args for each in functions if each.name[0] != "_")
+        required = len(given.args) - len(given.defaults)
+        return [
+            WorkerInput(name=each.arg, optional=at >= required)
+            for at, each in enumerate(given.args)
+        ]
+
+    return {part: of(code) for part, code in system.workers.items()}
+
+
 def scenario(system: System = SINGLE, **changed: JsonValue) -> Scenario:
     """A challenge, each input 3."""
     given: dict[str, Any] = {
         "id": "add-one", "type": "challenge", "title": "Add one",
         "description": "A sum is wrong.", "goal": "Every sum is right.",
         "system": system, "inputs": dict.fromkeys(system.inputs, 3),
+        "worker_inputs": taken(system),
     }  # fmt: skip
     return Scenario(**given | changed)
 
@@ -109,10 +133,10 @@ def laid(client: TestClient, system: System, **inputs: JsonValue) -> str:
     part's id is its name."""
     root, lab_id = client.app.state.root, current(client)["id"]
     with root.begin() as conn:
-        for table in (lab_connections, lab_inputs, lab_workers, lab_parts):
+        for table in (lab_connections, lab_inputs, lab_worker_inputs, lab_workers, lab_parts):
             conn.execute(delete(table).where(table.c.lab_id == lab_id))
         conn.execute(update(labs).where(labs.c.id == lab_id).values(output=system.output))
-        filled(conn, lab_id, system, inputs or {"n": 3})
+        filled(conn, lab_id, system, inputs or {"n": 3}, taken(system))
     return lab_id
 
 
@@ -415,6 +439,34 @@ async def test_a_reason_says_the_name_and_gives_the_id(broker: str | None):
     assert '"<first>"' in (ran.steps[-1].error or "")
 
 
+async def test_the_open_lab_lists_the_inputs_its_code_has():
+    assert await accepted(OPEN_LAB.system) == OPEN_LAB.worker_inputs
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        SINGLE,
+        BRANCHES,
+        built({"a": ADD, "b": PAIR}, "n > a.n", "a > b.left", output="b"),
+        built({"a": ADD}, "n > a.to", output="a"),
+        built({"a": ADD}, "a > a.n", output="a"),
+    ],
+)
+async def test_the_stored_inputs_decide_as_a_session_would(asked: System):
+    """A send starts no sandbox to check the system."""
+    loaded = known = None
+    try:
+        await accepted(asked)
+    except InvalidSystem as invalid:
+        loaded = str(invalid)
+    try:
+        runnable(asked, taken(asked))
+    except InvalidSystem as invalid:
+        known = str(invalid)
+    assert loaded == known
+
+
 def test_two_parts_of_one_name_are_refused():
     twice = CHAIN.model_copy(update={"names": {"a": "same", "b": "same"}})
     with pytest.raises(InvalidSystem, match="same names two things"):
@@ -450,14 +502,6 @@ def test_two_labs_run_at_once(database, broker, monkeypatch):
         assert [ended(client)["state"] for client in (one, other)] == ["finished"] * 2
     # each takes two deliveries, two seconds each: over eight, had one waited
     assert time.monotonic() - began < 7.8
-
-
-def test_a_sandbox_that_does_not_answer_is_no_worker_s_error(database, monkeypatch):
-    monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
-    with practising(database, USER) as client:
-        failed = send(client, SINGLE)
-    assert failed.status_code == 503
-    assert "127.0.0.1" not in failed.text
 
 
 def test_the_open_lab_answers_its_own_sample_request(database, monkeypatch):

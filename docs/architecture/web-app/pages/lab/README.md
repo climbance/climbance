@@ -29,22 +29,23 @@ canvas. A phone shows the canvas with its strip, or the panel.
 - **The page calls a worker a function**, since every worker is one today.
 - **The user edits code and inputs, and moves the parts.** The page has no
   control to add or remove a worker or a connection.
-- **An edit applies from the next request.** A request loads the lab as it
-  starts, so an edit made while the system works leaves that request unchanged.
+- **An input's edit counts from the next request, and a function's once it is
+  [applied](#applying-code).** A request loads the lab as it starts, so a change
+  made while the system works leaves that request unchanged.
 - **An input is typed as text or as JSON, by its kind.** A question typed with
   quotation marks around it would read as a mistake.
 - **The page shows the latest request alone**, since the lab shows the system
   as it stands.
 - **The strip keeps one height**, so an answer never moves the system.
-- **A hollow dot marks a worker or an input edited since the last request that
-  ran.** The values on the canvas came from the code before the edit. The dot
-  appears while the user types, and goes once a request runs the edit or the
-  user undoes it. Before the first request, a function is compared with its
-  first code. An input is marked once edited, since the history keeps no
+- **A hollow dot marks a function whose draft differs from its applied code.**
+  The dot appears while the user types, and goes once the draft is applied or
+  discarded.
+- **The dot on an input marks an edit since the last request that ran.** Before
+  the first request, an input is marked once edited, since the history keeps no
   input's first text.
 - **A refused system leaves the traces in place**, since it ran no operation.
   The reasons read above the answer. A function at fault turns red, and its
-  panel gives its reasons, while it holds the code that was refused.
+  panel gives its reasons, until other code is applied to it.
 - **A block draws the first 20,000 characters of a value, or 200 items**, since
   an output can weigh a megabyte.
 
@@ -110,18 +111,35 @@ The account holds the lab, and the page saves each edit to it.
 - **Two devices that edit one part leave the choice to the user.** The panel
   shows both versions until the user keeps one. Merging two edits of Python by
   machine could give code neither device held.
-- **A request waits for the edits to be saved.** It is not sent while a save
-  fails or a version waits for a choice, since the account would run other code
-  than the page shows.
+- **A request waits for the inputs and the open function to be saved.** It is
+  not sent while the save of one fails or its versions wait for a choice. The
+  draft of another function holds up no request, since the request does not run
+  it.
+
+## Applying code
+
+A function's edits stay in its [draft](../../../api/lab-code.md) until the user
+applies them.
+
+- **Apply, ⌘Enter and ⌘S apply the open function.** Ctrl replaces ⌘ elsewhere.
+  ⌘S works anywhere in a function's panel, and never opens the browser's dialog.
+- **Sending a request applies the open function first.** The page sends nothing
+  if that code is refused, since the request would run code the user believes
+  replaced. The other drafts stay drafts.
+- **A refusal reads under the editor until the draft changes.** The function
+  does not turn red, since requests still run its applied code.
+- **An apply that finds the lab busy says so there too**, and keeps the draft.
+- **The canvas follows the applied code**, so it shows what a request would run.
 
 ## Discarding and restoring code
 
-A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them.
+A function's heading offers both. `web/src/lab/CodeActions.tsx` holds them,
+beside Apply. Each changes the draft alone.
 
-- **Discard returns the code to what the latest request ran**, or to its
-  first code before any request. It shows while the function has a dot.
+- **Discard returns the draft to the applied code.** It shows while the function
+  has a dot.
 - **Versions lists each different code the function ran with**, newest first.
-  Choosing one puts the code in the editor and runs nothing.
+  Choosing one puts the code in the editor, ready to apply.
 - **Undo stands in Discard's place after either**, until the user types or opens
   another part. No confirmation is asked, since the step can be taken back.
 - **The editor takes the new code as one change**, so its own undo reverses it.

@@ -11,14 +11,14 @@ of this application.
 - **The feature check sits on the router**, so a route added later is guarded
   without a check of its own.
 - **`GET …/workers/{id}/revisions` lists each different code the worker had
-  in the lab's revisions**, numbered from 1, oldest first. An edit no request
-  ran is not listed.
+  in the lab's revisions**, numbered from 1, oldest first. Code no request ran
+  is not listed.
 
 ## A user's labs
 
 A user can have several labs, each with its own system and history. The tables
-`labs`, `lab_parts`, `lab_workers`, `lab_inputs` and `lab_connections` hold
-them, edited in place.
+`labs`, `lab_parts`, `lab_workers`, `lab_worker_inputs`, `lab_inputs` and
+`lab_connections` hold them, edited in place.
 
 - **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
   when it is created and when a request is sent. An edit does not count, since
@@ -29,6 +29,8 @@ them, edited in place.
 - **`PUT` on `…/workers/{id}` and `…/inputs/{id}` saves one part**, with
   the version the edit was made on. A save on an older version is refused with
   a 409, since another device saved the part first.
+- **A worker's save changes its draft**, and [an apply](lab-code.md) makes the
+  draft the code requests run.
 - **Each part has its own version**, so edits to different parts never
   conflict.
 - **A save repeated after its answer was lost changes nothing.** The part
@@ -80,8 +82,8 @@ scenario its lab came from.
   lab.
 - **A lab whose scenario the store lacks still opens**, with `about` null. The
   stored id is no foreign key, since the open lab has no row.
-- **A new lab records the system as its first revision**, so an edit made
-  before any request can be discarded.
+- **A new lab records the system as its first revision**, so a worker's
+  versions begin with its first code.
 
 ## A request through a system
 
@@ -95,21 +97,19 @@ and answers from the record. The engine names no particular system.
 }
 ```
 
-- **A request names the version of each part its page shows.** Another version
-  in the lab is refused with a 409. The request would otherwise run code
-  the page does not show.
+- **A request names the version of each part its page shows**, a worker's being
+  that of its applied code. Another version in the lab is refused with a 409.
+  The request would otherwise run code the page does not show.
 - **A connection starts at a system input or at a worker, and ends at one
   named input of a worker.** It delivers the value unchanged. The store
   refuses a connection from or to a part the lab does not have.
 - **A wrong system is refused with a 422 before any operation starts.** The
-  message lists the reasons, one per line. A loop, an unknown name or two
-  connections to one input is refused before the sandbox starts.
+  message lists the reasons, one per line.
 - **Each reason gives the id of the worker at fault**, or none where the reason
-  concerns the whole system. A worker that hangs or crashes as it loads ends the
-  session, so the later workers do not load. Their reasons name no worker.
-- **A worker's own inputs are checked once the session has loaded it.** The API
-  process never parses a learner's code. An input with a default can stay
-  unconnected.
+  concerns the whole system.
+- **The connections are checked against the stored [inputs of each
+  worker](lab-code.md#the-inputs-of-a-worker).** An input with a default can
+  stay unconnected.
 - **A failing worker ends the request.** Its error is the request's, and the
   operations that had not run are cancelled.
 - **Every worker runs, including one whose output nothing receives.**

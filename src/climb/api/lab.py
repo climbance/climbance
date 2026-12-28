@@ -12,16 +12,17 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from climb.api.context import Feature, Root, UserId, author, switched_on
+from climb.lab.applying import applied
 from climb.lab.challenges import ScenarioStore
 from climb.lab.current import LabMissing, LabStore, Moved, Versions
 from climb.lab.recorded import RecordedRequest, RecordedTexts
 from climb.lab.running import INPUTS_BYTES, LabRuns, Told
 from climb.lab.scenario import ListedLab, OfferedScenario, OpenedLab, Scenarios
-from climb.lab.session import SessionFailed
+from climb.lab.session import SandboxBusy, SessionFailed
 from climb.lab.steps import Busy
 from climb.lab.store import LabHistory, WorkerRevision
 from climb.lab.system import InvalidSystem, Reason
-from climb.schema.lab import Lab, LabPlaces, Place
+from climb.schema.lab import EditedWorker, Lab, LabPlaces, Place
 
 type ClientId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
 
@@ -44,6 +45,7 @@ def _scenarios(root: Root) -> Scenarios:
 type Known = Annotated[Scenarios, Depends(_scenarios)]
 
 BUSY = "A request is already running in this lab."
+SANDBOX_BUSY = "The lab is busy. Your draft is kept, so apply it again in a moment."
 MOVED = "The lab changed on another device."
 MISSING = "There is no such lab."
 
@@ -96,12 +98,12 @@ def _opened(lab: Lab, known: Scenarios) -> OpenedLab:
 NO_NULL = r"^[^\x00]*$"
 
 
-class WorkerEdit(BaseModel):
+class DraftEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    code: str = Field(max_length=65_536, pattern=NO_NULL)
+    draft: str = Field(max_length=65_536, pattern=NO_NULL)
     # the version the edit was made on
-    version: int
+    draft_version: int
 
 
 class InputEdit(BaseModel):
@@ -116,15 +118,60 @@ class Saved(BaseModel):
 
 
 @router.put("/labs/{lab_id}/workers/{part_id}")
-def worker_saved(lab_id: str, part_id: str, body: WorkerEdit, root: Root, user_id: UserId) -> Saved:
+def draft_saved(lab_id: str, part_id: str, body: DraftEdit, root: Root, user_id: UserId) -> Saved:
+    edit = body.draft, body.draft_version
     try:
-        return Saved(
-            version=LabStore(root).save_worker(user_id, lab_id, part_id, body.code, body.version)
-        )
+        return Saved(version=LabStore(root).save_draft(user_id, lab_id, part_id, *edit))
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
+
+
+class Refused(BaseModel):
+    """`detail` holds every reason's text, as each refusal's does."""
+
+    detail: str
+    reasons: list[Reason]
+
+
+def _refused(invalid: InvalidSystem) -> JSONResponse:
+    refused = Refused(detail=str(invalid), reasons=list(invalid.reasons))
+    return JSONResponse(refused.model_dump(), 422)
+
+
+class DraftApply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # of the draft the page shows, which is the one applied
+    draft_version: int
+
+
+# async: loading the code waits on the broker, `api/README.md`, Routes that wait
+@router.post(
+    "/labs/{lab_id}/workers/{part_id}/apply",
+    response_model=EditedWorker,
+    responses={422: {"model": Refused}},
+)
+async def draft_applied(
+    lab_id: str, part_id: str, body: DraftApply, root: Root, user_id: UserId
+) -> EditedWorker | JSONResponse:
+    broker = os.environ.get("CLIMB_BROKER")
+    try:
+        return await applied(
+            LabStore(root), user_id, lab_id, part_id, body.draft_version, broker=broker
+        )
+    except InvalidSystem as invalid:
+        return _refused(invalid)
+    except LabMissing:
+        raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
+    except SandboxBusy:
+        raise HTTPException(503, SANDBOX_BUSY) from None
+    except SessionFailed as fault:
+        logger.warning("a lab's code got no sandbox: %s", fault)
+        raise HTTPException(503, "The sandbox did not load the code. Try again.") from fault
 
 
 @router.put("/labs/{lab_id}/inputs/{part_id}")
@@ -163,14 +210,6 @@ class LabSend(BaseModel):
     versions: Versions
 
 
-class Refused(BaseModel):
-    """`detail` holds every reason's text, as each refusal's does."""
-
-    detail: str
-    reasons: list[Reason]
-
-
-# async: loading the code waits on the broker, `api/README.md`, Routes that wait
 @router.post(
     "/labs/{lab_id}/requests", response_model=RecordedRequest, responses={422: {"model": Refused}}
 )
@@ -186,17 +225,13 @@ async def requested(
             broker=os.environ.get("CLIMB_BROKER"),
         )
     except InvalidSystem as invalid:
-        refused = Refused(detail=str(invalid), reasons=list(invalid.reasons))
-        return JSONResponse(refused.model_dump(), 422)
+        return _refused(invalid)
     except LabMissing:
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
     except Busy:
         raise HTTPException(409, BUSY) from None
-    except SessionFailed as fault:
-        logger.warning("a lab request got no sandbox: %s", fault)
-        raise HTTPException(503, "The sandbox did not start the request. Try again.") from fault
 
 
 @router.get("/labs/{lab_id}/requests/latest")

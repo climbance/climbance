@@ -1,4 +1,25 @@
 {
+  "$defs": {
+    "WorkerInput": {
+      "description": "A parameter of a worker's function. One with a default is `optional`.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "WorkerInput",
+      "type": "object"
+    }
+  },
   "description": "A seeded challenge. `system` names its parts by name, and is read\nthrough `climb.lab.system`.",
   "properties": {
     "description": {
@@ -38,6 +59,16 @@
     "title": {
       "title": "Title",
       "type": "string"
+    },
+    "worker_inputs": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/WorkerInput"
+        },
+        "type": "array"
+      },
+      "title": "Worker Inputs",
+      "type": "object"
     }
   },
   "required": [
@@ -47,6 +78,7 @@
     "goal",
     "system",
     "inputs",
+    "worker_inputs",
     "draft",
     "position",
     "retired"

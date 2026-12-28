@@ -1,14 +1,30 @@
 {
   "$defs": {
     "EditedWorker": {
+      "description": "`code` is what a request runs, and `inputs` are that code's own. `draft`\nis the code as typed, which may not load.",
       "properties": {
         "code": {
           "title": "Code",
           "type": "string"
         },
+        "draft": {
+          "title": "Draft",
+          "type": "string"
+        },
+        "draft_version": {
+          "title": "Draft Version",
+          "type": "integer"
+        },
         "id": {
           "title": "Id",
           "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/WorkerInput"
+          },
+          "title": "Inputs",
+          "type": "array"
         },
         "name": {
           "title": "Name",
@@ -23,7 +39,10 @@
         "id",
         "name",
         "code",
-        "version"
+        "version",
+        "inputs",
+        "draft",
+        "draft_version"
       ],
       "title": "EditedWorker",
       "type": "object"
@@ -143,6 +162,25 @@
         "y"
       ],
       "title": "Place",
+      "type": "object"
+    },
+    "WorkerInput": {
+      "description": "A parameter of a worker's function. One with a default is `optional`.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "WorkerInput",
       "type": "object"
     }
   },

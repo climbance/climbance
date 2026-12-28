@@ -33,6 +33,7 @@ from climb.lab.table import (
     lab_revision_workers,
     lab_revisions,
     lab_values,
+    lab_worker_inputs,
     lab_workers,
     labs,
 )
@@ -341,6 +342,7 @@ def _erase(conn: Connection, user_id: str) -> dict[str, int]:
         (lab_revisions, lab_revisions.c.lab_id.in_(owned)),
         (lab_connections, lab_connections.c.lab_id.in_(owned)),
         (lab_inputs, lab_inputs.c.lab_id.in_(owned)),
+        (lab_worker_inputs, lab_worker_inputs.c.lab_id.in_(owned)),
         (lab_workers, lab_workers.c.lab_id.in_(owned)),
         (lab_parts, lab_parts.c.lab_id.in_(owned)),
         (labs, labs.c.user_id == user_id),

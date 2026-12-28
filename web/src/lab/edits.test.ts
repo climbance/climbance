@@ -13,9 +13,10 @@ function held() {
     ['a', { text: 'code', version: 1 }],
     ['text', { text: 'hello', version: 1 }],
   ])
+  let code = { text: 'code', version: 1 }
   const lab = (id = 'l1'): Lab => ({
     id, user_id: 'u-4f9c2a', created_at: '', scenario: 'open-lab', client_id: null, clock: 0, output: 'a', connections: [], places: { parts: {} },
-    workers: [{ id: 'a', name: 'first', code: parts.get('a')!.text, version: parts.get('a')!.version }],
+    workers: [{ id: 'a', name: 'first', code: code.text, version: code.version, inputs: [], draft: parts.get('a')!.text, draft_version: parts.get('a')!.version }],
     inputs: [{ id: 'text', name: 'words', kind: 'text', ...parts.get('text')! }],
   })
   const save = vi.fn<Account['save']>(async (_, { id }, text, version) => {
@@ -23,8 +24,15 @@ function held() {
     parts.set(id, { text, version: version + 1 })
     return version + 1
   })
-  const open = (id?: string) => new Edits(lab(id), { read: async () => lab(id), save })
-  return { parts, save, open }
+  const apply = vi.fn<Account['apply']>(async (_, { id }, version) => {
+    const { text, version: now } = parts.get(id)!
+    if (now !== version) return null
+    if (text === 'broken') return { refused: 'line 1' }
+    if (text !== code.text) code = { text, version: code.version + 1 }
+    return code
+  })
+  const open = (id?: string) => new Edits(lab(id), { read: async () => lab(id), save, apply })
+  return { parts, save, apply, open }
 }
 const shown = (edits: Edits, name = 'worker-a') => edits.parts.get(name)!
 
@@ -114,7 +122,7 @@ it('takes another device’s edit of a part left alone here', async () => {
   expect(shown(edits)).toMatchObject({ text: 'theirs', replaced: 1 })
   expect(edits.conflicts()).toEqual([])
   expect(parts.get('text')!.text).toBe('mine')
-  expect(edits.versions()).toEqual({ workers: { a: 2 }, inputs: { text: 2 } })
+  expect(edits.versions()).toEqual({ workers: { a: 1 }, inputs: { text: 2 } })
 })
 
 it('stops at a refusal that names no newer version', async () => {
@@ -125,4 +133,51 @@ it('stops at a refusal that names no newer version', async () => {
   await edits.flush()
   expect(save).toHaveBeenCalledTimes(1)
   expect(edits.failed).toContain('Reload')
+})
+
+it('applies the saved draft, and the text a request runs stays until then', async () => {
+  const { save, apply, open } = held()
+  const edits = open()
+  edits.edit(A, 'mine')
+  await edits.flush()
+  expect(shown(edits)).toMatchObject({ text: 'mine', applied: { text: 'code', version: 1 } })
+  expect(await edits.apply(A)).toEqual({ ended: 'applied' })
+  expect(shown(edits).applied).toEqual({ text: 'mine', version: 2 })
+  expect(edits.versions().workers).toEqual({ a: 2 })
+  // nothing is left to apply
+  await edits.apply(A)
+  expect([save, apply].map((each) => each.mock.calls.length)).toEqual([1, 1])
+})
+
+it('applies what was typed during an apply with the next one', async () => {
+  const { apply, open } = held()
+  const edits = open()
+  edits.edit(A, 'first')
+  const first = edits.apply(A)
+  await edits.flush()
+  edits.edit(A, 'second')
+  await Promise.all([first, edits.apply(A)])
+  expect(apply.mock.calls.map(([, , version]) => version)).toEqual([2, 3])
+  expect(shown(edits).applied).toEqual({ text: 'second', version: 3 })
+})
+
+it('keeps the draft where an apply is refused or fails', async () => {
+  const { parts, save, apply, open } = held()
+  const edits = open()
+  edits.edit(A, 'broken')
+  expect(await edits.apply(A)).toEqual({ ended: 'refused', why: 'line 1', text: 'broken' })
+  edits.edit(A, 'mended')
+  apply.mockRejectedValueOnce(new Error('The lab is busy.'))
+  expect(await edits.apply(A)).toEqual({ ended: 'failed', why: 'The lab is busy.' })
+  expect(shown(edits)).toMatchObject({ text: 'mended', applied: { text: 'code' } })
+  // a draft that is not saved is not applied
+  edits.edit(A, 'offline')
+  save.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  expect(await edits.apply(A)).toMatchObject({ ended: 'failed' })
+  expect(apply).toHaveBeenCalledTimes(2)
+  // another device's draft is shown before it is applied
+  await edits.flush()
+  parts.set('a', { text: 'theirs', version: 9 })
+  expect(await edits.apply(A)).toEqual({ ended: 'moved' })
+  expect(shown(edits).text).toBe('theirs')
 })

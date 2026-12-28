@@ -22,7 +22,7 @@ from climb.lab.recorded import RecordedRequest, RecordedTexts, read, read_texts
 from climb.lab.session import SessionFailed
 from climb.lab.steps import AlreadyRecorded, Busy, LabSteps, RequestOver
 from climb.lab.store import LabHistory
-from climb.lab.system import InvalidSystem, Reason, accepted
+from climb.lab.system import InvalidSystem, Reason, runnable
 from climb.schema.lab import LabRequest, RequestState
 from climb.storage import Database
 
@@ -95,10 +95,10 @@ class LabRuns:
         fits(inputs)
         if lab_id in self._live:
             raise Busy(lab_id)
-        # held from here, so a second send meanwhile loads no code
+        runnable(system, {each.id: each.inputs for each in lab.workers})
+        # held from here, so a second send meanwhile is refused
         live = self._live[lab_id] = Live(client_id)
         try:
-            await accepted(system, broker=broker)
             live.request_id, plan = await run_sync(
                 self._steps.begin, lab_id, client_id, system, inputs
             )

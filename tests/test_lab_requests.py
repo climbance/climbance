@@ -25,6 +25,7 @@ from test_lab_system import (
     scenario,
     send,
     sent,
+    taken,
     versions,
 )
 
@@ -33,6 +34,7 @@ from climb.api.context import SESSION_COOKIE
 from climb.lab import flow, running
 from climb.lab.current import LabStore, filled
 from climb.lab.session import SessionFailed
+from climb.lab.steps import LabSteps
 from climb.lab.store import OUTPUT_KEPT
 from climb.lab.table import lab_requests, lab_revisions, labs
 from climb.log import erased, named, opened, whole_log
@@ -130,7 +132,7 @@ def test_a_repeated_send_answers_from_the_record(lab, database, monkeypatch):
     """Even once the lab was edited, since the first send ran."""
     first = run(lab, SINGLE)
     laid(lab, CHAIN)
-    monkeypatch.setattr(running, "accepted", None)
+    monkeypatch.setattr(running, "runnable", None)
 
     assert sent(lab).json() == first
     assert counted(database, lab_requests) == 1
@@ -305,7 +307,9 @@ def test_a_fast_forward_midway_reaches_a_page_that_watches(watched):
     root = f"/api/labs/{latest_lab(laptop)}"
     code = "import time\n\n\ndef split(report):\n    time.sleep(1)\n    return []\n"
     splitter = id_of(current(phone), "splitter")
-    phone.put(f"{root}/workers/{splitter}", json={"code": code, "version": 1})
+    phone.put(f"{root}/workers/{splitter}", json={"draft": code, "draft_version": 1})
+    applying = phone.post(f"{root}/workers/{splitter}/apply", json={"draft_version": 2})
+    assert applying.status_code == 200
     with laptop.stream("GET", f"{root}/changes") as stream:
         changes = told(stream)
         assert next(changes) is None
@@ -347,11 +351,8 @@ def test_another_user_neither_changes_nor_watches_a_request(lab, database):
     assert other.get(f"{root}/changes").status_code == 404
 
 
-def test_a_refused_system_and_a_failed_sandbox_leave_no_record(lab, database, monkeypatch):
+def test_a_refused_system_leaves_no_record(lab, database):
     assert send(lab, built({"add": ADD}, output="add")).status_code == 422
-    monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
-    assert send(lab, SINGLE).status_code == 503
-
     assert (counted(database, lab_requests), counted(database, lab_revisions)) == (0, 1)
 
 
@@ -388,7 +389,7 @@ def test_an_error_with_a_null_character_is_recorded(lab):
 
 
 def test_inputs_over_the_limit_are_refused_before_a_worker_runs(lab, monkeypatch):
-    monkeypatch.setattr(running, "accepted", None)
+    monkeypatch.setattr(running, "runnable", None)
 
     assert send(lab, SINGLE, n="x" * running.INPUTS_BYTES).status_code == 422
 
@@ -453,7 +454,7 @@ def test_each_lab_keeps_its_own_history(lab, database):
                 id=second_id, created_at=func.now(), user_id=USER, scenario="s", output="b"
             )
         )
-        filled(conn, second_id, CHAIN, {"n": 3})
+        filled(conn, second_id, CHAIN, {"n": 3}, taken(CHAIN))
     path = f"/api/labs/{second_id}/requests"
     assert lab.get(f"{path}/latest").json() is None
 
@@ -482,7 +483,8 @@ def test_the_lab_joins_the_export_and_the_erasure(lab, database):
         "lab_operations": 2, "lab_requests": 1,
         "lab_revision_connections": 5, "lab_revision_parts": 7,
         "lab_revision_workers": 4, "lab_revisions": 2,
-        "lab_connections": 2, "lab_inputs": 1, "lab_workers": 2, "lab_parts": 3,
+        "lab_connections": 2, "lab_inputs": 1,
+        "lab_worker_inputs": 3, "lab_workers": 2, "lab_parts": 3,
     }  # fmt: skip
     assert latest(lab).json() is None
     assert latest(browsing(database, OTHER)).json() == kept
@@ -507,15 +509,20 @@ def test_a_revision_names_an_output_among_its_workers(lab, database):
         conn.execute(text(f"INSERT INTO lab_revisions ({columns}) {row}"))
 
 
-def test_a_send_whose_connection_dropped_is_recorded(database, serve):
-    slow = "import time\n\ntime.sleep(1)\n\n\ndef a(n):\n    return n\n"
+def test_a_send_whose_connection_dropped_is_recorded(database, serve, monkeypatch):
+    begin = LabSteps.begin
+
+    def slow(*given):
+        time.sleep(1)
+        return begin(*given)
+
+    monkeypatch.setattr(LabSteps, "begin", slow)
     named(database, USER)
     client = httpx.Client(
         base_url=serve(create_app(database, features=["lab"])),
         cookies={SESSION_COOKIE: opened(database, USER)},
     )
-    system = built({"a": slow}, "n > a.n", output="a")
-    held = LabStore(database).created(USER, scenario(system), "c1")
+    held = LabStore(database).created(USER, scenario(SINGLE), "c1")
     assert held is not None
     lab_id, shown = held.id, versions(held.model_dump())
     with client:
@@ -530,4 +537,4 @@ def test_a_send_whose_connection_dropped_is_recorded(database, serve):
             "state"
         ) != "finished" and time.monotonic() < deadline:
             time.sleep(0.05)
-    assert kept["output"] == 3
+    assert kept["output"] == 4

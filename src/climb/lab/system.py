@@ -4,7 +4,7 @@
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from graphlib import CycleError, TopologicalSorter
 from typing import Annotated
 
@@ -12,10 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from climb.ids import new_id
 from climb.lab.session import Loaded, opened
+from climb.schema.lab import WorkerInput
 
 # no null character, which a text column refuses
 type Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[^\x00]+$")]
 type Code = Annotated[str, Field(max_length=65_536)]
+# by the worker's id
+type WorkerInputs = Mapping[str, list[WorkerInput]]
 
 
 class Reason(BaseModel):
@@ -89,14 +92,40 @@ class System(BaseModel):
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-async def accepted(system: System, *, broker: str | None = None) -> None:
-    """Refuses a system that cannot run, once a session has loaded its code."""
+async def accepted(system: System, *, broker: str | None = None) -> WorkerInputs:
+    """Each worker's inputs, by its id, once a session has loaded its code.
+    Refuses a system that cannot run."""
     operation_order(system)
     # the sandbox knows a worker by its name, which its errors say
     called = {system.name_of(each): code for each, code in system.workers.items()}
     async with opened(called, broker=broker) as session:
         loaded = {each: session.loaded[system.name_of(each)] for each in system.workers}
-        _refuse(_unfit(system, loaded))
+    problems: list[Reason] = []
+    for part, worker in loaded.items():
+        if worker.error is not None:
+            problems.append(_unloaded(system.name_of(part), part, worker))
+        else:
+            problems += _unfit(system, part, worker.parameters)
+    _refuse(problems)
+    return {part: worker.parameters for part, worker in loaded.items()}
+
+
+async def inputs_of(
+    part: str, name: str, code: str, *, broker: str | None = None
+) -> list[WorkerInput]:
+    """The inputs of one worker's code. Refuses code that cannot load."""
+    async with opened({name: code}, broker=broker) as session:
+        worker = session.loaded[name]
+    if worker.error is not None:
+        raise InvalidSystem(_unloaded(name, part, worker))
+    return worker.parameters
+
+
+def runnable(system: System, inputs: WorkerInputs) -> None:
+    """Refuses a system that cannot run, from the inputs its code is known to
+    have."""
+    operation_order(system)
+    _refuse([each for part in system.workers for each in _unfit(system, part, inputs[part])])
 
 
 def operation_order(system: System) -> list[str]:
@@ -145,26 +174,26 @@ def _misdescribed(system: System) -> list[Reason]:
     return problems
 
 
-def _unfit(system: System, loaded: Mapping[str, Loaded]) -> list[Reason]:
-    """Where the connections and the workers' own inputs disagree."""
-    problems: list[Reason] = []
-    for part, worker in loaded.items():
-        name = system.name_of(part)
-        if worker.error is not None:
-            said = f"{name} did not load: {worker.error}"
-            problems.append(Reason(text=said, worker=None if worker.unreached else part))
-            continue
-        connected = {each.input for each in system.connections if each.worker == part}
-        problems += [
-            Reason(text=f"{name} has no connection to its input {each}.", worker=part)
-            for each in worker.inputs
-            if each not in connected and each not in worker.optional
-        ]
-        problems += [
+def _unloaded(name: str, part: str, worker: Loaded) -> Reason:
+    said = f"{name} did not load: {worker.error}"
+    return Reason(text=said, worker=None if worker.unreached else part)
+
+
+def _unfit(system: System, part: str, inputs: Sequence[WorkerInput]) -> list[Reason]:
+    """Where the connections and one worker's own inputs disagree."""
+    name = system.name_of(part)
+    connected = {each.input for each in system.connections if each.worker == part}
+    return [
+        *(
+            Reason(text=f"{name} has no connection to its input {each.name}.", worker=part)
+            for each in inputs
+            if each.name not in connected and not each.optional
+        ),
+        *(
             Reason(
                 text=f"A connection ends at {name}'s input {each}, which its code does not have.",
                 worker=part,
             )
-            for each in sorted(connected - set(worker.inputs))
-        ]
-    return problems
+            for each in sorted(connected - {each.name for each in inputs})
+        ),
+    ]

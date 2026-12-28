@@ -2628,8 +2628,8 @@
     },
     "/api/labs/{lab_id}/workers/{part_id}": {
       "put": {
-        "summary": "Worker Saved",
-        "operationId": "worker_saved_api_labs__lab_id__workers__part_id__put",
+        "summary": "Draft Saved",
+        "operationId": "draft_saved_api_labs__lab_id__workers__part_id__put",
         "parameters": [
           {
             "name": "lab_id",
@@ -2655,7 +2655,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WorkerEdit"
+                "$ref": "#/components/schemas/DraftEdit"
               }
             }
           }
@@ -2680,6 +2680,64 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/labs/{lab_id}/workers/{part_id}/apply": {
+      "post": {
+        "summary": "Draft Applied",
+        "operationId": "draft_applied_api_labs__lab_id__workers__part_id__apply_post",
+        "parameters": [
+          {
+            "name": "lab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Id"
+            }
+          },
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Part Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftApply"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditedWorker"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refused"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -5635,6 +5693,20 @@
         ],
         "title": "Deleting"
       },
+      "DraftApply": {
+        "properties": {
+          "draft_version": {
+            "type": "integer",
+            "title": "Draft Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_version"
+        ],
+        "title": "DraftApply"
+      },
       "DraftCount": {
         "properties": {
           "state": {
@@ -5664,6 +5736,27 @@
         ],
         "title": "DraftCount"
       },
+      "DraftEdit": {
+        "properties": {
+          "draft": {
+            "type": "string",
+            "maxLength": 65536,
+            "pattern": "^[^\\x00]*$",
+            "title": "Draft"
+          },
+          "draft_version": {
+            "type": "integer",
+            "title": "Draft Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft",
+          "draft_version"
+        ],
+        "title": "DraftEdit"
+      },
       "EditedWorker": {
         "properties": {
           "id": {
@@ -5681,6 +5774,21 @@
           "version": {
             "type": "integer",
             "title": "Version"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "draft": {
+            "type": "string",
+            "title": "Draft"
+          },
+          "draft_version": {
+            "type": "integer",
+            "title": "Draft Version"
           }
         },
         "type": "object",
@@ -5688,9 +5796,13 @@
           "id",
           "name",
           "code",
-          "version"
+          "version",
+          "inputs",
+          "draft",
+          "draft_version"
         ],
-        "title": "EditedWorker"
+        "title": "EditedWorker",
+        "description": "`code` is what a request runs, and `inputs` are that code's own. `draft`\nis the code as typed, which may not load."
       },
       "ErrorReport": {
         "properties": {
@@ -11924,7 +12036,7 @@
           "inputs"
         ],
         "title": "Versions",
-        "description": "The version of each part a page shows, by the part's id."
+        "description": "The version of each part a page shows, by the part's id. A worker's is\nthat of its applied code."
       },
       "Waiting": {
         "properties": {
@@ -11974,26 +12086,24 @@
         ],
         "title": "WaitingPass"
       },
-      "WorkerEdit": {
+      "WorkerInput": {
         "properties": {
-          "code": {
+          "name": {
             "type": "string",
-            "maxLength": 65536,
-            "pattern": "^[^\\x00]*$",
-            "title": "Code"
+            "title": "Name"
           },
-          "version": {
-            "type": "integer",
-            "title": "Version"
+          "optional": {
+            "type": "boolean",
+            "title": "Optional",
+            "default": false
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "code",
-          "version"
+          "name"
         ],
-        "title": "WorkerEdit"
+        "title": "WorkerInput",
+        "description": "A parameter of a worker's function. One with a default is `optional`."
       },
       "WorkerRevision": {
         "properties": {

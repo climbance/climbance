@@ -62,6 +62,7 @@ flowchart LR
             lab_revision_workers
             lab_revisions
             lab_values
+            lab_worker_inputs
             lab_workers
             labs
         end
@@ -203,6 +204,7 @@ flowchart LR
     lab_revisions --> labs
     lab_values --> lab_operations
     lab_values --> lab_requests
+    lab_worker_inputs --> lab_workers
     lab_workers --> lab_parts
     labs --> lab_workers
     lesson_marks --> lessons
@@ -294,6 +296,7 @@ flowchart LR
 | `lab_revision_workers` | Lab | (`revision_id`, `id`) → `lab_revision_parts` |
 | `lab_revisions` | Lab | (`id`, `output`) → `lab_revision_workers`, `lab_id` → `labs` |
 | `lab_values` | Lab | `operation_id` → `lab_operations`, `request_id` → `lab_requests` |
+| `lab_worker_inputs` | Lab | (`lab_id`, `worker`) → `lab_workers` |
 | `lab_workers` | Lab | (`lab_id`, `id`) → `lab_parts` |
 | `labs` | Lab | (`id`, `output`) → `lab_workers`, `user_id` → `users` |
 | `lesson_marks` | Knowledge log | `lesson_id` → `lessons`, `user_id` → `users` |

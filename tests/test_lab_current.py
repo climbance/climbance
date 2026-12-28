@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from helpers import authoring, browsing
 from pydantic import ValidationError
@@ -16,8 +18,13 @@ from test_lab_system import (
     sent,
     versions,
 )
+from websockets.sync.client import connect
 
+from climb.broker import create_app as create_broker
+from climb.broker.container import LAB_ENTRY
+from climb.lab import applying
 from climb.lab.challenges import ScenarioStore
+from climb.lab.current import LabStore
 from climb.lab.open_lab import OPEN_LAB
 from climb.lab.scenario import ScenarioType
 from climb.lab.table import lab_challenges, lab_parts, labs
@@ -76,16 +83,16 @@ def create(client, scenario_id: str, client_id: str):
 def test_labs_from_two_scenarios_are_edited_apart(lab):
     known(lab, scenario())
     free, task = create(lab, "open-lab", "c1").json(), create(lab, "add-one", "c2").json()
-    edit = {"code": "mine", "version": 1}
+    edit = {"draft": "mine", "draft_version": 1}
     path = f"/api/labs/{task['id']}/workers/{id_of(task, 'add')}"
     assert lab.put(path, json=edit).status_code == 200
 
     assert lab.get(f"/api/labs/{free['id']}").json() == free
-    assert lab.get(f"/api/labs/{task['id']}").json()["workers"][0]["code"] == "mine"
+    assert lab.get(f"/api/labs/{task['id']}").json()["workers"][0]["draft"] == "mine"
     assert (free["about"]["goal"], task["about"]["goal"]) == (None, "Every sum is right.")
     # a second start of the same scenario keeps the first
     again = create(lab, "add-one", "c3").json()
-    assert again["id"] != task["id"] and again["workers"][0]["version"] == 1
+    assert again["id"] != task["id"] and again["workers"][0]["draft_version"] == 1
 
 
 def test_a_create_sent_twice_makes_one_lab(lab, database):
@@ -189,6 +196,21 @@ def test_a_scenario_with_a_wrong_goal_or_inputs_is_refused(wrong):
         scenario(**wrong)
 
 
+def save(client, part: str, draft: str, version: int = 1):
+    return put(client, f"workers/{part}", json={"draft": draft, "draft_version": version})
+
+
+def apply(client, part: str, version: int):
+    path = f"/api/labs/{current(client)['id']}/workers/{part}/apply"
+    return client.post(path, json={"draft_version": version})
+
+
+def edited(client, part: str, code: str) -> None:
+    """The part's code, saved and applied."""
+    saved = save(client, part, code, held(client)[part]["draft_version"]).json()
+    assert apply(client, part, saved["version"]).status_code == 200
+
+
 def test_an_input_is_typed_as_its_sample_is(lab):
     laid(lab, CHAIN, n=[1])
     assert (held(lab)["n"]["kind"], held(lab)["n"]["text"]) == ("json", "[\n  1\n]")
@@ -196,39 +218,169 @@ def test_an_input_is_typed_as_its_sample_is(lab):
     assert (held(lab)["n"]["kind"], held(lab)["n"]["text"]) == ("text", "words")
 
 
-def test_a_saved_edit_is_what_the_next_visit_opens_and_the_next_request_runs(lab):
-    laid(lab, SINGLE)
-    code = "def add(n):\n    return n + 10\n"
-    assert put(lab, "workers/add", json={"code": code, "version": 1}).json() == {"version": 2}
+def test_a_request_runs_applied_code_and_leaves_the_other_draft(lab):
+    """Two functions were edited, and one of them applied."""
+    laid(lab, CHAIN)
+    code = "def a(n):\n    return n + 10\n"
+    assert save(lab, "a", code).json() == {"version": 2}
+    assert save(lab, "b", "def b(n):\n    return 0\n").json() == {"version": 2}
     assert put(lab, "inputs/n", json={"text": "5", "version": 1}).status_code == 200
+    applied = apply(lab, "a", 2)
 
-    assert (held(lab)["add"]["code"], held(lab)["n"]["text"]) == (code, "5")
+    a, b = held(lab)["a"], held(lab)["b"]
+    assert applied.json() == a
+    assert (a["code"], a["draft"], a["version"], a["draft_version"]) == (code, code, 2, 2)
+    assert (b["code"], b["version"]) == (CHAIN.workers["b"], 1) and "return 0" in b["draft"]
     sent(lab)
-    assert ended(lab)["output"] == 15
+    assert ended(lab)["output"] == 30
+
+
+def test_applying_stores_the_inputs_of_the_code(lab):
+    laid(lab, SINGLE)
+    assert held(lab)["add"]["inputs"] == [
+        {"name": "n", "optional": False}, {"name": "by", "optional": True}
+    ]  # fmt: skip
+    edited(lab, "add", "def add(n, *more, step=1, other):\n    return n\n")
+
+    assert held(lab)["add"]["inputs"] == [
+        {"name": "n", "optional": False},
+        {"name": "step", "optional": True},
+        {"name": "other", "optional": False},
+    ]
+    refused = sent(lab)
+    assert refused.status_code == 422
+    assert refused.json()["detail"] == "add has no connection to its input other."
+
+
+@pytest.mark.parametrize(
+    ("code", "said"),
+    [
+        ("def add(n):\n    return n\n\ndef oops(:\n", 'File "<add>", line 4'),
+        ("import re\n\nre.gone\n\ndef add(n):\n    return n\n", 'File "<add>", line 3'),
+        ("x = 1\n", "this code has none"),
+    ],
+)
+def test_code_that_cannot_load_is_refused_with_its_line(lab, code, said):
+    """The draft stays, and requests run the code from before."""
+    laid(lab, SINGLE)
+    save(lab, "add", code)
+    refused = apply(lab, "add", 2)
+
+    (reason,) = refused.json()["reasons"]
+    assert (refused.status_code, reason["worker"]) == (422, "add") and said in reason["text"]
+    add = held(lab)["add"]
+    assert (add["code"], add["draft"], add["version"]) == (SINGLE.workers["add"], code, 1)
+    sent(lab)
+    assert ended(lab)["output"] == 4
+
+
+@pytest.fixture
+def full(serve):
+    """A broker whose one lab slot is taken."""
+    app = create_broker(
+        clear=lambda: None, pull=lambda: None, stop=lambda _: None,
+        lab_spawn=lambda _: [sys.executable, "-c", LAB_ENTRY],
+        lab_slots=1, wait_seconds=0.1,
+    )  # fmt: skip
+    base = serve(app)
+    with connect(base.replace("http", "ws", 1) + "/lab-run") as holding:
+        holding.send('{"workers": {}, "limit_ms": 1000}')
+        assert "ready" in str(holding.recv())
+        yield base
+
+
+def test_an_apply_that_gets_no_slot_says_so_and_keeps_the_draft(lab, monkeypatch, full):
+    laid(lab, SINGLE)
+    code = "def add(n):\n    return 0\n"
+    save(lab, "add", code)
+    monkeypatch.setenv("CLIMB_BROKER", full)
+    busy = apply(lab, "add", 2)
+
+    assert busy.status_code == 503 and "The lab is busy." in busy.json()["detail"]
+    assert (held(lab)["add"]["draft"], held(lab)["add"]["version"]) == (code, 1)
+
+
+def test_an_apply_with_no_sandbox_says_nothing_of_the_server(lab, monkeypatch):
+    laid(lab, SINGLE)
+    save(lab, "add", "def add(n):\n    return 0\n")
+    monkeypatch.setenv("CLIMB_BROKER", "http://127.0.0.1:9")
+    failed = apply(lab, "add", 2)
+    assert failed.status_code == 503 and "127.0.0.1" not in failed.text
+
+
+def test_an_apply_of_a_draft_the_page_does_not_show_is_refused(lab):
+    laid(lab, SINGLE)
+    save(lab, "add", "def add(n):\n    return 0\n")
+    assert apply(lab, "add", 1).status_code == 409
+    assert held(lab)["add"]["version"] == 1
+
+
+def test_an_apply_repeated_after_its_answer_was_lost_changes_nothing(lab):
+    laid(lab, SINGLE)
+    save(lab, "add", "def add(n):\n    return 0\n")
+    first = apply(lab, "add", 2)
+    assert first.json()["version"] == 2 and apply(lab, "add", 2).json() == first.json()
+
+
+def test_a_draft_typed_while_the_code_loads_is_not_applied(lab, monkeypatch):
+    laid(lab, SINGLE)
+    save(lab, "add", "def add(n):\n    return 0\n")
+    load, root, lab_id = applying.inputs_of, lab.app.state.root, current(lab)["id"]
+
+    async def typed(*given, **where):
+        LabStore(root).save_draft(USER, lab_id, "add", "half", 2)
+        return await load(*given, **where)
+
+    monkeypatch.setattr(applying, "inputs_of", typed)
+    answer = apply(lab, "add", 2).json()
+    assert (answer["draft"], answer["draft_version"]) == ("half", 3)
+    assert "return 0" in answer["code"]
+
+
+def test_of_two_devices_applying_at_once_the_first_stands(lab, monkeypatch):
+    laid(lab, SINGLE)
+    save(lab, "add", "def add(n):\n    return 0\n")
+    load, root, lab_id = applying.inputs_of, lab.app.state.root, current(lab)["id"]
+
+    async def other(*given, **where):
+        LabStore(root).apply_code(USER, lab_id, "add", "def add(n):\n    return 9\n", [], 1)
+        return await load(*given, **where)
+
+    monkeypatch.setattr(applying, "inputs_of", other)
+    assert apply(lab, "add", 2).status_code == 409
+    assert "return 9" in held(lab)["add"]["code"]
+
+
+def test_a_draft_from_another_device_does_not_block_a_request(lab):
+    lab_id = laid(lab, SINGLE)
+    shown = versions(current(lab))
+    save(lab, "add", "half")
+    path = f"/api/labs/{lab_id}/requests"
+    assert lab.post(path, json={"client_id": "c1", "versions": shown}).status_code == 200
+    assert ended(lab)["output"] == 4
 
 
 def test_a_save_from_an_older_version_is_refused(lab):
     """Two devices edited one worker, and the first save stands."""
     laid(lab, CHAIN)
-    assert put(lab, "workers/a", json={"code": "mine", "version": 1}).status_code == 200
+    assert save(lab, "a", "mine").status_code == 200
 
-    assert put(lab, "workers/a", json={"code": "theirs", "version": 1}).status_code == 409
-    assert held(lab)["a"]["code"] == "mine"
+    assert save(lab, "a", "theirs").status_code == 409
+    assert held(lab)["a"]["draft"] == "mine"
     # another part moved on its own
-    assert put(lab, "workers/b", json={"code": "b", "version": 1}).status_code == 200
+    assert save(lab, "b", "b").status_code == 200
 
 
 def test_a_save_repeated_after_its_answer_was_lost_changes_nothing(lab):
     laid(lab, SINGLE)
     for _ in range(2):
-        answer = put(lab, "workers/add", json={"code": "mine", "version": 1})
-        assert answer.json() == {"version": 2}
+        assert save(lab, "add", "mine").json() == {"version": 2}
 
 
 def test_a_request_from_an_older_page_is_refused(lab):
     """It would run code the page does not show."""
     lab_id = laid(lab, SINGLE)
-    put(lab, "workers/add", json={"code": "def add(n):\n    return 0\n", "version": 1})
+    edited(lab, "add", "def add(n):\n    return 0\n")
     stale = {"workers": {"add": 1}, "inputs": {"n": 1}}
 
     refused = lab.post(f"/api/labs/{lab_id}/requests", json={"client_id": "c1", "versions": stale})
@@ -239,24 +391,27 @@ def test_a_request_from_an_older_page_is_refused(lab):
 def test_a_part_the_lab_lacks_and_a_null_character_are_refused(lab):
     laid(lab, SINGLE)
 
-    assert put(lab, "workers/gone", json={"code": "", "version": 1}).status_code == 404
-    assert put(lab, "workers/add", json={"code": "\0", "version": 1}).status_code == 422
+    assert save(lab, "gone", "").status_code == 404
+    assert apply(lab, "gone", 1).status_code == 404
+    assert save(lab, "add", "\0").status_code == 422
 
 
 def test_another_user_s_lab_reads_as_missing(lab, database):
     mine = current(lab)
     lab_id, ranker = mine["id"], id_of(mine, "ranker")
     other = browsing(database, OTHER)
-    edit = {"version": 1, "code": "mine"}
+    edit = {"draft_version": 1, "draft": "mine"}
     send = {"client_id": "c1", "versions": {"workers": {}, "inputs": {}}}
 
     assert current(other)["id"] != lab_id
     assert other.get(f"/api/labs/{lab_id}").status_code == 404
     assert other.put(f"/api/labs/{lab_id}/workers/{ranker}", json=edit).status_code == 404
+    applying = other.post(f"/api/labs/{lab_id}/workers/{ranker}/apply", json={"draft_version": 1})
+    assert applying.status_code == 404
     assert other.get(f"/api/labs/{lab_id}/requests/latest").status_code == 404
     assert other.get(f"/api/labs/{lab_id}/workers/{ranker}/revisions").status_code == 404
     assert other.post(f"/api/labs/{lab_id}/requests", json=send).status_code == 404
-    assert held(lab)["ranker"]["version"] == 1
+    assert held(lab)["ranker"]["draft_version"] == 1
 
 
 def codes(client, worker: str) -> list[tuple[int, str]]:
@@ -279,11 +434,11 @@ def test_a_worker_lists_each_code_that_ran_once(lab):
     ended(lab)
     first = held(lab)["a"]["code"]
     second = "def a(n):\n    return n + 10\n"
-    put(lab, "workers/a", json={"code": "unsent", "version": 1})
-    put(lab, "workers/a", json={"code": second, "version": 2})
+    edited(lab, "a", "def a(n):\n    return 'never ran'\n")
+    edited(lab, "a", second)
     sent(lab, "c2")
     ended(lab)
-    put(lab, "workers/a", json={"code": first, "version": 3})
+    edited(lab, "a", first)
     sent(lab, "c3")
     ended(lab)
 

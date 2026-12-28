@@ -64,7 +64,8 @@ order = ["<slug>", "<slug>"]
 names. It prints a summary, and exits with 1 when a challenge was refused.
 
 - **A challenge's system is checked as a request's is.** The check loads the
-  functions in a local subprocess and calls none of them.
+  functions in a local subprocess and calls none of them. The inputs it finds
+  are stored with the challenge, and each lab copies them.
 - **A refused challenge is reported with its reason, and the others are
   seeded.** The stored version of a refused challenge stays.
 - **A challenge whose folder is gone is retired.** Nobody can start it, and the

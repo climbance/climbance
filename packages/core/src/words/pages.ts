@@ -101,7 +101,7 @@ export const LAB_WORDS = {
   failed: 'failed',
   // by a refused send, before anything ran
   refused: 'cannot run',
-  edited: 'edited, not sent',
+  edited: { worker: 'edited, not applied', input: 'edited, not sent' },
   selected: 'selected',
   // whether the account holds the part as the page shows it
   saved: { saved: 'Saved', saving: 'Saving…', unsaved: 'Not saved yet: kept in this browser' },
@@ -113,7 +113,10 @@ export const LAB_WORDS = {
     mine: 'Keep mine',
     theirs: 'Use the saved one',
   },
-  // back to the code the latest request ran, or to code that ran before
+  // makes a function's draft the code requests run
+  apply: 'Apply',
+  reapply: 'The function changed on another device, and the page now shows it. Apply it again.',
+  // back to the applied code, or to code that ran before
   discard: 'Discard',
   undo: 'Undo',
   // of the latest change on the canvas, or of none
