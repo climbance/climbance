@@ -209,3 +209,48 @@ def test_two_removed_functions_of_one_name_do_not_come_back_together(lab):
     remove(lab, "two")
     refused = restore(lab, "one", "two").json()["detail"]
     assert refused == "The lab already has a part called function."
+
+
+def test_a_function_is_inserted_into_a_line_and_taken_out_again(lab):
+    laid(lab, CHAIN)
+    had = current(lab)["connections"]
+    into = {"inputs": [change("b.n", "a", "new")]}
+    out = {"inputs": [change("b.n", "new", "a")]}
+    for _ in range(2):
+        assert place(lab, source="a", changes=into).status_code == 200
+    inserted = {"n > a.n", "a > new.a", "new > b.n"}
+    assert lines(lab) == inserted
+    assert sent(lab).status_code == 200 and ended(lab)["output"] == 8
+
+    between = current(lab)["connections"]
+    for _ in range(2):
+        assert remove(lab, "new", changes=out).status_code == 200
+    assert current(lab)["connections"] == had
+    for _ in range(2):
+        assert restore(lab, "new", connections=between, changes=into).status_code == 200
+    assert lines(lab) == inserted
+
+
+def test_a_function_is_inserted_before_the_answer(lab):
+    laid(lab, SINGLE)
+    into = {"answer": {"old": "add", "new": "new"}}
+    assert place(lab, source="add", changes=into).json()["output"] == "new"
+    remove(lab, "new", changes={"answer": {"old": "new", "new": "add"}})
+    assert current(lab)["output"] == "add"
+    assert restore(lab, "new", answer="new", changes=into).json()["output"] == "new"
+
+
+def test_a_line_changed_since_takes_no_function_and_gives_none_back(lab):
+    laid(lab, CHAIN)
+    into = {"inputs": [change("b.n", "a", "new")]}
+    save(lab, change("b.n", "a", "n"))
+    assert place(lab, source="a", changes=into).status_code == 409
+    assert worker(lab) is None
+    save(lab, change("b.n", "n", "a"))
+    place(lab, source="a", changes=into)
+    save(lab, change("b.n", "new", "n"))
+    assert remove(lab, "new", changes={"inputs": [change("b.n", "new", "a")]}).status_code == 409
+    assert worker(lab) is not None
+    remove(lab, "new")
+    assert restore(lab, "new", changes=into).status_code == 409
+    assert worker(lab) is None

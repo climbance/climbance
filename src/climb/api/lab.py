@@ -262,8 +262,8 @@ def worker_placed(lab_id: str, body: NewWorker, root: Root, checks: Checks, user
         raise HTTPException(404, MISSING) from None
     except Moved:
         raise HTTPException(409, MOVED) from None
-    except WorkersFull as full:
-        raise HTTPException(422, str(full)) from None
+    except (WorkersFull, InvalidSystem) as refused:
+        raise HTTPException(422, str(refused)) from None
 
 
 @router.post("/labs/{lab_id}/workers/remove")
@@ -276,6 +276,10 @@ def workers_removed(
         return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
+    except InvalidSystem as invalid:
+        raise HTTPException(422, str(invalid)) from None
 
 
 @router.post("/labs/{lab_id}/workers/restore")
@@ -288,6 +292,8 @@ def workers_restored(
         return lab
     except LabMissing:
         raise HTTPException(404, MISSING) from None
+    except Moved:
+        raise HTTPException(409, MOVED) from None
     except (NameRefused, WorkersFull, InvalidSystem) as refused:
         raise HTTPException(422, str(refused)) from None
 

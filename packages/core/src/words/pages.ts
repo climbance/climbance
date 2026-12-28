@@ -131,6 +131,9 @@ export const LAB_WORDS = {
     start: 'Place a function',
     // beside a connection let go there, and of the menu that opens
     here: 'Choose what to place here',
+    // of a function let go on a connection
+    inserts: (from: string, to: string) => `Insert between ${from} and ${to}`,
+    noInput: 'This function has no input, so it cannot be inserted',
   },
   fixed: "The lab's inputs and the Answer cannot be removed.",
   // of the inputs a connection waits for the code to have

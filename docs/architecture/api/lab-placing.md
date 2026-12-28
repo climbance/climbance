@@ -30,6 +30,17 @@ lost changes nothing.
 - **A lab holds at most 32 functions**, as a system does. One more is refused
   with a 422.
 
+## Changes to other connections
+
+- **Each save can carry changes to connections, stored with it or not at all.**
+  [Inserting a function](../web-app/pages/lab/placing.md#inserting-a-function)
+  leads a connection through it, and a half-stored insertion would cut the
+  connection.
+- **A change names the source the page showed.** The whole save is refused with
+  a 409 where another device has given that input another source since.
+- **A removal makes its changes before the functions go, and a return after they
+  are back**, since a change can name them at either end.
+
 ## A removed function
 
 - **Several functions are removed together or not at all**, and come back in the

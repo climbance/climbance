@@ -24,6 +24,30 @@ engine stores.
 - **A function shows once the account has stored it.** Edits, renames and
   connections are saved under its id, which the account has to know first.
 
+## Inserting a function
+
+`web/src/lab/inserting.ts` finds the connection under a function.
+
+- **A function let go on a connection goes between its two parts.** The Function
+  button inserts a new one by a click. A function dragged there has to have no
+  connection yet.
+- **The middle of the function decides, wherever the pointer holds it.** The
+  function stands on the grid, so the middle counts from a little more than half
+  a step away.
+- **The connection is highlighted whole, and the hint names both parts.**
+  Connections from one source can share their first stretch.
+- **A dragged function takes the connection at its first empty required input**,
+  or else at its first optional one. One without inputs is only moved, and the
+  hint says so.
+- **A selection inserts nothing**, and neither does a function that has a
+  connection. Such a drop only moves them.
+- **An orange or red connection takes no function**, since the applied code
+  lacks its input.
+- **One undo brings the old connection back.** It removes a new function, and
+  returns a dragged one to its place.
+- **A connection another device changed since takes no function.** The strip
+  says why, and a dragged function returns to its place.
+
 ## Removing functions
 
 - **Delete removes the functions selected with Shift.** With nothing selected,

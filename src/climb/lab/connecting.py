@@ -49,27 +49,32 @@ class ConnectionChanges(BaseModel):
 def reconnected(
     store: LabStore, user_id: str, lab_id: str, changes: ConnectionChanges
 ) -> LabConnections:
-    """The connections the lab then holds. Raises `Moved` where an input has
-    another source than the page showed."""
+    """The connections the lab then holds."""
     with store.root.begin() as conn:
         # locked: of two devices' changes that close a loop, one is refused
         locked(conn, user_id, lab_id)
-        lab = store.read(conn, labs.c.id == lab_id)[0]
-        _known(lab, changes)
-        held = {(each.worker, each.input): each.source for each in lab.connections}
-        output = _changed(lab.output, changes.answer) if changes.answer else lab.output
-        after: dict[End, str | None] = {**held}
-        for each in changes.inputs:
-            after[each.worker, each.input] = _changed(held.get((each.worker, each.input)), each)
-        lines = {end: source for end, source in after.items() if source is not None}
-        # a line taken away closes no loop, and can be how one is repaired
-        if lines.items() - held.items():
-            refuse_loop(lab, lines)
-        store_lines(conn, lab_id, held, lines)
-        if output != lab.output:
-            conn.execute(update(labs).where(labs.c.id == lab_id).values(output=output))
-        now = store.read(conn, labs.c.id == lab_id)[0]
+        now = rewired(store, conn, lab_id, changes)
     return LabConnections(connections=now.connections, output=now.output)
+
+
+def rewired(store: LabStore, conn: Connection, lab_id: str, changes: ConnectionChanges) -> Lab:
+    """The locked lab with the changes. Raises `Moved` where an input has
+    another source than the page showed."""
+    lab = store.read(conn, labs.c.id == lab_id)[0]
+    _known(lab, changes)
+    held = {(each.worker, each.input): each.source for each in lab.connections}
+    output = _changed(lab.output, changes.answer) if changes.answer else lab.output
+    after: dict[End, str | None] = {**held}
+    for each in changes.inputs:
+        after[each.worker, each.input] = _changed(held.get((each.worker, each.input)), each)
+    lines = {end: source for end, source in after.items() if source is not None}
+    # a line taken away closes no loop, and can be how one is repaired
+    if lines.items() - held.items():
+        refuse_loop(lab, lines)
+    store_lines(conn, lab_id, held, lines)
+    if output != lab.output:
+        conn.execute(update(labs).where(labs.c.id == lab_id).values(output=output))
+    return store.read(conn, labs.c.id == lab_id)[0]
 
 
 def _known(lab: Lab, changes: ConnectionChanges) -> None:

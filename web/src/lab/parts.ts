@@ -142,6 +142,12 @@ function follow(g: CanvasRenderingContext2D, route: Point[]) {
   })
 }
 
+// a connection that would take the function over it
+export function drawTaking({ g, colours }: Pen, route: Point[]) {
+  follow(g, route)
+  stroke(g, colours.active, 2.4)
+}
+
 // a connection that waits for its code: whole, and short of the input
 export function drawWaiting({ g, colours }: Pen, route: Point[]) {
   const to = route[route.length - 1]

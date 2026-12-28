@@ -7,7 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from climb.lab.connecting import refuse_loop, store_lines
+from climb.lab.connecting import ConnectionChanges, refuse_loop, rewired, store_lines
 from climb.lab.current import TAKEN, LabMissing, LabStore, Moved, NameRefused, locked, named
 from climb.lab.system import WORKERS, Name
 from climb.lab.table import lab_connections, lab_parts, lab_worker_inputs, lab_workers, labs
@@ -20,7 +20,8 @@ class WorkersFull(ValueError):
 
 
 class NewWorker(BaseModel):
-    """`source` is the part whose value its input takes, or none."""
+    """`source` is the part whose value its input takes, or none. `changes`
+    are made once the worker is there, as to insert it into a connection."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -28,17 +29,20 @@ class NewWorker(BaseModel):
     id: Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w-]+$")]
     place: Place
     source: Name | None = None
+    changes: ConnectionChanges = ConnectionChanges()
 
 
 type Workers = Annotated[list[Name], Field(min_length=1, max_length=WORKERS)]
 
 
 class RemovedWorkers(BaseModel):
-    """Removed together or not at all."""
+    """Removed together or not at all. `changes` are made while the workers are
+    there: before a removal, and after a return."""
 
     model_config = ConfigDict(extra="forbid")
 
     workers: Workers
+    changes: ConnectionChanges = ConnectionChanges()
 
 
 class RestoredWorkers(RemovedWorkers):
@@ -76,7 +80,7 @@ def placed(store: LabStore, user_id: str, lab_id: str, new: NewWorker) -> Lab:
             conn.execute(insert(table).values(lab_id=lab_id, **one))
         if new.source is not None:
             store_lines(conn, lab_id, {}, {(new.id, takes): new.source})
-        return _read(store, conn, lab_id)
+        return rewired(store, conn, lab_id, new.changes)
 
 
 def removed(store: LabStore, user_id: str, lab_id: str, gone: RemovedWorkers) -> Lab:
@@ -84,6 +88,7 @@ def removed(store: LabStore, user_id: str, lab_id: str, gone: RemovedWorkers) ->
     stored."""
     with store.root.begin() as conn:
         locked(conn, user_id, lab_id)
+        rewired(store, conn, lab_id, gone.changes)
         _mark(conn, lab_id, gone.workers, removed=True)
         of = lab_connections.c
         ends = of.worker.in_(gone.workers) | of.source.in_(gone.workers)
@@ -120,7 +125,7 @@ def restored(store: LabStore, user_id: str, lab_id: str, back: RestoredWorkers) 
         store_lines(conn, lab_id, held, lines)
         if back.answer in absent and lab.output is None:
             conn.execute(update(labs).where(labs.c.id == lab_id).values(output=back.answer))
-        return _read(store, conn, lab_id)
+        return rewired(store, conn, lab_id, back.changes)
 
 
 def _read(store: LabStore, conn: Connection, lab_id: str) -> Lab:

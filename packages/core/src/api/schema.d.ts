@@ -3216,13 +3216,20 @@ export interface components {
     };
     /**
      * NewWorker
-     * @description `source` is the part whose value its input takes, or none.
+     * @description `source` is the part whose value its input takes, or none. `changes`
+     *     are made once the worker is there, as to insert it into a connection.
      */
     NewWorker: {
       /** Id */
       id: string;
       place: components['schemas']['Place'];
       source?: components['schemas']['Name'] | null;
+      /**
+       * @default {
+       *       "inputs": []
+       *     }
+       */
+      changes: components['schemas']['ConnectionChanges'];
     };
     /**
      * Next
@@ -3939,10 +3946,17 @@ export interface components {
     };
     /**
      * RemovedWorkers
-     * @description Removed together or not at all.
+     * @description Removed together or not at all. `changes` are made while the workers are
+     *     there: before a removal, and after a return.
      */
     RemovedWorkers: {
       workers: components['schemas']['Workers'];
+      /**
+       * @default {
+       *       "inputs": []
+       *     }
+       */
+      changes: components['schemas']['ConnectionChanges'];
     };
     /**
      * Reproduction
@@ -4012,6 +4026,12 @@ export interface components {
      */
     RestoredWorkers: {
       workers: components['schemas']['Workers'];
+      /**
+       * @default {
+       *       "inputs": []
+       *     }
+       */
+      changes: components['schemas']['ConnectionChanges'];
       /**
        * Connections
        * @default []

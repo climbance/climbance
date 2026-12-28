@@ -35,8 +35,8 @@ export const underWay = (latest: Answered | null, clock: number) =>
 
 const CURVE = 16
 
-// the point a share of the way along a route, by length
-export function along(route: Route, share: number): Point {
+// a route as straight steps, close enough to its curves
+export function stepsOf(route: Route): Point[] {
   const points = route.slice(0, 1)
   route.slice(1).forEach((to, index) => {
     const from = route[index]
@@ -55,6 +55,12 @@ export function along(route: Route, share: number): Point {
       )
     }
   })
+  return points
+}
+
+// the point a share of the way along a route, by length
+export function along(route: Route, share: number): Point {
+  const points = stepsOf(route)
   const lengths = points.slice(1).map((to, index) => Math.hypot(to.x - points[index].x, to.y - points[index].y))
   let left = share * lengths.reduce((sum, each) => sum + each, 0)
   for (const [index, length] of lengths.entries()) {

@@ -8493,6 +8493,12 @@
                 "type": "null"
               }
             ]
+          },
+          "changes": {
+            "$ref": "#/components/schemas/ConnectionChanges",
+            "default": {
+              "inputs": []
+            }
           }
         },
         "additionalProperties": false,
@@ -8502,7 +8508,7 @@
           "place"
         ],
         "title": "NewWorker",
-        "description": "`source` is the part whose value its input takes, or none."
+        "description": "`source` is the part whose value its input takes, or none. `changes`\nare made once the worker is there, as to insert it into a connection."
       },
       "Next": {
         "properties": {
@@ -10400,6 +10406,12 @@
         "properties": {
           "workers": {
             "$ref": "#/components/schemas/Workers"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/ConnectionChanges",
+            "default": {
+              "inputs": []
+            }
           }
         },
         "additionalProperties": false,
@@ -10408,7 +10420,7 @@
           "workers"
         ],
         "title": "RemovedWorkers",
-        "description": "Removed together or not at all."
+        "description": "Removed together or not at all. `changes` are made while the workers are\nthere: before a removal, and after a return."
       },
       "Reproduction": {
         "properties": {
@@ -10545,6 +10557,12 @@
         "properties": {
           "workers": {
             "$ref": "#/components/schemas/Workers"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/ConnectionChanges",
+            "default": {
+              "inputs": []
+            }
           },
           "connections": {
             "items": {

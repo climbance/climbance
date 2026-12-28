@@ -10,8 +10,9 @@ import { answeringOf, clockOf, litAt, restingOf, tracesOf, waitOf, type Answered
 import { arranged } from '@/lab/arrange'
 import { movableAt, useDrag, useView } from '@/lab/gestures'
 import type { History } from '@/lab/history'
-import { GRID, layoutSystem, NAME, portsOf, startOf, type Drawn, type Layout, type Places, type Port } from '@/lab/layout'
+import { GRID, layoutSystem, NAME, portsOf, startOf, type Drawn, type Layout, type Places, type Port, type Route } from '@/lab/layout'
 import { coveredBy, keepMovement, movementChosen, travellingAt, underWay, type Travelling } from '@/lab/movement'
+import { insertsHeld, insertsNew, isFree, lineAt, type Inserting, type Line } from '@/lab/inserting'
 import { drawModel } from '@/lab/network'
 import { keyOf, movableOf, movedBy, placesOf, type Part } from '@/lab/part'
 import {
@@ -22,6 +23,7 @@ import {
   drawRail,
   drawRing,
   drawStart,
+  drawTaking,
   drawWaiting,
   drawWorker,
   type Colours,
@@ -59,7 +61,8 @@ const ELSEWHERE = `[aria-label="${LAB_WORDS.panel}"], input, textarea, [contente
 // the part the panel shows, or nothing
 const ON_PART = `[aria-label="${LAB_WORDS.panel}"] h2, body`
 
-type Carried = { keys: ReadonlySet<string>; by: Point }
+// `at` is where the pointer is
+type Carried = { keys: ReadonlySet<string>; by: Point; at: Point }
 type Pulled = Pull & { at: Point }
 
 // the system on a canvas, its names in HTML over it: `web-app/pages/lab/canvas.md`
@@ -75,6 +78,7 @@ export function Diagram({
   onSelect,
   onName,
   onPlace,
+  onInsert,
   onRemove,
   edited,
   ...shown
@@ -92,8 +96,11 @@ export function Diagram({
   onSelect: (part: Part | null) => void
   // edits a function's name
   onName: (id: string) => void
-  // places a function on a step of the grid, connected to `source`
-  onPlace: (at: Point, source: string | null) => void
+  // places a function on a step of the grid, connected to `source` or inserted
+  // into `line`
+  onPlace: (at: Point, source: string | null, line?: Line) => void
+  // moves a function onto a connection, which `changes` lead through it
+  onInsert: (moves: Moves, changes: SourceChange[]) => void
   // removes these functions. None where only parts that stay were asked for
   onRemove: (ids: string[]) => void
   // by a part's key
@@ -160,6 +167,24 @@ export function Diagram({
     const slipped = !pull.from && Math.hypot(at.x - start.x, at.y - start.y) < SLIP
     return outcomeOf(system, pull, outside || slipped ? { of: 'part' } : targetAt(at, ends, places, plusesOf(system, pull, layout)), adding)
   }
+  // the lab without a function dragged alone and connected to nothing. A
+  // connection would else make way for the function
+  const freeOf = (held: Carried | null) => {
+    const id = held?.keys.size === 1 && Object.keys(system.workers).find((each) => held.keys.has(keyOf({ of: 'worker', id: each })))
+    return id && isFree(system, id) ? id : null
+  }
+  const lone = freeOf(carried)
+  const behind = (id: string) => {
+    const workers = Object.fromEntries(Object.entries(system.workers).filter(([each]) => each !== id))
+    return layoutSystem({ ...system, workers }, LAB_WORDS.answer, tiers, stands)
+  }
+  // what letting go of the dragged function would insert, if anything
+  const insertionOf = (held: Carried, id = freeOf(held), rest = id === null ? null : behind(id)): Inserting | null => {
+    if (id === null || !rest || (held.by.x === 0 && held.by.y === 0)) return null
+    const { x, y } = stands.parts[id]
+    const line = lineAt({ x: (x + held.by.x) * GRID, y: (y + held.by.y) * GRID }, rest)
+    return line && insertsHeld(system, line, id)
+  }
   const drag = useDrag(change, view, {
     start(grip) {
       hold(true)
@@ -168,13 +193,13 @@ export function Diagram({
         return pull({ ...held, at: startOf(layout, held.source) })
       }
       const key = grip.part
-      show({ keys: chosen.has(key) ? chosen : new Set([key]), by: STILL })
+      show({ keys: chosen.has(key) ? chosen : new Set([key]), by: STILL, at: STILL })
     },
     to(by, at) {
       if (pulling.current) return pull({ ...pulling.current, at })
       const steps = { x: Math.round(by.x / GRID), y: Math.round(by.y / GRID) }
       const held = carry.current
-      if (held && (held.by.x !== steps.x || held.by.y !== steps.y)) show({ ...held, by: steps })
+      if (held && (held.by.x !== steps.x || held.by.y !== steps.y)) show({ ...held, by: steps, at })
     },
     end(kept) {
       if (pulling.current) {
@@ -187,7 +212,12 @@ export function Diagram({
         return
       }
       const held = carry.current
-      if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) onMove('move', movedBy(stands, held.keys, held.by))
+      if (kept && held && (held.by.x !== 0 || held.by.y !== 0)) {
+        const moved = movedBy(stands, held.keys, held.by)
+        const changes = insertionOf(held)?.changes ?? []
+        if (changes.length > 0) onInsert(moved, changes)
+        else onMove('move', moved)
+      }
       show(null)
       hold(false)
     },
@@ -250,7 +280,26 @@ export function Diagram({
   )
   // the connection whose end is pulled is drawn as the pulled line alone
   const lifted = pulled?.from
-  const drawnLayout = useMemo(() => (lifted ? without(layout, lifted) : layout), [layout, lifted])
+  const rest = useMemo(
+    () => (lone === null ? null : behind(lone)),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [lone, system, tiers, stands],
+  )
+  const drawnLayout = useMemo(
+    () => (lifted ? without(layout, lifted) : rest ? { ...layout, connections: rest.connections } : layout),
+    [layout, lifted, rest],
+  )
+  // where a new function would be inserted, by a click at this place
+  const lineUnder = (at: Point) => {
+    const { x, y } = stepAt(at, false)
+    return lineAt({ x: x * GRID, y: y * GRID }, layout)
+  }
+  const aimed = aim && lineUnder(aim)
+  const inserting = carried ? insertionOf(carried, lone, rest) : aimed ? insertsNew(system, aimed) : null
+  const pointer = carried?.at ?? aim
+  // by its value: a line found anew draws nothing again
+  const takingKey = JSON.stringify(inserting?.line?.route ?? null)
+  const taking = useMemo<Route | null>(() => JSON.parse(takingKey), [takingKey])
   const theme = useThemeChange()
   const { workers, inputs, latest } = shown
   const [moves, setMoves] = useState(movementChosen)
@@ -266,12 +315,12 @@ export function Diagram({
       const clock = latest ? clockOf(latest) : 0
       const travelling = travellingAt(drawnLayout, latest, clock, moves)
       setCovered(coveredBy(travelling, layout.labels).join())
-      const fading = draw(drawn, colours, drawnLayout, line, view, size, { workers, inputs, latest }, resting, clock, travelling, moves)
+      const fading = draw(drawn, colours, drawnLayout, line, taking, view, size, { workers, inputs, latest }, resting, clock, travelling, moves)
       if (fading || underWay(latest, clock)) frame = requestAnimationFrame(paint)
     }
     paint()
     return () => cancelAnimationFrame(frame)
-  }, [layout, drawnLayout, line, view, size, theme, workers, inputs, latest, resting, moves])
+  }, [layout, drawnLayout, line, taking, view, size, theme, workers, inputs, latest, resting, moves])
   const under = new Set(covered.split(',').filter(Boolean).map(Number))
   const zoom = (factor: number) =>
     change((before) => zoomed(before, { x: size.width / 2, y: size.height / 2 }, factor))
@@ -327,7 +376,7 @@ export function Diagram({
           if (at) {
             // the view would follow the larger system
             hold(false)
-            return onPlace(stepAt(at, false), null)
+            return onPlace(stepAt(at, false), null, lineUnder(at) ?? undefined)
           }
           setChosen(new Set())
           onSelect(null)
@@ -503,6 +552,11 @@ export function Diagram({
               />
             ))}
         </div>
+        {inserting && pointer && (
+          <Hint at={{ x: pointer.x * view.scale + view.x, y: pointer.y * view.scale + view.y }} size={size}>
+            {inserting.says}
+          </Hint>
+        )}
         {pulled && outcome?.says && (
           <Hint at={{ x: pulled.at.x * view.scale + view.x, y: pulled.at.y * view.scale + view.y }} size={size}>
             {outcome.says}
@@ -652,6 +706,8 @@ function draw(
   colours: Colours,
   layout: Layout,
   line: { from: Point; to: Point } | null,
+  // the connection a function would be inserted into
+  taking: Route | null,
   view: View,
   size: Size,
   shown: Shown,
@@ -676,6 +732,7 @@ function draw(
   for (const { route, loose, waits } of layout.connections)
     if (waits === undefined) drawConnection(pen, route, loose)
     else drawWaiting(pen, route)
+  if (taking) drawTaking(pen, taking)
   for (const { id } of layout.workers) drawStart(pen, startOf(layout, id))
   // an input typed as unreadable JSON has no value, and draws as anything else
   layout.inputs.forEach(({ id, at }, seed) => drawItem(pen, at, shapeOf(inputs[id]), false, seed))

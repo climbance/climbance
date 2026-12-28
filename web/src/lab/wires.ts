@@ -172,7 +172,7 @@ export class Wires {
   }
 }
 
-function bodyOf(changes: SourceChange[]) {
+export function bodyOf(changes: SourceChange[]) {
   const answer = changes.find(({ worker }) => worker === null)
   return {
     inputs: changes.flatMap(({ worker, input, ...sources }) =>

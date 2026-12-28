@@ -14,6 +14,7 @@ import { inputsOf, type Draft } from '@/lab/draft'
 import { Edits, whyFailed, type Account, type Editable, type Edited } from '@/lab/edits'
 import { Goal, type Asked } from '@/lab/Goal'
 import { History, type Change } from '@/lab/history'
+import { takes as takesOver, type Line } from '@/lab/inserting'
 import { Names } from '@/lab/names'
 import { parametersOf, withoutParameter, withParameter } from '@/lab/parameters'
 import { keyOf, type Part } from '@/lab/part'
@@ -26,7 +27,7 @@ import { Answer } from '@/lab/Readings'
 import { tiersOf, type Tier } from '@/lab/tiers'
 import { appliedRenames, draftRenames, following, seenNow, waitsOf, type Drafted, type Renamed, type Seen, type Takes } from '@/lab/waiting'
 import { watch } from '@/lab/watch'
-import { reversed, Wires, type SourceChange } from '@/lab/wires'
+import { bodyOf, reversed, Wires, type SourceChange } from '@/lab/wires'
 
 const MOVED = 409
 // how long the typing rests before a connection follows a renamed input
@@ -118,8 +119,14 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     if (conflict) return { why: LAB_WORDS.pull.undecided }
     return withParameter(text, naming.snapshot()[source], takenOf(id)) ?? { why: LAB_WORDS.pull.broken }
   }
-  function connect(name: string, changes: SourceChange[], adds?: Adds) {
+  // `moves` go with the change, as those of a function dropped on a connection
+  function connect(name: string, changes: SourceChange[], { adds, moves }: { adds?: Adds; moves?: Moves } = {}) {
     const done = { changes, adds }
+    const before = moves && standing(places, moves)
+    const refused = () => {
+      history.drop(change)
+      if (before) move(before)
+    }
     const change: Change = {
       name,
       undo() {
@@ -127,6 +134,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         const back = reversed(done.changes)
         if (!wires.fits(back)) return gone()
         rewire(back, () => history.drop(change))
+        if (before) move(before)
         if (!done.adds) return
         const { worker, input } = done.adds
         const { text, applied } = draftOf(worker)
@@ -139,7 +147,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         followed.current()
         if (!wires.fits(done.changes)) return gone()
         if (done.adds && !add(done.adds)) return false
-        rewire(done.changes, () => history.drop(change))
+        rewire(done.changes, refused)
+        if (moves) move(moves)
       },
     }
     const gone = () => {
@@ -152,7 +161,8 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
       select({ of: 'worker', id: adds.worker })
       editors.current.get(adds.worker)?.select(at.from, at.to)
     }
-    rewire(changes, () => history.drop(change))
+    rewire(changes, refused)
+    if (moves) move(moves)
     made.current.push(done)
     history.did(change)
   }
@@ -189,13 +199,14 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
   }
   // whether the account changed the lab's parts. A connection lost on the way is
   // asked once more, since the account does nothing twice
-  async function reshape(ask: () => Promise<{ data?: Lab; error?: unknown }>) {
+  async function reshape(ask: () => Promise<{ data?: Lab; error?: unknown; response: Response }>, moved?: () => void) {
     let why: string | null = null
     setUnwired(null)
     await wires.apart(async () => {
       try {
-        const { data, error } = await ask().catch(ask)
+        const { data, error, response } = await ask().catch(ask)
         if (data) return data
+        if (response.status === MOVED) moved?.()
         why = described(error)
       } catch (failure) {
         why = whyFailed(failure)
@@ -212,30 +223,50 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     }
     return why === null
   }
-  async function place(at: Point, source: string | null) {
+  // inserts it into `line`, where that is given
+  async function place(at: Point, source: string | null, line?: Line) {
     const id = crypto.randomUUID()
     const path = { lab_id: lab.id }
-    const body = { id, place: at, source }
+    // recorded, so its input is renamed with the code's
+    const done = { changes: line ? [takesOver(line, id)] : [] }
+    const body = { id, place: at, source: line?.source ?? source, changes: bodyOf(done.changes) }
     if (!(await reshape(() => api.POST('/api/labs/{lab_id}/workers', { params: { path }, body })))) return
     edit(id)
-    const { leave, back } = removal([id])
-    history.did({ name: 'place', undo: leave, redo: back })
+    const { leave, back } = removal([id], done)
+    made.current.push(done)
+    const change: Change = {
+      name: line ? 'insert' : 'place',
+      // of a connection another device changed since, never
+      undo: () => leave(() => history.drop(change)),
+      redo: () => back(() => history.drop(change)),
+    }
+    history.did(change)
   }
-  // takes these functions off the lab, and brings them back as they were
-  function removal(ids: string[]) {
+  // takes these functions off the lab, and brings them back as they were. The
+  // changes `done` inserted them with are undone and done again
+  function removal(ids: string[], done: { changes: SourceChange[] } = { changes: [] }) {
     const path = { lab_id: lab.id }
     let had = linesOf(wires.snapshot(), ids)
     return {
-      async leave() {
+      async leave(moved?: () => void) {
         followed.current()
         for (const id of ids) await edits.settled({ of: 'worker', id })
         return reshape(() => {
           // gone already where an earlier try was stored
           if (ids.every((id) => edits.snapshot().has(keyOf({ of: 'worker', id })))) had = linesOf(wires.snapshot(), ids)
-          return api.POST('/api/labs/{lab_id}/workers/remove', { params: { path }, body: { workers: ids } })
-        })
+          return api.POST('/api/labs/{lab_id}/workers/remove', {
+            params: { path },
+            body: { workers: ids, changes: bodyOf(reversed(done.changes)) },
+          })
+        }, moved)
       },
-      back: () => reshape(() => api.POST('/api/labs/{lab_id}/workers/restore', { params: { path }, body: { workers: ids, ...had } })),
+      back: (moved?: () => void) => {
+        followed.current()
+        return reshape(
+          () => api.POST('/api/labs/{lab_id}/workers/restore', { params: { path }, body: { workers: ids, ...had, changes: bodyOf(done.changes) } }),
+          moved,
+        )
+      },
     }
   }
   // the functions being removed, which a second press leaves alone
@@ -246,7 +277,7 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
     if (ids.length === 0) return
     const { leave, back } = removal(ids)
     ids.forEach((id) => leaving.current.add(id))
-    if (await leave()) history.did({ name: 'remove', undo: back, redo: leave })
+    if (await leave()) history.did({ name: 'remove', undo: () => back(), redo: () => leave() })
     ids.forEach((id) => leaving.current.delete(id))
   }
   const [edits] = useState(
@@ -556,14 +587,15 @@ export function Workspace({ lab, asked, opened }: { lab: Lab; asked: Asked | nul
         system={system}
         places={places}
         onMove={arrange}
-        onConnect={connect}
+        onConnect={(name, changes, adds) => connect(name, changes, { adds })}
         adding={adding}
         history={history}
         tiers={tiers}
         selected={part}
         onSelect={select}
         onName={edit}
-        onPlace={(at, source) => void place(at, source)}
+        onPlace={(at, source, line) => void place(at, source, line)}
+        onInsert={(moves, changes) => connect('insert', changes, { moves })}
         onRemove={(ids) => void remove(ids)}
         edited={edited}
         workers={codes}
