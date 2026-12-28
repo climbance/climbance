@@ -18,6 +18,9 @@ SHOWN = (
     lab_challenges.c.requirements,
 )
 
+# a scenario never holds how its answers are judged
+UNSHOWN = {"scoring", "draft", "position", "retired"}
+
 
 class ScenarioStore:
     def __init__(self, root: Database) -> None:
@@ -49,7 +52,7 @@ class ScenarioStore:
             row = conn.execute(query).mappings().first()
         if row is None:
             return None
-        held = LabChallenge.model_validate(row).model_dump(exclude={"draft", "position", "retired"})
+        held = LabChallenge.model_validate(row).model_dump(exclude=UNSHOWN)
         return Scenario(type=ScenarioType.CHALLENGE, **held)
 
     def challenges(self) -> dict[str, LabChallenge]:

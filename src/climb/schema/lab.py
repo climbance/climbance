@@ -139,6 +139,9 @@ class LabChallenge(BaseModel):
     inputs: dict[str, Any]
     # the inputs of each worker's code, by the worker's name
     worker_inputs: dict[str, list[WorkerInput]]
+    # the cases of its check and what each requirement judges, read through
+    # `climb.lab.scoring`. A draft can have none
+    scoring: dict[str, Any] | None = None
     # shown to the author alone
     draft: bool
     # its place in the authored order

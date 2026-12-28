@@ -27,7 +27,7 @@ class ScenarioShown(BaseModel):
     description: str
     # one sentence, on a challenge alone
     goal: str | None = None
-    # what the goal takes, each with a verdict of its own; none in an open lab
+    # what the goal takes, a condition each; none in an open lab
     requirements: list[str] = []
 
     @model_validator(mode="after")

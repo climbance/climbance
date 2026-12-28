@@ -63,6 +63,8 @@ Engineering module, and for a run under the harness. Every file in
 - **Challenge**: a scenario with a goal to reach, seeded from `content/`.
 - **Challenge requirement** (the lab's requirement): one condition a system
   has to meet to reach the goal. Distinct from a card's requirement.
+- **Challenge case**: inputs for a challenge's system and the answer expected
+  for them. Distinct from a problem's test case.
 - **Open lab**: a scenario with no goal, for free experiments.
 
 ## The lab's models

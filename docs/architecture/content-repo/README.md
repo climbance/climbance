@@ -13,6 +13,7 @@ and the engine reads them from there.
 | [`questions.md`](questions.md) | A question's formats, its key and its grading |
 | [`lessons.md`](lessons.md) | Lessons and their pretests |
 | [`challenges.md`](challenges.md) | A challenge's files, its seed and who can start it |
+| [`challenge-cases.md`](challenge-cases.md) | The cases of a challenge's check, the rules that judge an answer, and what each requirement judges |
 
 ## Cards are ingested from files
 

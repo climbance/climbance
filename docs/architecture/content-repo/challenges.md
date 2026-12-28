@@ -11,6 +11,7 @@ A challenge is one folder, and the folder's name is its slug.
 ```text
 content/challenges/<slug>/
   challenge.toml   the title, the goal, its requirements, the inputs and the connections
+  cases.toml       the cases of its check
   splitter.py      the code of the function splitter
   report.md        a sample that is too long for the TOML
 ```
@@ -19,7 +20,7 @@ content/challenges/<slug>/
 title = "…"
 description = "…"
 goal = "…"
-requirements = ["…", "…"]
+requirements = [{ text = "…", judges = "value" }, { text = "…", judges = "null" }]
 draft = true          # optional
 output = "splitter"   # optional: the function whose output is the answer
 
@@ -33,7 +34,11 @@ input = "report"
 ```
 
 - **The goal is one sentence, and one to five requirements say what it takes.**
-  Each requirement is one condition, so that a check can give each a verdict.
+  Each requirement is one condition, so that a check can count the cases that
+  missed it.
+- **[The cases](challenge-cases.md) and what each requirement judges** decide
+  whether a system reached the goal. A draft can lack both, and its requirements
+  are then plain texts.
 - **A slug names one challenge for good**, since a lab stores the slug it
   started from. The slug `open-lab` is refused.
 - **A file's name is the function's name on the canvas.** The code in it
@@ -91,7 +96,7 @@ names. It prints a summary, and exits with 1 when a challenge was refused.
 
 - **`GET /api/lab/scenarios` lists the challenges in their order, then the
   open lab.** It answers the id, the type, the title, the description, the
-  goal and the requirements of each, and whether it is a draft. It leaves the
-  system out.
+  goal and the requirements of each, and whether it is a draft. It leaves out
+  the system, the cases and what each requirement judges.
 - **A draft is listed for the author alone**, and nobody else can start it.
 - **A store with no challenge offers the open lab alone.**

@@ -59,6 +59,19 @@
       "title": "Retired",
       "type": "boolean"
     },
+    "scoring": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scoring"
+    },
     "system": {
       "additionalProperties": true,
       "title": "System",

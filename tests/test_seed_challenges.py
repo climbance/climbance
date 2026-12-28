@@ -5,10 +5,11 @@ from pathlib import Path
 
 import pytest
 from commands import connected, run_cli
-from helpers import authoring, browsing
+from helpers import authoring
 
 from climb.lab.challenges import ScenarioStore
-from climb.lab.seed import FILE, ORDER, WrongSource, read_challenge, seed_challenges
+from climb.lab.scoring import Scoring
+from climb.lab.seed import CASES_FILE, FILE, ORDER, WrongSource, read_challenge, seed_challenges
 
 CONTENT = Path(__file__).parents[1] / "content" / "challenges"
 
@@ -16,7 +17,7 @@ TOML = """
 title = "Add one"
 description = "A sum is wrong."
 goal = "Every sum is right."
-requirements = ["One is added."]
+requirements = [{{ text = "One is added.", judges = "answer" }}]
 output = "add"
 {extra}
 [inputs]
@@ -27,15 +28,24 @@ source = "n"
 worker = "add"
 input = "n"
 """
+REQUIRED = '[{ text = "One is added.", judges = "answer" }]'
 ADD = "def run(n):\n    return n + 2\n"
+CASE = "[[cases]]\ninputs = {{ n = {n} }}\nanswer = {{ number = {answer} }}\n"
+CASES = "".join(CASE.format(n=n, answer=n + 1) for n in range(10))
+
+NO_M = CASES.replace(" }\nanswer", ", m = 1 }\nanswer")
 
 
-def authored(source: Path, slug: str = "add-one", *, code=ADD, n="3", extra="", more="", **files):
+def authored(
+    source: Path, slug: str = "add-one", *, code=ADD, n="3", extra="", more="", cases=CASES, **files
+):
     """A challenge's folder. `files` are others in it, `__` for the dot."""
     folder = source / slug
     folder.mkdir(parents=True, exist_ok=True)
     (folder / FILE).write_text(TOML.format(n=n, extra=extra, more=more))
     (folder / "add.py").write_text(code)
+    if cases is not None:
+        (folder / CASES_FILE).write_text(cases)
     for name, content in files.items():
         (folder / name.replace("__", ".")).write_text(content)
     return folder
@@ -68,7 +78,7 @@ def test_a_seeded_challenge_is_offered_and_starts_a_lab(database, tmp_path):
 def test_a_challenge_needs_one_to_five_requirements(database, tmp_path, wrong):
     folder = authored(tmp_path)
     toml = (folder / FILE).read_text()
-    (folder / FILE).write_text(toml.replace('["One is added."]', wrong))
+    (folder / FILE).write_text(toml.replace(REQUIRED, wrong))
     (refused,) = seeded(tmp_path, database).refused
     assert "requirements" in refused.reason
 
@@ -129,14 +139,16 @@ def test_a_challenge_can_start_from_its_inputs_alone(database, tmp_path):
     folder = tmp_path / "build-it"
     folder.mkdir()
     (folder / "challenge.toml").write_text(
-        'title = "a"\ndescription = "b"\ngoal = "c"\nrequirements = ["d"]\n\n[inputs]\nn = 3\n'
+        'title = "a"\ndescription = "b"\ngoal = "c"\nrequirements = ["d"]\n'
+        "draft = true\n\n[inputs]\nn = 3\n"
     )
     (tmp_path / "order.toml").write_text('order = ["build-it"]\n')
 
     assert seeded(tmp_path, database).ingested == ["build-it"]
-    with browsing(database, "u-4f9c2a", features=["lab"]) as client:
-        body = {"scenario": "build-it", "client_id": "c1"}
-        made = client.post("/api/labs", json=body).json()
+    body = {"scenario": "build-it", "client_id": "c1"}
+    author = authoring(database, "local")
+    author.app.state.dev_user = "local"
+    made = author.post("/api/labs", json=body).json()
     assert (made["output"], made["workers"], len(made["inputs"])) == (None, [], 1)
 
 
@@ -164,7 +176,7 @@ def test_a_sample_that_changes_its_type_alone_is_an_update(database, tmp_path):
         ({"n__md": "1"}, "no input reads n.md"),
         ({"n": '"\\u0000"'}, "null character"),
         ({"n": "nan"}, "cannot be kept as JSON"),
-        ({"more": "m = 1", "n": '"' + "a" * (1 << 20) + '"'}, "over the limit"),
+        ({"more": "m = 1", "cases": NO_M, "n": '"' + "a" * (1 << 20) + '"'}, "over the limit"),
         ({"n": ""}, "Invalid value"),
     ],
 )
@@ -173,6 +185,75 @@ def test_a_wrong_challenge_is_refused_with_its_reason(database, tmp_path, change
     (refused,) = seeded(tmp_path, database).refused
     assert said in refused.reason
     assert ScenarioStore(database).challenges() == {}
+
+
+def test_a_challenge_holds_its_cases_and_what_each_requirement_judges(database, tmp_path):
+    authored(tmp_path)
+    seeded(tmp_path, database)
+    stored = Scoring.model_validate(ScenarioStore(database).challenges()["add-one"].scoring)
+    assert [each.judges for each in stored.judges] == ["answer"]
+    assert [each.inputs for each in stored.cases] == [{"n": n} for n in range(10)]
+    assert stored.missed(stored.cases[3], 4) == []
+    assert stored.missed(stored.cases[3], 5) == [0]
+
+
+def test_a_changed_case_is_an_update(database, tmp_path):
+    authored(tmp_path)
+    seeded(tmp_path, database)
+    authored(tmp_path, cases=CASES.replace("number = 10 ", "number = 11 "))
+    assert seeded(tmp_path, database).updated == ["add-one"]
+
+
+def test_an_input_every_case_shares_is_written_once(tmp_path):
+    """A case that gives the input itself uses its own value."""
+    cases = '[inputs]\nn = { file = "shared.md" }\n' + CASES.replace("inputs = { n = 1 }", "")
+    folder = authored(tmp_path, cases=cases, shared__md="one\n")
+    held = asyncio.run(read_challenge(folder, 0)).scoring
+    assert held is not None
+    assert [each["inputs"]["n"] for each in held["cases"]] == [0, "one", *range(2, 10)]
+
+
+@pytest.mark.parametrize(
+    ("cases", "required", "said"),
+    [
+        (None, REQUIRED, f"there is no {CASES_FILE}"),
+        (None, '["One is added."]', "only a draft can lack"),
+        (CASES, '["One is added."]', "does not say what it judges"),
+        (CASES, '[{ text = "a" }]', "judges one thing"),
+        (CASES, '[{ text = "a", large_model_cases = 5 }]', "no requirement judges answer"),
+        (CASES, '[{ text = "a", judges = "answer", large_model_cases = 5 }]', "judges one thing"),
+        (CASES + CASE.format(n=10, answer=11), REQUIRED, "at most 10"),
+        ("[[cases]]" + CASES.split("[[cases]]", 2)[2], REQUIRED, "at least 10"),
+        (CASES.replace("n = 4 ", "m = 4 "), REQUIRED, "case 5 needs a value for each"),
+        (CASES.replace("n = 4 ", "n = 4, m = 4 "), REQUIRED, "case 5 needs a value for each"),
+        (CASES.replace("{ n = 4 }", "4"), REQUIRED, "cases.4.inputs"),
+        (CASES.replace("number = 5 ", "text = [] "), REQUIRED, "at least 1 item"),
+        (CASES.replace("answer", "output"), REQUIRED, "output"),
+        ("cases = 1", REQUIRED, "valid list"),
+    ],
+)
+def test_wrong_cases_refuse_the_challenge(database, tmp_path, cases, required, said):
+    folder = authored(tmp_path, cases=cases)
+    toml = (folder / FILE).read_text()
+    (folder / FILE).write_text(toml.replace(REQUIRED, required))
+    (refused,) = seeded(tmp_path, database).refused
+    assert said in refused.reason
+    assert ScenarioStore(database).challenges() == {}
+
+
+def test_no_route_sends_a_case_or_what_a_requirement_judges(database, tmp_path):
+    authored(tmp_path, cases=CASES.replace("number = 5 ", 'text = ["the-expected-one"] '))
+    seeded(tmp_path, database)
+    author = authoring(database, "local")
+    lab = author.post("/api/labs", json={"scenario": "add-one", "client_id": "c1"})
+    sent = [
+        lab,
+        *map(author.get, ("/api/lab/scenarios", "/api/labs", f"/api/labs/{lab.json()['id']}")),
+    ]
+    for each in sent:
+        assert each.status_code == 200
+        assert "add-one" in each.text
+        assert not any(said in each.text for said in ("the-expected-one", "judges", "scoring"))
 
 
 def test_a_folder_without_its_toml_is_refused(database, tmp_path):

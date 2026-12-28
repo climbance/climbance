@@ -6,7 +6,7 @@ import tomllib
 from collections import Counter
 from collections.abc import Collection
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import (
     BaseModel,
@@ -21,11 +21,13 @@ from pydantic import (
 from climb.lab.challenges import ScenarioStore
 from climb.lab.running import fits
 from climb.lab.scenario import Scenario, ScenarioType
+from climb.lab.scoring import Judge, Scoring
 from climb.lab.system import Connection, Name, System, accepted
 from climb.schema.lab import OPEN_LAB_ID, LabChallenge
 from climb.storage import Database
 
 FILE = "challenge.toml"
+CASES_FILE = "cases.toml"
 ORDER = "order.toml"
 SLUG = TypeAdapter(Annotated[str, Field(max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")])
 
@@ -33,6 +35,12 @@ SLUG = TypeAdapter(Annotated[str, Field(max_length=64, pattern=r"^[a-z0-9]+(-[a-
 type Prose = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\x00]+$")
 ]
+
+
+class Requirement(Judge):
+    """A requirement and what it judges. Its text alone is shown."""
+
+    text: Prose
 
 
 class ChallengeFile(BaseModel):
@@ -43,12 +51,30 @@ class ChallengeFile(BaseModel):
     title: Prose
     description: Prose
     goal: Prose
-    requirements: Annotated[list[Prose], Field(min_length=1, max_length=5)]
+    requirements: Annotated[list[Prose | Requirement], Field(min_length=1, max_length=5)]
     draft: bool = False
     inputs: dict[Name, JsonValue]
     connections: list[Connection] = []
     # a challenge can start with nothing that answers
     output: Name | None = None
+
+
+class AuthoredCase(BaseModel):
+    """`climb.lab.scoring.Case` reads the rest of it."""
+
+    model_config = ConfigDict(extra="allow")
+
+    inputs: dict[Name, JsonValue] = {}
+
+
+class CasesFile(BaseModel):
+    """`inputs` holds those every case shares. Each input is written as in
+    `ChallengeFile`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    inputs: dict[Name, JsonValue] = {}
+    cases: list[AuthoredCase]
 
 
 class OrderFile(BaseModel):
@@ -136,10 +162,12 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
         for name in sorted(files)
         if name.endswith(".py")
     }
-    inputs = {name: _sample(name, value, files) for name, value in authored.inputs.items()}
-    if unused := sorted(files.keys() - set(_named(authored.inputs))):
+    held = files.pop(CASES_FILE, None)
+    cases = None if held is None else CasesFile.model_validate(tomllib.loads(held.read_text()))
+    inputs = _samples(authored.inputs, files)
+    scoring = _scoring(authored, cases, files)
+    if unused := sorted(files.keys() - _read(authored, cases)):
         raise ValueError(f"no input reads {', '.join(unused)}")
-    fits(inputs)
 
     system = System(
         inputs=list(inputs), workers=codes, connections=authored.connections, output=authored.output
@@ -151,13 +179,53 @@ async def read_challenge(folder: Path, position: int) -> LabChallenge:
         title=authored.title,
         description=authored.description,
         goal=authored.goal,
-        requirements=authored.requirements,
+        requirements=[
+            each if isinstance(each, str) else each.text for each in authored.requirements
+        ],
         system=system,
         inputs=inputs,
         worker_inputs=dict(worker_inputs),
     )
     held = scenario.model_dump(exclude={"type": True, "system": {"names"}})
-    return LabChallenge(**held, draft=authored.draft, position=position, retired=False)
+    return LabChallenge(
+        **held, scoring=scoring, draft=authored.draft, position=position, retired=False
+    )
+
+
+def _scoring(
+    authored: ChallengeFile, cases: CasesFile | None, files: dict[str, Path]
+) -> dict[str, Any] | None:
+    judged = [each for each in authored.requirements if isinstance(each, Requirement)]
+    if cases is None:
+        if judged:
+            raise ValueError(f"a requirement judges the cases, and there is no {CASES_FILE}")
+        if not authored.draft:
+            raise ValueError(f"no {CASES_FILE}, which only a draft can lack")
+        return None
+    if len(judged) < len(authored.requirements):
+        raise ValueError("a requirement does not say what it judges")
+    read: list[dict[str, Any]] = []
+    for at, case in enumerate(cases.cases, 1):
+        inputs = _samples(cases.inputs | case.inputs, files)
+        if inputs.keys() != authored.inputs.keys():
+            raise ValueError(f"case {at} needs a value for each of the system's inputs, no other")
+        read.append(case.model_dump() | {"inputs": inputs})
+    judges = [each.model_dump(exclude={"text"}) for each in judged]
+    return Scoring.model_validate({"judges": judges, "cases": read}).model_dump()
+
+
+def _read(authored: ChallengeFile, cases: CasesFile | None) -> set[str]:
+    """The files that the inputs name."""
+    held = [authored.inputs]
+    if cases is not None:
+        held += [cases.inputs, *(case.inputs for case in cases.cases)]
+    return {file for inputs in held for file in _named(inputs)}
+
+
+def _samples(authored: dict[str, JsonValue], files: dict[str, Path]) -> dict[str, JsonValue]:
+    inputs = {name: _sample(name, value, files) for name, value in authored.items()}
+    fits(inputs)
+    return inputs
 
 
 def _named(inputs: dict[str, JsonValue]) -> dict[str, str]:

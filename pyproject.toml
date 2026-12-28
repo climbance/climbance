@@ -294,6 +294,8 @@ ignore_decorators = [
 ]
 ignore_names = [
     "model_config",
+    # the key that names a rule in a challenge's cases
+    "null",
     # the lab's page reads them, and the tests by their JSON names
     "simulated_seconds", "clock_until", "about",
     # the clients choose the first-problem action until the user has acted
