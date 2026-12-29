@@ -66,6 +66,8 @@ test('places a function with the button, and brings its code back on redo', asyn
   await lab.getByRole('button', { name: 'Versions' }).click()
   await expect(lab.getByRole('menuitem')).toHaveText(['Version 1 · first'])
   await lab.keyboard.press('Escape')
+  // focus returns once the menu has faded out, and would leave the editor
+  await expect(lab.getByRole('button', { name: 'Versions' })).toBeFocused()
   await code(lab).click()
   await lab.keyboard.press('ControlOrMeta+End')
   await lab.keyboard.type('# mine')
