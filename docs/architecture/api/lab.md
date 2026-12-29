@@ -20,7 +20,9 @@ them, edited in place.
 - **`GET /api/labs` lists the user's labs, the last used first.** A lab is used
   when it is created and when a request is sent. An edit does not count, since
   an edit stores no time.
-- **`GET /api/labs/{lab_id}` answers one lab.**
+- **`GET /api/labs/{lab_id}` answers one lab**, read in one repeatable-read
+  transaction. A lab is stored in several tables, and an edit between two
+  queries would give an answer from a function the list leaves out.
 - **Every other route names its lab, as `/api/labs/{lab_id}/…`.** Another
   user's lab reads as missing.
 - **`PUT` on `…/workers/{id}` and `…/inputs/{id}` saves one part**, with

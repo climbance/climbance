@@ -14,7 +14,9 @@ from test_lab_system import (
     sent,
 )
 
-from climb.lab.placing import _free, _parameter
+from climb.lab import current as reading
+from climb.lab.current import LabStore
+from climb.lab.placing import RemovedWorkers, _free, _parameter, removed
 from climb.log import whole_log
 
 
@@ -273,3 +275,19 @@ def test_a_line_changed_since_takes_no_function_and_gives_none_back(lab):
     remove(lab, "new")
     assert restore(lab, "new", changes=into).status_code == 409
     assert worker(lab) is None
+
+
+def test_a_lab_read_during_a_removal_is_the_lab_before_it(lab, monkeypatch):
+    """The answer names no function the list leaves out."""
+    lab_id = laid(lab, SINGLE)
+    before, store, workers = current(lab), LabStore(lab.app.state.root), reading._workers
+
+    def late(conn, of):
+        monkeypatch.setattr(reading, "_workers", workers)
+        removed(store, USER, lab_id, RemovedWorkers(workers=[before["output"]]))
+        return workers(conn, of)
+
+    monkeypatch.setattr(reading, "_workers", late)
+    during = store.get(USER, lab_id)
+    assert during.output in {each.id for each in during.workers}
+    assert store.get(USER, lab_id).output is None

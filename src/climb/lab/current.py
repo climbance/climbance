@@ -17,6 +17,7 @@ from sqlalchemy import (
     func,
     insert,
     select,
+    text,
     update,
 )
 
@@ -137,7 +138,9 @@ class LabStore:
 
     def get(self, user_id: str, lab_id: str) -> Lab:
         """Raises `LabMissing` for another user's lab too."""
-        with self.root.connect() as conn:
+        # one snapshot: an edit can commit between two of the queries
+        with self.root.begin() as conn:
+            conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
             found = self.read(conn, (labs.c.user_id == user_id) & (labs.c.id == lab_id))
         if not found:
             raise LabMissing(lab_id)
