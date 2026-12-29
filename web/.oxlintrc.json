@@ -19,7 +19,7 @@
             "paths": [
               {
                 "name": "@climb/core",
-                "allowImportNames": ["LAB_LINE", "LAB_WORDS", "NOT_FOUND", "OF", "LAB_START", "ListedLab", "OfferedScenario", "START_HERE", "ScenarioRow", "labStart", "labTitle", "usedAgo", "SECTION_AI_ENGINEERING"],
+                "allowImportNames": ["LAB_LINE", "LAB_WORDS", "NOT_FOUND", "OF", "LAB_START", "ListedLab", "OfferedScenario", "START_HERE", "ScenarioRow", "labStart", "labTitle", "nextLabel", "nextScenario", "usedAgo", "SECTION_AI_ENGINEERING"],
                 "message": "The lab imports no Algorithms or Knowledge rule. Add a shared name to this list."
               }
             ],

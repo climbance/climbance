@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ListedLab, OfferedScenario } from '@climb/core'
+import { LAB_START, type ListedLab, type OfferedScenario } from '@climb/core'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
@@ -14,8 +14,8 @@ const TASK: OfferedScenario = {
   id: 'pump', type: 'challenge', title: 'Pump pressure', description: 'About a report.', goal: 'Answer it.', requirements: ['It is right.'], has_cases: true, draft: true,
 }
 const OPEN: OfferedScenario = { id: 'open-lab', type: 'open_lab', title: 'Open lab', description: 'No goal.', goal: null, requirements: [], has_cases: false, draft: false }
-const lab = (id: string, scenario: OfferedScenario): ListedLab => ({
-  id, created_at: '2026-12-20T10:00:00Z', used_at: '2026-12-20T10:00:00Z', scenario,
+const lab = (id: string, scenario: OfferedScenario, finished = false): ListedLab => ({
+  id, created_at: '2026-12-20T10:00:00Z', used_at: '2026-12-20T10:00:00Z', finished, scenario,
 })
 
 let cleanup = async () => {}
@@ -104,4 +104,19 @@ it('says why the engine refused to start a lab', async () => {
 it('reads as not found where the lab is off', async () => {
   const page = await render([OPEN], [], [])
   expect(page.press('Start: Open lab')).toBeNull()
+})
+
+it('leads with the next challenge after a finished one, and marks that one', async () => {
+  const second = { ...TASK, id: 'second', title: 'Second', draft: false }
+  const page = await render([TASK, second, OPEN], [lab('l1', TASK, true)])
+  expect(page.headings()).toEqual(['Second', 'Challenges', 'Earlier labs1'])
+  expect(page.host.textContent).toContain(LAB_START.next)
+  expect(page.host.textContent).toContain(`Pump pressure${LAB_START.draft}${LAB_START.finished}`)
+  expect(page.press('Start: Second')).not.toBeNull()
+})
+
+it('goes on with a lab the next challenge already has', async () => {
+  const second = { ...TASK, id: 'second', title: 'Second' }
+  const page = await render([TASK, second, OPEN], [lab('l2', TASK, true), lab('l1', second)])
+  expect(page.links()[0]).toBe('/ai-engineering/lab/l1')
 })

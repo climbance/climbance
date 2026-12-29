@@ -34,6 +34,7 @@ from climb.lab.store import (
 from climb.lab.system import Connection as SystemConnection
 from climb.lab.system import InvalidSystem, System, WorkerInputs, startable
 from climb.lab.table import (
+    lab_checks,
     lab_connections,
     lab_inputs,
     lab_parts,
@@ -42,6 +43,7 @@ from climb.lab.table import (
     labs,
 )
 from climb.schema.lab import (
+    CheckState,
     CopiedFrom,
     EditedWorker,
     InputKind,
@@ -110,26 +112,28 @@ class LabStore:
                 id=lab_id,
                 created_at=created_at,
                 used_at=used_at,
+                finished=finished,
                 scenario=scenarios.get(scenario),
             )
-            for lab_id, created_at, scenario, used_at in self._used(user_id)
+            for lab_id, created_at, scenario, used_at, finished in self._used(user_id)
         ]
 
-    def _used(self, user_id: str) -> list[tuple[str, datetime, str, datetime]]:
+    def _used(self, user_id: str) -> list[tuple[str, datetime, str, datetime, bool]]:
         sent = (
             select(func.max(lab_requests.c.created_at))
             .where(lab_requests.c.lab_id == labs.c.id)
             .scalar_subquery()
         )
+        passed = select(lab_checks.c.lab_id).where(lab_checks.c.state == CheckState.PASSED)
         # of the two, the one that is not null where no request was sent
         used = func.greatest(labs.c.created_at, sent).label("used_at")
         query = (
-            select(labs.c.id, labs.c.created_at, labs.c.scenario, used)
+            select(labs.c.id, labs.c.created_at, labs.c.scenario, used, labs.c.id.in_(passed))
             .where(labs.c.user_id == user_id)
             .order_by(used.desc(), labs.c.id)
         )
         with self.root.connect() as conn:
-            return [(row[0], row[1], row[2], row[3]) for row in conn.execute(query)]
+            return [(row[0], row[1], row[2], row[3], row[4]) for row in conn.execute(query)]
 
     def get(self, user_id: str, lab_id: str) -> Lab:
         """Raises `LabMissing` for another user's lab too."""

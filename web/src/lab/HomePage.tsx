@@ -3,12 +3,10 @@ import {
   LAB_START,
   OF,
   SECTION_AI_ENGINEERING,
-  START_HERE,
   labStart,
   labTitle,
   usedAgo,
   type ListedLab,
-  type OfferedScenario,
   type ScenarioRow,
 } from '@climb/core'
 import { useState } from 'react'
@@ -24,21 +22,11 @@ import { PickPanel, PickRow } from '@/components/PickRow'
 import { SectionHeading } from '@/components/SectionHeading'
 import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
+import { offered, type Offered } from '@/lab/offered'
+import { StartPress } from '@/lab/StartPress'
 import { useStarting, type Starting } from '@/lab/starting'
 import { LAB_PATH } from '@/lib/navSections'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-
-type Offered = { scenarios: OfferedScenario[]; labs: ListedLab[] }
-
-async function offered(signal: AbortSignal) {
-  const [scenarios, labs] = await Promise.all([
-    api.GET('/api/lab/scenarios', { signal }),
-    api.GET('/api/labs', { signal }),
-  ])
-  return scenarios.data && labs.data
-    ? { data: { scenarios: scenarios.data, labs: labs.data } }
-    : { error: scenarios.error ?? labs.error }
-}
 
 // the AI Engineering section's home, where a lab is started or returned to:
 // `web-app/pages/lab/start.md`
@@ -65,26 +53,32 @@ function Start({ scenarios, labs }: Offered) {
   const { first, challenges, open, earlier } = labStart(scenarios, labs)
   return (
     <>
-      {'lab' in first ? (
-        <Hero label={LAB_START.last} title={labTitle(first.lab.scenario)} note={LAB_START.used(usedAgo(first.lab.used_at, now))}>
+      {'last' in first ? (
+        <Hero label={LAB_START.last} title={labTitle(first.last.scenario)} note={LAB_START.used(usedAgo(first.last.used_at, now))}>
           <Button size="hero" asChild>
-            <Link to={labPath(first.lab)}>{LAB_START.proceed}</Link>
+            <Link to={labPath(first.last)}>{LAB_START.proceed}</Link>
           </Button>
         </Hero>
       ) : (
         <Hero
-          label={START_HERE}
+          label={first.label}
           title={
             <span className="flex flex-wrap items-center gap-3">
-              {first.scenario.title}
-              {first.scenario.draft && <Tag>{LAB_START.draft}</Tag>}
+              {first.next.scenario.title}
+              {first.next.scenario.draft && <Tag>{LAB_START.draft}</Tag>}
             </span>
           }
-          note={[first.scenario.description, first.scenario.goal].filter(Boolean).join(' ')}
+          note={[first.next.scenario.description, first.next.scenario.goal].filter(Boolean).join(' ')}
         >
-          <StartPress hero scenario={first.scenario} starting={starting}>
-            {LAB_START.start}
-          </StartPress>
+          {first.next.lab ? (
+            <Button size="hero" asChild>
+              <Link to={labPath(first.next.lab)}>{LAB_START.proceed}</Link>
+            </Button>
+          ) : (
+            <StartPress hero scenario={first.next.scenario} starting={starting}>
+              {LAB_START.start}
+            </StartPress>
+          )}
         </Hero>
       )}
       {starting.failed && <ErrorLine>{starting.failed}</ErrorLine>}
@@ -116,11 +110,16 @@ function Scenarios({ title, rows, starting }: { title?: string; rows: ScenarioRo
     <section className="space-y-stack">
       {title && <SectionHeading title={title} />}
       <PickPanel>
-        {rows.map(({ scenario, lab }) => (
+        {rows.map(({ scenario, lab, finished }) => (
           <PickRow
             key={scenario.id}
             title={scenario.title}
-            badge={scenario.draft && <Tag>{LAB_START.draft}</Tag>}
+            badge={
+              <>
+                {scenario.draft && <Tag>{LAB_START.draft}</Tag>}
+                {finished && <Tag>{LAB_START.finished}</Tag>}
+              </>
+            }
             note={scenario.description}
             stats={[]}
             aside={
@@ -148,32 +147,5 @@ function Scenarios({ title, rows, starting }: { title?: string; rows: ScenarioRo
         ))}
       </PickPanel>
     </section>
-  )
-}
-
-function StartPress({
-  scenario,
-  starting,
-  hero = false,
-  quiet = false,
-  children,
-}: {
-  scenario: OfferedScenario
-  starting: Starting
-  hero?: boolean
-  quiet?: boolean
-  children: string
-}) {
-  return (
-    <Button
-      size={hero ? 'hero' : 'default'}
-      variant={hero ? 'default' : quiet ? 'ghost' : 'outline'}
-      busy={starting.busy === scenario.id}
-      disabled={starting.busy !== null}
-      onClick={() => starting.start(scenario.id)}
-      aria-label={`${children}: ${scenario.title}`}
-    >
-      {children}
-    </Button>
   )
 }

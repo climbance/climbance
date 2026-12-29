@@ -71,6 +71,11 @@ export const LAB_START = {
   proceed: 'Continue',
   again: 'Start again',
   used: (when: string) => `Used ${when}`,
+  finished: 'finished',
+  // in the lab, over what follows
+  reached: 'Challenge finished.',
+  next: 'Next challenge',
+  done: 'Every challenge is finished',
 } as const;
 export const LAB_WORDS = {
   // what a challenge asks for, over the canvas

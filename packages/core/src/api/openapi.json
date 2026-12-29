@@ -8398,6 +8398,10 @@
             "format": "date-time",
             "title": "Used At"
           },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          },
           "scenario": {
             "anyOf": [
               {
@@ -8414,6 +8418,7 @@
           "id",
           "created_at",
           "used_at",
+          "finished",
           "scenario"
         ],
         "title": "ListedLab",
@@ -10272,6 +10277,10 @@
             "title": "Outdated",
             "default": false
           },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          },
           "right": {
             "type": "integer",
             "title": "Right"
@@ -10307,6 +10316,7 @@
           "stopped",
           "started",
           "ended",
+          "finished",
           "right",
           "needed",
           "total",
@@ -10314,7 +10324,7 @@
           "cases"
         ],
         "title": "RecordedCheck",
-        "description": "A check as the lab's page reads it. `needed` is how many of `total` have\nto be right. `outdated` says that the lab's system has changed since, and\n`started` and `ended` are simulated time."
+        "description": "A check as the lab's page reads it. `needed` is how many of `total` have\nto be right. `outdated` says that the lab's system has changed since, and\n`finished` that this check or another one of the lab passed. `started` and\n`ended` are simulated time."
       },
       "RecordedDelivery": {
         "properties": {

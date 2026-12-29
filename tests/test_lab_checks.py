@@ -152,6 +152,28 @@ def test_nine_right_cases_pass_and_every_case_runs(lab, wrong, state):
     assert all(each["simulated_seconds"] > 0 for each in done["cases"])
 
 
+def test_a_passed_check_finishes_its_lab_for_good(lab):
+    """A later failed check takes nothing back, and another lab of the
+    challenge is not finished."""
+
+    def finished() -> dict[str, bool]:
+        return {each["id"]: each["finished"] for each in lab.get("/api/labs").json()}
+
+    challenged(lab, wrong_under(2))
+    own = current(lab)["id"]
+    assert (checked(lab)["finished"], finished()) == (False, {own: False})
+    laid(lab, wrong_under(0), n=3)
+    assert start(lab, "k2").status_code == 200
+    assert ended(lab)["finished"]
+    laid(lab, wrong_under(2), n=3)
+    assert start(lab, "k3").status_code == 200
+    failed = ended(lab)
+    assert (failed["state"], failed["finished"], finished()) == ("failed", True, {own: True})
+
+    other = create(lab, "add-one", "second").json()["id"]
+    assert finished() == {own: True, other: False}
+
+
 def test_a_check_leaves_the_typed_inputs_and_records_its_requests(lab):
     lab_id = challenged(lab)
     before = current(lab)["inputs"]

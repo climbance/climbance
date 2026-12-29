@@ -66,7 +66,8 @@ class RecordedCase(BaseModel):
 class RecordedCheck(BaseModel):
     """A check as the lab's page reads it. `needed` is how many of `total` have
     to be right. `outdated` says that the lab's system has changed since, and
-    `started` and `ended` are simulated time."""
+    `finished` that this check or another one of the lab passed. `started` and
+    `ended` are simulated time."""
 
     id: str
     created_at: datetime
@@ -75,6 +76,7 @@ class RecordedCheck(BaseModel):
     started: float
     ended: float | None
     outdated: bool = False
+    finished: bool
     right: int
     needed: int
     total: int
@@ -149,7 +151,9 @@ class CheckStore:
             asked = [each.request_id for each in check.cases]
             # not at each change of a running check: an input can be long
             differing = {} if check.state is CheckState.RUNNING else _asked(conn, asked)
-            return _read(check, _seconds(conn, asked), _tokens(conn, asked), differing)
+            return _read(
+                check, _seconds(conn, asked), _tokens(conn, asked), differing, _passed(conn, lab_id)
+            )
 
     def revision_of(self, check_id: str) -> str:
         with self.root.connect() as conn:
@@ -184,6 +188,12 @@ def _checks(conn: Connection, *where: ColumnElement[bool]) -> list[LabCheck]:
     for case in conn.execute(cases).mappings():
         held[case["check_id"]].append(case)
     return [LabCheck.model_validate({**row, "cases": held[row["id"]]}) for row in rows]
+
+
+def _passed(conn: Connection, lab_id: str) -> bool:
+    of = lab_checks.c
+    query = select(of.id).where(of.lab_id == lab_id, of.state == CheckState.PASSED).limit(1)
+    return conn.execute(query).first() is not None
 
 
 def _seconds(conn: Connection, requests: list[str]) -> dict[str, float]:
@@ -229,6 +239,7 @@ def _read(
     seconds: dict[str, float],
     tokens: dict[str, dict[Tier, int]],
     asked: dict[str, list[str]],
+    finished: bool,
 ) -> RecordedCheck:
     cases = [
         RecordedCase(
@@ -253,6 +264,7 @@ def _read(
         stopped=check.stopped,
         started=check.started,
         ended=check.ended,
+        finished=finished,
         right=sum(each.right for each in cases),
         needed=RIGHT,
         total=CASES,

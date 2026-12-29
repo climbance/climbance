@@ -4,8 +4,13 @@ The AI Engineering home at `/ai-engineering`, where a user starts a lab or
 returns to one. `packages/core/src/labstart.ts` computes what it lists, and
 `web/src/lab/HomePage.tsx` draws it.
 
-- **The page leads with the lab last used.** Below it come the challenges in
-  their order, the open lab, and the earlier labs with the last used first.
+- **The page leads with the lab last used, unless it is finished.** Below come
+  the challenges in their order, the open lab, and the earlier labs with the
+  last used first.
+- **A finished lab gives its place at the top to the next challenge**, which
+  [the goal's panel](goal.md) offers too. The finished lab stays among the
+  earlier labs.
+- **A challenge is marked as finished** once any of the user's labs passed it.
 - **A user with no lab is offered the first challenge instead.** The other
   scenarios stay open below it. The author chooses the first challenge by its
   place in the [order](../../../content-repo/challenges.md#the-order). A store

@@ -25,6 +25,8 @@ through the system of a [lab](lab.md), and what it records of each check.
 - **An ended check says whether the lab's system has changed since**, as
   `outdated`. The API compares what a request runs with the check's revision on
   each read, so an edit undone makes the verdict current again.
+- **A check says whether the lab is finished**, as `finished`: this check or an
+  earlier one passed. The list of a user's labs says the same of each lab.
 - **An ended check gives the start of each case's inputs**, as `asked`, for the
   inputs that differ between its cases. A running check leaves them out, since
   the stream sends it after every case.
@@ -95,4 +97,9 @@ through the system of a [lab](lab.md), and what it records of each check.
 - **The page receives an expected answer for a wrong case alone.** The others
   would tell the learner what the next check expects. The account's export holds
   them all.
+- **A finished challenge is read from its passed checks**, and stored nowhere
+  else. A later edit, a failed check or a changed case leaves the passed check
+  as it is.
+- **Deleting a lab would delete that it was finished.** No route deletes one
+  today. A change that adds one has to keep the completion.
 - **A check is completed once**, as a request is. Its cases are append-only.

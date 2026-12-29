@@ -3190,6 +3190,8 @@ export interface components {
        * Format: date-time
        */
       used_at: string;
+      /** Finished */
+      finished: boolean;
       scenario: components['schemas']['ScenarioShown'] | null;
     };
     /** Listing */
@@ -3909,7 +3911,8 @@ export interface components {
      * RecordedCheck
      * @description A check as the lab's page reads it. `needed` is how many of `total` have
      *     to be right. `outdated` says that the lab's system has changed since, and
-     *     `started` and `ended` are simulated time.
+     *     `finished` that this check or another one of the lab passed. `started` and
+     *     `ended` are simulated time.
      */
     RecordedCheck: {
       /** Id */
@@ -3930,6 +3933,8 @@ export interface components {
        * @default false
        */
       outdated: boolean;
+      /** Finished */
+      finished: boolean;
       /** Right */
       right: number;
       /** Needed */

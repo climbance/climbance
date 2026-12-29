@@ -77,6 +77,8 @@ class ListedLab(BaseModel):
     created_at: datetime
     # when its latest request was sent, or when it was created
     used_at: datetime
+    # a check of it passed
+    finished: bool
     scenario: ScenarioShown | None
 
 

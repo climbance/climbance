@@ -1,18 +1,21 @@
 import type { components } from './api/schema';
-import { LAB } from './words/pages';
+import { LAB, LAB_START, START_HERE } from './words/pages';
 
 export type OfferedScenario = components['schemas']['OfferedScenario'];
 export type ListedLab = components['schemas']['ListedLab'];
 
-/** A scenario to start, and the lab last used of those started from it. */
+/** A scenario to start, and the lab last used of those started from it.
+ * Finished once a check passed in any of them. */
 export interface ScenarioRow {
   scenario: OfferedScenario;
   lab: ListedLab | null;
+  finished: boolean;
 }
 
 export interface LabStart {
-  /** The lab last used, or the scenario suggested to a user with no lab. */
-  first: { lab: ListedLab } | { scenario: OfferedScenario };
+  /** The lab last used, or the scenario suggested to a user with no lab or
+   * after a finished one. */
+  first: { last: ListedLab } | { next: ScenarioRow; label: string };
   challenges: ScenarioRow[];
   open: ScenarioRow[];
   earlier: ListedLab[];
@@ -21,18 +24,34 @@ export interface LabStart {
 /** The start screen: `web-app/pages/lab/start.md`. The scenarios come in their
  * order with the open lab last, and the labs with the last used first. */
 export function labStart(scenarios: readonly OfferedScenario[], labs: readonly ListedLab[]): LabStart {
-  const suggested = labs.length === 0 ? scenarios[0] : null;
+  const next = labs.length === 0 ? rowOf(scenarios[0], labs) : labs[0].finished ? nextScenario(scenarios, labs, labs[0].scenario?.id) : null;
   const rows = scenarios
-    // the suggestion already offers its scenario
-    .filter((scenario) => scenario !== suggested)
-    .map((scenario) => ({ scenario, lab: labs.find((lab) => lab.scenario?.id === scenario.id) ?? null }));
+    .map((scenario) => rowOf(scenario, labs))
+    // the suggestion already offers a scenario with no lab
+    .filter(({ scenario, lab }) => lab !== null || scenario !== next?.scenario);
   return {
-    first: suggested ? { scenario: suggested } : { lab: labs[0] },
+    first: next ? { next, label: labs.length === 0 ? START_HERE : nextLabel(next) } : { last: labs[0] },
     challenges: rows.filter(({ scenario }) => scenario.type === 'challenge'),
     open: rows.filter(({ scenario }) => scenario.type === 'open_lab'),
-    earlier: labs.slice(1),
+    earlier: labs.filter((lab) => lab !== (next ? next.lab : labs[0])),
   };
 }
+
+const rowOf = (scenario: OfferedScenario, labs: readonly ListedLab[]): ScenarioRow => {
+  const own = labs.filter((lab) => lab.scenario?.id === scenario.id);
+  return { scenario, lab: own[0] ?? null, finished: own.some((lab) => lab.finished) };
+};
+
+/** What follows a finished challenge: the first unfinished one after it, then
+ * an earlier one, then the open lab, which comes last in the order. */
+export function nextScenario(scenarios: readonly OfferedScenario[], labs: readonly ListedLab[], after: string | undefined): ScenarioRow {
+  const at = scenarios.findIndex(({ id }) => id === after) + 1;
+  const rows = [...scenarios.slice(at), ...scenarios.slice(0, at)].map((scenario) => rowOf(scenario, labs));
+  const left = rows.find(({ scenario, finished }) => scenario.type === 'challenge' && scenario.id !== after && !finished);
+  return left ?? rowOf(scenarios[scenarios.length - 1], labs);
+}
+
+export const nextLabel = ({ scenario }: ScenarioRow): string => (scenario.type === 'challenge' ? LAB_START.next : LAB_START.done);
 
 export const labTitle = (about: { title: string } | null | undefined): string => about?.title ?? LAB;
 

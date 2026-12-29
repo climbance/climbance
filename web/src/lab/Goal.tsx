@@ -1,15 +1,19 @@
-import { LAB_WORDS } from '@climb/core'
+import { LAB_START, LAB_WORDS } from '@climb/core'
 import { ChevronRight } from 'lucide-react'
 
 import type { LabCheck } from '@/api/client'
 import { Disclosure } from '@/components/Disclosure'
+import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { metIn, noteOf, resultOf } from '@/lab/checked'
+import { Finished } from '@/lab/Finished'
 import { goalFolded, keepGoalFolded } from '@/lab/folded'
 import { cn } from '@/lib/utils'
 
 // `web-app/pages/lab/goal.md`
 export interface Asked {
+  // the scenario's
+  id: string
   description: string
   goal: string
   requirements: string[]
@@ -21,7 +25,7 @@ const TONE: Partial<Record<LabCheck['state'], string>> = { passed: 'text-verdict
 
 export function Goal({
   lab,
-  asked: { description, goal, requirements, has_cases },
+  asked: { id, description, goal, requirements, has_cases },
   check,
   free,
   onCheck,
@@ -65,6 +69,7 @@ export function Goal({
           <>
             <ChevronRight className={cn('size-4 shrink-0 transition-transform', open && 'rotate-90')} />
             <span className="shrink-0 font-medium">{LAB_WORDS.goal}</span>
+            {check?.finished && <Tag>{LAB_START.finished}</Tag>}
             {!open && <span className="ml-2 min-w-0 truncate text-muted-foreground">{goal}</span>}
           </>
         )}
@@ -87,6 +92,7 @@ export function Goal({
           )}
           {note && <p>{note}</p>}
         </div>
+        {check?.finished && <Finished scenario={id} />}
       </Disclosure>
     </section>
   )

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { LAB_WORDS, NOT_FOUND } from '@climb/core'
+import { LAB_START, LAB_WORDS, NOT_FOUND } from '@climb/core'
 import { act, type Ref } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
@@ -95,6 +95,7 @@ let ofCase: (id: string) => LabRequest
 // the scenario the lab was started from
 const OPEN = { title: 'Add one', description: 'Try things.', goal: null as string | null, requirements: [] as string[], has_cases: false }
 let about: typeof OPEN | null = OPEN
+let offers: { scenarios: unknown[]; labs: unknown[] }
 // what each call sent and got back, by its id
 let texts: Record<string, { prompt: string; expects: true | Record<string, unknown> | null; reply: string | null; real_seconds: number | null }>
 // each code its worker had applied, oldest first
@@ -176,6 +177,7 @@ const tellAll = () => act(async () => streams.forEach((stream) => stream.tell())
 let cleanup = async () => {}
 beforeEach(() => {
   about = OPEN
+  offers = { scenarios: [OPEN], labs: [] }
   texts = {}
   sessionStorage.clear()
   localStorage.clear()
@@ -222,6 +224,8 @@ async function render(shown: LabSystem | null, inputs: LabRequest['inputs'] = { 
     revisions = Object.fromEntries(Object.entries(shown.workers).map(([id, code]) => [id, [code]]))
   }
   api.GET.mockImplementation(async (path: string, asked?: { params?: { path: { part_id: string } } }) => {
+    if (path === '/api/lab/scenarios') return { data: offers.scenarios }
+    if (path === '/api/labs') return { data: offers.labs }
     if (path === '/api/me') return { data: { user_id: 'u-4f9c2a', features: shown ? ['lab'] : [] } }
     if (path.endsWith('/revisions'))
       return { data: revisions[asked!.params!.path.part_id].map((code, at) => ({ revision: at + 1, code, created_at: '2026-12-24T10:00:00Z' })) }
@@ -1750,7 +1754,7 @@ const goalOf = (page: Awaited<ReturnType<typeof render>>) => page.host.querySele
 // a check after `cases` of its ten, `wrong` of them wrong
 function checking(cases: number, wrong: number, state: LabCheck['state'] = 'running', more: Partial<LabCheck> = {}): LabCheck {
   return {
-    id: 'k1', created_at: '2027-01-15T08:00:00Z', state, stopped: null, started: 3, ended: state === 'running' ? null : 33, outdated: false,
+    id: 'k1', created_at: '2027-01-15T08:00:00Z', state, stopped: null, started: 3, ended: state === 'running' ? null : 33, outdated: false, finished: state === 'passed',
     right: cases - wrong, needed: 9, total: 10, requirements: [{ text: QUOTE, cases: wrong, most: null }],
     cases: Array.from({ length: cases }, (_, at) => ({
       request_id: `c${at}`, asked: [`question ${at + 1}`], right: at >= wrong, missed: at < wrong ? [0] : [], quotes: {}, failure: null, expected: null,
@@ -1985,4 +1989,30 @@ it('sends no case again while a request runs', async () => {
   recorded = { ...begun(recorded!), id: 'r9', created_at: '2027-02-01T08:00:00Z' }
   await tellAll()
   expect((named(CHECK.again) as HTMLButtonElement).disabled).toBe(true)
+})
+
+it('marks a finished challenge for good, folded too, and starts the next one', async () => {
+  about = ASKED
+  const next = { ...ASKED, id: 'next', title: 'Next one', type: 'challenge' }
+  offers = { scenarios: [{ ...ASKED, type: 'challenge' }, next, OPEN], labs: [{ id: 'l1', scenario: ASKED, finished: true }] }
+  const page = await render(SINGLE)
+  verified = checking(10, 2, 'failed')
+  await tellAll()
+  expect(goalOf(page).textContent).not.toContain(LAB_START.finished)
+  verified = checking(10, 0, 'passed', { id: 'k2' })
+  await tellAll()
+  expect(goalOf(page).textContent).toContain(`${LAB_START.reached} ${LAB_START.next}: Next one`)
+
+  verified = checking(10, 3, 'failed', { id: 'k3', finished: true })
+  await tellAll()
+  expect(goalOf(page).textContent).toContain(LAB_START.reached)
+  await act(async () => goalOf(page).querySelector('button')!.click())
+  expect(goalOf(page).textContent).not.toContain(LAB_START.reached)
+  expect(goalOf(page).textContent).toContain(LAB_START.finished)
+  await act(async () => goalOf(page).querySelector('button')!.click())
+
+  api.POST.mockResolvedValue({ data: { id: 'l2' } })
+  await act(async () => goalOf(page).querySelector<HTMLElement>('[aria-label="Start: Next one"]')!.click())
+  expect(api.POST.mock.lastCall![1].body.scenario).toBe('next')
+  expect(page.host.querySelector('output')!.textContent).toBe('/ai-engineering/lab/l2')
 })
