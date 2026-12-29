@@ -45,8 +45,8 @@ them, edited in place.
   foreign key needs one table to point to.
 - **An id is unique within its lab, and so is a name.** The engine mints the
   ids as it copies a scenario, and the page that of [a function it
-  adds](lab-placing.md). A scenario names its parts, since people write
-  it.
+  adds or copies](lab-placing.md). A scenario names its parts, since people
+  write it.
 - **`PUT /api/labs/{lab_id}/places` saves where parts stand on the canvas**, for
   every part moved together. `lab_parts` holds a part's place, and `labs` holds
   the Answer's, since the Answer is not a part.

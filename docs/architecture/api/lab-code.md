@@ -67,7 +67,9 @@ their order, and whether each has a default.
 
 ## The name of a worker
 
-A worker has a name on the canvas, and its code always defines `run`.
+A worker has a name on the canvas, and its code always defines `run`. The name
+`main` would suggest a whole program, where a worker is one step that takes
+values and returns one.
 
 - **The code never holds the worker's name.** A rename then changes no code, and
   code copied to another worker runs there unchanged. A name in the `def` line

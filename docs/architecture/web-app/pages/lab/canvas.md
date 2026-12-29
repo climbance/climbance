@@ -24,8 +24,8 @@ The lab holds a place for each part and for the Answer, in steps of a grid.
 
 ## Moving the parts
 
-The learner decides where the parts stand. `web/src/lab/gestures.ts` follows
-the pointer.
+The learner decides where the parts stand, since parts that moved by themselves
+would have to be found again. `web/src/lab/gestures.ts` follows the pointer.
 
 - **A mouse that drags a part moves it, and one that drags empty canvas pans.**
   A finger always pans. Parts fill much of a phone, so a pan would often move
@@ -99,7 +99,8 @@ to it. `web/src/lab/parameters.ts` changes the first line of `run`, and
 - **The parameter is named after the source**, with a number where the code
   uses the name already. It would hide a helper function of that name.
 - **It stands after the last parameter without a default**, since Python takes
-  no required one after a default. The rest of the code stays as it is.
+  no required one after a default. The body stays as it is, since it is the
+  learner's solution.
 - **A draft whose first line cannot be read takes none**, and the words beside
   the pointer say so.
 - **The connection waits, solid orange, until the code is applied.** The
@@ -119,8 +120,8 @@ to it. `web/src/lab/parameters.ts` changes the first line of `run`, and
 `web/src/lab/history.ts` keeps the changes this page made on the canvas.
 
 - **One list holds every kind of change**, so Undo takes back the latest one.
-  Moving, tidying, renaming, connecting, [placing and
-  removing](placing.md), and the inputs of [a case sent
+  Moving, tidying, renaming, connecting, [placing, copying
+  and removing](placing.md), and the inputs of [a case sent
   again](check.md#sending-a-case-again) are the kinds. The editor keeps its own
   undo for typing. Only the undo of [an added
   input](#an-input-added-to-the-code) changes code.
